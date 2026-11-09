@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "YADA (Yet Another Document Analyser): grounded document intelligence for very large documents."
 requires-python = ">=3.12"
 dependencies = [
+    "markdown-it-py>=4.2.0",
     "pydantic>=2.14.3",
 ]
 
@@ -18,4 +19,7 @@ build-backend = "uv_build"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = ["-ra", "--strict-markers", "--strict-config", "--import-mode=importlib"]
+addopts = ["-ra", "--strict-markers", "--strict-config", "--import-mode=importlib", "-m", "not fuzz"]
+markers = [
+    "fuzz: large randomised differential suites; run explicitly with `uv run pytest -m fuzz`",
+]

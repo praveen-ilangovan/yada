@@ -39,19 +39,22 @@ YADA must parse documents in several formats (Markdown first, then PDF and DOCX)
 **Dependency direction**
 - The canonical models live in `yada.domain`. Format adapters (`yada.features.parser.formats.*`) depend on the domain, and the domain never depends on parser or adapter code.
 
-### Implementation status (as of 2026-11-09, updated after M1 / Step 2.2)
+### Implementation status (as of 2026-11-09, updated after M1 / Step 2.3e)
 
 | Item | Status |
 |---|---|
-| `SectionRecord` with `document_id`, `id`, `parent_id`, `order`, `level`, `depth`, `title`, `span` | Implemented |
+| `SectionRecord` with `kind` (`"section"`), `document_id`, `id`, `parent_id`, `order`, `level`, `depth`, `title`, `span` | Implemented |
 | Record-level invariants: ID format; `parent_id` and `depth` consistent with the ID; `level >= 1` with no upper bound; empty titles allowed | Implemented |
 | `MarkdownSpan` and the `SourceSpan` discriminated union (one variant) | Implemented |
 | Test enforcing that the domain doesn't import parser code | Implemented |
 | `SectionBuilder` (`yada.features.parser.sections`): hierarchy construction, ordering, position-path ID assignment | Implemented |
 | Incremental emission of `SectionRecord`s from heading observations, one per call | Implemented |
 | Stream-level invariants (parents before children, `order` 0, 1, 2…, IDs never reused) | Implemented, enforced by `SectionBuilder` |
+| `Diagnostic` record (recoverable conditions; fatal failures are exceptions) | Implemented |
+| `ParseRecord` union of `SectionRecord \| Diagnostic`, discriminated by `kind` | Implemented |
 | Full parser output stream and parser protocol | Planned |
-| Markdown, PDF and DOCX adapters | Not implemented |
+| Markdown windowed heading extractor (raw headings and reference definitions, no canonical records) | Implemented |
+| Complete Markdown adapter; PDF and DOCX adapters | Not implemented |
 | Paragraph, table and image records; document-tree reconstruction | Planned |
 
 ## Alternatives considered
