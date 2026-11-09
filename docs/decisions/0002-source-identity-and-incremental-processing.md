@@ -30,14 +30,16 @@ YADA's answers must be grounded in, and traceable to, the original source docume
 **Accepted limitation**
 - ~~The initial Markdown parser (`markdown-it-py`) may load the full source into memory before emitting records.~~ *Superseded for Markdown section extraction: see the [amendment below](#amendment-2026-11-09-windowed-markdown-parsing).*
 
-### Implementation status (as of 2026-11-09)
+### Implementation status (as of 2026-11-09, updated after M1 / Step 2.3f)
 
 | Item | Status |
 |---|---|
 | `DocumentId` type and SHA-256 identity | Implemented |
 | `LocalFileSource.from_path` with chunked hashing | Implemented |
-| Windowed Markdown heading extraction and reference-definition collection (see amendment) | Implemented (extractor only) |
-| Streaming record output from parsers, including the complete Markdown adapter | Planned |
+| Windowed Markdown heading extraction and reference-definition collection (see amendment) | Implemented |
+| Complete Markdown section-discovery adapter (`MarkdownParser`), with incremental canonical record emission | Implemented (supersedes the amendment's "extractor only" status note) |
+| Source validation before any record is emitted, for Markdown: identity, strict UTF-8 with optional BOM, NUL rejection, buffer limits | Implemented |
+| Incremental record output for other formats | Planned |
 | Multi-document orchestration | Planned |
 | Other source types; ingestion-instance identity | Not planned yet |
 
