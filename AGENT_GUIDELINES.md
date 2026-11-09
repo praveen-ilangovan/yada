@@ -95,6 +95,7 @@ The human may also explicitly request journal entries or ADRs at any time.
 - Run `make check` (lockfile check plus the normal test suite) before completing any implementation task.
 - Run `make fuzz` (the extended differential suite, a few minutes) whenever Markdown windowing logic or its reference-definition handling changes, including performance optimisations that could affect parsing behaviour.
 - Scratchpad experiments are not regression coverage. Preserve every discovered parsing edge case as a repository test: a fixture, a regression test or a fuzz fragment.
+- Mutation experiments must never modify production source in the active working tree. Run them against an isolated copy or Git worktree, give each experiment a timeout, clean up temporary processes and files, and afterwards verify that the working tree is unchanged. Preserve valuable findings as ordinary repository tests.
 
 ## 6. Evaluation
 
