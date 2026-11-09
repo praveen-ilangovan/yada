@@ -10,6 +10,7 @@ from markdown_it import MarkdownIt
 
 from yada.features.parser.errors import BufferLimitError
 from yada.features.parser.formats.markdown.windowing import (
+    _BLOCK_PARSER,
     RawHeading,
     collect_reference_definitions,
     extract_headings,
@@ -154,28 +155,57 @@ def random_document(rng: random.Random) -> str:
     return text.replace("\n", ending) if ending != "\n" else text
 
 
-def run_differential(seed: int, documents: int, window_sizes: tuple[int, ...]) -> list[str]:
+# Differential suites compare windowed extraction against whole-document parsing
+# (heading level, raw content, start/end line, order, and reference definitions).
+# Seeds and sizes are fixed so every run generates identical documents.
+#   normal (make test / make check): 1 seed x 300 documents x 4 window sizes
+#   extended (make fuzz):            4 seeds x 5,000 documents x 5 window sizes = 20,000 documents
+CORPUS_SEED = 2026_11_09
+CORPUS_DOCUMENTS = 300
+CORPUS_WINDOW_SIZES = (1, 7, 64, 65_536)
+FUZZ_SEEDS = (0, 1, 2, 3)
+FUZZ_DOCUMENTS_PER_SEED = 5_000
+FUZZ_WINDOW_SIZES = (1, 3, 17, 256, 65_536)
+
+
+def run_differential(seed: int, documents: int, window_sizes: tuple[int, ...]) -> tuple[int, list[str]]:
+    """Return (comparisons made, failure reports). Each report names the seed and
+    document index, and includes the generated input, so it can be reproduced."""
     rng = random.Random(seed)
+    comparisons = 0
     failures = []
-    for _ in range(documents):
+    for index in range(documents):
         text = random_document(rng)
         for window_chars in window_sizes:
+            comparisons += 1
             try:
                 assert_matches_oracle(text, window_chars)
-            except AssertionError:
-                failures.append(f"window={window_chars}: {text!r}")
+            except AssertionError as exc:
+                failures.append(f"seed={seed} document={index} window_chars={window_chars}\ninput={text!r}\n{exc}")
                 break
-    return failures
+    return comparisons, failures
+
+
+def test_reference_parser_uses_the_extractor_configuration() -> None:
+    """The differential tests are only meaningful if both parsers are configured identically."""
+    assert _ORACLE.options == _BLOCK_PARSER.options
+    assert _ORACLE.get_active_rules() == _BLOCK_PARSER.get_active_rules()
 
 
 def test_differential_corpus() -> None:
-    assert run_differential(seed=2026_11_09, documents=300, window_sizes=(1, 7, 64, 65_536)) == []
+    comparisons, failures = run_differential(CORPUS_SEED, CORPUS_DOCUMENTS, CORPUS_WINDOW_SIZES)
+
+    assert not failures, "\n\n".join(failures[:3])
+    assert comparisons == CORPUS_DOCUMENTS * len(CORPUS_WINDOW_SIZES)
 
 
 @pytest.mark.fuzz
-@pytest.mark.parametrize("seed", range(4))
+@pytest.mark.parametrize("seed", FUZZ_SEEDS)
 def test_differential_fuzz(seed: int) -> None:
-    assert run_differential(seed=seed, documents=5_000, window_sizes=(1, 3, 17, 256, 65_536)) == []
+    comparisons, failures = run_differential(seed, FUZZ_DOCUMENTS_PER_SEED, FUZZ_WINDOW_SIZES)
+
+    assert not failures, "\n\n".join(failures[:3])
+    assert comparisons == FUZZ_DOCUMENTS_PER_SEED * len(FUZZ_WINDOW_SIZES)
 
 
 # --- regressions from research ----------------------------------------------------------

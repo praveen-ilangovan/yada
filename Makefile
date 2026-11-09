@@ -1,6 +1,6 @@
 BACKEND := apps/backend
 
-.PHONY: install test check clean
+.PHONY: install test check fuzz clean
 
 ## Synchronise backend dependencies.
 install:
@@ -14,6 +14,10 @@ test:
 check:
 	uv --directory $(BACKEND) lock --check
 	uv --directory $(BACKEND) run pytest
+
+## Run the extended differential fuzz suite (slow; see AGENT_GUIDELINES.md).
+fuzz:
+	uv --directory $(BACKEND) run pytest -m fuzz
 
 ## Remove Python and test caches from the backend (keeps .venv and uv.lock).
 clean:

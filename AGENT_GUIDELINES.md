@@ -2,7 +2,7 @@
 
 This file is the single source of truth for project-wide instructions to coding agents working on YADA (Yet Another Document Analyser). Agent-specific entry points (`AGENTS.md`, `CLAUDE.md`) only point here; add new guidance to this file, not to them.
 
-Current scope: documentation workflow. Coding conventions and architectural principles will be added as the project evolves.
+Current scope: documentation workflow and testing conventions. Coding conventions and architectural principles will be added as the project evolves.
 
 ---
 
@@ -89,3 +89,9 @@ A chronological engineering journal, one file per day: `YYYY-MM-DD.md`.
 7. When asked to document something, use only the actual discussion and implementation evidence available.
 
 The human may also explicitly request journal entries or ADRs at any time.
+
+## 5. Testing
+
+- Run `make check` (lockfile check plus the normal test suite) before completing any implementation task.
+- Run `make fuzz` (the extended differential suite, a few minutes) whenever Markdown windowing logic or its reference-definition handling changes, including performance optimisations that could affect parsing behaviour.
+- Scratchpad experiments are not regression coverage. Preserve every discovered parsing edge case as a repository test: a fixture, a regression test or a fuzz fragment.
