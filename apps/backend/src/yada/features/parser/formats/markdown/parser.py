@@ -29,12 +29,11 @@ from markdown_it import MarkdownIt
 from markdown_it.token import Token
 
 from yada.domain import Diagnostic, LocalFileSource, MarkdownSpan, ParseRecord
-from yada.domain.source import DEFAULT_CHUNK_SIZE, sha256_document_id
+from yada.domain.source import DEFAULT_CHUNK_SIZE
 from yada.features.parser.errors import (
     BufferLimitError,
     ParseError,
     SourceDecodingError,
-    SourceIdentityError,
 )
 from yada.features.parser.formats.markdown.windowing import (
     DEFAULT_MAX_BUFFER_CHARS,
@@ -45,6 +44,7 @@ from yada.features.parser.formats.markdown.windowing import (
     collect_reference_definitions,
     extract_headings,
 )
+from yada.features.parser.identity import verify_source_identity
 from yada.features.parser.sections import HeadingObservation, SectionBuilder
 
 MEDIA_TYPE = "text/markdown"
@@ -104,10 +104,7 @@ class MarkdownParser:
         self, source: LocalFileSource
     ) -> tuple[int, ReferenceDefinitions, int, list[tuple[RawHeading, str]]]:
         path = source.path
-        with path.open("rb") as stream:
-            actual = sha256_document_id(stream, DEFAULT_CHUNK_SIZE)
-        if actual != source.document_id:
-            raise SourceIdentityError(source.document_id, actual, path)
+        verify_source_identity(source, chunk_size=DEFAULT_CHUNK_SIZE)
 
         with closing(_lines(path, self._max_buffer_chars)) as lines:
             front_matter_end = _front_matter_end(lines)

@@ -177,6 +177,17 @@ class DocxPackageReader:
     def closed(self) -> bool:
         return self._zip.fp is None
 
+    @property
+    def decompressed_bytes(self) -> int:
+        """Total bytes actually decompressed through this reader so far.
+
+        Counts every read since construction (opening included), repeated reads
+        of the same part, and the bytes of a read that then failed a limit. It
+        never resets and stays available after ``close()``. This is the quantity
+        ``limits.max_total_bytes`` bounds.
+        """
+        return self._decompressed
+
     # --- reading ----------------------------------------------------------------------
 
     def iter_part(self, part: str, *, max_bytes: int | None = None) -> Iterator[bytes]:

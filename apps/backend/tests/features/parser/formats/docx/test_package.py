@@ -467,6 +467,67 @@ def test_reading_a_part_twice_consumes_the_budget_twice(tmp_path: Path) -> None:
     assert caught.value.size == opened + 3 * document
 
 
+# --- decompressed_bytes ---------------------------------------------------------------------------
+
+OPENING_PARTS = ("[Content_Types].xml", "_rels/.rels", "word/_rels/document.xml.rels")
+
+
+def size_of(part: str) -> int:
+    return len(default_parts()[part].encode())
+
+
+def test_opening_counts_exactly_the_parts_read_from_zero(tmp_path: Path) -> None:
+    """Opening reads content types and both relationship parts once; the counter starts at
+    zero, so after opening it equals exactly their sizes (styles are not read on open)."""
+    with DocxPackageReader(build(tmp_path)) as package:
+        assert package.decompressed_bytes == sum(size_of(p) for p in OPENING_PARTS)
+
+
+@pytest.mark.parametrize("chunk_bytes", [1, 7, 64 * 1024], ids=["1-byte", "7-byte", "64-KiB"])
+def test_reads_count_actual_bytes_and_repeats_count_again(tmp_path: Path, chunk_bytes: int) -> None:
+    with DocxPackageReader(build(tmp_path), PackageLimits(chunk_bytes=chunk_bytes)) as package:
+        opened = package.decompressed_bytes
+        for _ in package.iter_xml(package.document_part):
+            pass
+        after_first = package.decompressed_bytes
+        package.read_part(package.styles_part)
+        after_styles = package.decompressed_bytes
+        for _ in package.iter_part(package.document_part):
+            pass
+        after_second = package.decompressed_bytes
+
+    document = size_of("word/document.xml")
+    assert after_first - opened == document
+    assert after_styles - after_first == size_of("word/styles.xml")
+    assert after_second - after_styles == document  # the same part again counts again
+    assert opened < after_first < after_styles < after_second  # monotonic
+
+
+def test_failed_read_counts_bytes_decompressed_before_the_failure(tmp_path: Path) -> None:
+    filler = " " * 50_000
+    path = build(tmp_path, {"word/document.xml": f'<w:document xmlns:w="{W}"><w:body>{filler}</w:body></w:document>'})
+    limits = PackageLimits(max_small_part_bytes=1_000, max_part_bytes=10_000, chunk_bytes=1_024)
+
+    with DocxPackageReader(path, limits) as package:
+        before = package.decompressed_bytes
+        with pytest.raises(BufferLimitError) as caught:
+            for _ in package.iter_part(package.document_part):
+                pass
+        assert package.decompressed_bytes - before == caught.value.size  # every byte read, including the last chunk
+
+
+def test_counter_survives_close_and_is_read_only(tmp_path: Path) -> None:
+    with DocxPackageReader(build(tmp_path)) as package:
+        for _ in package.iter_part(package.document_part):
+            pass
+        final = package.decompressed_bytes
+
+    assert package.closed
+    assert package.decompressed_bytes == final
+    with pytest.raises(AttributeError):
+        package.decompressed_bytes = 0  # type: ignore[misc]
+
+
 def test_small_part_size_limit(tmp_path: Path) -> None:
     padded = rels(("rId1", OFFICE_DOCUMENT, "word/document.xml")).replace("<Relationship ", " " * 5_000 + "<Relationship ")
 
