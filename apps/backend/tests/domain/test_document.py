@@ -1,9 +1,11 @@
+import json
 from typing import Any
 
 import pytest
-from pydantic import ValidationError
+from pydantic import TypeAdapter, ValidationError
 
-from yada.domain.document import SectionRecord
+from yada.domain.diagnostics import Diagnostic
+from yada.domain.document import ParseRecord, SectionRecord
 from yada.domain.provenance import MarkdownSpan
 
 DOC_ID = "sha256:" + "ab" * 32
@@ -95,3 +97,44 @@ def test_record_is_immutable_and_round_trips_through_json() -> None:
     with pytest.raises(ValidationError):
         record.title = "Changed"  # type: ignore[misc]
     assert SectionRecord.model_validate_json(record.model_dump_json()) == record
+
+
+# --- kind discriminator and ParseRecord union ------------------------------------
+
+PARSE_RECORD = TypeAdapter(ParseRecord)
+
+
+def test_section_kind_defaults_and_cannot_be_overridden() -> None:
+    assert make().kind == "section"
+    with pytest.raises(ValidationError):
+        make(kind="diagnostic")
+
+
+@pytest.mark.parametrize(
+    "record",
+    [
+        make(id="s1.1", parent_id="s1", order=1, level=3, depth=2),
+        Diagnostic(
+            document_id=DOC_ID,
+            code="markdown.front_matter.shadowed_headings",
+            message="Front matter may hide headings.",
+            span=MarkdownSpan(start_line=1, end_line=4),
+            related=(MarkdownSpan(start_line=2, end_line=2),),
+        ),
+    ],
+    ids=["section", "diagnostic"],
+)
+def test_parse_record_round_trips_by_kind(record: SectionRecord | Diagnostic) -> None:
+    restored = PARSE_RECORD.validate_json(PARSE_RECORD.dump_json(record))
+
+    assert type(restored) is type(record)
+    assert restored == record
+
+
+@pytest.mark.parametrize("kind", ["paragraph", "Section", None])
+def test_parse_record_rejects_unknown_kind(kind: str | None) -> None:
+    payload = make().model_dump(mode="json")
+    assert PARSE_RECORD.validate_json(json.dumps(payload)) == make()  # control: valid as-is
+
+    with pytest.raises(ValidationError):
+        PARSE_RECORD.validate_json(json.dumps(payload | {"kind": kind}))

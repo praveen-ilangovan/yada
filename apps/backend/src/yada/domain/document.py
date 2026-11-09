@@ -2,22 +2,25 @@
 
 Parsers emit a flat, ordered stream of records with parent references rather
 than an in-memory tree. The logical hierarchy can be rebuilt downstream when
-needed. For now the only record type is ``SectionRecord``.
+needed. The stream is a sequence of ``ParseRecord`` values: ``SectionRecord``
+and ``Diagnostic``, discriminated by ``kind``.
 """
 
 from __future__ import annotations
 
-from typing import Annotated, Self
+from typing import Annotated, Literal, Self
 
 from pydantic import (
     BaseModel,
     ConfigDict,
+    Field,
     NonNegativeInt,
     PositiveInt,
     StringConstraints,
     model_validator,
 )
 
+from yada.domain.diagnostics import Diagnostic
 from yada.domain.provenance import SourceSpan
 from yada.domain.source import DocumentId
 
@@ -46,6 +49,7 @@ class SectionRecord(BaseModel):
 
     model_config = ConfigDict(frozen=True, extra="forbid", strict=True)
 
+    kind: Literal["section"] = "section"
     document_id: DocumentId
     id: SectionId
     parent_id: SectionId | None
@@ -76,3 +80,7 @@ class SectionRecord(BaseModel):
                 f"(expected {expected_depth})"
             )
         return self
+
+
+ParseRecord = Annotated[SectionRecord | Diagnostic, Field(discriminator="kind")]
+"""One record in a parser's output stream, discriminated by ``kind``."""

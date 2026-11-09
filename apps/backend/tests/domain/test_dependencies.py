@@ -1,4 +1,4 @@
-"""The domain layer must not depend on parser or adapter implementations."""
+"""Dependency boundaries: the domain must not import features; the root errors module imports no YADA code."""
 
 import ast
 from pathlib import Path
@@ -6,8 +6,10 @@ from pathlib import Path
 import pytest
 
 import yada.domain
+import yada.errors
 
 DOMAIN_DIR = Path(yada.domain.__file__).parent
+ROOT_ERRORS = Path(yada.errors.__file__)
 FORBIDDEN_PREFIX = "yada.features"
 
 
@@ -48,3 +50,9 @@ def test_domain_does_not_import_features() -> None:
     }
 
     assert not violations
+
+
+def test_root_errors_module_depends_on_no_other_yada_module() -> None:
+    imports = absolute_imports(ROOT_ERRORS.read_text(encoding="utf-8"), "yada")
+
+    assert not {m for m in imports if m == "yada" or m.startswith("yada.")}
