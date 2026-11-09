@@ -6,7 +6,7 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from yada.domain import MarkdownSpan, SectionRecord
+from yada.domain import DocxSpan, MarkdownSpan, SectionRecord
 from yada.features.parser.sections import HeadingObservation, SectionBuilder
 
 DOC_ID = "sha256:" + "cd" * 32
@@ -144,6 +144,55 @@ def test_very_deep_nesting() -> None:
     assert last.depth == 1000
     assert last.id == "s1" + ".1" * 999
     assert builder.depth == 1000
+
+
+# --- DOCX outline levels 1-9 ------------------------------------------------------
+
+
+def docx_records(levels: list[int]) -> list[SectionRecord]:
+    """Feed DOCX-style observations (outline levels 1-9, DocxSpan provenance)."""
+    builder = SectionBuilder(DOC_ID)
+    return [
+        builder.add_heading(
+            HeadingObservation(
+                level=level,
+                title=f"p{index}",
+                span=DocxSpan(part="word/document.xml", paragraph_index=index),
+            )
+        )
+        for index, level in enumerate(levels)
+    ]
+
+
+@pytest.mark.parametrize(
+    ("levels", "expected"),
+    [
+        pytest.param([7], [("s1", None, 7, 1)], id="level-7-as-root"),
+        pytest.param([2, 9], [("s1", None, 2, 1), ("s1.1", "s1", 9, 2)], id="level-9-under-level-2"),
+        pytest.param(
+            list(range(1, 10)),
+            [(("s1" + ".1" * (d - 1)), ("s1" + ".1" * (d - 2)) if d > 1 else None, d, d) for d in range(1, 10)],
+            id="every-level-1-to-9",
+        ),
+        pytest.param(
+            [1, 9, 9, 3, 9, 2],
+            [
+                ("s1", None, 1, 1),
+                ("s1.1", "s1", 9, 2),
+                ("s1.2", "s1", 9, 2),  # repeated level-9 headings are siblings
+                ("s1.3", "s1", 3, 2),  # shallower than 9, so it closes them
+                ("s1.3.1", "s1.3", 9, 3),
+                ("s1.4", "s1", 2, 2),
+            ],
+            id="skipped-and-repeated-levels",
+        ),
+    ],
+)
+def test_docx_outline_levels_one_to_nine(levels: list[int], expected: list[tuple[str, str | None, int, int]]) -> None:
+    records = docx_records(levels)
+
+    assert [(r.id, r.parent_id, r.level, r.depth) for r in records] == expected
+    assert [r.span.paragraph_index for r in records] == list(range(len(levels)))  # provenance passed through
 
 
 # --- provenance ------------------------------------------------------------------

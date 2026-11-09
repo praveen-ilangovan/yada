@@ -6,7 +6,7 @@ from pydantic import TypeAdapter, ValidationError
 
 from yada.domain.diagnostics import Diagnostic
 from yada.domain.document import ParseRecord, SectionRecord
-from yada.domain.provenance import MarkdownSpan
+from yada.domain.provenance import DocxSpan, MarkdownSpan
 
 DOC_ID = "sha256:" + "ab" * 32
 
@@ -138,3 +138,16 @@ def test_parse_record_rejects_unknown_kind(kind: str | None) -> None:
 
     with pytest.raises(ValidationError):
         PARSE_RECORD.validate_json(json.dumps(payload | {"kind": kind}))
+
+
+# --- DOCX provenance in canonical records ---------------------------------------------
+
+
+def test_section_record_and_parse_record_accept_docx_spans() -> None:
+    span = DocxSpan(part="word/document.xml", paragraph_index=17, paragraph_id="1A2B3C4D")
+    record = make(id="s1.1", parent_id="s1", order=1, level=9, depth=2, title="Deep heading", span=span)
+
+    restored = PARSE_RECORD.validate_json(PARSE_RECORD.dump_json(record))
+
+    assert restored == record
+    assert isinstance(restored.span, DocxSpan)

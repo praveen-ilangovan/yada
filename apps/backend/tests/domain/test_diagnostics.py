@@ -3,7 +3,7 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from yada.domain import Diagnostic, MarkdownSpan
+from yada.domain import Diagnostic, DocxSpan, MarkdownSpan
 
 DOC_ID = "sha256:" + "ef" * 32
 CODE = "markdown.front_matter.shadowed_headings"
@@ -70,4 +70,14 @@ def test_diagnostic_is_immutable_and_round_trips_through_json() -> None:
 
     with pytest.raises(ValidationError):
         diagnostic.message = "changed"  # type: ignore[misc]
+    assert Diagnostic.model_validate_json(diagnostic.model_dump_json()) == diagnostic
+
+
+def test_diagnostic_accepts_docx_spans() -> None:
+    diagnostic = make(
+        code="docx.heading.in_table",
+        span=DocxSpan(part="word/document.xml", paragraph_index=8),
+        related=(DocxSpan(part="word/document.xml", paragraph_index=9, paragraph_id="0000ABCD"),),
+    )
+
     assert Diagnostic.model_validate_json(diagnostic.model_dump_json()) == diagnostic
