@@ -69,10 +69,11 @@ class SourceDecodingError(ParseError):
 
 
 class BufferLimitError(ParseError):
-    """A single input block needs more buffered text than the configured limit.
+    """Input needs more buffering or decompression than a configured limit allows.
 
-    Sizes are in characters. ``start_line`` (1-based) is where the oversized
-    block begins, when known.
+    ``unit`` is ``"character"`` (decoded text, the default) or ``"byte"``
+    (decompressed bytes). ``start_line`` (1-based) is where an oversized text
+    block begins, and ``part`` names a package part, when known.
     """
 
     def __init__(
@@ -81,14 +82,54 @@ class BufferLimitError(ParseError):
         size: int | None = None,
         start_line: int | None = None,
         path: Path | None = None,
+        unit: str = "character",
+        part: str | None = None,
     ) -> None:
-        super().__init__(limit, size, start_line, path)
+        super().__init__(limit, size, start_line, path, unit, part)
         self.limit = limit
         self.size = size
         self.start_line = start_line
         self.path = path
+        self.unit = unit
+        self.part = part
 
     def __str__(self) -> str:
-        block = f"Block starting at line {self.start_line}" if self.start_line else "A block"
-        size = f" ({self.size:,} characters buffered)" if self.size is not None else ""
-        return f"{block}{_where(self.path)} exceeds the {self.limit:,}-character buffer limit{size}"
+        if self.part is not None:
+            subject = f"Part {self.part}"
+        elif self.start_line:
+            subject = f"Block starting at line {self.start_line}"
+        else:
+            subject = "A block"
+        limit, verb = ("buffer", "buffered") if self.unit == "character" else ("decompression", "decompressed")
+        size = f" ({self.size:,} {self.unit}s {verb})" if self.size is not None else ""
+        return f"{subject}{_where(self.path)} exceeds the {self.limit:,}-{self.unit} {limit} limit{size}"
+
+
+class SourceStructureError(ParseError):
+    """The source's container or markup structure is invalid, unsafe or unsupported.
+
+    Examples: a corrupt or unsafe ZIP package, missing or ambiguous required
+    parts, invalid relationships, malformed XML, or Strict OOXML. ``part`` names
+    the package part; ``line`` and ``column`` (both 1-based) locate an XML error.
+    """
+
+    def __init__(
+        self,
+        reason: str,
+        path: Path | None = None,
+        part: str | None = None,
+        line: int | None = None,
+        column: int | None = None,
+    ) -> None:
+        super().__init__(reason, path, part, line, column)
+        self.reason = reason
+        self.path = path
+        self.part = part
+        self.line = line
+        self.column = column
+
+    def __str__(self) -> str:
+        location = f"line {self.line}, column {self.column}" if self.line is not None else ""
+        where = " in ".join(x for x in (self.part, str(self.path) if self.path else None) if x)
+        context = ", ".join(x for x in (where and f"in {where}", location) if x)
+        return f"Invalid source structure: {self.reason}" + (f" ({context})" if context else "")
