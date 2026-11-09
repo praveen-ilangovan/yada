@@ -103,9 +103,16 @@ class PackageLimits:
 
 
 class XmlEvent(NamedTuple):
-    """One XML parse event. Names use Clark notation: ``{namespace}local``."""
+    """One XML parse event. Names use Clark notation: ``{namespace}local``.
 
-    kind: str  # "start", "end" or "text"
+    ``start_namespace`` (``name`` = prefix, ``""`` for the default namespace;
+    ``text`` = URI) arrives before the start of the element declaring it, and
+    ``end_namespace`` (``name`` = prefix) after that element ends. They let
+    consumers resolve prefixes that appear in attribute *values*, such as
+    ``mc:Choice/@Requires``.
+    """
+
+    kind: str  # "start", "end", "text", "start_namespace" or "end_namespace"
     name: str = ""
     attributes: Mapping[str, str] = MappingProxyType({})  # immutable: shared by all non-start events
     text: str = ""
@@ -385,6 +392,10 @@ class DocxPackageReader:
         )
         parser.EndElementHandler = lambda name: pending.append(XmlEvent("end", _clark(name)))
         parser.CharacterDataHandler = lambda data: pending.append(XmlEvent("text", text=data))
+        parser.StartNamespaceDeclHandler = lambda prefix, uri: pending.append(
+            XmlEvent("start_namespace", prefix or "", text=uri or "")
+        )
+        parser.EndNamespaceDeclHandler = lambda prefix: pending.append(XmlEvent("end_namespace", prefix or ""))
 
         for chunk in chunks:
             self._feed(parser, part, chunk, final=False)

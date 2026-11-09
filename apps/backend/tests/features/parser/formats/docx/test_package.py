@@ -221,6 +221,30 @@ def test_split_tokens_and_utf8_sequences_parse_identically(tmp_path: Path) -> No
     assert starts[4].attributes == {"{http://www.w3.org/XML/1998/namespace}space": "preserve"}
 
 
+def test_namespace_declarations_are_reported_in_scope(tmp_path: Path) -> None:
+    """Prefixes used in attribute values (e.g. mc:Choice/@Requires) need the declarations."""
+    document = f'<w:document xmlns:w="{W}" xmlns="urn:default"><w:body><x xmlns:e="urn:e"/></w:body></w:document>'
+    path = build(tmp_path, {"word/document.xml": document})
+
+    def namespace_events(chunk_bytes: int) -> list[tuple[str, str, str]]:
+        with DocxPackageReader(path, PackageLimits(chunk_bytes=chunk_bytes)) as package:
+            return [
+                (e.kind, e.name, e.text if e.kind == "start_namespace" else "")
+                if "namespace" in e.kind else (e.kind, e.name.rsplit("}", 1)[-1], "")
+                for e in package.iter_xml(package.document_part)
+                if e.kind != "text"
+            ]
+
+    expected = [
+        ("start_namespace", "w", W), ("start_namespace", "", "urn:default"), ("start", "document", ""),
+        ("start", "body", ""), ("start_namespace", "e", "urn:e"), ("start", "x", ""), ("end", "x", ""),
+        ("end_namespace", "e", ""), ("end", "body", ""), ("end", "document", ""),
+        ("end_namespace", "", ""), ("end_namespace", "w", ""),
+    ]
+    assert namespace_events(64 * 1024) == expected
+    assert namespace_events(1) == expected
+
+
 # --- ZIP safety -----------------------------------------------------------------------------------
 
 
