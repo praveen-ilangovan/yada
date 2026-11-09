@@ -39,7 +39,7 @@ YADA must parse documents in several formats (Markdown first, then PDF and DOCX)
 **Dependency direction**
 - The canonical models live in `yada.domain`. Format adapters (`yada.features.parser.formats.*`) depend on the domain, and the domain never depends on parser or adapter code.
 
-### Implementation status (as of 2026-11-09, updated after M1 / Step 2.4a)
+### Implementation status (as of 2026-11-09, updated after M1 / Step 2.4e.2)
 
 | Item | Status |
 |---|---|
@@ -52,12 +52,12 @@ YADA must parse documents in several formats (Markdown first, then PDF and DOCX)
 | Stream-level invariants (parents before children, `order` 0, 1, 2…, IDs never reused) | Implemented, enforced by `SectionBuilder` |
 | `Diagnostic` record (recoverable conditions; fatal failures are exceptions) | Implemented |
 | `ParseRecord` union of `SectionRecord \| Diagnostic`, discriminated by `kind` | Implemented |
-| Parser output stream of `ParseRecord`s (`MarkdownParser.parse`) | Implemented for Markdown |
+| Incremental parser output stream of `ParseRecord`s (`MarkdownParser.parse`, `DocxParser.parse`) | Implemented for Markdown and DOCX |
 | Shared parser protocol for multiple formats | Planned |
 | Markdown windowed heading extractor (raw headings and reference definitions, no canonical records) | Implemented |
 | `MarkdownParser`: canonical `SectionRecord` emission from Markdown sources | Implemented |
 | `Diagnostic` emission: Markdown front-matter ambiguity (`markdown.front_matter.shadowed_headings`) | Implemented |
-| DOCX adapter (`DocxSpan` provenance exists; no DOCX parsing yet) | Planned |
+| `DocxParser`: canonical `SectionRecord` and `Diagnostic` emission from DOCX sources (`DocxSpan` provenance) | Implemented |
 | PDF adapter | Planned |
 | Paragraph, table and image records; document-tree reconstruction | Planned |
 

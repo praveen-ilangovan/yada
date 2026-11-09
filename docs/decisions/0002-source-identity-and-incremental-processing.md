@@ -30,7 +30,7 @@ YADA's answers must be grounded in, and traceable to, the original source docume
 **Accepted limitation**
 - ~~The initial Markdown parser (`markdown-it-py`) may load the full source into memory before emitting records.~~ *Superseded for Markdown section extraction: see the [amendment below](#amendment-2026-11-09-windowed-markdown-parsing).*
 
-### Implementation status (as of 2026-11-09, updated after M1 / Step 2.3f)
+### Implementation status (as of 2026-11-09, updated after M1 / Step 2.4e.2)
 
 | Item | Status |
 |---|---|
@@ -39,7 +39,9 @@ YADA's answers must be grounded in, and traceable to, the original source docume
 | Windowed Markdown heading extraction and reference-definition collection (see amendment) | Implemented |
 | Complete Markdown section-discovery adapter (`MarkdownParser`), with incremental canonical record emission | Implemented (supersedes the amendment's "extractor only" status note) |
 | Source validation before any record is emitted, for Markdown: identity, strict UTF-8 with optional BOM, NUL rejection, buffer limits | Implemented |
-| Incremental record output for other formats | Planned |
+| DOCX section discovery (`DocxParser`) with incremental canonical record emission; identity, package, style and complete document validation before any record | Implemented |
+| DOCX two-pass decompression-budget check before emission (reader-lifetime budget, measured from Pass 1) | Implemented |
+| Incremental record output for other formats (PDF) | Planned |
 | Multi-document orchestration | Planned |
 | Other source types; ingestion-instance identity | Not planned yet |
 

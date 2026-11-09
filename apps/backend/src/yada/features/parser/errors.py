@@ -74,6 +74,11 @@ class BufferLimitError(ParseError):
     ``unit`` is ``"character"`` (decoded text, the default) or ``"byte"``
     (decompressed bytes). ``start_line`` (1-based) is where an oversized text
     block begins, and ``part`` names a package part, when known.
+
+    ``already_decompressed`` is set only for a *prediction*: ``size`` is then
+    the estimated total that completing the work would need (of which
+    ``already_decompressed`` bytes have been used), not bytes actually
+    decompressed. Otherwise ``size`` is what was actually buffered or decompressed.
     """
 
     def __init__(
@@ -84,14 +89,16 @@ class BufferLimitError(ParseError):
         path: Path | None = None,
         unit: str = "character",
         part: str | None = None,
+        already_decompressed: int | None = None,
     ) -> None:
-        super().__init__(limit, size, start_line, path, unit, part)
+        super().__init__(limit, size, start_line, path, unit, part, already_decompressed)
         self.limit = limit
         self.size = size
         self.start_line = start_line
         self.path = path
         self.unit = unit
         self.part = part
+        self.already_decompressed = already_decompressed
 
     def __str__(self) -> str:
         if self.part is not None:
@@ -100,6 +107,13 @@ class BufferLimitError(ParseError):
             subject = f"Block starting at line {self.start_line}"
         else:
             subject = "A block"
+        if self.already_decompressed is not None and self.size is not None:
+            return (
+                f"{subject}{_where(self.path)} would need an estimated {self.size:,} {self.unit}s in total, "
+                f"exceeding the {self.limit:,}-{self.unit} decompression limit "
+                f"({self.already_decompressed:,} already decompressed; "
+                f"{self.size - self.already_decompressed:,} more required to finish)"
+            )
         limit, verb = ("buffer", "buffered") if self.unit == "character" else ("decompression", "decompressed")
         size = f" ({self.size:,} {self.unit}s {verb})" if self.size is not None else ""
         return f"{subject}{_where(self.path)} exceeds the {self.limit:,}-{self.unit} {limit} limit{size}"
