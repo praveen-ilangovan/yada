@@ -1,6 +1,6 @@
 BACKEND := apps/backend
 
-.PHONY: install test check fuzz clean
+.PHONY: install test check fuzz eval-markdown clean
 
 ## Synchronise backend dependencies.
 install:
@@ -18,6 +18,10 @@ check:
 ## Run the extended differential fuzz suite (slow; see AGENT_GUIDELINES.md).
 fuzz:
 	uv --directory $(BACKEND) run pytest -m fuzz
+
+## Evaluate the Markdown parser on the real-world corpus against the committed baseline.
+eval-markdown:
+	uv --directory $(BACKEND) run python ../../eval/scripts/evaluate_markdown.py
 
 ## Remove Python and test caches from the backend (keeps .venv and uv.lock).
 clean:

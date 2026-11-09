@@ -2,7 +2,7 @@
 
 This file is the single source of truth for project-wide instructions to coding agents working on YADA (Yet Another Document Analyser). Agent-specific entry points (`AGENTS.md`, `CLAUDE.md`) only point here; add new guidance to this file, not to them.
 
-Current scope: documentation workflow and testing conventions. Coding conventions and architectural principles will be added as the project evolves.
+Current scope: documentation workflow, testing and evaluation conventions. Coding conventions and architectural principles will be added as the project evolves.
 
 ---
 
@@ -95,3 +95,9 @@ The human may also explicitly request journal entries or ADRs at any time.
 - Run `make check` (lockfile check plus the normal test suite) before completing any implementation task.
 - Run `make fuzz` (the extended differential suite, a few minutes) whenever Markdown windowing logic or its reference-definition handling changes, including performance optimisations that could affect parsing behaviour.
 - Scratchpad experiments are not regression coverage. Preserve every discovered parsing edge case as a repository test: a fixture, a regression test or a fuzz fragment.
+
+## 6. Evaluation
+
+- Run `make eval-markdown` when a change affects Markdown section extraction, heading interpretation, provenance or canonical section output.
+- Never regenerate or overwrite an evaluation baseline silently. Investigate every structural difference, and update the baseline (`--update-baseline`) only after the difference has been reviewed and accepted.
+- Keep corpus files byte-identical to their recorded upstream revisions, and preserve useful real-world regression cases in the repository, with full provenance in the manifest.
