@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 
+from yada.exceptions import YadaException
 from yada.providers.storage.local import LocalDocumentStorage
 from yada.settings import Settings
 from yada.storage import (
@@ -123,3 +124,8 @@ def test_provider_is_selected_from_settings(tmp_path: Path, monkeypatch: pytest.
     s3 = Settings(_env_file=None, storage_provider="s3", storage_url="s3://bucket")  # type: ignore[call-arg]
     with pytest.raises(StorageError, match="not implemented"):
         create_document_storage(s3)
+
+
+def test_storage_errors_are_yada_exceptions() -> None:
+    for error in (StorageError, InvalidSourceError, InvalidStorageKeyError, StorageKeyExistsError):
+        assert issubclass(error, YadaException)

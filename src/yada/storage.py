@@ -7,10 +7,11 @@ chooses the key; it is not necessarily a document ID.
 from pathlib import Path
 from typing import Protocol
 
+from yada.exceptions import YadaException
 from yada.settings import Settings, StorageProvider
 
 
-class StorageError(Exception):
+class StorageError(YadaException):
     """Storing a document failed. Raised in place of raw filesystem or service errors."""
 
 
