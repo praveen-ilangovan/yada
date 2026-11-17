@@ -21,6 +21,7 @@ def upgrade() -> None:
     op.create_table(
         "documents",
         sa.Column("id", sa.String(length=21), nullable=False),
+        sa.Column("storage_id", sa.String(length=21), nullable=False),
         sa.Column(
             "source_type",
             sa.Enum("file", name="source_type", native_enum=False, create_constraint=True, length=16),

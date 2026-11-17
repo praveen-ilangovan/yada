@@ -49,7 +49,10 @@ class Document(SQLModel, table=True):
     __tablename__ = "documents"
 
     id: YadaId = Field(default_factory=new_id, primary_key=True, sa_type=String(21))
-    """Opaque ID; also the storage ID of the document's stored original."""
+    """The document's ID."""
+
+    storage_id: YadaId = Field(sa_type=String(21))
+    """Storage ID of the document's stored source; an identity independent of ``id``."""
 
     source_type: SourceType = Field(sa_type=_choice(SourceType, "source_type"))
 
