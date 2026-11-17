@@ -23,6 +23,15 @@ def test_engine_creates_the_database_directory_and_enforces_foreign_keys(tmp_pat
     assert (tmp_path / "new" / "data" / "yada.db").is_file()
 
 
+def test_postgresql_engine_needs_no_local_setup(tmp_path: Path) -> None:
+    settings = Settings(_env_file=None, data_dir=tmp_path / "data", database_url="postgresql://yada@localhost/yada")
+
+    engine = create_db_engine(settings)  # loads the driver; connects only when used
+
+    assert engine.dialect.name == "postgresql"
+    assert not (tmp_path / "data").exists()
+
+
 def test_alembic_migrates_the_configured_database(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     for name in [n for n in os.environ if n.upper().startswith("YADA_")]:
         monkeypatch.delenv(name)

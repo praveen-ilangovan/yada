@@ -1,4 +1,4 @@
-"""Database access: the engine for the configured database.
+"""Database access: the engine for the configured database (SQLite by default, or PostgreSQL).
 
 Models are SQLModel classes; their tables are created and changed only by Alembic
 migrations (``src/yada/migrations``), never by ``SQLModel.metadata.create_all``.
@@ -15,19 +15,21 @@ from yada.settings import Settings
 
 
 def create_db_engine(settings: Settings) -> Engine:
-    """An engine for ``settings.database_url``, creating the database's directory if needed.
+    """An engine for ``settings.database_url``. Nothing is connected until the engine is used.
 
-    SQLite enforces foreign keys only when asked, so every connection turns them on.
+    For SQLite, the database's directory is created if needed, and every connection
+    turns on foreign keys, which SQLite otherwise ignores. PostgreSQL needs neither.
     """
-    database = make_url(settings.database_url).database
-    if database:  # validated by Settings: an absolute file path
-        Path(database).parent.mkdir(parents=True, exist_ok=True)
-    engine = create_engine(settings.database_url)
-    event.listen(engine, "connect", _enable_foreign_keys)
+    url = make_url(settings.database_url)
+    engine = create_engine(url)
+    if url.get_backend_name() == "sqlite":
+        if url.database:  # validated by Settings: an absolute file path
+            Path(url.database).parent.mkdir(parents=True, exist_ok=True)
+        event.listen(engine, "connect", _enable_sqlite_foreign_keys)
     return engine
 
 
-def _enable_foreign_keys(dbapi_connection: Any, _record: Any) -> None:
+def _enable_sqlite_foreign_keys(dbapi_connection: Any, _record: Any) -> None:
     cursor = dbapi_connection.cursor()
     cursor.execute("PRAGMA foreign_keys = ON")
     cursor.close()

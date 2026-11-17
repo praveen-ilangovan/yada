@@ -77,12 +77,16 @@ def test_storage_configuration_must_suit_the_provider(values: dict[str, str], me
         load(**values)
 
 
+def test_database_may_be_postgresql() -> None:
+    assert load(database_url="postgresql://yada@localhost/yada").database_url == "postgresql://yada@localhost/yada"
+
+
 @pytest.mark.parametrize(
     "database_url",
-    ["sqlite:///yada.db", "postgresql://localhost/yada"],
-    ids=["relative-path", "not-sqlite"],
+    ["sqlite:///yada.db", "not a url"],
+    ids=["relative-sqlite-path", "not-a-url"],
 )
-def test_database_must_be_an_absolute_sqlite_file(database_url: str) -> None:
+def test_invalid_database_url_is_a_settings_error(database_url: str) -> None:
     with pytest.raises(ValidationError, match="database_url"):
         load(database_url=database_url)
 

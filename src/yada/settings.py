@@ -70,8 +70,9 @@ class Settings(BaseSettings):
     """Local application data, such as the database. Independent of document storage."""
 
     database_url: str = ""  # replaced by the derived default before validation
-    """SQLAlchemy URL of YADA's database. Defaults to ``sqlite:///<data_dir>/yada.db``;
-    must be SQLite with an absolute file path."""
+    """SQLAlchemy URL of YADA's database, such as ``postgresql://user@host/yada``.
+    Defaults to the SQLite database ``sqlite:///<data_dir>/yada.db``; a SQLite
+    database must be an absolute file path."""
 
     storage_provider: StorageProvider = StorageProvider.LOCAL
 
@@ -95,9 +96,7 @@ class Settings(BaseSettings):
             url = make_url(value)
         except ArgumentError as error:
             raise ValueError(f"database_url {value!r} is not a valid database URL") from error
-        if url.get_backend_name() != "sqlite":
-            raise ValueError(f"database_url must be a sqlite:/// URL, got {url.drivername!r}")
-        if not url.database or not Path(url.database).is_absolute():
+        if url.get_backend_name() == "sqlite" and not (url.database and Path(url.database).is_absolute()):
             raise ValueError(
                 f"database_url must name an absolute file path (sqlite:////path/to/yada.db), got {value!r}"
             )
