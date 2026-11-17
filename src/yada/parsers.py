@@ -55,9 +55,13 @@ class DocumentParser(Protocol):
 
 def create_parser(file_type: FileType) -> DocumentParser:
     """The parser for ``file_type``."""
+    # Imported here, like storage providers: parsers depend on this module.
     if file_type is FileType.MD:
-        # Imported here, like storage providers: parsers depend on this module.
         from yada.providers.parsers.markdown import MarkdownParser
 
         return MarkdownParser()
+    if file_type is FileType.DOCX:
+        from yada.providers.parsers.docx import DocxParser
+
+        return DocxParser()
     raise ParserNotAvailableError(f"parsing {file_type.value!r} documents is not implemented yet")

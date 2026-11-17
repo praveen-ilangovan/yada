@@ -7,6 +7,7 @@ import pytest
 
 from yada.models import FileType
 from yada.parsers import ParsedBlock, ParseError, ParserNotAvailableError, create_parser
+from yada.providers.parsers.docx import DocxParser
 from yada.providers.parsers.markdown import MarkdownParser
 
 GUIDE = b"""---
@@ -113,6 +114,6 @@ def test_malformed_markdown_is_a_parse_error(source: bytes) -> None:
 
 def test_parser_is_selected_by_file_type() -> None:
     assert isinstance(create_parser(FileType.MD), MarkdownParser)
-    for file_type in (FileType.PDF, FileType.DOCX):
-        with pytest.raises(ParserNotAvailableError, match="not implemented"):
-            create_parser(file_type)
+    assert isinstance(create_parser(FileType.DOCX), DocxParser)
+    with pytest.raises(ParserNotAvailableError, match="not implemented"):
+        create_parser(FileType.PDF)

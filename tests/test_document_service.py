@@ -13,6 +13,7 @@ from sqlmodel import Session, select
 from yada.ids import BlockId, DocumentId
 from yada.models import Block, FileType, SourceType
 from yada.parsers import ParsedBlock
+from yada.providers.parsers.docx import DocxParser
 from yada.providers.parsers.markdown import MarkdownParser
 from yada.providers.storage.local import LocalDocumentStorage
 from yada.repositories.block_repository import BlockRepository
@@ -23,6 +24,7 @@ from yada.services.document_service import (
     InvalidSourceError,
     UnsupportedFileTypeError,
 )
+from yada.settings import PROJECT_ROOT
 
 
 @pytest.fixture
@@ -150,6 +152,20 @@ def test_parse_stores_the_extracted_block_tree(service: DocumentService, engine:
         "section",
         "furniture",
     ]
+
+
+def test_parse_stores_docx_blocks(service: DocumentService, engine: Engine, tmp_path: Path) -> None:
+    corpus_file = PROJECT_ROOT / "eval/corpus/docx/files/document-001.docx"  # sections, lists, tables, TOC, furniture
+    source = tmp_path / "guide.docx"
+    source.write_bytes(corpus_file.read_bytes())
+    document_id = service.ingest(str(source), SourceType.FILE)
+
+    stored = service.parse(document_id)
+
+    with corpus_file.open("rb") as file:
+        expected = parsed_tree(DocxParser().parse(file).blocks)
+    assert stored_tree(engine, document_id) == expected
+    assert {block.type.value for block in stored} == {"section", "body", "table", "contents", "furniture"}
 
 
 def test_parse_uses_the_stored_copy(service: DocumentService, engine: Engine, tmp_path: Path) -> None:

@@ -1,0 +1,343 @@
+"""Safe, read-only access to DOCX packages (OPC parts inside a ZIP archive).
+
+Adapted from the ``yada_research`` DOCX package reader. The package is untrusted
+input; this module only provides safe part access and XML integrity, and knows
+nothing about paragraphs or blocks.
+
+Guarantees:
+
+- Nothing is extracted to disk, and every ZIP member is read in bounded chunks,
+  counted against limits on the bytes *actually* decompressed, never against
+  sizes the archive declares.
+- The archive is rejected if it has too many entries, unsafe or duplicate entry
+  names (compared case-insensitively, as OPC part names are), encrypted entries,
+  or compression other than stored/deflate.
+- Parts are found through relationships (``_rels/.rels``, then the main part's
+  relationships). Targets are resolved relative to their source part and rejected
+  if they are external, escape the package root, or are ambiguous.
+- Every XML part is parsed with Expat and rejected if it is malformed or contains
+  a DOCTYPE, an entity declaration or an external entity reference.
+- The main part must have the DOCX (Transitional) main-document content type, so
+  macro-enabled documents, templates and Strict OOXML packages are rejected.
+
+Every failure is a ``ParseError`` naming the part (and, for XML, line and column).
+"""
+
+import posixpath
+import re
+import zipfile
+import zlib
+from collections.abc import Iterable, Iterator, Mapping
+from dataclasses import dataclass
+from types import MappingProxyType, TracebackType
+from typing import IO, NamedTuple, Self
+from urllib.parse import unquote, urlsplit
+from xml.parsers import expat
+
+from yada.parsers import ParseError
+
+_MiB = 1024 * 1024
+
+_RELATIONSHIPS_NS = "http://schemas.openxmlformats.org/package/2006/relationships"
+_RELATIONSHIP = f"{{{_RELATIONSHIPS_NS}}}Relationship"
+_REL_TYPES = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/"
+OFFICE_DOCUMENT = _REL_TYPES + "officeDocument"
+STYLES, FOOTNOTES, ENDNOTES, HEADER, FOOTER = (
+    _REL_TYPES + name for name in ("styles", "footnotes", "endnotes", "header", "footer")
+)
+COMMENTS_REL = _REL_TYPES + "comments"
+_STRICT_RELATIONSHIP_PREFIX = "http://purl.oclc.org/ooxml/officeDocument/relationships/"
+_CONTENT_TYPES = "[Content_Types].xml"
+_CONTENT_TYPES_NS = "http://schemas.openxmlformats.org/package/2006/content-types"
+_DOCX_MAIN = "application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"
+_ROOT_RELATIONSHIPS = "_rels/.rels"
+_SUPPORTED_COMPRESSION = {zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED}
+_DRIVE_LETTER = re.compile(r"^[A-Za-z]:")
+
+
+@dataclass(frozen=True, slots=True)
+class PackageLimits:
+    """Limits on untrusted packages. Byte limits count actually decompressed bytes.
+
+    Defaults are generous for real documents but stop hostile ones early: typical
+    packages have tens of parts; relationship, content-type and style parts are
+    kilobytes; ``document.xml`` for a very long book is tens of megabytes.
+    ``max_total_bytes`` is a budget for everything one reader decompresses.
+    """
+
+    max_entries: int = 10_000
+    max_small_part_bytes: int = 16 * _MiB
+    max_part_bytes: int = 256 * _MiB
+    max_total_bytes: int = 1024 * _MiB
+    chunk_bytes: int = 64 * 1024
+
+
+class XmlEvent(NamedTuple):
+    """One XML parse event; names use Clark notation (``{namespace}local``)."""
+
+    kind: str  # "start", "end" or "text"
+    name: str = ""
+    attributes: Mapping[str, str] = MappingProxyType({})
+    text: str = ""
+
+
+class _Relationship(NamedTuple):
+    id: str
+    type: str
+    target: str
+    external: bool
+
+
+class _UnsafeXml(Exception):
+    pass
+
+
+class DocxPackage:
+    """Validated access to the parts of one DOCX package. Use as a context manager.
+
+    Opening validates the archive, content types and relationships, and resolves
+    ``document_part``. Part names are the archive's own entry names.
+    """
+
+    def __init__(self, file: IO[bytes], limits: PackageLimits | None = None) -> None:
+        self.limits = limits or PackageLimits()
+        self._decompressed = 0
+        try:
+            self._zip = zipfile.ZipFile(file)
+        except (zipfile.BadZipFile, OSError, ValueError) as error:
+            raise ParseError(f"not a valid DOCX (ZIP) package: {error}") from error
+        try:
+            self._entries = self._index_entries()
+            content_types = self._content_types()
+            self.document_part = self._resolve_document_part()
+            self._check_main_content_type(content_types)
+            self._document_relationships = self._relationships_of(self.document_part)
+        except BaseException:
+            self._zip.close()
+            raise
+
+    def __enter__(self) -> Self:
+        return self
+
+    def __exit__(self, kind: type[BaseException] | None, error: BaseException | None, tb: TracebackType | None) -> None:
+        self._zip.close()
+
+    def related_parts(self, relationship_type: str) -> list[str]:
+        """Parts the main document part relates to with ``relationship_type``, in relationship order."""
+        directory = posixpath.dirname(self.document_part)
+        rels_part = _rels_part(self.document_part)
+        parts = []
+        for relationship in self._document_relationships:
+            if relationship.type == relationship_type:
+                target = self._resolve_target(relationship, directory, rels_part)
+                parts.append(self._require(target, f"{relationship_type.rsplit('/', 1)[-1]} part"))
+        return parts
+
+    def related_part(self, relationship_type: str) -> str | None:
+        """The single part related with ``relationship_type``, or ``None``; several is an error."""
+        parts = self.related_parts(relationship_type)
+        if len(parts) > 1:
+            raise ParseError(f"ambiguous DOCX package: several {relationship_type.rsplit('/', 1)[-1]} parts")
+        return parts[0] if parts else None
+
+    def iter_xml(self, part: str) -> Iterator[XmlEvent]:
+        """Stream a part as secure XML events, chunk by chunk."""
+        return self._parse(part, self._iter_part(part, self.limits.max_part_bytes))
+
+    # --- reading ---------------------------------------------------------------------
+
+    def _iter_part(self, part: str, limit: int) -> Iterator[bytes]:
+        name = self._require(part, "part")
+        read = 0
+        try:
+            with self._zip.open(name) as stream:
+                while chunk := stream.read(self.limits.chunk_bytes):
+                    read += len(chunk)
+                    self._decompressed += len(chunk)
+                    if read > limit:
+                        raise ParseError(f"DOCX part {name!r} exceeds {limit:,} decompressed bytes")
+                    if self._decompressed > self.limits.max_total_bytes:
+                        raise ParseError(
+                            f"DOCX package exceeds {self.limits.max_total_bytes:,} decompressed bytes (at {name!r})"
+                        )
+                    yield chunk
+        except (zipfile.BadZipFile, zlib.error, EOFError) as error:
+            raise ParseError(f"corrupt compressed data in DOCX part {name!r}: {error}") from error
+
+    def _read_small(self, part: str) -> bytes:
+        return b"".join(self._iter_part(part, self.limits.max_small_part_bytes))
+
+    # --- package structure -------------------------------------------------------------
+
+    def _index_entries(self) -> dict[str, zipfile.ZipInfo]:
+        infos = self._zip.infolist()
+        if len(infos) > self.limits.max_entries:
+            raise ParseError(f"DOCX package has {len(infos):,} entries; the limit is {self.limits.max_entries:,}")
+        entries: dict[str, zipfile.ZipInfo] = {}
+        for info in infos:
+            name = info.filename
+            segments = name.rstrip("/").split("/")
+            if (
+                not name
+                or name.startswith("/")
+                or "\\" in name
+                or "\x00" in name
+                or _DRIVE_LETTER.match(name)
+                or any(segment in ("", ".", "..") for segment in segments)
+            ):
+                raise ParseError(f"DOCX package has an unsafe entry name {name!r}")
+            if info.is_dir():
+                continue
+            if info.flag_bits & 0x1:
+                raise ParseError(f"DOCX entry {name!r} is encrypted")
+            if info.compress_type not in _SUPPORTED_COMPRESSION:
+                raise ParseError(f"DOCX entry {name!r} uses unsupported compression method {info.compress_type}")
+            key = name.lower()
+            if key in entries:
+                raise ParseError(f"DOCX package has a duplicate entry name {name!r}")
+            entries[key] = info
+        return entries
+
+    def _require(self, part: str, description: str) -> str:
+        info = self._entries.get(part.lower())
+        if info is None:
+            raise ParseError(f"DOCX {description} {part!r} is missing")
+        return info.filename
+
+    def _content_types(self) -> tuple[dict[str, str], dict[str, str]]:
+        """``(overrides by lower-case part name, defaults by lower-case extension)``."""
+        part = self._require(_CONTENT_TYPES, "content types part")
+        overrides: dict[str, str] = {}
+        defaults: dict[str, str] = {}
+        override, default = f"{{{_CONTENT_TYPES_NS}}}Override", f"{{{_CONTENT_TYPES_NS}}}Default"
+        for event in self._parse(part, [self._read_small(part)]):
+            if event.kind != "start" or event.name not in (override, default):
+                continue
+            is_override = event.name == override
+            key_attribute = "PartName" if is_override else "Extension"
+            key, content_type = event.attributes.get(key_attribute), event.attributes.get("ContentType")
+            if not key or not content_type:
+                raise ParseError(f"DOCX content type declaration is missing {key_attribute} or ContentType")
+            key = (unquote(key).lstrip("/") if is_override else key).lower()
+            table = overrides if is_override else defaults
+            if key in table:
+                raise ParseError(f"ambiguous DOCX content types: duplicate declaration for {key!r}")
+            table[key] = content_type
+        return overrides, defaults
+
+    def _check_main_content_type(self, content_types: tuple[dict[str, str], dict[str, str]]) -> None:
+        overrides, defaults = content_types
+        extension = posixpath.splitext(self.document_part)[1].lstrip(".").lower()
+        content_type = overrides.get(self.document_part.lower()) or defaults.get(extension)
+        if content_type is None or content_type.lower() != _DOCX_MAIN:
+            raise ParseError(
+                f"DOCX main part {self.document_part!r} has content type {content_type!r}; expected {_DOCX_MAIN!r} "
+                "(macro-enabled documents and templates are not supported)"
+            )
+
+    def _relationships(self, rels_part: str) -> list[_Relationship]:
+        relationships: list[_Relationship] = []
+        seen: set[str] = set()
+        for event in self._parse(rels_part, [self._read_small(rels_part)]):
+            if event.kind != "start" or event.name != _RELATIONSHIP:
+                continue
+            attributes = event.attributes
+            rel_id, rel_type, target = attributes.get("Id"), attributes.get("Type"), attributes.get("Target")
+            if not rel_id or not rel_type or target is None:
+                raise ParseError(f"DOCX relationship in {rels_part!r} is missing Id, Type or Target")
+            if rel_id in seen:
+                raise ParseError(f"DOCX relationship Id {rel_id!r} is duplicated in {rels_part!r}")
+            seen.add(rel_id)
+            relationships.append(_Relationship(rel_id, rel_type, target, attributes.get("TargetMode") == "External"))
+        return relationships
+
+    def _relationships_of(self, part: str) -> list[_Relationship]:
+        rels_part = _rels_part(part)
+        info = self._entries.get(rels_part.lower())
+        return self._relationships(info.filename) if info is not None else []
+
+    def _resolve_target(self, relationship: _Relationship, source_dir: str, rels_part: str) -> str:
+        """Package-relative part name for an internal relationship target."""
+        where = f"relationship {relationship.id!r} in {rels_part!r}"
+        if relationship.external:
+            raise ParseError(f"DOCX {where} must be internal, not external")
+        parsed = urlsplit(relationship.target)
+        path = unquote(parsed.path)
+        if (
+            parsed.scheme
+            or parsed.netloc
+            or parsed.query
+            or parsed.fragment
+            or not path
+            or "\\" in path
+            or "\x00" in path
+        ):
+            raise ParseError(f"DOCX {where} target {relationship.target!r} is not a package part")
+        normalised = posixpath.normpath(path[1:] if path.startswith("/") else posixpath.join(source_dir, path))
+        if normalised in (".", "..") or normalised.startswith(("../", "/")):
+            raise ParseError(f"DOCX {where} target {relationship.target!r} escapes the package root")
+        return normalised
+
+    def _resolve_document_part(self) -> str:
+        rels_part = self._require(_ROOT_RELATIONSHIPS, "package relationships part")
+        relationships = self._relationships(rels_part)
+        matches = [r for r in relationships if r.type == OFFICE_DOCUMENT]
+        if len(matches) > 1:
+            raise ParseError("ambiguous DOCX package: several officeDocument relationships")
+        if not matches:
+            if any(r.type.startswith(_STRICT_RELATIONSHIP_PREFIX) for r in relationships):
+                raise ParseError("Strict OOXML DOCX packages are not supported")
+            raise ParseError("DOCX package has no officeDocument relationship")
+        return self._require(self._resolve_target(matches[0], "", rels_part), "main document part")
+
+    # --- XML --------------------------------------------------------------------------
+
+    def _parse(self, part: str, chunks: Iterable[bytes]) -> Iterator[XmlEvent]:
+        pending: list[XmlEvent] = []
+        parser = expat.ParserCreate(namespace_separator="}")
+        parser.buffer_text = True
+        parser.SetParamEntityParsing(expat.XML_PARAM_ENTITY_PARSING_NEVER)
+
+        def reject(reason: str):  # type: ignore[no-untyped-def]  # Expat handler factory
+            def handler(*_: object) -> None:
+                raise _UnsafeXml(reason)
+
+            return handler
+
+        parser.StartDoctypeDeclHandler = reject("DOCTYPE declarations are not allowed")
+        parser.EntityDeclHandler = reject("entity declarations are not allowed")
+        parser.ExternalEntityRefHandler = reject("external entities are not allowed")
+        parser.StartElementHandler = lambda name, attributes: pending.append(
+            XmlEvent("start", _clark(name), {_clark(key): value for key, value in attributes.items()})
+        )
+        parser.EndElementHandler = lambda name: pending.append(XmlEvent("end", _clark(name)))
+        parser.CharacterDataHandler = lambda data: pending.append(XmlEvent("text", text=data))
+
+        for chunk in chunks:
+            self._feed(parser, part, chunk, final=False)
+            yield from pending
+            pending.clear()
+        self._feed(parser, part, b"", final=True)
+        yield from pending
+
+    @staticmethod
+    def _feed(parser: expat.XMLParserType, part: str, data: bytes, *, final: bool) -> None:
+        try:
+            parser.Parse(data, final)
+        except expat.ExpatError as error:
+            raise ParseError(
+                f"malformed XML in DOCX part {part!r} at line {error.lineno}, column {error.offset + 1}: "
+                f"{expat.ErrorString(error.code)}"
+            ) from error
+        except _UnsafeXml as error:
+            raise ParseError(f"unsafe XML in DOCX part {part!r} at line {parser.CurrentLineNumber}: {error}") from None
+
+
+def _rels_part(part: str) -> str:
+    directory, name = posixpath.split(part)
+    return posixpath.join(directory, "_rels", f"{name}.rels")
+
+
+def _clark(name: str) -> str:
+    """Expat's ``namespace}local`` to Clark notation ``{namespace}local``."""
+    return "{" + name if "}" in name else name

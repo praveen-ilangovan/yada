@@ -1,3 +1,5 @@
 # Corpus files are preserved byte-for-byte: never convert line endings, and do not
 # flag upstream trailing whitespace (e.g. Markdown hard breaks) in whitespace checks.
 markdown/files/** -text -whitespace
+# DOCX corpus files are binary packages, stored byte-for-byte.
+docx/files/** binary

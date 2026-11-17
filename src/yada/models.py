@@ -76,6 +76,8 @@ class BlockType(StrEnum):
     CODE = "code"
     FURNITURE = "furniture"
     """Material around the content rather than part of it: footnotes, headers, footers, page numbers."""
+    CONTENTS = "contents"
+    """A table of contents: navigation generated from the document's headings."""
 
 
 _ROOT = text("parent_id IS NULL")

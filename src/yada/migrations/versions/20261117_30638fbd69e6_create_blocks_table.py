@@ -33,6 +33,7 @@ def upgrade() -> None:
                 "chart",
                 "code",
                 "furniture",
+                "contents",
                 name="type",
                 native_enum=False,
                 create_constraint=True,
