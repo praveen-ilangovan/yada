@@ -8,7 +8,8 @@ working directory YADA is run from does not change its configuration.
 Names in ``.env`` that are not YADA settings are ignored, so the file can be
 shared with other tools; a misspelt ``YADA_`` name is ignored too.
 
-Validation never creates directories or contacts a storage service.
+Validation never creates directories or files, opens the database, or contacts
+a storage service.
 """
 
 from enum import StrEnum
@@ -17,6 +18,8 @@ from typing import Any, Self
 
 from pydantic import AnyHttpUrl, AnyUrl, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy.engine import URL, make_url
+from sqlalchemy.exc import ArgumentError
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 """The repository root (``src/yada/settings.py`` → root), for a source checkout."""
@@ -48,6 +51,10 @@ def _absolute_data_dir(value: str | Path) -> Path:
     return path.resolve()
 
 
+def _sqlite_url(path: Path) -> str:
+    return URL.create("sqlite", database=str(path)).render_as_string(hide_password=False)
+
+
 class Settings(BaseSettings):
     """YADA's settings."""
 
@@ -61,6 +68,10 @@ class Settings(BaseSettings):
 
     data_dir: Path = DEFAULT_DATA_DIR
     """Local application data, such as the database. Independent of document storage."""
+
+    database_url: str = ""  # replaced by the derived default before validation
+    """SQLAlchemy URL of YADA's database. Defaults to ``sqlite:///<data_dir>/yada.db``;
+    must be SQLite with an absolute file path."""
 
     storage_provider: StorageProvider = StorageProvider.LOCAL
 
@@ -77,6 +88,21 @@ class Settings(BaseSettings):
     def _resolve_data_dir(cls, value: Any) -> Any:
         return _absolute_data_dir(value) if isinstance(value, str | Path) else value
 
+    @field_validator("database_url")
+    @classmethod
+    def _check_database_url(cls, value: str) -> str:
+        try:
+            url = make_url(value)
+        except ArgumentError as error:
+            raise ValueError(f"database_url {value!r} is not a valid database URL") from error
+        if url.get_backend_name() != "sqlite":
+            raise ValueError(f"database_url must be a sqlite:/// URL, got {url.drivername!r}")
+        if not url.database or not Path(url.database).is_absolute():
+            raise ValueError(
+                f"database_url must name an absolute file path (sqlite:////path/to/yada.db), got {value!r}"
+            )
+        return value
+
     @field_validator("storage_url", mode="before")
     @classmethod
     def _require_scheme_separator(cls, value: Any) -> Any:
@@ -84,6 +110,17 @@ class Settings(BaseSettings):
         if isinstance(value, str) and "://" not in value:
             raise ValueError(f"storage_url must be a URL of the form <scheme>://..., got {value!r}")
         return value
+
+    @model_validator(mode="before")
+    @classmethod
+    def _default_database_url(cls, data: Any) -> Any:
+        if not isinstance(data, dict) or data.get("database_url"):
+            return data
+        try:
+            data_dir = _absolute_data_dir(data.get("data_dir", DEFAULT_DATA_DIR))
+        except (TypeError, ValueError):
+            return data  # field validation reports the invalid data_dir
+        return {**data, "database_url": _sqlite_url(data_dir / "yada.db")}
 
     @model_validator(mode="before")
     @classmethod

@@ -29,6 +29,7 @@ def test_defaults(home: Path) -> None:
     settings = load()
 
     assert settings.data_dir == home / ".local/share/yada"
+    assert settings.database_url == f"sqlite:///{home}/.local/share/yada/yada.db"
     assert settings.storage_provider is StorageProvider.LOCAL
     assert str(settings.storage_url) == (home / ".local/share/yada/documents").as_uri()
     assert settings.storage_endpoint is None
@@ -49,12 +50,13 @@ def test_env_file_is_loaded_and_environment_overrides_it(tmp_path: Path, monkeyp
     assert settings.storage_endpoint is not None and settings.storage_endpoint.port == 9000
 
 
-def test_default_storage_url_follows_data_dir(home: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_default_locations_follow_data_dir(home: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("YADA_DATA_DIR", "~/my data")
 
     settings = load()
 
     assert settings.data_dir == home / "my data"
+    assert settings.database_url == f"sqlite:///{home}/my data/yada.db"
     assert str(settings.storage_url) == (home / "my data" / "documents").as_uri()
 
 
@@ -73,6 +75,16 @@ def test_default_storage_url_follows_data_dir(home: Path, monkeypatch: pytest.Mo
 def test_storage_configuration_must_suit_the_provider(values: dict[str, str], message: str) -> None:
     with pytest.raises(ValidationError, match=message):
         load(**values)
+
+
+@pytest.mark.parametrize(
+    "database_url",
+    ["sqlite:///yada.db", "postgresql://localhost/yada"],
+    ids=["relative-path", "not-sqlite"],
+)
+def test_database_must_be_an_absolute_sqlite_file(database_url: str) -> None:
+    with pytest.raises(ValidationError, match="database_url"):
+        load(database_url=database_url)
 
 
 @pytest.mark.parametrize(
