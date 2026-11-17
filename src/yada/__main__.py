@@ -1,9 +1,6 @@
-"""YADA's entry point for ``python -m yada`` and the ``yada`` console script."""
+"""Entry point for ``python -m yada``: runs the same CLI as the ``yada`` console script."""
 
-
-def main() -> None:
-    print("Hello from YADA!")
-
+from yada.cli import main
 
 if __name__ == "__main__":
     main()
