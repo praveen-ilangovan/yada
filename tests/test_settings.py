@@ -1,9 +1,11 @@
 """The configuration mechanism: .env loading, environment precedence and the YADA_ prefix.
 
 The tests use throwaway subclasses with a temporary field and a temporary .env,
-so no application setting or real .env file is needed.
+so they depend on no real application setting or .env file. Storage settings are
+tested in test_storage_settings.py.
 """
 
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -29,8 +31,11 @@ def settings_class(env_file: Path) -> type[Settings]:
 
 
 @pytest.fixture(autouse=True)
-def no_yada_environment(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.delenv("YADA_PROBE", raising=False)
+def no_yada_environment(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    """Isolate every test from the caller's YADA_ variables and home directory."""
+    for name in [n for n in os.environ if n.upper().startswith("YADA_")]:
+        monkeypatch.delenv(name)
+    monkeypatch.setenv("HOME", str(tmp_path / "home"))
 
 
 def test_settings_can_be_instantiated() -> None:
@@ -88,7 +93,7 @@ def test_names_that_are_not_settings_are_ignored(tmp_path: Path) -> None:
     loaded = settings_class(env_file)()
 
     assert loaded.probe == "ok"
-    assert loaded.model_dump() == {"probe": "ok"}
+    assert not {"unknown", "other_tool_setting"} & set(loaded.model_dump())
 
 
 def test_settings_are_immutable(tmp_path: Path) -> None:
@@ -125,5 +130,5 @@ def test_env_file_is_ignored_by_git() -> None:
     assert result.returncode == 0
 
 
-def test_no_application_settings_are_defined_yet() -> None:
-    assert Settings.model_fields == {}
+def test_settings_fields_are_exactly_the_storage_configuration() -> None:
+    assert list(Settings.model_fields) == ["data_dir", "storage_provider", "storage_url", "storage_endpoint"]
