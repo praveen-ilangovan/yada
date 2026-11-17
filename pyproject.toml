@@ -3,6 +3,7 @@ name = "yada"
 version = "0.1.0"
 requires-python = ">=3.12.12"
 dependencies = [
+    "pydantic-settings>=2.16.3",
     "typer>=0.29.1",
 ]
 
@@ -12,3 +13,8 @@ yada = "yada.cli:main"
 [build-system]
 requires = ["uv_build>=0.12.17,<0.13.0"]
 build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
