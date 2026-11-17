@@ -1,6 +1,6 @@
 """Document storage on the local filesystem.
 
-Each object is a file named by its storage key, directly inside the storage
+Each object is a file named by its storage ID, directly inside the storage
 directory. A copy is written to a hidden temporary file in that directory and
 then published with a hard link, which the operating system creates atomically
 and refuses if the name already exists. So a stored object is either complete or
@@ -17,9 +17,9 @@ from typing import BinaryIO, Self
 from urllib.request import url2pathname
 
 from yada.settings import Settings
-from yada.storage import InvalidSourceError, InvalidStorageKeyError, StorageError, StorageKeyExistsError
+from yada.storage import InvalidStorageIdError, StorageError, StorageIdExistsError, StorageObjectNotFoundError
 
-_KEY_PATTERN = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,254}")
+_ID_PATTERN = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,254}")
 """A single file name: no separators, no "..", and no leading dot (reserved for temporary files)."""
 
 _TEMP_PREFIX = ".incoming-"
@@ -39,23 +39,14 @@ class LocalDocumentStorage:
             raise StorageError(f"local storage requires a file:/// storage_url, got {str(url)!r}")
         return cls(Path(url2pathname(url.path)))
 
-    def store(self, source: Path, key: str) -> str:
-        if not _KEY_PATTERN.fullmatch(key):
-            raise InvalidStorageKeyError(
-                f"storage key {key!r} must be 1-255 letters, digits, '.', '_' or '-', not starting with '.', '_' or '-'"
-            )
-        destination = self.root / key
-        with _open_source(source) as reader:
-            try:
-                self.root.mkdir(parents=True, exist_ok=True)
-            except OSError as error:
-                raise StorageError(f"cannot create storage directory {str(self.root)!r}: {_reason(error)}") from error
-            if destination.exists(follow_symlinks=False):  # fail fast before copying; the link below decides races
-                raise StorageKeyExistsError(f"an object is already stored under key {key!r}")
-            self._publish(reader, destination, key)
-        return key
-
-    def _publish(self, reader: BinaryIO, destination: Path, key: str) -> None:
+    def store(self, stream: BinaryIO, storage_id: str) -> None:
+        destination = self._path(storage_id)
+        try:
+            self.root.mkdir(parents=True, exist_ok=True)
+        except OSError as error:
+            raise StorageError(f"cannot create storage directory {str(self.root)!r}: {_reason(error)}") from error
+        if destination.exists(follow_symlinks=False):  # fail fast before copying; the link below decides races
+            raise StorageIdExistsError(f"an object is already stored under ID {storage_id!r}")
         try:
             descriptor, temp_name = tempfile.mkstemp(dir=self.root, prefix=_TEMP_PREFIX)
         except OSError as error:
@@ -63,28 +54,35 @@ class LocalDocumentStorage:
         temp = Path(temp_name)
         try:
             with os.fdopen(descriptor, "wb") as writer:
-                shutil.copyfileobj(reader, writer)
+                shutil.copyfileobj(stream, writer)
                 writer.flush()
                 os.fsync(writer.fileno())
             try:
                 os.link(temp, destination)
             except FileExistsError as error:
-                raise StorageKeyExistsError(f"an object is already stored under key {key!r}") from error
+                raise StorageIdExistsError(f"an object is already stored under ID {storage_id!r}") from error
         except OSError as error:
-            raise StorageError(f"could not store key {key!r}: {_reason(error)}") from error
+            raise StorageError(f"could not store ID {storage_id!r}: {_reason(error)}") from error
         finally:
             with suppress(OSError):
                 temp.unlink(missing_ok=True)
 
+    def get(self, storage_id: str) -> BinaryIO:
+        path = self._path(storage_id)
+        try:
+            return path.open("rb")
+        except FileNotFoundError as error:
+            raise StorageObjectNotFoundError(f"no object is stored under ID {storage_id!r}") from error
+        except OSError as error:
+            raise StorageError(f"could not read ID {storage_id!r}: {_reason(error)}") from error
 
-def _open_source(source: Path) -> BinaryIO:
-    # Checked before opening so that a FIFO or device is rejected rather than blocking.
-    if not source.is_file():
-        raise InvalidSourceError(f"source {str(source)!r} is not an existing regular file")
-    try:
-        return source.open("rb")
-    except OSError as error:
-        raise InvalidSourceError(f"source {str(source)!r} cannot be read: {_reason(error)}") from error
+    def _path(self, storage_id: str) -> Path:
+        if not _ID_PATTERN.fullmatch(storage_id):
+            raise InvalidStorageIdError(
+                f"storage ID {storage_id!r} must be 1-255 letters, digits, '.', '_' or '-', "
+                "not starting with '.', '_' or '-'"
+            )
+        return self.root / storage_id
 
 
 def _reason(error: OSError) -> str:

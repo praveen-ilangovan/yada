@@ -1,41 +1,45 @@
 """Document storage: the contract every storage provider fulfils, its errors, and provider selection.
 
-A storage key names a stored object within the configured provider. The caller
-chooses the key; it is not necessarily a document ID.
+A storage ID names a stored object within the configured provider. The caller
+chooses it; it is not necessarily a document ID. Callers depend only on
+``DocumentStorage`` and never on a particular provider.
 """
 
-from pathlib import Path
-from typing import Protocol
+from typing import BinaryIO, Protocol
 
 from yada.exceptions import YadaException
 from yada.settings import Settings, StorageProvider
 
 
 class StorageError(YadaException):
-    """Storing a document failed. Raised in place of raw filesystem or service errors."""
+    """A storage operation failed. Raised in place of raw filesystem or service errors."""
 
 
-class InvalidSourceError(StorageError):
-    """The file to store is missing, is not a regular file, or cannot be read."""
+class InvalidStorageIdError(StorageError):
+    """The storage ID is not acceptable to the provider."""
 
 
-class InvalidStorageKeyError(StorageError):
-    """The storage key is not acceptable to the provider."""
+class StorageIdExistsError(StorageError):
+    """An object is already stored under the ID. Stored objects are never overwritten."""
 
 
-class StorageKeyExistsError(StorageError):
-    """An object is already stored under the key. Stored objects are never overwritten."""
+class StorageObjectNotFoundError(StorageError):
+    """No object is stored under the ID."""
 
 
 class DocumentStorage(Protocol):
     """Somewhere original documents are kept."""
 
-    def store(self, source: Path, key: str) -> str:
-        """Store an exact copy of the file ``source`` under ``key`` and return ``key``.
+    def store(self, stream: BinaryIO, storage_id: str) -> None:
+        """Store the bytes read from ``stream`` (from its current position to the end) under ``storage_id``.
 
         The object becomes visible only once it is complete, and an existing
-        object is never replaced. Raises ``StorageError`` (or a subclass) on failure.
+        object is never replaced. The stream is not closed.
         """
+        ...
+
+    def get(self, storage_id: str) -> BinaryIO:
+        """A readable binary stream of the object stored under ``storage_id``. The caller closes it."""
         ...
 
 
