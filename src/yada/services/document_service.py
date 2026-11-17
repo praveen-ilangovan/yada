@@ -1,12 +1,13 @@
 """Document ingestion: stores a document's source and records the document."""
 
 from pathlib import Path, PurePath
-from typing import BinaryIO, assert_never
+from typing import Any, BinaryIO, assert_never
 
 from yada.database import create_db_engine
 from yada.exceptions import YadaException
 from yada.ids import YadaId, new_id
 from yada.models import Document, FileType, SourceType
+from yada.parsers import ParsedDocument, create_parser
 from yada.repositories.document_repository import DocumentRepository
 from yada.settings import Settings
 from yada.storage import DocumentStorage, create_document_storage
@@ -39,6 +40,16 @@ class DocumentService:
             self._storage.store(stream, storage_id)
         document = Document(storage_id=storage_id, source_type=source_type, location=location, file_type=file_type)
         return self._repository.create(document).id
+
+    def parse(self, document_id: YadaId) -> ParsedDocument[Any]:
+        """Parse the stored source of document ``document_id`` with the parser for its file type.
+
+        Raises ``DocumentNotFoundError``, ``ParserNotAvailableError`` or ``ParseError``.
+        """
+        document = self._repository.get(document_id)
+        parser = create_parser(document.file_type)
+        with self._storage.get(document.storage_id) as stream:
+            return parser.parse(stream)
 
 
 def create_document_service(settings: Settings) -> DocumentService:

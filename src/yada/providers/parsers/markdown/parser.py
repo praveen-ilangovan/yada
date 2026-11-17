@@ -1,0 +1,47 @@
+"""GitHub Flavored Markdown with optional YAML front matter.
+
+GFM is markdown-it's ``gfm-like`` preset (CommonMark, tables, strikethrough,
+autolinks, raw HTML) plus task lists and footnotes. Front matter is a leading
+``---``-fenced YAML mapping, loaded safely (plain data only, no Python objects).
+"""
+
+from typing import Any, BinaryIO
+
+import yaml
+from markdown_it import MarkdownIt
+from markdown_it.tree import SyntaxTreeNode
+from mdit_py_plugins.footnote import footnote_plugin
+from mdit_py_plugins.front_matter import front_matter_plugin
+from mdit_py_plugins.tasklists import tasklists_plugin
+
+from yada.parsers import ParsedDocument, ParseError
+
+
+class MarkdownParser:
+    """Parses UTF-8 GFM documents into a markdown-it syntax tree."""
+
+    def __init__(self) -> None:
+        self._markdown = MarkdownIt("gfm-like").use(front_matter_plugin).use(tasklists_plugin).use(footnote_plugin)
+
+    def parse(self, stream: BinaryIO) -> ParsedDocument[SyntaxTreeNode]:
+        try:
+            text = stream.read().decode("utf-8-sig")  # tolerate a byte-order mark
+        except UnicodeDecodeError as error:
+            raise ParseError(f"Markdown must be UTF-8: {error}") from error
+        tokens = self._markdown.parse(text)
+        metadata: dict[str, Any] = {}
+        if tokens and tokens[0].type == "front_matter":
+            metadata = _load_front_matter(tokens.pop(0).content)
+        return ParsedDocument(metadata=metadata, tree=SyntaxTreeNode(tokens))
+
+
+def _load_front_matter(source: str) -> dict[str, Any]:
+    try:
+        data = yaml.safe_load(source)
+    except yaml.YAMLError as error:
+        raise ParseError(f"invalid YAML front matter: {error}") from error
+    if data is None:
+        return {}
+    if not isinstance(data, dict):
+        raise ParseError(f"front matter must be a YAML mapping, got {type(data).__name__}")
+    return data

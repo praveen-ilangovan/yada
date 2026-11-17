@@ -67,3 +67,15 @@ def test_rejected_source_leaves_nothing_behind(
     assert not storage.root.exists()  # nothing stored
     with engine.connect() as connection:
         assert connection.execute(text("SELECT count(*) FROM documents")).scalar() == 0  # nothing recorded
+
+
+def test_parse_reads_the_stored_copy(service: DocumentService, tmp_path: Path) -> None:
+    source = tmp_path / "notes.md"
+    source.write_text("---\ntitle: Stored\n---\n# Notes\n", encoding="utf-8")
+    document_id = service.ingest(str(source), SourceType.FILE)
+    source.write_text("---\ntitle: Edited later\n---\n", encoding="utf-8")
+
+    parsed = service.parse(document_id)
+
+    assert parsed.metadata == {"title": "Stored"}
+    assert [node.type for node in parsed.tree.children] == ["heading"]
