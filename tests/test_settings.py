@@ -2,6 +2,7 @@
 
 import os
 from pathlib import Path
+from typing import Any
 
 import pytest
 from pydantic import ValidationError
@@ -19,9 +20,9 @@ def home(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
     return home
 
 
-def load(**values: object) -> Settings:
+def load(**values: Any) -> Settings:
     """Settings from keyword values and the environment, without any .env file."""
-    return Settings(_env_file=None, **values)  # type: ignore[call-arg]
+    return Settings(_env_file=None, **values)
 
 
 def test_defaults(home: Path) -> None:
@@ -36,14 +37,12 @@ def test_defaults(home: Path) -> None:
 def test_env_file_is_loaded_and_environment_overrides_it(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     env_file = tmp_path / ".env"
     env_file.write_text(
-        "YADA_STORAGE_PROVIDER=s3\n"
-        "YADA_STORAGE_URL=s3://from-dotenv\n"
-        "YADA_STORAGE_ENDPOINT=http://localhost:9000\n",
+        "YADA_STORAGE_PROVIDER=s3\nYADA_STORAGE_URL=s3://from-dotenv\nYADA_STORAGE_ENDPOINT=http://localhost:9000\n",
         encoding="utf-8",
     )
     monkeypatch.setenv("YADA_STORAGE_URL", "s3://from-environment")
 
-    settings = Settings(_env_file=env_file)  # type: ignore[call-arg]
+    settings = Settings(_env_file=env_file)
 
     assert settings.storage_provider is StorageProvider.S3  # only in .env
     assert str(settings.storage_url) == "s3://from-environment"  # environment wins

@@ -1,0 +1,10 @@
+# Install once per clone: uv run pre-commit install
+repos:
+  - repo: local
+    hooks:
+      - id: make-check
+        name: make check (ruff lint, ruff format, mypy)
+        entry: make check
+        language: system
+        pass_filenames: false
+        always_run: true

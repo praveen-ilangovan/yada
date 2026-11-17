@@ -111,14 +111,14 @@ def test_provider_is_selected_from_settings(tmp_path: Path, monkeypatch: pytest.
         monkeypatch.delenv(name)
     data_dir = tmp_path / "my data"
 
-    storage = create_document_storage(Settings(_env_file=None, data_dir=data_dir))  # type: ignore[call-arg]
+    storage = create_document_storage(Settings(_env_file=None, data_dir=data_dir))
     storage.store(io.BytesIO(b"%PDF-1.7 configured"), "doc.pdf")
 
     assert (data_dir / "documents" / "doc.pdf").read_bytes() == b"%PDF-1.7 configured"
     with storage.get("doc.pdf") as stored:
         assert stored.read() == b"%PDF-1.7 configured"
 
-    s3 = Settings(_env_file=None, storage_provider="s3", storage_url="s3://bucket")  # type: ignore[call-arg]
+    s3 = Settings(_env_file=None, storage_provider="s3", storage_url="s3://bucket")
     with pytest.raises(StorageError, match="not implemented"):
         create_document_storage(s3)
 
