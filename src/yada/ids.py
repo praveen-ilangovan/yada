@@ -12,6 +12,12 @@ from nanoid import generate
 YadaId = NewType("YadaId", str)
 """An opaque identifier for documents, stored objects and other entities."""
 
+DocumentId = YadaId
+"""A document's ID (an alias that names the role; any ``YadaId`` is accepted)."""
+
+BlockId = YadaId
+"""A block's ID (an alias that names the role; any ``YadaId`` is accepted)."""
+
 ID_ALPHABET = "0123456789abcdefghijklmnopqrstuvwxyz"
 ID_LENGTH = 21  # about 108 bits of randomness
 

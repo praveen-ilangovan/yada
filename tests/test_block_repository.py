@@ -1,0 +1,82 @@
+"""BlockRepository and the block structure the database guarantees."""
+
+from typing import Any
+
+import pytest
+from sqlalchemy import Engine
+from sqlalchemy.exc import IntegrityError
+
+from yada.ids import BlockId, DocumentId, new_id
+from yada.models import Block, BlockType, Document, FileType, SourceType
+from yada.repositories.block_repository import BlockNotFoundError, BlockRepository
+from yada.repositories.document_repository import DocumentRepository
+
+
+def add_document(engine: Engine) -> DocumentId:
+    document = Document(storage_id=new_id(), source_type=SourceType.FILE, location="/notes.md", file_type=FileType.MD)
+    return DocumentRepository(engine).create(document).id
+
+
+def block(document_id: DocumentId, position: int, parent_id: BlockId | None = None, **values: Any) -> Block:
+    fields: dict[str, Any] = {"type": BlockType.BODY, **values}
+    return Block(document_id=document_id, parent_id=parent_id, position=position, **fields)
+
+
+def test_block_tree_round_trips(engine: Engine) -> None:
+    repository = BlockRepository(engine)
+    document_id, other_document_id = add_document(engine), add_document(engine)
+    section = block(document_id, 0, type=BlockType.SECTION, source_location={"lines": [1, 4]})
+    first, second = block(document_id, 0, section.id), block(document_id, 1, section.id)
+    # Positions are per parent: these reuse position 0 without conflict.
+    elsewhere = [block(document_id, 1), block(other_document_id, 0)]
+
+    repository.create_all([section, first, second, *elsewhere])
+
+    stored = repository.get(section.id)
+    assert stored.model_dump() == section.model_dump()
+    assert stored.source_location == {"lines": [1, 4]}
+    assert repository.get(second.id).parent_id == section.id
+
+
+@pytest.mark.parametrize(
+    "case",
+    [
+        "unknown-document",
+        "unknown-parent",
+        "parent-in-another-document",
+        "duplicate-sibling-position",
+        "duplicate-top-level-position",
+        "negative-position",
+    ],
+)
+def test_database_rejects_invalid_structure(engine: Engine, case: str) -> None:
+    repository = BlockRepository(engine)
+    document_id, other_document_id = add_document(engine), add_document(engine)
+    section = block(document_id, 0, type=BlockType.SECTION)
+    repository.create_all([section, block(document_id, 0, section.id)])
+
+    invalid = {
+        "unknown-document": block(DocumentId("nonexistent"), 0),
+        "unknown-parent": block(document_id, 0, BlockId("nonexistent")),
+        "parent-in-another-document": block(
+            other_document_id, 1, section.id
+        ),  # free position: only the document differs
+        "duplicate-sibling-position": block(document_id, 0, section.id),
+        "duplicate-top-level-position": block(document_id, 0),
+        "negative-position": block(document_id, -1),
+    }[case]
+
+    with pytest.raises(IntegrityError):
+        repository.create_all([invalid])
+
+
+def test_failed_create_all_saves_nothing(engine: Engine) -> None:
+    repository = BlockRepository(engine)
+    document_id = add_document(engine)
+    valid = block(document_id, 0)
+
+    with pytest.raises(IntegrityError):
+        repository.create_all([valid, block(document_id, 1, BlockId("nonexistent"))])
+
+    with pytest.raises(BlockNotFoundError):
+        repository.get(valid.id)
