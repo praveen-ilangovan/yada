@@ -15,15 +15,16 @@ from mdit_py_plugins.front_matter import front_matter_plugin
 from mdit_py_plugins.tasklists import tasklists_plugin
 
 from yada.parsers import ParsedDocument, ParseError
+from yada.providers.parsers.markdown.blocks import extract_blocks
 
 
 class MarkdownParser:
-    """Parses UTF-8 GFM documents into a markdown-it syntax tree."""
+    """Parses UTF-8 GFM documents into blocks (see ``blocks`` for the mapping)."""
 
     def __init__(self) -> None:
         self._markdown = MarkdownIt("gfm-like").use(front_matter_plugin).use(tasklists_plugin).use(footnote_plugin)
 
-    def parse(self, stream: BinaryIO) -> ParsedDocument[SyntaxTreeNode]:
+    def parse(self, stream: BinaryIO) -> ParsedDocument:
         try:
             text = stream.read().decode("utf-8-sig")  # tolerate a byte-order mark
         except UnicodeDecodeError as error:
@@ -32,7 +33,7 @@ class MarkdownParser:
         metadata: dict[str, Any] = {}
         if tokens and tokens[0].type == "front_matter":
             metadata = _load_front_matter(tokens.pop(0).content)
-        return ParsedDocument(metadata=metadata, tree=SyntaxTreeNode(tokens))
+        return ParsedDocument(metadata=metadata, blocks=extract_blocks(SyntaxTreeNode(tokens), text))
 
 
 def _load_front_matter(source: str) -> dict[str, Any]:

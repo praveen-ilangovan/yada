@@ -3,10 +3,10 @@
 from collections.abc import Sequence
 
 from sqlalchemy import Engine
-from sqlmodel import Session
+from sqlmodel import Session, select
 
 from yada.exceptions import YadaException
-from yada.ids import BlockId
+from yada.ids import BlockId, DocumentId
 from yada.models import Block
 
 
@@ -41,6 +41,11 @@ class BlockRepository:
         if block is None:
             raise BlockNotFoundError(f"no block has ID {block_id!r}")
         return block
+
+    def exists_for_document(self, document_id: DocumentId) -> bool:
+        """Whether any block belongs to document ``document_id``."""
+        with self._session() as session:
+            return session.exec(select(Block.id).where(Block.document_id == document_id).limit(1)).first() is not None
 
     def _session(self) -> Session:
         # Keep attributes loaded after commit, so returned blocks work without a session.

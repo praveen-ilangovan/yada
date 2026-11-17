@@ -74,6 +74,8 @@ class BlockType(StrEnum):
     IMAGE = "image"
     CHART = "chart"
     CODE = "code"
+    FURNITURE = "furniture"
+    """Material around the content rather than part of it: footnotes, headers, footers, page numbers."""
 
 
 _ROOT = text("parent_id IS NULL")

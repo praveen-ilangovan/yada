@@ -1,13 +1,14 @@
-"""Document ingestion: stores a document's source and records the document."""
+"""Documents: ingesting a source, and parsing it into stored blocks."""
 
 from pathlib import Path, PurePath
-from typing import Any, BinaryIO, assert_never
+from typing import BinaryIO, assert_never
 
 from yada.database import create_db_engine
 from yada.exceptions import YadaException
-from yada.ids import YadaId, new_id
-from yada.models import Document, FileType, SourceType
-from yada.parsers import ParsedDocument, create_parser
+from yada.ids import BlockId, DocumentId, YadaId, new_id
+from yada.models import Block, Document, FileType, SourceType
+from yada.parsers import ParsedBlock, create_parser
+from yada.repositories.block_repository import BlockRepository
 from yada.repositories.document_repository import DocumentRepository
 from yada.settings import Settings
 from yada.storage import DocumentStorage, create_document_storage
@@ -21,11 +22,16 @@ class UnsupportedFileTypeError(YadaException):
     """The document is not one of the supported file types."""
 
 
-class DocumentService:
-    """Adds documents to YADA, using whichever repository and storage it is given."""
+class DocumentAlreadyParsedError(YadaException):
+    """The document's blocks have already been stored."""
 
-    def __init__(self, repository: DocumentRepository, storage: DocumentStorage) -> None:
+
+class DocumentService:
+    """Adds and parses documents, using whichever repositories and storage it is given."""
+
+    def __init__(self, repository: DocumentRepository, blocks: BlockRepository, storage: DocumentStorage) -> None:
         self._repository = repository
+        self._blocks = blocks
         self._storage = storage
 
     def ingest(self, location: str, source_type: SourceType) -> YadaId:
@@ -41,20 +47,42 @@ class DocumentService:
         document = Document(storage_id=storage_id, source_type=source_type, location=location, file_type=file_type)
         return self._repository.create(document).id
 
-    def parse(self, document_id: YadaId) -> ParsedDocument[Any]:
-        """Parse the stored source of document ``document_id`` with the parser for its file type.
+    def parse(self, document_id: DocumentId) -> list[Block]:
+        """Parse the stored source of document ``document_id`` and store its blocks. Returns the stored blocks.
 
-        Raises ``DocumentNotFoundError``, ``ParserNotAvailableError`` or ``ParseError``.
+        Blocks are stored all together or not at all, parents before children. Raises
+        ``DocumentNotFoundError``, ``DocumentAlreadyParsedError``, ``ParserNotAvailableError``
+        or ``ParseError``; nothing is stored in those cases.
         """
         document = self._repository.get(document_id)
+        if self._blocks.exists_for_document(document.id):
+            raise DocumentAlreadyParsedError(f"document {document.id!r} has already been parsed")
         parser = create_parser(document.file_type)
         with self._storage.get(document.storage_id) as stream:
-            return parser.parse(stream)
+            parsed = parser.parse(stream)
+        return self._blocks.create_all(_to_rows(parsed.blocks, document.id, parent_id=None))
 
 
 def create_document_service(settings: Settings) -> DocumentService:
     """A ``DocumentService`` using the database and storage provider configured in ``settings``."""
-    return DocumentService(DocumentRepository(create_db_engine(settings)), create_document_storage(settings))
+    engine = create_db_engine(settings)
+    return DocumentService(DocumentRepository(engine), BlockRepository(engine), create_document_storage(settings))
+
+
+def _to_rows(blocks: list[ParsedBlock], document_id: DocumentId, parent_id: BlockId | None) -> list[Block]:
+    """``Block`` rows for a parsed block tree, each parent before its children; positions are sibling indexes."""
+    rows: list[Block] = []
+    for position, parsed in enumerate(blocks):
+        row = Block(
+            document_id=document_id,
+            parent_id=parent_id,
+            type=parsed.type,
+            position=position,
+            source_location=parsed.source_location,
+        )
+        rows.append(row)
+        rows.extend(_to_rows(parsed.children, document_id, parent_id=row.id))
+    return rows
 
 
 def _file_type(location: str) -> FileType:

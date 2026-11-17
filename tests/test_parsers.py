@@ -1,40 +1,100 @@
-"""Parser selection and the Markdown parser's GFM and front matter support."""
+"""Parser selection and Markdown block extraction."""
 
 import io
+from typing import Any
 
 import pytest
 
 from yada.models import FileType
-from yada.parsers import ParseError, ParserNotAvailableError, create_parser
+from yada.parsers import ParsedBlock, ParseError, ParserNotAvailableError, create_parser
 from yada.providers.parsers.markdown import MarkdownParser
 
-GFM_WITH_FRONT_MATTER = b"""---
-title: ACL paper
-tags: [nlp, parsing]
+GUIDE = b"""---
+title: Guide
 ---
-# Results
+Intro paragraph.
 
-| model | score |
-|-------|-------|
-| ours  | 0.91  |
+# Install
 
-~~Draft~~ published at https://example.com with a note[^1].
+Run this:
 
-- [x] experiments
+```sh
+pip install yada
+```
 
-[^1]: A footnote.
+- one
+  - nested
+- two
+
+> quoted
+> text
+
+### Skipped level
+
+| a | b |
+|---|---|
+| 1 | 2 |
+
+## Charts
+
+```mermaid
+pie
+  "a": 1
+```
+
+[![logo](logo.png)](https://example.com)
+
+<!-- not content -->
+
+***
+
+# Usage
+
+Text with ![inline](i.png) image, a note[^2] and another[^1].
+
+[^1]: The first note written.
+
+[^2]: The second.
 """
 
 
-def test_markdown_parser_reads_front_matter_and_gfm() -> None:
-    parsed = MarkdownParser().parse(io.BytesIO(GFM_WITH_FRONT_MATTER))
+def outline(blocks: list[ParsedBlock]) -> list[tuple[Any, ...]]:
+    """Blocks as (type, start line, end line, children), for comparison."""
+    return [
+        (
+            block.type.value,
+            block.source_location["start_line"],
+            block.source_location["end_line"],
+            outline(block.children),
+        )
+        for block in blocks
+    ]
 
-    assert parsed.metadata == {"title": "ACL paper", "tags": ["nlp", "parsing"]}
-    nodes = list(parsed.tree.walk())
-    types = {node.type for node in nodes}
-    assert "front_matter" not in types
-    assert {"heading", "table", "s", "link", "footnote_ref"} <= types  # GFM table, strikethrough, autolink, footnote
-    assert any(node.type == "list_item" and node.attrs.get("class") == "task-list-item" for node in nodes)
+
+def test_markdown_is_extracted_into_ordered_nested_blocks() -> None:
+    parsed = MarkdownParser().parse(io.BytesIO(GUIDE))
+
+    assert parsed.metadata == {"title": "Guide"}
+    assert outline(parsed.blocks) == [
+        ("body", 4, 4, []),  # before the first heading: top level
+        (
+            "section",
+            6,
+            34,
+            [
+                ("body", 8, 8, []),
+                ("code", 10, 12, []),
+                ("body", 14, 16, []),  # the whole list, nested list included
+                ("body", 18, 19, []),  # the whole blockquote
+                ("section", 21, 25, [("table", 23, 25, [])]),  # h3 directly under h1
+                ("section", 27, 34, [("chart", 29, 32, []), ("image", 34, 34, [])]),  # comment and rule skipped
+            ],
+        ),
+        ("section", 40, 42, [("body", 42, 42, [])]),  # inline image stays in its paragraph
+        ("furniture", 44, 44, []),  # footnote definitions: after everything else, in written order
+        ("furniture", 46, 46, []),
+    ]
+    assert parsed.blocks[1].source_location["heading_end_line"] == 6
 
 
 def test_markdown_without_front_matter_has_empty_metadata() -> None:
