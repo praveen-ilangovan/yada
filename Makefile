@@ -1,4 +1,4 @@
-.PHONY: install check format test migrate downgrade
+.PHONY: install check format test eval reports migrate downgrade
 
 # Development setup: locked dependencies, the pre-commit hook and the database. Safe to re-run.
 install:
@@ -17,8 +17,19 @@ format:
 	uv run ruff format
 	uv run ruff check --fix
 
+# Unit tests: small, controlled fixtures only; nothing under eval/corpus/.
 test:
 	uv run pytest
+
+# Corpus evaluations (regression checks against eval/baselines/), independent of the unit tests.
+eval:
+	uv run python eval/evaluate_pdf_source.py
+
+# Regenerate the corpus inspection reports in eval/reports/ (not tracked).
+reports:
+	uv run python eval/inspect_markdown_blocks.py
+	uv run python eval/inspect_docx_blocks.py
+	uv run python eval/inspect_pdf_blocks.py
 
 # Database migrations, applied to the database in YADA's settings.
 migrate:

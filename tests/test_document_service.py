@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from docx_samples import docx
 from sqlalchemy import Engine, text
 from sqlmodel import Session, select
 
@@ -24,7 +25,6 @@ from yada.services.document_service import (
     InvalidSourceError,
     UnsupportedFileTypeError,
 )
-from yada.settings import PROJECT_ROOT
 
 
 @pytest.fixture
@@ -155,17 +155,17 @@ def test_parse_stores_the_extracted_block_tree(service: DocumentService, engine:
 
 
 def test_parse_stores_docx_blocks(service: DocumentService, engine: Engine, tmp_path: Path) -> None:
-    corpus_file = PROJECT_ROOT / "eval/corpus/docx/files/document-001.docx"  # sections, lists, tables, TOC, furniture
+    package = docx().getvalue()  # every DOCX block type: sections, list, image, chart, table, contents, furniture
     source = tmp_path / "guide.docx"
-    source.write_bytes(corpus_file.read_bytes())
+    source.write_bytes(package)
     document_id = service.ingest(str(source), SourceType.FILE)
 
     stored = service.parse(document_id)
 
-    with corpus_file.open("rb") as file:
-        expected = parsed_tree(DocxParser().parse(file).blocks)
-    assert stored_tree(engine, document_id) == expected
-    assert {block.type.value for block in stored} == {"section", "body", "table", "contents", "furniture"}
+    assert stored_tree(engine, document_id) == parsed_tree(DocxParser().parse(io.BytesIO(package)).blocks)
+    assert {block.type.value for block in stored} == {
+        "section", "body", "image", "chart", "table", "contents", "furniture"
+    }  # fmt: skip
 
 
 def test_parse_uses_the_stored_copy(service: DocumentService, engine: Engine, tmp_path: Path) -> None:
