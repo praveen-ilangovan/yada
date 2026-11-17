@@ -1,4 +1,10 @@
-.PHONY: check format test migrate downgrade
+.PHONY: install check format test migrate downgrade
+
+# Development setup: locked dependencies, the pre-commit hook and the database. Safe to re-run.
+install:
+	uv sync --locked
+	uv run pre-commit install
+	$(MAKE) migrate
 
 # Lint, formatting and type checks. Also run by the pre-commit hook.
 check:
