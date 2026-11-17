@@ -3,11 +3,13 @@
 from pathlib import Path, PurePath
 from typing import BinaryIO, assert_never
 
+from yada.database import create_db_engine
 from yada.exceptions import YadaException
 from yada.ids import YadaId, new_id
 from yada.models import Document, FileType, SourceType
 from yada.repositories.document_repository import DocumentRepository
-from yada.storage import DocumentStorage
+from yada.settings import Settings
+from yada.storage import DocumentStorage, create_document_storage
 
 
 class InvalidSourceError(YadaException):
@@ -37,6 +39,11 @@ class DocumentService:
             self._storage.store(stream, storage_id)
         document = Document(storage_id=storage_id, source_type=source_type, location=location, file_type=file_type)
         return self._repository.create(document).id
+
+
+def create_document_service(settings: Settings) -> DocumentService:
+    """A ``DocumentService`` using the database and storage provider configured in ``settings``."""
+    return DocumentService(DocumentRepository(create_db_engine(settings)), create_document_storage(settings))
 
 
 def _file_type(location: str) -> FileType:

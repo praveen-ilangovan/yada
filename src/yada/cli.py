@@ -1,14 +1,23 @@
 """YADA's command-line interface.
 
 The CLI only parses arguments and reports results; it contains no application
-logic. Exit codes: 0 success, 1 the command failed (or is not implemented yet),
-2 invalid usage.
+logic. Results go to stdout and errors to stderr. Exit codes: 0 success, 1 the
+command failed (or is not implemented yet), 2 invalid usage.
+
+Expected failures (``YadaException`` and invalid configuration) are reported as
+one-line messages; anything else is a bug and shows a traceback.
 """
 
 from pathlib import Path
 from typing import Annotated, NoReturn
 
 import typer
+from pydantic import ValidationError
+
+from yada.exceptions import YadaException
+from yada.models import SourceType
+from yada.services.document_service import create_document_service
+from yada.settings import Settings
 
 app = typer.Typer(
     help="YADA: analyse documents and collections.",
@@ -17,6 +26,18 @@ app = typer.Typer(
 )
 collection_app = typer.Typer(help="Manage collections of documents.", no_args_is_help=True)
 app.add_typer(collection_app, name="collection")
+
+
+def _fail(message: str) -> NoReturn:
+    typer.echo(f"Error: {message}", err=True)
+    raise typer.Exit(code=1)
+
+
+def _load_settings() -> Settings:
+    try:
+        return Settings()
+    except ValidationError as error:
+        _fail(f"invalid configuration: {error}")
 
 
 def _not_implemented() -> NoReturn:
@@ -29,7 +50,12 @@ def ingest(
     file_path: Annotated[Path, typer.Argument(help="Path of the document to ingest.", show_default=False)],
 ) -> None:
     """Ingest a document and print its document ID."""
-    _not_implemented()
+    settings = _load_settings()
+    try:
+        document_id = create_document_service(settings).ingest(str(file_path), SourceType.FILE)
+    except YadaException as error:
+        _fail(str(error))
+    typer.echo(document_id)
 
 
 @collection_app.command()
