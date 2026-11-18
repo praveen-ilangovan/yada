@@ -1,4 +1,4 @@
-.PHONY: install check format test eval eval-layout eval-reconciliation eval-sections eval-documents eval-traversal reports migrate downgrade
+.PHONY: install check format test eval eval-layout eval-reconciliation eval-sections eval-documents eval-traversal eval-content reports migrate downgrade
 
 # Development setup: locked dependencies, the pre-commit hook and the database. Safe to re-run.
 install:
@@ -50,6 +50,10 @@ eval-documents:
 # regions; ARGS=--model runs the layout model instead).
 eval-traversal:
 	uv run --extra layout python eval/evaluate_traversal.py $(ARGS)
+
+# Markdown content retrieval: exact source text for every retrievable block.
+eval-content:
+	uv run python eval/evaluate_content.py
 
 # Regenerate the corpus inspection reports in eval/reports/ (not tracked).
 reports:

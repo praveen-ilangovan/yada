@@ -1,4 +1,4 @@
-"""Documents: ingesting a source, and parsing it into stored blocks."""
+"""Documents: ingesting a source, parsing it into stored blocks, traversing them and retrieving their content."""
 
 from collections import defaultdict
 from collections.abc import Callable, Iterator
@@ -6,11 +6,12 @@ from functools import partial
 from pathlib import Path, PurePath
 from typing import BinaryIO, assert_never
 
+from yada.content import Content, ContentReader, create_content_reader
 from yada.database import create_db_engine
 from yada.exceptions import YadaException
 from yada.ids import BlockId, DocumentId, YadaId, new_id
-from yada.models import Block, Document, FileType, SourceType
-from yada.parsers import DocumentParser, ParsedBlock, create_parser
+from yada.models import Block, BlockType, Document, FileType, SourceType
+from yada.parsers import DocumentParser, ParsedBlock, create_parser, retrievable_block_types
 from yada.repositories.block_repository import BlockRepository
 from yada.repositories.document_repository import DocumentRepository
 from yada.settings import Settings
@@ -38,11 +39,13 @@ class DocumentService:
         blocks: BlockRepository,
         storage: DocumentStorage,
         parsers: Callable[[FileType], DocumentParser] = create_parser,
+        readers: Callable[[FileType], ContentReader] = create_content_reader,
     ) -> None:
         self._repository = repository
         self._blocks = blocks
         self._storage = storage
         self._parsers = parsers
+        self._readers = readers
 
     def ingest(self, location: str, source_type: SourceType) -> YadaId:
         """Store the document at ``location`` and record it. Returns the new document's ID.
@@ -100,6 +103,29 @@ class DocumentService:
         for siblings in children.values():
             siblings.sort(key=lambda block: block.position)
         return _preorder(children, start=[root])
+
+    def get_content(self, block_id: BlockId) -> Iterator[Content]:
+        """The content of block ``block_id``: a section's heading and then all its descendants'
+        content, in reading order (as ``walk_subtree``); any other block's content alone.
+
+        One ``Content`` per block. A block whose type the document's parser does not declare
+        ``retrievable`` keeps its place, with ``media_type`` and ``data`` ``None``.
+
+        The blocks are looked up and the stored source is read once, when this is called (not
+        at all if no block is retrievable); raises ``BlockNotFoundError``,
+        ``ContentUnavailableError`` or a ``StorageError``.
+        """
+        root = self._blocks.get(block_id)
+        blocks = list(self.walk_subtree(root.id)) if root.type is BlockType.SECTION else [root]
+        document = self._repository.get(root.document_id)
+        retrievable = retrievable_block_types(document.file_type)
+        wanted = [block for block in blocks if block.type in retrievable]
+        read: Iterator[Content] = iter(())
+        if wanted:
+            reader = self._readers(document.file_type)
+            with self._storage.get(document.storage_id) as stream:
+                read = reader.read(stream, wanted)
+        return (next(read) if block.type in retrievable else Content(block.id, None, None) for block in blocks)
 
     def get_block(self, block_id: BlockId) -> Block:
         """The block with ``block_id``. Raises ``BlockNotFoundError`` if there is none."""

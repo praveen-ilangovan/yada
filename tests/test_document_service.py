@@ -4,18 +4,20 @@ import io
 import os
 from collections import defaultdict
 from pathlib import Path
-from typing import Any
+from typing import Any, BinaryIO
 
 import pytest
 from docx_samples import docx
 from sqlalchemy import Engine, text
 from sqlmodel import Session, select
 
+from yada.content import Content, ContentUnavailableError
 from yada.ids import BlockId, DocumentId
 from yada.models import Block, BlockType, FileType, SourceType
 from yada.parsers import ParsedBlock, retrievable_block_types
 from yada.providers.parsers.docx import DocxParser
 from yada.providers.parsers.markdown import MarkdownParser
+from yada.providers.parsers.markdown.content import MarkdownContentReader
 from yada.providers.storage.local import LocalDocumentStorage
 from yada.repositories.block_repository import BlockNotFoundError, BlockRepository
 from yada.repositories.document_repository import DocumentNotFoundError, DocumentRepository
@@ -239,3 +241,80 @@ def test_walk_subtree_yields_a_block_and_its_descendants(service: DocumentServic
     assert list(service.walk_subtree(walked[-1].id)) == [walked[-1]]  # a leaf: just itself
     with pytest.raises(BlockNotFoundError):
         service.walk_subtree(BlockId("missing"))
+
+
+class CountingStorage(LocalDocumentStorage):
+    """Local storage that counts how often stored sources are read."""
+
+    reads = 0
+
+    def get(self, storage_id: str) -> BinaryIO:
+        self.reads += 1
+        return super().get(storage_id)
+
+
+GUIDE_CRLF = (
+    b"# Guide\r\n\r\nIntro\r\nover two lines.\r\n\r\n## Setup\r\n\r\n- one\r\n- two\r\n\r\n"
+    b"![diagram](diagram.png)\r\n\r\n| a |\r\n|---|\r\n| 1 |\r\n\r\n# Usage\r\n\r\n```sh\r\nrun\r\n```"
+)  # no final line ending
+
+
+def test_get_content_of_a_section_is_its_heading_then_its_descendants_exactly(
+    engine: Engine, repository: DocumentRepository, tmp_path: Path
+) -> None:
+    storage = CountingStorage(tmp_path / "documents")
+    service = DocumentService(repository, BlockRepository(engine), storage)
+    document_id = ingest_markdown(service, tmp_path, GUIDE_CRLF)
+    service.parse(document_id)
+    guide, *_, usage, code = list(service.walk(document_id))
+    storage.reads = 0
+
+    contents = list(service.get_content(guide.id))
+
+    assert storage.reads == 1  # the source is read once for the whole section
+    assert [c.block_id for c in contents] == [b.id for b in service.walk_subtree(guide.id)]  # positions kept
+    assert [(c.media_type, c.data) for c in contents] == [
+        ("text/markdown", "# Guide\r\n"),  # the heading only: its descendants follow
+        ("text/markdown", "Intro\r\nover two lines.\r\n"),
+        ("text/markdown", "## Setup\r\n"),
+        ("text/markdown", "- one\r\n- two\r\n"),
+        (None, None),  # an image is not retrievable, but keeps its place
+        ("text/markdown", "| a |\r\n|---|\r\n| 1 |\r\n"),
+    ]
+    assert list(service.get_content(code.id)) == [Content(code.id, "text/markdown", "```sh\r\nrun\r\n```")]
+    assert [c.data for c in service.get_content(usage.id)] == ["# Usage\r\n", "```sh\r\nrun\r\n```"]
+
+
+def test_get_content_fails_when_called_for_a_missing_block_or_a_location_off_the_source(
+    service: DocumentService, tmp_path: Path
+) -> None:
+    with pytest.raises(BlockNotFoundError):
+        service.get_content(BlockId("missing"))  # raised when called, not when first iterated
+
+    beyond = Block(
+        document_id=DocumentId("d"), type=BlockType.BODY, position=0, source_location={"start_line": 2, "end_line": 3}
+    )
+    with pytest.raises(ContentUnavailableError, match="does not fit"):
+        MarkdownContentReader().read(io.BytesIO(b"one\ntwo\n"), [beyond])
+
+
+def test_blocks_of_a_format_without_retrievable_types_yield_empty_content_without_reading(
+    engine: Engine, repository: DocumentRepository, tmp_path: Path
+) -> None:
+    def no_reader(file_type: FileType) -> Any:
+        raise AssertionError("no reader is needed")
+
+    storage = CountingStorage(tmp_path / "documents")
+    service = DocumentService(repository, BlockRepository(engine), storage, readers=no_reader)
+    source = tmp_path / "guide.docx"
+    source.write_bytes(docx().getvalue())
+    document_id = service.ingest(str(source), SourceType.FILE)
+    service.parse(document_id)
+    section = next(b for b in service.walk(document_id) if b.type is BlockType.SECTION)
+    storage.reads = 0
+
+    contents = list(service.get_content(section.id))
+
+    assert [c.block_id for c in contents] == [b.id for b in service.walk_subtree(section.id)]
+    assert {(c.media_type, c.data) for c in contents} == {(None, None)}
+    assert storage.reads == 0
