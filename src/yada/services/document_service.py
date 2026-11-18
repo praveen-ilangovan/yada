@@ -1,5 +1,7 @@
 """Documents: ingesting a source, and parsing it into stored blocks."""
 
+from collections.abc import Callable
+from functools import partial
 from pathlib import Path, PurePath
 from typing import BinaryIO, assert_never
 
@@ -7,7 +9,7 @@ from yada.database import create_db_engine
 from yada.exceptions import YadaException
 from yada.ids import BlockId, DocumentId, YadaId, new_id
 from yada.models import Block, Document, FileType, SourceType
-from yada.parsers import ParsedBlock, create_parser
+from yada.parsers import DocumentParser, ParsedBlock, create_parser
 from yada.repositories.block_repository import BlockRepository
 from yada.repositories.document_repository import DocumentRepository
 from yada.settings import Settings
@@ -29,10 +31,17 @@ class DocumentAlreadyParsedError(YadaException):
 class DocumentService:
     """Adds and parses documents, using whichever repositories and storage it is given."""
 
-    def __init__(self, repository: DocumentRepository, blocks: BlockRepository, storage: DocumentStorage) -> None:
+    def __init__(
+        self,
+        repository: DocumentRepository,
+        blocks: BlockRepository,
+        storage: DocumentStorage,
+        parsers: Callable[[FileType], DocumentParser] = create_parser,
+    ) -> None:
         self._repository = repository
         self._blocks = blocks
         self._storage = storage
+        self._parsers = parsers
 
     def ingest(self, location: str, source_type: SourceType) -> YadaId:
         """Store the document at ``location`` and record it. Returns the new document's ID.
@@ -51,13 +60,13 @@ class DocumentService:
         """Parse the stored source of document ``document_id`` and store its blocks. Returns the stored blocks.
 
         Blocks are stored all together or not at all, parents before children. Raises
-        ``DocumentNotFoundError``, ``DocumentAlreadyParsedError``, ``ParserNotAvailableError``
-        or ``ParseError``; nothing is stored in those cases.
+        ``DocumentNotFoundError``, ``DocumentAlreadyParsedError``, ``ParserNotAvailableError``,
+        ``LayoutUnavailableError`` (PDF) or ``ParseError``; nothing is stored in those cases.
         """
         document = self._repository.get(document_id)
         if self._blocks.exists_for_document(document.id):
             raise DocumentAlreadyParsedError(f"document {document.id!r} has already been parsed")
-        parser = create_parser(document.file_type)
+        parser = self._parsers(document.file_type)
         with self._storage.get(document.storage_id) as stream:
             parsed = parser.parse(stream)
         return self._blocks.create_all(_to_rows(parsed.blocks, document.id, parent_id=None))
@@ -66,7 +75,12 @@ class DocumentService:
 def create_document_service(settings: Settings) -> DocumentService:
     """A ``DocumentService`` using the database and storage provider configured in ``settings``."""
     engine = create_db_engine(settings)
-    return DocumentService(DocumentRepository(engine), BlockRepository(engine), create_document_storage(settings))
+    return DocumentService(
+        DocumentRepository(engine),
+        BlockRepository(engine),
+        create_document_storage(settings),
+        partial(create_parser, settings=settings),
+    )
 
 
 def _to_rows(blocks: list[ParsedBlock], document_id: DocumentId, parent_id: BlockId | None) -> list[Block]:

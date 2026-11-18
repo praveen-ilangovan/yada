@@ -9,6 +9,7 @@ from typing import Any, BinaryIO, Protocol
 
 from yada.exceptions import YadaException
 from yada.models import BlockType, FileType
+from yada.settings import Settings
 
 
 class ParseError(YadaException):
@@ -53,8 +54,12 @@ class DocumentParser(Protocol):
         ...
 
 
-def create_parser(file_type: FileType) -> DocumentParser:
-    """The parser for ``file_type``."""
+def create_parser(file_type: FileType, settings: Settings | None = None) -> DocumentParser:
+    """The parser for ``file_type``.
+
+    The PDF parser loads the layout model from ``settings`` (YADA's configured settings when
+    omitted) and raises ``LayoutUnavailableError`` if its runtime or weights are missing.
+    """
     # Imported here, like storage providers: parsers depend on this module.
     if file_type is FileType.MD:
         from yada.providers.parsers.markdown import MarkdownParser
@@ -64,4 +69,9 @@ def create_parser(file_type: FileType) -> DocumentParser:
         from yada.providers.parsers.docx import DocxParser
 
         return DocxParser()
+    if file_type is FileType.PDF:
+        from yada.providers.parsers.pdf import PdfParser
+        from yada.providers.parsers.pdf.layout import PPDocLayoutV3, model_directory
+
+        return PdfParser(PPDocLayoutV3(model_directory(settings or Settings())))
     raise ParserNotAvailableError(f"parsing {file_type.value!r} documents is not implemented yet")

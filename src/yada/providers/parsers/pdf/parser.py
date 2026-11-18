@@ -1,9 +1,8 @@
 """``PdfParser``: the whole PDF pipeline, from bytes to YADA's canonical blocks.
 
 Source extraction, layout detection, reconciliation, E+ section discovery and the canonical
-tree, each as validated; furniture is left out. Not yet chosen by ``create_parser``: block
-locations are provisional page ranges until their design is settled, and the layout model
-has to be given to the parser.
+tree, each as validated; furniture is left out. Block locations are provisional page ranges
+until their design is settled. ``create_parser`` gives it PP-DocLayoutV3.
 """
 
 from io import BytesIO

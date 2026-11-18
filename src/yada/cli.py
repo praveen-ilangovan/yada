@@ -49,12 +49,17 @@ def _not_implemented() -> NoReturn:
 def ingest(
     file_path: Annotated[Path, typer.Argument(help="Path of the document to ingest.", show_default=False)],
 ) -> None:
-    """Ingest a document and print its document ID."""
+    """Ingest a document, parse it into blocks, and print its document ID."""
     settings = _load_settings()
+    service = create_document_service(settings)
     try:
-        document_id = create_document_service(settings).ingest(str(file_path), SourceType.FILE)
+        document_id = service.ingest(str(file_path), SourceType.FILE)
     except YadaException as error:
         _fail(str(error))
+    try:
+        service.parse(document_id)
+    except YadaException as error:
+        _fail(f"document {document_id} was stored but not parsed: {error}")
     typer.echo(document_id)
 
 

@@ -1,6 +1,6 @@
 """PDF parsing: source extraction with PyMuPDF, layout, reconciliation, E+ sections, canonical blocks.
 
-``PdfParser`` runs the whole pipeline; ``create_parser`` does not choose it yet.
+``PdfParser`` runs the whole pipeline; ``create_parser`` chooses it for PDFs.
 """
 
 from yada.providers.parsers.pdf.document import PdfLimits

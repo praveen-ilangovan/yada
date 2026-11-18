@@ -1,14 +1,17 @@
 """Parser selection and Markdown block extraction."""
 
 import io
+from pathlib import Path
 from typing import Any
 
 import pytest
 
 from yada.models import FileType
-from yada.parsers import ParsedBlock, ParseError, ParserNotAvailableError, create_parser
+from yada.parsers import ParsedBlock, ParseError, create_parser
 from yada.providers.parsers.docx import DocxParser
 from yada.providers.parsers.markdown import MarkdownParser
+from yada.providers.parsers.pdf.layout import LayoutUnavailableError
+from yada.settings import Settings
 
 GUIDE = b"""---
 title: Guide
@@ -112,8 +115,8 @@ def test_malformed_markdown_is_a_parse_error(source: bytes) -> None:
         MarkdownParser().parse(io.BytesIO(source))
 
 
-def test_parser_is_selected_by_file_type() -> None:
+def test_parser_is_selected_by_file_type(tmp_path: Path) -> None:
     assert isinstance(create_parser(FileType.MD), MarkdownParser)
     assert isinstance(create_parser(FileType.DOCX), DocxParser)
-    with pytest.raises(ParserNotAvailableError, match="not implemented"):
-        create_parser(FileType.PDF)
+    with pytest.raises(LayoutUnavailableError, match="is not in"):  # PDF: the layout model is loaded first
+        create_parser(FileType.PDF, Settings(_env_file=None, data_dir=tmp_path))
