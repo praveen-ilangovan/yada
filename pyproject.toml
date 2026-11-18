@@ -10,7 +10,7 @@ dependencies = [
     "nanoid>=2.0.0",
     "pydantic-settings>=2.16.3",
     "pymupdf>=2.1",
-    "pyyaml>=6.0.3",
+    "pyyaml>=6.0.2",
     "sqlmodel>=0.0.50",
     "typer>=0.29.1",
 ]
@@ -21,6 +21,11 @@ yada = "yada.cli:main"
 [project.optional-dependencies]
 postgresql = [
     "psycopg[binary]>=3.3.9",
+]
+layout = [
+    "paddleocr==3.7.0",
+    "paddlepaddle==3.3.1",
+    "paddlex==3.7.2",
 ]
 
 [build-system]
@@ -63,5 +68,10 @@ plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
 # PyMuPDF's own type hints are incomplete: many of its functions are untyped.
-module = ["yada.providers.parsers.pdf.*", "test_pdf_source"]
+module = ["yada.providers.parsers.pdf.*", "test_pdf_source", "test_pdf_layout", "test_pdf_canonical"]
 disallow_untyped_calls = false
+
+[[tool.mypy.overrides]]
+# The optional layout runtime (the `layout` extra) has no type information and may be absent.
+module = ["paddleocr", "paddleocr.*", "paddlex", "paddlex.*"]
+ignore_missing_imports = true

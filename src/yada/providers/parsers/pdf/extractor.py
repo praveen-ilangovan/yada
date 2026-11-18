@@ -13,23 +13,19 @@ and ``extraction/bookmarks.py``), whose output it matches exactly on the evaluat
 
 No reordering, merging, de-hyphenation, OCR or text repair.
 
-The PDF is untrusted input. Its size and page count are limited before any page is read;
-every PyMuPDF failure becomes a ``ParseError``; MuPDF's warnings are captured as data rather
-than printed. PyMuPDF runs in-process, so extraction has no time limit, and its warning
-settings are process-wide: run one extraction at a time per process.
+The PDF is untrusted input, opened through ``document.open_pdf``: size and page limits,
+``ParseError`` for every PyMuPDF failure, and MuPDF's warnings captured as data. PyMuPDF
+runs in-process, so extraction has no time limit.
 """
 
 import hashlib
 import re
-from collections.abc import Iterator
-from contextlib import contextmanager
-from dataclasses import dataclass
 from typing import Any, BinaryIO
 
 import pymupdf
 
-from yada.parsers import ParseError
 from yada.providers.parsers.pdf.catalogue import build_catalogue
+from yada.providers.parsers.pdf.document import PdfLimits, open_pdf, read_pdf
 from yada.providers.parsers.pdf.models import (
     Box,
     PdfBlock,
@@ -41,22 +37,9 @@ from yada.providers.parsers.pdf.models import (
     PdfStyle,
 )
 
-_MiB = 1024 * 1024
 _NAME_BOLD = re.compile(r"bold|black|heavy|semibold|demibold", re.IGNORECASE)
 _NAME_ITALIC = re.compile(r"ital|oblique", re.IGNORECASE)
 _NAME_MONO = re.compile(r"mono|courier|consol", re.IGNORECASE)
-
-
-@dataclass(frozen=True, slots=True)
-class PdfLimits:
-    """Limits on untrusted PDFs, checked before any page is read.
-
-    Defaults are generous for real documents (the largest corpus PDF is 6 MB and 492 pages).
-    """
-
-    max_bytes: int = 512 * _MiB
-    max_pages: int = 20_000
-    chunk_bytes: int = _MiB
 
 
 class PdfSourceExtractor:
@@ -66,26 +49,12 @@ class PdfSourceExtractor:
         self._limits = limits or PdfLimits()
 
     def extract(self, stream: BinaryIO) -> PdfSource:
-        data = self._read(stream)
-        with _captured_warnings() as warnings:
-            try:
-                document = pymupdf.open(stream=data, filetype="pdf")
-            except (RuntimeError, ValueError) as error:  # PyMuPDF's FileDataError is a RuntimeError
-                raise ParseError(f"not a readable PDF: {error}") from error
-            with document:
-                if document.needs_pass:
-                    raise ParseError("the PDF is encrypted and needs a password")
-                if document.page_count > self._limits.max_pages:
-                    raise ParseError(
-                        f"the PDF has {document.page_count:,} pages; the limit is {self._limits.max_pages:,}"
-                    )
-                try:
-                    pages, blocks = _pages_and_blocks(document)
-                    outline = _outline(document)
-                except (RuntimeError, ValueError) as error:
-                    raise ParseError(f"the PDF could not be read: {error}") from error
-                metadata = {key: str(value) for key, value in (document.metadata or {}).items() if value}
-                repaired = bool(document.is_repaired)
+        data = read_pdf(stream, self._limits)
+        with open_pdf(data, self._limits) as (document, warnings):
+            pages, blocks = _pages_and_blocks(document)
+            outline = _outline(document)
+            metadata = {key: str(value) for key, value in (document.metadata or {}).items() if value}
+            repaired = bool(document.is_repaired)
         return PdfSource(
             sha256=hashlib.sha256(data).hexdigest(),
             pymupdf_version=pymupdf.VersionBind,
@@ -97,35 +66,6 @@ class PdfSourceExtractor:
             repaired=repaired,
             warnings=tuple(warnings),
         )
-
-    def _read(self, stream: BinaryIO) -> bytes:
-        """The whole PDF (PyMuPDF needs it in memory), read in chunks against ``max_bytes``."""
-        chunks: list[bytes] = []
-        size = 0
-        while chunk := stream.read(self._limits.chunk_bytes):
-            size += len(chunk)
-            if size > self._limits.max_bytes:
-                raise ParseError(f"the PDF exceeds {self._limits.max_bytes:,} bytes")
-            chunks.append(chunk)
-        return b"".join(chunks)
-
-
-@contextmanager
-def _captured_warnings() -> Iterator[list[str]]:
-    """Collect MuPDF's warnings and errors instead of printing them, restoring the previous settings."""
-    tools = pymupdf.TOOLS
-    show_errors, show_warnings = tools.mupdf_display_errors(), tools.mupdf_display_warnings()
-    tools.mupdf_display_errors(False)
-    tools.mupdf_display_warnings(False)
-    tools.reset_mupdf_warnings()
-    collected: list[str] = []
-    try:
-        yield collected
-    finally:
-        collected.extend(line for line in tools.mupdf_warnings().splitlines() if line)
-        tools.reset_mupdf_warnings()
-        tools.mupdf_display_errors(show_errors)
-        tools.mupdf_display_warnings(show_warnings)
 
 
 def _pages_and_blocks(document: pymupdf.Document) -> tuple[tuple[PdfPage, ...], tuple[PdfBlock, ...]]:

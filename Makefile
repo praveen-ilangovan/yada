@@ -1,4 +1,4 @@
-.PHONY: install check format test eval reports migrate downgrade
+.PHONY: install check format test eval eval-layout eval-reconciliation eval-sections eval-documents reports migrate downgrade
 
 # Development setup: locked dependencies, the pre-commit hook and the database. Safe to re-run.
 install:
@@ -24,6 +24,27 @@ test:
 # Corpus evaluations (regression checks against eval/baselines/), independent of the unit tests.
 eval:
 	uv run python eval/evaluate_pdf_source.py
+
+# Layout detection over the PDF corpus (PP-DocLayoutV3): needs the `layout` extra and the model weights,
+# and takes about 20 minutes on CPU. Also writes eval/reports/pdf-layout-inspection.md.
+eval-layout:
+	uv run --extra layout python eval/evaluate_pdf_layout.py
+
+# Reconciliation of source text with layout regions (tagging and composites) over the PDF corpus, compared
+# with the approved research output: runs the layout model, so also about 20 minutes. Add
+# ARGS=--research-regions for a quick check of the rules on the research's stored predictions.
+eval-reconciliation:
+	uv run --extra layout python eval/evaluate_pdf_reconciliation.py $(ARGS)
+
+# E+ section discovery and hierarchy over the PDF corpus, compared with the approved research output where it
+# exists (ACL, NIST, Privacy Act, Acts). Runs the layout model too; ARGS=--research-regions for a quick check.
+eval-sections:
+	uv run --extra layout python eval/evaluate_pdf_sections.py $(ARGS)
+
+# The canonical document trees (sections and content blocks, furniture left out) over the PDF corpus: checks
+# the tree's guarantees and that reconciliation and E+ are unchanged. Runs the layout model; ARGS=--research-regions.
+eval-documents:
+	uv run --extra layout python eval/evaluate_pdf_documents.py $(ARGS)
 
 # Regenerate the corpus inspection reports in eval/reports/ (not tracked).
 reports:
