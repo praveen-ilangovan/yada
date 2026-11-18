@@ -13,7 +13,7 @@ from sqlmodel import Session, select
 
 from yada.ids import BlockId, DocumentId
 from yada.models import Block, BlockType, FileType, SourceType
-from yada.parsers import ParsedBlock
+from yada.parsers import ParsedBlock, retrievable_block_types
 from yada.providers.parsers.docx import DocxParser
 from yada.providers.parsers.markdown import MarkdownParser
 from yada.providers.storage.local import LocalDocumentStorage
@@ -200,7 +200,8 @@ def preorder(blocks: list[ParsedBlock], depth: int = 0) -> list[tuple[Any, ...]]
 
 
 def test_walk_yields_the_stored_blocks_in_reading_order(service: DocumentService, tmp_path: Path) -> None:
-    document_id = ingest_markdown(service, tmp_path, NOTES)
+    source = NOTES + b"\n![diagram](diagram.png)\n"  # an image: stored and walked, though not retrievable
+    document_id = ingest_markdown(service, tmp_path, source)
     service.parse(document_id)
 
     walked = list(service.walk(document_id))
@@ -209,8 +210,10 @@ def test_walk_yields_the_stored_blocks_in_reading_order(service: DocumentService
     for block in walked:  # every parent is walked before its children
         depths[block.id] = depths[block.parent_id] + 1
     assert [(depths[b.id], b.type, b.source_location) for b in walked] == preorder(
-        MarkdownParser().parse(io.BytesIO(NOTES)).blocks
+        MarkdownParser().parse(io.BytesIO(source)).blocks
     )  # nested sections included, footnotes last
+    # Blocks are stored and walked whether or not their content is retrievable.
+    assert BlockType.IMAGE in {b.type for b in walked} - retrievable_block_types(FileType.MD)
 
 
 def test_walk_and_get_block_report_missing_ids(service: DocumentService, tmp_path: Path) -> None:

@@ -5,7 +5,7 @@ autolinks, raw HTML) plus task lists and footnotes. Front matter is a leading
 ``---``-fenced YAML mapping, loaded safely (plain data only, no Python objects).
 """
 
-from typing import Any, BinaryIO
+from typing import Any, BinaryIO, ClassVar
 
 import yaml
 from markdown_it import MarkdownIt
@@ -14,12 +14,19 @@ from mdit_py_plugins.footnote import footnote_plugin
 from mdit_py_plugins.front_matter import front_matter_plugin
 from mdit_py_plugins.tasklists import tasklists_plugin
 
+from yada.models import BlockType
 from yada.parsers import ParsedDocument, ParseError
 from yada.providers.parsers.markdown.blocks import extract_blocks
 
 
 class MarkdownParser:
     """Parses UTF-8 GFM documents into blocks (see ``blocks`` for the mapping)."""
+
+    retrievable: ClassVar[frozenset[BlockType]] = frozenset(
+        {BlockType.SECTION, BlockType.BODY, BlockType.TABLE, BlockType.CODE, BlockType.CHART, BlockType.FURNITURE}
+    )
+    """Each is exactly its source lines (a section: its heading's). Not ``image``: the file holds
+    only the image's reference, not the image."""
 
     def __init__(self) -> None:
         self._markdown = MarkdownIt("gfm-like").use(front_matter_plugin).use(tasklists_plugin).use(footnote_plugin)

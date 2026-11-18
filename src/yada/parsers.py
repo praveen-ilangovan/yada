@@ -2,10 +2,14 @@
 
 A parser reads a stored document's bytes and returns its metadata and its
 blocks: an in-memory tree of YADA's canonical block types, not yet saved.
+
+Each parser also declares which block types are ``retrievable``: those whose original
+content can be rebuilt from the ``source_location`` it writes. Every block it finds is
+stored and traversable whether or not its type is retrievable.
 """
 
 from dataclasses import dataclass, field
-from typing import Any, BinaryIO, Protocol
+from typing import Any, BinaryIO, ClassVar, Protocol
 
 from yada.exceptions import YadaException
 from yada.models import BlockType, FileType
@@ -49,6 +53,10 @@ class ParsedDocument:
 class DocumentParser(Protocol):
     """Parses documents of one file type."""
 
+    retrievable: ClassVar[frozenset[BlockType]]
+    """Block types whose original content can be rebuilt from the ``source_location`` this
+    parser writes. Every other block type is not retrievable."""
+
     def parse(self, stream: BinaryIO) -> ParsedDocument:
         """Parse the document read from ``stream``. Raises ``ParseError`` if it is malformed."""
         ...
@@ -60,18 +68,34 @@ def create_parser(file_type: FileType, settings: Settings | None = None) -> Docu
     The PDF parser loads the layout model from ``settings`` (YADA's configured settings when
     omitted) and raises ``LayoutUnavailableError`` if its runtime or weights are missing.
     """
-    # Imported here, like storage providers: parsers depend on this module.
-    if file_type is FileType.MD:
-        from yada.providers.parsers.markdown import MarkdownParser
-
-        return MarkdownParser()
-    if file_type is FileType.DOCX:
-        from yada.providers.parsers.docx import DocxParser
-
-        return DocxParser()
     if file_type is FileType.PDF:
         from yada.providers.parsers.pdf import PdfParser
         from yada.providers.parsers.pdf.layout import PPDocLayoutV3, model_directory
 
         return PdfParser(PPDocLayoutV3(model_directory(settings or Settings())))
+    return _parser_class(file_type)()
+
+
+def retrievable_block_types(file_type: FileType) -> frozenset[BlockType]:
+    """The block types whose content can be retrieved for ``file_type`` documents.
+
+    Read from the parser's class: no parser is built, so no PDF layout model is needed.
+    """
+    return _parser_class(file_type).retrievable
+
+
+def _parser_class(file_type: FileType) -> type[DocumentParser]:
+    # Imported here, like storage providers: parsers depend on this module.
+    if file_type is FileType.MD:
+        from yada.providers.parsers.markdown import MarkdownParser
+
+        return MarkdownParser
+    if file_type is FileType.DOCX:
+        from yada.providers.parsers.docx import DocxParser
+
+        return DocxParser
+    if file_type is FileType.PDF:
+        from yada.providers.parsers.pdf import PdfParser
+
+        return PdfParser
     raise ParserNotAvailableError(f"parsing {file_type.value!r} documents is not implemented yet")

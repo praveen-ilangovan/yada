@@ -3,8 +3,9 @@
 import re
 import shutil
 import tempfile
-from typing import IO, BinaryIO
+from typing import IO, BinaryIO, ClassVar
 
+from yada.models import BlockType
 from yada.parsers import ParsedBlock, ParsedDocument
 from yada.providers.parsers.docx.blocks import extract_document_blocks, extract_note_blocks, extract_part_block
 from yada.providers.parsers.docx.package import (
@@ -23,6 +24,9 @@ _SPOOL_IN_MEMORY_BYTES = 16 * 1024 * 1024
 
 class DocxParser:
     """Parses DOCX (Office Open XML, Transitional) documents into blocks (see ``blocks`` for the mapping)."""
+
+    retrievable: ClassVar[frozenset[BlockType]] = frozenset()
+    """None yet: nothing reads a paragraph range's text back."""
 
     def __init__(self, limits: PackageLimits | None = None) -> None:
         self._limits = limits or PackageLimits()

@@ -6,8 +6,9 @@ until their design is settled. ``create_parser`` gives it PP-DocLayoutV3.
 """
 
 from io import BytesIO
-from typing import BinaryIO
+from typing import BinaryIO, ClassVar
 
+from yada.models import BlockType
 from yada.parsers import ParsedDocument
 from yada.providers.parsers.pdf.canonical import build_document_tree, to_parsed_blocks
 from yada.providers.parsers.pdf.document import PdfLimits, read_pdf
@@ -19,6 +20,9 @@ from yada.providers.parsers.pdf.sections import discover_sections
 
 class PdfParser:
     """Parses PDFs with ``layout_model`` (PP-DocLayoutV3 in production)."""
+
+    retrievable: ClassVar[frozenset[BlockType]] = frozenset()
+    """None yet: source locations are page ranges, which do not identify a block's text."""
 
     def __init__(self, layout_model: LayoutModel, limits: PdfLimits | None = None) -> None:
         self._limits = limits or PdfLimits()

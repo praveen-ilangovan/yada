@@ -6,10 +6,11 @@ from typing import Any
 
 import pytest
 
-from yada.models import FileType
-from yada.parsers import ParsedBlock, ParseError, create_parser
+from yada.models import BlockType, FileType
+from yada.parsers import ParsedBlock, ParseError, create_parser, retrievable_block_types
 from yada.providers.parsers.docx import DocxParser
 from yada.providers.parsers.markdown import MarkdownParser
+from yada.providers.parsers.pdf import PdfParser
 from yada.providers.parsers.pdf.layout import LayoutUnavailableError
 from yada.settings import Settings
 
@@ -120,3 +121,27 @@ def test_parser_is_selected_by_file_type(tmp_path: Path) -> None:
     assert isinstance(create_parser(FileType.DOCX), DocxParser)
     with pytest.raises(LayoutUnavailableError, match="is not in"):  # PDF: the layout model is loaded first
         create_parser(FileType.PDF, Settings(_env_file=None, data_dir=tmp_path))
+
+
+@pytest.mark.parametrize(
+    ("file_type", "parser", "expected"),
+    [
+        (
+            FileType.MD,
+            MarkdownParser,
+            {BlockType.SECTION, BlockType.BODY, BlockType.TABLE, BlockType.CODE, BlockType.CHART, BlockType.FURNITURE},
+        ),
+        (FileType.DOCX, DocxParser, set()),
+        (FileType.PDF, PdfParser, set()),
+    ],
+    ids=["markdown", "docx", "pdf"],
+)
+def test_each_parser_declares_its_retrievable_block_types(
+    file_type: FileType, parser: type, expected: set[BlockType], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def no_instances(*args: Any, **kwargs: Any) -> None:
+        raise AssertionError("the lookup must not build a parser")
+
+    monkeypatch.setattr(parser, "__init__", no_instances)  # e.g. a PDF parser needs the layout model
+
+    assert retrievable_block_types(file_type) == expected
