@@ -12,13 +12,13 @@ from sqlalchemy import Engine, text
 from sqlmodel import Session, select
 
 from yada.ids import BlockId, DocumentId
-from yada.models import Block, FileType, SourceType
+from yada.models import Block, BlockType, FileType, SourceType
 from yada.parsers import ParsedBlock
 from yada.providers.parsers.docx import DocxParser
 from yada.providers.parsers.markdown import MarkdownParser
 from yada.providers.storage.local import LocalDocumentStorage
-from yada.repositories.block_repository import BlockRepository
-from yada.repositories.document_repository import DocumentRepository
+from yada.repositories.block_repository import BlockNotFoundError, BlockRepository
+from yada.repositories.document_repository import DocumentNotFoundError, DocumentRepository
 from yada.services.document_service import (
     DocumentAlreadyParsedError,
     DocumentService,
@@ -188,3 +188,51 @@ def test_document_is_parsed_only_once(service: DocumentService, engine: Engine, 
 
     with engine.connect() as connection:
         assert connection.execute(text("SELECT count(*) FROM blocks")).scalar() == 9
+
+
+def preorder(blocks: list[ParsedBlock], depth: int = 0) -> list[tuple[Any, ...]]:
+    """``(depth, type, source location)`` for every parsed block, each before its children."""
+    return [
+        row
+        for block in blocks
+        for row in [(depth, block.type, block.source_location), *preorder(block.children, depth + 1)]
+    ]
+
+
+def test_walk_yields_the_stored_blocks_in_reading_order(service: DocumentService, tmp_path: Path) -> None:
+    document_id = ingest_markdown(service, tmp_path, NOTES)
+    service.parse(document_id)
+
+    walked = list(service.walk(document_id))
+
+    depths: dict[BlockId | None, int] = {None: -1}
+    for block in walked:  # every parent is walked before its children
+        depths[block.id] = depths[block.parent_id] + 1
+    assert [(depths[b.id], b.type, b.source_location) for b in walked] == preorder(
+        MarkdownParser().parse(io.BytesIO(NOTES)).blocks
+    )  # nested sections included, footnotes last
+
+
+def test_walk_and_get_block_report_missing_ids(service: DocumentService, tmp_path: Path) -> None:
+    document_id = ingest_markdown(service, tmp_path, b"# Only\n")
+    assert list(service.walk(document_id)) == []  # not parsed yet
+
+    (block,) = service.parse(document_id)
+    assert service.get_block(block.id) == block
+    with pytest.raises(BlockNotFoundError):
+        service.get_block(BlockId("missing"))
+    with pytest.raises(DocumentNotFoundError):
+        service.walk(DocumentId("missing"))  # raised when called, not when first iterated
+
+
+def test_walk_subtree_yields_a_block_and_its_descendants(service: DocumentService, tmp_path: Path) -> None:
+    document_id = ingest_markdown(service, tmp_path, NOTES)
+    service.parse(document_id)
+    walked = list(service.walk(document_id))
+    section = next(b for b in walked if b.type is BlockType.SECTION)
+    later = walked.index(next(b for b in walked[walked.index(section) + 1 :] if b.parent_id == section.parent_id))
+
+    assert list(service.walk_subtree(section.id)) == walked[walked.index(section) : later]  # nested sections too
+    assert list(service.walk_subtree(walked[-1].id)) == [walked[-1]]  # a leaf: just itself
+    with pytest.raises(BlockNotFoundError):
+        service.walk_subtree(BlockId("missing"))

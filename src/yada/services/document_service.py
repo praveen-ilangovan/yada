@@ -1,6 +1,7 @@
 """Documents: ingesting a source, and parsing it into stored blocks."""
 
-from collections.abc import Callable
+from collections import defaultdict
+from collections.abc import Callable, Iterator
 from functools import partial
 from pathlib import Path, PurePath
 from typing import BinaryIO, assert_never
@@ -70,6 +71,48 @@ class DocumentService:
         with self._storage.get(document.storage_id) as stream:
             parsed = parser.parse(stream)
         return self._blocks.create_all(_to_rows(parsed.blocks, document.id, parent_id=None))
+
+    def walk(self, document_id: DocumentId) -> Iterator[Block]:
+        """Document ``document_id``'s blocks in reading order: each block, then its children, by position.
+
+        Uses only the stored hierarchy (no source content). The blocks are read when this is
+        called, in one query; a document not yet parsed has none. Raises ``DocumentNotFoundError``.
+        """
+        document = self._repository.get(document_id)
+        children: dict[BlockId | None, list[Block]] = defaultdict(list)
+        for block in self._blocks.list_for_document(document.id):
+            children[block.parent_id].append(block)
+        for siblings in children.values():
+            siblings.sort(key=lambda block: block.position)
+        return _preorder(children)
+
+    def walk_subtree(self, block_id: BlockId) -> Iterator[Block]:
+        """Block ``block_id`` and all its descendants in reading order, as ``walk`` visits them.
+
+        Uses only the stored hierarchy. The blocks are read when this is called; raises
+        ``BlockNotFoundError``.
+        """
+        root = self._blocks.get(block_id)
+        children: dict[BlockId | None, list[Block]] = defaultdict(list)
+        for block in self._blocks.list_for_document(root.document_id):
+            if block.parent_id is not None:
+                children[block.parent_id].append(block)
+        for siblings in children.values():
+            siblings.sort(key=lambda block: block.position)
+        return _preorder(children, start=[root])
+
+    def get_block(self, block_id: BlockId) -> Block:
+        """The block with ``block_id``. Raises ``BlockNotFoundError`` if there is none."""
+        return self._blocks.get(block_id)
+
+
+def _preorder(children: dict[BlockId | None, list[Block]], start: list[Block] | None = None) -> Iterator[Block]:
+    """``start`` (the top-level blocks by default) and their descendants, each block before its children."""
+    pending = list(reversed(children[None] if start is None else start))
+    while pending:
+        block = pending.pop()
+        yield block
+        pending.extend(reversed(children[block.id]))
 
 
 def create_document_service(settings: Settings) -> DocumentService:

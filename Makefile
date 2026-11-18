@@ -1,4 +1,4 @@
-.PHONY: install check format test eval eval-layout eval-reconciliation eval-sections eval-documents reports migrate downgrade
+.PHONY: install check format test eval eval-layout eval-reconciliation eval-sections eval-documents eval-traversal reports migrate downgrade
 
 # Development setup: locked dependencies, the pre-commit hook and the database. Safe to re-run.
 install:
@@ -45,6 +45,11 @@ eval-sections:
 # the tree's guarantees and that reconciliation and E+ are unchanged. Runs the layout model; ARGS=--research-regions.
 eval-documents:
 	uv run --extra layout python eval/evaluate_pdf_documents.py $(ARGS)
+
+# DocumentService.walk and get_block over the Markdown, DOCX and PDF corpora (PDF from the stored research
+# regions; ARGS=--model runs the layout model instead).
+eval-traversal:
+	uv run --extra layout python eval/evaluate_traversal.py $(ARGS)
 
 # Regenerate the corpus inspection reports in eval/reports/ (not tracked).
 reports:

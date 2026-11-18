@@ -42,6 +42,11 @@ class BlockRepository:
             raise BlockNotFoundError(f"no block has ID {block_id!r}")
         return block
 
+    def list_for_document(self, document_id: DocumentId) -> list[Block]:
+        """All of document ``document_id``'s blocks, in one query, in no particular order."""
+        with self._session() as session:
+            return list(session.exec(select(Block).where(Block.document_id == document_id)))
+
     def exists_for_document(self, document_id: DocumentId) -> bool:
         """Whether any block belongs to document ``document_id``."""
         with self._session() as session:
