@@ -25,12 +25,15 @@ Every failure is a ``ParseError`` naming the part (and, for XML, line and column
 
 import posixpath
 import re
+import shutil
+import tempfile
 import zipfile
 import zlib
 from collections.abc import Iterable, Iterator, Mapping
+from contextlib import contextmanager
 from dataclasses import dataclass
 from types import MappingProxyType, TracebackType
-from typing import IO, NamedTuple, Self
+from typing import IO, BinaryIO, NamedTuple, Self
 from urllib.parse import unquote, urlsplit
 from xml.parsers import expat
 
@@ -90,6 +93,22 @@ class _Relationship(NamedTuple):
 
 class _UnsafeXml(Exception):
     pass
+
+
+_SPOOL_IN_MEMORY_BYTES = 16 * 1024 * 1024
+
+
+@contextmanager
+def seekable(stream: BinaryIO) -> Iterator[IO[bytes]]:
+    """``stream`` itself if it can seek, else a temporary copy that can: a ZIP package needs random
+    access, and a streamed source (e.g. from object storage) has none."""
+    if stream.seekable():
+        yield stream
+        return
+    with tempfile.SpooledTemporaryFile(max_size=_SPOOL_IN_MEMORY_BYTES) as copy:
+        shutil.copyfileobj(stream, copy)
+        copy.seek(0)
+        yield copy
 
 
 class DocxPackage:

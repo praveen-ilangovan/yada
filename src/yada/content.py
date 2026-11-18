@@ -59,4 +59,8 @@ def create_content_reader(file_type: FileType) -> ContentReader:
         from yada.providers.parsers.markdown.content import MarkdownContentReader
 
         return MarkdownContentReader()
+    if file_type is FileType.DOCX:
+        from yada.providers.parsers.docx.content import DocxContentReader
+
+        return DocxContentReader()
     raise ContentReaderNotAvailableError(f"reading content from {file_type.value!r} documents is not implemented yet")

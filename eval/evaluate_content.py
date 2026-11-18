@@ -1,27 +1,41 @@
-"""Validate ``DocumentService.get_content`` over the Markdown corpus.
+"""Validate ``DocumentService.get_content`` over the Markdown and DOCX corpora.
 
-Every document is ingested and parsed into a fresh temporary database, twice: as it is,
-and with its line endings changed to CRLF. Then ``get_content`` is called for every
-top-level block (so every block is retrieved once, through its sections). Checks:
+Every document is ingested and parsed into a fresh temporary database, then ``get_content``
+is called for every top-level block (so every block is retrieved once, through its sections).
+For every document:
 
 1. **Positions:** each call yields one ``Content`` per block of ``walk_subtree``, in order.
-2. **Support:** a retrievable block has ``text/markdown`` text; any other has ``None``, ``None``.
-3. **Exact source:** parsing a block's text on its own (given the document's link reference
+2. **Support:** a retrievable block has text of the format's media type; any other has
+   ``None``, ``None``.
+3. **One read:** each call reads the stored source at most once.
+
+Markdown documents are ingested twice, as they are and with CRLF line endings:
+
+4. **Exact source:** parsing a block's text on its own (given the document's link reference
    and footnote definitions, which retrieval does not add) gives the same markdown-it tokens
    as the block had in the whole document; a section's text is its heading's. Footnotes start at their
    ``[^label]:`` line.
-4. **Line endings:** the CRLF copy's content is the original's with ``\\n`` → ``\\r\\n``.
-5. **One read:** each call reads the stored source at most once.
+5. **Line endings:** the CRLF copy's content is the original's with ``\\n`` → ``\\r\\n``.
+
+DOCX documents:
+
+6. **Same reading as an independent one:** each section's and body block's text equals the
+   text an independent implementation of the agreed rules finds (it builds the main
+   document's element tree and walks it, where retrieval streams it through ``PartReader``).
+7. **Text where the parser saw text:** no body block is empty (sections may be: a heading
+   paragraph without text is still a heading).
 
     uv run python eval/evaluate_content.py
 """
 
 import copy
+import io
 import os
 import re
 import sys
 import tempfile
 import time
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, BinaryIO
 
@@ -34,6 +48,7 @@ from yada.content import Content
 from yada.database import create_db_engine
 from yada.models import Block, BlockType, FileType, SourceType
 from yada.parsers import retrievable_block_types
+from yada.providers.parsers.docx.package import DocxPackage
 from yada.providers.parsers.markdown import MarkdownParser
 from yada.providers.storage.local import LocalDocumentStorage
 from yada.repositories.block_repository import BlockRepository
@@ -115,6 +130,115 @@ def check(text: str, walked: list[Block], contents: list[Content]) -> list[str]:
     return failures
 
 
+# ---- DOCX: an independent reading, on the element tree ----
+
+W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+MC = "{http://schemas.openxmlformats.org/markup-compatibility/2006}"
+M_T = "{http://schemas.openxmlformats.org/officeDocument/2006/math}t"
+CHARACTERS = {f"{W}tab": "\t", f"{W}ptab": "\t", f"{W}cr": "\n", f"{W}noBreakHyphen": chr(0x2011),
+              f"{W}softHyphen": chr(0x00AD)}  # fmt: skip
+
+
+@dataclass
+class Element:
+    name: str
+    attributes: dict[str, str]
+    children: list["Element | str"] = field(default_factory=list)
+
+
+def element_tree(raw: bytes) -> Element:
+    """The main document part as a tree (read with the package's secure XML events)."""
+    root = Element("", {})
+    stack = [root]
+    with DocxPackage(io.BytesIO(raw)) as package:
+        for event in package.iter_xml(package.document_part):
+            if event.kind == "start":
+                element = Element(event.name, dict(event.attributes))
+                stack[-1].children.append(element)
+                stack.append(element)
+            elif event.kind == "end":
+                stack.pop()
+            else:
+                stack[-1].children.append(event.text)
+    return root
+
+
+def docx_lines(raw: bytes) -> dict[int, list[str]]:
+    """Each top-level paragraph's lines: its own text, then each paragraph inside it, without empty ones."""
+    lines: dict[int, list[str]] = {}
+    count = 0
+
+    def own_text(paragraph: Element, removed: bool) -> str:
+        out: list[str] = []
+
+        def walk(node: Element, removed: bool) -> None:
+            for child in node.children:
+                if isinstance(child, str):
+                    if node.name in (f"{W}t", M_T) and not removed:
+                        out.append(child)
+                    continue
+                if (child.name == f"{MC}Choice" and node.name == f"{MC}AlternateContent") or child.name == f"{W}p":
+                    continue  # skipped, or a paragraph of its own
+                gone = removed or (child.name in (f"{W}del", f"{W}moveFrom") and node.name != f"{W}rPr")
+                if not gone:
+                    if child.name in CHARACTERS:
+                        out.append(CHARACTERS[child.name])
+                    elif child.name == f"{W}br" and child.attributes.get(f"{W}type", "textWrapping") == "textWrapping":
+                        out.append("\n")
+                    elif child.name == f"{W}sym":
+                        code = int(child.attributes.get(f"{W}char", "0"), 16)
+                        out.append("" if code == 0 or 0xE000 <= code <= 0xF8FF else chr(code))
+                walk(child, gone)
+
+        walk(paragraph, removed)
+        return "".join(out)
+
+    def visit(node: Element, skipped: bool, removed: bool, owner: int | None, in_table: bool) -> None:
+        nonlocal count
+        for child in node.children:
+            if isinstance(child, str):
+                continue
+            child_skipped = skipped or (child.name == f"{MC}Choice" and node.name == f"{MC}AlternateContent")
+            child_removed = removed or (child.name in (f"{W}del", f"{W}moveFrom") and node.name != f"{W}rPr")
+            child_owner, child_table = owner, in_table or child.name == f"{W}tbl"
+            if child.name == f"{W}p":
+                index, count = count, count + 1  # every paragraph counts, skipped or not
+                if not child_skipped:
+                    if owner is None and not in_table:  # top level
+                        child_owner = index
+                        lines[index] = []
+                    if child_owner is not None:
+                        text = own_text(child, child_removed)
+                        if text.strip():
+                            lines[child_owner].append(text)
+            visit(child, child_skipped, child_removed, child_owner, child_table)
+
+    visit(element_tree(raw), False, False, None, False)
+    return lines
+
+
+def check_docx(raw: bytes, walked: list[Block], contents: list[Content]) -> list[str]:
+    retrievable = retrievable_block_types(FileType.DOCX)
+    lines = docx_lines(raw)
+    wrong: dict[str, list[str]] = {}
+    for block, content in zip(walked, contents, strict=True):
+        if block.type not in retrievable:
+            if (content.media_type, content.data) != (None, None):
+                wrong.setdefault("unsupported block with content", []).append(block.id)
+            continue
+        location = block.source_location
+        if block.type is BlockType.SECTION:
+            first = last = location["heading_paragraph"]
+        else:
+            first, last = location["start_paragraph"], location["end_paragraph"]
+        expected = "\n".join(line for index in range(first, last + 1) for line in lines.get(index, []))
+        if content.media_type != "text/plain" or content.data != expected:
+            wrong.setdefault(f"{block.type.value} differs from the independent reading", []).append(block.id)
+        if block.type is BlockType.BODY and not (isinstance(content.data, str) and content.data.strip()):
+            wrong.setdefault("empty body block", []).append(block.id)
+    return [f"{what}: {len(ids)} (e.g. {ids[:EXAMPLES]})" for what, ids in wrong.items()]
+
+
 def main() -> int:
     data = Path(tempfile.mkdtemp(prefix="yada-content-"))
     url = f"sqlite:///{data / 'yada.db'}"
@@ -153,7 +277,26 @@ def main() -> int:
         )
         for failure in failures:
             print(f"       {failure}")
-    print(f"{failed} documents failed" if failed else "all Markdown content is retrieved exactly")
+
+    for path in sorted((EVAL / "corpus" / "docx" / "files").iterdir()):
+        raw = path.read_bytes()
+        document_id = service.ingest(str(path), SourceType.FILE)
+        service.parse(document_id)
+        walked, contents, failures, seconds = retrieve(service, storage, document_id)
+        failures += check_docx(raw, walked, contents)
+        supported = [
+            c for b, c in zip(walked, contents, strict=True) if b.type in retrievable_block_types(FileType.DOCX)
+        ]
+        empty = sum(1 for c in supported if c.data == "")
+        failed += bool(failures)
+        print(
+            f"{'ok' if not failures else 'FAILED':6} {path.name}: {len(walked):,} blocks, "
+            f"{len(supported):,} retrievable ({empty} empty headings), {len(walked) - len(supported):,} not; "
+            f"all retrieved in {seconds:.1f} s"
+        )
+        for failure in failures:
+            print(f"       {failure}")
+    print(f"{failed} documents failed" if failed else "all Markdown and DOCX content is retrieved as agreed")
     return 1 if failed else 0
 
 

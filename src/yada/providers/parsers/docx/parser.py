@@ -1,8 +1,6 @@
 """DOCX documents as blocks: the main document, then notes, headers and footers as furniture."""
 
 import re
-import shutil
-import tempfile
 from typing import IO, BinaryIO, ClassVar
 
 from yada.models import BlockType
@@ -16,29 +14,23 @@ from yada.providers.parsers.docx.package import (
     STYLES,
     DocxPackage,
     PackageLimits,
+    seekable,
 )
 from yada.providers.parsers.docx.styles import DocxStyles
-
-_SPOOL_IN_MEMORY_BYTES = 16 * 1024 * 1024
 
 
 class DocxParser:
     """Parses DOCX (Office Open XML, Transitional) documents into blocks (see ``blocks`` for the mapping)."""
 
-    retrievable: ClassVar[frozenset[BlockType]] = frozenset()
-    """None yet: nothing reads a paragraph range's text back."""
+    retrievable: ClassVar[frozenset[BlockType]] = frozenset({BlockType.SECTION, BlockType.BODY})
+    """A heading's and a body block's text, read back by ``content.DocxContentReader``."""
 
     def __init__(self, limits: PackageLimits | None = None) -> None:
         self._limits = limits or PackageLimits()
 
     def parse(self, stream: BinaryIO) -> ParsedDocument:
-        if stream.seekable():
-            return self._parse(stream)
-        # A ZIP package needs random access: copy a streamed source (e.g. from object storage) first.
-        with tempfile.SpooledTemporaryFile(max_size=_SPOOL_IN_MEMORY_BYTES) as copy:
-            shutil.copyfileobj(stream, copy)
-            copy.seek(0)
-            return self._parse(copy)
+        with seekable(stream) as file:
+            return self._parse(file)
 
     def _parse(self, file: IO[bytes]) -> ParsedDocument:
         with DocxPackage(file, self._limits) as package:

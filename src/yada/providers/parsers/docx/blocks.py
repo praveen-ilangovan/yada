@@ -17,9 +17,9 @@ Main document (``word/document.xml``), in document order:
 Then, as top-level ``furniture`` blocks: each footnote, each endnote (in their
 parts' order), and each non-empty header and footer part.
 
-Reading rules (from the ``yada_research`` scanner): tracked changes are read as
-accepted (deleted text is ignored); for ``mc:AlternateContent`` the ``mc:Fallback``
-is used and ``mc:Choice`` skipped.
+Every part is read through ``reading.PartReader``, whose rules content retrieval shares:
+tracked changes read as accepted, ``mc:Fallback`` used and ``mc:Choice`` skipped, raw
+paragraph indexes, and a text box's content belonging to the paragraph anchoring it.
 
 Source locations name the part and an inclusive range of raw paragraph indexes:
 every ``<w:p>`` start tag in the part counts, including paragraphs in tables,
@@ -36,21 +36,19 @@ from typing import Any
 from yada.models import BlockType
 from yada.parsers import ParsedBlock
 from yada.providers.parsers.docx.package import XmlEvent
+from yada.providers.parsers.docx.reading import TBL, OpenParagraph, P, PartReader
 from yada.providers.parsers.docx.styles import DocxStyles, W, outline_value
 
-_MC = "{http://schemas.openxmlformats.org/markup-compatibility/2006}"
 _M = "{http://schemas.openxmlformats.org/officeDocument/2006/math}"
 _A = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
 _PIC = "{http://schemas.openxmlformats.org/drawingml/2006/picture}pic"
 _VML_IMAGE = "{urn:schemas-microsoft-com:vml}imagedata"
 
-P, T, TBL, TXBX, P_PR = (f"{W}{n}" for n in ("p", "t", "tbl", "txbxContent", "pPr"))
-P_STYLE, OUTLINE, NUM_PR, NUM_ID, R_PR = (f"{W}{n}" for n in ("pStyle", "outlineLvl", "numPr", "numId", "rPr"))
-DEL, MOVE_FROM, SYM, OBJECT = (f"{W}{n}" for n in ("del", "moveFrom", "sym", "object"))
+T, P_PR, SYM, OBJECT = (f"{W}{n}" for n in ("t", "pPr", "sym", "object"))
+P_STYLE, OUTLINE, NUM_PR, NUM_ID = (f"{W}{n}" for n in ("pStyle", "outlineLvl", "numPr", "numId"))
 FLD_CHAR, INSTR_TEXT, FLD_SIMPLE = f"{W}fldChar", f"{W}instrText", f"{W}fldSimple"
 SDT, DOC_PART_GALLERY = f"{W}sdt", f"{W}docPartGallery"
 FOOTNOTE, ENDNOTE = f"{W}footnote", f"{W}endnote"
-ALTERNATE, CHOICE = f"{_MC}AlternateContent", f"{_MC}Choice"
 MATH = (f"{_M}oMath", f"{_M}oMathPara")
 GRAPHIC_DATA = f"{_A}graphicData"
 _CHART_URIS = {
@@ -67,9 +65,8 @@ _TOC_INSTRUCTION = re.compile(r"\s*TOC\b", re.IGNORECASE)
 
 @dataclass(slots=True)
 class _Paragraph:
-    index: int
-    depth: int  # element-stack depth of the w:p
-    top_level: bool  # in the document flow: not in a table or text box
+    """What a top-level paragraph holds, as far as choosing its block goes."""
+
     toc: bool
     style: str | None = None
     direct_level: int | None = None
@@ -116,56 +113,41 @@ class _Builder:
 def extract_document_blocks(events: Iterable[XmlEvent], part: str, styles: DocxStyles) -> list[ParsedBlock]:
     """Blocks of the main document part, from its XML events."""
     builder = _Builder()
-    stack: list[str] = []
-    paragraphs: list[_Paragraph] = []  # open w:p elements, outermost first
+    found: dict[int, _Paragraph] = {}  # what each open top-level paragraph holds, by raw index
     fields: list[_Field] = []  # open complex/simple fields, across paragraphs
     toc_controls: list[bool] = []  # one per open w:sdt: is it a table-of-contents control?
-    index = -1
-    skip_depth: int | None = None  # stack depth of an mc:Choice being skipped
-    tables = removed = 0
     table_start: int | None = None  # first paragraph index of the open top-level table
-    in_text = in_instruction = False
 
     def location(start: int, end: int) -> dict[str, Any]:
         return {"part": part, "start_paragraph": start, "end_paragraph": end}
 
-    def owner() -> _Paragraph | None:
-        """The top-level paragraph whose content is being read (text boxes count towards their anchor)."""
-        return paragraphs[0] if paragraphs and paragraphs[0].top_level else None
+    def mark_toc(owner: OpenParagraph | None) -> None:
+        if owner is not None:
+            found[owner.index].toc = True
 
-    def mark_toc() -> None:
-        if (paragraph := owner()) is not None:
-            paragraph.toc = True
-
-    for event in events:
+    reader = PartReader(events)
+    for event in reader:
+        name, owner = reader.element, reader.owner
         if event.kind == "start":
-            name, parent = event.name, (stack[-1] if stack else None)
-            stack.append(name)
-            if name == P:
-                index += 1
-            if skip_depth is not None:
-                continue
-            current = paragraphs[-1] if paragraphs else None
-            if current is not None and len(stack) == current.depth + 2 and parent == P_PR:
-                if name == P_STYLE:
-                    current.style = event.attributes.get(f"{W}val") or None
-                elif name == OUTLINE:
-                    current.direct_level = outline_value(event.attributes.get(f"{W}val"), f"paragraph {current.index}")
-            elif current is not None and len(stack) == current.depth + 3 and parent == NUM_PR and name == NUM_ID:
-                current.numbered = event.attributes.get(f"{W}val", "0") != "0"
+            current = reader.paragraph
+            # A top-level paragraph's own properties: w:p/w:pPr/<property>, w:p/w:pPr/w:numPr/w:numId.
+            properties = found.get(current.index) if current is not None and current.top_level else None
+            if properties is not None and current is not None:
+                level = reader.depth - current.depth
+                if level == 2 and reader.parent == P_PR and name == P_STYLE:
+                    properties.style = event.attributes.get(f"{W}val") or None
+                elif level == 2 and reader.parent == P_PR and name == OUTLINE:
+                    where = f"paragraph {current.index}"
+                    properties.direct_level = outline_value(event.attributes.get(f"{W}val"), where)
+                elif level == 3 and reader.parent == NUM_PR and name == NUM_ID:
+                    properties.numbered = event.attributes.get(f"{W}val", "0") != "0"
 
             if name == P:
-                top_level = not paragraphs and tables == 0
-                toc = any(f.toc for f in fields) or any(toc_controls)
-                paragraphs.append(_Paragraph(index, len(stack), top_level, toc))
-            elif name == CHOICE and parent == ALTERNATE:
-                skip_depth = len(stack)  # use mc:Fallback, as the research scanner does by default
+                if current is not None and current.top_level:
+                    found[current.index] = _Paragraph(toc=any(f.toc for f in fields) or any(toc_controls))
             elif name == TBL:
-                if tables == 0 and not paragraphs:
-                    table_start = index + 1
-                tables += 1
-            elif name in (DEL, MOVE_FROM) and parent != R_PR:
-                removed += 1
+                if reader.tables == 1 and not reader.paragraphs:
+                    table_start = reader.index + 1
             elif name == SDT:
                 toc_controls.append(False)
             elif name == DOC_PART_GALLERY and toc_controls:
@@ -177,17 +159,14 @@ def extract_document_blocks(events: Iterable[XmlEvent], part: str, styles: DocxS
                     fields.append(_Field())
                 elif kind == "end" and fields:
                     fields.pop()
-            elif name == INSTR_TEXT:
-                in_instruction = True
             elif name == FLD_SIMPLE:
                 is_toc = bool(_TOC_INSTRUCTION.match(event.attributes.get(f"{W}instr", "")))
                 fields.append(_Field(toc=is_toc))
                 if is_toc:
-                    mark_toc()
-            elif (paragraph := owner()) is not None and removed == 0:
-                if name == T:
-                    in_text = True
-                elif name == SYM or name in MATH:
+                    mark_toc(owner)
+            elif owner is not None and not reader.removed:
+                paragraph = found[owner.index]
+                if name == SYM or name in MATH:
                     paragraph.text = True
                 elif name == GRAPHIC_DATA:
                     uri = event.attributes.get("uri", "")
@@ -197,42 +176,29 @@ def extract_document_blocks(events: Iterable[XmlEvent], part: str, styles: DocxS
                     paragraph.picture = True
 
         elif event.kind == "end":
-            depth, name = len(stack), stack.pop()
-            if skip_depth is not None:
-                if depth == skip_depth:
-                    skip_depth = None
-                continue
-            if name == T:
-                in_text = False
-            elif name == INSTR_TEXT:
-                in_instruction = False
-            elif name == P and paragraphs:
-                paragraph = paragraphs.pop()
-                if paragraph.top_level:
-                    _add_paragraph(builder, paragraph, location(paragraph.index, index), styles)
+            closing = reader.paragraph
+            if name == P and closing is not None and closing.top_level:
+                _add_paragraph(builder, found.pop(closing.index), location(closing.index, reader.index), styles)
             elif name == TBL:
-                tables -= 1
-                if tables == 0 and table_start is not None:
-                    if table_start <= index:
-                        builder.leaf(BlockType.TABLE, location(table_start, index))
+                if reader.tables == 1 and table_start is not None:
+                    if table_start <= reader.index:
+                        builder.leaf(BlockType.TABLE, location(table_start, reader.index))
                     table_start = None
-            elif name in (DEL, MOVE_FROM) and (not stack or stack[-1] != R_PR):
-                removed -= 1
             elif name == SDT and toc_controls:
                 toc_controls.pop()
             elif name == FLD_SIMPLE and fields:
                 fields.pop()
 
-        elif event.kind == "text" and skip_depth is None:
-            if in_text and removed == 0 and (paragraph := owner()) is not None and event.text.strip():
-                paragraph.text = True
-            elif in_instruction and fields:
-                active = fields[-1]
-                if len(active.instruction) < 16:
-                    active.instruction += event.text
-                    if _TOC_INSTRUCTION.match(active.instruction):
-                        active.toc = True
-                        mark_toc()
+        elif name == T:
+            if owner is not None and not reader.removed and event.text.strip():
+                found[owner.index].text = True
+        elif name == INSTR_TEXT and fields:
+            active = fields[-1]
+            if len(active.instruction) < 16:
+                active.instruction += event.text
+                if _TOC_INSTRUCTION.match(active.instruction):
+                    active.toc = True
+                    mark_toc(owner)
 
     for block in builder.blocks:
         _extend_sections(block)
@@ -257,58 +223,35 @@ def _add_paragraph(builder: _Builder, paragraph: _Paragraph, location: dict[str,
 def extract_note_blocks(events: Iterable[XmlEvent], part: str) -> list[ParsedBlock]:
     """One ``furniture`` block per footnote or endnote in a notes part (separators excluded)."""
     blocks: list[ParsedBlock] = []
-    depth, index = 0, -1  # raw paragraph indexes start at 0, as in the main document
     note: dict[str, Any] | None = None
-    for event in events:
-        if event.kind == "start":
-            depth += 1
-            if event.name == P:
-                index += 1
-            is_note = depth == 2 and event.name in (FOOTNOTE, ENDNOTE)
-            if is_note and event.attributes.get(f"{W}type", "normal") not in _SEPARATOR_NOTES:
-                note = {"part": part, "note_id": event.attributes.get(f"{W}id", ""), "start_paragraph": index + 1}
-        elif event.kind == "end":
-            if depth == 2 and note is not None:
-                if index >= note["start_paragraph"]:
-                    blocks.append(ParsedBlock(BlockType.FURNITURE, {**note, "end_paragraph": index}))
-                note = None
-            depth -= 1
+    reader = PartReader(events)
+    for event in reader:
+        if event.kind == "start" and reader.depth == 2 and reader.element in (FOOTNOTE, ENDNOTE):
+            if event.attributes.get(f"{W}type", "normal") not in _SEPARATOR_NOTES:
+                note = {
+                    "part": part,
+                    "note_id": event.attributes.get(f"{W}id", ""),
+                    "start_paragraph": reader.index + 1,
+                }
+        elif event.kind == "end" and reader.depth == 2 and note is not None:
+            if reader.index >= note["start_paragraph"]:
+                blocks.append(ParsedBlock(BlockType.FURNITURE, {**note, "end_paragraph": reader.index}))
+            note = None
     return blocks
 
 
 def extract_part_block(events: Iterable[XmlEvent], part: str) -> ParsedBlock | None:
     """One ``furniture`` block for a header or footer part, if it has visible content."""
+    content = False
     count = 0
-    content = in_text = False
-    skip_depth: int | None = None
-    removed = 0
-    stack: list[str] = []
-    for event in events:
-        if event.kind == "start":
-            stack.append(event.name)
-            if event.name == P:
-                count += 1
-            if skip_depth is not None:
-                continue
-            if event.name == CHOICE:
-                skip_depth = len(stack)
-            elif event.name in (DEL, MOVE_FROM):
-                removed += 1
-            elif event.name == T:
-                in_text = True
-            elif removed == 0 and event.name in (_PIC, _VML_IMAGE, SYM, *MATH):
-                content = True
-        elif event.kind == "end":
-            depth, name = len(stack), stack.pop()
-            if skip_depth is not None:
-                if depth == skip_depth:
-                    skip_depth = None
-                continue
-            if name == T:
-                in_text = False
-            elif name in (DEL, MOVE_FROM):
-                removed -= 1
-        elif event.kind == "text" and in_text and removed == 0 and skip_depth is None and event.text.strip():
+    reader = PartReader(events)
+    for event in reader:
+        count = reader.index + 1
+        if reader.removed:
+            continue
+        if (event.kind == "start" and reader.element in (_PIC, _VML_IMAGE, SYM, *MATH)) or (
+            event.kind == "text" and reader.element == T and event.text.strip()
+        ):
             content = True
     if not content or count == 0:
         return None
