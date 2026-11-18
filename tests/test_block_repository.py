@@ -25,7 +25,13 @@ def block(document_id: DocumentId, position: int, parent_id: BlockId | None = No
 def test_block_tree_round_trips(engine: Engine) -> None:
     repository = BlockRepository(engine)
     document_id, other_document_id = add_document(engine), add_document(engine)
-    section = block(document_id, 0, type=BlockType.SECTION, source_location={"lines": [1, 4]})
+    section = block(
+        document_id,
+        0,
+        type=BlockType.SECTION,
+        source_location={"lines": [1, 4]},
+        assets=[{"storage_id": "b"}, {"storage_id": "a"}],
+    )
     first, second = block(document_id, 0, section.id), block(document_id, 1, section.id)
     # Positions are per parent: these reuse position 0 without conflict.
     elsewhere = [block(document_id, 1), block(other_document_id, 0)]
@@ -35,6 +41,8 @@ def test_block_tree_round_trips(engine: Engine) -> None:
     stored = repository.get(section.id)
     assert stored.model_dump() == section.model_dump()
     assert stored.source_location == {"lines": [1, 4]}
+    assert stored.assets == [{"storage_id": "b"}, {"storage_id": "a"}]  # in order
+    assert repository.get(first.id).assets == []
     assert repository.get(second.id).parent_id == section.id
 
 

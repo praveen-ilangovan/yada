@@ -43,6 +43,7 @@ def upgrade() -> None:
         ),
         sa.Column("position", sa.Integer(), nullable=False),
         sa.Column("source_location", sa.JSON(), nullable=False),
+        sa.Column("assets", sa.JSON(), nullable=False),
         sa.CheckConstraint("position >= 0", name=op.f("ck_blocks_position_not_negative")),
         sa.ForeignKeyConstraint(
             ["document_id", "parent_id"],

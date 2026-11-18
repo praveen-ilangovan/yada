@@ -123,3 +123,9 @@ class Block(SQLModel, table=True):
 
     source_location: dict[str, Any] = Field(default_factory=dict, sa_type=JSON)
     """Where the block comes from in the source, in a format-specific shape (e.g. a page and box, or lines)."""
+
+    assets: list[dict[str, Any]] = Field(default_factory=list, sa_type=JSON)
+    """References to the block's binary content (e.g. images) kept in document storage, in order.
+
+    Only references: the content itself is never stored in the database.
+    """
