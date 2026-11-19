@@ -22,8 +22,10 @@ from yada.providers.parsers.docx.styles import DocxStyles
 class DocxParser:
     """Parses DOCX (Office Open XML, Transitional) documents into blocks (see ``blocks`` for the mapping)."""
 
-    retrievable: ClassVar[frozenset[BlockType]] = frozenset({BlockType.SECTION, BlockType.BODY})
-    """A heading's and a body block's text, read back by ``content.DocxContentReader``."""
+    retrievable: ClassVar[frozenset[BlockType]] = frozenset(
+        {BlockType.SECTION, BlockType.BODY, BlockType.TABLE, BlockType.CONTENTS, BlockType.FURNITURE}
+    )
+    """Their original WordprocessingML, cut from the stored document by ``content.DocxContentReader``."""
 
     def __init__(self, limits: PackageLimits | None = None) -> None:
         self._limits = limits or PackageLimits()

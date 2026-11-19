@@ -1,81 +1,127 @@
-"""DOCX block content: a heading's or a body block's visible text, as ``text/plain``.
+"""DOCX block content: the block's original WordprocessingML, exactly as stored.
 
-The main document part is read through ``reading.PartReader``, so the text follows the
-parser's interpretation: tracked changes read as accepted, ``mc:Fallback`` read and
-``mc:Choice`` skipped, and a text box belonging to the paragraph anchoring it.
+A block's content is the bytes of its elements, cut from its part unchanged: nothing is
+interpreted, joined or reformatted, so tracked changes, ``mc:AlternateContent`` branches,
+text boxes, fields, run properties and relationship references (``r:id``) are all as they
+are in the source, and resolving them is the consumer's choice. By block type:
 
-A paragraph's visible text (the ``yada_research`` scanner's rules, plus equations):
+- **section:** its heading paragraph's ``w:p`` (its body is its descendants' content);
+- **body, contents:** from its first top-level ``w:p`` to its last one, with everything
+  between them (e.g. empty paragraphs and bookmarks), so possibly several elements;
+- **table:** its ``w:tbl``, nested tables included;
+- **furniture:** a footnote's ``w:footnote`` or endnote's ``w:endnote``; a header's ``w:hdr``
+  or footer's ``w:ftr``.
 
-- ``w:t`` text, including hyperlinks and displayed field results; field instructions are not text;
-- ``w:tab`` and ``w:ptab``: a tab; ``w:cr``, and ``w:br`` without a type or of type
-  ``textWrapping``: a newline; page and column breaks add nothing;
-- ``w:noBreakHyphen``: U+2011; ``w:softHyphen``: U+00AD;
-- ``w:sym``: its character, unless it is in the Private Use Area (a font-specific glyph);
-- equations: their ``m:t`` text (the parser counts an equation as text);
-- hidden (``w:vanish``) text is included, as the parser counts it.
+The media type is ``application/xml-external-parsed-entity`` (RFC 7303: XML that may hold
+several top-level elements). ``data`` is bytes in the part's encoding. The fragment's prefixes
+are declared outside it, on the elements enclosing it, so ``metadata`` carries
+``namespaces``: the declarations in scope where it starts (prefix, ``""`` for the default,
+to URI); and ``encoding``: the part's declared encoding, if it declares one.
 
-A section's content is its heading paragraph's text, empty if it has none. A body block's
-is the text of each top-level paragraph in its range, one per line, without the empty ones.
-A paragraph's text boxes follow its own text, one paragraph per line. List numbers and
-bullets generated from numbering definitions are not text and are left out.
+Each part is read once, through ``reading.PartReader``, so a location's raw paragraph indexes
+are counted as the parser counted them, and a block's elements are found by the parser's
+structure: top-level paragraphs and tables, notes. A location that does not match an
+element boundary (e.g. a block whose paragraphs are in different containers) is reported,
+never widened or narrowed.
 """
 
-from collections.abc import Iterable, Iterator, Sequence
+from collections.abc import Iterable, Iterator, Mapping, Sequence
+from dataclasses import dataclass, field
 from typing import Any, BinaryIO
 
 from yada.content import Content, ContentUnavailableError
 from yada.models import Block, BlockType
 from yada.parsers import ParseError
-from yada.providers.parsers.docx.package import DocxPackage, PackageLimits, XmlEvent, seekable
-from yada.providers.parsers.docx.reading import P, PartReader
+from yada.providers.parsers.docx.package import (
+    ENDNOTES,
+    FOOTER,
+    FOOTNOTES,
+    HEADER,
+    DocxPackage,
+    LocatedEvent,
+    LocatedXml,
+    PackageLimits,
+    XmlEvent,
+    seekable,
+)
+from yada.providers.parsers.docx.reading import TBL, P, PartReader
 from yada.providers.parsers.docx.styles import W
 
-MEDIA_TYPE = "text/plain"
+MEDIA_TYPE = "application/xml-external-parsed-entity"
 
-_M = "{http://schemas.openxmlformats.org/officeDocument/2006/math}"
-_TEXT = frozenset({f"{W}t", f"{_M}t"})
-_CHARACTERS = {
-    f"{W}tab": "\t",
-    f"{W}ptab": "\t",
-    f"{W}cr": "\n",
-    f"{W}noBreakHyphen": chr(0x2011),  # non-breaking hyphen
-    f"{W}softHyphen": chr(0x00AD),  # soft hyphen
-}
-_BR, _SYM = f"{W}br", f"{W}sym"
-_PRIVATE_USE = range(0xE000, 0xF900)
+_NOTES = frozenset({f"{W}footnote", f"{W}endnote"})
 
-_Paragraphs = dict[int, dict[int, list[str]]]
-"""Top-level paragraph index → the text pieces of it and of each paragraph inside it, by index."""
+
+@dataclass(slots=True)
+class _Open:
+    """An open element: where its start tag begins, and the namespaces in scope inside it."""
+
+    start: int
+    namespaces: Mapping[str, str]
+
+
+@dataclass(slots=True)
+class _Span:
+    """An element of interest: where it starts and ends in the part, and what encloses it."""
+
+    start: int
+    parent: _Open | None
+    end: int = -1
+    last: int = -1  # the last raw paragraph index in it (-1 if it has none)
+
+
+@dataclass(slots=True)
+class _Part:
+    located: LocatedXml
+    paragraphs: dict[int, _Span] = field(default_factory=dict)  # top-level w:p, by raw index
+    ending: dict[int, int] = field(default_factory=dict)  # top-level paragraph by the last raw index in it
+    tables: dict[int, _Span] = field(default_factory=dict)  # top-level w:tbl, by its first paragraph
+    notes: dict[int, _Span] = field(default_factory=dict)  # w:footnote and w:endnote, by their first paragraph
+    root: _Span | None = None
 
 
 class DocxContentReader:
-    """Reads DOCX section headings' and body blocks' text from the original document."""
+    """Reads DOCX blocks' original WordprocessingML from the stored document."""
 
     def __init__(self, limits: PackageLimits | None = None) -> None:
         self._limits = limits or PackageLimits()
 
     def read(self, stream: BinaryIO, blocks: Sequence[Block]) -> Iterator[Content]:
         ranges = [_range(block) for block in blocks]
-        wanted: set[int] = set()
-        for first, last in ranges:
-            wanted.update(range(first, last + 1))
+        last: dict[str, int] = {}  # the last paragraph needed, by part
+        for block, (_, end) in zip(blocks, ranges, strict=True):
+            name = block.source_location.get("part", "")
+            last[name] = max(last.get(name, -1), end)
         try:
             with seekable(stream) as file, DocxPackage(file, self._limits) as package:
-                for block in blocks:
-                    if block.source_location.get("part") != package.document_part:
+                notes = {n for kind in (FOOTNOTES, ENDNOTES) if (n := package.related_part(kind)) is not None}
+                known = {package.document_part, *notes, *package.related_parts(HEADER), *package.related_parts(FOOTER)}
+                for block in blocks:  # the parser puts only furniture outside the main document
+                    if block.type is not BlockType.FURNITURE and block.source_location["part"] != package.document_part:
                         raise ContentUnavailableError(f"block {block.id!r} is not in {package.document_part!r}")
-                found = _read(package.iter_xml(package.document_part), wanted, max(wanted, default=-1))
+                parts: dict[str, _Part] = {}
+                for name, end in last.items():
+                    if name not in known:
+                        raise ContentUnavailableError(f"{name!r} is not one of the document's parts")
+                    located = LocatedXml(bytearray())
+                    parts[name] = _read(package.iter_located_xml(name, located), located, end)
         except ParseError as error:
             raise ContentUnavailableError(f"the stored DOCX cannot be read: {error}") from error
-        contents = [
-            Content(block.id, MEDIA_TYPE, _text(block, first, last, found))
-            for block, (first, last) in zip(blocks, ranges, strict=True)
-        ]
+        contents = []
+        for block, (first, end) in zip(blocks, ranges, strict=True):
+            name = block.source_location["part"]
+            part = parts[name]
+            start, stop, parent = _span(block, first, end, part, name in notes)
+            metadata: dict[str, Any] = {
+                "namespaces": dict(parent.namespaces) if parent is not None else {},
+                "encoding": part.located.encoding,
+            }
+            contents.append(Content(block.id, MEDIA_TYPE, bytes(part.located.source[start:stop]), metadata))
         return iter(contents)
 
 
 def _range(block: Block) -> tuple[int, int]:
-    """The raw indexes of the top-level paragraphs a block's text comes from: first and last."""
+    """The raw indexes of the paragraphs a block's content comes from: first and last."""
     location: dict[str, Any] = block.source_location
     if block.type is BlockType.SECTION:
         first = last = location.get("heading_paragraph")
@@ -86,54 +132,97 @@ def _range(block: Block) -> tuple[int, int]:
     return first, last
 
 
-def _read(events: Iterable[XmlEvent], wanted: set[int], last: int) -> _Paragraphs:
-    """The text of the ``wanted`` top-level paragraphs (and of the paragraphs inside them)."""
-    found: _Paragraphs = {}
-    reader = PartReader(events)
+class _Positions:
+    """Passes located events on as plain ``XmlEvent`` s, keeping, for the event last passed on, its
+    element (as ``_Open``), the element enclosing it, and where an ending element ends."""
+
+    def __init__(self, located: Iterable[LocatedEvent]) -> None:
+        self._located = located
+        self._stack: list[_Open] = []
+        self.element: _Open | None = None
+        self.parent: _Open | None = None
+        self.end = -1
+
+    def __iter__(self) -> Iterator[XmlEvent]:
+        stack = self._stack
+        for located in self._located:
+            event = located.event
+            if event.kind == "start":
+                parent = stack[-1] if stack else None
+                inherited = parent.namespaces if parent is not None else {}
+                namespaces = {**inherited, **located.namespaces} if located.namespaces else inherited
+                self.element, self.parent = _Open(located.start, namespaces), parent
+                stack.append(self.element)
+            elif event.kind == "end":
+                self.element = stack.pop()
+                self.parent = stack[-1] if stack else None
+                self.end = located.end
+            yield event
+
+
+def _read(events: Iterable[LocatedEvent], located: LocatedXml, last: int) -> _Part:
+    """Where the part's top-level paragraphs and tables, notes and root are, up to paragraph ``last``."""
+    part = _Part(located)
+    positions = _Positions(events)
+    reader = PartReader(positions)
+    table: _Span | None = None
+    note: _Span | None = None
     for event in reader:
-        owner, paragraph = reader.owner, reader.paragraph
-        if event.kind == "start" and reader.element == P and paragraph is not None:
-            if paragraph.top_level:
+        name, paragraph = reader.element, reader.paragraph
+        if event.kind == "start":
+            assert positions.element is not None  # a start event's element is open
+            span = _Span(positions.element.start, positions.parent)
+            if name == P and paragraph is not None and paragraph.top_level:
                 if paragraph.index > last:
-                    break  # every wanted paragraph has been read
-                if paragraph.index in wanted:
-                    found[paragraph.index] = {paragraph.index: []}
-            elif owner is not None and owner.index in found:
-                found[owner.index][paragraph.index] = []
-            continue
-        if owner is None or owner.index not in found or paragraph is None or reader.removed:
-            continue
-        pieces = found[owner.index][paragraph.index]
-        if event.kind == "text":
-            if reader.element in _TEXT:
-                pieces.append(event.text)
-        elif event.kind == "start":
-            name = reader.element
-            if name in _CHARACTERS:
-                pieces.append(_CHARACTERS[name])
-            elif name == _BR and event.attributes.get(f"{W}type", "textWrapping") == "textWrapping":
-                pieces.append("\n")
-            elif name == _SYM:
-                pieces.append(_symbol(event.attributes.get(f"{W}char", "")))
-    return found
+                    break  # every paragraph needed has been read
+                part.paragraphs[paragraph.index] = span
+            elif name == TBL and reader.tables == 1 and not reader.paragraphs:
+                table = part.tables[reader.index + 1] = span
+            elif name in _NOTES and reader.depth == 2:
+                note = part.notes[reader.index + 1] = span
+            elif reader.depth == 1:
+                part.root = span
+        elif event.kind == "end":
+            ending: _Span | None = None
+            if name == P and paragraph is not None and paragraph.top_level:
+                ending = part.paragraphs[paragraph.index]
+                part.ending[reader.index] = paragraph.index
+            elif name == TBL and reader.tables == 1 and not reader.paragraphs:
+                ending, table = table, None
+            elif name in _NOTES and reader.depth == 2:
+                ending, note = note, None
+            elif reader.depth == 1:
+                ending = part.root
+            if ending is not None:
+                ending.end, ending.last = positions.end, reader.index
+    return part
 
 
-def _symbol(code: str) -> str:
-    try:
-        point = int(code, 16)
-    except ValueError:
-        return ""
-    return "" if point in _PRIVATE_USE or not 0 < point <= 0x10FFFF else chr(point)
+def _span(block: Block, first: int, last: int, part: _Part, in_notes: bool) -> tuple[int, int, _Open | None]:
+    """Where the block's elements start and end in its part, and the element enclosing them."""
 
+    def unavailable(what: str) -> ContentUnavailableError:
+        return ContentUnavailableError(f"block {block.id!r}: {what}")
 
-def _text(block: Block, first: int, last: int, found: _Paragraphs) -> str:
-    if first not in found:
-        raise ContentUnavailableError(f"block {block.id!r}: paragraph {first} is not a top-level paragraph")
-    lines = [
-        text
-        for index in range(first, last + 1)
-        if index in found
-        for text in ("".join(pieces) for pieces in found[index].values())
-        if text.strip()
-    ]
-    return "\n".join(lines)
+    if block.type is BlockType.TABLE:
+        found = part.tables.get(first)
+        if found is None or found.last != last:
+            raise unavailable(f"no top-level table holds exactly paragraphs {first}-{last}")
+        return found.start, found.end, found.parent
+    if block.type is BlockType.FURNITURE:
+        found = part.notes.get(first) if in_notes else part.root if first == 0 else None
+        if found is None or found.last != last:
+            raise unavailable(f"no note or header/footer holds exactly paragraphs {first}-{last}")
+        return found.start, found.end, found.parent
+    opening = part.paragraphs.get(first)
+    if opening is None or opening.end < 0:
+        raise unavailable(f"paragraph {first} is not a top-level paragraph")
+    if block.type is BlockType.SECTION:
+        return opening.start, opening.end, opening.parent
+    closing_index = part.ending.get(last)
+    if closing_index is None:
+        raise unavailable(f"no top-level paragraph ends with paragraph {last}")
+    closing = part.paragraphs[closing_index]
+    if closing.parent is not opening.parent:
+        raise unavailable(f"paragraphs {first} and {closing_index} are in different elements")
+    return opening.start, closing.end, opening.parent

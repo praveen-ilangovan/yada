@@ -19,11 +19,15 @@ Markdown documents are ingested twice, as they are and with CRLF line endings:
 
 DOCX documents:
 
-6. **Same reading as an independent one:** each section's and body block's text equals the
-   text an independent implementation of the agreed rules finds (it builds the main
-   document's element tree and walks it, where retrieval streams it through ``PartReader``).
-7. **Text where the parser saw text:** no body block is empty (sections may be: a heading
-   paragraph without text is still a heading).
+6. **Exactly as stored:** each retrievable block's content (section, body, table, contents,
+   furniture) is a byte-for-byte slice of its part, found in document order, with the part's
+   declared encoding.
+7. **Its elements:** wrapped with the namespace declarations it carries, the content is
+   well-formed and equals the elements an independent reading finds for the block on the
+   part's ElementTree tree (paragraphs numbered in document order): a section's heading
+   paragraph; a body block's or table of contents' sibling elements from its first top-level
+   paragraph to its last; a table's ``w:tbl``; a note's ``w:footnote`` or ``w:endnote``; a
+   header's or footer's root.
 
 PDF documents (parsed from the research's stored region predictions, as in
 ``evaluate_traversal``, unless ``--model`` is given):
@@ -47,10 +51,13 @@ import re
 import sys
 import tempfile
 import time
+import xml.etree.ElementTree as ET
+import zipfile
 from collections import Counter
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, BinaryIO
+from xml.sax.saxutils import quoteattr
 
 from alembic import command
 from alembic.config import Config
@@ -63,7 +70,6 @@ from yada.content import Content
 from yada.database import create_db_engine
 from yada.models import Block, BlockType, FileType, SourceType
 from yada.parsers import DocumentParser, ParsedDocument, retrievable_block_types
-from yada.providers.parsers.docx.package import DocxPackage
 from yada.providers.parsers.markdown import MarkdownParser
 from yada.providers.parsers.pdf import PdfSourceExtractor
 from yada.providers.parsers.pdf.canonical import PdfDocumentTree, build_document_tree, to_parsed_blocks, walk
@@ -153,110 +159,142 @@ def check(text: str, walked: list[Block], contents: list[Content]) -> list[str]:
 # ---- DOCX: an independent reading, on the element tree ----
 
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
-MC = "{http://schemas.openxmlformats.org/markup-compatibility/2006}"
-M_T = "{http://schemas.openxmlformats.org/officeDocument/2006/math}t"
-CHARACTERS = {f"{W}tab": "\t", f"{W}ptab": "\t", f"{W}cr": "\n", f"{W}noBreakHyphen": chr(0x2011),
-              f"{W}softHyphen": chr(0x00AD)}  # fmt: skip
+NOTES = (f"{W}footnote", f"{W}endnote")
+XML_DECLARATION = re.compile(rb"""<\?xml[^>]*?encoding=["']([^"']+)["']""")
 
 
 @dataclass
-class Element:
-    name: str
-    attributes: dict[str, str]
-    children: list["Element | str"] = field(default_factory=list)
+class Tree:
+    """A part read with ElementTree: its paragraphs in document order (the raw indexes), and parents."""
+
+    raw: bytes
+    root: ET.Element
+    paragraphs: list[ET.Element]
+    parent: dict[ET.Element, ET.Element]
+    first: dict[ET.Element, int]  # an element's first paragraph's raw index (if it has paragraphs)
+    last: dict[ET.Element, int]
+    cursor: int = 0  # retrieval reads blocks in document order: where the previous one was found
 
 
-def element_tree(raw: bytes) -> Element:
-    """The main document part as a tree (read with the package's secure XML events)."""
-    root = Element("", {})
-    stack = [root]
-    with DocxPackage(io.BytesIO(raw)) as package:
-        for event in package.iter_xml(package.document_part):
-            if event.kind == "start":
-                element = Element(event.name, dict(event.attributes))
-                stack[-1].children.append(element)
-                stack.append(element)
-            elif event.kind == "end":
-                stack.pop()
-            else:
-                stack[-1].children.append(event.text)
-    return root
+def part_tree(raw: bytes) -> Tree:
+    root = ET.fromstring(raw)  # the corpus is ours; retrieval itself uses the package's secure reading
+    paragraphs = list(root.iter(f"{W}p"))
+    parent = {child: element for element in root.iter() for child in element}
+    first: dict[ET.Element, int] = {}
+    last: dict[ET.Element, int] = {}
+    for index, paragraph in enumerate(paragraphs):
+        element: ET.Element | None = paragraph
+        while element is not None:
+            first.setdefault(element, index)
+            last[element] = index
+            element = parent.get(element)
+    return Tree(raw, root, paragraphs, parent, first, last)
 
 
-def docx_lines(raw: bytes) -> dict[int, list[str]]:
-    """Each top-level paragraph's lines: its own text, then each paragraph inside it, without empty ones."""
-    lines: dict[int, list[str]] = {}
-    count = 0
-
-    def own_text(paragraph: Element, removed: bool) -> str:
-        out: list[str] = []
-
-        def walk(node: Element, removed: bool) -> None:
-            for child in node.children:
-                if isinstance(child, str):
-                    if node.name in (f"{W}t", M_T) and not removed:
-                        out.append(child)
-                    continue
-                if (child.name == f"{MC}Choice" and node.name == f"{MC}AlternateContent") or child.name == f"{W}p":
-                    continue  # skipped, or a paragraph of its own
-                gone = removed or (child.name in (f"{W}del", f"{W}moveFrom") and node.name != f"{W}rPr")
-                if not gone:
-                    if child.name in CHARACTERS:
-                        out.append(CHARACTERS[child.name])
-                    elif child.name == f"{W}br" and child.attributes.get(f"{W}type", "textWrapping") == "textWrapping":
-                        out.append("\n")
-                    elif child.name == f"{W}sym":
-                        code = int(child.attributes.get(f"{W}char", "0"), 16)
-                        out.append("" if code == 0 or 0xE000 <= code <= 0xF8FF else chr(code))
-                walk(child, gone)
-
-        walk(paragraph, removed)
-        return "".join(out)
-
-    def visit(node: Element, skipped: bool, removed: bool, owner: int | None, in_table: bool) -> None:
-        nonlocal count
-        for child in node.children:
-            if isinstance(child, str):
-                continue
-            child_skipped = skipped or (child.name == f"{MC}Choice" and node.name == f"{MC}AlternateContent")
-            child_removed = removed or (child.name in (f"{W}del", f"{W}moveFrom") and node.name != f"{W}rPr")
-            child_owner, child_table = owner, in_table or child.name == f"{W}tbl"
-            if child.name == f"{W}p":
-                index, count = count, count + 1  # every paragraph counts, skipped or not
-                if not child_skipped:
-                    if owner is None and not in_table:  # top level
-                        child_owner = index
-                        lines[index] = []
-                    if child_owner is not None:
-                        text = own_text(child, child_removed)
-                        if text.strip():
-                            lines[child_owner].append(text)
-            visit(child, child_skipped, child_removed, child_owner, child_table)
-
-    visit(element_tree(raw), False, False, None, False)
-    return lines
+def top_level(tree: Tree, element: ET.Element) -> ET.Element:
+    """The outermost paragraph or table holding ``element`` (or itself)."""
+    outermost, current = element, tree.parent.get(element)
+    while current is not None:
+        if current.tag in (f"{W}p", f"{W}tbl"):
+            outermost = current
+        current = tree.parent.get(current)
+    return outermost
 
 
-def check_docx(raw: bytes, walked: list[Block], contents: list[Content]) -> list[str]:
-    retrievable = retrievable_block_types(FileType.DOCX)
-    lines = docx_lines(raw)
-    wrong: dict[str, list[str]] = {}
-    for block, content in zip(walked, contents, strict=True):
-        if block.type not in retrievable:
-            if (content.media_type, content.data) != (None, None):
-                wrong.setdefault("unsupported block with content", []).append(block.id)
-            continue
-        location = block.source_location
-        if block.type is BlockType.SECTION:
-            first = last = location["heading_paragraph"]
+def expected_elements(block: Block, tree: Tree, notes: bool) -> list[ET.Element] | str:
+    """The elements the block is, found on the tree; or why there are none."""
+    location = block.source_location
+    if block.type is BlockType.SECTION:
+        heading = tree.paragraphs[location["heading_paragraph"]]
+        return [heading] if top_level(tree, heading) is heading else "heading not top level"
+    first, last = location["start_paragraph"], location["end_paragraph"]
+    if block.type is BlockType.FURNITURE:
+        if not notes:
+            candidates = [tree.root]
         else:
-            first, last = location["start_paragraph"], location["end_paragraph"]
-        expected = "\n".join(line for index in range(first, last + 1) for line in lines.get(index, []))
-        if content.media_type != "text/plain" or content.data != expected:
-            wrong.setdefault(f"{block.type.value} differs from the independent reading", []).append(block.id)
-        if block.type is BlockType.BODY and not (isinstance(content.data, str) and content.data.strip()):
-            wrong.setdefault("empty body block", []).append(block.id)
-    return [f"{what}: {len(ids)} (e.g. {ids[:EXAMPLES]})" for what, ids in wrong.items()]
+            candidates = [note for note in tree.root if note.tag in NOTES and tree.first.get(note) == first]
+    elif block.type is BlockType.TABLE:
+        candidates = [top_level(tree, tree.paragraphs[first])]
+        candidates = [c for c in candidates if c.tag == f"{W}tbl" and tree.first[c] == first]
+    else:
+        opening, closing = top_level(tree, tree.paragraphs[first]), top_level(tree, tree.paragraphs[last])
+        if opening is not tree.paragraphs[first] or tree.last[closing] != last:
+            return "range is not whole top-level paragraphs"
+        if tree.parent[opening] is not tree.parent[closing]:
+            return "range crosses elements"
+        siblings = list(tree.parent[opening])
+        return siblings[siblings.index(opening) : siblings.index(closing) + 1]
+    if len(candidates) != 1 or tree.last[candidates[0]] != last:
+        return "no element holds exactly its paragraphs"
+    return candidates
+
+
+def canonical(element: ET.Element, tail: bool = True) -> tuple[Any, ...]:
+    """An element's name, attributes, text and children (and the text after it)."""
+    return (
+        element.tag,
+        sorted(element.attrib.items()),
+        element.text or "",
+        [canonical(child) for child in element],
+        (element.tail or "") if tail else "",
+    )
+
+
+def check_docx(raw: bytes, walked: list[Block], contents: list[Content]) -> tuple[list[str], Counter[str]]:
+    """Failures, and the bytes retrieved by block type."""
+    retrievable = retrievable_block_types(FileType.DOCX)
+    trees: dict[str, Tree] = {}
+    sizes: Counter[str] = Counter()
+    wrong: dict[str, list[str]] = {}
+    with zipfile.ZipFile(io.BytesIO(raw)) as archive:
+        names = archive.namelist()
+        rels = archive.read("word/_rels/document.xml.rels").decode()
+        notes = {f"word/{t}" for t in re.findall(r'Target="([^"]*(?:footnotes|endnotes)[^"]*)"', rels)}
+        for block, content in zip(walked, contents, strict=True):
+            if block.type not in retrievable:
+                if (content.media_type, content.data) != (None, None):
+                    wrong.setdefault("unsupported block with content", []).append(block.id)
+                continue
+            part = block.source_location["part"]
+            if part not in trees:
+                assert part in names
+                trees[part] = part_tree(archive.read(part))
+            tree = trees[part]
+            problem = check_docx_block(block, content, tree, part in notes)
+            if problem:
+                wrong.setdefault(f"{block.type.value}: {problem}", []).append(block.id)
+            elif isinstance(content.data, bytes):
+                sizes[block.type.value] += len(content.data)
+    return [f"{what}: {len(ids)} (e.g. {ids[:EXAMPLES]})" for what, ids in wrong.items()], sizes
+
+
+def check_docx_block(block: Block, content: Content, tree: Tree, notes: bool) -> str | None:
+    if content.media_type != "application/xml-external-parsed-entity" or not isinstance(content.data, bytes):
+        return "not XML bytes"
+    declared = XML_DECLARATION.match(tree.raw)
+    if content.metadata.get("encoding") != (declared.group(1).decode() if declared else None):
+        return "wrong encoding"
+    found = tree.raw.find(content.data, tree.cursor)  # exactly as stored, in document order
+    if found < 0:
+        return "not a slice of its part"
+    tree.cursor = found
+    expected = expected_elements(block, tree, notes)
+    if isinstance(expected, str):
+        return expected
+    namespaces = content.metadata.get("namespaces", {})
+    declarations = " ".join(
+        f"xmlns{':' + prefix if prefix else ''}={quoteattr(uri)}" for prefix, uri in namespaces.items()
+    )
+    try:
+        fragment = list(ET.fromstring(f"<fragment {declarations}>".encode() + content.data + b"</fragment>"))
+    except ET.ParseError as error:
+        return f"not well-formed with its namespaces ({error})"
+    last = len(expected) - 1
+    if [canonical(e, i < last) for i, e in enumerate(fragment)] != [
+        canonical(e, i < last) for i, e in enumerate(expected)
+    ]:
+        return "not its elements"
+    return None
 
 
 # ---- PDF ----
@@ -378,15 +416,17 @@ def main() -> int:
         document_id = service.ingest(str(path), SourceType.FILE)
         service.parse(document_id)
         walked, contents, failures, seconds = retrieve(service, storage, document_id)
-        failures += check_docx(raw, walked, contents)
+        found, sizes = check_docx(raw, walked, contents)
+        failures += found
         supported = [
             c for b, c in zip(walked, contents, strict=True) if b.type in retrievable_block_types(FileType.DOCX)
         ]
-        empty = sum(1 for c in supported if c.data == "")
         failed += bool(failures)
         print(
             f"{'ok' if not failures else 'FAILED':6} {path.name}: {len(walked):,} blocks, "
-            f"{len(supported):,} retrievable ({empty} empty headings), {len(walked) - len(supported):,} not; "
+            f"{len(supported):,} retrievable "
+            f"({', '.join(f'{t} {n:,} B' for t, n in sorted(sizes.items()))}), "
+            f"{len(walked) - len(supported):,} not; "
             f"all retrieved in {seconds:.1f} s"
         )
         for failure in failures:

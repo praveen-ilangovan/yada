@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any, BinaryIO
 
 import pytest
-from docx_samples import docx
+from docx_samples import LIST_ITEM, docx, p
 from sqlalchemy import Engine, text
 from sqlmodel import Session, select
 
@@ -314,7 +314,7 @@ def test_an_unsupported_block_yields_empty_content_without_reading(
     assert storage.reads == 0
 
 
-def test_get_content_of_a_docx_section_is_its_heading_and_body_text(service: DocumentService, tmp_path: Path) -> None:
+def test_get_content_of_a_docx_section_is_its_blocks_wordprocessingml(service: DocumentService, tmp_path: Path) -> None:
     source = tmp_path / "guide.docx"
     source.write_bytes(docx().getvalue())
     document_id = service.ingest(str(source), SourceType.FILE)
@@ -323,13 +323,14 @@ def test_get_content_of_a_docx_section_is_its_heading_and_body_text(service: Doc
 
     contents = list(service.get_content(intro.id))
 
+    xml = "application/xml-external-parsed-entity"
     assert [c.block_id for c in contents] == [b.id for b in service.walk_subtree(intro.id)]
     assert [(c.media_type, c.data) for c in contents] == [
-        ("text/plain", "Intro"),
-        ("text/plain", "Some text."),
-        ("text/plain", "item\nitem"),  # a list: one line per item, without numbers
-        ("text/plain", "Detail"),
+        (xml, p("Intro", "Heading1").encode()),  # the heading paragraph, as stored
+        (xml, p("Some text.").encode()),
+        (xml, (LIST_ITEM * 2).encode()),  # a list: its paragraphs
+        (xml, p("Detail", "Heading3").encode()),
         (None, None),  # image
         (None, None),  # chart
-        (None, None),  # table
+        (xml, f"<w:tbl><w:tr><w:tc>{p('In table', 'Heading1')}</w:tc><w:tc>{p('cell')}</w:tc></w:tr></w:tbl>".encode()),
     ]

@@ -131,7 +131,11 @@ def test_parser_is_selected_by_file_type(tmp_path: Path) -> None:
             MarkdownParser,
             {BlockType.SECTION, BlockType.BODY, BlockType.TABLE, BlockType.CODE, BlockType.CHART, BlockType.FURNITURE},
         ),
-        (FileType.DOCX, DocxParser, {BlockType.SECTION, BlockType.BODY}),
+        (
+            FileType.DOCX,
+            DocxParser,
+            {BlockType.SECTION, BlockType.BODY, BlockType.TABLE, BlockType.CONTENTS, BlockType.FURNITURE},
+        ),
         (FileType.PDF, PdfParser, {BlockType.SECTION, BlockType.BODY, BlockType.TABLE, BlockType.CONTENTS}),
     ],
     ids=["markdown", "docx", "pdf"],

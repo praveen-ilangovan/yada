@@ -56,6 +56,7 @@ _DOCX_MAIN = "application/vnd.openxmlformats-officedocument.wordprocessingml.doc
 _ROOT_RELATIONSHIPS = "_rels/.rels"
 _SUPPORTED_COMPRESSION = {zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED}
 _DRIVE_LETTER = re.compile(r"^[A-Za-z]:")
+_START_TAG = re.compile(rb"<(?:[^>\"']|\"[^\"]*\"|'[^']*')*>")  # quoted attribute values may hold ">"
 
 
 @dataclass(frozen=True, slots=True)
@@ -84,11 +85,41 @@ class XmlEvent(NamedTuple):
     text: str = ""
 
 
+class LocatedEvent(NamedTuple):
+    """An ``XmlEvent`` and where its markup is in the part's bytes.
+
+    A start event's start tag begins at ``start``; an end event's element ends just before
+    ``end`` (after its end tag, or after the start tag of an empty element). ``namespaces``
+    are the declarations a start tag makes (prefix, ``""`` for the default, to URI). Text
+    events have ``start`` and ``end`` of -1.
+    """
+
+    event: XmlEvent
+    start: int
+    end: int
+    namespaces: Mapping[str, str] = MappingProxyType({})
+
+
+@dataclass(slots=True)
+class LocatedXml:
+    """A part's bytes as they are read by ``DocxPackage.iter_located_xml``.
+
+    ``source`` holds every byte read so far, so every byte of every event yielded so far;
+    ``encoding`` is the one the part's XML declaration names, if it has one.
+    """
+
+    source: bytearray
+    encoding: str | None = None
+
+
 class _Relationship(NamedTuple):
     id: str
     type: str
     target: str
     external: bool
+
+
+_NO_NAMESPACES: Mapping[str, str] = MappingProxyType({})
 
 
 class _UnsafeXml(Exception):
@@ -162,6 +193,11 @@ class DocxPackage:
     def iter_xml(self, part: str) -> Iterator[XmlEvent]:
         """Stream a part as secure XML events, chunk by chunk."""
         return self._parse(part, self._iter_part(part, self.limits.max_part_bytes))
+
+    def iter_located_xml(self, part: str, located: LocatedXml) -> Iterator[LocatedEvent]:
+        """Stream a part as secure XML events, each with where it is in the part's bytes, which
+        are added to ``located.source`` as they are read."""
+        return self._parse_located(part, self._iter_part(part, self.limits.max_part_bytes), located)
 
     # --- reading ---------------------------------------------------------------------
 
@@ -311,8 +347,8 @@ class DocxPackage:
 
     # --- XML --------------------------------------------------------------------------
 
-    def _parse(self, part: str, chunks: Iterable[bytes]) -> Iterator[XmlEvent]:
-        pending: list[XmlEvent] = []
+    @staticmethod
+    def _secure_parser() -> expat.XMLParserType:
         parser = expat.ParserCreate(namespace_separator="}")
         parser.buffer_text = True
         parser.SetParamEntityParsing(expat.XML_PARAM_ENTITY_PARSING_NEVER)
@@ -326,6 +362,11 @@ class DocxPackage:
         parser.StartDoctypeDeclHandler = reject("DOCTYPE declarations are not allowed")
         parser.EntityDeclHandler = reject("entity declarations are not allowed")
         parser.ExternalEntityRefHandler = reject("external entities are not allowed")
+        return parser
+
+    def _parse(self, part: str, chunks: Iterable[bytes]) -> Iterator[XmlEvent]:
+        pending: list[XmlEvent] = []
+        parser = self._secure_parser()
         parser.StartElementHandler = lambda name, attributes: pending.append(
             XmlEvent("start", _clark(name), {_clark(key): value for key, value in attributes.items()})
         )
@@ -333,6 +374,63 @@ class DocxPackage:
         parser.CharacterDataHandler = lambda data: pending.append(XmlEvent("text", text=data))
 
         for chunk in chunks:
+            self._feed(parser, part, chunk, final=False)
+            yield from pending
+            pending.clear()
+        self._feed(parser, part, b"", final=True)
+        yield from pending
+
+    def _parse_located(self, part: str, chunks: Iterable[bytes], located: LocatedXml) -> Iterator[LocatedEvent]:
+        """``_parse``, locating each event: Expat gives the byte index where an event's markup
+        begins, and the end of an element is found from it in the bytes already read."""
+        pending: list[LocatedEvent] = []
+        parser = self._secure_parser()
+        source = located.source
+        opened: list[int] = []  # start offsets of the open elements
+        declared: dict[str, str] = {}  # declarations for the next start tag
+        just_started: int | None = None  # the start offset of the element started by the last event, if any
+
+        def declare(prefix: str | None, uri: str) -> None:
+            declared[prefix or ""] = uri
+
+        def start(name: str, attributes: dict[str, str]) -> None:
+            nonlocal declared, just_started
+            index = parser.CurrentByteIndex
+            event = XmlEvent("start", _clark(name), {_clark(key): value for key, value in attributes.items()})
+            pending.append(LocatedEvent(event, index, -1, declared or _NO_NAMESPACES))
+            declared = {}
+            opened.append(index)
+            just_started = index
+
+        def end(name: str) -> None:
+            nonlocal just_started
+            begun = opened.pop()
+            end = -1
+            if just_started == begun:  # nothing inside it: perhaps an empty element (<a/>)
+                tag = _START_TAG.match(source, begun)
+                if tag is not None and tag.group().endswith(b"/>"):
+                    end = tag.end()
+            if end < 0:  # after its end tag, which starts where Expat says
+                end = source.index(b">", parser.CurrentByteIndex) + 1
+            pending.append(LocatedEvent(XmlEvent("end", _clark(name)), begun, end))
+            just_started = None
+
+        def text(data: str) -> None:
+            nonlocal just_started
+            pending.append(LocatedEvent(XmlEvent("text", text=data), -1, -1))
+            just_started = None
+
+        def declaration(_version: str | None, encoding: str | None, _standalone: int) -> None:
+            located.encoding = encoding
+
+        parser.StartNamespaceDeclHandler = declare
+        parser.StartElementHandler = start
+        parser.EndElementHandler = end
+        parser.CharacterDataHandler = text
+        parser.XmlDeclHandler = declaration
+
+        for chunk in chunks:
+            source += chunk
             self._feed(parser, part, chunk, final=False)
             yield from pending
             pending.clear()
