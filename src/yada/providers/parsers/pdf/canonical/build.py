@@ -21,6 +21,7 @@ Reconciliation and E+ are used as they are; nothing here changes their decisions
 
 from collections import defaultdict
 from collections.abc import Iterable
+from typing import Any
 
 from yada.models import BlockType
 from yada.parsers import ParsedBlock
@@ -125,6 +126,8 @@ def build_document_tree(source: PdfSource, reconciled: ReconciledLayout, section
             VisualPlacement(n.final_block, n.label, n.page, n.bbox, before, after_page, section_of[id(n)])
             for n, before, after_page in placed
         ),
+        pymupdf_version=source.pymupdf_version,
+        mupdf_version=source.mupdf_version,
     )
 
 
@@ -137,15 +140,36 @@ def content_type(label: str) -> BlockType:
 
 
 def to_parsed_blocks(tree: PdfDocumentTree) -> list[ParsedBlock]:
-    """The tree as ``ParsedBlock``\\ s, with a provisional location: the 0-based pages it covers."""
-    return [_parsed(node) for node in tree.blocks]
+    """The tree as ``ParsedBlock``\\ s.
+
+    A block's source location has:
+
+    - ``start_page``, ``end_page``: the 0-based pages it covers (a section's include its descendants');
+    - ``fragments``: what its text is made of, in order (none for a block without text), each
+      ``[page, page_block, start, end]``: a ``[start, end)`` slice of the text of the PyMuPDF block
+      numbered ``page_block`` on ``page`` (``PdfBlock.text``). A section's are its heading's. Its text
+      is its fragments' text joined as the parser joins them: a heading's with single spaces (as E+
+      joins a heading's units), any other block's with newlines (as reconciliation joins a block's
+      parts);
+    - ``pymupdf`` and, where known, ``mupdf``: the versions of the extraction the fragments index.
+    """
+    versions: dict[str, Any] = {"pymupdf": tree.pymupdf_version}
+    if tree.mupdf_version is not None:
+        versions["mupdf"] = tree.mupdf_version
+    return [_parsed(node, versions) for node in tree.blocks]
 
 
-def _parsed(node: CanonicalNode) -> ParsedBlock:
-    children = [_parsed(child) for child in node.children]
+def _parsed(node: CanonicalNode, versions: dict[str, Any]) -> ParsedBlock:
+    children = [_parsed(child, versions) for child in node.children]
     pages = [part.page for part in node.parts] or [node.page]
     pages += [child.source_location[k] for child in children for k in ("start_page", "end_page")]
-    return ParsedBlock(node.type, {"start_page": min(pages), "end_page": max(pages)}, children)
+    location: dict[str, Any] = {
+        "start_page": min(pages),
+        "end_page": max(pages),
+        "fragments": [[part.page, part.page_block, part.start, part.end] for part in node.parts],
+        **versions,
+    }
+    return ParsedBlock(node.type, location, children)
 
 
 # ---- slices, cuts and boxes ----
@@ -157,7 +181,10 @@ def _section_node(source: PdfSource, section: Section) -> CanonicalNode:
         parts = tuple(_slice(source.blocks[u.block], u.start, u.end) for u in heading.units)
     else:
         parts = tuple(
-            CanonicalPart(u.block, source.blocks[u.block].page, u.start, u.end, u.bbox) for u in heading.units
+            CanonicalPart(
+                u.block, source.blocks[u.block].page, source.blocks[u.block].page_block, u.start, u.end, u.bbox
+            )
+            for u in heading.units
         )
     return CanonicalNode(
         BlockType.SECTION, heading.final_type, heading.final_block, heading.page, _union(parts), parts, section
@@ -194,7 +221,7 @@ def _trimmed(block: PdfBlock, part: SourcePart, start: int, end: int) -> list[Ca
     if start == end:
         return []
     if (start, end) == _stripped(block.text, *_range(part, block)):  # the whole part: keep its box
-        return [CanonicalPart(block.block, block.page, start, end, part.bbox)]
+        return [CanonicalPart(block.block, block.page, block.page_block, start, end, part.bbox)]
     return [_slice(block, start, end)]
 
 
@@ -214,7 +241,7 @@ def _slice(block: PdfBlock, start: int, end: int) -> CanonicalPart:
         if position < end and start < line_end:
             boxes.append(line.bbox)
         position = line_end + 1  # the single space joining lines
-    return CanonicalPart(block.block, block.page, start, end, _box(boxes))
+    return CanonicalPart(block.block, block.page, block.page_block, start, end, _box(boxes))
 
 
 def _union(parts: Iterable[CanonicalPart]) -> Box:

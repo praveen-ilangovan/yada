@@ -116,3 +116,4 @@ class PdfSource:
     catalogue: tuple[PdfCatalogueStyle, ...]  # by characters, most first
     repaired: bool  # MuPDF had to repair the file's structure to open it
     warnings: tuple[str, ...]  # MuPDF's warnings while reading, in order
+    mupdf_version: str | None = None  # of the MuPDF library that extracted, where PyMuPDF reports it

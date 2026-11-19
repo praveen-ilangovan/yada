@@ -21,8 +21,11 @@ from yada.providers.parsers.pdf.sections import discover_sections
 class PdfParser:
     """Parses PDFs with ``layout_model`` (PP-DocLayoutV3 in production)."""
 
-    retrievable: ClassVar[frozenset[BlockType]] = frozenset()
-    """None yet: source locations are page ranges, which do not identify a block's text."""
+    retrievable: ClassVar[frozenset[BlockType]] = frozenset(
+        {BlockType.SECTION, BlockType.BODY, BlockType.TABLE, BlockType.CONTENTS}
+    )
+    """Their text, read back from their fragments by ``content.PdfContentReader`` (a table's in reading
+    order, not as rows and cells)."""
 
     def __init__(self, layout_model: LayoutModel, limits: PdfLimits | None = None) -> None:
         self._limits = limits or PdfLimits()

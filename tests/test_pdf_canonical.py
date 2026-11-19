@@ -15,6 +15,7 @@ from yada.providers.parsers.pdf.canonical import (
     tree_failures,
     walk,
 )
+from yada.providers.parsers.pdf.extractor import MUPDF_VERSION, PYMUPDF_VERSION
 from yada.providers.parsers.pdf.layout import DetectedRegion, LayoutModelInfo, LayoutPage, LayoutRegion, PdfLayout
 from yada.providers.parsers.pdf.layout.detector import Image
 from yada.providers.parsers.pdf.models import (
@@ -181,5 +182,8 @@ def test_the_parser_runs_the_whole_pipeline() -> None:
 
     assert parsed.metadata == {}
     (section,) = parsed.blocks
-    assert (section.type, section.source_location) == (BlockType.SECTION, {"start_page": 0, "end_page": 0})
+    # "Overview": characters [0, 8) of the first PyMuPDF block on page 0
+    versions = {"pymupdf": PYMUPDF_VERSION, "mupdf": MUPDF_VERSION}
+    location = {"start_page": 0, "end_page": 0, "fragments": [[0, 0, 0, 8]], **versions}
+    assert (section.type, section.source_location) == (BlockType.SECTION, location)
     assert [child.type for child in section.children] == [BlockType.BODY]  # the footer is left out

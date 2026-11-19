@@ -19,6 +19,7 @@ class CanonicalPart:
 
     block: int  # PdfBlock.block
     page: int
+    page_block: int  # PdfBlock.page_block: the block's native number on its page
     start: int  # [start, end) in PdfBlock.text
     end: int
     bbox: Box
@@ -76,3 +77,5 @@ class PdfDocumentTree:
     without_text: tuple[str, ...]  # final title or content blocks with only whitespace
     heading_splits: tuple[HeadingSplit, ...]
     visuals: tuple[VisualPlacement, ...]
+    pymupdf_version: str  # of the extraction the parts index
+    mupdf_version: str | None  # likewise (MuPDF does the extraction), where known

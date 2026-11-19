@@ -1,4 +1,4 @@
-"""Validate ``DocumentService.get_content`` over the Markdown and DOCX corpora.
+"""Validate ``DocumentService.get_content`` over the Markdown, DOCX and PDF corpora.
 
 Every document is ingested and parsed into a fresh temporary database, then ``get_content``
 is called for every top-level block (so every block is retrieved once, through its sections).
@@ -25,9 +25,21 @@ DOCX documents:
 7. **Text where the parser saw text:** no body block is empty (sections may be: a heading
    paragraph without text is still a heading).
 
-    uv run python eval/evaluate_content.py
+PDF documents (parsed from the research's stored region predictions, as in
+``evaluate_traversal``, unless ``--model`` is given):
+
+8. **The text the parser read:** each retrievable block's (section, body, table, contents)
+   text equals its canonical parts' text in the parse-time extraction of the whole document
+   (retrieval re-extracts only the pages it needs, and finds the parts by page and native
+   block number), joined as the parser joins them; none is empty.
+9. **E+ and reconciliation agree:** a section's text is its E+ heading's text; any other
+   retrievable block whose final block was not cut by a recovered heading has its final
+   block's text, up to whitespace at the edges of its parts (exact matches counted by type).
+
+    uv run python eval/evaluate_content.py [--model]
 """
 
+import argparse
 import copy
 import io
 import os
@@ -35,21 +47,29 @@ import re
 import sys
 import tempfile
 import time
+from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, BinaryIO
 
 from alembic import command
 from alembic.config import Config
+from evaluate_pdf_reconciliation import corpus as pdf_corpus
+from evaluate_pdf_reconciliation import model_detector, research_layout
 from markdown_it.token import Token
 from markdown_it.tree import SyntaxTreeNode
 
 from yada.content import Content
 from yada.database import create_db_engine
 from yada.models import Block, BlockType, FileType, SourceType
-from yada.parsers import retrievable_block_types
+from yada.parsers import DocumentParser, ParsedDocument, retrievable_block_types
 from yada.providers.parsers.docx.package import DocxPackage
 from yada.providers.parsers.markdown import MarkdownParser
+from yada.providers.parsers.pdf import PdfSourceExtractor
+from yada.providers.parsers.pdf.canonical import PdfDocumentTree, build_document_tree, to_parsed_blocks, walk
+from yada.providers.parsers.pdf.models import PdfSource
+from yada.providers.parsers.pdf.reconciliation import ReconciledLayout, reconcile
+from yada.providers.parsers.pdf.sections import discover_sections
 from yada.providers.storage.local import LocalDocumentStorage
 from yada.repositories.block_repository import BlockRepository
 from yada.repositories.document_repository import DocumentRepository
@@ -239,7 +259,82 @@ def check_docx(raw: bytes, walked: list[Block], contents: list[Content]) -> list
     return [f"{what}: {len(ids)} (e.g. {ids[:EXAMPLES]})" for what, ids in wrong.items()]
 
 
+# ---- PDF ----
+
+
+class Fixed:
+    """A parser returning a document parsed beforehand (from the research's regions)."""
+
+    def __init__(self, parsed: ParsedDocument) -> None:
+        self.parsed = parsed
+
+    def parse(self, stream: Any) -> ParsedDocument:
+        return self.parsed
+
+
+def check_pdf(
+    source: PdfSource, reconciled: ReconciledLayout, tree: PdfDocumentTree, walked: list[Block], contents: list[Content]
+) -> tuple[list[str], Counter[str], Counter[str]]:
+    """Failures, and by block type: uncut blocks with their final block's exact text, and uncut blocks."""
+    retrievable = retrievable_block_types(FileType.PDF)
+    finals = {final.id: final for final in reconciled.blocks}
+    cut = {split.final_block for split in tree.heading_splits}
+    nodes = [node for node, _ in walk(tree.blocks)]
+    wrong: dict[str, list[str]] = {}
+    exact: Counter[str] = Counter()
+    uncut: Counter[str] = Counter()
+    for block, content, node in zip(walked, contents, nodes, strict=True):
+        if block.type is not node.type:
+            wrong.setdefault("walk and tree differ", []).append(block.id)
+            continue
+        if block.type not in retrievable:
+            if (content.media_type, content.data) != (None, None):
+                wrong.setdefault("unsupported block with content", []).append(block.id)
+            continue
+        joiner = " " if node.section is not None else "\n"
+        expected = joiner.join(source.blocks[part.block].text[part.start : part.end] for part in node.parts)
+        if content.media_type != "text/plain" or content.data != expected:
+            wrong.setdefault(f"{block.type.value} differs from the parse-time text", []).append(block.id)
+            continue
+        if not expected.strip():
+            wrong.setdefault(f"empty {block.type.value}", []).append(block.id)
+        if node.section is not None:
+            if expected != node.section.heading.text:
+                wrong.setdefault("section differs from its E+ heading", []).append(block.id)
+        elif node.final_block not in cut:
+            uncut[block.type.value] += 1
+            final_text = finals[node.final_block].text
+            exact[block.type.value] += expected == final_text
+            if expected.split() != final_text.split():
+                wrong.setdefault(f"{block.type.value} differs from its final block beyond whitespace", []).append(
+                    block.id
+                )
+    return [f"{what}: {len(ids)} (e.g. {ids[:EXAMPLES]})" for what, ids in wrong.items()], exact, uncut
+
+
+def pdf_documents(model: bool) -> list[tuple[str, Path, PdfSource, ReconciledLayout, PdfDocumentTree]]:
+    detector = model_detector() if model else None
+    documents = []
+    for key, name, path in pdf_corpus():
+        if not path.exists():
+            continue
+        with path.open("rb") as file:
+            source = PdfSourceExtractor().extract(file)
+        if detector is None:
+            layout = research_layout(name, source)
+        else:
+            with path.open("rb") as file:
+                layout = detector.detect(file)
+        reconciled = reconcile(source, layout)
+        tree = build_document_tree(source, reconciled, discover_sections(source, reconciled))
+        documents.append((key, path, source, reconciled, tree))
+    return documents
+
+
 def main() -> int:
+    arguments = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    arguments.add_argument("--model", action="store_true", help="run PP-DocLayoutV3 instead of the stored regions")
+    model = arguments.parse_args().model
     data = Path(tempfile.mkdtemp(prefix="yada-content-"))
     url = f"sqlite:///{data / 'yada.db'}"
     os.environ["YADA_DATABASE_URL"] = url  # the migrations read YADA's settings
@@ -296,7 +391,25 @@ def main() -> int:
         )
         for failure in failures:
             print(f"       {failure}")
-    print(f"{failed} documents failed" if failed else "all Markdown and DOCX content is retrieved as agreed")
+    for key, path, source, reconciled, tree in pdf_documents(model):
+        parser: DocumentParser = Fixed(ParsedDocument({}, to_parsed_blocks(tree)))
+        pdf_service = DocumentService(service._repository, service._blocks, storage, lambda _, p=parser: p)
+        document_id = pdf_service.ingest(str(path), SourceType.FILE)
+        pdf_service.parse(document_id)
+        walked, contents, failures, seconds = retrieve(pdf_service, storage, document_id)
+        found, exact, uncut = check_pdf(source, reconciled, tree, walked, contents)
+        failures += found
+        supported = sum(1 for b in walked if b.type in retrievable_block_types(FileType.PDF))
+        failed += bool(failures)
+        print(
+            f"{'ok' if not failures else 'FAILED':6} {key}: {len(walked):,} blocks, {supported:,} retrievable, "
+            f"{len(walked) - supported:,} not; exactly their final block's text: "
+            f"{', '.join(f'{exact[t]:,}/{uncut[t]:,} {t}' for t in sorted(uncut))}; "
+            f"all retrieved in {seconds:.1f} s"
+        )
+        for failure in failures:
+            print(f"       {failure}")
+    print(f"{failed} documents failed" if failed else "all Markdown, DOCX and PDF content is retrieved as agreed")
     return 1 if failed else 0
 
 

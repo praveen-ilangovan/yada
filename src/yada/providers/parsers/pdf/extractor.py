@@ -42,6 +42,20 @@ _NAME_ITALIC = re.compile(r"ital|oblique", re.IGNORECASE)
 _NAME_MONO = re.compile(r"mono|courier|consol", re.IGNORECASE)
 
 
+PYMUPDF_VERSION: str = pymupdf.VersionBind
+"""The PyMuPDF version extracting text: block numbers and text offsets are only valid within one."""
+
+
+def _mupdf_version() -> str | None:
+    """The loaded MuPDF C library's own version, else the one PyMuPDF was built with, if either is known."""
+    version = getattr(getattr(pymupdf, "mupdf", None), "FZ_VERSION", None) or getattr(pymupdf, "VersionFitz", None)
+    return str(version) if version else None
+
+
+MUPDF_VERSION: str | None = _mupdf_version()
+"""The MuPDF version extracting text (MuPDF does the extraction PyMuPDF wraps)."""
+
+
 class PdfSourceExtractor:
     """Extracts a PDF's source blocks, pages, outline and typography catalogue, in memory."""
 
@@ -57,7 +71,7 @@ class PdfSourceExtractor:
             repaired = bool(document.is_repaired)
         return PdfSource(
             sha256=hashlib.sha256(data).hexdigest(),
-            pymupdf_version=pymupdf.VersionBind,
+            pymupdf_version=PYMUPDF_VERSION,
             metadata=metadata,
             pages=pages,
             blocks=blocks,
@@ -65,6 +79,7 @@ class PdfSourceExtractor:
             catalogue=build_catalogue(blocks),
             repaired=repaired,
             warnings=tuple(warnings),
+            mupdf_version=MUPDF_VERSION,
         )
 
 
@@ -73,21 +88,33 @@ def _pages_and_blocks(document: pymupdf.Document) -> tuple[tuple[PdfPage, ...], 
     blocks: list[PdfBlock] = []
     for number in range(document.page_count):
         page = document[number]
-        label = page.get_label() or None
-        content = page.get_text("dict", sort=False)
-        images = sum(1 for native in content["blocks"] if native.get("type") == 1)
         first = len(blocks)
-        for native in content["blocks"]:
-            if native.get("type") != 0:
-                continue
-            lines = tuple(line for raw in native["lines"] if (line := _line(raw)) is not None)
-            if lines:
-                blocks.append(PdfBlock(len(blocks), number, label, int(native["number"]), _union(lines), lines))
+        page_text, images = page_blocks(page, number, first)
+        blocks.extend(page_text)
+        label = page.get_label() or None
         unrotated = page.cropbox  # the space get_text's coordinates are in, whatever the rotation
         pages.append(
             PdfPage(number, label, unrotated.width, unrotated.height, page.rotation, len(blocks) - first, images)
         )
     return tuple(pages), tuple(blocks)
+
+
+def page_blocks(page: pymupdf.Page, number: int, first: int) -> tuple[list[PdfBlock], int]:
+    """Page ``number``'s text blocks, numbered document-wide from ``first``, and its image block count.
+
+    The one definition of a block and its text, shared by extraction and content retrieval.
+    """
+    label = page.get_label() or None
+    content = page.get_text("dict", sort=False)
+    images = sum(1 for native in content["blocks"] if native.get("type") == 1)
+    blocks: list[PdfBlock] = []
+    for native in content["blocks"]:
+        if native.get("type") != 0:
+            continue
+        lines = tuple(line for raw in native["lines"] if (line := _line(raw)) is not None)
+        if lines:
+            blocks.append(PdfBlock(first + len(blocks), number, label, int(native["number"]), _union(lines), lines))
+    return blocks, images
 
 
 def _line(raw: dict[str, Any]) -> PdfLine | None:

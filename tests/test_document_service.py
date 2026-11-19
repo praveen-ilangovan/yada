@@ -4,7 +4,7 @@ import io
 import os
 from collections import defaultdict
 from pathlib import Path
-from typing import Any, BinaryIO, ClassVar
+from typing import Any, BinaryIO
 
 import pytest
 from docx_samples import docx
@@ -14,7 +14,7 @@ from sqlmodel import Session, select
 from yada.content import Content, ContentUnavailableError
 from yada.ids import BlockId, DocumentId
 from yada.models import Block, BlockType, FileType, SourceType
-from yada.parsers import ParsedBlock, ParsedDocument, retrievable_block_types
+from yada.parsers import ParsedBlock, retrievable_block_types
 from yada.providers.parsers.docx import DocxParser
 from yada.providers.parsers.markdown import MarkdownParser
 from yada.providers.parsers.markdown.content import MarkdownContentReader
@@ -298,32 +298,19 @@ def test_get_content_fails_when_called_for_a_missing_block_or_a_location_off_the
         MarkdownContentReader().read(io.BytesIO(b"one\ntwo\n"), [beyond])
 
 
-def test_blocks_of_a_format_without_retrievable_types_yield_empty_content_without_reading(
+def test_an_unsupported_block_yields_empty_content_without_reading(
     engine: Engine, repository: DocumentRepository, tmp_path: Path
 ) -> None:
-    class Parsed:  # stands in for the PDF parser, which needs the layout model
-        retrievable: ClassVar[frozenset[BlockType]] = frozenset()
-
-        def parse(self, stream: BinaryIO) -> ParsedDocument:
-            heading = {"start_page": 0, "end_page": 0}
-            return ParsedDocument({}, [ParsedBlock(BlockType.SECTION, heading, [ParsedBlock(BlockType.BODY, heading)])])
-
     def no_reader(file_type: FileType) -> Any:
         raise AssertionError("no reader is needed")
 
     storage = CountingStorage(tmp_path / "documents")
-    service = DocumentService(repository, BlockRepository(engine), storage, lambda _: Parsed(), no_reader)
-    source = tmp_path / "report.pdf"
-    source.write_bytes(b"%PDF-1.7")
-    document_id = service.ingest(str(source), SourceType.FILE)
-    service.parse(document_id)
-    section = next(iter(service.walk(document_id)))
+    service = DocumentService(repository, BlockRepository(engine), storage, readers=no_reader)
+    document_id = ingest_markdown(service, tmp_path, b"![diagram](diagram.png)\n")
+    (image,) = service.parse(document_id)
     storage.reads = 0
 
-    contents = list(service.get_content(section.id))  # PDF declares no retrievable types yet
-
-    assert [c.block_id for c in contents] == [b.id for b in service.walk_subtree(section.id)]
-    assert {(c.media_type, c.data) for c in contents} == {(None, None)}
+    assert list(service.get_content(image.id)) == [Content(image.id, None, None)]  # Markdown images: not retrievable
     assert storage.reads == 0
 
 
