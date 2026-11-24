@@ -147,6 +147,17 @@ def test_a_chat_request_runs_the_model_with_the_configured_context_and_output_li
     assert response.model.revision == DIGEST
 
 
+def test_a_response_schema_constrains_the_output_as_ollamas_format() -> None:
+    fake = FakeOllama()
+    fake.replies = [answer('{"status": "answered"}')]
+    schema = {"type": "object", "properties": {"status": {"type": "string"}}, "required": ["status"]}
+
+    response = llm(fake).chat([Message.user("Answer as JSON.")], response_schema=schema)
+
+    assert fake.chats()[0]["format"] == schema and "tools" not in fake.chats()[0]
+    assert response.message.content == '{"status": "answered"}'
+
+
 def test_the_models_own_sampling_defaults_are_kept_unless_configured() -> None:
     fake = FakeOllama()
     fake.replies = [answer("ok")]

@@ -1,0 +1,145 @@
+"""What a session's event log says: its turns, their state, its reference keys, findings and memory.
+
+Everything here is derived from the events alone (in order, each with its turn number), never stored:
+the log is the record, and these are views of it.
+
+- ``turns``: each turn's question, events and state: ``FINISHED`` (answered or not found), ``PAUSED``
+  (stopped at a limit, by the harness) or ``INTERRUPTED`` (stopped otherwise, e.g. the process ended);
+- ``references``: the session's keys and reading cursors, replayed from the events that added them;
+- ``findings``: what finished turns established, as their structured final answers state it (each with
+  the passage keys the model gave for it);
+- ``conversation``: earlier turns for the model's next turn: the most recent verbatim, and a memory
+  of all of them (questions and findings) for the system prompt.
+"""
+
+from collections.abc import Sequence
+from dataclasses import dataclass
+from enum import StrEnum
+
+from yada.agent.context import PriorTurn
+from yada.agent.events import ModelResponded, Outcome, ToolFinished, TurnEvent, TurnFinished, TurnPaused, TurnStarted
+from yada.agent.refs import References
+
+MEMORY_CHARS = 6000
+"""The most text the memory of earlier turns takes (the most recent turns are kept)."""
+STATEMENT_CHARS = 400
+
+
+class TurnState(StrEnum):
+    FINISHED = "finished"
+    PAUSED = "paused"
+    INTERRUPTED = "interrupted"
+
+
+@dataclass(frozen=True, slots=True)
+class Turn:
+    number: int
+    """1-based, in the session."""
+    events: tuple[TurnEvent, ...]
+
+    @property
+    def question(self) -> str:
+        started = self.events[0]
+        assert isinstance(started, TurnStarted)
+        return started.question
+
+    @property
+    def finished(self) -> TurnFinished | None:
+        return next((e for e in self.events if isinstance(e, TurnFinished)), None)
+
+    @property
+    def state(self) -> TurnState:
+        if self.finished is not None:
+            return TurnState.FINISHED
+        return TurnState.PAUSED if isinstance(self.events[-1], TurnPaused) else TurnState.INTERRUPTED
+
+    @property
+    def outcome(self) -> Outcome | None:
+        """How it finished, or why it paused (``None`` when interrupted)."""
+        finished = self.finished
+        if finished is not None:
+            return finished.outcome
+        last = self.events[-1]
+        return last.outcome if isinstance(last, TurnPaused) else None
+
+    @property
+    def tool_calls(self) -> int:
+        return sum(isinstance(e, ToolFinished) for e in self.events)
+
+    @property
+    def model_calls(self) -> int:
+        return sum(isinstance(e, ModelResponded) for e in self.events)
+
+
+@dataclass(frozen=True, slots=True)
+class Finding:
+    turn: int
+    statement: str
+    """As the model stated it in its final answer."""
+    keys: tuple[str, ...]
+    """The passage keys the model gave for it (none, possibly, when the documents did not answer)."""
+
+
+def turns(events: Sequence[tuple[int, TurnEvent]]) -> list[Turn]:
+    """The turns of a log of ``(turn number, event)``, in order. Raises ``ValueError`` if a turn does not
+    begin with ``TurnStarted``."""
+    grouped: dict[int, list[TurnEvent]] = {}
+    for number, event in events:
+        grouped.setdefault(number, []).append(event)
+    result = []
+    for number in sorted(grouped):
+        if not isinstance(grouped[number][0], TurnStarted):
+            raise ValueError(f"turn {number} of the log does not begin with its question")
+        result.append(Turn(number, tuple(grouped[number])))
+    return result
+
+
+def references(turns: Sequence[Turn]) -> References:
+    """The keys and reading cursors ``turns`` assigned, replayed in order."""
+    refs = References()
+    for turn in turns:
+        for event in turn.events:
+            if isinstance(event, TurnStarted | ToolFinished):
+                refs.apply(event.changes)
+    return refs
+
+
+def findings(turns: Sequence[Turn]) -> list[Finding]:
+    """What the finished ``turns`` established, in order: their final answers' findings."""
+    return [
+        Finding(turn.number, finding.statement, finding.citations)
+        for turn in turns
+        if (finished := turn.finished) is not None
+        for finding in finished.findings
+    ]
+
+
+def conversation(turns: Sequence[Turn], recent: int) -> tuple[list[PriorTurn], str]:
+    """For the next turn: the last ``recent`` finished turns verbatim (question and answer), and the memory
+    of all finished turns (each question, how it ended, and its findings), the most recent within
+    ``MEMORY_CHARS``."""
+    done = [t for t in turns if t.finished is not None]
+    prior = [PriorTurn(t.question, t.finished.answer) for t in done[-recent:] if t.finished] if recent else []
+    by_turn: dict[int, list[Finding]] = {}
+    for finding in findings(done):
+        by_turn.setdefault(finding.turn, []).append(finding)
+    blocks: list[str] = []
+    used = 0
+    for turn in reversed(done):
+        assert turn.finished is not None
+        lines = [f'- Turn {turn.number}: "{_clip(turn.question)}" ({turn.finished.outcome.value.replace("_", " ")})']
+        lines += [
+            f"  - {_clip(f.statement)}" + (f" [{', '.join(f.keys)}]" if f.keys else "")
+            for f in by_turn.get(turn.number, [])
+        ]
+        block = "\n".join(lines)
+        if used + len(block) > MEMORY_CHARS and blocks:
+            break
+        blocks.append(block)
+        used += len(block)
+    return prior, "\n".join(reversed(blocks))
+
+
+def _clip(text: str) -> str:
+    text = " ".join(text.split())
+    return text if len(text) <= STATEMENT_CHARS else text[: STATEMENT_CHARS - 1] + "…"

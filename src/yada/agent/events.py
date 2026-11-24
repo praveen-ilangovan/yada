@@ -1,0 +1,311 @@
+"""The investigation log: everything a turn does, recorded as it happens, so it can resume where it stopped.
+
+A turn is a sequence of events. Each is recorded (``TurnLog.append``) before the harness goes on:
+
+- ``TurnStarted``: the question, and the context it is asked in (the collection's documents, as listed
+  to the model), with the keys that listing assigned;
+- ``ModelResponded``: the model's message (text, tool calls, reasoning), why it stopped, its usage and
+  the exact model;
+- ``ToolStarted``: a tool call, recorded **before** it is executed;
+- ``ToolFinished``: its result, recorded as soon as it completes, with the keys and reading cursors it
+  added;
+- ``FinalRequested``: the investigation is over (the model replied without calling a tool); the harness
+  asks for the final answer, structured (see ``harness``);
+- ``Corrected``: what the harness told the model when its final answer did not validate;
+- ``TurnPaused``: a run stopped at a limit (steps, context, output), the turn left to resume;
+- ``TurnFinished``: the final answer as validated: its answer, findings and citations, and any problems.
+
+A turn with neither a final ``TurnFinished`` nor a ``TurnPaused`` after its last work was interrupted
+(the process stopped, or an error was raised); it resumes the same way.
+
+Replaying a turn's events rebuilds everything: the conversation the model was in, the reference keys
+and cursors (``References``), and the model calls made so far. So a resumed turn reuses every recorded
+result and repeats only unfinished work: a tool call started but not finished, or the model call that
+was in progress. Events are plain data with a JSON form (``to_json``/``from_json``) for storage.
+"""
+
+from collections.abc import Sequence
+from dataclasses import dataclass
+from enum import StrEnum
+from typing import Any, Protocol
+
+from yada.agent.refs import Cursor, Ref, RefChanges, RefKind
+from yada.ids import BlockId, DocumentId, UnitId
+from yada.llm import LlmModel, Message, Role, StopReason, ToolCall, Usage
+
+
+class Outcome(StrEnum):
+    """How a turn's run ended. ``ANSWERED`` and ``NOT_FOUND`` finish the turn; the others pause it,
+    resumable from where it stopped."""
+
+    ANSWERED = "answered"
+    NOT_FOUND = "not_found"
+    """The model found that the collection does not answer the question."""
+    STEP_LIMIT = "step_limit"
+    """The run made as many model calls as it may."""
+    CONTEXT_LIMIT = "context_limit"
+    """What the model must see no longer fits its context, even compacted."""
+    TRUNCATED = "truncated"
+    """The model's response reached the output limit before it was complete."""
+
+    @property
+    def finished(self) -> bool:
+        return self in (Outcome.ANSWERED, Outcome.NOT_FOUND)
+
+
+@dataclass(frozen=True, slots=True)
+class TurnStarted:
+    question: str
+    documents: str
+    """The collection's documents as listed to the model, with their keys."""
+    changes: RefChanges
+
+
+@dataclass(frozen=True, slots=True)
+class ModelResponded:
+    message: Message
+    stop: StopReason
+    usage: Usage
+    model: LlmModel
+
+
+@dataclass(frozen=True, slots=True)
+class ToolStarted:
+    call: ToolCall
+
+
+@dataclass(frozen=True, slots=True)
+class ToolFinished:
+    call_id: str
+    content: str
+    """The result as the model was given it."""
+    failed: bool
+    """Whether it is an error the model was told about (a bad argument, an unknown key...)."""
+    changes: RefChanges
+
+
+@dataclass(frozen=True, slots=True)
+class FinalRequested:
+    instruction: str
+    """What the model was asked, as it was sent."""
+
+
+@dataclass(frozen=True, slots=True)
+class Corrected:
+    message: str
+
+
+@dataclass(frozen=True, slots=True)
+class TurnPaused:
+    outcome: Outcome
+    """Why: ``STEP_LIMIT``, ``CONTEXT_LIMIT`` or ``TRUNCATED``."""
+
+
+@dataclass(frozen=True, slots=True)
+class Finding:
+    """Something the turn established, as the model stated it, with the passages it says support it."""
+
+    statement: str
+    citations: tuple[str, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class TurnFinished:
+    """The turn's final answer, as the model gave it in its structured final response."""
+
+    outcome: Outcome
+    answer: str
+    findings: tuple[Finding, ...]
+    citations: tuple[str, ...]
+    """The passage keys the answer relies on, as the model listed them."""
+    problems: tuple[str, ...] = ()
+    """What did not validate (e.g. a key never shown); none when the citations check out."""
+
+
+TurnEvent = (
+    TurnStarted | ModelResponded | ToolStarted | ToolFinished | FinalRequested | Corrected | TurnPaused | TurnFinished
+)
+
+
+class TurnLog(Protocol):
+    """Where a turn's events are kept. ``append`` returns once the event is durable."""
+
+    def events(self) -> Sequence[TurnEvent]: ...
+
+    def append(self, event: TurnEvent) -> None: ...
+
+
+class MemoryTurnLog:
+    """A ``TurnLog`` in memory (for tests, and runs that need not survive the process)."""
+
+    def __init__(self, events: Sequence[TurnEvent] = ()) -> None:
+        self._events = list(events)
+
+    def events(self) -> Sequence[TurnEvent]:
+        return tuple(self._events)
+
+    def append(self, event: TurnEvent) -> None:
+        self._events.append(event)
+
+
+# --- JSON ---------------------------------------------------------------------------------
+
+
+def to_json(event: TurnEvent) -> dict[str, Any]:
+    """``event`` as JSON-ready data (``from_json`` reads it back)."""
+    match event:
+        case TurnStarted(question, documents, changes):
+            return {"type": "turn_started", "question": question, "documents": documents, "changes": _changes(changes)}
+        case ModelResponded(message, stop, usage, model):
+            return {
+                "type": "model_responded",
+                "message": _message(message),
+                "stop": stop.value,
+                "usage": {
+                    "input": usage.input_tokens,
+                    "output": usage.output_tokens,
+                    "cached": usage.cached_input_tokens,
+                },
+                "model": {
+                    "provider": model.provider,
+                    "name": model.name,
+                    "revision": model.revision,
+                    "context_tokens": model.context_tokens,
+                    "capabilities": sorted(model.capabilities),
+                    "properties": model.properties,
+                },
+            }
+        case ToolStarted(call):
+            return {"type": "tool_started", "call": _call(call)}
+        case ToolFinished(call_id, content, failed, changes):
+            return {
+                "type": "tool_finished",
+                "call_id": call_id,
+                "content": content,
+                "failed": failed,
+                "changes": _changes(changes),
+            }
+        case FinalRequested(instruction):
+            return {"type": "final_requested", "instruction": instruction}
+        case Corrected(message):
+            return {"type": "corrected", "message": message}
+        case TurnPaused(outcome):
+            return {"type": "turn_paused", "outcome": outcome.value}
+        case TurnFinished(outcome, answer, findings, citations, problems):
+            return {
+                "type": "turn_finished",
+                "outcome": outcome.value,
+                "answer": answer,
+                "findings": [{"statement": f.statement, "citations": list(f.citations)} for f in findings],
+                "citations": list(citations),
+                "problems": list(problems),
+            }
+
+
+def from_json(data: dict[str, Any]) -> TurnEvent:
+    """The event ``to_json`` gave ``data`` for. Raises ``ValueError`` if it is not one."""
+    try:
+        kind = data["type"]
+        if kind == "turn_started":
+            return TurnStarted(data["question"], data["documents"], _read_changes(data["changes"]))
+        if kind == "model_responded":
+            usage, model = data["usage"], data["model"]
+            return ModelResponded(
+                _read_message(data["message"]),
+                StopReason(data["stop"]),
+                Usage(usage["input"], usage["output"], usage["cached"]),
+                LlmModel(
+                    model["provider"],
+                    model["name"],
+                    model["revision"],
+                    model["context_tokens"],
+                    frozenset(model["capabilities"]),
+                    dict(model["properties"]),
+                ),
+            )
+        if kind == "tool_started":
+            return ToolStarted(_read_call(data["call"]))
+        if kind == "tool_finished":
+            return ToolFinished(data["call_id"], data["content"], data["failed"], _read_changes(data["changes"]))
+        if kind == "final_requested":
+            return FinalRequested(data["instruction"])
+        if kind == "corrected":
+            return Corrected(data["message"])
+        if kind == "turn_paused":
+            return TurnPaused(Outcome(data["outcome"]))
+        if kind == "turn_finished":
+            return TurnFinished(
+                Outcome(data["outcome"]),
+                data["answer"],
+                tuple(Finding(f["statement"], tuple(f["citations"])) for f in data["findings"]),
+                tuple(data["citations"]),
+                tuple(data["problems"]),
+            )
+    except (KeyError, TypeError, ValueError) as error:
+        raise ValueError(f"not a turn event: {error!r}") from error
+    raise ValueError(f"not a turn event: unknown type {data.get('type')!r}")
+
+
+def _call(call: ToolCall) -> dict[str, Any]:
+    return {"id": call.id, "name": call.name, "arguments": call.arguments}
+
+
+def _read_call(data: dict[str, Any]) -> ToolCall:
+    return ToolCall(data["id"], data["name"], dict(data["arguments"]))
+
+
+def _message(message: Message) -> dict[str, Any]:
+    return {
+        "role": message.role.value,
+        "content": message.content,
+        "tool_calls": [_call(call) for call in message.tool_calls],
+        "tool_call_id": message.tool_call_id,
+        "reasoning": message.reasoning,
+    }
+
+
+def _read_message(data: dict[str, Any]) -> Message:
+    return Message(
+        Role(data["role"]),
+        data["content"],
+        tuple(_read_call(call) for call in data["tool_calls"]),
+        data["tool_call_id"],
+        data["reasoning"],
+    )
+
+
+def _changes(changes: RefChanges) -> dict[str, Any]:
+    return {
+        "refs": [
+            {
+                "key": ref.key,
+                "kind": ref.kind.value,
+                "document_id": ref.document_id,
+                "label": ref.label,
+                "block_ids": list(ref.block_ids),
+                "unit_id": ref.unit_id,
+                "pages": list(ref.pages),
+                "section_id": ref.section_id,
+            }
+            for ref in changes.refs
+        ],
+        "cursors": [{"key": c.key, "page": c.page, "cursor": c.cursor} for c in changes.cursors],
+    }
+
+
+def _read_changes(data: dict[str, Any]) -> RefChanges:
+    refs = tuple(
+        Ref(
+            r["key"],
+            RefKind(r["kind"]),
+            DocumentId(r["document_id"]),
+            r["label"],
+            tuple(BlockId(b) for b in r["block_ids"]),
+            UnitId(r["unit_id"]) if r["unit_id"] is not None else None,
+            tuple(r["pages"]),
+            BlockId(r["section_id"]) if r["section_id"] is not None else None,
+        )
+        for r in data["refs"]
+    )
+    cursors = tuple(Cursor(c["key"], c["page"], c["cursor"]) for c in data["cursors"])
+    return RefChanges(refs, cursors)

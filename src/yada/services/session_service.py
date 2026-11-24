@@ -1,0 +1,232 @@
+"""Agent sessions: conversational investigations of a collection, kept in the database turn by turn.
+
+A session belongs to one collection. Each question is a turn the agent investigates (``yada.agent``);
+everything a turn does is appended to the session's event log as it happens (``SessionRepository``),
+and the log is the authoritative record: the session's turns, findings, reference keys and the model's
+context for the next turn are all derived from it (``yada.agent.history``), never stored separately.
+
+- ``create`` makes a session; ``ask`` runs a new turn, with the earlier turns' answers, findings and
+  keys in play (a follow-up can refer to them);
+- ``resume`` continues an unfinished turn exactly where it stopped: paused at a limit, or interrupted
+  (the process stopped, an error), even partway through a model response's tool calls: completed tool
+  calls are reused, only unfinished work is done again (see ``Agent``). No new question is taken while
+  a turn is unfinished, so a session's history stays linear;
+- ``history`` reads a session back.
+
+A run holds the session's lease (its lock) while it works: a short lease (``LEASE``, 30 seconds), renewed
+every ``RENEW_EVERY`` (10 seconds) by a background thread for as long as the process is alive, so also
+while it waits on a long LLM call; and with every event it records. It gives the lease up when it ends,
+also when interrupted. A process killed without giving it up stops renewing it: within ``LEASE`` the
+lease expires, and another run may take it (to resume the investigation). A run that has lost its lease
+(it expired, e.g. the process was suspended, or another run took it) records nothing more: every event is
+written only while its writer holds the unexpired lease, checked in the same transaction.
+"""
+
+import threading
+from collections.abc import Callable
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
+
+from yada.agent import create_agent
+from yada.agent.events import TurnEvent
+from yada.agent.harness import Agent, Observer, TurnResult, no_notices
+from yada.agent.history import Finding, Turn, TurnState, conversation, findings, references, turns
+from yada.agent.refs import References
+from yada.database import create_db_engine
+from yada.exceptions import YadaException
+from yada.ids import CollectionId, SessionId, new_id
+from yada.models import AgentSession
+from yada.repositories.collection_repository import CollectionRepository
+from yada.repositories.session_repository import SessionRepository
+from yada.settings import Settings
+
+LEASE = timedelta(seconds=30)
+"""How long a session's lease lasts unless renewed: how soon a killed run's session can be resumed."""
+RENEW_EVERY = timedelta(seconds=10)
+"""How often a working run renews its lease."""
+
+
+class InvalidQuestionError(YadaException):
+    """The question is blank."""
+
+
+class UnfinishedTurnError(YadaException):
+    """The session has an unfinished turn: it must be resumed before a new question."""
+
+
+class NothingToResumeError(YadaException):
+    """The session has no unfinished turn."""
+
+
+@dataclass(frozen=True, slots=True)
+class SessionTurn:
+    """A run of a session's turn: which turn, and how the run ended."""
+
+    session_id: SessionId
+    turn: int
+    result: TurnResult
+
+
+@dataclass(frozen=True, slots=True)
+class SessionHistory:
+    """A session read back from its log."""
+
+    session: AgentSession
+    turns: tuple[Turn, ...]
+    findings: tuple[Finding, ...]
+    references: References
+
+    @property
+    def unfinished(self) -> Turn | None:
+        last = self.turns[-1] if self.turns else None
+        return last if last is not None and last.state is not TurnState.FINISHED else None
+
+
+def _now() -> datetime:
+    return datetime.now(UTC)
+
+
+class SessionService:
+    """Creates, continues, resumes and reads agent sessions."""
+
+    def __init__(
+        self,
+        sessions: SessionRepository,
+        collections: CollectionRepository,
+        agents: Callable[[CollectionId, Observer], Agent],
+        lease: timedelta = LEASE,
+        renew_every: timedelta = RENEW_EVERY,
+        recent_turns: int = 3,
+        clock: Callable[[], datetime] = _now,
+    ) -> None:
+        if not timedelta(0) < renew_every < lease:
+            raise ValueError("the lease must be renewed more often than it lasts")
+        self._sessions = sessions
+        self._collections = collections
+        self._agents = agents
+        self._lease = lease
+        self._renew_every = renew_every
+        self._recent_turns = recent_turns
+        self._clock = clock
+
+    def create(self, collection_id: CollectionId) -> AgentSession:
+        """A new session investigating collection ``collection_id``. Raises ``CollectionNotFoundError``."""
+        collection = self._collections.get(collection_id)
+        return self._sessions.create(collection.id)
+
+    def ask(self, session_id: SessionId, question: str, observer: Observer = no_notices) -> SessionTurn:
+        """Investigate ``question`` as session ``session_id``'s next turn.
+
+        Raises ``SessionNotFoundError``, ``SessionBusyError``, ``InvalidQuestionError``,
+        ``UnfinishedTurnError``, or the agent's errors (the turn is then left to ``resume``).
+        """
+        if not question.strip():
+            raise InvalidQuestionError("the question is blank")
+        return self._run(session_id, question.strip(), observer)
+
+    def resume(self, session_id: SessionId, observer: Observer = no_notices) -> SessionTurn:
+        """Continue session ``session_id``'s unfinished turn where it stopped.
+
+        Raises ``SessionNotFoundError``, ``SessionBusyError``, ``NothingToResumeError``, or the agent's
+        errors (the turn is then left to resume again).
+        """
+        return self._run(session_id, None, observer)
+
+    def history(self, session_id: SessionId) -> SessionHistory:
+        """Session ``session_id`` as its log tells it. Raises ``SessionNotFoundError``."""
+        session = self._sessions.get(session_id)
+        all_turns = turns(self._sessions.events(session.id))
+        return SessionHistory(session, tuple(all_turns), tuple(findings(all_turns)), references(all_turns))
+
+    def _run(self, session_id: SessionId, question: str | None, observer: Observer) -> SessionTurn:
+        session = self._sessions.get(session_id)
+        owner = new_id()
+        now = self._clock()
+        self._sessions.acquire(session.id, owner, now, now + self._lease)
+        keeper = _LeaseKeeper(self, session.id, owner)
+        try:
+            all_turns = turns(self._sessions.events(session.id))
+            last = all_turns[-1] if all_turns else None
+            unfinished = last if last is not None and last.state is not TurnState.FINISHED else None
+            recorded: tuple[TurnEvent, ...] = ()
+            if question is not None:
+                if unfinished is not None:
+                    raise UnfinishedTurnError(
+                        f"session {session.id!r} has an unfinished turn ({unfinished.state.value}): resume it first"
+                    )
+                number, earlier = len(all_turns) + 1, all_turns
+            else:
+                if unfinished is None:
+                    raise NothingToResumeError(f"session {session.id!r} has no unfinished turn to resume")
+                number, earlier, recorded = unfinished.number, all_turns[:-1], unfinished.events
+            prior, memory = conversation(earlier, self._recent_turns)
+            log = _SessionLog(self, session.id, owner, number, recorded)
+            agent = self._agents(session.collection_id, observer)
+            result = agent.run(log, references(earlier), question, prior, memory)
+            return SessionTurn(session.id, number, result)
+        finally:
+            keeper.stop()
+            self._sessions.release(session.id, owner)
+
+
+class _LeaseKeeper:
+    """Renews a run's lease every ``renew_every`` from a background thread until stopped (or the lease is lost:
+    then it stops, and the run's next event is refused). A daemon thread: it ends with the process."""
+
+    def __init__(self, service: SessionService, session_id: SessionId, owner: str) -> None:
+        self._service, self._session_id, self._owner = service, session_id, owner
+        self._stopped = threading.Event()
+        self.lost = False
+        self._thread = threading.Thread(target=self._keep, name=f"lease {session_id}", daemon=True)
+        self._thread.start()
+
+    def stop(self) -> None:
+        self._stopped.set()
+        self._thread.join()
+
+    def _keep(self) -> None:
+        service = self._service
+        while not self._stopped.wait(service._renew_every.total_seconds()):
+            now = service._clock()
+            try:
+                renewed = service._sessions.renew(self._session_id, self._owner, now, now + service._lease)
+            except Exception:  # e.g. the database briefly locked: try again at the next interval
+                continue
+            if not renewed:
+                self.lost = True
+                return
+
+
+class _SessionLog:
+    """One turn's log in the session's stored log: each append is durable, and renews the lease."""
+
+    def __init__(
+        self, service: SessionService, session_id: SessionId, owner: str, turn: int, recorded: tuple[TurnEvent, ...]
+    ) -> None:
+        self._service, self._session_id, self._owner, self._turn = service, session_id, owner, turn
+        self._events = list(recorded)
+
+    def events(self) -> tuple[TurnEvent, ...]:
+        return tuple(self._events)
+
+    def append(self, event: TurnEvent) -> None:
+        """Record ``event``: durable when this returns. Raises ``SessionBusyError`` if this run lost the lease."""
+        service = self._service
+        now = service._clock()
+        service._sessions.append(self._session_id, self._owner, self._turn, event, now, now + service._lease)
+        self._events.append(event)
+
+
+def create_session_service(settings: Settings) -> SessionService:
+    """A ``SessionService`` over the configured database, with agents configured from ``settings``."""
+    engine = create_db_engine(settings)
+
+    def agents(collection_id: CollectionId, observer: Observer) -> Agent:
+        return create_agent(settings, collection_id, observer)
+
+    return SessionService(
+        SessionRepository(engine),
+        CollectionRepository(engine),
+        agents,
+        recent_turns=settings.agent_recent_turns,
+    )

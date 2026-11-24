@@ -168,10 +168,16 @@ class Llm(Protocol):
         ...
 
     def chat(
-        self, messages: Sequence[Message], tools: Sequence[ToolSpec] = (), max_output_tokens: int | None = None
+        self,
+        messages: Sequence[Message],
+        tools: Sequence[ToolSpec] = (),
+        max_output_tokens: int | None = None,
+        response_schema: Mapping[str, Any] | None = None,
     ) -> ChatResponse:
         """The model's response to ``messages``, which it may make by asking for ``tools`` to be called.
-        ``max_output_tokens`` lowers the configured output limit for this response.
+        ``max_output_tokens`` lowers the configured output limit for this response. ``response_schema``
+        (a JSON Schema) constrains the response's content to JSON of that shape, for a structured result;
+        the content is then that JSON's text (cut short if the response stops at ``LENGTH``).
 
         Raises ``ValueError`` for a malformed conversation (e.g. a tool result that answers no call),
         ``LlmModelUnavailableError`` (also when tools are given to a model that cannot call them) or

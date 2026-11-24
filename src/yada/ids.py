@@ -28,6 +28,9 @@ UnitId = YadaId
 SpecId = YadaId
 """An embedding spec's ID (an alias that names the role; derived, not random: see ``embeddings.EmbeddingSpec``)."""
 
+SessionId = YadaId
+"""An agent session's ID (an alias that names the role; any ``YadaId`` is accepted)."""
+
 ID_ALPHABET = "0123456789abcdefghijklmnopqrstuvwxyz"
 ID_LENGTH = 21  # about 108 bits of randomness
 

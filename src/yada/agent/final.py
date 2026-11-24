@@ -1,0 +1,144 @@
+"""The final answer: what the model is asked for once it has investigated, and how it is validated.
+
+When the model replies without calling a tool, its investigation is over and that reply is its draft.
+The harness then asks once more, without tools and with the output constrained to ``SCHEMA`` (the LLM's
+``response_schema``), for the answer as structured data:
+
+- ``status``: ``answered``, or ``not_found`` when the documents do not answer the question;
+- ``answer``: the answer in prose;
+- ``findings``: each thing established, as a statement with the passage keys (``S#``) supporting it;
+- ``citations``: every passage key the answer relies on, the findings' included.
+
+``validate`` checks it against the session's keys: every key must name a passage shown in the session
+(a section or document key is not evidence); an answered question needs findings, each citing at least
+one passage; every key a finding cites must be listed in ``citations``; keys cited in the prose must have
+been shown. Nothing is added or repaired: what the model gave is kept as it gave it (keys written ``[S3]``
+or ``【S3】`` are read as ``S3``), and what does not check out is reported as a problem. Validation checks
+that the cited evidence exists and was shown, not that it supports the statements.
+"""
+
+import json
+from dataclasses import dataclass
+from typing import Any
+
+from yada.agent.events import Finding, Outcome
+from yada.agent.refs import References, RefKind
+
+SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "properties": {
+        "status": {"type": "string", "enum": ["answered", "not_found"]},
+        "answer": {"type": "string"},
+        "findings": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "statement": {"type": "string"},
+                    "citations": {"type": "array", "items": {"type": "string", "pattern": "^S[0-9]+$"}},
+                },
+                "required": ["statement", "citations"],
+            },
+        },
+        "citations": {"type": "array", "items": {"type": "string", "pattern": "^S[0-9]+$"}},
+    },
+    "required": ["status", "answer", "findings", "citations"],
+}
+
+INSTRUCTION = """Now give your final answer as JSON, from what the tools showed you in this conversation:
+- "status": "answered", or "not_found" if the documents do not answer the question;
+- "answer": the answer in prose (concise; say so where sources disagree or are incomplete);
+- "findings": each thing you established, as {"statement": ..., "citations": [the S# keys of the passages \
+supporting it]};
+- "citations": every S# key your answer relies on, including all keys your findings cite.
+Use only passage keys (S#) the tools showed you. For "not_found", findings and citations may record what \
+you checked."""
+
+_STATUS = {"answered": Outcome.ANSWERED, "not_found": Outcome.NOT_FOUND}
+
+
+@dataclass(frozen=True, slots=True)
+class FinalAnswer:
+    """The final answer as given (keys normalised, nothing added), and what did not validate."""
+
+    outcome: Outcome
+    answer: str
+    findings: tuple[Finding, ...]
+    citations: tuple[str, ...]
+    problems: tuple[str, ...]
+
+
+def validate(content: str, cut_off: bool, refs: References) -> FinalAnswer:
+    """``content``, the model's final response, read and checked against the session's keys ``refs``.
+    ``cut_off``: the response stopped at the output limit."""
+    problems: list[str] = []
+    if cut_off:
+        problems.append("the response was cut off at the output limit")
+    try:
+        data = json.loads(content)
+    except ValueError:
+        data = None
+    if not isinstance(data, dict):
+        problems.append("the response is not a JSON object")
+        return FinalAnswer(Outcome.ANSWERED, content.strip(), (), (), tuple(problems))
+
+    status = data.get("status")
+    outcome = _STATUS.get(status) if isinstance(status, str) else None
+    if outcome is None:
+        problems.append('"status" must be "answered" or "not_found"')
+    answer = data.get("answer")
+    if not isinstance(answer, str) or not answer.strip():
+        problems.append('"answer" must be non-empty text')
+        answer = answer if isinstance(answer, str) else ""
+    citations = _keys(data.get("citations"), '"citations"', problems)
+    findings: list[Finding] = []
+    raw_findings = data.get("findings")
+    if not isinstance(raw_findings, list):
+        problems.append('"findings" must be a list')
+        raw_findings = []
+    for number, raw in enumerate(raw_findings, start=1):
+        statement = raw.get("statement") if isinstance(raw, dict) else None
+        if not isinstance(statement, str) or not statement.strip():
+            problems.append(f"finding {number} has no statement")
+            statement = statement if isinstance(statement, str) else ""
+        keys = _keys(raw.get("citations") if isinstance(raw, dict) else None, f"finding {number}'s citations", problems)
+        findings.append(Finding(statement.strip(), keys))
+
+    for key in dict.fromkeys([*citations, *(k for f in findings for k in f.citations)]):
+        ref = refs.get(key)
+        if ref is None:
+            problems.append(f"{key} was never shown in this conversation")
+        elif ref.kind is not RefKind.PASSAGE:
+            problems.append(f"{key} is a {'section' if ref.kind is RefKind.SECTION else 'document'} key, not a passage")
+    if outcome is Outcome.ANSWERED:
+        if not findings:
+            problems.append("an answered question needs at least one finding")
+        for number, finding in enumerate(findings, start=1):
+            if not finding.citations:
+                problems.append(f"finding {number} cites no passage")
+    listed = set(citations)
+    for number, finding in enumerate(findings, start=1):
+        missing = [k for k in finding.citations if k not in listed]
+        if missing:
+            problems.append(f'finding {number} cites {", ".join(missing)}, which "citations" does not list')
+    _, unknown_inline = refs.citations(answer)
+    if unknown_inline:
+        problems.append(f"the answer's text cites {', '.join(unknown_inline)}, never shown in this conversation")
+    return FinalAnswer(
+        outcome or Outcome.ANSWERED, answer.strip(), tuple(findings), citations, tuple(dict.fromkeys(problems))
+    )
+
+
+def correction(problems: tuple[str, ...]) -> str:
+    """What the model is told when its final answer did not validate."""
+    listed = "\n".join(f"- {problem}" for problem in problems)
+    return f"Your final answer did not check out:\n{listed}\nGive the final answer again as JSON, fixing these."
+
+
+def _keys(value: Any, what: str, problems: list[str]) -> tuple[str, ...]:
+    if value is None:
+        value = []
+    if not isinstance(value, list) or not all(isinstance(k, str) for k in value):
+        problems.append(f"{what} must be a list of passage keys")
+        return ()
+    return tuple(dict.fromkeys(k.strip().strip("[]【】 ") for k in value))

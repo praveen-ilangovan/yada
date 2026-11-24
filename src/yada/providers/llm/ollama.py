@@ -14,7 +14,9 @@ context is the caller's job, with ``LlmModel.context_tokens`` and the reported `
 Ollama's messages map to YADA's directly: an assistant message's ``thinking`` is its reasoning (sent
 back with it, as gpt-oss needs while calling tools), its ``tool_calls`` its calls (an ID is made
 for a call that has none), and a tool result names its call's tool (``tool_name``) and ID. Ollama
-says ``stop`` when the model asks for tools too: a response with tool calls stops for them.
+says ``stop`` when the model asks for tools too: a response with tool calls stops for them. A
+``response_schema`` is Ollama's ``format``: the model's output is constrained to the schema as it is
+generated.
 """
 
 import json
@@ -108,7 +110,11 @@ class OllamaLlm:
             return self._resolve()  # asked each time: the server's models can change at any time
 
     def chat(
-        self, messages: Sequence[Message], tools: Sequence[ToolSpec] = (), max_output_tokens: int | None = None
+        self,
+        messages: Sequence[Message],
+        tools: Sequence[ToolSpec] = (),
+        max_output_tokens: int | None = None,
+        response_schema: Mapping[str, Any] | None = None,
     ) -> ChatResponse:
         if not messages:
             raise ValueError("a conversation has at least one message")
@@ -127,6 +133,8 @@ class OllamaLlm:
         }
         if tools:
             request["tools"] = [_tool(spec) for spec in tools]
+        if response_schema is not None:
+            request["format"] = dict(response_schema)
         with _as_llm_errors():
             try:
                 response = self._client.send("POST", "/api/chat", request)

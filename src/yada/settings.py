@@ -192,6 +192,22 @@ class Settings(BaseSettings):
     llm_timeout_seconds: PositiveFloat = 600.0
     """How long to wait for one response: a local model can be slow, the first time especially (loading)."""
 
+    agent_max_steps: PositiveInt = 8
+    """The most model calls one run of an investigation makes; at the limit it pauses, resumable."""
+
+    agent_search_results: PositiveInt = 5
+    """The most passages one agent search returns."""
+
+    agent_read_chars: PositiveInt = 6000
+    """The most content one page of an agent read holds, in characters."""
+
+    agent_outline_sections: PositiveInt = 120
+    """The most sections one agent outline lists."""
+
+    agent_recent_turns: int = Field(default=3, ge=0)
+    """How many of a session's earlier turns the model sees verbatim (question and answer); it sees the
+    findings of all of them."""
+
     @field_validator("embedding_model", "llm_model")
     @classmethod
     def _check_model(cls, value: str, info: ValidationInfo) -> str:

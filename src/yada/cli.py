@@ -2,14 +2,15 @@
 
 The CLI only parses arguments and reports results; it contains no application
 logic. Results go to stdout; errors, and the progress of long commands (unless
-``--quiet``), go to stderr. Exit codes: 0 success, 1 the command failed (or is not
-implemented yet), 2 invalid usage.
+``--quiet``), go to stderr. Exit codes: 0 success, 1 the command failed, 2 invalid
+usage, 130 interrupted (Ctrl-C).
 
 Expected failures (``YadaException`` and invalid configuration) are reported as
 one-line messages; anything else is a bug and shows a traceback.
 """
 
 import sys
+from collections.abc import Sequence
 from contextlib import nullcontext
 from pathlib import Path
 from typing import Annotated, NoReturn
@@ -17,20 +18,31 @@ from typing import Annotated, NoReturn
 import typer
 from pydantic import ValidationError
 
+from yada.agent.events import Corrected, FinalRequested, Outcome, ToolFinished, ToolStarted, TurnStarted
+from yada.agent.harness import AgentNotice, Resuming, no_notices
 from yada.cli_progress import ProgressDisplay
 from yada.embeddings import DocumentEmbeddings
 from yada.exceptions import YadaException
-from yada.ids import CollectionId, DocumentId, SpecId
+from yada.ids import CollectionId, DocumentId, SessionId, SpecId
 from yada.models import SourceType
 from yada.progress import Progress, Stage, no_progress
+from yada.repositories.session_repository import SessionBusyError
 from yada.services.collection_service import create_collection_service
 from yada.services.document_service import create_document_service
 from yada.services.embedding_service import create_embedding_service
 from yada.services.retrieval_service import create_retrieval_service
+from yada.services.session_service import (
+    InvalidQuestionError,
+    NothingToResumeError,
+    SessionHistory,
+    SessionTurn,
+    UnfinishedTurnError,
+    create_session_service,
+)
 from yada.settings import Settings
 
 app = typer.Typer(
-    help="YADA: analyse documents and collections.",
+    help="YADA: analyse documents and collections, and ask questions about them.",
     no_args_is_help=True,
     add_completion=False,
 )
@@ -50,11 +62,6 @@ def _load_settings() -> Settings:
         return Settings()
     except ValidationError as error:
         _fail(f"invalid configuration: {error}")
-
-
-def _not_implemented() -> NoReturn:
-    typer.echo("Not implemented yet.", err=True)
-    raise typer.Exit(code=1)
 
 
 Quiet = Annotated[bool, typer.Option("--quiet", "-q", help="Show no progress (errors are still shown).")]
@@ -254,19 +261,133 @@ def search(
 
 
 @app.command()
-def analyse(
-    question: Annotated[str, typer.Option("--question", "-q", help="The question to answer.", show_default=False)],
-    document_id: Annotated[
-        str | None, typer.Option("--document", "-d", help="ID of the document to analyse.", show_default=False)
+def ask(
+    question: Annotated[
+        str | None, typer.Argument(help="The question (omit with -s to resume an unfinished one).", show_default=False)
     ] = None,
     collection_id: Annotated[
-        str | None, typer.Option("--collection", "-c", help="ID of the collection to analyse.", show_default=False)
+        str | None,
+        typer.Option(
+            "--collection", "-c", help="Start a new session investigating this collection.", show_default=False
+        ),
     ] = None,
+    session_id: Annotated[
+        str | None, typer.Option("--session", "-s", help="Continue this session.", show_default=False)
+    ] = None,
+    quiet: Quiet = False,
 ) -> None:
-    """Analyse a document (-d) or a collection (-c). Give exactly one."""
-    if (document_id is None) == (collection_id is None):
-        raise typer.BadParameter("give exactly one of --document/-d or --collection/-c.")
-    _not_implemented()
+    """Ask the agent a question about a collection, in a session that keeps the conversation.
+
+    \b
+    yada ask -c <collection> "question"   start a new session
+    yada ask -s <session> "question"      ask a follow-up in a session
+    yada ask -s <session>                 resume the session's unfinished investigation
+
+    Progress goes to stderr; the answer, its findings and sources to stdout. A stopped investigation resumes.
+    """
+    if (collection_id is None) == (session_id is None):
+        raise typer.BadParameter("give exactly one of --collection/-c or --session/-s.")
+    if collection_id is not None and (question is None or not question.strip()):
+        raise typer.BadParameter("a new session needs a question.")
+    settings = _load_settings()
+    progress = None if quiet else _AskProgress()
+    started = False  # whether an investigation began: an error after that leaves it to resume
+    try:
+        service = create_session_service(settings)
+        if collection_id is not None:
+            session_id = service.create(CollectionId(collection_id)).id
+        assert session_id is not None
+        if progress is not None:
+            progress.start(service.history(SessionId(session_id)))
+        observer = progress if progress is not None else no_notices
+        started = True
+        if question is None:
+            run = service.resume(SessionId(session_id), observer)
+        else:
+            run = service.ask(SessionId(session_id), question, observer)
+    except KeyboardInterrupt:
+        typer.echo(f"\nInterrupted. Resume with: yada ask -s {session_id}", err=True)
+        raise typer.Exit(code=130) from None
+    except (UnfinishedTurnError, NothingToResumeError) as error:
+        hint = (
+            f"yada ask -s {session_id}" if isinstance(error, UnfinishedTurnError) else f'yada ask -s {session_id} "..."'
+        )
+        _fail(f"{error} ({hint})")
+    except YadaException as error:
+        resumable = started and not isinstance(error, SessionBusyError | InvalidQuestionError)
+        _fail(f"{error}" + (f"; resume the investigation with: yada ask -s {session_id}" if resumable else ""))
+    _show_turn(run)
+
+
+class _AskProgress:
+    """Shows an investigation's progress on stderr, one line per step worth seeing."""
+
+    def __init__(self) -> None:
+        self._tools: dict[str, str] = {}
+        self._turn = 0
+
+    def start(self, history: SessionHistory) -> None:
+        typer.echo(f"Session {history.session.id} (collection {history.session.collection_id})", err=True)
+        self._turn = history.unfinished.number if history.unfinished is not None else len(history.turns) + 1
+
+    def __call__(self, notice: AgentNotice) -> None:
+        # Said as the run goes: a refused question or a session in use never gets here.
+        if isinstance(notice, TurnStarted):
+            typer.echo(f"Investigating: {notice.question}", err=True)
+        elif isinstance(notice, Resuming):
+            kept = f"{notice.tool_results} tool result(s) kept"
+            typer.echo(f"Resuming turn {self._turn}: {notice.question} ({kept})", err=True)
+            if notice.finalising:
+                typer.echo("  Writing the final answer", err=True)
+        elif isinstance(notice, ToolStarted):
+            self._tools[notice.call.id] = notice.call.name
+        elif isinstance(notice, ToolFinished):
+            if notice.failed:
+                name = self._tools.get(notice.call_id, "tool")
+                typer.echo(f"  ✗ {name}: {notice.content.removeprefix('error: ')}", err=True)
+            else:
+                typer.echo(f"  ✓ {notice.content.splitlines()[0]}", err=True)
+        elif isinstance(notice, FinalRequested):
+            typer.echo("  Writing the final answer", err=True)
+        elif isinstance(notice, Corrected):
+            typer.echo("  The final answer did not check out: asking once more", err=True)
+
+
+def _show_turn(run: SessionTurn) -> None:
+    result = run.result
+    if not result.finished:
+        reasons = {
+            Outcome.STEP_LIMIT: "it reached the step limit (agent_max_steps)",
+            Outcome.CONTEXT_LIMIT: "what it must see no longer fits the model's context",
+            Outcome.TRUNCATED: "a response reached the output limit (llm_max_output_tokens)",
+        }
+        typer.echo(f"The investigation paused: {reasons[result.outcome]}.")
+        typer.echo(f"\nSession {run.session_id}  (continue: yada ask -s {run.session_id})")
+        return
+    if result.outcome is Outcome.NOT_FOUND:
+        typer.echo("Not found in the collection.\n")
+    typer.echo(result.answer)
+    if result.findings:
+        typer.echo("\nFindings")
+        for number, finding in enumerate(result.findings, start=1):
+            keys = f" [{', '.join(finding.citations)}]" if finding.citations else ""
+            typer.echo(f"  {number}. {finding.statement}{keys}")
+    if result.citations:
+        typer.echo("\nSources")
+        for ref in result.citations:
+            typer.echo(f"  [{ref.key}] {ref.label}{_pages(ref.pages)}")
+    if result.problems:
+        typer.echo("Warning: the answer's citations did not check out:", err=True)
+        for problem in result.problems:
+            typer.echo(f"  - {problem}", err=True)
+    typer.echo(f'\nSession {run.session_id}  (follow up: yada ask -s {run.session_id} "...")')
+
+
+def _pages(pages: Sequence[int]) -> str:
+    if not pages:
+        return ""
+    first, last = min(pages) + 1, max(pages) + 1
+    return f" · p.{first}" if first == last else f" · p.{first}-{last}"
 
 
 def main() -> None:

@@ -3,6 +3,7 @@
 from collections.abc import Sequence
 
 from sqlalchemy import Engine, delete, func
+from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, col, select
 
 from yada.exceptions import YadaException
@@ -12,6 +13,10 @@ from yada.models import Collection, CollectionDocument
 
 class CollectionNotFoundError(YadaException):
     """No collection has the requested ID."""
+
+
+class CollectionInUseError(YadaException):
+    """The collection cannot be deleted: agent sessions investigate it."""
 
 
 class CollectionRepository:
@@ -104,12 +109,18 @@ class CollectionRepository:
             )
 
     def delete(self, collection_id: CollectionId) -> None:
-        """Delete collection ``collection_id`` and its memberships; its documents stay."""
-        with self._session() as session, session.begin():
-            collection = session.get(Collection, collection_id)
-            if collection is None:
-                raise CollectionNotFoundError(f"no collection has ID {collection_id!r}")
-            session.delete(collection)
+        """Delete collection ``collection_id`` and its memberships; its documents stay. Raises
+        ``CollectionNotFoundError``, or ``CollectionInUseError`` while sessions investigate it."""
+        try:
+            with self._session() as session, session.begin():
+                collection = session.get(Collection, collection_id)
+                if collection is None:
+                    raise CollectionNotFoundError(f"no collection has ID {collection_id!r}")
+                session.delete(collection)
+        except IntegrityError as error:
+            raise CollectionInUseError(
+                f"collection {collection_id!r} has agent sessions; it is kept with their history"
+            ) from error
 
     def _session(self) -> Session:
         # Keep attributes loaded after commit, so returned collections work without a session.

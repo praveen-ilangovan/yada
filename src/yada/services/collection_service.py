@@ -119,7 +119,8 @@ class CollectionService:
         self._collections.remove_documents(collection_id, document_ids)
 
     def delete(self, collection_id: CollectionId) -> None:
-        """Delete collection ``collection_id``; its documents stay. Raises ``CollectionNotFoundError``."""
+        """Delete collection ``collection_id``; its documents stay. Raises ``CollectionNotFoundError``, or
+        ``CollectionInUseError`` while agent sessions investigate it."""
         self._collections.delete(collection_id)
 
     def availability(self, document_id: DocumentId) -> str | None:

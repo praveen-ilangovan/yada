@@ -24,7 +24,7 @@ from sqlalchemy import (
 from sqlmodel import Field, SQLModel
 
 from yada.database import NAMING_CONVENTION, UTCDateTime
-from yada.ids import BlockId, CollectionId, DocumentId, SpecId, UnitId, YadaId, new_id
+from yada.ids import BlockId, CollectionId, DocumentId, SessionId, SpecId, UnitId, YadaId, new_id
 
 SQLModel.metadata.naming_convention = NAMING_CONVENTION
 
@@ -218,3 +218,54 @@ class CollectionDocument(SQLModel, table=True):
     )
 
     added_at: datetime = Field(default_factory=lambda: datetime.now(UTC), sa_type=UTCDateTime)
+
+
+class AgentSession(SQLModel, table=True):
+    """An investigation of one collection: a conversation of turns, each a question the agent answers.
+
+    Everything the session did is in its events (``SessionEvent``); this row holds only what the session
+    is about (its collection, fixed) and who may write to it now. The lease is the session's lock: a
+    process works on a session only while it holds an unexpired lease, renewed with every event it
+    records. A collection cannot be deleted while it has sessions.
+    """
+
+    __tablename__ = "sessions"
+
+    id: SessionId = Field(default_factory=new_id, primary_key=True, sa_type=String(21))
+
+    collection_id: CollectionId = Field(
+        sa_type=String(21), foreign_key="collections.id", ondelete="RESTRICT", index=True
+    )
+
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC), sa_type=UTCDateTime)
+
+    lease_owner: str | None = Field(default=None, sa_type=String(21))
+    """Who holds the session's lease (a random token per run), if anyone."""
+
+    lease_expires_at: datetime | None = Field(default=None, sa_type=UTCDateTime)
+
+
+class SessionEvent(SQLModel, table=True):
+    """One event of a session's log (``yada.agent.events``), in order: the authoritative record.
+
+    Events are only ever appended. Turns, findings, reference keys and the model's context are all
+    derived from them.
+    """
+
+    __tablename__ = "session_events"
+
+    session_id: SessionId = Field(primary_key=True, sa_type=String(21), foreign_key="sessions.id", ondelete="CASCADE")
+
+    position: int = Field(primary_key=True)
+    """0-based, consecutive within the session."""
+
+    turn: int
+    """The 1-based turn the event belongs to."""
+
+    kind: str = Field(sa_type=Text)
+    """The event's type (as in its payload), for reading the log by eye."""
+
+    payload: dict[str, Any] = Field(sa_type=JSON)
+    """The event as ``yada.agent.events.to_json`` gives it."""
+
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC), sa_type=UTCDateTime)

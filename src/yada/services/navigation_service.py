@@ -75,6 +75,10 @@ class NavigationService:
 
     # --- finding blocks ---------------------------------------------------------------------
 
+    def document(self, document_id: DocumentId) -> Document:
+        """The document with ``document_id``. Raises ``DocumentNotFoundError``."""
+        return self._documents.get_document(document_id)
+
     def get_block(self, block_id: BlockId) -> Block:
         """The block with ``block_id``. Raises ``BlockNotFoundError``."""
         return self._blocks.get(block_id)
