@@ -9,14 +9,23 @@ Names in ``.env`` that are not YADA settings are ignored, so the file can be
 shared with other tools; a misspelt ``YADA_`` name is ignored too.
 
 Validation never creates directories or files, opens the database, or contacts
-a storage service or an embedding provider.
+a storage service, an embedding provider or an LLM provider.
 """
 
 from enum import StrEnum
 from pathlib import Path
 from typing import Any, Self
 
-from pydantic import AnyHttpUrl, AnyUrl, PositiveInt, field_validator, model_validator
+from pydantic import (
+    AnyHttpUrl,
+    AnyUrl,
+    Field,
+    PositiveFloat,
+    PositiveInt,
+    ValidationInfo,
+    field_validator,
+    model_validator,
+)
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import URL, make_url
 from sqlalchemy.exc import ArgumentError
@@ -43,6 +52,13 @@ class EmbeddingProvider(StrEnum):
 
     OLLAMA = "ollama"
     """A local (or reachable) Ollama server; ``embedding_url`` defaults to ``http://localhost:11434``."""
+
+
+class LlmProvider(StrEnum):
+    """What runs the language model YADA reasons with."""
+
+    OLLAMA = "ollama"
+    """A local (or reachable) Ollama server; ``llm_url`` defaults to ``http://localhost:11434``."""
 
 
 class VectorSearchProvider(StrEnum):
@@ -147,18 +163,47 @@ class Settings(BaseSettings):
     read_block_limit: PositiveInt = 200
     """The most blocks one bounded read returns by default (blocks without content count too)."""
 
-    @field_validator("embedding_model")
+    llm_provider: LlmProvider = LlmProvider.OLLAMA
+
+    llm_model: str = "gpt-oss:20b"
+    """The language model, as the provider names it. YADA never downloads it: it must already be
+    available to the provider (for Ollama: ``ollama pull <model>``)."""
+
+    llm_model_revision: str | None = None
+    """Pins the model's exact revision as the provider identifies it (for Ollama, its digest or a
+    prefix of at least 12 hex digits). When omitted, whichever revision is available is used."""
+
+    llm_url: AnyHttpUrl | None = None
+    """Where the provider's server is; each provider has a local default. Independent of ``embedding_url``."""
+
+    llm_context_tokens: PositiveInt = 32_768
+    """The context window the model is run with, in its tokens: the prompt and the response together.
+    It also bounds the model's memory. Keeping a conversation within it is the caller's to do."""
+
+    llm_max_output_tokens: PositiveInt = 4096
+    """The most tokens a response may have by default (reasoning included, for models that reason)."""
+
+    llm_temperature: float | None = Field(default=None, ge=0)
+    """Sampling temperature; the model's own default when omitted."""
+
+    llm_seed: int | None = None
+    """A sampling seed, for repeatable responses where the provider supports it."""
+
+    llm_timeout_seconds: PositiveFloat = 600.0
+    """How long to wait for one response: a local model can be slow, the first time especially (loading)."""
+
+    @field_validator("embedding_model", "llm_model")
     @classmethod
-    def _check_embedding_model(cls, value: str) -> str:
+    def _check_model(cls, value: str, info: ValidationInfo) -> str:
         if not value.strip():
-            raise ValueError("embedding_model must name a model")
+            raise ValueError(f"{info.field_name} must name a model")
         return value
 
-    @field_validator("embedding_model_revision")
+    @field_validator("embedding_model_revision", "llm_model_revision")
     @classmethod
-    def _check_embedding_model_revision(cls, value: str | None) -> str | None:
+    def _check_model_revision(cls, value: str | None, info: ValidationInfo) -> str | None:
         if value is not None and not value.strip():
-            raise ValueError("embedding_model_revision must not be empty; omit it to accept any revision")
+            raise ValueError(f"{info.field_name} must not be empty; omit it to accept any revision")
         return value
 
     @field_validator("data_dir", mode="before")
@@ -217,6 +262,15 @@ class Settings(BaseSettings):
             raise ValueError(
                 f"embedding_max_input_tokens ({self.embedding_max_input_tokens}) must exceed unit_token_budget "
                 f"({self.unit_token_budget}): YADA's token estimate is approximate"
+            )
+        return self
+
+    @model_validator(mode="after")
+    def _check_llm_output(self) -> Self:
+        if self.llm_max_output_tokens >= self.llm_context_tokens:
+            raise ValueError(
+                f"llm_max_output_tokens ({self.llm_max_output_tokens}) must be less than llm_context_tokens "
+                f"({self.llm_context_tokens}): the context holds the prompt too"
             )
         return self
 

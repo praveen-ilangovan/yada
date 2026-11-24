@@ -1,0 +1,227 @@
+"""A language model run by an Ollama server (local by default), over its chat API.
+
+The server, and how a model is found and identified, are ``yada.providers.ollama``'s: the model must
+already be in the server's store (YADA never pulls it), its digest is its revision, and a configured
+revision pins it. ``/api/show`` must report it can chat (``completion``) and, when tools are given,
+call tools (``tools``), and its context length must hold the configured context. All of it is
+checked for every response, so the model a response names is the one that answered.
+
+Chatting (``/api/chat``, not streamed): the model is run with ``num_ctx`` (the configured context,
+which also bounds its memory) and ``num_predict`` (the output limit). Ollama does not refuse a
+prompt longer than the context, it drops its oldest part: keeping the conversation within the
+context is the caller's job, with ``LlmModel.context_tokens`` and the reported ``Usage``.
+
+Ollama's messages map to YADA's directly: an assistant message's ``thinking`` is its reasoning (sent
+back with it, as gpt-oss needs while calling tools), its ``tool_calls`` its calls (an ID is made
+for a call that has none), and a tool result names its call's tool (``tool_name``) and ID. Ollama
+says ``stop`` when the model asks for tools too: a response with tool calls stops for them.
+"""
+
+import json
+import secrets
+from collections.abc import Iterator, Mapping, Sequence
+from contextlib import contextmanager
+from typing import Any, Self
+
+from yada.llm import (
+    ChatResponse,
+    LlmError,
+    LlmModel,
+    LlmModelUnavailableError,
+    Message,
+    Role,
+    StopReason,
+    ToolCall,
+    ToolSpec,
+    Usage,
+    tool_names,
+)
+from yada.providers.ollama import (
+    DEFAULT_URL,
+    PROVIDER,
+    OllamaClient,
+    OllamaError,
+    OllamaModelUnavailableError,
+    OllamaRequestError,
+    OllamaUnreachableError,
+    Transport,
+    model_tag,
+    revision_pin,
+)
+from yada.settings import Settings
+
+_STOPS = {"stop": StopReason.END, "length": StopReason.LENGTH}
+
+
+@contextmanager
+def _as_llm_errors() -> Iterator[None]:
+    """Ollama's errors as the ``Llm`` contract's."""
+    try:
+        yield
+    except (OllamaUnreachableError, OllamaModelUnavailableError) as error:
+        raise LlmModelUnavailableError(str(error)) from error
+    except OllamaError as error:
+        raise LlmError(str(error)) from error
+
+
+class OllamaLlm:
+    """Answers conversations with one model on an Ollama server."""
+
+    def __init__(
+        self,
+        model: str,
+        *,
+        url: str = DEFAULT_URL,
+        revision: str | None = None,
+        context_tokens: int = 32_768,
+        max_output_tokens: int = 4096,
+        temperature: float | None = None,
+        seed: int | None = None,
+        timeout: float = 600.0,
+        transport: Transport | None = None,
+    ) -> None:
+        if not 0 < max_output_tokens < context_tokens:
+            raise ValueError(f"the output limit ({max_output_tokens}) must be within the context ({context_tokens})")
+        self._revision = revision_pin(revision)
+        self._name = model_tag(model)
+        self._client = OllamaClient(url, "llm", timeout, transport)
+        self._context_tokens = context_tokens
+        self._max_output_tokens = max_output_tokens
+        self._temperature = temperature
+        self._seed = seed
+
+    @classmethod
+    def from_settings(cls, settings: Settings) -> Self:
+        return cls(
+            settings.llm_model,
+            url=str(settings.llm_url) if settings.llm_url is not None else DEFAULT_URL,
+            revision=settings.llm_model_revision,
+            context_tokens=settings.llm_context_tokens,
+            max_output_tokens=settings.llm_max_output_tokens,
+            temperature=settings.llm_temperature,
+            seed=settings.llm_seed,
+            timeout=settings.llm_timeout_seconds,
+        )
+
+    def model(self) -> LlmModel:
+        with _as_llm_errors():
+            return self._resolve()  # asked each time: the server's models can change at any time
+
+    def chat(
+        self, messages: Sequence[Message], tools: Sequence[ToolSpec] = (), max_output_tokens: int | None = None
+    ) -> ChatResponse:
+        if not messages:
+            raise ValueError("a conversation has at least one message")
+        limit = self._max_output_tokens if max_output_tokens is None else max_output_tokens
+        if not 0 < limit <= self._max_output_tokens:
+            raise ValueError(f"max_output_tokens must be from 1 to {self._max_output_tokens}, not {limit}")
+        names = tool_names(messages)
+        model = self.model()
+        if tools and "tools" not in model.capabilities:
+            raise LlmModelUnavailableError(f"{self._name!r} cannot call tools; configure a model that can")
+        request: dict[str, Any] = {
+            "model": self._name,
+            "messages": [_to_ollama(message, names) for message in messages],
+            "stream": False,
+            "options": self._options(limit),
+        }
+        if tools:
+            request["tools"] = [_tool(spec) for spec in tools]
+        with _as_llm_errors():
+            try:
+                response = self._client.send("POST", "/api/chat", request)
+            except OllamaRequestError as error:
+                if error.status == 404:  # removed since it was checked
+                    raise LlmModelUnavailableError(self._client.missing(self._name)) from error
+                raise
+        return _response(response, model)
+
+    def _options(self, limit: int) -> dict[str, Any]:
+        options: dict[str, Any] = {"num_ctx": self._context_tokens, "num_predict": limit}
+        if self._temperature is not None:
+            options["temperature"] = self._temperature
+        if self._seed is not None:
+            options["seed"] = self._seed
+        return options
+
+    def _resolve(self) -> LlmModel:
+        found = self._client.model(self._name, self._revision)
+        if "completion" not in found.capabilities:
+            raise LlmModelUnavailableError(f"{self._name!r} cannot chat (it is not a completion model)")
+        context = found.number("context_length")
+        if context is not None and self._context_tokens > context:
+            raise LlmModelUnavailableError(
+                f"{self._name!r} takes at most {context} tokens of context; "
+                f"llm_context_tokens is {self._context_tokens}"
+            )
+        properties = found.properties()
+        if context is not None:
+            properties["native_context_tokens"] = str(context)
+        return LlmModel(PROVIDER, self._name, found.digest, self._context_tokens, found.capabilities, properties)
+
+
+def _to_ollama(message: Message, names: Mapping[str, str]) -> dict[str, Any]:
+    out: dict[str, Any] = {"role": message.role.value, "content": message.content}
+    if message.reasoning is not None:
+        out["thinking"] = message.reasoning
+    if message.tool_calls:
+        out["tool_calls"] = [
+            {"id": call.id, "function": {"name": call.name, "arguments": call.arguments}} for call in message.tool_calls
+        ]
+    if message.tool_call_id is not None:
+        out["tool_call_id"] = message.tool_call_id
+        out["tool_name"] = names[message.tool_call_id]
+    return out
+
+
+def _tool(spec: ToolSpec) -> dict[str, Any]:
+    return {
+        "type": "function",
+        "function": {"name": spec.name, "description": spec.description, "parameters": spec.parameters},
+    }
+
+
+def _response(response: Any, model: LlmModel) -> ChatResponse:
+    """Ollama's chat response, checked, as a ``ChatResponse``."""
+    message = response.get("message") if isinstance(response, dict) else None
+    if not isinstance(message, dict) or message.get("role", "assistant") != "assistant":
+        raise LlmError("Ollama's chat response has no assistant message")
+    content = message.get("content") or ""
+    thinking = message.get("thinking") or None
+    if not isinstance(content, str) or not (thinking is None or isinstance(thinking, str)):
+        raise LlmError("Ollama's chat response has a message that is not text")
+    calls = tuple(_call(raw) for raw in message.get("tool_calls") or [])
+    reason = response.get("done_reason") or "stop"
+    if reason not in _STOPS:
+        raise LlmError(f"Ollama stopped for a reason YADA does not know: {reason!r}")
+    stop = StopReason.TOOL_CALLS if calls and reason == "stop" else _STOPS[reason]
+    usage = Usage(
+        _count(response, "prompt_eval_count"),
+        _count(response, "eval_count"),
+        _count(response, "prompt_eval_cached_count"),
+    )
+    return ChatResponse(Message(Role.ASSISTANT, content, calls, reasoning=thinking), stop, usage, model)
+
+
+def _call(raw: Any) -> ToolCall:
+    function = raw.get("function") if isinstance(raw, dict) else None
+    name = function.get("name") if isinstance(function, dict) else None
+    if not isinstance(function, dict) or not isinstance(name, str) or not name:
+        raise LlmError(f"Ollama returned a tool call without a function name: {raw!r}")
+    arguments = function.get("arguments") or {}
+    if isinstance(arguments, str):  # some models' calls come as JSON text
+        try:
+            arguments = json.loads(arguments)
+        except ValueError as error:
+            raise LlmError(f"tool call {name!r} has arguments that are not JSON: {error}") from error
+    if not isinstance(arguments, dict):
+        raise LlmError(f"tool call {name!r} has arguments that are not an object")
+    call_id = raw.get("id")
+    return ToolCall(
+        call_id if isinstance(call_id, str) and call_id else f"call_{secrets.token_hex(4)}", name, arguments
+    )
+
+
+def _count(response: Mapping[str, Any], key: str) -> int | None:
+    value = response.get(key)
+    return value if isinstance(value, int) and value >= 0 else None

@@ -1,4 +1,4 @@
-.PHONY: install check format test eval eval-layout eval-reconciliation eval-sections eval-documents eval-traversal eval-content units embeddings reports migrate downgrade
+.PHONY: install check format test eval eval-layout eval-reconciliation eval-sections eval-documents eval-traversal eval-content units embeddings llm-smoke reports migrate downgrade
 
 # Development setup: locked dependencies, the pre-commit hook and the database. Safe to re-run.
 install:
@@ -64,6 +64,11 @@ units:
 # model: nothing is downloaded), checking every unit is embedded once with a valid vector, all under one spec.
 embeddings:
 	uv run --extra layout python eval/embed_corpus.py $(ARGS)
+
+# Live smoke test of the configured LLM provider and model (default: Ollama's gpt-oss:20b, which must be pulled):
+# identity, a plain answer, tool-call round trips and an output limit.
+llm-smoke:
+	uv run python eval/llm_smoke.py
 
 # Regenerate the corpus inspection reports in eval/reports/ (not tracked).
 reports:
