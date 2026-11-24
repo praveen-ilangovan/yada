@@ -1,16 +1,21 @@
-"""Bounded, resumable reads: whatever the limits, the pages of a read put together are exactly the
-content of the block or section read, in reading order, with nothing repeated or skipped."""
+"""Bounded, resumable reads: whatever the limits and mode, the pages of a read put together are
+exactly the content of the block or section read, in reading order, with nothing repeated or
+skipped. Readable text is the projectors' text for sections and body blocks; other blocks and the
+source mode are the content as retrieved."""
 
 import base64
 import json
 from pathlib import Path
+from typing import Any
 
 import pytest
 from docx_samples import docx
 from sqlalchemy import Engine
 
+from yada.content import Content
 from yada.ids import BlockId, DocumentId
-from yada.models import Block, BlockType, SourceType
+from yada.models import Block, BlockType, FileType, SourceType
+from yada.projection import PROJECTED, PageRange, create_text_projector
 from yada.providers.storage.local import LocalDocumentStorage
 from yada.repositories.block_repository import BlockNotFoundError, BlockRepository
 from yada.repositories.document_repository import DocumentRepository
@@ -22,12 +27,13 @@ from yada.services.reading_service import (
     InvalidReadError,
     ReadingService,
     ReadLimits,
+    ReadMode,
 )
 
 GUIDE = (
     "# Guide\n\nIntro paragraph.\n\n## Install\n\nRun the installer.\n\n### Linux\n\nUse the package.\n\n"
     "### Mac\n\nUse the bundle, which is the longest paragraph of the whole guide by some way.\n\n"
-    "## Use\n\nOpen it.\n\n# Appendix\n\nNotes.\n"
+    "## Use\n\nOpen it.\n\n```sh\nyada read\n```\n\n| a | b |\n|---|---|\n| 1 | 2 |\n\n# Appendix\n\nNotes.\n"
 )
 
 
@@ -59,8 +65,10 @@ def library(engine: Engine, tmp_path: Path) -> Library:
     return Library(engine, tmp_path)
 
 
-def read_all(reading: ReadingService, block_id: BlockId, size: int, blocks: int) -> list[ContentPage]:
-    pages = [reading.read(block_id, size, blocks)]
+def read_all(
+    reading: ReadingService, block_id: BlockId, size: int, blocks: int, mode: ReadMode = ReadMode.TEXT
+) -> list[ContentPage]:
+    pages = [reading.read(block_id, size, blocks, mode)]
     while (cursor := pages[-1].cursor) is not None:
         pages.append(reading.resume(cursor))  # the limits of later pages default to the service's
         assert len(pages) < 1000
@@ -82,26 +90,38 @@ def reassemble(pages: list[ContentPage]) -> list[tuple[BlockId, str | bytes | No
     return whole
 
 
+def expected_content(library: Library, root: Block, mode: ReadMode) -> list[tuple[BlockId, str | bytes | None]]:
+    """What a read of ``root`` should put together to: its blocks in reading order, each block's
+    content as retrieved, or, for readable text, projected for sections and body blocks."""
+    blocks = list(library.documents.walk_subtree(root.id))
+    file_type = library.documents.get_document(root.document_id).file_type
+    projector = create_text_projector(file_type)
+    expected: list[tuple[BlockId, str | bytes | None]] = []
+    for block, content in zip(blocks, library.documents.get_contents(blocks), strict=True):
+        readable = mode is ReadMode.TEXT and block.type in PROJECTED and content.data is not None
+        expected.append((block.id, projector.project(block, content) if readable else content.data))
+    return expected
+
+
+@pytest.mark.parametrize("mode", list(ReadMode))
 @pytest.mark.parametrize("name", ["guide.md", "report.docx"])
 @pytest.mark.parametrize(("size", "blocks"), [(1, 50), (7, 2), (40, 1), (100, 3), (100_000, 1000)])
 def test_the_pages_of_a_document_section_read_are_its_whole_content_in_order(
-    library: Library, name: str, size: int, blocks: int
+    library: Library, name: str, size: int, blocks: int, mode: ReadMode
 ) -> None:
     document_id = library.add(name, GUIDE.encode() if name.endswith(".md") else docx().getvalue())
     section = library.navigation.top_level(document_id)[0 if name.endswith(".md") else 1]
-    expected = list(library.documents.walk_subtree(section.id))
-    contents = library.documents.get_contents(expected)
 
-    pages = [library.reading.read(section.id, size, blocks)]
+    pages = [library.reading.read(section.id, size, blocks, mode)]
     while (cursor := pages[-1].cursor) is not None:
-        pages.append(library.reading.resume(cursor, size, blocks))
+        pages.append(library.reading.resume(cursor, size, blocks))  # in the read's mode
 
     assert section.type is BlockType.SECTION
-    assert reassemble(pages) == [(b.id, c.data) for b, c in zip(expected, contents, strict=True)]
+    assert reassemble(pages) == expected_content(library, section, mode)
     for page in pages:
         assert page.size == sum(len(i.data or "") for i in page.contents) <= size
         assert 1 <= len(page.contents) <= blocks
-        assert page.root == section
+        assert page.root == section and page.mode is mode
     assert [p.done for p in pages] == [False] * (len(pages) - 1) + [True]
 
 
@@ -112,21 +132,44 @@ def test_a_section_read_includes_nested_subsections_and_stops_at_the_section_end
     (page,) = read_all(library.reading, install.id, 1000, 50)
 
     assert [(i.depth, i.block.type, i.data) for i in page.contents] == [
-        (0, BlockType.SECTION, "## Install\n"),
-        (1, BlockType.BODY, "Run the installer.\n"),
-        (1, BlockType.SECTION, "### Linux\n"),
-        (2, BlockType.BODY, "Use the package.\n"),
-        (1, BlockType.SECTION, "### Mac\n"),
-        (2, BlockType.BODY, "Use the bundle, which is the longest paragraph of the whole guide by some way.\n"),
+        (0, BlockType.SECTION, "Install"),
+        (1, BlockType.BODY, "Run the installer."),
+        (1, BlockType.SECTION, "Linux"),
+        (2, BlockType.BODY, "Use the package."),
+        (1, BlockType.SECTION, "Mac"),
+        (2, BlockType.BODY, "Use the bundle, which is the longest paragraph of the whole guide by some way."),
     ]  # "## Use" is the next section: not read
     assert page.done and page.document.id == document_id
+
+
+def test_readable_text_is_the_default_and_the_source_stays_available(library: Library) -> None:
+    document_id = library.add("guide.md", GUIDE.encode())
+    use = library.section(document_id, "Use")
+
+    (text,) = read_all(library.reading, use.id, 1000, 50)
+    (source,) = read_all(library.reading, use.id, 1000, 50, ReadMode.SOURCE)
+
+    assert [(i.block.type, i.form, i.media_type, i.data) for i in text.contents] == [
+        (BlockType.SECTION, ReadMode.TEXT, "text/plain", "Use"),
+        (BlockType.BODY, ReadMode.TEXT, "text/plain", "Open it."),
+        (BlockType.CODE, ReadMode.SOURCE, "text/markdown", "```sh\nyada read\n```\n"),  # unchanged for now
+        (BlockType.TABLE, ReadMode.SOURCE, "text/markdown", "| a | b |\n|---|---|\n| 1 | 2 |\n"),
+    ]
+    assert [(i.form, i.media_type, i.data) for i in source.contents] == [
+        (ReadMode.SOURCE, "text/markdown", "## Use\n"),
+        (ReadMode.SOURCE, "text/markdown", "Open it.\n"),
+        (ReadMode.SOURCE, "text/markdown", "```sh\nyada read\n```\n"),
+        (ReadMode.SOURCE, "text/markdown", "| a | b |\n|---|---|\n| 1 | 2 |\n"),
+    ]
+    assert [i.block for i in text.contents] == [i.block for i in source.contents]  # the same blocks, as stored
+    assert (text.mode, source.mode) == (ReadMode.TEXT, ReadMode.SOURCE)
 
 
 def test_blocks_that_fit_the_limit_are_never_split_and_larger_ones_are_split_across_pages(library: Library) -> None:
     document_id = library.add("guide.md", GUIDE.encode())
     install = library.section(document_id, "Install")
 
-    pages = [library.reading.read(install.id, size=30, blocks=50)]
+    pages = [library.reading.read(install.id, size=30, blocks=50, mode=ReadMode.SOURCE)]
     while (cursor := pages[-1].cursor) is not None:
         pages.append(library.reading.resume(cursor, size=30))
 
@@ -138,6 +181,52 @@ def test_blocks_that_fit_the_limit_are_never_split_and_larger_ones_are_split_acr
         [("is the longest paragraph of th", 22, False, True)],
         [("e whole guide by some way.\n", 52, False, False)],
     ]
+
+
+def test_a_text_read_split_inside_a_block_resumes_in_the_text(library: Library) -> None:
+    document_id = library.add("guide.md", GUIDE.encode())
+    install = library.section(document_id, "Install")
+
+    pages = [library.reading.read(install.id, size=20)]
+    while (cursor := pages[-1].cursor) is not None:
+        pages.append(library.reading.resume(cursor, size=20))
+    parts = [[(i.data, i.offset) for i in page.contents] for page in pages]
+
+    assert parts == [
+        [("Install", 0)],  # with "Run the installer." it would be 25
+        [("Run the installer.", 0)],
+        [("Linux", 0)],
+        [("Use the package.", 0), ("Mac", 0), ("U", 0)],  # too long for any page: it fills this one
+        [("se the bundle, which", 1)],  # offsets count the readable text, not the source
+        [(" is the longest para", 21)],
+        [("graph of the whole g", 41)],
+        [("uide by some way.", 61)],
+    ]
+    assert all(item.form is ReadMode.TEXT for page in pages for item in page.contents)
+
+
+class PagedProjector:
+    """Projects each block's content as it is and says its text spans two pages, as PDF's does."""
+
+    def project(self, block: Block, content: Content) -> str:
+        return str(content.data).strip()
+
+    def pages(self, block: Block, content: Content) -> tuple[PageRange, ...]:
+        text = self.project(block, content)
+        return (PageRange(0, len(text) // 2, 4), PageRange(len(text) // 2, len(text), 5))
+
+
+def test_readable_text_says_which_pages_its_parts_come_from(library: Library) -> None:
+    def projectors(file_type: FileType) -> Any:
+        return PagedProjector()
+
+    reading = ReadingService(library.documents, library.navigation, ReadLimits(1000, 50), projectors)
+    document_id = library.add("guide.md", GUIDE.encode())
+    body = next(b for b in library.documents.walk(document_id) if b.type is BlockType.BODY)
+
+    (item,) = reading.read(body.id).contents
+
+    assert (item.data, item.metadata) == ("Intro paragraph.", {"pages": [(0, 8, 4), (8, 16, 5)]})
 
 
 def test_a_read_resumed_deep_in_a_section_keeps_the_depths_and_provenance(library: Library) -> None:
@@ -153,7 +242,7 @@ def test_a_read_resumed_deep_in_a_section_keeps_the_depths_and_provenance(librar
         assert item.depth == len(library.navigation.ancestors(item.block.id))  # the section is top-level
     image, chart, table = (i for i in items if i.block.type in {BlockType.IMAGE, BlockType.CHART, BlockType.TABLE})
     assert (image.depth, chart.depth, table.depth) == (2, 2, 2)
-    assert table.media_type is not None and table.complete  # DOCX tables are read as their XML
+    assert table.form is ReadMode.SOURCE and table.complete  # DOCX tables are read as their XML, for now
     assert image.data is None and image.size == 0 and image.complete  # not retrievable yet: keeps its place
 
 
@@ -163,7 +252,7 @@ def test_a_block_that_is_not_a_section_is_read_alone(library: Library) -> None:
 
     (page,) = read_all(library.reading, body.id, 1000, 50)
 
-    assert [(i.block, i.data) for i in page.contents] == [(body, "Intro paragraph.\n")]
+    assert [(i.block, i.data) for i in page.contents] == [(body, "Intro paragraph.")]
 
 
 def test_the_default_limits_apply_unless_a_request_sets_its_own(library: Library) -> None:
@@ -193,6 +282,7 @@ def test_a_cursor_that_does_not_fit_its_read_is_refused(library: Library) -> Non
     for bad, reason in [
         ("not a cursor", "malformed"),
         (cursor_with(cursor, v=99), "malformed"),
+        (cursor_with(cursor, m="html"), "malformed"),  # a mode YADA does not read in
         (cursor_with(cursor, b="gone"), "no longer fits"),
         (cursor_with(cursor, b=use.id), "not in the read"),  # outside the section read
         (cursor_with(cursor, o=10_000), "past block"),
