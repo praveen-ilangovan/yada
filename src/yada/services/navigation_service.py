@@ -1,0 +1,237 @@
+"""Document navigation: moving around a document's block tree, whatever the blocks hold.
+
+Navigation works on the stored hierarchy only (``Block``: type, parent, position, source
+location, assets), so it is the same for sections, body text, tables, images, code, charts and
+furniture, and every result is the block itself with its type and provenance unchanged. Reading
+order is ``DocumentService.walk``'s: each block, then its children, by position.
+
+Each step is a small query (a block, its parent, or the child at a position), so moving one block
+never loads the whole document. Two operations need more:
+
+- ``blocks_on_page`` reads the document's block records (not its source), as ``walk`` does;
+- ``outline`` reads the sections' headings from the source, once, to label the outline.
+
+Pages are the 0-based source pages of ``source_location`` (``start_page``/``end_page``), which only
+paged formats (PDF) record: asking for a page of a document without pages is an error.
+"""
+
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass
+from typing import Any
+
+from yada.database import create_db_engine
+from yada.exceptions import YadaException
+from yada.ids import BlockId, DocumentId
+from yada.models import Block, BlockType, Document
+from yada.projection import TextProjector, create_text_projector
+from yada.repositories.block_repository import BlockNotFoundError, BlockRepository
+from yada.services.document_service import DocumentService, create_document_service
+from yada.settings import Settings
+from yada.units import EmbeddingUnit
+
+
+class PagesNotAvailableError(YadaException):
+    """The document's blocks record no source pages (its format has none), or the page is out of range."""
+
+
+@dataclass(frozen=True, slots=True)
+class OutlineSection:
+    """A section in a document's outline: its block, its heading text, and its subsections."""
+
+    block: Block
+    heading: str
+    """The heading's text (as projected for embedding); ``""`` for a section with an empty heading."""
+    subsections: tuple["OutlineSection", ...]
+
+
+@dataclass(frozen=True, slots=True)
+class UnitLocation:
+    """Where a retrieved unit (FEU) is in its document."""
+
+    document: Document
+    blocks: tuple[Block, ...]
+    """The blocks the unit's text comes from, in order (its spans' blocks)."""
+    sections: tuple[Block, ...]
+    """The unit's section ancestry, outermost first: the last is its scope. Empty before any heading."""
+
+    @property
+    def scope(self) -> Block | None:
+        """The section whose content the unit holds (``None`` for content before any heading)."""
+        return self.sections[-1] if self.sections else None
+
+
+class NavigationService:
+    """Navigates documents' block trees, through the ``DocumentService`` and the block records."""
+
+    def __init__(
+        self,
+        documents: DocumentService,
+        blocks: BlockRepository,
+        projectors: Callable[..., TextProjector] = create_text_projector,
+    ) -> None:
+        self._documents = documents
+        self._blocks = blocks
+        self._projectors = projectors
+
+    # --- finding blocks ---------------------------------------------------------------------
+
+    def get_block(self, block_id: BlockId) -> Block:
+        """The block with ``block_id``. Raises ``BlockNotFoundError``."""
+        return self._blocks.get(block_id)
+
+    def get_blocks(self, block_ids: Sequence[BlockId]) -> list[Block]:
+        """The blocks with ``block_ids``, in the order given (one query). Raises ``BlockNotFoundError``
+        naming every ID that has no block."""
+        found = self._blocks.get_many(block_ids)
+        missing = [block_id for block_id in dict.fromkeys(block_ids) if block_id not in found]
+        if missing:
+            raise BlockNotFoundError(f"no block has ID {', '.join(repr(m) for m in missing)}")
+        return [found[block_id] for block_id in block_ids]
+
+    def blocks_on_page(self, document_id: DocumentId, page: int) -> list[Block]:
+        """Document ``document_id``'s blocks whose own content is on 0-based source ``page``, in reading order.
+
+        A section's own content is its heading (its descendants are blocks of their own); any other
+        block's is its whole extent. Raises ``DocumentNotFoundError`` or ``PagesNotAvailableError``.
+        """
+        if page < 0:
+            raise PagesNotAvailableError(f"pages are numbered from 0, not {page}")
+        walked = list(self._documents.walk(document_id))
+        paged = [(block, pages) for block in walked if (pages := _own_pages(block)) is not None]
+        if not paged:
+            raise PagesNotAvailableError(f"document {document_id!r} records no source pages")
+        last = max(location.get("end_page", 0) for location in (block.source_location for block, _ in paged))
+        if page > last:
+            raise PagesNotAvailableError(f"document {document_id!r} has pages 0 to {last}, not {page}")
+        return [block for block, (first, final) in paged if first <= page <= final]
+
+    # --- moving around ----------------------------------------------------------------------
+
+    def parent(self, block_id: BlockId) -> Block | None:
+        """The block containing block ``block_id`` (``None`` for a top-level block)."""
+        block = self._blocks.get(block_id)
+        return self._blocks.get(block.parent_id) if block.parent_id is not None else None
+
+    def ancestors(self, block_id: BlockId) -> list[Block]:
+        """The blocks containing block ``block_id``, outermost first (for a nested block, its sections)."""
+        chain: list[Block] = []
+        block = self._blocks.get(block_id)
+        while block.parent_id is not None:
+            block = self._blocks.get(block.parent_id)
+            chain.append(block)
+        return chain[::-1]
+
+    def children(self, block_id: BlockId) -> list[Block]:
+        """The blocks directly inside block ``block_id``, by position."""
+        block = self._blocks.get(block_id)
+        return self._blocks.children(block.document_id, block.id)
+
+    def top_level(self, document_id: DocumentId) -> list[Block]:
+        """Document ``document_id``'s top-level blocks, by position. Raises ``DocumentNotFoundError``."""
+        document = self._documents.get_document(document_id)
+        return self._blocks.children(document.id, None)
+
+    def previous_sibling(self, block_id: BlockId) -> Block | None:
+        """The block before block ``block_id`` in the same parent, if any."""
+        block = self._blocks.get(block_id)
+        return self._blocks.at(block.document_id, block.parent_id, block.position - 1)
+
+    def next_sibling(self, block_id: BlockId) -> Block | None:
+        """The block after block ``block_id`` in the same parent, if any."""
+        block = self._blocks.get(block_id)
+        return self._blocks.at(block.document_id, block.parent_id, block.position + 1)
+
+    def next(self, block_id: BlockId) -> Block | None:
+        """The block after block ``block_id`` in reading order (``walk``'s): its first child, else the
+        next sibling of it or of its nearest ancestor that has one. ``None`` at the end."""
+        block = self._blocks.get(block_id)
+        first_child = self._blocks.at(block.document_id, block.id, 0)
+        return first_child if first_child is not None else self._after(block)
+
+    def after(self, block_id: BlockId) -> Block | None:
+        """The block after block ``block_id`` and all its descendants in reading order: for a section,
+        the first block past its end. ``None`` if nothing follows."""
+        return self._after(self._blocks.get(block_id))
+
+    def _after(self, block: Block) -> Block | None:
+        while True:
+            following = self._blocks.at(block.document_id, block.parent_id, block.position + 1)
+            if following is not None:
+                return following
+            if block.parent_id is None:
+                return None
+            block = self._blocks.get(block.parent_id)
+
+    def previous(self, block_id: BlockId) -> Block | None:
+        """The block before block ``block_id`` in reading order: the last descendant of its previous
+        sibling (or that sibling), else its parent. ``None`` at the start."""
+        block = self._blocks.get(block_id)
+        before = self._blocks.at(block.document_id, block.parent_id, block.position - 1)
+        if before is None:
+            return self._blocks.get(block.parent_id) if block.parent_id is not None else None
+        while (last := self._blocks.last_child(before.document_id, before.id)) is not None:
+            before = last
+        return before
+
+    # --- the outline -------------------------------------------------------------------------
+
+    def outline(self, document_id: DocumentId) -> tuple[OutlineSection, ...]:
+        """Document ``document_id``'s sections as a tree, with their headings' text, in reading order.
+
+        Reads the stored source once, for the headings. Raises ``DocumentNotFoundError`` or the
+        errors of ``DocumentService.walk_content``.
+        """
+        document = self._documents.get_document(document_id)
+        projector = self._projectors(document.file_type)
+        subsections: dict[BlockId | None, list[tuple[Block, str]]] = {}
+        parents: dict[BlockId, BlockId | None] = {}
+        sections: set[BlockId] = set()
+        for block, content in self._documents.walk_content(document.id, frozenset({BlockType.SECTION})):
+            parents[block.id] = block.parent_id
+            if block.type is BlockType.SECTION:
+                sections.add(block.id)
+                heading = projector.project(block, content) if content.data is not None else ""
+                enclosing = block.parent_id  # the nearest enclosing section (all parents come first in walk)
+                while enclosing is not None and enclosing not in sections:
+                    enclosing = parents[enclosing]
+                subsections.setdefault(enclosing, []).append((block, heading))
+
+        def tree(parent: BlockId | None) -> tuple[OutlineSection, ...]:
+            return tuple(OutlineSection(b, h, tree(b.id)) for b, h in subsections.get(parent, []))
+
+        return tree(None)
+
+    # --- from retrieval to the document ------------------------------------------------------
+
+    def locate_unit(self, unit: EmbeddingUnit) -> UnitLocation:
+        """Where retrieved ``unit`` is: its document, the blocks its text comes from and its sections.
+
+        Raises ``BlockNotFoundError`` if any of them is gone (the unit no longer fits the document).
+        """
+        document = self._documents.get_document(unit.document_id)
+        blocks = self.get_blocks(list(unit.block_ids))
+        sections = self.get_blocks(list(unit.section_ids))
+        strays = [b.id for b in (*blocks, *sections) if b.document_id != document.id]
+        if strays:
+            raise BlockNotFoundError(f"blocks {strays} are not in document {document.id!r}")
+        return UnitLocation(document, tuple(blocks), tuple(sections))
+
+
+def _own_pages(block: Block) -> tuple[int, int] | None:
+    """The first and last 0-based page of the block's own content, if its location records pages.
+
+    A section's own content is its heading: the pages of its text fragments when recorded, else
+    its first page (a section starts with its heading)."""
+    location: dict[str, Any] = block.source_location
+    first, last = location.get("start_page"), location.get("end_page")
+    if not (isinstance(first, int) and isinstance(last, int)):
+        return None
+    if block.type is BlockType.SECTION:
+        pages = [f[0] for f in location.get("fragments") or [] if isinstance(f, list) and f and isinstance(f[0], int)]
+        return (min(pages), max(pages)) if pages else (first, first)
+    return first, last
+
+
+def create_navigation_service(settings: Settings) -> NavigationService:
+    """A ``NavigationService`` over the database and document storage configured in ``settings``."""
+    return NavigationService(create_document_service(settings), BlockRepository(create_db_engine(settings)))

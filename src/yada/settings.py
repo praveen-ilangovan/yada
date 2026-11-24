@@ -140,6 +140,13 @@ class Settings(BaseSettings):
 
     vector_search_provider: VectorSearchProvider = VectorSearchProvider.EXACT
 
+    read_size_limit: PositiveInt = 16_000
+    """The most content one bounded read returns by default: characters of text content, bytes
+    of binary content. A request can ask for another limit."""
+
+    read_block_limit: PositiveInt = 200
+    """The most blocks one bounded read returns by default (blocks without content count too)."""
+
     @field_validator("embedding_model")
     @classmethod
     def _check_embedding_model(cls, value: str) -> str:

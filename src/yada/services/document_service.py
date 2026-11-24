@@ -1,7 +1,7 @@
 """Documents: ingesting a source, parsing it into stored blocks, traversing them and retrieving their content."""
 
 from collections import defaultdict
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterator, Sequence
 from functools import partial
 from pathlib import Path, PurePath
 from typing import BinaryIO, assert_never
@@ -130,6 +130,23 @@ class DocumentService:
         blocks = list(self.walk_subtree(root.id)) if root.type is BlockType.SECTION else [root]
         document = self._repository.get(root.document_id)
         return (content for _, content in self._contents(document, blocks, None))
+
+    def get_contents(self, blocks: Sequence[Block]) -> list[Content]:
+        """The own content of each of ``blocks`` (all of one document), in their order: for a section,
+        its heading alone (unlike ``get_content``). Non-retrievable blocks get ``media_type`` and
+        ``data`` ``None``.
+
+        Reads the stored source once (not at all if no block is retrievable); raises
+        ``ValueError`` if the blocks are of several documents, ``DocumentNotFoundError``,
+        ``ContentUnavailableError`` or a ``StorageError``.
+        """
+        if not blocks:
+            return []
+        documents = {block.document_id for block in blocks}
+        if len(documents) > 1:
+            raise ValueError(f"blocks of one document only, not of {sorted(documents)}")
+        document = self._repository.get(blocks[0].document_id)
+        return [content for _, content in self._contents(document, list(blocks), None)]
 
     def walk_content(
         self, document_id: DocumentId, types: frozenset[BlockType] | None = None

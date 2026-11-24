@@ -12,6 +12,9 @@ Every document is ingested and parsed into a fresh temporary database, then walk
 4. **Lookup:** ``get_block`` returns each walked block unchanged.
 5. **Subtrees:** ``walk_subtree`` of every section, every top-level block and the first 25 other
    blocks is exactly the run of the walk from that block up to the next block at its depth or above.
+6. **Navigation:** ``NavigationService.next`` from the first block, and ``previous`` from the
+   last, visit exactly the walk, forwards and backwards; for PDF, every non-section block is among
+   ``blocks_on_page`` for each page in its range, and every page's blocks are in walk order.
 
 PDF parsing uses the research's stored region predictions (identical results to a model run,
 see ``eval/baselines/pdf-documents.json``) unless ``--model`` is given.
@@ -44,6 +47,7 @@ from yada.providers.storage.local import LocalDocumentStorage
 from yada.repositories.block_repository import BlockRepository
 from yada.repositories.document_repository import DocumentRepository
 from yada.services.document_service import DocumentService
+from yada.services.navigation_service import NavigationService
 from yada.settings import PROJECT_ROOT, Settings
 
 EVAL = Path(__file__).resolve().parent
@@ -201,17 +205,54 @@ def main() -> int:
         document_id = service.ingest(str(path), SourceType.FILE)
         service.parse(document_id)
         failures, count, seconds, subtrees = check(service, document_id, file_type, parsed, eplus)
+        start = time.perf_counter()
+        failures += check_navigation(NavigationService(service, blocks), service, document_id, file_type)
+        navigated = time.perf_counter() - start
         sections = sum(1 for d, t, _ in preorder(parsed.blocks) if t is BlockType.SECTION)
         deepest = max((d for d, t, _ in preorder(parsed.blocks) if t is BlockType.SECTION), default=-1) + 1
         failed += bool(failures)
         print(
             f"{'ok' if not failures else 'FAILED':6} {key}: {count:,} blocks, {sections} sections "
-            f"(depth {deepest}), walked in {seconds * 1000:.1f} ms, {subtrees} subtrees checked"
+            f"(depth {deepest}), walked in {seconds * 1000:.1f} ms, {subtrees} subtrees checked, "
+            f"navigated both ways in {navigated:.1f} s"
         )
         for failure in failures:
             print(f"       {failure}")
     print(f"{failed} documents failed" if failed else "all documents traverse correctly")
     return 1 if failed else 0
+
+
+def check_navigation(
+    navigation: NavigationService, service: DocumentService, document_id: str, file_type: FileType
+) -> list[str]:
+    failures: list[str] = []
+    walked = list(service.walk(document_id))
+    ids = [block.id for block in walked]
+    for name, step, start, expected in (
+        ("next", navigation.next, walked[0], ids),
+        ("previous", navigation.previous, walked[-1], ids[::-1]),
+    ):
+        visited, block = [start.id], start
+        while (block := step(block.id)) is not None and len(visited) <= len(ids):
+            visited.append(block.id)
+        if visited != expected:
+            at = next((i for i, (a, b) in enumerate(zip(visited, expected, strict=False)) if a != b), len(visited))
+            failures.append(f"{name} leaves the walk at step {at} of {len(expected)}")
+    if file_type is FileType.PDF:
+        order = {block_id: index for index, block_id in enumerate(ids)}
+        last = max(block.source_location["end_page"] for block in walked)
+        on_page = {page: navigation.blocks_on_page(document_id, page) for page in range(last + 1)}
+        for page, found in on_page.items():
+            if [order[b.id] for b in found] != sorted(order[b.id] for b in found):
+                failures.append(f"page {page}'s blocks are not in walk order")
+        for block in walked:
+            location = block.source_location
+            if block.type is not BlockType.SECTION and any(
+                block.id not in {b.id for b in on_page[page]}
+                for page in range(location["start_page"], location["end_page"] + 1)
+            ):
+                failures.append(f"{block.type.value} {block.id} is missing from a page in its range")
+    return failures
 
 
 if __name__ == "__main__":

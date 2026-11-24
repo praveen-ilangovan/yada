@@ -3,7 +3,8 @@
 from collections.abc import Sequence
 
 from sqlalchemy import Engine
-from sqlmodel import Session, select
+from sqlmodel import Session, col, select
+from sqlmodel.sql.expression import SelectOfScalar
 
 from yada.exceptions import YadaException
 from yada.ids import BlockId, DocumentId
@@ -42,6 +43,30 @@ class BlockRepository:
             raise BlockNotFoundError(f"no block has ID {block_id!r}")
         return block
 
+    def get_many(self, block_ids: Sequence[BlockId]) -> dict[BlockId, Block]:
+        """The blocks with ``block_ids`` that exist, by ID, in one query."""
+        with self._session() as session:
+            found = session.exec(select(Block).where(col(Block.id).in_(list(dict.fromkeys(block_ids))))).all()
+        return {block.id: block for block in found}
+
+    def children(self, document_id: DocumentId, parent_id: BlockId | None) -> list[Block]:
+        """The children of block ``parent_id`` (``None``: document ``document_id``'s top-level blocks), by position."""
+        with self._session() as session:
+            return list(session.exec(_siblings(document_id, parent_id).order_by(col(Block.position))))
+
+    def at(self, document_id: DocumentId, parent_id: BlockId | None, position: int) -> Block | None:
+        """The child of block ``parent_id`` (``None``: the top level) at ``position``, if there is one."""
+        if position < 0:
+            return None
+        with self._session() as session:
+            return session.exec(_siblings(document_id, parent_id).where(Block.position == position)).first()
+
+    def last_child(self, document_id: DocumentId, parent_id: BlockId | None) -> Block | None:
+        """The last child of block ``parent_id`` (``None``: the top level), if it has any."""
+        with self._session() as session:
+            query = _siblings(document_id, parent_id).order_by(col(Block.position).desc()).limit(1)
+            return session.exec(query).first()
+
     def list_for_document(self, document_id: DocumentId) -> list[Block]:
         """All of document ``document_id``'s blocks, in one query, in no particular order."""
         with self._session() as session:
@@ -55,3 +80,14 @@ class BlockRepository:
     def _session(self) -> Session:
         # Keep attributes loaded after commit, so returned blocks work without a session.
         return Session(self._engine, expire_on_commit=False)
+
+
+def _siblings(document_id: DocumentId, parent_id: BlockId | None) -> SelectOfScalar[Block]:
+    """Blocks of document ``document_id`` whose parent is ``parent_id`` (top-level blocks for ``None``).
+
+    Both are served by the table's (parent_id, position) and top-level (document_id, position) indexes.
+    """
+    query = select(Block).where(Block.document_id == document_id)
+    return (
+        query.where(col(Block.parent_id).is_(None)) if parent_id is None else query.where(Block.parent_id == parent_id)
+    )
