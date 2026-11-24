@@ -9,11 +9,22 @@ from datetime import UTC, datetime
 from enum import StrEnum
 from typing import Any
 
-from sqlalchemy import JSON, CheckConstraint, Enum, ForeignKeyConstraint, Index, String, Text, UniqueConstraint, text
+from sqlalchemy import (
+    JSON,
+    CheckConstraint,
+    Enum,
+    ForeignKeyConstraint,
+    Index,
+    LargeBinary,
+    String,
+    Text,
+    UniqueConstraint,
+    text,
+)
 from sqlmodel import Field, SQLModel
 
 from yada.database import NAMING_CONVENTION, UTCDateTime
-from yada.ids import BlockId, DocumentId, YadaId, new_id
+from yada.ids import BlockId, CollectionId, DocumentId, SpecId, UnitId, YadaId, new_id
 
 SQLModel.metadata.naming_convention = NAMING_CONVENTION
 
@@ -129,3 +140,81 @@ class Block(SQLModel, table=True):
 
     Only references: the content itself is never stored in the database.
     """
+
+
+class EmbeddingSpecRecord(SQLModel, table=True):
+    """An ``EmbeddingSpec`` that stored vectors were made with, kept once for all its vectors."""
+
+    __tablename__ = "embedding_specs"
+
+    id: SpecId = Field(primary_key=True, sa_type=String(21))
+    """The spec's own ID (``EmbeddingSpec.id``), a digest of ``spec``."""
+
+    spec: dict[str, Any] = Field(sa_type=JSON)
+    """The whole spec, as ``EmbeddingSpec.to_dict`` gives it."""
+
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC), sa_type=UTCDateTime)
+
+
+class UnitEmbeddingRecord(SQLModel, table=True):
+    """The vector of one embedding unit (FEU), made under one spec.
+
+    Units are derived, not stored: a unit is identified by its ID (``EmbeddingUnit.id``) and
+    its position among its document's units. The database guarantees that the spec and the
+    document exist, and that a document has one vector per position under a spec.
+    """
+
+    __tablename__ = "unit_embeddings"
+    __table_args__ = (
+        UniqueConstraint("spec_id", "document_id", "position"),
+        Index("ix_unit_embeddings_document_id_spec_id", "document_id", "spec_id"),
+        CheckConstraint("position >= 0", name="position_not_negative"),
+    )
+
+    spec_id: SpecId = Field(primary_key=True, sa_type=String(21), foreign_key="embedding_specs.id")
+
+    unit_id: UnitId = Field(primary_key=True, sa_type=String(21))
+
+    document_id: DocumentId = Field(sa_type=String(21), foreign_key="documents.id", ondelete="CASCADE")
+
+    position: int
+    """The unit's 0-based position among its document's units."""
+
+    vector: bytes = Field(sa_type=LargeBinary)
+    """The vector as little-endian 32-bit floats, ``dimensions`` of the spec's model."""
+
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC), sa_type=UTCDateTime)
+
+
+class Collection(SQLModel, table=True):
+    """A named set of documents: the scope of retrieval. It refers to its documents, copying nothing of
+    theirs, and is not tied to an embedding model."""
+
+    __tablename__ = "collections"
+    __table_args__ = (CheckConstraint("length(trim(name)) > 0", name="name_not_blank"),)
+
+    id: YadaId = Field(default_factory=new_id, primary_key=True, sa_type=String(21))
+
+    name: str = Field(sa_type=Text)
+    """A label for people; not unique (collections are identified by ID, like documents)."""
+
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC), sa_type=UTCDateTime)
+
+
+class CollectionDocument(SQLModel, table=True):
+    """A document's membership of a collection. A document may be in any number of collections.
+
+    The database guarantees that both exist; deleting either removes the membership, never the other.
+    """
+
+    __tablename__ = "collection_documents"
+
+    collection_id: CollectionId = Field(
+        primary_key=True, sa_type=String(21), foreign_key="collections.id", ondelete="CASCADE"
+    )
+
+    document_id: DocumentId = Field(
+        primary_key=True, sa_type=String(21), foreign_key="documents.id", ondelete="CASCADE", index=True
+    )
+
+    added_at: datetime = Field(default_factory=lambda: datetime.now(UTC), sa_type=UTCDateTime)

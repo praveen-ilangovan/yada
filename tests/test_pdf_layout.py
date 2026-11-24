@@ -2,6 +2,7 @@
 
 import hashlib
 import io
+import warnings
 from pathlib import Path
 
 import numpy as np
@@ -17,6 +18,7 @@ from yada.providers.parsers.pdf.layout import (
     PPDocLayoutV3,
 )
 from yada.providers.parsers.pdf.layout.detector import Image
+from yada.providers.parsers.pdf.layout.paddle import without_ccache_warning
 
 INFO = LayoutModelInfo(name="stand-in", revision="r1", settings={"threshold": 0.3}, runtime={"stand-in": "1"})
 
@@ -115,3 +117,30 @@ def test_regions_on_a_rotated_page_share_the_source_blocks_space() -> None:
 def test_missing_model_weights_are_reported_clearly(tmp_path: Path) -> None:
     with pytest.raises(LayoutUnavailableError, match=r"missing inference\.json, inference\.pdiparams"):
         PPDocLayoutV3(tmp_path)
+
+
+PADDLE_EXTENSIONS = "paddle.utils.cpp_extension.extension_utils"
+CCACHE = "No ccache found. Please be aware that recompiling all source files may be required."
+
+
+def warn(message: str, category: type[Warning] = UserWarning, module: str = PADDLE_EXTENSIONS) -> None:
+    """A warning as if issued by ``module`` (as Paddle issues it while the model loads)."""
+    warnings.warn_explicit(message, category, filename=f"{module.replace('.', '/')}.py", lineno=712, module=module)
+
+
+def test_only_paddles_ccache_warning_is_silenced_while_the_model_loads() -> None:
+    with warnings.catch_warnings(record=True) as shown:
+        warnings.simplefilter("always")
+        with without_ccache_warning():
+            warn(CCACHE)  # silenced
+            warn(CCACHE, module="somewhere.else")  # the same words from elsewhere: shown
+            warn("Another Paddle warning")  # another warning from the same module: shown
+            warn(CCACHE, category=DeprecationWarning)  # another category: shown
+        warn(CCACHE)  # after loading: shown again
+
+    assert [(w.category, str(w.message)[:15]) for w in shown] == [
+        (UserWarning, "No ccache found"),
+        (UserWarning, "Another Paddle "),
+        (DeprecationWarning, "No ccache found"),
+        (UserWarning, "No ccache found"),
+    ]

@@ -7,7 +7,7 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from yada.settings import Settings, StorageProvider
+from yada.settings import EmbeddingProvider, Settings, StorageProvider, VectorSearchProvider
 
 
 @pytest.fixture(autouse=True)
@@ -109,3 +109,49 @@ def test_loading_settings_creates_nothing(home: Path, tmp_path: Path) -> None:
 
     assert sorted(tmp_path.rglob("*")) == before
     assert not home.exists()
+
+
+def test_embedding_defaults_are_the_local_qwen3_model_through_ollama() -> None:
+    settings = load()
+
+    assert settings.embedding_provider is EmbeddingProvider.OLLAMA
+    assert settings.embedding_model == "qwen3-embedding:0.6b"
+    assert settings.embedding_model_revision is None
+    assert settings.embedding_url is None  # the provider's local default
+    assert settings.embedding_dimensions is None
+    assert (settings.unit_token_budget, settings.embedding_max_input_tokens) == (512, 2048)
+    assert settings.embedding_document_instruction == ""
+    assert settings.embedding_query_instruction.startswith(
+        "Instruct: "
+    ) and settings.embedding_query_instruction.endswith("\nQuery:")
+    assert settings.vector_search_provider is VectorSearchProvider.EXACT
+
+
+def test_embedding_settings_come_from_the_environment(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("YADA_EMBEDDING_MODEL", "bge-m3")
+    monkeypatch.setenv("YADA_EMBEDDING_URL", "http://gpu-box:11434")
+    monkeypatch.setenv("YADA_EMBEDDING_DIMENSIONS", "256")
+
+    settings = load()
+
+    assert (settings.embedding_model, str(settings.embedding_url), settings.embedding_dimensions) == (
+        "bge-m3",
+        "http://gpu-box:11434/",
+        256,
+    )
+
+
+@pytest.mark.parametrize(
+    ("values", "message"),
+    [
+        ({"unit_token_budget": 2048}, "must exceed unit_token_budget"),
+        ({"embedding_model": " "}, "must name a model"),
+        ({"embedding_model_revision": ""}, "must not be empty"),
+        ({"embedding_dimensions": 0}, "greater than 0"),
+        ({"embedding_provider": "openai"}, "embedding_provider"),
+    ],
+    ids=["budget-over-input", "blank-model", "blank-revision", "zero-dimensions", "unknown-provider"],
+)
+def test_embedding_configuration_is_validated(values: dict[str, Any], message: str) -> None:
+    with pytest.raises(ValidationError, match=message):
+        load(**values)

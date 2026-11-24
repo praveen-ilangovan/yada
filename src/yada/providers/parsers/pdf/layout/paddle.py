@@ -13,6 +13,9 @@ so RGB pages are reversed before inference: the model sees exactly the research'
 
 import importlib.metadata
 import os
+import warnings
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
@@ -43,6 +46,25 @@ _RUNTIME_PACKAGES = ("paddlepaddle", "paddleocr", "paddlex")
 
 class LayoutUnavailableError(YadaException):
     """The layout model cannot run: its runtime (the ``layout`` extra) or its weights are missing."""
+
+
+@contextmanager
+def without_ccache_warning() -> Iterator[None]:
+    """Silence Paddle's "No ccache found" warning, and nothing else, while the model loads.
+
+    Paddle warns that ccache (a C++ compiler cache) is missing whenever it sets up its extension
+    tooling: it concerns building Paddle extensions, which YADA never does. Only a ``UserWarning``
+    from ``paddle.utils.cpp_extension.extension_utils`` starting "No ccache found" is ignored; every
+    other warning is shown as usual, and the filters are restored afterwards.
+    """
+    with warnings.catch_warnings():
+        warnings.filterwarnings(
+            "ignore",
+            message=r"No ccache found",
+            category=UserWarning,
+            module=r"paddle\.utils\.cpp_extension\.extension_utils",
+        )
+        yield
 
 
 def model_directory(settings: Settings) -> Path:
@@ -78,7 +100,8 @@ class PPDocLayoutV3:
             from paddleocr import LayoutDetection
         except ImportError as error:
             raise LayoutUnavailableError("the layout runtime is not installed: uv sync --extra layout") from error
-        self._model = LayoutDetection(model_name=MODEL_NAME, model_dir=str(directory), device="cpu")
+        with without_ccache_warning():
+            self._model = LayoutDetection(model_name=MODEL_NAME, model_dir=str(directory), device="cpu")
         self._info = LayoutModelInfo(
             name=MODEL_NAME,
             revision=REVISION,

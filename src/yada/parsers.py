@@ -13,6 +13,7 @@ from typing import Any, BinaryIO, ClassVar, Protocol
 
 from yada.exceptions import YadaException
 from yada.models import BlockType, FileType
+from yada.progress import Progress, no_progress
 from yada.settings import Settings
 
 
@@ -57,8 +58,10 @@ class DocumentParser(Protocol):
     """Block types whose original content can be rebuilt from the ``source_location`` this
     parser writes. Every other block type is not retrievable."""
 
-    def parse(self, stream: BinaryIO) -> ParsedDocument:
-        """Parse the document read from ``stream``. Raises ``ParseError`` if it is malformed."""
+    def parse(self, stream: BinaryIO, progress: Progress = no_progress) -> ParsedDocument:
+        """Parse the document read from ``stream``. Raises ``ParseError`` if it is malformed.
+
+        A parser with slow stages reports them to ``progress`` (e.g. PDF layout, page by page)."""
         ...
 
 

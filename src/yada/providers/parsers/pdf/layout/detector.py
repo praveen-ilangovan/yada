@@ -17,6 +17,7 @@ import numpy as np
 import numpy.typing as npt
 import pymupdf
 
+from yada.progress import Progress, ProgressEvent, Stage, no_progress
 from yada.providers.parsers.pdf.document import PdfLimits, open_pdf, read_pdf
 from yada.providers.parsers.pdf.layout.models import LayoutModelInfo, LayoutPage, LayoutRegion, PdfLayout
 from yada.providers.parsers.pdf.models import Box
@@ -56,12 +57,17 @@ class PdfLayoutDetector:
         self._zoom = zoom
         self._limits = limits or PdfLimits()
 
-    def detect(self, stream: BinaryIO) -> PdfLayout:
+    def detect(self, stream: BinaryIO, progress: Progress = no_progress) -> PdfLayout:
+        """Every page's regions; reports ``ANALYSE_LAYOUT`` to ``progress`` page by page."""
         data = read_pdf(stream, self._limits)
         pages = []
         with open_pdf(data, self._limits) as (document, _warnings):
-            for number in range(document.page_count):
+            total = document.page_count
+            progress(ProgressEvent(Stage.ANALYSE_LAYOUT, 0, total))
+            for number in range(total):
                 pages.append(self._page(document[number]))
+                progress(ProgressEvent(Stage.ANALYSE_LAYOUT, number + 1, total))
+        progress(ProgressEvent(Stage.ANALYSE_LAYOUT, total, total, finished=True))
         return PdfLayout(
             sha256=hashlib.sha256(data).hexdigest(),
             model=self._model.info,

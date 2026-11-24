@@ -306,7 +306,7 @@ class Fixed:
     def __init__(self, parsed: ParsedDocument) -> None:
         self.parsed = parsed
 
-    def parse(self, stream: Any) -> ParsedDocument:
+    def parse(self, stream: Any, progress: Any = None) -> ParsedDocument:
         return self.parsed
 
 

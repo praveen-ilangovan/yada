@@ -27,6 +27,7 @@ from yada.services.document_service import (
     InvalidSourceError,
     UnsupportedFileTypeError,
 )
+from yada.services.unit_service import UnitService
 
 
 @pytest.fixture
@@ -333,4 +334,66 @@ def test_get_content_of_a_docx_section_is_its_blocks_wordprocessingml(service: D
         (None, None),  # image
         (None, None),  # chart
         (xml, f"<w:tbl><w:tr><w:tc>{p('In table', 'Heading1')}</w:tc><w:tc>{p('cell')}</w:tc></w:tr></w:tbl>".encode()),
+    ]
+
+
+def test_walk_content_reads_the_wanted_types_once_and_keeps_every_block_in_reading_order(
+    engine: Engine, repository: DocumentRepository, tmp_path: Path
+) -> None:
+    storage = CountingStorage(tmp_path / "documents")
+    service = DocumentService(repository, BlockRepository(engine), storage)
+    document_id = ingest_markdown(service, tmp_path, GUIDE_CRLF)
+    service.parse(document_id)
+    storage.reads = 0
+
+    walked = list(service.walk_content(document_id, frozenset({BlockType.SECTION, BlockType.BODY})))
+
+    assert storage.reads == 1
+    assert [block.id for block, _ in walked] == [block.id for block in service.walk(document_id)]
+    assert all(content.block_id == block.id for block, content in walked)
+    assert [(block.type, content.data) for block, content in walked] == [
+        (BlockType.SECTION, "# Guide\r\n"),
+        (BlockType.BODY, "Intro\r\nover two lines.\r\n"),
+        (BlockType.SECTION, "## Setup\r\n"),
+        (BlockType.BODY, "- one\r\n- two\r\n"),
+        (BlockType.IMAGE, None),  # not retrievable
+        (BlockType.TABLE, None),  # retrievable, but not wanted
+        (BlockType.SECTION, "# Usage\r\n"),
+        (BlockType.CODE, None),
+    ]
+
+
+def test_units_of_a_markdown_document_hold_each_heading_once_and_stop_at_other_blocks(
+    service: DocumentService, tmp_path: Path
+) -> None:
+    document_id = ingest_markdown(service, tmp_path, GUIDE_CRLF + b"\r\nAfter the code.\r\n")
+    service.parse(document_id)
+    guide, _, setup, *_ = service.walk(document_id)
+
+    units = UnitService(service).units(document_id, budget=256)
+
+    assert [unit.text for unit in units] == [
+        "Guide\n\nIntro\nover two lines.",
+        "Setup\n\n- one\n- two",  # its own unit: Guide has content of its own
+        "Usage",  # the code block after the heading ends the unit
+        "After the code.",
+    ]
+    assert units[1].section_ids == (guide.id, setup.id)
+    assert [(unit.document_id, unit.position, unit.pages) for unit in units] == [(document_id, n, ()) for n in range(4)]
+
+
+def test_units_of_a_docx_document_are_built_from_its_text(service: DocumentService, tmp_path: Path) -> None:
+    source = tmp_path / "guide.docx"
+    source.write_bytes(docx().getvalue())
+    document_id = service.ingest(str(source), SourceType.FILE)
+    service.parse(document_id)
+
+    units = UnitService(service).units(document_id, budget=256)
+
+    assert [unit.text for unit in units] == [
+        "Report",
+        "Intro\n\nSome text.\n\nitem\nitem",  # list items lose their markers (numbering is not resolved)
+        "Detail",  # only an image, a chart and a table follow it
+        "Chapter two\n\nContents",
+        "x",  # an equation, after a contents block and an image that end the unit before
     ]

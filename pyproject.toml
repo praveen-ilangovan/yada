@@ -68,7 +68,14 @@ plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
 # PyMuPDF's own type hints are incomplete: many of its functions are untyped.
-module = ["yada.providers.parsers.pdf.*", "test_pdf_source", "test_pdf_layout", "test_pdf_canonical", "test_pdf_content"]
+module = [
+    "yada.providers.parsers.pdf.*",
+    "test_pdf_source",
+    "test_pdf_layout",
+    "test_pdf_canonical",
+    "test_pdf_content",
+    "test_progress",
+]
 disallow_untyped_calls = false
 
 [[tool.mypy.overrides]]

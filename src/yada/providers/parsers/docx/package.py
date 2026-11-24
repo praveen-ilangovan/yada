@@ -36,6 +36,7 @@ from types import MappingProxyType, TracebackType
 from typing import IO, BinaryIO, NamedTuple, Self
 from urllib.parse import unquote, urlsplit
 from xml.parsers import expat
+from xml.sax.saxutils import quoteattr
 
 from yada.parsers import ParseError
 
@@ -364,9 +365,10 @@ class DocxPackage:
         parser.ExternalEntityRefHandler = reject("external entities are not allowed")
         return parser
 
-    def _parse(self, part: str, chunks: Iterable[bytes]) -> Iterator[XmlEvent]:
+    @staticmethod
+    def _parse(part: str, chunks: Iterable[bytes]) -> Iterator[XmlEvent]:
         pending: list[XmlEvent] = []
-        parser = self._secure_parser()
+        parser = DocxPackage._secure_parser()
         parser.StartElementHandler = lambda name, attributes: pending.append(
             XmlEvent("start", _clark(name), {_clark(key): value for key, value in attributes.items()})
         )
@@ -374,10 +376,10 @@ class DocxPackage:
         parser.CharacterDataHandler = lambda data: pending.append(XmlEvent("text", text=data))
 
         for chunk in chunks:
-            self._feed(parser, part, chunk, final=False)
+            DocxPackage._feed(parser, part, chunk, final=False)
             yield from pending
             pending.clear()
-        self._feed(parser, part, b"", final=True)
+        DocxPackage._feed(parser, part, b"", final=True)
         yield from pending
 
     def _parse_located(self, part: str, chunks: Iterable[bytes], located: LocatedXml) -> Iterator[LocatedEvent]:
@@ -448,6 +450,25 @@ class DocxPackage:
             ) from error
         except _UnsafeXml as error:
             raise ParseError(f"unsafe XML in DOCX part {part!r} at line {parser.CurrentLineNumber}: {error}") from None
+
+
+def iter_fragment_xml(data: bytes, namespaces: Mapping[str, str], encoding: str | None) -> Iterator[XmlEvent]:
+    """Secure XML events for a fragment cut from a part (e.g. a block's content), without a root.
+
+    ``data`` is in the part's ``encoding`` (UTF-8 when ``None``) and may hold several top-level
+    elements; ``namespaces`` are the declarations in scope where it was cut (prefix, ``""`` for
+    the default, to URI). Raises ``ParseError`` if the fragment is malformed or unsafe.
+    """
+    try:
+        text = data.decode(encoding or "utf-8")
+    except (LookupError, UnicodeDecodeError) as error:
+        raise ParseError(f"DOCX fragment cannot be decoded as {encoding or 'utf-8'}: {error}") from error
+    declarations = "".join(
+        f" xmlns{':' + prefix if prefix else ''}={quoteattr(uri)}" for prefix, uri in namespaces.items()
+    )
+    wrapped = f"<fragment{declarations}>{text}</fragment>".encode()
+    events = list(DocxPackage._parse("fragment", [wrapped]))
+    return iter(events[1:-1])  # without the wrapper's own start and end
 
 
 def _rels_part(part: str) -> str:

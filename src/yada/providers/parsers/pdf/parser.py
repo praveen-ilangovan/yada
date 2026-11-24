@@ -10,6 +10,7 @@ from typing import BinaryIO, ClassVar
 
 from yada.models import BlockType
 from yada.parsers import ParsedDocument
+from yada.progress import Progress, ProgressEvent, Stage, no_progress
 from yada.providers.parsers.pdf.canonical import build_document_tree, to_parsed_blocks
 from yada.providers.parsers.pdf.document import PdfLimits, read_pdf
 from yada.providers.parsers.pdf.extractor import PdfSourceExtractor
@@ -31,9 +32,13 @@ class PdfParser:
         self._limits = limits or PdfLimits()
         self._detector = PdfLayoutDetector(layout_model, limits=self._limits)
 
-    def parse(self, stream: BinaryIO) -> ParsedDocument:
+    def parse(self, stream: BinaryIO, progress: Progress = no_progress) -> ParsedDocument:
+        """Reports ``EXTRACT_TEXT`` and ``ANALYSE_LAYOUT`` (page by page) to ``progress``."""
         data = read_pdf(stream, self._limits)
+        progress(ProgressEvent(Stage.EXTRACT_TEXT))
         source = PdfSourceExtractor(self._limits).extract(BytesIO(data))
-        reconciled = reconcile(source, self._detector.detect(BytesIO(data)))
+        pages = len(source.pages)
+        progress(ProgressEvent(Stage.EXTRACT_TEXT, pages, pages, finished=True))
+        reconciled = reconcile(source, self._detector.detect(BytesIO(data), progress))
         tree = build_document_tree(source, reconciled, discover_sections(source, reconciled))
         return ParsedDocument(metadata={}, blocks=to_parsed_blocks(tree))

@@ -9,14 +9,14 @@ Names in ``.env`` that are not YADA settings are ignored, so the file can be
 shared with other tools; a misspelt ``YADA_`` name is ignored too.
 
 Validation never creates directories or files, opens the database, or contacts
-a storage service.
+a storage service or an embedding provider.
 """
 
 from enum import StrEnum
 from pathlib import Path
 from typing import Any, Self
 
-from pydantic import AnyHttpUrl, AnyUrl, field_validator, model_validator
+from pydantic import AnyHttpUrl, AnyUrl, PositiveInt, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import URL, make_url
 from sqlalchemy.exc import ArgumentError
@@ -36,6 +36,24 @@ class StorageProvider(StrEnum):
     """The local filesystem; ``storage_url`` is a ``file://`` URL."""
     S3 = "s3"
     """S3-compatible object storage (AWS S3, local or hosted MinIO); ``storage_url`` is ``s3://<bucket>[/<prefix>]``."""
+
+
+class EmbeddingProvider(StrEnum):
+    """What computes embeddings."""
+
+    OLLAMA = "ollama"
+    """A local (or reachable) Ollama server; ``embedding_url`` defaults to ``http://localhost:11434``."""
+
+
+class VectorSearchProvider(StrEnum):
+    """What searches stored vectors."""
+
+    EXACT = "exact"
+    """Exact cosine similarity over the stored vectors, in the database: no index."""
+
+
+DEFAULT_QUERY_INSTRUCTION = "Instruct: Given a search query, retrieve passages from documents that answer it\nQuery:"
+"""Qwen3-Embedding's query format (``Instruct: <task>\\nQuery:<query>``), with a task for searching documents."""
 
 
 def _absolute_data_dir(value: str | Path) -> Path:
@@ -83,6 +101,58 @@ class Settings(BaseSettings):
     storage_endpoint: AnyHttpUrl | None = None
     """Endpoint of an S3-compatible service such as MinIO. When omitted, the S3
     provider resolves its standard endpoint."""
+
+    unit_token_budget: PositiveInt = 512
+    """The token budget of an embedding unit (FEU), as YADA estimates tokens."""
+
+    embedding_provider: EmbeddingProvider = EmbeddingProvider.OLLAMA
+
+    embedding_model: str = "qwen3-embedding:0.6b"
+    """The model, as the provider names it. YADA never downloads it: it must already be
+    available to the provider (for Ollama: ``ollama pull <model>``)."""
+
+    embedding_model_revision: str | None = None
+    """Pins the model's exact revision as the provider identifies it (for Ollama, its digest
+    or a prefix of at least 12 hex digits). Embedding fails if the available model is another
+    revision. When omitted, whichever revision is available is used, and recorded."""
+
+    embedding_url: AnyHttpUrl | None = None
+    """Where the provider's server is; each provider has a local default."""
+
+    embedding_dimensions: PositiveInt | None = None
+    """The length of the vectors, for models that can produce shorter ones (e.g. Qwen3-Embedding);
+    the model's own length when omitted."""
+
+    embedding_max_input_tokens: PositiveInt = 2048
+    """The longest input, in the model's tokens, the model is run with; a longer one is an
+    error, never silently truncated. Must exceed ``unit_token_budget``."""
+
+    embedding_document_instruction: str = ""
+    """Text put before each unit's text when it is embedded (some models expect an instruction
+    for documents; Qwen3-Embedding expects one for queries only)."""
+
+    embedding_batch_size: PositiveInt = 32
+    """How many texts are sent to the provider at once."""
+
+    embedding_query_instruction: str = DEFAULT_QUERY_INSTRUCTION
+    """Text put before a search query when it is embedded; instruction-aware models (e.g.
+    Qwen3-Embedding) retrieve markedly better with one. Empty for models that take none."""
+
+    vector_search_provider: VectorSearchProvider = VectorSearchProvider.EXACT
+
+    @field_validator("embedding_model")
+    @classmethod
+    def _check_embedding_model(cls, value: str) -> str:
+        if not value.strip():
+            raise ValueError("embedding_model must name a model")
+        return value
+
+    @field_validator("embedding_model_revision")
+    @classmethod
+    def _check_embedding_model_revision(cls, value: str | None) -> str | None:
+        if value is not None and not value.strip():
+            raise ValueError("embedding_model_revision must not be empty; omit it to accept any revision")
+        return value
 
     @field_validator("data_dir", mode="before")
     @classmethod
@@ -133,6 +203,15 @@ class Settings(BaseSettings):
         except (TypeError, ValueError):
             return data  # field validation reports the invalid data_dir
         return {**data, "storage_url": (data_dir / "documents").as_uri()}
+
+    @model_validator(mode="after")
+    def _check_embedding_input(self) -> Self:
+        if self.unit_token_budget >= self.embedding_max_input_tokens:
+            raise ValueError(
+                f"embedding_max_input_tokens ({self.embedding_max_input_tokens}) must exceed unit_token_budget "
+                f"({self.unit_token_budget}): YADA's token estimate is approximate"
+            )
+        return self
 
     @model_validator(mode="after")
     def _check_storage(self) -> Self:

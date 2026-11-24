@@ -16,6 +16,7 @@ from mdit_py_plugins.tasklists import tasklists_plugin
 
 from yada.models import BlockType
 from yada.parsers import ParsedDocument, ParseError
+from yada.progress import Progress, no_progress
 from yada.providers.parsers.markdown.blocks import extract_blocks
 
 
@@ -31,7 +32,7 @@ class MarkdownParser:
     def __init__(self) -> None:
         self._markdown = MarkdownIt("gfm-like").use(front_matter_plugin).use(tasklists_plugin).use(footnote_plugin)
 
-    def parse(self, stream: BinaryIO) -> ParsedDocument:
+    def parse(self, stream: BinaryIO, progress: Progress = no_progress) -> ParsedDocument:  # quick: no stages
         try:
             text = stream.read().decode("utf-8-sig")  # tolerate a byte-order mark
         except UnicodeDecodeError as error:

@@ -1,4 +1,4 @@
-.PHONY: install check format test eval eval-layout eval-reconciliation eval-sections eval-documents eval-traversal eval-content reports migrate downgrade
+.PHONY: install check format test eval eval-layout eval-reconciliation eval-sections eval-documents eval-traversal eval-content units embeddings reports migrate downgrade
 
 # Development setup: locked dependencies, the pre-commit hook and the database. Safe to re-run.
 install:
@@ -54,6 +54,16 @@ eval-traversal:
 # Markdown content retrieval: exact source text for every retrievable block.
 eval-content:
 	uv run python eval/evaluate_content.py
+
+# FEUs (embedding units) over the Markdown, DOCX and PDF corpora at the default 512-token budget (ARGS="--budgets 512 256"
+# to compare), validating provenance, coverage, section boundaries, identity and pages; writes eval/reports/units-inspection.md and every document's units (PDF from the stored research regions).
+units:
+	uv run --extra layout python eval/inspect_units.py $(ARGS)
+
+# Embed every corpus document's FEUs with the configured provider and model (which must be running and have the
+# model: nothing is downloaded), checking every unit is embedded once with a valid vector, all under one spec.
+embeddings:
+	uv run --extra layout python eval/embed_corpus.py $(ARGS)
 
 # Regenerate the corpus inspection reports in eval/reports/ (not tracked).
 reports:

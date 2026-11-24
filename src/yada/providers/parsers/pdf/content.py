@@ -62,7 +62,7 @@ class PdfContentReader:
         except ParseError as error:
             raise ContentUnavailableError(f"the stored PDF cannot be read: {error}") from error
         contents = [
-            Content(block.id, MEDIA_TYPE, _joiner(block).join(_slice(block, fragment, texts) for fragment in fragments))
+            Content(block.id, MEDIA_TYPE, joiner(block).join(_slice(block, fragment, texts) for fragment in fragments))
             for block, fragments in zip(blocks, wanted, strict=True)
         ]
         return iter(contents)
@@ -90,7 +90,8 @@ def _fragments(block: Block) -> list[Fragment]:
     return [(page, page_block, start, end) for page, page_block, start, end in fragments]
 
 
-def _joiner(block: Block) -> str:
+def joiner(block: Block) -> str:
+    """What a block's fragments are joined with in its text: spaces for a heading, newlines otherwise."""
     return HEADING_JOINER if block.type is BlockType.SECTION else JOINER
 
 

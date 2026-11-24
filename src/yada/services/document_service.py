@@ -12,6 +12,7 @@ from yada.exceptions import YadaException
 from yada.ids import BlockId, DocumentId, YadaId, new_id
 from yada.models import Block, BlockType, Document, FileType, SourceType
 from yada.parsers import DocumentParser, ParsedBlock, create_parser, retrievable_block_types
+from yada.progress import Progress, ProgressEvent, Stage, no_progress
 from yada.repositories.block_repository import BlockRepository
 from yada.repositories.document_repository import DocumentRepository
 from yada.settings import Settings
@@ -47,33 +48,43 @@ class DocumentService:
         self._parsers = parsers
         self._readers = readers
 
-    def ingest(self, location: str, source_type: SourceType) -> YadaId:
+    def ingest(self, location: str, source_type: SourceType, progress: Progress = no_progress) -> YadaId:
         """Store the document at ``location`` and record it. Returns the new document's ID.
 
         The source is stored before the record is created, so a document never
-        refers to a missing stored source.
+        refers to a missing stored source. Reports ``STORE`` finished to ``progress``.
         """
         file_type = _file_type(location)
         storage_id = new_id()
         with _open_source(location, source_type) as stream:
             self._storage.store(stream, storage_id)
         document = Document(storage_id=storage_id, source_type=source_type, location=location, file_type=file_type)
-        return self._repository.create(document).id
+        document_id = self._repository.create(document).id
+        progress(ProgressEvent(Stage.STORE, finished=True))
+        return document_id
 
-    def parse(self, document_id: DocumentId) -> list[Block]:
+    def parse(self, document_id: DocumentId, progress: Progress = no_progress) -> list[Block]:
         """Parse the stored source of document ``document_id`` and store its blocks. Returns the stored blocks.
 
         Blocks are stored all together or not at all, parents before children. Raises
         ``DocumentNotFoundError``, ``DocumentAlreadyParsedError``, ``ParserNotAvailableError``,
         ``LayoutUnavailableError`` (PDF) or ``ParseError``; nothing is stored in those cases.
+
+        Reports to ``progress``: ``LOAD_PARSER``, ``PARSE`` (finished with the number of blocks
+        stored), and the parser's own stages in between.
         """
         document = self._repository.get(document_id)
         if self._blocks.exists_for_document(document.id):
             raise DocumentAlreadyParsedError(f"document {document.id!r} has already been parsed")
+        progress(ProgressEvent(Stage.LOAD_PARSER))
         parser = self._parsers(document.file_type)
+        progress(ProgressEvent(Stage.LOAD_PARSER, finished=True))
+        progress(ProgressEvent(Stage.PARSE))
         with self._storage.get(document.storage_id) as stream:
-            parsed = parser.parse(stream)
-        return self._blocks.create_all(_to_rows(parsed.blocks, document.id, parent_id=None))
+            parsed = parser.parse(stream, progress)
+        blocks = self._blocks.create_all(_to_rows(parsed.blocks, document.id, parent_id=None))
+        progress(ProgressEvent(Stage.PARSE, len(blocks), finished=True))
+        return blocks
 
     def walk(self, document_id: DocumentId) -> Iterator[Block]:
         """Document ``document_id``'s blocks in reading order: each block, then its children, by position.
@@ -118,18 +129,44 @@ class DocumentService:
         root = self._blocks.get(block_id)
         blocks = list(self.walk_subtree(root.id)) if root.type is BlockType.SECTION else [root]
         document = self._repository.get(root.document_id)
-        retrievable = retrievable_block_types(document.file_type)
-        wanted = [block for block in blocks if block.type in retrievable]
+        return (content for _, content in self._contents(document, blocks, None))
+
+    def walk_content(
+        self, document_id: DocumentId, types: frozenset[BlockType] | None = None
+    ) -> Iterator[tuple[Block, Content]]:
+        """Every block of document ``document_id`` with its content, in reading order (as ``walk``).
+
+        Only blocks whose type is in ``types`` (all types when ``None``) and that the parser
+        declares ``retrievable`` are read; every other block keeps its place, with
+        ``media_type`` and ``data`` ``None``. The blocks are looked up and the stored source is
+        read once, when this is called (not at all if no block is wanted); raises
+        ``DocumentNotFoundError``, ``ContentUnavailableError`` or a ``StorageError``.
+        """
+        document = self._repository.get(document_id)
+        return self._contents(document, list(self.walk(document.id)), types)
+
+    def get_document(self, document_id: DocumentId) -> Document:
+        """The document with ``document_id``. Raises ``DocumentNotFoundError`` if there is none."""
+        return self._repository.get(document_id)
+
+    def get_block(self, block_id: BlockId) -> Block:
+        """The block with ``block_id``. Raises ``BlockNotFoundError`` if there is none."""
+        return self._blocks.get(block_id)
+
+    def _contents(
+        self, document: Document, blocks: list[Block], types: frozenset[BlockType] | None
+    ) -> Iterator[tuple[Block, Content]]:
+        """``blocks`` (all of ``document``) with their content, reading the stored source once, now."""
+        readable = retrievable_block_types(document.file_type)
+        if types is not None:
+            readable &= types
+        wanted = [block for block in blocks if block.type in readable]
         read: Iterator[Content] = iter(())
         if wanted:
             reader = self._readers(document.file_type)
             with self._storage.get(document.storage_id) as stream:
                 read = reader.read(stream, wanted)
-        return (next(read) if block.type in retrievable else Content(block.id, None, None) for block in blocks)
-
-    def get_block(self, block_id: BlockId) -> Block:
-        """The block with ``block_id``. Raises ``BlockNotFoundError`` if there is none."""
-        return self._blocks.get(block_id)
+        return ((block, next(read) if block.type in readable else Content(block.id, None, None)) for block in blocks)
 
 
 def _preorder(children: dict[BlockId | None, list[Block]], start: list[Block] | None = None) -> Iterator[Block]:

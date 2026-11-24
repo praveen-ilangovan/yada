@@ -1,0 +1,326 @@
+"""Fundamental Embedding Units (FEUs): the pieces of a document's text that are embedded.
+
+An FEU is derived from a document's blocks, never stored, and leaves the blocks unchanged.
+Its ``text`` is what is embedded: consecutive section headings and body text of one section,
+in reading order, joined by ``BLOCK_SEPARATOR``.
+
+Built from the blocks in reading order (``DocumentService.walk``), each with its projected
+text (see ``projection``):
+
+- **Headings are content, once.** A section's heading is in exactly one unit, the first of
+  the section's content, like any body text; nothing is repeated, so no unit is prefixed
+  with its ancestors' headings. A heading with no text is not content.
+- **Scope.** Every unit holds the content of one section, its *scope*: the section's heading
+  and the body blocks directly in it (the document's top level, before any heading). A
+  section's start ends the unit before it, unless that unit holds only headings and the new
+  section is directly inside the last of them: a heading with no content of its own leads
+  into its first subsection's content (``3 BERT`` + ``3.1 Pre-training`` + its first text).
+  So a unit never crosses a section boundary: it never leaves a section, and enters one
+  only from a parent's heading.
+- **Packing:** content of one scope is packed, in order, while the unit's text fits the
+  token budget. A block that is not projected (a table, image, code block, ...) ends the
+  unit before it. A body block with no text is skipped without ending a unit.
+- **Splitting:** a block too large for a unit of its own is split at the most natural
+  boundary: blank lines, then line breaks that end a sentence or start a list item, then
+  sentences, then any line break, then whitespace, then (for a single word longer than the
+  budget) characters. Its pieces pack like whole blocks: the first fills what room the unit
+  before it has, and the last stays open for the content after it. A piece joins a unit
+  that already holds content only if it ends at a sentence or a more natural boundary; a
+  cut at a word or character starts a unit of its own. A heading whose following text does
+  not fit beside it keeps that text's first sentences rather than standing alone.
+
+Metadata: each unit has a deterministic ``id``, its ``document_id`` and its ``position`` in
+document order, and records the spans of the blocks' projected text it is made of (joining
+their text with ``BLOCK_SEPARATOR`` gives its text exactly; pieces of a split block lose only
+the whitespace between them), each with the source pages its text is on where the format has
+pages, and the section ancestry of its scope. Everything else about its blocks (types,
+parents, siblings, source locations) is in their ``Block`` s, reached through the spans'
+block IDs: the unit does not copy the document's structure.
+
+Tokens are counted by a ``TokenCounter``; ``approximate_tokens`` is a model-free estimate
+until an embedding model (and its tokenizer) is chosen. Building is deterministic: the
+same blocks, texts, budget and counter give the same units.
+"""
+
+import math
+import re
+from collections.abc import Callable, Iterable, Mapping, Sequence
+from dataclasses import dataclass
+from enum import StrEnum
+
+from yada.ids import BlockId, DocumentId, UnitId, derived_id
+from yada.models import Block, BlockType
+from yada.projection import PageRange
+
+TokenCounter = Callable[[str], int]
+
+DEFAULT_BUDGET = 512
+"""The default token budget of a unit."""
+
+RULES_VERSION = "0.1"
+"""The version of the rules units are built by (this module's docstring). Recorded with
+embeddings, so vectors of units built by other rules are never mixed with them."""
+
+BLOCK_SEPARATOR = "\n\n"
+"""Between the texts of a unit's spans."""
+
+
+def approximate_tokens(text: str) -> int:
+    """An estimate of ``text``'s length in tokens: one per four characters, rounded up.
+
+    Close to subword tokenizers for English prose; it underestimates dense non-English or
+    symbol-heavy text. Replace it with the embedding model's tokenizer once one is chosen.
+    """
+    return math.ceil(len(text) / 4)
+
+
+class UnitKind(StrEnum):
+    """How a unit was made from its blocks."""
+
+    BLOCK = "block"
+    """One whole block."""
+    PACKED = "packed"
+    """Several whole, consecutive blocks."""
+    SPLIT = "split"
+    """Part of a block that was too large for a unit, alone or packed with other content."""
+
+
+@dataclass(frozen=True, slots=True)
+class SourceSpan:
+    """A range of one block's projected text, ``text[start:end]``, and the source pages it is on."""
+
+    block_id: BlockId
+    start: int
+    end: int
+    pages: tuple[int, ...] = ()
+    """The 0-based source pages (as in ``source_location``) the range's text comes from, in
+    order; ``()`` where the format has no pages (Markdown, DOCX)."""
+
+
+@dataclass(frozen=True, slots=True)
+class EmbeddingUnit:
+    """One FEU: its text, its identity and where it comes from."""
+
+    id: UnitId
+    """Derived from ``document_id`` and ``spans``: the same unit always has the same ID, and
+    units of the same blocks with different spans (e.g. other budgets) have different IDs."""
+    document_id: DocumentId
+    position: int
+    """0-based, in document order among the document's units."""
+    text: str
+    """What is embedded."""
+    spans: tuple[SourceSpan, ...]
+    """The block text the unit's text is made of, in order, joined by ``BLOCK_SEPARATOR``."""
+    section_ids: tuple[BlockId, ...]
+    """The unit's scope and the sections containing it, outermost first (the scope last);
+    empty for content before any heading. Navigation only: no heading text is added."""
+    kind: UnitKind
+    tokens: int
+    """The token count of ``text``."""
+
+    @property
+    def block_ids(self) -> tuple[BlockId, ...]:
+        """The blocks contributing to the unit, in order (each once)."""
+        return tuple(dict.fromkeys(span.block_id for span in self.spans))
+
+    @property
+    def pages(self) -> tuple[int, ...]:
+        """The 0-based source pages the unit's text is on, in order; ``()`` where there are none."""
+        return tuple(sorted({page for span in self.spans for page in span.pages}))
+
+
+def unit_id(document_id: DocumentId, spans: Sequence[SourceSpan]) -> UnitId:
+    """The ID of the unit of ``document_id`` made of ``spans``: a ``YadaId``-shaped digest of them."""
+    return derived_id(document_id, *(f"{s.block_id}:{s.start}:{s.end}" for s in spans))
+
+
+def build_units(
+    blocks: Iterable[tuple[Block, str | None]],
+    budget: int = DEFAULT_BUDGET,
+    count_tokens: TokenCounter = approximate_tokens,
+    pages: Mapping[BlockId, Sequence[PageRange]] | None = None,
+) -> list[EmbeddingUnit]:
+    """The FEUs of one document's ``blocks``, in reading order, for a token ``budget``.
+
+    ``blocks`` are all the document's blocks in reading order (as ``DocumentService.walk``
+    gives them), each with its projected text, or ``None`` if it is not projected (not content
+    an FEU holds, which ends the unit before it). ``pages`` are the projected texts' page
+    ranges, for blocks that have them. Every unit fits the budget. Raises ``ValueError`` if the
+    blocks are from more than one document.
+    """
+    if budget < 1:
+        raise ValueError(f"the token budget must be positive, not {budget}")
+    builder = _Builder(budget, count_tokens, pages or {})
+    ancestry: dict[BlockId, tuple[BlockId, ...]] = {}
+    for block, text in blocks:
+        if builder.document_id is None:
+            builder.document_id = block.document_id
+        elif block.document_id != builder.document_id:
+            raise ValueError(f"block {block.id!r} is not in document {builder.document_id!r}")
+        if block.type is BlockType.SECTION:
+            parent = ancestry.get(block.parent_id, ()) if block.parent_id is not None else ()
+            ancestry[block.id] = (*parent, block.id)
+            heading = text if text and text.strip() else None
+            leads_in = builder.scoped and builder.headings_only and builder.scope == block.parent_id
+            if not leads_in or (heading is not None and not builder.fits(heading.strip())):
+                builder.flush()  # with the scope it had: the new heading is not added to it
+            builder.enter(ancestry[block.id])
+            if heading is not None:
+                builder.add(block.id, heading, heading=True)
+        elif block.type is BlockType.BODY and text is not None:
+            if not text.strip():
+                continue  # no content: skipped, not a barrier
+            if not builder.scoped or builder.scope != block.parent_id:
+                builder.flush()
+                parent = ancestry.get(block.parent_id, ()) if block.parent_id is not None else ()
+                builder.enter(parent)
+            builder.add(block.id, text, heading=False)
+        else:
+            builder.flush()  # not projected: a barrier
+    builder.flush()
+    return builder.units
+
+
+class _Builder:
+    """Collects the open unit's parts and closes units."""
+
+    def __init__(self, budget: int, count_tokens: TokenCounter, pages: Mapping[BlockId, Sequence[PageRange]]) -> None:
+        self.budget = budget
+        self.count_tokens = count_tokens
+        self.pages = pages
+        self.document_id: DocumentId | None = None
+        self.units: list[EmbeddingUnit] = []
+        self.parts: list[tuple[BlockId, str, int, int]] = []  # block, its text, start, end
+        self.headings_only = True  # the open unit holds no body text (perhaps nothing)
+        self.section_ids: tuple[BlockId, ...] = ()
+        self.scoped = False  # whether the open unit's scope is set (since the last flush)
+
+    @property
+    def scope(self) -> BlockId | None:
+        return self.section_ids[-1] if self.section_ids else None
+
+    def enter(self, section_ids: tuple[BlockId, ...]) -> None:
+        """Make ``section_ids[-1]`` (or the top level) the open unit's scope."""
+        self.section_ids, self.scoped = section_ids, True
+
+    def fits(self, extra: str) -> bool:
+        return self.count_tokens(BLOCK_SEPARATOR.join([*(t[s:e] for _, t, s, e in self.parts), extra])) <= self.budget
+
+    def flush(self) -> None:
+        if self.parts:
+            text = BLOCK_SEPARATOR.join(t[s:e] for _, t, s, e in self.parts)
+            spans = tuple(SourceSpan(b, s, e, self._pages(b, s, e)) for b, _, s, e in self.parts)
+            whole = all((s, e) == _trim(t, 0, len(t)) for _, t, s, e in self.parts)
+            kind = UnitKind.SPLIT if not whole else UnitKind.PACKED if len(spans) > 1 else UnitKind.BLOCK
+            assert self.document_id is not None  # set by the first block, before any part
+            identity = unit_id(self.document_id, spans)
+            unit = EmbeddingUnit(
+                identity,
+                self.document_id,
+                len(self.units),
+                text,
+                spans,
+                self.section_ids,
+                kind,
+                self.count_tokens(text),
+            )
+            self.units.append(unit)
+        self.parts, self.headings_only, self.scoped = [], True, False
+
+    def _pages(self, block_id: BlockId, start: int, end: int) -> tuple[int, ...]:
+        """The pages of ``block_id``'s text ``[start:end]``, in order, each once."""
+        found = (r.page for r in self.pages.get(block_id, ()) if r.start < end and r.end > start)
+        return tuple(dict.fromkeys(found))
+
+    def add(self, block_id: BlockId, text: str, *, heading: bool) -> None:
+        """Add ``block_id``'s ``text`` to the open unit, closing units and splitting it as needed."""
+
+        def append(start: int, end: int) -> None:
+            self.parts.append((block_id, text, start, end))
+            self.headings_only &= heading
+
+        def reopen() -> None:  # a new unit in the same scope
+            section_ids = self.section_ids
+            self.flush()
+            self.enter(section_ids)
+
+        start, end = _trim(text, 0, len(text))
+        if self.fits(text[start:end]):
+            append(start, end)
+            return
+        alone = self.count_tokens(text[start:end]) <= self.budget
+        if alone and (heading or not self.headings_only):
+            reopen()  # fits a unit of its own: not split (body text is split only to keep a heading company)
+            append(start, end)
+            return
+        while start < end:  # split: too large for a unit, or would leave headings alone
+            if self.parts:
+                cut = _prefix(text, start, end, lambda s, e: self.fits(text[s:e]), _SENTENCE)
+                if cut is not None:
+                    append(start, cut)
+                    start = _trim(text, cut, end)[0]
+                reopen()
+                continue
+            if self.fits(text[start:end]):
+                append(start, end)  # the last piece: left open for what follows
+                return
+            cut = _prefix(text, start, end, lambda s, e: self.fits(text[s:e]), len(_BOUNDARIES))
+            assert cut is not None  # alone, a cut always fits (one character at least)
+            append(start, cut)
+            start = _trim(text, cut, end)[0]
+            reopen()
+
+
+# --- splitting ------------------------------------------------------------------------
+
+# Boundaries from most to least natural; each pattern's "sep" (or "sep2") group is the text between pieces.
+_LIST_ITEM = r"(?:[-*+]|\d{1,9}[.)])[ \t]"
+_CLOSING = "\"')\\]\u201d\u2019"  # quotes and brackets that may follow a sentence's end
+_OPENING = "\"'(\\[\u201c\u2018"  # ... or open the next sentence
+_BOUNDARIES = (
+    re.compile(r"(?P<sep>\n[ \t]*\n\s*)"),  # blank lines
+    re.compile(  # a line break after a sentence (or a colon/semicolon), or before a list item, quote or table row
+        rf"(?:(?<=[.!?:;])|(?<=[.!?][{_CLOSING}]))(?P<sep>[ \t]*\n\s*)"
+        rf"|(?P<sep2>\n\s*)(?=[ \t]*(?:{_LIST_ITEM}|>|\|))"
+    ),
+    re.compile(rf"[.!?\u2026][{_CLOSING}]*(?P<sep>\s+)(?=[{_OPENING}]?[A-Z0-9])"),  # sentences
+    re.compile(r"(?P<sep>\n\s*)"),  # any line break
+    re.compile(r"(?P<sep>\s+)"),  # words
+)
+_SENTENCE = 3
+"""How many of ``_BOUNDARIES`` end a piece at a sentence or a more natural boundary."""
+
+
+def _prefix(text: str, start: int, end: int, fits: Callable[[int, int], bool], levels: int) -> int | None:
+    """Where to end the longest piece starting at ``start`` that fits, cutting at the most natural of
+    the first ``levels`` boundaries (and at a character if ``levels`` takes them all); ``None`` if none fits."""
+    for boundary in _BOUNDARIES[:levels]:
+        best: int | None = None
+        for match in boundary.finditer(text, start, end):
+            group = "sep" if match.group("sep") is not None else "sep2"  # only _BOUNDARIES[1] has "sep2"
+            cut = _trim(text, start, match.start(group))[1]
+            if cut <= start:
+                continue
+            if not fits(start, cut):
+                break  # fitting is monotonic: no later cut fits either
+            best = cut
+        if best is not None:
+            return best
+    if levels < len(_BOUNDARIES):
+        return None
+    low, high = start + 1, end  # a character cut: the longest that fits, at least one character
+    while low < high:
+        middle = (low + high + 1) // 2
+        if fits(start, middle):
+            low = middle
+        else:
+            high = middle - 1
+    return low
+
+
+def _trim(text: str, start: int, end: int) -> tuple[int, int]:
+    while start < end and text[start].isspace():
+        start += 1
+    while end > start and text[end - 1].isspace():
+        end -= 1
+    return start, end

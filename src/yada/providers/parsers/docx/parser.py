@@ -5,6 +5,7 @@ from typing import IO, BinaryIO, ClassVar
 
 from yada.models import BlockType
 from yada.parsers import ParsedBlock, ParsedDocument
+from yada.progress import Progress, no_progress
 from yada.providers.parsers.docx.blocks import extract_document_blocks, extract_note_blocks, extract_part_block
 from yada.providers.parsers.docx.package import (
     ENDNOTES,
@@ -30,7 +31,7 @@ class DocxParser:
     def __init__(self, limits: PackageLimits | None = None) -> None:
         self._limits = limits or PackageLimits()
 
-    def parse(self, stream: BinaryIO) -> ParsedDocument:
+    def parse(self, stream: BinaryIO, progress: Progress = no_progress) -> ParsedDocument:  # quick: no stages
         with seekable(stream) as file:
             return self._parse(file)
 
