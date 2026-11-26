@@ -23,6 +23,7 @@ from yada.providers.storage.local import LocalDocumentStorage
 from yada.repositories.block_repository import BlockRepository
 from yada.repositories.document_repository import DocumentRepository
 from yada.repositories.embedding_repository import EmbeddingRepository
+from yada.repositories.unit_repository import UnitRepository
 from yada.services.document_service import DocumentService
 from yada.services.embedding_service import EmbeddingService
 from yada.services.unit_service import UnitService
@@ -86,15 +87,15 @@ def test_ingesting_parsing_and_embedding_report_their_stages(engine: Engine, tmp
     documents = DocumentService(
         DocumentRepository(engine), BlockRepository(engine), LocalDocumentStorage(tmp_path / "docs")
     )
-    embedding = EmbeddingService(
-        UnitService(documents), Embedder(), EmbeddingRepository(engine), budget=512, batch_size=2
-    )
+    units = UnitService(documents, UnitRepository(engine))
+    embedding = EmbeddingService(units, Embedder(), EmbeddingRepository(engine), batch_size=2)
     source = tmp_path / "doc.md"
     source.write_text("".join(f"# Part {n}\n\nText {n}.\n\n" for n in range(5)))  # 5 sections: 5 units
     recorder = Recorder()
 
     document_id = documents.ingest(str(source), SourceType.FILE, recorder)
     blocks = documents.parse(document_id, recorder)
+    units.generate(document_id, recorder)  # as ingesting does: the units are generated and stored once
     embedding.embed_document(document_id, recorder)
     embedding.embed_document(document_id, recorder)  # again: the stored vectors are used
 

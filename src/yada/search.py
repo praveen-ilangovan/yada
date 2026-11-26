@@ -4,10 +4,11 @@ A ``VectorSearch`` ranks stored unit vectors by their similarity to a query vect
 independent of embedding providers: it knows vectors only by the ID of the spec they were made
 under, and compares a query only with vectors of that one spec (the caller's guarantee that the
 query vector was made by the same model, see ``EmbeddingService.embed_query``). It searches only
-the documents it is given: the caller decides the scope (e.g. a collection's documents).
+the documents it is given, and of those only the units it is given when it is given any: the caller
+decides the scope (e.g. a collection's documents, or one section's units).
 """
 
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 from dataclasses import dataclass
 from typing import Protocol
 
@@ -35,10 +36,16 @@ class VectorSearch(Protocol):
     """Finds the stored unit vectors most similar to a query vector."""
 
     def search(
-        self, query: Sequence[float], spec_id: SpecId, document_ids: Sequence[DocumentId], limit: int
+        self,
+        query: Sequence[float],
+        spec_id: SpecId,
+        document_ids: Sequence[DocumentId],
+        limit: int,
+        unit_ids: Collection[UnitId] | None = None,
     ) -> list[VectorMatch]:
-        """At most ``limit`` of ``document_ids``' vectors stored under spec ``spec_id``, most similar to
-        ``query`` first. Raises ``VectorSearchError`` if ``query`` cannot be compared with them."""
+        """At most ``limit`` of ``document_ids``' vectors stored under spec ``spec_id`` (only those of
+        ``unit_ids``, when given), most similar to ``query`` first. Raises ``VectorSearchError`` if ``query``
+        cannot be compared with them."""
         ...
 
 

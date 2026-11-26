@@ -63,3 +63,12 @@ def _enable_sqlite_foreign_keys(dbapi_connection: Any, _record: Any) -> None:
     cursor = dbapi_connection.cursor()
     cursor.execute("PRAGMA foreign_keys = ON")
     cursor.close()
+
+
+SQL_MANAGED_TABLES = ("units_fts",)
+"""Tables the migrations make in SQL and no model describes: the lexical index (FTS5) and its own tables."""
+
+
+def include_object(item: Any, name: str | None, type_: str, reflected: bool, compare_to: Any) -> bool:
+    """Whether Alembic compares ``item`` with the models: not the tables made in SQL alone (``SQL_MANAGED_TABLES``)."""
+    return not (type_ == "table" and name is not None and name.startswith(SQL_MANAGED_TABLES))

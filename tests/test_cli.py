@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 from sqlalchemy import Engine
+from sqlalchemy import text as sqltext
 from typer.testing import CliRunner
 
 from yada.cli import app
@@ -13,8 +14,7 @@ from yada.ids import DocumentId, YadaId
 from yada.repositories.block_repository import BlockRepository
 from yada.repositories.document_repository import DocumentRepository
 from yada.repositories.embedding_repository import EmbeddingRepository
-from yada.services.document_service import create_document_service
-from yada.services.unit_service import UnitService
+from yada.services.unit_service import create_unit_service
 from yada.settings import Settings
 
 runner = CliRunner()
@@ -138,7 +138,7 @@ def test_stored_embeddings_are_shown_without_the_embedding_provider(
     configured: Engine, embedder: FakeEmbedder, tmp_path: Path
 ) -> None:
     document_id = ingest(tmp_path)
-    unit = UnitService(create_document_service(Settings())).units(document_id, 512)[0]
+    unit = create_unit_service(Settings()).get(document_id).units[0]
     embedder.error = EmbeddingModelUnavailableError("Ollama is not reachable")  # the provider is gone
 
     shown = runner.invoke(app, ["embeddings", document_id])
@@ -197,7 +197,7 @@ def test_ingest_shows_its_progress_on_stderr_and_only_the_id_on_stdout(configure
         "",
         "✓ Document stored",
         "✓ Document parsed            4 blocks",
-        "✓ Embedding units            2 FEUs",
+        "✓ Units stored               2 FEUs",
         "✓ Embeddings generated       2 vectors",
         "✓ Embeddings persisted",
         "",
@@ -225,7 +225,7 @@ def test_a_failed_stage_is_marked_before_the_error(
         raise EmbeddingError("the model crashed")
 
     monkeypatch.setattr(embedder, "embed", fail)
-    monkeypatch.setenv("YADA_UNIT_TOKEN_BUDGET", "256")  # another spec: the stored vectors do not apply
+    monkeypatch.setenv("YADA_EMBEDDING_DOCUMENT_INSTRUCTION", "passage: ")  # another spec: stored vectors do not apply
     result = runner.invoke(app, ["embed", document_id])
 
     assert result.exit_code == 1
@@ -260,3 +260,55 @@ def test_search_shows_a_collections_ranked_passages_and_warns_of_documents_not_s
     assert lines[2].startswith("1. 1.0000  near.md") and lines[3] == "   Near " + "x" * 30
     assert lines[5].startswith("2. ") and "far.md" in lines[5]
     assert result.stderr == ""
+
+
+def test_units_backfills_documents_ingested_before_units_were_stored(
+    configured: Engine, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    document_id = ingest(tmp_path, "# Notes\n\nA paragraph long enough to split.\n\n## More\n\nMore text.\n")
+    stored = create_unit_service(Settings()).get(document_id)
+    with configured.begin() as connection:  # as before units were stored: blocks and vectors, no units
+        connection.execute(sqltext("DELETE FROM units"))
+        connection.execute(sqltext("DELETE FROM unit_configs"))
+
+    monkeypatch.setenv("YADA_UNIT_TOKEN_BUDGET", "4")  # these settings would make other units than the vectors'
+    refused = runner.invoke(app, ["units", "--all"])
+    monkeypatch.delenv("YADA_UNIT_TOKEN_BUDGET")
+    backfilled = runner.invoke(app, ["units", "--all"])
+    again = runner.invoke(app, ["units", document_id])
+
+    assert refused.exit_code == 1 and "are not of these units" in refused.stderr
+    assert backfilled.exit_code == 0 and backfilled.stdout == f"{document_id}: 2 unit(s) stored\n"
+    assert create_unit_service(Settings()).get(document_id) == stored  # the same units: the vectors still apply
+    assert again.exit_code == 1 and "already stored" in again.stderr
+    assert runner.invoke(app, ["units"]).exit_code == 2  # a document or --all
+
+
+def test_find_shows_every_matching_unit_counted_and_paged(configured: Engine, tmp_path: Path) -> None:
+    essay = ingest(tmp_path, "# Essay\n\nThe Federalist No. 78.\n\n## Again\n\nNo. 78, and no. 78 once more.\n")
+    other = ingest(tmp_path, "# Other\n\nNothing about it.\n", name="other.md")
+    collection_id = runner.invoke(app, ["collection", "create", "Library", essay, other]).stdout.strip()
+
+    first = runner.invoke(app, ["find", collection_id, "No. 78", "--phrase", "--in-order", "-n", "1"])
+    rest = runner.invoke(app, ["find", collection_id, "No. 78", "--phrase", "--in-order", "-n", "1", "--offset", "1"])
+
+    assert first.exit_code == 0, first.stderr
+    assert first.stdout.splitlines()[0].startswith("2 unit(s) of collection") and "showing 1-1" in first.stdout
+    assert "1x  notes.md" in first.stdout and first.stdout.rstrip().endswith("(more: --offset 1)")
+    assert "\n2. " in rest.stdout and "2x  notes.md" in rest.stdout and "(more" not in rest.stdout
+    assert runner.invoke(app, ["find", collection_id, "x", "--phrase", "--any"]).exit_code == 2
+
+
+def test_find_matches_by_stem_or_fuzzily_and_reindex_rebuilds_the_index(configured: Engine, tmp_path: Path) -> None:
+    story = ingest(tmp_path, "# Battle\n\nAusterlitz was fought. Andrew connected the events.\n")
+    collection_id = runner.invoke(app, ["collection", "create", "Library", story]).stdout.strip()
+
+    stemmed = runner.invoke(app, ["find", collection_id, "connections", "--stem"])
+    fuzzy = runner.invoke(app, ["find", collection_id, "Austerlits", "--fuzzy"])
+    rebuilt = runner.invoke(app, ["reindex"])
+
+    assert stemmed.exit_code == 0 and stemmed.stdout.startswith("1 unit(s)")
+    assert "matching terms: connections: connect" in stemmed.stdout
+    assert "matching terms: austerlits: austerlits, austerlitz" in fuzzy.stdout and fuzzy.stdout.startswith("1 unit(s)")
+    assert rebuilt.exit_code == 0 and rebuilt.stdout == "lexical index rebuilt: 1 unit(s)\n"
+    assert runner.invoke(app, ["find", collection_id, "Austerlitz"]).stdout.startswith("1 unit(s)")

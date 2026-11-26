@@ -19,6 +19,7 @@ from yada.progress import Progress, no_progress
 from yada.providers.storage.local import LocalDocumentStorage
 from yada.repositories.block_repository import BlockNotFoundError, BlockRepository
 from yada.repositories.document_repository import DocumentNotFoundError, DocumentRepository
+from yada.repositories.unit_repository import UnitRepository
 from yada.services.document_service import DocumentService
 from yada.services.navigation_service import NavigationService, OutlineSection, PagesNotAvailableError
 from yada.services.unit_service import UnitService
@@ -176,7 +177,7 @@ def test_a_document_without_pages_has_no_blocks_by_page(library: Library) -> Non
 
 def test_a_retrieved_unit_leads_to_its_blocks_and_sections(library: Library) -> None:
     document_id = library.add("guide.md", GUIDE.encode())
-    units = UnitService(library.documents).units(document_id, 512)
+    units = UnitService(library.documents, UnitRepository(library.engine)).build(document_id)
     unit = next(u for u in units if u.text.startswith("Setup"))
 
     location = library.navigation.locate_unit(unit)
@@ -191,7 +192,7 @@ def test_a_retrieved_unit_leads_to_its_blocks_and_sections(library: Library) -> 
 
 def test_a_unit_whose_blocks_are_gone_cannot_be_located(library: Library) -> None:
     document_id = library.add("guide.md", GUIDE.encode())
-    unit = UnitService(library.documents).units(document_id, 512)[0]
+    unit = UnitService(library.documents, UnitRepository(library.engine)).build(document_id)[0]
     stale = type(unit)(**{**{f: getattr(unit, f) for f in unit.__slots__}, "section_ids": (BlockId("gone"),)})
 
     with pytest.raises(BlockNotFoundError, match="gone"):

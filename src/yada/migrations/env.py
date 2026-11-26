@@ -8,7 +8,7 @@ from alembic.autogenerate.api import AutogenContext
 from sqlmodel import SQLModel
 
 from yada import models  # noqa: F401  (registers the tables in SQLModel.metadata)
-from yada.database import UTCDateTime, create_db_engine
+from yada.database import UTCDateTime, create_db_engine, include_object
 from yada.settings import Settings
 
 config = context.config
@@ -43,7 +43,11 @@ def run_migrations_online() -> None:
     with engine.connect() as connection:
         # Batch mode lets SQLite, which has limited ALTER TABLE, apply column and constraint changes.
         context.configure(
-            connection=connection, target_metadata=target_metadata, render_as_batch=True, render_item=render_item
+            connection=connection,
+            target_metadata=target_metadata,
+            render_as_batch=True,
+            render_item=render_item,
+            include_object=include_object,
         )
         with context.begin_transaction():
             context.run_migrations()

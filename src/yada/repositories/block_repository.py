@@ -77,6 +77,11 @@ class BlockRepository:
         with self._session() as session:
             return session.exec(select(Block.id).where(Block.document_id == document_id).limit(1)).first() is not None
 
+    def document_ids(self) -> list[DocumentId]:
+        """The documents that have blocks (were parsed), in no particular order."""
+        with self._session() as session:
+            return [DocumentId(d) for d in session.exec(select(Block.document_id).distinct()).all()]
+
     def _session(self) -> Session:
         # Keep attributes loaded after commit, so returned blocks work without a session.
         return Session(self._engine, expire_on_commit=False)

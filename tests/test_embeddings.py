@@ -31,6 +31,7 @@ from yada.providers.storage.local import LocalDocumentStorage
 from yada.repositories.block_repository import BlockRepository
 from yada.repositories.document_repository import DocumentRepository
 from yada.repositories.embedding_repository import EmbeddingRepository, EmbeddingsNotFoundError
+from yada.repositories.unit_repository import UnitRepository
 from yada.services.document_service import DocumentService
 from yada.services.embedding_service import AmbiguousEmbeddingsError, EmbeddingService
 from yada.services.unit_service import UnitService
@@ -267,7 +268,7 @@ def test_the_configured_provider_is_created_without_contacting_it() -> None:
 # --- specs ---------------------------------------------------------------------------------
 
 MODEL = EmbeddingModel("ollama", "qwen3-embedding:0.6b", DIGEST, 8, 2048, {"quantization_level": "Q8_0"})
-SPEC = EmbeddingSpec(MODEL, "", "0.1", 512, "approximate_tokens")
+SPEC = EmbeddingSpec(MODEL, "")
 
 
 def test_a_specs_id_is_stable_and_changes_with_anything_that_shapes_the_vectors() -> None:
@@ -277,11 +278,9 @@ def test_a_specs_id_is_stable_and_changes_with_anything_that_shapes_the_vectors(
         replace(SPEC, model=replace(MODEL, max_input_tokens=1024)),
         replace(SPEC, model=replace(MODEL, properties={"quantization_level": "F16"})),
         replace(SPEC, document_instruction="passage: "),
-        replace(SPEC, unit_rules="0.2"),
-        replace(SPEC, unit_token_budget=256),
     ]
 
-    assert SPEC.id == EmbeddingSpec(MODEL, "", "0.1", 512, "approximate_tokens").id
+    assert SPEC.id == EmbeddingSpec(MODEL, "").id
     assert len(SPEC.id) == 21
     assert len({SPEC.id, *(spec.id for spec in changed)}) == len(changed) + 1
 
@@ -307,17 +306,24 @@ def documents(engine: Engine, tmp_path: Path) -> DocumentService:
     return DocumentService(DocumentRepository(engine), BlockRepository(engine), LocalDocumentStorage(tmp_path / "docs"))
 
 
-def markdown(documents: DocumentService, tmp_path: Path, text: str, name: str = "guide.md") -> DocumentId:
+def markdown(
+    documents: DocumentService, engine: Engine, tmp_path: Path, text: str, name: str = "guide.md"
+) -> DocumentId:
+    """Ingested as ``yada ingest`` does it, up to embedding: stored, parsed, its units generated and stored."""
     source = tmp_path / name
     source.write_text(text)
     document_id = documents.ingest(str(source), SourceType.FILE)
     documents.parse(document_id)
+    UnitService(documents, UnitRepository(engine)).generate(document_id)
     return document_id
 
 
 def service(documents: DocumentService, engine: Engine, embedder: Any, instruction: str = "") -> EmbeddingService:
     return EmbeddingService(
-        UnitService(documents), embedder, EmbeddingRepository(engine), budget=512, document_instruction=instruction
+        UnitService(documents, UnitRepository(engine)),
+        embedder,
+        EmbeddingRepository(engine),
+        document_instruction=instruction,
     )
 
 
@@ -327,22 +333,22 @@ GUIDE = "# Guide\n\nIntro.\n\n## Setup\n\nSteps.\n"
 def test_a_documents_units_are_embedded_in_order_and_stored_with_their_spec(
     documents: DocumentService, engine: Engine, tmp_path: Path
 ) -> None:
-    document_id = markdown(documents, tmp_path, GUIDE)
+    document_id = markdown(documents, engine, tmp_path, GUIDE)
     fake = FakeEmbedder()
 
     embedded = service(documents, engine, fake, "passage: ").embed_document(document_id)
 
-    units = UnitService(documents).units(document_id, 512)
+    units = UnitRepository(engine).get(document_id).units
     assert embedded.document_id == document_id
     assert [(entry.unit_id, entry.position) for entry in embedded.units] == [(u.id, u.position) for u in units]
     assert [entry.vector[0] for entry in embedded.units] == [0.0, 1.0]
     assert fake.texts == ["passage: Guide\n\nIntro.", "passage: Setup\n\nSteps."]
-    assert embedded.spec == EmbeddingSpec(MODEL, "passage: ", "0.1", 512, "approximate_tokens")
+    assert embedded.spec == EmbeddingSpec(MODEL, "passage: ")
     assert EmbeddingRepository(engine).get(document_id, embedded.spec.id) == embedded  # what was returned is stored
 
 
 def test_stored_vectors_are_reused_not_regenerated(documents: DocumentService, engine: Engine, tmp_path: Path) -> None:
-    document_id = markdown(documents, tmp_path, GUIDE)
+    document_id = markdown(documents, engine, tmp_path, GUIDE)
     first = service(documents, engine, FakeEmbedder()).embed_document(document_id)
     again = FakeEmbedder()
 
@@ -355,7 +361,7 @@ def test_stored_vectors_are_reused_not_regenerated(documents: DocumentService, e
 def test_stored_vectors_are_read_without_the_embedding_provider(
     documents: DocumentService, engine: Engine, tmp_path: Path
 ) -> None:
-    document_id = markdown(documents, tmp_path, GUIDE)
+    document_id = markdown(documents, engine, tmp_path, GUIDE)
     embedded = service(documents, engine, FakeEmbedder()).embed_document(document_id)
 
     class Offline(FakeEmbedder):
@@ -368,7 +374,7 @@ def test_stored_vectors_are_read_without_the_embedding_provider(
 def test_another_spec_is_embedded_and_stored_beside_the_first(
     documents: DocumentService, engine: Engine, tmp_path: Path
 ) -> None:
-    document_id = markdown(documents, tmp_path, GUIDE)
+    document_id = markdown(documents, engine, tmp_path, GUIDE)
     plain = service(documents, engine, FakeEmbedder()).embed_document(document_id)
     instructed = service(documents, engine, FakeEmbedder(), "passage: ").embed_document(document_id)
     reader = service(documents, engine, FakeEmbedder())
@@ -383,7 +389,7 @@ def test_another_spec_is_embedded_and_stored_beside_the_first(
 def test_nothing_is_embedded_or_stored_when_the_model_is_unavailable(
     documents: DocumentService, engine: Engine, tmp_path: Path
 ) -> None:
-    document_id = markdown(documents, tmp_path, "Text.\n")
+    document_id = markdown(documents, engine, tmp_path, "Text.\n")
 
     class Unavailable(FakeEmbedder):
         def model(self) -> EmbeddingModel:
@@ -399,7 +405,7 @@ def test_nothing_is_embedded_or_stored_when_the_model_is_unavailable(
 def test_a_model_that_changes_during_embedding_is_an_error_and_nothing_is_stored(
     documents: DocumentService, engine: Engine, tmp_path: Path
 ) -> None:
-    document_id = markdown(documents, tmp_path, "Text.\n")
+    document_id = markdown(documents, engine, tmp_path, "Text.\n")
     fake = FakeEmbedder([MODEL, replace(MODEL, revision="0" * 64)])
 
     with pytest.raises(EmbeddingError, match="model changed"):
@@ -410,7 +416,7 @@ def test_a_model_that_changes_during_embedding_is_an_error_and_nothing_is_stored
 def test_a_document_without_units_needs_no_embedding(
     documents: DocumentService, engine: Engine, tmp_path: Path
 ) -> None:
-    document_id = markdown(documents, tmp_path, "```\ncode only\n```\n")
+    document_id = markdown(documents, engine, tmp_path, "```\ncode only\n```\n")
     fake = FakeEmbedder()
 
     embedded = service(documents, engine, fake).embed_document(document_id)

@@ -21,7 +21,7 @@ from yada.repositories.embedding_repository import (
 )
 
 MODEL = EmbeddingModel("ollama", "qwen3-embedding:0.6b", "f2d9809d46a6" + "0" * 52, 3, 2048, {"format": "gguf"})
-SPEC = EmbeddingSpec(MODEL, "", "0.1", 512, "approximate_tokens")
+SPEC = EmbeddingSpec(MODEL, "")
 
 
 @pytest.fixture
@@ -102,7 +102,7 @@ def test_a_vector_that_cannot_be_stored_stores_nothing(
 def test_missing_embeddings_are_reported(repository: EmbeddingRepository, engine: Engine, tmp_path: Path) -> None:
     document_id = document(engine, tmp_path)
     repository.save(embeddings(document_id, (1.0, 0.0, 0.0)))
-    other = replace(SPEC, unit_token_budget=256)
+    other = replace(SPEC, document_instruction="passage: ")
 
     assert not repository.exists(document_id, other.id)
     with pytest.raises(EmbeddingsNotFoundError):

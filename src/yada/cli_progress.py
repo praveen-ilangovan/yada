@@ -33,7 +33,7 @@ LABELS: dict[Stage, _Label] = {
     Stage.EXTRACT_TEXT: _Label("Extracting text", "Text extracted", "pages", "pages"),
     Stage.ANALYSE_LAYOUT: _Label("Analysing layout", "Layout analysed", "pages", "pages"),
     Stage.PARSE: _Label("Parsing document", "Document parsed", None, "blocks"),
-    Stage.BUILD_UNITS: _Label("Building embedding units", "Embedding units", None, "FEUs"),
+    Stage.BUILD_UNITS: _Label("Generating units", "Units stored", None, "FEUs"),
     Stage.EMBED: _Label("Generating embeddings", "Embeddings generated", "units", "vectors"),
     Stage.PERSIST: _Label("Saving embeddings", "Embeddings persisted"),
     Stage.REUSE: _Label("Reading stored embeddings", "Embeddings already stored", None, "vectors"),

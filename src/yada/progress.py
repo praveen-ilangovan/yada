@@ -25,7 +25,7 @@ class Stage(StrEnum):
     PARSE = "parse"
     """The document is parsed and its blocks stored; finished with ``done`` the number of blocks."""
     BUILD_UNITS = "build_units"
-    """The embedding units (FEUs) are built; finished with ``done`` the number of units."""
+    """The document's units (FEUs) are generated and stored; finished with ``done`` the number of units."""
     EMBED = "embed"
     """The units are embedded; ``done`` and ``total`` are units."""
     PERSIST = "persist"

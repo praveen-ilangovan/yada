@@ -15,6 +15,7 @@ from yada.repositories.block_repository import BlockRepository
 from yada.repositories.collection_repository import CollectionNotFoundError, CollectionRepository
 from yada.repositories.document_repository import DocumentNotFoundError, DocumentRepository
 from yada.repositories.embedding_repository import EmbeddingRepository
+from yada.repositories.unit_repository import UnitRepository
 from yada.services.collection_service import (
     CollectionService,
     DocumentNotInCollectionError,
@@ -42,9 +43,8 @@ class Library:
         self.documents = DocumentService(
             DocumentRepository(engine), BlockRepository(engine), LocalDocumentStorage(tmp_path / "docs")
         )
-        self.embeddings = EmbeddingService(
-            UnitService(self.documents), FakeEmbedder(), EmbeddingRepository(engine), budget=512
-        )
+        self.units = UnitService(self.documents, UnitRepository(engine))
+        self.embeddings = EmbeddingService(self.units, FakeEmbedder(), EmbeddingRepository(engine))
         self.collections = CollectionService(
             CollectionRepository(engine),
             DocumentRepository(engine),
@@ -66,6 +66,7 @@ class Library:
 
     def available(self) -> DocumentId:
         document_id = self.parsed()
+        self.units.generate(document_id)
         self.embeddings.embed_document(document_id)
         return document_id
 

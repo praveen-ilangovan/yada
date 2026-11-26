@@ -57,6 +57,7 @@ from yada.providers.parsers.pdf.sections import discover_sections
 from yada.providers.storage.local import LocalDocumentStorage
 from yada.repositories.block_repository import BlockRepository
 from yada.repositories.document_repository import DocumentRepository
+from yada.repositories.unit_repository import UnitRepository
 from yada.services.document_service import DocumentService
 from yada.services.unit_service import UnitService
 from yada.settings import PROJECT_ROOT, Settings
@@ -111,15 +112,15 @@ def main() -> int:
             (block, projector.project(block, content) if content.data is not None else None)
             for block, content in service.walk_content(document_id, PROJECTED)
         ]
-        units_service = UnitService(service)
         counts: list[str] = []
         for budget in options.budgets:
-            units = units_service.units(document_id, budget)
+            units_service = UnitService(service, UnitRepository(engine), budget)  # built, not stored: any budget
+            units = units_service.build(document_id)
             counts.append(f"{len(units)} at {budget}")
             entry = stats[file_type, budget]
             entry.documents += 1
             inspect(key, walked, units, budget, entry)
-            check_identity(key, document_id, units, units_service.units(document_id, budget), seen_ids[budget], entry)
+            check_identity(key, document_id, units, units_service.build(document_id), seen_ids[budget], entry)
             check_pages(key, file_type, walked, units, entry)
             write_document(key, file_type, budget, walked, units)
         print(f"{key}: {len(walked):,} blocks; units: {', '.join(counts)}", flush=True)

@@ -12,6 +12,7 @@ one-line messages; anything else is a bug and shows a traceback.
 import sys
 from collections.abc import Sequence
 from contextlib import nullcontext
+from functools import partial
 from pathlib import Path
 from typing import Annotated, NoReturn
 
@@ -24,12 +25,14 @@ from yada.cli_progress import ProgressDisplay
 from yada.embeddings import DocumentEmbeddings
 from yada.exceptions import YadaException
 from yada.ids import CollectionId, DocumentId, SessionId, SpecId
+from yada.lexical import LexicalMode, LexicalOrder
 from yada.models import SourceType
 from yada.progress import Progress, Stage, no_progress
 from yada.repositories.session_repository import SessionBusyError
 from yada.services.collection_service import create_collection_service
 from yada.services.document_service import create_document_service
 from yada.services.embedding_service import create_embedding_service
+from yada.services.lexical_service import create_lexical_search_service
 from yada.services.retrieval_service import create_retrieval_service
 from yada.services.session_service import (
     InvalidQuestionError,
@@ -39,6 +42,7 @@ from yada.services.session_service import (
     UnfinishedTurnError,
     create_session_service,
 )
+from yada.services.unit_service import create_unit_service
 from yada.settings import Settings
 
 app = typer.Typer(
@@ -72,7 +76,8 @@ def ingest(
     file_path: Annotated[Path, typer.Argument(help="Path of the document to ingest.", show_default=False)],
     quiet: Quiet = False,
 ) -> None:
-    """Ingest a document: store it, parse it into blocks and embed it, then print its document ID.
+    """Ingest a document: store it, parse it into blocks, generate and store its units (FEUs), and embed them;
+    then print its document ID.
 
     Only a document that has been through every step can be in a collection; a failed step is
     reported with the document's ID and how to continue. Progress is shown on stderr.
@@ -95,6 +100,11 @@ def ingest(
         except YadaException as error:
             _fail(f"document {document_id} was stored but not parsed: {error}", display)
         try:
+            create_unit_service(settings).generate(document_id, progress)
+        except YadaException as error:
+            message = f"document {document_id} was parsed but its units were not generated: {error}; then run "
+            _fail(f"{message}`yada units {document_id}` and `yada embed {document_id}`", display)
+        try:
             embedded = create_embedding_service(settings).embed_document(document_id, progress)
         except YadaException as error:
             message = (
@@ -106,6 +116,47 @@ def ingest(
     if display is not None:
         display.ready("Document ready!", document_id, stdout_follows=sys.stdout.isatty())
     typer.echo(document_id)
+
+
+@app.command()
+def units(
+    document_id: Annotated[
+        str | None, typer.Argument(help="ID of a parsed document without units.", show_default=False)
+    ] = None,
+    all_documents: Annotated[
+        bool,
+        typer.Option("--all", help="Every parsed document without units (e.g. ingested before units were stored)."),
+    ] = False,
+) -> None:
+    """Generate and store a parsed document's units (FEUs), as `yada ingest` does.
+
+    For a document ingested before units were stored, or whose ingestion stopped before them. Where the document
+    already has embeddings, the units must be exactly those its vectors were made of (same IDs and positions):
+    otherwise nothing is stored and the document is reported.
+    """
+    if (document_id is None) == (not all_documents):
+        raise typer.BadParameter("give a document ID or --all, not both.")
+    settings = _load_settings()
+    service = create_unit_service(settings)
+    embedding = create_embedding_service(settings)
+    documents = create_document_service(settings)
+    try:
+        targets = [DocumentId(document_id)] if document_id else documents.document_ids_with_blocks()
+    except YadaException as error:
+        _fail(str(error))
+    failed = 0
+    for target in targets:
+        if all_documents and service.exists(target):
+            continue
+        try:
+            stored = service.generate(target, check=partial(embedding.check_units, target))
+        except YadaException as error:
+            failed += 1
+            typer.echo(f"{target}: not stored: {error}", err=True)
+            continue
+        typer.echo(f"{target}: {len(stored.units)} unit(s) stored")
+    if failed:
+        raise typer.Exit(code=1)
 
 
 @app.command()
@@ -258,6 +309,76 @@ def search(
         text = " ".join(unit.text.split())
         typer.echo(f"\n{result.rank}. {result.score:.4f}  {where}")
         typer.echo(f"   {text[:300]}{'…' if len(text) > 300 else ''}")
+
+
+@app.command()
+def find(
+    collection_id: Annotated[str, typer.Argument(help="ID of the collection to search.", show_default=False)],
+    query: Annotated[str, typer.Argument(help="The words to look for.", show_default=False)],
+    phrase: Annotated[bool, typer.Option("--phrase", help="The words in order, next to each other.")] = False,
+    any_word: Annotated[bool, typer.Option("--any", help="Any of the words (by default: all of them).")] = False,
+    document_id: Annotated[
+        str | None, typer.Option("--document", "-d", help="Only this document of the collection.", show_default=False)
+    ] = None,
+    limit: Annotated[int, typer.Option("--limit", "-n", help="How many units to show (1-100).")] = 10,
+    offset: Annotated[int, typer.Option("--offset", help="How many matching units to skip.")] = 0,
+    in_order: Annotated[bool, typer.Option("--in-order", help="In document order, not by relevance.")] = False,
+    stemmed: Annotated[bool, typer.Option("--stem", help="Match grammatical variants (by Porter stem).")] = False,
+    fuzzy: Annotated[bool, typer.Option("--fuzzy", help="Match spelling variants and typos too.")] = False,
+) -> None:
+    """Find the passages (units) of a collection's documents that contain words: all of them, any, or a phrase.
+
+    Words match exactly unless --stem or --fuzzy. Every matching unit is counted; a page of them is shown at a time
+    (see --offset).
+    """
+    if phrase and any_word:
+        raise typer.BadParameter("give --phrase or --any, not both.")
+    mode = LexicalMode.PHRASE if phrase else LexicalMode.ANY if any_word else LexicalMode.WORDS
+    order = LexicalOrder.DOCUMENT if in_order else LexicalOrder.RELEVANCE
+    settings = _load_settings()
+    try:
+        found = create_lexical_search_service(settings).search(
+            CollectionId(collection_id),
+            query,
+            mode,
+            limit,
+            offset,
+            [DocumentId(document_id)] if document_id else None,
+            order=order,
+            stemmed=stemmed,
+            fuzzy=fuzzy,
+        )
+    except YadaException as error:
+        _fail(str(error))
+    for unindexed in found.unindexed:
+        typer.echo(f"warning: document {unindexed} was not searched: it has no stored units", err=True)
+    shown = f"{found.offset + 1}-{found.offset + len(found.results)}" if found.results else "none"
+    typer.echo(
+        f"{found.total} unit(s) of collection {found.collection.id} ({found.collection.name}) contain "
+        f"{mode.value} {' '.join(found.words)!r}; showing {shown}"
+    )
+    if stemmed or fuzzy:
+        matched = "; ".join(f"{word}: {', '.join(terms)}" for word, terms in zip(found.words, found.terms, strict=True))
+        typer.echo(f"matching terms: {matched}")
+    for hit in found.results:
+        unit = hit.unit
+        pages = f", pages {', '.join(str(page + 1) for page in unit.pages)}" if unit.pages else ""
+        where = f"{Path(hit.document.location).name} ({hit.document.id}), unit {unit.position}{pages}"
+        text = " ".join(unit.text.split())
+        typer.echo(f"\n{hit.rank}. {hit.score:.2f}  {hit.occurrences}x  {where}")
+        typer.echo(f"   {text[:300]}{'…' if len(text) > 300 else ''}")
+    if found.more:
+        typer.echo(f"\n(more: --offset {found.offset + len(found.results)})")
+
+
+@app.command()
+def reindex() -> None:
+    """Rebuild the lexical (word) index from the stored units, without reading documents or embedding again."""
+    try:
+        count = create_lexical_search_service(_load_settings()).rebuild()
+    except YadaException as error:
+        _fail(str(error))
+    typer.echo(f"lexical index rebuilt: {count} unit(s)")
 
 
 @app.command()

@@ -162,6 +162,10 @@ class DocumentService:
         document = self._repository.get(document_id)
         return self._contents(document, list(self.walk(document.id)), types)
 
+    def document_ids_with_blocks(self) -> list[DocumentId]:
+        """The documents that have been parsed (have blocks)."""
+        return self._blocks.document_ids()
+
     def get_document(self, document_id: DocumentId) -> Document:
         """The document with ``document_id``. Raises ``DocumentNotFoundError`` if there is none."""
         return self._repository.get(document_id)

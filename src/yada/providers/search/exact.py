@@ -8,9 +8,9 @@ broken by document ID, then unit position, so a search always gives the same ran
 import heapq
 import math
 import operator
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 
-from yada.ids import DocumentId, SpecId
+from yada.ids import DocumentId, SpecId, UnitId
 from yada.repositories.embedding_repository import EmbeddingRepository
 from yada.search import VectorMatch, VectorSearchError
 
@@ -22,7 +22,12 @@ class ExactCosineSearch:
         self._embeddings = embeddings
 
     def search(
-        self, query: Sequence[float], spec_id: SpecId, document_ids: Sequence[DocumentId], limit: int
+        self,
+        query: Sequence[float],
+        spec_id: SpecId,
+        document_ids: Sequence[DocumentId],
+        limit: int,
+        unit_ids: Collection[UnitId] | None = None,
     ) -> list[VectorMatch]:
         if limit < 1:
             raise VectorSearchError(f"the result limit must be positive, not {limit}")
@@ -30,7 +35,10 @@ class ExactCosineSearch:
         if not math.isfinite(query_norm) or query_norm == 0:
             raise VectorSearchError("the query vector has no direction (zero or not finite)")
         scored: list[tuple[float, str, int, VectorMatch]] = []
+        wanted = set(unit_ids) if unit_ids is not None else None
         for document_id, unit in self._embeddings.vectors(spec_id, document_ids):
+            if wanted is not None and unit.unit_id not in wanted:
+                continue
             if len(unit.vector) != len(query):
                 raise VectorSearchError(
                     f"the query has {len(query)} dimensions, the vectors of spec {spec_id!r} {len(unit.vector)}"

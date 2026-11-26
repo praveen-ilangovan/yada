@@ -21,6 +21,7 @@ from yada.providers.parsers.markdown.content import MarkdownContentReader
 from yada.providers.storage.local import LocalDocumentStorage
 from yada.repositories.block_repository import BlockNotFoundError, BlockRepository
 from yada.repositories.document_repository import DocumentNotFoundError, DocumentRepository
+from yada.repositories.unit_repository import UnitRepository
 from yada.services.document_service import (
     DocumentAlreadyParsedError,
     DocumentService,
@@ -364,13 +365,13 @@ def test_walk_content_reads_the_wanted_types_once_and_keeps_every_block_in_readi
 
 
 def test_units_of_a_markdown_document_hold_each_heading_once_and_stop_at_other_blocks(
-    service: DocumentService, tmp_path: Path
+    service: DocumentService, engine: Engine, tmp_path: Path
 ) -> None:
     document_id = ingest_markdown(service, tmp_path, GUIDE_CRLF + b"\r\nAfter the code.\r\n")
     service.parse(document_id)
     guide, _, setup, *_ = service.walk(document_id)
 
-    units = UnitService(service).units(document_id, budget=256)
+    units = UnitService(service, UnitRepository(engine), budget=256).build(document_id)
 
     assert [unit.text for unit in units] == [
         "Guide\n\nIntro\nover two lines.",
@@ -382,13 +383,15 @@ def test_units_of_a_markdown_document_hold_each_heading_once_and_stop_at_other_b
     assert [(unit.document_id, unit.position, unit.pages) for unit in units] == [(document_id, n, ()) for n in range(4)]
 
 
-def test_units_of_a_docx_document_are_built_from_its_text(service: DocumentService, tmp_path: Path) -> None:
+def test_units_of_a_docx_document_are_built_from_its_text(
+    service: DocumentService, engine: Engine, tmp_path: Path
+) -> None:
     source = tmp_path / "guide.docx"
     source.write_bytes(docx().getvalue())
     document_id = service.ingest(str(source), SourceType.FILE)
     service.parse(document_id)
 
-    units = UnitService(service).units(document_id, budget=256)
+    units = UnitService(service, UnitRepository(engine), budget=256).build(document_id)
 
     assert [unit.text for unit in units] == [
         "Report",

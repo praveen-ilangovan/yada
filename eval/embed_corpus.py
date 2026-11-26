@@ -41,6 +41,7 @@ from yada.providers.storage.local import LocalDocumentStorage
 from yada.repositories.block_repository import BlockRepository
 from yada.repositories.document_repository import DocumentRepository
 from yada.repositories.embedding_repository import EmbeddingRepository
+from yada.repositories.unit_repository import UnitRepository
 from yada.services.document_service import DocumentService
 from yada.services.embedding_service import EmbeddingService
 from yada.services.unit_service import UnitService
@@ -73,19 +74,19 @@ def main() -> int:
         service = DocumentService(repository, blocks, storage, lambda _, p=parser: p)
         document_id = service.ingest(str(path), SourceType.FILE)
         service.parse(document_id)
-        units = UnitService(service)
+        units = UnitService(service, UnitRepository(engine), settings.unit_token_budget)
+        units.generate(document_id)
         embedding = EmbeddingService(
             units,
             embedder,
             vectors,
-            budget=settings.unit_token_budget,
             document_instruction=settings.embedding_document_instruction,
         )
         start = time.perf_counter()
         embedded = embedding.embed_document(document_id)
         seconds = time.perf_counter() - start
 
-        expected = units.units(document_id, settings.unit_token_budget)
+        expected = units.build(document_id)  # what the rules give: the stored units must be exactly these
         if [(entry.unit_id, entry.position) for entry in embedded.units] != [(u.id, u.position) for u in expected]:
             failures.append(f"{key}: the embedded units are not the document's units, in order")
         for entry in embedded.units:
@@ -102,7 +103,6 @@ def main() -> int:
             units,
             counting,
             vectors,
-            budget=settings.unit_token_budget,
             document_instruction=settings.embedding_document_instruction,
         )
         if again.embed_document(document_id) != embedded or counting.texts:

@@ -72,12 +72,10 @@ class EmbeddingSpec:
 
     model: EmbeddingModel
     document_instruction: str
-    """Put before each unit's text when it was embedded."""
-    unit_rules: str
-    """The version of the rules the embedded units were built by (``units.RULES_VERSION``)."""
-    unit_token_budget: int
-    unit_token_counter: str
-    """The name of the function the unit budget was counted with."""
+    """Put before each unit's text when it was embedded.
+
+    How the units were generated is not part of the spec: it is the document's (``units.UnitConfig``,
+    stored with its units), and a document's vectors are always of its stored units."""
 
     @property
     def id(self) -> SpecId:

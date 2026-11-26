@@ -68,6 +68,20 @@ class VectorSearchProvider(StrEnum):
     """Exact cosine similarity over the stored vectors, in the database: no index."""
 
 
+class LexicalSearchProvider(StrEnum):
+    """What searches the stored units' text for words."""
+
+    FTS5 = "fts5"
+    """SQLite's FTS5 full-text index, kept with the units in the database (SQLite only)."""
+
+
+class InvestigationMemoryProvider(StrEnum):
+    """What keeps an investigation's findings, questions and examined content."""
+
+    JOURNAL = "journal"
+    """A journal of changes, recorded in the session's event log and replayed from it."""
+
+
 DEFAULT_QUERY_INSTRUCTION = "Instruct: Given a search query, retrieve passages from documents that answer it\nQuery:"
 """Qwen3-Embedding's query format (``Instruct: <task>\\nQuery:<query>``), with a task for searching documents."""
 
@@ -156,6 +170,10 @@ class Settings(BaseSettings):
 
     vector_search_provider: VectorSearchProvider = VectorSearchProvider.EXACT
 
+    lexical_search_provider: LexicalSearchProvider = LexicalSearchProvider.FTS5
+
+    investigation_memory_provider: InvestigationMemoryProvider = InvestigationMemoryProvider.JOURNAL
+
     read_size_limit: PositiveInt = 16_000
     """The most content one bounded read returns by default: characters of text content, bytes
     of binary content. A request can ask for another limit."""
@@ -193,13 +211,21 @@ class Settings(BaseSettings):
     """How long to wait for one response: a local model can be slow, the first time especially (loading)."""
 
     agent_max_steps: PositiveInt = 8
-    """The most model calls one run of an investigation makes; at the limit it pauses, resumable."""
+    """The most model calls one run of an investigation makes; at the limit it pauses, resumable (each resumed
+    run has the same allowance). Raise it for long investigations, e.g. reading whole documents."""
 
     agent_search_results: PositiveInt = 5
-    """The most passages one agent search returns."""
+    """How many passages an agent search returns when the model does not say."""
+
+    agent_search_results_max: PositiveInt = Field(default=20, le=100)
+    """The most passages the model may ask one search for."""
 
     agent_read_chars: PositiveInt = 6000
-    """The most content one page of an agent read holds, in characters."""
+    """How much content one part of an agent read holds when the model does not say, in characters."""
+
+    agent_read_chars_max: PositiveInt = 24_000
+    """The most content the model may ask one part of a read to hold, in characters. The agent holds it to about
+    half the model's context (two characters per ``llm_context_tokens``), so a read always fits with room to spare."""
 
     agent_outline_sections: PositiveInt = 120
     """The most sections one agent outline lists."""
@@ -278,6 +304,20 @@ class Settings(BaseSettings):
             raise ValueError(
                 f"embedding_max_input_tokens ({self.embedding_max_input_tokens}) must exceed unit_token_budget "
                 f"({self.unit_token_budget}): YADA's token estimate is approximate"
+            )
+        return self
+
+    @model_validator(mode="after")
+    def _check_agent_budgets(self) -> Self:
+        if self.agent_search_results > self.agent_search_results_max:
+            raise ValueError(
+                f"agent_search_results ({self.agent_search_results}) must not exceed agent_search_results_max "
+                f"({self.agent_search_results_max})"
+            )
+        if self.agent_read_chars > self.agent_read_chars_max:
+            raise ValueError(
+                f"agent_read_chars ({self.agent_read_chars}) must not exceed agent_read_chars_max "
+                f"({self.agent_read_chars_max})"
             )
         return self
 

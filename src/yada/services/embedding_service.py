@@ -1,5 +1,7 @@
 """Embedding documents: their FEUs' vectors, stored with the spec that made them."""
 
+from collections.abc import Sequence
+
 from yada.database import create_db_engine
 from yada.embeddings import (
     DocumentEmbeddings,
@@ -11,13 +13,17 @@ from yada.embeddings import (
     UnitEmbedding,
     create_embedder,
 )
+from yada.exceptions import YadaException
 from yada.ids import DocumentId, SpecId
 from yada.progress import Progress, ProgressEvent, Stage, no_progress
 from yada.repositories.embedding_repository import EmbeddingRepository, EmbeddingsNotFoundError
-from yada.services.document_service import create_document_service
-from yada.services.unit_service import UnitService
+from yada.services.unit_service import UnitService, create_unit_service
 from yada.settings import Settings
-from yada.units import RULES_VERSION
+from yada.units import EmbeddingUnit
+
+
+class EmbeddingsMismatchError(YadaException):
+    """A document's stored vectors are not of the units they are checked against."""
 
 
 class AmbiguousEmbeddingsError(EmbeddingsNotFoundError):
@@ -33,7 +39,6 @@ class EmbeddingService:
         embedder: Embedder,
         repository: EmbeddingRepository,
         *,
-        budget: int,
         document_instruction: str = "",
         query_instruction: str = "",
         batch_size: int = 32,
@@ -41,28 +46,26 @@ class EmbeddingService:
         self._units = units
         self._embedder = embedder
         self._repository = repository
-        self._budget = budget
         self._instruction = document_instruction
         self._query_instruction = query_instruction
         self._batch_size = batch_size
 
     @property
     def units(self) -> UnitService:
-        """The ``UnitService`` documents' units are built with."""
+        """The ``UnitService`` documents' stored units are read with."""
         return self._units
 
     def embed_document(self, document_id: DocumentId, progress: Progress = no_progress) -> DocumentEmbeddings:
         """Document ``document_id``'s FEU vectors under the configured spec, stored.
 
-        The model is checked first (so nothing is embedded with a model that is unavailable or
-        not the pinned revision) and the spec it makes is looked up: vectors already stored under
-        it are returned as they are, without embedding again. Otherwise the units are built and
-        embedded, the model is checked again (so all the vectors are known to be the spec's),
-        and the vectors are stored and returned as stored. Raises ``DocumentNotFoundError``, the
-        errors of ``UnitService.units``, ``EmbeddingModelUnavailableError`` or ``EmbeddingError``.
-
-        Reports to ``progress``: ``REUSE`` (stored vectors used), or ``BUILD_UNITS``, ``EMBED``
-        (unit by unit, a batch of ``batch_size`` at a time) and ``PERSIST``.
+        The document's stored units are embedded (they were generated when it was ingested: embedding never
+        generates them). The model is checked first (so nothing is embedded with a model that is unavailable or
+        not the pinned revision) and the spec it makes is looked up: vectors already stored under it are returned
+        as they are, without embedding again. Otherwise the units are embedded, the model is checked again (so
+        all the vectors are known to be the spec's), and the vectors are stored and returned as stored. Raises
+        ``DocumentNotFoundError``, ``UnitsNotFoundError`` (the document has no stored units),
+        ``EmbeddingModelUnavailableError`` or ``EmbeddingError``. Reports to ``progress``: ``REUSE`` (stored
+        vectors used), or ``EMBED`` (unit by unit, a batch of ``batch_size`` at a time) and ``PERSIST``.
         """
         model = self._embedder.model()
         spec = self._spec(model)
@@ -70,9 +73,7 @@ class EmbeddingService:
             stored = self._repository.get(document_id, spec.id)
             progress(ProgressEvent(Stage.REUSE, len(stored.units), finished=True))
             return stored
-        progress(ProgressEvent(Stage.BUILD_UNITS))
-        units = self._units.units(document_id, self._budget)
-        progress(ProgressEvent(Stage.BUILD_UNITS, len(units), finished=True))
+        units = self._units.get(document_id).units
         if not units:
             return DocumentEmbeddings(document_id, spec, ())  # nothing to store
         texts = [self._instruction + unit.text for unit in units]
@@ -130,15 +131,27 @@ class EmbeddingService:
             spec_id = specs[0].id
         return self._repository.get(document_id, spec_id)
 
+    def check_units(self, document_id: DocumentId, units: Sequence[EmbeddingUnit]) -> None:
+        """Check that ``units`` are those document ``document_id``'s stored vectors were made of, under every spec it
+        has vectors under: the same unit at each position, and no more or fewer. Raises
+        ``EmbeddingsMismatchError`` if not (nothing to check: no vectors)."""
+        expected = [(unit.id, unit.position) for unit in units]
+        for spec in self._repository.specs_for_document(document_id):
+            stored = [(unit.unit_id, unit.position) for unit in self._repository.get(document_id, spec.id).units]
+            if stored != expected:
+                differ = next((i for i, (a, b) in enumerate(zip(stored, expected, strict=False)) if a != b), None)
+                where = (
+                    f"first at position {differ}"
+                    if differ is not None
+                    else f"{len(stored)} stored vs {len(expected)} given"
+                )
+                raise EmbeddingsMismatchError(
+                    f"document {document_id!r}'s vectors under spec {spec.id!r} are not of these units ({where})"
+                )
+
     def _spec(self, model: EmbeddingModel) -> EmbeddingSpec:
         """The spec of documents embedded with ``model`` and this service's settings."""
-        return EmbeddingSpec(
-            model=model,
-            document_instruction=self._instruction,
-            unit_rules=RULES_VERSION,
-            unit_token_budget=self._budget,
-            unit_token_counter=self._units.token_counter_name,
-        )
+        return EmbeddingSpec(model=model, document_instruction=self._instruction)
 
     def stored_specs(self, document_id: DocumentId) -> list[EmbeddingSpec]:
         """The specs document ``document_id`` has stored embeddings under, oldest first."""
@@ -148,10 +161,9 @@ class EmbeddingService:
 def create_embedding_service(settings: Settings) -> EmbeddingService:
     """An ``EmbeddingService`` using the database, documents and embedding provider configured in ``settings``."""
     return EmbeddingService(
-        UnitService(create_document_service(settings)),
+        create_unit_service(settings),
         create_embedder(settings),
         EmbeddingRepository(create_db_engine(settings)),
-        budget=settings.unit_token_budget,
         document_instruction=settings.embedding_document_instruction,
         query_instruction=settings.embedding_query_instruction,
         batch_size=settings.embedding_batch_size,
