@@ -177,7 +177,7 @@ class SessionService:
             log = _SessionLog(self, session.id, owner, number, recorded)
             agent = self._agents(session.collection_id, observer)
             notes = replay_notes(earlier, self._memories())
-            result = agent.run(log, references(earlier), question, prior, memory, notes)
+            result = agent.run(log, references(earlier), question, prior, memory, notes, earlier)
             return SessionTurn(session.id, number, result)
         finally:
             keeper.stop()

@@ -16,12 +16,12 @@ from test_agent import FakeToolbox, ScriptedLlm, answers, call, note, says
 from test_retrieval import PRIVACY, Setup
 
 from yada.agent.events import Finding as EventFinding
-from yada.agent.events import Outcome, ToolStarted, TurnEvent, TurnFinished, TurnPaused, TurnStarted
+from yada.agent.events import Outcome, ToolFinished, ToolStarted, TurnEvent, TurnFinished, TurnPaused, TurnStarted
 from yada.agent.harness import Agent, AgentLimits, Observer
 from yada.agent.history import Finding, TurnState, conversation, findings, turns
 from yada.agent.refs import RefChanges
 from yada.ids import CollectionId, SessionId
-from yada.llm import LlmError, Role
+from yada.llm import LlmError, Role, ToolCall
 from yada.repositories.collection_repository import CollectionInUseError, CollectionNotFoundError, CollectionRepository
 from yada.repositories.session_repository import SessionBusyError, SessionNotFoundError, SessionRepository
 from yada.services.session_service import (
@@ -151,6 +151,19 @@ def test_a_follow_up_sees_earlier_answers_findings_and_keys(library: Library) ->
     assert follow_up.turn == 2 and follow_up.result.outcome is Outcome.ANSWERED
     assert [r.key for r in follow_up.result.citations] == ["S1", "S2"]  # S1 is turn 1's: keys last the session
     assert follow_up.result.citations_valid and toolbox.executed == ["c2"]
+
+
+def test_a_follow_up_can_look_back_at_everything_earlier_turns_did(library: Library) -> None:
+    first = ScriptedLlm(says("", call("c1", "a")), answers("A.", [("A holds.", ["S1"])], ["S1"]))
+    session = library.service(first, FakeToolbox(text="First text.")).create(library.collection)
+    library.service(first, FakeToolbox(text="First text.")).ask(session.id, "What about a?")
+    second = ScriptedLlm(says("", ToolCall("h1", "investigation_history", {"turn": 1})), answers())
+
+    library.service(second, FakeToolbox()).ask(session.id, "And then?")
+
+    looked = [e for _, e in SessionRepository(library.engine).events(session.id) if isinstance(e, ToolFinished)][-1]
+    assert looked.content.startswith('investigation_history turn 1: "What about a?" (answered)')
+    assert '[1] lookup {"passage": "a"}\nlookup a: [S1] First text.' in looked.content
 
 
 def test_questions_and_sessions_are_checked(library: Library) -> None:

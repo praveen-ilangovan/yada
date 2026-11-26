@@ -5,9 +5,10 @@ Embeddings come from the retrieval tests' keyword-counting fake, so which passag
 """
 
 from pathlib import Path
-from typing import Any
+from typing import Any, BinaryIO, ClassVar
 
 import pytest
+from docx_samples import docx, p
 from sqlalchemy import Engine
 from test_retrieval import Setup
 
@@ -17,13 +18,17 @@ from yada.agent.toolbox import RETRIEVAL_COVERAGE, CollectionToolbox, ToolLimits
 from yada.ids import CollectionId
 from yada.investigation import Exposure
 from yada.llm import ToolCall
-from yada.models import BlockType
+from yada.models import BlockType, SourceType
+from yada.parsers import ParsedBlock, ParsedDocument
+from yada.progress import Progress, no_progress
 from yada.providers.memory.journal import JournalMemory
 from yada.providers.search.fts5 import Fts5LexicalSearch
+from yada.providers.storage.local import LocalDocumentStorage
 from yada.repositories.block_repository import BlockRepository
 from yada.repositories.collection_repository import CollectionRepository
 from yada.repositories.document_repository import DocumentRepository
 from yada.services.coverage_service import CoverageService
+from yada.services.document_service import DocumentService
 from yada.services.lexical_service import LexicalSearchService
 from yada.services.navigation_service import NavigationService
 from yada.services.reading_service import ReadingService, ReadLimits
@@ -35,14 +40,48 @@ BERT = (
 PRIVACY = "# Privacy Act\n\nThe privacy principles. Privacy of personal information.\n"
 
 
+class Paged:
+    """A parser giving a fixed tree with page locations (0-based), as the PDF parser records them; no content."""
+
+    retrievable: ClassVar[frozenset[BlockType]] = frozenset()
+
+    def parse(self, stream: BinaryIO, progress: Progress = no_progress) -> ParsedDocument:
+        def at(first: int, last: int, **extra: Any) -> dict[str, Any]:
+            return {"start_page": first, "end_page": last, **extra}
+
+        section = ParsedBlock(
+            BlockType.SECTION,
+            at(1, 3, fragments=[[1, 0, 0, 9]]),  # its heading is on page 1; its content runs to page 3
+            [
+                ParsedBlock(BlockType.BODY, at(1, 2)),  # runs over a page break
+                ParsedBlock(BlockType.TABLE, at(2, 2)),
+                ParsedBlock(BlockType.IMAGE, at(3, 3)),
+            ],
+        )
+        return ParsedDocument({}, [ParsedBlock(BlockType.BODY, at(0, 0)), section])
+
+
 class Tools:
-    def __init__(self, engine: Engine, tmp_path: Path, limits: ToolLimits | None = None) -> None:
+    def __init__(self, engine: Engine, tmp_path: Path, limits: ToolLimits | None = None, paged: bool = False) -> None:
         self.setup = Setup(engine, tmp_path)
         self.bert = self.setup.document("bert.md", BERT)
         self.privacy = self.setup.document("privacy.md", PRIVACY)
         self.collection = self.setup.collections.create("Research", [self.bert, self.privacy]).id
-        self.navigation = NavigationService(self.setup.documents, BlockRepository(engine))
-        reading = ReadingService(self.setup.documents, self.navigation, ReadLimits(16_000, 200))
+        documents = self.setup.documents
+        if paged:  # a paged document without units or embeddings, put in the collection directly
+            documents = DocumentService(
+                DocumentRepository(engine),
+                BlockRepository(engine),
+                LocalDocumentStorage(tmp_path / "docs"),
+                lambda _: Paged(),
+            )
+            source = tmp_path / "paper.pdf"
+            source.write_bytes(b"%PDF")
+            self.paper = documents.ingest(str(source), SourceType.FILE)
+            documents.parse(self.paper)
+            CollectionRepository(engine).add_documents(self.collection, [self.paper])
+        self.navigation = NavigationService(documents, BlockRepository(engine))
+        self.reading = reading = ReadingService(documents, self.navigation, ReadLimits(16_000, 200))
         self.toolbox = CollectionToolbox(
             self.collection,
             CollectionRepository(engine),
@@ -55,9 +94,11 @@ class Tools:
                 engine,
             ),
             self.setup.units,
+            documents,
+            self.setup.embedding,
             self.navigation,
             reading,
-            CoverageService(self.setup.documents),
+            CoverageService(documents),
             limits or ToolLimits(),
         )
         self.refs = References()
@@ -81,11 +122,15 @@ def test_the_documents_are_listed_with_their_keys(tools: Tools) -> None:
     assert [spec.name for spec in tools.toolbox.specs()] == [
         "search_passages",
         "search_text",
+        "list_passages",
+        "document_info",
         "outline_document",
         "find_section",
         "navigate",
+        "list_blocks",
         "read_section",
         "read_from",
+        "read_page",
         "create_note",
         "search_notes",
         "read_note",
@@ -608,3 +653,149 @@ def test_retrieval_coverage_assigns_no_keys(tools: Tools) -> None:
 )
 def test_coverage_percentages_never_round_to_none_or_all(part: int, whole: int, shown: str) -> None:
     assert _percent(part, whole) == shown
+
+
+# --- listing passages and blocks, pages, sources, document metadata ------------------------------
+
+
+def test_list_passages_lists_every_passage_in_document_order_under_the_searches_keys(tools: Tools) -> None:
+    units = tools.setup.units.get(tools.bert).units
+    found = tools.call("search_text", query="squad")
+
+    first = tools.call("list_passages", document="D1", limit=2)
+    rest = tools.call("list_passages", document="D1", limit=2, part=2)
+    past = tools.call("list_passages", document="D1", limit=2, part=9)
+
+    assert first.splitlines()[0] == f"list_passages [D1] bert.md: {len(units)} passage(s); part 1: 1-2"
+    assert first.splitlines()[-1] == '(more: list_passages document "D1" limit 2 part 2)'
+    listed = passages(first) + passages(rest)
+    assert len(listed) == len(units) == 4 and listed[0].endswith(f"· passage 1 of {len(units)}")
+    assert [tools.refs.get(line.split("]")[0][1:]).unit_id for line in listed] == [u.id for u in units]  # type: ignore[union-attr]
+    squad = passages(found)[0].split()[0]
+    assert any(line.startswith(squad) for line in listed)  # the same passage, the same key
+    assert past.endswith("part 9 is past them")
+    returned = {u for change in tools.retrieved.take_changes() for u in change.unit_ids}
+    assert returned == {u.id for u in units}  # listed passages count toward retrieval coverage
+
+
+def test_list_passages_can_be_kept_to_a_section(tools: Tools) -> None:
+    tools.call("outline_document", document="D1")
+    results = key_of(tools, "Results")
+
+    listed = tools.call("list_passages", document="D1", section=results, limit=20)
+
+    assert listed.splitlines()[0].startswith(f"list_passages [D1] bert.md in [{results}] Results: ")
+    assert passages(listed) and all(f"[{results}] Results" in line for line in passages(listed))
+    assert tools.call("list_passages", document="D2", section=results) == f"error: {results} is not in D2"
+
+
+def test_list_blocks_lists_every_block_at_every_depth_or_only_some_types(tools: Tools) -> None:
+    listed = tools.call("list_blocks", ref="D1")
+    code = tools.call("list_blocks", ref="D1", types=["code"])
+    wrong = tools.call("list_blocks", ref="D1", types=["poem"])
+
+    lines = listed.splitlines()
+    assert lines[0] == "list_blocks [D1] bert.md: 9 block(s); part 1: 1-9"
+    assert lines[1].startswith("[H") and lines[1].endswith("section: BERT")
+    assert lines[2].startswith("  [S") and "body: BERT is pre-trained with masked tokens." in lines[2]
+    assert any(line.startswith("    [") and "section: SQuAD" in line for line in lines)  # nested deeper
+    assert code.splitlines()[0] == "list_blocks [D1] bert.md (code): 1 block(s); part 1: 1-1"
+    assert "code: ```python print('bert') ```" in code.splitlines()[1]
+    assert wrong.startswith("error: 'types' must be among section, body, table")
+
+
+def test_navigate_reaches_the_blocks_before_and_after_in_reading_order(tools: Tools) -> None:
+    tools.call("outline_document", document="D1")
+    results = key_of(tools, "Results")
+
+    following = tools.call("navigate", ref=results, to="following")  # into the section: its first block
+    preceding = tools.call("navigate", ref=results, to="preceding")  # out of it: the block before
+    last = tools.call("navigate", ref=key_of(tools, "Limits"), to="following")
+    last_key = last.splitlines()[1].split()[0].strip("[]")
+    end = tools.call("navigate", ref=last_key, to="following")
+
+    assert "body: BERT results on GLUE are strong." in following
+    assert "body: BERT is pre-trained with masked tokens." in preceding
+    assert "body: None known." in last
+    assert end == f"navigate [{last_key}] bert.md > Limits to following: none (it is at the end of the document)"
+
+
+def test_reads_can_show_the_original_source(tools: Tools) -> None:
+    source_file = tools.setup.tmp_path / "report.docx"
+    source_file.write_bytes(docx(p("Intro", "Heading1") + p("Some text.")).getvalue())
+    report = tools.setup.documents.ingest(str(source_file), SourceType.FILE)
+    tools.setup.documents.parse(report)
+    CollectionRepository(tools.setup.engine).add_documents(tools.collection, [report])
+    tools.call("document_info")  # gives the new document its key
+    tools.call("outline_document", document="D3")
+
+    text = tools.call("read_section", ref="H1")
+    source = tools.call("read_section", ref="H1", mode="source")
+    onward = tools.call("read_from", ref="D3", mode="source")
+
+    assert "Some text." in text and "<w:p" not in text
+    assert source.splitlines()[0].endswith("part 1, original source")
+    assert "<w:t>Some text.</w:t>" in source and "<w:t>Some text.</w:t>" in onward
+    assert tools.call("read_section", ref="H1", mode="raw").startswith("error: 'mode' must be one of text, source")
+
+
+def test_a_page_is_read_by_its_number_block_by_block(
+    engine: Engine, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    tools = Tools(engine, tmp_path, paged=True)
+    tools.documents = tools.toolbox.documents(tools.refs)
+    texts = {BlockType.BODY: "Body text.", BlockType.TABLE: "| a | b |", BlockType.IMAGE: None}
+    monkeypatch.setattr(tools.reading, "texts", lambda blocks, mode: [texts[b.type] for b in blocks])
+    monkeypatch.setattr(tools.navigation, "outline", lambda document_id: ())  # its heading has no text
+
+    second = tools.call("read_page", document="D3", page=2)
+    third = tools.call("read_page", document="D3", page=3)
+
+    assert second.splitlines()[0] == "read_page [D3] paper.pdf page 2: 2 block(s), part 1 of 1"
+    assert second.splitlines()[1].startswith("[H") and second.splitlines()[2].startswith("[S")
+    assert "body · p.2-3" in second.splitlines()[2]  # a block over a page break is shown whole
+    assert [line.split("] ")[1] for line in passages(third)] == ["body · p.2-3", "table · p.3"]
+    assert "Body text." in second and "| a | b |" in third
+    assert passages(second)[0].split()[0] == passages(third)[0].split()[0]  # the same block, the same key
+    examined = tools.notes.examined(tools.paper)
+    assert sorted(set(examined.values())) == [Exposure.READ] and len(examined) == 2
+    assert tools.call("read_page", document="D3", page=5) == "error: D3 has pages 1 to 4, not 5"
+    assert tools.call("read_page", document="D1", page=1).startswith("error: D1 has no source pages")
+
+
+def test_document_info_describes_each_document_and_what_can_search_it(engine: Engine, tmp_path: Path) -> None:
+    tools = Tools(engine, tmp_path, paged=True)
+
+    info = tools.call("document_info")
+    one = tools.call("document_info", document="D2")
+
+    lines = info.splitlines()
+    assert lines[0] == "document_info: 3 document(s)"
+    bert = lines[lines.index(next(line for line in lines if line.startswith("[D1] bert.md (md, file, added "))) :][:4]
+    assert bert[1] == "  no source pages; 9 block(s): 4 section, 4 body, 1 code"
+    assert bert[2].startswith("  4 passage(s) of up to 512 tokens") and "search_passages can search it" in bert[2]
+    assert bert[3] == "  collections: Research"
+    paper = lines[lines.index(next(line for line in lines if line.startswith("[D3] paper.pdf"))) :][:4]
+    assert paper[1] == "  4 page(s); 5 block(s): 1 section, 2 body, 1 table, 1 image"
+    assert "no stored passages" in paper[2] and "cannot search it (not embedded)" in paper[2]
+    assert one.splitlines()[0] == "document_info: 1 document(s)" and "[D2] privacy.md" in one
+
+
+def test_a_block_larger_than_a_part_of_a_page_is_shown_in_part_and_only_glimpsed(
+    engine: Engine, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    tools = Tools(engine, tmp_path, paged=True)
+    tools.documents = tools.toolbox.documents(tools.refs)
+    texts = {BlockType.BODY: "word " * 600, BlockType.TABLE: "| a | b |", BlockType.IMAGE: None}
+    monkeypatch.setattr(tools.reading, "texts", lambda blocks, mode: [texts[b.type] for b in blocks])
+    monkeypatch.setattr(tools.navigation, "outline", lambda document_id: ())  # its heading has no text
+
+    first = tools.call("read_page", document="D3", page=3, chars=1000)
+    second = tools.call("read_page", document="D3", page=3, chars=1000, part=2)
+
+    body = passages(first)[0]
+    assert "(first 1000 of 3000 characters; read the rest with read_from ref" in body
+    assert first.splitlines()[-1] == '(more: read_page document "D3" page 3 part 2 chars 1000)'
+    assert "| a | b |" in second and second.splitlines()[-1] == "(end of page 3)"
+    examined = tools.notes.examined(tools.paper)
+    assert sorted(e.value for e in examined.values()) == ["glimpsed", "read"]  # the body in part, the table whole

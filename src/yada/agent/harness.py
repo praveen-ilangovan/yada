@@ -40,7 +40,7 @@ for a later run to resume.
 """
 
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from yada.agent import final
 from yada.agent.context import ContextFullError, PriorTurn, build_context
@@ -57,6 +57,9 @@ from yada.agent.events import (
     TurnPaused,
     TurnStarted,
 )
+from yada.agent.history import Turn
+from yada.agent.recall import HISTORY, HistoryError, HistoryLimits, recall
+from yada.agent.recall import spec as history_spec
 from yada.agent.refs import Ref, RefChanges, References, RefKind
 from yada.agent.retrieved import TurnRetrieval
 from yada.agent.toolbox import Toolbox
@@ -72,14 +75,20 @@ The collection's documents:
 How to work:
 - Your tools: search_passages finds the passages closest in meaning to a query (a few, ranked); search_text \
 finds every passage containing given words or a phrase, exactly (optionally with grammatical or spelling \
-variants), and counts them: for names, terms, quotations, citations and every mention of something. The \
-latest message always ends with the retrieval coverage: how many of each document's passages your searches \
-have returned during this question (only what was returned, not whether it was relevant or read). \
-outline_document lists a document's sections \
-(all of them, in parts) and find_section locates one by heading or position; navigate moves to a section's \
-or passage's parent, children or neighbours; read_section reads a section; read_from reads on in document \
-order from any passage, section or document start, across sections, as far as you choose. Decide how to \
-investigate and how much to read; investigate in several steps when needed.
+variants), and counts them: for names, terms, quotations, citations and every mention of something; \
+list_passages lists a document's passages in document order. The latest message always ends with the \
+retrieval coverage: how many of each document's passages your searches and listings have returned during \
+this question (only what was returned, not whether it was relevant or read). document_info describes the \
+documents (pages, sections, tables, images, what can be searched); outline_document lists a document's \
+sections (all of them, in parts) and find_section locates one by heading or position; list_blocks lists \
+every block of a document or section (optionally only tables, images, code..., which searches do not \
+search); navigate moves to a section's or passage's parent, children, neighbours, or the block before or \
+after it; read_section reads a section; read_from reads on in document order from any passage, section or \
+document start, across sections, as far as you choose; read_page reads a page of a document by its number; \
+reads can show the original source instead of readable text (mode "source"). investigation_history shows \
+this session's earlier questions and everything any turn did, with full tool results, including results \
+left out of the conversation to save space. Decide how to investigate and how much to read; investigate in \
+several steps when needed.
 - You have a notebook for this session: create_note, search_notes, read_note, update_note and delete_note \
 keep whatever you choose, optionally with the passages [S#] it refers to. Notes last for the whole session, \
 also when older tool results are left out of the conversation to save space, but you see a note only when \
@@ -106,6 +115,8 @@ class AgentLimits:
     """The output limit of each model call; the LLM's own when ``None``."""
     context_margin: int = 1024
     """Tokens of the context kept free besides the output limit, for the estimate's error."""
+    history: HistoryLimits = field(default_factory=HistoryLimits)
+    """How much one part of ``investigation_history`` holds."""
 
     def __post_init__(self) -> None:
         if self.max_steps < 1:
@@ -196,6 +207,7 @@ class Agent:
         prior: Sequence[PriorTurn] = (),
         memory: str = "",
         notes: InvestigationMemory | None = None,
+        earlier: Sequence[Turn] = (),
     ) -> TurnResult:
         """Start the turn in ``log`` with ``question``, or (``question`` ``None``) continue it where it stopped.
 
@@ -203,7 +215,8 @@ class Agent:
         into it. ``prior`` are the session's recent earlier turns, given to the model verbatim (as far as
         the context allows); ``memory`` summarises its earlier turns (their questions and findings) in
         the system prompt. ``notes`` is the session's investigation memory from before this turn (a new,
-        empty one when ``None``); this turn's recorded changes are replayed into it. Raises
+        empty one when ``None``); this turn's recorded changes are replayed into it. ``earlier`` are the
+        session's earlier turns in full, for ``investigation_history`` (this turn follows the last). Raises
         ``ValueError`` (a question for a started turn, or none for a new one), ``LlmError`` or errors of
         the tools' services; the log keeps everything recorded so far.
         """
@@ -226,7 +239,7 @@ class Agent:
             started = events[0]
             if isinstance(started, TurnStarted) and not any(isinstance(e, TurnFinished) for e in events):
                 self._observer(Resuming(started.question, sum(isinstance(e, ToolFinished) for e in events)))
-        return _Run(self, log, refs, notes, retrieved, prior, memory).go()
+        return _Run(self, log, refs, notes, retrieved, prior, memory, earlier).go()
 
     def _record(self, log: TurnLog, event: TurnEvent) -> None:
         log.append(event)
@@ -245,9 +258,11 @@ class _Run:
         retrieved: TurnRetrieval,
         prior: Sequence[PriorTurn],
         memory: str,
+        earlier: Sequence[Turn] = (),
     ) -> None:
         self.agent, self.log, self.refs, self.notes, self.prior = agent, log, refs, notes, prior
         self.retrieved = retrieved
+        self.earlier = tuple(earlier)
         self.memory = MEMORY.format(turns=memory) if memory else ""
         self.first_event = len(log.events())  # events from here on are this run's
         self.steps = 0
@@ -292,6 +307,9 @@ class _Run:
                 if outcome is not None:
                     return outcome
                 continue
+            if call.name == HISTORY:
+                self.history(call)
+                continue
             self.refs.take_changes()  # nothing should be pending; start clean
             self.notes.take_changes()
             self.retrieved.take_changes()
@@ -325,7 +343,7 @@ class _Run:
         context_tokens = self.context_tokens
         output = self.agent._limits.max_output_tokens
         reserve = (output if output is not None else context_tokens // 8) + self.agent._limits.context_margin
-        tools = [*self.agent._toolbox.specs(), final.SPEC]
+        tools = [*self.agent._toolbox.specs(), history_spec(self.agent._limits.history), final.SPEC]
         system = SYSTEM_PROMPT.format(documents=started.documents, memory=self.memory)
         coverage = self.agent._toolbox.retrieval_coverage(self.refs, retrieval(events))
         try:
@@ -351,6 +369,18 @@ class _Run:
             estimated = context.tokens / self.calibration
             self.calibration = max(1.0, response.usage.input_tokens / estimated)
         return None
+
+    def history(self, call: ToolCall) -> None:
+        """Run ``investigation_history`` over the session's turns, this one as recorded so far (changing nothing)."""
+        number = self.earlier[-1].number + 1 if self.earlier else 1
+        current = Turn(number, tuple(self.log.events()))
+        try:
+            content = recall(call.arguments, [*self.earlier, current], self.refs, self.agent._limits.history)
+            failed = False
+        except HistoryError as error:
+            content, failed = f"error: {error}", True
+        self.tools_run += 1
+        self.agent._record(self.log, ToolFinished(call.id, content, failed, RefChanges()))
 
     def submit(self, call: ToolCall, events: Sequence[TurnEvent]) -> Outcome | None:
         """Finish the turn with the submitted answer, or refuse it (the call's result says why): always if it

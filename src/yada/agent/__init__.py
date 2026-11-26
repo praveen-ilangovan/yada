@@ -4,14 +4,16 @@
 - ``events``: the turn's log, recorded as it happens, from which a turn resumes exactly;
 - ``context``: the model's working context, built from the log within a token budget;
 - ``refs``: the D/H/S keys the model names documents, sections and passages by, and cites;
-- ``toolbox``: the tools (search, outline, navigate, read, notes, coverage) over YADA's services, for one
-  collection.
+- ``toolbox``: the tools (search, list, outline, navigate, read, notes, coverage, document metadata) over
+  YADA's services, for one collection;
+- ``recall``: ``investigation_history``, the session's history for the model (run by the harness).
 
 The investigation's memory (findings, questions, examined content) is ``yada.investigation``'s: the agent
 uses it through its interface, and records its changes in the log.
 """
 
 from yada.agent.harness import Agent, AgentLimits, Observer, no_notices
+from yada.agent.recall import HistoryLimits
 from yada.agent.toolbox import CollectionToolbox, ToolLimits
 from yada.database import create_db_engine
 from yada.ids import CollectionId
@@ -21,6 +23,7 @@ from yada.repositories.block_repository import BlockRepository
 from yada.repositories.collection_repository import CollectionRepository
 from yada.services.coverage_service import CoverageService
 from yada.services.document_service import create_document_service
+from yada.services.embedding_service import create_embedding_service
 from yada.services.lexical_service import create_lexical_search_service
 from yada.services.navigation_service import NavigationService
 from yada.services.reading_service import ReadingService, ReadLimits
@@ -54,6 +57,8 @@ def create_toolbox(settings: Settings, collection_id: CollectionId) -> Collectio
         create_retrieval_service(settings),
         create_lexical_search_service(settings),
         create_unit_service(settings),
+        documents,
+        create_embedding_service(settings),
         navigation,
         reading,
         CoverageService(documents),
@@ -64,7 +69,12 @@ def create_toolbox(settings: Settings, collection_id: CollectionId) -> Collectio
 def create_agent(settings: Settings, collection_id: CollectionId, observer: Observer = no_notices) -> Agent:
     """An ``Agent`` for collection ``collection_id`` with the LLM, tools and limits configured in ``settings``.
     Nothing is contacted until it runs."""
-    limits = AgentLimits(settings.agent_max_steps, settings.llm_max_output_tokens)
+    tools = tool_limits(settings)
+    limits = AgentLimits(
+        settings.agent_max_steps,
+        settings.llm_max_output_tokens,
+        history=HistoryLimits(tools.read_chars, tools.read_chars_max),
+    )
     return Agent(
         create_llm(settings),
         create_toolbox(settings, collection_id),

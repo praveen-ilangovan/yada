@@ -30,6 +30,7 @@ from yada.agent.events import (
     to_json,
 )
 from yada.agent.harness import Agent, AgentLimits, ModelCalling
+from yada.agent.history import Turn
 from yada.agent.refs import Cursor, RefChanges, References, RefKind
 from yada.agent.retrieved import Retrieved, TurnRetrieval
 from yada.agent.toolbox import ToolResult
@@ -199,7 +200,9 @@ def test_a_turn_investigates_with_tools_then_submits_its_answer_keeping_its_tool
         "ToolStarted",
         "TurnFinished",  # accepted: the turn is over
     ]
-    assert [[spec.name for spec in specs] for specs in llm.tools] == [["lookup", "submit_answer"]] * 2
+    assert [[spec.name for spec in specs] for specs in llm.tools] == [
+        ["lookup", "investigation_history", "submit_answer"]
+    ] * 2
     assert llm.schemas == [None, None]  # no separate, schema-constrained phase
     investigating = llm.sent[1]
     assert [m.role for m in investigating] == [Role.SYSTEM, Role.USER, Role.ASSISTANT, Role.TOOL, Role.TOOL]
@@ -261,7 +264,7 @@ def test_a_submission_that_does_not_validate_is_refused_once_and_the_model_goes_
     assert "S9 was never shown" in refused.content
     assert 'finding 1 cites S9, which "citations" does not list' in refused.content
     assert (llm.sent[2][-1].role, llm.sent[2][-1].content) == (Role.TOOL, refused.content)  # the call's result
-    assert len(llm.tools[2]) == 2  # its tools, still
+    assert len(llm.tools[2]) == 3  # its tools, still
     assert result.outcome is Outcome.ANSWERED and result.citations_valid
 
 
@@ -384,7 +387,7 @@ def test_a_turn_paused_by_an_earlier_version_while_finalising_goes_on_with_its_t
     llm = ScriptedLlm(answers(findings=[], citations=[], status="not_found"))
     result = run(Agent(llm, FakeToolbox()), restarted(log), question=None)
 
-    assert result.outcome is Outcome.NOT_FOUND and len(llm.tools[0]) == 2
+    assert result.outcome is Outcome.NOT_FOUND and len(llm.tools[0]) == 3
     assert llm.sent[0][-1] == Message.user("Now give your final answer as JSON.")  # shown as it was sent
 
 
@@ -405,7 +408,7 @@ def test_a_reply_without_a_tool_call_is_not_an_answer_and_the_model_is_told_to_s
     result = run(Agent(llm, FakeToolbox()), log)
 
     assert kinds(log)[2] == "Corrected" and llm.sent[1][-1] == Message.user(final.NO_SUBMISSION)
-    assert result.outcome is Outcome.NOT_FOUND and [len(t) for t in llm.tools] == [2, 2]
+    assert result.outcome is Outcome.NOT_FOUND and [len(t) for t in llm.tools] == [3, 3]
 
 
 def test_a_finished_turn_is_not_run_again() -> None:
@@ -465,7 +468,7 @@ def test_a_response_cut_off_at_the_output_limit_pauses_and_is_asked_again_on_res
 
 def test_a_context_that_cannot_fit_pauses_the_turn() -> None:
     log = MemoryTurnLog()
-    llm = ScriptedLlm(says("", call("c1", "a")), context_tokens=1400)
+    llm = ScriptedLlm(says("", call("c1", "a")), context_tokens=2400)
     toolbox = FakeToolbox(text="word " * 2000)  # its result alone is larger than the context
 
     result = run(Agent(llm, toolbox, AgentLimits(max_output_tokens=256, context_margin=64)), log)
@@ -726,6 +729,83 @@ def test_retrieval_coverage_is_rebuilt_from_the_log_for_a_resumed_turn() -> None
     assert resumed.sent[0][-1].content.endswith("\n\n[coverage: 2 returned]")
 
 
+# --- the investigation's history -------------------------------------------------------------------
+
+
+def history(call_id: str, **arguments: Any) -> ToolCall:
+    return ToolCall(call_id, "investigation_history", arguments)
+
+
+def first_turn() -> tuple[Turn, References]:
+    """A finished turn 1: it looked up a and b, and answered."""
+    log, refs = MemoryTurnLog(), References()
+    llm = ScriptedLlm(says("", call("c1", "a"), call("c2", "b")), answers("A and B.", [("A holds.", ["S1"])], ["S1"]))
+    Agent(llm, FakeToolbox(text="First text.")).run(log, refs, "What about a?")
+    refs.take_changes()
+    return Turn(1, tuple(log.events())), refs
+
+
+def results(log: MemoryTurnLog) -> list[str]:
+    return [e.content for e in log.events() if isinstance(e, ToolFinished)]
+
+
+def test_the_history_lists_the_sessions_turns_and_shows_any_turns_tool_calls_and_results_in_full() -> None:
+    earlier, refs = first_turn()
+    llm = ScriptedLlm(says("", call("c3", "c"), history("h1"), history("h2", turn=1), history("h3", turn=2)), answers())
+    log = MemoryTurnLog()
+
+    Agent(llm, FakeToolbox()).run(log, refs, "And c?", earlier=[earlier])
+
+    listing, first, current = results(log)[1:4]
+    assert (
+        listing.splitlines()[0] == "investigation_history: 2 turn(s) in this session (turn 2 is this one), part 1 of 1"
+    )
+    assert 'Turn 1: "What about a?" (answered; 2 model call(s), 2 tool call(s))' in listing
+    assert "  Answer: A and B.\n  - A holds. [S1]" in listing
+    assert 'Turn 2: "And c?" (this question, in progress; 1 model call(s), 1 tool call(s))' in listing
+    assert first.splitlines()[0] == 'investigation_history turn 1: "What about a?" (answered), part 1 of 1'
+    assert '[1] lookup {"passage": "a"}\nlookup a: [S1] First text.' in first  # the result, as the model saw it
+    assert "Answer (answered): A and B.\n- A holds. [S1]" in first
+    assert '[1] lookup {"passage": "c"}\nlookup c: [S3] Some text.' in current
+    assert "[2] investigation_history {}\n(an earlier history listing, not repeated)" in current
+    assert "Answer" not in current  # in progress
+
+
+def test_history_mistakes_are_reported_and_long_results_come_in_parts() -> None:
+    earlier, refs = first_turn()
+    llm = ScriptedLlm(
+        says(
+            "",
+            call("c3", "c"),
+            history("h1", turn=9),
+            history("h2", turn=2, chars=1000),
+            history("h3", turn=2, chars=1000, part=2),
+            history("h4", since="yesterday"),
+        ),
+        answers(),
+    )
+    log = MemoryTurnLog()
+
+    Agent(llm, FakeToolbox(text="word " * 300)).run(log, refs, "And c?", earlier=[earlier])
+
+    missing, first, second, unknown = results(log)[1:5]
+    assert missing == "error: there is no turn 9: the turns are 1 to 2"
+    assert first.splitlines()[0].endswith("part 1 of 2") and first.splitlines()[-1].endswith("part 2 chars 1000)")
+    assert second.splitlines()[0].endswith("part 2 of 2") and "word" in second
+    assert unknown.startswith("error: investigation_history has no argument 'since'")
+    failed = [e.failed for e in log.events() if isinstance(e, ToolFinished)]
+    assert failed == [False, True, False, False, True]
+
+
+def test_the_history_shows_what_a_turn_left_out_of_the_context_and_its_passages_returned() -> None:
+    log = MemoryTurnLog()
+    llm = ScriptedLlm(says("", call("c1", "a")), says("", history("h1", turn=1)), answers())
+
+    Agent(llm, FakeToolbox()).run(log, References(), "What?")
+
+    assert "Passages (FEUs) returned by searches and listings in this turn: [D1] 1" in results(log)[1]
+
+
 def test_an_empty_reply_is_not_an_answer_and_the_investigation_goes_on() -> None:
     llm = ScriptedLlm(says("", call("c1", "a")), says("  "), answers())
     log = MemoryTurnLog()
@@ -734,7 +814,7 @@ def test_an_empty_reply_is_not_an_answer_and_the_investigation_goes_on() -> None
 
     corrected = next(e for e in log.events() if isinstance(e, Corrected))
     assert corrected.message == final.NO_SUBMISSION and result.outcome is Outcome.ANSWERED
-    assert [len(t) for t in llm.tools] == [2, 2, 2]  # asked again with its tools after the empty reply
+    assert [len(t) for t in llm.tools] == [3, 3, 3]  # asked again with its tools after the empty reply
 
 
 def test_a_submission_that_is_no_answer_is_always_refused() -> None:
