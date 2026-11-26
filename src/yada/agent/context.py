@@ -5,8 +5,8 @@ answers) and the current turn's events each time, so the log stays complete and 
 changes it. In order of priority:
 
 1. the system prompt (the role, the rules, the collection's documents with their keys);
-2. the current turn: its question, the model's messages and the tools' results, and (when finalising)
-   the request for the final answer, the model's final responses and any correction;
+2. the current turn: its question, the model's messages, the tools' results (refused submissions
+   included) and what the harness told the model (``Corrected``; ``FinalRequested`` in older logs);
 3. earlier turns' questions and answers, most recent first.
 
 When it does not fit the budget, it is compacted deterministically: first the results of earlier tool
@@ -97,11 +97,17 @@ def build_context(
 
 
 def _turn_messages(events: Sequence[TurnEvent]) -> list[Message]:
-    """The current turn after its question, as messages: only the last model message keeps its reasoning."""
+    """The current turn after its question, as messages: only the last model message keeps its reasoning, and
+    tool calls that were never run (in logs of earlier versions, asked for when no tools were offered) are left
+    out."""
+    answered = {event.call_id for event in events if isinstance(event, ToolFinished)}
     messages: list[Message] = []
     for event in events:
         if isinstance(event, ModelResponded) and event.stop is not StopReason.LENGTH:
-            messages.append(event.message)
+            message = event.message
+            if any(call.id not in answered for call in message.tool_calls):
+                message = replace(message, tool_calls=tuple(c for c in message.tool_calls if c.id in answered))
+            messages.append(message)
         elif isinstance(event, ToolFinished):
             messages.append(Message(Role.TOOL, event.content, tool_call_id=event.call_id))
         elif isinstance(event, FinalRequested):

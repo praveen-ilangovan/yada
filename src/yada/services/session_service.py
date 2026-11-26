@@ -13,6 +13,9 @@ context for the next turn are all derived from it (``yada.agent.history``), neve
   a turn is unfinished, so a session's history stays linear;
 - ``history`` reads a session back.
 
+The investigation memory (the session's notes, what was examined) belongs to the session: it is replayed
+from the log for every run, so it carries over from turn to turn and survives restarts and resumes.
+
 A run holds the session's lease (its lock) while it works: a short lease (``LEASE``, 30 seconds), renewed
 every ``RENEW_EVERY`` (10 seconds) by a background thread for as long as the process is alive, so also
 while it waits on a long LLM call; and with every event it records. It gives the lease up when it ends,
@@ -30,11 +33,12 @@ from datetime import UTC, datetime, timedelta
 from yada.agent import create_agent
 from yada.agent.events import TurnEvent
 from yada.agent.harness import Agent, Observer, TurnResult, no_notices
-from yada.agent.history import Finding, Turn, TurnState, conversation, findings, references, turns
+from yada.agent.history import Finding, Turn, TurnState, conversation, findings, references, replay_notes, turns
 from yada.agent.refs import References
 from yada.database import create_db_engine
 from yada.exceptions import YadaException
 from yada.ids import CollectionId, SessionId, new_id
+from yada.investigation import InvestigationMemory, create_investigation_memory
 from yada.models import AgentSession
 from yada.repositories.collection_repository import CollectionRepository
 from yada.repositories.session_repository import SessionRepository
@@ -75,6 +79,8 @@ class SessionHistory:
     turns: tuple[Turn, ...]
     findings: tuple[Finding, ...]
     references: References
+    notes: InvestigationMemory
+    """The investigation memory as the log leaves it, unfinished turn included."""
 
     @property
     def unfinished(self) -> Turn | None:
@@ -98,6 +104,7 @@ class SessionService:
         renew_every: timedelta = RENEW_EVERY,
         recent_turns: int = 3,
         clock: Callable[[], datetime] = _now,
+        memories: Callable[[], InvestigationMemory] = create_investigation_memory,
     ) -> None:
         if not timedelta(0) < renew_every < lease:
             raise ValueError("the lease must be renewed more often than it lasts")
@@ -108,6 +115,7 @@ class SessionService:
         self._renew_every = renew_every
         self._recent_turns = recent_turns
         self._clock = clock
+        self._memories = memories
 
     def create(self, collection_id: CollectionId) -> AgentSession:
         """A new session investigating collection ``collection_id``. Raises ``CollectionNotFoundError``."""
@@ -136,7 +144,13 @@ class SessionService:
         """Session ``session_id`` as its log tells it. Raises ``SessionNotFoundError``."""
         session = self._sessions.get(session_id)
         all_turns = turns(self._sessions.events(session.id))
-        return SessionHistory(session, tuple(all_turns), tuple(findings(all_turns)), references(all_turns))
+        return SessionHistory(
+            session,
+            tuple(all_turns),
+            tuple(findings(all_turns)),
+            references(all_turns),
+            replay_notes(all_turns, self._memories()),
+        )
 
     def _run(self, session_id: SessionId, question: str | None, observer: Observer) -> SessionTurn:
         session = self._sessions.get(session_id)
@@ -162,7 +176,8 @@ class SessionService:
             prior, memory = conversation(earlier, self._recent_turns)
             log = _SessionLog(self, session.id, owner, number, recorded)
             agent = self._agents(session.collection_id, observer)
-            result = agent.run(log, references(earlier), question, prior, memory)
+            notes = replay_notes(earlier, self._memories())
+            result = agent.run(log, references(earlier), question, prior, memory, notes)
             return SessionTurn(session.id, number, result)
         finally:
             keeper.stop()
@@ -229,4 +244,5 @@ def create_session_service(settings: Settings) -> SessionService:
         CollectionRepository(engine),
         agents,
         recent_turns=settings.agent_recent_turns,
+        memories=lambda: create_investigation_memory(settings),
     )

@@ -1,8 +1,7 @@
-"""The final answer: what the model is asked for once it has investigated, and how it is validated.
+"""The final answer: how the model submits it, and how it is validated.
 
-When the model replies without calling a tool, its investigation is over and that reply is its draft.
-The harness then asks once more, without tools and with the output constrained to ``SCHEMA`` (the LLM's
-``response_schema``), for the answer as structured data:
+The model keeps all its tools until it decides it is done, then calls the ``submit_answer`` tool
+(``SPEC``, handled by the harness, not the toolbox) with its answer as structured arguments (``SCHEMA``):
 
 - ``status``: ``answered``, or ``not_found`` when the documents do not answer the question;
 - ``answer``: the answer in prose;
@@ -15,44 +14,64 @@ one passage; every key a finding cites must be listed in ``citations``; keys cit
 been shown. Nothing is added or repaired: what the model gave is kept as it gave it (keys written ``[S3]``
 or ``【S3】`` are read as ``S3``), and what does not check out is reported as a problem. Validation checks
 that the cited evidence exists and was shown, not that it supports the statements.
+
+A submission that is no answer at all (``usable`` false) is always refused; one whose citations do not
+check out is refused once, and accepted with its problems recorded if it is submitted again so. A refusal
+is the tool call's result (``rejection``): the model goes on with its tools, and can submit again.
 """
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 from yada.agent.events import Finding, Outcome
 from yada.agent.refs import References, RefKind
+from yada.llm import ToolSpec
 
+SUBMIT = "submit_answer"
+
+_KEYS = {"type": "array", "items": {"type": "string", "pattern": "^S[0-9]+$"}}
 SCHEMA: dict[str, Any] = {
     "type": "object",
     "properties": {
-        "status": {"type": "string", "enum": ["answered", "not_found"]},
-        "answer": {"type": "string"},
+        "status": {
+            "type": "string",
+            "enum": ["answered", "not_found"],
+            "description": "answered, or not_found if the documents do not answer the question.",
+        },
+        "answer": {"type": "string", "description": "The answer in prose."},
         "findings": {
             "type": "array",
+            "description": "Each thing you established: an object with exactly 'statement' and 'citations'.",
             "items": {
                 "type": "object",
                 "properties": {
-                    "statement": {"type": "string"},
-                    "citations": {"type": "array", "items": {"type": "string", "pattern": "^S[0-9]+$"}},
+                    "statement": {"type": "string", "description": "What you established."},
+                    "citations": {**_KEYS, "description": "The passage keys (S#) supporting it: a list."},
                 },
                 "required": ["statement", "citations"],
+                "additionalProperties": False,
             },
         },
-        "citations": {"type": "array", "items": {"type": "string", "pattern": "^S[0-9]+$"}},
+        "citations": {**_KEYS, "description": "Every passage key (S#) the answer relies on."},
     },
     "required": ["status", "answer", "findings", "citations"],
+    "additionalProperties": False,
 }
 
-INSTRUCTION = """Now give your final answer as JSON, from what the tools showed you in this conversation:
-- "status": "answered", or "not_found" if the documents do not answer the question;
-- "answer": the answer in prose (concise; say so where sources disagree or are incomplete);
-- "findings": each thing you established, as {"statement": ..., "citations": [the S# keys of the passages \
-supporting it]};
-- "citations": every S# key your answer relies on, including all keys your findings cite.
-Use only passage keys (S#) the tools showed you. For "not_found", findings and citations may record what \
-you checked."""
+SPEC = ToolSpec(
+    SUBMIT,
+    "Submit your final answer, when you have investigated enough; until then you keep all your tools. It is "
+    "checked: if it does not check out you are told why, and can fix it (investigating more if need be) and "
+    "submit again. status: answered, or not_found if the documents do not answer the question. answer: the "
+    "answer in prose (concise; say where sources disagree or are incomplete). findings: each thing you "
+    "established, with the passage keys (S#) supporting it. citations: every S# key the answer relies on, the "
+    "findings' included. Use only passage keys the tools showed you; for not_found, findings and citations may "
+    "record what you checked.",
+    SCHEMA,
+)
+NO_SUBMISSION = """You replied without calling a tool. If you have investigated enough, submit your answer \
+with submit_answer; otherwise continue investigating with your tools."""
 
 _STATUS = {"answered": Outcome.ANSWERED, "not_found": Outcome.NOT_FOUND}
 
@@ -66,6 +85,9 @@ class FinalAnswer:
     findings: tuple[Finding, ...]
     citations: tuple[str, ...]
     problems: tuple[str, ...]
+    usable: bool = True
+    """Whether it is an answer at all: a complete JSON object with a valid status and a non-empty answer.
+    An unusable response (empty, not JSON, cut off) is never accepted as the turn's answer."""
 
 
 def validate(content: str, cut_off: bool, refs: References) -> FinalAnswer:
@@ -80,7 +102,7 @@ def validate(content: str, cut_off: bool, refs: References) -> FinalAnswer:
         data = None
     if not isinstance(data, dict):
         problems.append("the response is not a JSON object")
-        return FinalAnswer(Outcome.ANSWERED, content.strip(), (), (), tuple(problems))
+        return FinalAnswer(Outcome.ANSWERED, content.strip(), (), (), tuple(problems), usable=False)
 
     status = data.get("status")
     outcome = _STATUS.get(status) if isinstance(status, str) else None
@@ -102,6 +124,10 @@ def validate(content: str, cut_off: bool, refs: References) -> FinalAnswer:
             problems.append(f"finding {number} has no statement")
             statement = statement if isinstance(statement, str) else ""
         keys = _keys(raw.get("citations") if isinstance(raw, dict) else None, f"finding {number}'s citations", problems)
+        unexpected = [k for k in raw if k not in ("statement", "citations")] if isinstance(raw, dict) else []
+        if unexpected:
+            fields = ", ".join(repr(k) for k in unexpected)
+            problems.append(f"finding {number} has {fields}: a finding has only 'statement' and 'citations' (a list)")
         findings.append(Finding(statement.strip(), keys))
 
     for key in dict.fromkeys([*citations, *(k for f in findings for k in f.citations)]):
@@ -124,15 +150,37 @@ def validate(content: str, cut_off: bool, refs: References) -> FinalAnswer:
     _, unknown_inline = refs.citations(answer)
     if unknown_inline:
         problems.append(f"the answer's text cites {', '.join(unknown_inline)}, never shown in this conversation")
+    usable = not cut_off and outcome is not None and bool(answer.strip())
     return FinalAnswer(
-        outcome or Outcome.ANSWERED, answer.strip(), tuple(findings), citations, tuple(dict.fromkeys(problems))
+        outcome or Outcome.ANSWERED,
+        answer.strip(),
+        tuple(findings),
+        citations,
+        tuple(dict.fromkeys(problems)),
+        usable,
     )
 
 
-def correction(problems: tuple[str, ...]) -> str:
-    """What the model is told when its final answer did not validate."""
+def check_submission(arguments: dict[str, Any], refs: References) -> FinalAnswer:
+    """The answer a ``submit_answer`` call's ``arguments`` give, validated as ``validate`` does. Arguments the
+    tool does not take make it unusable."""
+    answer = validate(json.dumps(arguments), False, refs)
+    unknown = [name for name in arguments if name not in SCHEMA["properties"]]
+    if not unknown:
+        return answer
+    problem = (
+        f"{SUBMIT} has no argument {', '.join(repr(n) for n in unknown)}; it takes {', '.join(SCHEMA['properties'])}"
+    )
+    return replace(answer, problems=(problem, *answer.problems), usable=False)
+
+
+def rejection(problems: tuple[str, ...]) -> str:
+    """The result of a submission that was refused: what did not check out."""
     listed = "\n".join(f"- {problem}" for problem in problems)
-    return f"Your final answer did not check out:\n{listed}\nGive the final answer again as JSON, fixing these."
+    return (
+        f"{SUBMIT}: not accepted, it did not check out:\n{listed}\n"
+        "Fix these and submit again; you can still use your tools first."
+    )
 
 
 def _keys(value: Any, what: str, problems: list[str]) -> tuple[str, ...]:

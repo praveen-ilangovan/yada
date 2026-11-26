@@ -14,10 +14,16 @@ from test_retrieval import Setup
 from yada.agent.refs import References, RefKind
 from yada.agent.toolbox import CollectionToolbox, ToolLimits
 from yada.ids import CollectionId
+from yada.investigation import Exposure
 from yada.llm import ToolCall
 from yada.models import BlockType
+from yada.providers.memory.journal import JournalMemory
+from yada.providers.search.fts5 import Fts5LexicalSearch
 from yada.repositories.block_repository import BlockRepository
 from yada.repositories.collection_repository import CollectionRepository
+from yada.repositories.document_repository import DocumentRepository
+from yada.services.coverage_service import CoverageService
+from yada.services.lexical_service import LexicalSearchService
 from yada.services.navigation_service import NavigationService
 from yada.services.reading_service import ReadingService, ReadLimits
 
@@ -40,15 +46,24 @@ class Tools:
             self.collection,
             CollectionRepository(engine),
             self.setup.retrieval,
+            LexicalSearchService(
+                CollectionRepository(engine),
+                DocumentRepository(engine),
+                self.setup.units,
+                Fts5LexicalSearch(engine),
+                engine,
+            ),
             self.navigation,
             reading,
+            CoverageService(self.setup.documents),
             limits or ToolLimits(),
         )
         self.refs = References()
+        self.notes = JournalMemory()
         self.documents = self.toolbox.documents(self.refs)
 
     def call(self, name: str, **arguments: Any) -> str:
-        result = self.toolbox.run(ToolCall("c", name, arguments), self.refs)
+        result = self.toolbox.run(ToolCall("c", name, arguments), self.refs, self.notes)
         return result.content
 
 
@@ -60,7 +75,21 @@ def tools(engine: Engine, tmp_path: Path) -> Tools:
 def test_the_documents_are_listed_with_their_keys(tools: Tools) -> None:
     assert tools.documents == "[D1] bert.md (md)\n[D2] privacy.md (md)"
     assert tools.refs.get("D1").document_id == tools.bert  # type: ignore[union-attr]
-    assert [spec.name for spec in tools.toolbox.specs()] == ["search_passages", "read_section", "outline_document"]
+    assert [spec.name for spec in tools.toolbox.specs()] == [
+        "search_passages",
+        "search_text",
+        "outline_document",
+        "find_section",
+        "navigate",
+        "read_section",
+        "read_from",
+        "create_note",
+        "search_notes",
+        "read_note",
+        "update_note",
+        "delete_note",
+        "reading_coverage",
+    ]
 
 
 def test_search_shows_passages_with_their_document_section_path_and_keys(tools: Tools) -> None:
@@ -121,35 +150,155 @@ def test_reading_a_passage_reads_the_section_around_it(tools: Tools) -> None:
     assert content.splitlines()[0] == "read_section [H1] Privacy Act ([D2] privacy.md), part 1"
 
 
-def test_the_outline_lists_sections_with_keys_up_to_its_limit(engine: Engine, tmp_path: Path) -> None:
+def test_the_outline_lists_every_section_numbered_in_parts(engine: Engine, tmp_path: Path) -> None:
     tools = Tools(engine, tmp_path, ToolLimits(outline_sections=2))
 
-    content = tools.call("outline_document", document="D1")
+    first = tools.call("outline_document", document="D1")
+    second = tools.call("outline_document", document="D1", part=2)
+
+    assert first.splitlines() == [
+        "outline_document [D1] bert.md: 4 section(s), part 1",
+        "1. [H1] BERT",
+        "  2. [H2] Results",
+        '(more: outline_document document "D1" part 2)',
+    ]
+    assert second.splitlines() == [
+        "outline_document [D1] bert.md: 4 section(s), part 2",
+        "    3. [H3] SQuAD",
+        "  4. [H4] Limits",
+        "(end of the list)",
+    ]
+
+
+def test_the_outline_of_one_section_is_its_subtree(tools: Tools) -> None:
+    tools.call("outline_document", document="D1")
+
+    content = tools.call("outline_document", document="D1", section="H2")
 
     assert content.splitlines() == [
-        "outline_document [D1] bert.md: 4 section(s)",
-        "[H1] BERT",
-        "  [H2] Results",
-        "(2 more not listed; search or read a section to go deeper)",
+        "outline_document [D1] bert.md, subtree of [H2] Results: 2 section(s), part 1",
+        "2. [H2] Results",
+        "  3. [H3] SQuAD",
+        "(end of the list)",
     ]
+
+
+def test_sections_are_found_by_heading_or_position(tools: Tools) -> None:
+    by_heading = tools.call("find_section", document="D1", heading="  squad ")
+    by_position = tools.call("find_section", document="D1", position=4)
+
+    assert by_heading.splitlines() == [
+        'find_section [D1] bert.md, heading containing "  squad ": 1 section(s)',
+        "3. [H1] SQuAD (in [H2] BERT > [H3] Results)",
+    ]
+    assert by_position.splitlines()[1] == "4. [H4] Limits (in [H2] BERT)"
+    assert tools.call("find_section", document="D1", heading="nothing").endswith(": 0 section(s)")
+    assert tools.call("find_section", document="D1") == "error: give either 'heading' or 'position'"
+
+
+def test_navigation_reaches_parents_children_and_siblings(tools: Tools) -> None:
+    tools.call("outline_document", document="D1")  # H1 BERT, H2 Results, H3 SQuAD, H4 Limits
+
+    children = tools.call("navigate", ref="H1", to="children")
+    parent = tools.call("navigate", ref="H3", to="parent")
+    following = tools.call("navigate", ref="H2", to="next")
+    previous = tools.call("navigate", ref="H2", to="previous")
+    top = tools.call("navigate", ref="D1", to="children")
+
+    assert children.splitlines() == [
+        "navigate [H1] BERT to children: 3 block(s), part 1",
+        "[S1] body: BERT is pre-trained with masked tokens.",
+        "[H2] section: Results",
+        "[H4] section: Limits",
+        "(end of the list)",
+    ]
+    assert parent.splitlines()[1] == "[H2] section: Results"
+    assert following.splitlines()[1] == "[H4] section: Limits"
+    assert previous.splitlines()[1] == "[S1] body: BERT is pre-trained with masked tokens."  # a block, not a section
+    assert (
+        tools.call("navigate", ref="H1", to="previous")
+        == "navigate [H1] BERT to previous: none (it has no such sibling)"
+    )
+    assert top.splitlines()[1] == "[H1] section: BERT"
+    passage = tools.refs.get("S1")
+    assert passage is not None and passage.section_id == tools.refs.get("H1").block_ids[0]  # type: ignore[union-attr]
+    assert tools.call("navigate", ref="S1", to="next").splitlines()[1] == "[H2] section: Results"
+
+
+def test_read_from_reads_on_across_sections_from_any_passage_with_preceding_context(tools: Tools) -> None:
+    tools.call("outline_document", document="D1")
+    tools.call("navigate", ref="H3", to="children")  # S1: the SQuAD body; S2: the code block
+
+    content = tools.call("read_from", ref="S1", before=1)
+
+    lines = content.splitlines()
+    assert lines[0] == "read_from [S1] bert.md > SQuAD, starting 1 block(s) before it ([D1] bert.md), part 1"
+    assert lines[1] == "(in [H1] BERT > [H2] Results)"
+    assert lines[2] == "  [H3] SQuAD"  # one block before the passage: its section's heading
+    assert "On SQuAD, BERT answers questions well." in content
+    assert "[H4] Limits" in content and "None known." in content  # on across the section boundary
+    assert lines[-1] == "(end of [D1] bert.md)"
+
+
+def test_read_from_a_document_reads_all_of_it_in_parts_without_repeating(engine: Engine, tmp_path: Path) -> None:
+    tools = Tools(engine, tmp_path, ToolLimits(read_chars=60))
+
+    parts = [tools.call("read_from", ref="D1")]
+    while (more := parts[-1].splitlines()[-1]).startswith("(more:"):
+        parts.append(tools.call("read_from", ref="D1", part=len(parts) + 1))
+        assert len(parts) < 20
+
+    text = "\n".join(parts)
+    for sentence in (
+        "BERT is pre-trained",
+        "GLUE are strong",
+        "answers questions well",
+        "print('bert')",
+        "None known.",
+    ):
+        assert text.count(sentence) == 1  # every block once, none repeated
+    assert more == "(end of [D1] bert.md)"
+    assert tools.call("read_from", ref="D1", part=9) == "error: read part 8 first (or the read has no part 9)"
+
+
+def test_a_section_with_nothing_beyond_its_heading_says_where_to_look(engine: Engine, tmp_path: Path) -> None:
+    tools = Tools(engine, tmp_path)
+    source = tmp_path / "essays.md"
+    source.write_text("# ESSAY 1\n\n# The Union\n\nOn the union.\n")
+    document = tools.setup.document("essays.md", source.read_text())
+    tools.setup.collections.add_documents(CollectionId(tools.collection), [document])
+    tools.toolbox.documents(tools.refs)
+    tools.call("outline_document", document="D3")
+
+    content = tools.call("read_section", ref="H1")
+
+    assert content.splitlines()[-1].startswith("(end of H1: it has nothing beyond its heading;")
+    assert "On the union." in tools.call("read_from", ref="H1")
 
 
 @pytest.mark.parametrize(
     ("name", "arguments", "error"),
     [
         ("search_passages", {"query": " "}, "'query' must be a non-empty string"),
-        ("search_passages", {"query": "x", "limit": 9}, "'limit' must be a whole number from 1 to 5"),
+        ("search_passages", {"query": "x", "limit": 21}, "'limit' must be a whole number from 1 to 20"),
         ("read_section", {"ref": "H99"}, "'H99' is not a H# or S# key shown in this session"),
         ("read_section", {"ref": "D1"}, "'D1' is not a H# or S# key"),
         ("outline_document", {"document": "S1"}, "'S1' is not a D# key"),
         ("read_section", {"ref": "H1", "part": 0}, "'part' must be a whole number from 1"),
+        ("create_note", {"text": "x", "passages": ["H1"]}, "'H1' is not a S# key"),
+        ("create_note", {"text": " "}, "'text' must be a non-empty string"),
+        ("create_note", {"text": "x" * 4001}, "text must be at most 4000 characters"),
+        ("read_note", {"note": "N9"}, "note N9 does not exist"),
+        ("update_note", {"note": "N9", "text": "x"}, "note N9 does not exist"),
+        ("delete_note", {"note": "N9"}, "note N9 does not exist"),
+        ("reading_coverage", {"section": "H1"}, "give the section's document too"),
     ],
 )
 def test_the_models_mistakes_are_failed_results_that_say_what_to_do(
     tools: Tools, name: str, arguments: dict[str, Any], error: str
 ) -> None:
     tools.call("outline_document", document="D2")  # shows H1
-    result = tools.toolbox.run(ToolCall("c", name, arguments), tools.refs)
+    result = tools.toolbox.run(ToolCall("c", name, arguments), tools.refs, tools.notes)
 
     assert result.failed and result.content.startswith(f"error: {error}")
 
@@ -170,3 +319,231 @@ def test_the_same_tool_call_gives_the_same_result_and_keys(tools: Tools) -> None
     again = tools.call("search_passages", query="bert")
 
     assert first == again and tools.refs.take_changes().refs  # keys were added once, then reused
+
+
+# --- notes and coverage ----------------------------------------------------------------------
+
+
+def key_of(tools: Tools, label: str, prefix: str = "H") -> str:
+    return next(k for k in (f"{prefix}{n}" for n in range(1, 30)) if (r := tools.refs.get(k)) and r.label == label)
+
+
+def test_what_tools_present_is_recorded_as_read_or_only_glimpsed(tools: Tools) -> None:
+    tools.call("search_passages", query="privacy", limit=1)
+    glimpsed = dict(tools.notes.examined(tools.privacy))
+    tools.call("read_from", ref="D2")
+
+    assert glimpsed and set(glimpsed.values()) == {Exposure.GLIMPSED}
+    assert set(tools.notes.examined(tools.privacy).values()) == {Exposure.READ}  # reading raises it
+    tools.call("outline_document", document="D1")
+    tools.call("navigate", ref=key_of(tools, "Limits"), to="children")
+    assert set(tools.notes.examined(tools.bert).values()) == {Exposure.GLIMPSED}  # a preview is a glimpse
+
+
+def test_coverage_shows_each_documents_reading_then_sections_and_where_to_read_on(tools: Tools) -> None:
+    tools.call("outline_document", document="D1")
+    tools.call("read_section", ref=key_of(tools, "SQuAD"))
+
+    overview = tools.call("reading_coverage")
+    bert = tools.call("reading_coverage", document="D1", section=key_of(tools, "BERT"))
+
+    assert overview.splitlines()[1:3] == [
+        "[D1] bert.md: 2 of 5 passages read (40.0%); 3 not read in full",
+        "[D2] privacy.md: nothing read yet (1 passages)",
+    ]
+    lines = bert.splitlines()
+    assert (
+        lines[0] == "reading_coverage [D1] bert.md, section [H1] BERT: 2 of 5 passages read (40.0%); 3 not read in full"
+    )
+    assert lines[2] == f"  2. [{key_of(tools, 'Results')}] Results: partly read: 2 of 3 passages"
+    assert lines[3] == f"  4. [{key_of(tools, 'Limits')}] Limits: unread (1 passages)"
+    assert lines[4] == "Unread stretches:"
+    start = lines[5].split("[")[-1].rstrip("]")
+    assert lines[5].startswith("  2 passage(s) · read on from [")  # the intro, the Results body
+    assert "BERT is pre-trained" in tools.call("read_from", ref=start)  # reading resumes where it was not read
+
+
+def test_untouched_sections_are_listed_as_one_stretch(tools: Tools) -> None:
+    tools.call("outline_document", document="D1")
+
+    coverage = tools.call("reading_coverage", document="D1", section=key_of(tools, "BERT"))
+
+    assert coverage.splitlines()[2] == (
+        f"  2-4. 2 sections, from [{key_of(tools, 'Results')}] Results to [{key_of(tools, 'Limits')}] Limits: "
+        "unread (4 passages)"
+    )
+
+
+def test_unknown_arguments_are_refused_and_the_tool_not_run(tools: Tools) -> None:
+    tools.refs.take_changes()  # the documents' keys, listed already
+    result = tools.toolbox.run(
+        ToolCall("c", "search_passages", {"query": "privacy", "author": "Mill"}), tools.refs, tools.notes
+    )
+
+    assert result.failed and result.content == (
+        "error: search_passages has no argument 'author' (it was not run); its arguments are: query, limit, "
+        "document, section"
+    )
+    assert not tools.refs.take_changes() and not tools.notes.take_changes()  # nothing shown, nothing noted
+
+
+def test_notes_are_created_searched_read_updated_and_deleted(tools: Tools) -> None:
+    tools.call("read_from", ref="D2")
+    tools.call("search_passages", query="bert", limit=1)  # S2, only glimpsed
+
+    created = tools.call("create_note", text="The Act protects personal information.", title="Scope", passages=["S1"])
+    glimpsed = tools.call("create_note", text="BERT is pre-trained with masked tokens.", passages=["S2"])
+    found = tools.call("search_notes", query="personal")
+    listed = tools.call("search_notes")
+    read = tools.call("read_note", note="[N1]")
+    updated = tools.call("update_note", note="N1", text="The Act protects personal information, and more.")
+    deleted = tools.call("delete_note", note="N2")
+
+    assert created == "create_note: created [N1] Scope"
+    assert glimpsed.splitlines()[1] == (
+        "(note: S2 was only glimpsed, not read in context: read_section or read_from shows it in full)"
+    )
+    assert found.splitlines() == [
+        'search_notes: 1 note(s) matching "personal"',
+        "[N1] Scope: The Act protects personal information. [S1]",
+        "(end of the list; read_note shows a note in full)",
+    ]
+    assert listed.splitlines()[0] == "search_notes: 2 note(s) in this session"
+    assert read.splitlines() == [
+        "read_note [N1] Scope",
+        "The Act protects personal information.",
+        "Passages:",
+        "  [S1] privacy.md > Privacy Act (read)",
+    ]
+    assert updated == "update_note: updated [N1] Scope"
+    assert tools.notes.note("N1").text.endswith("and more.")  # type: ignore[union-attr]
+    assert deleted == "delete_note: deleted [N2]"
+    assert tools.call("read_note", note="N2") == "error: note N2 was deleted"
+    assert tools.call("update_note", note="N1") == "error: give what to change: 'text', 'title' or 'passages'"
+
+
+def test_notes_are_never_shown_unless_asked_for(tools: Tools) -> None:
+    tools.call("create_note", text="Remember: check chapter 5.")
+
+    assert "chapter 5" not in tools.call("search_passages", query="privacy")
+    assert "chapter 5" not in tools.call("reading_coverage")
+    assert not hasattr(tools.toolbox, "notebook")  # nothing renders notes into the model's context
+
+
+# --- scoped search, larger results, the read size the model chooses -------------------------
+
+
+def test_search_can_be_kept_to_a_document_or_a_section_and_return_more_passages(tools: Tools) -> None:
+    tools.call("outline_document", document="D1")
+    results = key_of(tools, "Results")
+
+    in_document = tools.call("search_passages", query="privacy", document="D1", limit=10)
+    in_section = tools.call("search_passages", query="bert", section=results, limit=10)
+    mismatch = tools.call("search_passages", query="bert", document="D2", section=results)
+
+    assert in_document.startswith('search_passages "privacy" in [D1] bert.md: ')
+    assert "privacy.md" not in in_document.split("\n", 1)[1]
+    assert in_section.startswith(f'search_passages "bert" in [{results}] Results: ')
+    paths = [line for line in in_section.splitlines() if line.startswith("[S")]
+    assert paths and all(f"[{results}] Results" in line for line in paths)  # Results and its SQuAD subsection
+    assert mismatch == f"error: {results} is not in D2"
+    more = tools.call("search_passages", query="bert", limit=7)  # beyond the default of 5: all there are
+    assert more.startswith('search_passages "bert": 5 passage(s)')
+
+
+def test_the_model_chooses_how_much_each_part_of_a_read_holds(engine: Engine, tmp_path: Path) -> None:
+    tools = Tools(engine, tmp_path, ToolLimits(read_chars=60, read_chars_max=2000))
+    tools.call("outline_document", document="D1")
+
+    small = tools.call("read_section", ref="H1")
+    whole = tools.call("read_from", ref="D1", chars=2000)
+    too_much = tools.call("read_section", ref="H1", chars=5000)
+
+    assert small.splitlines()[-1] == '(more: read_section ref "H1" part 2)'  # the default size: more to read
+    assert whole.splitlines()[-1] == "(end of [D1] bert.md)" and "None known." in whole  # all of it, at once
+    assert too_much == "error: 'chars' must be a whole number from 60 to 2000"
+    larger_then_more = tools.call("read_from", ref="D2", chars=1000)
+    assert larger_then_more.splitlines()[-1] == "(end of [D2] privacy.md)"
+
+
+def test_a_chosen_read_size_carries_into_the_next_parts_hint(engine: Engine, tmp_path: Path) -> None:
+    tools = Tools(engine, tmp_path, ToolLimits(read_chars=60, read_chars_max=2000))
+
+    first = tools.call("read_from", ref="D1", chars=100)
+
+    assert first.splitlines()[-1] == '(more: read_from ref "D1" part 2 chars 100)'
+    assert tools.call("read_from", ref="D1", part=2, chars=100).startswith(
+        "read_from [D1] bert.md ([D1] bert.md), part 2"
+    )
+
+
+# --- lexical search: search_text --------------------------------------------------------------------------------
+
+
+def passages(content: str) -> list[str]:
+    return [line for line in content.splitlines() if line.startswith("[S")]
+
+
+def test_search_text_finds_every_passage_with_the_words_counted_with_search_passages_keys(tools: Tools) -> None:
+    by_meaning = tools.call("search_passages", query="privacy", limit=1)
+
+    found = tools.call("search_text", query="personal information")
+
+    assert found.splitlines()[0] == (
+        'search_text "personal information" (words, relevance order): 1 passage(s) contain it; part 1: 1-1'
+    )
+    assert passages(found) == ["[S1] [D2] privacy.md > [H1] Privacy Act · score 1.94 · 2 occurrence(s)"]  # each word
+    assert passages(by_meaning)[0].startswith("[S1] [D2] privacy.md > [H1] Privacy Act")  # the same passage, key
+    assert "Privacy of personal information." in found  # its text, as search_passages shows it
+    assert set(tools.notes.examined(tools.privacy).values()) == {Exposure.GLIMPSED}
+
+
+def test_search_text_modes_variants_and_occurrences(tools: Tools) -> None:
+    phrase = tools.call("search_text", query="results on GLUE", mode="phrase")
+    either = tools.call("search_text", query="GLUE SQuAD", mode="any", order="document")
+    stemmed = tools.call("search_text", query="answer", stem=True)
+    fuzzy = tools.call("search_text", query="privasy", fuzzy=True)
+
+    assert phrase.splitlines()[0].startswith('search_text "results on GLUE" (phrase, relevance order): 1 passage(s)')
+    assert either.splitlines()[0].startswith('search_text "GLUE SQuAD" (any, document order): 2 passage(s)')
+    assert stemmed.splitlines()[1] == "(matching terms: answer: answer)" and "1 occurrence(s)" in stemmed
+    assert "(matching terms: privasy: privasy, privacy)" in fuzzy and fuzzy.splitlines()[0].endswith("part 1: 1-1")
+    assert tools.call("search_text", query="answer").splitlines()[0].endswith("0 passage(s) contain it")  # exact
+
+
+def test_search_text_scopes_and_parts(tools: Tools) -> None:
+    tools.call("outline_document", document="D1")
+    results = key_of(tools, "Results")
+
+    in_privacy = tools.call("search_text", query="the", document="D2")
+    in_results = tools.call("search_text", query="bert", section=results)
+    first = tools.call("search_text", query="bert", limit=1, order="document")
+    second = tools.call("search_text", query="bert", limit=1, order="document", part=2)
+    past = tools.call("search_text", query="bert", limit=1, part=9)
+
+    assert in_privacy.splitlines()[0] == (
+        'search_text "the" (words, relevance order) in [D2] privacy.md: 1 passage(s) contain it; part 1: 1-1'
+    )
+    assert all(f"[{results}] Results" in line for line in passages(in_results)) and passages(in_results)
+    total = int(first.splitlines()[0].split(": ")[1].split()[0])
+    assert total == 3 and first.splitlines()[-1] == "(more: search_text with the same arguments and part 2)"
+    assert second.splitlines()[0].endswith("part 2: 2-2") and passages(first) != passages(second)
+    assert past.splitlines()[0].endswith("3 passage(s) contain it; part 9 is past them")
+
+
+@pytest.mark.parametrize(
+    ("arguments", "error"),
+    [
+        ({"query": " -- "}, "the query has no words to look for"),
+        ({"query": "x", "mode": "regex"}, "'mode' must be one of words, any, phrase"),
+        ({"query": "x", "stem": "yes"}, "'stem' must be true or false"),
+        ({"query": "x", "order": "random"}, "'order' must be one of relevance, document"),
+        ({"query": "x", "limit": 21}, "'limit' must be a whole number from 1 to 20"),
+        ({"query": "x", "document": "D2", "section": "H1"}, "H1 is not in D2"),
+        ({"query": "x", "regex": True}, "search_text has no argument 'regex'"),
+    ],
+)
+def test_search_text_mistakes_say_what_to_do(tools: Tools, arguments: dict[str, Any], error: str) -> None:
+    tools.call("outline_document", document="D1")  # shows H1, of D1
+
+    assert tools.call("search_text", **arguments).startswith(f"error: {error}")

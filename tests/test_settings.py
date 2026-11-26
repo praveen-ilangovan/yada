@@ -155,3 +155,21 @@ def test_embedding_settings_come_from_the_environment(monkeypatch: pytest.Monkey
 def test_embedding_configuration_is_validated(values: dict[str, Any], message: str) -> None:
     with pytest.raises(ValidationError, match=message):
         load(**values)
+
+
+def test_agent_budgets_are_configurable_and_checked() -> None:
+    from yada.agent import tool_limits
+
+    roomy = Settings(agent_max_steps=200, agent_search_results_max=50, agent_read_chars_max=40_000)
+    small_context = Settings(llm_context_tokens=8192, llm_max_output_tokens=1024)
+
+    assert roomy.agent_max_steps == 200 and tool_limits(roomy).search_results_max == 50
+    assert tool_limits(roomy).read_chars_max == 40_000
+    assert tool_limits(small_context).read_chars_max == 16_384  # about half the context, however large the setting
+    assert (tool_limits(Settings()).search_results, tool_limits(Settings()).read_chars) == (5, 6000)  # as before
+    with pytest.raises(ValidationError, match=r"agent_search_results .* must not exceed agent_search_results_max"):
+        Settings(agent_search_results=30)
+    with pytest.raises(ValidationError, match=r"agent_read_chars .* must not exceed agent_read_chars_max"):
+        Settings(agent_read_chars=30_000)
+    with pytest.raises(ValidationError):
+        Settings(agent_search_results_max=101)

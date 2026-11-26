@@ -19,7 +19,7 @@ from typing import Annotated, NoReturn
 import typer
 from pydantic import ValidationError
 
-from yada.agent.events import Corrected, FinalRequested, Outcome, ToolFinished, ToolStarted, TurnStarted
+from yada.agent.events import Corrected, Outcome, ToolFinished, ToolStarted, TurnStarted
 from yada.agent.harness import AgentNotice, Resuming, no_notices
 from yada.cli_progress import ProgressDisplay
 from yada.embeddings import DocumentEmbeddings
@@ -458,20 +458,18 @@ class _AskProgress:
         elif isinstance(notice, Resuming):
             kept = f"{notice.tool_results} tool result(s) kept"
             typer.echo(f"Resuming turn {self._turn}: {notice.question} ({kept})", err=True)
-            if notice.finalising:
-                typer.echo("  Writing the final answer", err=True)
         elif isinstance(notice, ToolStarted):
             self._tools[notice.call.id] = notice.call.name
         elif isinstance(notice, ToolFinished):
             if notice.failed:
                 name = self._tools.get(notice.call_id, "tool")
-                typer.echo(f"  ✗ {name}: {notice.content.removeprefix('error: ')}", err=True)
+                lines = notice.content.removeprefix("error: ").removeprefix(f"{name}: ").splitlines()
+                reasons = [line.removeprefix("- ") for line in lines if line.startswith("- ")]
+                typer.echo(f"  ✗ {name}: {lines[0]}{' ' + '; '.join(reasons) if reasons else ''}", err=True)
             else:
                 typer.echo(f"  ✓ {notice.content.splitlines()[0]}", err=True)
-        elif isinstance(notice, FinalRequested):
-            typer.echo("  Writing the final answer", err=True)
         elif isinstance(notice, Corrected):
-            typer.echo("  The final answer did not check out: asking once more", err=True)
+            typer.echo("  Replied without a tool: asked to submit its answer or go on", err=True)
 
 
 def _show_turn(run: SessionTurn) -> None:

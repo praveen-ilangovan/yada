@@ -22,6 +22,7 @@ from yada.repositories.document_repository import DocumentRepository
 from yada.services.document_service import DocumentService
 from yada.services.navigation_service import NavigationService, OutlineSection
 from yada.services.reading_service import (
+    BlockContent,
     ContentPage,
     InvalidCursorError,
     InvalidReadError,
@@ -311,3 +312,39 @@ def test_contents_are_only_read_for_blocks_of_one_document(library: Library) -> 
     with pytest.raises(ValueError, match="one document"):
         library.documents.get_contents(blocks)
     assert library.documents.get_contents([]) == []
+
+
+def test_a_read_on_continues_past_its_section_to_the_end_of_the_document(library: Library) -> None:
+    document_id = library.add("guide.md", GUIDE.encode())
+    linux = library.section(document_id, "Linux")
+
+    pages = [library.reading.read_on(linux.id, size=40)]
+    while (cursor := pages[-1].cursor) is not None:
+        pages.append(library.reading.resume(cursor, size=40))
+        assert len(pages) < 50
+
+    items = [item for page in pages for item in page.contents]
+    walked = list(library.documents.walk(document_id))
+    start = [b.id for b in walked].index(linux.id)
+    assert [i.block.id for i in reassemble_on(items)] == [b.id for b in walked[start:]]  # Linux on, every block once
+    depths = {i.block.id: i.depth for i in items}
+    assert depths[linux.id] == 2 and depths[library.section(document_id, "Appendix").id] == 0  # document depths
+    assert all(page.through for page in pages) and pages[-1].done
+
+
+def test_texts_are_blocks_own_content_read_once(library: Library) -> None:
+    document_id = library.add("guide.md", GUIDE.encode())
+    install = library.section(document_id, "Install")
+    body = library.navigation.children(install.id)[0]
+
+    assert library.reading.texts([install, body]) == ["Install", "Run the installer."]
+    assert library.reading.texts([]) == []
+
+
+def reassemble_on(items: list[BlockContent]) -> list[BlockContent]:
+    """Each block once, in order: the first part of any block split across pages."""
+    seen: list[BlockContent] = []
+    for item in items:
+        if item.offset == 0:
+            seen.append(item)
+    return seen

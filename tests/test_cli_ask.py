@@ -45,7 +45,6 @@ def cli(engine: Engine, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Cli:
 def investigation() -> ScriptedLlm:
     return ScriptedLlm(
         says("", call("c1", "a")),
-        says("Draft."),
         answers("The act protects privacy.", [("It protects personal information.", ["S1"])], ["S1"]),
     )
 
@@ -63,7 +62,6 @@ def test_a_new_session_shows_its_id_progress_answer_findings_and_sources(cli: Cl
         f"Session {session} (collection {cli.library.collection})",
         "Investigating: What does the act protect?",
         "  ✓ lookup a: [S1] Some text.",
-        "  Writing the final answer",
     ]
     assert result.stdout.splitlines() == [
         "The act protects privacy.",
@@ -82,9 +80,7 @@ def test_a_follow_up_continues_the_session(cli: Cli) -> None:
     session = session_of(
         cli.ask("-c", cli.library.collection, "What does the act protect?", llm=investigation()).stderr
     )
-    llm = ScriptedLlm(
-        says("", call("c2", "b")), says("Draft."), answers("More.", [("Also B.", ["S1", "S2"])], ["S1", "S2"])
-    )
+    llm = ScriptedLlm(says("", call("c2", "b")), answers("More.", [("Also B.", ["S1", "S2"])], ["S1", "S2"]))
 
     result = cli.ask("-s", session, "And what else?", llm=llm)
 
@@ -112,7 +108,7 @@ def test_an_interrupted_investigation_is_resumed_by_a_later_process(cli: Cli) ->
     ]
 
     toolbox = FakeToolbox()
-    resumed = cli.ask("-s", session, llm=ScriptedLlm(says("Draft."), answers()), toolbox=toolbox)
+    resumed = cli.ask("-s", session, llm=ScriptedLlm(answers()), toolbox=toolbox)
 
     assert resumed.exit_code == 0, resumed.stderr
     assert "Resuming turn 1: What is in it? (1 tool result(s) kept)" in resumed.stderr
@@ -121,8 +117,8 @@ def test_an_interrupted_investigation_is_resumed_by_a_later_process(cli: Cli) ->
     assert nothing.exit_code == 1 and f'(yada ask -s {session} "...")' in nothing.stderr
 
 
-def test_resuming_a_turn_that_was_writing_its_final_answer_says_so(cli: Cli) -> None:
-    llm = ScriptedLlm(says("Draft."), KeyboardInterrupt())  # Ctrl-C during the final call
+def test_resuming_an_interrupted_turn_says_so(cli: Cli) -> None:
+    llm = ScriptedLlm(KeyboardInterrupt())  # Ctrl-C during a model call
     started = cli.ask("-c", cli.library.collection, "Q?", llm=llm)
     session = session_of(started.stderr)
 
@@ -131,7 +127,6 @@ def test_resuming_a_turn_that_was_writing_its_final_answer_says_so(cli: Cli) -> 
     assert started.exit_code == 130 and resumed.exit_code == 0
     assert resumed.stderr.splitlines()[1:] == [
         "Resuming turn 1: Q? (0 tool result(s) kept)",
-        "  Writing the final answer",
     ]
 
 
@@ -167,7 +162,7 @@ def test_a_paused_investigation_says_how_to_continue(cli: Cli) -> None:
 
 def test_a_not_found_answer_and_citations_that_do_not_check_out_are_said(cli: Cli) -> None:
     bad = answers("Nothing about fees.", [("Fees are not covered.", ["S9"])], ["S9"], "not_found")
-    result = cli.ask("-c", cli.library.collection, "Fees?", llm=ScriptedLlm(says("Draft."), bad, bad))
+    result = cli.ask("-c", cli.library.collection, "Fees?", llm=ScriptedLlm(bad, bad))
 
     assert result.exit_code == 0
     assert result.stdout.startswith("Not found in the collection.\n\nNothing about fees.\n")
@@ -215,3 +210,19 @@ def test_quiet_shows_only_the_answer(cli: Cli) -> None:
 
 def test_the_analyse_stub_is_gone() -> None:
     assert runner.invoke(app, ["analyse", "-c", "x", "-q", "Q?"]).exit_code == 2
+
+
+def test_a_refused_submission_and_a_reply_without_a_tool_are_shown_as_progress(cli: Cli) -> None:
+    llm = ScriptedLlm(
+        says("Done, I think."),
+        answers("X.", [("X holds.", ["S9"])], ["S9"]),
+        answers(findings=[], citations=[], status="not_found"),
+    )
+
+    result = cli.ask("-c", cli.library.collection, "Q?", llm=llm)
+
+    assert result.exit_code == 0, result.stderr
+    assert result.stderr.splitlines()[2:] == [
+        "  Replied without a tool: asked to submit its answer or go on",
+        "  ✗ submit_answer: not accepted, it did not check out: S9 was never shown in this conversation",
+    ]

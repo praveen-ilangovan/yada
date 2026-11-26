@@ -3,6 +3,7 @@ tool-call level, pausing at limits, the working context, reference keys and the 
 scripted and the toolbox is a fake that counts what it executes, so what is (and is not) run again on
 resume is known."""
 
+import itertools
 import json
 from collections.abc import Mapping, Sequence
 from dataclasses import replace
@@ -32,7 +33,9 @@ from yada.agent.harness import Agent, AgentLimits, ModelCalling
 from yada.agent.refs import Cursor, RefChanges, References, RefKind
 from yada.agent.toolbox import ToolResult
 from yada.ids import BlockId, DocumentId, UnitId
+from yada.investigation import InvestigationMemory, Note, NoteCreated, Source
 from yada.llm import ChatResponse, LlmError, LlmModel, Message, Role, StopReason, ToolCall, ToolSpec, Usage
+from yada.providers.memory.journal import JournalMemory
 
 MODEL = LlmModel("fake", "scripted", "0" * 64, 32_768, frozenset({"completion", "tools"}))
 DOC = DocumentId("doc1")
@@ -51,14 +54,17 @@ def answers(
     citations: Sequence[str] = ("S1",),
     status: str = "answered",
 ) -> ChatResponse:
-    """A structured final response."""
+    """The model submits its final answer (with the ``submit_answer`` tool)."""
     data = {
         "status": status,
         "answer": answer,
         "findings": [{"statement": s, "citations": list(c)} for s, c in findings],
         "citations": list(citations),
     }
-    return says(json.dumps(data))
+    return says("", ToolCall(f"submit-{next(_SUBMISSIONS)}", final.SUBMIT, data))
+
+
+_SUBMISSIONS = itertools.count(1)
 
 
 def call(call_id: str, passage: str) -> ToolCall:
@@ -71,7 +77,7 @@ class ScriptedLlm:
     def __init__(self, *script: ChatResponse | BaseException, context_tokens: int = 32_768) -> None:
         self.script = list(script)
         self.sent: list[tuple[Message, ...]] = []
-        self.tools: list[int] = []
+        self.tools: list[tuple[ToolSpec, ...]] = []
         self.schemas: list[Mapping[str, Any] | None] = []
         self.context_tokens = context_tokens
 
@@ -86,7 +92,7 @@ class ScriptedLlm:
         response_schema: Mapping[str, Any] | None = None,
     ) -> ChatResponse:
         self.sent.append(tuple(messages))
-        self.tools.append(len(tools))
+        self.tools.append(tuple(tools))
         self.schemas.append(response_schema)
         if not self.script:
             raise AssertionError("the model was asked more than scripted")
@@ -115,7 +121,18 @@ class FakeToolbox:
         refs.add(RefKind.SECTION, DOC, "Results", (BlockId("section-1"),))
         return f"[{document.key}] paper.pdf (pdf)"
 
-    def run(self, call: ToolCall, refs: References) -> ToolResult:
+    def run(self, call: ToolCall, refs: References, notes: InvestigationMemory) -> ToolResult:
+        if call.name == "note":
+            source = refs.get(str(call.arguments["passage"]))
+            assert source is not None
+            created = notes.create_note(
+                str(call.arguments["text"]), sources=[Source(source.document_id, source.block_ids)]
+            )
+            if self.fail_on == call.arguments["text"]:
+                self.fail_on = None
+                raise KeyboardInterrupt  # stopped after noting, before the result is recorded
+            self.executed.append(call.id)
+            return ToolResult(f"created [{created.id}]")
         if call.name != "lookup":
             return ToolResult(f"error: there is no tool {call.name!r}", failed=True)
         name = str(call.arguments["passage"])
@@ -143,10 +160,9 @@ def kinds(log: MemoryTurnLog) -> list[str]:
 # --- the loop and the final answer ----------------------------------------------------------
 
 
-def test_a_turn_investigates_with_tools_then_gives_a_structured_final_answer() -> None:
+def test_a_turn_investigates_with_tools_then_submits_its_answer_keeping_its_tools_throughout() -> None:
     llm = ScriptedLlm(
         says("", call("c1", "a"), call("c2", "b"), reasoning="Look both up."),
-        says("Draft: X and Y."),
         answers("The paper finds X and Y.", [("X holds.", ["S1"]), ("Y holds.", ["[S1]", "【S2】"])], ["S1", "S2"]),
     )
     toolbox = FakeToolbox()
@@ -161,7 +177,7 @@ def test_a_turn_investigates_with_tools_then_gives_a_structured_final_answer() -
         ("S1", ("block-a",), (3,)),
         ("S2", ("block-b",), (3,)),
     ]
-    assert result.citations_valid and (result.steps, result.tools_run, result.usage) == (3, 2, Usage(300, 30))
+    assert result.citations_valid and (result.steps, result.tools_run, result.usage) == (2, 2, Usage(200, 20))
     assert kinds(log) == [
         "TurnStarted",
         "ModelResponded",
@@ -169,20 +185,18 @@ def test_a_turn_investigates_with_tools_then_gives_a_structured_final_answer() -
         "ToolFinished",  # ...and its result as soon as it completes
         "ToolStarted",
         "ToolFinished",
-        "ModelResponded",  # the draft: a reply without tool calls ends the investigation
-        "FinalRequested",
-        "ModelResponded",  # the structured final answer
-        "TurnFinished",
+        "ModelResponded",  # submit_answer: the model decides it is done
+        "ToolStarted",
+        "TurnFinished",  # accepted: the turn is over
     ]
-    assert llm.tools == [1, 1, 0] and llm.schemas == [None, None, final.SCHEMA]  # tools, then the schema alone
-    investigating, finalising = llm.sent[1], llm.sent[2]
+    assert [[spec.name for spec in specs] for specs in llm.tools] == [["lookup", "submit_answer"]] * 2
+    assert llm.schemas == [None, None]  # no separate, schema-constrained phase
+    investigating = llm.sent[1]
     assert [m.role for m in investigating] == [Role.SYSTEM, Role.USER, Role.ASSISTANT, Role.TOOL, Role.TOOL]
     assert investigating[2].reasoning == "Look both up."  # the model's reasoning goes back while it calls tools
-    assert [m.role for m in finalising[-2:]] == [Role.ASSISTANT, Role.USER]
-    assert (finalising[-2].content, finalising[-1].content) == ("Draft: X and Y.", final.INSTRUCTION)
     finished = log.events()[-1]
     assert isinstance(finished, TurnFinished) and finished.citations == ("S1", "S2")
-    assert [type(n).__name__ for n in notices].count("ModelCalling") == 3
+    assert [type(n).__name__ for n in notices].count("ModelCalling") == 2
 
 
 def test_tool_mistakes_are_reported_to_the_model_and_not_found_answers_may_cite_what_was_checked() -> None:
@@ -218,30 +232,32 @@ def test_a_not_found_answer_needs_no_findings() -> None:
     )
 
 
-# --- validation: sent back once, then kept with its problems --------------------------------
+# --- validation: refused once, then kept with its problems; no answer is always refused ----
 
 
-def test_a_final_answer_that_does_not_validate_is_sent_back_once_with_its_problems() -> None:
+def test_a_submission_that_does_not_validate_is_refused_once_and_the_model_goes_on_with_its_tools() -> None:
     llm = ScriptedLlm(
         says("", call("c1", "a")),
-        says("Draft."),
         answers(findings=[("X holds.", ["S1", "S9"])], citations=["S1"]),
+        says("", call("c2", "b")),  # it can still investigate
         answers(),
     )
     log = MemoryTurnLog()
 
     result = run(Agent(llm, FakeToolbox()), log)
 
-    corrected = next(e for e in log.events() if isinstance(e, Corrected))
-    assert "S9 was never shown" in corrected.message
-    assert 'finding 1 cites S9, which "citations" does not list' in corrected.message
-    assert llm.sent[3][-1] == Message.user(corrected.message) and llm.schemas[3] == final.SCHEMA
+    refused = next(e for e in log.events() if isinstance(e, ToolFinished) and e.failed)
+    assert refused.content.startswith("submit_answer: not accepted, it did not check out:")
+    assert "S9 was never shown" in refused.content
+    assert 'finding 1 cites S9, which "citations" does not list' in refused.content
+    assert (llm.sent[2][-1].role, llm.sent[2][-1].content) == (Role.TOOL, refused.content)  # the call's result
+    assert len(llm.tools[2]) == 2  # its tools, still
     assert result.outcome is Outcome.ANSWERED and result.citations_valid
 
 
 def test_a_final_answer_still_invalid_after_correction_is_kept_with_its_problems_not_repaired() -> None:
     bad = answers("X [S7].", findings=[("X holds.", ["H1"])], citations=[])
-    llm = ScriptedLlm(says("", call("c1", "a")), says("Draft."), bad, bad)
+    llm = ScriptedLlm(says("", call("c1", "a")), bad, bad)
     log = MemoryTurnLog()
 
     result = run(Agent(llm, FakeToolbox()), log)
@@ -312,7 +328,7 @@ def test_final_answers_are_validated_against_the_sessions_keys(
 
 
 def test_an_interruption_partway_through_a_responses_tool_calls_resumes_at_the_unfinished_call() -> None:
-    finish = (says("Draft."), answers("X, Y, Z.", [("X, Y and Z hold.", ["S1", "S2", "S3"])], ["S1", "S2", "S3"]))
+    finish = (answers("X, Y, Z.", [("X, Y and Z hold.", ["S1", "S2", "S3"])], ["S1", "S2", "S3"]),)
     log = MemoryTurnLog()
     with pytest.raises(KeyboardInterrupt):
         run(
@@ -326,10 +342,11 @@ def test_an_interruption_partway_through_a_responses_tool_calls_resumes_at_the_u
     result = run(Agent(ScriptedLlm(*finish), toolbox), resumed_log, question=None)
 
     assert toolbox.executed == ["c2", "c3"]  # c1's recorded result is reused, never executed again
-    assert [e.call.id for e in resumed_log.events() if isinstance(e, ToolStarted)] == ["c1", "c2", "c3"]
+    started = [e.call.id for e in resumed_log.events() if isinstance(e, ToolStarted) and e.call.name == "lookup"]
+    assert started == ["c1", "c2", "c3"]
     assert result.outcome is Outcome.ANSWERED and [r.key for r in result.citations] == ["S1", "S2", "S3"]
     assert [r.block_ids for r in result.citations] == [("block-a",), ("block-b",), ("block-c",)]  # as uninterrupted
-    assert (result.steps, result.tools_run) == (2, 2)
+    assert (result.steps, result.tools_run) == (1, 2)
 
 
 def test_an_interrupted_model_call_is_made_again_and_recorded_results_are_reused() -> None:
@@ -337,29 +354,33 @@ def test_an_interrupted_model_call_is_made_again_and_recorded_results_are_reused
     with pytest.raises(LlmError):
         run(Agent(ScriptedLlm(says("", call("c1", "a")), LlmError("Ollama went away")), FakeToolbox()), log)
 
-    toolbox, llm = FakeToolbox(), ScriptedLlm(says("Draft."), answers())
+    toolbox, llm = FakeToolbox(), ScriptedLlm(answers())
     result = run(Agent(llm, toolbox), restarted(log), question=None)
 
     assert toolbox.executed == [] and result.outcome is Outcome.ANSWERED
     assert [m.role for m in llm.sent[0]][-2:] == [Role.ASSISTANT, Role.TOOL]  # the recorded round, as before
 
 
-def test_an_interruption_while_finalising_resumes_with_the_final_call() -> None:
-    log = MemoryTurnLog()
-    with pytest.raises(LlmError):
-        run(Agent(ScriptedLlm(says("", call("c1", "a")), says("Draft."), LlmError("gone")), FakeToolbox()), log)
-    assert kinds(log)[-1] == "FinalRequested"
+def test_a_turn_paused_by_an_earlier_version_while_finalising_goes_on_with_its_tools() -> None:
+    log = MemoryTurnLog(
+        [
+            TurnStarted("Q?", "[D1] paper.pdf", RefChanges()),
+            ModelResponded(says("Draft.").message, StopReason.END, Usage(1, 1), MODEL),
+            FinalRequested("Now give your final answer as JSON."),
+            TurnPaused(Outcome.STEP_LIMIT),
+        ]
+    )
 
-    llm = ScriptedLlm(answers())
+    llm = ScriptedLlm(answers(findings=[], citations=[], status="not_found"))
     result = run(Agent(llm, FakeToolbox()), restarted(log), question=None)
 
-    assert result.outcome is Outcome.ANSWERED and llm.schemas == [final.SCHEMA] and llm.tools == [0]
-    assert kinds(log).count("FinalRequested") == 1
+    assert result.outcome is Outcome.NOT_FOUND and len(llm.tools[0]) == 2
+    assert llm.sent[0][-1] == Message.user("Now give your final answer as JSON.")  # shown as it was sent
 
 
 def test_a_final_answer_recorded_but_not_yet_validated_is_finished_without_asking_the_model_again() -> None:
     log = MemoryTurnLog()
-    run(Agent(ScriptedLlm(says("", call("c1", "a")), says("Draft."), answers()), FakeToolbox()), log)
+    run(Agent(ScriptedLlm(says("", call("c1", "a")), answers()), FakeToolbox()), log)
     unfinished = MemoryTurnLog([e for e in log.events() if not isinstance(e, TurnFinished)])
 
     result = run(Agent(ScriptedLlm(), FakeToolbox()), restarted(unfinished), question=None)  # no model calls left
@@ -367,24 +388,23 @@ def test_a_final_answer_recorded_but_not_yet_validated_is_finished_without_askin
     assert (result.outcome, result.answer, result.steps) == (Outcome.ANSWERED, "The paper finds X.", 0)
 
 
-def test_a_draft_recorded_before_the_final_request_goes_on_to_finalise() -> None:
+def test_a_reply_without_a_tool_call_is_not_an_answer_and_the_model_is_told_to_submit() -> None:
+    llm = ScriptedLlm(says("Draft: nothing here."), answers(findings=[], citations=[], status="not_found"))
     log = MemoryTurnLog()
-    run(Agent(ScriptedLlm(says("Draft."), answers(findings=[], citations=[], status="not_found")), FakeToolbox()), log)
-    draft_only = MemoryTurnLog([e for e in log.events() if not isinstance(e, FinalRequested | TurnFinished)][:2])
 
-    llm = ScriptedLlm(answers(findings=[], citations=[], status="not_found"))
-    result = run(Agent(llm, FakeToolbox()), restarted(draft_only), question=None)
+    result = run(Agent(llm, FakeToolbox()), log)
 
-    assert result.outcome is Outcome.NOT_FOUND and llm.schemas == [final.SCHEMA]
+    assert kinds(log)[2] == "Corrected" and llm.sent[1][-1] == Message.user(final.NO_SUBMISSION)
+    assert result.outcome is Outcome.NOT_FOUND and [len(t) for t in llm.tools] == [2, 2]
 
 
 def test_a_finished_turn_is_not_run_again() -> None:
     log = MemoryTurnLog()
-    run(Agent(ScriptedLlm(says("Draft."), answers(findings=[], citations=[], status="not_found")), FakeToolbox()), log)
+    run(Agent(ScriptedLlm(answers(findings=[], citations=[], status="not_found")), FakeToolbox()), log)
 
     result = run(Agent(ScriptedLlm(), FakeToolbox()), log, question=None)
 
-    assert (result.outcome, result.steps, len(log.events())) == (Outcome.NOT_FOUND, 0, 5)
+    assert (result.outcome, result.steps, len(log.events())) == (Outcome.NOT_FOUND, 0, 4)
 
 
 def test_a_turn_needs_a_question_to_start_and_none_to_continue() -> None:
@@ -408,20 +428,17 @@ def test_the_step_limit_pauses_the_turn_and_a_new_run_continues_it() -> None:
     assert kinds(log)[-2:] == ["ToolFinished", "TurnPaused"]  # the work done is kept, the pause recorded
 
     toolbox = FakeToolbox()
-    resumed = run(
-        Agent(ScriptedLlm(says("Draft."), answers()), toolbox, AgentLimits(max_steps=2)), restarted(log), None
-    )
+    resumed = run(Agent(ScriptedLlm(answers()), toolbox, AgentLimits(max_steps=2)), restarted(log), None)
     assert resumed.outcome is Outcome.ANSWERED and toolbox.executed == []
 
 
-def test_the_step_limit_can_pause_before_the_final_call_which_a_resumed_run_makes() -> None:
+def test_the_step_limit_can_pause_after_a_reply_without_a_tool_and_a_resumed_run_goes_on() -> None:
     log = MemoryTurnLog()
     result = run(Agent(ScriptedLlm(says("Draft.")), FakeToolbox(), AgentLimits(max_steps=1)), log)
 
-    assert result.outcome is Outcome.STEP_LIMIT and kinds(log)[-2:] == ["FinalRequested", "TurnPaused"]
+    assert result.outcome is Outcome.STEP_LIMIT and kinds(log)[-2:] == ["Corrected", "TurnPaused"]
     llm = ScriptedLlm(answers(findings=[], citations=[], status="not_found"))
     assert run(Agent(llm, FakeToolbox()), restarted(log), None).outcome is Outcome.NOT_FOUND
-    assert llm.schemas == [final.SCHEMA]
 
 
 def test_a_response_cut_off_at_the_output_limit_pauses_and_is_asked_again_on_resume() -> None:
@@ -429,7 +446,7 @@ def test_a_response_cut_off_at_the_output_limit_pauses_and_is_asked_again_on_res
     result = run(Agent(ScriptedLlm(says("The paper fi", stop=StopReason.LENGTH)), FakeToolbox()), log)
     assert result.outcome is Outcome.TRUNCATED and log.events()[-1] == TurnPaused(Outcome.TRUNCATED)
 
-    llm = ScriptedLlm(says("Draft."), answers(findings=[], citations=[], status="not_found"))
+    llm = ScriptedLlm(answers(findings=[], citations=[], status="not_found"))
     resumed = run(Agent(llm, FakeToolbox()), restarted(log), None)
 
     assert resumed.outcome is Outcome.NOT_FOUND
@@ -448,9 +465,7 @@ def test_a_context_that_cannot_fit_pauses_the_turn() -> None:
 
 
 def test_the_final_call_is_built_within_the_context_budget() -> None:
-    llm = ScriptedLlm(
-        says("", call("c1", "a")), says("", call("c2", "b")), says("Draft."), answers(), context_tokens=3000
-    )
+    llm = ScriptedLlm(says("", call("c1", "a")), says("", call("c2", "b")), answers(), context_tokens=3000)
     notices: list[Any] = []
     agent = Agent(
         llm, FakeToolbox(text="word " * 900), AgentLimits(max_output_tokens=256, context_margin=64), notices.append
@@ -565,8 +580,15 @@ def test_every_event_reads_back_from_its_json_form() -> None:
         ModelResponded(message, StopReason.TOOL_CALLS, Usage(5, None, 1), MODEL),
         ToolStarted(call("c1", "a")),
         ToolFinished("c1", "content", True, RefChanges()),
-        FinalRequested(final.INSTRUCTION),
-        Corrected("Fix it."),
+        ToolFinished(
+            "c2",
+            "created [N1]",
+            False,
+            RefChanges(),
+            (NoteCreated(Note("N1", "X.", "", (Source(DOC, (BlockId("b1"),)),))),),
+        ),
+        FinalRequested("Now give your final answer as JSON."),
+        Corrected(final.NO_SUBMISSION),
         TurnPaused(Outcome.STEP_LIMIT),
         TurnFinished(Outcome.ANSWERED, "A.", (Finding("X.", ("S1",)),), ("S1",), ("S9 was never shown",)),
     ]
@@ -574,3 +596,112 @@ def test_every_event_reads_back_from_its_json_form() -> None:
     assert [from_json(json.loads(json.dumps(to_json(e)))) for e in events] == events
     with pytest.raises(ValueError, match="not a turn event"):
         from_json({"type": "mystery"})
+
+
+# --- the investigation's notes ---------------------------------------------------------------
+
+
+def note(call_id: str, text: str, passage: str = "S1") -> ToolCall:
+    return ToolCall(call_id, "note", {"text": text, "passage": passage})
+
+
+def test_notes_are_recorded_with_tool_results_and_rebuilt_on_resume_never_put_into_the_context() -> None:
+    llm = ScriptedLlm(says("", call("c1", "a")), says("", note("c2", "A holds.")))
+    log = MemoryTurnLog()
+
+    paused = Agent(llm, FakeToolbox(), AgentLimits(max_steps=2)).run(log, References(), "What holds?")
+
+    noted = [e for e in log.events() if isinstance(e, ToolFinished)][-1]
+    assert paused.outcome is Outcome.STEP_LIMIT
+    assert [type(n).__name__ for n in noted.notes] == ["NoteCreated"]  # recorded with the call's result
+
+    notes = JournalMemory()
+    resumed_llm = ScriptedLlm(answers("A holds.", [("A holds.", ["S1"])], ["S1"]))
+    result = Agent(resumed_llm, FakeToolbox()).run(restarted(log), References(), None, notes=notes)
+
+    assert [n.text for n in notes.notes()] == ["A holds."]  # replayed from the log
+    sent = [m for context in resumed_llm.sent for m in context]
+    assert not any("A holds." in m.content for m in sent if m.role is not Role.TOOL)  # only the tool result shows it
+    assert result.outcome is Outcome.ANSWERED
+
+
+def test_notes_of_an_interrupted_tool_call_are_discarded_then_made_once_on_resume() -> None:
+    log = MemoryTurnLog()
+    script = (says("", call("c1", "a"), note("c2", "A holds.")),)
+    with pytest.raises(KeyboardInterrupt):
+        run(Agent(ScriptedLlm(*script), FakeToolbox(fail_on="A holds.")), log)
+
+    notes = JournalMemory()
+    toolbox = FakeToolbox()
+    finish = (answers("A holds.", [("A holds.", ["S1"])], ["S1"]),)
+    Agent(ScriptedLlm(*finish), toolbox).run(restarted(log), References(), None, notes=notes)
+
+    assert toolbox.executed == ["c2"] and [n.id for n in notes.notes()] == ["N1"]  # once, not N1 and N2
+
+
+def test_a_turn_adds_to_the_sessions_earlier_notes() -> None:
+    notes = JournalMemory()
+    notes.create_note("Earlier.")
+    notes.take_changes()
+    llm = ScriptedLlm(says("", call("c1", "z"), note("c2", "Later.")), answers())
+
+    Agent(llm, FakeToolbox()).run(MemoryTurnLog(), References(), "More?", notes=notes)
+
+    assert [(n.id, n.text) for n in notes.notes()] == [("N1", "Earlier."), ("N2", "Later.")]
+
+
+def test_an_empty_reply_is_not_an_answer_and_the_investigation_goes_on() -> None:
+    llm = ScriptedLlm(says("", call("c1", "a")), says("  "), answers())
+    log = MemoryTurnLog()
+
+    result = run(Agent(llm, FakeToolbox()), log)
+
+    corrected = next(e for e in log.events() if isinstance(e, Corrected))
+    assert corrected.message == final.NO_SUBMISSION and result.outcome is Outcome.ANSWERED
+    assert [len(t) for t in llm.tools] == [2, 2, 2]  # asked again with its tools after the empty reply
+
+
+def test_a_submission_that_is_no_answer_is_always_refused() -> None:
+    empty = says(
+        "", ToolCall("s1", final.SUBMIT, {"status": "answered", "answer": " ", "findings": [], "citations": []})
+    )
+    extra = says(
+        "",
+        ToolCall(
+            "s2", final.SUBMIT, {"status": "maybe", "answer": "X.", "findings": [], "citations": [], "confidence": 1}
+        ),
+    )
+    llm = ScriptedLlm(says("", call("c1", "a")), empty, extra, answers())
+    log = MemoryTurnLog()
+
+    result = run(Agent(llm, FakeToolbox()), log)
+
+    refusals = [e.content for e in log.events() if isinstance(e, ToolFinished) and e.failed]
+    assert len(refusals) == 2 and '"answer" must be non-empty text' in refusals[0]
+    assert "submit_answer has no argument 'confidence'" in refusals[1]
+    assert '"status" must be "answered" or "not_found"' in refusals[1]
+    assert result.outcome is Outcome.ANSWERED and result.answer == "The paper finds X."
+
+
+def test_an_accepted_submission_ends_the_turn_and_calls_after_it_are_not_run() -> None:
+    toolbox = FakeToolbox()
+    submission = answers(findings=[], citations=[], status="not_found")
+    llm = ScriptedLlm(says("", *submission.message.tool_calls, call("c9", "z")))
+    log = MemoryTurnLog()
+
+    result = run(Agent(llm, toolbox), log)
+
+    assert result.outcome is Outcome.NOT_FOUND and toolbox.executed == []
+    assert kinds(log)[-1] == "TurnFinished"
+
+
+def test_a_finding_with_fields_of_its_own_says_what_a_finding_has() -> None:
+    refs = References()
+    refs.add(RefKind.PASSAGE, DOC, "a", (BlockId("b1"),))
+    content = (
+        '{"status": "answered", "answer": "X.", "findings": [{"fact": "X", "passage": "S1"}], "citations": ["S1"]}'
+    )
+
+    problems = final.validate(content, False, refs).problems
+
+    assert "finding 1 has 'fact', 'passage': a finding has only 'statement' and 'citations' (a list)" in problems

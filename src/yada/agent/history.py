@@ -6,6 +6,8 @@ the log is the record, and these are views of it.
 - ``turns``: each turn's question, events and state: ``FINISHED`` (answered or not found), ``PAUSED``
   (stopped at a limit, by the harness) or ``INTERRUPTED`` (stopped otherwise, e.g. the process ended);
 - ``references``: the session's keys and reading cursors, replayed from the events that added them;
+- ``replay_notes``: the session's investigation memory (notes, examined content), replayed
+  from the tool results that changed it;
 - ``findings``: what finished turns established, as their structured final answers state it (each with
   the passage keys the model gave for it);
 - ``conversation``: earlier turns for the model's next turn: the most recent verbatim, and a memory
@@ -19,6 +21,7 @@ from enum import StrEnum
 from yada.agent.context import PriorTurn
 from yada.agent.events import ModelResponded, Outcome, ToolFinished, TurnEvent, TurnFinished, TurnPaused, TurnStarted
 from yada.agent.refs import References
+from yada.investigation import InvestigationMemory
 
 MEMORY_CHARS = 6000
 """The most text the memory of earlier turns takes (the most recent turns are kept)."""
@@ -102,6 +105,15 @@ def references(turns: Sequence[Turn]) -> References:
             if isinstance(event, TurnStarted | ToolFinished):
                 refs.apply(event.changes)
     return refs
+
+
+def replay_notes(turns: Sequence[Turn], notes: InvestigationMemory) -> InvestigationMemory:
+    """``notes`` with the changes ``turns``' tool calls made to the investigation memory replayed in order."""
+    for turn in turns:
+        for event in turn.events:
+            if isinstance(event, ToolFinished):
+                notes.apply(event.notes)
+    return notes
 
 
 def findings(turns: Sequence[Turn]) -> list[Finding]:

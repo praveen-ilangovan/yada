@@ -8,10 +8,11 @@ A turn is a sequence of events. Each is recorded (``TurnLog.append``) before the
   the exact model;
 - ``ToolStarted``: a tool call, recorded **before** it is executed;
 - ``ToolFinished``: its result, recorded as soon as it completes, with the keys and reading cursors it
-  added;
-- ``FinalRequested``: the investigation is over (the model replied without calling a tool); the harness
-  asks for the final answer, structured (see ``harness``);
-- ``Corrected``: what the harness told the model when its final answer did not validate;
+  added and the changes it made to the investigation memory (notes, examined content);
+- ``Corrected``: what the harness told the model when it replied without calling a tool (it must submit
+  its answer with ``submit_answer``, or go on investigating);
+- ``FinalRequested``: recorded only by earlier versions, which asked for the final answer in a separate
+  phase without tools; kept so their logs still read back and resume;
 - ``TurnPaused``: a run stopped at a limit (steps, context, output), the turn left to resume;
 - ``TurnFinished``: the final answer as validated: its answer, findings and citations, and any problems.
 
@@ -19,7 +20,8 @@ A turn with neither a final ``TurnFinished`` nor a ``TurnPaused`` after its last
 (the process stopped, or an error was raised); it resumes the same way.
 
 Replaying a turn's events rebuilds everything: the conversation the model was in, the reference keys
-and cursors (``References``), and the model calls made so far. So a resumed turn reuses every recorded
+and cursors (``References``), the investigation memory (``InvestigationMemory``), and the model calls
+made so far. So a resumed turn reuses every recorded
 result and repeats only unfinished work: a tool call started but not finished, or the model call that
 was in progress. Events are plain data with a JSON form (``to_json``/``from_json``) for storage.
 """
@@ -31,6 +33,7 @@ from typing import Any, Protocol
 
 from yada.agent.refs import Cursor, Ref, RefChanges, RefKind
 from yada.ids import BlockId, DocumentId, UnitId
+from yada.investigation import MemoryEntry, entry_from_json, entry_to_json
 from yada.llm import LlmModel, Message, Role, StopReason, ToolCall, Usage
 
 
@@ -82,6 +85,8 @@ class ToolFinished:
     failed: bool
     """Whether it is an error the model was told about (a bad argument, an unknown key...)."""
     changes: RefChanges
+    notes: tuple[MemoryEntry, ...] = ()
+    """The changes it made to the investigation memory, in order."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -111,7 +116,7 @@ class Finding:
 
 @dataclass(frozen=True, slots=True)
 class TurnFinished:
-    """The turn's final answer, as the model gave it in its structured final response."""
+    """The turn's final answer, as the model submitted it (``submit_answer``) and it was accepted."""
 
     outcome: Outcome
     answer: str
@@ -177,13 +182,14 @@ def to_json(event: TurnEvent) -> dict[str, Any]:
             }
         case ToolStarted(call):
             return {"type": "tool_started", "call": _call(call)}
-        case ToolFinished(call_id, content, failed, changes):
+        case ToolFinished(call_id, content, failed, changes, notes):
             return {
                 "type": "tool_finished",
                 "call_id": call_id,
                 "content": content,
                 "failed": failed,
                 "changes": _changes(changes),
+                "notes": [entry_to_json(entry) for entry in notes],
             }
         case FinalRequested(instruction):
             return {"type": "final_requested", "instruction": instruction}
@@ -226,7 +232,13 @@ def from_json(data: dict[str, Any]) -> TurnEvent:
         if kind == "tool_started":
             return ToolStarted(_read_call(data["call"]))
         if kind == "tool_finished":
-            return ToolFinished(data["call_id"], data["content"], data["failed"], _read_changes(data["changes"]))
+            return ToolFinished(
+                data["call_id"],
+                data["content"],
+                data["failed"],
+                _read_changes(data["changes"]),
+                tuple(entry_from_json(entry) for entry in data.get("notes", [])),  # absent in logs before notes
+            )
         if kind == "final_requested":
             return FinalRequested(data["instruction"])
         if kind == "corrected":
