@@ -1,11 +1,14 @@
 """Smoke-test the configured LLM provider against its real model (by default Ollama's gpt-oss:20b).
 
+For an OpenAI-compatible service set ``YADA_LLM_PROVIDER=openai_compatible``, ``YADA_LLM_URL`` and
+``YADA_LLM_API_KEY``; a paid service is charged for the few short requests this makes.
+
 Uses ``create_llm`` with YADA's settings (``YADA_LLM_MODEL``, ``YADA_LLM_URL``, ...). The provider
 must be running and have the model; nothing is downloaded.
 
 Checks (failures make the script exit 1):
 
-1. the model is identified: provider, name, a digest revision, the configured context, capabilities;
+1. the model is identified: provider, name, a revision (Ollama: its digest), the configured context, capabilities;
 2. a plain question is answered (``END``), with usage reported;
 3. a tool-call round trip: the model asks for a tool, gets its result (with its reasoning sent
    back) and answers with it; a second, independent round trip with two tools;
@@ -99,16 +102,16 @@ def main() -> int:
         model.provider == settings.llm_provider.value and model.name.startswith(settings.llm_model),
         "named as configured",
     )
-    check(
-        len(model.revision) == 64 and model.context_tokens == settings.llm_context_tokens,
-        "digest and configured context",
-    )
+    digest = len(model.revision) == 64 if model.provider == "ollama" else bool(model.revision)  # hosted: a model ID
+    check(digest and model.context_tokens == settings.llm_context_tokens, "revision and configured context")
 
     print("2. a plain question")
     plain = timed(llm, [Message.user("What is the capital of France? One word.")], [])
     check(plain.stop is StopReason.END and "paris" in plain.message.content.lower(), "answered: Paris")
     check((plain.usage.input_tokens or 0) > 0 and (plain.usage.output_tokens or 0) > 0, "usage reported")
-    check(plain.model == model, "the response names the model")
+    check(  # a hosted service may name the snapshot that answered (its revision), not the alias configured
+        (plain.model.provider, plain.model.name) == (model.provider, model.name), "the response names the model"
+    )
 
     print("3a. a tool-call round trip")
     answer, called = round_trip(llm, "How many times does the letter r occur in 'strawberry'?", [COUNT])

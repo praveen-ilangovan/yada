@@ -22,6 +22,7 @@ from pydantic import (
     Field,
     PositiveFloat,
     PositiveInt,
+    SecretStr,
     ValidationInfo,
     field_validator,
     model_validator,
@@ -59,6 +60,18 @@ class LlmProvider(StrEnum):
 
     OLLAMA = "ollama"
     """A local (or reachable) Ollama server; ``llm_url`` defaults to ``http://localhost:11434``."""
+    OPENAI_COMPATIBLE = "openai_compatible"
+    """A service with an OpenAI-compatible Chat Completions API (OpenAI, OpenRouter, vLLM, ...); ``llm_url`` is its
+    base URL with the API version (defaults to ``https://api.openai.com/v1``), ``llm_api_key`` its key."""
+
+
+class LlmOutputLimitParameter(StrEnum):
+    """How an OpenAI-compatible request sets the output limit."""
+
+    MAX_TOKENS = "max_tokens"
+    """What compatible services take."""
+    MAX_COMPLETION_TOKENS = "max_completion_tokens"
+    """What OpenAI's API takes (its reasoning models refuse ``max_tokens``)."""
 
 
 class VectorSearchProvider(StrEnum):
@@ -192,7 +205,24 @@ class Settings(BaseSettings):
     prefix of at least 12 hex digits). When omitted, whichever revision is available is used."""
 
     llm_url: AnyHttpUrl | None = None
-    """Where the provider's server is; each provider has a local default. Independent of ``embedding_url``."""
+    """Where the provider's server is; each provider has a default. Independent of ``embedding_url``. For
+    ``openai_compatible``, the API's base URL with its version (e.g. ``https://openrouter.ai/api/v1``)."""
+
+    llm_api_key: SecretStr | None = None
+    """The key an ``openai_compatible`` service is called with (a bearer token); never logged or recorded. Set it
+    in the environment (``YADA_LLM_API_KEY``) or ``.env``, not in code. A local server may need none."""
+
+    llm_output_limit_parameter: LlmOutputLimitParameter | None = None
+    """For ``openai_compatible``: the request field the output limit goes in; when omitted,
+    ``max_completion_tokens`` for OpenAI's own API and ``max_tokens`` for any other."""
+
+    llm_reasoning_field: str | None = None
+    """For ``openai_compatible``: the assistant-message field a model's reasoning is sent back in, for services that
+    take it back (``reasoning`` for OpenRouter, ``reasoning_content`` for vLLM or DeepSeek). When omitted it is not
+    sent back (OpenAI refuses fields it does not know); it is still recorded."""
+
+    llm_max_retries: int = Field(default=2, ge=0)
+    """For ``openai_compatible``: how many times a rate-limited or transiently failed request is retried."""
 
     llm_context_tokens: PositiveInt = 32_768
     """The context window the model is run with, in its tokens: the prompt and the response together.
@@ -320,6 +350,13 @@ class Settings(BaseSettings):
                 f"agent_read_chars ({self.agent_read_chars}) must not exceed agent_read_chars_max "
                 f"({self.agent_read_chars_max})"
             )
+        return self
+
+    @model_validator(mode="after")
+    def _check_llm_reasoning_field(self) -> Self:
+        # The openai_compatible options are ignored by other providers, so a key in .env survives switching to Ollama.
+        if self.llm_reasoning_field is not None and not self.llm_reasoning_field.strip():
+            raise ValueError("llm_reasoning_field must not be empty; omit it not to send reasoning back")
         return self
 
     @model_validator(mode="after")

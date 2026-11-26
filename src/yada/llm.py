@@ -214,4 +214,8 @@ def create_llm(settings: Settings) -> Llm:
         from yada.providers.llm.ollama import OllamaLlm
 
         return OllamaLlm.from_settings(settings)
+    if settings.llm_provider is LlmProvider.OPENAI_COMPATIBLE:
+        from yada.providers.llm.openai_compatible import OpenAiCompatibleLlm
+
+        return OpenAiCompatibleLlm.from_settings(settings)
     raise LlmError(f"LLM provider {settings.llm_provider.value!r} is not implemented yet")
