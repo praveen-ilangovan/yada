@@ -158,6 +158,9 @@ def _as_llm_errors(url: str, model: str) -> Iterator[None]:
 class OpenAiCompatibleLlm:
     """Answers conversations with one model behind an OpenAI-compatible Chat Completions API."""
 
+    provider = PROVIDER
+    """How the model's ``LlmModel`` names the provider."""
+
     def __init__(
         self,
         model: str,
@@ -314,7 +317,7 @@ class OpenAiCompatibleLlm:
             if isinstance(listed.get("owned_by"), str) and listed["owned_by"]:
                 properties["owned_by"] = listed["owned_by"]
         return LlmModel(
-            PROVIDER,
+            self.provider,
             self._name,
             revision,
             self._context_tokens,

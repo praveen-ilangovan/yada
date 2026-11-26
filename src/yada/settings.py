@@ -63,6 +63,9 @@ class LlmProvider(StrEnum):
     OPENAI_COMPATIBLE = "openai_compatible"
     """A service with an OpenAI-compatible Chat Completions API (OpenAI, OpenRouter, vLLM, ...); ``llm_url`` is its
     base URL with the API version (defaults to ``https://api.openai.com/v1``), ``llm_api_key`` its key."""
+    OPENAI_RESPONSES = "openai_responses"
+    """OpenAI's Responses API, for reasoning models that call tools (which its Chat Completions API refuses);
+    configured as ``openai_compatible`` is, except ``llm_seed``, which it does not take."""
 
 
 class LlmOutputLimitParameter(StrEnum):
@@ -222,8 +225,9 @@ class Settings(BaseSettings):
     ``openai_compatible``, the API's base URL with its version (e.g. ``https://openrouter.ai/api/v1``)."""
 
     llm_api_key: SecretStr | None = None
-    """The key an ``openai_compatible`` service is called with (a bearer token); never logged or recorded. Set it
-    in the environment (``YADA_LLM_API_KEY``) or ``.env``, not in code. A local server may need none."""
+    """The key an ``openai_compatible`` or ``openai_responses`` service is called with (a bearer token); never
+    logged or recorded. Set it in the environment (``YADA_LLM_API_KEY``) or ``.env``, not in code. A local server
+    may need none."""
 
     llm_output_limit_parameter: LlmOutputLimitParameter | None = None
     """For ``openai_compatible``: the request field the output limit goes in; when omitted,
@@ -235,11 +239,13 @@ class Settings(BaseSettings):
     sent back (OpenAI refuses fields it does not know); it is still recorded."""
 
     llm_max_retries: int = Field(default=2, ge=0)
-    """For ``openai_compatible``: how many times a rate-limited or transiently failed request is retried."""
+    """For ``openai_compatible`` and ``openai_responses``: how many times a rate-limited or transiently failed
+    request is retried."""
 
     llm_reasoning_effort: LlmReasoningEffort | None = None
-    """For ``openai_compatible``: how much a reasoning model reasons (``reasoning_effort``); the model's own default
-    when omitted. Sent only when set, and recorded with every response's model."""
+    """For ``openai_compatible`` and ``openai_responses``: how much a reasoning model reasons (``reasoning_effort``;
+    the Responses API's ``reasoning.effort``); the model's own default when omitted. Sent only when set, and recorded
+    with every response's model."""
 
     llm_context_tokens: PositiveInt = 32_768
     """The context window the model is run with, in its tokens: the prompt and the response together.

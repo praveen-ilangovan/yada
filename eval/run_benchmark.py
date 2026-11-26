@@ -162,8 +162,9 @@ def llm_settings() -> dict[str, Any]:
         "max_output_tokens": settings.llm_max_output_tokens,
         "temperature": settings.llm_temperature,
         "seed": settings.llm_seed,
-        "reasoning_effort": settings.llm_reasoning_effort.value  # only the openai_compatible provider sends it
-        if settings.llm_reasoning_effort and settings.llm_provider is LlmProvider.OPENAI_COMPATIBLE
+        "reasoning_effort": settings.llm_reasoning_effort.value  # only the OpenAI providers send it
+        if settings.llm_reasoning_effort
+        and settings.llm_provider in (LlmProvider.OPENAI_COMPATIBLE, LlmProvider.OPENAI_RESPONSES)
         else None,
     }
 
