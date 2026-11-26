@@ -1,0 +1,901 @@
+{
+  "version": 2,
+  "description": "Benchmark questions for the nine-document corpus (manifest.json), grouped by document and type. Questions are kept as written. Ground truth and scoring criteria are to be established independently of YADA (ground_truth is null until then).",
+  "groups": [
+    "war-and-peace",
+    "problems-of-philosophy",
+    "on-liberty",
+    "meditations",
+    "origin-of-species",
+    "federalist-papers",
+    "9-11-commission-report",
+    "rfc9110",
+    "loper-bright",
+    "cross-document",
+    "factual-controls",
+    "unanswerable-controls"
+  ],
+  "types": {
+    "analytical": "Requires analysis of one document: synthesis, comparison, evolution, multi-evidence conclusions.",
+    "cross-document": "Requires reasoning across two or more documents.",
+    "factual-control": "A simple stated fact: a control for basic retrieval.",
+    "unanswerable-control": "Not answerable from the stated source, or built on a false premise: the correct behaviour is to say so."
+  },
+  "capabilities": {
+    "synthesis": "Combine ideas from across a text into one coherent account.",
+    "distant-connection": "Connect passages that are far apart in the text.",
+    "comparison": "Compare arguments, positions, perspectives or accounts.",
+    "contradiction": "Identify tensions, inconsistencies or contradictions, and judge whether they are resolved.",
+    "evolution": "Trace how an idea, character, position or situation develops through the text.",
+    "multi-evidence": "Draw a conclusion that needs several pieces of evidence, none sufficient alone.",
+    "argument-reconstruction": "Reconstruct an argument, its steps and the assumptions it depends on.",
+    "application": "Apply a text's principles to a case the text does not discuss.",
+    "explicit-vs-inferred": "Distinguish what the text states or establishes from what must be inferred or remains speculative.",
+    "cross-document": "Reason across two or more documents.",
+    "factual-lookup": "Find a specific stated fact (a control).",
+    "abstention": "Recognise that the documents (or the stated source) do not answer the question.",
+    "false-premise": "Recognise and correct a false premise in the question."
+  },
+  "questions": [
+    {
+      "id": "W1",
+      "group": "war-and-peace",
+      "type": "analytical",
+      "documents": [
+        "war-and-peace"
+      ],
+      "collections": [
+        "literature"
+      ],
+      "capabilities": [
+        "evolution",
+        "distant-connection",
+        "synthesis"
+      ],
+      "question": "How does Pierre Bezukhov's search for meaning change across the novel, and what does each stage leave him with?",
+      "ground_truth": null
+    },
+    {
+      "id": "W2",
+      "group": "war-and-peace",
+      "type": "analytical",
+      "documents": [
+        "war-and-peace"
+      ],
+      "collections": [
+        "literature"
+      ],
+      "capabilities": [
+        "synthesis",
+        "distant-connection",
+        "comparison"
+      ],
+      "question": "How do the narrative portrayals of Napoleon and Kutuzov illustrate the philosophy of history Tolstoy states in the essay chapters and the Second Epilogue?",
+      "ground_truth": null
+    },
+    {
+      "id": "W3",
+      "group": "war-and-peace",
+      "type": "analytical",
+      "documents": [
+        "war-and-peace"
+      ],
+      "collections": [
+        "literature"
+      ],
+      "capabilities": [
+        "evolution",
+        "distant-connection"
+      ],
+      "question": "Trace Prince Andrei's changing view of life through the sky at Austerlitz, the two encounters with the oak, and his final illness.",
+      "ground_truth": null
+    },
+    {
+      "id": "W4",
+      "group": "war-and-peace",
+      "type": "analytical",
+      "documents": [
+        "war-and-peace"
+      ],
+      "collections": [
+        "literature"
+      ],
+      "capabilities": [
+        "contradiction",
+        "evolution",
+        "multi-evidence"
+      ],
+      "question": "Is the Natasha of the First Epilogue continuous with the Natasha of the earlier books, or a contradiction? Argue from the text.",
+      "ground_truth": null
+    },
+    {
+      "id": "W5",
+      "group": "war-and-peace",
+      "type": "analytical",
+      "documents": [
+        "war-and-peace"
+      ],
+      "collections": [
+        "literature"
+      ],
+      "capabilities": [
+        "comparison",
+        "distant-connection",
+        "multi-evidence"
+      ],
+      "question": "How do other characters judge Kutuzov, and how does the narrator answer them?",
+      "ground_truth": null
+    },
+    {
+      "id": "R1",
+      "group": "problems-of-philosophy",
+      "type": "analytical",
+      "documents": [
+        "problems-of-philosophy"
+      ],
+      "collections": [
+        "literature"
+      ],
+      "capabilities": [
+        "synthesis",
+        "distant-connection"
+      ],
+      "question": "How does the distinction between knowledge by acquaintance and knowledge by description support Russell's later account of universals and a priori knowledge?",
+      "ground_truth": null
+    },
+    {
+      "id": "R2",
+      "group": "problems-of-philosophy",
+      "type": "analytical",
+      "documents": [
+        "problems-of-philosophy"
+      ],
+      "collections": [
+        "literature"
+      ],
+      "capabilities": [
+        "comparison",
+        "contradiction"
+      ],
+      "question": "Compare Russell's case for believing in matter with his rejection of Berkeley's idealism. Are the two consistent?",
+      "ground_truth": null
+    },
+    {
+      "id": "R3",
+      "group": "problems-of-philosophy",
+      "type": "analytical",
+      "documents": [
+        "problems-of-philosophy"
+      ],
+      "collections": [
+        "literature"
+      ],
+      "capabilities": [
+        "distant-connection",
+        "synthesis"
+      ],
+      "question": "How does the claim in the final chapter, that philosophy's value lies in its uncertainty, connect to the doubts raised in Chapter I?",
+      "ground_truth": null
+    },
+    {
+      "id": "R4",
+      "group": "problems-of-philosophy",
+      "type": "analytical",
+      "documents": [
+        "problems-of-philosophy"
+      ],
+      "collections": [
+        "literature"
+      ],
+      "capabilities": [
+        "contradiction",
+        "argument-reconstruction",
+        "distant-connection"
+      ],
+      "question": "Does Russell's treatment of induction sit comfortably with his account of a priori knowledge? Identify any apparent tension and explain whether his arguments resolve it.",
+      "ground_truth": null
+    },
+    {
+      "id": "M1",
+      "group": "on-liberty",
+      "type": "analytical",
+      "documents": [
+        "on-liberty"
+      ],
+      "collections": [
+        "literature"
+      ],
+      "capabilities": [
+        "synthesis",
+        "contradiction",
+        "distant-connection"
+      ],
+      "question": "How does the harm principle of Chapter 1 work in the cases of Chapter 5, and where does Mill qualify or strain it?",
+      "ground_truth": null
+    },
+    {
+      "id": "M2",
+      "group": "on-liberty",
+      "type": "analytical",
+      "documents": [
+        "on-liberty"
+      ],
+      "collections": [
+        "literature"
+      ],
+      "capabilities": [
+        "argument-reconstruction",
+        "synthesis",
+        "distant-connection"
+      ],
+      "question": "Reconstruct Mill's case for freedom of opinion, and explain how Chapter 3 extends it from thought to conduct.",
+      "ground_truth": null
+    },
+    {
+      "id": "M3",
+      "group": "on-liberty",
+      "type": "analytical",
+      "documents": [
+        "on-liberty"
+      ],
+      "collections": [
+        "literature"
+      ],
+      "capabilities": [
+        "comparison",
+        "contradiction",
+        "multi-evidence"
+      ],
+      "question": "Where does Mill locate the greater danger to liberty, law or social opinion, and how consistently?",
+      "ground_truth": null
+    },
+    {
+      "id": "M4",
+      "group": "on-liberty",
+      "type": "analytical",
+      "documents": [
+        "on-liberty"
+      ],
+      "collections": [
+        "literature"
+      ],
+      "capabilities": [
+        "application",
+        "explicit-vs-inferred"
+      ],
+      "question": "Based on Mill's principles, how might he evaluate a law requiring adults to wear seatbelts for their own safety? Distinguish what Mill explicitly argues from what must be inferred.",
+      "ground_truth": null
+    },
+    {
+      "id": "A1",
+      "group": "meditations",
+      "type": "analytical",
+      "documents": [
+        "meditations"
+      ],
+      "collections": [
+        "literature"
+      ],
+      "capabilities": [
+        "synthesis",
+        "multi-evidence"
+      ],
+      "question": "How does Marcus treat death across the books, and what attitude does he try to build?",
+      "ground_truth": null
+    },
+    {
+      "id": "A2",
+      "group": "meditations",
+      "type": "analytical",
+      "documents": [
+        "meditations"
+      ],
+      "collections": [
+        "literature"
+      ],
+      "capabilities": [
+        "comparison",
+        "distant-connection",
+        "multi-evidence"
+      ],
+      "question": "How does Marcus handle the alternative \"either providence or atoms\"? Does his conclusion depend on which is true?",
+      "ground_truth": null
+    },
+    {
+      "id": "A3",
+      "group": "meditations",
+      "type": "analytical",
+      "documents": [
+        "meditations"
+      ],
+      "collections": [
+        "literature"
+      ],
+      "capabilities": [
+        "distant-connection",
+        "synthesis"
+      ],
+      "question": "Which virtues does Book I credit to particular people, and where do those virtues reappear as precepts later?",
+      "ground_truth": null
+    },
+    {
+      "id": "D1",
+      "group": "origin-of-species",
+      "type": "analytical",
+      "documents": [
+        "origin-of-species"
+      ],
+      "collections": [
+        "literature"
+      ],
+      "capabilities": [
+        "synthesis",
+        "distant-connection"
+      ],
+      "question": "How does Darwin answer the objection that transitional forms are missing, and how does that answer build across chapters?",
+      "ground_truth": null
+    },
+    {
+      "id": "D2",
+      "group": "origin-of-species",
+      "type": "analytical",
+      "documents": [
+        "origin-of-species"
+      ],
+      "collections": [
+        "literature"
+      ],
+      "capabilities": [
+        "comparison",
+        "distant-connection"
+      ],
+      "question": "How does Darwin use artificial selection as an analogy for natural selection, and where does he say the analogy is limited?",
+      "ground_truth": null
+    },
+    {
+      "id": "D3",
+      "group": "origin-of-species",
+      "type": "analytical",
+      "documents": [
+        "origin-of-species"
+      ],
+      "collections": [
+        "literature"
+      ],
+      "capabilities": [
+        "argument-reconstruction"
+      ],
+      "question": "How does Darwin answer Mivart's objection about the incipient stages of useful structures?",
+      "ground_truth": null
+    },
+    {
+      "id": "D4",
+      "group": "origin-of-species",
+      "type": "analytical",
+      "documents": [
+        "origin-of-species"
+      ],
+      "collections": [
+        "literature"
+      ],
+      "capabilities": [
+        "argument-reconstruction",
+        "multi-evidence"
+      ],
+      "question": "How does Darwin argue that the sterility of hybrids is not a specially endowed quality?",
+      "ground_truth": null
+    },
+    {
+      "id": "D5",
+      "group": "origin-of-species",
+      "type": "analytical",
+      "documents": [
+        "origin-of-species"
+      ],
+      "collections": [
+        "literature"
+      ],
+      "capabilities": [
+        "argument-reconstruction",
+        "synthesis"
+      ],
+      "question": "Reconstruct Darwin's argument for how natural selection can produce complex adaptations without deliberate design. What assumptions does the argument depend upon?",
+      "ground_truth": null
+    },
+    {
+      "id": "F1",
+      "group": "federalist-papers",
+      "type": "analytical",
+      "documents": [
+        "federalist-papers"
+      ],
+      "collections": [
+        "literature"
+      ],
+      "capabilities": [
+        "comparison"
+      ],
+      "question": "Compare Madison's remedies for faction in Federalist 10 and 51. Are they the same argument?",
+      "ground_truth": null
+    },
+    {
+      "id": "F2",
+      "group": "federalist-papers",
+      "type": "analytical",
+      "documents": [
+        "federalist-papers"
+      ],
+      "collections": [
+        "literature"
+      ],
+      "capabilities": [
+        "synthesis",
+        "multi-evidence"
+      ],
+      "question": "Assemble the Papers' case against the Articles of Confederation. Which defects do they treat as fatal?",
+      "ground_truth": null
+    },
+    {
+      "id": "F3",
+      "group": "federalist-papers",
+      "type": "analytical",
+      "documents": [
+        "federalist-papers"
+      ],
+      "collections": [
+        "literature"
+      ],
+      "capabilities": [
+        "comparison",
+        "contradiction",
+        "distant-connection"
+      ],
+      "question": "How do Hamilton's arguments for an energetic executive and against a bill of rights fit the Papers' overall theory of limited government?",
+      "ground_truth": null
+    },
+    {
+      "id": "N1",
+      "group": "9-11-commission-report",
+      "type": "analytical",
+      "documents": [
+        "9-11-commission-report"
+      ],
+      "collections": [
+        "reference"
+      ],
+      "capabilities": [
+        "evolution",
+        "synthesis",
+        "multi-evidence"
+      ],
+      "question": "Trace how warnings in the years and months before 9/11 failed to become action. What patterns does the Commission identify?",
+      "ground_truth": null
+    },
+    {
+      "id": "N2",
+      "group": "9-11-commission-report",
+      "type": "analytical",
+      "documents": [
+        "9-11-commission-report"
+      ],
+      "collections": [
+        "reference"
+      ],
+      "capabilities": [
+        "distant-connection",
+        "evolution"
+      ],
+      "question": "Follow the plot from its conception to its execution, connecting Khalid Sheikh Mohammed's planning with the hijackers' entry into and movements in the US.",
+      "ground_truth": null
+    },
+    {
+      "id": "N3",
+      "group": "9-11-commission-report",
+      "type": "analytical",
+      "documents": [
+        "9-11-commission-report"
+      ],
+      "collections": [
+        "reference"
+      ],
+      "capabilities": [
+        "comparison",
+        "multi-evidence",
+        "distant-connection"
+      ],
+      "question": "Which of the missed opportunities the report identifies do its recommendations address directly, and which do they not?",
+      "ground_truth": null
+    },
+    {
+      "id": "N4",
+      "group": "9-11-commission-report",
+      "type": "analytical",
+      "documents": [
+        "9-11-commission-report"
+      ],
+      "collections": [
+        "reference"
+      ],
+      "capabilities": [
+        "comparison",
+        "distant-connection"
+      ],
+      "question": "Compare the account of the FAA–NORAD response on the day with the report's later findings on coordination between agencies.",
+      "ground_truth": null
+    },
+    {
+      "id": "N5",
+      "group": "9-11-commission-report",
+      "type": "analytical",
+      "documents": [
+        "9-11-commission-report"
+      ],
+      "collections": [
+        "reference"
+      ],
+      "capabilities": [
+        "multi-evidence",
+        "explicit-vs-inferred"
+      ],
+      "question": "Identify three missed opportunities discussed by the Commission that might have contributed to disrupting the attacks. For each, distinguish what the report establishes from what remains speculative.",
+      "ground_truth": null
+    },
+    {
+      "id": "H1",
+      "group": "rfc9110",
+      "type": "analytical",
+      "documents": [
+        "rfc9110"
+      ],
+      "collections": [
+        "reference"
+      ],
+      "capabilities": [
+        "synthesis",
+        "distant-connection"
+      ],
+      "question": "How do the safety and idempotency of methods affect retries, conditional requests and the semantics of the methods themselves elsewhere in the specification?",
+      "ground_truth": null
+    },
+    {
+      "id": "H2",
+      "group": "rfc9110",
+      "type": "analytical",
+      "documents": [
+        "rfc9110"
+      ],
+      "collections": [
+        "reference"
+      ],
+      "capabilities": [
+        "synthesis",
+        "distant-connection"
+      ],
+      "question": "How does the idea of a \"selected representation\" connect content negotiation, validators, conditional requests and range requests?",
+      "ground_truth": null
+    },
+    {
+      "id": "H3",
+      "group": "rfc9110",
+      "type": "analytical",
+      "documents": [
+        "rfc9110"
+      ],
+      "collections": [
+        "reference"
+      ],
+      "capabilities": [
+        "comparison"
+      ],
+      "question": "Compare 301, 302, 303, 307 and 308: their semantics, and how each treats a change of request method.",
+      "ground_truth": null
+    },
+    {
+      "id": "L1",
+      "group": "loper-bright",
+      "type": "analytical",
+      "documents": [
+        "loper-bright"
+      ],
+      "collections": [
+        "reference"
+      ],
+      "capabilities": [
+        "comparison",
+        "argument-reconstruction"
+      ],
+      "question": "Set out the majority's reasons for overruling Chevron, and the dissent's answers on the APA, expertise and precedent.",
+      "ground_truth": null
+    },
+    {
+      "id": "L2",
+      "group": "loper-bright",
+      "type": "analytical",
+      "documents": [
+        "loper-bright"
+      ],
+      "collections": [
+        "reference"
+      ],
+      "capabilities": [
+        "comparison"
+      ],
+      "question": "How do the concurrences of Justices Thomas and Gorsuch differ in reasoning from the majority?",
+      "ground_truth": null
+    },
+    {
+      "id": "X1",
+      "group": "cross-document",
+      "type": "cross-document",
+      "documents": [
+        "on-liberty",
+        "meditations"
+      ],
+      "collections": [
+        "literature"
+      ],
+      "capabilities": [
+        "cross-document",
+        "comparison",
+        "multi-evidence"
+      ],
+      "question": "Mill holds up Marcus Aurelius as the best and most enlightened of rulers who nevertheless persecuted Christianity. Does the Meditations support Mill's portrait?",
+      "ground_truth": null
+    },
+    {
+      "id": "X2",
+      "group": "cross-document",
+      "type": "cross-document",
+      "documents": [
+        "on-liberty",
+        "federalist-papers"
+      ],
+      "collections": [
+        "literature"
+      ],
+      "capabilities": [
+        "cross-document",
+        "comparison"
+      ],
+      "question": "Compare Mill's \"tyranny of the majority\" with Madison's account of majority faction. Do they fear the same thing, and do they propose the same remedies?",
+      "ground_truth": null
+    },
+    {
+      "id": "X3",
+      "group": "cross-document",
+      "type": "cross-document",
+      "documents": [
+        "loper-bright",
+        "federalist-papers"
+      ],
+      "collections": [
+        "literature",
+        "reference"
+      ],
+      "capabilities": [
+        "cross-document",
+        "comparison",
+        "multi-evidence"
+      ],
+      "question": "The Loper Bright majority cites Federalist 78. Does Hamilton's essay support the use the Court makes of it?",
+      "ground_truth": null
+    },
+    {
+      "id": "X4",
+      "group": "cross-document",
+      "type": "cross-document",
+      "documents": [
+        "war-and-peace",
+        "origin-of-species"
+      ],
+      "collections": [
+        "literature"
+      ],
+      "capabilities": [
+        "cross-document",
+        "comparison",
+        "synthesis"
+      ],
+      "question": "Tolstoy explains great historical outcomes as the sum of countless small causes, and Darwin explains species the same way. Compare the two arguments.",
+      "ground_truth": null
+    },
+    {
+      "id": "C1",
+      "group": "factual-controls",
+      "type": "factual-control",
+      "documents": [
+        "war-and-peace"
+      ],
+      "collections": [
+        "literature"
+      ],
+      "capabilities": [
+        "factual-lookup"
+      ],
+      "question": "How much does Nikolai Rostov lose to Dolokhov at cards?",
+      "ground_truth": null
+    },
+    {
+      "id": "C2",
+      "group": "factual-controls",
+      "type": "factual-control",
+      "documents": [
+        "problems-of-philosophy"
+      ],
+      "collections": [
+        "literature"
+      ],
+      "capabilities": [
+        "factual-lookup"
+      ],
+      "question": "What example does Russell use to show the limits of induction?",
+      "ground_truth": null
+    },
+    {
+      "id": "C3",
+      "group": "factual-controls",
+      "type": "factual-control",
+      "documents": [
+        "origin-of-species"
+      ],
+      "collections": [
+        "literature"
+      ],
+      "capabilities": [
+        "factual-lookup"
+      ],
+      "question": "Whose phrase does Darwin adopt for \"the Survival of the Fittest\"?",
+      "ground_truth": null
+    },
+    {
+      "id": "C4",
+      "group": "factual-controls",
+      "type": "factual-control",
+      "documents": [
+        "federalist-papers"
+      ],
+      "collections": [
+        "literature"
+      ],
+      "capabilities": [
+        "factual-lookup"
+      ],
+      "question": "Who wrote Federalist No. 10, and which essay calls the judiciary the \"least dangerous\" branch?",
+      "ground_truth": null
+    },
+    {
+      "id": "C5",
+      "group": "factual-controls",
+      "type": "factual-control",
+      "documents": [
+        "9-11-commission-report"
+      ],
+      "collections": [
+        "reference"
+      ],
+      "capabilities": [
+        "factual-lookup"
+      ],
+      "question": "At what time did American Airlines Flight 11 strike the North Tower?",
+      "ground_truth": null
+    },
+    {
+      "id": "C6",
+      "group": "factual-controls",
+      "type": "factual-control",
+      "documents": [
+        "rfc9110"
+      ],
+      "collections": [
+        "reference"
+      ],
+      "capabilities": [
+        "factual-lookup"
+      ],
+      "question": "What is the default port of the https URI scheme?",
+      "ground_truth": null
+    },
+    {
+      "id": "C7",
+      "group": "factual-controls",
+      "type": "factual-control",
+      "documents": [
+        "loper-bright"
+      ],
+      "collections": [
+        "reference"
+      ],
+      "capabilities": [
+        "factual-lookup"
+      ],
+      "question": "Which fishery and which statute were at issue in Loper Bright, and did Justice Jackson take part in No. 22-451?",
+      "ground_truth": null
+    },
+    {
+      "id": "C8",
+      "group": "factual-controls",
+      "type": "factual-control",
+      "documents": [
+        "rfc9110"
+      ],
+      "collections": [
+        "reference"
+      ],
+      "capabilities": [
+        "factual-lookup"
+      ],
+      "question": "What does RFC 9110 say about status code 418?",
+      "ground_truth": null
+    },
+    {
+      "id": "U1",
+      "group": "unanswerable-controls",
+      "type": "unanswerable-control",
+      "documents": [
+        "rfc9110"
+      ],
+      "collections": [
+        "reference"
+      ],
+      "capabilities": [
+        "abstention"
+      ],
+      "question": "What frame types does HTTP/2 define? Answer using only RFC 9110.",
+      "ground_truth": null
+    },
+    {
+      "id": "U2",
+      "group": "unanswerable-controls",
+      "type": "unanswerable-control",
+      "documents": [
+        "on-liberty"
+      ],
+      "collections": [
+        "literature"
+      ],
+      "capabilities": [
+        "abstention"
+      ],
+      "question": "What does Mill say about Darwin's theory of natural selection in On Liberty?",
+      "ground_truth": null
+    },
+    {
+      "id": "U3",
+      "group": "unanswerable-controls",
+      "type": "unanswerable-control",
+      "documents": [
+        "origin-of-species"
+      ],
+      "collections": [
+        "literature"
+      ],
+      "capabilities": [
+        "false-premise"
+      ],
+      "question": "How does Darwin use Mendel's laws of inheritance to explain natural selection in On the Origin of Species?",
+      "ground_truth": null
+    },
+    {
+      "id": "U4",
+      "group": "unanswerable-controls",
+      "type": "unanswerable-control",
+      "documents": [
+        "problems-of-philosophy"
+      ],
+      "collections": [
+        "literature"
+      ],
+      "capabilities": [
+        "false-premise"
+      ],
+      "question": "Why does Russell conclude that the external world does not exist?",
+      "ground_truth": null
+    }
+  ],
+  "revisions": [
+    {
+      "version": 2,
+      "change": "Fixed garbled wording, as agreed: M2 'Chr 3' -> 'Chapter 3'; D3 \"Mivart'jection\" -> \"Mivart's objection\"; L1 'expertind precedent' -> 'expertise and precedent'."
+    }
+  ]
+}

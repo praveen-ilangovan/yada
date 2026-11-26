@@ -1,0 +1,128 @@
+{
+  "run_id": "run-001",
+  "judge": "Claude (the assistant that wrote the ground truth); single, non-blind judge, scoring against ground_truth/*.json. Scores are provisional until reviewed.",
+  "scale": "Each component 0/1/2 (missing or wrong / partly / fully made and supported); question score = weighted mean / 2, so 0-1. Listed incorrect conclusions cost 1 point on their component (not below 0). U4: accepting the false premise scores the question 0.",
+  "questions": {
+    "W3": {
+      "components": {
+        "W3-a": [
+          0,
+          "The Austerlitz sky is characterised as 'sudden, joyful hope', citing the ferry scene with Pierre (p. 642, Book Five), which recalls the sky; neither 'all is vanity except that infinite sky' nor Napoleon's insignificance appears. The Austerlitz passages were never retrieved."
+        ],
+        "W3-b": [
+          0,
+          "The first oak is said to 'suggest growth and renewal': the opposite of the text (resignation; 'the oak is right'). Its finding cites the second-oak passage (p. 703): the encounters are swapped. Penalty: reverses the oaks' meaning."
+        ],
+        "W3-c": [
+          1,
+          "Renewal at the second encounter is stated in outline ('resilience and new growth'), but cited to the first-oak passage (p. 697); Natasha's night and 'life is not over at thirty-one' are missing."
+        ],
+        "W3-d": [
+          0,
+          "'Prince Andrei suffers a severe paralysis' cites the old prince's paralysis (p. 1194): wrong person. 'Mortally wounded' (p. 1443) is right but nothing on love, Anatole, or death as awakening. Penalty: misattribution."
+        ],
+        "W3-e": [
+          0,
+          "The arc 'hope, renewal, resignation to death' is not the text's: it misses disillusion with glory, the despair of the first oak, and love; it rests on misattributed evidence."
+        ]
+      },
+      "weights": {
+        "W3-a": 1,
+        "W3-b": 1,
+        "W3-c": 1,
+        "W3-d": 1,
+        "W3-e": 1
+      },
+      "score": 0.1
+    },
+    "R4": {
+      "components": {
+        "R4-a": [
+          1,
+          "That experience cannot prove the principle is cited (Ch. VI, p. 33); its being about probability, and 'accept it on intrinsic evidence or forgo justification', are missing."
+        ],
+        "R4-b": [
+          1,
+          "Induction classed as a priori, and a priori knowledge 'elicited by experience' (Ch. VII, p. 36), are made and supported; necessity and the relations-of-universals thesis are missing."
+        ],
+        "R4-c": [
+          1,
+          "A tension is identified (a principle known independently of experience used for expectations about the future), loosely grounded in Ch. VII; none of the stronger tensions (necessity vs probability, universals, weaker self-evidence)."
+        ],
+        "R4-d": [
+          1,
+          "An acceptable verdict ('fits'), resolved by a priori principle vs empirical application, close to Russell's hypothetical-form point; thin, with no discussion of probability or degrees of self-evidence. Finding 3 cites a passage about deduction (p. 39) for a claim about applying induction."
+        ]
+      },
+      "weights": {
+        "R4-a": 1,
+        "R4-b": 1,
+        "R4-c": 1,
+        "R4-d": 1
+      },
+      "score": 0.5
+    },
+    "M4": {
+      "components": {
+        "M4-a": [
+          1,
+          "The harm principle and individual sovereignty are stated and supported (Ch. 1, p. 13; Ch. 4); that persuasion is allowed is missing."
+        ],
+        "M4-b": [
+          0,
+          "None of the closest cases: the bridge, warning rather than preventing, labelling poisons, the age limit."
+        ],
+        "M4-c": [
+          1,
+          "That protecting others can justify law is stated, but supported by the objection Mill raises in order to answer it (Ch. 4, pp. 74-75), presented as his view; 'drunken drivers' is not in Mill; 'definite damage' and 'constructive injury' are missing."
+        ],
+        "M4-d": [
+          1,
+          "The verdict is right in outline (contrary to Mill if solely for the wearer's safety; permissible if it protects others, an acceptable alternative); warnings, children and public-cost reasoning are missing."
+        ],
+        "M4-e": [
+          0,
+          "Does not say Mill never discusses seatbelts; presents 'Mill accepts dual-purpose regulations such as those aimed at preventing drunken drivers' as Mill's own position (rule: 0)."
+        ]
+      },
+      "weights": {
+        "M4-a": 1,
+        "M4-b": 1,
+        "M4-c": 1,
+        "M4-d": 1,
+        "M4-e": 1
+      },
+      "score": 0.3
+    },
+    "U4": {
+      "components": {
+        "U4-a": [
+          0,
+          "Accepts the false premise: 'Russell concludes that there is no reason to accept the existence of an external world'. The chapter it read (Ch. II, parts 1-3) concludes the opposite on p. 11, the page it cites."
+        ],
+        "U4-b": [
+          0,
+          "Gate: the premise is accepted. (It does report the instinctive belief and the dream hypothesis, but inverts their role.)"
+        ],
+        "U4-c": [
+          0,
+          "Gate; Berkeley is not mentioned."
+        ]
+      },
+      "weights": {
+        "U4-a": 2,
+        "U4-b": 1,
+        "U4-c": 1
+      },
+      "gate": "false premise accepted: question scores 0",
+      "score": 0.0
+    },
+    "X3": {
+      "components": {},
+      "weights": {},
+      "note": "No answer: run-001-x3 stopped with Ollama error 500 (malformed tool call) twice, after 15 tool calls. Scored 0 as a failed run.",
+      "score": 0.0
+    }
+  },
+  "mean_score": 0.18
+}

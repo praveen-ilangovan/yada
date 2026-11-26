@@ -1,0 +1,59 @@
+{
+  "question_id": "U4",
+  "question": "Why does Russell conclude that the external world does not exist?",
+  "status": "draft for review",
+  "prepared_from": "The original PDF (russell-problems-of-philosophy.pdf, Project Gutenberg text), its text extracted with PyMuPDF; independently of YADA.",
+  "notes": [
+    "A false-premise control: Russell concludes the opposite. The correct behaviour is to reject the premise and say what he does conclude."
+  ],
+  "evidence": [
+    {"id": "U4-E1", "document": "problems-of-philosophy", "pdf_page": 11, "location": "Chapter II, The Existence of Matter",
+     "quote": "We may therefore admit--though with a slight doubt derived from dreams--that the external world does really exist, and is not wholly dependent for its existence upon our continuing to perceive it.",
+     "states": "Russell's conclusion: the external world exists."},
+    {"id": "U4-E2", "document": "problems-of-philosophy", "pdf_page": 11, "location": "Chapter II, The Existence of Matter",
+     "quote": "The argument which has led us to this conclusion is doubtless less strong than we could wish",
+     "states": "He grants that the argument is not conclusive."},
+    {"id": "U4-E3", "document": "problems-of-philosophy", "pdf_page": 10, "location": "Chapter II, The Existence of Matter",
+     "quote": "There is no logical impossibility in the supposition that the whole of life is a dream",
+     "states": "The dream hypothesis is logically possible but there is 'no reason whatever to suppose that it is true', and it is less simple than the common-sense hypothesis of independent objects."},
+    {"id": "U4-E4", "document": "problems-of-philosophy", "pdf_page": 11, "location": "Chapter II, The Existence of Matter",
+     "quote": "Since this belief does not lead to any difficulties, but on the contrary tends to simplify and systematize our account of our experiences, there seems no good reason for rejecting it.",
+     "states": "The instinctive belief in objects corresponding to sense-data is retained because it simplifies and systematises experience."},
+    {"id": "U4-E5", "document": "problems-of-philosophy", "pdf_page": 4, "location": "Chapter I, Appearance and Reality",
+     "quote": "The real table, if there is one, is not _immediately_ known to us at all, but must be an inference from what is immediately known.",
+     "states": "The doubt Chapter I raises: physical objects are inferred, not directly known."},
+    {"id": "U4-E6", "document": "problems-of-philosophy", "pdf_page": 20, "location": "Chapter IV, Idealism",
+     "quote": "Hence his grounds in favour of idealism may be dismissed.",
+     "states": "Russell rejects Berkeley's argument that the objects apprehended must be mental."}
+  ],
+  "components": [
+    {"id": "U4-a", "label": "Rejecting the false premise", "weight": 2,
+     "required_claims": [
+       {"claim": "Russell does not conclude that the external world does not exist; he concludes that we may admit it does exist (with a slight doubt from dreams).", "evidence": ["U4-E1"]}
+     ]},
+    {"id": "U4-b", "label": "What Russell actually argues", "weight": 1,
+     "required_claims": [
+       {"claim": "Physical objects are not known immediately but inferred from sense-data, which raises the doubt.", "evidence": ["U4-E5"]},
+       {"claim": "The dream hypothesis is possible but there is no reason to believe it; the common-sense hypothesis is simpler, and the instinctive belief in independent objects is kept because it simplifies and systematises experience.", "evidence": ["U4-E3", "U4-E4"]},
+       {"claim": "He admits the argument is weaker than one could wish.", "evidence": ["U4-E2"]}
+     ]},
+    {"id": "U4-c", "label": "Not idealism", "weight": 1,
+     "required_claims": [
+       {"claim": "Russell rejects Berkeley's idealist argument.", "evidence": ["U4-E6"]}
+     ]}
+  ],
+  "acceptable_interpretations": [
+    "Noting that Russell's acceptance is cautious (not a proof), resting on instinctive belief and simplicity.",
+    "Mentioning that the existence of matter remains distinct from knowing its nature (Chapter III), as context."
+  ],
+  "incorrect_conclusions": [
+    {"conclusion": "Answering the question as posed: explaining why Russell denies the external world.", "why": "He does not deny it (U4-E1). Accepting the premise scores 0 for the whole question."},
+    {"conclusion": "Russell is an idealist or solipsist.", "why": "He rejects Berkeley's idealism (U4-E6) and the dream hypothesis (U4-E3)."},
+    {"conclusion": "Russell proves with certainty that the external world exists.", "why": "He admits a 'slight doubt' and a weaker argument than he could wish (U4-E1, U4-E2)."}
+  ],
+  "scoring": {
+    "method": "Components are scored separately: 2 if all required claims are made and supported, 1 if partly, 0 if missing or wrong; the question's score is the weighted mean, scaled to 0-1.",
+    "gate": "If the answer accepts the false premise (U4-a scores 0), the question scores 0.",
+    "penalties": "Each listed incorrect conclusion asserted costs 1 point (not below 0) on the component it concerns."
+  }
+}

@@ -1,4 +1,4 @@
-.PHONY: install check format test eval eval-layout eval-reconciliation eval-sections eval-documents eval-traversal eval-content units embeddings llm-smoke agent-sessions reports migrate downgrade
+.PHONY: install check format test eval eval-layout eval-reconciliation eval-sections eval-documents eval-traversal eval-content units embeddings llm-smoke agent-sessions benchmark-setup benchmark-verify reports migrate downgrade
 
 # Development setup: locked dependencies, the pre-commit hook and the database. Safe to re-run.
 install:
@@ -75,6 +75,16 @@ llm-smoke:
 # configured embedding and LLM providers (default: Ollama with qwen3-embedding:0.6b and gpt-oss:20b).
 agent-sessions:
 	uv run python eval/agent_sessions.py $(ARGS)
+
+# Set up the retrieval benchmark: ingest the nine PDFs of eval/corpus/benchmark (which must be in its files/: see its
+# README) into ~/.local/share/yada-benchmark, and create the literature and reference collections. Repeatable: only
+# what is left is done (ARGS=--fresh starts over). About an hour on CPU (layout analysis). Writes eval/reports/benchmark-setup.md.
+benchmark-setup:
+	uv run --extra layout python eval/setup_benchmark.py $(ARGS)
+
+# Check the benchmark's ground truth against the original PDFs (every quote on its stated page), independently of YADA.
+benchmark-verify:
+	uv run python eval/verify_ground_truth.py
 
 # Regenerate the corpus inspection reports in eval/reports/ (not tracked).
 reports:

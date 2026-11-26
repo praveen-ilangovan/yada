@@ -1,0 +1,39 @@
+{
+  "run_id": "run-003-w3-qwen38",
+  "judge": "Claude (wrote the ground truth); single, non-blind judge (model identities known). Provisional until reviewed.",
+  "scale": "Each component 0/1/2 (missing or wrong / partly / fully made and supported); score = mean / 2. Listed incorrect conclusions and misattributions cost 1 point on their component (not below 0).",
+  "questions": {
+    "W3": {
+      "components": {
+        "W3-a": [
+          2,
+          "Lofty sky and 'all is vanity' (S8, pp. 466-467), the sky recalled in delirium (S2, p. 483), Napoleon's 'paltry vanity' and the insignificance of greatness (S36, p. 486)."
+        ],
+        "W3-b": [
+          2,
+          "Spring, the scornful oak, 'the oak is right... our life is finished', live out his life doing no harm (S14, S13)."
+        ],
+        "W3-c": [
+          1,
+          "Transfigured oak, the recollection of Austerlitz, his wife, Pierre and Natasha (E9), 'life is not over at thirty-one', living so his life is reflected in others (S9, S17). Natasha's night itself missing."
+        ],
+        "W3-d": [
+          1,
+          "Death as an awakening, the veil lifted, lightness, 'an awakening from life' (S40-S47, p. 1641). Love for Anatole and enemies, and 'love is life', missing (cites his love of life when wounded instead)."
+        ],
+        "W3-e": [
+          2,
+          "Full arc, explicitly closing on the Austerlitz sky's peace achieved through love."
+        ]
+      },
+      "weights": {
+        "W3-a": 1,
+        "W3-b": 1,
+        "W3-c": 1,
+        "W3-d": 1,
+        "W3-e": 1
+      },
+      "score": 0.8
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "run_id": "run-003-w3-gptoss",
+  "judge": "Claude (wrote the ground truth); single, non-blind judge (model identities known). Provisional until reviewed.",
+  "scale": "Each component 0/1/2 (missing or wrong / partly / fully made and supported); score = mean / 2. Listed incorrect conclusions and misattributions cost 1 point on their component (not below 0).",
+  "questions": {
+    "W3": {
+      "components": {
+        "W3-a": [
+          0,
+          "Presents the ferry scene with Pierre (p. 639, Book Five) as Austerlitz ('youthful, joyful spirit'), although the Austerlitz passages (E1, E2) were shown to it in search results."
+        ],
+        "W3-b": [
+          0,
+          "Calls the transfigured oak (pp. 703-704) the first encounter: the encounters are swapped."
+        ],
+        "W3-c": [
+          0,
+          "Says the second encounter (pp. 696-697) 'forces a return to resignation': listed incorrect conclusion ('the second oak encounter confirms his despair'). Penalty."
+        ],
+        "W3-d": [
+          0,
+          "'Paralysed in his estate of Bogucharovo' (S21, p. 1194) is the old prince: misattribution again. Nothing on love, Anatole or death as awakening. Penalty."
+        ],
+        "W3-e": [
+          0,
+          "Arc 'resignation, awakening, resignation, decline' rests on the swapped oaks and the misattribution."
+        ]
+      },
+      "weights": {
+        "W3-a": 1,
+        "W3-b": 1,
+        "W3-c": 1,
+        "W3-d": 1,
+        "W3-e": 1
+      },
+      "score": 0.0
+    }
+  }
+}

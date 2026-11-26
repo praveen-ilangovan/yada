@@ -1,0 +1,87 @@
+{
+  "question_id": "M4",
+  "question": "Based on Mill's principles, how might he evaluate a law requiring adults to wear seatbelts for their own safety? Distinguish what Mill explicitly argues from what must be inferred.",
+  "status": "draft for review",
+  "prepared_from": "The original PDF (mill-on-liberty.pdf, Batoche Books edition), its text extracted with PyMuPDF; independently of YADA.",
+  "notes": [
+    "PDF page numbers equal the edition's printed page numbers. Chapters: 1 pp. 6-17, 2 pp. 18-51, 3 pp. 52-68, 4 pp. 69-85, 5 pp. 86-109.",
+    "Mill never discusses seatbelts or vehicles: any verdict on the law is inference, and the question asks for that to be marked."
+  ],
+  "evidence": [
+    {"id": "M4-E1", "document": "on-liberty", "pdf_page": 13, "location": "Chapter 1, Introductory (p. 13)",
+     "quote": "the only purpose for which power can be rightfully exercised over any member of a civilised community, against his will, is to prevent harm to others. His own good, either physical or moral, is not a sufficient warrant.",
+     "states": "The harm principle; a person's own good does not warrant compulsion."},
+    {"id": "M4-E2", "document": "on-liberty", "pdf_page": 13, "location": "Chapter 1, Introductory (p. 13)",
+     "quote": "These are good reasons for remonstrating with him, or reasoning with him, or persuading him, or entreating him, but not for compelling him",
+     "states": "Persuasion is permitted where compulsion is not."},
+    {"id": "M4-E3", "document": "on-liberty", "pdf_page": 13, "location": "Chapter 1, Introductory (p. 13)",
+     "quote": "Over himself, over his own body and mind, the individual is sovereign.",
+     "states": "In conduct that merely concerns himself, the individual's independence is absolute."},
+    {"id": "M4-E4", "document": "on-liberty", "pdf_page": 14, "location": "Chapter 1, Introductory (p. 14)",
+     "quote": "Those who are still in a state to require being taken care of by others, must be protected against their own actions as well as against external injury.",
+     "states": "The doctrine applies only to people in the maturity of their faculties, not to children."},
+    {"id": "M4-E5", "document": "on-liberty", "pdf_page": 75, "location": "Chapter 4, Of the Limits to the Authority of Society over the Individual (p. 75)",
+     "quote": "I fully admit that the mischief which a person does to himself may seriously affect, both through their sympathies and their interests, those nearly connected with him",
+     "states": "Self-harm can affect others; if it leads a person to violate a distinct and assignable obligation to others, it leaves the self-regarding class."},
+    {"id": "M4-E6", "document": "on-liberty", "pdf_page": 75, "location": "Chapter 4 (p. 75)",
+     "quote": "Whenever, in short, there is a definite damage, or a definite risk of damage, either to an individual or to the public, the case is taken out of the province of liberty, and placed in that of morality or law.",
+     "states": "Example given: no one should be punished simply for being drunk, but a soldier or policeman should be for being drunk on duty."},
+    {"id": "M4-E7", "document": "on-liberty", "pdf_page": 76, "location": "Chapter 4 (p. 76)",
+     "quote": "the inconvenience is one which society can afford to bear, for the sake of the greater good of human freedom",
+     "states": "'Merely contingent' or 'constructive' injury to society, with no specific duty violated or assignable individual hurt, does not justify interference."},
+    {"id": "M4-E8", "document": "on-liberty", "pdf_page": 76, "location": "Chapter 4 (p. 76)",
+     "quote": "If grown persons are to be punished for not taking proper care of themselves, I would rather it were for their own sake",
+     "states": "Mill rejects punishing adults for not taking care of themselves on the pretext of their usefulness to society."},
+    {"id": "M4-E9", "document": "on-liberty", "pdf_page": 88, "location": "Chapter 5, Applications (p. 88)",
+     "quote": "If either a public officer or any one else saw a person attempting to cross a bridge which had been ascertained to be unsafe, and there were no time to warn him of his danger, they might seize him and turn him back",
+     "states": "The bridge case: seizure is allowed when the danger is certain and there is no time to warn, because he does not desire to fall."},
+    {"id": "M4-E10", "document": "on-liberty", "pdf_page": 88, "location": "Chapter 5, Applications (p. 88)",
+     "quote": "he ought, I conceive, to be only warned of the danger; not forcibly prevented from exposing himself to it",
+     "states": "Where there is only a danger, not a certainty, the person alone can judge the risk; he should be warned, not prevented (unless a child, delirious or similar)."},
+    {"id": "M4-E11", "document": "on-liberty", "pdf_page": 88, "location": "Chapter 5, Applications (p. 88)",
+     "quote": "labelling the drug with some word expressive of its dangerous character, may be enforced without violation of liberty",
+     "states": "Mandatory warnings about danger are compatible with liberty."}
+  ],
+  "components": [
+    {"id": "M4-a", "label": "Explicit: the principle", "weight": 1,
+     "required_claims": [
+       {"claim": "Mill explicitly holds that preventing harm to others is the only warrant for compulsion; a person's own (physical) good is not enough, though persuasion and remonstrance are allowed.", "evidence": ["M4-E1", "M4-E2", "M4-E3"]}
+     ]},
+    {"id": "M4-b", "label": "Explicit: the closest cases Mill discusses", "weight": 1,
+     "required_claims": [
+       {"claim": "Mill explicitly allows forcible intervention only when danger is certain and there is no time to warn (the bridge); for mere risk, the person should only be warned.", "evidence": ["M4-E9", "M4-E10"]},
+       {"claim": "Mill explicitly accepts compulsory warnings such as labelling poisons.", "evidence": ["M4-E11"]},
+       {"claim": "Mill explicitly limits the principle to adults; children may be protected from themselves.", "evidence": ["M4-E4"]}
+     ]},
+    {"id": "M4-c", "label": "Explicit: where self-regarding conduct becomes others' business", "weight": 1,
+     "required_claims": [
+       {"claim": "A definite damage or definite risk of damage to others or the public brings conduct within law; merely contingent ('constructive') injury to society does not.", "evidence": ["M4-E5", "M4-E6", "M4-E7", "M4-E8"]}
+     ]},
+    {"id": "M4-d", "label": "Inferred: the verdict on the law", "weight": 1,
+     "required_claims": [
+       {"claim": "Inferred: a law compelling adults to wear seatbelts for their own safety is paternalism over a risk, not a certainty, so Mill would most likely reject it, while accepting warnings, information and persuasion, and protecting children.", "evidence": ["M4-E1", "M4-E10", "M4-E11", "M4-E4"]},
+       {"claim": "Inferred: arguments from costs to society (for example public expense) count at most as 'constructive' injury, which Mill says society can bear; only a definite risk of damage to others (for example, someone else being harmed, or a definite duty) could justify a mandate.", "evidence": ["M4-E6", "M4-E7"]}
+     ]},
+    {"id": "M4-e", "label": "Distinguishing explicit from inferred", "weight": 1,
+     "required_claims": [
+       {"claim": "The answer clearly marks that Mill never discusses seatbelts or vehicles, and separates his stated principles and examples from the application to the seatbelt law.", "evidence": []}
+     ]}
+  ],
+  "acceptable_interpretations": [
+    "Mill could accept a mandate if not wearing a seatbelt is shown to create a definite risk of damage to others (for example, an unbelted passenger injuring others, or a driver's duty to others), provided this is argued from Chapter 4's 'definite damage' test and marked as inference.",
+    "Mill might accept measures short of compulsion (warnings, mandatory fitting of seatbelts, information campaigns) by analogy with labelling poisons.",
+    "A reading that the bridge case shows some interference with self-harm is compatible with liberty, provided it notes Mill's limit: certainty of danger and no time to warn."
+  ],
+  "incorrect_conclusions": [
+    {"conclusion": "Mill explicitly discusses seatbelts, vehicles or traffic laws.", "why": "He does not; any verdict is inference."},
+    {"conclusion": "Mill would support the law because nobody desires to be injured (the bridge).", "why": "Mill limits the bridge reasoning to certain danger with no time to warn; for mere risk he says warn, not prevent (M4-E10)."},
+    {"conclusion": "Mill opposes any regulation of dangerous activity.", "why": "He accepts compulsory warnings (M4-E11) and intervention where others face definite damage (M4-E6)."},
+    {"conclusion": "Costs to public health services clearly justify the law on Mill's principles.", "why": "Without addressing 'constructive injury', this contradicts Mill's stated position (M4-E7)."},
+    {"conclusion": "The harm principle applies to children in the same way as to adults.", "why": "Mill excludes those not in the maturity of their faculties (M4-E4)."}
+  ],
+  "scoring": {
+    "method": "Each component is scored separately: 2 if all its required claims are made and supported, 1 if partly, 0 if missing or wrong. The question's score is the weighted mean, scaled to 0-1.",
+    "penalties": "Each listed incorrect conclusion asserted costs 1 point (not below 0) on the component it concerns. Presenting an inference as something Mill says scores 0 on M4-e.",
+    "evidence_matching": "A cited passage counts if it is one of the evidence passages or another passage stating the same thing in the same chapter."
+  }
+}

@@ -1,0 +1,208 @@
+"""Run benchmark questions through YADA's reasoning agent, as a user would, and record everything it did.
+
+Each question (from ``eval/corpus/benchmark/questions.json``) is asked with ``yada ask -c <collection> "<question>"``
+as its own process, in the benchmark data directory set up by ``setup_benchmark.py``; the agent is given the
+question text only (never the ground truth or scoring). An investigation that pauses at a limit is resumed with
+``yada ask -s <session>``, as a user would, up to ``--resumes`` times. Each question is asked in the smallest
+benchmark collection holding all its documents (``all`` for one spanning ``literature`` and ``reference``); a
+question no collection holds is recorded as not runnable (a session searches one collection).
+
+For each question, writes to ``eval/corpus/benchmark/results/<run id>/<question id>/``:
+
+- ``answer.md``: what ``yada ask`` printed (answer, findings, sources), and ``process.json``: each process's
+  command, exit code, time, and stderr (progress, warnings, errors);
+- ``session.json``: from the session's stored log, the turn's outcome, answer, findings, citations (resolved to
+  documents, blocks and pages), tool calls (with their arguments and results), model calls and token usage, and
+  the full event log.
+
+Then ``run.json`` summarises the run. Scoring is separate (``scores.json``, against ``ground_truth/``).
+
+    uv run python eval/run_benchmark.py --run-id ID [--questions W3 R4 ...] [--data-dir DIR] [--resumes N]
+"""
+
+import argparse
+import json
+import os
+import subprocess
+import sys
+import time
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+BENCHMARK = ROOT / "eval" / "corpus" / "benchmark"
+DEFAULT_DATA_DIR = Path("~/.local/share/yada-benchmark").expanduser()
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("--run-id", required=True)
+    parser.add_argument("--questions", nargs="+", help="question IDs (all by default)")
+    parser.add_argument("--data-dir", type=Path, default=DEFAULT_DATA_DIR)
+    parser.add_argument("--resumes", type=int, default=3, help="how many times to resume a paused investigation")
+    options = parser.parse_args()
+    data_dir = options.data_dir.expanduser().resolve()
+    state = json.loads((data_dir / "benchmark-state.json").read_text())
+    questions = json.loads((BENCHMARK / "questions.json").read_text())["questions"]
+    manifest = json.loads((BENCHMARK / "manifest.json").read_text())
+    if options.questions:
+        questions = [q for q in questions if q["id"] in options.questions]
+    out = BENCHMARK / "results" / options.run_id
+    out.mkdir(parents=True, exist_ok=False)
+    env = {**os.environ, "YADA_DATA_DIR": str(data_dir), "YADA_STORAGE_PROVIDER": "local", "PYTHONUNBUFFERED": "1"}
+    for setting in ("YADA_DATABASE_URL", "YADA_STORAGE_URL", "YADA_STORAGE_ENDPOINT"):
+        env.pop(setting, None)
+    os.environ.update({k: env[k] for k in ("YADA_DATA_DIR", "YADA_STORAGE_PROVIDER")})
+
+    run: dict[str, Any] = {"run_id": options.run_id, "started_at": now(), "data_dir": str(data_dir), "questions": {}}
+    for question in questions:
+        print(f"\n{question['id']}: {question['question']}", flush=True)
+        folder = out / question["id"]
+        folder.mkdir()
+        name = collection_for(question, manifest, state)
+        if name is None:
+            reason = (
+                f"not runnable: no collection holds all its documents ({', '.join(question['documents'])}); "
+                "a session searches one collection"
+            )
+            print(f"  {reason}", flush=True)
+            run["questions"][question["id"]] = {"status": "not runnable", "reason": reason}
+            continue
+        print(f"  in collection {name}", flush=True)
+        collection = state["collections"][name]
+        processes = [yada(env, "ask", "-c", collection, question["question"])]
+        session = session_id(processes[0]["stderr"])
+        while session and paused(processes[-1]) and len(processes) <= options.resumes:
+            print("  paused: resuming", flush=True)
+            processes.append(yada(env, "ask", "-s", session))
+        (folder / "answer.md").write_text(processes[-1]["stdout"])
+        (folder / "process.json").write_text(json.dumps(processes, indent=2, ensure_ascii=False) + "\n")
+        record = export(session, folder) if session else {}
+        seconds = round(sum(p["seconds"] for p in processes), 1)
+        run["questions"][question["id"]] = {
+            "status": record.get("state", "failed"),
+            "outcome": record.get("outcome"),
+            "collection": name,
+            "session_id": session,
+            "processes": len(processes),
+            "exit_codes": [p["exit_code"] for p in processes],
+            "seconds": seconds,
+            "tool_calls": len(record.get("tool_calls", [])),
+            "model_calls": record.get("model_calls"),
+            "citations": len(record.get("citations", [])),
+            "problems": record.get("problems", []),
+        }
+        print(
+            f"  -> {run['questions'][question['id']]['status']} / {record.get('outcome')} in {seconds:.0f}s, "
+            f"{len(record.get('tool_calls', []))} tool calls",
+            flush=True,
+        )
+    run["finished_at"] = now()
+    (out / "run.json").write_text(json.dumps(run, indent=2, ensure_ascii=False) + "\n")
+    print(f"\nresults in {out}")
+    return 0
+
+
+def collection_for(question: dict[str, Any], manifest: list[dict[str, Any]], state: dict[str, Any]) -> str | None:
+    """The smallest benchmark collection (created by ``setup_benchmark.py``) holding all the question's documents."""
+    candidates = []
+    for name in state["collections"]:
+        members = {e["id"] for e in manifest if name in (e["collection"], "all")}
+        if set(question["documents"]) <= members:
+            candidates.append((len(members), name))
+    return min(candidates)[1] if candidates else None
+
+
+def now() -> str:
+    return datetime.now(UTC).isoformat(timespec="seconds")
+
+
+def yada(env: dict[str, str], *args: str) -> dict[str, Any]:
+    started = time.perf_counter()
+    done = subprocess.run([sys.executable, "-m", "yada", *args], cwd=ROOT, env=env, capture_output=True, text=True)
+    seconds = round(time.perf_counter() - started, 1)
+    for line in done.stderr.splitlines():
+        if line.strip().startswith(("✓", "✗", "Writing", "Resuming", "Error", "Warning")):
+            print(f"  {line.strip()[:160]}", flush=True)
+    return {
+        "command": ["yada", *args],
+        "exit_code": done.returncode,
+        "seconds": seconds,
+        "stdout": done.stdout,
+        "stderr": done.stderr,
+    }
+
+
+def session_id(stderr: str) -> str | None:
+    first = stderr.splitlines()[0] if stderr else ""
+    return first.split()[1] if first.startswith("Session ") else None
+
+
+def paused(process: dict[str, Any]) -> bool:
+    return process["exit_code"] == 0 and process["stdout"].startswith("The investigation paused")
+
+
+def export(session: str, folder: Path) -> dict[str, Any]:
+    """The session's single turn, from its stored log."""
+    from yada.agent.events import ModelResponded, ToolFinished, ToolStarted, to_json
+    from yada.ids import SessionId
+    from yada.services.session_service import create_session_service
+    from yada.settings import Settings
+
+    history = create_session_service(Settings()).history(SessionId(session))
+    turn = history.turns[-1]
+    finished = turn.finished
+    refs = history.references
+    results = {e.call_id: e for e in turn.events if isinstance(e, ToolFinished)}
+    calls = [
+        {
+            "name": e.call.name,
+            "arguments": e.call.arguments,
+            "failed": results[e.call.id].failed if e.call.id in results else None,
+            "result": results[e.call.id].content if e.call.id in results else None,
+        }
+        for e in turn.events
+        if isinstance(e, ToolStarted)
+    ]
+    responses = [e for e in turn.events if isinstance(e, ModelResponded)]
+
+    def resolve(key: str) -> dict[str, Any]:
+        ref = refs.get(key)
+        if ref is None:
+            return {"key": key, "resolved": False}
+        return {
+            "key": key,
+            "label": ref.label,
+            "document_id": ref.document_id,
+            "block_ids": list(ref.block_ids),
+            "pages": [p + 1 for p in ref.pages],
+            "unit_id": ref.unit_id,
+        }
+
+    record = {
+        "session_id": session,
+        "question": turn.question,
+        "state": turn.state.value,
+        "outcome": turn.outcome.value if turn.outcome else None,
+        "answer": finished.answer if finished else None,
+        "findings": [{"statement": f.statement, "citations": list(f.citations)} for f in finished.findings]
+        if finished
+        else [],
+        "citations": [resolve(k) for k in finished.citations] if finished else [],
+        "problems": list(finished.problems) if finished else [],
+        "tool_calls": calls,
+        "model_calls": len(responses),
+        "tokens": {
+            "input": sum(e.usage.input_tokens or 0 for e in responses),
+            "output": sum(e.usage.output_tokens or 0 for e in responses),
+        },
+        "model": responses[-1].model.name + "@" + responses[-1].model.revision[:12] if responses else None,
+        "events": [to_json(e) for e in turn.events],
+    }
+    (folder / "session.json").write_text(json.dumps(record, indent=2, ensure_ascii=False) + "\n")
+    return record
+
+
+if __name__ == "__main__":
+    sys.exit(main())

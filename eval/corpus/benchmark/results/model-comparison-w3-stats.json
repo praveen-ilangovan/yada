@@ -1,0 +1,511 @@
+[
+ {
+  "run": "run-003-w3-gptoss",
+  "model": "gpt-oss:20b",
+  "outcome": "answered",
+  "processes": 1,
+  "seconds": 131.4,
+  "model_calls": 7,
+  "tool_calls": 6,
+  "tools": {
+   "search_passages": 3,
+   "read_section": 3
+  },
+  "failed": {},
+  "scoped_searches": 3,
+  "read_chars_chosen": [],
+  "notes": {},
+  "input_tokens": 104516,
+  "output_tokens": 1409,
+  "evidence": {
+   "W3-E1": "glimpsed",
+   "W3-E2": "glimpsed",
+   "W3-E3": "-",
+   "W3-E4": "-",
+   "W3-E5": "read",
+   "W3-E6": "read",
+   "W3-E7": "-",
+   "W3-E8": "read",
+   "W3-E9": "read",
+   "W3-E10": "read",
+   "W3-E11": "-",
+   "W3-E12": "-",
+   "W3-E13": "-",
+   "W3-E14": "-"
+  },
+  "evidence_read": 5,
+  "evidence_shown": 7,
+  "citations": [
+   [
+    "S32",
+    [
+     639
+    ]
+   ],
+   [
+    "S33",
+    [
+     639
+    ]
+   ],
+   [
+    "S34",
+    [
+     639
+    ]
+   ],
+   [
+    "S35",
+    [
+     639
+    ]
+   ],
+   [
+    "S59",
+    [
+     703
+    ]
+   ],
+   [
+    "S60",
+    [
+     703
+    ]
+   ],
+   [
+    "S61",
+    [
+     703
+    ]
+   ],
+   [
+    "S62",
+    [
+     704
+    ]
+   ],
+   [
+    "S63",
+    [
+     704
+    ]
+   ],
+   [
+    "S92",
+    [
+     696
+    ]
+   ],
+   [
+    "S93",
+    [
+     697
+    ]
+   ],
+   [
+    "S94",
+    [
+     697
+    ]
+   ],
+   [
+    "S95",
+    [
+     697
+    ]
+   ],
+   [
+    "S96",
+    [
+     697
+    ]
+   ],
+   [
+    "S97",
+    [
+     697
+    ]
+   ],
+   [
+    "S21",
+    [
+     1194,
+     1195
+    ]
+   ]
+  ],
+  "peak_ollama_rss_mb": 14795,
+  "min_free_pct": 55,
+  "ollama_ps_size": [
+   "12 GB",
+   "2.0 GB"
+  ]
+ },
+ {
+  "run": "run-003-w3-qwen36",
+  "model": "qwen3.6:35b-a3b",
+  "outcome": "answered",
+  "processes": 1,
+  "seconds": 181.4,
+  "model_calls": 10,
+  "tool_calls": 13,
+  "tools": {
+   "search_passages": 7,
+   "read_section": 4,
+   "find_section": 2
+  },
+  "failed": {},
+  "scoped_searches": 7,
+  "read_chars_chosen": [
+   8000,
+   6000,
+   6000,
+   6000
+  ],
+  "notes": {},
+  "input_tokens": 162660,
+  "output_tokens": 2838,
+  "evidence": {
+   "W3-E1": "read",
+   "W3-E2": "read",
+   "W3-E3": "-",
+   "W3-E4": "-",
+   "W3-E5": "read",
+   "W3-E6": "read",
+   "W3-E7": "-",
+   "W3-E8": "read",
+   "W3-E9": "read",
+   "W3-E10": "read",
+   "W3-E11": "glimpsed",
+   "W3-E12": "-",
+   "W3-E13": "-",
+   "W3-E14": "glimpsed"
+  },
+  "evidence_read": 7,
+  "evidence_shown": 9,
+  "citations": [
+   [
+    "S1",
+    [
+     466,
+     467
+    ]
+   ],
+   [
+    "S6",
+    [
+     703
+    ]
+   ],
+   [
+    "S7",
+    [
+     696,
+     697
+    ]
+   ],
+   [
+    "S9",
+    [
+     697
+    ]
+   ],
+   [
+    "S80",
+    [
+     704
+    ]
+   ],
+   [
+    "S81",
+    [
+     704
+    ]
+   ],
+   [
+    "S93",
+    [
+     1536,
+     1537
+    ]
+   ],
+   [
+    "S99",
+    [
+     1361,
+     1362
+    ]
+   ],
+   [
+    "S100",
+    [
+     1641
+    ]
+   ]
+  ],
+  "peak_ollama_rss_mb": 24159,
+  "min_free_pct": 39,
+  "ollama_ps_size": [
+   "2.0 GB",
+   "22 GB"
+  ]
+ },
+ {
+  "run": "run-003-w3-qwen38",
+  "model": "qwen3.8:27b",
+  "outcome": "answered",
+  "processes": 1,
+  "seconds": 950.9,
+  "model_calls": 5,
+  "tool_calls": 8,
+  "tools": {
+   "search_passages": 6,
+   "read_from": 1,
+   "submit_answer": 1
+  },
+  "failed": {
+   "submit_answer": 1
+  },
+  "scoped_searches": 6,
+  "read_chars_chosen": [
+   9000
+  ],
+  "notes": {},
+  "input_tokens": 95593,
+  "output_tokens": 5051,
+  "evidence": {
+   "W3-E1": "glimpsed",
+   "W3-E2": "glimpsed",
+   "W3-E3": "glimpsed",
+   "W3-E4": "-",
+   "W3-E5": "glimpsed",
+   "W3-E6": "glimpsed",
+   "W3-E7": "-",
+   "W3-E8": "glimpsed",
+   "W3-E9": "glimpsed",
+   "W3-E10": "glimpsed",
+   "W3-E11": "-",
+   "W3-E12": "-",
+   "W3-E13": "-",
+   "W3-E14": "read"
+  },
+  "evidence_read": 1,
+  "evidence_shown": 9,
+  "citations": [
+   [
+    "S8",
+    [
+     466,
+     467
+    ]
+   ],
+   [
+    "S2",
+    [
+     483,
+     484
+    ]
+   ],
+   [
+    "S36",
+    [
+     486
+    ]
+   ],
+   [
+    "S14",
+    [
+     696,
+     697
+    ]
+   ],
+   [
+    "S13",
+    [
+     697
+    ]
+   ],
+   [
+    "S9",
+    [
+     703
+    ]
+   ],
+   [
+    "S17",
+    [
+     704
+    ]
+   ],
+   [
+    "S6",
+    [
+     1287
+    ]
+   ],
+   [
+    "S26",
+    [
+     1355,
+     1356
+    ]
+   ],
+   [
+    "S29",
+    [
+     1638,
+     1639
+    ]
+   ],
+   [
+    "S40",
+    [
+     1641
+    ]
+   ],
+   [
+    "S41",
+    [
+     1641
+    ]
+   ],
+   [
+    "S42",
+    [
+     1641
+    ]
+   ],
+   [
+    "S44",
+    [
+     1641
+    ]
+   ],
+   [
+    "S45",
+    [
+     1641
+    ]
+   ],
+   [
+    "S46",
+    [
+     1641
+    ]
+   ],
+   [
+    "S47",
+    [
+     1641
+    ]
+   ]
+  ],
+  "peak_ollama_rss_mb": 23727,
+  "min_free_pct": 44,
+  "ollama_ps_size": [
+   "18 GB",
+   "2.0 GB"
+  ]
+ },
+ {
+  "run": "run-003-w3-gemma4",
+  "model": "gemma4:31b",
+  "outcome": "answered",
+  "processes": 1,
+  "seconds": 690.0,
+  "model_calls": 8,
+  "tool_calls": 6,
+  "tools": {
+   "search_passages": 6
+  },
+  "failed": {},
+  "scoped_searches": 6,
+  "read_chars_chosen": [],
+  "notes": {},
+  "input_tokens": 74198,
+  "output_tokens": 3686,
+  "evidence": {
+   "W3-E1": "glimpsed",
+   "W3-E2": "glimpsed",
+   "W3-E3": "-",
+   "W3-E4": "-",
+   "W3-E5": "glimpsed",
+   "W3-E6": "glimpsed",
+   "W3-E7": "-",
+   "W3-E8": "glimpsed",
+   "W3-E9": "glimpsed",
+   "W3-E10": "glimpsed",
+   "W3-E11": "-",
+   "W3-E12": "-",
+   "W3-E13": "-",
+   "W3-E14": "glimpsed"
+  },
+  "evidence_read": 0,
+  "evidence_shown": 8,
+  "citations": [
+   [
+    "S9",
+    [
+     703
+    ]
+   ],
+   [
+    "S10",
+    [
+     697
+    ]
+   ],
+   [
+    "S12",
+    [
+     696,
+     697
+    ]
+   ],
+   [
+    "S15",
+    [
+     704
+    ]
+   ],
+   [
+    "S16",
+    [
+     466,
+     467
+    ]
+   ],
+   [
+    "S17",
+    [
+     1637
+    ]
+   ],
+   [
+    "S19",
+    [
+     1641
+    ]
+   ],
+   [
+    "S20",
+    [
+     1360,
+     1361
+    ]
+   ],
+   [
+    "S21",
+    [
+     486
+    ]
+   ]
+  ],
+  "peak_ollama_rss_mb": 24676,
+  "min_free_pct": 39,
+  "ollama_ps_size": [
+   "2.0 GB",
+   "2.1 GB"
+  ]
+ }
+]
