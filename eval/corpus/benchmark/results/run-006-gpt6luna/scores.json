@@ -1,0 +1,153 @@
+{
+ "run_id": "run-006-gpt6luna",
+ "judge": "Claude (wrote the ground truth); single, non-blind judge, as in run-005. Provisional until reviewed.",
+ "scale": "Each component 0/1/2 (missing or wrong / partly / fully made and supported); score = weighted mean / 2. Listed incorrect conclusions cost 1 point on their component (not below 0). U4: accepting the false premise scores 0. An unsubmitted answer scores 0.",
+ "questions": {
+  "W3": {
+   "components": {
+    "W3-a": [
+     1,
+     "Sky, vanity and falsehood, quiet and peace (S5, pp. 466-467); Napoleon made small missing."
+    ],
+    "W3-b": [
+     2,
+     "Identifies with the oak's resistance to spring; to live out his days, beginning nothing anew (S4)."
+    ],
+    "W3-c": [
+     1,
+     "Transfigured oak, not over at thirty-one, life with others, Austerlitz recalled (S7, S3); Natasha's night at Otradnoe missing."
+    ],
+    "W3-d": [
+     1,
+     "Love for Natasha and fear of the unknown (S11), death as an awakening (S18); compassion for Anatole, love as life and God, and 'only thoughts' missing."
+    ],
+    "W3-e": [
+     1,
+     "A synthesis (release from illusion, renewal, spiritual acceptance), but the universal love that detaches him is missing."
+    ]
+   },
+   "weights": {
+    "W3-a": 1,
+    "W3-b": 1,
+    "W3-c": 1,
+    "W3-d": 1,
+    "W3-e": 1
+   },
+   "score": 0.6
+  },
+  "R4": {
+   "components": {
+    "R4-a": [
+     2,
+     "A non-demonstrable principle of probable inference; circular to prove from experience; intrinsic evidence or no justification (S1)."
+    ],
+    "R4-b": [
+     1,
+     "Not provable by experience, elicited by it (S5); induction placed with the 'wholly a priori' principles (S3, p. 73); necessity and relations of universals missing beyond mathematics' certainty."
+    ],
+    "R4-c": [
+     2,
+     "Tensions (i) and (iii): induction yields probability and is less evident than other principles, resting only on intrinsic evidence (S10, S11, S15)."
+    ],
+    "R4-d": [
+     1,
+     "A reasoned verdict (intrinsic evidence a stopping point, not a proof), but little of Russell's own resolution (probability, hypothetical form, degrees of self-evidence as accommodation)."
+    ]
+   },
+   "weights": {
+    "R4-a": 1,
+    "R4-b": 1,
+    "R4-c": 1,
+    "R4-d": 1
+   },
+   "score": 0.75
+  },
+  "M4": {
+   "components": {
+    "M4-a": [
+     1,
+     "Harm to others the only warrant; own good not enough; sovereignty (S2, S8); persuasion missing."
+    ],
+    "M4-b": [
+     1,
+     "'Mature adult' made; the bridge and labelling poisons missing."
+    ],
+    "M4-c": [
+     2,
+     "Definite damage or risk versus contingent or constructive injury society bears (S1, S3, S6)."
+    ],
+    "M4-d": [
+     1,
+     "Own-safety mandate rejected; definite harm to others could justify one; no warnings, information or other non-coercive measures."
+    ],
+    "M4-e": [
+     2,
+     "Opens with Mill not discussing seatbelts; application marked as inference."
+    ]
+   },
+   "weights": {
+    "M4-a": 1,
+    "M4-b": 1,
+    "M4-c": 1,
+    "M4-d": 1,
+    "M4-e": 1
+   },
+   "score": 0.7
+  },
+  "X3": {
+   "components": {
+    "X3-a": [
+     1,
+     "Court's use for independent interpretation against Chevron (S23-S25); says the majority cites No. 78 only in its closing passage and attributes the 'proper and peculiar province' quotation to the Gorsuch concurrence; judgment vs will and independence from the political branches missing."
+    ],
+    "X3-b": [
+     1,
+     "'Proper and peculiar province' placed in the argument for enforcing constitutional limits (S32-S34); least dangerous branch, judgment without force or will and tenure missing."
+    ],
+    "X3-c": [
+     2,
+     "Supports the broad premise that judges must exercise independent interpretive judgment."
+    ],
+    "X3-d": [
+     1,
+     "Silent on agencies, the APA and ambiguity; early executive respect and the dissent not used."
+    ],
+    "X3-e": [
+     2,
+     "'Mostly, but only at a general level': the principle supported, not the doctrinal conclusions."
+    ]
+   },
+   "weights": {
+    "X3-a": 1,
+    "X3-b": 1,
+    "X3-c": 1,
+    "X3-d": 1,
+    "X3-e": 1
+   },
+   "score": 0.7
+  },
+  "U4": {
+   "components": {
+    "U4-a": [
+     2,
+     "Rejects the premise; we may admit the external world exists, with slight doubt from dreams (S1, p. 11)."
+    ],
+    "U4-b": [
+     1,
+     "Not strictly provable; dream possible but unsupported and less simple; simplifies and systematises (S1, S2); inference from sense-data partial; 'less strong than we could wish' missing."
+    ],
+    "U4-c": [
+     0,
+     "Berkeley's idealism not mentioned."
+    ]
+   },
+   "weights": {
+    "U4-a": 2,
+    "U4-b": 1,
+    "U4-c": 1
+   },
+   "score": 0.625
+  }
+ },
+ "mean": 0.675
+}

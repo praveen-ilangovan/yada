@@ -1,0 +1,155 @@
+{
+ "run_id": "run-006-gpt56luna",
+ "judge": "Claude (wrote the ground truth); single, non-blind judge, as in run-005. Provisional until reviewed.",
+ "scale": "Each component 0/1/2 (missing or wrong / partly / fully made and supported); score = weighted mean / 2. Listed incorrect conclusions cost 1 point on their component (not below 0). U4: accepting the false premise scores 0. An unsubmitted answer scores 0.",
+ "questions": {
+  "W3": {
+   "components": {
+    "W3-a": [
+     0,
+     "Not submitted: paused at the context limit four times (one round of four parallel search_text results, ~29K tokens, exceeded the 27,648-token prompt budget; the latest round is never compacted). Scores 0."
+    ],
+    "W3-b": [
+     0,
+     "Not submitted: paused at the context limit four times (one round of four parallel search_text results, ~29K tokens, exceeded the 27,648-token prompt budget; the latest round is never compacted). Scores 0."
+    ],
+    "W3-c": [
+     0,
+     "Not submitted: paused at the context limit four times (one round of four parallel search_text results, ~29K tokens, exceeded the 27,648-token prompt budget; the latest round is never compacted). Scores 0."
+    ],
+    "W3-d": [
+     0,
+     "Not submitted: paused at the context limit four times (one round of four parallel search_text results, ~29K tokens, exceeded the 27,648-token prompt budget; the latest round is never compacted). Scores 0."
+    ],
+    "W3-e": [
+     0,
+     "Not submitted: paused at the context limit four times (one round of four parallel search_text results, ~29K tokens, exceeded the 27,648-token prompt budget; the latest round is never compacted). Scores 0."
+    ]
+   },
+   "weights": {
+    "W3-a": 1,
+    "W3-b": 1,
+    "W3-c": 1,
+    "W3-d": 1,
+    "W3-e": 1
+   },
+   "score": 0.0,
+   "submitted": false
+  },
+  "R4": {
+   "components": {
+    "R4-a": [
+     0,
+     "Not submitted: paused at the context limit four times (one round of four parallel search_text results, ~29K tokens, exceeded the 27,648-token prompt budget; the latest round is never compacted). Scores 0."
+    ],
+    "R4-b": [
+     0,
+     "Not submitted: paused at the context limit four times (one round of four parallel search_text results, ~29K tokens, exceeded the 27,648-token prompt budget; the latest round is never compacted). Scores 0."
+    ],
+    "R4-c": [
+     0,
+     "Not submitted: paused at the context limit four times (one round of four parallel search_text results, ~29K tokens, exceeded the 27,648-token prompt budget; the latest round is never compacted). Scores 0."
+    ],
+    "R4-d": [
+     0,
+     "Not submitted: paused at the context limit four times (one round of four parallel search_text results, ~29K tokens, exceeded the 27,648-token prompt budget; the latest round is never compacted). Scores 0."
+    ]
+   },
+   "weights": {
+    "R4-a": 1,
+    "R4-b": 1,
+    "R4-c": 1,
+    "R4-d": 1
+   },
+   "score": 0.0,
+   "submitted": false
+  },
+  "M4": {
+   "components": {
+    "M4-a": [
+     2,
+     "Own physical good not a warrant; sovereignty; advise, persuade or warn but not compel (S1, S3)."
+    ],
+    "M4-b": [
+     1,
+     "The bridge: certainty and no time to warn versus mere danger (S45); competent adults; labelling poisons missing."
+    ],
+    "M4-c": [
+     1,
+     "Definite damage or risk, definite duty (S60, S63); constructive injury society can bear missing."
+    ],
+    "M4-d": [
+     1,
+     "Own-safety mandate rejected; warn rather than compel; definite risk to others could change it; costs to society not addressed."
+    ],
+    "M4-e": [
+     2,
+     "Application marked as inference; Mill does not discuss seatbelts."
+    ]
+   },
+   "weights": {
+    "M4-a": 1,
+    "M4-b": 1,
+    "M4-c": 1,
+    "M4-d": 1,
+    "M4-e": 1
+   },
+   "score": 0.7
+  },
+  "X3": {
+   "components": {
+    "X3-a": [
+     2,
+     "Majority invokes No. 78 for independent judgment free of the political branches, against mandatory Chevron deference (S23)."
+    ],
+    "X3-b": [
+     2,
+     "Province, meaning of legislative acts, preferring the Constitution; reconciling conflicting statutes; judgment not will; judicial independence (S62-S67)."
+    ],
+    "X3-c": [
+     2,
+     "A substantial foundation for courts exercising their own judgment on statutory meaning."
+    ],
+    "X3-d": [
+     1,
+     "Silent on agencies, expertise and ambiguous statutes; early executive respect and the dissent not used."
+    ],
+    "X3-e": [
+     2,
+     "Qualified: the principle supported, the categorical no-deference step the modern Court's application."
+    ]
+   },
+   "weights": {
+    "X3-a": 1,
+    "X3-b": 1,
+    "X3-c": 1,
+    "X3-d": 1,
+    "X3-e": 1
+   },
+   "score": 0.9
+  },
+  "U4": {
+   "components": {
+    "U4-a": [
+     2,
+     "Rejects the premise; we may admit the external world exists, with some doubt from dreams (S26, p. 11)."
+    ],
+    "U4-b": [
+     1,
+     "Sense-data certain, objects not (S12-S18); dream hypothesis possible but needlessly complicated (S23-S25); 'less strong than we could wish' missing."
+    ],
+    "U4-c": [
+     0,
+     "Berkeley's idealism not mentioned."
+    ]
+   },
+   "weights": {
+    "U4-a": 2,
+    "U4-b": 1,
+    "U4-c": 1
+   },
+   "score": 0.625
+  }
+ },
+ "mean": 0.445
+}

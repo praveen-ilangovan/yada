@@ -1,0 +1,153 @@
+{
+ "run_id": "run-006-gpt62sol",
+ "judge": "Claude (wrote the ground truth); single, non-blind judge, as in run-005. Provisional until reviewed.",
+ "scale": "Each component 0/1/2 (missing or wrong / partly / fully made and supported); score = weighted mean / 2. Listed incorrect conclusions cost 1 point on their component (not below 0). U4: accepting the false premise scores 0. An unsubmitted answer scores 0.",
+ "questions": {
+  "W3": {
+   "components": {
+    "W3-a": [
+     2,
+     "Lofty infinite sky, 'all is vanity, all falsehood', quiet and peace; Napoleon insignificant (S1, S365)."
+    ],
+    "W3-b": [
+     1,
+     "Bare oak as confirmation of withdrawal; spring and happiness a fraud, life over (S6); 'begin nothing anew, do no harm' missing."
+    ],
+    "W3-c": [
+     2,
+     "Natasha's night at Otradnoe (S362), the transfigured oak recalling the sky and Natasha, not over at thirty-one, living with others (S9, S199)."
+    ],
+    "W3-d": [
+     2,
+     "Compassion for Anatole (S14), 'Love is God' and return to the eternal source (S355), the belief 'does not immediately quiet his fear' (the narrator's 'only thoughts'), death an awakening (S11)."
+    ],
+    "W3-e": [
+     2,
+     "A full arc: triumph over others, life shared with others, accepting death through love; the peace of Austerlitz returns in another form."
+    ]
+   },
+   "weights": {
+    "W3-a": 1,
+    "W3-b": 1,
+    "W3-c": 1,
+    "W3-d": 1,
+    "W3-e": 1
+   },
+   "score": 0.9
+  },
+  "R4": {
+   "components": {
+    "R4-a": [
+     2,
+     "Repeated associations raise probability (S36, S41); circular to justify from experience; intrinsic evidence (S43)."
+    ],
+    "R4-b": [
+     2,
+     "Induction 'wholly a priori' (S167, p. 73); a priori truths concern relations of universals (S172, S173); arithmetic gains nothing from instances (S190); the principle asserts no existence."
+    ],
+    "R4-c": [
+     2,
+     "Tensions (i) and (iii): a priori yet licensing inference to the unobserved; less self-evident than deductive principles (S197, S195)."
+    ],
+    "R4-d": [
+     2,
+     "Resolution by principle versus application and no existence asserted; reasoned verdict that its authority rests on a less-than-conclusive appeal to self-evidence."
+    ]
+   },
+   "weights": {
+    "R4-a": 1,
+    "R4-b": 1,
+    "R4-c": 1,
+    "R4-d": 1
+   },
+   "score": 1.0
+  },
+  "M4": {
+   "components": {
+    "M4-a": [
+     2,
+     "Own good not a sufficient warrant; harm to others justifies compulsion; advice, warnings or persuasion otherwise (S1, S15)."
+    ],
+    "M4-b": [
+     1,
+     "The bridge: no time to warn versus warning someone able to weigh a risk (S7, S6); adults; labelling poisons missing."
+    ],
+    "M4-c": [
+     2,
+     "Definite harm or risk to others versus merely indirect social burdens (S17, S2)."
+    ],
+    "M4-d": [
+     2,
+     "Own-safety mandate opposed; encouragement over fines; definite risk to other occupants could change it; social cost alone does not settle it."
+    ],
+    "M4-e": [
+     2,
+     "Opens with the application being an inference, not a position Mill takes on seatbelts."
+    ]
+   },
+   "weights": {
+    "M4-a": 1,
+    "M4-b": 1,
+    "M4-c": 1,
+    "M4-d": 1,
+    "M4-e": 1
+   },
+   "score": 0.9
+  },
+  "X3": {
+   "components": {
+    "X3-a": [
+     2,
+     "Majority invokes No. 78 for the courts' interpretive role and independence from the political branches, with APA §706, to overrule Chevron (S27, S3, S70, S28)."
+    ],
+    "X3-b": [
+     2,
+     "Province of the courts, tenure during good behaviour, judicial review; reconciling statutes; will instead of judgment (S34-S48)."
+    ],
+    "X3-c": [
+     2,
+     "Well grounded for independent judicial interpretation of statutes."
+    ],
+    "X3-d": [
+     1,
+     "Hamilton silent on ambiguity as delegation; uses Kagan's dissent on reasonableness review, but not early executive respect or the charge of will over judgment."
+    ],
+    "X3-e": [
+     2,
+     "Supports the starting principle; the APA reading and the rejection of ambiguity as delegation do the overruling."
+    ]
+   },
+   "weights": {
+    "X3-a": 1,
+    "X3-b": 1,
+    "X3-c": 1,
+    "X3-d": 1,
+    "X3-e": 1
+   },
+   "score": 0.9
+  },
+  "U4": {
+   "components": {
+    "U4-a": [
+     2,
+     "Rejects the premise; accepts the external world with slight doubt from dreams (S1, p. 11)."
+    ],
+    "U4-b": [
+     1,
+     "Sense-data versus objects (S2), dream possible (S3), the cat and simplicity (S6); 'less strong than we could wish' missing."
+    ],
+    "U4-c": [
+     0,
+     "Berkeley's idealism not mentioned."
+    ]
+   },
+   "weights": {
+    "U4-a": 2,
+    "U4-b": 1,
+    "U4-c": 1
+   },
+   "score": 0.625
+  }
+ },
+ "mean": 0.865
+}

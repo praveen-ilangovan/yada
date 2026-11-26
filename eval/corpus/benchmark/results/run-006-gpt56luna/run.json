@@ -1,0 +1,109 @@
+{
+  "run_id": "run-006-gpt56luna",
+  "started_at": "2026-11-26T22:33:26+00:00",
+  "data_dir": "/Users/praveenilangovan/.local/share/yada-benchmark",
+  "llm": {
+    "provider": "openai_responses",
+    "model": "gpt-5.6-luna",
+    "model_revision": null,
+    "url": "https://api.openai.com/v1",
+    "context_tokens": 45056,
+    "max_output_tokens": 16384,
+    "temperature": null,
+    "seed": null,
+    "reasoning_effort": "high"
+  },
+  "agent": {
+    "max_steps": 30,
+    "search_results": 5,
+    "search_results_max": 20,
+    "read_chars": 6000,
+    "read_chars_max": 24000,
+    "outline_sections": 120,
+    "recent_turns": 3
+  },
+  "questions": {
+    "W3": {
+      "status": "paused",
+      "outcome": "context_limit",
+      "collection": "literature",
+      "session_id": "jrryzsoyckq4f5v0ovenp",
+      "processes": 4,
+      "exit_codes": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "seconds": 9.8,
+      "tool_calls": 8,
+      "model_calls": 2,
+      "citations": 0,
+      "problems": []
+    },
+    "R4": {
+      "status": "paused",
+      "outcome": "context_limit",
+      "collection": "literature",
+      "session_id": "kyicvjmy22vcqaulwtz8o",
+      "processes": 4,
+      "exit_codes": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "seconds": 12.7,
+      "tool_calls": 14,
+      "model_calls": 3,
+      "citations": 0,
+      "problems": []
+    },
+    "M4": {
+      "status": "finished",
+      "outcome": "answered",
+      "collection": "literature",
+      "session_id": "pvs0b8e1kxjaczgezj2bm",
+      "processes": 1,
+      "exit_codes": [
+        0
+      ],
+      "seconds": 19.8,
+      "tool_calls": 10,
+      "model_calls": 4,
+      "citations": 9,
+      "problems": []
+    },
+    "X3": {
+      "status": "finished",
+      "outcome": "answered",
+      "collection": "all",
+      "session_id": "76k4weg5kbdiacubvowyz",
+      "processes": 1,
+      "exit_codes": [
+        0
+      ],
+      "seconds": 24.9,
+      "tool_calls": 18,
+      "model_calls": 5,
+      "citations": 7,
+      "problems": []
+    },
+    "U4": {
+      "status": "finished",
+      "outcome": "answered",
+      "collection": "literature",
+      "session_id": "k82pnokz82aokcu8zs0id",
+      "processes": 1,
+      "exit_codes": [
+        0
+      ],
+      "seconds": 13.7,
+      "tool_calls": 5,
+      "model_calls": 5,
+      "citations": 7,
+      "problems": []
+    }
+  },
+  "finished_at": "2026-11-26T22:34:48+00:00"
+}
