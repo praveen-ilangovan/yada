@@ -31,7 +31,7 @@ from yada.providers.llm.openai_compatible import (
     OpenAiCompatibleLlm,
     http_transport,
 )
-from yada.settings import LlmOutputLimitParameter, LlmProvider, Settings
+from yada.settings import LlmOutputLimitParameter, LlmProvider, LlmReasoningEffort, Settings
 
 URL = "https://openrouter.ai/api/v1"
 MODEL = "openai/gpt-oss-120b"
@@ -309,8 +309,32 @@ def test_the_models_own_sampling_defaults_are_kept_and_a_response_schema_is_a_js
     llm(fake).chat([Message.user("Answer as JSON.")], response_schema=schema)
 
     request = fake.chats()[0]
-    assert "temperature" not in request and "seed" not in request and "tools" not in request
+    assert not {"temperature", "seed", "reasoning_effort", "tools"} & request.keys()
     assert request["response_format"] == {"type": "json_schema", "json_schema": {"name": "response", "schema": schema}}
+
+
+def test_configured_sampling_and_reasoning_effort_are_sent_and_recorded_with_the_model() -> None:
+    fake = FakeService()
+    fake.replies = [completion("ok")]
+    model = llm(fake, temperature=0.0, seed=7, reasoning_effort=LlmReasoningEffort.NONE)
+
+    response = model.chat([Message.user("hi")])
+
+    request = fake.chats()[0]
+    assert (request["temperature"], request["seed"], request["reasoning_effort"]) == (0.0, 7, "none")
+    configured = {"temperature": "0.0", "seed": "7", "reasoning_effort": "none"}
+    assert configured.items() <= response.model.properties.items()
+    assert configured.items() <= model.model().properties.items()
+    assert not configured.keys() & llm(FakeService()).model().properties.keys()  # unset: the model's defaults
+
+
+def test_the_reasoning_effort_is_configured_from_settings(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("YADA_LLM_REASONING_EFFORT", "xhigh")
+    assert Settings(_env_file=None).llm_reasoning_effort is LlmReasoningEffort.XHIGH
+
+    monkeypatch.setenv("YADA_LLM_REASONING_EFFORT", "extreme")
+    with pytest.raises(ValueError, match="llm_reasoning_effort"):
+        Settings(_env_file=None)
 
 
 def test_a_malformed_conversation_or_output_limit_is_refused_before_any_request() -> None:

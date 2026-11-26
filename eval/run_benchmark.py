@@ -15,7 +15,9 @@ For each question, writes to ``eval/corpus/benchmark/results/<run id>/<question 
   documents, blocks and pages), tool calls (with their arguments and results), model calls and token usage, and
   the full event log.
 
-Then ``run.json`` summarises the run. Scoring is separate (``scores.json``, against ``ground_truth/``).
+Then ``run.json`` summarises the run, with the LLM settings it ran under (``llm``: ``null`` for a sampling or
+reasoning option not configured, where the model's own default applies). Scoring is separate
+(``scores.json``, against ``ground_truth/``).
 
     uv run python eval/run_benchmark.py --run-id ID [--questions W3 R4 ...] [--data-dir DIR] [--resumes N]
 """
@@ -55,7 +57,13 @@ def main() -> int:
         env.pop(setting, None)
     os.environ.update({k: env[k] for k in ("YADA_DATA_DIR", "YADA_STORAGE_PROVIDER")})
 
-    run: dict[str, Any] = {"run_id": options.run_id, "started_at": now(), "data_dir": str(data_dir), "questions": {}}
+    run: dict[str, Any] = {
+        "run_id": options.run_id,
+        "started_at": now(),
+        "data_dir": str(data_dir),
+        "llm": llm_settings(),
+        "questions": {},
+    }
     for question in questions:
         print(f"\n{question['id']}: {question['question']}", flush=True)
         folder = out / question["id"]
@@ -137,6 +145,27 @@ def yada(env: dict[str, str], *args: str) -> dict[str, Any]:
 def session_id(stderr: str) -> str | None:
     first = stderr.splitlines()[0] if stderr else ""
     return first.split()[1] if first.startswith("Session ") else None
+
+
+def llm_settings() -> dict[str, Any]:
+    """The LLM settings the questions are asked under (as ``yada ask`` reads them: the environment and ``.env``);
+    never the API key."""
+    from yada.settings import LlmProvider, Settings
+
+    settings = Settings()
+    return {
+        "provider": settings.llm_provider.value,
+        "model": settings.llm_model,
+        "model_revision": settings.llm_model_revision,
+        "url": str(settings.llm_url) if settings.llm_url is not None else None,
+        "context_tokens": settings.llm_context_tokens,
+        "max_output_tokens": settings.llm_max_output_tokens,
+        "temperature": settings.llm_temperature,
+        "seed": settings.llm_seed,
+        "reasoning_effort": settings.llm_reasoning_effort.value  # only the openai_compatible provider sends it
+        if settings.llm_reasoning_effort and settings.llm_provider is LlmProvider.OPENAI_COMPATIBLE
+        else None,
+    }
 
 
 def paused(process: dict[str, Any]) -> bool:

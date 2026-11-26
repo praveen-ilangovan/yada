@@ -74,6 +74,19 @@ class LlmOutputLimitParameter(StrEnum):
     """What OpenAI's API takes (its reasoning models refuse ``max_tokens``)."""
 
 
+class LlmReasoningEffort(StrEnum):
+    """How much a reasoning model reasons, as OpenAI's Chat Completions API takes it (``reasoning_effort``). Which
+    levels a model accepts varies: some refuse ``none``, older ones lack ``xhigh`` and ``max``."""
+
+    NONE = "none"
+    MINIMAL = "minimal"
+    LOW = "low"
+    MEDIUM = "medium"
+    HIGH = "high"
+    XHIGH = "xhigh"
+    MAX = "max"
+
+
 class VectorSearchProvider(StrEnum):
     """What searches stored vectors."""
 
@@ -223,6 +236,10 @@ class Settings(BaseSettings):
 
     llm_max_retries: int = Field(default=2, ge=0)
     """For ``openai_compatible``: how many times a rate-limited or transiently failed request is retried."""
+
+    llm_reasoning_effort: LlmReasoningEffort | None = None
+    """For ``openai_compatible``: how much a reasoning model reasons (``reasoning_effort``); the model's own default
+    when omitted. Sent only when set, and recorded with every response's model."""
 
     llm_context_tokens: PositiveInt = 32_768
     """The context window the model is run with, in its tokens: the prompt and the response together.

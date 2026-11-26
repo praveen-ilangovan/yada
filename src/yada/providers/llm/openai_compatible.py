@@ -22,7 +22,8 @@ is a user message: a tool message must answer a call the model made, which the s
 is what the Ollama provider sends after anything but tool results. Reasoning the service returns (``reasoning``
 or ``reasoning_content``) is kept with the message; it is sent back only in the field ``llm_reasoning_field``
 names, since strict services refuse a message field they do not know. A ``response_schema`` is a ``json_schema``
-``response_format``.
+``response_format``. Temperature, seed and reasoning effort (``reasoning_effort``) are sent only when configured,
+else the model's own defaults apply; the configured ones are recorded in every response's model properties.
 
 Rate limits and transient failures (429, 500, 502, 503, 504, a timeout or a dropped connection) are retried up to
 ``llm_max_retries`` times, waiting as the service asks (``Retry-After``) or 1, 2, 4... seconds.
@@ -52,7 +53,7 @@ from yada.llm import (
     Usage,
     tool_names,
 )
-from yada.settings import LlmOutputLimitParameter, Settings
+from yada.settings import LlmOutputLimitParameter, LlmReasoningEffort, Settings
 
 PROVIDER = "openai_compatible"
 DEFAULT_URL = "https://api.openai.com/v1"
@@ -171,6 +172,7 @@ class OpenAiCompatibleLlm:
         timeout: float = 600.0,
         output_limit_parameter: LlmOutputLimitParameter | None = None,
         reasoning_field: str | None = None,
+        reasoning_effort: LlmReasoningEffort | None = None,
         max_retries: int = 2,
         transport: Transport | None = None,
         sleep: Callable[[float], None] = time.sleep,
@@ -190,6 +192,7 @@ class OpenAiCompatibleLlm:
         self._seed = seed
         self._limit_parameter = output_limit_parameter or _default_limit_parameter(self._url)
         self._reasoning_field = reasoning_field
+        self._reasoning_effort = reasoning_effort
         self._max_retries = max_retries
         self._send: Transport = transport or http_transport(self._url, api_key, timeout)
         self._sleep = sleep
@@ -210,6 +213,7 @@ class OpenAiCompatibleLlm:
             timeout=settings.llm_timeout_seconds,
             output_limit_parameter=settings.llm_output_limit_parameter,
             reasoning_field=settings.llm_reasoning_field,
+            reasoning_effort=settings.llm_reasoning_effort,
             max_retries=settings.llm_max_retries,
         )
 
@@ -247,6 +251,8 @@ class OpenAiCompatibleLlm:
             request["temperature"] = self._temperature
         if self._seed is not None:
             request["seed"] = self._seed
+        if self._reasoning_effort is not None:
+            request["reasoning_effort"] = self._reasoning_effort.value
         if tools:
             request["tools"] = [_tool(spec) for spec in tools]
         if response_schema is not None:
@@ -285,6 +291,13 @@ class OpenAiCompatibleLlm:
     ) -> LlmModel:
         capabilities = {"completion", "tools"}
         properties = {"url": self._url}
+        for name, value in (
+            ("temperature", self._temperature),
+            ("seed", self._seed),
+            ("reasoning_effort", self._reasoning_effort),
+        ):
+            if value is not None:  # what was configured; the model's own defaults are not known
+                properties[name] = str(value)
         if listed is not None:
             supported = listed.get("supported_parameters")
             if isinstance(supported, list):  # OpenRouter says what each model takes
