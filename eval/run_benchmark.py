@@ -15,9 +15,9 @@ For each question, writes to ``eval/corpus/benchmark/results/<run id>/<question 
   documents, blocks and pages), tool calls (with their arguments and results), model calls and token usage, and
   the full event log.
 
-Then ``run.json`` summarises the run, with the LLM settings it ran under (``llm``: ``null`` for a sampling or
-reasoning option not configured, where the model's own default applies). Scoring is separate
-(``scores.json``, against ``ground_truth/``).
+Then ``run.json`` summarises the run, with the LLM settings (``llm``: ``null`` for a sampling or reasoning option
+not configured, where the model's own default applies) and the investigation budget (``agent``) it ran under.
+Scoring is separate (``scores.json``, against ``ground_truth/``).
 
     uv run python eval/run_benchmark.py --run-id ID [--questions W3 R4 ...] [--data-dir DIR] [--resumes N]
 """
@@ -62,6 +62,7 @@ def main() -> int:
         "started_at": now(),
         "data_dir": str(data_dir),
         "llm": llm_settings(),
+        "agent": agent_settings(),
         "questions": {},
     }
     for question in questions:
@@ -166,6 +167,22 @@ def llm_settings() -> dict[str, Any]:
         if settings.llm_reasoning_effort
         and settings.llm_provider in (LlmProvider.OPENAI_COMPATIBLE, LlmProvider.OPENAI_RESPONSES)
         else None,
+    }
+
+
+def agent_settings() -> dict[str, Any]:
+    """The investigation budget and tool limits the questions are asked under."""
+    from yada.settings import Settings
+
+    settings = Settings()
+    return {
+        "max_steps": settings.agent_max_steps,
+        "search_results": settings.agent_search_results,
+        "search_results_max": settings.agent_search_results_max,
+        "read_chars": settings.agent_read_chars,
+        "read_chars_max": settings.agent_read_chars_max,
+        "outline_sections": settings.agent_outline_sections,
+        "recent_turns": settings.agent_recent_turns,
     }
 
 
