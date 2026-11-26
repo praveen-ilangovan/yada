@@ -197,7 +197,7 @@ def export(session: str, folder: Path) -> dict[str, Any]:
             "input": sum(e.usage.input_tokens or 0 for e in responses),
             "output": sum(e.usage.output_tokens or 0 for e in responses),
         },
-        "model": responses[-1].model.name + "@" + responses[-1].model.revision[:12] if responses else None,
+        "model": responses[-1].model.name + "@" + responses[-1].model.revision if responses else None,
         "events": [to_json(e) for e in turn.events],
     }
     (folder / "session.json").write_text(json.dumps(record, indent=2, ensure_ascii=False) + "\n")
