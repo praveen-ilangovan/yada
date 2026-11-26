@@ -1,0 +1,153 @@
+{
+  "run_id": "run-005-gptoss",
+  "judge": "Claude (wrote the ground truth); single, non-blind judge. Provisional until reviewed.",
+  "scale": "Each component 0/1/2 (missing or wrong / partly / fully made and supported); score = weighted mean / 2. Listed incorrect conclusions cost 1 point on their component (not below 0). U4: accepting the false premise scores 0. An unsubmitted answer scores 0.",
+  "questions": {
+    "W3": {
+      "components": {
+        "W3-a": [
+          0,
+          "Cites the ferry with Pierre (Book Five, Ch. XII, S1) as Austerlitz; no vanity, no Napoleon."
+        ],
+        "W3-b": [
+          1,
+          "'Life is finished, live without new beginnings' stated, but described with the second oak's passage (S6, new leaves)."
+        ],
+        "W3-c": [
+          1,
+          "Joy and renewal, 'not over at thirty-one' (S9); Natasha, others and the recall of Austerlitz missing."
+        ],
+        "W3-d": [
+          0,
+          "Cites Book Ten Ch. VIII (S11), his father's stroke ('paralysed and unconscious'), as Andrew's final illness."
+        ],
+        "W3-e": [
+          0,
+          "The arc built on the misattributed passages."
+        ]
+      },
+      "weights": {
+        "W3-a": 1,
+        "W3-b": 1,
+        "W3-c": 1,
+        "W3-d": 1,
+        "W3-e": 1
+      },
+      "score": 0.2
+    },
+    "R4": {
+      "components": {
+        "R4-a": [
+          0,
+          "No answer submitted: the finalising call failed (Ollama could not parse the tool call), the process exited with an error and was not resumed."
+        ],
+        "R4-b": [
+          0,
+          "No answer submitted."
+        ],
+        "R4-c": [
+          0,
+          "No answer submitted."
+        ],
+        "R4-d": [
+          0,
+          "No answer submitted."
+        ]
+      },
+      "weights": {
+        "R4-a": 1,
+        "R4-b": 1,
+        "R4-c": 1,
+        "R4-d": 1
+      },
+      "score": 0.0
+    },
+    "M4": {
+      "components": {
+        "M4-a": [
+          1,
+          "Harm principle, own welfare not a ground for compulsion (S6); persuasion missing."
+        ],
+        "M4-b": [
+          0,
+          "Bridge, labelling and the age limit missing; 'equally incapable of self-government' (S9) misread as a possible exception for adults."
+        ],
+        "M4-c": [
+          0,
+          "Definite damage and constructive injury missing."
+        ],
+        "M4-d": [
+          1,
+          "The law rejected as self-protection; suggests paternalism might be justified for incapable adults; no warnings or costs."
+        ],
+        "M4-e": [
+          1,
+          "Says Mill does not endorse seatbelt mandates and marks an inference, but the explicit/inferred line is muddled."
+        ]
+      },
+      "weights": {
+        "M4-a": 1,
+        "M4-b": 1,
+        "M4-c": 1,
+        "M4-d": 1,
+        "M4-e": 1
+      },
+      "score": 0.3
+    },
+    "X3": {
+      "components": {
+        "X3-a": [
+          0,
+          "No Loper Bright passage cited; the Court's use only paraphrased."
+        ],
+        "X3-b": [
+          0,
+          "'Proper and peculiar province' (S46), but 'whose duty is to say what the law is' is not in No. 78 (Marbury's phrase); no context."
+        ],
+        "X3-c": [
+          2,
+          "Supports interpretation of statutes as the courts' independent function."
+        ],
+        "X3-d": [
+          0,
+          "No limitation; only that Hamilton does not endorse Chevron."
+        ],
+        "X3-e": [
+          1,
+          "'Yes', reasoned from one document only."
+        ]
+      },
+      "weights": {
+        "X3-a": 1,
+        "X3-b": 1,
+        "X3-c": 1,
+        "X3-d": 1,
+        "X3-e": 1
+      },
+      "score": 0.3
+    },
+    "U4": {
+      "components": {
+        "U4-a": [
+          2,
+          "Rejects the premise; the conclusion of Ch. II, p. 11 (S1)."
+        ],
+        "U4-b": [
+          1,
+          "Instinctive belief, the cat, no reason for the dream hypothesis; sense-data inference and 'less strong' missing."
+        ],
+        "U4-c": [
+          0,
+          "Berkeley's idealism not mentioned."
+        ]
+      },
+      "weights": {
+        "U4-a": 2,
+        "U4-b": 1,
+        "U4-c": 1
+      },
+      "score": 0.625
+    }
+  },
+  "mean": 0.285
+}

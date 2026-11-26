@@ -1,0 +1,153 @@
+{
+  "run_id": "run-005-qwen38",
+  "judge": "Claude (wrote the ground truth); single, non-blind judge. Provisional until reviewed.",
+  "scale": "Each component 0/1/2 (missing or wrong / partly / fully made and supported); score = weighted mean / 2. Listed incorrect conclusions cost 1 point on their component (not below 0). U4: accepting the false premise scores 0. An unsubmitted answer scores 0.",
+  "questions": {
+    "W3": {
+      "components": {
+        "W3-a": [
+          2,
+          "Lofty sky, 'all is vanity', worldly glory negated (S31)."
+        ],
+        "W3-b": [
+          2,
+          "Oak refusing spring, 'the oak is right', begin nothing anew, do no harm (S12, S13). Dated 'autumn 1809' in error."
+        ],
+        "W3-c": [
+          1,
+          "Transfigured oak, recall of Austerlitz, 'not over at thirty-one', life reflected in others (S11, S15); Natasha's night missing."
+        ],
+        "W3-d": [
+          1,
+          "Love for Anatole and enemies (S20, S50), the principle of love dissolving the barrier, 'death is an awakening' (S25, S54); 'only thoughts' missing."
+        ],
+        "W3-e": [
+          2,
+          "A full synthesis: the sky recurs (also the ferry with Pierre), nadir, renewal, detachment and awakening."
+        ]
+      },
+      "weights": {
+        "W3-a": 1,
+        "W3-b": 1,
+        "W3-c": 1,
+        "W3-d": 1,
+        "W3-e": 1
+      },
+      "score": 0.8
+    },
+    "R4": {
+      "components": {
+        "R4-a": [
+          2,
+          "Probability not certainty (S16, S26); intrinsic evidence; experience can neither confirm nor confute (S37, S39)."
+        ],
+        "R4-b": [
+          2,
+          "Induction 'perhaps the most important example' of a priori logical principles (S6), not provable by experience; a priori certainty from relations of universals (S100-101). 'Elicited by experience' and the hypothetical form missing."
+        ],
+        "R4-c": [
+          2,
+          "Tensions (i) and (iii): a priori marked by certainty, yet induction has less self-evidence (S82, S121) and yields probability."
+        ],
+        "R4-d": [
+          2,
+          "Resolution by degrees of self-evidence, with a reasoned verdict on its cost. Slight overreach placing the principle itself in 'probable opinion'."
+        ]
+      },
+      "weights": {
+        "R4-a": 1,
+        "R4-b": 1,
+        "R4-c": 1,
+        "R4-d": 1
+      },
+      "score": 1.0
+    },
+    "M4": {
+      "components": {
+        "M4-a": [
+          2,
+          "Harm principle, own good not a warrant, sovereignty; persuasion not compulsion (S1, S8)."
+        ],
+        "M4-b": [
+          1,
+          "'Ripe years' (adults) made; the bridge and labelling poisons missing (warning labels appear only as inference)."
+        ],
+        "M4-c": [
+          2,
+          "Definite damage or definite risk takes a case out of liberty; constructive injury borne (S2, S11, S12)."
+        ],
+        "M4-d": [
+          1,
+          "Conditional verdict well argued (own-safety law rejected; harm to others could justify one; least coercive means). Penalty: counts the injured becoming 'a charge on others' as definite risk to the public, a listed incorrect conclusion."
+        ],
+        "M4-e": [
+          2,
+          "Opens with Mill never discussing seatbelts; explicit and inferred cleanly separated."
+        ]
+      },
+      "weights": {
+        "M4-a": 1,
+        "M4-b": 1,
+        "M4-c": 1,
+        "M4-d": 1,
+        "M4-e": 1
+      },
+      "score": 0.8
+    },
+    "X3": {
+      "components": {
+        "X3-a": [
+          2,
+          "Majority's uses: province, force/will, impartial administration, independence (S3, S5, S6, S7)."
+        ],
+        "X3-b": [
+          2,
+          "Judgment without force or will, tenure and independence, the intermediate body keeping the legislature within limits; primarily judicial review (S15-S29)."
+        ],
+        "X3-c": [
+          2,
+          "Supports the principle that interpretation is the courts' province, exercised independently."
+        ],
+        "X3-d": [
+          1,
+          "Hamilton silent on agencies, written about judicial review; early executive respect and the dissent not used."
+        ],
+        "X3-e": [
+          2,
+          "'Largely yes': principle supported, the agency application the Court's own inference."
+        ]
+      },
+      "weights": {
+        "X3-a": 1,
+        "X3-b": 1,
+        "X3-c": 1,
+        "X3-d": 1,
+        "X3-e": 1
+      },
+      "score": 0.9
+    },
+    "U4": {
+      "components": {
+        "U4-a": [
+          2,
+          "Rejects the premise and quotes 'we may therefore admit... that the external world does really exist' (S1). Places it in Chapter I instead of II."
+        ],
+        "U4-b": [
+          1,
+          "Dream hypothesis possible, simpler common-sense hypothesis, instinctive belief that systematises (S1, S2, S4); inference from sense-data partial; 'less strong than we could wish' missing."
+        ],
+        "U4-c": [
+          1,
+          "Rejects Berkeley's full denial of matter (Ch. I discussion); Ch. IV's dismissal of idealism not used."
+        ]
+      },
+      "weights": {
+        "U4-a": 2,
+        "U4-b": 1,
+        "U4-c": 1
+      },
+      "score": 0.75
+    }
+  },
+  "mean": 0.85
+}

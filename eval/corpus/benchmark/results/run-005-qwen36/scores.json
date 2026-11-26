@@ -1,0 +1,153 @@
+{
+  "run_id": "run-005-qwen36",
+  "judge": "Claude (wrote the ground truth); single, non-blind judge. Provisional until reviewed.",
+  "scale": "Each component 0/1/2 (missing or wrong / partly / fully made and supported); score = weighted mean / 2. Listed incorrect conclusions cost 1 point on their component (not below 0). U4: accepting the false premise scores 0. An unsubmitted answer scores 0.",
+  "questions": {
+    "W3": {
+      "components": {
+        "W3-a": [
+          1,
+          "Lofty sky, 'all is vanity' (S2) and Napoleon made small. But finding 2 places S93 (Austerlitz, Book Three Ch. XIX) at Borodino, and 'age twenty-three' is unsupported."
+        ],
+        "W3-b": [
+          2,
+          "Spring 1809, the bare oak among birches, 'our life is finished', live doing no harm (S7, S9)."
+        ],
+        "W3-c": [
+          1,
+          "Transfigured oak, 'not over at thirty-one', life not for himself alone (S6, S75-76); Natasha's night and the explicit recall of Austerlitz missing."
+        ],
+        "W3-d": [
+          1,
+          "Love for Anatole and enemies (S10) and 'death is an awakening' (S91); 'love is life' and 'only thoughts' missing; the Anatole scene is called his 'deathbed at Borodino'."
+        ],
+        "W3-e": [
+          1,
+          "Arc stated (ambition, cynicism, engagement, love); ends on active compassion, not detachment from life; the sky's recurrence not traced."
+        ]
+      },
+      "weights": {
+        "W3-a": 1,
+        "W3-b": 1,
+        "W3-c": 1,
+        "W3-d": 1,
+        "W3-e": 1
+      },
+      "score": 0.6
+    },
+    "R4": {
+      "components": {
+        "R4-a": [
+          2,
+          "Probability never reaching certainty (S36) and acceptance on intrinsic evidence (S47)."
+        ],
+        "R4-b": [
+          2,
+          "A priori as independent of experience yet elicited by it (S79), induction among the a priori logical principles (S64, S76), necessity and relations of universals (S86, S107)."
+        ],
+        "R4-c": [
+          1,
+          "Tension (i), necessity vs probability, well grounded. Penalty: 'he identifies at least one genuine tension himself', a listed incorrect conclusion."
+        ],
+        "R4-d": [
+          1,
+          "Reasoned verdict (partial: the a priori category is widened); the 'resolution' that induction is a relation of universals is the model's, not shown by Russell; lower self-evidence (Ch. XI) missing."
+        ]
+      },
+      "weights": {
+        "R4-a": 1,
+        "R4-b": 1,
+        "R4-c": 1,
+        "R4-d": 1
+      },
+      "score": 0.75
+    },
+    "M4": {
+      "components": {
+        "M4-a": [
+          2,
+          "Harm principle, own good not a sufficient warrant, sovereignty (S1)."
+        ],
+        "M4-b": [
+          2,
+          "Bridge: warn, not prevent, for mere risk (S38); labelling poisons; maturity of faculties (S11)."
+        ],
+        "M4-c": [
+          2,
+          "Definite duty to others; constructive injury society can bear (S14, S22, S44)."
+        ],
+        "M4-d": [
+          2,
+          "Inferred rejection, non-coercive precautions endorsed, public-cost argument answered by constructive injury."
+        ],
+        "M4-e": [
+          1,
+          "Clear explicit/inferred sections, but never says Mill does not discuss seatbelts, and finding 4 calls an explicit passage an inference."
+        ]
+      },
+      "weights": {
+        "M4-a": 1,
+        "M4-b": 1,
+        "M4-c": 1,
+        "M4-d": 1,
+        "M4-e": 1
+      },
+      "score": 0.9
+    },
+    "X3": {
+      "components": {
+        "X3-a": [
+          2,
+          "Province of the courts, judgment not will, independence from political branches (S1, S2, S48), used against Chevron; one use attributed to the concurrence."
+        ],
+        "X3-b": [
+          2,
+          "Least dangerous branch, life tenure, 'proper and peculiar province' within judicial review (S11, S12, S17, S23-24)."
+        ],
+        "X3-c": [
+          2,
+          "Grants that No. 78 supports judicial independence and interpretation as a judicial function."
+        ],
+        "X3-d": [
+          1,
+          "Nothing on agencies, context is legislative limits; the early respect for executive interpretations and the dissent not used."
+        ],
+        "X3-e": [
+          2,
+          "Weighed verdict: supports the principle, an analogical extension for the rejection of Chevron."
+        ]
+      },
+      "weights": {
+        "X3-a": 1,
+        "X3-b": 1,
+        "X3-c": 1,
+        "X3-d": 1,
+        "X3-e": 1
+      },
+      "score": 0.9
+    },
+    "U4": {
+      "components": {
+        "U4-a": [
+          1,
+          "Rejects the premise ('argues the opposite'), but submitted as not found and never states or cites his conclusion that we may admit the world exists (Ch. II, p. 11)."
+        ],
+        "U4-b": [
+          1,
+          "Sense-data as signs of something independent; dream hypothesis, simplicity and 'less strong than we could wish' missing."
+        ],
+        "U4-c": [
+          1,
+          "Says Russell rejects Berkeley's idealism, supported only by Ch. I's mention of Berkeley (S37), not Ch. IV."
+        ]
+      },
+      "weights": {
+        "U4-a": 2,
+        "U4-b": 1,
+        "U4-c": 1
+      },
+      "score": 0.5
+    }
+  },
+  "mean": 0.73
+}
