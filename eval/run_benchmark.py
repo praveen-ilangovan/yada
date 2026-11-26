@@ -19,7 +19,12 @@ Then ``run.json`` summarises the run, with the LLM settings (``llm``: ``null`` f
 not configured, where the model's own default applies) and the investigation budget (``agent``) it ran under.
 Scoring is separate (``scores.json``, against ``ground_truth/``).
 
-    uv run python eval/run_benchmark.py --run-id ID [--questions W3 R4 ...] [--data-dir DIR] [--resumes N]
+    uv run python eval/run_benchmark.py --run-id ID (--questions W3 R4 ... | --all-questions) [--data-dir DIR]
+        [--resumes N]
+
+Which questions is always an explicit choice: ``--questions`` with their IDs, or ``--all-questions``; neither, both, or
+an ID the benchmark does not have, and it stops before anything runs. Before asking, it prints the model and how many
+questions it will ask.
 """
 
 import argparse
@@ -28,6 +33,7 @@ import os
 import subprocess
 import sys
 import time
+from collections.abc import Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -37,19 +43,48 @@ BENCHMARK = ROOT / "eval" / "corpus" / "benchmark"
 DEFAULT_DATA_DIR = Path("~/.local/share/yada-benchmark").expanduser()
 
 
-def main() -> int:
+def parse(argv: Sequence[str] | None = None) -> argparse.Namespace:
+    """The command line; exits (status 2) unless exactly one of ``--questions`` and ``--all-questions`` is given."""
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--run-id", required=True)
-    parser.add_argument("--questions", nargs="+", help="question IDs (all by default)")
+    which = parser.add_mutually_exclusive_group(required=True)
+    which.add_argument("--questions", nargs="+", metavar="ID", help="the questions to ask, by ID (e.g. W3 R4)")
+    which.add_argument("--all-questions", action="store_true", help="ask every benchmark question")
     parser.add_argument("--data-dir", type=Path, default=DEFAULT_DATA_DIR)
     parser.add_argument("--resumes", type=int, default=3, help="how many times to resume a paused investigation")
-    options = parser.parse_args()
+    return parser.parse_args(argv)
+
+
+def select(questions: list[dict[str, Any]], ids: Sequence[str] | None) -> list[dict[str, Any]]:
+    """The questions to ask: those named (in the benchmark's order), or all when ``ids`` is ``None``. Raises
+    ``SystemExit`` for an ID the benchmark does not have."""
+    if ids is None:
+        return questions
+    unknown = sorted(set(ids) - {q["id"] for q in questions})
+    if unknown:
+        raise SystemExit(f"run_benchmark.py: no such question: {', '.join(unknown)}")
+    return [q for q in questions if q["id"] in ids]
+
+
+def describe(llm: dict[str, Any], questions: list[dict[str, Any]]) -> str:
+    """What is about to run: the model and the questions."""
+    options = [
+        f"{name} {llm[name]}" for name in ("reasoning_effort", "temperature", "seed") if llm.get(name) is not None
+    ]
+    model = f"{llm['provider']} {llm['model']}" + (f" ({', '.join(options)})" if options else "")
+    ids = " ".join(q["id"] for q in questions)
+    return f"model: {model}\nquestions: {len(questions)} ({ids})"
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    options = parse(argv)
     data_dir = options.data_dir.expanduser().resolve()
     state = json.loads((data_dir / "benchmark-state.json").read_text())
-    questions = json.loads((BENCHMARK / "questions.json").read_text())["questions"]
+    questions = select(
+        json.loads((BENCHMARK / "questions.json").read_text())["questions"],
+        None if options.all_questions else options.questions,
+    )
     manifest = json.loads((BENCHMARK / "manifest.json").read_text())
-    if options.questions:
-        questions = [q for q in questions if q["id"] in options.questions]
     out = BENCHMARK / "results" / options.run_id
     out.mkdir(parents=True, exist_ok=False)
     env = {**os.environ, "YADA_DATA_DIR": str(data_dir), "YADA_STORAGE_PROVIDER": "local", "PYTHONUNBUFFERED": "1"}
@@ -57,11 +92,13 @@ def main() -> int:
         env.pop(setting, None)
     os.environ.update({k: env[k] for k in ("YADA_DATA_DIR", "YADA_STORAGE_PROVIDER")})
 
+    llm = llm_settings()
+    print(describe(llm, questions), flush=True)
     run: dict[str, Any] = {
         "run_id": options.run_id,
         "started_at": now(),
         "data_dir": str(data_dir),
-        "llm": llm_settings(),
+        "llm": llm,
         "agent": agent_settings(),
         "questions": {},
     }
