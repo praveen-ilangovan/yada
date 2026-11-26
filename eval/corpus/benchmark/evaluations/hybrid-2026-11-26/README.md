@@ -1,0 +1,95 @@
+# Hybrid evaluation 1: run-005 and run-006 answers (package of 2026-11-26)
+
+Answer quality of every **submitted** answer from run-005 (four local models) and run-006 (four OpenAI models), judged
+under the approved hybrid rubric (`rubric.md`, a copy of `../../hybrid-rubric.md` at 80a772e) by two judges,
+**Donna** and **Mike**, independently.
+
+**Neither judge is fully blind** (see below). The scores are an independent second and third assessment, not a blind
+one.
+
+## Contents
+
+| Path | What it is |
+|---|---|
+| `rubric.md` | The approved rubric: scoring rules (section 2) and the criteria for each question (section 3) |
+| `questions/<Q>.md` | One question: its gate, core and supporting criteria, reasoning demand, errors, accepted alternatives, and the source evidence passages verbatim |
+| `answers/<Q>/<Q>-NN.md` | One answer, anonymised: its text and findings as plain text, citation keys renumbered P1, P2... in order of first use, the text of every passage it cites, and the status it declares (`answered` or `not_found`) |
+| `assessments/donna.csv`, `assessments/mike.csv` | Each judge's score sheet (one row per answer) |
+| `assessments/template.csv` | A blank sheet |
+| `sealed/key.json` | Which run and model wrote each answer, and its original score. **Not to be opened before both sheets are final.** |
+
+37 answers: W3 7, R4 6, M4 8, X3 8, U4 8. Not included, because nothing was submitted (they are execution failures,
+reported separately as completion, not scored here): run-005 gpt-oss R4 (provider error) and run-006 gpt-5.6-luna W3
+and R4 (context-limit pauses). That is why W3 and R4 have fewer answers.
+
+Answers are shuffled within each question; the numbering says nothing about the model or the run.
+
+## How to score
+
+1. Read `rubric.md` sections 2 and 3 first. For each question, read `questions/<Q>.md`, then its answers in any order.
+2. Judge each answer **against the question, its criteria and the evidence**, never against the other answers. Equally
+   good answers may get identical scores; there is no ranking.
+3. Fill your own sheet, one row per answer:
+   - `gate`: U4 only, `pass` or `fail` (`n/a` elsewhere). A failed gate: leave the rest blank; the answer scores 0.
+   - `core_1` ... `core_5`: `met`, `partial` or `missing`, for as many core criteria as the question has
+     (`core_count`); leave the rest blank. Completeness is computed from these (rubric 2.3); do not enter it.
+   - `correctness`, `grounding`, `reasoning`, `clarity`: integers 0–4.
+   - `deductions`: every point taken off, one per line or separated by `;`, as `dimension: deficiency (P#)`, e.g.
+     `correctness: dates the second oak to autumn (P5) [minor]`. Each deficiency once, on the dimension that owns it
+     (rubric 2.3, "one owner per deficiency"). A missing supporting detail is not a deduction.
+   - `notes`: anything else (an alternative interpretation accepted, a judgment call).
+4. Check cited passages yourself: an answer's claim counts as grounded only if the passage it cites supports it; an
+   equivalent passage to the listed evidence counts.
+
+Answer quality per answer, and the run summaries (completion rate, quality of submitted answers, end-to-end quality),
+are computed from the sheets afterwards, not by the judges.
+
+## Independence
+
+- Score alone. Do not look at the other judge's sheet, or discuss particular answers, until both sheets are final.
+- While scoring, do not consult `sealed/`, `../../results/` (the traces, original scores and run reports) or anything
+  else that identifies the answers.
+- Commit your sheet on its own when it is final (`eval: hybrid-1 assessment (<name>)`); the commit records when it
+  was finished. Do not change it after the other sheet is opened; later corrections go in a separate, dated note.
+
+## Why neither judge is fully blind
+
+The package removes what it can: model names, formatting, citation numbering, execution status, investigation and
+operational measures. What remains:
+
+**Mike** (Claude, the agent that prepared this package)
+- wrote the ground truth and drafted the rubric;
+- ran run-006, and scored all 37 answers under the original rubric knowing which model wrote each;
+- built this package and its key (the shuffle is reproducible from the seed and the builder);
+- so is likely to recognise many answers from their wording. Mike will score from the package alone, without opening
+  the key or the results, but recall cannot be ruled out, and the original scores are a possible anchor.
+
+**Donna**
+- approved the rubric, and has access to the repository, where the traces, the original scores and the run reports
+  (`run-005-comparison.md`, `run-006-comparison.md`) are committed; the reports quote and characterise particular
+  answers (for example, the one that "says outright that Mill never discusses seatbelts", and gpt-oss's W3 that
+  cites the ferry scene as Austerlitz);
+- could reproduce the key from the builder and the seed;
+- so is blind only to the extent she has not read those reports and answers, and does not consult them.
+
+**Both**
+- Style survives normalisation: length, structure, tone, and how many passages an answer cites (P numbers run as
+  high as the answer cites).
+- The answers declaring `not_found` are few and were discussed in the reports.
+- The missing W3 and R4 answers are known failures, so the number of answers per question is itself a clue.
+
+## Preserved alongside
+
+- The original scores (run-004 rubric) stay in `../../results/<run>/scores.json`, unchanged.
+- Both judges' sheets stay here, unchanged once final. Their comparison with each other and with the original scores
+  will be a separate file in this folder, written after both sheets are final.
+
+## Reproducing the package
+
+```bash
+uv run python eval/build_evaluation_package.py --out <dir> --seed 20261126 \
+  run-005-qwen36 run-005-qwen38 run-005-gemma4 run-005-gptoss \
+  run-006-gpt6luna run-006-gpt56luna run-006-gpt62sol run-006-gpt62astra
+```
+
+Needs the benchmark database (`~/.local/share/yada-benchmark/yada.db`) for the cited passages' text.
