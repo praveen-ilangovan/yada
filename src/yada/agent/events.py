@@ -52,6 +52,8 @@ class Outcome(StrEnum):
     """What the model must see no longer fits its context, even compacted."""
     TRUNCATED = "truncated"
     """The model's response reached the output limit before it was complete."""
+    UNSUBMITTED = "unsubmitted"
+    """Asked to submit its answer (finalising), the model did not, as often as it may."""
 
     @property
     def finished(self) -> bool:
@@ -101,7 +103,17 @@ class FinalRequested:
 
 @dataclass(frozen=True, slots=True)
 class Corrected:
+    """What the harness told the model when it replied without a tool (in logs before ``Finalising``)."""
+
     message: str
+
+
+@dataclass(frozen=True, slots=True)
+class Finalising:
+    """The model replied without a tool call: the turn finalises. The model is told ``instruction`` and offered
+    only ``submit_answer`` until it submits (a refused submission returns it to investigating)."""
+
+    instruction: str
 
 
 @dataclass(frozen=True, slots=True)
@@ -132,7 +144,15 @@ class TurnFinished:
 
 
 TurnEvent = (
-    TurnStarted | ModelResponded | ToolStarted | ToolFinished | FinalRequested | Corrected | TurnPaused | TurnFinished
+    TurnStarted
+    | ModelResponded
+    | ToolStarted
+    | ToolFinished
+    | FinalRequested
+    | Corrected
+    | Finalising
+    | TurnPaused
+    | TurnFinished
 )
 
 
@@ -200,6 +220,8 @@ def to_json(event: TurnEvent) -> dict[str, Any]:
             return {"type": "final_requested", "instruction": instruction}
         case Corrected(message):
             return {"type": "corrected", "message": message}
+        case Finalising(instruction):
+            return {"type": "finalising", "instruction": instruction}
         case TurnPaused(outcome):
             return {"type": "turn_paused", "outcome": outcome.value}
         case TurnFinished(outcome, answer, findings, citations, problems):
@@ -252,6 +274,8 @@ def from_json(data: dict[str, Any]) -> TurnEvent:
             return FinalRequested(data["instruction"])
         if kind == "corrected":
             return Corrected(data["message"])
+        if kind == "finalising":
+            return Finalising(data["instruction"])
         if kind == "turn_paused":
             return TurnPaused(Outcome(data["outcome"]))
         if kind == "turn_finished":

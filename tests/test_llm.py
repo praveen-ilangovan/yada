@@ -217,6 +217,24 @@ def test_a_tool_call_round_trip_keeps_the_calls_reasoning_and_results() -> None:
     assert (answered.stop, answered.message.content) == (StopReason.END, "There are 2.")
 
 
+def test_an_investigation_state_is_sent_as_a_named_tool_message_after_results_else_as_a_user_message() -> None:
+    fake = FakeOllama()
+    fake.replies = [answer("A."), answer("B.")]
+    model = llm(fake)
+    call = ToolCall("call_1", "count_letters", {"word": "berry", "letter": "r"})
+    results = [Message.user("Q?"), Message(Role.ASSISTANT, "", (call,)), Message.tool_result(call, "2")]
+
+    model.chat([*results, Message.state("[state]")], [COUNT])
+    model.chat([*results, Message.user("Submit now."), Message.state("[state]")], [COUNT])
+
+    after_results, after_correction = (chat["messages"] for chat in fake.chats())
+    assert after_results[-2:] == [
+        {"role": "tool", "content": "2", "tool_call_id": "call_1", "tool_name": "count_letters"},  # as it is
+        {"role": "tool", "content": "[state]", "tool_name": "investigation_state"},
+    ]
+    assert after_correction[-2:] == [{"role": "user", "content": "Submit now."}, {"role": "user", "content": "[state]"}]
+
+
 def test_tool_calls_with_json_text_arguments_or_no_id_are_read() -> None:
     fake = FakeOllama()
     fake.replies = [answer(tool_calls=[{"function": {"name": "count_letters", "arguments": '{"word": "a"}'}}])]

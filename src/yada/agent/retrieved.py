@@ -37,6 +37,11 @@ class TurnRetrieval:
         if new:
             self._pending.append(Retrieved(document_id, new))
 
+    @property
+    def empty(self) -> bool:
+        """Whether nothing has been returned this turn."""
+        return not self._pending and not any(self._recorded.values())
+
     def returned(self, document_id: DocumentId) -> frozenset[UnitId]:
         """The units of ``document_id`` returned so far this turn."""
         pending = (u for r in self._pending if r.document_id == document_id for u in r.unit_ids)

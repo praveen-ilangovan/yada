@@ -19,7 +19,7 @@ from typing import Annotated, NoReturn
 import typer
 from pydantic import ValidationError
 
-from yada.agent.events import Corrected, Outcome, ToolFinished, ToolStarted, TurnStarted
+from yada.agent.events import Corrected, Finalising, Outcome, ToolFinished, ToolStarted, TurnStarted
 from yada.agent.harness import AgentNotice, Resuming, no_notices
 from yada.cli_progress import ProgressDisplay
 from yada.embeddings import DocumentEmbeddings
@@ -468,6 +468,8 @@ class _AskProgress:
                 typer.echo(f"  ✗ {name}: {lines[0]}{' ' + '; '.join(reasons) if reasons else ''}", err=True)
             else:
                 typer.echo(f"  ✓ {notice.content.splitlines()[0]}", err=True)
+        elif isinstance(notice, Finalising):
+            typer.echo("  Replied without a tool: asked to submit its answer (only submit_answer offered)", err=True)
         elif isinstance(notice, Corrected):
             typer.echo("  Replied without a tool: asked to submit its answer or go on", err=True)
 
@@ -479,6 +481,7 @@ def _show_turn(run: SessionTurn) -> None:
             Outcome.STEP_LIMIT: "it reached the step limit (agent_max_steps)",
             Outcome.CONTEXT_LIMIT: "what it must see no longer fits the model's context",
             Outcome.TRUNCATED: "a response reached the output limit (llm_max_output_tokens)",
+            Outcome.UNSUBMITTED: "asked to submit its answer, the model did not",
         }
         typer.echo(f"The investigation paused: {reasons[result.outcome]}.")
         typer.echo(f"\nSession {run.session_id}  (continue: yada ask -s {run.session_id})")

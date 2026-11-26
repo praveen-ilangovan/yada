@@ -139,9 +139,11 @@ def test_a_follow_up_sees_earlier_answers_findings_and_keys(library: Library) ->
     toolbox = FakeToolbox()
     follow_up = library.service(llm, toolbox).ask(session.id, "And what else?")
 
-    system, earlier_question, earlier_answer, question, *_ = llm.sent[0]
-    assert 'Turn 1: "What does the act protect?" (answered)' in system.content
-    assert "  - It protects privacy. [S1]" in system.content  # its finding, in the memory
+    system, summary, earlier_question, earlier_answer, question, *_ = llm.sent[0]
+    assert "Earlier in this conversation" not in system.content  # the summary is the conversation's, not the system's
+    assert summary.role is Role.SYSTEM and summary.content.startswith("Earlier in this conversation")
+    assert 'Turn 1: "What does the act protect?" (answered)' in summary.content
+    assert "  - It protects privacy. [S1]" in summary.content  # its finding, in the summary
     assert (earlier_question.content, earlier_answer.role, earlier_answer.content) == (
         "What does the act protect?",
         Role.ASSISTANT,

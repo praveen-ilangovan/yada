@@ -211,8 +211,9 @@ class Settings(BaseSettings):
     """How long to wait for one response: a local model can be slow, the first time especially (loading)."""
 
     agent_max_steps: PositiveInt = 8
-    """The most model calls one run of an investigation makes; at the limit it pauses, resumable (each resumed
-    run has the same allowance). Raise it for long investigations, e.g. reading whole documents."""
+    """The most model calls one run of an investigation makes investigating; at the limit it pauses, resumable
+    (each resumed run has the same allowance). Finalising (asking the model to submit its answer) has its own
+    budget and does not count. Raise it for long investigations, e.g. reading whole documents."""
 
     agent_search_results: PositiveInt = 5
     """How many passages an agent search returns when the model does not say."""

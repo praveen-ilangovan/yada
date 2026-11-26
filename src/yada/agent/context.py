@@ -4,14 +4,15 @@ The context is derived, never stored: it is rebuilt from the session's memory (e
 answers) and the current turn's events each time, so the log stays complete and compaction never
 changes it. In order of priority:
 
-1. the system prompt (the role, the rules, the collection's documents with their keys);
+1. the system message (``prompt``: the instructions, the collection's documents with their keys), and the summary
+   of earlier turns (all of them, within a size limit), a system message of its own;
 2. the current turn: its question, the model's messages, the tools' results (refused submissions
-   included) and what the harness told the model (``Corrected``; ``FinalRequested`` in older logs);
+   included) and what the harness told the model (``Finalising``; ``Corrected`` and ``FinalRequested`` in older logs);
 3. earlier turns' questions and answers, most recent first.
 
-A status (the turn's retrieval coverage) may end the context: it is added to the end of the last message, so
-it is the last thing the model reads, once, as it stands for this call. It is derived for each call, never
-recorded in the log's messages, so earlier calls' statuses are never repeated; it is never compacted.
+A status (the turn's retrieval coverage) may end the context: a message of its own (``Role.STATE``), after all
+the others, which are never changed for it. It is derived for each call, never recorded in the log's messages,
+so earlier calls' statuses are never repeated; it is never compacted.
 
 When it does not fit the budget, it is compacted deterministically: first the results of earlier tool
 rounds are replaced, oldest first, by a one-line stub naming the keys they showed (the model can call
@@ -28,7 +29,7 @@ import json
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 
-from yada.agent.events import Corrected, FinalRequested, ModelResponded, ToolFinished, TurnEvent
+from yada.agent.events import Corrected, Finalising, FinalRequested, ModelResponded, ToolFinished, TurnEvent
 from yada.agent.refs import KEY
 from yada.exceptions import YadaException
 from yada.llm import Message, Role, StopReason, ToolSpec
@@ -70,13 +71,17 @@ def build_context(
     budget: int,
     calibration: float = 1.0,
     status: str = "",
+    summary: str = "",
 ) -> Context:
-    """The messages for the model's next call, within ``budget`` tokens, ending with ``status`` (if any). Raises
+    """The messages for the model's next call, within ``budget`` tokens: the system message, the ``summary`` of
+    earlier turns (if any) as a system message of its own, the earlier turns, the question and this turn's
+    messages, then ``status`` (if any) as an investigation-state message (``Role.STATE``). Raises
     ``ContextFullError``."""
     turn = _turn_messages(events)
     protected = _latest_round(turn)
-    fixed = _estimate([Message.system(system), Message.user(question)]) + _tools_estimate(tools)
-    fixed += approximate_tokens(_status(status))
+    summarised = [Message.system(summary)] if summary else []
+    fixed = _estimate([Message.system(system), *summarised, Message.user(question)]) + _tools_estimate(tools)
+    fixed += _estimate([Message.state(status)]) if status else 0
 
     def size(earlier: Sequence[PriorTurn], current: Sequence[Message]) -> int:
         history = [m for t in earlier for m in (Message.user(t.question), Message(Role.ASSISTANT, t.answer))]
@@ -99,14 +104,10 @@ def build_context(
     if tokens > budget:
         raise ContextFullError(f"the investigation needs about {tokens} tokens of context; {budget} are available")
     history = [m for t in earlier for m in (Message.user(t.question), Message(Role.ASSISTANT, t.answer))]
-    messages = [Message.system(system), *history, Message.user(question), *current]
+    messages = [Message.system(system), *summarised, *history, Message.user(question), *current]
     if status:
-        messages[-1] = replace(messages[-1], content=messages[-1].content + _status(status))
+        messages.append(Message.state(status))
     return Context(tuple(messages), tokens, elided, left_out)
-
-
-def _status(status: str) -> str:
-    return f"\n\n{status}" if status else ""
 
 
 def _turn_messages(events: Sequence[TurnEvent]) -> list[Message]:
@@ -127,6 +128,8 @@ def _turn_messages(events: Sequence[TurnEvent]) -> list[Message]:
             messages.append(Message.user(event.instruction))
         elif isinstance(event, Corrected):
             messages.append(Message.user(event.message))
+        elif isinstance(event, Finalising):
+            messages.append(Message.user(event.instruction))
     last = max((i for i, m in enumerate(messages) if m.role is Role.ASSISTANT), default=None)
     return [
         replace(m, reasoning=None) if m.role is Role.ASSISTANT and i != last and m.reasoning is not None else m

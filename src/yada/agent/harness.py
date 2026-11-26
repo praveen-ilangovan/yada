@@ -14,7 +14,9 @@ was recorded last and does the next unfinished thing:
   citations, problems), and the turn is over; refused, its problems are the call's result and the model
   goes on with all its tools. A submission that is no answer at all is always refused; one whose
   citations do not check out is refused once, then accepted with its problems recorded;
-- a reply without tool calls is not an answer: the model is told to submit or go on (``Corrected``);
+- a reply without tool calls is not an answer: the turn finalises (``Finalising``): the model is told to submit,
+  and offered only ``submit_answer``, for at most ``finalisation_attempts`` calls (else the turn pauses
+  ``UNSUBMITTED``). A refused submission returns it to investigating, with all its tools and the refusal's reasons;
 - otherwise the model is asked for its next step, with the working context (see ``context``).
 
 Logs from earlier versions may hold ``FinalRequested`` (the request for a final answer without tools):
@@ -28,13 +30,16 @@ its tools when it chooses.
 
 Retrieval coverage (``retrieved.TurnRetrieval``: the units the searches returned) belongs to the turn: each run
 starts it empty and replays only this turn's recorded calls into it, so it resets with every question. It is
-shown to the model once, at the end of each call's context, rebuilt from the turn's recorded tool results for
-that call (``retrieval``); tool results never carry it.
+shown to the model once, as the investigation state ending each call's context (a message of its own), rebuilt
+from the turn's recorded tool results for that call (``retrieval``); tool results never carry it. Until a search
+or listing has returned something this turn, there is none.
 
 So ``run`` on a log that stopped anywhere, even partway through a response's tool calls and in another
-process, continues exactly there. A run makes at most ``max_steps`` model calls. When that limit, the
-context or the output limit is reached, the turn is paused, not forced to an answer: the run returns
-that outcome and ``run`` on the same log continues it, with a fresh step allowance. Errors other than
+process, continues exactly there. A run makes at most ``max_steps`` model calls investigating, and at most
+``finalisation_attempts`` finalising, each budget its own: finalising never uses investigation steps, and a
+refused submission returns to investigating with the steps that run has left. When a limit, the context or the
+output limit is reached, the turn is paused, not forced to an answer: the run returns that outcome and ``run``
+on the same log continues it, with fresh allowances. Errors other than
 the model's tool mistakes (the LLM or the search becoming unavailable) are raised, with the log intact
 for a later run to resume.
 """
@@ -45,7 +50,7 @@ from dataclasses import dataclass, field
 from yada.agent import final
 from yada.agent.context import ContextFullError, PriorTurn, build_context
 from yada.agent.events import (
-    Corrected,
+    Finalising,
     Finding,
     ModelResponded,
     Outcome,
@@ -58,6 +63,7 @@ from yada.agent.events import (
     TurnStarted,
 )
 from yada.agent.history import Turn
+from yada.agent.prompt import assemble
 from yada.agent.recall import HISTORY, HistoryError, HistoryLimits, recall
 from yada.agent.recall import spec as history_spec
 from yada.agent.refs import Ref, RefChanges, References, RefKind
@@ -66,61 +72,27 @@ from yada.agent.toolbox import Toolbox
 from yada.investigation import InvestigationMemory, create_investigation_memory
 from yada.llm import Llm, LlmModel, StopReason, ToolCall, Usage
 
-SYSTEM_PROMPT = """You are YADA, a research assistant. You answer questions about a collection of documents \
-using only what your tools show you.
-
-The collection's documents:
-{documents}
-
-How to work:
-- Your tools: search_passages finds the passages closest in meaning to a query (a few, ranked); search_text \
-finds every passage containing given words or a phrase, exactly (optionally with grammatical or spelling \
-variants), and counts them: for names, terms, quotations, citations and every mention of something; \
-list_passages lists a document's passages in document order. The latest message always ends with the \
-retrieval coverage: how many of each document's passages your searches and listings have returned during \
-this question (only what was returned, not whether it was relevant or read). document_info describes the \
-documents (pages, sections, tables, images, what can be searched); outline_document lists a document's \
-sections (all of them, in parts) and find_section locates one by heading or position; list_blocks lists \
-every block of a document or section (optionally only tables, images, code..., which searches do not \
-search); navigate moves to a section's or passage's parent, children, neighbours, or the block before or \
-after it; read_section reads a section; read_from reads on in document order from any passage, section or \
-document start, across sections, as far as you choose; read_page reads a page of a document by its number; \
-reads can show the original source instead of readable text (mode "source"). investigation_history shows \
-this session's earlier questions and everything any turn did, with full tool results, including results \
-left out of the conversation to save space. Decide how to investigate and how much to read; investigate in \
-several steps when needed.
-- You have a notebook for this session: create_note, search_notes, read_note, update_note and delete_note \
-keep whatever you choose, optionally with the passages [S#] it refers to. Notes last for the whole session, \
-also when older tool results are left out of the conversation to save space, but you see a note only when \
-you read it. reading_coverage shows what you have read in full, what you have only glimpsed (search \
-results, previews) and what remains unread.
-- Everything the tools show has a key: [D#] documents, [H#] sections, [S#] passages. Keys stay valid \
-for the whole conversation, so earlier questions, answers and keys can be referred to.
-- Base every statement on the passages, not on prior knowledge, and note which [S#] passages support it.
-- When you have investigated enough, call submit_answer with your answer, its findings and citations; until \
-then you keep all your tools. If your answer does not check out, you are told why and can fix it and submit \
-again.{memory}"""
-
-MEMORY = """
-
-Earlier in this conversation (their keys are still valid; read a passage again for its details):
-{turns}"""
-
 
 @dataclass(frozen=True, slots=True)
 class AgentLimits:
     max_steps: int = 8
-    """The most model calls one run makes (a resumed run has its own allowance)."""
+    """The most model calls one run makes investigating (a resumed run has its own allowance); finalising calls
+    are not counted."""
     max_output_tokens: int | None = None
     """The output limit of each model call; the LLM's own when ``None``."""
     context_margin: int = 1024
     """Tokens of the context kept free besides the output limit, for the estimate's error."""
     history: HistoryLimits = field(default_factory=HistoryLimits)
     """How much one part of ``investigation_history`` holds."""
+    finalisation_attempts: int = 2
+    """The most model calls finalisation makes (in one run) before the turn pauses ``UNSUBMITTED``; its own
+    budget, apart from ``max_steps``."""
 
     def __post_init__(self) -> None:
         if self.max_steps < 1:
             raise ValueError("max_steps must be at least 1")
+        if self.finalisation_attempts < 1:
+            raise ValueError("finalisation_attempts must be at least 1")
 
 
 @dataclass(frozen=True, slots=True)
@@ -263,9 +235,10 @@ class _Run:
         self.agent, self.log, self.refs, self.notes, self.prior = agent, log, refs, notes, prior
         self.retrieved = retrieved
         self.earlier = tuple(earlier)
-        self.memory = MEMORY.format(turns=memory) if memory else ""
+        self.memory = memory
         self.first_event = len(log.events())  # events from here on are this run's
-        self.steps = 0
+        self.steps = 0  # every model call of the run (finalising included), as reported
+        self.investigation_steps = 0  # the model calls of the run that count toward max_steps
         self.tools_run = 0
         self.input_tokens = self.output_tokens = 0
         self.calibration = 1.0
@@ -286,7 +259,7 @@ class _Run:
                 pending = _unfinished(response.message.tool_calls, events[at + 1 :])
                 outcome = self.execute(pending, events) if pending else self.ask(events)
             elif response is not None and at == len(events) - 1:  # replied without a tool: not an answer
-                self.agent._record(self.log, Corrected(final.NO_SUBMISSION))
+                self.agent._record(self.log, Finalising(final.FINALISE))  # (again, if it was finalising already)
                 outcome = None
             else:
                 outcome = self.ask(events)
@@ -299,6 +272,7 @@ class _Run:
         """Run ``calls``, recording each before and after: a call started but not finished is run again. A
         submission that is accepted finishes the turn (the calls after it are not run)."""
         started = {e.call.id for e in events if isinstance(e, ToolStarted)}
+        finalising = _finalisation(events) is not None
         for call in calls:
             if call.id not in started:
                 self.agent._record(self.log, ToolStarted(call))
@@ -306,6 +280,11 @@ class _Run:
                 outcome = self.submit(call, events)
                 if outcome is not None:
                     return outcome
+                continue
+            if finalising:  # only submit_answer was offered: nothing else runs
+                self.tools_run += 1
+                refused = ToolFinished(call.id, final.ONLY_SUBMIT.format(name=call.name), True, RefChanges())
+                self.agent._record(self.log, refused)
                 continue
             if call.name == HISTORY:
                 self.history(call)
@@ -334,8 +313,11 @@ class _Run:
 
     def ask(self, events: Sequence[TurnEvent]) -> Outcome | None:
         """The model's next step, or the outcome that pauses the turn."""
-        if self.steps >= self.agent._limits.max_steps:
+        finalisation = _finalisation(events)
+        if finalisation is None and self.investigation_steps >= self.agent._limits.max_steps:
             return Outcome.STEP_LIMIT
+        if finalisation is not None and finalisation >= self.agent._limits.finalisation_attempts:
+            return Outcome.UNSUBMITTED
         started = events[0]
         assert isinstance(started, TurnStarted)
         if not self.context_tokens:
@@ -343,23 +325,31 @@ class _Run:
         context_tokens = self.context_tokens
         output = self.agent._limits.max_output_tokens
         reserve = (output if output is not None else context_tokens // 8) + self.agent._limits.context_margin
-        tools = [*self.agent._toolbox.specs(), history_spec(self.agent._limits.history), final.SPEC]
-        system = SYSTEM_PROMPT.format(documents=started.documents, memory=self.memory)
-        coverage = self.agent._toolbox.retrieval_coverage(self.refs, retrieval(events))
+        if finalisation is not None:
+            tools = [final.SPEC]  # finalising: only the submission
+        else:
+            tools = [*self.agent._toolbox.specs(), history_spec(self.agent._limits.history), final.SPEC]
+        returned = retrieval(events)
+        # nothing returned yet this turn: no all-zero snapshot
+        state = "" if returned.empty else self.agent._toolbox.retrieval_coverage(self.refs, returned)
+        prompt = assemble(started.documents, tools, self.memory, state)
         try:
             context = build_context(
-                system,
+                prompt.system,
                 self.prior,
                 started.question,
                 events[1:],
-                tools,
+                prompt.tools,
                 context_tokens - reserve,
                 self.calibration,
-                coverage,
+                prompt.state,
+                prompt.summary,
             )
         except ContextFullError:
             return Outcome.CONTEXT_LIMIT
         self.steps += 1
+        if finalisation is None:
+            self.investigation_steps += 1
         self.agent._observer(ModelCalling(self.steps, context.tokens, context.elided))
         response = self.agent._llm.chat(context.messages, tools, output)
         self.agent._record(self.log, ModelResponded(response.message, response.stop, response.usage, response.model))
@@ -429,6 +419,30 @@ def _last_response(events: Sequence[TurnEvent]) -> tuple[ModelResponded | None, 
         if isinstance(event, ModelResponded):
             return event, index
     return None, -1
+
+
+def _finalisation(events: Sequence[TurnEvent]) -> int | None:
+    """``None`` unless the turn is finalising: a reply without a tool call started it (``Finalising``) and no
+    submission has been answered since (a refusal ends it, returning the model to investigating). When finalising,
+    how many model calls it has made in this stretch: since it began, or since the turn last paused."""
+    submissions = {
+        call.id
+        for event in events
+        if isinstance(event, ModelResponded)
+        for call in event.message.tool_calls
+        if call.name == final.SUBMIT
+    }
+    start: int | None = None
+    for index, event in enumerate(events):
+        if isinstance(event, Finalising) and start is None:
+            start = index
+        elif isinstance(event, ToolFinished) and event.call_id in submissions:
+            start = None
+        elif isinstance(event, TurnPaused) and start is not None:
+            start = index  # a resumed run has its own attempts
+    if start is None:
+        return None
+    return sum(isinstance(event, ModelResponded) for event in events[start + 1 :])
 
 
 def _refused(events: Sequence[TurnEvent]) -> bool:

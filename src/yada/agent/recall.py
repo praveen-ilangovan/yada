@@ -17,7 +17,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
-from yada.agent.events import Corrected, FinalRequested, ToolFinished, ToolStarted
+from yada.agent.events import Corrected, Finalising, FinalRequested, ToolFinished, ToolStarted
 from yada.agent.history import Turn, TurnState
 from yada.agent.refs import References, RefKind
 from yada.llm import ToolCall, ToolSpec
@@ -136,7 +136,7 @@ def _details(turn: Turn, refs: References, current: bool) -> str:
                 key = refs.key_of(RefKind.DOCUMENT, change.document_id)
                 label = f"[{key}]" if key is not None else change.document_id
                 returned[label] = returned.get(label, 0) + len(change.unit_ids)
-        elif isinstance(event, Corrected | FinalRequested):
+        elif isinstance(event, Corrected | FinalRequested | Finalising):
             text = event.message if isinstance(event, Corrected) else event.instruction
             lines.append(f"(the harness told the model: {text})")
     if not lines:

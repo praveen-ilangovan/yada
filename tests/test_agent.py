@@ -15,6 +15,7 @@ from yada.agent import final
 from yada.agent.context import ContextFullError, PriorTurn, build_context
 from yada.agent.events import (
     Corrected,
+    Finalising,
     FinalRequested,
     Finding,
     MemoryTurnLog,
@@ -401,14 +402,72 @@ def test_a_final_answer_recorded_but_not_yet_validated_is_finished_without_askin
     assert (result.outcome, result.answer, result.steps) == (Outcome.ANSWERED, "The paper finds X.", 0)
 
 
-def test_a_reply_without_a_tool_call_is_not_an_answer_and_the_model_is_told_to_submit() -> None:
+def test_a_reply_without_a_tool_call_finalises_offering_only_submit_answer() -> None:
     llm = ScriptedLlm(says("Draft: nothing here."), answers(findings=[], citations=[], status="not_found"))
     log = MemoryTurnLog()
 
     result = run(Agent(llm, FakeToolbox()), log)
 
-    assert kinds(log)[2] == "Corrected" and llm.sent[1][-1] == Message.user(final.NO_SUBMISSION)
-    assert result.outcome is Outcome.NOT_FOUND and [len(t) for t in llm.tools] == [3, 3]
+    assert kinds(log)[2] == "Finalising" and llm.sent[1][-1] == Message.user(final.FINALISE)
+    assert llm.sent[1][-2].content == "Draft: nothing here."  # its reply, to submit
+    assert [[spec.name for spec in tools] for tools in llm.tools] == [
+        ["lookup", "investigation_history", "submit_answer"],
+        ["submit_answer"],
+    ]
+    assert result.outcome is Outcome.NOT_FOUND
+
+
+def test_a_submission_refused_while_finalising_returns_to_investigating_with_every_tool() -> None:
+    llm = ScriptedLlm(
+        says("", call("c1", "a")),
+        says("A holds, I think."),
+        answers("A holds.", [("A holds.", ["S9"])], ["S9"]),  # finalising: refused, S9 was never shown
+        says("", call("c2", "b")),  # investigating again
+        answers("A holds.", [("A holds.", ["S1"])], ["S1"]),
+    )
+    log = MemoryTurnLog()
+
+    result = run(Agent(llm, FakeToolbox()), log)
+
+    assert [len(tools) for tools in llm.tools] == [3, 3, 1, 3, 3]
+    assert "S9 was never shown" in llm.sent[3][-1].content  # the refusal's reasons, then every tool again
+    assert result.outcome is Outcome.ANSWERED and result.citations_valid
+
+
+def test_finalisation_is_bounded_then_pauses_and_a_resumed_run_finalises_afresh() -> None:
+    log = MemoryTurnLog()
+    llm = ScriptedLlm(says("Draft."), says("Still a draft."), says("Draft again."))
+
+    result = run(Agent(llm, FakeToolbox(), AgentLimits(finalisation_attempts=2)), log)
+
+    assert result.outcome is Outcome.UNSUBMITTED and not result.finished
+    assert [len(tools) for tools in llm.tools] == [3, 1, 1]  # two finalisation calls, no more
+    assert kinds(log)[-2:] == ["Finalising", "TurnPaused"]
+    resumed = ScriptedLlm(answers(findings=[], citations=[], status="not_found"))
+    assert run(Agent(resumed, FakeToolbox()), restarted(log), None).outcome is Outcome.NOT_FOUND
+    assert [len(tools) for tools in resumed.tools] == [1]  # still finalising, with its own attempts
+
+
+def test_the_investigation_state_follows_the_finalisation_instruction() -> None:
+    llm = ScriptedLlm(says("", call("c1", "a")), says("Done."), answers())
+
+    run(Agent(llm, FakeToolbox(coverage=True)), MemoryTurnLog())
+
+    finalising = llm.sent[2]
+    assert finalising[-2:] == (Message.user(final.FINALISE), Message.state("[coverage: 1 returned]"))
+
+
+def test_other_tools_called_while_finalising_are_not_run() -> None:
+    toolbox = FakeToolbox()
+    llm = ScriptedLlm(says("Done."), says("", call("c1", "a")), answers(findings=[], citations=[], status="not_found"))
+    log = MemoryTurnLog()
+
+    result = run(Agent(llm, toolbox), log)
+
+    refused = next(e for e in log.events() if isinstance(e, ToolFinished))
+    assert refused.failed and refused.content.startswith("error: lookup is not available while finalising")
+    assert toolbox.executed == [] and [len(tools) for tools in llm.tools] == [3, 1, 1]
+    assert result.outcome is Outcome.NOT_FOUND
 
 
 def test_a_finished_turn_is_not_run_again() -> None:
@@ -445,13 +504,29 @@ def test_the_step_limit_pauses_the_turn_and_a_new_run_continues_it() -> None:
     assert resumed.outcome is Outcome.ANSWERED and toolbox.executed == []
 
 
-def test_the_step_limit_can_pause_after_a_reply_without_a_tool_and_a_resumed_run_goes_on() -> None:
-    log = MemoryTurnLog()
-    result = run(Agent(ScriptedLlm(says("Draft.")), FakeToolbox(), AgentLimits(max_steps=1)), log)
+def test_finalising_has_its_own_budget_so_using_the_last_investigation_step_still_lets_it_submit() -> None:
+    llm = ScriptedLlm(says("Draft."), answers(findings=[], citations=[], status="not_found"))
 
-    assert result.outcome is Outcome.STEP_LIMIT and kinds(log)[-2:] == ["Corrected", "TurnPaused"]
-    llm = ScriptedLlm(answers(findings=[], citations=[], status="not_found"))
-    assert run(Agent(llm, FakeToolbox()), restarted(log), None).outcome is Outcome.NOT_FOUND
+    result = run(Agent(llm, FakeToolbox(), AgentLimits(max_steps=1)), MemoryTurnLog())
+
+    assert result.outcome is Outcome.NOT_FOUND and result.steps == 2  # one investigating, one finalising
+    assert [len(tools) for tools in llm.tools] == [3, 1]
+
+
+def test_a_refused_submission_returns_to_investigating_with_the_steps_the_run_has_left() -> None:
+    log = MemoryTurnLog()
+    llm = ScriptedLlm(
+        says("", call("c1", "a")),
+        says("A holds."),
+        answers("A holds.", [("A holds.", ["S9"])], ["S9"]),  # finalising (not an investigation step): refused
+    )
+
+    result = run(Agent(llm, FakeToolbox(), AgentLimits(max_steps=2)), log)
+
+    assert result.outcome is Outcome.STEP_LIMIT and kinds(log)[-1] == "TurnPaused"  # its 2 steps were used
+    resumed = ScriptedLlm(says("", call("c2", "b")), answers("A holds.", [("A holds.", ["S1"])], ["S1"]))
+    assert run(Agent(resumed, FakeToolbox(), AgentLimits(max_steps=2)), restarted(log), None).finished
+    assert [len(tools) for tools in resumed.tools] == [3, 3]  # investigating again, with a fresh allowance
 
 
 def test_a_response_cut_off_at_the_output_limit_pauses_and_is_asked_again_on_resume() -> None:
@@ -477,8 +552,20 @@ def test_a_context_that_cannot_fit_pauses_the_turn() -> None:
     assert kinds(log)[-2:] == ["ToolFinished", "TurnPaused"]
 
 
+def prompt_tokens() -> int:
+    """The estimated size of a turn's first call (system message, question and tools), as the harness builds it."""
+    notices: list[Any] = []
+    probe = ScriptedLlm(answers(findings=[], citations=[], status="not_found"))
+    Agent(probe, FakeToolbox(), observer=notices.append).run(MemoryTurnLog(), References(), "Q?")
+    return next(n for n in notices if isinstance(n, ModelCalling)).context_tokens
+
+
 def test_the_final_call_is_built_within_the_context_budget() -> None:
-    llm = ScriptedLlm(says("", call("c1", "a")), says("", call("c2", "b")), answers(), context_tokens=3000)
+    # Room beyond the prompt for one tool result of 900 words (about 1,150 tokens) and the model's messages, not
+    # two: the final call must leave the earlier result out. Relative to the prompt, whatever its size.
+    reserve = 256 + 64
+    context = prompt_tokens() + reserve + 1700
+    llm = ScriptedLlm(says("", call("c1", "a")), says("", call("c2", "b")), answers(), context_tokens=context)
     notices: list[Any] = []
     agent = Agent(
         llm, FakeToolbox(text="word " * 900), AgentLimits(max_output_tokens=256, context_margin=64), notices.append
@@ -488,7 +575,7 @@ def test_the_final_call_is_built_within_the_context_budget() -> None:
 
     final_call = [n for n in notices if isinstance(n, ModelCalling)][-1]
     assert result.outcome is Outcome.ANSWERED
-    assert final_call.elided >= 1 and final_call.context_tokens <= 3000 - 256 - 64  # earlier results left out
+    assert final_call.elided >= 1 and final_call.context_tokens <= context - reserve  # earlier results left out
     assert "[result left out to save context" in llm.sent[-1][3].content
 
 
@@ -522,9 +609,8 @@ def test_the_context_compacts_older_tool_results_first_then_earlier_turns_never_
     reasoning = [m.reasoning for m in tight.messages if m.role is Role.ASSISTANT and m.tool_calls]
     assert reasoning == [None, None, "step 2"]  # only the last model message keeps its reasoning
     status = build_context("system", prior, "Q?", events, [], budget=1000, status="[coverage]")
-    assert status.messages[-1].content.startswith("latest [S9]") and status.messages[-1].content.endswith(
-        "\n\n[coverage]"
-    )  # after the latest result, never compacted
+    assert status.messages[-1] == Message.state("[coverage]")  # a message of its own, last, never compacted
+    assert status.messages[-2].content.startswith("latest [S9]")  # the latest result, as it is
     assert sum("[coverage]" in m.content for m in status.messages) == 1
 
 
@@ -536,9 +622,22 @@ def test_earlier_turns_are_left_out_oldest_first_when_compaction_is_not_enough()
 
     questions = [m.content for m in context.messages if m.role is Role.USER]
     assert questions == ["Q2?", "Now?"] and context.left_out == 2
-    assert with_status.messages[-1].content == "Now?\n\n[status]" and with_status.tokens > context.tokens
+    assert with_status.messages[-2:] == (Message.user("Now?"), Message.state("[status]"))
+    assert with_status.tokens > context.tokens  # counted in the budget
     with pytest.raises(ContextFullError):
         build_context("system " * 1000, [], "Now?", [], [], budget=500)
+
+
+def test_the_summary_of_earlier_turns_follows_the_system_message_and_is_never_left_out() -> None:
+    prior = [PriorTurn(f"Q{n}?", "answer " * 200) for n in range(3)]
+
+    without = build_context("system", prior, "Now?", [], [], budget=500)
+    context = build_context("system", prior, "Now?", [], [], budget=500, summary="Earlier: Q0, Q1, Q2.")
+
+    roles = [m.role for m in context.messages]
+    assert roles[:2] == [Role.SYSTEM, Role.SYSTEM] and context.messages[1].content == "Earlier: Q0, Q1, Q2."
+    assert [m.content for m in context.messages if m.role is Role.USER] == ["Q2?", "Now?"]  # Q0, Q1 left out
+    assert context.left_out == without.left_out == 2 and context.tokens > without.tokens  # counted, always kept
 
 
 # --- reference keys -----------------------------------------------------------------------
@@ -610,6 +709,7 @@ def test_every_event_reads_back_from_its_json_form() -> None:
         ),
         FinalRequested("Now give your final answer as JSON."),
         Corrected(final.NO_SUBMISSION),
+        Finalising(final.FINALISE),
         TurnPaused(Outcome.STEP_LIMIT),
         TurnFinished(Outcome.ANSWERED, "A.", (Finding("X.", ("S1",)),), ("S1",), ("S9 was never shown",)),
     ]
@@ -705,15 +805,17 @@ def test_retrieval_coverage_is_rebuilt_on_resume_without_what_an_interrupted_cal
     assert recorded == [("c1", ["unit-a"]), ("c2", ["unit-b"]), ("c3", [])]
 
 
-def test_retrieval_coverage_ends_each_context_once_as_it_stands_and_never_enters_tool_results() -> None:
+def test_retrieval_coverage_ends_each_context_once_as_its_own_message_once_something_was_returned() -> None:
     llm = ScriptedLlm(says("", call("c1", "a"), call("c2", "b")), says("", call("c3", "a")), answers())
     log = MemoryTurnLog()
 
     Agent(llm, FakeToolbox(coverage=True)).run(log, References(), "What?")
 
-    endings = [context[-1].content.rsplit("\n\n", 1)[-1] for context in llm.sent]
-    assert endings == ["[coverage: 0 returned]", "[coverage: 2 returned]", "[coverage: 2 returned]"]
-    assert all(sum(m.content.count("[coverage:") for m in context) == 1 for context in llm.sent)
+    first, second, third = llm.sent
+    assert first[-1] == Message.user("What?")  # nothing returned yet: no all-zero snapshot
+    assert [second[-1], third[-1]] == [Message.state("[coverage: 2 returned]")] * 2
+    assert second[-2].role is Role.TOOL and "coverage" not in second[-2].content  # results as they are
+    assert all(sum(m.content.count("[coverage:") for m in context) <= 1 for context in llm.sent)
     assert not any("coverage" in e.content for e in log.events() if isinstance(e, ToolFinished))
 
 
@@ -726,7 +828,7 @@ def test_retrieval_coverage_is_rebuilt_from_the_log_for_a_resumed_turn() -> None
     resumed = ScriptedLlm(answers())
     Agent(resumed, FakeToolbox(coverage=True)).run(restarted(log), References(), None)
 
-    assert resumed.sent[0][-1].content.endswith("\n\n[coverage: 2 returned]")
+    assert resumed.sent[0][-1] == Message.state("[coverage: 2 returned]")
 
 
 # --- the investigation's history -------------------------------------------------------------------
@@ -806,15 +908,15 @@ def test_the_history_shows_what_a_turn_left_out_of_the_context_and_its_passages_
     assert "Passages (FEUs) returned by searches and listings in this turn: [D1] 1" in results(log)[1]
 
 
-def test_an_empty_reply_is_not_an_answer_and_the_investigation_goes_on() -> None:
+def test_an_empty_reply_is_not_an_answer_and_finalises() -> None:
     llm = ScriptedLlm(says("", call("c1", "a")), says("  "), answers())
     log = MemoryTurnLog()
 
     result = run(Agent(llm, FakeToolbox()), log)
 
-    corrected = next(e for e in log.events() if isinstance(e, Corrected))
-    assert corrected.message == final.NO_SUBMISSION and result.outcome is Outcome.ANSWERED
-    assert [len(t) for t in llm.tools] == [3, 3, 3]  # asked again with its tools after the empty reply
+    finalising = next(e for e in log.events() if isinstance(e, Finalising))
+    assert finalising.instruction == final.FINALISE and result.outcome is Outcome.ANSWERED
+    assert [len(t) for t in llm.tools] == [3, 3, 1]  # only submit_answer after the empty reply
 
 
 def test_a_submission_that_is_no_answer_is_always_refused() -> None:

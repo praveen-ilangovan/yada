@@ -86,7 +86,7 @@ def test_a_follow_up_continues_the_session(cli: Cli) -> None:
 
     assert result.exit_code == 0, result.stderr
     assert "  1. Also B. [S1, S2]" in result.stdout and "  [S1] a · p.4" in result.stdout  # S1 is turn 1's key
-    assert 'Turn 1: "What does the act protect?"' in llm.sent[0][0].content
+    assert 'Turn 1: "What does the act protect?"' in llm.sent[0][1].content  # the summary of earlier turns
 
 
 def test_an_interrupted_investigation_is_resumed_by_a_later_process(cli: Cli) -> None:
@@ -223,6 +223,6 @@ def test_a_refused_submission_and_a_reply_without_a_tool_are_shown_as_progress(c
 
     assert result.exit_code == 0, result.stderr
     assert result.stderr.splitlines()[2:] == [
-        "  Replied without a tool: asked to submit its answer or go on",
+        "  Replied without a tool: asked to submit its answer (only submit_answer offered)",
         "  ✗ submit_answer: not accepted, it did not check out: S9 was never shown in this conversation",
     ]

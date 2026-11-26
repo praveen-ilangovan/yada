@@ -799,3 +799,9 @@ def test_a_block_larger_than_a_part_of_a_page_is_shown_in_part_and_only_glimpsed
     assert "| a | b |" in second and second.splitlines()[-1] == "(end of page 3)"
     examined = tools.notes.examined(tools.paper)
     assert sorted(e.value for e in examined.values()) == ["glimpsed", "read"]  # the body in part, the table whole
+
+
+def test_the_notebook_says_notes_outlast_results_left_out_of_the_conversation(tools: Tools) -> None:
+    create = next(spec for spec in tools.toolbox.specs() if spec.name == "create_note")
+
+    assert "also when older tool results are left out of the conversation" in create.description

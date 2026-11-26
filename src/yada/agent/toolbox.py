@@ -53,8 +53,8 @@ The session's history (``investigation_history``) is the harness's: see ``recall
 Both searches, and ``list_passages``, record the units they return in the turn's retrieval coverage
 (``retrieved.TurnRetrieval``); ``retrieval_coverage`` shows it: for each of the collection's documents, how
 many of its stored passages they have returned during this turn, of how many. It counts what was returned,
-nothing about relevance or reading. The harness shows it to the model once, at the end of its context (see
-``context``), never in a tool result.
+nothing about relevance or reading. The harness shows it to the model once, as the investigation state ending
+its context (see ``context``), never in a tool result; not before anything has been returned.
 
 Whatever a tool presents is recorded in the memory as examined: blocks shown by ``read_section``,
 ``read_from`` and ``read_page`` as read (a block too large for one part, once its last part is shown),
@@ -508,8 +508,8 @@ class CollectionToolbox:
             ToolSpec(
                 CREATE_NOTE,
                 "Create a note in your notebook for this session: any text you want to keep, with an optional title "
-                "and the passages [S#] it refers to. Returns its key [N#]. Notes last for the whole session; you see "
-                "one only when you read it.",
+                "and the passages [S#] it refers to. Returns its key [N#]. Notes last for the whole session, also when "
+                "older tool results are left out of the conversation to save space; you see one only when you read it.",
                 {
                     "type": "object",
                     "properties": {

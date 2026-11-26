@@ -127,7 +127,7 @@ class OllamaLlm:
             raise LlmModelUnavailableError(f"{self._name!r} cannot call tools; configure a model that can")
         request: dict[str, Any] = {
             "model": self._name,
-            "messages": [_to_ollama(message, names) for message in messages],
+            "messages": _to_ollama_messages(messages, names),
             "stream": False,
             "options": self._options(limit),
         }
@@ -166,6 +166,29 @@ class OllamaLlm:
         if context is not None:
             properties["native_context_tokens"] = str(context)
         return LlmModel(PROVIDER, self._name, found.digest, self._context_tokens, found.capabilities, properties)
+
+
+STATE_TOOL = "investigation_state"
+"""The name an investigation-state message (``Role.STATE``) carries when it follows tool results."""
+
+
+def _to_ollama_messages(messages: Sequence[Message], names: Mapping[str, str]) -> list[dict[str, Any]]:
+    """``messages`` as Ollama takes them. An investigation-state message, which Ollama has no role for, is sent as
+    its models' templates keep it, tested with each supported model's renderer: after tool results, as a tool
+    message of its own name (rendered after them, leaving them and the reasoning before them as they are); after
+    anything else (a correction), as a user message. As a system message, some templates would move it to the top
+    of the prompt; as a user message after tool results, some would stop showing the turn's reasoning."""
+    converted = []
+    for index, message in enumerate(messages):
+        if message.role is Role.STATE:
+            after_tools = index > 0 and messages[index - 1].role is Role.TOOL
+            if after_tools:
+                converted.append({"role": "tool", "content": message.content, "tool_name": STATE_TOOL})
+            else:
+                converted.append({"role": "user", "content": message.content})
+        else:
+            converted.append(_to_ollama(message, names))
+    return converted
 
 
 def _to_ollama(message: Message, names: Mapping[str, str]) -> dict[str, Any]:

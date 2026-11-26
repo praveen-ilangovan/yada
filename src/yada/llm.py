@@ -58,6 +58,9 @@ class Role(StrEnum):
     ASSISTANT = "assistant"
     TOOL = "tool"
     """The result of a tool call the model asked for."""
+    STATE = "state"
+    """The harness's report of the investigation's state, which ends the context: not the user's words, nor a
+    tool's result. Each provider presents it the way its models take it best (see each provider)."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -111,6 +114,10 @@ class Message:
     @classmethod
     def system(cls, content: str) -> "Message":
         return cls(Role.SYSTEM, content)
+
+    @classmethod
+    def state(cls, content: str) -> "Message":
+        return cls(Role.STATE, content)
 
     @classmethod
     def user(cls, content: str) -> "Message":

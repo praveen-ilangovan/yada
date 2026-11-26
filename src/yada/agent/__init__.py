@@ -7,6 +7,8 @@
 - ``toolbox``: the tools (search, list, outline, navigate, read, notes, coverage, document metadata) over
   YADA's services, for one collection;
 - ``recall``: ``investigation_history``, the session's history for the model (run by the harness).
+- ``prompt``: the prompt's layers (instructions, environment, tools, conversation, investigation state),
+  assembled in that order.
 
 The investigation's memory (findings, questions, examined content) is ``yada.investigation``'s: the agent
 uses it through its interface, and records its changes in the log.

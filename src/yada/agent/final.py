@@ -61,7 +61,8 @@ SCHEMA: dict[str, Any] = {
 
 SPEC = ToolSpec(
     SUBMIT,
-    "Submit your final answer, when you have investigated enough; until then you keep all your tools. It is "
+    "Submit your final answer, when you have investigated enough; until then you keep all your tools. An answer "
+    "is given only by calling this tool: a reply without a tool call is not an answer. It is "
     "checked: if it does not check out you are told why, and can fix it (investigating more if need be) and "
     "submit again. status: answered, or not_found if the documents do not answer the question. answer: the "
     "answer in prose (concise; say where sources disagree or are incomplete). findings: each thing you "
@@ -72,6 +73,16 @@ SPEC = ToolSpec(
 )
 NO_SUBMISSION = """You replied without calling a tool. If you have investigated enough, submit your answer \
 with submit_answer; otherwise continue investigating with your tools."""
+"""What logs before finalisation (``Corrected``) told the model after a reply without a tool call."""
+FINALISE = """Your reply was not submitted: an answer is given only with submit_answer. Submit your answer now \
+with submit_answer, the only tool available at this step: its findings with the passage keys (S#) supporting \
+them, or status not_found. If it does not check out, you will be told why and can investigate further with all \
+your tools."""
+"""What the model is told when a reply without a tool call starts finalisation (``Finalising``)."""
+ONLY_SUBMIT = """error: {name} is not available while finalising: only submit_answer is. Submit your answer; \
+if it does not check out, you can investigate further with all your tools."""
+"""The result of any other tool called while finalising (it is not run)."""
+
 
 _STATUS = {"answered": Outcome.ANSWERED, "not_found": Outcome.NOT_FOUND}
 
