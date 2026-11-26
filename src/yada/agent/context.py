@@ -9,6 +9,10 @@ changes it. In order of priority:
    included) and what the harness told the model (``Corrected``; ``FinalRequested`` in older logs);
 3. earlier turns' questions and answers, most recent first.
 
+A status (the turn's retrieval coverage) may end the context: it is added to the end of the last message, so
+it is the last thing the model reads, once, as it stands for this call. It is derived for each call, never
+recorded in the log's messages, so earlier calls' statuses are never repeated; it is never compacted.
+
 When it does not fit the budget, it is compacted deterministically: first the results of earlier tool
 rounds are replaced, oldest first, by a one-line stub naming the keys they showed (the model can call
 the tool again for them); then earlier turns are left out, oldest first. The results the model is about
@@ -65,11 +69,14 @@ def build_context(
     tools: Sequence[ToolSpec],
     budget: int,
     calibration: float = 1.0,
+    status: str = "",
 ) -> Context:
-    """The messages for the model's next call, within ``budget`` tokens. Raises ``ContextFullError``."""
+    """The messages for the model's next call, within ``budget`` tokens, ending with ``status`` (if any). Raises
+    ``ContextFullError``."""
     turn = _turn_messages(events)
     protected = _latest_round(turn)
     fixed = _estimate([Message.system(system), Message.user(question)]) + _tools_estimate(tools)
+    fixed += approximate_tokens(_status(status))
 
     def size(earlier: Sequence[PriorTurn], current: Sequence[Message]) -> int:
         history = [m for t in earlier for m in (Message.user(t.question), Message(Role.ASSISTANT, t.answer))]
@@ -92,8 +99,14 @@ def build_context(
     if tokens > budget:
         raise ContextFullError(f"the investigation needs about {tokens} tokens of context; {budget} are available")
     history = [m for t in earlier for m in (Message.user(t.question), Message(Role.ASSISTANT, t.answer))]
-    messages = (Message.system(system), *history, Message.user(question), *current)
-    return Context(messages, tokens, elided, left_out)
+    messages = [Message.system(system), *history, Message.user(question), *current]
+    if status:
+        messages[-1] = replace(messages[-1], content=messages[-1].content + _status(status))
+    return Context(tuple(messages), tokens, elided, left_out)
+
+
+def _status(status: str) -> str:
+    return f"\n\n{status}" if status else ""
 
 
 def _turn_messages(events: Sequence[TurnEvent]) -> list[Message]:

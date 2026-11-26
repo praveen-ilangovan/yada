@@ -110,6 +110,10 @@ class UnitService:
     def exists(self, document_id: DocumentId) -> bool:
         return self._repository.exists(document_id)
 
+    def counts(self, document_ids: Sequence[DocumentId]) -> dict[DocumentId, int]:
+        """How many units each of ``document_ids`` has stored (those with none are left out)."""
+        return self._repository.counts(document_ids)
+
 
 def create_unit_service(settings: Settings) -> UnitService:
     """A ``UnitService`` over the configured database and document storage, generating units by ``settings`` and

@@ -38,12 +38,18 @@ The session's notebook, and reading coverage:
 - ``reading_coverage(document, section, part)``: what has been read in full, only glimpsed, or not read,
   per document, per section, and as unread stretches with a passage to read on from.
 
+Both searches record the units they return in the turn's retrieval coverage (``retrieved.TurnRetrieval``);
+``retrieval_coverage`` shows it: for each of the collection's documents, how many of its stored passages the
+searches have returned during this turn, of how many. It counts what was returned, nothing about relevance or
+reading. The harness shows it to the model once, at the end of its context (see ``context``), never in a tool
+result.
+
 Whatever a tool presents is recorded in the memory as examined: blocks shown by ``read_section`` and
 ``read_from`` as read (a block too large for one part, once its last part is shown), search hits and
 previews as glimpsed.
 
-Tools read the documents and change nothing but the memory, whose changes the harness records with the
-call's result (or discards, if it was not recorded): so a resumed investigation can repeat an
+Tools read the documents and change nothing but the memory and the retrieval coverage, whose changes the
+harness records with the call's result (or discards, if it was not recorded): so a resumed investigation can repeat an
 unfinished call safely. Arguments a tool does not take are refused, and the tool is not run.
 Mistakes the model can correct (a bad argument, an unknown key, a part not reached yet, a document no
 longer in the collection) are ``ToolError`` s, which the harness reports to the model; anything else
@@ -57,6 +63,7 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from yada.agent.refs import Ref, References, RefKind
+from yada.agent.retrieved import TurnRetrieval
 from yada.exceptions import YadaException
 from yada.ids import BlockId, CollectionId, DocumentId
 from yada.investigation import Exposure, InvestigationMemory, InvestigationMemoryError, Note, Source
@@ -69,6 +76,7 @@ from yada.services.lexical_service import LexicalSearchService
 from yada.services.navigation_service import NavigationService, OutlineSection
 from yada.services.reading_service import BlockContent, ContentPage, ReadingService
 from yada.services.retrieval_service import InvalidSearchError, RetrievalService
+from yada.services.unit_service import UnitService
 from yada.units import EmbeddingUnit
 
 HEADING_CHARS = 80
@@ -111,11 +119,22 @@ class Toolbox(Protocol):
         """The documents the tools work on, one per line with its key (assigned in ``refs``)."""
         ...
 
-    def run(self, call: ToolCall, refs: References, notes: InvestigationMemory) -> ToolResult:
-        """Run ``call``, naming what it shows with keys from ``refs`` (adding new ones) and recording in
-        ``notes`` what it presents and what it notes. A ``ToolError`` is returned as a failed result; other
-        errors are raised."""
+    def retrieval_coverage(self, refs: References, retrieved: TurnRetrieval) -> str:
+        """The turn's retrieval coverage as the model is shown it (``retrieved``'s units, of each document's), or
+        nothing to show. Assigns no keys."""
         ...
+
+    def run(self, call: ToolCall, refs: References, notes: InvestigationMemory, retrieved: TurnRetrieval) -> ToolResult:
+        """Run ``call``, naming what it shows with keys from ``refs`` (adding new ones), recording in
+        ``notes`` what it presents and what it notes, and in ``retrieved`` the units (FEUs) it returns. A
+        ``ToolError`` is returned as a failed result; other errors are raised."""
+        ...
+
+
+RETRIEVAL_COVERAGE = (
+    "[Retrieval coverage for this question, kept by YADA (not part of any tool result): how many of each "
+    "document's passages your searches have returned so far; not whether they were relevant or read]"
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -147,6 +166,7 @@ DELETE_NOTE = "delete_note"
 COVERAGE = "reading_coverage"
 DIRECTIONS = ("parent", "children", "previous", "next")
 _Tool = Callable[[dict[str, Any], References, InvestigationMemory], str]
+_RetrievalTool = Callable[[dict[str, Any], References, InvestigationMemory, TurnRetrieval], str]
 
 
 @dataclass(frozen=True, slots=True)
@@ -167,6 +187,7 @@ class CollectionToolbox:
         collections: CollectionRepository,
         retrieval: RetrievalService,
         lexical: LexicalSearchService,
+        units: UnitService,
         navigation: NavigationService,
         reading: ReadingService,
         coverage: CoverageService,
@@ -176,14 +197,14 @@ class CollectionToolbox:
         self._collections = collections
         self._retrieval = retrieval
         self._lexical = lexical
+        self._units = units
         self._navigation = navigation
         self._reading = reading
         self._coverage = coverage
         self._limits = limits
         self._outlines: dict[DocumentId, list[_Entry]] = {}
+        self._retrieval_tools: dict[str, _RetrievalTool] = {SEARCH: self._search, SEARCH_TEXT: self._search_text}
         self._tools: dict[str, _Tool] = {
-            SEARCH: self._search,
-            SEARCH_TEXT: self._search_text,
             OUTLINE: self._outline,
             FIND: self._find,
             NAVIGATE: self._navigate,
@@ -197,6 +218,7 @@ class CollectionToolbox:
             COVERAGE: self._reading_coverage,
         }
         self._arguments = {spec.name: tuple(spec.parameters["properties"]) for spec in self.specs()}
+        self._names = [spec.name for spec in self.specs()]
 
     def specs(self) -> list[ToolSpec]:
         limit, most = self._limits.search_results, self._limits.search_results_max
@@ -447,6 +469,23 @@ class CollectionToolbox:
             ),
         ]
 
+    def retrieval_coverage(self, refs: References, retrieved: TurnRetrieval) -> str:
+        """For each document of the collection, how many of its stored passages the searches returned this turn.
+        Assigns no keys: a document without one (added to the collection since the turn began) is named."""
+        document_ids = self._collections.document_ids(self._collection_id)
+        totals = self._units.counts(document_ids)
+        lines = [RETRIEVAL_COVERAGE]
+        for document_id in document_ids:
+            name = Path(self._navigation.document(document_id).location).name
+            key = refs.key_of(RefKind.DOCUMENT, document_id)
+            label = f"[{key}] {name}" if key is not None else name
+            total, returned = totals.get(document_id, 0), len(retrieved.returned(document_id))
+            if total:
+                lines.append(f"{label}: {returned} of {total} ({_percent(returned, total)})")
+            else:
+                lines.append(f"{label}: no stored passages (not searchable)")
+        return "\n".join(lines)
+
     def documents(self, refs: References) -> str:
         lines = []
         for document_id in self._collections.document_ids(self._collection_id):
@@ -455,10 +494,9 @@ class CollectionToolbox:
             lines.append(f"[{ref.key}] {ref.label} ({document.file_type.value})")
         return "\n".join(lines)
 
-    def run(self, call: ToolCall, refs: References, notes: InvestigationMemory) -> ToolResult:
-        tool = self._tools.get(call.name)
-        if tool is None:
-            return ToolResult(f"error: there is no tool {call.name!r}; use {', '.join(self._tools)}", failed=True)
+    def run(self, call: ToolCall, refs: References, notes: InvestigationMemory, retrieved: TurnRetrieval) -> ToolResult:
+        if call.name not in self._arguments:
+            return ToolResult(f"error: there is no tool {call.name!r}; use {', '.join(self._names)}", failed=True)
         known = self._arguments[call.name]
         unknown = [name for name in call.arguments if name not in known]
         if unknown:
@@ -468,7 +506,9 @@ class CollectionToolbox:
                 failed=True,
             )
         try:
-            return ToolResult(tool(call.arguments, refs, notes))
+            if call.name in self._retrieval_tools:
+                return ToolResult(self._retrieval_tools[call.name](call.arguments, refs, notes, retrieved))
+            return ToolResult(self._tools[call.name](call.arguments, refs, notes))
         except ToolError as error:
             return ToolResult(f"error: {error}", failed=True)
         except InvestigationMemoryError as error:
@@ -476,7 +516,9 @@ class CollectionToolbox:
 
     # --- search ----------------------------------------------------------------------------
 
-    def _search(self, arguments: dict[str, Any], refs: References, notes: InvestigationMemory) -> str:
+    def _search(
+        self, arguments: dict[str, Any], refs: References, notes: InvestigationMemory, retrieved: TurnRetrieval
+    ) -> str:
         query = _text(arguments, "query")
         limit = _integer(arguments, "limit", self._limits.search_results, 1, self._limits.search_results_max)
         scope, section = self._scope(arguments, refs)
@@ -496,9 +538,12 @@ class CollectionToolbox:
             lines[0] += f" ({len(found.unsearched)} document(s) could not be searched: not embedded)"
         for result in found.results:
             lines += self._passage_lines(result.document, result.unit, refs, notes, f"score {result.score:.2f}")
+            retrieved.record(result.document.id, [result.unit.id])
         return "\n".join(lines)
 
-    def _search_text(self, arguments: dict[str, Any], refs: References, notes: InvestigationMemory) -> str:
+    def _search_text(
+        self, arguments: dict[str, Any], refs: References, notes: InvestigationMemory, retrieved: TurnRetrieval
+    ) -> str:
         query = _text(arguments, "query")
         mode = LexicalMode(_choice(arguments, "mode", tuple(LexicalMode)) or LexicalMode.WORDS)
         order = LexicalOrder(_choice(arguments, "order", tuple(LexicalOrder)) or LexicalOrder.RELEVANCE)
@@ -544,6 +589,7 @@ class CollectionToolbox:
         for hit in found.results:
             detail = f"score {hit.score:.2f} · {hit.occurrences} occurrence(s)"
             lines += self._passage_lines(hit.document, hit.unit, refs, notes, detail)
+            retrieved.record(hit.document.id, [hit.unit.id])
         if found.more:
             lines.append(f"\n(more: {SEARCH_TEXT} with the same arguments and part {part + 1})")
         return "\n".join(lines)
@@ -1156,6 +1202,15 @@ def _status(tally: Tally) -> str:
     if tally.glimpsed:
         return f"only glimpsed: {tally.glimpsed} of {tally.total} passages"
     return f"unread ({tally.total} passages)"
+
+
+def _percent(part: int, whole: int) -> str:
+    """``part`` of ``whole`` as a percentage, to one decimal place; never rounded up to 100% while incomplete, nor
+    down to 0% once something is."""
+    tenths = part * 1000 // whole
+    if part and not tenths:
+        return "<0.1%"
+    return f"{tenths // 10}.{tenths % 10}%"
 
 
 def _titled(note: Note) -> str:

@@ -31,6 +31,7 @@ from yada.agent.events import (
 )
 from yada.agent.harness import Agent, AgentLimits, ModelCalling
 from yada.agent.refs import Cursor, RefChanges, References, RefKind
+from yada.agent.retrieved import Retrieved, TurnRetrieval
 from yada.agent.toolbox import ToolResult
 from yada.ids import BlockId, DocumentId, UnitId
 from yada.investigation import InvestigationMemory, Note, NoteCreated, Source
@@ -106,8 +107,12 @@ class FakeToolbox:
     """One tool, ``lookup(passage)``: shows passage ``passage`` (a key per passage name). Counts executions;
     ``fail_on`` names a passage whose lookup raises (an interruption), once."""
 
-    def __init__(self, fail_on: str | None = None, text: str = "Some text.") -> None:
+    def __init__(self, fail_on: str | None = None, text: str = "Some text.", coverage: bool = False) -> None:
+        self.coverage = coverage
+        """Whether it shows retrieval coverage (``[coverage: N returned]``)."""
         self.executed: list[str] = []
+        self.returned: list[int] = []
+        """How many units the turn had returned when each lookup finished (its own included)."""
         self.fail_on = fail_on
         self.text = text
 
@@ -116,12 +121,15 @@ class FakeToolbox:
             ToolSpec("lookup", "Look up a passage.", {"type": "object", "properties": {"passage": {"type": "string"}}})
         ]
 
+    def retrieval_coverage(self, refs: References, retrieved: TurnRetrieval) -> str:
+        return f"[coverage: {len(retrieved.returned(DOC))} returned]" if self.coverage else ""
+
     def documents(self, refs: References) -> str:
         document = refs.add(RefKind.DOCUMENT, DOC, "paper.pdf")
         refs.add(RefKind.SECTION, DOC, "Results", (BlockId("section-1"),))
         return f"[{document.key}] paper.pdf (pdf)"
 
-    def run(self, call: ToolCall, refs: References, notes: InvestigationMemory) -> ToolResult:
+    def run(self, call: ToolCall, refs: References, notes: InvestigationMemory, retrieved: TurnRetrieval) -> ToolResult:
         if call.name == "note":
             source = refs.get(str(call.arguments["passage"]))
             assert source is not None
@@ -137,10 +145,12 @@ class FakeToolbox:
             return ToolResult(f"error: there is no tool {call.name!r}", failed=True)
         name = str(call.arguments["passage"])
         ref = refs.add(RefKind.PASSAGE, DOC, name, (BlockId(f"block-{name}"),), pages=(3,))
+        retrieved.record(DOC, [UnitId(f"unit-{name}")])
         if self.fail_on == name:
             self.fail_on = None
             raise KeyboardInterrupt  # the process is stopped partway through the tool
         self.executed.append(call.id)
+        self.returned.append(len(retrieved.returned(DOC)))
         return ToolResult(f"lookup {name}: [{ref.key}] {self.text}")
 
 
@@ -508,15 +518,22 @@ def test_the_context_compacts_older_tool_results_first_then_earlier_turns_never_
     assert tight.elided == 2 and tight.tokens <= 1000
     reasoning = [m.reasoning for m in tight.messages if m.role is Role.ASSISTANT and m.tool_calls]
     assert reasoning == [None, None, "step 2"]  # only the last model message keeps its reasoning
+    status = build_context("system", prior, "Q?", events, [], budget=1000, status="[coverage]")
+    assert status.messages[-1].content.startswith("latest [S9]") and status.messages[-1].content.endswith(
+        "\n\n[coverage]"
+    )  # after the latest result, never compacted
+    assert sum("[coverage]" in m.content for m in status.messages) == 1
 
 
 def test_earlier_turns_are_left_out_oldest_first_when_compaction_is_not_enough() -> None:
     prior = [PriorTurn(f"Q{n}?", "answer " * 200) for n in range(3)]
 
     context = build_context("system", prior, "Now?", [], [], budget=500)
+    with_status = build_context("system", prior, "Now?", [], [], budget=500, status="[status]")
 
     questions = [m.content for m in context.messages if m.role is Role.USER]
     assert questions == ["Q2?", "Now?"] and context.left_out == 2
+    assert with_status.messages[-1].content == "Now?\n\n[status]" and with_status.tokens > context.tokens
     with pytest.raises(ContextFullError):
         build_context("system " * 1000, [], "Now?", [], [], budget=500)
 
@@ -586,6 +603,7 @@ def test_every_event_reads_back_from_its_json_form() -> None:
             False,
             RefChanges(),
             (NoteCreated(Note("N1", "X.", "", (Source(DOC, (BlockId("b1"),)),))),),
+            (Retrieved(DOC, (UnitId("u1"), UnitId("u2"))),),
         ),
         FinalRequested("Now give your final answer as JSON."),
         Corrected(final.NO_SUBMISSION),
@@ -648,6 +666,64 @@ def test_a_turn_adds_to_the_sessions_earlier_notes() -> None:
     Agent(llm, FakeToolbox()).run(MemoryTurnLog(), References(), "More?", notes=notes)
 
     assert [(n.id, n.text) for n in notes.notes()] == [("N1", "Earlier."), ("N2", "Later.")]
+
+
+# --- retrieval coverage ------------------------------------------------------------------------
+
+
+def test_retrieval_coverage_is_the_turns_own_and_starts_empty_with_every_question() -> None:
+    toolbox = FakeToolbox()
+    first = ScriptedLlm(says("", call("c1", "a"), call("c2", "b"), call("c3", "a")), answers())
+    second = ScriptedLlm(says("", call("c1", "a")), answers())
+
+    Agent(first, toolbox).run(MemoryTurnLog(), References(), "First?")
+    log = MemoryTurnLog()
+    Agent(second, toolbox).run(log, References(), "Second?")
+
+    assert toolbox.returned == [1, 2, 2, 1]  # unique units, counted afresh for the second question
+    recorded = [e.retrieved for e in log.events() if isinstance(e, ToolFinished)]
+    assert recorded[0] == (Retrieved(DOC, (UnitId("unit-a"),)),)
+
+
+def test_retrieval_coverage_is_rebuilt_on_resume_without_what_an_interrupted_call_returned() -> None:
+    log = MemoryTurnLog()
+    with pytest.raises(KeyboardInterrupt):
+        run(Agent(ScriptedLlm(says("", call("c1", "a"), call("c2", "b"))), FakeToolbox(fail_on="b")), log)
+
+    toolbox, resumed = FakeToolbox(), restarted(log)
+    Agent(ScriptedLlm(says("", call("c3", "a")), answers()), toolbox).run(resumed, References(), None)
+
+    assert toolbox.executed == ["c2", "c3"] and toolbox.returned == [2, 2]  # a replayed, b returned once
+    recorded = [
+        (e.call_id, [u for r in e.retrieved for u in r.unit_ids])
+        for e in resumed.events()
+        if isinstance(e, ToolFinished)
+    ]
+    assert recorded == [("c1", ["unit-a"]), ("c2", ["unit-b"]), ("c3", [])]
+
+
+def test_retrieval_coverage_ends_each_context_once_as_it_stands_and_never_enters_tool_results() -> None:
+    llm = ScriptedLlm(says("", call("c1", "a"), call("c2", "b")), says("", call("c3", "a")), answers())
+    log = MemoryTurnLog()
+
+    Agent(llm, FakeToolbox(coverage=True)).run(log, References(), "What?")
+
+    endings = [context[-1].content.rsplit("\n\n", 1)[-1] for context in llm.sent]
+    assert endings == ["[coverage: 0 returned]", "[coverage: 2 returned]", "[coverage: 2 returned]"]
+    assert all(sum(m.content.count("[coverage:") for m in context) == 1 for context in llm.sent)
+    assert not any("coverage" in e.content for e in log.events() if isinstance(e, ToolFinished))
+
+
+def test_retrieval_coverage_is_rebuilt_from_the_log_for_a_resumed_turn() -> None:
+    log = MemoryTurnLog()
+    Agent(ScriptedLlm(says("", call("c1", "a"), call("c2", "b"))), FakeToolbox(), AgentLimits(max_steps=1)).run(
+        log, References(), "What?"
+    )
+
+    resumed = ScriptedLlm(answers())
+    Agent(resumed, FakeToolbox(coverage=True)).run(restarted(log), References(), None)
+
+    assert resumed.sent[0][-1].content.endswith("\n\n[coverage: 2 returned]")
 
 
 def test_an_empty_reply_is_not_an_answer_and_the_investigation_goes_on() -> None:

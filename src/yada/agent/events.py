@@ -8,7 +8,8 @@ A turn is a sequence of events. Each is recorded (``TurnLog.append``) before the
   the exact model;
 - ``ToolStarted``: a tool call, recorded **before** it is executed;
 - ``ToolFinished``: its result, recorded as soon as it completes, with the keys and reading cursors it
-  added and the changes it made to the investigation memory (notes, examined content);
+  added, the changes it made to the investigation memory (notes, examined content) and the units it
+  returned for the first time this turn (retrieval coverage);
 - ``Corrected``: what the harness told the model when it replied without calling a tool (it must submit
   its answer with ``submit_answer``, or go on investigating);
 - ``FinalRequested``: recorded only by earlier versions, which asked for the final answer in a separate
@@ -32,6 +33,7 @@ from enum import StrEnum
 from typing import Any, Protocol
 
 from yada.agent.refs import Cursor, Ref, RefChanges, RefKind
+from yada.agent.retrieved import Retrieved
 from yada.ids import BlockId, DocumentId, UnitId
 from yada.investigation import MemoryEntry, entry_from_json, entry_to_json
 from yada.llm import LlmModel, Message, Role, StopReason, ToolCall, Usage
@@ -87,6 +89,8 @@ class ToolFinished:
     changes: RefChanges
     notes: tuple[MemoryEntry, ...] = ()
     """The changes it made to the investigation memory, in order."""
+    retrieved: tuple[Retrieved, ...] = ()
+    """The units (FEUs) it returned for the first time this turn (retrieval coverage)."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -182,7 +186,7 @@ def to_json(event: TurnEvent) -> dict[str, Any]:
             }
         case ToolStarted(call):
             return {"type": "tool_started", "call": _call(call)}
-        case ToolFinished(call_id, content, failed, changes, notes):
+        case ToolFinished(call_id, content, failed, changes, notes, retrieved):
             return {
                 "type": "tool_finished",
                 "call_id": call_id,
@@ -190,6 +194,7 @@ def to_json(event: TurnEvent) -> dict[str, Any]:
                 "failed": failed,
                 "changes": _changes(changes),
                 "notes": [entry_to_json(entry) for entry in notes],
+                "retrieved": [{"document_id": r.document_id, "unit_ids": list(r.unit_ids)} for r in retrieved],
             }
         case FinalRequested(instruction):
             return {"type": "final_requested", "instruction": instruction}
@@ -238,6 +243,10 @@ def from_json(data: dict[str, Any]) -> TurnEvent:
                 data["failed"],
                 _read_changes(data["changes"]),
                 tuple(entry_from_json(entry) for entry in data.get("notes", [])),  # absent in logs before notes
+                tuple(  # absent in logs before retrieval coverage
+                    Retrieved(DocumentId(r["document_id"]), tuple(UnitId(u) for u in r["unit_ids"]))
+                    for r in data.get("retrieved", [])
+                ),
             )
         if kind == "final_requested":
             return FinalRequested(data["instruction"])

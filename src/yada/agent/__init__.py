@@ -25,6 +25,7 @@ from yada.services.lexical_service import create_lexical_search_service
 from yada.services.navigation_service import NavigationService
 from yada.services.reading_service import ReadingService, ReadLimits
 from yada.services.retrieval_service import create_retrieval_service
+from yada.services.unit_service import create_unit_service
 from yada.settings import Settings
 
 
@@ -52,6 +53,7 @@ def create_toolbox(settings: Settings, collection_id: CollectionId) -> Collectio
         CollectionRepository(engine),
         create_retrieval_service(settings),
         create_lexical_search_service(settings),
+        create_unit_service(settings),
         navigation,
         reading,
         CoverageService(documents),

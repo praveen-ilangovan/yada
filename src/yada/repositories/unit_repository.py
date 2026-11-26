@@ -107,6 +107,21 @@ class UnitRepository:
                 select(func.count()).select_from(UnitRecord).where(UnitRecord.document_id == document_id)
             ).one()
 
+    def counts(self, document_ids: Sequence[DocumentId]) -> dict[DocumentId, int]:
+        """How many units each of ``document_ids`` has stored (those with none are left out)."""
+        wanted = list(dict.fromkeys(document_ids))
+        found: dict[DocumentId, int] = {}
+        with Session(self._engine) as session:
+            for start in range(0, len(wanted), LOOKUP_BATCH):
+                batch = wanted[start : start + LOOKUP_BATCH]
+                rows = session.exec(
+                    select(UnitRecord.document_id, func.count())
+                    .where(col(UnitRecord.document_id).in_(batch))
+                    .group_by(col(UnitRecord.document_id))
+                ).all()
+                found.update((DocumentId(document_id), int(count)) for document_id, count in rows)
+        return found
+
 
 def _record(unit: EmbeddingUnit) -> UnitRecord:
     return UnitRecord(

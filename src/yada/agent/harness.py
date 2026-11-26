@@ -26,6 +26,11 @@ keys it assigns: replaying the log rebuilds the memory exactly, and changes of a
 recorded are discarded. The harness never puts notes into the model's context: the model reads them with
 its tools when it chooses.
 
+Retrieval coverage (``retrieved.TurnRetrieval``: the units the searches returned) belongs to the turn: each run
+starts it empty and replays only this turn's recorded calls into it, so it resets with every question. It is
+shown to the model once, at the end of each call's context, rebuilt from the turn's recorded tool results for
+that call (``retrieval``); tool results never carry it.
+
 So ``run`` on a log that stopped anywhere, even partway through a response's tool calls and in another
 process, continues exactly there. A run makes at most ``max_steps`` model calls. When that limit, the
 context or the output limit is reached, the turn is paused, not forced to an answer: the run returns
@@ -53,6 +58,7 @@ from yada.agent.events import (
     TurnStarted,
 )
 from yada.agent.refs import Ref, RefChanges, References, RefKind
+from yada.agent.retrieved import TurnRetrieval
 from yada.agent.toolbox import Toolbox
 from yada.investigation import InvestigationMemory, create_investigation_memory
 from yada.llm import Llm, LlmModel, StopReason, ToolCall, Usage
@@ -66,7 +72,9 @@ The collection's documents:
 How to work:
 - Your tools: search_passages finds the passages closest in meaning to a query (a few, ranked); search_text \
 finds every passage containing given words or a phrase, exactly (optionally with grammatical or spelling \
-variants), and counts them: for names, terms, quotations, citations and every mention of something; \
+variants), and counts them: for names, terms, quotations, citations and every mention of something. The \
+latest message always ends with the retrieval coverage: how many of each document's passages your searches \
+have returned during this question (only what was returned, not whether it was relevant or read). \
 outline_document lists a document's sections \
 (all of them, in parts) and find_section locates one by heading or position; navigate moves to a section's \
 or passage's parent, children or neighbours; read_section reads a section; read_from reads on in document \
@@ -201,6 +209,7 @@ class Agent:
         """
         events = list(log.events())
         notes = notes if notes is not None else self._memories()
+        retrieved = retrieval(events)  # this turn's alone: every turn starts with nothing returned
         if not events:
             if question is None or not question.strip():
                 raise ValueError("a new turn needs a question")
@@ -217,7 +226,7 @@ class Agent:
             started = events[0]
             if isinstance(started, TurnStarted) and not any(isinstance(e, TurnFinished) for e in events):
                 self._observer(Resuming(started.question, sum(isinstance(e, ToolFinished) for e in events)))
-        return _Run(self, log, refs, notes, prior, memory).go()
+        return _Run(self, log, refs, notes, retrieved, prior, memory).go()
 
     def _record(self, log: TurnLog, event: TurnEvent) -> None:
         log.append(event)
@@ -233,10 +242,12 @@ class _Run:
         log: TurnLog,
         refs: References,
         notes: InvestigationMemory,
+        retrieved: TurnRetrieval,
         prior: Sequence[PriorTurn],
         memory: str,
     ) -> None:
         self.agent, self.log, self.refs, self.notes, self.prior = agent, log, refs, notes, prior
+        self.retrieved = retrieved
         self.memory = MEMORY.format(turns=memory) if memory else ""
         self.first_event = len(log.events())  # events from here on are this run's
         self.steps = 0
@@ -283,11 +294,13 @@ class _Run:
                 continue
             self.refs.take_changes()  # nothing should be pending; start clean
             self.notes.take_changes()
+            self.retrieved.take_changes()
             try:
-                result = self.agent._toolbox.run(call, self.refs, self.notes)
+                result = self.agent._toolbox.run(call, self.refs, self.notes, self.retrieved)
             except BaseException:
                 self.refs.discard_changes()  # keys not recorded must not exist: a resumed run assigns them again
                 self.notes.discard_changes()  # nor notes: a resumed run makes them again
+                self.retrieved.discard_changes()  # nor returned units: a resumed run returns them again
                 raise
             self.tools_run += 1
             finished = ToolFinished(
@@ -296,6 +309,7 @@ class _Run:
                 result.failed,
                 self.refs.take_changes(),
                 self.notes.take_changes(),
+                self.retrieved.take_changes(),
             )
             self.agent._record(self.log, finished)
         return None
@@ -313,6 +327,7 @@ class _Run:
         reserve = (output if output is not None else context_tokens // 8) + self.agent._limits.context_margin
         tools = [*self.agent._toolbox.specs(), final.SPEC]
         system = SYSTEM_PROMPT.format(documents=started.documents, memory=self.memory)
+        coverage = self.agent._toolbox.retrieval_coverage(self.refs, retrieval(events))
         try:
             context = build_context(
                 system,
@@ -322,6 +337,7 @@ class _Run:
                 tools,
                 context_tokens - reserve,
                 self.calibration,
+                coverage,
             )
         except ContextFullError:
             return Outcome.CONTEXT_LIMIT
@@ -366,6 +382,15 @@ class _Run:
             Usage(self.input_tokens, self.output_tokens),
             response.model if response is not None else None,
         )
+
+
+def retrieval(events: Sequence[TurnEvent]) -> TurnRetrieval:
+    """The turn's retrieval coverage as its recorded tool results leave it."""
+    retrieved = TurnRetrieval()
+    for event in events:
+        if isinstance(event, ToolFinished):
+            retrieved.apply(event.retrieved)
+    return retrieved
 
 
 def _last_response(events: Sequence[TurnEvent]) -> tuple[ModelResponded | None, int]:

@@ -12,7 +12,8 @@ from sqlalchemy import Engine
 from test_retrieval import Setup
 
 from yada.agent.refs import References, RefKind
-from yada.agent.toolbox import CollectionToolbox, ToolLimits
+from yada.agent.retrieved import TurnRetrieval
+from yada.agent.toolbox import RETRIEVAL_COVERAGE, CollectionToolbox, ToolLimits, _percent
 from yada.ids import CollectionId
 from yada.investigation import Exposure
 from yada.llm import ToolCall
@@ -53,6 +54,7 @@ class Tools:
                 Fts5LexicalSearch(engine),
                 engine,
             ),
+            self.setup.units,
             self.navigation,
             reading,
             CoverageService(self.setup.documents),
@@ -60,10 +62,11 @@ class Tools:
         )
         self.refs = References()
         self.notes = JournalMemory()
+        self.retrieved = TurnRetrieval()
         self.documents = self.toolbox.documents(self.refs)
 
     def call(self, name: str, **arguments: Any) -> str:
-        result = self.toolbox.run(ToolCall("c", name, arguments), self.refs, self.notes)
+        result = self.toolbox.run(ToolCall("c", name, arguments), self.refs, self.notes, self.retrieved)
         return result.content
 
 
@@ -298,7 +301,7 @@ def test_the_models_mistakes_are_failed_results_that_say_what_to_do(
     tools: Tools, name: str, arguments: dict[str, Any], error: str
 ) -> None:
     tools.call("outline_document", document="D2")  # shows H1
-    result = tools.toolbox.run(ToolCall("c", name, arguments), tools.refs, tools.notes)
+    result = tools.toolbox.run(ToolCall("c", name, arguments), tools.refs, tools.notes, tools.retrieved)
 
     assert result.failed and result.content.startswith(f"error: {error}")
 
@@ -377,7 +380,10 @@ def test_untouched_sections_are_listed_as_one_stretch(tools: Tools) -> None:
 def test_unknown_arguments_are_refused_and_the_tool_not_run(tools: Tools) -> None:
     tools.refs.take_changes()  # the documents' keys, listed already
     result = tools.toolbox.run(
-        ToolCall("c", "search_passages", {"query": "privacy", "author": "Mill"}), tools.refs, tools.notes
+        ToolCall("c", "search_passages", {"query": "privacy", "author": "Mill"}),
+        tools.refs,
+        tools.notes,
+        tools.retrieved,
     )
 
     assert result.failed and result.content == (
@@ -385,6 +391,7 @@ def test_unknown_arguments_are_refused_and_the_tool_not_run(tools: Tools) -> Non
         "document, section"
     )
     assert not tools.refs.take_changes() and not tools.notes.take_changes()  # nothing shown, nothing noted
+    assert not tools.retrieved.take_changes()
 
 
 def test_notes_are_created_searched_read_updated_and_deleted(tools: Tools) -> None:
@@ -547,3 +554,57 @@ def test_search_text_mistakes_say_what_to_do(tools: Tools, arguments: dict[str, 
     tools.call("outline_document", document="D1")  # shows H1, of D1
 
     assert tools.call("search_text", **arguments).startswith(f"error: {error}")
+
+
+# --- retrieval coverage ------------------------------------------------------------------------
+
+
+def coverage(tools: Tools) -> list[str]:
+    shown = tools.toolbox.retrieval_coverage(tools.refs, tools.retrieved).splitlines()
+    assert shown[0] == RETRIEVAL_COVERAGE
+    return shown[1:]
+
+
+def test_retrieval_coverage_counts_each_documents_passages_the_searches_returned(tools: Tools) -> None:
+    bert = tools.setup.units.counts([tools.bert])[tools.bert]
+    before = coverage(tools)
+
+    by_meaning = tools.call("search_passages", query="privacy", limit=1)
+    after_one = coverage(tools)
+    tools.call("search_text", query="bert", limit=2)
+    tools.call("search_text", query="bert", limit=2)  # the same passages: nothing new returned
+    after_three = coverage(tools)
+
+    assert before == [f"[D1] bert.md: 0 of {bert} (0.0%)", "[D2] privacy.md: 0 of 1 (0.0%)"]
+    assert after_one == [f"[D1] bert.md: 0 of {bert} (0.0%)", "[D2] privacy.md: 1 of 1 (100.0%)"]
+    shown = f"[D1] bert.md: 2 of {bert} ({200 // bert}.{2000 // bert % 10}%)"
+    assert after_three == [shown, "[D2] privacy.md: 1 of 1 (100.0%)"]  # cumulative, by both searches, unique
+    assert "coverage" not in by_meaning.lower()  # never in a tool result
+    returned = {u for change in tools.retrieved.take_changes() for u in change.unit_ids}
+    assert len(returned) == 3 and all(tools.refs.key_of(RefKind.PASSAGE, u) for u in returned)
+
+
+def test_only_what_searches_return_counts_toward_retrieval_coverage(tools: Tools) -> None:
+    tools.call("outline_document", document="D1")
+    tools.call("read_section", ref="H1")
+    tools.call("search_text", query="nothing-like-this")
+    failed = tools.call("search_text", query="bert", limit=99)
+
+    assert failed.startswith("error:")
+    assert [line.split(": ")[1].split(" of ")[0] for line in coverage(tools)] == ["0", "0"]
+    assert not tools.retrieved.take_changes()
+
+
+def test_retrieval_coverage_assigns_no_keys(tools: Tools) -> None:
+    unlisted = Tools.__new__(Tools)
+    unlisted.toolbox, unlisted.refs, unlisted.retrieved = tools.toolbox, References(), TurnRetrieval()
+
+    assert coverage(unlisted)[0].startswith("bert.md: 0 of ") and not unlisted.refs.take_changes()
+
+
+@pytest.mark.parametrize(
+    ("part", "whole", "shown"),
+    [(0, 7, "0.0%"), (1, 3, "33.3%"), (1, 5000, "<0.1%"), (1999, 2000, "99.9%"), (4, 4, "100.0%")],
+)
+def test_coverage_percentages_never_round_to_none_or_all(part: int, whole: int, shown: str) -> None:
+    assert _percent(part, whole) == shown
