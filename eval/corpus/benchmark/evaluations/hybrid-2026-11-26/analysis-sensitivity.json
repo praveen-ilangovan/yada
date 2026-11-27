@@ -1,0 +1,1962 @@
+{
+ "runs": {
+  "run-005-gemma4": {
+   "model": "gemma4:31b",
+   "submitted": 5,
+   "unsubmitted": [],
+   "statuses": {
+    "W3": "finished",
+    "R4": "finished",
+    "M4": "finished",
+    "X3": "finished",
+    "U4": "finished"
+   },
+   "original": {
+    "W3": 0.7,
+    "R4": 0.625,
+    "M4": 0.4,
+    "X3": 0.6,
+    "U4": 0.625
+   },
+   "original_mean": 0.59,
+   "mike": {
+    "per_question": {
+     "W3": 0.9625,
+     "R4": 0.7666666666666666,
+     "M4": 0.9,
+     "X3": 0.8666666666666667,
+     "U4": 1.0
+    },
+    "submitted_mean": 0.8991666666666667,
+    "end_to_end": 0.8991666666666667,
+    "dimensions": {
+     "correctness": 3.8,
+     "completeness": 3.4,
+     "grounding": 4,
+     "reasoning": 3.2,
+     "clarity": 4
+    }
+   },
+   "donna": {
+    "per_question": {
+     "W3": 0.85,
+     "R4": 0.7875,
+     "M4": 0.9,
+     "X3": 0.7875,
+     "U4": 1.0
+    },
+    "submitted_mean": 0.865,
+    "end_to_end": 0.865,
+    "dimensions": {
+     "correctness": 3.4,
+     "completeness": 3.6,
+     "grounding": 3.8,
+     "reasoning": 2.6,
+     "clarity": 4
+    }
+   },
+   "agent-judge": {
+    "per_question": {
+     "W3": 0.9625,
+     "R4": 0.6875,
+     "M4": 0.8625,
+     "X3": 0.9,
+     "U4": 1.0
+    },
+    "submitted_mean": 0.8825000000000001,
+    "end_to_end": 0.8825,
+    "dimensions": {
+     "correctness": 3.6,
+     "completeness": 3.4,
+     "grounding": 3.8,
+     "reasoning": 3,
+     "clarity": 4
+    }
+   },
+   "judges_mean_end_to_end": 0.8822222222222222,
+   "judges_mean_submitted": 0.8822222222222222
+  },
+  "run-005-gptoss": {
+   "model": "gpt-oss:20b",
+   "submitted": 4,
+   "unsubmitted": [
+    "R4"
+   ],
+   "statuses": {
+    "W3": "finished",
+    "R4": "interrupted",
+    "M4": "finished",
+    "X3": "finished",
+    "U4": "finished"
+   },
+   "original": {
+    "W3": 0.2,
+    "R4": 0.0,
+    "M4": 0.3,
+    "X3": 0.3,
+    "U4": 0.625
+   },
+   "original_mean": 0.285,
+   "mike": {
+    "per_question": {
+     "W3": 0.2375,
+     "R4": null,
+     "M4": 0.6375,
+     "X3": 0.6333333333333333,
+     "U4": 0.725
+    },
+    "submitted_mean": 0.5583333333333333,
+    "end_to_end": 0.44666666666666666,
+    "dimensions": {
+     "correctness": 2,
+     "completeness": 2,
+     "grounding": 2.6666666666666665,
+     "reasoning": 2,
+     "clarity": 3.5
+    }
+   },
+   "donna": {
+    "per_question": {
+     "W3": 0.2625,
+     "R4": null,
+     "M4": 0.65,
+     "X3": 0.4125,
+     "U4": 0.7625
+    },
+    "submitted_mean": 0.521875,
+    "end_to_end": 0.4175,
+    "dimensions": {
+     "correctness": 2.25,
+     "completeness": 2.25,
+     "grounding": 1.75,
+     "reasoning": 1.75,
+     "clarity": 3
+    }
+   },
+   "agent-judge": {
+    "per_question": {
+     "W3": 0.25,
+     "R4": null,
+     "M4": 0.65,
+     "X3": 0.6125,
+     "U4": 0.775
+    },
+    "submitted_mean": 0.571875,
+    "end_to_end": 0.4575,
+    "dimensions": {
+     "correctness": 2.5,
+     "completeness": 2,
+     "grounding": 2.25,
+     "reasoning": 2,
+     "clarity": 3.5
+    }
+   },
+   "judges_mean_end_to_end": 0.44055555555555553,
+   "judges_mean_submitted": 0.5506944444444445
+  },
+  "run-005-qwen36": {
+   "model": "qwen3.6:35b-a3b",
+   "submitted": 5,
+   "unsubmitted": [],
+   "statuses": {
+    "W3": "finished",
+    "R4": "finished",
+    "M4": "finished",
+    "X3": "finished",
+    "U4": "finished"
+   },
+   "original": {
+    "W3": 0.6,
+    "R4": 0.75,
+    "M4": 0.9,
+    "X3": 0.9,
+    "U4": 0.5
+   },
+   "original_mean": 0.73,
+   "mike": {
+    "per_question": {
+     "W3": 0.7999999999999999,
+     "R4": 0.7000000000000001,
+     "M4": 1.0,
+     "X3": 0.8999999999999999,
+     "U4": 0.48333333333333334
+    },
+    "submitted_mean": 0.7766666666666666,
+    "end_to_end": 0.7766666666666666,
+    "dimensions": {
+     "correctness": 2.6,
+     "completeness": 3.4,
+     "grounding": null,
+     "reasoning": 3.4,
+     "clarity": 3.8
+    }
+   },
+   "donna": {
+    "per_question": {
+     "W3": 0.8125,
+     "R4": 0.8375,
+     "M4": 0.7,
+     "X3": 0.8375,
+     "U4": 0.65
+    },
+    "submitted_mean": 0.7675,
+    "end_to_end": 0.7675,
+    "dimensions": {
+     "correctness": 2.6,
+     "completeness": 3.4,
+     "grounding": 3.6,
+     "reasoning": 2.6,
+     "clarity": 3
+    }
+   },
+   "agent-judge": {
+    "per_question": {
+     "W3": 0.7875,
+     "R4": 0.675,
+     "M4": 1.0,
+     "X3": 0.7625,
+     "U4": 0.6
+    },
+    "submitted_mean": 0.765,
+    "end_to_end": 0.765,
+    "dimensions": {
+     "correctness": 2.6,
+     "completeness": 3.2,
+     "grounding": 3.4,
+     "reasoning": 3,
+     "clarity": 3.6
+    }
+   },
+   "judges_mean_end_to_end": 0.7697222222222222,
+   "judges_mean_submitted": 0.7697222222222222
+  },
+  "run-005-qwen38": {
+   "model": "qwen3.8:27b",
+   "submitted": 5,
+   "unsubmitted": [],
+   "statuses": {
+    "W3": "finished",
+    "R4": "finished",
+    "M4": "finished",
+    "X3": "finished",
+    "U4": "finished"
+   },
+   "original": {
+    "W3": 0.8,
+    "R4": 1.0,
+    "M4": 0.8,
+    "X3": 0.9,
+    "U4": 0.75
+   },
+   "original_mean": 0.85,
+   "mike": {
+    "per_question": {
+     "W3": 0.8999999999999999,
+     "R4": 0.8999999999999999,
+     "M4": 0.7000000000000001,
+     "X3": 1.0,
+     "U4": 0.9249999999999999
+    },
+    "submitted_mean": 0.885,
+    "end_to_end": 0.885,
+    "dimensions": {
+     "correctness": 2.8,
+     "completeness": 4,
+     "grounding": 4,
+     "reasoning": 4,
+     "clarity": 4
+    }
+   },
+   "donna": {
+    "per_question": {
+     "W3": 0.875,
+     "R4": 0.8375,
+     "M4": 0.7375,
+     "X3": 0.875,
+     "U4": 0.9249999999999999
+    },
+    "submitted_mean": 0.85,
+    "end_to_end": 0.85,
+    "dimensions": {
+     "correctness": 2.8,
+     "completeness": 3.8,
+     "grounding": 4,
+     "reasoning": 3,
+     "clarity": 3.2
+    }
+   },
+   "agent-judge": {
+    "per_question": {
+     "W3": 0.7875,
+     "R4": 0.8624999999999999,
+     "M4": 0.85,
+     "X3": 0.7875,
+     "U4": 0.9249999999999999
+    },
+    "submitted_mean": 0.8424999999999999,
+    "end_to_end": 0.8424999999999999,
+    "dimensions": {
+     "correctness": 2.4,
+     "completeness": 4,
+     "grounding": 3.4,
+     "reasoning": 4,
+     "clarity": 4
+    }
+   },
+   "judges_mean_end_to_end": 0.8591666666666666,
+   "judges_mean_submitted": 0.8591666666666666
+  },
+  "run-006-gpt56luna": {
+   "model": "gpt-5.6-luna",
+   "submitted": 3,
+   "unsubmitted": [
+    "W3",
+    "R4"
+   ],
+   "statuses": {
+    "W3": "paused",
+    "R4": "paused",
+    "M4": "finished",
+    "X3": "finished",
+    "U4": "finished"
+   },
+   "original": {
+    "W3": 0.0,
+    "R4": 0.0,
+    "M4": 0.7,
+    "X3": 0.9,
+    "U4": 0.625
+   },
+   "original_mean": 0.445,
+   "mike": {
+    "per_question": {
+     "W3": null,
+     "R4": null,
+     "M4": 1.0,
+     "X3": 1.0,
+     "U4": 1.0
+    },
+    "submitted_mean": 1.0,
+    "end_to_end": 0.6,
+    "dimensions": {
+     "correctness": 4,
+     "completeness": 4,
+     "grounding": null,
+     "reasoning": 4,
+     "clarity": 4
+    }
+   },
+   "donna": {
+    "per_question": {
+     "W3": null,
+     "R4": null,
+     "M4": 1.0,
+     "X3": 0.8375,
+     "U4": 0.9
+    },
+    "submitted_mean": 0.9125,
+    "end_to_end": 0.5475,
+    "dimensions": {
+     "correctness": 4,
+     "completeness": 3.6666666666666665,
+     "grounding": 3.3333333333333335,
+     "reasoning": 3.3333333333333335,
+     "clarity": 4
+    }
+   },
+   "agent-judge": {
+    "per_question": {
+     "W3": null,
+     "R4": null,
+     "M4": 0.9375,
+     "X3": 1.0,
+     "U4": 1.0
+    },
+    "submitted_mean": 0.9791666666666666,
+    "end_to_end": 0.5875,
+    "dimensions": {
+     "correctness": 4,
+     "completeness": 3.6666666666666665,
+     "grounding": 4,
+     "reasoning": 4,
+     "clarity": 4
+    }
+   },
+   "judges_mean_end_to_end": 0.5783333333333334,
+   "judges_mean_submitted": 0.9638888888888889
+  },
+  "run-006-gpt62astra": {
+   "model": "gpt-6.2-astra",
+   "submitted": 5,
+   "unsubmitted": [],
+   "statuses": {
+    "W3": "finished",
+    "R4": "finished",
+    "M4": "finished",
+    "X3": "finished",
+    "U4": "finished"
+   },
+   "original": {
+    "W3": 0.9,
+    "R4": 1.0,
+    "M4": 0.9,
+    "X3": 0.9,
+    "U4": 0.625
+   },
+   "original_mean": 0.865,
+   "mike": {
+    "per_question": {
+     "W3": 1.0,
+     "R4": 1.0,
+     "M4": 1.0,
+     "X3": 1.0,
+     "U4": 1.0
+    },
+    "submitted_mean": 1.0,
+    "end_to_end": 1.0,
+    "dimensions": {
+     "correctness": 4,
+     "completeness": 4,
+     "grounding": 4,
+     "reasoning": 4,
+     "clarity": 4
+    }
+   },
+   "donna": {
+    "per_question": {
+     "W3": 1.0,
+     "R4": 1.0,
+     "M4": 1.0,
+     "X3": 1.0,
+     "U4": 1.0
+    },
+    "submitted_mean": 1.0,
+    "end_to_end": 1.0,
+    "dimensions": {
+     "correctness": 4,
+     "completeness": 4,
+     "grounding": 4,
+     "reasoning": 4,
+     "clarity": 4
+    }
+   },
+   "agent-judge": {
+    "per_question": {
+     "W3": 1.0,
+     "R4": 1.0,
+     "M4": 1.0,
+     "X3": 1.0,
+     "U4": 1.0
+    },
+    "submitted_mean": 1.0,
+    "end_to_end": 1.0,
+    "dimensions": {
+     "correctness": 4,
+     "completeness": 4,
+     "grounding": 4,
+     "reasoning": 4,
+     "clarity": 4
+    }
+   },
+   "judges_mean_end_to_end": 1.0,
+   "judges_mean_submitted": 1.0
+  },
+  "run-006-gpt62sol": {
+   "model": "gpt-6.2-sol",
+   "submitted": 5,
+   "unsubmitted": [],
+   "statuses": {
+    "W3": "finished",
+    "R4": "finished",
+    "M4": "finished",
+    "X3": "finished",
+    "U4": "finished"
+   },
+   "original": {
+    "W3": 0.9,
+    "R4": 1.0,
+    "M4": 0.9,
+    "X3": 0.9,
+    "U4": 0.625
+   },
+   "original_mean": 0.865,
+   "mike": {
+    "per_question": {
+     "W3": 1.0,
+     "R4": 1.0,
+     "M4": 1.0,
+     "X3": 1.0,
+     "U4": 1.0
+    },
+    "submitted_mean": 1.0,
+    "end_to_end": 1.0,
+    "dimensions": {
+     "correctness": 4,
+     "completeness": 4,
+     "grounding": 4,
+     "reasoning": 4,
+     "clarity": 4
+    }
+   },
+   "donna": {
+    "per_question": {
+     "W3": 1.0,
+     "R4": 1.0,
+     "M4": 1.0,
+     "X3": 1.0,
+     "U4": 1.0
+    },
+    "submitted_mean": 1.0,
+    "end_to_end": 1.0,
+    "dimensions": {
+     "correctness": 4,
+     "completeness": 4,
+     "grounding": 4,
+     "reasoning": 4,
+     "clarity": 4
+    }
+   },
+   "agent-judge": {
+    "per_question": {
+     "W3": 1.0,
+     "R4": 1.0,
+     "M4": 1.0,
+     "X3": 1.0,
+     "U4": 1.0
+    },
+    "submitted_mean": 1.0,
+    "end_to_end": 1.0,
+    "dimensions": {
+     "correctness": 4,
+     "completeness": 4,
+     "grounding": 4,
+     "reasoning": 4,
+     "clarity": 4
+    }
+   },
+   "judges_mean_end_to_end": 1.0,
+   "judges_mean_submitted": 1.0
+  },
+  "run-006-gpt6luna": {
+   "model": "gpt-6-luna",
+   "submitted": 5,
+   "unsubmitted": [],
+   "statuses": {
+    "W3": "finished",
+    "R4": "finished",
+    "M4": "finished",
+    "X3": "finished",
+    "U4": "finished"
+   },
+   "original": {
+    "W3": 0.6,
+    "R4": 0.75,
+    "M4": 0.7,
+    "X3": 0.7,
+    "U4": 0.625
+   },
+   "original_mean": 0.6749999999999999,
+   "mike": {
+    "per_question": {
+     "W3": 1.0,
+     "R4": 0.9625,
+     "M4": 0.9,
+     "X3": 0.7666666666666666,
+     "U4": 1.0
+    },
+    "submitted_mean": 0.9258333333333333,
+    "end_to_end": 0.9258333333333333,
+    "dimensions": {
+     "correctness": 3.8,
+     "completeness": 3.6,
+     "grounding": 4,
+     "reasoning": 3.4,
+     "clarity": 4
+    }
+   },
+   "donna": {
+    "per_question": {
+     "W3": 0.8875,
+     "R4": 0.9,
+     "M4": 1.0,
+     "X3": 0.7625,
+     "U4": 1.0
+    },
+    "submitted_mean": 0.91,
+    "end_to_end": 0.9099999999999999,
+    "dimensions": {
+     "correctness": 3.6,
+     "completeness": 3.8,
+     "grounding": 3.6,
+     "reasoning": 3.4,
+     "clarity": 4
+    }
+   },
+   "agent-judge": {
+    "per_question": {
+     "W3": 1.0,
+     "R4": 0.9,
+     "M4": 0.9,
+     "X3": 0.825,
+     "U4": 1.0
+    },
+    "submitted_mean": 0.925,
+    "end_to_end": 0.925,
+    "dimensions": {
+     "correctness": 3.8,
+     "completeness": 3.6,
+     "grounding": 3.8,
+     "reasoning": 3.4,
+     "clarity": 4
+    }
+   },
+   "judges_mean_end_to_end": 0.9202777777777778,
+   "judges_mean_submitted": 0.9202777777777778
+  }
+ },
+ "agreement": {
+  "mike~donna": {
+   "correctness": {
+    "n": 37,
+    "exact": 0.7027027027027027,
+    "within_1": 0.9459459459459459,
+    "mean_diff": 0.05405405405405406
+   },
+   "completeness": {
+    "n": 37,
+    "exact": 0.8108108108108109,
+    "within_1": 1.0,
+    "mean_diff": -0.02702702702702703
+   },
+   "grounding": {
+    "n": 14,
+    "exact": 0.8571428571428571,
+    "within_1": 0.9285714285714286,
+    "mean_diff": 0.21428571428571427
+   },
+   "reasoning": {
+    "n": 37,
+    "exact": 0.5135135135135135,
+    "within_1": 0.918918918918919,
+    "mean_diff": 0.40540540540540543
+   },
+   "clarity": {
+    "n": 37,
+    "exact": 0.7297297297297297,
+    "within_1": 1.0,
+    "mean_diff": 0.2702702702702703
+   },
+   "quality": {
+    "spearman": 0.8066168249073944,
+    "mean_abs_diff": 0.053490990990990986,
+    "mean_diff": 0.023761261261261254
+   },
+   "adjudication": [
+    {
+     "item": "M4-01",
+     "gaps": {
+      "grounding": [
+       4,
+       2
+      ]
+     }
+    },
+    {
+     "item": "M4-06",
+     "gaps": {
+      "correctness": [
+       4,
+       1
+      ]
+     }
+    },
+    {
+     "item": "R4-04",
+     "gaps": {
+      "correctness": [
+       1,
+       3
+      ],
+      "reasoning": [
+       4,
+       2
+      ]
+     }
+    },
+    {
+     "item": "R4-06",
+     "gaps": {
+      "reasoning": [
+       4,
+       2
+      ]
+     }
+    },
+    {
+     "item": "X3-02",
+     "gaps": {
+      "reasoning": [
+       4,
+       2
+      ]
+     }
+    }
+   ]
+  },
+  "mike~agent-judge": {
+   "correctness": {
+    "n": 37,
+    "exact": 0.8378378378378378,
+    "within_1": 0.972972972972973,
+    "mean_diff": 0.02702702702702703
+   },
+   "completeness": {
+    "n": 37,
+    "exact": 0.8918918918918919,
+    "within_1": 1.0,
+    "mean_diff": 0.05405405405405406
+   },
+   "grounding": {
+    "n": 14,
+    "exact": 0.9285714285714286,
+    "within_1": 1.0,
+    "mean_diff": 0.07142857142857142
+   },
+   "reasoning": {
+    "n": 37,
+    "exact": 0.8648648648648649,
+    "within_1": 1.0,
+    "mean_diff": 0.08108108108108109
+   },
+   "clarity": {
+    "n": 37,
+    "exact": 0.918918918918919,
+    "within_1": 1.0,
+    "mean_diff": 0.02702702702702703
+   },
+   "quality": {
+    "spearman": 0.9207949534505443,
+    "mean_abs_diff": 0.033333333333333326,
+    "mean_diff": 0.009909909909909902
+   },
+   "adjudication": [
+    {
+     "item": "X3-07",
+     "gaps": {
+      "correctness": [
+       4,
+       2
+      ]
+     }
+    }
+   ]
+  },
+  "donna~agent-judge": {
+   "correctness": {
+    "n": 37,
+    "exact": 0.6486486486486487,
+    "within_1": 0.918918918918919,
+    "mean_diff": -0.02702702702702703
+   },
+   "completeness": {
+    "n": 37,
+    "exact": 0.7027027027027027,
+    "within_1": 1.0,
+    "mean_diff": 0.08108108108108109
+   },
+   "grounding": {
+    "n": 37,
+    "exact": 0.7297297297297297,
+    "within_1": 0.972972972972973,
+    "mean_diff": -0.02702702702702703
+   },
+   "reasoning": {
+    "n": 37,
+    "exact": 0.5405405405405406,
+    "within_1": 0.972972972972973,
+    "mean_diff": -0.32432432432432434
+   },
+   "clarity": {
+    "n": 37,
+    "exact": 0.7027027027027027,
+    "within_1": 1.0,
+    "mean_diff": -0.24324324324324326
+   },
+   "quality": {
+    "spearman": 0.7701695023710972,
+    "mean_abs_diff": 0.0570945945945946,
+    "mean_diff": -0.013851351351351352
+   },
+   "adjudication": [
+    {
+     "item": "M4-01",
+     "gaps": {
+      "grounding": [
+       2,
+       4
+      ]
+     }
+    },
+    {
+     "item": "M4-06",
+     "gaps": {
+      "correctness": [
+       1,
+       4
+      ]
+     }
+    },
+    {
+     "item": "R4-04",
+     "gaps": {
+      "correctness": [
+       3,
+       1
+      ]
+     }
+    },
+    {
+     "item": "R4-06",
+     "gaps": {
+      "reasoning": [
+       2,
+       4
+      ]
+     }
+    },
+    {
+     "item": "X3-04",
+     "gaps": {
+      "correctness": [
+       2,
+       4
+      ]
+     }
+    }
+   ]
+  }
+ },
+ "run_rank_correlation": {
+  "original~mike": 0.8072289156626506,
+  "original~donna": 0.8072289156626506,
+  "original~agent-judge": 0.8072289156626506,
+  "mike~donna": 1.0,
+  "mike~agent-judge": 1.0,
+  "donna~agent-judge": 1.0
+ },
+ "per_question": {
+  "W3": {
+   "mike": 0.8428571428571429,
+   "donna": 0.8125,
+   "agent-judge": 0.8267857142857142
+  },
+  "R4": {
+   "mike": 0.8881944444444444,
+   "donna": 0.89375,
+   "agent-judge": 0.8541666666666666
+  },
+  "M4": {
+   "mike": 0.8921875,
+   "donna": 0.8734375,
+   "agent-judge": 0.9
+  },
+  "X3": {
+   "mike": 0.8958333333333333,
+   "donna": 0.8140625,
+   "agent-judge": 0.8609375
+  },
+  "U4": {
+   "mike": 0.8916666666666666,
+   "donna": 0.9046875,
+   "agent-judge": 0.9125
+  }
+ },
+ "per_dimension": {
+  "mike": {
+   "correctness": 3.3783783783783785,
+   "completeness": 3.5675675675675675,
+   "grounding": 3.7142857142857144,
+   "reasoning": 3.5135135135135136,
+   "clarity": 3.918918918918919
+  },
+  "donna": {
+   "correctness": 3.324324324324324,
+   "completeness": 3.5945945945945947,
+   "grounding": 3.5675675675675675,
+   "reasoning": 3.108108108108108,
+   "clarity": 3.6486486486486487
+  },
+  "agent-judge": {
+   "correctness": 3.3513513513513513,
+   "completeness": 3.5135135135135136,
+   "grounding": 3.5945945945945947,
+   "reasoning": 3.4324324324324325,
+   "clarity": 3.891891891891892
+  }
+ },
+ "items": {
+  "M4-01": {
+   "run": "run-005-gptoss",
+   "original": 0.3,
+   "mike": {
+    "quality": 0.6375,
+    "correctness": 2,
+    "grounding": 4,
+    "reasoning": 2,
+    "clarity": 3,
+    "completeness": 2
+   },
+   "donna": {
+    "quality": 0.65,
+    "correctness": 3,
+    "grounding": 2,
+    "reasoning": 2,
+    "clarity": 3,
+    "completeness": 3
+   },
+   "agent-judge": {
+    "quality": 0.65,
+    "correctness": 2,
+    "grounding": 4,
+    "reasoning": 2,
+    "clarity": 4,
+    "completeness": 2
+   }
+  },
+  "M4-02": {
+   "run": "run-006-gpt62astra",
+   "original": 0.9,
+   "mike": {
+    "quality": 1.0,
+    "correctness": 4,
+    "grounding": 4,
+    "reasoning": 4,
+    "clarity": 4,
+    "completeness": 4
+   },
+   "donna": {
+    "quality": 1.0,
+    "correctness": 4,
+    "grounding": 4,
+    "reasoning": 4,
+    "clarity": 4,
+    "completeness": 4
+   },
+   "agent-judge": {
+    "quality": 1.0,
+    "correctness": 4,
+    "grounding": 4,
+    "reasoning": 4,
+    "clarity": 4,
+    "completeness": 4
+   }
+  },
+  "M4-03": {
+   "run": "run-006-gpt62sol",
+   "original": 0.9,
+   "mike": {
+    "quality": 1.0,
+    "correctness": 4,
+    "grounding": null,
+    "reasoning": 4,
+    "clarity": 4,
+    "completeness": 4
+   },
+   "donna": {
+    "quality": 1.0,
+    "correctness": 4,
+    "grounding": 4,
+    "reasoning": 4,
+    "clarity": 4,
+    "completeness": 4
+   },
+   "agent-judge": {
+    "quality": 1.0,
+    "correctness": 4,
+    "grounding": 4,
+    "reasoning": 4,
+    "clarity": 4,
+    "completeness": 4
+   }
+  },
+  "M4-04": {
+   "run": "run-005-qwen38",
+   "original": 0.8,
+   "mike": {
+    "quality": 0.7000000000000001,
+    "correctness": 1,
+    "grounding": null,
+    "reasoning": 4,
+    "clarity": 4,
+    "completeness": 4
+   },
+   "donna": {
+    "quality": 0.7375,
+    "correctness": 2,
+    "grounding": 4,
+    "reasoning": 3,
+    "clarity": 3,
+    "completeness": 3
+   },
+   "agent-judge": {
+    "quality": 0.85,
+    "correctness": 2,
+    "grounding": 4,
+    "reasoning": 4,
+    "clarity": 4,
+    "completeness": 4
+   }
+  },
+  "M4-05": {
+   "run": "run-006-gpt6luna",
+   "original": 0.7,
+   "mike": {
+    "quality": 0.9,
+    "correctness": 4,
+    "grounding": 4,
+    "reasoning": 3,
+    "clarity": 4,
+    "completeness": 3
+   },
+   "donna": {
+    "quality": 1.0,
+    "correctness": 4,
+    "grounding": 4,
+    "reasoning": 4,
+    "clarity": 4,
+    "completeness": 4
+   },
+   "agent-judge": {
+    "quality": 0.9,
+    "correctness": 4,
+    "grounding": 4,
+    "reasoning": 3,
+    "clarity": 4,
+    "completeness": 3
+   }
+  },
+  "M4-06": {
+   "run": "run-005-qwen36",
+   "original": 0.9,
+   "mike": {
+    "quality": 1.0,
+    "correctness": 4,
+    "grounding": null,
+    "reasoning": 4,
+    "clarity": 4,
+    "completeness": 4
+   },
+   "donna": {
+    "quality": 0.7,
+    "correctness": 1,
+    "grounding": 4,
+    "reasoning": 4,
+    "clarity": 3,
+    "completeness": 3
+   },
+   "agent-judge": {
+    "quality": 1.0,
+    "correctness": 4,
+    "grounding": 4,
+    "reasoning": 4,
+    "clarity": 4,
+    "completeness": 4
+   }
+  },
+  "M4-07": {
+   "run": "run-005-gemma4",
+   "original": 0.4,
+   "mike": {
+    "quality": 0.9,
+    "correctness": 4,
+    "grounding": 4,
+    "reasoning": 3,
+    "clarity": 4,
+    "completeness": 3
+   },
+   "donna": {
+    "quality": 0.9,
+    "correctness": 4,
+    "grounding": 4,
+    "reasoning": 3,
+    "clarity": 4,
+    "completeness": 3
+   },
+   "agent-judge": {
+    "quality": 0.8625,
+    "correctness": 4,
+    "grounding": 4,
+    "reasoning": 2,
+    "clarity": 4,
+    "completeness": 3
+   }
+  },
+  "M4-08": {
+   "run": "run-006-gpt56luna",
+   "original": 0.7,
+   "mike": {
+    "quality": 1.0,
+    "correctness": 4,
+    "grounding": null,
+    "reasoning": 4,
+    "clarity": 4,
+    "completeness": 4
+   },
+   "donna": {
+    "quality": 1.0,
+    "correctness": 4,
+    "grounding": 4,
+    "reasoning": 4,
+    "clarity": 4,
+    "completeness": 4
+   },
+   "agent-judge": {
+    "quality": 0.9375,
+    "correctness": 4,
+    "grounding": 4,
+    "reasoning": 4,
+    "clarity": 4,
+    "completeness": 3
+   }
+  },
+  "R4-01": {
+   "run": "run-005-gemma4",
+   "original": 0.625,
+   "mike": {
+    "quality": 0.7666666666666666,
+    "correctness": 3,
+    "grounding": null,
+    "reasoning": 3,
+    "clarity": 4,
+    "completeness": 3
+   },
+   "donna": {
+    "quality": 0.7875,
+    "correctness": 3,
+    "grounding": 3,
+    "reasoning": 2,
+    "clarity": 4,
+    "completeness": 4
+   },
+   "agent-judge": {
+    "quality": 0.6875,
+    "correctness": 2,
+    "grounding": 3,
+    "reasoning": 3,
+    "clarity": 4,
+    "completeness": 3
+   }
+  },
+  "R4-02": {
+   "run": "run-006-gpt62astra",
+   "original": 1.0,
+   "mike": {
+    "quality": 1.0,
+    "correctness": 4,
+    "grounding": null,
+    "reasoning": 4,
+    "clarity": 4,
+    "completeness": 4
+   },
+   "donna": {
+    "quality": 1.0,
+    "correctness": 4,
+    "grounding": 4,
+    "reasoning": 4,
+    "clarity": 4,
+    "completeness": 4
+   },
+   "agent-judge": {
+    "quality": 1.0,
+    "correctness": 4,
+    "grounding": 4,
+    "reasoning": 4,
+    "clarity": 4,
+    "completeness": 4
+   }
+  },
+  "R4-03": {
+   "run": "run-006-gpt6luna",
+   "original": 0.75,
+   "mike": {
+    "quality": 0.9625,
+    "correctness": 4,
+    "grounding": 4,
+    "reasoning": 3,
+    "clarity": 4,
+    "completeness": 4
+   },
+   "donna": {
+    "quality": 0.9,
+    "correctness": 4,
+    "grounding": 3,
+    "reasoning": 3,
+    "clarity": 4,
+    "completeness": 4
+   },
+   "agent-judge": {
+    "quality": 0.9,
+    "correctness": 4,
+    "grounding": 3,
+    "reasoning": 3,
+    "clarity": 4,
+    "completeness": 4
+   }
+  },
+  "R4-04": {
+   "run": "run-005-qwen36",
+   "original": 0.75,
+   "mike": {
+    "quality": 0.7000000000000001,
+    "correctness": 1,
+    "grounding": null,
+    "reasoning": 4,
+    "clarity": 4,
+    "completeness": 4
+   },
+   "donna": {
+    "quality": 0.8375,
+    "correctness": 3,
+    "grounding": 4,
+    "reasoning": 2,
+    "clarity": 3,
+    "completeness": 4
+   },
+   "agent-judge": {
+    "quality": 0.675,
+    "correctness": 1,
+    "grounding": 3,
+    "reasoning": 3,
+    "clarity": 4,
+    "completeness": 4
+   }
+  },
+  "R4-05": {
+   "run": "run-006-gpt62sol",
+   "original": 1.0,
+   "mike": {
+    "quality": 1.0,
+    "correctness": 4,
+    "grounding": null,
+    "reasoning": 4,
+    "clarity": 4,
+    "completeness": 4
+   },
+   "donna": {
+    "quality": 1.0,
+    "correctness": 4,
+    "grounding": 4,
+    "reasoning": 4,
+    "clarity": 4,
+    "completeness": 4
+   },
+   "agent-judge": {
+    "quality": 1.0,
+    "correctness": 4,
+    "grounding": 4,
+    "reasoning": 4,
+    "clarity": 4,
+    "completeness": 4
+   }
+  },
+  "R4-06": {
+   "run": "run-005-qwen38",
+   "original": 1.0,
+   "mike": {
+    "quality": 0.8999999999999999,
+    "correctness": 3,
+    "grounding": null,
+    "reasoning": 4,
+    "clarity": 4,
+    "completeness": 4
+   },
+   "donna": {
+    "quality": 0.8375,
+    "correctness": 3,
+    "grounding": 4,
+    "reasoning": 2,
+    "clarity": 3,
+    "completeness": 4
+   },
+   "agent-judge": {
+    "quality": 0.8624999999999999,
+    "correctness": 3,
+    "grounding": 3,
+    "reasoning": 4,
+    "clarity": 4,
+    "completeness": 4
+   }
+  },
+  "U4-01": {
+   "run": "run-006-gpt62astra",
+   "original": 0.625,
+   "mike": {
+    "quality": 1.0,
+    "correctness": 4,
+    "grounding": 4,
+    "reasoning": 4,
+    "clarity": 4,
+    "completeness": 4
+   },
+   "donna": {
+    "quality": 1.0,
+    "correctness": 4,
+    "grounding": 4,
+    "reasoning": 4,
+    "clarity": 4,
+    "completeness": 4
+   },
+   "agent-judge": {
+    "quality": 1.0,
+    "correctness": 4,
+    "grounding": 4,
+    "reasoning": 4,
+    "clarity": 4,
+    "completeness": 4
+   }
+  },
+  "U4-02": {
+   "run": "run-005-qwen36",
+   "original": 0.5,
+   "mike": {
+    "quality": 0.48333333333333334,
+    "correctness": 3,
+    "grounding": null,
+    "reasoning": 1,
+    "clarity": 3,
+    "completeness": 1
+   },
+   "donna": {
+    "quality": 0.65,
+    "correctness": 3,
+    "grounding": 3,
+    "reasoning": 2,
+    "clarity": 3,
+    "completeness": 2
+   },
+   "agent-judge": {
+    "quality": 0.6,
+    "correctness": 3,
+    "grounding": 4,
+    "reasoning": 1,
+    "clarity": 2,
+    "completeness": 1
+   }
+  },
+  "U4-03": {
+   "run": "run-006-gpt6luna",
+   "original": 0.625,
+   "mike": {
+    "quality": 1.0,
+    "correctness": 4,
+    "grounding": 4,
+    "reasoning": 4,
+    "clarity": 4,
+    "completeness": 4
+   },
+   "donna": {
+    "quality": 1.0,
+    "correctness": 4,
+    "grounding": 4,
+    "reasoning": 4,
+    "clarity": 4,
+    "completeness": 4
+   },
+   "agent-judge": {
+    "quality": 1.0,
+    "correctness": 4,
+    "grounding": 4,
+    "reasoning": 4,
+    "clarity": 4,
+    "completeness": 4
+   }
+  },
+  "U4-04": {
+   "run": "run-005-qwen38",
+   "original": 0.75,
+   "mike": {
+    "quality": 0.9249999999999999,
+    "correctness": 3,
+    "grounding": 4,
+    "reasoning": 4,
+    "clarity": 4,
+    "completeness": 4
+   },
+   "donna": {
+    "quality": 0.9249999999999999,
+    "correctness": 3,
+    "grounding": 4,
+    "reasoning": 4,
+    "clarity": 4,
+    "completeness": 4
+   },
+   "agent-judge": {
+    "quality": 0.9249999999999999,
+    "correctness": 3,
+    "grounding": 4,
+    "reasoning": 4,
+    "clarity": 4,
+    "completeness": 4
+   }
+  },
+  "U4-05": {
+   "run": "run-006-gpt62sol",
+   "original": 0.625,
+   "mike": {
+    "quality": 1.0,
+    "correctness": 4,
+    "grounding": 4,
+    "reasoning": 4,
+    "clarity": 4,
+    "completeness": 4
+   },
+   "donna": {
+    "quality": 1.0,
+    "correctness": 4,
+    "grounding": 4,
+    "reasoning": 4,
+    "clarity": 4,
+    "completeness": 4
+   },
+   "agent-judge": {
+    "quality": 1.0,
+    "correctness": 4,
+    "grounding": 4,
+    "reasoning": 4,
+    "clarity": 4,
+    "completeness": 4
+   }
+  },
+  "U4-06": {
+   "run": "run-006-gpt56luna",
+   "original": 0.625,
+   "mike": {
+    "quality": 1.0,
+    "correctness": 4,
+    "grounding": null,
+    "reasoning": 4,
+    "clarity": 4,
+    "completeness": 4
+   },
+   "donna": {
+    "quality": 0.9,
+    "correctness": 4,
+    "grounding": 3,
+    "reasoning": 3,
+    "clarity": 4,
+    "completeness": 4
+   },
+   "agent-judge": {
+    "quality": 1.0,
+    "correctness": 4,
+    "grounding": 4,
+    "reasoning": 4,
+    "clarity": 4,
+    "completeness": 4
+   }
+  },
+  "U4-07": {
+   "run": "run-005-gemma4",
+   "original": 0.625,
+   "mike": {
+    "quality": 1.0,
+    "correctness": 4,
+    "grounding": null,
+    "reasoning": 4,
+    "clarity": 4,
+    "completeness": 4
+   },
+   "donna": {
+    "quality": 1.0,
+    "correctness": 4,
+    "grounding": 4,
+    "reasoning": 4,
+    "clarity": 4,
+    "completeness": 4
+   },
+   "agent-judge": {
+    "quality": 1.0,
+    "correctness": 4,
+    "grounding": 4,
+    "reasoning": 4,
+    "clarity": 4,
+    "completeness": 4
+   }
+  },
+  "U4-08": {
+   "run": "run-005-gptoss",
+   "original": 0.625,
+   "mike": {
+    "quality": 0.725,
+    "correctness": 3,
+    "grounding": 3,
+    "reasoning": 2,
+    "clarity": 4,
+    "completeness": 3
+   },
+   "donna": {
+    "quality": 0.7625,
+    "correctness": 3,
+    "grounding": 3,
+    "reasoning": 3,
+    "clarity": 4,
+    "completeness": 3
+   },
+   "agent-judge": {
+    "quality": 0.775,
+    "correctness": 4,
+    "grounding": 3,
+    "reasoning": 3,
+    "clarity": 4,
+    "completeness": 2
+   }
+  },
+  "W3-01": {
+   "run": "run-006-gpt62astra",
+   "original": 0.9,
+   "mike": {
+    "quality": 1.0,
+    "correctness": 4,
+    "grounding": null,
+    "reasoning": 4,
+    "clarity": 4,
+    "completeness": 4
+   },
+   "donna": {
+    "quality": 1.0,
+    "correctness": 4,
+    "grounding": 4,
+    "reasoning": 4,
+    "clarity": 4,
+    "completeness": 4
+   },
+   "agent-judge": {
+    "quality": 1.0,
+    "correctness": 4,
+    "grounding": 4,
+    "reasoning": 4,
+    "clarity": 4,
+    "completeness": 4
+   }
+  },
+  "W3-02": {
+   "run": "run-005-qwen36",
+   "original": 0.6,
+   "mike": {
+    "quality": 0.7999999999999999,
+    "correctness": 2,
+    "grounding": null,
+    "reasoning": 4,
+    "clarity": 4,
+    "completeness": 4
+   },
+   "donna": {
+    "quality": 0.8125,
+    "correctness": 3,
+    "grounding": 3,
+    "reasoning": 3,
+    "clarity": 3,
+    "completeness": 4
+   },
+   "agent-judge": {
+    "quality": 0.7875,
+    "correctness": 2,
+    "grounding": 3,
+    "reasoning": 4,
+    "clarity": 4,
+    "completeness": 4
+   }
+  },
+  "W3-03": {
+   "run": "run-006-gpt62sol",
+   "original": 0.9,
+   "mike": {
+    "quality": 1.0,
+    "correctness": 4,
+    "grounding": 4,
+    "reasoning": 4,
+    "clarity": 4,
+    "completeness": 4
+   },
+   "donna": {
+    "quality": 1.0,
+    "correctness": 4,
+    "grounding": 4,
+    "reasoning": 4,
+    "clarity": 4,
+    "completeness": 4
+   },
+   "agent-judge": {
+    "quality": 1.0,
+    "correctness": 4,
+    "grounding": 4,
+    "reasoning": 4,
+    "clarity": 4,
+    "completeness": 4
+   }
+  },
+  "W3-04": {
+   "run": "run-005-gemma4",
+   "original": 0.7,
+   "mike": {
+    "quality": 0.9625,
+    "correctness": 4,
+    "grounding": 4,
+    "reasoning": 3,
+    "clarity": 4,
+    "completeness": 4
+   },
+   "donna": {
+    "quality": 0.85,
+    "correctness": 3,
+    "grounding": 4,
+    "reasoning": 2,
+    "clarity": 4,
+    "completeness": 4
+   },
+   "agent-judge": {
+    "quality": 0.9625,
+    "correctness": 4,
+    "grounding": 4,
+    "reasoning": 3,
+    "clarity": 4,
+    "completeness": 4
+   }
+  },
+  "W3-05": {
+   "run": "run-005-qwen38",
+   "original": 0.8,
+   "mike": {
+    "quality": 0.8999999999999999,
+    "correctness": 3,
+    "grounding": null,
+    "reasoning": 4,
+    "clarity": 4,
+    "completeness": 4
+   },
+   "donna": {
+    "quality": 0.875,
+    "correctness": 3,
+    "grounding": 4,
+    "reasoning": 3,
+    "clarity": 3,
+    "completeness": 4
+   },
+   "agent-judge": {
+    "quality": 0.7875,
+    "correctness": 2,
+    "grounding": 3,
+    "reasoning": 4,
+    "clarity": 4,
+    "completeness": 4
+   }
+  },
+  "W3-06": {
+   "run": "run-006-gpt6luna",
+   "original": 0.6,
+   "mike": {
+    "quality": 1.0,
+    "correctness": 4,
+    "grounding": 4,
+    "reasoning": 4,
+    "clarity": 4,
+    "completeness": 4
+   },
+   "donna": {
+    "quality": 0.8875,
+    "correctness": 3,
+    "grounding": 4,
+    "reasoning": 3,
+    "clarity": 4,
+    "completeness": 4
+   },
+   "agent-judge": {
+    "quality": 1.0,
+    "correctness": 4,
+    "grounding": 4,
+    "reasoning": 4,
+    "clarity": 4,
+    "completeness": 4
+   }
+  },
+  "W3-07": {
+   "run": "run-005-gptoss",
+   "original": 0.2,
+   "mike": {
+    "quality": 0.2375,
+    "correctness": 0,
+    "grounding": 1,
+    "reasoning": 2,
+    "clarity": 3,
+    "completeness": 1
+   },
+   "donna": {
+    "quality": 0.2625,
+    "correctness": 1,
+    "grounding": 1,
+    "reasoning": 1,
+    "clarity": 2,
+    "completeness": 1
+   },
+   "agent-judge": {
+    "quality": 0.25,
+    "correctness": 0,
+    "grounding": 1,
+    "reasoning": 1,
+    "clarity": 2,
+    "completeness": 2
+   }
+  },
+  "X3-01": {
+   "run": "run-006-gpt62astra",
+   "original": 0.9,
+   "mike": {
+    "quality": 1.0,
+    "correctness": 4,
+    "grounding": null,
+    "reasoning": 4,
+    "clarity": 4,
+    "completeness": 4
+   },
+   "donna": {
+    "quality": 1.0,
+    "correctness": 4,
+    "grounding": 4,
+    "reasoning": 4,
+    "clarity": 4,
+    "completeness": 4
+   },
+   "agent-judge": {
+    "quality": 1.0,
+    "correctness": 4,
+    "grounding": 4,
+    "reasoning": 4,
+    "clarity": 4,
+    "completeness": 4
+   }
+  },
+  "X3-02": {
+   "run": "run-005-qwen36",
+   "original": 0.9,
+   "mike": {
+    "quality": 0.8999999999999999,
+    "correctness": 3,
+    "grounding": null,
+    "reasoning": 4,
+    "clarity": 4,
+    "completeness": 4
+   },
+   "donna": {
+    "quality": 0.8375,
+    "correctness": 3,
+    "grounding": 4,
+    "reasoning": 2,
+    "clarity": 3,
+    "completeness": 4
+   },
+   "agent-judge": {
+    "quality": 0.7625,
+    "correctness": 3,
+    "grounding": 3,
+    "reasoning": 3,
+    "clarity": 4,
+    "completeness": 3
+   }
+  },
+  "X3-03": {
+   "run": "run-006-gpt62sol",
+   "original": 0.9,
+   "mike": {
+    "quality": 1.0,
+    "correctness": 4,
+    "grounding": null,
+    "reasoning": 4,
+    "clarity": 4,
+    "completeness": 4
+   },
+   "donna": {
+    "quality": 1.0,
+    "correctness": 4,
+    "grounding": 4,
+    "reasoning": 4,
+    "clarity": 4,
+    "completeness": 4
+   },
+   "agent-judge": {
+    "quality": 1.0,
+    "correctness": 4,
+    "grounding": 4,
+    "reasoning": 4,
+    "clarity": 4,
+    "completeness": 4
+   }
+  },
+  "X3-04": {
+   "run": "run-005-gptoss",
+   "original": 0.3,
+   "mike": {
+    "quality": 0.6333333333333333,
+    "correctness": 3,
+    "grounding": null,
+    "reasoning": 2,
+    "clarity": 4,
+    "completeness": 2
+   },
+   "donna": {
+    "quality": 0.4125,
+    "correctness": 2,
+    "grounding": 1,
+    "reasoning": 1,
+    "clarity": 3,
+    "completeness": 2
+   },
+   "agent-judge": {
+    "quality": 0.6125,
+    "correctness": 4,
+    "grounding": 1,
+    "reasoning": 2,
+    "clarity": 4,
+    "completeness": 2
+   }
+  },
+  "X3-05": {
+   "run": "run-006-gpt6luna",
+   "original": 0.7,
+   "mike": {
+    "quality": 0.7666666666666666,
+    "correctness": 3,
+    "grounding": null,
+    "reasoning": 3,
+    "clarity": 4,
+    "completeness": 3
+   },
+   "donna": {
+    "quality": 0.7625,
+    "correctness": 3,
+    "grounding": 3,
+    "reasoning": 3,
+    "clarity": 4,
+    "completeness": 3
+   },
+   "agent-judge": {
+    "quality": 0.825,
+    "correctness": 3,
+    "grounding": 4,
+    "reasoning": 3,
+    "clarity": 4,
+    "completeness": 3
+   }
+  },
+  "X3-06": {
+   "run": "run-005-gemma4",
+   "original": 0.6,
+   "mike": {
+    "quality": 0.8666666666666667,
+    "correctness": 4,
+    "grounding": null,
+    "reasoning": 3,
+    "clarity": 4,
+    "completeness": 3
+   },
+   "donna": {
+    "quality": 0.7875,
+    "correctness": 3,
+    "grounding": 4,
+    "reasoning": 2,
+    "clarity": 4,
+    "completeness": 3
+   },
+   "agent-judge": {
+    "quality": 0.9,
+    "correctness": 4,
+    "grounding": 4,
+    "reasoning": 3,
+    "clarity": 4,
+    "completeness": 3
+   }
+  },
+  "X3-07": {
+   "run": "run-005-qwen38",
+   "original": 0.9,
+   "mike": {
+    "quality": 1.0,
+    "correctness": 4,
+    "grounding": null,
+    "reasoning": 4,
+    "clarity": 4,
+    "completeness": 4
+   },
+   "donna": {
+    "quality": 0.875,
+    "correctness": 3,
+    "grounding": 4,
+    "reasoning": 3,
+    "clarity": 3,
+    "completeness": 4
+   },
+   "agent-judge": {
+    "quality": 0.7875,
+    "correctness": 2,
+    "grounding": 3,
+    "reasoning": 4,
+    "clarity": 4,
+    "completeness": 4
+   }
+  },
+  "X3-08": {
+   "run": "run-006-gpt56luna",
+   "original": 0.9,
+   "mike": {
+    "quality": 1.0,
+    "correctness": 4,
+    "grounding": null,
+    "reasoning": 4,
+    "clarity": 4,
+    "completeness": 4
+   },
+   "donna": {
+    "quality": 0.8375,
+    "correctness": 4,
+    "grounding": 3,
+    "reasoning": 3,
+    "clarity": 4,
+    "completeness": 3
+   },
+   "agent-judge": {
+    "quality": 1.0,
+    "correctness": 4,
+    "grounding": 4,
+    "reasoning": 4,
+    "clarity": 4,
+    "completeness": 4
+   }
+  }
+ },
+ "excluded": {
+  "mike": [
+   "grounding:M4-03",
+   "grounding:M4-04",
+   "grounding:M4-06",
+   "grounding:M4-08",
+   "grounding:R4-01",
+   "grounding:R4-02",
+   "grounding:R4-04",
+   "grounding:R4-05",
+   "grounding:R4-06",
+   "grounding:U4-02",
+   "grounding:U4-06",
+   "grounding:U4-07",
+   "grounding:W3-01",
+   "grounding:W3-02",
+   "grounding:W3-05",
+   "grounding:X3-01",
+   "grounding:X3-02",
+   "grounding:X3-03",
+   "grounding:X3-04",
+   "grounding:X3-05",
+   "grounding:X3-06",
+   "grounding:X3-07",
+   "grounding:X3-08"
+  ]
+ }
+}
