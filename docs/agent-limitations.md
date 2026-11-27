@@ -26,6 +26,22 @@ This document records the limitations only; it proposes no solutions.
 | AL-13 | Little of the model's reasoning reaches the record | Providers and records | Open |
 | AL-14 | Hosted models cannot be identified exactly or checked in advance | Providers and records | Open |
 
+## Order of work (agreed 2026-11-27)
+
+Each limitation is discussed, implemented and reviewed on its own before the next.
+
+1. **Context management:** AL-03 → AL-02 → AL-01 → AL-05. The prompt budget first, then result sizes against it, then
+   recovery from a round that still does not fit; AL-05 last, as it changes the same context-building code and sets the
+   per-call cost that AL-04's limits are measured against.
+2. **Completion and failure recovery:** AL-06 → AL-07.
+3. **Cost control:** AL-04.
+4. **Investigation depth, knowledge retention and reasoning:** AL-09 → AL-10 → AL-11.
+5. **Answer status semantics:** AL-08.
+6. **Provider capabilities, reasoning continuity and reproducibility:** AL-12 → AL-13 → AL-14.
+
+**Verification:** each fix primarily with local models (whose exact revisions are recorded, unlike hosted aliases,
+AL-14) and targeted tests; a full benchmark rerun once every limitation is addressed.
+
 ## Context and budgets
 
 ### AL-01: One round of tool results can exceed the context, and nothing recovers from it
