@@ -6,7 +6,7 @@ import pytest
 from yada.agent.budget import BudgetRequest, CallBudget, FixedBudget
 from yada.llm import LlmModel, LlmModelUnavailableError
 
-ANY_CALL = BudgetRequest(step=1, finalising=False)
+ANY_CALL = BudgetRequest(step=1)
 
 
 def model(context_tokens: int, max_output_tokens: int | None) -> LlmModel:
@@ -32,7 +32,7 @@ def test_the_fallback_output_limit_applies_only_when_the_model_does_not_say() ->
 
 def test_every_call_gets_the_same_fixed_budget() -> None:
     budget = FixedBudget()
-    calls = [BudgetRequest(1, False), BudgetRequest(30, False), BudgetRequest(31, True)]
+    calls = [BudgetRequest(1), BudgetRequest(30), BudgetRequest(31)]
 
     assert len({budget.budget(model(32_768, 4096), c) for c in calls}) == 1
 

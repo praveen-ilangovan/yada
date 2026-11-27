@@ -14,9 +14,14 @@ A status (the turn's retrieval coverage) may end the context: a message of its o
 the others, which are never changed for it. It is derived for each call, never recorded in the log's messages,
 so earlier calls' statuses are never repeated; it is never compacted.
 
-When it does not fit the budget, it is compacted deterministically: first the results of earlier tool
-rounds are replaced, oldest first, by a one-line stub naming the keys they showed (the model can call
-the tool again for them); then earlier turns are left out, oldest first. The results the model is about
+Every tool result is shown as its view (``results.view``): its key ``R#`` and as much of it as it was shown when
+recorded; a part read with ``read_result`` is rebuilt from the result it reads. Compaction happens only when the
+context, as estimated and calibrated by what the provider reported, does not fit the budget, and stops as soon as it
+does: first the results of earlier tool rounds are replaced, oldest first, by stubs (``results.stub``: the key and a
+short description); at most ``max_stubs`` stubs are kept, the earliest steps whose results are all stubs being left
+out entirely beyond them; a note ending the context (with its investigation state) says that what was left out is
+kept and how to find and read it (``investigation_history``, ``read_result``); then earlier turns are left out,
+oldest first. The results the model is about
 to respond to are never compacted. Only the last of the model's messages keeps its reasoning (as
 gpt-oss needs while calling tools); a response cut off at the output limit is left out. If even that
 does not fit, ``ContextFullError``.
@@ -26,11 +31,11 @@ caller derives from the tokens the provider reported for an earlier context.
 """
 
 import json
-from collections.abc import Sequence
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass, replace
 
+from yada.agent import results
 from yada.agent.events import Corrected, Finalising, FinalRequested, ModelResponded, ToolFinished, TurnEvent
-from yada.agent.refs import KEY
 from yada.exceptions import YadaException
 from yada.llm import Message, Role, StopReason, ToolSpec
 from yada.units import approximate_tokens
@@ -57,9 +62,16 @@ class Context:
     tokens: int
     """The estimated size (calibrated) of the messages and tool specs."""
     elided: int
-    """How many tool results were replaced by stubs."""
+    """How many tool results were replaced by stubs (or left out with their steps)."""
     left_out: int
     """How many earlier turns were left out."""
+    steps_left_out: int = 0
+    """How many of the turn's earliest steps (a model message and its results) were left out entirely."""
+
+
+MAX_STUBS = 10
+"""The most stubs a context keeps by default: beyond them, the earliest steps whose results are all stubs are left out
+entirely (the log keeps them; the investigation state says how to find them)."""
 
 
 def build_context(
@@ -72,82 +84,177 @@ def build_context(
     calibration: float = 1.0,
     status: str = "",
     summary: str = "",
+    first_result: int = 1,
+    stored: Mapping[str, results.StoredResult] | None = None,
+    max_stubs: int = MAX_STUBS,
 ) -> Context:
     """The messages for the model's next call, within ``budget`` tokens: the system message, the ``summary`` of
     earlier turns (if any) as a system message of its own, the earlier turns, the question and this turn's
-    messages, then ``status`` (if any) as an investigation-state message (``Role.STATE``). Raises
-    ``ContextFullError``."""
-    turn = _turn_messages(events)
-    protected = _latest_round(turn)
-    summarised = [Message.system(summary)] if summary else []
-    fixed = _estimate([Message.system(system), *summarised, Message.user(question)]) + _tools_estimate(tools)
-    fixed += _estimate([Message.state(status)]) if status else 0
+    messages, then ``status`` (if any) as an investigation-state message (``Role.STATE``), with a note of what was
+    left out when anything was. Raises ``ContextFullError``. ``first_result`` is the number of the turn's first
+    keyed result in the session; ``stored`` the session's results by key (what ``read_result`` parts are rebuilt
+    from); at most ``max_stubs`` stubs are kept."""
+    items = _turn(events, first_result, stored or {})
+    protected = _latest_round(items)
+    fixed = _fixed(system, summary, question, tools)
 
-    def size(earlier: Sequence[PriorTurn], current: Sequence[Message]) -> int:
+    def size(earlier: Sequence[PriorTurn], current: Sequence[Message], state: str) -> int:
         history = [m for t in earlier for m in (Message.user(t.question), Message(Role.ASSISTANT, t.answer))]
-        return round((fixed + _estimate(history) + _estimate(current)) * calibration)
+        notes = _estimate([Message.state(state)]) if state else 0
+        return round((fixed + notes + _estimate(history) + _estimate(current)) * calibration)
 
-    current = list(turn)
     earlier = list(prior)
-    elided = 0
-    candidates = [i for i, m in enumerate(current) if m.role is Role.TOOL and i not in protected]
-    for index in candidates:
-        if size(earlier, current) <= budget:
+    stubbed: set[int] = set()
+    dropped: set[int] = set()
+    for index in (i for i, item in enumerate(items) if item.stub is not None and i not in protected):
+        if size(earlier, *_shape(items, stubbed, dropped, status)) <= budget:
             break
-        current[index] = replace(current[index], content=_stub(current[index].content))
-        elided += 1
+        stubbed.add(index)
+    dropped = _bound(items, stubbed, max_stubs)
+    current, state = _shape(items, stubbed, dropped, status)
     left_out = 0
-    while earlier and size(earlier, current) > budget:
+    while earlier and size(earlier, current, state) > budget:
         earlier.pop(0)
         left_out += 1
-    tokens = size(earlier, current)
+    tokens = size(earlier, current, state)
     if tokens > budget:
         raise ContextFullError(f"the investigation needs about {tokens} tokens of context; {budget} are available")
+    summarised = [Message.system(summary)] if summary else []
     history = [m for t in earlier for m in (Message.user(t.question), Message(Role.ASSISTANT, t.answer))]
     messages = [Message.system(system), *summarised, *history, Message.user(question), *current]
-    if status:
-        messages.append(Message.state(status))
-    return Context(tuple(messages), tokens, elided, left_out)
+    if state:
+        messages.append(Message.state(state))
+    steps = sum(items[i].message.role is Role.ASSISTANT for i in dropped)
+    return Context(tuple(messages), tokens, len(stubbed), left_out, steps)
 
 
-def _turn_messages(events: Sequence[TurnEvent]) -> list[Message]:
-    """The current turn after its question, as messages: only the last model message keeps its reasoning, and
-    tool calls that were never run (in logs of earlier versions, asked for when no tools were offered) are left
-    out."""
+def essential_tokens(
+    system: str,
+    question: str,
+    events: Sequence[TurnEvent],
+    tools: Sequence[ToolSpec],
+    calibration: float = 1.0,
+    status: str = "",
+    summary: str = "",
+    first_result: int = 1,
+    leaving_out: Collection[str] = (),
+    stored: Mapping[str, results.StoredResult] | None = None,
+    max_stubs: int = MAX_STUBS,
+) -> int:
+    """The estimated size (calibrated) of the smallest context compaction can make of the turn: the system message,
+    summary, question, status and tools, and the turn's messages with every tool result but those of the calls
+    ``leaving_out`` (left out) replaced by its stub, at most ``max_stubs`` of them kept, with the note of what was
+    left out; earlier turns all left out. The rest of the budget is the room tool results can be given."""
+    items = [
+        item
+        for item in _turn(events, first_result, stored or {})
+        if not (item.message.role is Role.TOOL and item.message.tool_call_id in leaving_out)
+    ]
+    stubbed = {i for i, item in enumerate(items) if item.stub is not None}
+    current, state = _shape(items, stubbed, _bound(items, stubbed, max_stubs), status)
+    notes = _estimate([Message.state(state)]) if state else 0
+    return round((_fixed(system, summary, question, tools) + notes + _estimate(current)) * calibration)
+
+
+@dataclass(frozen=True, slots=True)
+class _Item:
+    """A message of the turn, with what compaction needs to know of it."""
+
+    message: Message
+    stub: str | None = None
+    """For a tool result: what replaces it when it is left out to save context."""
+    round: int = -1
+    """For a model message and the results of its calls: the model message's index (the step it is part of)."""
+    key: str | None = None
+    """For a keyed result: its key."""
+
+
+def _turn(events: Sequence[TurnEvent], first_result: int, stored: Mapping[str, results.StoredResult]) -> list[_Item]:
+    """The current turn after its question, as messages: tool results as they are shown (``results``), only the last
+    model message keeping its reasoning, and tool calls that were never run (in logs of earlier versions, asked for
+    when no tools were offered) left out."""
     answered = {event.call_id for event in events if isinstance(event, ToolFinished)}
-    messages: list[Message] = []
+    names: dict[str, str] = {}
+    items: list[_Item] = []
+    number = first_result
+    step = -1
     for event in events:
         if isinstance(event, ModelResponded) and event.stop is not StopReason.LENGTH:
             message = event.message
+            names.update((c.id, c.name) for c in message.tool_calls)
             if any(call.id not in answered for call in message.tool_calls):
                 message = replace(message, tool_calls=tuple(c for c in message.tool_calls if c.id in answered))
-            messages.append(message)
+            step = len(items)
+            items.append(_Item(message, round=step))
         elif isinstance(event, ToolFinished):
-            messages.append(Message(Role.TOOL, event.content, tool_call_id=event.call_id))
-        elif isinstance(event, FinalRequested):
-            messages.append(Message.user(event.instruction))
+            items.append(_result(event, names.get(event.call_id), number, stored, step))
+            number += items[-1].key is not None
+        elif isinstance(event, FinalRequested | Finalising):
+            items.append(_Item(Message.user(event.instruction)))
         elif isinstance(event, Corrected):
-            messages.append(Message.user(event.message))
-        elif isinstance(event, Finalising):
-            messages.append(Message.user(event.instruction))
-    last = max((i for i, m in enumerate(messages) if m.role is Role.ASSISTANT), default=None)
+            items.append(_Item(Message.user(event.message)))
+    last = max((i for i, it in enumerate(items) if it.message.role is Role.ASSISTANT), default=None)
     return [
-        replace(m, reasoning=None) if m.role is Role.ASSISTANT and i != last and m.reasoning is not None else m
-        for i, m in enumerate(messages)
+        replace(it, message=replace(it.message, reasoning=None))
+        if it.message.role is Role.ASSISTANT and i != last and it.message.reasoning is not None
+        else it
+        for i, it in enumerate(items)
     ]
 
 
-def _latest_round(messages: Sequence[Message]) -> set[int]:
+def _result(
+    event: ToolFinished, name: str | None, number: int, stored: Mapping[str, results.StoredResult], step: int
+) -> _Item:
+    if event.read is not None:
+        found = stored.get(event.read.result)
+        text = results.part(found, event.read) if found else f"{results.READ_RESULT} [{event.read.result}]"
+        return _Item(Message(Role.TOOL, text, tool_call_id=event.call_id), results.read_stub(event.read), step)
+    if name == results.READ_RESULT:  # a read_result call refused: it read nothing
+        stub = f"[{results.READ_RESULT} refused, left out]"
+        return _Item(Message(Role.TOOL, event.content, tool_call_id=event.call_id), stub, step)
+    text = results.view(number, event.content, event.shown)
+    stub = results.stub(number, event.content)
+    return _Item(Message(Role.TOOL, text, tool_call_id=event.call_id), stub, step, results.key(number))
+
+
+def _shape(items: Sequence[_Item], stubbed: set[int], dropped: set[int], status: str) -> tuple[list[Message], str]:
+    """The turn's messages with ``stubbed`` results as stubs and ``dropped`` messages left out, and the investigation
+    state: ``status``, then (when anything was left out) the note of how to find it."""
+    messages = [
+        replace(it.message, content=it.stub) if i in stubbed and it.stub is not None else it.message
+        for i, it in enumerate(items)
+        if i not in dropped
+    ]
+    if not stubbed:
+        return messages, status
+    note = results.left_out([k for i in sorted(dropped) if (k := items[i].key) is not None])
+    return messages, f"{status}\n\n{note}" if status else note
+
+
+def _bound(items: Sequence[_Item], stubbed: set[int], max_stubs: int) -> set[int]:
+    """The messages to leave out so that at most ``max_stubs`` stubs are kept: the earliest steps (a model message and
+    its results) whose results are all stubs, oldest first."""
+    dropped: set[int] = set()
+    steps = sorted({items[i].round for i in stubbed if items[i].round >= 0})
+    for step in steps:
+        if len(stubbed - dropped) <= max_stubs:
+            break
+        members = [i for i, it in enumerate(items) if it.round == step and it.message.role is Role.TOOL]
+        if not all(i in stubbed for i in members):
+            break
+        dropped |= {step, *members}
+    return dropped
+
+
+def _fixed(system: str, summary: str, question: str, tools: Sequence[ToolSpec]) -> int:
+    summarised = [Message.system(summary)] if summary else []
+    return _estimate([Message.system(system), *summarised, Message.user(question)]) + _tools_estimate(tools)
+
+
+def _latest_round(items: Sequence[_Item]) -> set[int]:
     """The indexes of the tool results that answer the last model message: the model responds to them next."""
-    last = max((i for i, m in enumerate(messages) if m.role is Role.ASSISTANT), default=-1)
-    return {i for i in range(last + 1, len(messages)) if messages[i].role is Role.TOOL}
-
-
-def _stub(content: str) -> str:
-    first = content.split("\n", 1)[0][:200]
-    keys = list(dict.fromkeys(KEY.findall(content)))
-    shown = f"; keys shown: {', '.join(keys[:40])}{' …' if len(keys) > 40 else ''}" if keys else ""
-    return f"[result left out to save context: {first}{shown}. Call the tool again to see it.]"
+    last = max((i for i, it in enumerate(items) if it.message.role is Role.ASSISTANT), default=-1)
+    return {i for i in range(last + 1, len(items)) if items[i].message.role is Role.TOOL}
 
 
 def _estimate(messages: Sequence[Message]) -> int:

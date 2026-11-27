@@ -4,12 +4,14 @@ The session's event log is the record of everything its turns did. This tool sho
 
 - without a turn: every turn of the session (the current one included), each with its question, how it ended
   (or that it is in progress), how many model and tool calls it made, and its answer and findings;
-- with a turn: everything that turn did, in order: each tool call with its arguments and its result exactly as
-  the model was given it (refused submissions included; earlier history listings are not repeated), what the
-  harness told the model, how many passages (FEUs) its searches returned per document, and its answer.
+- with a turn: everything that turn did, in order: each tool call with its result's key ``R#``, its arguments and
+  its whole result (refused submissions included; history listings are not repeated, and a ``read_result`` call
+  shows only which result and characters it read), what the harness told the model, how many passages (FEUs) its
+  searches returned per document, and its answer.
 
-Results left out of the model's context to save space (see ``context``) are all here, and their keys are
-still valid. Long output comes in parts of a size the model may choose. Nothing is changed or assigned.
+Results left out of the model's context to save space (see ``context``), or shown in part, are all here whole, and
+their keys are still valid; ``read_result`` reads one directly.
+Long output comes in parts of a size the model may choose. Nothing is changed or assigned.
 """
 
 import json
@@ -20,6 +22,7 @@ from typing import Any
 from yada.agent.events import Corrected, Finalising, FinalRequested, ToolFinished, ToolStarted
 from yada.agent.history import Turn, TurnState
 from yada.agent.refs import References, RefKind
+from yada.agent.results import READ_RESULT, count
 from yada.llm import ToolCall, ToolSpec
 
 HISTORY = "investigation_history"
@@ -39,8 +42,9 @@ def spec(limits: HistoryLimits) -> ToolSpec:
         HISTORY,
         "Look back over this session's investigation. Without a turn: every question asked so far (this one "
         "included), how each ended, its answer and findings. With a turn number: everything that turn did, in "
-        "order: each tool call with its arguments and full result, and its answer. Results left out of the "
-        "conversation to save space are all here; their keys [D#] [H#] [S#] are still valid.",
+        "order: each tool call with its result's key [R#], its arguments and whole result, and its answer. "
+        "Results left out of the conversation to save space are all here; their keys [D#] [H#] [S#] are still "
+        "valid. To read one result, use read_result.",
         {
             "type": "object",
             "properties": {
@@ -82,7 +86,8 @@ def recall(arguments: dict[str, Any], turns: Sequence[Turn], refs: References, l
         if turn is None:
             raise HistoryError(f"there is no turn {number}: the turns are 1 to {current}")
         header = f'{HISTORY} turn {number}: "{turn.question}" ({_state(turn, number == current)})'
-        body = _details(turn, refs, number == current)
+        first = 1 + sum(count(t.events) for t in turns if t.number < number)
+        body = _details(turn, refs, number == current, first)
         call = f"{HISTORY} turn {number}"
     parts = _parts(body, size)
     if part > len(parts):
@@ -116,22 +121,29 @@ def _summary(turn: Turn, current: bool) -> str:
     return "\n".join(lines)
 
 
-def _details(turn: Turn, refs: References, current: bool) -> str:
+def _details(turn: Turn, refs: References, current: bool, first_result: int = 1) -> str:
     calls: dict[str, ToolCall] = {}
     lines: list[str] = []
     returned: dict[str, int] = {}
-    step = 0
+    step = first_result - 1
     for event in turn.events:
         if isinstance(event, ToolStarted):
             calls[event.call.id] = event.call
         elif isinstance(event, ToolFinished):
-            step += 1
             call = calls.get(event.call_id)
             name = call.name if call is not None else "tool"
             arguments = json.dumps(call.arguments, ensure_ascii=False) if call is not None else "{}"
             failed = " (failed)" if event.failed else ""
-            content = "(an earlier history listing, not repeated)" if name == HISTORY else event.content
-            lines.append(f"[{step}] {name} {arguments}{failed}\n{content}")
+            if event.read is not None or name == READ_RESULT:  # no result of its own, and no key
+                read = event.read
+                content = (
+                    f"(characters {read.start}-{read.end} of [{read.result}], not repeated)" if read else event.content
+                )
+                lines.append(f"{name} {arguments}{failed}\n{content}")
+                continue
+            step += 1
+            content = "(a history listing, not repeated)" if name == HISTORY else event.content
+            lines.append(f"[R{step}] {name} {arguments}{failed}\n{content}")
             for change in event.retrieved:
                 key = refs.key_of(RefKind.DOCUMENT, change.document_id)
                 label = f"[{key}]" if key is not None else change.document_id

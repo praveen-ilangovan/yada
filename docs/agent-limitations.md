@@ -12,7 +12,7 @@ This document records the limitations only; it proposes no solutions.
 | ID | Limitation | Area | Status |
 |---|---|---|---|
 | AL-01 | One round of tool results can exceed the context, and nothing recovers from it | Context and budgets | Open |
-| AL-02 | Search results are capped by passage count, not by size | Context and budgets | Open |
+| AL-02 | Search results are capped by passage count, not by size | Context and budgets | Resolved |
 | AL-03 | The prompt budget depends on the output limit, not on the model | Context and budgets | Resolved |
 | AL-04 | Budgets are counted in steps only, with no limit on tokens or cost | Context and budgets | Open |
 | AL-05 | Each call re-sends the whole context, and caching is weak | Context and budgets | Open |
@@ -53,6 +53,12 @@ AL-14) and targeted tests; a full benchmark rerun once every limitation is addre
 - **Evidence:** run-006, gpt-5.6-luna W3 and R4. On W3, four parallel `search_text` calls returned about 29K tokens
   together, over the 27,648-token prompt budget. Both questions paused four times (the run and three resumes) and were
   never submitted; its end-to-end quality fell to 0.578 against 0.964 for its submitted answers.
+- **Seen since AL-02 (2026-11-27):** a round no longer overflows on its own (its results are cut to the room left),
+  but a long investigation still loses its progress. Beyond the stub bound the earliest steps are left out entirely,
+  and in a small context the room for results is a few thousand characters: on W3 with a 12,288-token window,
+  gpt-oss:20b re-ran the same searches ("sky at Austerlitz" five times, "oak Prince Andrei" four) once its earlier
+  steps were out of view, and used all four runs' steps without submitting. When there is no room at all, a round
+  is given none and the turn pauses `context_limit`; nothing recovers from that yet.
 
 ### AL-02: Search results are capped by passage count, not by size
 
@@ -61,6 +67,29 @@ AL-14) and targeted tests; a full benchmark rerun once every limitation is addre
 - **Problem:** a few broad queries can fill the context, which triggers AL-01.
 - **Evidence:** the same W3 round: `"illness"`, `"sick"` and `"Prince Andrew"` at `limit: 20` returned 29,848, 31,639
   and 34,164 characters.
+- **Resolved (2026-11-27):** every tool result is kept whole in the event log (`ToolFinished.content`) and has a key,
+  `R1`, `R2`..., numbered across the session (`yada.agent.results`). Each model call's budget is decided once,
+  recorded (`CallBudgeted`) and used both for the room its preceding round of results is given and for the call
+  itself, also by a resumed run; steps are counted across the turn (`BudgetRequest.step`), per-run limits unchanged.
+  A round's room, in tokens, is that budget less the smallest context compaction can make (system message, tools,
+  question, state, the model's messages, earlier results as stubs within the stub bound, earlier turns left out),
+  divided equally among its calls, never more than there is (no minimum; an unused share is not given to another).
+  A result larger than its share is shown in part, cut at a line end, ending with how much is unseen and the call
+  that reads on; how much was shown is recorded. `read_result {"result": "R#"}` reads a result from its beginning,
+  and `{"result": "R#", "next": true}` continues from where the last part shown of it ended (the harness derives the
+  positions from the log, so they survive resumes); a read records only the result's key and the characters read
+  (`ToolFinished.read`), takes no key, repeats nothing, and each part read is shown on its own. Compaction runs only
+  when the calibrated context does not fit, oldest results first, stopping when it does; a stub is the result's key
+  and the start of its first line; at most `max_stubs` (10) are kept, the earliest steps whose results are all stubs
+  being left out entirely beyond them; a note in the investigation state says that results left out are kept and
+  how to find (`investigation_history`) and read (`read_result`) them. The notebook is unchanged.
+- **Verification (2026-11-27):** unit and harness tests (shares, cuts, stub bound, budgets recorded once and kept
+  across resumes, reads taking no key and continuing across resumes). Local gpt-oss:20b, W3: with its profile
+  (27,648-token prompt budget), answered; with a 12,288-token window (to force cutting), shares stayed at about
+  1,350-1,500 tokens through 26 results with no `context_limit` pause, where before the stub bound they fell to
+  nothing. With the earlier `start` parameter the model's 6 reads all re-read from character 0 or passed passage
+  keys; with `next`, all 4 of its reads continued exactly where the result's shown part ended. Neither 12K run
+  answered (see AL-01 and AL-10).
 
 ### AL-03: The prompt budget depends on the output limit, not on the model
 
@@ -145,6 +174,10 @@ AL-14) and targeted tests; a full benchmark rerun once every limitation is addre
   what was learnt across steps.
 - **Evidence:** run-005: one `create_note` across four models; no `investigation_history`, `reading_coverage`,
   `list_passages` or `list_blocks`. Run-006: no notes at all; `read_page` twice (gpt-6.2-sol).
+- **Seen since AL-02 (2026-11-27):** with results kept and readable (`read_result`, `investigation_history`) and a
+  note in the investigation state saying so whenever anything is left out, gpt-oss:20b still did not use them to
+  keep its progress: on W3 with a 12,288-token window it read on in 4 of 18 results shown in part, never read a
+  second part of the same result, never called `investigation_history`, and repeated earlier searches instead.
 
 ### AL-11: Earlier reasoning is dropped, and reasoning is the weakest dimension
 

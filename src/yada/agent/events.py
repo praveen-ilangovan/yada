@@ -6,6 +6,8 @@ A turn is a sequence of events. Each is recorded (``TurnLog.append``) before the
   to the model), with the keys that listing assigned;
 - ``ModelResponded``: the model's message (text, tool calls, reasoning), why it stopped, its usage and
   the exact model;
+- ``CallBudgeted``: the budget of the turn's next model call (its prompt budget and output limit), decided once,
+  before that call's context is built or a round of results is given room in it, and kept for it across resumes;
 - ``ToolStarted``: a tool call, recorded **before** it is executed;
 - ``ToolFinished``: its result, recorded as soon as it completes, with the keys and reading cursors it
   added, the changes it made to the investigation memory (notes, examined content) and the units it
@@ -77,6 +79,24 @@ class ModelResponded:
 
 
 @dataclass(frozen=True, slots=True)
+class CallBudgeted:
+    """The budget of the turn's model call number ``step`` (counted across the turn's runs, from 1)."""
+
+    step: int
+    prompt_tokens: int
+    output_tokens: int
+
+
+@dataclass(frozen=True, slots=True)
+class ResultRead:
+    """What a ``read_result`` call showed: characters ``start`` to ``end`` of the result ``result`` (its key)."""
+
+    result: str
+    start: int
+    end: int
+
+
+@dataclass(frozen=True, slots=True)
 class ToolStarted:
     call: ToolCall
 
@@ -85,7 +105,8 @@ class ToolStarted:
 class ToolFinished:
     call_id: str
     content: str
-    """The result as the model was given it."""
+    """The whole result, however much of it the model was shown (``shown``); empty for a part of another result read
+    with ``read_result`` (``read``), which is not repeated."""
     failed: bool
     """Whether it is an error the model was told about (a bad argument, an unknown key...)."""
     changes: RefChanges
@@ -93,6 +114,13 @@ class ToolFinished:
     """The changes it made to the investigation memory, in order."""
     retrieved: tuple[Retrieved, ...] = ()
     """The units (FEUs) it returned for the first time this turn (retrieval coverage)."""
+    shown: int | None = None
+    """How much of ``content`` the model was shown: its first ``shown`` characters, then where it continues
+    (``results.view``); ``None``: all of it (always, in logs before results were shown in part)."""
+    share: int | None = None
+    """The tokens of context the call was given for its result (``None`` in logs before shares)."""
+    read: ResultRead | None = None
+    """For ``read_result``: the result and the characters of it the model was shown."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -146,6 +174,7 @@ class TurnFinished:
 TurnEvent = (
     TurnStarted
     | ModelResponded
+    | CallBudgeted
     | ToolStarted
     | ToolFinished
     | FinalRequested
@@ -205,9 +234,16 @@ def to_json(event: TurnEvent) -> dict[str, Any]:
                     "max_output_tokens": model.max_output_tokens,
                 },
             }
+        case CallBudgeted(step, prompt_tokens, output_tokens):
+            return {
+                "type": "call_budgeted",
+                "step": step,
+                "prompt_tokens": prompt_tokens,
+                "output_tokens": output_tokens,
+            }
         case ToolStarted(call):
             return {"type": "tool_started", "call": _call(call)}
-        case ToolFinished(call_id, content, failed, changes, notes, retrieved):
+        case ToolFinished(call_id, content, failed, changes, notes, retrieved, shown, share, read):
             return {
                 "type": "tool_finished",
                 "call_id": call_id,
@@ -216,6 +252,9 @@ def to_json(event: TurnEvent) -> dict[str, Any]:
                 "changes": _changes(changes),
                 "notes": [entry_to_json(entry) for entry in notes],
                 "retrieved": [{"document_id": r.document_id, "unit_ids": list(r.unit_ids)} for r in retrieved],
+                "shown": shown,
+                "share": share,
+                "read": {"result": read.result, "start": read.start, "end": read.end} if read is not None else None,
             }
         case FinalRequested(instruction):
             return {"type": "final_requested", "instruction": instruction}
@@ -271,7 +310,12 @@ def from_json(data: dict[str, Any]) -> TurnEvent:
                     Retrieved(DocumentId(r["document_id"]), tuple(UnitId(u) for u in r["unit_ids"]))
                     for r in data.get("retrieved", [])
                 ),
+                data.get("shown"),  # absent in logs before results were shown in part
+                data.get("share"),
+                ResultRead(r["result"], r["start"], r["end"]) if (r := data.get("read")) is not None else None,
             )
+        if kind == "call_budgeted":
+            return CallBudgeted(data["step"], data["prompt_tokens"], data["output_tokens"])
         if kind == "final_requested":
             return FinalRequested(data["instruction"])
         if kind == "corrected":

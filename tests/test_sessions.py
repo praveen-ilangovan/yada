@@ -106,8 +106,10 @@ def test_a_session_answers_a_question_and_its_log_is_stored(library: Library) ->
     assert (run.session_id, run.turn, run.result.outcome) == (session.id, 1, Outcome.ANSWERED)
     assert stored_kinds(library, session.id) == [
         "TurnStarted",
+        "CallBudgeted",  # the first call's budget, decided before it
         "ModelResponded",
         "ToolStarted",
+        "CallBudgeted",  # the next call's, decided when the round's result is given room
         "ToolFinished",
         "ModelResponded",  # submit_answer
         "ToolStarted",
@@ -165,7 +167,7 @@ def test_a_follow_up_can_look_back_at_everything_earlier_turns_did(library: Libr
 
     looked = [e for _, e in SessionRepository(library.engine).events(session.id) if isinstance(e, ToolFinished)][-1]
     assert looked.content.startswith('investigation_history turn 1: "What about a?" (answered)')
-    assert '[1] lookup {"passage": "a"}\nlookup a: [S1] First text.' in looked.content
+    assert '[R1] lookup {"passage": "a"}\nlookup a: [S1] First text.' in looked.content
 
 
 def test_questions_and_sessions_are_checked(library: Library) -> None:
@@ -388,7 +390,7 @@ def test_a_run_that_lost_its_lease_records_nothing_more(library: Library) -> Non
     with pytest.raises(SessionBusyError, match="no longer holds"):
         service.ask(session.id, "Q?")
 
-    assert stored_kinds(library, session.id) == ["TurnStarted"]  # the model's response was not recorded
+    assert stored_kinds(library, session.id) == ["TurnStarted", "CallBudgeted"]  # the response was not recorded
     assert sessions.get(session.id).lease_owner == "other-run"  # and the other run keeps the session
 
 

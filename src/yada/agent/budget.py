@@ -2,9 +2,10 @@
 
 The model's safe operating bounds are its own (``LlmModel.context_tokens``, its context window, and
 ``LlmModel.max_output_tokens``), from its profile. A ``BudgetPolicy`` decides each call's ``CallBudget`` within them;
-the harness asks it before every call, with what it knows of the call (``BudgetRequest``), and enforces the answer: the
-context it builds holds at most ``prompt_tokens`` (compacting, or pausing when even that does not fit), and the model
-is asked for at most ``output_tokens``.
+the harness asks it once for every call, with what it knows of the call (``BudgetRequest``), records the answer
+(``CallBudgeted``) and enforces it: the room the call's round of tool results is given is taken from it, the context
+built for the call holds at most ``prompt_tokens`` (compacting, or pausing when even that does not fit), and the model
+is asked for at most ``output_tokens``. A resumed run keeps a recorded budget.
 
 ``FixedBudget``, the only policy for now, gives every call the whole of the model's bounds: its output bound as the
 output limit, and the rest of its window, less a margin for the size estimate's error, as the prompt budget. Selecting
@@ -34,9 +35,7 @@ class BudgetRequest:
     """What the harness knows of the call it is about to make: what a policy may allocate by."""
 
     step: int
-    """The call's number in this run (1-based), finalising calls included."""
-    finalising: bool
-    """Whether the model is being asked to submit its answer (offered only ``submit_answer``)."""
+    """The call's number in the turn (1-based), across all its runs."""
 
 
 class BudgetPolicy(Protocol):

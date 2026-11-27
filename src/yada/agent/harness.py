@@ -7,7 +7,9 @@ completes, each model response as it arrives. The run is a loop over that log; e
 was recorded last and does the next unfinished thing:
 
 - tool calls of the last model response without a recorded result are executed (one at a time, each
-  recorded), and recorded results are reused, never executed again;
+  recorded), and recorded results are reused, never executed again. Each call of the round is given an equal share
+  of the room the next call has for results (``share``); its result is recorded whole, with how much of it fits that
+  share (``results``), and ``read_result`` (run by the harness) reads any stored result again;
 - the model finishes by calling ``submit_answer`` (``final.SPEC``), which the harness offers with the
   toolbox's tools at every step: there is no separate phase without tools. The submission is validated
   against the session's keys (see ``final``). Accepted, it is the ``TurnFinished`` (answer, findings,
@@ -44,17 +46,28 @@ the model's tool mistakes (the LLM or the search becoming unavailable) are raise
 for a later run to resume.
 """
 
+import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
+from functools import cache
 
-from yada.agent import final
-from yada.agent.budget import BudgetPolicy, BudgetRequest, FixedBudget
-from yada.agent.context import ContextFullError, PriorTurn, build_context
+from yada.agent import final, results
+from yada.agent.budget import BudgetPolicy, BudgetRequest, CallBudget, FixedBudget
+from yada.agent.context import (
+    MAX_STUBS,
+    MESSAGE_OVERHEAD,
+    ContextFullError,
+    PriorTurn,
+    build_context,
+    essential_tokens,
+)
 from yada.agent.events import (
+    CallBudgeted,
     Finalising,
     Finding,
     ModelResponded,
     Outcome,
+    ResultRead,
     ToolFinished,
     ToolStarted,
     TurnEvent,
@@ -68,10 +81,14 @@ from yada.agent.prompt import assemble
 from yada.agent.recall import HISTORY, HistoryError, HistoryLimits, recall
 from yada.agent.recall import spec as history_spec
 from yada.agent.refs import Ref, RefChanges, References, RefKind
-from yada.agent.retrieved import TurnRetrieval
+from yada.agent.retrieved import Retrieved, TurnRetrieval
 from yada.agent.toolbox import Toolbox
-from yada.investigation import InvestigationMemory, create_investigation_memory
-from yada.llm import Llm, LlmModel, StopReason, ToolCall, Usage
+from yada.investigation import InvestigationMemory, MemoryEntry, create_investigation_memory
+from yada.llm import Llm, LlmModel, StopReason, ToolCall, ToolSpec, Usage
+
+SHARE_SLACK = 64
+"""Tokens of a round's room kept back from its shares: the investigation state's size changes a little with what the
+round returns, and estimates are rounded."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -83,6 +100,8 @@ class AgentLimits:
     """How much each model call may send and receive, within the model's bounds (``yada.agent.budget``)."""
     history: HistoryLimits = field(default_factory=HistoryLimits)
     """How much one part of ``investigation_history`` holds."""
+    max_stubs: int = MAX_STUBS
+    """The most stubs of left-out results a call's context keeps (``context``)."""
     finalisation_attempts: int = 2
     """The most model calls finalisation makes (in one run) before the turn pauses ``UNSUBMITTED``; its own
     budget, apart from ``max_steps``."""
@@ -92,6 +111,8 @@ class AgentLimits:
             raise ValueError("max_steps must be at least 1")
         if self.finalisation_attempts < 1:
             raise ValueError("finalisation_attempts must be at least 1")
+        if self.max_stubs < 0:
+            raise ValueError("max_stubs must not be negative")
 
 
 @dataclass(frozen=True, slots=True)
@@ -234,6 +255,7 @@ class _Run:
         self.agent, self.log, self.refs, self.notes, self.prior = agent, log, refs, notes, prior
         self.retrieved = retrieved
         self.earlier = tuple(earlier)
+        self.results_before = sum(results.count(turn.events) for turn in self.earlier)  # the session's, numbered on
         self.memory = memory
         self.first_event = len(log.events())  # events from here on are this run's
         self.steps = 0  # every model call of the run (finalising included), as reported
@@ -272,21 +294,24 @@ class _Run:
         submission that is accepted finishes the turn (the calls after it are not run)."""
         started = {e.call.id for e in events if isinstance(e, ToolStarted)}
         finalising = _finalisation(events) is not None
+        share = cache(lambda: self.share(events))  # asked for when a result is first recorded
         for call in calls:
             if call.id not in started:
                 self.agent._record(self.log, ToolStarted(call))
             if call.name == final.SUBMIT:
-                outcome = self.submit(call, events)
+                outcome = self.submit(call, events, share)
                 if outcome is not None:
                     return outcome
                 continue
             if finalising:  # only submit_answer was offered: nothing else runs
                 self.tools_run += 1
-                refused = ToolFinished(call.id, final.ONLY_SUBMIT.format(name=call.name), True, RefChanges())
-                self.agent._record(self.log, refused)
+                self.finish(call.id, final.ONLY_SUBMIT.format(name=call.name), True, share)
                 continue
             if call.name == HISTORY:
-                self.history(call)
+                self.history(call, share)
+                continue
+            if call.name == results.READ_RESULT:
+                self.read_result(call, share)
                 continue
             self.refs.take_changes()  # nothing should be pending; start clean
             self.notes.take_changes()
@@ -299,16 +324,99 @@ class _Run:
                 self.retrieved.discard_changes()  # nor returned units: a resumed run returns them again
                 raise
             self.tools_run += 1
-            finished = ToolFinished(
+            self.finish(
                 call.id,
                 result.content,
                 result.failed,
+                share,
                 self.refs.take_changes(),
                 self.notes.take_changes(),
                 self.retrieved.take_changes(),
             )
-            self.agent._record(self.log, finished)
         return None
+
+    def share(self, events: Sequence[TurnEvent]) -> int:
+        """The tokens of context each call of the last response's round is given for its result: the room the next
+        model call's budget (``call_budget``) leaves beyond the smallest context compaction can make (every earlier
+        result as its stub, at most ``max_stubs`` of them, earlier turns left out, the round's own results not yet
+        in), less each result's message overhead and a little slack, divided equally among the round's calls; never
+        more than there is, and nothing when there is no room (the context is full: AL-01). A share a result does not
+        use is not given to another. A round resumed partway keeps the share its first results were given."""
+        response, _ = _last_response(events)
+        assert response is not None
+        round_calls = {call.id for call in response.message.tool_calls}
+        given = [e.share for e in events if isinstance(e, ToolFinished) and e.call_id in round_calls]
+        if given and given[0] is not None:
+            return given[0]
+        budget = self.call_budget()
+        started = events[0]
+        assert isinstance(started, TurnStarted)
+        tools = self.tools(finalising=False)  # the larger set: what the next call may offer
+        # the status as it will be: listed even before anything is returned, as it will be after
+        state = self.agent._toolbox.retrieval_coverage(self.refs, retrieval(events))
+        prompt = assemble(started.documents, tools, self.memory, state)
+        essential = essential_tokens(
+            prompt.system,
+            started.question,
+            events[1:],
+            prompt.tools,
+            self.calibration,
+            prompt.state,
+            prompt.summary,
+            self.results_before + 1,
+            round_calls,
+            self.stored(),
+            self.agent._limits.max_stubs,
+        )
+        overhead = math.ceil(len(round_calls) * MESSAGE_OVERHEAD * self.calibration) + SHARE_SLACK
+        return max(0, (budget.prompt_tokens - essential - overhead) // len(round_calls))
+
+    def finish(
+        self,
+        call_id: str,
+        content: str,
+        failed: bool,
+        share: Callable[[], int],
+        changes: RefChanges | None = None,
+        notes: tuple[MemoryEntry, ...] = (),
+        retrieved: tuple[Retrieved, ...] = (),
+        read: ResultRead | None = None,
+        keyed: bool = True,
+    ) -> None:
+        """Record a call's whole result, with how much of it the model is shown within its round's ``share`` (a keyed
+        result), or the part of another result it read (``read``)."""
+        tokens = share()
+        shown = None
+        if keyed and read is None:
+            number = self.results_before + results.count(self.log.events()) + 1
+            shown = results.fit(number, content, tokens, self.calibration)
+        finished = ToolFinished(
+            call_id, content, failed, changes or RefChanges(), notes, retrieved, shown, tokens, read
+        )
+        self.agent._record(self.log, finished)
+
+    def call_budget(self) -> CallBudget:
+        """The budget of the turn's next model call: as recorded (``CallBudgeted``, by an earlier run too), or asked of
+        the budget policy once and recorded. Steps are counted across the turn."""
+        events = self.log.events()
+        step = sum(isinstance(e, ModelResponded) for e in events) + 1
+        recorded = next((e for e in events if isinstance(e, CallBudgeted) and e.step == step), None)
+        if recorded is not None:
+            return CallBudget(recorded.prompt_tokens, recorded.output_tokens)
+        if self.bounds is None:
+            self.bounds = self.agent._llm.model()
+        budget = self.agent._limits.budget.budget(self.bounds, BudgetRequest(step))
+        self.agent._record(self.log, CallBudgeted(step, budget.prompt_tokens, budget.output_tokens))
+        return budget
+
+    def stored(self) -> dict[str, results.StoredResult]:
+        """The session's keyed results so far, by key."""
+        return results.stored([*(turn.events for turn in self.earlier), self.log.events()])
+
+    def tools(self, finalising: bool) -> list[ToolSpec]:
+        if finalising:
+            return [final.SPEC]  # finalising: only the submission
+        return [*self.agent._toolbox.specs(), history_spec(self.agent._limits.history), results.spec(), final.SPEC]
 
     def ask(self, events: Sequence[TurnEvent]) -> Outcome | None:
         """The model's next step, or the outcome that pauses the turn."""
@@ -319,13 +427,8 @@ class _Run:
             return Outcome.UNSUBMITTED
         started = events[0]
         assert isinstance(started, TurnStarted)
-        if self.bounds is None:
-            self.bounds = self.agent._llm.model()
-        budget = self.agent._limits.budget.budget(self.bounds, BudgetRequest(self.steps + 1, finalisation is not None))
-        if finalisation is not None:
-            tools = [final.SPEC]  # finalising: only the submission
-        else:
-            tools = [*self.agent._toolbox.specs(), history_spec(self.agent._limits.history), final.SPEC]
+        budget = self.call_budget()
+        tools = self.tools(finalisation is not None)
         returned = retrieval(events)
         # nothing returned yet this turn: no all-zero snapshot
         state = "" if returned.empty else self.agent._toolbox.retrieval_coverage(self.refs, returned)
@@ -341,6 +444,9 @@ class _Run:
                 self.calibration,
                 prompt.state,
                 prompt.summary,
+                self.results_before + 1,
+                self.stored(),
+                self.agent._limits.max_stubs,
             )
         except ContextFullError:
             return Outcome.CONTEXT_LIMIT
@@ -357,7 +463,7 @@ class _Run:
             self.calibration = max(1.0, response.usage.input_tokens / estimated)
         return None
 
-    def history(self, call: ToolCall) -> None:
+    def history(self, call: ToolCall, share: Callable[[], int]) -> None:
         """Run ``investigation_history`` over the session's turns, this one as recorded so far (changing nothing)."""
         number = self.earlier[-1].number + 1 if self.earlier else 1
         current = Turn(number, tuple(self.log.events()))
@@ -367,15 +473,28 @@ class _Run:
         except HistoryError as error:
             content, failed = f"error: {error}", True
         self.tools_run += 1
-        self.agent._record(self.log, ToolFinished(call.id, content, failed, RefChanges()))
+        self.finish(call.id, content, failed, share)
 
-    def submit(self, call: ToolCall, events: Sequence[TurnEvent]) -> Outcome | None:
+    def read_result(self, call: ToolCall, share: Callable[[], int]) -> None:
+        """Run ``read_result``: a part of one of the session's stored results, within ``share``. Only the result's key
+        and the characters read are recorded: no new result, and nothing repeated."""
+        turns = [*(turn.events for turn in self.earlier), self.log.events()]
+        try:
+            read = results.read(call.arguments, self.stored(), results.positions(turns), share(), self.calibration)
+        except results.ResultError as error:
+            self.tools_run += 1
+            self.finish(call.id, f"error: {error}", True, share, keyed=False)
+            return
+        self.tools_run += 1
+        self.finish(call.id, "", False, share, read=read, keyed=False)
+
+    def submit(self, call: ToolCall, events: Sequence[TurnEvent], share: Callable[[], int]) -> Outcome | None:
         """Finish the turn with the submitted answer, or refuse it (the call's result says why): always if it
         is no answer at all, once if its citations do not check out."""
         answer = final.check_submission(call.arguments, self.refs)
         if not answer.usable or (answer.problems and not _refused(events)):
             self.tools_run += 1
-            self.agent._record(self.log, ToolFinished(call.id, final.rejection(answer.problems), True, RefChanges()))
+            self.finish(call.id, final.rejection(answer.problems), True, share)
             return None
         finished = TurnFinished(answer.outcome, answer.answer, answer.findings, answer.citations, answer.problems)
         self.agent._record(self.log, finished)
