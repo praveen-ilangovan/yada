@@ -101,6 +101,12 @@ and so identifies some items. It is replaced by sections 1 to 3 only (scoring ru
 included); the complete rubric stays at `../../hybrid-rubric.md`. Both earlier judges had the complete copy, which is
 one more reason neither is blind; the independent agent judge was given sections 1 to 3 only.
 
+**2026-11-27: an independent agent judge.** Because Mike had seen Donna's sheet before re-checking grounding, a
+fresh Claude agent (no prior context) scored all 37 answers from the corrected package and the judges' copy of the
+rubric: `assessments/agent-judge.csv`, with its report, an audit of its isolation and its validation in
+`assessments/agent-judge-report.md`. It is the same model family as Mike, so not independent of his judging style.
+Mike's original sheet is unchanged. Donna: please do not open `agent-judge.*` before your re-mark is committed.
+
 ## Preserved alongside
 
 - The original scores (run-004 rubric) stay in `../../results/<run>/scores.json`, unchanged.
