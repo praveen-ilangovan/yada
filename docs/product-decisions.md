@@ -57,8 +57,10 @@ models'.
 
 - **Not decided here:** credit prices, a mode's default model when it has two candidates (Local, Pro), and how a user's
   mode choice is presented.
-- **Not built yet:** mode selection is today a matter of configuration (`YADA_LLM_PROVIDER`, `YADA_LLM_MODEL`,
-  `YADA_LLM_REASONING_EFFORT`); the agent and harness are unchanged by this decision.
+- **Not built yet:** mode selection is today a matter of configuration: a model profile per candidate
+  (`config/models/`: `gemma4-31b`, `qwen3.8-27b`, `gpt-6-luna`, `gpt-6.2-sol`, `gpt-6.2-astra`), selected with
+  `YADA_LLM_PROFILE` (updated 2026-11-27 for AL-03; previously separate `YADA_LLM_*` settings). The agent and harness
+  are unchanged by this decision.
 - **Known limits of the evidence** (see the close-out): one run per model; Sol and Astra saturate the benchmark, so it
   cannot yet say which belongs in Pro; Gemma 4 and Qwen3.8 are within run-to-run noise of each other; two harness gaps
   affect results (fixing them is a separate change).

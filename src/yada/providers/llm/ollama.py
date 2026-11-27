@@ -3,11 +3,12 @@
 The server, and how a model is found and identified, are ``yada.providers.ollama``'s: the model must
 already be in the server's store (YADA never pulls it), its digest is its revision, and a configured
 revision pins it. ``/api/show`` must report it can chat (``completion``) and, when tools are given,
-call tools (``tools``), and its context length must hold the configured context. All of it is
+call tools (``tools``), and its context length must hold its profile's ``context_window``. All of it is
 checked for every response, so the model a response names is the one that answered.
 
-Chatting (``/api/chat``, not streamed): the model is run with ``num_ctx`` (the configured context,
-which also bounds its memory) and ``num_predict`` (the output limit). Ollama does not refuse a
+Chatting (``/api/chat``, not streamed): the model is run with ``num_ctx`` (the profile's ``context_window``,
+which also bounds its memory) and ``num_predict`` (the call's output limit, within the profile's
+``max_output_tokens``). Ollama does not refuse a
 prompt longer than the context, it drops its oldest part: keeping the conversation within the
 context is the caller's job, with ``LlmModel.context_tokens`` and the reported ``Usage``.
 
@@ -38,6 +39,7 @@ from yada.llm import (
     Usage,
     tool_names,
 )
+from yada.model_profile import ModelProfile
 from yada.providers.ollama import (
     DEFAULT_URL,
     PROVIDER,
@@ -50,7 +52,6 @@ from yada.providers.ollama import (
     model_tag,
     revision_pin,
 )
-from yada.settings import Settings
 
 _STOPS = {"stop": StopReason.END, "length": StopReason.LENGTH}
 
@@ -86,23 +87,30 @@ class OllamaLlm:
             raise ValueError(f"the output limit ({max_output_tokens}) must be within the context ({context_tokens})")
         self._revision = revision_pin(revision)
         self._name = model_tag(model)
-        self._client = OllamaClient(url, "llm", timeout, transport)
+        self._client = OllamaClient(
+            url,
+            "llm",
+            timeout,
+            transport,
+            url_hint="the model profile's url",
+            model_hint="choose a model profile for another model (llm_profile)",
+        )
         self._context_tokens = context_tokens
         self._max_output_tokens = max_output_tokens
         self._temperature = temperature
         self._seed = seed
 
     @classmethod
-    def from_settings(cls, settings: Settings) -> Self:
+    def from_profile(cls, profile: ModelProfile) -> Self:
         return cls(
-            settings.llm_model,
-            url=str(settings.llm_url) if settings.llm_url is not None else DEFAULT_URL,
-            revision=settings.llm_model_revision,
-            context_tokens=settings.llm_context_tokens,
-            max_output_tokens=settings.llm_max_output_tokens,
-            temperature=settings.llm_temperature,
-            seed=settings.llm_seed,
-            timeout=settings.llm_timeout_seconds,
+            profile.name,
+            url=str(profile.url) if profile.url is not None else DEFAULT_URL,
+            revision=profile.revision,
+            context_tokens=profile.context_window,
+            max_output_tokens=profile.max_output_tokens,
+            temperature=profile.temperature,
+            seed=profile.seed,
+            timeout=profile.timeout_seconds,
         )
 
     def model(self) -> LlmModel:
@@ -160,12 +168,20 @@ class OllamaLlm:
         if context is not None and self._context_tokens > context:
             raise LlmModelUnavailableError(
                 f"{self._name!r} takes at most {context} tokens of context; "
-                f"llm_context_tokens is {self._context_tokens}"
+                f"its profile's context_window is {self._context_tokens}"
             )
         properties = found.properties()
         if context is not None:
             properties["native_context_tokens"] = str(context)
-        return LlmModel(PROVIDER, self._name, found.digest, self._context_tokens, found.capabilities, properties)
+        return LlmModel(
+            PROVIDER,
+            self._name,
+            found.digest,
+            self._context_tokens,
+            found.capabilities,
+            properties,
+            self._max_output_tokens,
+        )
 
 
 STATE_TOOL = "investigation_state"

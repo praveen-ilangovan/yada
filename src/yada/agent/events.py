@@ -202,6 +202,7 @@ def to_json(event: TurnEvent) -> dict[str, Any]:
                     "context_tokens": model.context_tokens,
                     "capabilities": sorted(model.capabilities),
                     "properties": model.properties,
+                    "max_output_tokens": model.max_output_tokens,
                 },
             }
         case ToolStarted(call):
@@ -254,6 +255,7 @@ def from_json(data: dict[str, Any]) -> TurnEvent:
                     model["context_tokens"],
                     frozenset(model["capabilities"]),
                     dict(model["properties"]),
+                    model.get("max_output_tokens"),  # absent from logs recorded before it was kept
                 ),
             )
         if kind == "tool_started":

@@ -95,11 +95,23 @@ def revision_pin(revision: str | None) -> str | None:
 class OllamaClient:
     """One Ollama server, and where in YADA's settings it and its model are configured."""
 
-    def __init__(self, url: str, setting: str, timeout: float, transport: Transport | None = None) -> None:
-        """``setting`` is the settings prefix of the model using it (e.g. ``"embedding"``), for messages."""
+    def __init__(
+        self,
+        url: str,
+        setting: str,
+        timeout: float,
+        transport: Transport | None = None,
+        *,
+        url_hint: str | None = None,
+        model_hint: str | None = None,
+    ) -> None:
+        """``setting`` is the settings prefix of the model using it (e.g. ``"embedding"``), for messages: where its
+        URL is set (``url_hint``, ``<setting>_url`` by default) and how to choose another model (``model_hint``,
+        ``configure another <setting>_model`` by default)."""
         self.url = url.rstrip("/")
         self.setting = setting
-        self.send: Transport = transport or http_transport(self.url, timeout, f"{setting}_url")
+        self.model_hint = model_hint or f"configure another {setting}_model"
+        self.send: Transport = transport or http_transport(self.url, timeout, url_hint or f"{setting}_url")
 
     def model(self, name: str, revision: str | None) -> OllamaModel:
         """Model ``name`` (with its tag) as the server has it now: in its store, with the pinned
@@ -137,7 +149,7 @@ class OllamaClient:
         """Why model ``name`` cannot be used when the server does not have it, and what to do."""
         return (
             f"Ollama at {self.url} does not have {name!r}; YADA does not download models: "
-            f"run `ollama pull {name}`, or configure another {self.setting}_model"
+            f"run `ollama pull {name}`, or {self.model_hint}"
         )
 
 

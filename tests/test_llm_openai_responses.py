@@ -5,6 +5,7 @@ service is checked by ``eval/llm_smoke.py``."""
 
 import json
 from collections.abc import Mapping, Sequence
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -13,10 +14,11 @@ from test_agent import FakeToolbox, answers
 from yada.agent.events import MemoryTurnLog, Outcome
 from yada.agent.harness import Agent
 from yada.agent.refs import References
-from yada.llm import LlmError, Message, Role, StopReason, ToolCall, ToolSpec, Usage, create_llm
+from yada.llm import LlmError, Message, Role, StopReason, ToolCall, ToolSpec, Usage, create_llm, llm_for_profile
+from yada.model_profile import load_model_profile
 from yada.providers.llm.openai_compatible import ApiRequestError
 from yada.providers.llm.openai_responses import OpenAiResponsesLlm
-from yada.settings import LlmProvider, LlmReasoningEffort, Settings
+from yada.settings import LlmReasoningEffort, Settings
 
 URL = "https://api.openai.com/v1"
 MODEL = "gpt-6.2-sol"
@@ -100,18 +102,26 @@ def llm(fake: FakeService, **options: Any) -> OpenAiResponsesLlm:
 # --- configuration ------------------------------------------------------------------------------
 
 
-def test_the_provider_is_selected_from_settings_and_refuses_a_seed_it_cannot_send(
-    monkeypatch: pytest.MonkeyPatch,
+def test_a_shipped_profile_selects_the_provider_within_its_bounds_and_a_seed_is_refused(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    monkeypatch.setenv("YADA_LLM_PROVIDER", "openai_responses")
-    monkeypatch.setenv("YADA_LLM_MODEL", MODEL)
+    monkeypatch.setenv("YADA_LLM_PROFILE", "gpt-6.2-sol")
     monkeypatch.setenv("YADA_LLM_API_KEY", "sk-secret-123")
-    settings = Settings(_env_file=None)
 
-    assert settings.llm_provider is LlmProvider.OPENAI_RESPONSES
-    assert isinstance(create_llm(settings), OpenAiResponsesLlm)
+    created = create_llm(Settings(_env_file=None))
+
+    assert isinstance(created, OpenAiResponsesLlm)
+    assert (created._name, created._context_tokens, created._max_output_tokens, created._reasoning_effort) == (
+        "gpt-6.2-sol",
+        45_056,
+        16_384,
+        LlmReasoningEffort.HIGH,
+    )
+    (tmp_path / "seeded.toml").write_text(
+        'provider = "openai_responses"\nname = "m"\ncontext_window = 8192\nmax_output_tokens = 1024\nseed = 7\n'
+    )
     with pytest.raises(ValueError, match="takes no seed"):
-        llm(FakeService(), seed=7)
+        llm_for_profile(load_model_profile("seeded", tmp_path))
 
 
 # --- the request --------------------------------------------------------------------------------

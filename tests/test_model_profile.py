@@ -1,0 +1,81 @@
+"""Model profiles: loading by name or path, validation (bounds, unknown fields, secrets), and every shipped profile."""
+
+from pathlib import Path
+
+import pytest
+
+from yada.agent.budget import CallBudget, FixedBudget
+from yada.model_profile import ModelProfileError, configured_profile, load_model_profile
+from yada.settings import PROJECT_ROOT, LlmProvider, LlmReasoningEffort, Settings
+
+SHIPPED = PROJECT_ROOT / "config" / "models"
+VALID = 'provider = "ollama"\nname = "m:7b"\ncontext_window = 8192\nmax_output_tokens = 2048\n'
+
+
+def write(directory: Path, text: str, name: str = "m") -> Path:
+    path = directory / f"{name}.toml"
+    path.write_text(text)
+    return path
+
+
+@pytest.mark.parametrize("path", sorted(SHIPPED.glob("*.toml")), ids=lambda p: p.stem)
+def test_every_shipped_profile_is_valid(path: Path) -> None:
+    profile = load_model_profile(path.stem, SHIPPED)
+
+    assert profile.max_output_tokens < profile.context_window
+
+
+def test_the_default_profile_is_shipped_and_the_benchmark_models_have_profiles() -> None:
+    assert configured_profile(Settings(_env_file=None)).name == "gpt-oss:20b"
+    assert {p.stem for p in SHIPPED.glob("*.toml")} >= {
+        "gpt-oss-20b", "gemma4-31b", "qwen3.8-27b", "qwen3.6-35b-a3b",
+        "gpt-6-luna", "gpt-5.6-luna", "gpt-6.2-sol", "gpt-6.2-astra",
+    }  # fmt: skip
+    sol = load_model_profile("gpt-6.2-sol", SHIPPED)
+    assert (sol.provider, sol.reasoning_effort) == (LlmProvider.OPENAI_RESPONSES, LlmReasoningEffort.HIGH)
+
+
+@pytest.mark.parametrize("path", sorted(SHIPPED.glob("*.toml")), ids=lambda p: p.stem)
+def test_every_shipped_profile_gives_the_budget_its_benchmark_ran_with(path: Path) -> None:
+    profile = load_model_profile(path.stem, SHIPPED)
+    hosted = profile.provider is not LlmProvider.OLLAMA
+
+    assert FixedBudget().within(profile.context_window, profile.max_output_tokens) == CallBudget(
+        27_648, 16_384 if hosted else 4096
+    )  # run-006's for hosted models, run-005's for local ones
+
+
+def test_a_profile_is_found_by_name_in_the_directory_or_by_path(tmp_path: Path) -> None:
+    path = write(tmp_path, VALID)
+
+    assert load_model_profile("m", tmp_path) == load_model_profile(str(path), Path("/nowhere"))
+    assert load_model_profile("m", tmp_path).context_window == 8192
+
+
+@pytest.mark.parametrize(
+    ("text", "message"),
+    [
+        (VALID.replace("context_window", "context_windw"), "context_windw: Extra inputs are not permitted"),
+        (VALID + 'api_key = "sk-123"\n', "never holds a secret"),
+        (VALID.replace("2048", "8192"), r"max_output_tokens \(8192\) must be less than context_window \(8192\)"),
+        (VALID.replace('"m:7b"', '" "'), "name must name a model"),
+        (VALID.replace('"ollama"', '"llamafile"'), "provider"),
+        (VALID + 'revision = ""\n', "revision must not be empty"),
+        ("provider = ", "cannot be read"),
+    ],
+    ids=["unknown-field", "secret", "output-not-within-window", "empty-name", "unknown-provider", "empty-revision",
+         "not-toml"],
+)  # fmt: skip
+def test_an_invalid_profile_is_refused_with_what_is_wrong(tmp_path: Path, text: str, message: str) -> None:
+    write(tmp_path, text)
+
+    with pytest.raises(ModelProfileError, match=message):
+        load_model_profile("m", tmp_path)
+
+
+def test_a_missing_profile_lists_the_profiles_there_are(tmp_path: Path) -> None:
+    write(tmp_path, VALID, "local-a")
+    write(tmp_path, VALID, "local-b")
+
+    with pytest.raises(ModelProfileError, match=r"'gone' not found .*profiles in .*: local-a, local-b"):
+        load_model_profile("gone", tmp_path)

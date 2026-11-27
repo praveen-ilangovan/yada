@@ -186,38 +186,48 @@ def session_id(stderr: str) -> str | None:
 
 
 def llm_settings() -> dict[str, Any]:
-    """The LLM settings the questions are asked under (as ``yada ask`` reads them: the environment and ``.env``);
-    never the API key."""
+    """The model the questions are asked with (as ``yada ask`` reads its settings: the environment and ``.env``): the
+    selected profile and its configuration, never the API key."""
+    from yada.model_profile import configured_profile
     from yada.settings import LlmProvider, Settings
 
     settings = Settings()
+    profile = configured_profile(settings)
     return {
-        "provider": settings.llm_provider.value,
-        "model": settings.llm_model,
-        "model_revision": settings.llm_model_revision,
-        "url": str(settings.llm_url) if settings.llm_url is not None else None,
-        "context_tokens": settings.llm_context_tokens,
-        "max_output_tokens": settings.llm_max_output_tokens,
-        "temperature": settings.llm_temperature,
-        "seed": settings.llm_seed,
-        "reasoning_effort": settings.llm_reasoning_effort.value  # only the OpenAI providers send it
-        if settings.llm_reasoning_effort
-        and settings.llm_provider in (LlmProvider.OPENAI_COMPATIBLE, LlmProvider.OPENAI_RESPONSES)
+        "profile": settings.llm_profile,
+        "provider": profile.provider.value,
+        "model": profile.name,
+        "model_revision": profile.revision,
+        "url": str(profile.url) if profile.url is not None else None,
+        "context_window": profile.context_window,
+        "max_output_tokens": profile.max_output_tokens,
+        "temperature": profile.temperature,
+        "seed": profile.seed,
+        "reasoning_effort": profile.reasoning_effort.value  # only the OpenAI providers send it
+        if profile.reasoning_effort
+        and profile.provider in (LlmProvider.OPENAI_COMPATIBLE, LlmProvider.OPENAI_RESPONSES)
         else None,
     }
 
 
 def agent_settings() -> dict[str, Any]:
-    """The investigation budget and tool limits the questions are asked under."""
+    """The investigation budget and tool limits the questions are asked under, with the call budget the model
+    profile's bounds give."""
+    from yada.agent import tool_limits
+    from yada.agent.budget import FixedBudget
+    from yada.model_profile import configured_profile
     from yada.settings import Settings
 
     settings = Settings()
+    profile = configured_profile(settings)
+    call = FixedBudget().within(profile.context_window, profile.max_output_tokens)
     return {
         "max_steps": settings.agent_max_steps,
+        "call_budget": {"prompt_tokens": call.prompt_tokens, "output_tokens": call.output_tokens},
         "search_results": settings.agent_search_results,
         "search_results_max": settings.agent_search_results_max,
         "read_chars": settings.agent_read_chars,
-        "read_chars_max": settings.agent_read_chars_max,
+        "read_chars_max": tool_limits(settings, call.prompt_tokens).read_chars_max,
         "outline_sections": settings.agent_outline_sections,
         "recent_turns": settings.agent_recent_turns,
     }

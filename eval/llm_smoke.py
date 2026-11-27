@@ -1,14 +1,12 @@
-"""Smoke-test the configured LLM provider against its real model (by default Ollama's gpt-oss:20b).
+"""Smoke-test the configured model profile against its real model (by default ``gpt-oss-20b``, Ollama's gpt-oss:20b).
 
-For an OpenAI-compatible service set ``YADA_LLM_PROVIDER=openai_compatible``, ``YADA_LLM_URL`` and
-``YADA_LLM_API_KEY``; a paid service is charged for the few short requests this makes.
-
-Uses ``create_llm`` with YADA's settings (``YADA_LLM_MODEL``, ``YADA_LLM_URL``, ...). The provider
-must be running and have the model; nothing is downloaded.
+Select a profile with ``YADA_LLM_PROFILE`` (a name in ``config/models`` or a path); a hosted one also needs
+``YADA_LLM_API_KEY``, and its service charges for the few short requests this makes. The provider must be running and
+have the model; nothing is downloaded.
 
 Checks (failures make the script exit 1):
 
-1. the model is identified: provider, name, a revision (Ollama: its digest), the configured context, capabilities;
+1. the model is identified: provider, name, a revision (Ollama: its digest), the profile's bounds, capabilities;
 2. a plain question is answered (``END``), with usage reported;
 3. a tool-call round trip: the model asks for a tool, gets its result (with its reasoning sent
    back) and answers with it; a second, independent round trip with two tools;
@@ -26,6 +24,7 @@ from collections.abc import Callable
 from typing import Any
 
 from yada.llm import ChatResponse, Llm, Message, StopReason, ToolSpec, create_llm
+from yada.model_profile import configured_profile
 from yada.settings import Settings
 
 COUNT = ToolSpec(
@@ -90,6 +89,7 @@ def round_trip(llm: Llm, question: str, tools: list[ToolSpec], limit: int = 4) -
 
 def main() -> int:
     settings = Settings()
+    profile = configured_profile(settings)
     llm = create_llm(settings)
 
     print("1. the model")
@@ -99,11 +99,12 @@ def main() -> int:
         f"{sorted(model.capabilities)} {model.properties}"
     )
     check(
-        model.provider == settings.llm_provider.value and model.name.startswith(settings.llm_model),
-        "named as configured",
+        model.provider == profile.provider.value and model.name.startswith(profile.name),
+        "named as its profile",
     )
     digest = len(model.revision) == 64 if model.provider == "ollama" else bool(model.revision)  # hosted: a model ID
-    check(digest and model.context_tokens == settings.llm_context_tokens, "revision and configured context")
+    bounds = (model.context_tokens, model.max_output_tokens) == (profile.context_window, profile.max_output_tokens)
+    check(digest and bounds, "revision and the profile's bounds")
 
     print("2. a plain question")
     plain = timed(llm, [Message.user("What is the capital of France? One word.")], [])

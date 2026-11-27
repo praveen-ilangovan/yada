@@ -1,0 +1,10 @@
+# GPT-6 Luna, without reasoning, through OpenAI's Responses API (Chat Completions refuses function tools with reasoning on current models).
+# Operating bounds: run-006's (a 16,384-token output limit and a 27,648-token prompt budget), kept below the
+# model's documented capacity (a 1,050,000-token window, 128,000 output; developers.openai.com/api/docs/models,
+# 2026-11-26) until there are limits on an investigation's tokens and cost (AL-04). Every call's budget comes from
+# these. The API key is a setting (YADA_LLM_API_KEY), never here.
+provider = "openai_responses"
+name = "gpt-6-luna"
+context_window = 45_056
+max_output_tokens = 16_384
+reasoning_effort = "none"

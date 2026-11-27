@@ -1,0 +1,20 @@
+# Model profiles
+
+One file per model: which model YADA talks to and how, and its **safe operating bounds**. `YADA_LLM_PROFILE` selects
+one by name (the file name without `.toml`; `gpt-oss-20b` by default) or by path. The schema, with every field, is
+`yada.model_profile.ModelProfile`; an unknown or misspelt field is refused, and so is any secret (the API key is the
+`YADA_LLM_API_KEY` setting).
+
+| Field | Meaning |
+|---|---|
+| `provider` | `ollama`, `openai_compatible` or `openai_responses` |
+| `name` | The model as the provider names it |
+| `context_window` | The most tokens one call may hold, prompt and response together (for Ollama, the window the model is loaded with, so its memory) |
+| `max_output_tokens` | The most tokens one response may have, reasoning included; less than `context_window` |
+| `revision`, `url`, `temperature`, `seed`, `reasoning_effort`, `output_limit_parameter`, `reasoning_field`, `timeout_seconds`, `max_retries` | Optional; see the schema |
+
+The bounds are the model's **operating** limits, chosen per model (they may be set below what the model can take, as
+the hosted profiles are): selecting a profile sets the agent's budget, with no other setting. Every call gets the
+output limit `max_output_tokens` and a prompt budget of `context_window − max_output_tokens − 1,024` (a margin for the
+size estimate), so 27,648 tokens for every shipped profile (`yada.agent.budget`). Profiles are independent of investigation modes: a mode chooses profiles, a profile knows
+nothing of modes.

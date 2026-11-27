@@ -12,6 +12,7 @@ from typing import Any
 import pytest
 
 from yada.agent import final
+from yada.agent.budget import BudgetRequest, CallBudget, FixedBudget
 from yada.agent.context import ContextFullError, PriorTurn, build_context
 from yada.agent.events import (
     Corrected,
@@ -77,15 +78,23 @@ def call(call_id: str, passage: str) -> ToolCall:
 class ScriptedLlm:
     """Gives the scripted responses in order (raising any that is an exception); records what it is sent."""
 
-    def __init__(self, *script: ChatResponse | BaseException, context_tokens: int = 32_768) -> None:
+    def __init__(
+        self,
+        *script: ChatResponse | BaseException,
+        context_tokens: int = 32_768,
+        max_output_tokens: int | None = None,
+    ) -> None:
         self.script = list(script)
         self.sent: list[tuple[Message, ...]] = []
         self.tools: list[tuple[ToolSpec, ...]] = []
         self.schemas: list[Mapping[str, Any] | None] = []
+        self.outputs: list[int | None] = []
+        """The output limit each call asked for."""
         self.context_tokens = context_tokens
+        self.max_output_tokens = max_output_tokens
 
     def model(self) -> LlmModel:
-        return replace(MODEL, context_tokens=self.context_tokens)
+        return replace(MODEL, context_tokens=self.context_tokens, max_output_tokens=self.max_output_tokens)
 
     def chat(
         self,
@@ -97,6 +106,7 @@ class ScriptedLlm:
         self.sent.append(tuple(messages))
         self.tools.append(tuple(tools))
         self.schemas.append(response_schema)
+        self.outputs.append(max_output_tokens)
         if not self.script:
             raise AssertionError("the model was asked more than scripted")
         step = self.script.pop(0)
@@ -546,7 +556,7 @@ def test_a_context_that_cannot_fit_pauses_the_turn() -> None:
     llm = ScriptedLlm(says("", call("c1", "a")), context_tokens=2400)
     toolbox = FakeToolbox(text="word " * 2000)  # its result alone is larger than the context
 
-    result = run(Agent(llm, toolbox, AgentLimits(max_output_tokens=256, context_margin=64)), log)
+    result = run(Agent(llm, toolbox, AgentLimits(budget=FixedBudget(fallback_output_tokens=256, margin=64))), log)
 
     assert result.outcome is Outcome.CONTEXT_LIMIT and not result.finished
     assert kinds(log)[-2:] == ["ToolFinished", "TurnPaused"]
@@ -568,7 +578,10 @@ def test_the_final_call_is_built_within_the_context_budget() -> None:
     llm = ScriptedLlm(says("", call("c1", "a")), says("", call("c2", "b")), answers(), context_tokens=context)
     notices: list[Any] = []
     agent = Agent(
-        llm, FakeToolbox(text="word " * 900), AgentLimits(max_output_tokens=256, context_margin=64), notices.append
+        llm,
+        FakeToolbox(text="word " * 900),
+        AgentLimits(budget=FixedBudget(fallback_output_tokens=256, margin=64)),
+        notices.append,
     )
 
     result = run(agent, MemoryTurnLog())
@@ -577,6 +590,61 @@ def test_the_final_call_is_built_within_the_context_budget() -> None:
     assert result.outcome is Outcome.ANSWERED
     assert final_call.elided >= 1 and final_call.context_tokens <= context - reserve  # earlier results left out
     assert "[result left out to save context" in llm.sent[-1][3].content
+
+
+class RecordingBudget:
+    """A budget policy giving each call its own limits (as a dynamic policy would), recording what it was asked."""
+
+    def __init__(self, *budgets: CallBudget) -> None:
+        self.budgets = list(budgets)
+        self.asked: list[tuple[LlmModel, BudgetRequest]] = []
+
+    def budget(self, model: LlmModel, request: BudgetRequest) -> CallBudget:
+        self.asked.append((model, request))
+        return self.budgets[len(self.asked) - 1]
+
+
+def test_every_call_is_budgeted_by_the_policy_within_the_models_bounds_and_its_limits_enforced() -> None:
+    llm = ScriptedLlm(says("", call("c1", "a")), says("Done."), answers(), max_output_tokens=2048)
+    policy = RecordingBudget(CallBudget(20_000, 1000), CallBudget(19_000, 900), CallBudget(18_000, 800))
+    notices: list[Any] = []
+
+    result = run(Agent(llm, FakeToolbox(), AgentLimits(budget=policy), notices.append), MemoryTurnLog())
+
+    assert result.outcome is Outcome.ANSWERED
+    assert llm.outputs == [1000, 900, 800]  # each call's own output limit reaches the model
+    calls = [n for n in notices if isinstance(n, ModelCalling)]
+    assert all(c.context_tokens <= b.prompt_tokens for c, b in zip(calls, policy.budgets, strict=True))
+    assert [r for _, r in policy.asked] == [
+        BudgetRequest(1, False),
+        BudgetRequest(2, False),
+        BudgetRequest(3, True),  # the prose reply finalises: the policy knows which call it is
+    ]
+    assert {m.context_tokens for m, _ in policy.asked} == {32_768}  # the model's bounds, asked once per run
+    assert {m.max_output_tokens for m, _ in policy.asked} == {2048}
+
+
+def test_a_calls_prompt_budget_is_enforced_by_compaction_and_pausing() -> None:
+    llm = ScriptedLlm(says("", call("c1", "a")), says("", call("c2", "b")))
+    notices: list[Any] = []
+    tight = RecordingBudget(CallBudget(100_000, 256), CallBudget(prompt_tokens() + 40, 256))
+
+    result = run(
+        Agent(llm, FakeToolbox(text="word " * 2000), AgentLimits(budget=tight), notices.append), MemoryTurnLog()
+    )
+
+    assert result.outcome is Outcome.CONTEXT_LIMIT  # the second call's budget cannot hold the latest result
+    assert len(llm.sent) == 1
+
+
+def test_by_default_a_calls_output_limit_is_the_models_own_bound() -> None:
+    stated = ScriptedLlm(answers(findings=[], citations=[], status="not_found"), max_output_tokens=16_384)
+    unstated = ScriptedLlm(answers(findings=[], citations=[], status="not_found"))
+
+    run(Agent(stated, FakeToolbox()), MemoryTurnLog())
+    run(Agent(unstated, FakeToolbox()), MemoryTurnLog())
+
+    assert (stated.outputs, unstated.outputs) == ([16_384], [4096])  # the fallback only when the model does not say
 
 
 # --- the working context ------------------------------------------------------------------

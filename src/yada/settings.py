@@ -20,7 +20,6 @@ from pydantic import (
     AnyHttpUrl,
     AnyUrl,
     Field,
-    PositiveFloat,
     PositiveInt,
     SecretStr,
     ValidationInfo,
@@ -59,13 +58,13 @@ class LlmProvider(StrEnum):
     """What runs the language model YADA reasons with."""
 
     OLLAMA = "ollama"
-    """A local (or reachable) Ollama server; ``llm_url`` defaults to ``http://localhost:11434``."""
+    """A local (or reachable) Ollama server; a profile's ``url`` defaults to ``http://localhost:11434``."""
     OPENAI_COMPATIBLE = "openai_compatible"
-    """A service with an OpenAI-compatible Chat Completions API (OpenAI, OpenRouter, vLLM, ...); ``llm_url`` is its
-    base URL with the API version (defaults to ``https://api.openai.com/v1``), ``llm_api_key`` its key."""
+    """A service with an OpenAI-compatible Chat Completions API (OpenAI, OpenRouter, vLLM, ...); a profile's ``url``
+    is its base URL with the API version (defaults to ``https://api.openai.com/v1``), ``llm_api_key`` its key."""
     OPENAI_RESPONSES = "openai_responses"
     """OpenAI's Responses API, for reasoning models that call tools (which its Chat Completions API refuses);
-    configured as ``openai_compatible`` is, except ``llm_seed``, which it does not take."""
+    configured as ``openai_compatible`` is, except a profile's ``seed``, which it does not take."""
 
 
 class LlmOutputLimitParameter(StrEnum):
@@ -210,58 +209,17 @@ class Settings(BaseSettings):
     read_block_limit: PositiveInt = 200
     """The most blocks one bounded read returns by default (blocks without content count too)."""
 
-    llm_provider: LlmProvider = LlmProvider.OLLAMA
+    llm_profile: str = "gpt-oss-20b"
+    """The model YADA reasons with: a model profile's name in ``llm_profiles_dir`` (``<name>.toml``) or a path to
+    one. The profile holds the model's configuration and safe bounds (``yada.model_profile``)."""
 
-    llm_model: str = "gpt-oss:20b"
-    """The language model, as the provider names it. YADA never downloads it: it must already be
-    available to the provider (for Ollama: ``ollama pull <model>``)."""
-
-    llm_model_revision: str | None = None
-    """Pins the model's exact revision as the provider identifies it (for Ollama, its digest or a
-    prefix of at least 12 hex digits). When omitted, whichever revision is available is used."""
-
-    llm_url: AnyHttpUrl | None = None
-    """Where the provider's server is; each provider has a default. Independent of ``embedding_url``. For
-    ``openai_compatible``, the API's base URL with its version (e.g. ``https://openrouter.ai/api/v1``)."""
+    llm_profiles_dir: Path = PROJECT_ROOT / "config" / "models"
+    """Where model profiles are kept."""
 
     llm_api_key: SecretStr | None = None
     """The key an ``openai_compatible`` or ``openai_responses`` service is called with (a bearer token); never
-    logged or recorded. Set it in the environment (``YADA_LLM_API_KEY``) or ``.env``, not in code. A local server
-    may need none."""
-
-    llm_output_limit_parameter: LlmOutputLimitParameter | None = None
-    """For ``openai_compatible``: the request field the output limit goes in; when omitted,
-    ``max_completion_tokens`` for OpenAI's own API and ``max_tokens`` for any other."""
-
-    llm_reasoning_field: str | None = None
-    """For ``openai_compatible``: the assistant-message field a model's reasoning is sent back in, for services that
-    take it back (``reasoning`` for OpenRouter, ``reasoning_content`` for vLLM or DeepSeek). When omitted it is not
-    sent back (OpenAI refuses fields it does not know); it is still recorded."""
-
-    llm_max_retries: int = Field(default=2, ge=0)
-    """For ``openai_compatible`` and ``openai_responses``: how many times a rate-limited or transiently failed
-    request is retried."""
-
-    llm_reasoning_effort: LlmReasoningEffort | None = None
-    """For ``openai_compatible`` and ``openai_responses``: how much a reasoning model reasons (``reasoning_effort``;
-    the Responses API's ``reasoning.effort``); the model's own default when omitted. Sent only when set, and recorded
-    with every response's model."""
-
-    llm_context_tokens: PositiveInt = 32_768
-    """The context window the model is run with, in its tokens: the prompt and the response together.
-    It also bounds the model's memory. Keeping a conversation within it is the caller's to do."""
-
-    llm_max_output_tokens: PositiveInt = 4096
-    """The most tokens a response may have by default (reasoning included, for models that reason)."""
-
-    llm_temperature: float | None = Field(default=None, ge=0)
-    """Sampling temperature; the model's own default when omitted."""
-
-    llm_seed: int | None = None
-    """A sampling seed, for repeatable responses where the provider supports it."""
-
-    llm_timeout_seconds: PositiveFloat = 600.0
-    """How long to wait for one response: a local model can be slow, the first time especially (loading)."""
+    logged or recorded, and never in a profile. Set it in the environment (``YADA_LLM_API_KEY``) or ``.env``, not in
+    code. A local server may need none."""
 
     agent_max_steps: PositiveInt = 8
     """The most model calls one run of an investigation makes investigating; at the limit it pauses, resumable
@@ -279,7 +237,7 @@ class Settings(BaseSettings):
 
     agent_read_chars_max: PositiveInt = 24_000
     """The most content the model may ask one part of a read to hold, in characters. The agent holds it to about
-    half the model's context (two characters per ``llm_context_tokens``), so a read always fits with room to spare."""
+    half an agent call's prompt budget (two characters per prompt token), so a read always fits with room to spare."""
 
     agent_outline_sections: PositiveInt = 120
     """The most sections one agent outline lists."""
@@ -288,14 +246,14 @@ class Settings(BaseSettings):
     """How many of a session's earlier turns the model sees verbatim (question and answer); it sees the
     findings of all of them."""
 
-    @field_validator("embedding_model", "llm_model")
+    @field_validator("embedding_model")
     @classmethod
     def _check_model(cls, value: str, info: ValidationInfo) -> str:
         if not value.strip():
             raise ValueError(f"{info.field_name} must name a model")
         return value
 
-    @field_validator("embedding_model_revision", "llm_model_revision")
+    @field_validator("embedding_model_revision")
     @classmethod
     def _check_model_revision(cls, value: str | None, info: ValidationInfo) -> str | None:
         if value is not None and not value.strip():
@@ -372,22 +330,6 @@ class Settings(BaseSettings):
             raise ValueError(
                 f"agent_read_chars ({self.agent_read_chars}) must not exceed agent_read_chars_max "
                 f"({self.agent_read_chars_max})"
-            )
-        return self
-
-    @model_validator(mode="after")
-    def _check_llm_reasoning_field(self) -> Self:
-        # The openai_compatible options are ignored by other providers, so a key in .env survives switching to Ollama.
-        if self.llm_reasoning_field is not None and not self.llm_reasoning_field.strip():
-            raise ValueError("llm_reasoning_field must not be empty; omit it not to send reasoning back")
-        return self
-
-    @model_validator(mode="after")
-    def _check_llm_output(self) -> Self:
-        if self.llm_max_output_tokens >= self.llm_context_tokens:
-            raise ValueError(
-                f"llm_max_output_tokens ({self.llm_max_output_tokens}) must be less than llm_context_tokens "
-                f"({self.llm_context_tokens}): the context holds the prompt too"
             )
         return self
 

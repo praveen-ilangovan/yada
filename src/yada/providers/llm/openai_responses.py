@@ -1,10 +1,10 @@
 """A language model behind OpenAI's Responses API (``POST /responses``): for reasoning models that call tools, which
 OpenAI's Chat Completions API refuses ("Function tools with reasoning_effort are not supported").
 
-Configured as the Chat Completions provider (``openai_compatible``) is: ``llm_url`` (OpenAI's API when omitted),
-``llm_api_key``, ``llm_model``, ``llm_model_revision`` (pins the snapshot that answers), and the model listing, retries
-and errors are that provider's. It does not take ``llm_seed`` (the Responses API has no seed), and has no
-``llm_output_limit_parameter`` (the limit is ``max_output_tokens``) or ``llm_reasoning_field`` (see below).
+Configured as the Chat Completions provider (``openai_compatible``) is, by a model profile (its ``url``, OpenAI's API
+when omitted; ``name``; ``revision``, which pins the snapshot that answers; bounds) and ``llm_api_key``; the model
+listing, retries and errors are that provider's. A profile for it may not set ``seed`` (the Responses API has no seed),
+and its ``output_limit_parameter`` (the limit is ``max_output_tokens``) and ``reasoning_field`` (see below) are unused.
 
 The conversation stays YADA's: every request carries the whole context the harness built (``store: false``, never
 ``previous_response_id``), so compaction, persistence and resumption are unchanged. Messages map to input items:
@@ -13,7 +13,7 @@ Completions provider sends it), an assistant message as its text and one ``funct
 result as a ``function_call_output``. Tools are functions with ``strict: false`` (YADA's schemas are not written for
 strict mode); a ``response_schema`` is a ``json_schema`` text format.
 
-Reasoning: with ``llm_reasoning_effort`` set, the request asks for that effort, a reasoning summary and the
+Reasoning: with the profile's ``reasoning_effort`` set, the request asks for that effort, a reasoning summary and the
 reasoning's encrypted content (``reasoning.encrypted_content``); when unset, no ``reasoning`` is sent and the model's
 defaults apply. The summary is the message's ``reasoning`` text, recorded and kept as for any provider (the harness
 keeps it on the last model message only). The encrypted reasoning, which lets the model go on from its own reasoning
@@ -44,8 +44,8 @@ from yada.llm import (
     Usage,
     tool_names,
 )
+from yada.model_profile import ModelProfile
 from yada.providers.llm.openai_compatible import DEFAULT_URL, OpenAiCompatibleLlm, _as_llm_errors
-from yada.settings import Settings
 
 PROVIDER = "openai_responses"
 
@@ -61,26 +61,25 @@ class OpenAiResponsesLlm(OpenAiCompatibleLlm):
 
     def __init__(self, model: str, **options: Any) -> None:
         if options.get("seed") is not None:
-            raise ValueError("the Responses API takes no seed: leave llm_seed unset for openai_responses")
+            raise ValueError("the Responses API takes no seed: leave seed out of an openai_responses profile")
         super().__init__(model, **options)
         self._outputs: OrderedDict[tuple[str, tuple[str, ...]], list[dict[str, Any]]] = OrderedDict()
         """Each recent response's output items, by its message's text and call IDs."""
 
     @classmethod
-    def from_settings(cls, settings: Settings) -> Self:
-        key = settings.llm_api_key.get_secret_value() if settings.llm_api_key is not None else None
+    def from_profile(cls, profile: ModelProfile, api_key: str | None = None) -> Self:
         return cls(
-            settings.llm_model,
-            url=str(settings.llm_url) if settings.llm_url is not None else DEFAULT_URL,
-            api_key=key,
-            revision=settings.llm_model_revision,
-            context_tokens=settings.llm_context_tokens,
-            max_output_tokens=settings.llm_max_output_tokens,
-            temperature=settings.llm_temperature,
-            seed=settings.llm_seed,
-            timeout=settings.llm_timeout_seconds,
-            reasoning_effort=settings.llm_reasoning_effort,
-            max_retries=settings.llm_max_retries,
+            profile.name,
+            url=str(profile.url) if profile.url is not None else DEFAULT_URL,
+            api_key=api_key,
+            revision=profile.revision,
+            context_tokens=profile.context_window,
+            max_output_tokens=profile.max_output_tokens,
+            temperature=profile.temperature,
+            seed=profile.seed,
+            timeout=profile.timeout_seconds,
+            reasoning_effort=profile.reasoning_effort,
+            max_retries=profile.max_retries,
         )
 
     def chat(
@@ -217,7 +216,7 @@ class OpenAiResponsesLlm(OpenAiCompatibleLlm):
         revision = answered if isinstance(answered, str) and answered else self._name
         if self._revision is not None and revision != self._revision:
             raise LlmModelUnavailableError(
-                f"{self._url} answered with {revision!r}, not the configured llm_model_revision {self._revision!r}"
+                f"{self._url} answered with {revision!r}, not the revision its profile pins, {self._revision!r}"
             )
         reported = response.get("usage")
         usage: dict[str, Any] = reported if isinstance(reported, dict) else {}

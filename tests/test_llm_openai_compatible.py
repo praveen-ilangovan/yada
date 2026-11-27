@@ -6,6 +6,7 @@ import json
 import threading
 from collections.abc import Iterator, Mapping, Sequence
 from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
 from typing import Any, ClassVar
 
 import pytest
@@ -25,13 +26,15 @@ from yada.llm import (
     Usage,
     create_llm,
 )
+from yada.model_profile import ModelProfileError, load_model_profile
+from yada.providers.llm.ollama import OllamaLlm
 from yada.providers.llm.openai_compatible import (
     ApiRequestError,
     ApiUnreachableError,
     OpenAiCompatibleLlm,
     http_transport,
 )
-from yada.settings import LlmOutputLimitParameter, LlmProvider, LlmReasoningEffort, Settings
+from yada.settings import LlmOutputLimitParameter, LlmReasoningEffort, Settings
 
 URL = "https://openrouter.ai/api/v1"
 MODEL = "openai/gpt-oss-120b"
@@ -95,29 +98,55 @@ def llm(fake: FakeService, **options: Any) -> OpenAiCompatibleLlm:
 # --- configuration ------------------------------------------------------------------------
 
 
-def test_the_provider_is_selected_and_configured_from_settings_without_exposing_the_key(
-    monkeypatch: pytest.MonkeyPatch,
+def profile(directory: Path, **fields: Any) -> Path:
+    """A profile file in ``directory`` for the OpenAI-compatible provider, with ``fields`` added or replaced."""
+    values = {
+        "provider": "openai_compatible",
+        "name": MODEL,
+        "url": URL,
+        "context_window": 131072,
+        "max_output_tokens": 8192,
+        **fields,
+    }
+    path = directory / "hosted.toml"
+    path.write_text("".join(f"{k} = {json.dumps(v)}\n" for k, v in values.items()))
+    return path
+
+
+def test_the_provider_is_created_from_its_profile_with_the_key_from_the_environment_never_exposed(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    monkeypatch.setenv("YADA_LLM_PROVIDER", "openai_compatible")
-    monkeypatch.setenv("YADA_LLM_URL", URL)
-    monkeypatch.setenv("YADA_LLM_MODEL", MODEL)
+    monkeypatch.setenv("YADA_LLM_PROFILE", str(profile(tmp_path)))
     monkeypatch.setenv("YADA_LLM_API_KEY", "sk-secret-123")
     settings = Settings(_env_file=None)
 
-    assert settings.llm_provider is LlmProvider.OPENAI_COMPATIBLE
+    created = create_llm(settings)
+
+    assert isinstance(created, OpenAiCompatibleLlm)
+    assert (created._name, created._url, created._context_tokens, created._max_output_tokens) == (
+        MODEL,
+        URL,
+        131072,
+        8192,
+    )
     assert "sk-secret-123" not in repr(settings) and "sk-secret-123" not in str(settings.model_dump())
-    assert isinstance(create_llm(settings), OpenAiCompatibleLlm)
 
 
-def test_a_key_left_configured_does_not_stop_another_provider_and_an_empty_reasoning_field_is_refused(
-    monkeypatch: pytest.MonkeyPatch,
+def test_a_key_left_configured_does_not_stop_a_local_profile_and_bad_provider_options_are_refused(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     monkeypatch.setenv("YADA_LLM_API_KEY", "sk-secret-123")
-    assert Settings(_env_file=None).llm_provider is LlmProvider.OLLAMA
+    assert isinstance(create_llm(Settings(_env_file=None)), OllamaLlm)  # the default profile
 
-    monkeypatch.setenv("YADA_LLM_REASONING_FIELD", " ")
-    with pytest.raises(ValueError, match="llm_reasoning_field must not be empty"):
-        Settings(_env_file=None)
+    for fields, message in [
+        ({"reasoning_field": " "}, "reasoning_field must not be empty"),
+        ({"reasoning_effort": "extreme"}, "reasoning_effort"),
+    ]:
+        with pytest.raises(ModelProfileError, match=message):
+            load_model_profile(str(profile(tmp_path, **fields)), tmp_path)
+    assert load_model_profile(str(profile(tmp_path, reasoning_effort="xhigh")), tmp_path).reasoning_effort is (
+        LlmReasoningEffort.XHIGH
+    )
 
 
 @pytest.mark.parametrize(
@@ -215,7 +244,9 @@ def test_each_response_records_the_model_that_answered_and_a_pinned_revision_is_
     first = model.chat([Message.user("hi")])
     assert (first.model.name, first.model.revision) == ("gpt-4.1", "gpt-4.1-2025-04-14")
     assert first.model.properties == {"url": URL, "system_fingerprint": "fp_1", "served_by": "OpenAI"}
-    with pytest.raises(LlmModelUnavailableError, match=r"answered with 'gpt-4\.1-2025-06-01', not the configured"):
+    with pytest.raises(
+        LlmModelUnavailableError, match=r"answered with 'gpt-4\.1-2025-06-01', not the revision its profile pins"
+    ):
         model.chat([Message.user("hi")])
 
 
@@ -326,15 +357,6 @@ def test_configured_sampling_and_reasoning_effort_are_sent_and_recorded_with_the
     assert configured.items() <= response.model.properties.items()
     assert configured.items() <= model.model().properties.items()
     assert not configured.keys() & llm(FakeService()).model().properties.keys()  # unset: the model's defaults
-
-
-def test_the_reasoning_effort_is_configured_from_settings(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setenv("YADA_LLM_REASONING_EFFORT", "xhigh")
-    assert Settings(_env_file=None).llm_reasoning_effort is LlmReasoningEffort.XHIGH
-
-    monkeypatch.setenv("YADA_LLM_REASONING_EFFORT", "extreme")
-    with pytest.raises(ValueError, match="llm_reasoning_effort"):
-        Settings(_env_file=None)
 
 
 def test_a_malformed_conversation_or_output_limit_is_refused_before_any_request() -> None:

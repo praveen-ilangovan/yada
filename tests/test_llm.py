@@ -7,10 +7,10 @@ import threading
 import time
 from collections.abc import Iterator, Mapping, Sequence
 from http.server import BaseHTTPRequestHandler, HTTPServer
+from pathlib import Path
 from typing import Any
 
 import pytest
-from pydantic import ValidationError
 
 from yada.llm import (
     LlmError,
@@ -102,13 +102,14 @@ def test_the_model_is_identified_by_the_servers_digest_capabilities_and_details(
             "format": "gguf",
             "native_context_tokens": "131072",
         },
+        max_output_tokens=4096,  # its bound, as configured
     )
 
 
 @pytest.mark.parametrize(
     ("fake", "options", "message"),
     [
-        (FakeOllama(models=[]), {}, r"does not download models: run `ollama pull gpt-oss:20b`.*llm_model"),
+        (FakeOllama(models=[]), {}, r"does not download models: run `ollama pull gpt-oss:20b`.*llm_profile"),
         (FakeOllama(), {"revision": "0123456789ab"}, "revision 17052f91a42e, not the configured 0123456789ab"),
         (FakeOllama(capabilities=["embedding"]), {}, "cannot chat"),
         (FakeOllama(), {"context_tokens": 262_144}, "at most 131072 tokens of context"),
@@ -336,16 +337,12 @@ def test_messages_and_tools_must_be_well_formed(build: Any, message: str) -> Non
 # --- configuration and the HTTP transport ----------------------------------------------
 
 
-def test_the_configured_provider_is_created_without_contacting_it() -> None:
-    settings = Settings(
-        _env_file=None,
-        llm_model="qwen3",
-        llm_url="http://127.0.0.1:1",
-        llm_context_tokens=8192,
-        llm_max_output_tokens=512,
-        llm_temperature=0.5,
-        llm_seed=3,
+def test_the_configured_profile_is_created_without_contacting_it(tmp_path: Path) -> None:
+    (tmp_path / "qwen.toml").write_text(
+        'provider = "ollama"\nname = "qwen3"\nurl = "http://127.0.0.1:1"\ncontext_window = 8192\n'
+        "max_output_tokens = 512\ntemperature = 0.5\nseed = 3\n"
     )
+    settings = Settings(_env_file=None, llm_profile="qwen", llm_profiles_dir=tmp_path)
 
     created = create_llm(settings)
 
@@ -359,29 +356,19 @@ def test_the_configured_provider_is_created_without_contacting_it() -> None:
     assert created._options(512) == {"num_ctx": 8192, "num_predict": 512, "temperature": 0.5, "seed": 3}
 
 
-def test_the_default_llm_settings() -> None:
+def test_the_default_profile_is_ollamas_gpt_oss_within_its_previous_bounds() -> None:
     settings = Settings(_env_file=None)
 
-    assert (settings.llm_model, settings.llm_context_tokens, settings.llm_max_output_tokens) == (
+    created = create_llm(settings)
+
+    assert settings.llm_profile == "gpt-oss-20b"
+    assert isinstance(created, OllamaLlm)
+    assert (created._name, created._context_tokens, created._temperature, created._seed) == (
         "gpt-oss:20b",
         32_768,
-        4096,
+        None,
+        None,
     )
-    assert (settings.llm_temperature, settings.llm_seed, settings.llm_url) == (None, None, None)
-
-
-@pytest.mark.parametrize(
-    ("values", "message"),
-    [
-        ({"llm_max_output_tokens": 8192, "llm_context_tokens": 8192}, "must be less than llm_context_tokens"),
-        ({"llm_model": " "}, "llm_model must name a model"),
-        ({"llm_model_revision": ""}, "llm_model_revision must not be empty"),
-        ({"llm_temperature": -1}, "greater than or equal to 0"),
-    ],
-)
-def test_invalid_llm_settings_are_refused(values: dict[str, Any], message: str) -> None:
-    with pytest.raises(ValidationError, match=message):
-        Settings(_env_file=None, **values)
 
 
 class SlowHandler(BaseHTTPRequestHandler):
@@ -406,7 +393,9 @@ def test_an_unreachable_or_silent_server_is_reported_with_its_setting(slow_url: 
         probe.bind(("127.0.0.1", 0))
         port = probe.getsockname()[1]
 
-    with pytest.raises(LlmModelUnavailableError, match=rf"not reachable at http://127.0.0.1:{port}.*set llm_url"):
+    with pytest.raises(
+        LlmModelUnavailableError, match=rf"not reachable at http://127.0.0.1:{port}.*set the model profile's url"
+    ):
         OllamaLlm("m", url=f"http://127.0.0.1:{port}", timeout=5).model()
     with pytest.raises(LlmError, match=r"did not answer within 0\.2 seconds"):
         OllamaLlm("m", url=slow_url, timeout=0.2).model()

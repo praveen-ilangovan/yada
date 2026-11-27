@@ -48,6 +48,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 
 from yada.agent import final
+from yada.agent.budget import BudgetPolicy, BudgetRequest, FixedBudget
 from yada.agent.context import ContextFullError, PriorTurn, build_context
 from yada.agent.events import (
     Finalising,
@@ -78,10 +79,8 @@ class AgentLimits:
     max_steps: int = 8
     """The most model calls one run makes investigating (a resumed run has its own allowance); finalising calls
     are not counted."""
-    max_output_tokens: int | None = None
-    """The output limit of each model call; the LLM's own when ``None``."""
-    context_margin: int = 1024
-    """Tokens of the context kept free besides the output limit, for the estimate's error."""
+    budget: BudgetPolicy = field(default_factory=FixedBudget)
+    """How much each model call may send and receive, within the model's bounds (``yada.agent.budget``)."""
     history: HistoryLimits = field(default_factory=HistoryLimits)
     """How much one part of ``investigation_history`` holds."""
     finalisation_attempts: int = 2
@@ -242,7 +241,7 @@ class _Run:
         self.tools_run = 0
         self.input_tokens = self.output_tokens = 0
         self.calibration = 1.0
-        self.context_tokens = 0  # the model's, asked once per run
+        self.bounds: LlmModel | None = None  # the model and its bounds, asked once per run
 
     def go(self) -> TurnResult:
         while True:
@@ -320,11 +319,9 @@ class _Run:
             return Outcome.UNSUBMITTED
         started = events[0]
         assert isinstance(started, TurnStarted)
-        if not self.context_tokens:
-            self.context_tokens = self.agent._llm.model().context_tokens
-        context_tokens = self.context_tokens
-        output = self.agent._limits.max_output_tokens
-        reserve = (output if output is not None else context_tokens // 8) + self.agent._limits.context_margin
+        if self.bounds is None:
+            self.bounds = self.agent._llm.model()
+        budget = self.agent._limits.budget.budget(self.bounds, BudgetRequest(self.steps + 1, finalisation is not None))
         if finalisation is not None:
             tools = [final.SPEC]  # finalising: only the submission
         else:
@@ -340,7 +337,7 @@ class _Run:
                 started.question,
                 events[1:],
                 prompt.tools,
-                context_tokens - reserve,
+                budget.prompt_tokens,
                 self.calibration,
                 prompt.state,
                 prompt.summary,
@@ -351,7 +348,7 @@ class _Run:
         if finalisation is None:
             self.investigation_steps += 1
         self.agent._observer(ModelCalling(self.steps, context.tokens, context.elided))
-        response = self.agent._llm.chat(context.messages, tools, output)
+        response = self.agent._llm.chat(context.messages, tools, budget.output_tokens)
         self.agent._record(self.log, ModelResponded(response.message, response.stop, response.usage, response.model))
         self.input_tokens += response.usage.input_tokens or 0
         self.output_tokens += response.usage.output_tokens or 0

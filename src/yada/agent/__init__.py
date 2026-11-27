@@ -14,13 +14,15 @@ The investigation's memory (findings, questions, examined content) is ``yada.inv
 uses it through its interface, and records its changes in the log.
 """
 
+from yada.agent.budget import FixedBudget
 from yada.agent.harness import Agent, AgentLimits, Observer, no_notices
 from yada.agent.recall import HistoryLimits
 from yada.agent.toolbox import CollectionToolbox, ToolLimits
 from yada.database import create_db_engine
 from yada.ids import CollectionId
 from yada.investigation import create_investigation_memory
-from yada.llm import create_llm
+from yada.llm import llm_for_profile
+from yada.model_profile import configured_profile
 from yada.repositories.block_repository import BlockRepository
 from yada.repositories.collection_repository import CollectionRepository
 from yada.services.coverage_service import CoverageService
@@ -34,25 +36,31 @@ from yada.services.unit_service import create_unit_service
 from yada.settings import Settings
 
 
-def tool_limits(settings: Settings) -> ToolLimits:
-    """The tools' limits configured in ``settings``; the most one read may hold is kept to about half the model's
-    context (two characters per context token), however large ``agent_read_chars_max`` is."""
+def tool_limits(settings: Settings, prompt_tokens: int | None = None) -> ToolLimits:
+    """The tools' limits configured in ``settings``; given a call's ``prompt_tokens``, the most one read may hold is
+    kept to about half of it (two characters per prompt token), however large ``agent_read_chars_max`` is."""
+    read_chars_max = settings.agent_read_chars_max
+    if prompt_tokens is not None:
+        read_chars_max = min(read_chars_max, prompt_tokens * 2)
     return ToolLimits(
         settings.agent_search_results,
         settings.agent_read_chars,
         settings.agent_outline_sections,
         settings.agent_search_results_max,
-        max(settings.agent_read_chars, min(settings.agent_read_chars_max, settings.llm_context_tokens * 2)),
+        max(settings.agent_read_chars, read_chars_max),
     )
 
 
-def create_toolbox(settings: Settings, collection_id: CollectionId) -> CollectionToolbox:
-    """The tools over collection ``collection_id``, with the services and limits configured in ``settings``."""
+def create_toolbox(
+    settings: Settings, collection_id: CollectionId, limits: ToolLimits | None = None
+) -> CollectionToolbox:
+    """The tools over collection ``collection_id``, with the services configured in ``settings`` and ``limits``
+    (``tool_limits(settings)`` by default)."""
     engine = create_db_engine(settings)
     documents = create_document_service(settings)
     navigation = NavigationService(documents, BlockRepository(engine))
     reading = ReadingService(documents, navigation, ReadLimits(settings.read_size_limit, settings.read_block_limit))
-    limits = tool_limits(settings)
+    limits = limits or tool_limits(settings)
     return CollectionToolbox(
         collection_id,
         CollectionRepository(engine),
@@ -69,17 +77,21 @@ def create_toolbox(settings: Settings, collection_id: CollectionId) -> Collectio
 
 
 def create_agent(settings: Settings, collection_id: CollectionId, observer: Observer = no_notices) -> Agent:
-    """An ``Agent`` for collection ``collection_id`` with the LLM, tools and limits configured in ``settings``.
-    Nothing is contacted until it runs."""
-    tools = tool_limits(settings)
+    """An ``Agent`` for collection ``collection_id`` with the model profile, tools and limits configured in
+    ``settings``. Nothing is contacted until it runs; a profile that cannot be used is refused here
+    (``ModelProfileError``, or ``LlmModelUnavailableError`` when its bounds leave no room for a call)."""
+    profile = configured_profile(settings)
+    budget = FixedBudget()  # the profile's bounds set every call's budget
+    tools = tool_limits(settings, budget.within(profile.context_window, profile.max_output_tokens).prompt_tokens)
     limits = AgentLimits(
         settings.agent_max_steps,
-        settings.llm_max_output_tokens,
+        budget,
         history=HistoryLimits(tools.read_chars, tools.read_chars_max),
     )
+    key = settings.llm_api_key.get_secret_value() if settings.llm_api_key is not None else None
     return Agent(
-        create_llm(settings),
-        create_toolbox(settings, collection_id),
+        llm_for_profile(profile, key),
+        create_toolbox(settings, collection_id, tools),
         limits,
         observer,
         lambda: create_investigation_memory(settings),

@@ -19,10 +19,13 @@ is not (``LlmModelUnavailableError``) with what to do about it.
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from enum import StrEnum
-from typing import Any, Protocol
+from typing import TYPE_CHECKING, Any, Protocol
 
 from yada.exceptions import YadaException
 from yada.settings import LlmProvider, Settings
+
+if TYPE_CHECKING:
+    from yada.model_profile import ModelProfile
 
 
 class LlmError(YadaException):
@@ -45,11 +48,15 @@ class LlmModel:
     revision: str
     """The provider's immutable identifier of the model's exact content (for Ollama, its digest)."""
     context_tokens: int
-    """The context window it is run with, in its tokens: prompt and response together."""
+    """The context window it is run with, in its tokens: prompt and response together (its profile's
+    ``context_window``, a safe bound)."""
     capabilities: frozenset[str]
     """What it can do, as the provider reports it (e.g. ``"tools"``, ``"thinking"``)."""
     properties: dict[str, str] = field(default_factory=dict)
     """What else the provider reports about it (e.g. family, size, quantization), for the record."""
+    max_output_tokens: int | None = None
+    """The most tokens one response may have (its profile's ``max_output_tokens``, a safe bound); ``None`` when the
+    provider does not say (e.g. in a log recorded before it was kept)."""
 
 
 class Role(StrEnum):
@@ -205,21 +212,29 @@ def tool_names(messages: Sequence[Message]) -> Mapping[str, str]:
 
 
 def create_llm(settings: Settings) -> Llm:
-    """The LLM provider selected by ``settings.llm_provider``, configured from ``settings``.
+    """The LLM of the model profile ``settings`` selects (``llm_profile``), with ``settings``' API key.
 
-    Nothing is contacted until it is used.
+    Nothing is contacted until it is used. Raises ``ModelProfileError`` for a profile that cannot be found or used.
     """
-    if settings.llm_provider is LlmProvider.OLLAMA:
-        # Imported here: providers depend on this module for the contract above.
+    from yada.model_profile import configured_profile
+
+    key = settings.llm_api_key.get_secret_value() if settings.llm_api_key is not None else None
+    return llm_for_profile(configured_profile(settings), key)
+
+
+def llm_for_profile(profile: "ModelProfile", api_key: str | None = None) -> Llm:
+    """The LLM ``profile`` configures: its provider, run within its bounds. Nothing is contacted until it is used."""
+    # Imported here: providers depend on this module for the contract above.
+    if profile.provider is LlmProvider.OLLAMA:
         from yada.providers.llm.ollama import OllamaLlm
 
-        return OllamaLlm.from_settings(settings)
-    if settings.llm_provider is LlmProvider.OPENAI_COMPATIBLE:
+        return OllamaLlm.from_profile(profile)
+    if profile.provider is LlmProvider.OPENAI_COMPATIBLE:
         from yada.providers.llm.openai_compatible import OpenAiCompatibleLlm
 
-        return OpenAiCompatibleLlm.from_settings(settings)
-    if settings.llm_provider is LlmProvider.OPENAI_RESPONSES:
+        return OpenAiCompatibleLlm.from_profile(profile, api_key)
+    if profile.provider is LlmProvider.OPENAI_RESPONSES:
         from yada.providers.llm.openai_responses import OpenAiResponsesLlm
 
-        return OpenAiResponsesLlm.from_settings(settings)
-    raise LlmError(f"LLM provider {settings.llm_provider.value!r} is not implemented yet")
+        return OpenAiResponsesLlm.from_profile(profile, api_key)
+    raise LlmError(f"LLM provider {profile.provider.value!r} is not implemented yet")

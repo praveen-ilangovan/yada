@@ -480,7 +480,7 @@ def _show_turn(run: SessionTurn) -> None:
         reasons = {
             Outcome.STEP_LIMIT: "it reached the step limit (agent_max_steps)",
             Outcome.CONTEXT_LIMIT: "what it must see no longer fits the model's context",
-            Outcome.TRUNCATED: "a response reached the output limit (llm_max_output_tokens)",
+            Outcome.TRUNCATED: "a response reached the output limit (the model profile's max_output_tokens)",
             Outcome.UNSUBMITTED: "asked to submit its answer, the model did not",
         }
         typer.echo(f"The investigation paused: {reasons[result.outcome]}.")

@@ -13,7 +13,7 @@ This document records the limitations only; it proposes no solutions.
 |---|---|---|---|
 | AL-01 | One round of tool results can exceed the context, and nothing recovers from it | Context and budgets | Open |
 | AL-02 | Search results are capped by passage count, not by size | Context and budgets | Open |
-| AL-03 | The prompt budget depends on the output limit, not on the model | Context and budgets | Open |
+| AL-03 | The prompt budget depends on the output limit, not on the model | Context and budgets | Resolved |
 | AL-04 | Budgets are counted in steps only, with no limit on tokens or cost | Context and budgets | Open |
 | AL-05 | Each call re-sends the whole context, and caching is weak | Context and budgets | Open |
 | AL-06 | A reply cut off at the output limit pauses rather than being finalised | Completion and failures | Open |
@@ -70,6 +70,18 @@ AL-14) and targeted tests; a full benchmark rerun once every limitation is addre
   as if they took 32K.
 - **Evidence:** run-006 used a 16,384-token output limit, so the context had to be raised to 45,056 to keep run-005's
   27,648-token budget; left at 32K, the budget would have been 15,360.
+- **Resolved (2026-11-27):** a model's configuration and operating bounds (`context_window`,
+  `max_output_tokens`) are a model profile (`yada.model_profile`, `config/models/<name>.toml`, selected by
+  `YADA_LLM_PROFILE`), replacing the separate `YADA_LLM_*` settings; the API key stays a setting and is refused in a
+  profile. Selecting a profile sets the budget, with no other setting. The harness asks a budget policy
+  (`yada.agent.budget`) for every call and enforces its `CallBudget`; `FixedBudget`, the only policy so far, gives
+  every call the profile's `max_output_tokens` as its output limit and the rest of its `context_window`, less a
+  1,024-token margin, as its prompt budget. Its own output limit (4,096) is a fallback for a model that states none,
+  never a restriction. A read is held to half the call's prompt budget. The shipped profiles' bounds reproduce the
+  benchmarks' budgets (local: 32,768 / 4,096, as run-005; hosted: 45,056 / 16,384, as run-006, below the models'
+  documented 1.05M / 128K), so every one gives a 27,648-token prompt budget. Verified by unit and harness tests and on
+  local gpt-oss:20b (smoke test; one benchmark question end to end). The shipped profiles' conservative bounds are
+  kept until context management and cost control are addressed, then revisited by experiment.
 
 ### AL-04: Budgets are counted in steps only, with no limit on tokens or cost
 

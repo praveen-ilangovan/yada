@@ -1,13 +1,14 @@
 """A language model behind an OpenAI-compatible Chat Completions API: OpenAI, OpenRouter, or any service (or local
 server, e.g. vLLM, llama.cpp, LM Studio, Ollama's ``/v1``) that speaks it.
 
-Configured by ``llm_url`` (the API's base URL, with its version, e.g. ``https://api.openai.com/v1`` or
-``https://openrouter.ai/api/v1``; OpenAI's when omitted), ``llm_api_key`` (sent as a bearer token; never logged or
-recorded) and ``llm_model`` (as the service names it, e.g. ``gpt-4.1`` or ``openai/gpt-oss-120b``).
+Configured by a model profile (``yada.model_profile``): its ``url`` (the API's base URL, with its version, e.g.
+``https://api.openai.com/v1`` or ``https://openrouter.ai/api/v1``; OpenAI's when omitted), ``name`` (as the service
+names the model, e.g. ``gpt-4.1`` or ``openai/gpt-oss-120b``) and bounds; and by ``llm_api_key`` (a setting, sent as a
+bearer token; never logged, recorded or kept in a profile).
 
 The model (``GET /models``): it must be one the service lists. What the listing says of it is kept: OpenRouter's
-context length (which must hold the configured context, as for Ollama) and supported parameters (whether it can
-call tools, or reason). A service that does not list models (404) is taken at its word: the model is checked by the
+context length (which must hold the profile's ``context_window``, as for Ollama) and supported parameters (whether it
+can call tools, or reason). A service that does not list models (404) is taken at its word: the model is checked by the
 first chat. A hosted model has no content digest; its revision is the model the service says answered each
 response (often a dated snapshot, e.g. ``gpt-4.1-2025-04-14``), and a configured revision pins that: a response from
 another is refused.
@@ -16,17 +17,18 @@ The listing is asked for by every ``model()`` call (the harness asks once per ru
 asked for, since each response names the model that answered it, so a run makes one request per model call.
 
 Chatting (``POST /chat/completions``, not streamed): the output limit is ``max_tokens`` or, for OpenAI itself (whose
-reasoning models refuse ``max_tokens``), ``max_completion_tokens`` (``llm_output_limit_parameter`` overrides it).
+reasoning models refuse ``max_tokens``), ``max_completion_tokens`` (the profile's ``output_limit_parameter``
+overrides it).
 Tool calls and their results map directly (the arguments are JSON text). The investigation state (``Role.STATE``)
 is a user message: a tool message must answer a call the model made, which the state does not, and a user message
 is what the Ollama provider sends after anything but tool results. Reasoning the service returns (``reasoning``
-or ``reasoning_content``) is kept with the message; it is sent back only in the field ``llm_reasoning_field``
+or ``reasoning_content``) is kept with the message; it is sent back only in the field the profile's ``reasoning_field``
 names, since strict services refuse a message field they do not know. A ``response_schema`` is a ``json_schema``
 ``response_format``. Temperature, seed and reasoning effort (``reasoning_effort``) are sent only when configured,
 else the model's own defaults apply; the configured ones are recorded in every response's model properties.
 
 Rate limits and transient failures (429, 500, 502, 503, 504, a timeout or a dropped connection) are retried up to
-``llm_max_retries`` times, waiting as the service asks (``Retry-After``) or 1, 2, 4... seconds.
+the profile's ``max_retries`` times, waiting as the service asks (``Retry-After``) or 1, 2, 4... seconds.
 """
 
 import json
@@ -53,7 +55,8 @@ from yada.llm import (
     Usage,
     tool_names,
 )
-from yada.settings import LlmOutputLimitParameter, LlmReasoningEffort, Settings
+from yada.model_profile import ModelProfile
+from yada.settings import LlmOutputLimitParameter, LlmReasoningEffort
 
 PROVIDER = "openai_compatible"
 DEFAULT_URL = "https://api.openai.com/v1"
@@ -105,11 +108,11 @@ def http_transport(url: str, api_key: str | None, timeout: float) -> Transport:
             ) from None
         except TimeoutError:
             raise ApiUnreachableError(
-                f"{url} did not answer within {timeout:g} seconds (llm_timeout_seconds)"
+                f"{url} did not answer within {timeout:g} seconds (the model profile's timeout_seconds)"
             ) from None
         except (URLError, OSError) as error:
             reason = getattr(error, "reason", error)
-            raise ApiUnreachableError(f"{url} is not reachable ({reason}); check llm_url") from None
+            raise ApiUnreachableError(f"{url} is not reachable ({reason}); check the model profile's url") from None
         except ValueError as error:
             raise ApiError(f"{url} sent a response that is not JSON: {error}") from None
 
@@ -148,7 +151,7 @@ def _as_llm_errors(url: str, model: str) -> Iterator[None]:
         if error.status == 404:
             raise LlmModelUnavailableError(
                 f"{url} does not have model {model!r} ({error.message}); YADA does not download models: "
-                "configure another llm_model"
+                "choose a model profile for another model (llm_profile)"
             ) from error
         raise LlmError(f"{url}: {error}") from error
     except ApiError as error:
@@ -202,22 +205,21 @@ class OpenAiCompatibleLlm:
         self._listing: tuple[dict[str, Any] | None] | None = None
 
     @classmethod
-    def from_settings(cls, settings: Settings) -> Self:
-        key = settings.llm_api_key.get_secret_value() if settings.llm_api_key is not None else None
+    def from_profile(cls, profile: ModelProfile, api_key: str | None = None) -> Self:
         return cls(
-            settings.llm_model,
-            url=str(settings.llm_url) if settings.llm_url is not None else DEFAULT_URL,
-            api_key=key,
-            revision=settings.llm_model_revision,
-            context_tokens=settings.llm_context_tokens,
-            max_output_tokens=settings.llm_max_output_tokens,
-            temperature=settings.llm_temperature,
-            seed=settings.llm_seed,
-            timeout=settings.llm_timeout_seconds,
-            output_limit_parameter=settings.llm_output_limit_parameter,
-            reasoning_field=settings.llm_reasoning_field,
-            reasoning_effort=settings.llm_reasoning_effort,
-            max_retries=settings.llm_max_retries,
+            profile.name,
+            url=str(profile.url) if profile.url is not None else DEFAULT_URL,
+            api_key=api_key,
+            revision=profile.revision,
+            context_tokens=profile.context_window,
+            max_output_tokens=profile.max_output_tokens,
+            temperature=profile.temperature,
+            seed=profile.seed,
+            timeout=profile.timeout_seconds,
+            output_limit_parameter=profile.output_limit_parameter,
+            reasoning_field=profile.reasoning_field,
+            reasoning_effort=profile.reasoning_effort,
+            max_retries=profile.max_retries,
         )
 
     def model(self) -> LlmModel:
@@ -285,7 +287,7 @@ class OpenAiCompatibleLlm:
         if entry is None:
             raise LlmModelUnavailableError(
                 f"{self._url} does not list model {self._name!r}; YADA does not download models: "
-                "configure one the service offers (llm_model)"
+                "choose a model profile for one the service offers (llm_profile)"
             )
         return entry
 
@@ -311,7 +313,7 @@ class OpenAiCompatibleLlm:
                 if self._context_tokens > context:
                     raise LlmModelUnavailableError(
                         f"{self._name!r} takes at most {context} tokens of context; "
-                        f"llm_context_tokens is {self._context_tokens}"
+                        f"its profile's context_window is {self._context_tokens}"
                     )
                 properties["native_context_tokens"] = str(context)
             if isinstance(listed.get("owned_by"), str) and listed["owned_by"]:
@@ -323,6 +325,7 @@ class OpenAiCompatibleLlm:
             self._context_tokens,
             frozenset(capabilities),
             {**properties, **(extra or {})},
+            self._max_output_tokens,
         )
 
     # --- requests -------------------------------------------------------------------------------
@@ -373,7 +376,7 @@ class OpenAiCompatibleLlm:
         revision = answered if isinstance(answered, str) and answered else self._name
         if self._revision is not None and revision != self._revision:
             raise LlmModelUnavailableError(
-                f"{self._url} answered with {revision!r}, not the configured llm_model_revision {self._revision!r}"
+                f"{self._url} answered with {revision!r}, not the revision its profile pins, {self._revision!r}"
             )
         fingerprint = response.get("system_fingerprint")
         extra = {"system_fingerprint": fingerprint} if isinstance(fingerprint, str) and fingerprint else {}
