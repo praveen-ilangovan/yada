@@ -37,6 +37,8 @@ DATABASE = Path(os.environ.get("YADA_BENCHMARK_DB", "~/.local/share/yada-benchma
 QUESTIONS = ("W3", "R4", "M4", "X3", "U4")
 CORE_COUNT = {"W3": 4, "R4": 4, "M4": 5, "X3": 4, "U4": 3}
 MAX_CORE = max(CORE_COUNT.values())
+SEPARATOR = "\n\n"
+"""What joins a unit's segments."""
 KEY = re.compile(r"\bS(\d+)\b")
 RANGE = re.compile("\\bS(\\d+)\\s*[\\u2013\\u2014-]\\s*S?(\\d+)\\b")  # S34-S38, with an en or em dash too
 
@@ -77,14 +79,30 @@ class Renumbering:
 
 
 def passages(database: sqlite3.Connection) -> tuple[dict[str, str], dict[str, str]]:
-    """Unit texts by unit ID, and block texts by block ID (from the units' spans)."""
+    """Unit texts by unit ID, and block texts by block ID, rebuilt from the units.
+
+    A unit's text is its spans' segments joined by a blank line, in order; a span ``[block, start, end, pages]`` is
+    the block's characters ``start:end`` (offsets in the block's own text, not the unit's). A block split across
+    units is its segments in order of ``start``."""
     units: dict[str, str] = {}
-    blocks: dict[str, list[tuple[str, int, str]]] = {}
-    for unit_id, text, spans, position in database.execute("select id, text, spans, position from units"):
+    blocks: dict[str, dict[int, str]] = {}
+    for unit_id, text, spans in database.execute("select id, text, spans from units"):
         units[unit_id] = text
-        for span in json.loads(spans):
-            blocks.setdefault(span[0], []).append((f"{position:08d}", span[1], text[span[1] : span[2]]))
-    return units, {block: "".join(part for *_, part in sorted(parts)) for block, parts in blocks.items()}
+        at = 0
+        for block, start, end, *_ in json.loads(spans):
+            blocks.setdefault(block, {})[start] = text[at : at + end - start]
+            at += end - start + len(SEPARATOR)
+    return units, {block: _assemble(parts) for block, parts in blocks.items()}
+
+
+def _assemble(parts: dict[int, str]) -> str:
+    """A block's text from its segments, each at its own offset. Where a block is split across units the character
+    at the split (a space or line break) is in neither unit; it is restored as a space."""
+    text: list[str] = []
+    for start in sorted(parts):
+        text.extend(" " * (start - len(text)))
+        text[start : start + len(parts[start])] = parts[start]
+    return "".join(text)
 
 
 def passage_text(citation: dict[str, Any], units: dict[str, str], blocks: dict[str, str]) -> str:

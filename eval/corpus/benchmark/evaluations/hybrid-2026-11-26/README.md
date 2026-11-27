@@ -78,6 +78,23 @@ operational measures. What remains:
 - The answers declaring `not_found` are few and were discussed in the reports.
 - The missing W3 and R4 answers are known failures, so the number of answers per question is itself a clue.
 
+## Corrections
+
+**2026-11-27: cited passages were wrong in 23 answers.** For citations made by reading tools (a block, not a search
+unit), the builder rebuilt the block's text with offsets that belong to the block, applied to its unit's text: the
+passage shown was the wrong stretch of text, often cut off mid-sentence (W3-01's P8 stopped at "Sonya made some
+reluctant r", before Natasha's wish to fly). Fixed in the builder (every one of the 6,466 units now reproduces
+exactly from its rebuilt blocks) and the 23 answer files regenerated; item numbers, the shuffle and the key are
+unchanged. Affected: M4-03, M4-04, M4-06, M4-08, R4-01, R4-02, R4-04, R4-05, R4-06, U4-02, U4-06, U4-07, W3-01, W3-02,
+W3-05, X3-01 to X3-08. Both sheets were scored on the faulty passages, so their **grounding**, and any deduction that
+depends on what a cited passage contains, are unreliable for those 23 answers and are to be re-checked against the
+corrected passages. The original sheets stay as they are; re-checks are recorded separately.
+
+**2026-11-27: Donna's sheet.** Received with five core marks for every answer (the rubric has 3 to 5): preserved
+as received (`assessments/donna-as-received.csv`); converted to the package format (`assessments/donna.csv`) with
+M4's core marks and all dimension scores as given, and the other core marks pending a re-mark
+(`assessments/donna-core-remark.md`).
+
 ## Preserved alongside
 
 - The original scores (run-004 rubric) stay in `../../results/<run>/scores.json`, unchanged.
