@@ -11,7 +11,7 @@ one.
 
 | Path | What it is |
 |---|---|
-| `rubric.md` | The approved rubric: scoring rules (section 2) and the criteria for each question (section 3) |
+| `rubric.md` | The judges' copy of the approved rubric: what is reported (section 1), scoring rules (section 2) and the criteria for each question (section 3) |
 | `questions/<Q>.md` | One question: its gate, core and supporting criteria, reasoning demand, errors, accepted alternatives, and the source evidence passages verbatim |
 | `answers/<Q>/<Q>-NN.md` | One answer, anonymised: its text and findings as plain text, citation keys renumbered P1, P2... in order of first use, the text of every passage it cites, and the status it declares (`answered` or `not_found`) |
 | `assessments/donna.csv`, `assessments/mike.csv` | Each judge's score sheet (one row per answer) |
@@ -94,6 +94,12 @@ corrected passages. The original sheets stay as they are; re-checks are recorded
 as received (`assessments/donna-as-received.csv`); converted to the package format (`assessments/donna.csv`) with
 M4's core marks and all dimension scores as given, and the other core marks pending a re-mark
 (`assessments/donna-core-remark.md`).
+
+**2026-11-27: the judges' copy of the rubric.** `rubric.md` here was the complete approved rubric, whose section 4
+illustrates the rules with particular runs' answers (gpt-oss's W3, gpt-6-luna's X3, gpt-5.6-luna's missing W3 and R4)
+and so identifies some items. It is replaced by sections 1 to 3 only (scoring rules and criteria, both clarifications
+included); the complete rubric stays at `../../hybrid-rubric.md`. Both earlier judges had the complete copy, which is
+one more reason neither is blind; the independent agent judge was given sections 1 to 3 only.
 
 ## Preserved alongside
 

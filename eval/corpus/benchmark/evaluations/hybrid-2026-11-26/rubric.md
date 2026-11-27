@@ -1,9 +1,8 @@
-# Hybrid evaluation framework (approved 2026-11-26)
+# Evaluation rubric (judges' copy)
 
-**Status: approved 2026-11-26**, with two clarifications (Correctness with no substantive claims; M4 Core 5), the
-proposed core/supporting boundaries and fixed weights. The evidence passages (`ground_truth/<Q>.json`, `E#`) are
-unchanged and remain the factual basis; this rubric changes how answers are judged against them. The original
-benchmark scores (`results/<run>/scores.json`, run-004 rubric) are kept as they are.
+Sections 1 to 3 of the approved rubric (`../../hybrid-rubric.md`, approved 2026-11-26): the scoring rules and each
+question's criteria, with both approved clarifications. Sections 4 and 5 are left out of the judges' copy: section 4
+illustrates the rules with particular runs' answers, which would identify them.
 
 ## 1. What is reported
 
@@ -203,30 +202,3 @@ batch: no forced spread, no ranking within a question.
 | Reasoning demand | An **explanation** of the structure: doubt, then the better explanation | |
 | Errors | Critical: Russell is an idealist or solipsist. Major: Russell proves with certainty that the external world exists | |
 | Accepted alternatives | Saying what the question gets wrong in any words, provided Russell's actual conclusion is stated | |
-
-## 4. How the draft changes known cases (illustrations, not rescores)
-
-- **U4's ceiling:** Berkeley and "less strong than we could wish" are supporting, so their absence no longer costs a
-  quarter of the score; claiming certainty is still penalised (as an error, under Correctness).
-- **M4's labelling of poisons and X3's early-Republic respect** are supporting: an answer that makes the same point
-  from other passages (the bridge; Kagan's dissent) meets the core criterion.
-- **W3's "only thoughts"** is supporting; the narrator's reservation can strengthen Reasoning (an estranged reading)
-  but its absence is not a deduction.
-- **gpt-oss's W3 in run-005** (the ferry scene as Austerlitz, his father's stroke as the final illness) is a Grounding
-  failure (wrong scenes as evidence), not also a Correctness one unless it states something false.
-- **gpt-6-luna's X3 in run-006** (the Court's citation attributed to the concurrence) is one minor Correctness error.
-- **gpt-5.6-luna's W3 and R4 in run-006** are *Unsubmitted (context_limit)*: they lower its completion rate and
-  end-to-end quality, not its quality of submitted answers.
-
-## 5. Decisions (2026-11-26)
-
-1. **Approved** with two clarifications: Correctness is 0 for an answer with no substantive claims relevant to the
-   question; M4 Core 5 requires distinguishing explicit argument from inference, not stating that Mill never
-   mentions seatbelts.
-2. **Kept as proposed:** the core/supporting boundaries (W3's Natasha's night, R4's degrees of self-evidence and
-   X3's early-Republic respect are supporting), fixed weights across questions, the completeness thresholds, and
-   U4's premise as the only gate.
-3. **Judges:** Donna and Mike score independently. **Neither is fully blind** (see the evaluation package's README);
-   section 2.4 describes the intended protocol, of which the first evaluation implements steps 1, 2, 3 (without a
-   fresh-context model judge) and 5.
-4. **Preserved:** the original benchmark scores, and both judges' assessments, side by side.

@@ -1,5 +1,9 @@
 # Core re-mark for Donna (W3, R4, X3, U4)
 
+**Use `../rubric.md`, the judges' copy** (sections 1 to 3 of the approved rubric, the same text the other judges use).
+It replaces the earlier copy in this package, whose section 4 described particular answers; please do not use that
+section. Section 3 numbers each question's core criteria, as listed below.
+
 Your sheet has five core marks for every answer; the rubric has 4 core criteria for W3, R4 and X3, and a
 gate plus 3 core criteria for U4. Please mark each answer in `donna-core-remark.csv` against the numbered
 criteria below (`met`, `partial` or `missing`; U4's `gate`: `pass` or `fail`). M4 needs nothing (5 and 5).
