@@ -1,0 +1,157 @@
+# Known agent and harness limitations
+
+Known limitations of YADA's investigation agent and harness, recorded 2026-11-27 from the evaluation phase
+(`eval/corpus/benchmark/EVALUATION-PHASE-2026-11.md`) and the code as of 93f4127. Each has a stable ID; its status
+changes when it is resolved (with the commit and the evidence that it is), and IDs are never reused. A session being
+bound to one collection is not a limitation: it is an intentional architectural decision (`product-decisions.md`).
+
+This document records the limitations only; it proposes no solutions.
+
+## Tracking
+
+| ID | Limitation | Area | Status |
+|---|---|---|---|
+| AL-01 | One round of tool results can exceed the context, and nothing recovers from it | Context and budgets | Open |
+| AL-02 | Search results are capped by passage count, not by size | Context and budgets | Open |
+| AL-03 | The prompt budget depends on the output limit, not on the model | Context and budgets | Open |
+| AL-04 | Budgets are counted in steps only, with no limit on tokens or cost | Context and budgets | Open |
+| AL-05 | Each call re-sends the whole context, and caching is weak | Context and budgets | Open |
+| AL-06 | A reply cut off at the output limit pauses rather than being finalised | Completion and failures | Open |
+| AL-07 | A provider error ends the process | Completion and failures | Open |
+| AL-08 | A submission's declared status is not checked against what it says | Completion and failures | Open |
+| AL-09 | How deep an investigation goes is entirely up to the model | Investigation behaviour | Open |
+| AL-10 | The notebook and investigation-tracking tools go unused | Investigation behaviour | Open |
+| AL-11 | Earlier reasoning is dropped, and reasoning is the weakest dimension | Investigation behaviour | Open |
+| AL-12 | Reasoning with tools needs the Responses provider, and loses continuity on resume | Providers and records | Open |
+| AL-13 | Little of the model's reasoning reaches the record | Providers and records | Open |
+| AL-14 | Hosted models cannot be identified exactly or checked in advance | Providers and records | Open |
+
+## Context and budgets
+
+### AL-01: One round of tool results can exceed the context, and nothing recovers from it
+
+- **Current behaviour:** under context pressure the harness compacts older tool results to stubs and leaves out
+  earlier turns, but never the latest round. If that round alone does not fit, the turn pauses (`context_limit`);
+  resuming rebuilds the same round and pauses again.
+- **Problem:** an investigation can be stuck permanently, and every resume is wasted.
+- **Evidence:** run-006, gpt-5.6-luna W3 and R4. On W3, four parallel `search_text` calls returned about 29K tokens
+  together, over the 27,648-token prompt budget. Both questions paused four times (the run and three resumes) and were
+  never submitted; its end-to-end quality fell to 0.578 against 0.964 for its submitted answers.
+
+### AL-02: Search results are capped by passage count, not by size
+
+- **Current behaviour:** `search_text` and `search_passages` return up to 20 passages (`agent_search_results_max`),
+  whatever their length; nothing limits what one round of parallel calls returns in total.
+- **Problem:** a few broad queries can fill the context, which triggers AL-01.
+- **Evidence:** the same W3 round: `"illness"`, `"sick"` and `"Prince Andrew"` at `limit: 20` returned 29,848, 31,639
+  and 34,164 characters.
+
+### AL-03: The prompt budget depends on the output limit, not on the model
+
+- **Current behaviour:** the harness reserves the output limit plus 1,024 tokens from the configured context
+  (`llm_context_tokens`, 32K by default) to get the prompt budget. The context is a setting, not the model's capacity.
+- **Problem:** raising the output limit silently shrinks what the agent can see; models that take 1.05M tokens are run
+  as if they took 32K.
+- **Evidence:** run-006 used a 16,384-token output limit, so the context had to be raised to 45,056 to keep run-005's
+  27,648-token budget; left at 32K, the budget would have been 15,360.
+
+### AL-04: Budgets are counted in steps only, with no limit on tokens or cost
+
+- **Current behaviour:** a process has a fixed number of investigation steps (model calls; 30 in the benchmark), and
+  each resume grants the allowance again.
+- **Problem:** with paid models the cost of one investigation is unbounded and unpredictable.
+- **Evidence:** run-006, gpt-6.2-sol R4: 70 model calls over 3 processes, 1.77M input tokens, $3.10, three quarters of
+  its whole five-question benchmark ($4.19).
+
+### AL-05: Each call re-sends the whole context, and caching is weak
+
+- **Current behaviour:** every model call sends the full context. The investigation state comes last and changes every
+  call, and compaction rewrites earlier parts of the context.
+- **Problem:** cost and time scale with context size times the number of calls, and the provider's prompt cache helps
+  little.
+- **Evidence:** run-006: re-sent input was 97–99% of all tokens; 15–42% of input was served from cache.
+
+## Completion and failures
+
+### AL-06: A reply cut off at the output limit pauses rather than being finalised
+
+- **Current behaviour:** a response that reaches the output limit pauses the turn (`TRUNCATED`); resuming asks again.
+  Finalisation is not entered.
+- **Problem:** a model that writes long prose replies can spend every resume without submitting.
+- **Evidence:** run-005, Qwen3.8 R4: three replies ran past the 4,096-token output limit; each paused and was resumed,
+  the question took 37 minutes and used all three resumes.
+
+### AL-07: A provider error ends the process
+
+- **Current behaviour:** an `LlmError` ends the process and leaves the session `interrupted`; the benchmark runner does
+  not resume errors.
+- **Problem:** one malformed reply from a model loses the question.
+- **Evidence:** run-005, gpt-oss:20b R4: Ollama returned error 500 (`error parsing tool call`) during finalisation; the
+  answer was never submitted.
+
+### AL-08: A submission's declared status is not checked against what it says
+
+- **Current behaviour:** `submit_answer` validates an answer's form (status, findings, citations), and accepts any valid
+  status.
+- **Problem:** `not_found` can label a full answer, misleading anything that relies on the status.
+- **Evidence:** two Qwen3.6 U4 answers (run-005 and run-006) declared `not_found` while rejecting the false premise and
+  answering it; gpt-oss's U4 had three submissions refused for an invalid status.
+
+## Investigation behaviour
+
+### AL-09: How deep an investigation goes is entirely up to the model
+
+- **Current behaviour:** the harness sets an upper limit on steps but requires no coverage before submission; the
+  completion criteria are prompt text only.
+- **Problem:** with the same agent and questions, investigations range from cursory to exhaustive, and answers miss
+  core points that the evidence holds.
+- **Evidence:** across the same five questions, gpt-6-luna made 14 tool calls and read 3 of 56 evidence passages in
+  full; gpt-6.2-sol made 145 and read 36. Run-005: Gemma 4's M4 rested on one search. Hybrid evaluation: core criteria
+  missed despite available evidence (e.g. M4-05, warning rather than compelling; X3-06, the limits of No. 78).
+
+### AL-10: The notebook and investigation-tracking tools go unused
+
+- **Current behaviour:** notes, the investigation history, reading coverage, `list_passages`, `list_blocks` and
+  `read_page` are available to the model.
+- **Problem:** investigations rely on searches, `read_section` and context that compaction discards; nothing carries
+  what was learnt across steps.
+- **Evidence:** run-005: one `create_note` across four models; no `investigation_history`, `reading_coverage`,
+  `list_passages` or `list_blocks`. Run-006: no notes at all; `read_page` twice (gpt-6.2-sol).
+
+### AL-11: Earlier reasoning is dropped, and reasoning is the weakest dimension
+
+- **Current behaviour:** the context keeps reasoning only on the model's last message; with notes unused (AL-10),
+  nothing else carries the model's reasoning from step to step.
+- **Problem:** synthesis across steps depends on what the model rebuilds each time. The evidence shows a coincidence,
+  not a demonstrated cause.
+- **Evidence:** hybrid evaluation: reasoning is the lowest-scoring dimension for every model below the gpt-6.2 pair,
+  and the dimension on which the judges disagreed most.
+
+## Providers and records
+
+### AL-12: Reasoning with tools needs the Responses provider, and loses continuity on resume
+
+- **Current behaviour:** OpenAI's Chat Completions API refuses function tools with reasoning on its current models; the
+  Responses provider keeps the model's encrypted reasoning in memory only, so a resumed process sends the conversation
+  without it.
+- **Problem:** reasoning models must use one particular provider, and long investigations that pause lose their own
+  reasoning.
+- **Evidence:** smoke tests (2026-11-26): every current reasoning model refused tools over Chat Completions, and
+  gpt-6.2-astra and -sol refuse reasoning effort `none`. Run-006: gpt-6.2-sol's R4 was resumed twice, losing its
+  reasoning continuity at each resume.
+
+### AL-13: Little of the model's reasoning reaches the record
+
+- **Current behaviour:** the trace keeps only the reasoning summaries the provider returns.
+- **Problem:** for the strongest models the trace shows almost none of why they acted as they did.
+- **Evidence:** run-006: gpt-6.2-astra reasoned in 6 of 17 responses and gpt-6.2-sol in 19 of 103, each returning
+  summary text once; gpt-5.6-luna returned summaries for 11 of 19.
+
+### AL-14: Hosted models cannot be identified exactly or checked in advance
+
+- **Current behaviour:** OpenAI's model listing gives no capabilities, so the provider assumes tool support; a
+  response's revision is whatever model name the service reports.
+- **Problem:** unsupported settings surface only at the first call, and when the service reports an alias, the exact
+  model version is not recorded, so a later run may silently use a different model.
+- **Evidence:** gpt-6.2's refusal of reasoning effort `none` appeared only at the first chat. Run-006 responses named
+  `gpt-6.2-astra` and `gpt-6.2-sol` with no dated snapshot, where gpt-4.1's named `gpt-4.1-2025-04-14`.

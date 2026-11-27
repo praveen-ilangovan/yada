@@ -2,6 +2,17 @@
 
 Decisions recorded here are locked: they change only by a new, dated entry that says what it replaces and why.
 
+## 2026-11-27: A session is bound to one collection
+
+**Status: locked.**
+
+A session investigates one collection. This is an intentional architectural decision, not a limitation of the agent
+or harness, and is not tracked as one (`agent-limitations.md`).
+
+- A question whose documents span collections is asked in a collection that holds all of them (as the benchmark's
+  `all` collection does for X3).
+- The agent and harness are unchanged by this decision.
+
 ## 2026-11-27: Model-agnostic investigation modes
 
 **Status: locked.** Informed by run-005, run-006 and hybrid evaluation 1
