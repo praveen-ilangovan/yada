@@ -116,6 +116,12 @@ original grounding deduction (R4-01, X3-04) it is carried forward. The merged sh
 (`eval/validate_assessment.py`; 19 warnings: severity given in words, not tags). Her original sheet is unchanged in
 `assessments/donna-as-received.csv`.
 
+**2026-11-27: a one-row format test.** Before her re-mark Donna sent one row, M4-01, re-scored under the judges' copy
+of the rubric, to check the format (`assessments/donna-m4-01-format-test.csv`, as received). It was not merged: her
+final sheet keeps her original M4-01 (M4 needed no re-mark and M4-01's passages were unaffected). It differs from that
+row (grounding 4 rather than 2, reasoning 4 rather than 2), and M4-01 is on the adjudication list, so it is evidence for
+adjudication.
+
 ## Preserved alongside
 
 - The original scores (run-004 rubric) stay in `../../results/<run>/scores.json`, unchanged.

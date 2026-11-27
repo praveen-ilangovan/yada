@@ -122,7 +122,7 @@ Prices: OpenAI's Standard tier, short context, USD per 1M tokens (`run-006-price
   changes: that answer was unsubmitted and scored 0 either way.
 - **An aborted run.** The first attempt at run-006 was started without `--questions`, and the runner (which then
   defaulted to all ~50 questions) asked 32 questions of gpt-6-luna before it was stopped ($0.17). Its traces are kept
-  locally, outside this comparison and not committed, in `aborted-run-006-gpt6luna-all-questions/`. The runner now requires `--questions` or
+  outside this comparison, in `aborted-run-006-gpt6luna-all-questions/` (committed for the audit trail on 2026-11-27). The runner now requires `--questions` or
   `--all-questions` (583fa16).
 - **One score revised while scoring.** Sol's W3-d was first scored 1 ("only thoughts" missing), then 2: "that belief
   does not immediately quiet his fear" makes the narrator's point, and Astra's equivalent sentence was credited.
