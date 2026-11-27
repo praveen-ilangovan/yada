@@ -107,6 +107,15 @@ rubric: `assessments/agent-judge.csv`, with its report, an audit of its isolatio
 `assessments/agent-judge-report.md`. It is the same model family as Mike, so not independent of his judging style.
 Mike's original sheet is unchanged. Donna: please do not open `agent-judge.*` before your re-mark is committed.
 
+**2026-11-27: Donna's sheet final.** Her core re-mark (W3, R4, X3, U4, against the judges' copy of the rubric) and
+grounding re-check (the 13 answers whose deductions rested on the faulty passages, and 5 quick checks), kept as received
+(`assessments/donna-*-as-received.csv`), are merged into `assessments/donna.csv` by `eval/merge_assessment_rechecks.py`;
+every decision is in `assessments/donna-merge-log.md`. Two other changes she made and explained are applied (M4-04
+correctness 3 to 2; M4-06 correctness 3 to 1 and reasoning 3 to 4, a double penalty removed). Where she retained an
+original grounding deduction (R4-01, X3-04) it is carried forward. The merged sheet is valid
+(`eval/validate_assessment.py`; 19 warnings: severity given in words, not tags). Her original sheet is unchanged in
+`assessments/donna-as-received.csv`.
+
 ## Preserved alongside
 
 - The original scores (run-004 rubric) stay in `../../results/<run>/scores.json`, unchanged.
