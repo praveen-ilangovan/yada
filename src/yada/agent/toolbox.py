@@ -36,8 +36,8 @@ and read.
   order, every one, a part at a time, shown as the searches show them, under the same keys.
 - ``list_blocks(ref, types, part)``: every block of a document or section in reading order, at every depth,
   with type, pages and a preview; optionally only some block types (tables, images, code... that no FEU holds).
-- ``document_info(document)``: a document's, or every document's, file type, pages, blocks by type, stored
-  FEUs and their budget, whether each search can search it, and the collections it is in.
+- ``read_document_info(document)``: one document's file type, source and date added, pages, blocks by type, FEUs
+  and their size, whether each search method can search it (and why not), and the collections it is in.
 
 How much one part of a read holds is the model's choice (``chars``), within ``ToolLimits.read_chars_max``;
 ``read_chars`` when it does not say. Each part may differ. Reads show readable text (``mode`` ``text``, the
@@ -87,6 +87,7 @@ from yada.investigation import Exposure, InvestigationMemory, InvestigationMemor
 from yada.lexical import LexicalMode, LexicalOrder, LexicalSearchError
 from yada.llm import ToolCall, ToolSpec
 from yada.models import Block, BlockType, Document
+from yada.projection import PROJECTED
 from yada.repositories.collection_repository import CollectionRepository
 from yada.repositories.unit_repository import UnitsNotFoundError
 from yada.services.coverage_service import Coverage, CoverageService, SectionCoverage, Tally
@@ -216,7 +217,7 @@ UPDATE_NOTE = "update_note"
 DELETE_NOTE = "delete_note"
 COVERAGE = "reading_coverage"
 LIST_PASSAGES = "list_passages"
-DOCUMENT_INFO = "document_info"
+DOCUMENT_INFO = "read_document_info"
 LIST_BLOCKS = "list_blocks"
 READ_PAGE = "read_page"
 DIRECTIONS = ("parent", "children", "previous", "next", "following", "preceding")
@@ -418,12 +419,15 @@ class CollectionToolbox:
             ),
             ToolSpec(
                 DOCUMENT_INFO,
-                "Describe a document [D#], or every document of the collection: file type, pages, sections, blocks "
-                "by type (body text, tables, images, code...), passages and whether each search can search it, "
-                "and the collections it belongs to.",
+                "Describes a document: what it is, its size and structure, its FEUs and how it can be searched.\n\n"
+                "Use it: to learn what a document is and how its content can be reached, before investigating it.\n\n"
+                "Returns: the document's key [D#] and name, file type, source and date added; its pages; its blocks, "
+                "in all and by type; its FEUs, their maximum size in tokens and the block types they are made from; "
+                "whether each search method can search it, and why not; and the collections it belongs to.",
                 {
                     "type": "object",
-                    "properties": {"document": {"type": "string", "description": "Optional: a document key (D#)."}},
+                    "properties": {"document": {"type": "string", "description": "The document to describe (D#)."}},
+                    "required": ["document"],
                 },
             ),
             ToolSpec(
@@ -825,21 +829,10 @@ class CollectionToolbox:
         return "\n".join(lines)
 
     def _document_info(self, arguments: dict[str, Any], refs: References, notes: InvestigationMemory) -> str:
-        if arguments.get("document"):
-            document = self._ref(_text(arguments, "document"), refs, (RefKind.DOCUMENT,))
-            self._check_member(document.document_id)
-            document_ids = [document.document_id]
-        else:
-            document_ids = self._collections.document_ids(self._collection_id)
-        lines = [f"{DOCUMENT_INFO}: {len(document_ids)} document(s)"]
-        for document_id in document_ids:
-            lines += self._document_lines(document_id, refs)
-        return "\n".join(lines)
-
-    def _document_lines(self, document_id: DocumentId, refs: References) -> list[str]:
-        document = self._navigation.document(document_id)
-        ref = self._document_ref(document, refs)
-        blocks = list(self._documents.walk(document_id))
+        document = self._ref(_text(arguments, "document"), refs, (RefKind.DOCUMENT,))
+        self._check_member(document.document_id)
+        found = self._navigation.document(document.document_id)
+        blocks = list(self._documents.walk(document.document_id))
         counts: dict[BlockType, int] = {}
         for block in blocks:
             counts[block.type] = counts.get(block.type, 0) + 1
@@ -847,27 +840,27 @@ class CollectionToolbox:
         pages = f"{max(ends) + 1} page(s)" if ends else "no source pages"
         by_type = ", ".join(f"{counts[t]} {t.value}" for t in BlockType if counts.get(t))
         try:
-            stored = self._units.get(document_id)
-            passages = (
-                f"{len(stored.units)} passage(s) of up to {stored.config.token_budget} tokens (from section headings "
-                "and body text only): search_collection (lexical) and list_passages can search and list them"
-            )
+            stored = self._units.get(document.document_id)
         except UnitsNotFoundError:
-            passages = "no stored passages: search_collection and list_passages cannot see it"
-        specs = self._embeddings.stored_specs(document_id)
-        semantic = (
-            f"search_collection (semantic) can search it (embedded with {', '.join(s.model.name for s in specs)})"
-            if specs
-            else "search_collection (semantic) cannot search it (not embedded)"
+            feus, lexical = "0 FEU(s)", "not available (no FEUs)"
+        else:
+            made_from = " and ".join(t.value for t in BlockType if t in PROJECTED)
+            feus = f"{len(stored.units)} FEU(s) of up to {stored.config.token_budget} tokens, from {made_from} blocks"
+            lexical = "available"
+        embedded = bool(self._embeddings.stored_specs(document.document_id))
+        semantic = "available" if embedded else "not available (not embedded)"
+        names = [self._collections.get(c).name for c in self._collections.collection_ids(document.document_id)]
+        added = found.created_at.strftime("%Y-%m-%d")
+        return "\n".join(
+            [
+                f"{DOCUMENT_INFO} [{document.key}] {document.label}",
+                f"file type {found.file_type.value}; source {found.source_type.value}; added {added}",
+                f"{pages}; {len(blocks)} block(s): {by_type or 'none'}",
+                feus,
+                f"lexical search: {lexical}; semantic search: {semantic}",
+                f"collections: {', '.join(names) or 'none'}",
+            ]
         )
-        names = [self._collections.get(c).name for c in self._collections.collection_ids(document_id)]
-        added = document.created_at.strftime("%Y-%m-%d")
-        return [
-            f"\n[{ref.key}] {ref.label} ({document.file_type.value}, {document.source_type.value}, added {added})",
-            f"  {pages}; {len(blocks)} block(s): {by_type or 'none'}",
-            f"  {passages}; {semantic}",
-            f"  collections: {', '.join(names) or 'none'}",
-        ]
 
     def _scope(self, arguments: dict[str, Any], refs: References) -> tuple[Described | None, Described | None]:
         """A search's scope: the document or section given (the section's, if both), and the section."""

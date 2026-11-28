@@ -141,7 +141,7 @@ def test_the_documents_are_listed_with_their_keys(tools: Tools) -> None:
         "list_documents",
         "search_collection",
         "list_passages",
-        "document_info",
+        "read_document_info",
         "outline_document",
         "find_section",
         "navigate",
@@ -870,7 +870,7 @@ def test_reads_can_show_the_original_source(tools: Tools) -> None:
     report = tools.setup.documents.ingest(str(source_file), SourceType.FILE)
     tools.setup.documents.parse(report)
     CollectionRepository(tools.setup.engine).add_documents(tools.collection, [report])
-    tools.call("document_info")  # gives the new document its key
+    tools.call("list_documents")  # gives the new document its key
     tools.call("outline_document", document="D3")
 
     text = tools.call("read_section", ref="H1")
@@ -906,25 +906,42 @@ def test_a_page_is_read_by_its_number_block_by_block(
     assert tools.call("read_page", document="D1", page=1).startswith("error: D1 has no source pages")
 
 
-def test_document_info_describes_each_document_and_what_can_search_it(engine: Engine, tmp_path: Path) -> None:
-    tools = Tools(engine, tmp_path, paged=True)
+def test_read_document_info_describes_one_document_and_which_search_methods_can_search_it(
+    engine: Engine, tmp_path: Path
+) -> None:
+    tools = Tools(engine, tmp_path, paged=True)  # paper.pdf: no FEUs, not embedded
 
-    info = tools.call("document_info")
-    one = tools.call("document_info", document="D2")
+    bert = tools.call("read_document_info", document="D1").splitlines()
+    paper = tools.call("read_document_info", document="D3").splitlines()
 
-    lines = info.splitlines()
-    assert lines[0] == "document_info: 3 document(s)"
-    bert = lines[lines.index(next(line for line in lines if line.startswith("[D1] bert.md (md, file, added "))) :][:4]
-    assert bert[1] == "  no source pages; 9 block(s): 4 section, 4 body, 1 code"
-    assert (
-        bert[2].startswith("  4 passage(s) of up to 512 tokens")
-        and "search_collection (semantic) can search it" in bert[2]
-    )
-    assert bert[3] == "  collections: Research"
-    paper = lines[lines.index(next(line for line in lines if line.startswith("[D3] paper.pdf"))) :][:4]
-    assert paper[1] == "  4 page(s); 5 block(s): 1 section, 2 body, 1 table, 1 image"
-    assert "no stored passages" in paper[2] and "cannot search it (not embedded)" in paper[2]
-    assert one.splitlines()[0] == "document_info: 1 document(s)" and "[D2] privacy.md" in one
+    assert bert[0] == "read_document_info [D1] bert.md"
+    assert bert[1].startswith("file type md; source file; added ")
+    assert bert[2:] == [
+        "no source pages; 9 block(s): 4 section, 4 body, 1 code",
+        "4 FEU(s) of up to 512 tokens, from section and body blocks",
+        "lexical search: available; semantic search: available",
+        "collections: Research",
+    ]
+    assert paper[2:] == [
+        "4 page(s); 5 block(s): 1 section, 2 body, 1 table, 1 image",
+        "0 FEU(s)",
+        "lexical search: not available (no FEUs); semantic search: not available (not embedded)",
+        "collections: Research",
+    ]
+    text = "\n".join(bert + paper)
+    assert "passage" not in text and "keywords" not in text  # FEUs, and no embedding model's name
+    assert not any(tool in text for tool in ("search_collection", "list_passages", "list_feus"))  # facts only
+
+
+@pytest.mark.parametrize(
+    ("arguments", "error"),
+    [
+        ({}, "error: 'document' must be a non-empty string"),
+        ({"document": "S1"}, "error: 'S1' is not a D# key shown in this session"),
+    ],
+)
+def test_read_document_info_needs_one_document(tools: Tools, arguments: dict[str, Any], error: str) -> None:
+    assert tools.call("read_document_info", **arguments).startswith(error)
 
 
 def test_a_block_larger_than_a_part_of_a_page_is_shown_in_part_and_only_glimpsed(
