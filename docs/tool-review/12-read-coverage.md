@@ -29,6 +29,11 @@ once complete, it stays so.
 | `read_event`, showing a tool result again | as the result's call recorded them, when it shows all of the result | its blocks, when it shows part of it |
 | a curated history, showing results again | as their calls recorded them, when not condensed | their blocks, when condensed |
 
+A tool result too large for its share of the context is shown in part (`results.fit`). Its blocks then count only as
+far as the model was shown them: each item of the result, from its key (`[S#]`, at the start of a line) to the next
+item, counts as its tool recorded it if shown whole, partially if cut, and not at all if past the cut. A block no item
+names is not counted.
+
 Content shown again counts toward the turn in which it is shown again (the session's is unchanged). A curated
 history's is derived from the events it was drawn from, so it replays the same way.
 

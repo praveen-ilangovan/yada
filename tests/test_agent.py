@@ -1050,6 +1050,52 @@ def test_read_event_reads_a_result_from_an_offset_without_calling_its_tool_again
     assert after.read is None
 
 
+class ItemsToolbox(FakeToolbox):
+    """``lookup`` shows three blocks as a read shows them, each item from its key: a short one, a long one, a short
+    one; it records all three as shown whole (``complete``) or partially."""
+
+    def __init__(self, long: str, complete: bool = True) -> None:
+        super().__init__()
+        self.long, self.complete = long, complete
+
+    def run(self, call: ToolCall, refs: References, notes: InvestigationMemory, retrieved: TurnRetrieval) -> ToolResult:
+        keys = [refs.add(RefKind.PASSAGE, Entity.BLOCK, f"block-{n}").key for n in (1, 2, 3)]
+        extent = Extent.COMPLETE if self.complete else Extent.PARTIAL
+        notes.record_shown(DOC, [BlockId(f"block-{n}") for n in (1, 2, 3)], extent)
+        texts = ["The first block.", self.long, "The third block."]
+        items = [f"  [{key}] body\n{text}" for key, text in zip(keys, texts, strict=True)]
+        return ToolResult("read [H1] Results, part 1; no more\n[H1] Results\n" + "\n".join(items))
+
+
+def test_a_result_shown_in_part_counts_each_block_as_far_as_it_was_shown() -> None:
+    llm = ScriptedLlm(says("", call("c1", "a")), answers(findings=[]), context_tokens=8192)
+    log = MemoryTurnLog()
+    notes = create_investigation_memory()
+
+    run_with = Agent(llm, ItemsToolbox(LINES), SMALL)
+    run_with.run(log, References(), "What?", notes=notes)
+
+    finished = next(e for e in log.events() if isinstance(e, ToolFinished))
+    assert finished.shown is not None and finished.content.index("The third") > finished.shown  # cut in block 2
+    assert notes.shown(DOC) == {BlockId("block-1"): Extent.COMPLETE, BlockId("block-2"): Extent.PARTIAL}
+    assert finished.notes == (
+        Shown(DOC, (BlockId("block-1"),), Extent.COMPLETE),
+        Shown(DOC, (BlockId("block-2"),), Extent.PARTIAL),
+    )  # the third block, past the cut, did not reach the model: uncovered
+
+
+def test_a_result_shown_whole_counts_its_blocks_as_its_tool_recorded_them() -> None:
+    for complete, extent in ((True, Extent.COMPLETE), (False, Extent.PARTIAL)):
+        notes = create_investigation_memory()
+        llm = ScriptedLlm(says("", call("c1", "a")), answers(findings=[]))
+
+        Agent(llm, ItemsToolbox("A short second block.", complete)).run(
+            MemoryTurnLog(), References(), "Q?", notes=notes
+        )
+
+        assert notes.shown(DOC) == {BlockId(f"block-{n}"): extent for n in (1, 2, 3)}  # as recorded: nothing was cut
+
+
 def test_a_read_part_fits_its_share_and_is_rebuilt_from_the_event_across_a_resume() -> None:
     llm = ScriptedLlm(says("", call("c1", "a")), says("", read_call("r1", "E6", chars=24_000)), context_tokens=8192)
     log = MemoryTurnLog()

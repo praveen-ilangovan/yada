@@ -74,7 +74,8 @@ for a later run to resume.
 """
 
 import math
-from collections.abc import Callable, Sequence
+import re
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from functools import cache
 
@@ -129,7 +130,16 @@ from yada.agent.refs import RefChanges, References, RefKind
 from yada.agent.retrieved import Retrieved, TurnRetrieval
 from yada.agent.toolbox import Described, Toolbox
 from yada.exceptions import YadaException
-from yada.investigation import InvestigationMemory, MemoryEntry, Shown, create_investigation_memory
+from yada.ids import BlockId, DocumentId
+from yada.investigation import (
+    Extent,
+    InvestigationMemory,
+    MemoryEntry,
+    Note,
+    Shown,
+    Source,
+    create_investigation_memory,
+)
 from yada.llm import Llm, LlmGenerationError, LlmModel, StopReason, ToolCall, ToolSpec, Usage
 from yada.units import approximate_tokens
 
@@ -393,8 +403,10 @@ class _Run:
             self.refs.take_changes()  # nothing should be pending; start clean
             self.notes.take_changes()
             self.retrieved.take_changes()
+            presenting = _Presenting(self.notes)
             try:
-                result = self.agent._toolbox.run(call, self.refs, self.notes, self.retrieved)
+                result = self.agent._toolbox.run(call, self.refs, presenting, self.retrieved)
+                self.present(result.content, presenting.held, share)
             except BaseException:
                 self.refs.discard_changes()  # keys not recorded must not exist: a resumed run assigns them again
                 self.notes.discard_changes()  # nor notes: a resumed run makes them again
@@ -411,6 +423,41 @@ class _Run:
                 self.retrieved.take_changes(),
             )
         return None
+
+    def present(self, content: str, held: Sequence[Shown], share: Callable[[], int]) -> None:
+        """Record what a result showed of the documents (``held``, as its tool recorded it), as far as the model is
+        shown the result: all of it as recorded when it is shown whole; when it is shown in part (``results.fit``),
+        each item of it (a block or an FEU, from its key ``[S#]`` to the next item) as recorded if shown whole,
+        partially if cut, and not at all if past the cut. A block no item of the result names is not counted."""
+        number = self.events_before + len(self.log.events()) + 1  # the result about to be recorded
+        cut = results.fit(number, content, share(), self.calibration)
+        reached = None if cut is None else self.reached(content, cut)
+        for entry in held:
+            if reached is None:
+                self.notes.record_shown(entry.document_id, entry.block_ids, entry.extent)
+                continue
+            for extent in (Extent.COMPLETE, Extent.PARTIAL):
+                blocks = [b for b in entry.block_ids if reached.get(b) is extent]
+                if blocks:  # whole: as recorded; cut: partially
+                    self.notes.record_shown(
+                        entry.document_id, blocks, entry.extent if extent is Extent.COMPLETE else extent
+                    )
+
+    def reached(self, content: str, cut: int) -> dict[BlockId, Extent]:
+        """For each block an item of ``content`` names (by its key, at the start of a line), how much of the item
+        the model is shown when ``content`` is cut after ``cut`` characters: all of it, part of it, or none."""
+        starts = [m.start() for m in _ITEM.finditer(content)] + [len(content)]
+        reached: dict[BlockId, Extent] = {}
+        for match in _ITEM.finditer(content):
+            ref = self.refs.get(match.group(1)) if match.group(1).startswith("S") else None
+            if ref is None or match.start() >= cut:
+                continue
+            end = next(at for at in starts if at > match.start())
+            extent = Extent.COMPLETE if end <= cut else Extent.PARTIAL
+            for block_id in self.agent._toolbox.describe(ref).block_ids:
+                if reached.get(block_id) is not Extent.COMPLETE:
+                    reached[block_id] = extent
+        return reached
 
     def share(self, events: Sequence[TurnEvent]) -> int:
         """The tokens of context each call of the last response's round is given for its result: the room the next
@@ -724,6 +771,61 @@ class _Run:
             token_usage(events),
             response.model if response is not None else None,
         )
+
+
+_ITEM = re.compile(r"^\s*\[([HS]\d+)\]", re.MULTILINE)
+"""Where an item of a tool result begins: a section's or an FEU's or block's key at the start of a line."""
+
+
+class _Presenting:
+    """The investigation memory as a tool call sees it: every change goes through, but what the call records as shown
+    is held (``held``) until the harness knows how much of its result reaches the model (``_Run.present``)."""
+
+    def __init__(self, memory: InvestigationMemory) -> None:
+        self.memory = memory
+        self.held: list[Shown] = []
+
+    def record_shown(self, document_id: DocumentId, block_ids: Sequence[BlockId], extent: Extent) -> None:
+        self.held.append(Shown(document_id, tuple(block_ids), Extent(extent)))
+
+    def shown(self, document_id: DocumentId, turn: bool = False) -> Mapping[BlockId, Extent]:
+        return self.memory.shown(document_id, turn)
+
+    def create_note(self, text: str, title: str = "", sources: Sequence[Source] = ()) -> Note:
+        return self.memory.create_note(text, title, sources)
+
+    def update_note(
+        self,
+        note_id: str,
+        text: str | None = None,
+        title: str | None = None,
+        sources: Sequence[Source] | None = None,
+    ) -> Note:
+        return self.memory.update_note(note_id, text, title, sources)
+
+    def delete_note(self, note_id: str) -> Note:
+        return self.memory.delete_note(note_id)
+
+    def note(self, note_id: str) -> Note | None:
+        return self.memory.note(note_id)
+
+    def notes(self) -> list[Note]:
+        return self.memory.notes()
+
+    def search_notes(self, query: str) -> list[Note]:
+        return self.memory.search_notes(query)
+
+    def begin_turn(self) -> None:
+        self.memory.begin_turn()
+
+    def take_changes(self) -> tuple[MemoryEntry, ...]:
+        return self.memory.take_changes()
+
+    def discard_changes(self) -> None:
+        self.memory.discard_changes()
+
+    def apply(self, entries: Sequence[MemoryEntry]) -> None:
+        self.memory.apply(entries)
 
 
 def _numbered(turns: Sequence[Sequence[TurnEvent]]) -> dict[str, TurnEvent]:
