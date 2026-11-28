@@ -50,7 +50,7 @@ from yada.agent.events import (
     from_json,
     to_json,
 )
-from yada.agent.harness import Agent, AgentLimits, ModelCalling
+from yada.agent.harness import STEPS, Agent, AgentLimits, ModelCalling
 from yada.agent.history import TokenUsage, Turn
 from yada.agent.refs import Cursor, Entity, Ref, RefChanges, References, RefKind
 from yada.agent.results import READ_RESULT, stub
@@ -205,6 +205,11 @@ class FakeToolbox:
         return ToolResult(f"lookup {name}: [{ref.key}] {self.text}")
 
 
+def steps(used: int, limit: int = 8) -> str:
+    """The investigation state's line for a run that has used ``used`` of its ``limit`` investigation steps."""
+    return STEPS.format(used=used, limit=limit, remaining=limit - used)
+
+
 def run(agent: Agent, log: MemoryTurnLog, question: str | None = "What does the paper find?") -> Any:
     return agent.run(log, References(), question)
 
@@ -264,7 +269,7 @@ def test_a_turn_investigates_with_tools_then_submits_its_answer_keeping_its_tool
     ] * 2
     assert llm.schemas == [None, None]  # no separate, schema-constrained phase
     investigating = llm.sent[1]
-    assert [m.role for m in investigating] == [Role.SYSTEM, Role.USER, Role.ASSISTANT, Role.TOOL, Role.TOOL]
+    assert [m.role for m in investigating] == [Role.SYSTEM, Role.USER, Role.ASSISTANT, Role.TOOL, Role.TOOL, Role.STATE]
     assert investigating[2].reasoning == "Look both up."  # the model's reasoning goes back while it calls tools
     finished = log.events()[-1]
     assert isinstance(finished, TurnFinished)
@@ -323,7 +328,7 @@ def test_a_submission_that_does_not_validate_is_refused_once_and_the_model_goes_
     assert refused.content.startswith("submit_answer: not accepted, it did not check out:")
     assert "S9 was never shown" in refused.content
     number = log.events().index(refused) + 1  # its key: its event's reference
-    assert (llm.sent[2][-1].role, llm.sent[2][-1].content) == (Role.TOOL, f"[E{number}] " + refused.content)
+    assert (llm.sent[2][-2].role, llm.sent[2][-2].content) == (Role.TOOL, f"[E{number}] " + refused.content)
     assert len(llm.tools[2]) == 7  # its tools, still
     assert result.outcome is Outcome.ANSWERED and result.citations_valid
 
@@ -435,7 +440,7 @@ def test_an_interrupted_model_call_is_made_again_and_recorded_results_are_reused
     result = run(Agent(llm, toolbox), restarted(log), question=None)
 
     assert toolbox.executed == [] and result.outcome is Outcome.ANSWERED
-    assert [m.role for m in llm.sent[0]][-2:] == [Role.ASSISTANT, Role.TOOL]  # the recorded round, as before
+    assert [m.role for m in llm.sent[0]][-3:-1] == [Role.ASSISTANT, Role.TOOL]  # the recorded round, as before
 
 
 def test_a_turn_paused_by_an_earlier_version_while_finalising_goes_on_with_its_tools() -> None:
@@ -452,7 +457,7 @@ def test_a_turn_paused_by_an_earlier_version_while_finalising_goes_on_with_its_t
     result = run(Agent(llm, FakeToolbox()), restarted(log), question=None)
 
     assert result.outcome is Outcome.NOT_FOUND and len(llm.tools[0]) == 7
-    assert llm.sent[0][-1] == Message.user("Now give your final answer as JSON.")  # shown as it was sent
+    assert llm.sent[0][-2] == Message.user("Now give your final answer as JSON.")  # shown as it was sent
 
 
 def test_a_final_answer_recorded_but_not_yet_validated_is_finished_without_asking_the_model_again() -> None:
@@ -471,8 +476,8 @@ def test_a_reply_without_a_tool_call_finalises_offering_only_submit_answer() -> 
 
     result = run(Agent(llm, FakeToolbox()), log)
 
-    assert kinds(log)[2] == "Finalising" and llm.sent[1][-1] == Message.user(final.FINALISE)
-    assert llm.sent[1][-2].content == "Draft: nothing here."  # its reply, to submit
+    assert kinds(log)[2] == "Finalising" and llm.sent[1][-2] == Message.user(final.FINALISE)
+    assert llm.sent[1][-3].content == "Draft: nothing here."  # its reply, to submit
     assert [[spec.name for spec in tools] for tools in llm.tools] == [
         [
             "lookup",
@@ -501,7 +506,7 @@ def test_a_submission_refused_while_finalising_returns_to_investigating_with_eve
     result = run(Agent(llm, FakeToolbox()), log)
 
     assert [len(tools) for tools in llm.tools] == [7, 7, 1, 7, 7]
-    assert "S9 was never shown" in llm.sent[3][-1].content  # the refusal's reasons, then every tool again
+    assert "S9 was never shown" in llm.sent[3][-2].content  # the refusal's reasons, then every tool again
     assert result.outcome is Outcome.ANSWERED and result.citations_valid
 
 
@@ -525,7 +530,8 @@ def test_the_investigation_state_follows_the_finalisation_instruction() -> None:
     run(Agent(llm, FakeToolbox(coverage=True)), MemoryTurnLog())
 
     finalising = llm.sent[2]
-    assert finalising[-2:] == (Message.user(final.FINALISE), Message.state("[coverage: 1 returned]"))
+    state = Message.state(f"{steps(2)}\n\n[coverage: 1 returned]")  # finalising uses no investigation step
+    assert finalising[-2:] == (Message.user(final.FINALISE), state)
 
 
 def test_other_tools_called_while_finalising_are_not_run() -> None:
@@ -616,7 +622,8 @@ def test_a_response_cut_off_at_the_output_limit_is_recorded_its_calls_not_run_an
     assert told.instruction.startswith("Your last response reached the output limit (4096 tokens, reasoning included)")
     retry = llm.sent[1]
     assert all("Looking it up" not in m.content and m.reasoning != "Partial thou" for m in retry)  # not shown again
-    assert (retry[-1].role, retry[-1].content) == (Role.USER, told.instruction)  # the model is told
+    assert (retry[-2].role, retry[-2].content) == (Role.USER, told.instruction)  # the model is told
+    assert retry[-1] == Message.state(steps(1))  # the cut-off call used a step
     assert result.steps == 2  # the retry is a model call like any other
 
 
@@ -657,7 +664,8 @@ def test_a_response_that_cannot_be_used_is_recorded_and_the_model_asked_once_mor
     assert result.outcome is Outcome.NOT_FOUND and result.steps == 2  # the retry is a model call like any other
     assert kinds(log)[:3] == ["TurnStarted", "ModelFailed", "ModelResponded"]
     assert ModelFailed("tool call 'lookup' has arguments that are not JSON") in log.events()
-    assert llm.sent[0] == llm.sent[1]  # asked again exactly as before: nothing of the failure is shown
+    assert llm.sent[0][:-1] == llm.sent[1][:-1]  # asked again as before: nothing of the failure is shown
+    assert [llm.sent[0][-1], llm.sent[1][-1]] == [Message.state(steps(0)), Message.state(steps(1))]  # a step used
 
 
 def test_a_retry_that_fails_too_pauses_and_a_resumed_run_asks_once_more() -> None:
@@ -1257,8 +1265,9 @@ def test_retrieval_coverage_ends_each_context_once_as_its_own_message_once_somet
     Agent(llm, FakeToolbox(coverage=True)).run(log, References(), "What?")
 
     first, second, third = llm.sent
-    assert first[-1] == Message.user("What?")  # nothing returned yet: no all-zero snapshot
-    assert [second[-1], third[-1]] == [Message.state("[coverage: 2 returned]")] * 2
+    assert first[-2:] == (Message.user("What?"), Message.state(steps(0)))  # nothing returned yet: steps only
+    coverage = [Message.state(f"{steps(n)}\n\n[coverage: 2 returned]") for n in (1, 2)]
+    assert [second[-1], third[-1]] == coverage
     assert second[-2].role is Role.TOOL and "coverage" not in second[-2].content  # results as they are
     assert all(sum(m.content.count("[coverage:") for m in context) <= 1 for context in llm.sent)
     assert not any("coverage" in e.content for e in log.events() if isinstance(e, ToolFinished))
@@ -1273,7 +1282,7 @@ def test_retrieval_coverage_is_rebuilt_from_the_log_for_a_resumed_turn() -> None
     resumed = ScriptedLlm(answers())
     Agent(resumed, FakeToolbox(coverage=True)).run(restarted(log), References(), None)
 
-    assert resumed.sent[0][-1] == Message.state("[coverage: 2 returned]")
+    assert resumed.sent[0][-1] == Message.state(f"{steps(0)}\n\n[coverage: 2 returned]")  # a fresh allowance
 
 
 # --- the investigation's history -------------------------------------------------------------------

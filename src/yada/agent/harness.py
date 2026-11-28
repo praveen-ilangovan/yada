@@ -57,7 +57,8 @@ Retrieval coverage (``retrieved.TurnRetrieval``: the units the searches returned
 starts it empty and replays only this turn's recorded calls into it, so it resets with every question. It is
 shown to the model once, as the investigation state ending each call's context (a message of its own), rebuilt
 from the turn's recorded tool results for that call (``retrieval``); tool results never carry it. Until a search
-or listing has returned something this turn, there is none.
+or listing has returned something this turn, there is none. The investigation state begins with the run's
+investigation steps, how many are used and how many remain (``STEPS``), on every call.
 
 So ``run`` on a log that stopped anywhere, even partway through a response's tool calls and in another
 process, continues exactly there. A run makes at most ``max_steps`` model calls investigating, and at most
@@ -129,6 +130,8 @@ from yada.llm import Llm, LlmGenerationError, LlmModel, StopReason, ToolCall, To
 from yada.units import approximate_tokens
 
 SHARE_SLACK = 64
+STEPS = "[Investigation steps, kept by YADA: {used} of this run's {limit} used, {remaining} remaining]"
+"""How many investigation steps (model calls) the run has used and has left, in the investigation state."""
 RETRY = (
     "Your last response reached the output limit{limit} before it was complete, so it was discarded: none of its tool "
     "calls were run. Respond again, keeping your reasoning and your response within the limit."
@@ -420,7 +423,7 @@ class _Run:
         assert isinstance(started, TurnStarted)
         tools = self.tools(finalising=False)  # the larger set: what the next call may offer
         # the status as it will be: listed even before anything is returned, as it will be after
-        state = self.agent._toolbox.retrieval_coverage(self.refs, retrieval(events))
+        state = self.state(events, coverage=True)
         prompt = assemble(started.documents, tools, self.memory, state)
         essential = essential_tokens(
             prompt.system,
@@ -606,9 +609,7 @@ class _Run:
         assert isinstance(started, TurnStarted)
         budget = self.call_budget()
         tools = self.tools(finalisation is not None)
-        returned = retrieval(events)
-        # nothing returned yet this turn: no all-zero snapshot
-        state = "" if returned.empty else self.agent._toolbox.retrieval_coverage(self.refs, returned)
+        state = self.state(events)
         prompt = assemble(started.documents, tools, self.memory, state)
         context = self.fitted(events, prompt, budget.prompt_tokens)
         if context is None:
@@ -629,6 +630,18 @@ class _Run:
             estimated = context.tokens / self.calibration
             self.calibration = max(1.0, response.usage.input_tokens / estimated)
         return None
+
+    def state(self, events: Sequence[TurnEvent], coverage: bool = False) -> str:
+        """The investigation state for the next model call: the run's investigation steps, used and remaining, then the
+        turn's retrieval coverage once anything has been returned (or ``coverage``: whatever it is, for sizing)."""
+        limit = self.agent._limits.max_steps
+        used = min(self.investigation_steps, limit)
+        steps = STEPS.format(used=used, limit=limit, remaining=limit - used)
+        returned = retrieval(events)
+        if returned.empty and not coverage:  # nothing returned yet this turn: no all-zero snapshot
+            return steps
+        shown = self.agent._toolbox.retrieval_coverage(self.refs, returned)
+        return f"{steps}\n\n{shown}" if shown else steps
 
     def fitted(self, events: Sequence[TurnEvent], prompt: Prompt, prompt_tokens: int) -> Context | None:
         """The context for the next call, ``None`` when it cannot fit. With a curator, an input that does not fit

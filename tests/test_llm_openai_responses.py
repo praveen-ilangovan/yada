@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from test_agent import FakeToolbox, answers
+from test_agent import FakeToolbox, answers, steps
 
 from yada.agent.events import MemoryTurnLog, Outcome
 from yada.agent.harness import Agent
@@ -347,13 +347,16 @@ def test_an_investigation_runs_through_the_responses_api_with_its_state_and_reas
 
     assert result.outcome is Outcome.ANSWERED
     first, second, third = [request["input"] for request in fake.sent()]
-    assert first[-1] == {"role": "user", "content": "What?"}
+    assert first[-2:] == [{"role": "user", "content": "What?"}, {"role": "user", "content": steps(0)}]
     assert [item.get("type") or item["role"] for item in second[-4:]] == [
         "reasoning",  # the model's own output, as it came
         "function_call",
         "function_call_output",
         "user",  # the investigation state, last
     ]
-    assert second[-4]["encrypted_content"] == "enc-rs_1" and second[-1]["content"] == "[coverage: 1 returned]"
+    assert (
+        second[-4]["encrypted_content"] == "enc-rs_1"
+        and second[-1]["content"] == f"{steps(1)}\n\n[coverage: 1 returned]"
+    )
     reasoned = [item["encrypted_content"] for item in third if item.get("type") == "reasoning"]
     assert reasoned == ["enc-rs_1", "enc-rs_2"]  # every model message's reasoning goes back, not only the latest

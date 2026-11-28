@@ -50,6 +50,9 @@ The session's notebook, and reading coverage:
 
 The session's history (``investigation_history``) is the harness's: see ``recall``.
 
+Each search's first line says how many passages it returned and how many of them no search or listing had returned
+before in this question.
+
 Both searches, and ``list_passages``, record the units they return in the turn's retrieval coverage
 (``retrieved.TurnRetrieval``); ``retrieval_coverage`` shows it: for each of the collection's documents, how
 many of its stored passages they have returned during this turn, of how many. It counts what was returned,
@@ -665,7 +668,8 @@ class CollectionToolbox:
         except InvalidSearchError as error:
             raise ToolError(str(error)) from error
         within = f" in [{scope.key}] {scope.label}" if scope is not None else ""
-        lines = [f'search_passages "{found.query}"{within}: {len(found.results)} passage(s)']
+        new = _new(retrieved, [(r.document.id, r.unit.id) for r in found.results])
+        lines = [f'search_passages "{found.query}"{within}: {len(found.results)} passage(s){_returned(new)}']
         if found.unsearched:
             lines[0] += f" ({len(found.unsearched)} document(s) could not be searched: not embedded)"
         for result in found.results:
@@ -707,9 +711,10 @@ class CollectionToolbox:
             lines = [f'{SEARCH_TEXT} "{query}" ({how}){within}: {found.total} passage(s) contain it{beyond}']
         else:
             first, last = found.offset + 1, found.offset + len(found.results)
+            new = _new(retrieved, [(hit.document.id, hit.unit.id) for hit in found.results])
             lines = [
                 f'{SEARCH_TEXT} "{query}" ({how}){within}: {found.total} passage(s) contain it; '
-                f"part {part}: {first}-{last}"
+                f"part {part}: {first}-{last}{_returned(new)}"
             ]
         if found.unindexed:
             lines[0] += f" ({len(found.unindexed)} document(s) could not be searched: no stored passages)"
@@ -1502,6 +1507,16 @@ class CollectionToolbox:
     def _check_member(self, document_id: DocumentId) -> None:
         if document_id not in self._collections.document_ids(self._collection_id):
             raise ToolError("that document is no longer in the collection")
+
+
+def _new(retrieved: TurnRetrieval, returned: Sequence[tuple[DocumentId, UnitId]]) -> int:
+    """How many of the passages a search returns no search or listing has returned before in this question."""
+    return len({(d, u) for d, u in returned if u not in retrieved.returned(d)})
+
+
+def _returned(new: int) -> str:
+    """What a search's first line says of the passages it returned that are new to the question."""
+    return f", {new} not returned before in this question"
 
 
 def _examine(content: ContentPage, notes: InvestigationMemory) -> None:

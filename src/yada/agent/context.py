@@ -11,9 +11,9 @@ changes it. In order of priority:
    older logs);
 3. earlier turns' questions and answers, most recent first.
 
-A status (the turn's retrieval coverage) may end the context: a message of its own (``Role.STATE``), after all
-the others, which are never changed for it. It is derived for each call, never recorded in the log's messages,
-so earlier calls' statuses are never repeated; it is never compacted.
+A status (the run's steps and the turn's retrieval coverage) may end the context: a message of its own
+(``Role.STATE``), after all the others, which are never changed for it. It is derived for each call, never recorded
+in the log's messages, so earlier calls' statuses are never repeated; it is never compacted.
 
 Every tool result is shown as its view (``results.view``): its key ``E#`` (its event's reference) and as much of it as
 it was shown when recorded; a part read with ``read_result`` is rebuilt from the result it reads. Compaction happens

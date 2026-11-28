@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any, ClassVar
 
 import pytest
-from test_agent import FakeToolbox, answers
+from test_agent import FakeToolbox, answers, steps
 
 from yada.agent.events import MemoryTurnLog, Outcome
 from yada.agent.harness import Agent
@@ -313,12 +313,12 @@ def test_an_investigation_sends_its_state_last_as_a_user_message_after_the_tool_
 
     assert result.outcome is Outcome.ANSWERED
     first, second, third = [request["messages"] for request in fake.chats()]
-    assert first[-1] == {"role": "user", "content": "What?"}  # nothing returned yet: no state
+    assert first[-2:] == [{"role": "user", "content": "What?"}, {"role": "user", "content": steps(0)}]  # steps only
     assert second[-2:] == [
         {"role": "tool", "tool_call_id": "c1", "content": second[-2]["content"]},
-        {"role": "user", "content": "[coverage: 1 returned]"},
+        {"role": "user", "content": f"{steps(1)}\n\n[coverage: 1 returned]"},
     ]
-    assert third[-1] == {"role": "user", "content": "[coverage: 2 returned]"}  # the latest state only, once
+    assert third[-1] == {"role": "user", "content": f"{steps(2)}\n\n[coverage: 2 returned]"}  # the latest only
     assert [m.get("tool_call_id") for m in third if m["role"] == "tool"] == ["c1", "c2"]
     assert not any("coverage" in (m.get("content") or "") for m in third[:-1])
 

@@ -150,7 +150,10 @@ def test_the_documents_are_listed_with_their_keys(tools: Tools) -> None:
 def test_search_shows_passages_with_their_document_section_path_and_keys(tools: Tools) -> None:
     content = tools.call("search_passages", query="privacy", limit=1)
 
-    assert content.splitlines()[:2] == ['search_passages "privacy": 1 passage(s)', ""]
+    assert content.splitlines()[:2] == [
+        'search_passages "privacy": 1 passage(s), 1 not returned before in this question',
+        "",
+    ]
     assert content.splitlines()[2] == "[S1] [D2] privacy.md > [H1] Privacy Act · score 1.00"
     unit = next(u for u in tools.setup.retrieval.search(tools.collection, "privacy", 1).results).unit
     assert tools.refs.get("S1") == Ref("S1", RefKind.PASSAGE, Entity.UNIT, unit.id)  # the FEU's ID only
@@ -369,11 +372,13 @@ def test_documents_that_left_the_collection_are_out_of_scope(tools: Tools) -> No
     )
 
 
-def test_the_same_tool_call_gives_the_same_result_and_keys(tools: Tools) -> None:
+def test_the_same_tool_call_gives_the_same_passages_and_keys_and_says_none_is_new(tools: Tools) -> None:
     first = tools.call("search_passages", query="bert")
     again = tools.call("search_passages", query="bert")
 
-    assert first == again and tools.refs.take_changes().refs  # keys were added once, then reused
+    assert first.splitlines()[0] == 'search_passages "bert": 5 passage(s), 5 not returned before in this question'
+    assert again.splitlines()[0] == 'search_passages "bert": 5 passage(s), 0 not returned before in this question'
+    assert first.splitlines()[1:] == again.splitlines()[1:] and tools.refs.take_changes().refs  # keys added once
 
 
 # --- notes and coverage ----------------------------------------------------------------------
@@ -551,7 +556,8 @@ def test_search_text_finds_every_passage_with_the_words_counted_with_search_pass
     found = tools.call("search_text", query="personal information")
 
     assert found.splitlines()[0] == (
-        'search_text "personal information" (words, relevance order): 1 passage(s) contain it; part 1: 1-1'
+        'search_text "personal information" (words, relevance order): 1 passage(s) contain it; part 1: 1-1, '
+        "0 not returned before in this question"  # search_passages returned it already
     )
     assert passages(found) == ["[S1] [D2] privacy.md > [H1] Privacy Act · score 1.94 · 2 occurrence(s)"]  # each word
     assert passages(by_meaning)[0].startswith("[S1] [D2] privacy.md > [H1] Privacy Act")  # the same passage, key
@@ -568,7 +574,9 @@ def test_search_text_modes_variants_and_occurrences(tools: Tools) -> None:
     assert phrase.splitlines()[0].startswith('search_text "results on GLUE" (phrase, relevance order): 1 passage(s)')
     assert either.splitlines()[0].startswith('search_text "GLUE SQuAD" (any, document order): 2 passage(s)')
     assert stemmed.splitlines()[1] == "(matching terms: answer: answer)" and "1 occurrence(s)" in stemmed
-    assert "(matching terms: privasy: privasy, privacy)" in fuzzy and fuzzy.splitlines()[0].endswith("part 1: 1-1")
+    assert "(matching terms: privasy: privasy, privacy)" in fuzzy and fuzzy.splitlines()[0].endswith(
+        "part 1: 1-1, 1 not returned before in this question"
+    )
     assert tools.call("search_text", query="answer").splitlines()[0].endswith("0 passage(s) contain it")  # exact
 
 
@@ -583,12 +591,14 @@ def test_search_text_scopes_and_parts(tools: Tools) -> None:
     past = tools.call("search_text", query="bert", limit=1, part=9)
 
     assert in_privacy.splitlines()[0] == (
-        'search_text "the" (words, relevance order) in [D2] privacy.md: 1 passage(s) contain it; part 1: 1-1'
+        'search_text "the" (words, relevance order) in [D2] privacy.md: 1 passage(s) contain it; part 1: 1-1, '
+        "1 not returned before in this question"
     )
     assert all(f"[{results}] Results" in line for line in passages(in_results)) and passages(in_results)
     total = int(first.splitlines()[0].split(": ")[1].split()[0])
     assert total == 3 and first.splitlines()[-1] == "(more: search_text with the same arguments and part 2)"
-    assert second.splitlines()[0].endswith("part 2: 2-2") and passages(first) != passages(second)
+    assert second.splitlines()[0].endswith("part 2: 2-2, 0 not returned before in this question")  # seen in Results
+    assert passages(first) != passages(second)
     assert past.splitlines()[0].endswith("3 passage(s) contain it; part 9 is past them")
 
 
