@@ -4,8 +4,9 @@ A read starts at any block. For a section it covers the section and all its desc
 subsections included) in reading order, as ``DocumentService.get_content`` does; for any other
 block, that block alone. A read *on* (``read_on``) instead continues from the block in reading
 order to the end of its document, across section boundaries, so a document can be read through.
-Each request returns at most a size limit of content and a block limit of blocks, and a cursor to
-continue from where it stopped: content is never repeated nor skipped.
+A read of a source page (``read_page``) covers exactly the blocks with content on that page, in
+reading order, each whole. Each request returns at most a size limit of content and a block limit
+of blocks, and a cursor to continue from where it stopped: content is never repeated nor skipped.
 
 Reads are content-agnostic: each item carries the ``Block`` itself, so its ID, type, place in the
 tree and source location are kept, whatever it holds. What an item's ``data`` is depends on the
@@ -42,12 +43,13 @@ from typing import Any
 from yada.content import Content
 from yada.database import create_db_engine
 from yada.exceptions import YadaException
-from yada.ids import BlockId
+from yada.ids import BlockId, DocumentId
 from yada.models import Block, Document, FileType
 from yada.projection import PROJECTED, TextProjector, create_text_projector
 from yada.repositories.block_repository import BlockNotFoundError, BlockRepository
+from yada.repositories.document_repository import DocumentNotFoundError
 from yada.services.document_service import DocumentService, create_document_service
-from yada.services.navigation_service import NavigationService
+from yada.services.navigation_service import NavigationService, PagesNotAvailableError
 from yada.settings import Settings
 
 CURSOR_VERSION = 2
@@ -163,6 +165,20 @@ class _Read:
     metadata: dict[str, Any]
 
 
+@dataclass(frozen=True, slots=True)
+class _Cursor:
+    """A cursor's contents."""
+
+    document_id: DocumentId
+    root_id: BlockId
+    block_id: BlockId
+    offset: int
+    mode: ReadMode
+    through: bool
+    page: int | None
+    """For a read of a source page, its 0-based number."""
+
+
 class ReadingService:
     """Reads blocks' and sections' content in bounded pages, through navigation and content retrieval."""
 
@@ -215,6 +231,28 @@ class ReadingService:
         lineage = tuple(a.id for a in self._navigation.ancestors(start.id))
         return self._page(_Position(start, start, lineage, 0, ReadMode(mode), through=True), limits)
 
+    def read_page(
+        self,
+        document_id: DocumentId,
+        page: int,
+        size: int | None = None,
+        blocks: int | None = None,
+        mode: ReadMode = ReadMode.TEXT,
+    ) -> ContentPage:
+        """The first page of a read of 0-based source ``page`` of document ``document_id``: exactly the blocks
+        with content on it (``NavigationService.blocks_on_page``), in reading order, each whole (a block that
+        runs over several source pages too), split across pages of the read as any read's. Items' depths are
+        their depths in the document.
+
+        Raises ``PagesNotAvailableError``, ``InvalidReadError`` (also when nothing is on the page) or the
+        errors of content retrieval and projection.
+        """
+        limits = self._with(size, blocks)
+        on_page = self._navigation.blocks_on_page(document_id, page)
+        if not on_page:
+            raise InvalidReadError(f"document {document_id!r} has nothing on page {page}")
+        return self._page_of(on_page, page, 0, 0, ReadMode(mode), limits)
+
     def texts(self, blocks: list[Block], mode: ReadMode = ReadMode.TEXT) -> list[str | bytes | None]:
         """Each of ``blocks``' own content in ``mode`` (all of one document), whole, reading the source
         once: for short views such as previews. A section's is its heading."""
@@ -230,7 +268,10 @@ class ReadingService:
         Raises ``InvalidCursorError``, ``InvalidReadError`` or the errors of content retrieval.
         """
         limits = self._with(size, blocks)
-        return self._page(self._decode(cursor), limits)
+        raw = _parse(cursor)
+        if raw.page is not None:
+            return self._resume_page(raw, limits)
+        return self._page(self._position(raw), limits)
 
     def _with(self, size: int | None, blocks: int | None) -> ReadLimits:
         return ReadLimits(
@@ -253,23 +294,50 @@ class ReadingService:
             batch = self._step(block, end, min(BATCH, limits.blocks - len(contents)), depths)
             following = self._following(batch[-1], end, depths)
             for candidate, content in zip(batch, self._contents(document, batch, mode), strict=True):
-                whole = _size(content.data)
-                if offset > whole or (offset and offset == whole):
-                    raise InvalidCursorError(f"the cursor's offset {offset} is past block {candidate.id!r}'s content")
-                remaining, room = whole - offset, limits.size - used
-                if remaining > room and contents and (remaining <= limits.size or room == 0):
-                    return self._result(document, root, mode, contents, used, through, (candidate, offset))
-                taken = min(remaining, room)
-                contents.append(_content(candidate, depths[candidate.id], content, offset, taken))
-                used += taken
-                if taken < remaining:  # a block larger than the limit: the rest of it is next
-                    return self._result(document, root, mode, contents, used, through, (candidate, offset + taken))
+                used, split = _fit(contents, used, limits, candidate, depths[candidate.id], content, offset)
+                if split is not None:
+                    return self._result(document, root, mode, contents, used, through, (candidate, split))
                 offset = 0
             if len(contents) == limits.blocks:
                 rest = None if following is None else (following, 0)
                 return self._result(document, root, mode, contents, used, through, rest)
             block = following
         return self._result(document, root, mode, contents, used, through, None)
+
+    def _page_of(
+        self, on_page: list[Block], page: int, index: int, offset: int, mode: ReadMode, limits: ReadLimits
+    ) -> ContentPage:
+        """A page of the read of source ``page``, whose blocks are ``on_page``: from block ``index``, at
+        ``offset`` in its content."""
+        root = on_page[0]
+        document = self._documents.get_document(root.document_id)
+        contents: list[BlockContent] = []
+        used = 0
+        while index < len(on_page):
+            batch = on_page[index : index + min(BATCH, limits.blocks - len(contents))]
+            for candidate, content in zip(batch, self._contents(document, batch, mode), strict=True):
+                depth = len(self._navigation.ancestors(candidate.id))
+                used, split = _fit(contents, used, limits, candidate, depth, content, offset)
+                if split is not None:
+                    cursor = _encode(root, candidate, split, mode, page=page)
+                    return ContentPage(document, root, mode, tuple(contents), used, cursor)
+                offset = 0
+            index += len(batch)
+            if len(contents) == limits.blocks and index < len(on_page):
+                cursor = _encode(root, on_page[index], 0, mode, page=page)
+                return ContentPage(document, root, mode, tuple(contents), used, cursor)
+        return ContentPage(document, root, mode, tuple(contents), used, None)
+
+    def _resume_page(self, raw: _Cursor, limits: ReadLimits) -> ContentPage:
+        assert raw.page is not None
+        try:
+            on_page = self._navigation.blocks_on_page(raw.document_id, raw.page)
+        except (PagesNotAvailableError, DocumentNotFoundError) as error:
+            raise InvalidCursorError(f"the cursor no longer fits its document: {error}") from error
+        ids = [block.id for block in on_page]
+        if not ids or ids[0] != raw.root_id or raw.block_id not in ids:
+            raise InvalidCursorError("the cursor no longer fits its document")
+        return self._page_of(on_page, raw.page, ids.index(raw.block_id), raw.offset, raw.mode, limits)
 
     def _step(self, block: Block, end: Block | None, count: int, depths: dict[BlockId | None, int]) -> list[Block]:
         """``block`` and up to ``count - 1`` blocks after it in reading order, stopping before ``end``."""
@@ -315,31 +383,56 @@ class ReadingService:
         cursor = None if rest is None else _encode(root, *rest, mode, through)
         return ContentPage(document, root, mode, tuple(contents), used, cursor, through)
 
-    def _decode(self, cursor: str) -> _Position:
+    def _position(self, raw: _Cursor) -> _Position:
+        """Where the page of a section read or a read on that ``raw`` continues starts."""
         try:
-            raw = json.loads(base64.urlsafe_b64decode(cursor.encode("ascii") + b"=" * (-len(cursor) % 4)))
-            version, document_id, root_id, block_id, offset = (raw[k] for k in ("v", "d", "r", "b", "o"))
-            mode = ReadMode(raw["m"])
-            through = bool(raw.get("t", False))
-        except (ValueError, KeyError, TypeError, binascii.Error, UnicodeError) as error:
-            raise InvalidCursorError("the cursor is malformed") from error
-        if version != CURSOR_VERSION or not isinstance(offset, int) or offset < 0:
-            raise InvalidCursorError("the cursor is malformed")
-        try:
-            root, block = self._navigation.get_blocks([BlockId(root_id), BlockId(block_id)])
+            root, block = self._navigation.get_blocks([raw.root_id, raw.block_id])
         except BlockNotFoundError as error:
             raise InvalidCursorError(f"the cursor no longer fits its document: {error}") from error
-        if root.document_id != document_id or block.document_id != document_id:
+        if root.document_id != raw.document_id or block.document_id != raw.document_id:
             raise InvalidCursorError("the cursor no longer fits its document")
-        if through:
+        if raw.through:
             lineage = tuple(a.id for a in self._navigation.ancestors(block.id))
-            return _Position(root, block, lineage, offset, mode, through=True)
+            return _Position(root, block, lineage, raw.offset, raw.mode, through=True)
         if block.id == root.id:
-            return _Position(root, block, (), offset, mode)
+            return _Position(root, block, (), raw.offset, raw.mode)
         ancestors = [a.id for a in self._navigation.ancestors(block.id)]
         if root.id not in ancestors:
             raise InvalidCursorError(f"block {block.id!r} is not in the read of block {root.id!r}")
-        return _Position(root, block, tuple(ancestors[ancestors.index(root.id) :]), offset, mode)
+        return _Position(root, block, tuple(ancestors[ancestors.index(root.id) :]), raw.offset, raw.mode)
+
+
+def _parse(cursor: str) -> _Cursor:
+    try:
+        raw = json.loads(base64.urlsafe_b64decode(cursor.encode("ascii") + b"=" * (-len(cursor) % 4)))
+        version, document_id, root_id, block_id, offset = (raw[k] for k in ("v", "d", "r", "b", "o"))
+        mode = ReadMode(raw["m"])
+        through = bool(raw.get("t", False))
+        page = raw.get("p")
+    except (ValueError, KeyError, TypeError, binascii.Error, UnicodeError) as error:
+        raise InvalidCursorError("the cursor is malformed") from error
+    if version != CURSOR_VERSION or not isinstance(offset, int) or offset < 0:
+        raise InvalidCursorError("the cursor is malformed")
+    if page is not None and (not isinstance(page, int) or page < 0):
+        raise InvalidCursorError("the cursor is malformed")
+    return _Cursor(DocumentId(document_id), BlockId(root_id), BlockId(block_id), offset, mode, through, page)
+
+
+def _fit(
+    contents: list[BlockContent], used: int, limits: ReadLimits, block: Block, depth: int, content: _Read, offset: int
+) -> tuple[int, int | None]:
+    """Add as much of ``block``'s content, from ``offset``, as the page has room for. Returns how much the page
+    holds then, and where in the block the next page starts (``None`` when the rest of the block was added). A
+    block that fits on a page of its own starts the next page rather than being split; a larger one fills it."""
+    whole = _size(content.data)
+    if offset > whole or (offset and offset == whole):
+        raise InvalidCursorError(f"the cursor's offset {offset} is past block {block.id!r}'s content")
+    remaining, room = whole - offset, limits.size - used
+    if remaining > room and contents and (remaining <= limits.size or room == 0):
+        return used, offset
+    taken = min(remaining, room)
+    contents.append(_content(block, depth, content, offset, taken))
+    return used + taken, (offset + taken if taken < remaining else None)
 
 
 def _readable(block: Block, content: Content) -> bool:
@@ -364,9 +457,12 @@ def _size(data: str | bytes | None) -> int:
     return 0 if data is None else len(data)
 
 
-def _encode(root: Block, block: Block, offset: int, mode: ReadMode, through: bool = False) -> str:
+def _encode(
+    root: Block, block: Block, offset: int, mode: ReadMode, through: bool = False, page: int | None = None
+) -> str:
     """An opaque cursor: the read's root and mode, and the block and offset its next page starts at
-    (an offset in the block's content in that mode); ``t`` marks a read on to the document's end."""
+    (an offset in the block's content in that mode); ``t`` marks a read on to the document's end, ``p``
+    a read of that source page (``root`` is its first block)."""
     raw: dict[str, Any] = {
         "v": CURSOR_VERSION,
         "d": root.document_id,
@@ -377,6 +473,8 @@ def _encode(root: Block, block: Block, offset: int, mode: ReadMode, through: boo
     }
     if through:
         raw["t"] = True
+    if page is not None:
+        raw["p"] = page
     return base64.urlsafe_b64encode(json.dumps(raw, separators=(",", ":")).encode()).decode().rstrip("=")
 
 

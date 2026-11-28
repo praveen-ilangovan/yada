@@ -799,15 +799,13 @@ def test_every_read_takes_chars_alike_from_1_with_more_than_the_maximum_taken_as
     engine: Engine, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     tools = Tools(engine, tmp_path, ToolLimits(read_chars=60, read_chars_max=100), paged=True)
-    texts = {BlockType.BODY: "Body text.", BlockType.TABLE: "| a | b |", BlockType.IMAGE: None}
-    monkeypatch.setattr(tools.reading, "texts", lambda blocks, mode: [texts[b.type] for b in blocks])
-    monkeypatch.setattr(tools.navigation, "outline", lambda document_id: ())
+    paper_texts(tools, monkeypatch, {BlockType.BODY: "Body text.", BlockType.TABLE: "| a | b |"})
     tools.call("list_sections", scope="D1")
 
     reads: dict[str, dict[str, Any]] = {
         "read_document": {"start": "D1"},
         "read_section": {"section": "H1"},
-        "read_page": {"document": "D3", "page": 3},
+        "read_page": {"document": "D3", "page": 3, "mode": "source"},  # the fake PDF has no text to project
     }
     for name, arguments in reads.items():
         assert tools.call(name, **arguments, chars=5000) == tools.call(name, **arguments, chars=100), name
@@ -1136,27 +1134,67 @@ def test_reads_can_show_the_original_source(tools: Tools) -> None:
     assert tools.call("read_section", section="H1", mode="raw").startswith("error: 'mode' must be one of text, source")
 
 
-def test_a_page_is_read_by_its_number_block_by_block(
-    engine: Engine, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    tools = Tools(engine, tmp_path, paged=True)
-    texts = {BlockType.BODY: "Body text.", BlockType.TABLE: "| a | b |", BlockType.IMAGE: None}
-    monkeypatch.setattr(tools.reading, "texts", lambda blocks, mode: [texts[b.type] for b in blocks])
+def paper_texts(tools: Tools, monkeypatch: pytest.MonkeyPatch, texts: dict[BlockType, str]) -> None:
+    """Give paper.pdf's blocks (the paged fake has no content) the text of their type; its heading none."""
+
+    def contents(blocks: list[Block]) -> list[Content]:
+        found = [texts.get(b.type) for b in blocks]
+        return [Content(b.id, None if t is None else "text/plain", t) for b, t in zip(blocks, found, strict=True)]
+
+    monkeypatch.setattr(tools.reading._documents, "get_contents", contents)
     monkeypatch.setattr(tools.navigation, "outline", lambda document_id: ())  # its heading has no text
 
-    second = tools.call("read_page", document="D3", page=2)
-    third = tools.call("read_page", document="D3", page=3)
 
-    assert second.splitlines()[0] == "read_page [D3] paper.pdf page 2: 2 block(s), part 1 of 1"
-    assert second.splitlines()[1].startswith("[H") and second.splitlines()[2].startswith("[S")
-    assert "body · p.2-3" in second.splitlines()[2]  # a block over a page break is shown whole
-    assert [line.split("] ")[1] for line in passages(third)] == ["body · p.2-3", "table · p.3"]
-    assert "Body text." in second and "| a | b |" in third
-    assert passages(second)[0].split()[0] == passages(third)[0].split()[0]  # the same block, the same key
-    examined = tools.notes.examined(tools.paper)
-    assert sorted(set(examined.values())) == [Exposure.READ] and len(examined) == 2
-    assert tools.call("read_page", document="D3", page=5) == "error: D3 has pages 1 to 4, not 5"
-    assert tools.call("read_page", document="D1", page=1).startswith("error: D1 has no source pages")
+def test_a_page_is_read_by_its_number_exactly_its_blocks_with_paths_and_indentation(
+    engine: Engine, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    tools = Tools(engine, tmp_path, paged=True)  # paper.pdf: body p.1, then a section (heading p.2) with body p.2-3,
+    # a table p.3 and an image p.4
+    paper_texts(tools, monkeypatch, {BlockType.BODY: "Body text.", BlockType.TABLE: "| a | b |"})
+
+    second = tools.call("read_page", document="D3", page=2, mode="source").splitlines()  # no text to project
+    third = tools.call("read_page", document="D3", page=3, mode="source")
+
+    assert second[0] == "read_page [D3] paper.pdf page 2, part 1, original source; no more"
+    assert second[1].startswith("[H")  # the section's heading is on the page, so no path line
+    assert second[2].startswith("  [S") and "body · p.2-3" in second[2]  # inside it; over a page break, whole
+    assert third.splitlines()[1].startswith("(in [H")  # page 3 begins inside the section
+    shown = [line.split("] ")[1] for line in passages(third)]
+    assert shown == ["body · p.2-3 (text/plain source)", "table · p.3 (text/plain source)"]  # not the image
+    assert "Body text." in "\n".join(second) and "| a | b |" in third
+    assert second[2].split()[0] == passages(third)[0].split()[0]  # the same block, the same key
+    assert sorted(set(tools.notes.examined(tools.paper).values())) == [Exposure.READ]
+
+
+def test_an_empty_page_is_reported_as_such(engine: Engine, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    tools = Tools(engine, tmp_path, paged=True)
+    monkeypatch.setattr(tools.navigation, "blocks_on_page", lambda document_id, page: [])
+
+    assert tools.call("read_page", document="D3", page=2) == (
+        "read_page [D3] paper.pdf page 2, part 1; no more\n(nothing on this page)"
+    )
+    assert tools.call("read_page", document="D3", page=2, part=2) == (
+        "error: read part 1 first (or the read has no part 2)"
+    )
+
+
+@pytest.mark.parametrize(
+    ("arguments", "error"),
+    [
+        ({"document": "D3", "page": 5}, "error: D3 has pages 1 to 4, not 5"),
+        ({"document": "D1", "page": 1}, "error: D1 has no source pages"),
+        ({"document": "D3", "page": 0}, "error: 'page' must be a whole number from 1"),
+        ({"document": "D3", "page": 3, "part": 2}, "error: read part 1 first (or the read has no part 2)"),
+        ({"document": "H1", "page": 1}, "error: 'H1' is not a D# key shown in this session"),
+    ],
+)
+def test_read_page_mistakes_say_what_was_wrong(
+    engine: Engine, tmp_path: Path, arguments: dict[str, Any], error: str
+) -> None:
+    tools = Tools(engine, tmp_path, paged=True)
+    tools.call("list_sections", scope="D1")
+
+    assert tools.call("read_page", **arguments) == error
 
 
 def test_read_document_info_describes_one_document_and_which_search_methods_can_search_it(
@@ -1224,23 +1262,33 @@ def test_read_document_info_needs_one_document(tools: Tools, arguments: dict[str
     assert tools.call("read_document_info", **arguments).startswith(error)
 
 
-def test_a_block_larger_than_a_part_of_a_page_is_shown_in_part_and_only_glimpsed(
+def test_a_block_larger_than_a_part_of_a_page_continues_in_the_next_parts(
     engine: Engine, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     tools = Tools(engine, tmp_path, paged=True)
-    texts = {BlockType.BODY: "word " * 600, BlockType.TABLE: "| a | b |", BlockType.IMAGE: None}
-    monkeypatch.setattr(tools.reading, "texts", lambda blocks, mode: [texts[b.type] for b in blocks])
-    monkeypatch.setattr(tools.navigation, "outline", lambda document_id: ())  # its heading has no text
+    body = "".join(f"w{i:03} " for i in range(600))  # 3000 characters
+    paper_texts(tools, monkeypatch, {BlockType.BODY: body, BlockType.TABLE: "| a | b |"})
 
-    first = tools.call("read_page", document="D3", page=3, chars=1000)
-    second = tools.call("read_page", document="D3", page=3, chars=1000, part=2)
+    page = {"document": "D3", "page": 3, "chars": 1000, "mode": "source"}  # the fake PDF has no text to project
+    first = tools.call("read_page", **page)
+    examined_first = dict(tools.notes.examined(tools.paper))
+    parts = [first]
+    while parts[-1].splitlines()[0].endswith("more follow"):
+        parts.append(tools.call("read_page", **page, part=len(parts) + 1))
 
-    body = passages(first)[0]
-    assert "(first 1000 of 3000 characters; read the rest with read_document start" in body
-    assert first.splitlines()[-1] == '(more: read_page document "D3" page 3 part 2 chars 1000)'
-    assert "| a | b |" in second and second.splitlines()[-1] == "(end of page 3)"
-    examined = tools.notes.examined(tools.paper)
-    assert sorted(e.value for e in examined.values()) == ["glimpsed", "read"]  # the body in part, the table whole
+    assert first.splitlines()[0] == "read_page [D3] paper.pdf page 3, part 1, original source; more follow"
+    assert "(part: characters 0-1000 of 3000, continues)" in passages(first)[0]
+    assert first.splitlines()[-1] == "(more: read_page with the same arguments and part 2)"
+    assert sorted(e.value for e in examined_first.values()) == ["glimpsed"]  # the body, in part so far
+    shown = "".join(
+        "".join(line for line in part.splitlines()[1:] if not line.startswith(("(", "[", " "))) for part in parts
+    )
+    assert body in shown  # the whole block, across parts, nothing repeated
+    assert shown.count("w000") == 1 and "| a | b |" in parts[-1]
+    assert parts[-1].splitlines()[0].endswith(f"part {len(parts)}, original source; no more")
+    assert sorted(e.value for e in tools.notes.examined(tools.paper).values()) == ["read", "read"]
+    late = tools.call("read_page", **page, part=len(parts) + 1)
+    assert late == f"error: read part {len(parts)} first (or the read has no part {len(parts) + 1})"
 
 
 def test_the_notebook_says_notes_outlast_results_left_out_of_the_conversation(tools: Tools) -> None:

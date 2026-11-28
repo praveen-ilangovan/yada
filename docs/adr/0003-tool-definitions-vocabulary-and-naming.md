@@ -114,8 +114,8 @@ The investigator and the curator share the three event tools. This amends ADR 00
 - **One tool at a time.** The name, description, usage, parameters and response of each tool are reviewed and agreed
   before it is changed.
 - **By entity.** Tools are reviewed grouped by the entity they act on: the collection (`list_documents`,
-  `search_collection`), the document (`read_document_info`, `read_document`, `list_sections`, `navigate_document`),
-  then the section (`search_sections`, `read_section`). `navigate_document` moves through a whole document's
+  `search_collection`), the document (`read_document_info`, `read_document`, `list_sections`, `navigate_document`,
+  `read_page`), then the section (`search_sections`, `read_section`). `navigate_document` moves through a whole document's
   structure, from a document, a section or an FEU or block, so it belongs to the document.
 - **No bulk refactor.**
 - **Where decisions are recorded.** Each tool's review is recorded in `docs/tool-review/`. Its decisions are recorded

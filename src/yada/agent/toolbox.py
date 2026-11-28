@@ -33,8 +33,9 @@ and read.
   source pages, a section or an FEU or block (optionally from a few blocks before it), on across section boundaries
   to the end of the document, a bounded part at a time (cursor-based, in order): as far as the model chooses, a whole
   document if need be. ``chars`` and ``before`` above their configured maximums are taken as the maximums.
-- ``read_page(document, page, part, chars, mode)``: the blocks whose content is on one source page (1-based),
-  each whole, in reading order (``NavigationService.blocks_on_page``).
+- ``read_page(document, page, part, chars, mode)``: exactly the blocks whose content is on one source page
+  (1-based), in reading order, each whole (``ReadingService.read_page``), a bounded part at a time (cursor-based,
+  in order).
 - ``list_passages(document, section, limit, part)``: a document's stored FEUs (or one section's) in document
   order, every one, a part at a time, shown as the searches show them, under the same keys.
 - ``list_blocks(ref, types, part)``: every block of a document or section in reading order, at every depth,
@@ -643,15 +644,24 @@ class CollectionToolbox:
             ),
             ToolSpec(
                 READ_PAGE,
-                "Read one page of a document [D#] as printed in its source (page 1 first): every block whose content "
-                "is on that page, in document order, each as a passage [S#] you can cite. A block that runs over "
-                "several pages is shown whole. Only for documents with pages (e.g. PDF).",
+                "Reads one source page of a document: every block with content on it, in reading order, a part at a "
+                "time. A block that runs over several pages is shown whole. Only for documents with source pages, "
+                "such as PDFs.\n\n"
+                "Use it: to read what is on a page, such as a page a search result or a citation points to, without "
+                "reading on past it.\n\n"
+                "Returns: the document, the page, the part and whether more follow; the section path where the part "
+                "begins inside a section; then each block in reading order: a section as its heading [H#], any other "
+                "block as [S#] with its type, pages and content.",
                 {
                     "type": "object",
                     "properties": {
-                        "document": {"type": "string", "description": "A document key (D#)."},
-                        "page": {"type": "integer", "minimum": 1, "description": "The source page number (1 first)."},
-                        "part": part,
+                        "document": {"type": "string", "description": "The document (a D# key)."},
+                        "page": {"type": "integer", "minimum": 1, "description": "The source page (1 first)."},
+                        "part": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "description": "Which part of the read (1 first); parts are read in order.",
+                        },
                         "chars": chars,
                         "mode": mode,
                     },
@@ -1204,12 +1214,7 @@ class CollectionToolbox:
             f"{READ_DOCUMENT} [{document.key}] {document.label} from {origin}{context}, part {part}{_mode_note(mode)}; "
             f"{'more follow' if more else 'no more'}"
         ]
-        first = content.contents[0].block if content.contents else None
-        if first is not None:
-            ancestors = [a for a in self._navigation.ancestors(first.id) if a.type is BlockType.SECTION]
-            if ancestors:
-                path = [self._section_ref(a, refs) for a in ancestors]
-                lines.append("(in " + " > ".join(f"[{p.key}] {p.label}" for p in path) + ")")
+        lines += self._in_path(content, refs)
         lines += self._items(content, refs)
         _examine(content, notes)
         if content.cursor is not None:
@@ -1224,59 +1229,37 @@ class CollectionToolbox:
         part = _integer(arguments, "part", 1, 1, None)
         size = self._read_size(arguments)
         mode = _mode(arguments)
-        try:
-            blocks = self._navigation.blocks_on_page(document.document_id, number - 1)
-        except PagesNotAvailableError as error:
-            pages = self._page_count(document.document_id)
-            if pages is None:
-                no_pages = f"{document.key} has no source pages: read it by section or with {READ_DOCUMENT}"
-                raise ToolError(no_pages) from error
-            raise ToolError(f"{document.key} has pages 1 to {pages}, not {number}") from error
-        header = f"{READ_PAGE} [{document.key}] {document.label} page {number}{_mode_note(mode)}"
-        if not blocks:
-            return f"{header}: nothing on it"
-        texts = self._reading.texts([b for b in blocks if b.type is not BlockType.SECTION], mode)
-        content = iter(texts)
-        items: list[tuple[Block, str, bool]] = []  # each block as shown, and whether it is shown whole
-        for block in blocks:
-            if block.type is BlockType.SECTION:
-                section = self._section_ref(block, refs)
-                items.append((block, f"[{section.key}] {section.label}", True))
-                continue
-            data = next(content)
-            text = data.decode("utf-8", "replace") if isinstance(data, bytes) else data
-            passage = self._block_ref(block, refs)
-            line = f"[{passage.key}] {block.type.value}{_pages(passage.pages)}"
-            if text is None:
-                items.append((block, f"{line}\n(no text available)", True))
-            elif len(text) > size:
-                rest = f'read the rest with {READ_DOCUMENT} start "{passage.key}"'
-                items.append((block, f"{line} (first {size} of {len(text)} characters; {rest})\n{text[:size]}", False))
-            else:
-                items.append((block, f"{line}\n{text}", True))
-        parts: list[list[tuple[Block, str, bool]]] = [[]]
-        used = 0
-        for item in items:
-            if parts[-1] and used + len(item[1]) > size:
-                parts.append([])
-                used = 0
-            parts[-1].append(item)
-            used += len(item[1])
-        if part > len(parts):
-            return f"{header}: {len(blocks)} block(s) in {len(parts)} part(s); there is no part {part}"
-        shown = parts[part - 1]
-        whole = [b.id for b, _, complete in shown if complete and b.type is not BlockType.SECTION]
-        partly = [b.id for b, _, complete in shown if not complete]
-        notes.record_examined(document.document_id, whole, Exposure.READ)
-        notes.record_examined(document.document_id, partly, Exposure.GLIMPSED)
-        lines = [f"{header}: {len(blocks)} block(s), part {part} of {len(parts)}"]
-        lines += [text for _, text, _ in shown]
-        if part < len(parts):
-            more = f"{self._size_hint(size)}{_mode_hint(mode)}"
-            lines.append(f'(more: {READ_PAGE} document "{document.key}" page {number} part {part + 1}{more})')
+        header = f"{READ_PAGE} [{document.key}] {document.label} page {number}, part {part}{_mode_note(mode)}"
+        cursor_key = f"{READ_PAGE}:{document.key}:{number}:{mode.value}"
+        if part == 1:
+            if not self._blocks_on_page(document, number):
+                return f"{header}; no more\n(nothing on this page)"
+            content = self._reading.read_page(document.document_id, number - 1, size=size, mode=mode)
         else:
-            lines.append(f"(end of page {number})")
+            cursor = refs.cursor(cursor_key, part)
+            if cursor is None:
+                raise ToolError(f"read part {part - 1} first (or the read has no part {part})")
+            content = self._reading.resume(cursor, size=size)
+        more = content.cursor is not None
+        lines = [f"{header}; {'more follow' if more else 'no more'}"]
+        lines += self._in_path(content, refs)
+        lines += self._items(content, refs)
+        _examine(content, notes)
+        if content.cursor is not None:
+            refs.set_cursor(cursor_key, part + 1, content.cursor)
+            lines.append(f"(more: {READ_PAGE} with the same arguments and part {part + 1})")
         return "\n".join(lines)
+
+    def _in_path(self, content: ContentPage, refs: References) -> list[str]:
+        """The "(in ...)" line of a part of ``read_document`` or ``read_page``: the sections its first block is in."""
+        first = content.contents[0].block if content.contents else None
+        if first is None:
+            return []
+        ancestors = [a for a in self._navigation.ancestors(first.id) if a.type is BlockType.SECTION]
+        if not ancestors:
+            return []
+        path = [self._section_ref(a, refs) for a in ancestors]
+        return ["(in " + " > ".join(f"[{p.key}] {p.label}" for p in path) + ")"]
 
     def _page_count(self, document_id: DocumentId) -> int | None:
         """How many source pages the document has (by its blocks' locations), or ``None`` if it records none."""
@@ -1325,9 +1308,6 @@ class CollectionToolbox:
     def _read_size(self, arguments: dict[str, Any]) -> int:
         """How much one part of this read holds: the model's choice, within the limits, or the default."""
         return min(_integer(arguments, "chars", self._limits.read_chars, 1, None), self._limits.read_chars_max)
-
-    def _size_hint(self, size: int) -> str:
-        return f" chars {size}" if size != self._limits.read_chars else ""
 
     def _read_start(self, ref: Described, page: int | None, before: int) -> Block:
         """Where ``read_document`` starts: a document's first block, or its first block with content on source ``page``
@@ -1753,10 +1733,6 @@ def _mode(arguments: dict[str, Any]) -> ReadMode:
 
 def _mode_note(mode: ReadMode) -> str:
     return "" if mode is ReadMode.TEXT else ", original source"
-
-
-def _mode_hint(mode: ReadMode) -> str:
-    return "" if mode is ReadMode.TEXT else f' mode "{mode.value}"'
 
 
 def _percent(part: int, whole: int) -> str:
