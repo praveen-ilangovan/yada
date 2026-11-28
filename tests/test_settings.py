@@ -170,8 +170,9 @@ def test_agent_budgets_are_configurable_and_checked() -> None:
         Settings(agent_search_results=30)
     with pytest.raises(ValidationError, match=r"agent_read_chars .* must not exceed agent_read_chars_max"):
         Settings(agent_read_chars=30_000)
+    assert tool_limits(Settings(agent_search_results_max=500)).search_results_max == 500  # no ceiling
     with pytest.raises(ValidationError):
-        Settings(agent_search_results_max=101)
+        Settings(agent_search_results=0)
 
 
 def test_list_documents_limits_are_configurable_and_checked() -> None:

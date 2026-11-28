@@ -42,9 +42,9 @@ concise.
 
 **Pagination defaults and limits are configurable.** A tool's page size default and maximum, like any other size
 limit a tool applies, are Settings: `agent_<name>` for the default and `agent_<name>_max` for the maximum. They reach
-the toolbox through `ToolLimits`. The values agreed in a tool's review are the Settings defaults. Loading Settings
-fails when a default exceeds its maximum. `search_collection` (`agent_search_results`) and `list_documents`
-(`agent_documents_listed`) follow this.
+the toolbox through `ToolLimits`. The values agreed in a tool's review are the Settings defaults. Settings validates
+`1 <= default <= maximum` and nothing more: a configurable limit has no hardcoded ceiling. `search_collection`
+(`agent_search_results`) and `list_documents` (`agent_documents_listed`) follow this.
 
 These are interface conventions. They do not require a new implementation abstraction.
 

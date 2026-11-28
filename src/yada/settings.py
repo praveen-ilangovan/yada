@@ -257,7 +257,7 @@ class Settings(BaseSettings):
     agent_search_results: PositiveInt = 5
     """How many passages an agent search returns when the model does not say."""
 
-    agent_search_results_max: PositiveInt = Field(default=20, le=100)
+    agent_search_results_max: PositiveInt = 20
     """The most passages the model may ask one search for."""
 
     agent_documents_listed: PositiveInt = 20
