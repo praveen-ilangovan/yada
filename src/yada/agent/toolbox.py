@@ -61,7 +61,7 @@ The session's history (``investigation_history``) is the harness's: see ``recall
 
 Both searches, and ``list_feus``, record the units they return in the turn's retrieval coverage
 (``retrieved.TurnRetrieval``); ``retrieval_coverage`` shows it: for each of the collection's documents, how
-many of its stored passages they have returned during this turn, of how many. It counts what was returned,
+many of its stored FEUs they have returned during this turn, of how many. It counts what was returned,
 nothing about relevance or reading. The harness shows it to the model once, as the investigation state ending
 its context (see ``context``), never in a tool result; not before anything has been returned.
 
@@ -168,7 +168,7 @@ class Toolbox(Protocol):
 
 RETRIEVAL_COVERAGE = (
     "[Retrieval coverage for this question, kept by YADA (not part of any tool result): how many of each "
-    "document's passages your searches and listings have returned so far; not whether they were relevant or "
+    "document's FEUs your searches and listings have returned so far; not whether they were relevant or "
     "read]"
 )
 
@@ -756,7 +756,8 @@ class CollectionToolbox:
         ]
 
     def retrieval_coverage(self, refs: References, retrieved: TurnRetrieval) -> str:
-        """For each document of the collection, how many of its stored passages the searches returned this turn.
+        """For each document of the collection, how many of its stored FEUs the searches and listings returned this
+        turn.
         Assigns no keys: a document without one (added to the collection since the turn began) is named."""
         document_ids = self._collections.document_ids(self._collection_id)
         totals = self._units.counts(document_ids)
@@ -769,7 +770,7 @@ class CollectionToolbox:
             if total:
                 lines.append(f"{label}: {returned} of {total} ({_percent(returned, total)})")
             else:
-                lines.append(f"{label}: no stored passages (not searchable)")
+                lines.append(f"{label}: no stored FEUs (not searchable)")
         return "\n".join(lines)
 
     def collection(self) -> str:
@@ -1695,7 +1696,7 @@ class CollectionToolbox:
 
 
 def _new(retrieved: TurnRetrieval, returned: Sequence[tuple[DocumentId, UnitId]]) -> int:
-    """How many of the passages a search returns no search or listing has returned before in this question."""
+    """How many of the FEUs a search or listing returns no search or listing has returned before in this turn."""
     return len({(d, u) for d, u in returned if u not in retrieved.returned(d)})
 
 

@@ -1,4 +1,4 @@
-"""Retrieval coverage: which FEUs (passages) the retrieval tools have returned to the model during one turn.
+"""Retrieval coverage: which FEUs the retrieval tools have returned to the model during one turn.
 
 It is deterministic bookkeeping, nothing more: a unit counts once it has been returned by a search
 (``search_collection``, semantic or lexical), whether or not it was relevant, read further or understood. It belongs to

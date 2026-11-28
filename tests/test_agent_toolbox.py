@@ -971,14 +971,21 @@ def coverage(tools: Tools) -> list[str]:
     return shown[1:]
 
 
-def test_retrieval_coverage_counts_each_documents_passages_the_searches_returned(tools: Tools) -> None:
+def test_retrieval_coverage_names_a_document_without_stored_feus(engine: Engine, tmp_path: Path) -> None:
+    tools = Tools(engine, tmp_path, paged=True)  # paper.pdf has no FEUs
+
+    assert coverage(tools)[-1] == "[D3] paper.pdf: no stored FEUs (not searchable)"
+    assert "FEUs your searches and listings have returned" in RETRIEVAL_COVERAGE and "passage" not in RETRIEVAL_COVERAGE
+
+
+def test_retrieval_coverage_counts_each_documents_feus_the_searches_returned(tools: Tools) -> None:
     bert = tools.setup.units.counts([tools.bert])[tools.bert]
     before = coverage(tools)
 
     by_meaning = tools.semantic(query="privacy", limit=1)
     after_one = coverage(tools)
     tools.lexical(query="bert", limit=2)
-    tools.lexical(query="bert", limit=2)  # the same passages: nothing new returned
+    tools.lexical(query="bert", limit=2)  # the same FEUs: nothing new returned
     after_three = coverage(tools)
 
     assert before == [f"[D1] bert.md: 0 of {bert} (0.0%)", "[D2] privacy.md: 0 of 1 (0.0%)"]
