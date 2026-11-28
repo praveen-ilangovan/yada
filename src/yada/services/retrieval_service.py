@@ -32,8 +32,6 @@ from yada.services.unit_service import UnitService
 from yada.settings import Settings
 from yada.units import EmbeddingUnit
 
-MAX_LIMIT = 100
-
 
 class InvalidSearchError(YadaException):
     """The search request is invalid: a blank query, a limit out of range, or a scope outside the collection."""
@@ -119,8 +117,8 @@ class RetrievalService:
         """
         if not query.strip():
             raise InvalidSearchError("the query is blank")
-        if not 1 <= limit <= MAX_LIMIT:
-            raise InvalidSearchError(f"the result limit must be from 1 to {MAX_LIMIT}, not {limit}")
+        if limit < 1:
+            raise InvalidSearchError(f"the result limit must be at least 1, not {limit}")
         if offset < 0:
             raise InvalidSearchError(f"the offset must not be negative, not {offset}")
         collection = self._collections.get(collection_id)

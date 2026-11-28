@@ -300,7 +300,7 @@ def delete_collection(collection_id: CollectionIdArgument) -> None:
 def search(
     collection_id: Annotated[str, typer.Argument(help="ID of the collection to search.", show_default=False)],
     query: Annotated[str, typer.Argument(help="What to look for, in natural language.", show_default=False)],
-    limit: Annotated[int, typer.Option("--limit", "-n", help="How many results to show (1-100).")] = 5,
+    limit: Annotated[int, typer.Option("--limit", "-n", help="How many results to show (at least 1).")] = 5,
 ) -> None:
     """Find the passages (embedding units) of a collection's documents most similar to a query."""
     settings = _load_settings()
@@ -333,7 +333,7 @@ def find(
     document_id: Annotated[
         str | None, typer.Option("--document", "-d", help="Only this document of the collection.", show_default=False)
     ] = None,
-    limit: Annotated[int, typer.Option("--limit", "-n", help="How many units to show (1-100).")] = 10,
+    limit: Annotated[int, typer.Option("--limit", "-n", help="How many units to show (at least 1).")] = 10,
     offset: Annotated[int, typer.Option("--offset", help="How many matching units to skip.")] = 0,
     in_order: Annotated[bool, typer.Option("--in-order", help="In document order, not by relevance.")] = False,
     stemmed: Annotated[bool, typer.Option("--stem", help="Match grammatical variants (by Porter stem).")] = False,

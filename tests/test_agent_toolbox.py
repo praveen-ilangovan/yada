@@ -180,13 +180,52 @@ def test_documents_are_listed_in_parts_in_the_order_they_were_added(engine: Engi
 @pytest.mark.parametrize(
     ("arguments", "error"),
     [
-        ({"limit": 0}, "error: 'limit' must be a whole number from 1 to 100"),
-        ({"limit": 101}, "error: 'limit' must be a whole number from 1 to 100"),
+        ({"limit": 0}, "error: 'limit' must be a whole number from 1"),
+        ({"limit": "many"}, "error: 'limit' must be a whole number from 1"),
         ({"part": 0}, "error: 'part' must be a whole number from 1"),
     ],
 )
 def test_list_documents_mistakes_say_what_was_wrong(tools: Tools, arguments: dict[str, Any], error: str) -> None:
     assert tools.call("list_documents", **arguments) == error
+
+
+def test_a_limit_above_the_configured_maximum_is_taken_as_the_maximum(engine: Engine, tmp_path: Path) -> None:
+    tools = Tools(engine, tmp_path, ToolLimits(search_results_max=2, documents_listed_max=1), paged=True)
+
+    listed = [tools.call("list_documents", limit=50, part=part) for part in (1, 2, 3)]
+    semantic = tools.semantic(query="BERT results", limit=50)
+    lexical = tools.lexical(query="bert", match="any", limit=50)
+
+    assert [part.splitlines()[0] for part in listed] == [
+        "list_documents: 3 document(s) in all; part 1: 1 returned (1-1); more follow",
+        "list_documents: 3 document(s) in all; part 2: 1 returned (2-2); more follow",
+        "list_documents: 3 document(s) in all; part 3: 1 returned (3-3); no more",
+    ]
+    assert "part 1: 2 returned (1-2)" in semantic.splitlines()[0] and len(passages(semantic)) == 2
+    assert "part 1: 2 returned (1-2)" in lexical.splitlines()[0] and len(passages(lexical)) == 2
+
+
+MANY = "".join(f"# Part {n}\n\nThe battle and the sky, part {n}.\n\n" for n in range(1, 131))
+"""130 sections, each its own FEU, all with the same words: more FEUs than any former limit of 100."""
+
+
+def test_pagination_works_however_far_in_the_parts_go(engine: Engine, tmp_path: Path) -> None:
+    tools = Tools(engine, tmp_path)
+    many = tools.setup.document("many.md", MANY)
+    tools.setup.collections.add_documents(CollectionId(tools.collection), [many])
+    tools.call("list_documents")
+    units = len(tools.setup.units.get(many).units)
+    assert units >= 130
+
+    semantic = tools.semantic(query="battle sky", scope="D3", limit=20, part=7)  # FEUs 121 to 140 of the ranking
+    lexical = tools.lexical(query="battle sky", scope="D3", limit=20, part=7, order="document")
+    beyond = tools.lexical(query="battle sky", scope="D3", limit=20, part=50)
+
+    assert f"{units} FEU(s) in all; part 7: {units - 120} returned (121-{units})" in semantic.splitlines()[0]
+    assert f"{units} FEU(s) in all; part 7: {units - 120} returned (121-{units})" in lexical.splitlines()[0]
+    assert len(passages(semantic)) == len(passages(lexical)) == units - 120
+    assert "part 121." in lexical and "part 120." not in lexical  # in document order: from the 121st on
+    assert f"{units} FEU(s) in all; part 50: 0 returned" in beyond.splitlines()[0]
 
 
 def test_search_shows_passages_with_their_document_section_path_and_keys(tools: Tools) -> None:
@@ -382,7 +421,7 @@ def test_a_section_with_nothing_beyond_its_heading_says_where_to_look(engine: En
     [
         ("search_collection", {"query": " ", "method": "semantic"}, "'query' must be a non-empty string"),
         ("search_collection", {"query": "x"}, "'method' must be one of semantic, lexical"),
-        ("search_collection", {"query": "x", "method": "semantic", "limit": 21}, "'limit' must be a whole number"),
+        ("search_collection", {"query": "x", "method": "semantic", "limit": 0}, "'limit' must be a whole number"),
         (
             "search_collection",
             {"query": "x", "method": "semantic", "match": "any"},
@@ -676,7 +715,7 @@ def test_lexical_search_scopes_and_parts(tools: Tools) -> None:
         ({"query": "x", "match": "regex"}, "'match' must be one of all, any, phrase"),
         ({"query": "x", "stem": "yes"}, "'stem' must be true or false"),
         ({"query": "x", "order": "random"}, "'order' must be one of relevance, document"),
-        ({"query": "x", "limit": 21}, "'limit' must be a whole number from 1 to 20"),
+        ({"query": "x", "limit": 0}, "'limit' must be a whole number from 1"),
         ({"query": "x", "scope": "S1"}, "'S1' is not a D# or H# key shown in this session"),
         ({"query": "x", "regex": True}, "search_collection has no argument 'regex'"),
     ],
@@ -738,7 +777,7 @@ def test_only_what_searches_return_counts_toward_retrieval_coverage(tools: Tools
     tools.call("outline_document", document="D1")
     tools.call("read_section", ref="H1")
     tools.lexical(query="nothing-like-this")
-    failed = tools.lexical(query="bert", limit=99)
+    failed = tools.lexical(query="bert", limit=0)
 
     assert failed.startswith("error:")
     assert [line.split(": ")[1].split(" of ")[0] for line in coverage(tools)] == ["0", "0"]

@@ -13,7 +13,8 @@ prompt (layer 2), and `document_info` without a document described every documen
   documents' keys are given only by the tools that show them.
 - **Fields:** each document's key `D#`, name and file type. Anything more is `read_document_info`'s.
 - **Pagination:** `limit` defaults to 20, from 1 to 100; `part` defaults to 1. The default and the maximum are
-  Settings, `agent_documents_listed` and `agent_documents_listed_max`, as ADR 0003 requires.
+  Settings, `agent_documents_listed` and `agent_documents_listed_max`, as ADR 0003 requires. A `limit` above the
+  maximum is clamped to it.
 - **No filtering.**
 - **No count of documents returned before.**
 - **Ordering:** unchanged, the order in which documents were added to the collection.
@@ -31,7 +32,7 @@ prompt (layer 2), and `document_info` without a document described every documen
 
 | Name | Type | Required | Default | Constraints | Description |
 |---|---|---|---|---|---|
-| `limit` | integer | no | 20 | 1–100 | Documents per part. |
+| `limit` | integer | no | 20 | ≥ 1; above 100 is taken as 100 | Documents per part. |
 | `part` | integer | no | 1 | ≥ 1 | Which part of the list. |
 
 **Returns:**
@@ -63,7 +64,7 @@ list_documents: 3 document(s) in all; part 9: 0 returned; no more
 Errors keep the common form `error: <what was wrong>`. For example:
 
 ```
-error: 'limit' must be a whole number from 1 to 100
+error: 'limit' must be a whole number from 1
 error: 'part' must be a whole number from 1
 ```
 

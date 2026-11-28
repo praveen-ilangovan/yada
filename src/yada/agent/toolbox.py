@@ -674,7 +674,7 @@ class CollectionToolbox:
     # --- the collection ------------------------------------------------------------------------
 
     def _list_documents(self, arguments: dict[str, Any], refs: References, notes: InvestigationMemory) -> str:
-        limit = _integer(arguments, "limit", self._limits.documents_listed, 1, self._limits.documents_listed_max)
+        limit = _limit(arguments, self._limits.documents_listed, self._limits.documents_listed_max)
         part = _integer(arguments, "part", 1, 1, None)
         document_ids = self._collections.document_ids(self._collection_id)
         offset = (part - 1) * limit
@@ -706,7 +706,7 @@ class CollectionToolbox:
         if method == "semantic" and lexical_only:
             listed = ", ".join(repr(name) for name in lexical_only)
             raise ToolError(f"{listed} {'applies' if len(lexical_only) == 1 else 'apply'} to method lexical only")
-        limit = _integer(arguments, "limit", self._limits.search_results, 1, self._limits.search_results_max)
+        limit = _limit(arguments, self._limits.search_results, self._limits.search_results_max)
         part = _integer(arguments, "part", 1, 1, None)
         scope = (
             self._ref(_text(arguments, "scope"), refs, (RefKind.DOCUMENT, RefKind.SECTION))
@@ -1710,6 +1710,12 @@ def _integer(arguments: dict[str, Any], name: str, default: int, low: int, high:
         bounds = f"from {low}" + (f" to {high}" if high is not None else "")
         raise ToolError(f"{name!r} must be a whole number {bounds}")
     return value
+
+
+def _limit(arguments: dict[str, Any], default: int, maximum: int) -> int:
+    """The ``limit`` asked for (``default`` if none), at least 1; more than the configured ``maximum`` is taken as the
+    maximum, not refused."""
+    return min(_integer(arguments, "limit", default, 1, None), maximum)
 
 
 def _part[T](items: Sequence[T], part: int, size: int) -> tuple[Sequence[T], bool]:

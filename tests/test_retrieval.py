@@ -263,9 +263,9 @@ def test_invalid_searches_are_refused(setup: Setup) -> None:
 
     with pytest.raises(InvalidSearchError, match="blank"):
         setup.retrieval.search(collection.id, "   ")
-    for limit in (0, 101):
-        with pytest.raises(InvalidSearchError, match="from 1 to 100"):
-            setup.retrieval.search(collection.id, "bert", limit)
+    with pytest.raises(InvalidSearchError, match="at least 1"):
+        setup.retrieval.search(collection.id, "bert", 0)
+    assert setup.retrieval.search(collection.id, "bert", 500).results  # no ceiling: the caller's limits decide
     with pytest.raises(CollectionNotFoundError):
         setup.retrieval.search(new_id(), "bert")
 

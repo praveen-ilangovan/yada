@@ -10,7 +10,9 @@
 - `method` is required and has no default.
 - **Scope:** `document` and `section` are replaced by one optional `scope`, which takes a `D#` or an `H#` key. Without
   `scope`, the whole collection is searched.
-- **Pagination:** both methods are paged, with `limit` and `part`.
+- **Pagination:** both methods are paged, with `limit` and `part`, at any offset. The default and maximum `limit` are
+  Settings (`agent_search_results`, `agent_search_results_max`); a `limit` above the maximum is clamped to it (ADR
+  0003).
 - **Lexical options:** `mode` is renamed `match`. `match`, `stem`, `fuzzy` and `order` apply to `lexical` only.
 - **Behaviour:**
   - Ranking and ordering are unchanged.
@@ -49,7 +51,7 @@ the words they contain.
 | `query` | string | yes | — | not empty | What to find. |
 | `method` | string | yes | — | `semantic` or `lexical` | Search by meaning, or by the words as written. |
 | `scope` | string | no | the whole collection | a `D#` or `H#` key shown in this session | A document, or a section with its subsections, to search instead. |
-| `limit` | integer | no | 5 | 1–20 | FEUs per part. |
+| `limit` | integer | no | 5 | ≥ 1; above 20 is taken as 20 | FEUs per part. |
 | `part` | integer | no | 1 | ≥ 1 | Which part of the results. |
 | `match` | string | no | `all` | `lexical` only: `all`, `any` or `phrase` | FEUs with all the words, any of them, or the exact phrase. |
 | `stem` | boolean | no | false | `lexical` only | Also match grammatical variants: connect, connected, connection. |
