@@ -10,38 +10,41 @@ returned) are replaced by one measure: content coverage. `read_coverage` belongs
 **Unit:** a content block, of every type: body, table, image, chart, code, furniture, contents. Section headings are
 not counted.
 
-**Measure:** the characters of the block's content as a `text` read shows it. Every tool that shows content adds the
-character ranges it showed. A block keeps the union of its ranges.
-
 | State | Definition |
 |---|---|
-| **Covered** | The ranges span all of the block's content. |
-| **Partially covered** | Some of its content was shown, not all. |
-| **Uncovered** | None of its content was shown. |
-| **Unavailable** | It has no content that can be shown: YADA cannot retrieve it, it is empty, or it cannot be made readable. It is never covered. |
+| **Covered** | Its complete content has been presented. |
+| **Partially covered** | Some of its content has been presented. |
+| **Uncovered** | None of its content has been presented. |
+| **Unavailable** | Reported apart: YADA cannot retrieve content of its type from its document's format (its parser does not declare the type retrievable, such as an image in Markdown or PDF), so it can never be presented. |
 
-**What each tool adds:**
+**A conservative approximation.** No character ranges are kept. Each tool records each block it presents as complete
+or partial, and when it cannot tell that the complete content was presented, as partial. A block's extent only rises:
+once complete, it stays so.
 
-| Tool | Ranges |
-|---|---|
-| `read_document`, `read_section`, `read_page`, `text` mode | the characters of each block shown; for a split block, those of each part |
-| the same, `source` mode | the whole block once its last part is shown, and an unspecified part before (source characters are not the text's) |
-| `search_collection`, `list_feus` | each FEU's spans: whole blocks, or a split block's range |
-| `navigate_document`, `list_blocks` | the preview: the whole text when it fits, otherwise its first `agent_preview_chars` − 1 characters |
+| Tool | Complete | Partial |
+|---|---|---|
+| `read_document`, `read_section`, `read_page` (either mode) | a block shown whole, or its last part (a read starts at a block's beginning and goes on in order) | a block whose parts are still to come |
+| `search_collection`, `list_feus` | the blocks of an FEU made of whole blocks | every block of an FEU that splits a block |
+| `navigate_document`, `list_blocks` | a block whose whole text fits the preview | a block whose preview is cut |
 
-Coverage does not depend on which tool showed the content. A block can be covered by a search hit, or by an FEU and
-a read of the rest together.
+Coverage does not depend on which tool presented the content.
 
 **Periods:** coverage is kept for the session and for the current turn. Each turn's coverage starts empty.
 
-**Recording:** the investigation memory records the spans of each tool call that show something new to the session or
-the turn, with the call's result in the log. Logs written before this change hold "examined" entries. A read block
-replays as covered, and a glimpsed block as partially covered.
+**No content is read to measure it.** A document's totals come from its stored block counts by type, in one query for
+every document asked about, and from the types of the blocks presented. A document's or section's breakdown, for
+`read_coverage`, comes from its stored block tree.
+
+**Recording:** the investigation memory records, with each tool call's result in the log, the blocks whose extent rose
+in the session or the turn. Logs written before this change hold "examined" entries: a block read replays as
+complete, a block glimpsed as partial.
 
 ## Decisions
 
 - **One measure:** content coverage replaces reading coverage and retrieval coverage.
-- **Unavailable** blocks are reported apart and never count as covered.
+- **Unavailable** blocks, those whose type has no retrievable content in their format, are reported apart and never
+  count as covered.
+- **No character ranges:** a block is recorded as presented completely or partially, conservatively.
 - **Turn and session:** both are kept. The automatic summary shows the turn; `read_coverage` shows either, with the
   turn by default.
 - **New FEUs:** `search_collection` and `list_feus` still say how many of the FEUs they return were not returned before
@@ -58,11 +61,12 @@ replays as covered, and a glimpsed block as partially covered.
 
 **Name:** `read_coverage`
 
-**Description:** Reports how much of the collection, a document or a section has reached you, in content blocks
-(every block but section headings): covered (all its content shown), partially covered, uncovered (none shown) or
-unavailable (no content that can be shown), whichever tool showed it, in this turn or this session.
+**Description:** Reports how much of the collection, a document or a section has been presented to you, in content
+blocks (every block but section headings): covered (its complete content), partially covered, uncovered (none of it)
+or unavailable (its type has no content that can be presented), whichever tool presented it, in this turn or this
+session.
 
-**Usage:** to see what has not reached you yet, and where it is.
+**Usage:** to see what has not been presented to you yet, and where it is.
 
 **Parameters:**
 
@@ -70,7 +74,7 @@ unavailable (no content that can be shown), whichever tool showed it, in this tu
 |---|---|---|---|---|---|
 | `scope` | string | no | the whole collection | a `D#` or `H#` key shown in this session | A document, or a section with its subsections. |
 | `show` | string | no | `sections` | `sections` or `uncovered`; with a scope only | Its sections one level down, or its stretches of blocks not covered. |
-| `period` | string | no | `turn` | `turn` or `session` | What reached the model this turn, or this session. |
+| `period` | string | no | `turn` | `turn` or `session` | What was presented this turn, or this session. |
 | `limit` | integer | no | 120 | ≥ 1; above the maximum (240) is taken as the maximum | Rows per part. |
 | `part` | integer | no | 1 | ≥ 1 | Which part of the list. |
 
@@ -117,8 +121,8 @@ read_coverage [D1] bert.md, uncovered, this turn: 2 stretch(es) in all; part 1: 
 ```
 
 ```
-read_coverage [D3] paper.pdf, uncovered, this session: 0 stretch(es) in all; part 1: 0 returned; no more
-(in all: 4 content block(s): 0 covered, 0 partially covered, 0 uncovered, 4 unavailable)
+read_coverage, this session: 1 document(s) in all; part 1: 1 returned (1-1); no more
+[D1] paper.pdf: 4 content block(s): 0 covered, 0 partially covered, 3 uncovered, 1 unavailable
 ```
 
 Errors keep the common form `error: <what was wrong>`. For example:
@@ -139,7 +143,7 @@ The harness ends each call's context with the investigation state: the run's ste
 once something has been shown this turn. It is never part of a tool result.
 
 ```
-[Content coverage for this turn, kept by YADA (not part of any tool result): how many of each document's content blocks have reached you in full (covered), in part (partially covered) or not at all (uncovered) this turn, whichever tool showed them; unavailable: no content that can be shown]
+[Content coverage for this turn, kept by YADA (not part of any tool result): how many of each document's content blocks have been presented to you completely (covered), in part (partially covered) or not at all (uncovered) this turn, whichever tool presented them; unavailable: their type has no content that can be presented]
 [D1] bert.md: 5 content block(s): 0 covered, 1 partially covered, 4 uncovered
 [D2] privacy.md: 1 content block(s): 1 covered, 0 partially covered, 0 uncovered
 ```

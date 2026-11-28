@@ -17,20 +17,19 @@ from dataclasses import replace
 
 from yada.ids import BlockId, DocumentId
 from yada.investigation import (
+    Extent,
     InvestigationMemoryError,
     MemoryEntry,
     Note,
     NoteCreated,
     NoteDeleted,
     NoteUpdated,
-    Range,
     Shown,
     Source,
-    Span,
-    merged,
 )
 
-_Shown = dict[DocumentId, dict[BlockId, tuple[Range, ...]]]
+_Shown = dict[DocumentId, dict[BlockId, Extent]]
+_RANK = {Extent.PARTIAL: 1, Extent.COMPLETE: 2}
 _WORD = re.compile(r"\w+")
 
 
@@ -91,17 +90,16 @@ class JournalMemory:
 
     # --- content shown -------------------------------------------------------------------------
 
-    def record_shown(self, document_id: DocumentId, spans: Sequence[Span]) -> None:
+    def record_shown(self, document_id: DocumentId, block_ids: Sequence[BlockId], extent: Extent) -> None:
+        extent = Extent(extent)
         session, turn = self._shown.get(document_id, {}), self._turn_shown.get(document_id, {})
-        new = tuple(
-            span
-            for span in dict.fromkeys(spans)
-            if _adds(session.get(span.block_id), span) or _adds(turn.get(span.block_id), span)
+        rising = tuple(
+            b for b in dict.fromkeys(block_ids) if _rises(session.get(b), extent) or _rises(turn.get(b), extent)
         )
-        if new:
-            self._change(Shown(document_id, new))
+        if rising:
+            self._change(Shown(document_id, rising, extent))
 
-    def shown(self, document_id: DocumentId, turn: bool = False) -> Mapping[BlockId, tuple[Range, ...]]:
+    def shown(self, document_id: DocumentId, turn: bool = False) -> Mapping[BlockId, Extent]:
         return dict((self._turn_shown if turn else self._shown).get(document_id, {}))
 
     def begin_turn(self) -> None:
@@ -158,10 +156,10 @@ class JournalMemory:
             case NoteDeleted(note_id):
                 if self._notes.pop(note_id, None) is None:
                     raise ValueError(f"note {note_id} does not exist to delete")
-            case Shown(document_id, spans):
-                _add(self._shown.setdefault(document_id, {}), spans)
+            case Shown(document_id, block_ids, extent):
+                _raise(self._shown.setdefault(document_id, {}), block_ids, extent)
                 if turn:
-                    _add(self._turn_shown.setdefault(document_id, {}), spans)
+                    _raise(self._turn_shown.setdefault(document_id, {}), block_ids, extent)
 
     def _existing(self, note_id: str) -> Note:
         note = self._notes.get(note_id)
@@ -179,11 +177,11 @@ def _text(text: str) -> str:
     return text
 
 
-def _adds(ranges: tuple[Range, ...] | None, span: Span) -> bool:
-    """Whether ``span`` shows something of its block that ``ranges`` do not (any span does, of a block not shown)."""
-    return ranges is None or merged((*ranges, (span.start, span.end))) != ranges
+def _rises(current: Extent | None, extent: Extent) -> bool:
+    return current is None or _RANK[extent] > _RANK[current]
 
 
-def _add(shown: dict[BlockId, tuple[Range, ...]], spans: Sequence[Span]) -> None:
-    for span in spans:
-        shown[span.block_id] = merged((*shown.get(span.block_id, ()), (span.start, span.end)))
+def _raise(shown: dict[BlockId, Extent], block_ids: Sequence[BlockId], extent: Extent) -> None:
+    for block_id in block_ids:
+        if _rises(shown.get(block_id), extent):
+            shown[block_id] = extent

@@ -61,12 +61,14 @@ The session's notebook, and content coverage:
 
 The session's history (``investigation_history``) is the harness's: see ``recall``.
 
-Whatever content a tool shows is recorded in the memory (``InvestigationMemory.record_shown``) as the characters
-of each block shown, whichever tool showed them: the blocks of a read (``read_section``, ``read_document``,
-``read_page``; in ``source`` mode a block counts whole once its last part is shown), the blocks of each FEU
-returned (``search_collection``, ``list_feus``), and previews (``navigate_document``, ``list_blocks``). Coverage
-measures it: ``read_coverage`` on request, and ``content_coverage``, the turn's per document, which the harness
-shows the model once, as the investigation state ending its context (see ``context``), never in a tool result.
+Whatever content a tool presents is recorded in the memory (``InvestigationMemory.record_shown``), block by block,
+whichever tool presented it, as complete or partial, conservatively: a block a read shows whole, or to its end (a
+read always starts at a block's beginning); the blocks of an FEU made of whole blocks (``search_collection``,
+``list_feus``), but those of an FEU that splits a block as partial; a preview (``navigate_document``,
+``list_blocks``) that shows all of the block's text, and any other as partial. Coverage measures it, from stored
+block records only, never content: ``read_coverage`` on request, and ``content_coverage``, the turn's per document,
+which the harness shows the model once, as the investigation state ending its context (see ``context``), never in a
+tool result.
 
 Both searches, and ``list_feus``, also record the FEUs they return in the turn (``retrieved.TurnRetrieval``), only
 to say how many of those they return no search or listing returned before in the turn.
@@ -90,7 +92,7 @@ from yada.agent.retrieved import TurnRetrieval
 from yada.embeddings import EmbeddingModelUnavailableError
 from yada.exceptions import YadaException
 from yada.ids import BlockId, CollectionId, DocumentId, UnitId
-from yada.investigation import InvestigationMemory, InvestigationMemoryError, Note, Source, Span
+from yada.investigation import Extent, InvestigationMemory, InvestigationMemoryError, Note, Source
 from yada.lexical import LexicalMode, LexicalOrder, LexicalSearchError
 from yada.llm import ToolCall, ToolSpec
 from yada.models import Block, BlockType, Document
@@ -105,7 +107,7 @@ from yada.services.navigation_service import NavigationService, OutlineSection, 
 from yada.services.reading_service import BlockContent, ContentPage, ReadingService, ReadMode
 from yada.services.retrieval_service import InvalidSearchError, NothingToSearchError, RetrievalService
 from yada.services.unit_service import UnitService
-from yada.units import EmbeddingUnit
+from yada.units import EmbeddingUnit, UnitKind
 
 NOTES_LISTED = 20
 """The most notes one part of ``search_notes`` lists."""
@@ -167,8 +169,9 @@ class Toolbox(Protocol):
 
 CONTENT_COVERAGE = (
     "[Content coverage for this turn, kept by YADA (not part of any tool result): how many of each document's "
-    "content blocks have reached you in full (covered), in part (partially covered) or not at all (uncovered) "
-    "this turn, whichever tool showed them; unavailable: no content that can be shown]"
+    "content blocks have been presented to you completely (covered), in part (partially covered) or not at all "
+    "(uncovered) this turn, whichever tool presented them; unavailable: their type has no content that can be "
+    "presented]"
 )
 
 
@@ -770,11 +773,11 @@ class CollectionToolbox:
             ),
             ToolSpec(
                 COVERAGE,
-                "Reports how much of the collection, a document or a section has reached you, in content blocks "
-                "(every block but section headings): covered (all its content shown), partially covered, uncovered "
-                "(none shown) or unavailable (no content that can be shown), whichever tool showed it, in this turn "
-                "or this session.\n\n"
-                "Use it: to see what has not reached you yet, and where it is.\n\n"
+                "Reports how much of the collection, a document or a section has been presented to you, in content "
+                "blocks (every block but section headings): covered (its complete content), partially covered, "
+                "uncovered (none of it) or unavailable (its type has no content that can be presented), whichever "
+                "tool presented it, in this turn or this session.\n\n"
+                "Use it: to see what has not been presented to you yet, and where it is.\n\n"
                 "Returns: the scope, what is listed and the period; how many there are in all, how many this part "
                 "returns and their positions, the part, and whether more follow; the scope's totals; then each "
                 "document with its totals; or each section one level down, with its position in the document's "
@@ -798,7 +801,7 @@ class CollectionToolbox:
                         "period": {
                             "type": "string",
                             "enum": list(PERIODS),
-                            "description": "What reached you this turn (turn, if not given) or this session.",
+                            "description": "What was presented this turn (turn, if not given) or this session.",
                         },
                         "limit": {
                             "type": "integer",
@@ -813,14 +816,16 @@ class CollectionToolbox:
         ]
 
     def content_coverage(self, refs: References, notes: InvestigationMemory) -> str:
-        """For each document of the collection, its content blocks by how much of them reached the model this turn.
+        """For each document of the collection, its content blocks by how much of them was presented this turn.
         Assigns no keys: a document without one (added to the collection since the turn began) is named."""
         lines = [CONTENT_COVERAGE]
-        for document_id in self._collections.document_ids(self._collection_id):
+        document_ids = self._collections.document_ids(self._collection_id)
+        tallies = self._coverage.tallies({d: notes.shown(d, turn=True) for d in document_ids})
+        for document_id in document_ids:
             name = Path(self._navigation.document(document_id).location).name
             key = refs.key_of(RefKind.DOCUMENT, document_id)
             label = f"[{key}] {name}" if key is not None else name
-            lines.append(f"{label}: {_tally(self._coverage.tally(document_id, notes.shown(document_id, turn=True)))}")
+            lines.append(f"{label}: {_tally(tallies[document_id])}")
         return "\n".join(lines)
 
     def collection(self) -> str:
@@ -1068,7 +1073,8 @@ class CollectionToolbox:
         path = [self._section_ref(section, refs) for section in location.sections]
         passage = refs.add(RefKind.PASSAGE, Entity.UNIT, unit.id)
         where = " > ".join([f"[{document.key}] {document.label}", *(f"[{p.key}] {p.label}" for p in path)])
-        notes.record_shown(found_in.id, [Span(span.block_id, span.start, span.end) for span in unit.spans])
+        whole = Extent.PARTIAL if unit.kind is UnitKind.SPLIT else Extent.COMPLETE  # a split FEU: not told which
+        notes.record_shown(found_in.id, unit.block_ids, whole)
         detail = f" · {detail}" if detail else ""
         return [f"\n[{passage.key}] {where}{_pages(unit.pages)}{detail}", unit.text]
 
@@ -1195,7 +1201,7 @@ class CollectionToolbox:
         paths = paths or {}
         content = [b for b in blocks if b.type is not BlockType.SECTION]
         previews = dict(zip((b.id for b in content), self._reading.texts(content), strict=True)) if content else {}
-        shown = []
+        shown: dict[Extent, list[BlockId]] = {Extent.COMPLETE: [], Extent.PARTIAL: []}
         lines = []
         for block in blocks:
             if block.type is BlockType.SECTION:
@@ -1206,14 +1212,15 @@ class CollectionToolbox:
             passage = self._block_ref(block, refs)
             text = previews.get(block.id)
             preview = " ".join(text.split()) if isinstance(text, str) else ""
-            if preview:  # the whole text, its spacing aside; or at least as many of its first characters as shown
+            if preview:  # all of its text, its spacing aside, or some of it
                 whole = len(preview) <= self._limits.preview_chars
-                shown.append(Span(block.id, 0, None if whole else self._limits.preview_chars - 1))
+                shown[Extent.COMPLETE if whole else Extent.PARTIAL].append(block.id)
             preview = _clip(preview, self._limits.preview_chars) if preview else "(no text available)"
             where = paths.get(block.id, "")
             lines.append(f"[{passage.key}] {block.type.value}{_pages(passage.pages)}{where}: {preview}")
-        if shown:
-            notes.record_shown(content[0].document_id, shown)
+        for extent, block_ids in shown.items():
+            if block_ids:
+                notes.record_shown(content[0].document_id, block_ids, extent)
         return lines
 
     # --- reading ---------------------------------------------------------------------------
@@ -1564,10 +1571,10 @@ class CollectionToolbox:
             lines = [
                 _listed(f"{COVERAGE}, {PERIODS[period]}", len(document_ids), "document(s)", part, offset, len(listed))
             ]
+            tallies = self._coverage.tallies({d: notes.shown(d, turn) for d in listed})
             for document_id in listed:
                 document = self._document_ref(self._navigation.document(document_id), refs)
-                tally = self._coverage.tally(document_id, notes.shown(document_id, turn))
-                lines.append(f"[{document.key}] {document.label}: {_tally(tally)}")
+                lines.append(f"[{document.key}] {document.label}: {_tally(tallies[document_id])}")
             return _more(lines, offset + len(listed) < len(document_ids), part)
         self._check_member(scope.document_id)
         show = show or "sections"
@@ -1776,18 +1783,15 @@ def _new(retrieved: TurnRetrieval, returned: Sequence[tuple[DocumentId, UnitId]]
 
 
 def _examine(content: ContentPage, notes: InvestigationMemory) -> None:
-    """Record what a read showed of each content block: in ``text`` mode, the characters shown; in ``source`` mode,
-    whose characters are not the text's, the whole block once its last part is shown, and some of it before."""
-    spans = []
-    for item in content.contents:
-        if item.block.type is BlockType.SECTION or not item.data:
-            continue
-        if content.mode is ReadMode.TEXT:
-            spans.append(Span(item.block.id, item.offset, item.offset + len(item.data)))
-        else:
-            spans.append(Span(item.block.id, 0, 0 if item.continues else None))
-    if spans:
-        notes.record_shown(content.document.id, spans)
+    """Record what a read presented of each content block: complete when shown whole or to its end (a read starts at a
+    block's beginning and goes on in order, so its earlier parts were shown), partial while parts remain."""
+    shown = [item for item in content.contents if item.block.type is not BlockType.SECTION and item.data]
+    complete = [item.block.id for item in shown if not item.continues]
+    partial = [item.block.id for item in shown if item.continues]
+    if complete:
+        notes.record_shown(content.document.id, complete, Extent.COMPLETE)
+    if partial:
+        notes.record_shown(content.document.id, partial, Extent.PARTIAL)
 
 
 def _identity(source: Source) -> str:

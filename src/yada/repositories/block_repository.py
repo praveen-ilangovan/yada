@@ -2,13 +2,13 @@
 
 from collections.abc import Sequence
 
-from sqlalchemy import Engine
+from sqlalchemy import Engine, func
 from sqlmodel import Session, col, select
 from sqlmodel.sql.expression import SelectOfScalar
 
 from yada.exceptions import YadaException
 from yada.ids import BlockId, DocumentId
-from yada.models import Block
+from yada.models import Block, BlockType
 
 
 class BlockNotFoundError(YadaException):
@@ -71,6 +71,22 @@ class BlockRepository:
         """All of document ``document_id``'s blocks, in one query, in no particular order."""
         with self._session() as session:
             return list(session.exec(select(Block).where(Block.document_id == document_id)))
+
+    def type_counts(self, document_ids: Sequence[DocumentId]) -> dict[DocumentId, dict[BlockType, int]]:
+        """How many blocks of each type each of ``document_ids`` has, counted in one query (a document without blocks
+        is left out)."""
+        if not document_ids:
+            return {}
+        counts: dict[DocumentId, dict[BlockType, int]] = {}
+        with self._session() as session:
+            query = (
+                select(Block.document_id, Block.type, func.count())
+                .where(col(Block.document_id).in_(document_ids))
+                .group_by(col(Block.document_id), col(Block.type))
+            )
+            for document_id, block_type, count in session.exec(query):
+                counts.setdefault(DocumentId(document_id), {})[BlockType(block_type)] = count
+        return counts
 
     def exists_for_document(self, document_id: DocumentId) -> bool:
         """Whether any block belongs to document ``document_id``."""

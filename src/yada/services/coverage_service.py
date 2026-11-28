@@ -1,26 +1,26 @@
-"""Content coverage: how much of a document, or of one of its sections, has reached the model, and what has not.
+"""Content coverage: how much of a document, or of one of its sections, has been presented to the model.
 
 Coverage is measured in content blocks: every block that is not a section (body text, tables, images, code,
-furniture...); a section's own content is only its heading. Given what was shown
-(``InvestigationMemory.shown``: for each block, the ranges of its characters that reached the model, whichever
-tool showed them), each content block is:
+furniture...); a section's own content is only its heading. Given what was presented
+(``InvestigationMemory.shown``: each block presented, completely or partially, whichever tool presented it), each
+content block is:
 
-- **covered**: the ranges span its whole content;
-- **partially covered**: some of its content was shown, not all;
-- **uncovered**: none of its content was shown;
-- **unavailable**: it has no content that can be shown to the model (YADA cannot retrieve it, or it is empty),
-  so it can never be covered.
+- **covered**: its complete content was presented;
+- **partially covered**: some of its content was presented;
+- **uncovered**: none of it was presented;
+- **unavailable**: YADA cannot retrieve content of its type from its document's format (the parser does not declare
+  it ``retrievable``), so it can never be presented. Reported apart, never covered.
 
-A block's content is what a ``text`` read shows of it (``ReadingService.texts``), and its length is measured in
-the same characters as the spans. For a document, or a section's subtree, it reports:
+Whether a block is complete is the tools' conservative judgement when they present it; nothing here reads content.
+Coverage uses only stored block records: a document's totals come from its block counts by type (one query for all
+the documents asked about), and a document's or section's breakdown from its block tree (``DocumentService.walk``,
+read on request and kept). For a document or a section's subtree, it reports:
 
 - the totals of each state;
 - each section one level down (the scope's subsections, or a document's top-level sections) with its own totals;
 - the stretches not covered: runs of consecutive content blocks, in reading order, partially covered or
   uncovered, each with its first and last block, its totals and its pages. Unavailable blocks and section
   headings neither belong to a stretch nor end one.
-
-The block hierarchy (``DocumentService.walk``) and each block's content length are read once per document and kept.
 """
 
 from collections.abc import Mapping, Sequence
@@ -28,21 +28,21 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import Any
 
-from yada.exceptions import YadaException
+from yada.database import create_db_engine
 from yada.ids import BlockId, DocumentId
-from yada.investigation import Range, covers
-from yada.models import Block, BlockType, Document
-from yada.repositories.block_repository import BlockNotFoundError
+from yada.investigation import Extent
+from yada.models import Block, BlockType, Document, FileType
+from yada.parsers import retrievable_block_types
+from yada.repositories.block_repository import BlockNotFoundError, BlockRepository
 from yada.services.document_service import DocumentService, create_document_service
-from yada.services.reading_service import ReadingService, create_reading_service
 from yada.settings import Settings
 
-Shown = Mapping[BlockId, tuple[Range, ...]]
-"""For each block shown, the merged ranges of its characters that were shown."""
+Shown = Mapping[BlockId, Extent]
+"""Each block presented, with how much of it was."""
 
 
 class State(StrEnum):
-    """How much of one content block has reached the model."""
+    """How much of one content block has been presented to the model."""
 
     COVERED = "covered"
     PARTIAL = "partially covered"
@@ -65,7 +65,7 @@ class Tally:
 
     @property
     def untouched(self) -> bool:
-        """Nothing of it has reached the model."""
+        """Nothing of it has been presented."""
         return self.covered == 0 and self.partial == 0
 
     def __add__(self, other: "Tally") -> "Tally":
@@ -109,33 +109,52 @@ class Coverage:
 
 @dataclass(frozen=True, slots=True)
 class _Structure:
-    """A document's blocks in reading order, each block's depth, its nearest enclosing section, and each content
-    block's content length (0: unavailable)."""
+    """A document's blocks in reading order, each block's depth, its nearest enclosing section, and the block types
+    whose content can be retrieved."""
 
     blocks: tuple[Block, ...]
     index: dict[BlockId, int]
     depths: tuple[int, ...]
     enclosing: tuple[BlockId | None, ...]
-    lengths: dict[BlockId, int]
+    retrievable: frozenset[BlockType]
 
 
 class CoverageService:
-    """Measures what was shown of documents against their content."""
+    """Measures what was presented of documents against their stored blocks."""
 
-    def __init__(self, documents: DocumentService, reading: ReadingService) -> None:
+    def __init__(self, documents: DocumentService, blocks: BlockRepository) -> None:
         self._documents = documents
-        self._reading = reading
+        self._blocks = blocks
+        self._file_types: dict[DocumentId, FileType] = {}
         self._structures: dict[DocumentId, _Structure] = {}
 
-    def state(self, document_id: DocumentId, block_id: BlockId, shown: Shown) -> State:
-        """The state of block ``block_id`` of the document, given what was ``shown``. Raises
+    def tallies(self, shown: Mapping[DocumentId, Shown]) -> dict[DocumentId, Tally]:
+        """Each document's totals, given what was ``shown`` of it: from its block counts by type, and the types of
+        the blocks presented (a section's heading, presented with an FEU, is not content). Raises
         ``DocumentNotFoundError``."""
-        return _state(self._structure(document_id).lengths.get(block_id, 0), shown.get(block_id))
+        counts = self._blocks.type_counts(list(shown))
+        presented = [block_id for blocks in shown.values() for block_id in blocks]
+        types = {block_id: block.type for block_id, block in self._blocks.get_many(presented).items()}
+        tallies = {}
+        for document_id, extents in shown.items():
+            by_type = counts.get(document_id, {})
+            retrievable = self._retrievable(document_id)
+            content = sum(n for t, n in by_type.items() if t is not BlockType.SECTION)
+            unavailable = sum(n for t, n in by_type.items() if t is not BlockType.SECTION and t not in retrievable)
+            states = [
+                State.COVERED if extent is Extent.COMPLETE else State.PARTIAL
+                for block_id, extent in extents.items()
+                if (kind := types.get(block_id)) is not None and kind is not BlockType.SECTION and kind in retrievable
+            ]
+            covered, partial = states.count(State.COVERED), states.count(State.PARTIAL)
+            tallies[document_id] = Tally(covered, partial, content - unavailable - covered - partial, unavailable)
+        return tallies
 
-    def tally(self, document_id: DocumentId, shown: Shown) -> Tally:
-        """The whole document's totals. Raises ``DocumentNotFoundError``."""
-        structure = self._structure(document_id)
-        return _tally(structure.blocks, structure.lengths, shown)
+    def state(self, document_id: DocumentId, block_id: BlockId, shown: Shown) -> State:
+        """The state of block ``block_id`` of the document, given what was ``shown``. Raises ``BlockNotFoundError``
+        or ``DocumentNotFoundError``."""
+        block = self._blocks.get(block_id)
+        return _state(block, self._retrievable(document_id), shown)
 
     def coverage(self, document_id: DocumentId, shown: Shown, section_id: BlockId | None = None) -> Coverage:
         """The coverage of document ``document_id``, or of section ``section_id``'s subtree in it, given what was
@@ -151,7 +170,7 @@ class CoverageService:
                 raise BlockNotFoundError(f"{section_id!r} is not a section of document {document.id!r}")
             scope, start, end = structure.blocks[at], at, _subtree_end(structure, at)
         within = structure.blocks[start:end]
-        lengths = structure.lengths
+        retrievable = structure.retrievable
         sections = []
         for offset, block in enumerate(within):
             at = start + offset
@@ -161,10 +180,19 @@ class CoverageService:
                 and structure.enclosing[at] == (scope.id if scope else None)
             ):
                 subtree = structure.blocks[at : _subtree_end(structure, at)]
-                sections.append(SectionCoverage(block, _tally(subtree, lengths, shown), _pages(subtree)))
+                sections.append(SectionCoverage(block, _tally(subtree, retrievable, shown), _pages(subtree)))
         return Coverage(
-            document, scope, _tally(within, lengths, shown), tuple(sections), _stretches(within, lengths, shown)
+            document,
+            scope,
+            _tally(within, retrievable, shown),
+            tuple(sections),
+            _stretches(within, retrievable, shown),
         )
+
+    def _retrievable(self, document_id: DocumentId) -> frozenset[BlockType]:
+        if document_id not in self._file_types:
+            self._file_types[document_id] = self._documents.get_document(document_id).file_type
+        return retrievable_block_types(self._file_types[document_id])
 
     def _structure(self, document_id: DocumentId) -> _Structure:
         if document_id not in self._structures:
@@ -181,33 +209,19 @@ class CoverageService:
                     enclosing.append(blocks[parent].id)
                 else:
                     enclosing.append(enclosing[parent])
-            lengths = self._lengths([b for b in blocks if b.type is not BlockType.SECTION])
-            self._structures[document_id] = _Structure(blocks, index, tuple(depths), tuple(enclosing), lengths)
+            self._structures[document_id] = _Structure(
+                blocks, index, tuple(depths), tuple(enclosing), self._retrievable(document_id)
+            )
         return self._structures[document_id]
 
-    def _lengths(self, blocks: list[Block]) -> dict[BlockId, int]:
-        """Each content block's content length as a ``text`` read shows it; 0 for one with none to show (its
-        content cannot be retrieved, is empty, or cannot be made readable)."""
-        if not blocks:
-            return {}
-        try:
-            texts = self._reading.texts(blocks)
-        except YadaException:  # one block failing fails the batch: measure each alone
-            texts = []
-            for block in blocks:
-                try:
-                    texts.extend(self._reading.texts([block]))
-                except YadaException:
-                    texts.append(None)
-        return {block.id: (len(text) if text is not None else 0) for block, text in zip(blocks, texts, strict=True)}
 
-
-def _state(length: int, ranges: tuple[Range, ...] | None) -> State:
-    if length == 0:
+def _state(block: Block, retrievable: frozenset[BlockType], shown: Shown) -> State:
+    if block.type not in retrievable:
         return State.UNAVAILABLE
-    if ranges is None:
+    extent = shown.get(block.id)
+    if extent is None:
         return State.UNCOVERED
-    return State.COVERED if covers(ranges, length) else State.PARTIAL
+    return State.COVERED if extent is Extent.COMPLETE else State.PARTIAL
 
 
 def _subtree_end(structure: _Structure, at: int) -> int:
@@ -228,11 +242,11 @@ def _count(states: Sequence[State]) -> Tally:
     )
 
 
-def _tally(blocks: Sequence[Block], lengths: Mapping[BlockId, int], shown: Shown) -> Tally:
-    return _count([_state(lengths.get(b.id, 0), shown.get(b.id)) for b in blocks if b.type is not BlockType.SECTION])
+def _tally(blocks: Sequence[Block], retrievable: frozenset[BlockType], shown: Shown) -> Tally:
+    return _count([_state(b, retrievable, shown) for b in blocks if b.type is not BlockType.SECTION])
 
 
-def _stretches(blocks: Sequence[Block], lengths: Mapping[BlockId, int], shown: Shown) -> tuple[Stretch, ...]:
+def _stretches(blocks: Sequence[Block], retrievable: frozenset[BlockType], shown: Shown) -> tuple[Stretch, ...]:
     stretches: list[Stretch] = []
     run: list[Block] = []
     states: list[State] = []
@@ -246,7 +260,7 @@ def _stretches(blocks: Sequence[Block], lengths: Mapping[BlockId, int], shown: S
     for block in blocks:
         if block.type is BlockType.SECTION:
             continue
-        state = _state(lengths.get(block.id, 0), shown.get(block.id))
+        state = _state(block, retrievable, shown)
         if state is State.COVERED:
             close()
         elif state is not State.UNAVAILABLE:
@@ -269,4 +283,4 @@ def _pages(blocks: Sequence[Block]) -> tuple[int, int] | None:
 
 def create_coverage_service(settings: Settings) -> CoverageService:
     """A ``CoverageService`` over the database and document storage configured in ``settings``."""
-    return CoverageService(create_document_service(settings), create_reading_service(settings))
+    return CoverageService(create_document_service(settings), BlockRepository(create_db_engine(settings)))

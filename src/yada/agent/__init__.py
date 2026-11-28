@@ -88,7 +88,7 @@ def create_toolbox(
         create_embedding_service(settings),
         navigation,
         reading,
-        CoverageService(documents, reading),
+        CoverageService(documents, BlockRepository(engine)),
         limits,
     )
 

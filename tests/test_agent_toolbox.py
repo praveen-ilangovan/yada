@@ -20,6 +20,7 @@ from yada.agent.toolbox import CONTENT_COVERAGE, CollectionToolbox, Described, T
 from yada.content import Content
 from yada.embeddings import EmbeddingModelUnavailableError
 from yada.ids import CollectionId
+from yada.investigation import Extent
 from yada.llm import ToolCall
 from yada.models import Block, BlockType, SourceType
 from yada.parsers import ParsedBlock, ParsedDocument
@@ -37,6 +38,7 @@ from yada.services.document_service import DocumentService
 from yada.services.lexical_service import LexicalSearchService
 from yada.services.navigation_service import NavigationService
 from yada.services.reading_service import ReadingService, ReadLimits
+from yada.units import UnitKind
 
 BERT = (
     "# BERT\n\nBERT is pre-trained with masked tokens.\n\n## Results\n\nBERT results on GLUE are strong.\n\n"
@@ -128,7 +130,7 @@ class Tools:
             self.setup.embedding,
             self.navigation,
             reading,
-            CoverageService(documents, reading),
+            CoverageService(documents, BlockRepository(engine)),
             limits or ToolLimits(),
         )
         self.refs = References()
@@ -688,7 +690,8 @@ def test_a_search_hit_or_a_listed_feu_covers_the_blocks_its_feu_holds_whole(tool
     tools.semantic(query="privacy", limit=1)
     unit = tools.setup.units.get(tools.privacy).units[0]
 
-    assert tools.notes.shown(tools.privacy) == {s.block_id: ((s.start, s.end),) for s in unit.spans}
+    assert unit.kind is UnitKind.PACKED  # the heading and the body, whole
+    assert tools.notes.shown(tools.privacy) == dict.fromkeys(unit.block_ids, Extent.COMPLETE)
     assert covered(tools, "D2") == "(in all: 1 content block(s): 1 covered, 0 partially covered, 0 uncovered)"
     tools.call("list_feus", scope="D1", limit=20)
     assert covered(tools, "D1") == (
@@ -706,7 +709,7 @@ def test_a_preview_covers_a_block_only_when_it_shows_all_its_text(engine: Engine
         tools.call("list_blocks", scope="D1")
 
     shown = short.notes.shown(short.bert)
-    assert sorted(shown.values(), key=str) == [((0, 11),)] * 4 + [((0, None),)]  # before the ellipsis; "None known."
+    assert sorted(shown.values()) == [Extent.COMPLETE] + [Extent.PARTIAL] * 4  # "None known." whole; the rest cut
     assert covered(short, "D1") == "(in all: 5 content block(s): 1 covered, 4 partially covered, 0 uncovered)"
     assert covered(whole, "D1") == "(in all: 5 content block(s): 5 covered, 0 partially covered, 0 uncovered)"
 
@@ -717,7 +720,7 @@ def test_a_read_in_text_mode_records_the_characters_of_each_part(tools: Tools) -
     intro = tools.described(first.splitlines()[2].split()[0].strip("[]")).block_ids[0]
 
     assert "(part: characters 0-6 of 39, continues)" in first  # after the heading's 4
-    assert tools.notes.shown(tools.bert) == {intro: ((0, 6),)}
+    assert tools.notes.shown(tools.bert) == {intro: Extent.PARTIAL}  # more of it follows
     assert covered(tools, "D1").startswith("(in all: 5 content block(s): 0 covered, 1 partially covered")
     part = 1
     while (
@@ -807,13 +810,14 @@ def test_read_coverage_comes_in_parts_of_its_limit(engine: Engine, tmp_path: Pat
     assert spec.parameters["properties"]["limit"]["maximum"] == 1
 
 
-def test_blocks_with_no_content_to_show_are_unavailable(engine: Engine, tmp_path: Path) -> None:
-    tools = Tools(engine, tmp_path, paged=True)  # paper.pdf's blocks have no content
+def test_blocks_whose_type_has_no_content_to_present_are_unavailable(engine: Engine, tmp_path: Path) -> None:
+    tools = Tools(engine, tmp_path, paged=True)  # paper.pdf: two bodies, a table and an image
 
-    stretches = tools.call("read_coverage", scope="D3", show="uncovered").splitlines()
+    overview = tools.call("read_coverage").splitlines()
 
-    assert stretches[0].endswith("0 stretch(es) in all; part 1: 0 returned; no more")
-    assert stretches[1] == "(in all: 4 content block(s): 0 covered, 0 partially covered, 0 uncovered, 4 unavailable)"
+    assert overview[3] == (
+        "[D3] paper.pdf: 4 content block(s): 0 covered, 0 partially covered, 3 uncovered, 1 unavailable"  # the image
+    )
 
 
 def test_unknown_arguments_are_refused_and_the_tool_not_run(tools: Tools) -> None:
@@ -1088,7 +1092,7 @@ def test_content_coverage_names_unavailable_blocks(engine: Engine, tmp_path: Pat
     tools = Tools(engine, tmp_path, paged=True)  # paper.pdf's blocks have no content
 
     assert coverage(tools)[-1] == (
-        "[D3] paper.pdf: 4 content block(s): 0 covered, 0 partially covered, 0 uncovered, 4 unavailable"
+        "[D3] paper.pdf: 4 content block(s): 0 covered, 0 partially covered, 3 uncovered, 1 unavailable"
     )
 
 
@@ -1360,7 +1364,7 @@ def test_a_page_is_read_by_its_number_exactly_its_blocks_with_paths_and_indentat
     assert shown == ["body · p.2-3 (text/plain source)", "table · p.3 (text/plain source)"]  # not the image
     assert "Body text." in "\n".join(second) and "| a | b |" in third
     assert second[2].split()[0] == passages(third)[0].split()[0]  # the same block, the same key
-    assert set(tools.notes.shown(tools.paper).values()) == {((0, None),)}  # each whole, in source mode
+    assert set(tools.notes.shown(tools.paper).values()) == {Extent.COMPLETE}  # each whole
 
 
 @pytest.mark.parametrize(
@@ -1540,14 +1544,14 @@ def test_a_block_larger_than_a_part_of_a_page_continues_in_the_next_parts(
     assert first.splitlines()[0] == "read_page [D3] paper.pdf page 3, part 1, original source; more follow"
     assert "(part: characters 0-1000 of 3000, continues)" in passages(first)[0]
     assert first.splitlines()[-1] == "(more: read_page with the same arguments and part 2)"
-    assert list(shown_first.values()) == [((0, 0),)]  # the body, some of it so far (source mode: not which)
+    assert list(shown_first.values()) == [Extent.PARTIAL]  # the body, some of it so far
     shown = "".join(
         "".join(line for line in part.splitlines()[1:] if not line.startswith(("(", "[", " "))) for part in parts
     )
     assert body in shown  # the whole block, across parts, nothing repeated
     assert shown.count("w000") == 1 and "| a | b |" in parts[-1]
     assert parts[-1].splitlines()[0].endswith(f"part {len(parts)}, original source; no more")
-    assert list(tools.notes.shown(tools.paper).values()) == [((0, None),), ((0, None),)]  # whole, at its end
+    assert list(tools.notes.shown(tools.paper).values()) == [Extent.COMPLETE] * 2  # the body at its end, the table
     late = tools.call("read_page", **page, part=len(parts) + 1)
     assert late == f"error: read part {len(parts)} first (or the read has no part {len(parts) + 1})"
 

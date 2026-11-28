@@ -57,7 +57,15 @@ from yada.agent.results import READ_RESULT, stub
 from yada.agent.retrieved import Retrieved, TurnRetrieval
 from yada.agent.toolbox import Described, ToolResult
 from yada.ids import BlockId, DocumentId, UnitId
-from yada.investigation import InvestigationMemory, Note, NoteCreated, Shown, Source, Span, create_investigation_memory
+from yada.investigation import (
+    Extent,
+    InvestigationMemory,
+    Note,
+    NoteCreated,
+    Shown,
+    Source,
+    create_investigation_memory,
+)
 from yada.llm import (
     NO_USAGE,
     ChatResponse,
@@ -197,7 +205,7 @@ class FakeToolbox:
         refs.add(RefKind.SECTION, Entity.BLOCK, "section-1")
         ref = refs.add(RefKind.PASSAGE, Entity.BLOCK, f"block-{name}")
         retrieved.record(DOC, [UnitId(f"unit-{name}")])
-        notes.record_shown(DOC, [Span(BlockId(f"block-{name}"))])
+        notes.record_shown(DOC, [BlockId(f"block-{name}")], Extent.COMPLETE)
         if self.fail_on == name:
             self.fail_on = None
             raise KeyboardInterrupt  # the process is stopped partway through the tool
@@ -1301,7 +1309,7 @@ def test_content_coverage_is_kept_for_the_turn_and_for_the_session() -> None:
     assert set(notes.shown(DOC)) == {BlockId("block-a"), BlockId("block-b")}  # the session's
     assert set(notes.shown(DOC, turn=True)) == {BlockId("block-a")}
     shown = [e.notes for e in log.events() if isinstance(e, ToolFinished)]
-    assert shown == [(Shown(DOC, (Span(BlockId("block-a")),)),), ()]  # new to the turn, then nothing new
+    assert shown == [(Shown(DOC, (BlockId("block-a"),), Extent.COMPLETE),), ()]  # new to the turn, then nothing new
 
 
 # --- the investigation's history -------------------------------------------------------------------

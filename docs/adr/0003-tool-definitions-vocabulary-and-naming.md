@@ -73,7 +73,7 @@ These are interface conventions. They do not require a new implementation abstra
 | Session | The entire conversation and investigation history. |
 | Turn | The investigation of an individual user question. |
 | Run | One execution of an investigation. |
-| Content coverage | How much of each content block (every block but a section heading) has reached the model, whichever tool showed it: covered (all its content), partially covered (some), uncovered (none) or unavailable (it has no content that can be shown). Kept for the turn and for the session. |
+| Content coverage | How much of each content block (every block but a section heading) has been presented to the model, whichever tool presented it, judged conservatively: covered (its complete content), partially covered (some), uncovered (none). Blocks whose type has no content that can be presented are reported apart, as unavailable. Kept for the turn and for the session. |
 
 **Terminology rules:**
 - "Passage" is no longer used: FEU or block, as appropriate.

@@ -7,10 +7,11 @@ The contract every investigation-memory provider fulfils, and provider selection
   and optional ``Source`` s (the passages it refers to). Notes are created, searched, read, updated and
   deleted only on request: nothing is written to them automatically, and they are not shown to anyone
   unless read. They extend the investigator's memory beyond its context window;
-- **what was shown**: for each block whose content reached the model, which characters of it (``Span`` s of
-  its content as ``text`` reads show it), whichever tool showed them: a read, a search hit, a listed FEU, a
-  preview. The spans only ever grow. It is kept for the whole session and, separately, for the current turn
-  (``begin_turn``), and measured by ``CoverageService``.
+- **what was shown**: each block whose content was presented to the model, whichever tool presented it (a read,
+  a search hit, a listed FEU, a preview), and whether all of its content was (``Extent.COMPLETE``) or only some of
+  it (``PARTIAL``), conservatively: when a tool cannot tell that all of it was, some of it. A block's extent only
+  ever rises. It is kept for the whole session and, separately, for the current turn (``begin_turn``), and
+  measured by ``CoverageService``.
 
 Both belong to the session, across its questions. Sources are YADA's identities (document, blocks,
 unit, pages), not the agent's reference keys, so the memory does not depend on how an agent names things.
@@ -25,6 +26,7 @@ log says. Entries have a JSON form (``entry_to_json``/``entry_from_json``) for s
 
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from enum import StrEnum
 from typing import Any, Protocol
 
 from yada.exceptions import YadaException
@@ -36,50 +38,13 @@ class InvestigationMemoryError(YadaException):
     """A change the memory cannot make: an unknown or deleted note, an empty note."""
 
 
-Range = tuple[int, int | None]
-"""Characters ``[start, end)`` of a block's content; ``end`` ``None``: to its end."""
+class Extent(StrEnum):
+    """How much of a block's content was presented to the model."""
 
-
-@dataclass(frozen=True, slots=True)
-class Span:
-    """Characters ``[start, end)`` of one block's content that were shown (``end`` ``None``: to its end). An empty
-    span (``start == end``) records that some of the block was shown, but not which characters."""
-
-    block_id: BlockId
-    start: int = 0
-    end: int | None = None
-
-
-def merged(ranges: Sequence[Range]) -> tuple[Range, ...]:
-    """``ranges`` as the fewest ordered, disjoint ranges covering the same characters. Empty ranges are dropped,
-    unless there are only empty ones: then ``((0, 0),)``, some of the block shown, not which characters."""
-    spans = sorted(
-        ((start, end) for start, end in ranges if end is None or end > start),
-        key=lambda span: (span[0], span[1] is None, span[1] or 0),
-    )
-    if not spans:
-        return ((0, 0),) if ranges else ()
-    result: list[Range] = []
-    for start, end in spans:
-        if result:
-            last_start, last_end = result[-1]
-            if last_end is None:
-                break
-            if start <= last_end:
-                result[-1] = (last_start, None if end is None else max(last_end, end))
-                continue
-        result.append((start, end))
-    return tuple(result)
-
-
-def covers(ranges: Sequence[Range], length: int) -> bool:
-    """Whether ``ranges`` (merged) cover all ``length`` characters of a block's content."""
-    reached = 0
-    for start, end in ranges:
-        if start > reached:
-            return False
-        reached = max(reached, length if end is None else end)
-    return reached >= length
+    PARTIAL = "partial"
+    """Some of it, or as much as cannot be told to be all of it."""
+    COMPLETE = "complete"
+    """All of it."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -126,11 +91,12 @@ class NoteDeleted:
 
 @dataclass(frozen=True, slots=True)
 class Shown:
-    """Characters of blocks of one document that reached the model (only spans that showed something new to the
-    session or the turn)."""
+    """Blocks of one document presented to the model to ``extent`` (only those whose extent rose, in the session or
+    the turn)."""
 
     document_id: DocumentId
-    spans: tuple[Span, ...]
+    block_ids: tuple[BlockId, ...]
+    extent: Extent
 
 
 MemoryEntry = NoteCreated | NoteUpdated | NoteDeleted | Shown
@@ -170,13 +136,13 @@ class InvestigationMemory(Protocol):
         """The notes that match ``query``, best first."""
         ...
 
-    def record_shown(self, document_id: DocumentId, spans: Sequence[Span]) -> None:
-        """These characters of blocks of ``document_id`` reached the model."""
+    def record_shown(self, document_id: DocumentId, block_ids: Sequence[BlockId], extent: Extent) -> None:
+        """Blocks of ``document_id`` were presented to ``extent`` (a block presented completely stays so)."""
         ...
 
-    def shown(self, document_id: DocumentId, turn: bool = False) -> Mapping[BlockId, tuple[Range, ...]]:
-        """The blocks of ``document_id`` shown so far in the session (``turn``: in the current turn), each with the
-        merged ranges of its characters shown."""
+    def shown(self, document_id: DocumentId, turn: bool = False) -> Mapping[BlockId, Extent]:
+        """The blocks of ``document_id`` presented so far in the session (``turn``: in the current turn), each with
+        its highest extent."""
         ...
 
     def begin_turn(self) -> None:
@@ -233,11 +199,12 @@ def entry_to_json(entry: MemoryEntry) -> dict[str, Any]:
             }
         case NoteDeleted(note_id):
             return {"type": "note_deleted", "id": note_id}
-        case Shown(document_id, spans):
+        case Shown(document_id, block_ids, extent):
             return {
                 "type": "shown",
                 "document_id": document_id,
-                "spans": [[span.block_id, span.start, span.end] for span in spans],
+                "block_ids": list(block_ids),
+                "extent": extent.value,
             }
 
 
@@ -259,17 +226,9 @@ def entry_from_json(data: dict[str, Any]) -> MemoryEntry:
             )
         if kind == "note_deleted":
             return NoteDeleted(data["id"])
-        if kind == "shown":
-            return Shown(
-                DocumentId(data["document_id"]),
-                tuple(_read_span(span) for span in data["spans"]),
-            )
-        if kind == "examined":  # logs before content coverage: a block read (whole), or glimpsed (some of it)
-            exposure = data["exposure"]
-            if exposure not in ("read", "glimpsed"):
-                raise ValueError(f"unknown exposure {exposure!r}")
-            end = None if exposure == "read" else 0
-            return Shown(DocumentId(data["document_id"]), tuple(Span(BlockId(b), 0, end) for b in data["block_ids"]))
+        if kind in ("shown", "examined"):  # examined: logs before content coverage, a block read or glimpsed
+            extent = Extent(data["extent"]) if kind == "shown" else _EXPOSURES[data["exposure"]]
+            return Shown(DocumentId(data["document_id"]), tuple(BlockId(b) for b in data["block_ids"]), extent)
     except (KeyError, TypeError, ValueError) as error:
         raise ValueError(f"not a memory entry: {error!r}") from error
     raise ValueError(f"not a memory entry: unknown type {data.get('type')!r}")
@@ -284,11 +243,8 @@ def _source(source: Source) -> dict[str, Any]:
     }
 
 
-def _read_span(data: list[Any]) -> Span:
-    block_id, start, end = data
-    if not isinstance(start, int) or not (end is None or isinstance(end, int)):
-        raise ValueError(f"not a span: {data!r}")
-    return Span(BlockId(block_id), start, end)
+_EXPOSURES = {"read": Extent.COMPLETE, "glimpsed": Extent.PARTIAL}
+"""What earlier logs' exposures were, as extents."""
 
 
 def _read_source(data: dict[str, Any]) -> Source:
