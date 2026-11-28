@@ -6,7 +6,8 @@ to adjudication (a difference of more than one point on any dimension, rubric 2.
 incomplete is compared on the dimensions it has; its completeness and quality are left out.
 
 With ``--unseal`` (only once every sheet is final), it opens ``sealed/key.json`` and adds each run's mean answer
-quality per judge beside its original score (run-004 rubric, ``results/<run>/scores.json``).
+quality per judge beside its original score (run-004 rubric, ``results/<run>/scores.json``; "—" for a run not scored
+by it).
 
     uv run python eval/compare_assessments.py PACKAGE JUDGE JUDGE [--unseal]
 """
@@ -126,7 +127,8 @@ def report(package: Path, judges: list[str], unseal: bool) -> str:
                 qs = [sheets[j][i]["quality"] for i in mine]
                 cells.append(f"{mean(qs):.3f}" if all(q is not None for q in qs) else "—")
             original = [key[i]["original_score"] for i in mine]
-            lines.append(f"| {run} | {len(mine)} | " + " | ".join(cells) + f" | {mean(original):.3f} |")
+            scored = f"{mean(original):.3f}" if all(o is not None for o in original) else "—"
+            lines.append(f"| {run} | {len(mine)} | " + " | ".join(cells) + f" | {scored} |")
         lines += ["", "Means are over submitted answers only (quality of submitted answers).", ""]
     return "\n".join(lines).rstrip() + "\n"
 

@@ -3,9 +3,11 @@ with the runs' original scores. Prints JSON (the comparison report is written fr
 
 Per answer and judge: the five dimensions and answer quality (rubric 2.3). Per run: completion rate, quality of
 submitted answers, end-to-end quality (an unsubmitted question counts 0) and the original score (run-004 rubric, the
-mean over its five questions). Agreement per pair of judges and dimension (exact, within 1, mean difference), Spearman
-correlation of answer quality, and run rankings. ``--exclude JUDGE:DIMENSION:ITEM,...`` drops scores from a judge's
-sheet for a sensitivity analysis: an answer missing a dimension is scored on the others, their weights rescaled.
+mean over its five questions; ``null`` for a run not scored by it, which has no ``scores.json``, and then no run's
+original scores enter the rank correlations). Agreement per pair of judges and dimension (exact, within 1, mean
+difference), Spearman correlation of answer quality, and run rankings. ``--exclude JUDGE:DIMENSION:ITEM,...`` drops
+scores from a judge's sheet for a sensitivity analysis: an answer missing a dimension is scored on the others, their
+weights rescaled.
 
     uv run python eval/analyse_hybrid_evaluation.py PACKAGE JUDGE [JUDGE ...] [--exclude ...]
 """
@@ -98,7 +100,8 @@ def main() -> None:
     per_run: dict[str, Any] = {}
     for run in runs:
         summary = json.loads((BENCHMARK / "results" / run / "run.json").read_text())
-        original = json.loads((BENCHMARK / "results" / run / "scores.json").read_text())["questions"]
+        scored = BENCHMARK / "results" / run / "scores.json"  # run-004 rubric scores: only the runs scored by it
+        original = json.loads(scored.read_text())["questions"] if scored.exists() else None
         mine = {key[i]["question"]: i for i in items if key[i]["run"] == run}
         model = next(key[i]["model"] for i in mine.values()).split("@")[0]
         entry: dict[str, Any] = {
@@ -106,9 +109,9 @@ def main() -> None:
             "submitted": len(mine),
             "unsubmitted": [q for q in QUESTIONS if q not in mine],
             "statuses": {q: summary["questions"][q].get("status") for q in QUESTIONS},
-            "original": {q: original[q]["score"] for q in QUESTIONS},
+            "original": {q: original[q]["score"] for q in QUESTIONS} if original is not None else None,
         }
-        entry["original_mean"] = mean(entry["original"].values())
+        entry["original_mean"] = mean(entry["original"].values()) if entry["original"] is not None else None
         for j in options.judges:
             per_q = {q: (sheets[j][mine[q]]["quality"] if q in mine else None) for q in QUESTIONS}
             submitted = [v for v in per_q.values() if v is not None]
@@ -157,7 +160,8 @@ def main() -> None:
         pair["adjudication"] = [x for x in pair["adjudication"] if x["gaps"]]
         agreement[f"{a}~{b}"] = pair
 
-    end_to_end = {"original": [per_run[r]["original_mean"] for r in runs]}
+    originals = [per_run[r]["original_mean"] for r in runs]
+    end_to_end = {"original": originals} if None not in originals else {}
     for j in options.judges:
         end_to_end[j] = [per_run[r][j]["end_to_end"] for r in runs]
     rank_corr = {f"{a}~{b}": spearman(end_to_end[a], end_to_end[b]) for a, b in combinations(list(end_to_end), 2)}

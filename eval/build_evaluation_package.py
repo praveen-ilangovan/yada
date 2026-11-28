@@ -12,8 +12,9 @@ holds:
 
 Answers are shuffled within each question (seeded per question) and given item IDs (``W3-01``...). Execution status,
 investigation and operational measures, model names and the original scores are not in the judges' files; they are
-in ``sealed/key.json`` only. The questions' criteria come from the rubric's section 3 and their evidence from
-``ground_truth/``.
+in ``sealed/key.json`` only. An original score is the run-004 rubric's (``results/<run>/scores.json``), which only
+runs scored by it have; for any other run it is ``null``. The questions' criteria come from the rubric's section 3
+and their evidence from ``ground_truth/``.
 
     uv run python eval/build_evaluation_package.py --out DIR [--seed N] RUN [RUN ...]
 """
@@ -148,7 +149,8 @@ def main() -> None:
     for run in options.runs:
         folder = BENCHMARK / "results" / run
         summary = json.loads((folder / "run.json").read_text())
-        scores = json.loads((folder / "scores.json").read_text())["questions"]
+        scored = folder / "scores.json"  # run-004 rubric scores: only the runs scored by it have them
+        scores = json.loads(scored.read_text())["questions"] if scored.exists() else None
         for q in QUESTIONS:
             info = summary["questions"].get(q, {})
             path = folder / q / "session.json"
@@ -157,7 +159,9 @@ def main() -> None:
             session = json.loads(path.read_text())
             if session["answer"] is None:
                 continue
-            collected[q].append({"run": run, "session": session, "original_score": scores.get(q, {}).get("score")})
+            original = scores.get(q, {}).get("score") if scores is not None else None
+            entry = {"run": run, "session": session, "original_score": original, "scored": scores is not None}
+            collected[q].append(entry)
 
     (out / "answers").mkdir()
     (out / "questions").mkdir()
@@ -186,7 +190,7 @@ def main() -> None:
                 "run": entry["run"],
                 "model": session["model"],
                 "original_score": entry["original_score"],
-                "original_rubric": "run-004 (results/<run>/scores.json)",
+                "original_rubric": "run-004 (results/<run>/scores.json)" if entry["scored"] else None,
             }
             rows.append({"item": item, "question": q, "core_count": CORE_COUNT[q], "gate": "" if q == "U4" else "n/a"})
     (out / "sealed" / "key.json").write_text(json.dumps(key, indent=1, ensure_ascii=False) + "\n")
