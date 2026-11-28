@@ -2,7 +2,7 @@
 
 ``CollectionToolbox`` is the only part of the agent that uses YADA's services: semantic search
 (``RetrievalService``), the block tree (``NavigationService``), bounded reading (``ReadingService``,
-readable text) and reading coverage (``CoverageService``), and the investigation's memory
+readable text) and content coverage (``CoverageService``), and the investigation's memory
 (``yada.investigation.InvestigationMemory``) through its interface. Every result is text for the model,
 in which each document, section and passage shown carries its reference key (see ``refs``); the model
 names what it wants by those keys, and cites passages with them. The model decides how much to explore
@@ -49,28 +49,29 @@ How much one part of a read holds is the model's choice (``chars``, at least 1; 
 ``read_document``, ``read_section`` and ``read_page`` treat it alike. Reads show readable text (``mode`` ``text``, the
 default) or each block's original source (``source``).
 
-The session's notebook, and reading coverage:
+The session's notebook, and content coverage:
 
 - ``create_note(text, title, passages)``, ``search_notes(query, part)``, ``read_note(note)``,
   ``update_note(note, text, title, passages)``, ``delete_note(note)``: arbitrary notes (``N#``) the model
   keeps for itself, optionally referring to passages. The model sees a note only when it reads one: nothing
   puts notes into its context;
-- ``reading_coverage(document, section, part)``: what has been read in full, only glimpsed, or not read,
-  per document, per section, and as unread stretches with a passage to read on from.
+- ``read_coverage(scope, show, period, limit, part)``: how much of the collection, a document or a section has
+  reached the model, in content blocks (covered, partially covered, uncovered, unavailable), in the turn or the
+  session: per document, per section one level down, or as the stretches not covered, a part at a time.
 
 The session's history (``investigation_history``) is the harness's: see ``recall``.
 
-Both searches, and ``list_feus``, record the units they return in the turn's retrieval coverage
-(``retrieved.TurnRetrieval``); ``retrieval_coverage`` shows it: for each of the collection's documents, how
-many of its stored FEUs they have returned during this turn, of how many. It counts what was returned,
-nothing about relevance or reading. The harness shows it to the model once, as the investigation state ending
-its context (see ``context``), never in a tool result; not before anything has been returned.
+Whatever content a tool shows is recorded in the memory (``InvestigationMemory.record_shown``) as the characters
+of each block shown, whichever tool showed them: the blocks of a read (``read_section``, ``read_document``,
+``read_page``; in ``source`` mode a block counts whole once its last part is shown), the blocks of each FEU
+returned (``search_collection``, ``list_feus``), and previews (``navigate_document``, ``list_blocks``). Coverage
+measures it: ``read_coverage`` on request, and ``content_coverage``, the turn's per document, which the harness
+shows the model once, as the investigation state ending its context (see ``context``), never in a tool result.
 
-Whatever a tool presents is recorded in the memory as examined: blocks shown by ``read_section``,
-``read_document`` and ``read_page`` as read (a block too large for one part, once its last part is shown),
-search hits, listed passages and previews as glimpsed.
+Both searches, and ``list_feus``, also record the FEUs they return in the turn (``retrieved.TurnRetrieval``), only
+to say how many of those they return no search or listing returned before in the turn.
 
-Tools read the documents and change nothing but the memory and the retrieval coverage, whose changes the
+Tools read the documents and change nothing but the memory and the turn's returned FEUs, whose changes the
 harness records with the call's result (or discards, if it was not recorded): so a resumed investigation can
 repeat an unfinished call safely. Arguments a tool does not take are refused, and the tool is not run.
 Mistakes the model can correct (a bad argument, an unknown key, a part not reached yet, a document no
@@ -89,14 +90,14 @@ from yada.agent.retrieved import TurnRetrieval
 from yada.embeddings import EmbeddingModelUnavailableError
 from yada.exceptions import YadaException
 from yada.ids import BlockId, CollectionId, DocumentId, UnitId
-from yada.investigation import Exposure, InvestigationMemory, InvestigationMemoryError, Note, Source
+from yada.investigation import InvestigationMemory, InvestigationMemoryError, Note, Source, Span
 from yada.lexical import LexicalMode, LexicalOrder, LexicalSearchError
 from yada.llm import ToolCall, ToolSpec
 from yada.models import Block, BlockType, Document
 from yada.projection import PROJECTED
 from yada.repositories.collection_repository import CollectionRepository
 from yada.repositories.unit_repository import UnitsNotFoundError
-from yada.services.coverage_service import Coverage, CoverageService, SectionCoverage, Tally
+from yada.services.coverage_service import CoverageService, SectionCoverage, State, Tally
 from yada.services.document_service import DocumentService
 from yada.services.embedding_service import EmbeddingService
 from yada.services.lexical_service import LexicalSearchService
@@ -106,8 +107,6 @@ from yada.services.retrieval_service import InvalidSearchError, NothingToSearchE
 from yada.services.unit_service import UnitService
 from yada.units import EmbeddingUnit
 
-MAX_STRETCHES = 10
-"""The most unread stretches ``reading_coverage`` lists."""
 NOTES_LISTED = 20
 """The most notes one part of ``search_notes`` lists."""
 MAX_NOTE_CHARS = 4000
@@ -150,9 +149,9 @@ class Toolbox(Protocol):
         """The collection the tools work on, as the model is told of it: its name and how many documents it holds."""
         ...
 
-    def retrieval_coverage(self, refs: References, retrieved: TurnRetrieval) -> str:
-        """The turn's retrieval coverage as the model is shown it (``retrieved``'s units, of each document's), or
-        nothing to show. Assigns no keys."""
+    def content_coverage(self, refs: References, notes: InvestigationMemory) -> str:
+        """The turn's content coverage of each document as the model is shown it (what ``notes`` holds as shown in
+        the turn), or nothing to show. Assigns no keys."""
         ...
 
     def describe(self, ref: Ref) -> Described:
@@ -161,15 +160,15 @@ class Toolbox(Protocol):
 
     def run(self, call: ToolCall, refs: References, notes: InvestigationMemory, retrieved: TurnRetrieval) -> ToolResult:
         """Run ``call``, naming what it shows with keys from ``refs`` (adding new ones), recording in
-        ``notes`` what it presents and what it notes, and in ``retrieved`` the units (FEUs) it returns. A
+        ``notes`` what content it shows and what it notes, and in ``retrieved`` the units (FEUs) it returns. A
         ``ToolError`` is returned as a failed result; other errors are raised."""
         ...
 
 
-RETRIEVAL_COVERAGE = (
-    "[Retrieval coverage for this turn, kept by YADA (not part of any tool result): how many of each "
-    "document's FEUs your searches and listings have returned so far; not whether they were relevant or "
-    "read]"
+CONTENT_COVERAGE = (
+    "[Content coverage for this turn, kept by YADA (not part of any tool result): how many of each document's "
+    "content blocks have reached you in full (covered), in part (partially covered) or not at all (uncovered) "
+    "this turn, whichever tool showed them; unavailable: no content that can be shown]"
 )
 
 
@@ -179,8 +178,6 @@ class ToolLimits:
     """How many passages a search returns when the model does not say."""
     read_chars: int = 6000
     """How much content one part of a read holds when the model does not say (characters of text)."""
-    outline_sections: int = 120
-    """The most sections one part of an outline, or one part of a navigation listing, shows."""
     search_results_max: int = 20
     """The most passages the model may ask one search for."""
     read_chars_max: int = 24_000
@@ -223,6 +220,12 @@ class ToolLimits:
     """How many FEUs one part of ``list_feus`` holds when the model does not say (``Settings.agent_feus_listed``)."""
     feus_listed_max: int = 20
     """The most FEUs the model may ask one part of ``list_feus`` to hold (``Settings.agent_feus_listed_max``)."""
+    coverage_listed: int = 120
+    """How many rows (documents, sections or stretches) one part of ``read_coverage`` holds when the model does not
+    say (``Settings.agent_coverage_listed``)."""
+    coverage_listed_max: int = 240
+    """The most rows the model may ask one part of ``read_coverage`` to hold
+    (``Settings.agent_coverage_listed_max``)."""
 
 
 LIST_DOCUMENTS = "list_documents"
@@ -241,7 +244,9 @@ SEARCH_NOTES = "search_notes"
 READ_NOTE = "read_note"
 UPDATE_NOTE = "update_note"
 DELETE_NOTE = "delete_note"
-COVERAGE = "reading_coverage"
+COVERAGE = "read_coverage"
+SHOW = ("sections", "uncovered")
+PERIODS = {"turn": "this turn", "session": "this session"}
 LIST_FEUS = "list_feus"
 DOCUMENT_INFO = "read_document_info"
 LIST_BLOCKS = "list_blocks"
@@ -320,7 +325,7 @@ class CollectionToolbox:
             READ_NOTE: self._read_note,
             UPDATE_NOTE: self._update_note,
             DELETE_NOTE: self._delete_note,
-            COVERAGE: self._reading_coverage,
+            COVERAGE: self._read_coverage,
         }
         self._arguments = {spec.name: tuple(spec.parameters["properties"]) for spec in self.specs()}
         self._names = [spec.name for spec in self.specs()]
@@ -765,36 +770,57 @@ class CollectionToolbox:
             ),
             ToolSpec(
                 COVERAGE,
-                "Show what you have read in full, only glimpsed (search results, previews) and not read: for every "
-                "document; or for one document [D#] or section [H#], section by section, with the unread "
-                "stretches and a passage [S#] to read each from (with read_document).",
+                "Reports how much of the collection, a document or a section has reached you, in content blocks "
+                "(every block but section headings): covered (all its content shown), partially covered, uncovered "
+                "(none shown) or unavailable (no content that can be shown), whichever tool showed it, in this turn "
+                "or this session.\n\n"
+                "Use it: to see what has not reached you yet, and where it is.\n\n"
+                "Returns: the scope, what is listed and the period; how many there are in all, how many this part "
+                "returns and their positions, the part, and whether more follow; the scope's totals; then each "
+                "document with its totals; or each section one level down, with its position in the document's "
+                "outline, key [H#], heading, pages and totals (consecutive sections with nothing covered or "
+                "partially covered in one row); or each stretch of consecutive blocks not covered, with its first "
+                "and last keys [S#], pages and totals.",
                 {
                     "type": "object",
                     "properties": {
-                        "document": {"type": "string", "description": "Optional: a document key (D#)."},
-                        "section": {"type": "string", "description": "Optional: a section key (H#) of that document."},
-                        "part": part,
+                        "scope": {
+                            "type": "string",
+                            "description": "Optional: a document (D#), or a section (H#) with its subsections; the "
+                            "whole collection if not given.",
+                        },
+                        "show": {
+                            "type": "string",
+                            "enum": list(SHOW),
+                            "description": "With a scope: its sections one level down (sections, if not given), or "
+                            "its stretches of blocks not covered (uncovered).",
+                        },
+                        "period": {
+                            "type": "string",
+                            "enum": list(PERIODS),
+                            "description": "What reached you this turn (turn, if not given) or this session.",
+                        },
+                        "limit": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": self._limits.coverage_listed_max,
+                            "description": f"Rows per part ({self._limits.coverage_listed} if not given).",
+                        },
+                        "part": {"type": "integer", "minimum": 1, "description": "Which part of the list (1 first)."},
                     },
                 },
             ),
         ]
 
-    def retrieval_coverage(self, refs: References, retrieved: TurnRetrieval) -> str:
-        """For each document of the collection, how many of its stored FEUs the searches and listings returned this
-        turn.
+    def content_coverage(self, refs: References, notes: InvestigationMemory) -> str:
+        """For each document of the collection, its content blocks by how much of them reached the model this turn.
         Assigns no keys: a document without one (added to the collection since the turn began) is named."""
-        document_ids = self._collections.document_ids(self._collection_id)
-        totals = self._units.counts(document_ids)
-        lines = [RETRIEVAL_COVERAGE]
-        for document_id in document_ids:
+        lines = [CONTENT_COVERAGE]
+        for document_id in self._collections.document_ids(self._collection_id):
             name = Path(self._navigation.document(document_id).location).name
             key = refs.key_of(RefKind.DOCUMENT, document_id)
             label = f"[{key}] {name}" if key is not None else name
-            total, returned = totals.get(document_id, 0), len(retrieved.returned(document_id))
-            if total:
-                lines.append(f"{label}: {returned} of {total} ({_percent(returned, total)})")
-            else:
-                lines.append(f"{label}: no stored FEUs (not searchable)")
+            lines.append(f"{label}: {_tally(self._coverage.tally(document_id, notes.shown(document_id, turn=True)))}")
         return "\n".join(lines)
 
     def collection(self) -> str:
@@ -1036,13 +1062,13 @@ class CollectionToolbox:
     def _passage_lines(
         self, found_in: Document, unit: EmbeddingUnit, refs: References, notes: InvestigationMemory, detail: str = ""
     ) -> list[str]:
-        """A found unit as a passage: its key, document, section path, pages, any ``detail`` and text (glimpsed)."""
+        """A found unit as a passage: its key, document, section path, pages, any ``detail`` and text (shown)."""
         document = self._document_ref(found_in, refs)
         location = self._navigation.locate_unit(unit)
         path = [self._section_ref(section, refs) for section in location.sections]
         passage = refs.add(RefKind.PASSAGE, Entity.UNIT, unit.id)
         where = " > ".join([f"[{document.key}] {document.label}", *(f"[{p.key}] {p.label}" for p in path)])
-        notes.record_examined(found_in.id, unit.block_ids, Exposure.GLIMPSED)
+        notes.record_shown(found_in.id, [Span(span.block_id, span.start, span.end) for span in unit.spans])
         detail = f" · {detail}" if detail else ""
         return [f"\n[{passage.key}] {where}{_pages(unit.pages)}{detail}", unit.text]
 
@@ -1169,8 +1195,7 @@ class CollectionToolbox:
         paths = paths or {}
         content = [b for b in blocks if b.type is not BlockType.SECTION]
         previews = dict(zip((b.id for b in content), self._reading.texts(content), strict=True)) if content else {}
-        if content:
-            notes.record_examined(content[0].document_id, [b.id for b in content], Exposure.GLIMPSED)
+        shown = []
         lines = []
         for block in blocks:
             if block.type is BlockType.SECTION:
@@ -1180,10 +1205,15 @@ class CollectionToolbox:
                 continue
             passage = self._block_ref(block, refs)
             text = previews.get(block.id)
-            preview = " ".join(text.split()) if isinstance(text, str) else "(no text available)"
-            preview = _clip(preview, self._limits.preview_chars)
+            preview = " ".join(text.split()) if isinstance(text, str) else ""
+            if preview:  # the whole text, its spacing aside; or at least as many of its first characters as shown
+                whole = len(preview) <= self._limits.preview_chars
+                shown.append(Span(block.id, 0, None if whole else self._limits.preview_chars - 1))
+            preview = _clip(preview, self._limits.preview_chars) if preview else "(no text available)"
             where = paths.get(block.id, "")
             lines.append(f"[{passage.key}] {block.type.value}{_pages(passage.pages)}{where}: {preview}")
+        if shown:
+            notes.record_shown(content[0].document_id, shown)
         return lines
 
     # --- reading ---------------------------------------------------------------------------
@@ -1439,7 +1469,7 @@ class CollectionToolbox:
         title = _bounded(_optional_text(arguments, "title") or "", "title", MAX_TITLE_CHARS)
         sources = self._sources(arguments, refs)
         note = notes.create_note(text, title, sources or ())
-        return f"{CREATE_NOTE}: created [{note.id}]{_titled(note)}" + self._glimpsed_warning(note, refs, notes)
+        return f"{CREATE_NOTE}: created [{note.id}]{_titled(note)}" + self._coverage_note(note, refs, notes)
 
     def _search_notes(self, arguments: dict[str, Any], refs: References, notes: InvestigationMemory) -> str:
         query = _optional_text(arguments, "query")
@@ -1484,7 +1514,7 @@ class CollectionToolbox:
             _bounded(title.strip(), "title", MAX_TITLE_CHARS) if title is not None else None,
             sources,
         )
-        return f"{UPDATE_NOTE}: updated [{updated.id}]{_titled(updated)}" + self._glimpsed_warning(updated, refs, notes)
+        return f"{UPDATE_NOTE}: updated [{updated.id}]{_titled(updated)}" + self._coverage_note(updated, refs, notes)
 
     def _delete_note(self, arguments: dict[str, Any], refs: References, notes: InvestigationMemory) -> str:
         deleted = notes.delete_note(self._note(arguments, notes).id)
@@ -1505,93 +1535,89 @@ class CollectionToolbox:
         passages = [self._ref(key, refs, (RefKind.PASSAGE,)) for key in _strings(arguments, "passages")]
         return [Source(p.document_id, p.block_ids, p.unit_id, p.pages) for p in passages]
 
-    def _glimpsed_warning(self, note: Note, refs: References, notes: InvestigationMemory) -> str:
-        glimpsed = [
-            key
+    def _coverage_note(self, note: Note, refs: References, notes: InvestigationMemory) -> str:
+        """The note's passages not covered in this session, each with its coverage, or nothing."""
+        statuses = [
+            f"{key} is {status}"
             for source, key in zip(note.sources, self._source_keys(note, refs), strict=True)
-            if self._exposure(source, notes) != "read"
+            if (status := self._source_coverage(source, notes)) != State.COVERED
         ]
-        if not glimpsed:
-            return ""
-        return (
-            f"\n(note: {', '.join(glimpsed)} {'was' if len(glimpsed) == 1 else 'were'} only glimpsed, not read in "
-            f"context: {READ} or {READ_DOCUMENT} shows {'it' if len(glimpsed) == 1 else 'them'} in full)"
-        )
+        return f"\n(note: {'; '.join(statuses)})" if statuses else ""
 
-    def _reading_coverage(self, arguments: dict[str, Any], refs: References, notes: InvestigationMemory) -> str:
-        if not arguments.get("document"):
-            if arguments.get("section"):
-                raise ToolError("give the section's document too")
-            lines = [
-                f"{COVERAGE}: what you have read of each document (passages read in full; glimpsed: only seen "
-                "in search results or previews)"
-            ]
-            for document_id in self._collections.document_ids(self._collection_id):
-                document = self._document_ref(self._navigation.document(document_id), refs)
-                tally = self._coverage.tally(document_id, notes.examined(document_id))
-                lines.append(f"[{document.key}] {document.label}: {_tally(tally)}")
-            lines.append(f'(for one document, section by section: {COVERAGE} document "D#")')
-            return "\n".join(lines)
-        document = self._ref(_text(arguments, "document"), refs, (RefKind.DOCUMENT,))
-        self._check_member(document.document_id)
-        section = None
-        if arguments.get("section"):
-            section = self._ref(_text(arguments, "section"), refs, (RefKind.SECTION,))
-            if section.document_id != document.document_id:
-                raise ToolError(f"{section.key} is not in {document.key}")
+    def _read_coverage(self, arguments: dict[str, Any], refs: References, notes: InvestigationMemory) -> str:
+        scope = (
+            self._ref(_text(arguments, "scope"), refs, (RefKind.DOCUMENT, RefKind.SECTION))
+            if arguments.get("scope") is not None
+            else None
+        )
+        show = _choice(arguments, "show", SHOW)
+        period = _choice(arguments, "period", tuple(PERIODS)) or "turn"
+        limit = _limit(arguments, self._limits.coverage_listed, self._limits.coverage_listed_max)
         part = _integer(arguments, "part", 1, 1, None)
-        examined = notes.examined(document.document_id)
+        turn = period == "turn"
+        if scope is None:
+            if show is not None:
+                raise ToolError("'show' applies to a D# or H# scope only")
+            document_ids = self._collections.document_ids(self._collection_id)
+            offset = (part - 1) * limit
+            listed = document_ids[offset : offset + limit]
+            lines = [
+                _listed(f"{COVERAGE}, {PERIODS[period]}", len(document_ids), "document(s)", part, offset, len(listed))
+            ]
+            for document_id in listed:
+                document = self._document_ref(self._navigation.document(document_id), refs)
+                tally = self._coverage.tally(document_id, notes.shown(document_id, turn))
+                lines.append(f"[{document.key}] {document.label}: {_tally(tally)}")
+            return _more(lines, offset + len(listed) < len(document_ids), part)
+        self._check_member(scope.document_id)
+        show = show or "sections"
         coverage = self._coverage.coverage(
-            document.document_id, examined, section.block_ids[0] if section is not None else None
+            scope.document_id,
+            notes.shown(scope.document_id, turn),
+            scope.block_ids[0] if scope.kind is RefKind.SECTION else None,
         )
-        scope = f", section [{section.key}] {section.label}" if section is not None else ""
-        lines = [f"{COVERAGE} [{document.key}] {document.label}{scope}: {_tally(coverage.tally)}"]
-        rows = self._coverage_rows(coverage, refs)
-        shown, more = _part(rows, part, self._limits.outline_sections) if rows else ([], False)
-        if shown:
-            lines.append(f"Sections, part {part}:")
-            lines += [f"  {row}" for row in shown]
-        if part == 1 and coverage.unread:
-            listed = coverage.unread[:MAX_STRETCHES]
-            extra = (
-                f" (the first {len(listed)} of {len(coverage.unread)})" if len(coverage.unread) > len(listed) else ""
-            )
-            lines.append(f"Unread stretches{extra}:")
-            for stretch in listed:
-                start = self._block_ref(stretch.first, refs)
-                pages = f"p.{stretch.pages[0] + 1}-{stretch.pages[1] + 1} · " if stretch.pages else ""
-                lines.append(f"  {pages}{stretch.blocks} passage(s) · read on from [{start.key}]")
-        elif part == 1 and coverage.tally.total:
-            lines.append("Nothing in it is left unread.")
-        section_arg = f' section "{section.key}"' if section is not None else ""
-        lines.append(_continuation(more, f'{COVERAGE} document "{document.key}"{section_arg} part {part + 1}'))
-        return "\n".join(lines)
+        title = f"{COVERAGE} [{scope.key}] {scope.label}, {show}, {PERIODS[period]}"
+        offset = (part - 1) * limit
+        if show == "sections":
+            sections = coverage.sections[offset : offset + limit]
+            lines = [_listed(title, len(coverage.sections), "section(s)", part, offset, len(sections))]
+            lines.append(f"(in all: {_tally(coverage.tally)})")
+            lines += self._coverage_rows(scope.document_id, sections, refs)
+            return _more(lines, offset + len(sections) < len(coverage.sections), part)
+        stretches = coverage.stretches[offset : offset + limit]
+        lines = [_listed(title, len(coverage.stretches), "stretch(es)", part, offset, len(stretches))]
+        lines.append(f"(in all: {_tally(coverage.tally)})")
+        for stretch in stretches:
+            first = self._block_ref(stretch.first, refs)
+            last = f" to [{self._block_ref(stretch.last, refs).key}]" if stretch.last.id != stretch.first.id else ""
+            lines.append(f"[{first.key}]{last}{_span_pages(stretch.pages)}: {_tally(stretch.tally)}")
+        return _more(lines, offset + len(stretches) < len(coverage.stretches), part)
 
-    def _coverage_rows(self, coverage: Coverage, refs: References) -> list[str]:
-        """One row per section one level down, consecutive sections with nothing presented collapsed into one."""
-        positions = {e.section.block.id: e.position for e in self._entries(coverage.document.id)}
+    def _coverage_rows(
+        self, document_id: DocumentId, sections: Sequence[SectionCoverage], refs: References
+    ) -> list[str]:
+        """One row per section, consecutive sections with nothing covered or partially covered collapsed into one."""
+        positions = {e.section.block.id: e.position for e in self._entries(document_id)}
         rows: list[str] = []
         run: list[SectionCoverage] = []
 
         def flush() -> None:
-            if not run:
-                return
             if len(run) == 1:
                 rows.append(self._section_row(run[0], positions, refs))
-            else:
+            elif run:
                 first, last = self._section_ref(run[0].section, refs), self._section_ref(run[-1].section, refs)
                 firsts = [s.pages[0] for s in run if s.pages]
                 lasts = [s.pages[1] for s in run if s.pages]
-                pages = f" · p.{min(firsts) + 1}-{max(lasts) + 1}" if firsts else ""
-                total = sum(s.tally.total for s in run)
+                pages = _span_pages((min(firsts), max(lasts)) if firsts else None)
+                tally = sum((s.tally for s in run), Tally())
                 rows.append(
                     f"{positions.get(run[0].section.id, '?')}-{positions.get(run[-1].section.id, '?')}. "
                     f"{len(run)} sections, from [{first.key}] {first.label} to [{last.key}] {last.label}{pages}: "
-                    f"unread ({total} passages)"
+                    f"{_tally(tally)}"
                 )
             run.clear()
 
-        for section in coverage.sections:
+        for section in sections:
             if section.tally.untouched:
                 run.append(section)
                 continue
@@ -1602,11 +1628,8 @@ class CollectionToolbox:
 
     def _section_row(self, section: SectionCoverage, positions: dict[BlockId, int], refs: References) -> str:
         ref = self._section_ref(section.section, refs)
-        pages = ""
-        if section.pages:
-            first, last = section.pages[0] + 1, section.pages[1] + 1
-            pages = f" · p.{first}" if first == last else f" · p.{first}-{last}"
-        return f"{positions.get(section.section.id, '?')}. [{ref.key}] {ref.label}{pages}: {_status(section.tally)}"
+        pages = _span_pages(section.pages)
+        return f"{positions.get(section.section.id, '?')}. [{ref.key}] {ref.label}{pages}: {_tally(section.tally)}"
 
     def _source_keys(self, note: Note, refs: References) -> list[str]:
         return [refs.key_of(RefKind.PASSAGE, _identity(s)) or "?" for s in note.sources]
@@ -1617,17 +1640,23 @@ class CollectionToolbox:
             key = refs.key_of(RefKind.PASSAGE, _identity(source))
             ref = refs.get(key) if key is not None else None
             label = f"[{ref.key}] {self.describe(ref).label}" if ref is not None else "(a passage)"
-            lines.append(f"{label}{_pages(source.pages)} ({self._exposure(source, notes)})")
+            lines.append(f"{label}{_pages(source.pages)} ({self._source_coverage(source, notes).value})")
         return lines
 
-    @staticmethod
-    def _exposure(source: Source, notes: InvestigationMemory) -> str:
-        """Whether the passage's blocks were all read in full, or only glimpsed."""
-        examined = notes.examined(source.document_id)
-        exposures = [examined.get(block_id) for block_id in source.block_ids]
-        if exposures and all(e is Exposure.READ for e in exposures):
-            return "read"
-        return "only glimpsed" if any(e is not None for e in exposures) else "not shown"
+    def _source_coverage(self, source: Source, notes: InvestigationMemory) -> State:
+        """How much of the passage's blocks reached the model in this session: covered when every one that has
+        content was, uncovered when none of them was shown, partially covered otherwise; unavailable when none has
+        content that can be shown."""
+        shown = notes.shown(source.document_id)
+        states = [self._coverage.state(source.document_id, b, shown) for b in source.block_ids]
+        available = [state for state in states if state is not State.UNAVAILABLE]
+        if not available:
+            return State.UNAVAILABLE
+        if all(state is State.COVERED for state in available):
+            return State.COVERED
+        if all(state is State.UNCOVERED for state in available):
+            return State.UNCOVERED
+        return State.PARTIAL
 
     # --- helpers ---------------------------------------------------------------------------
 
@@ -1747,12 +1776,18 @@ def _new(retrieved: TurnRetrieval, returned: Sequence[tuple[DocumentId, UnitId]]
 
 
 def _examine(content: ContentPage, notes: InvestigationMemory) -> None:
-    """Record what a read showed: blocks shown to their end as read (a section, its heading), a block whose
-    remaining parts are still to come as glimpsed."""
-    full = [item.block.id for item in content.contents if not item.continues]
-    partial = [item.block.id for item in content.contents if item.continues]
-    notes.record_examined(content.document.id, full, Exposure.READ)
-    notes.record_examined(content.document.id, partial, Exposure.GLIMPSED)
+    """Record what a read showed of each content block: in ``text`` mode, the characters shown; in ``source`` mode,
+    whose characters are not the text's, the whole block once its last part is shown, and some of it before."""
+    spans = []
+    for item in content.contents:
+        if item.block.type is BlockType.SECTION or not item.data:
+            continue
+        if content.mode is ReadMode.TEXT:
+            spans.append(Span(item.block.id, item.offset, item.offset + len(item.data)))
+        else:
+            spans.append(Span(item.block.id, 0, 0 if item.continues else None))
+    if spans:
+        notes.record_shown(content.document.id, spans)
 
 
 def _identity(source: Source) -> str:
@@ -1760,29 +1795,39 @@ def _identity(source: Source) -> str:
     return source.unit_id if source.unit_id is not None else ",".join(source.block_ids)
 
 
+def _listed(title: str, total: int, what: str, part: int, offset: int, returned: int) -> str:
+    """A list's header: how many there are in all, the part, how many it returns and their positions, and whether
+    more follow."""
+    span = f" ({offset + 1}-{offset + returned})" if returned else ""
+    more = offset + returned < total
+    follow = "more follow" if more else "no more"
+    return f"{title}: {total} {what} in all; part {part}: {returned} returned{span}; {follow}"
+
+
+def _more(lines: list[str], more: bool, part: int) -> str:
+    """``lines``, with the call for the next part when more follow."""
+    if more:
+        lines.append(f"(more: {COVERAGE} with the same arguments and part {part + 1})")
+    return "\n".join(lines)
+
+
+def _span_pages(pages: tuple[int, int] | None) -> str:
+    """First and last 0-based pages as `` · p.a-b`` (1-based)."""
+    if pages is None:
+        return ""
+    first, last = pages[0] + 1, pages[1] + 1
+    return f" · p.{first}" if first == last else f" · p.{first}-{last}"
+
+
 def _tally(tally: Tally) -> str:
+    """Content blocks by state: every state but unavailable always, unavailable when there are any."""
     if not tally.total:
-        return "no content beyond headings"
-    if tally.untouched:
-        return f"nothing read yet ({tally.total} passages)"
-    if tally.read == tally.total:
-        return f"all {tally.total} passages read"
-    share = 100 * tally.read / tally.total
-    glimpsed = f"; {tally.glimpsed} more only glimpsed" if tally.glimpsed else ""
-    return f"{tally.read} of {tally.total} passages read ({share:.1f}%){glimpsed}; {tally.unread} not read in full"
-
-
-def _status(tally: Tally) -> str:
-    if not tally.total:
-        return "no content beyond its heading"
-    if tally.read == tally.total:
-        return f"read ({tally.total} passages)"
-    if tally.read:
-        glimpsed = f", {tally.glimpsed} more glimpsed" if tally.glimpsed else ""
-        return f"partly read: {tally.read} of {tally.total} passages{glimpsed}"
-    if tally.glimpsed:
-        return f"only glimpsed: {tally.glimpsed} of {tally.total} passages"
-    return f"unread ({tally.total} passages)"
+        return "0 content block(s)"
+    unavailable = f", {tally.unavailable} unavailable" if tally.unavailable else ""
+    return (
+        f"{tally.total} content block(s): {tally.covered} covered, {tally.partial} partially covered, "
+        f"{tally.uncovered} uncovered{unavailable}"
+    )
 
 
 def _mode(arguments: dict[str, Any]) -> ReadMode:
@@ -1791,15 +1836,6 @@ def _mode(arguments: dict[str, Any]) -> ReadMode:
 
 def _mode_note(mode: ReadMode) -> str:
     return "" if mode is ReadMode.TEXT else ", original source"
-
-
-def _percent(part: int, whole: int) -> str:
-    """``part`` of ``whole`` as a percentage, to one decimal place; never rounded up to 100% while incomplete, nor
-    down to 0% once something is."""
-    tenths = part * 1000 // whole
-    if part and not tenths:
-        return "<0.1%"
-    return f"{tenths // 10}.{tenths % 10}%"
 
 
 def _titled(note: Note) -> str:

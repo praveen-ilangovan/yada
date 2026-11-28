@@ -10,7 +10,7 @@
 - ``prompt``: the prompt's layers (instructions, environment, tools, conversation, investigation state),
   assembled in that order.
 
-The investigation's memory (findings, questions, examined content) is ``yada.investigation``'s: the agent
+The investigation's memory (notes, content shown) is ``yada.investigation``'s: the agent
 uses it through its interface, and records its changes in the log.
 """
 
@@ -45,11 +45,10 @@ def tool_limits(settings: Settings, prompt_tokens: int | None = None) -> ToolLim
     if prompt_tokens is not None:
         read_chars_max = min(read_chars_max, prompt_tokens * 2)
     return ToolLimits(
-        settings.agent_search_results,
-        settings.agent_read_chars,
-        settings.agent_outline_sections,
-        settings.agent_search_results_max,
-        max(settings.agent_read_chars, read_chars_max),
+        search_results=settings.agent_search_results,
+        read_chars=settings.agent_read_chars,
+        search_results_max=settings.agent_search_results_max,
+        read_chars_max=max(settings.agent_read_chars, read_chars_max),
         documents_listed=settings.agent_documents_listed,
         documents_listed_max=settings.agent_documents_listed_max,
         read_before_max=settings.agent_read_before_max,
@@ -64,6 +63,8 @@ def tool_limits(settings: Settings, prompt_tokens: int | None = None) -> ToolLim
         sections_found_max=settings.agent_sections_found_max,
         sections_listed=settings.agent_sections_listed,
         sections_listed_max=settings.agent_sections_listed_max,
+        coverage_listed=settings.agent_coverage_listed,
+        coverage_listed_max=settings.agent_coverage_listed_max,
     )
 
 
@@ -87,7 +88,7 @@ def create_toolbox(
         create_embedding_service(settings),
         navigation,
         reading,
-        CoverageService(documents),
+        CoverageService(documents, reading),
         limits,
     )
 

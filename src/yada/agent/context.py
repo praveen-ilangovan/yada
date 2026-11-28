@@ -11,7 +11,7 @@ changes it. In order of priority:
    older logs);
 3. earlier turns' questions and answers, most recent first.
 
-A status (the run's steps and the turn's retrieval coverage) may end the context: a message of its own
+A status (the run's steps and the turn's content coverage) may end the context: a message of its own
 (``Role.STATE``), after all the others, which are never changed for it. It is derived for each call, never recorded
 in the log's messages, so earlier calls' statuses are never repeated; it is never compacted.
 

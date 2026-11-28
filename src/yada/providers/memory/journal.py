@@ -3,7 +3,8 @@
 Every change is made by applying an entry to the state, and remembered as the journal: entries already
 recorded by the caller (``take_changes``, or replayed with ``apply``) and pending ones. Undoing the
 pending entries (``discard_changes``) rebuilds the state from the recorded journal, so the state is
-always exactly what its recorded entries say. Notes are numbered in the order created (deleted ones
+always exactly what its recorded entries say. What was shown is kept twice: for the session, from every entry,
+and for the current turn, from the entries since ``begin_turn``. Notes are numbered in the order created (deleted ones
 included), so a replay assigns the same IDs.
 
 Searching notes matches words: a note matches if its title or text contains any of the query's words
@@ -16,18 +17,20 @@ from dataclasses import replace
 
 from yada.ids import BlockId, DocumentId
 from yada.investigation import (
-    Examined,
-    Exposure,
     InvestigationMemoryError,
     MemoryEntry,
     Note,
     NoteCreated,
     NoteDeleted,
     NoteUpdated,
+    Range,
+    Shown,
     Source,
+    Span,
+    merged,
 )
 
-_RANK = {Exposure.GLIMPSED: 1, Exposure.READ: 2}
+_Shown = dict[DocumentId, dict[BlockId, tuple[Range, ...]]]
 _WORD = re.compile(r"\w+")
 
 
@@ -37,6 +40,8 @@ class JournalMemory:
     def __init__(self) -> None:
         self._recorded: list[MemoryEntry] = []
         self._pending: list[MemoryEntry] = []
+        self._turn_start = 0
+        """Where in ``_recorded`` the current turn's entries begin."""
         self._reset()
 
     # --- notes ---------------------------------------------------------------------------------
@@ -84,17 +89,24 @@ class JournalMemory:
                 scored.append((-matched, -order, note))
         return [note for *_, note in sorted(scored, key=lambda item: (item[0], item[1]))]
 
-    # --- examined content ----------------------------------------------------------------------
+    # --- content shown -------------------------------------------------------------------------
 
-    def record_examined(self, document_id: DocumentId, block_ids: Sequence[BlockId], exposure: Exposure) -> None:
-        exposure = Exposure(exposure)
-        seen = self._examined.get(document_id, {})
-        rising = tuple(b for b in dict.fromkeys(block_ids) if _RANK[exposure] > _rank(seen.get(b)))
-        if rising:
-            self._change(Examined(document_id, rising, exposure))
+    def record_shown(self, document_id: DocumentId, spans: Sequence[Span]) -> None:
+        session, turn = self._shown.get(document_id, {}), self._turn_shown.get(document_id, {})
+        new = tuple(
+            span
+            for span in dict.fromkeys(spans)
+            if _adds(session.get(span.block_id), span) or _adds(turn.get(span.block_id), span)
+        )
+        if new:
+            self._change(Shown(document_id, new))
 
-    def examined(self, document_id: DocumentId) -> Mapping[BlockId, Exposure]:
-        return dict(self._examined.get(document_id, {}))
+    def shown(self, document_id: DocumentId, turn: bool = False) -> Mapping[BlockId, tuple[Range, ...]]:
+        return dict((self._turn_shown if turn else self._shown).get(document_id, {}))
+
+    def begin_turn(self) -> None:
+        self._turn_start = len(self._recorded) + len(self._pending)
+        self._turn_shown.clear()
 
     # --- the journal ---------------------------------------------------------------------------
 
@@ -108,8 +120,8 @@ class JournalMemory:
         if self._pending:
             self._pending.clear()
             self._reset()
-            for entry in self._recorded:
-                self._apply(entry)
+            for at, entry in enumerate(self._recorded):
+                self._apply(entry, turn=at >= self._turn_start)
 
     def apply(self, entries: Sequence[MemoryEntry]) -> None:
         for entry in entries:
@@ -123,9 +135,10 @@ class JournalMemory:
     def _reset(self) -> None:
         self._notes: dict[str, Note] = {}
         self._created = 0
-        self._examined: dict[DocumentId, dict[BlockId, Exposure]] = {}
+        self._shown: _Shown = {}
+        self._turn_shown: _Shown = {}
 
-    def _apply(self, entry: MemoryEntry) -> None:
+    def _apply(self, entry: MemoryEntry, turn: bool = True) -> None:
         match entry:
             case NoteCreated(note):
                 if note.id != f"N{self._created + 1}":
@@ -145,11 +158,10 @@ class JournalMemory:
             case NoteDeleted(note_id):
                 if self._notes.pop(note_id, None) is None:
                     raise ValueError(f"note {note_id} does not exist to delete")
-            case Examined(document_id, block_ids, exposure):
-                seen = self._examined.setdefault(document_id, {})
-                for block_id in block_ids:
-                    if _RANK[exposure] > _rank(seen.get(block_id)):
-                        seen[block_id] = exposure
+            case Shown(document_id, spans):
+                _add(self._shown.setdefault(document_id, {}), spans)
+                if turn:
+                    _add(self._turn_shown.setdefault(document_id, {}), spans)
 
     def _existing(self, note_id: str) -> Note:
         note = self._notes.get(note_id)
@@ -167,5 +179,11 @@ def _text(text: str) -> str:
     return text
 
 
-def _rank(exposure: Exposure | None) -> int:
-    return _RANK[exposure] if exposure is not None else 0
+def _adds(ranges: tuple[Range, ...] | None, span: Span) -> bool:
+    """Whether ``span`` shows something of its block that ``ranges`` do not (any span does, of a block not shown)."""
+    return ranges is None or merged((*ranges, (span.start, span.end))) != ranges
+
+
+def _add(shown: dict[BlockId, tuple[Range, ...]], spans: Sequence[Span]) -> None:
+    for span in spans:
+        shown[span.block_id] = merged((*shown.get(span.block_id, ()), (span.start, span.end)))

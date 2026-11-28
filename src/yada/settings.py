@@ -299,6 +299,13 @@ class Settings(BaseSettings):
     agent_sections_listed_max: PositiveInt = 240
     """The most sections the model may ask one part of ``list_sections`` to hold."""
 
+    agent_coverage_listed: PositiveInt = 120
+    """How many rows (documents, sections or stretches) one part of ``read_coverage`` holds when the model does not
+    say."""
+
+    agent_coverage_listed_max: PositiveInt = 240
+    """The most rows the model may ask one part of ``read_coverage`` to hold."""
+
     agent_read_chars: PositiveInt = 6000
     """How much content one part of an agent read holds when the model does not say, in characters."""
 
@@ -308,9 +315,6 @@ class Settings(BaseSettings):
 
     agent_read_before_max: PositiveInt = 20
     """The most blocks of preceding context the model may ask ``read_document`` to start with (its default is 0)."""
-
-    agent_outline_sections: PositiveInt = 120
-    """The most sections one agent outline lists."""
 
     agent_recent_turns: int = Field(default=3, ge=0)
     """How many of a session's earlier turns the model sees verbatim (question and answer); it sees the
@@ -425,6 +429,11 @@ class Settings(BaseSettings):
             raise ValueError(
                 f"agent_sections_listed ({self.agent_sections_listed}) must not exceed agent_sections_listed_max "
                 f"({self.agent_sections_listed_max})"
+            )
+        if self.agent_coverage_listed > self.agent_coverage_listed_max:
+            raise ValueError(
+                f"agent_coverage_listed ({self.agent_coverage_listed}) must not exceed agent_coverage_listed_max "
+                f"({self.agent_coverage_listed_max})"
             )
         if self.agent_read_chars > self.agent_read_chars_max:
             raise ValueError(

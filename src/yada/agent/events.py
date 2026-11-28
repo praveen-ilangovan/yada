@@ -11,8 +11,8 @@ A turn is a sequence of events. Each is recorded (``TurnLog.append``) before the
   before that call's context is built or a round of results is given room in it, and kept for it across resumes;
 - ``ToolStarted``: a tool call, recorded **before** it is executed;
 - ``ToolFinished``: its result, recorded as soon as it completes, with the keys and reading cursors it
-  added, the changes it made to the investigation memory (notes, examined content) and the units it
-  returned for the first time this turn (retrieval coverage);
+  added, the changes it made to the investigation memory (notes, content shown) and the units it
+  returned for the first time this turn;
 - ``Corrected``: what the harness told the model when it replied without calling a tool (it must submit
   its answer with ``submit_answer``, or go on investigating);
 - ``Retrying``: a response was cut off at the output limit (it is recorded, its tool calls never run): what the
@@ -123,7 +123,7 @@ class ToolFinished:
     notes: tuple[MemoryEntry, ...] = ()
     """The changes it made to the investigation memory, in order."""
     retrieved: tuple[Retrieved, ...] = ()
-    """The units (FEUs) it returned for the first time this turn (retrieval coverage)."""
+    """The units (FEUs) it returned for the first time this turn."""
     shown: int | None = None
     """How much of ``content`` the model was shown: its first ``shown`` characters, then where it continues
     (``results.view``); ``None``: all of it (always, in logs before results were shown in part)."""
@@ -411,7 +411,7 @@ def from_json(data: dict[str, Any]) -> TurnEvent:
                 data["failed"],
                 _read_changes(data["changes"]),
                 tuple(entry_from_json(entry) for entry in data.get("notes", [])),  # absent in logs before notes
-                tuple(  # absent in logs before retrieval coverage
+                tuple(  # absent in logs before FEUs returned were recorded
                     Retrieved(DocumentId(r["document_id"]), tuple(UnitId(u) for u in r["unit_ids"]))
                     for r in data.get("retrieved", [])
                 ),

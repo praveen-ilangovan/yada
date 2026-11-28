@@ -147,7 +147,7 @@ def test_a_conversation_is_sent_whole_as_input_items_and_nothing_is_stored_by_th
         Message.user("How many r's?"),
         Message(Role.ASSISTANT, "Let me count.", (lookup,)),
         Message.tool_result(lookup, "3"),
-        Message.state("Retrieval coverage: ..."),
+        Message.state("Content coverage: ..."),
     ]
 
     llm(fake, max_output_tokens=1024).chat(conversation, [COUNT])
@@ -164,7 +164,7 @@ def test_a_conversation_is_sent_whole_as_input_items_and_nothing_is_stored_by_th
             "arguments": '{"word": "strawberry", "letter": "r"}',
         },
         {"type": "function_call_output", "call_id": "call_1", "output": "3"},
-        {"role": "user", "content": "Retrieval coverage: ..."},  # the state answers no call
+        {"role": "user", "content": "Content coverage: ..."},  # the state answers no call
     ]
     assert request["tools"] == [
         {
@@ -355,8 +355,7 @@ def test_an_investigation_runs_through_the_responses_api_with_its_state_and_reas
         "user",  # the investigation state, last
     ]
     assert (
-        second[-4]["encrypted_content"] == "enc-rs_1"
-        and second[-1]["content"] == f"{steps(1)}\n\n[coverage: 1 returned]"
+        second[-4]["encrypted_content"] == "enc-rs_1" and second[-1]["content"] == f"{steps(1)}\n\n[coverage: 1 shown]"
     )
     reasoned = [item["encrypted_content"] for item in third if item.get("type") == "reasoning"]
     assert reasoned == ["enc-rs_1", "enc-rs_2"]  # every model message's reasoning goes back, not only the latest

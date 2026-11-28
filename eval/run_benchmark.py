@@ -242,7 +242,8 @@ def agent_settings() -> dict[str, Any]:
         "sections_found_max": settings.agent_sections_found_max,
         "sections_listed": settings.agent_sections_listed,
         "sections_listed_max": settings.agent_sections_listed_max,
-        "outline_sections": settings.agent_outline_sections,
+        "coverage_listed": settings.agent_coverage_listed,
+        "coverage_listed_max": settings.agent_coverage_listed_max,
         "recent_turns": settings.agent_recent_turns,
         "context": settings.agent_context.value,
         "curator": {

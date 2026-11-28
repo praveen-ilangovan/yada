@@ -8,7 +8,7 @@
 4. **Conversation**: the session's earlier turns (a memory of them, and the most recent verbatim) and this
    turn's messages;
 5. **Investigation State**: the run's investigation steps, used and remaining, and what the investigation has done so
-   far this turn (retrieval coverage).
+   far this turn (content coverage).
 
 The layers run from the most stable to the least: the instructions never change, the environment changes with
 the collection, the tools with the toolbox, the conversation grows with every step and the investigation state

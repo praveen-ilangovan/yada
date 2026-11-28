@@ -51,8 +51,8 @@ what is needed to be valid (at least 1). A request above the configured maximum 
 Pagination works at any offset. `search_collection` (`agent_search_results`), `list_documents`
 (`agent_documents_listed`), `read_document` (`agent_read_chars`, `agent_read_before_max`), `read_section` and `read_page`
 (`agent_read_chars`), `list_sections` (`agent_sections_listed`), `search_sections` (`agent_sections_found`),
-`list_feus` (`agent_feus_listed`), `list_blocks` (`agent_blocks_listed`) and `navigate_document`
-(`agent_children_listed`) follow this.
+`list_feus` (`agent_feus_listed`), `list_blocks` (`agent_blocks_listed`), `navigate_document`
+(`agent_children_listed`) and `read_coverage` (`agent_coverage_listed`) follow this.
 
 **Previews have one length.** Wherever a tool shows a preview of a block's or a note's text, it is
 `agent_preview_chars` characters long (120 by default), ending with "…" when cut.
@@ -73,11 +73,14 @@ These are interface conventions. They do not require a new implementation abstra
 | Session | The entire conversation and investigation history. |
 | Turn | The investigation of an individual user question. |
 | Run | One execution of an investigation. |
+| Content coverage | How much of each content block (every block but a section heading) has reached the model, whichever tool showed it: covered (all its content), partially covered (some), uncovered (none) or unavailable (it has no content that can be shown). Kept for the turn and for the session. |
 
 **Terminology rules:**
 - "Passage" is no longer used: FEU or block, as appropriate.
 - The `S#` keys are kept unchanged. They name an FEU or a block (ADR 0001).
 - In what the investigator is told about its investigation, "turn" is used throughout, not "question".
+- "Coverage" means content coverage only. "Read", "glimpsed" and retrieval coverage (FEUs returned) are no longer
+  used. A search or listing still says how many of the FEUs it returns were not returned before in the turn.
 
 ### Naming
 
@@ -116,8 +119,10 @@ The investigator and the curator share the three event tools. This amends ADR 00
   before it is changed.
 - **By entity.** Tools are reviewed grouped by the entity they act on: the collection (`list_documents`,
   `search_collection`), the document (`read_document_info`, `read_document`, `list_sections`, `navigate_document`,
-  `read_page`, `list_feus`, `list_blocks`), then the section (`search_sections`, `read_section`). `navigate_document` moves through a whole document's
-  structure, from a document, a section or an FEU or block, so it belongs to the document.
+  `read_page`, `list_feus`, `list_blocks`), then the section (`search_sections`, `read_section`), then the
+  investigation (`read_coverage`, then the notes). `navigate_document` moves through a whole document's structure,
+  from a document, a section or an FEU or block, so it belongs to the document. `read_coverage` reports on the
+  investigation across the collection, a document or a section, so it belongs to none of them.
 - **No bulk refactor.**
 - **Where decisions are recorded.** Each tool's review is recorded in `docs/tool-review/`. Its decisions are recorded
   there as well.

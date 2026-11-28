@@ -6,7 +6,7 @@ the log is the record, and these are views of it.
 - ``turns``: each turn's question, events and state: ``FINISHED`` (answered or not found), ``PAUSED``
   (stopped at a limit, by the harness) or ``INTERRUPTED`` (stopped otherwise, e.g. the process ended);
 - ``references``: the session's keys and reading cursors, replayed from the events that added them;
-- ``replay_notes``: the session's investigation memory (notes, examined content), replayed
+- ``replay_notes``: the session's investigation memory (notes, content shown), replayed
   from the tool results that changed it;
 - ``findings``: what finished turns established, as their structured final answers state it (each with
   the passage keys the model gave for it);

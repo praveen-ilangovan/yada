@@ -212,6 +212,16 @@ def test_list_blocks_limits_are_configurable_and_checked() -> None:
         Settings(agent_blocks_listed=241)
 
 
+def test_read_coverage_limits_are_configurable_and_checked() -> None:
+    from yada.agent import tool_limits
+
+    limits = tool_limits(Settings(agent_coverage_listed=5, agent_coverage_listed_max=9))
+    assert (limits.coverage_listed, limits.coverage_listed_max) == (5, 9)
+    assert (tool_limits(Settings()).coverage_listed, tool_limits(Settings()).coverage_listed_max) == (120, 240)
+    with pytest.raises(ValidationError, match=r"agent_coverage_listed .* must not exceed agent_coverage_listed_max"):
+        Settings(agent_coverage_listed=241)
+
+
 def test_list_feus_limits_are_configurable_and_checked() -> None:
     from yada.agent import tool_limits
 

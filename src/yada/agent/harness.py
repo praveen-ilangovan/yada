@@ -53,11 +53,13 @@ keys it assigns: replaying the log rebuilds the memory exactly, and changes of a
 recorded are discarded. The harness never puts notes into the model's context: the model reads them with
 its tools when it chooses.
 
-Retrieval coverage (``retrieved.TurnRetrieval``: the units the searches returned) belongs to the turn: each run
-starts it empty and replays only this turn's recorded calls into it, so it resets with every question. It is
-shown to the model once, as the investigation state ending each call's context (a message of its own), rebuilt
-from the turn's recorded tool results for that call (``retrieval``); tool results never carry it. Until a search
-or listing has returned something this turn, there is none. The investigation state begins with the run's
+The memory keeps what content was shown for the session and for the turn: each run begins the turn in it
+(``begin_turn``) before replaying the turn's recorded calls, so the turn's starts empty with every question.
+The turn's content coverage is shown to the model once, as the investigation state ending each call's context
+(a message of its own), measured from what the memory holds for that call; tool results never carry it. Until
+some content has been shown this turn, there is none. The FEUs the searches and listings returned this turn
+(``retrieved.TurnRetrieval``), from which they say how many they return for the first time, likewise belong to the
+turn: each run replays only this turn's recorded calls into it. The investigation state begins with the run's
 investigation steps, how many are used and how many remain (``STEPS``), on every call.
 
 So ``run`` on a log that stopped anywhere, even partway through a response's tool calls and in another
@@ -125,7 +127,7 @@ from yada.agent.refs import RefChanges, References, RefKind
 from yada.agent.retrieved import Retrieved, TurnRetrieval
 from yada.agent.toolbox import Described, Toolbox
 from yada.exceptions import YadaException
-from yada.investigation import InvestigationMemory, MemoryEntry, create_investigation_memory
+from yada.investigation import InvestigationMemory, MemoryEntry, Shown, create_investigation_memory
 from yada.llm import Llm, LlmGenerationError, LlmModel, StopReason, ToolCall, ToolSpec, Usage
 from yada.units import approximate_tokens
 
@@ -270,6 +272,7 @@ class Agent:
         """
         events = list(log.events())
         notes = notes if notes is not None else self._memories()
+        notes.begin_turn()  # what this turn shows is counted from here
         retrieved = retrieval(events)  # this turn's alone: every turn starts with nothing returned
         if not events:
             if question is None or not question.strip():
@@ -633,14 +636,13 @@ class _Run:
 
     def state(self, events: Sequence[TurnEvent], coverage: bool = False) -> str:
         """The investigation state for the next model call: the run's investigation steps, used and remaining, then the
-        turn's retrieval coverage once anything has been returned (or ``coverage``: whatever it is, for sizing)."""
+        turn's content coverage once any content has been shown (or ``coverage``: whatever it is, for sizing)."""
         limit = self.agent._limits.max_steps
         used = min(self.investigation_steps, limit)
         steps = STEPS.format(used=used, limit=limit, remaining=limit - used)
-        returned = retrieval(events)
-        if returned.empty and not coverage:  # nothing returned yet this turn: no all-zero snapshot
-            return steps
-        shown = self.agent._toolbox.retrieval_coverage(self.refs, returned)
+        if not coverage and not any(isinstance(e, ToolFinished) and _shows(e) for e in events):
+            return steps  # nothing shown yet this turn: no all-zero snapshot
+        shown = self.agent._toolbox.content_coverage(self.refs, self.notes)
         return f"{steps}\n\n{shown}" if shown else steps
 
     def fitted(self, events: Sequence[TurnEvent], prompt: Prompt, prompt_tokens: int) -> Context | None:
@@ -731,8 +733,13 @@ _LOG_SPECS = [
 ]
 
 
+def _shows(event: ToolFinished) -> bool:
+    """Whether the call showed content (it recorded some as shown)."""
+    return any(isinstance(entry, Shown) for entry in event.notes)
+
+
 def retrieval(events: Sequence[TurnEvent]) -> TurnRetrieval:
-    """The turn's retrieval coverage as its recorded tool results leave it."""
+    """The FEUs returned this turn, as its recorded tool results leave them."""
     retrieved = TurnRetrieval()
     for event in events:
         if isinstance(event, ToolFinished):

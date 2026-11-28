@@ -57,7 +57,7 @@ from yada.agent.results import READ_RESULT, stub
 from yada.agent.retrieved import Retrieved, TurnRetrieval
 from yada.agent.toolbox import Described, ToolResult
 from yada.ids import BlockId, DocumentId, UnitId
-from yada.investigation import InvestigationMemory, Note, NoteCreated, Source
+from yada.investigation import InvestigationMemory, Note, NoteCreated, Shown, Source, Span, create_investigation_memory
 from yada.llm import (
     NO_USAGE,
     ChatResponse,
@@ -151,7 +151,7 @@ class FakeToolbox:
 
     def __init__(self, fail_on: str | None = None, text: str = "Some text.", coverage: bool = False) -> None:
         self.coverage = coverage
-        """Whether it shows retrieval coverage (``[coverage: N returned]``)."""
+        """Whether it shows the turn's content coverage (``[coverage: N shown]``: how many blocks it showed)."""
         self.executed: list[str] = []
         self.returned: list[int] = []
         """How many units the turn had returned when each lookup finished (its own included)."""
@@ -163,8 +163,8 @@ class FakeToolbox:
             ToolSpec("lookup", "Look up a passage.", {"type": "object", "properties": {"passage": {"type": "string"}}})
         ]
 
-    def retrieval_coverage(self, refs: References, retrieved: TurnRetrieval) -> str:
-        return f"[coverage: {len(retrieved.returned(DOC))} returned]" if self.coverage else ""
+    def content_coverage(self, refs: References, notes: InvestigationMemory) -> str:
+        return f"[coverage: {len(notes.shown(DOC, turn=True))} shown]" if self.coverage else ""
 
     def collection(self) -> str:
         return "Papers (1 document(s))"
@@ -197,6 +197,7 @@ class FakeToolbox:
         refs.add(RefKind.SECTION, Entity.BLOCK, "section-1")
         ref = refs.add(RefKind.PASSAGE, Entity.BLOCK, f"block-{name}")
         retrieved.record(DOC, [UnitId(f"unit-{name}")])
+        notes.record_shown(DOC, [Span(BlockId(f"block-{name}"))])
         if self.fail_on == name:
             self.fail_on = None
             raise KeyboardInterrupt  # the process is stopped partway through the tool
@@ -530,7 +531,7 @@ def test_the_investigation_state_follows_the_finalisation_instruction() -> None:
     run(Agent(llm, FakeToolbox(coverage=True)), MemoryTurnLog())
 
     finalising = llm.sent[2]
-    state = Message.state(f"{steps(2)}\n\n[coverage: 1 returned]")  # finalising uses no investigation step
+    state = Message.state(f"{steps(2)}\n\n[coverage: 1 shown]")  # finalising uses no investigation step
     assert finalising[-2:] == (Message.user(final.FINALISE), state)
 
 
@@ -1224,10 +1225,10 @@ def test_a_turn_adds_to_the_sessions_earlier_notes() -> None:
     assert [(n.id, n.text) for n in notes.notes()] == [("N1", "Earlier."), ("N2", "Later.")]
 
 
-# --- retrieval coverage ------------------------------------------------------------------------
+# --- content coverage and FEUs returned --------------------------------------------------------
 
 
-def test_retrieval_coverage_is_the_turns_own_and_starts_empty_with_every_question() -> None:
+def test_the_feus_returned_are_the_turns_own_and_start_empty_with_every_question() -> None:
     toolbox = FakeToolbox()
     first = ScriptedLlm(says("", call("c1", "a"), call("c2", "b"), call("c3", "a")), answers())
     second = ScriptedLlm(says("", call("c1", "a")), answers())
@@ -1241,7 +1242,7 @@ def test_retrieval_coverage_is_the_turns_own_and_starts_empty_with_every_questio
     assert recorded[0] == (Retrieved(DOC, (UnitId("unit-a"),)),)
 
 
-def test_retrieval_coverage_is_rebuilt_on_resume_without_what_an_interrupted_call_returned() -> None:
+def test_the_feus_returned_are_rebuilt_on_resume_without_what_an_interrupted_call_returned() -> None:
     log = MemoryTurnLog()
     with pytest.raises(KeyboardInterrupt):
         run(Agent(ScriptedLlm(says("", call("c1", "a"), call("c2", "b"))), FakeToolbox(fail_on="b")), log)
@@ -1258,22 +1259,22 @@ def test_retrieval_coverage_is_rebuilt_on_resume_without_what_an_interrupted_cal
     assert recorded == [("c1", ["unit-a"]), ("c2", ["unit-b"]), ("c3", [])]
 
 
-def test_retrieval_coverage_ends_each_context_once_as_its_own_message_once_something_was_returned() -> None:
+def test_content_coverage_ends_each_context_once_as_its_own_message_once_something_was_shown() -> None:
     llm = ScriptedLlm(says("", call("c1", "a"), call("c2", "b")), says("", call("c3", "a")), answers())
     log = MemoryTurnLog()
 
     Agent(llm, FakeToolbox(coverage=True)).run(log, References(), "What?")
 
     first, second, third = llm.sent
-    assert first[-2:] == (Message.user("What?"), Message.state(steps(0)))  # nothing returned yet: steps only
-    coverage = [Message.state(f"{steps(n)}\n\n[coverage: 2 returned]") for n in (1, 2)]
+    assert first[-2:] == (Message.user("What?"), Message.state(steps(0)))  # nothing shown yet: steps only
+    coverage = [Message.state(f"{steps(n)}\n\n[coverage: 2 shown]") for n in (1, 2)]
     assert [second[-1], third[-1]] == coverage
     assert second[-2].role is Role.TOOL and "coverage" not in second[-2].content  # results as they are
     assert all(sum(m.content.count("[coverage:") for m in context) <= 1 for context in llm.sent)
     assert not any("coverage" in e.content for e in log.events() if isinstance(e, ToolFinished))
 
 
-def test_retrieval_coverage_is_rebuilt_from_the_log_for_a_resumed_turn() -> None:
+def test_content_coverage_is_rebuilt_from_the_log_for_a_resumed_turn() -> None:
     log = MemoryTurnLog()
     Agent(ScriptedLlm(says("", call("c1", "a"), call("c2", "b"))), FakeToolbox(), AgentLimits(max_steps=1)).run(
         log, References(), "What?"
@@ -1282,7 +1283,25 @@ def test_retrieval_coverage_is_rebuilt_from_the_log_for_a_resumed_turn() -> None
     resumed = ScriptedLlm(answers())
     Agent(resumed, FakeToolbox(coverage=True)).run(restarted(log), References(), None)
 
-    assert resumed.sent[0][-1] == Message.state(f"{steps(0)}\n\n[coverage: 2 returned]")  # a fresh allowance
+    assert resumed.sent[0][-1] == Message.state(f"{steps(0)}\n\n[coverage: 2 shown]")  # a fresh allowance
+
+
+def test_content_coverage_is_kept_for_the_turn_and_for_the_session() -> None:
+    notes = create_investigation_memory()
+    toolbox = FakeToolbox(coverage=True)
+    first = ScriptedLlm(says("", call("c1", "a"), call("c2", "b")), answers())
+    second = ScriptedLlm(says("", call("c1", "a")), says("", call("c2", "a")), answers())
+
+    Agent(first, toolbox).run(MemoryTurnLog(), References(), "First?", notes=notes)
+    log = MemoryTurnLog()
+    Agent(second, toolbox).run(log, References(), "Second?", notes=notes)
+
+    assert second.sent[0][-1] == Message.state(steps(0))  # nothing shown yet this turn
+    assert second.sent[1][-1] == Message.state(f"{steps(1)}\n\n[coverage: 1 shown]")  # a, shown again this turn
+    assert set(notes.shown(DOC)) == {BlockId("block-a"), BlockId("block-b")}  # the session's
+    assert set(notes.shown(DOC, turn=True)) == {BlockId("block-a")}
+    shown = [e.notes for e in log.events() if isinstance(e, ToolFinished)]
+    assert shown == [(Shown(DOC, (Span(BlockId("block-a")),)),), ()]  # new to the turn, then nothing new
 
 
 # --- the investigation's history -------------------------------------------------------------------

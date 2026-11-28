@@ -1,8 +1,10 @@
-"""Retrieval coverage: which FEUs the retrieval tools have returned to the model during one turn.
+"""Which FEUs the searches and listings have returned to the model during one turn.
 
-It is deterministic bookkeeping, nothing more: a unit counts once it has been returned by a search
-(``search_collection``, semantic or lexical), whether or not it was relevant, read further or understood. It belongs to
-one turn: every turn starts with nothing returned, and nothing carries over from earlier turns.
+It is deterministic bookkeeping, nothing more: a unit counts once it has been returned (``search_collection``,
+semantic or lexical, or ``list_feus``), whether or not it was relevant, read further or understood. It only lets them
+say how many of the FEUs they return no search or listing returned before in the turn; what content reached the model
+is the investigation memory's (content coverage). It belongs to one turn: every turn starts with nothing returned,
+and nothing carries over from earlier turns.
 
 Like the reference keys, it survives restarts through its changes: each tool call's newly returned units
 (``Retrieved``) are taken (``take_changes``) and recorded with the call's result in the turn's log, and replayed

@@ -16,11 +16,10 @@ from test_retrieval import Setup
 
 from yada.agent.refs import Entity, Ref, References, RefKind
 from yada.agent.retrieved import TurnRetrieval
-from yada.agent.toolbox import RETRIEVAL_COVERAGE, CollectionToolbox, Described, ToolLimits, _percent
+from yada.agent.toolbox import CONTENT_COVERAGE, CollectionToolbox, Described, ToolLimits
 from yada.content import Content
 from yada.embeddings import EmbeddingModelUnavailableError
 from yada.ids import CollectionId
-from yada.investigation import Exposure
 from yada.llm import ToolCall
 from yada.models import Block, BlockType, SourceType
 from yada.parsers import ParsedBlock, ParsedDocument
@@ -129,7 +128,7 @@ class Tools:
             self.setup.embedding,
             self.navigation,
             reading,
-            CoverageService(documents),
+            CoverageService(documents, reading),
             limits or ToolLimits(),
         )
         self.refs = References()
@@ -185,7 +184,7 @@ def test_the_documents_are_listed_with_their_keys(tools: Tools) -> None:
         "read_note",
         "update_note",
         "delete_note",
-        "reading_coverage",
+        "read_coverage",
     ]
 
 
@@ -637,7 +636,10 @@ def test_a_section_with_nothing_beyond_its_heading_says_so(engine: Engine, tmp_p
         ("read_note", {"note": "N9"}, "note N9 does not exist"),
         ("update_note", {"note": "N9", "text": "x"}, "note N9 does not exist"),
         ("delete_note", {"note": "N9"}, "note N9 does not exist"),
-        ("reading_coverage", {"section": "H1"}, "give the section's document too"),
+        ("read_coverage", {"show": "sections"}, "'show' applies to a D# or H# scope only"),
+        ("read_coverage", {"scope": "D1", "show": "all"}, "'show' must be one of sections, uncovered"),
+        ("read_coverage", {"period": "week"}, "'period' must be one of turn, session"),
+        ("read_coverage", {"scope": "S1"}, "'S1' is not a D# or H# key shown in this session"),
     ],
 )
 def test_the_models_mistakes_are_failed_results_that_say_what_to_do(
@@ -677,50 +679,141 @@ def key_of(tools: Tools, label: str, prefix: str = "H") -> str:
     )
 
 
-def test_what_tools_present_is_recorded_as_read_or_only_glimpsed(tools: Tools) -> None:
+def covered(tools: Tools, scope: str) -> str:
+    """The scope's totals, as ``read_coverage`` gives them for this turn."""
+    return tools.call("read_coverage", scope=scope).splitlines()[1]
+
+
+def test_a_search_hit_or_a_listed_feu_covers_the_blocks_its_feu_holds_whole(tools: Tools) -> None:
     tools.semantic(query="privacy", limit=1)
-    glimpsed = dict(tools.notes.examined(tools.privacy))
-    tools.call("read_document", start="D2")
+    unit = tools.setup.units.get(tools.privacy).units[0]
 
-    assert glimpsed and set(glimpsed.values()) == {Exposure.GLIMPSED}
-    assert set(tools.notes.examined(tools.privacy).values()) == {Exposure.READ}  # reading raises it
+    assert tools.notes.shown(tools.privacy) == {s.block_id: ((s.start, s.end),) for s in unit.spans}
+    assert covered(tools, "D2") == "(in all: 1 content block(s): 1 covered, 0 partially covered, 0 uncovered)"
+    tools.call("list_feus", scope="D1", limit=20)
+    assert covered(tools, "D1") == (
+        "(in all: 5 content block(s): 4 covered, 0 partially covered, 1 uncovered)"  # the code is in no FEU
+    )
+
+
+def test_a_preview_covers_a_block_only_when_it_shows_all_its_text(engine: Engine, tmp_path: Path) -> None:
+    (tmp_path / "short").mkdir()
+    (tmp_path / "whole").mkdir()
+    short = Tools(engine, tmp_path / "short", ToolLimits(preview_chars=12))
+    whole = Tools(engine, tmp_path / "whole")
+
+    for tools in (short, whole):
+        tools.call("list_blocks", scope="D1")
+
+    shown = short.notes.shown(short.bert)
+    assert sorted(shown.values(), key=str) == [((0, 11),)] * 4 + [((0, None),)]  # before the ellipsis; "None known."
+    assert covered(short, "D1") == "(in all: 5 content block(s): 1 covered, 4 partially covered, 0 uncovered)"
+    assert covered(whole, "D1") == "(in all: 5 content block(s): 5 covered, 0 partially covered, 0 uncovered)"
+
+
+def test_a_read_in_text_mode_records_the_characters_of_each_part(tools: Tools) -> None:
     tools.call("list_sections", scope="D1")
-    tools.call("navigate_document", start=key_of(tools, "Limits"), to="children")
-    assert set(tools.notes.examined(tools.bert).values()) == {Exposure.GLIMPSED}  # a preview is a glimpse
+    first = tools.call("read_section", section=key_of(tools, "BERT"), chars=10)
+    intro = tools.described(first.splitlines()[2].split()[0].strip("[]")).block_ids[0]
+
+    assert "(part: characters 0-6 of 39, continues)" in first  # after the heading's 4
+    assert tools.notes.shown(tools.bert) == {intro: ((0, 6),)}
+    assert covered(tools, "D1").startswith("(in all: 5 content block(s): 0 covered, 1 partially covered")
+    part = 1
+    while (
+        tools.call("read_section", section=key_of(tools, "BERT"), chars=10, part=part)
+        .splitlines()[0]
+        .endswith("more follow")
+    ):
+        part += 1
+    assert covered(tools, "D1") == "(in all: 5 content block(s): 5 covered, 0 partially covered, 0 uncovered)"
 
 
-def test_coverage_shows_each_documents_reading_then_sections_and_where_to_read_on(tools: Tools) -> None:
+def test_read_coverage_lists_each_documents_coverage_then_sections_and_stretches(tools: Tools) -> None:
     tools.call("list_sections", scope="D1")
     tools.call("read_section", section=key_of(tools, "SQuAD"))
+    bert, results, limits = key_of(tools, "BERT"), key_of(tools, "Results"), key_of(tools, "Limits")
 
-    overview = tools.call("reading_coverage")
-    bert = tools.call("reading_coverage", document="D1", section=key_of(tools, "BERT"))
+    overview = tools.call("read_coverage")
+    sections = tools.call("read_coverage", scope=bert)
+    stretches = tools.call("read_coverage", scope="D1", show="uncovered")
 
-    assert overview.splitlines()[1:3] == [
-        "[D1] bert.md: 2 of 5 passages read (40.0%); 3 not read in full",
-        "[D2] privacy.md: nothing read yet (1 passages)",
+    assert overview.splitlines() == [
+        "read_coverage, this turn: 2 document(s) in all; part 1: 2 returned (1-2); no more",
+        "[D1] bert.md: 5 content block(s): 2 covered, 0 partially covered, 3 uncovered",
+        "[D2] privacy.md: 1 content block(s): 0 covered, 0 partially covered, 1 uncovered",
     ]
-    lines = bert.splitlines()
+    assert sections.splitlines() == [
+        f"read_coverage [{bert}] BERT, sections, this turn: 2 section(s) in all; part 1: 2 returned (1-2); no more",
+        "(in all: 5 content block(s): 2 covered, 0 partially covered, 3 uncovered)",
+        f"2. [{results}] Results: 3 content block(s): 2 covered, 0 partially covered, 1 uncovered",
+        f"4. [{limits}] Limits: 1 content block(s): 0 covered, 0 partially covered, 1 uncovered",
+    ]
+    lines = stretches.splitlines()
     assert (
-        lines[0] == "reading_coverage [D1] bert.md, section [H1] BERT: 2 of 5 passages read (40.0%); 3 not read in full"
+        lines[0]
+        == "read_coverage [D1] bert.md, uncovered, this turn: 2 stretch(es) in all; part 1: 2 returned (1-2); no more"
     )
-    assert lines[2] == f"  2. [{key_of(tools, 'Results')}] Results: partly read: 2 of 3 passages"
-    assert lines[3] == f"  4. [{key_of(tools, 'Limits')}] Limits: unread (1 passages)"
-    assert lines[4] == "Unread stretches:"
-    start = lines[5].split("[")[-1].rstrip("]")
-    assert lines[5].startswith("  2 passage(s) · read on from [")  # the intro, the Results body
-    assert "BERT is pre-trained" in tools.call("read_document", start=start)  # reading resumes where it was not read
+    assert lines[2].endswith(": 2 content block(s): 0 covered, 0 partially covered, 2 uncovered")  # the intro, Results'
+    assert " to [S" in lines[2] and " to " not in lines[3]  # Limits' body, alone
+    start = lines[2].split("]")[0][1:]
+    assert "BERT is pre-trained" in tools.call("read_document", start=start)  # where it was not covered
 
 
-def test_untouched_sections_are_listed_as_one_stretch(tools: Tools) -> None:
+def test_read_coverage_counts_this_turn_or_the_whole_session(tools: Tools) -> None:
+    tools.call("read_document", start="D2")
+    tools.notes.take_changes()
+    tools.notes.begin_turn()
+    tools.call("list_sections", scope="D1")
+    tools.call("read_section", section=key_of(tools, "Limits"))
+
+    turn = tools.call("read_coverage").splitlines()
+    session = tools.call("read_coverage", period="session").splitlines()
+
+    assert turn[0].startswith("read_coverage, this turn:") and session[0].startswith("read_coverage, this session:")
+    assert turn[1:] == [
+        "[D1] bert.md: 5 content block(s): 1 covered, 0 partially covered, 4 uncovered",
+        "[D2] privacy.md: 1 content block(s): 0 covered, 0 partially covered, 1 uncovered",  # an earlier turn read it
+    ]
+    assert session[2] == "[D2] privacy.md: 1 content block(s): 1 covered, 0 partially covered, 0 uncovered"
+
+
+def test_sections_with_nothing_covered_are_listed_as_one_row(tools: Tools) -> None:
     tools.call("list_sections", scope="D1")
 
-    coverage = tools.call("reading_coverage", document="D1", section=key_of(tools, "BERT"))
+    coverage = tools.call("read_coverage", scope=key_of(tools, "BERT"))
 
-    assert coverage.splitlines()[2] == (
-        f"  2-4. 2 sections, from [{key_of(tools, 'Results')}] Results to [{key_of(tools, 'Limits')}] Limits: "
-        "unread (4 passages)"
-    )
+    assert coverage.splitlines()[2:] == [
+        f"2-4. 2 sections, from [{key_of(tools, 'Results')}] Results to [{key_of(tools, 'Limits')}] Limits: "
+        "4 content block(s): 0 covered, 0 partially covered, 4 uncovered"
+    ]
+
+
+def test_read_coverage_comes_in_parts_of_its_limit(engine: Engine, tmp_path: Path) -> None:
+    tools = Tools(engine, tmp_path, ToolLimits(coverage_listed=1, coverage_listed_max=1))
+
+    first = tools.call("read_coverage", limit=50)  # above the maximum: the maximum
+    second = tools.call("read_coverage", part=2)
+    past = tools.call("read_coverage", part=3)
+    spec = next(s for s in tools.toolbox.specs() if s.name == "read_coverage")
+
+    assert first.splitlines() == [
+        "read_coverage, this turn: 2 document(s) in all; part 1: 1 returned (1-1); more follow",
+        "[D1] bert.md: 5 content block(s): 0 covered, 0 partially covered, 5 uncovered",
+        "(more: read_coverage with the same arguments and part 2)",
+    ]
+    assert second.splitlines()[0].endswith("part 2: 1 returned (2-2); no more")
+    assert past == "read_coverage, this turn: 2 document(s) in all; part 3: 0 returned; no more"
+    assert spec.parameters["properties"]["limit"]["maximum"] == 1
+
+
+def test_blocks_with_no_content_to_show_are_unavailable(engine: Engine, tmp_path: Path) -> None:
+    tools = Tools(engine, tmp_path, paged=True)  # paper.pdf's blocks have no content
+
+    stretches = tools.call("read_coverage", scope="D3", show="uncovered").splitlines()
+
+    assert stretches[0].endswith("0 stretch(es) in all; part 1: 0 returned; no more")
+    assert stretches[1] == "(in all: 4 content block(s): 0 covered, 0 partially covered, 0 uncovered, 4 unavailable)"
 
 
 def test_unknown_arguments_are_refused_and_the_tool_not_run(tools: Tools) -> None:
@@ -742,7 +835,7 @@ def test_unknown_arguments_are_refused_and_the_tool_not_run(tools: Tools) -> Non
 
 def test_notes_are_created_searched_read_updated_and_deleted(tools: Tools) -> None:
     tools.call("read_document", start="D2")
-    tools.semantic(query="bert", limit=1)  # S2, only glimpsed
+    tools.call("read_document", start="D1", chars=10)  # S2, the beginning of its first block
 
     created = tools.call("create_note", text="The Act protects personal information.", title="Scope", passages=["S1"])
     glimpsed = tools.call("create_note", text="BERT is pre-trained with masked tokens.", passages=["S2"])
@@ -753,9 +846,7 @@ def test_notes_are_created_searched_read_updated_and_deleted(tools: Tools) -> No
     deleted = tools.call("delete_note", note="N2")
 
     assert created == "create_note: created [N1] Scope"
-    assert glimpsed.splitlines()[1] == (
-        "(note: S2 was only glimpsed, not read in context: read_section or read_document shows it in full)"
-    )
+    assert glimpsed.splitlines()[1] == "(note: S2 is partially covered)"
     assert found.splitlines() == [
         'search_notes: 1 note(s) matching "personal"',
         "[N1] Scope: The Act protects personal information. [S1]",
@@ -766,7 +857,7 @@ def test_notes_are_created_searched_read_updated_and_deleted(tools: Tools) -> No
         "read_note [N1] Scope",
         "The Act protects personal information.",
         "Passages:",
-        "  [S1] privacy.md > Privacy Act (read)",
+        "  [S1] privacy.md > Privacy Act (covered)",
     ]
     assert updated == "update_note: updated [N1] Scope"
     assert tools.notes.note("N1").text.endswith("and more.")  # type: ignore[union-attr]
@@ -779,7 +870,7 @@ def test_notes_are_never_shown_unless_asked_for(tools: Tools) -> None:
     tools.call("create_note", text="Remember: check chapter 5.")
 
     assert "chapter 5" not in tools.semantic(query="privacy")
-    assert "chapter 5" not in tools.call("reading_coverage")
+    assert "chapter 5" not in tools.call("read_coverage")
     assert not hasattr(tools.toolbox, "notebook")  # nothing renders notes into the model's context
 
 
@@ -875,7 +966,7 @@ def test_lexical_search_finds_every_feu_with_the_words_under_the_semantic_search
     assert passages(found) == ["[S1] [D2] privacy.md > [H1] Privacy Act · score 1.94 · 2 occurrence(s)"]  # each word
     assert passages(by_meaning)[0].startswith("[S1] [D2] privacy.md > [H1] Privacy Act")  # the same FEU, key
     assert "Privacy of personal information." in found  # its text, as the semantic search shows it
-    assert set(tools.notes.examined(tools.privacy).values()) == {Exposure.GLIMPSED}
+    assert covered(tools, "D2") == "(in all: 1 content block(s): 1 covered, 0 partially covered, 0 uncovered)"
 
 
 def test_lexical_search_matches_variants_and_occurrences(tools: Tools) -> None:
@@ -962,66 +1053,61 @@ def test_a_semantic_search_where_nothing_is_embedded_says_so_and_the_investigati
     )
 
 
-# --- retrieval coverage ------------------------------------------------------------------------
+# --- the turn's content coverage, kept for the investigation state ------------------------------
 
 
 def coverage(tools: Tools) -> list[str]:
-    shown = tools.toolbox.retrieval_coverage(tools.refs, tools.retrieved).splitlines()
-    assert shown[0] == RETRIEVAL_COVERAGE
+    shown = tools.toolbox.content_coverage(tools.refs, tools.notes).splitlines()
+    assert shown[0] == CONTENT_COVERAGE
     return shown[1:]
 
 
-def test_retrieval_coverage_names_a_document_without_stored_feus(engine: Engine, tmp_path: Path) -> None:
-    tools = Tools(engine, tmp_path, paged=True)  # paper.pdf has no FEUs
-
-    assert coverage(tools)[-1] == "[D3] paper.pdf: no stored FEUs (not searchable)"
-    assert "FEUs your searches and listings have returned" in RETRIEVAL_COVERAGE and "passage" not in RETRIEVAL_COVERAGE
-    assert RETRIEVAL_COVERAGE.startswith("[Retrieval coverage for this turn,")
-
-
-def test_retrieval_coverage_counts_each_documents_feus_the_searches_returned(tools: Tools) -> None:
-    bert = tools.setup.units.counts([tools.bert])[tools.bert]
+def test_content_coverage_counts_what_reached_the_model_this_turn_whichever_tool(tools: Tools) -> None:
     before = coverage(tools)
 
     by_meaning = tools.semantic(query="privacy", limit=1)
-    after_one = coverage(tools)
+    tools.call("read_document", start="D1", chars=10)
+    after = coverage(tools)
+    tools.notes.take_changes()
+    tools.notes.begin_turn()
+
+    assert before == [
+        "[D1] bert.md: 5 content block(s): 0 covered, 0 partially covered, 5 uncovered",
+        "[D2] privacy.md: 1 content block(s): 0 covered, 0 partially covered, 1 uncovered",
+    ]
+    assert after == [
+        "[D1] bert.md: 5 content block(s): 0 covered, 1 partially covered, 4 uncovered",
+        "[D2] privacy.md: 1 content block(s): 1 covered, 0 partially covered, 0 uncovered",
+    ]
+    assert coverage(tools) == before  # a new turn starts with nothing shown
+    assert "coverage" not in by_meaning.lower()  # never in a tool result
+    assert CONTENT_COVERAGE.startswith("[Content coverage for this turn,") and "unavailable" in CONTENT_COVERAGE
+
+
+def test_content_coverage_names_unavailable_blocks(engine: Engine, tmp_path: Path) -> None:
+    tools = Tools(engine, tmp_path, paged=True)  # paper.pdf's blocks have no content
+
+    assert coverage(tools)[-1] == (
+        "[D3] paper.pdf: 4 content block(s): 0 covered, 0 partially covered, 0 uncovered, 4 unavailable"
+    )
+
+
+def test_content_coverage_assigns_no_keys(tools: Tools) -> None:
+    unlisted = Tools.__new__(Tools)
+    unlisted.toolbox, unlisted.refs, unlisted.notes = tools.toolbox, References(), tools.notes
+
+    assert coverage(unlisted)[0].startswith("bert.md: 5 content block(s)") and not unlisted.refs.take_changes()
+
+
+def test_searches_and_listings_record_the_feus_they_return_this_turn(tools: Tools) -> None:
+    tools.semantic(query="privacy", limit=1)
     tools.lexical(query="bert", limit=2)
     tools.lexical(query="bert", limit=2)  # the same FEUs: nothing new returned
-    after_three = coverage(tools)
+    tools.call("list_sections", scope="D1")
+    tools.call("read_section", section="H1")  # reading returns no FEUs
 
-    assert before == [f"[D1] bert.md: 0 of {bert} (0.0%)", "[D2] privacy.md: 0 of 1 (0.0%)"]
-    assert after_one == [f"[D1] bert.md: 0 of {bert} (0.0%)", "[D2] privacy.md: 1 of 1 (100.0%)"]
-    shown = f"[D1] bert.md: 2 of {bert} ({200 // bert}.{2000 // bert % 10}%)"
-    assert after_three == [shown, "[D2] privacy.md: 1 of 1 (100.0%)"]  # cumulative, by both searches, unique
-    assert "coverage" not in by_meaning.lower()  # never in a tool result
     returned = {u for change in tools.retrieved.take_changes() for u in change.unit_ids}
     assert len(returned) == 3 and all(tools.refs.key_of(RefKind.PASSAGE, u) for u in returned)
-
-
-def test_only_what_searches_return_counts_toward_retrieval_coverage(tools: Tools) -> None:
-    tools.call("list_sections", scope="D1")
-    tools.call("read_section", section="H1")
-    tools.lexical(query="nothing-like-this")
-    failed = tools.lexical(query="bert", limit=0)
-
-    assert failed.startswith("error:")
-    assert [line.split(": ")[1].split(" of ")[0] for line in coverage(tools)] == ["0", "0"]
-    assert not tools.retrieved.take_changes()
-
-
-def test_retrieval_coverage_assigns_no_keys(tools: Tools) -> None:
-    unlisted = Tools.__new__(Tools)
-    unlisted.toolbox, unlisted.refs, unlisted.retrieved = tools.toolbox, References(), TurnRetrieval()
-
-    assert coverage(unlisted)[0].startswith("bert.md: 0 of ") and not unlisted.refs.take_changes()
-
-
-@pytest.mark.parametrize(
-    ("part", "whole", "shown"),
-    [(0, 7, "0.0%"), (1, 3, "33.3%"), (1, 5000, "<0.1%"), (1999, 2000, "99.9%"), (4, 4, "100.0%")],
-)
-def test_coverage_percentages_never_round_to_none_or_all(part: int, whole: int, shown: str) -> None:
-    assert _percent(part, whole) == shown
 
 
 # --- listing passages and blocks, pages, sources, document metadata ------------------------------
@@ -1050,7 +1136,7 @@ def test_list_feus_lists_every_feu_in_document_order_under_the_searches_keys(too
         "list_feus [D1] bert.md: 4 FEU(s) in all; part 9: 0 returned, 0 not returned before in this turn; no more"
     )
     returned = {u for change in tools.retrieved.take_changes() for u in change.unit_ids}
-    assert returned == {u.id for u in units}  # listed FEUs count toward retrieval coverage
+    assert returned == {u.id for u in units}  # listed FEUs are recorded as returned this turn
 
 
 def test_list_feus_can_be_kept_to_a_section(tools: Tools) -> None:
@@ -1274,7 +1360,7 @@ def test_a_page_is_read_by_its_number_exactly_its_blocks_with_paths_and_indentat
     assert shown == ["body · p.2-3 (text/plain source)", "table · p.3 (text/plain source)"]  # not the image
     assert "Body text." in "\n".join(second) and "| a | b |" in third
     assert second[2].split()[0] == passages(third)[0].split()[0]  # the same block, the same key
-    assert sorted(set(tools.notes.examined(tools.paper).values())) == [Exposure.READ]
+    assert set(tools.notes.shown(tools.paper).values()) == {((0, None),)}  # each whole, in source mode
 
 
 @pytest.mark.parametrize(
@@ -1446,7 +1532,7 @@ def test_a_block_larger_than_a_part_of_a_page_continues_in_the_next_parts(
 
     page = {"document": "D3", "page": 3, "chars": 1000, "mode": "source"}  # the fake PDF has no text to project
     first = tools.call("read_page", **page)
-    examined_first = dict(tools.notes.examined(tools.paper))
+    shown_first = dict(tools.notes.shown(tools.paper))
     parts = [first]
     while parts[-1].splitlines()[0].endswith("more follow"):
         parts.append(tools.call("read_page", **page, part=len(parts) + 1))
@@ -1454,14 +1540,14 @@ def test_a_block_larger_than_a_part_of_a_page_continues_in_the_next_parts(
     assert first.splitlines()[0] == "read_page [D3] paper.pdf page 3, part 1, original source; more follow"
     assert "(part: characters 0-1000 of 3000, continues)" in passages(first)[0]
     assert first.splitlines()[-1] == "(more: read_page with the same arguments and part 2)"
-    assert sorted(e.value for e in examined_first.values()) == ["glimpsed"]  # the body, in part so far
+    assert list(shown_first.values()) == [((0, 0),)]  # the body, some of it so far (source mode: not which)
     shown = "".join(
         "".join(line for line in part.splitlines()[1:] if not line.startswith(("(", "[", " "))) for part in parts
     )
     assert body in shown  # the whole block, across parts, nothing repeated
     assert shown.count("w000") == 1 and "| a | b |" in parts[-1]
     assert parts[-1].splitlines()[0].endswith(f"part {len(parts)}, original source; no more")
-    assert sorted(e.value for e in tools.notes.examined(tools.paper).values()) == ["read", "read"]
+    assert list(tools.notes.shown(tools.paper).values()) == [((0, None),), ((0, None),)]  # whole, at its end
     late = tools.call("read_page", **page, part=len(parts) + 1)
     assert late == f"error: read part {len(parts)} first (or the read has no part {len(parts) + 1})"
 

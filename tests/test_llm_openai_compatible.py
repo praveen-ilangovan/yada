@@ -264,7 +264,7 @@ def test_a_conversation_keeps_its_roles_tool_calls_results_and_the_investigation
         Message.user("How many r's?"),
         Message(Role.ASSISTANT, "", (lookup,), reasoning="Count them."),
         Message.tool_result(lookup, "3"),
-        Message.state("Retrieval coverage: ..."),
+        Message.state("Content coverage: ..."),
     ]
 
     response = llm(fake, temperature=0.2, seed=7).chat(conversation, [COUNT])
@@ -286,7 +286,7 @@ def test_a_conversation_keeps_its_roles_tool_calls_results_and_the_investigation
             ],
         },  # reasoning is not sent back unless configured
         {"role": "tool", "tool_call_id": "call_1", "content": "3"},
-        {"role": "user", "content": "Retrieval coverage: ..."},  # the state answers no call: not a tool message
+        {"role": "user", "content": "Content coverage: ..."},  # the state answers no call: not a tool message
     ]
     assert request["tools"] == [
         {
@@ -316,9 +316,9 @@ def test_an_investigation_sends_its_state_last_as_a_user_message_after_the_tool_
     assert first[-2:] == [{"role": "user", "content": "What?"}, {"role": "user", "content": steps(0)}]  # steps only
     assert second[-2:] == [
         {"role": "tool", "tool_call_id": "c1", "content": second[-2]["content"]},
-        {"role": "user", "content": f"{steps(1)}\n\n[coverage: 1 returned]"},
+        {"role": "user", "content": f"{steps(1)}\n\n[coverage: 1 shown]"},
     ]
-    assert third[-1] == {"role": "user", "content": f"{steps(2)}\n\n[coverage: 2 returned]"}  # the latest only
+    assert third[-1] == {"role": "user", "content": f"{steps(2)}\n\n[coverage: 2 shown]"}  # the latest only
     assert [m.get("tool_call_id") for m in third if m["role"] == "tool"] == ["c1", "c2"]
     assert not any("coverage" in (m.get("content") or "") for m in third[:-1])
 
