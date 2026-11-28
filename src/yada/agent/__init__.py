@@ -53,6 +53,8 @@ def tool_limits(settings: Settings, prompt_tokens: int | None = None) -> ToolLim
         documents_listed=settings.agent_documents_listed,
         documents_listed_max=settings.agent_documents_listed_max,
         read_before_max=settings.agent_read_before_max,
+        sections_listed=settings.agent_sections_listed,
+        sections_listed_max=settings.agent_sections_listed_max,
     )
 
 

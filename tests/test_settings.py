@@ -192,3 +192,13 @@ def test_read_document_before_maximum_is_configurable() -> None:
     assert tool_limits(Settings(agent_read_before_max=3)).read_before_max == 3
     with pytest.raises(ValidationError):
         Settings(agent_read_before_max=0)
+
+
+def test_list_sections_limits_are_configurable_and_checked() -> None:
+    from yada.agent import tool_limits
+
+    assert (tool_limits(Settings()).sections_listed, tool_limits(Settings()).sections_listed_max) == (120, 240)
+    narrow = tool_limits(Settings(agent_sections_listed=5, agent_sections_listed_max=10))
+    assert (narrow.sections_listed, narrow.sections_listed_max) == (5, 10)
+    with pytest.raises(ValidationError, match=r"agent_sections_listed .* must not exceed agent_sections_listed_max"):
+        Settings(agent_sections_listed=300)

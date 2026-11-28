@@ -18,8 +18,8 @@ and read.
   ``order`` are lexical only). Both are paged alike (``limit`` per ``part``), and every response states the same
   things: how many FEUs there are in all (the ranked candidates, or the matches), how many the part returns, how many of
   those no earlier search or listing in the turn returned, the part, and whether more follow.
-- ``outline_document(document, section, part)``: a document's (``D``) whole section tree, or one section's
-  (``H``) subtree, numbered by position, a bounded part at a time (never truncated).
+- ``list_sections(scope, limit, part)``: a document's (``D``) whole section tree, or one section's (``H``) subtree,
+  numbered by outline position, with complete headings, a part at a time (``limit`` per part).
 - ``find_section(document, heading | position)``: the sections whose heading contains the text, or the
   section at a position of the outline.
 - ``navigate(ref, to)``: from a section (``H``) or passage (``S``), its parent, its children, its previous
@@ -104,7 +104,7 @@ from yada.services.unit_service import UnitService
 from yada.units import EmbeddingUnit
 
 HEADING_CHARS = 80
-"""How much of a heading a path or outline shows."""
+"""How much of a heading a section path shows (``list_sections`` shows headings whole)."""
 PREVIEW_CHARS = 120
 """How much of a block's text a navigation listing shows."""
 MAX_MATCHES = 40
@@ -190,6 +190,12 @@ class ToolLimits:
     """The most passages the model may ask one search for."""
     read_chars_max: int = 24_000
     """The most content the model may ask one part of a read to hold."""
+    sections_listed: int = 120
+    """How many sections one part of ``list_sections`` holds when the model does not say
+    (``Settings.agent_sections_listed``)."""
+    sections_listed_max: int = 240
+    """The most sections the model may ask one part of ``list_sections`` to hold
+    (``Settings.agent_sections_listed_max``)."""
     documents_listed: int = 20
     """How many documents one part of ``list_documents`` holds when the model does not say
     (``Settings.agent_documents_listed``)."""
@@ -207,7 +213,7 @@ METHODS = ("semantic", "lexical")
 MATCHES = {"all": LexicalMode.WORDS, "any": LexicalMode.ANY, "phrase": LexicalMode.PHRASE}
 """``match`` values, as the lexical search's modes."""
 LEXICAL_ONLY = ("match", "stem", "fuzzy", "order")
-OUTLINE = "outline_document"
+LIST_SECTIONS = "list_sections"
 FIND = "find_section"
 NAVIGATE = "navigate"
 READ = "read_section"
@@ -274,7 +280,7 @@ class CollectionToolbox:
         self._tools: dict[str, _Tool] = {
             LIST_DOCUMENTS: self._list_documents,
             DOCUMENT_INFO: self._document_info,
-            OUTLINE: self._outline,
+            LIST_SECTIONS: self._list_sections,
             FIND: self._find,
             NAVIGATE: self._navigate,
             READ: self._read,
@@ -432,26 +438,35 @@ class CollectionToolbox:
                 },
             ),
             ToolSpec(
-                OUTLINE,
-                "List a document's sections [H#] as a numbered tree (every section, in parts), or one section's "
-                "subsections. Numbers are positions, usable with find_section.",
+                LIST_SECTIONS,
+                "Lists a document's sections, or a section's subsections, as a numbered tree.\n\n"
+                "Use it: to see how a document is organised and get its sections' keys, to read or search one of "
+                "them.\n\n"
+                "Returns: how many sections there are in all, how many this part returns and their positions, the "
+                "part, and whether more follow; then each section, indented by depth, with its position in the "
+                "document's outline, its key [H#], its heading and its pages.",
                 {
                     "type": "object",
                     "properties": {
-                        "document": {"type": "string", "description": "A document key (D#)."},
-                        "section": {
+                        "scope": {
                             "type": "string",
-                            "description": "Optional: a section key (H#) to list only its subtree.",
+                            "description": "A document (D#), or a section (H#) with its subsections.",
                         },
-                        "part": part,
+                        "limit": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": self._limits.sections_listed_max,
+                            "description": f"Sections per part ({self._limits.sections_listed} if not given).",
+                        },
+                        "part": {"type": "integer", "minimum": 1, "description": "Which part of the list (1 first)."},
                     },
-                    "required": ["document"],
+                    "required": ["scope"],
                 },
             ),
             ToolSpec(
                 FIND,
                 "Find a document's sections by heading text (case-insensitive, matching part of the heading) or by "
-                "position in its outline. Returns their keys [H#], paths and pages.",
+                "position in its outline (as list_sections numbers it). Returns their keys [H#], paths and pages.",
                 {
                     "type": "object",
                     "properties": {
@@ -916,30 +931,32 @@ class CollectionToolbox:
 
     # --- structure -------------------------------------------------------------------------
 
-    def _outline(self, arguments: dict[str, Any], refs: References, notes: InvestigationMemory) -> str:
-        document = self._ref(_text(arguments, "document"), refs, (RefKind.DOCUMENT,))
-        self._check_member(document.document_id)
+    def _list_sections(self, arguments: dict[str, Any], refs: References, notes: InvestigationMemory) -> str:
+        scope = self._ref(_text(arguments, "scope"), refs, (RefKind.DOCUMENT, RefKind.SECTION))
+        self._check_member(scope.document_id)
+        limit = _limit(arguments, self._limits.sections_listed, self._limits.sections_listed_max)
         part = _integer(arguments, "part", 1, 1, None)
-        entries = self._entries(document.document_id)
-        scope = ""
-        if arguments.get("section"):
-            section = self._ref(_text(arguments, "section"), refs, (RefKind.SECTION,))
-            if section.document_id != document.document_id:
-                raise ToolError(f"{section.key} is not in {document.key}")
-            entries = self._subtree(entries, section.block_ids[0])
-            scope = f", subtree of [{section.key}] {section.label}"
-        header = f"outline_document [{document.key}] {document.label}{scope}: {len(entries)} section(s)"
-        if not entries:
-            return f"{header}: it has no headings"
-        size = self._limits.outline_sections
-        shown, more = _part(entries, part, size)
-        base = min(entry.depth for entry in entries)
-        lines = [f"{header}, part {part}"]
+        entries = self._entries(scope.document_id)
+        if scope.kind is RefKind.SECTION:
+            entries = self._subtree(entries, scope.block_ids[0])
+            label = _whole_heading(entries[0]) if entries else scope.label
+        else:
+            label = scope.label
+        offset = (part - 1) * limit
+        shown = entries[offset : offset + limit]
+        span = f" ({offset + 1}-{offset + len(shown)})" if shown else ""
+        more = offset + len(shown) < len(entries)
+        lines = [
+            f"{LIST_SECTIONS} [{scope.key}] {label}: {len(entries)} section(s) in all; part {part}: "
+            f"{len(shown)} returned{span}; {'more follow' if more else 'no more'}"
+        ]
+        base = min((entry.depth for entry in entries), default=0)
         for entry in shown:
             ref = self._section_ref(entry.section.block, refs)
-            lines.append(f"{'  ' * (entry.depth - base)}{entry.position}. [{ref.key}] {ref.label}{_pages(ref.pages)}")
-        section_arg = f' section "{arguments["section"]}"' if arguments.get("section") else ""
-        lines.append(_continuation(more, f'{OUTLINE} document "{document.key}"{section_arg} part {part + 1}'))
+            indent = "  " * (entry.depth - base)
+            lines.append(f"{indent}{entry.position}. [{ref.key}] {_whole_heading(entry)}{_pages(ref.pages)}")
+        if more:
+            lines.append(f"(more: {LIST_SECTIONS} with the same arguments and part {part + 1})")
         return "\n".join(lines)
 
     def _find(self, arguments: dict[str, Any], refs: References, notes: InvestigationMemory) -> str:
@@ -1747,6 +1764,11 @@ def _integer(arguments: dict[str, Any], name: str, default: int, low: int, high:
         bounds = f"from {low}" + (f" to {high}" if high is not None else "")
         raise ToolError(f"{name!r} must be a whole number {bounds}")
     return value
+
+
+def _whole_heading(entry: _Entry) -> str:
+    """A section's heading in full, its whitespace runs single spaces."""
+    return " ".join(entry.section.heading.split()) or "(untitled)"
 
 
 def _limit(arguments: dict[str, Any], default: int, maximum: int) -> int:

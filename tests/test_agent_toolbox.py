@@ -144,7 +144,7 @@ def test_the_documents_are_listed_with_their_keys(tools: Tools) -> None:
         "search_collection",
         "list_passages",
         "read_document_info",
-        "outline_document",
+        "list_sections",
         "find_section",
         "navigate",
         "list_blocks",
@@ -249,7 +249,7 @@ def test_search_shows_passages_with_their_document_section_path_and_keys(tools: 
 
 
 def test_reading_a_section_shows_its_blocks_and_subsections_in_order_each_keyed(tools: Tools) -> None:
-    tools.call("outline_document", document="D1")
+    tools.call("list_sections", scope="D1")
     results = next(k for k in ("H1", "H2", "H3") if tools.described(k).label == "Results")
 
     content = tools.call("read_section", ref=results)
@@ -271,7 +271,7 @@ def test_reading_a_section_shows_its_blocks_and_subsections_in_order_each_keyed(
 
 def test_a_long_read_comes_in_parts_that_continue_without_repeating(engine: Engine, tmp_path: Path) -> None:
     tools = Tools(engine, tmp_path, ToolLimits(read_chars=60))
-    tools.call("outline_document", document="D1")
+    tools.call("list_sections", scope="D1")
 
     first = tools.call("read_section", ref="H1")
     second = tools.call("read_section", ref="H1", part=2)
@@ -293,37 +293,69 @@ def test_reading_a_passage_reads_the_section_around_it(tools: Tools) -> None:
     assert content.splitlines()[0] == "read_section [H1] Privacy Act ([D2] privacy.md), part 1"
 
 
-def test_the_outline_lists_every_section_numbered_in_parts(engine: Engine, tmp_path: Path) -> None:
-    tools = Tools(engine, tmp_path, ToolLimits(outline_sections=2))
+def test_list_sections_lists_every_section_numbered_in_parts(engine: Engine, tmp_path: Path) -> None:
+    tools = Tools(engine, tmp_path)
 
-    first = tools.call("outline_document", document="D1")
-    second = tools.call("outline_document", document="D1", part=2)
+    first = tools.call("list_sections", scope="D1", limit=2)
+    second = tools.call("list_sections", scope="D1", limit=2, part=2)
 
     assert first.splitlines() == [
-        "outline_document [D1] bert.md: 4 section(s), part 1",
+        "list_sections [D1] bert.md: 4 section(s) in all; part 1: 2 returned (1-2); more follow",
         "1. [H1] BERT",
         "  2. [H2] Results",
-        '(more: outline_document document "D1" part 2)',
+        "(more: list_sections with the same arguments and part 2)",
     ]
     assert second.splitlines() == [
-        "outline_document [D1] bert.md: 4 section(s), part 2",
+        "list_sections [D1] bert.md: 4 section(s) in all; part 2: 2 returned (3-4); no more",
         "    3. [H3] SQuAD",
         "  4. [H4] Limits",
-        "(end of the list)",
     ]
+    assert tools.call("list_sections", scope="D1", part=9) == (
+        "list_sections [D1] bert.md: 4 section(s) in all; part 9: 0 returned; no more"
+    )
 
 
-def test_the_outline_of_one_section_is_its_subtree(tools: Tools) -> None:
-    tools.call("outline_document", document="D1")
+def test_list_sections_of_a_section_is_its_subtree_numbered_by_its_outline_positions(tools: Tools) -> None:
+    tools.call("list_sections", scope="D1")
 
-    content = tools.call("outline_document", document="D1", section="H2")
+    content = tools.call("list_sections", scope="H2")
 
     assert content.splitlines() == [
-        "outline_document [D1] bert.md, subtree of [H2] Results: 2 section(s), part 1",
+        "list_sections [H2] Results: 2 section(s) in all; part 1: 2 returned (1-2); no more",
         "2. [H2] Results",
         "  3. [H3] SQuAD",
-        "(end of the list)",
     ]
+
+
+LONG = "A heading much longer than eighty characters, which a section path would cut but a list of sections shows whole"
+
+
+def test_list_sections_shows_headings_whole_and_a_document_without_headings_has_none(
+    engine: Engine, tmp_path: Path
+) -> None:
+    tools = Tools(engine, tmp_path)
+    long = tools.setup.document("long.md", f"# {LONG}\n\nText.\n")
+    plain = tools.setup.document("plain.md", "Just text, no headings.\n")
+    tools.setup.collections.add_documents(CollectionId(tools.collection), [long, plain])
+    tools.call("list_documents")
+
+    assert tools.call("list_sections", scope="D3").splitlines()[1] == f"1. [H1] {LONG}"
+    assert tools.call("list_sections", scope="H1").splitlines()[0].startswith(f"list_sections [H1] {LONG}: ")
+    assert tools.call("list_sections", scope="D4") == (
+        "list_sections [D4] plain.md: 0 section(s) in all; part 1: 0 returned; no more"
+    )
+
+
+def test_list_sections_takes_a_limit_above_the_maximum_as_the_maximum(engine: Engine, tmp_path: Path) -> None:
+    tools = Tools(engine, tmp_path, ToolLimits(sections_listed=1, sections_listed_max=3))
+
+    assert tools.call("list_sections", scope="D1").splitlines()[0].endswith("part 1: 1 returned (1-1); more follow")
+    assert (
+        tools.call("list_sections", scope="D1", limit=50)
+        .splitlines()[0]
+        .endswith("part 1: 3 returned (1-3); more follow")
+    )
+    assert tools.call("list_sections", scope="D1", limit=0) == "error: 'limit' must be a whole number from 1"
 
 
 def test_sections_are_found_by_heading_or_position(tools: Tools) -> None:
@@ -340,7 +372,7 @@ def test_sections_are_found_by_heading_or_position(tools: Tools) -> None:
 
 
 def test_navigation_reaches_parents_children_and_siblings(tools: Tools) -> None:
-    tools.call("outline_document", document="D1")  # H1 BERT, H2 Results, H3 SQuAD, H4 Limits
+    tools.call("list_sections", scope="D1")  # H1 BERT, H2 Results, H3 SQuAD, H4 Limits
 
     children = tools.call("navigate", ref="H1", to="children")
     parent = tools.call("navigate", ref="H3", to="parent")
@@ -368,7 +400,7 @@ def test_navigation_reaches_parents_children_and_siblings(tools: Tools) -> None:
 
 
 def test_read_document_reads_on_across_sections_from_any_passage_with_preceding_context(tools: Tools) -> None:
-    tools.call("outline_document", document="D1")
+    tools.call("list_sections", scope="D1")
     tools.call("navigate", ref="H3", to="children")  # S1: the SQuAD body; S2: the code block
 
     content = tools.call("read_document", start="S1", before=1)
@@ -442,7 +474,7 @@ def test_read_document_mistakes_say_what_was_wrong(
     engine: Engine, tmp_path: Path, arguments: dict[str, Any], error: str
 ) -> None:
     tools = Tools(engine, tmp_path, paged=True)
-    tools.call("outline_document", document="D1")  # shows H1
+    tools.call("list_sections", scope="D1")  # shows H1
 
     assert tools.call("read_document", **arguments) == error
 
@@ -451,7 +483,7 @@ def test_read_document_takes_chars_and_before_above_their_maximums_as_the_maximu
     engine: Engine, tmp_path: Path
 ) -> None:
     tools = Tools(engine, tmp_path, ToolLimits(read_chars=60, read_chars_max=100, read_before_max=1))
-    tools.call("outline_document", document="D1")
+    tools.call("list_sections", scope="D1")
     tools.call("navigate", ref="H4", to="children")  # S1: the Limits body, the document's last block
 
     tiny = tools.call("read_document", start="D1", chars=1)  # no floor: one character a part
@@ -475,7 +507,7 @@ def test_a_section_with_nothing_beyond_its_heading_says_where_to_look(engine: En
     document = tools.setup.document("essays.md", source.read_text())
     tools.setup.collections.add_documents(CollectionId(tools.collection), [document])
     tools.call("list_documents")
-    tools.call("outline_document", document="D3")
+    tools.call("list_sections", scope="D3")
 
     content = tools.call("read_section", ref="H1")
 
@@ -501,7 +533,7 @@ def test_a_section_with_nothing_beyond_its_heading_says_where_to_look(engine: En
         ),
         ("read_section", {"ref": "H99"}, "'H99' is not a H# or S# key shown in this session"),
         ("read_section", {"ref": "D1"}, "'D1' is not a H# or S# key"),
-        ("outline_document", {"document": "S1"}, "'S1' is not a D# key"),
+        ("list_sections", {"scope": "S1"}, "'S1' is not a D# or H# key"),
         ("read_section", {"ref": "H1", "part": 0}, "'part' must be a whole number from 1"),
         ("create_note", {"text": "x", "passages": ["H1"]}, "'H1' is not a S# key"),
         ("create_note", {"text": " "}, "'text' must be a non-empty string"),
@@ -515,18 +547,18 @@ def test_a_section_with_nothing_beyond_its_heading_says_where_to_look(engine: En
 def test_the_models_mistakes_are_failed_results_that_say_what_to_do(
     tools: Tools, name: str, arguments: dict[str, Any], error: str
 ) -> None:
-    tools.call("outline_document", document="D2")  # shows H1
+    tools.call("list_sections", scope="D2")  # shows H1
     result = tools.toolbox.run(ToolCall("c", name, arguments), tools.refs, tools.notes, tools.retrieved)
 
     assert result.failed and result.content.startswith(f"error: {error}")
 
 
 def test_documents_that_left_the_collection_are_out_of_scope(tools: Tools) -> None:
-    tools.call("outline_document", document="D1")
+    tools.call("list_sections", scope="D1")
     tools.setup.collections.remove_documents(CollectionId(tools.collection), [tools.bert])
 
     assert tools.call("read_section", ref="H1") == "error: that document is no longer in the collection"
-    assert tools.call("outline_document", document="D1") == "error: that document is no longer in the collection"
+    assert tools.call("list_sections", scope="D1") == "error: that document is no longer in the collection"
     assert "bert" not in tools.semantic(query="bert").lower().split("search_collection")[1].split("\n", 1)[1]
 
 
@@ -556,13 +588,13 @@ def test_what_tools_present_is_recorded_as_read_or_only_glimpsed(tools: Tools) -
 
     assert glimpsed and set(glimpsed.values()) == {Exposure.GLIMPSED}
     assert set(tools.notes.examined(tools.privacy).values()) == {Exposure.READ}  # reading raises it
-    tools.call("outline_document", document="D1")
+    tools.call("list_sections", scope="D1")
     tools.call("navigate", ref=key_of(tools, "Limits"), to="children")
     assert set(tools.notes.examined(tools.bert).values()) == {Exposure.GLIMPSED}  # a preview is a glimpse
 
 
 def test_coverage_shows_each_documents_reading_then_sections_and_where_to_read_on(tools: Tools) -> None:
-    tools.call("outline_document", document="D1")
+    tools.call("list_sections", scope="D1")
     tools.call("read_section", ref=key_of(tools, "SQuAD"))
 
     overview = tools.call("reading_coverage")
@@ -585,7 +617,7 @@ def test_coverage_shows_each_documents_reading_then_sections_and_where_to_read_o
 
 
 def test_untouched_sections_are_listed_as_one_stretch(tools: Tools) -> None:
-    tools.call("outline_document", document="D1")
+    tools.call("list_sections", scope="D1")
 
     coverage = tools.call("reading_coverage", document="D1", section=key_of(tools, "BERT"))
 
@@ -659,7 +691,7 @@ def test_notes_are_never_shown_unless_asked_for(tools: Tools) -> None:
 
 
 def test_search_can_be_kept_to_a_document_or_a_section_and_return_more_feus(tools: Tools) -> None:
-    tools.call("outline_document", document="D1")
+    tools.call("list_sections", scope="D1")
     results = key_of(tools, "Results")
 
     in_document = tools.semantic(query="privacy", scope="D1", limit=10)
@@ -682,7 +714,7 @@ def test_search_can_be_kept_to_a_document_or_a_section_and_return_more_feus(tool
 
 def test_the_model_chooses_how_much_each_part_of_a_read_holds(engine: Engine, tmp_path: Path) -> None:
     tools = Tools(engine, tmp_path, ToolLimits(read_chars=60, read_chars_max=2000))
-    tools.call("outline_document", document="D1")
+    tools.call("list_sections", scope="D1")
 
     small = tools.call("read_section", ref="H1")
     whole = tools.call("read_document", start="D1", chars=2000)
@@ -703,7 +735,7 @@ def test_every_read_takes_chars_alike_from_1_with_more_than_the_maximum_taken_as
     texts = {BlockType.BODY: "Body text.", BlockType.TABLE: "| a | b |", BlockType.IMAGE: None}
     monkeypatch.setattr(tools.reading, "texts", lambda blocks, mode: [texts[b.type] for b in blocks])
     monkeypatch.setattr(tools.navigation, "outline", lambda document_id: ())
-    tools.call("outline_document", document="D1")
+    tools.call("list_sections", scope="D1")
 
     reads: dict[str, dict[str, Any]] = {
         "read_document": {"start": "D1"},
@@ -774,7 +806,7 @@ def test_lexical_search_matches_variants_and_occurrences(tools: Tools) -> None:
 
 
 def test_lexical_search_scopes_and_parts(tools: Tools) -> None:
-    tools.call("outline_document", document="D1")
+    tools.call("list_sections", scope="D1")
     results = key_of(tools, "Results")
 
     in_privacy = tools.lexical(query="the", scope="D2")
@@ -812,7 +844,7 @@ def test_lexical_search_scopes_and_parts(tools: Tools) -> None:
     ],
 )
 def test_lexical_search_mistakes_say_what_to_do(tools: Tools, arguments: dict[str, Any], error: str) -> None:
-    tools.call("outline_document", document="D1")  # shows H1, of D1
+    tools.call("list_sections", scope="D1")  # shows H1, of D1
 
     assert tools.lexical(**arguments).startswith(f"error: {error}")
 
@@ -865,7 +897,7 @@ def test_retrieval_coverage_counts_each_documents_passages_the_searches_returned
 
 
 def test_only_what_searches_return_counts_toward_retrieval_coverage(tools: Tools) -> None:
-    tools.call("outline_document", document="D1")
+    tools.call("list_sections", scope="D1")
     tools.call("read_section", ref="H1")
     tools.lexical(query="nothing-like-this")
     failed = tools.lexical(query="bert", limit=0)
@@ -914,7 +946,7 @@ def test_list_passages_lists_every_passage_in_document_order_under_the_searches_
 
 
 def test_list_passages_can_be_kept_to_a_section(tools: Tools) -> None:
-    tools.call("outline_document", document="D1")
+    tools.call("list_sections", scope="D1")
     results = key_of(tools, "Results")
 
     listed = tools.call("list_passages", document="D1", section=results, limit=20)
@@ -940,7 +972,7 @@ def test_list_blocks_lists_every_block_at_every_depth_or_only_some_types(tools: 
 
 
 def test_navigate_reaches_the_blocks_before_and_after_in_reading_order(tools: Tools) -> None:
-    tools.call("outline_document", document="D1")
+    tools.call("list_sections", scope="D1")
     results = key_of(tools, "Results")
 
     following = tools.call("navigate", ref=results, to="following")  # into the section: its first block
@@ -962,7 +994,7 @@ def test_reads_can_show_the_original_source(tools: Tools) -> None:
     tools.setup.documents.parse(report)
     CollectionRepository(tools.setup.engine).add_documents(tools.collection, [report])
     tools.call("list_documents")  # gives the new document its key
-    tools.call("outline_document", document="D3")
+    tools.call("list_sections", scope="D3")
 
     text = tools.call("read_section", ref="H1")
     source = tools.call("read_section", ref="H1", mode="source")
