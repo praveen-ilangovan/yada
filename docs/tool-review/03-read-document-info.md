@@ -13,6 +13,9 @@
 - **No embedding model name.**
 - **Search availability as facts:** whether each search method can search the document, and why not. The response
   does not say which tools to use.
+- **Semantic availability under the current embedding settings (correction):** only embeddings under the spec a
+  semantic search uses count. Embeddings under other settings, or an embedding model that cannot be reached, make it
+  not available, with that reason.
 
 ## Definition
 
@@ -54,6 +57,14 @@ file type pdf; source file; added 2026-11-28
 0 FEU(s)
 lexical search: not available (no FEUs); semantic search: not available (not embedded)
 collections: Research
+```
+
+The reasons semantic search can be not available:
+
+```
+semantic search: not available (not embedded)
+semantic search: not available (not embedded with the current embedding settings)
+semantic search: not available (the embedding model is unavailable)
 ```
 
 Errors keep the common form `error: <what was wrong>`. For example:

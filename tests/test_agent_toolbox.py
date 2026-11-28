@@ -15,6 +15,7 @@ from test_retrieval import Setup
 from yada.agent.refs import Entity, Ref, References, RefKind
 from yada.agent.retrieved import TurnRetrieval
 from yada.agent.toolbox import RETRIEVAL_COVERAGE, CollectionToolbox, Described, ToolLimits, _percent
+from yada.embeddings import EmbeddingModelUnavailableError
 from yada.ids import CollectionId
 from yada.investigation import Exposure
 from yada.llm import ToolCall
@@ -931,6 +932,33 @@ def test_read_document_info_describes_one_document_and_which_search_methods_can_
     text = "\n".join(bert + paper)
     assert "passage" not in text and "keywords" not in text  # FEUs, and no embedding model's name
     assert not any(tool in text for tool in ("search_collection", "list_passages", "list_feus"))  # facts only
+
+
+def test_semantic_search_availability_is_under_the_current_embedding_settings(
+    engine: Engine, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    tools = Tools(engine, tmp_path)
+    elsewhere = tools.setup.embedding_service(document_instruction="Represent: ")  # another spec than searches use
+    other = tools.setup.document("other.md", "# Other\n\nBERT elsewhere.\n", embed_with=elsewhere)
+    tools.setup.collections.add_documents(CollectionId(tools.collection), [other])
+    tools.call("list_documents")
+
+    def availability(document: str) -> str:
+        return tools.call("read_document_info", document=document).splitlines()[4]
+
+    assert availability("D1") == "lexical search: available; semantic search: available"
+    assert availability("D3") == (
+        "lexical search: available; semantic search: not available (not embedded with the current embedding settings)"
+    )
+    assert "BERT elsewhere" not in tools.semantic(query="BERT", limit=20)  # as the search finds it: not searched
+
+    def unavailable() -> None:
+        raise EmbeddingModelUnavailableError("the embedding model is not running")
+
+    monkeypatch.setattr(tools.setup.embedder, "model", unavailable)
+    assert availability("D1") == (
+        "lexical search: available; semantic search: not available (the embedding model is unavailable)"
+    )
 
 
 @pytest.mark.parametrize(

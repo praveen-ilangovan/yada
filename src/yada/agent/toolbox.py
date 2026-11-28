@@ -81,6 +81,7 @@ from typing import Any, Protocol
 
 from yada.agent.refs import Entity, Ref, References, RefKind
 from yada.agent.retrieved import TurnRetrieval
+from yada.embeddings import EmbeddingModelUnavailableError
 from yada.exceptions import YadaException
 from yada.ids import BlockId, CollectionId, DocumentId, UnitId
 from yada.investigation import Exposure, InvestigationMemory, InvestigationMemoryError, Note, Source
@@ -847,8 +848,7 @@ class CollectionToolbox:
             made_from = " and ".join(t.value for t in BlockType if t in PROJECTED)
             feus = f"{len(stored.units)} FEU(s) of up to {stored.config.token_budget} tokens, from {made_from} blocks"
             lexical = "available"
-        embedded = bool(self._embeddings.stored_specs(document.document_id))
-        semantic = "available" if embedded else "not available (not embedded)"
+        semantic = self._semantic_availability(document.document_id)
         names = [self._collections.get(c).name for c in self._collections.collection_ids(document.document_id)]
         added = found.created_at.strftime("%Y-%m-%d")
         return "\n".join(
@@ -861,6 +861,20 @@ class CollectionToolbox:
                 f"collections: {', '.join(names) or 'none'}",
             ]
         )
+
+    def _semantic_availability(self, document_id: DocumentId) -> str:
+        """Whether a semantic search can search the document: only embeddings under the current embedding settings
+        (the spec a query is compared with) count."""
+        stored = self._embeddings.stored_specs(document_id)
+        if not stored:
+            return "not available (not embedded)"
+        try:
+            current = self._embeddings.current_spec()
+        except EmbeddingModelUnavailableError:
+            return "not available (the embedding model is unavailable)"
+        if any(spec.id == current.id for spec in stored):
+            return "available"
+        return "not available (not embedded with the current embedding settings)"
 
     def _scope(self, arguments: dict[str, Any], refs: References) -> tuple[Described | None, Described | None]:
         """A search's scope: the document or section given (the section's, if both), and the section."""
