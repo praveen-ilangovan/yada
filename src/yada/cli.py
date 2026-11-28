@@ -19,7 +19,16 @@ from typing import Annotated, NoReturn
 import typer
 from pydantic import ValidationError
 
-from yada.agent.events import Corrected, Finalising, Outcome, ToolFinished, ToolStarted, TurnStarted
+from yada.agent.events import (
+    Corrected,
+    Curated,
+    CurationFailed,
+    Finalising,
+    Outcome,
+    ToolFinished,
+    ToolStarted,
+    TurnStarted,
+)
 from yada.agent.harness import AgentNotice, Resuming, no_notices
 from yada.cli_progress import ProgressDisplay
 from yada.embeddings import DocumentEmbeddings
@@ -475,6 +484,17 @@ class _AskProgress:
             typer.echo("  Replied without a tool: asked to submit its answer (only submit_answer offered)", err=True)
         elif isinstance(notice, Corrected):
             typer.echo("  Replied without a tool: asked to submit its answer or go on", err=True)
+        elif isinstance(notice, Curated):
+            how = f"condensed {notice.condensed}x" if notice.condensed else "unchanged"
+            typer.echo(
+                f"  Curated the history ({notice.model}, {notice.selection_steps} step(s)): "
+                f"{len(notice.references)} of {notice.entries} log entries selected, {notice.selected_tokens} tokens, "
+                f"{how}: {notice.history_tokens} of a {notice.budget}-token budget; "
+                f"{notice.select_seconds + notice.condense_seconds:.0f}s",
+                err=True,
+            )
+        elif isinstance(notice, CurationFailed):
+            typer.echo(f"  Curation failed ({notice.reason}): compacted instead", err=True)
 
 
 def _show_turn(run: SessionTurn) -> None:

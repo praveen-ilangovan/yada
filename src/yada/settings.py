@@ -67,6 +67,16 @@ class LlmProvider(StrEnum):
     configured as ``openai_compatible`` is, except a profile's ``seed``, which it does not take."""
 
 
+class AgentContext(StrEnum):
+    """How the agent keeps a long turn's history within the model's context."""
+
+    COMPACTION = "compaction"
+    """Earlier results are replaced by stubs, then the earliest steps left out (``yada.agent.context``)."""
+    CURATION = "curation"
+    """A context curator (``curator_model``) replaces the earlier history with a curated one (``yada.agent.curation``):
+    relevance selection, then condensation only if the selection exceeds its budget."""
+
+
 class LlmOutputLimitParameter(StrEnum):
     """How an OpenAI-compatible request sets the output limit."""
 
@@ -225,6 +235,24 @@ class Settings(BaseSettings):
     """The most model calls one run of an investigation makes investigating; at the limit it pauses, resumable
     (each resumed run has the same allowance). Finalising (asking the model to submit its answer) has its own
     budget and does not count. Raise it for long investigations, e.g. reading whole documents."""
+
+    agent_context: AgentContext = AgentContext.COMPACTION
+    """How a turn's history is kept within the model's context when it grows too large: compacted, or curated."""
+
+    curator_model: str = "gemma4:31b"
+    """The model (served by Ollama at ``curator_url``) that curates, with ``agent_context = curation``."""
+
+    curator_url: str = "http://localhost:11434"
+    """The Ollama server the curator model is served by."""
+
+    curator_context_window: PositiveInt = 262_144
+    """The context window the curator model is loaded with (Ollama's ``num_ctx``)."""
+
+    curator_max_output_tokens: PositiveInt = 24_000
+    """The most tokens one curator call may generate, its thinking included (Ollama's ``num_predict``)."""
+
+    curator_timeout: float = Field(default=3600, gt=0)
+    """Seconds one curator call may take."""
 
     agent_search_results: PositiveInt = 5
     """How many passages an agent search returns when the model does not say."""

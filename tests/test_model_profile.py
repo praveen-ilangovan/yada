@@ -36,13 +36,14 @@ def test_the_default_profile_is_shipped_and_the_benchmark_models_have_profiles()
 
 
 @pytest.mark.parametrize("path", sorted(SHIPPED.glob("*.toml")), ids=lambda p: p.stem)
-def test_every_shipped_profile_gives_the_budget_its_benchmark_ran_with(path: Path) -> None:
+def test_every_shipped_profile_gives_its_intended_budget(path: Path) -> None:
     profile = load_model_profile(path.stem, SHIPPED)
     hosted = profile.provider is not LlmProvider.OLLAMA
+    full_window = path.stem in {"gemma4-31b", "qwen3.8-27b", "qwen3.6-35b-a3b"}  # 262,144 tokens, measured to fit
 
     assert FixedBudget().within(profile.context_window, profile.max_output_tokens) == CallBudget(
-        27_648, 16_384 if hosted else 4096
-    )  # run-006's for hosted models, run-005's for local ones
+        257_024 if full_window else 27_648, 16_384 if hosted else 4096
+    )  # run-006's for hosted models, run-005's for gpt-oss
 
 
 def test_a_profile_is_found_by_name_in_the_directory_or_by_path(tmp_path: Path) -> None:

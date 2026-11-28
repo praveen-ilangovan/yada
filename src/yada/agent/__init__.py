@@ -15,6 +15,7 @@ uses it through its interface, and records its changes in the log.
 """
 
 from yada.agent.budget import FixedBudget
+from yada.agent.curation import Curator, OllamaCurator
 from yada.agent.harness import Agent, AgentLimits, Observer, no_notices
 from yada.agent.recall import HistoryLimits
 from yada.agent.toolbox import CollectionToolbox, ToolLimits
@@ -23,6 +24,7 @@ from yada.ids import CollectionId
 from yada.investigation import create_investigation_memory
 from yada.llm import llm_for_profile
 from yada.model_profile import configured_profile
+from yada.providers.ollama import http_transport
 from yada.repositories.block_repository import BlockRepository
 from yada.repositories.collection_repository import CollectionRepository
 from yada.services.coverage_service import CoverageService
@@ -33,7 +35,7 @@ from yada.services.navigation_service import NavigationService
 from yada.services.reading_service import ReadingService, ReadLimits
 from yada.services.retrieval_service import create_retrieval_service
 from yada.services.unit_service import create_unit_service
-from yada.settings import Settings
+from yada.settings import AgentContext, Settings
 
 
 def tool_limits(settings: Settings, prompt_tokens: int | None = None) -> ToolLimits:
@@ -95,4 +97,21 @@ def create_agent(settings: Settings, collection_id: CollectionId, observer: Obse
         limits,
         observer,
         lambda: create_investigation_memory(settings),
+        create_curator(settings),
     )
+
+
+def create_curator(settings: Settings) -> Curator | None:
+    """The context curator configured in ``settings`` (``agent_context = curation``), or ``None`` (compaction)."""
+    if settings.agent_context is not AgentContext.CURATION:
+        return None
+    transport = http_transport(settings.curator_url.rstrip("/"), settings.curator_timeout, "curator_url")
+    options = {
+        "num_ctx": settings.curator_context_window,
+        "num_predict": settings.curator_max_output_tokens,
+        "temperature": 0.6,
+        "top_p": 0.95,
+        "top_k": 20,
+        "seed": 0,
+    }
+    return OllamaCurator(transport, settings.curator_model, options)

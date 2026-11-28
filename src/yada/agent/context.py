@@ -28,6 +28,10 @@ does not fit, ``ContextFullError``.
 
 Sizes are estimated (``approximate_tokens``, one per four characters), times a calibration factor the
 caller derives from the tokens the provider reported for an earlier context.
+
+When the turn was curated (``curation``; the harness's ``Curated`` event), the curated history, as presented, takes the
+place of the turn's messages it covers (all before the last model message, ``latest_round_start``): one message after
+the question, never compacted; the messages after it are shown, and compacted if need be, as above.
 """
 
 import json
@@ -35,7 +39,14 @@ from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass, replace
 
 from yada.agent import results
-from yada.agent.events import Corrected, Finalising, FinalRequested, ModelResponded, ToolFinished, TurnEvent
+from yada.agent.events import (
+    Corrected,
+    Finalising,
+    FinalRequested,
+    ModelResponded,
+    ToolFinished,
+    TurnEvent,
+)
 from yada.exceptions import YadaException
 from yada.llm import Message, Role, StopReason, ToolSpec
 from yada.units import approximate_tokens
@@ -69,6 +80,14 @@ class Context:
     """How many of the turn's earliest steps (a model message and its results) were left out entirely."""
 
 
+@dataclass(frozen=True, slots=True)
+class CuratedView:
+    """The turn's first ``covers`` messages, shown as ``text`` (the curated history as presented)."""
+
+    covers: int
+    text: str
+
+
 MAX_STUBS = 10
 """The most stubs a context keeps by default: beyond them, the earliest steps whose results are all stubs are left out
 entirely (the log keeps them; the investigation state says how to find them)."""
@@ -87,14 +106,15 @@ def build_context(
     first_result: int = 1,
     stored: Mapping[str, results.StoredResult] | None = None,
     max_stubs: int = MAX_STUBS,
+    curated: CuratedView | None = None,
 ) -> Context:
     """The messages for the model's next call, within ``budget`` tokens: the system message, the ``summary`` of
     earlier turns (if any) as a system message of its own, the earlier turns, the question and this turn's
     messages, then ``status`` (if any) as an investigation-state message (``Role.STATE``), with a note of what was
     left out when anything was. Raises ``ContextFullError``. ``first_result`` is the number of the turn's first
     keyed result in the session; ``stored`` the session's results by key (what ``read_result`` parts are rebuilt
-    from); at most ``max_stubs`` stubs are kept."""
-    items = _turn(events, first_result, stored or {})
+    from); at most ``max_stubs`` stubs are kept; ``curated`` (if any) replaces the messages it covers."""
+    items = _curated(_turn(events, first_result, stored or {}), curated)
     protected = _latest_round(items)
     fixed = _fixed(system, summary, question, tools)
 
@@ -154,6 +174,24 @@ def essential_tokens(
     current, state = _shape(items, stubbed, _bound(items, stubbed, max_stubs), status)
     notes = _estimate([Message.state(state)]) if state else 0
     return round((_fixed(system, summary, question, tools) + notes + _estimate(current)) * calibration)
+
+
+def latest_round_start(
+    events: Sequence[TurnEvent], first_result: int = 1, stored: Mapping[str, results.StoredResult] | None = None
+) -> int:
+    """How many of the turn's messages (after its question, as the context shows them) come before its last model
+    message: what a curated history replaces, the last model message and its results always shown as they are."""
+    items = _turn(events, first_result, stored or {})
+    return max((i for i, it in enumerate(items) if it.message.role is Role.ASSISTANT), default=0)
+
+
+def _curated(items: list["_Item"], curated: CuratedView | None) -> list["_Item"]:
+    """``items`` with the first ``curated.covers`` replaced by the curated history (never stubbed), steps renumbered."""
+    if curated is None:
+        return items
+    shift = curated.covers - 1
+    rest = [replace(it, round=it.round - shift if it.round >= 0 else -1) for it in items[curated.covers :]]
+    return [_Item(Message.user(curated.text)), *rest]
 
 
 @dataclass(frozen=True, slots=True)

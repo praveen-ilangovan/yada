@@ -1,0 +1,49 @@
+{
+  "run_id": "al01-curator-smoke2-w3-qwen38-12k",
+  "status": "stopped by request before finishing (2026-11-28)",
+  "llm": {
+    "profile": "/private/tmp/claude-501/-Users-praveenilangovan-playground-yada/c075591d-b5dd-43d1-9ad0-e24ffd403713/scratchpad/qwen3.8-12k.toml",
+    "provider": "ollama",
+    "model": "qwen3.8:27b",
+    "model_revision": null,
+    "url": null,
+    "context_window": 12288,
+    "max_output_tokens": 4096,
+    "temperature": null,
+    "seed": null,
+    "reasoning_effort": null
+  },
+  "agent": {
+    "max_steps": 8,
+    "call_budget": {
+      "prompt_tokens": 7168,
+      "output_tokens": 4096
+    },
+    "search_results": 5,
+    "search_results_max": 20,
+    "read_chars": 6000,
+    "read_chars_max": 14336,
+    "outline_sections": 120,
+    "recent_turns": 3,
+    "context": "curation",
+    "curator": {
+      "model": "gemma4:31b",
+      "context_window": 65536,
+      "max_output_tokens": 24000
+    }
+  },
+  "questions": {
+    "W3": {
+      "session_id": "3voxiz3rvgfcpyu4ictga",
+      "summary": {
+        "session_id": "3voxiz3rvgfcpyu4ictga",
+        "question": "Trace Prince Andrei's changing view of life through the sky at Austerlitz, the two encounters with the oak, and his final illness.",
+        "state": "interrupted",
+        "outcome": null,
+        "answer": null,
+        "model_calls": 5,
+        "model": "qwen3.8:27b@aaee06c39dcf2437cde036998d960e1fc1494b8191be7cc9657d01e509097813"
+      }
+    }
+  }
+}

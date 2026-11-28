@@ -6,7 +6,7 @@ resume is known."""
 import itertools
 import json
 import math
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import replace
 from typing import Any
 
@@ -15,9 +15,21 @@ import pytest
 from yada.agent import final
 from yada.agent.budget import BudgetRequest, CallBudget, FixedBudget
 from yada.agent.context import ContextFullError, PriorTurn, build_context
+from yada.agent.curation import (
+    NOTICE,
+    Curation,
+    CurationFailure,
+    EventLogTools,
+    LogEntry,
+    Selection,
+    curate,
+    log_entries,
+)
 from yada.agent.events import (
     CallBudgeted,
     Corrected,
+    Curated,
+    CurationFailed,
     Finalising,
     FinalRequested,
     Finding,
@@ -217,7 +229,15 @@ def test_a_turn_investigates_with_tools_then_submits_its_answer_keeping_its_tool
         "TurnFinished",  # accepted: the turn is over
     ]
     assert [[spec.name for spec in specs] for specs in llm.tools] == [
-        ["lookup", "investigation_history", "read_result", "submit_answer"]
+        [
+            "lookup",
+            "investigation_history",
+            "read_result",
+            "list_entries",
+            "read_entry",
+            "search_entries",
+            "submit_answer",
+        ]
     ] * 2
     assert llm.schemas == [None, None]  # no separate, schema-constrained phase
     investigating = llm.sent[1]
@@ -280,7 +300,7 @@ def test_a_submission_that_does_not_validate_is_refused_once_and_the_model_goes_
     assert "S9 was never shown" in refused.content
     assert 'finding 1 cites S9, which "citations" does not list' in refused.content
     assert (llm.sent[2][-1].role, llm.sent[2][-1].content) == (Role.TOOL, "[R2] " + refused.content)  # the result
-    assert len(llm.tools[2]) == 4  # its tools, still
+    assert len(llm.tools[2]) == 7  # its tools, still
     assert result.outcome is Outcome.ANSWERED and result.citations_valid
 
 
@@ -403,7 +423,7 @@ def test_a_turn_paused_by_an_earlier_version_while_finalising_goes_on_with_its_t
     llm = ScriptedLlm(answers(findings=[], citations=[], status="not_found"))
     result = run(Agent(llm, FakeToolbox()), restarted(log), question=None)
 
-    assert result.outcome is Outcome.NOT_FOUND and len(llm.tools[0]) == 4
+    assert result.outcome is Outcome.NOT_FOUND and len(llm.tools[0]) == 7
     assert llm.sent[0][-1] == Message.user("Now give your final answer as JSON.")  # shown as it was sent
 
 
@@ -426,7 +446,15 @@ def test_a_reply_without_a_tool_call_finalises_offering_only_submit_answer() -> 
     assert kinds(log)[2] == "Finalising" and llm.sent[1][-1] == Message.user(final.FINALISE)
     assert llm.sent[1][-2].content == "Draft: nothing here."  # its reply, to submit
     assert [[spec.name for spec in tools] for tools in llm.tools] == [
-        ["lookup", "investigation_history", "read_result", "submit_answer"],
+        [
+            "lookup",
+            "investigation_history",
+            "read_result",
+            "list_entries",
+            "read_entry",
+            "search_entries",
+            "submit_answer",
+        ],
         ["submit_answer"],
     ]
     assert result.outcome is Outcome.NOT_FOUND
@@ -444,7 +472,7 @@ def test_a_submission_refused_while_finalising_returns_to_investigating_with_eve
 
     result = run(Agent(llm, FakeToolbox()), log)
 
-    assert [len(tools) for tools in llm.tools] == [4, 4, 1, 4, 4]
+    assert [len(tools) for tools in llm.tools] == [7, 7, 1, 7, 7]
     assert "S9 was never shown" in llm.sent[3][-1].content  # the refusal's reasons, then every tool again
     assert result.outcome is Outcome.ANSWERED and result.citations_valid
 
@@ -456,7 +484,7 @@ def test_finalisation_is_bounded_then_pauses_and_a_resumed_run_finalises_afresh(
     result = run(Agent(llm, FakeToolbox(), AgentLimits(finalisation_attempts=2)), log)
 
     assert result.outcome is Outcome.UNSUBMITTED and not result.finished
-    assert [len(tools) for tools in llm.tools] == [4, 1, 1]  # two finalisation calls, no more
+    assert [len(tools) for tools in llm.tools] == [7, 1, 1]  # two finalisation calls, no more
     assert kinds(log)[-2:] == ["Finalising", "TurnPaused"]
     resumed = ScriptedLlm(answers(findings=[], citations=[], status="not_found"))
     assert run(Agent(resumed, FakeToolbox()), restarted(log), None).outcome is Outcome.NOT_FOUND
@@ -481,7 +509,7 @@ def test_other_tools_called_while_finalising_are_not_run() -> None:
 
     refused = next(e for e in log.events() if isinstance(e, ToolFinished))
     assert refused.failed and refused.content.startswith("error: lookup is not available while finalising")
-    assert toolbox.executed == [] and [len(tools) for tools in llm.tools] == [4, 1, 1]
+    assert toolbox.executed == [] and [len(tools) for tools in llm.tools] == [7, 1, 1]
     assert result.outcome is Outcome.NOT_FOUND
 
 
@@ -525,7 +553,7 @@ def test_finalising_has_its_own_budget_so_using_the_last_investigation_step_stil
     result = run(Agent(llm, FakeToolbox(), AgentLimits(max_steps=1)), MemoryTurnLog())
 
     assert result.outcome is Outcome.NOT_FOUND and result.steps == 2  # one investigating, one finalising
-    assert [len(tools) for tools in llm.tools] == [4, 1]
+    assert [len(tools) for tools in llm.tools] == [7, 1]
 
 
 def test_a_refused_submission_returns_to_investigating_with_the_steps_the_run_has_left() -> None:
@@ -541,7 +569,7 @@ def test_a_refused_submission_returns_to_investigating_with_the_steps_the_run_ha
     assert result.outcome is Outcome.STEP_LIMIT and kinds(log)[-1] == "TurnPaused"  # its 2 steps were used
     resumed = ScriptedLlm(says("", call("c2", "b")), answers("A holds.", [("A holds.", ["S1"])], ["S1"]))
     assert run(Agent(resumed, FakeToolbox(), AgentLimits(max_steps=2)), restarted(log), None).finished
-    assert [len(tools) for tools in resumed.tools] == [4, 4]  # investigating again, with a fresh allowance
+    assert [len(tools) for tools in resumed.tools] == [7, 7]  # investigating again, with a fresh allowance
 
 
 def test_a_response_cut_off_at_the_output_limit_pauses_and_is_asked_again_on_resume() -> None:
@@ -1164,7 +1192,7 @@ def test_an_empty_reply_is_not_an_answer_and_finalises() -> None:
 
     finalising = next(e for e in log.events() if isinstance(e, Finalising))
     assert finalising.instruction == final.FINALISE and result.outcome is Outcome.ANSWERED
-    assert [len(t) for t in llm.tools] == [4, 4, 1]  # only submit_answer after the empty reply
+    assert [len(t) for t in llm.tools] == [7, 7, 1]  # only submit_answer after the empty reply
 
 
 def test_a_submission_that_is_no_answer_is_always_refused() -> None:
@@ -1211,3 +1239,170 @@ def test_a_finding_with_fields_of_its_own_says_what_a_finding_has() -> None:
     problems = final.validate(content, False, refs).problems
 
     assert "finding 1 has 'fact', 'passage': a finding has only 'statement' and 'citations' (a list)" in problems
+
+
+# --- context curation ---------------------------------------------------------------------
+
+
+def every_entry(entries: list[LogEntry]) -> list[str]:
+    return [entry.reference for entry in entries]
+
+
+class FakeCurator:
+    """Selects as ``choose`` decides, given the log's entries (``None``: no submission), exploring through the tools as
+    a model would; condenses to the next of ``condensed``. Records what it was given."""
+
+    model = "fake-curator"
+
+    def __init__(
+        self,
+        choose: Callable[[list[LogEntry]], Sequence[str] | None] = every_entry,
+        condensed: Sequence[str] = ("condensed",),
+    ) -> None:
+        self.choose = choose
+        self.condensed = list(condensed)
+        self.given: list[list[LogEntry]] = []
+        self.condensing: list[tuple[str, int]] = []
+
+    def select(self, task: str, tools: EventLogTools, max_steps: int) -> Selection:
+        self.given.append(list(tools.entries))
+        chosen = self.choose(list(tools.entries))
+        if chosen is None:
+            return Selection(None, max_steps, f"no selection submitted within {max_steps} steps")
+        return Selection(tuple(chosen), 1)
+
+    def condense(self, content: str, budget: int, chars: int) -> str:
+        self.condensing.append((content, budget))
+        return self.condensed.pop(0) if len(self.condensed) > 1 else self.condensed[0]
+
+
+def test_the_curators_entries_are_the_sessions_original_events_whole_its_own_records_left_out() -> None:
+    earlier = turn_events("earlier result")
+    current = [*turn_events("x " * 5000), Curated(1, "h", (), 1, 0, 1, 1, 1, 1, (), "m", 1, 0.0, 0.0)]
+
+    entries = log_entries([earlier, current])
+
+    assert [e.reference for e in entries] == [f"E{n}" for n in range(1, 7)]  # E7, the curation, left out
+    assert [e.turn for e in entries] == [1, 1, 1, 2, 2, 2]
+    assert [from_json(json.loads(e.content)) for e in entries] == [*earlier, *current[:3]]  # nothing lost
+    assert entries[0].kind == "model_responded" and '"reasoning": "step 0"' in entries[0].content
+
+
+def test_the_curators_tools_list_read_in_parts_and_search_the_whole_log() -> None:
+    entries = log_entries([turn_events("alpha " * 3000, "beta gamma")])
+    tools = EventLogTools(entries)
+
+    listed = tools.run("list_entries", {"start": 2, "count": 2})
+    whole = ""
+    offset = 0
+    while True:
+        part = tools.run("read_entry", {"reference": "E3", "offset": offset, "length": 5000})
+        body = part.split(":\n", 1)[1].split("\n[E3 continues", 1)[0]
+        whole += body
+        if "continues at offset" not in part:
+            break
+        offset += len(body)
+    found = tools.run("search_entries", {"query": "GAMMA beta"})
+
+    assert listed.startswith("Entries 2-3 of 6. More from start 4.\nE2 · turn 1 · tool_started")
+    assert whole == entries[2].content  # read back whole, exactly
+    assert found.startswith("1 entries contain every word") and "\nE6 (turn 1, tool_finished" in found
+    assert tools.run("read_entry", {"reference": "E99"}).startswith("error: there is no entry")
+
+
+def measured(text: str) -> int:
+    return len(text) // 4
+
+
+def test_curation_returns_the_selected_entries_unchanged_when_they_fit_else_condenses_until_they_do() -> None:
+    entries = log_entries([turn_events("small", "big " * 400)])
+    pick = FakeCurator(lambda es: ["E3", "E1", "E99"])
+    over = FakeCurator(lambda es: ["E6"], condensed=["still " * 200, "short"])
+
+    fits = curate(pick, "Q?", entries, lambda refs: 1000, measured, 8)
+    condensed = curate(over, "Q?", entries, lambda refs: 50, measured, 8)
+    failing = curate(
+        FakeCurator(lambda es: ["E6"], condensed=["long " * 200]), "Q?", entries, lambda r: 50, measured, 2
+    )
+
+    assert isinstance(fits, Curation) and fits.condensed == 0 and fits.unknown == ("E99",)
+    assert fits.references == ("E1", "E3") and fits.history == f"{entries[0].content}\n\n{entries[2].content}"
+    assert isinstance(condensed, Curation) and (condensed.history, condensed.condensed) == ("short", 2)
+    assert over.condensing[1][0] == ("still " * 200).strip()  # condensed again: its own output, not reselected
+    assert condensed.references == ("E6",)  # kept by the harness, whatever the condenser wrote
+    assert isinstance(failing, CurationFailure) and failing.reason.startswith("condensed 2 time(s)")
+
+
+def test_with_a_curator_an_input_that_does_not_fit_is_curated_from_the_original_log_every_time() -> None:
+    passages = ["a", "b", "c", "d", "e"]
+    llm = ScriptedLlm(*(says("", call(f"c{n}", p)) for n, p in enumerate(passages, 1)), answers(), context_tokens=8192)
+    curator = FakeCurator(lambda es: [e.reference for e in es if e.kind == "tool_finished"][:1], ["condensed history"])
+    log = MemoryTurnLog()
+
+    result = run(Agent(llm, SizedToolbox(**dict.fromkeys(passages, LINES)), SMALL, curator=curator), log)
+
+    assert result.outcome is Outcome.ANSWERED
+    events = list(log.events())
+    curations = [e for e in events if isinstance(e, Curated)]
+    assert len(curations) >= 2 and not any(isinstance(e, CurationFailed) for e in events)
+    first = events.index(curations[0])
+    result_entry = next(e for e in curator.given[0] if e.kind == "tool_finished")
+    assert curations[0].references == (result_entry.reference,) and curations[0].history == "condensed history"
+    assert curations[0].condensed == 1 and 0 < curations[0].history_tokens <= curations[0].budget
+    assert curations[0].selected_tokens > curations[0].budget  # the whole result did not fit: condensed
+    assert json.loads(curator.condensing[0][0])["content"].endswith(LINES)  # the whole result, not what was shown
+    later = curator.given[1]
+    assert all(not e.content.startswith('{"type": "curated"') for e in later)  # never an earlier curation
+    assert [e.reference for e in later][: len(curator.given[0])] == [e.reference for e in curator.given[0]]
+    assert later[0].kind == "turn_started"  # the original log, from its start
+    sent = llm.sent[sum(isinstance(e, ModelResponded) for e in events[:first])]
+    assert sent[2].role is Role.USER and sent[2].content.startswith(NOTICE)
+    assert f"Drawn from history entries: {result_entry.reference}." in sent[2].content and sent[2].content.endswith(
+        "condensed history"
+    )
+    assert sent[3].role is Role.ASSISTANT and sent[4].role is Role.TOOL  # the latest round, as it is
+    replayed = ScriptedLlm(context_tokens=8192)
+    again = run(Agent(replayed, SizedToolbox(), SMALL, curator=FakeCurator()), restarted(log), None)
+    assert again.outcome is Outcome.ANSWERED and not replayed.sent
+
+
+def test_a_curation_that_fails_is_recorded_and_the_call_compacted_instead() -> None:
+    passages = ["a", "b", "c"]
+    llm = ScriptedLlm(*(says("", call(f"c{n}", p)) for n, p in enumerate(passages, 1)), answers(), context_tokens=8192)
+    log = MemoryTurnLog()
+    notices: list[Any] = []
+
+    result = run(
+        Agent(
+            llm,
+            SizedToolbox(**dict.fromkeys(passages, LINES)),
+            SMALL,
+            notices.append,
+            curator=FakeCurator(lambda es: None),
+        ),
+        log,
+    )
+
+    assert result.outcome is Outcome.ANSWERED
+    failures = [e for e in log.events() if isinstance(e, CurationFailed)]
+    assert failures and failures[0].reason == "no selection submitted within 8 steps"
+    assert not any(isinstance(e, Curated) for e in log.events())
+    calling = [n for n in notices if isinstance(n, ModelCalling)]
+    assert any(n.elided > 0 for n in calling)  # compacted, as without a curator
+
+
+@pytest.mark.parametrize("curator", [FakeCurator(), None])
+def test_the_model_reads_the_original_event_log_by_reference_whether_curating_or_compacting(
+    curator: FakeCurator | None,
+) -> None:
+    read = ToolCall("r1", "read_entry", {"reference": "E3"})
+    llm = ScriptedLlm(says("", call("c1", "a")), says("", read), answers())
+    log = MemoryTurnLog()
+
+    result = run(Agent(llm, FakeToolbox(), curator=curator), log)
+
+    assert result.outcome is Outcome.ANSWERED
+    assert {"list_entries", "read_entry", "search_entries"} <= {t.name for t in llm.tools[0]}  # in both modes
+    entry = log_entries([list(log.events())])[2]
+    finished = next(e for e in log.events() if isinstance(e, ToolFinished) and e.call_id == "r1")
+    assert entry.reference == "E3" and finished.content.endswith(entry.content)  # the event, in full

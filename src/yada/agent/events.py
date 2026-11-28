@@ -16,6 +16,10 @@ A turn is a sequence of events. Each is recorded (``TurnLog.append``) before the
   its answer with ``submit_answer``, or go on investigating);
 - ``FinalRequested``: recorded only by earlier versions, which asked for the final answer in a separate
   phase without tools; kept so their logs still read back and resume;
+- ``Curated``: the curated history that replaces the turn's earlier messages in the model's context from then on
+  (``curation``): what it says, the log entries it was drawn from, and what curating it took; ``CurationFailed``: a
+  curation that failed, the call compacted instead. The log itself is never changed: curation changes what the model
+  sees, not what is kept;
 - ``TurnPaused``: a run stopped at a limit (steps, context, output), the turn left to resume;
 - ``TurnFinished``: the final answer as validated: its answer, findings and citations, and any problems.
 
@@ -145,6 +149,48 @@ class Finalising:
 
 
 @dataclass(frozen=True, slots=True)
+class Curated:
+    """From now on the turn's first ``covers`` messages (after its question, as the context shows them) are shown as
+    ``history``, curated by the context curator (``curation``) from the session's original event log. ``references``
+    are the log entries it was drawn from (``E<n>``: the log's ``n``-th event)."""
+
+    covers: int
+    history: str
+    references: tuple[str, ...]
+    budget: int
+    """The tokens the curated history could take (the call's room for it, as estimated)."""
+    condensed: int
+    """How many times the selected entries were condensed to fit (0: they fitted and ``history`` is them, unchanged)."""
+    selected_tokens: int
+    """The selected entries' estimated size, before any condensation."""
+    history_tokens: int
+    """``history``'s estimated size."""
+    context_tokens: int
+    """The context the call needed before curating (estimated, calibrated, nothing compacted)."""
+    entries: int
+    """How many log entries the curator had access to."""
+    unknown: tuple[str, ...]
+    """References the curator submitted that are not entries (ignored)."""
+    model: str
+    selection_steps: int
+    select_seconds: float
+    condense_seconds: float
+
+
+@dataclass(frozen=True, slots=True)
+class CurationFailed:
+    """Curating failed (``reason``) within the execution limits; the call's context was compacted instead."""
+
+    reason: str
+    context_tokens: int
+    entries: int
+    model: str
+    selection_steps: int
+    select_seconds: float
+    condense_seconds: float
+
+
+@dataclass(frozen=True, slots=True)
 class TurnPaused:
     outcome: Outcome
     """Why: ``STEP_LIMIT``, ``CONTEXT_LIMIT`` or ``TRUNCATED``."""
@@ -180,6 +226,8 @@ TurnEvent = (
     | FinalRequested
     | Corrected
     | Finalising
+    | Curated
+    | CurationFailed
     | TurnPaused
     | TurnFinished
 )
@@ -262,6 +310,35 @@ def to_json(event: TurnEvent) -> dict[str, Any]:
             return {"type": "corrected", "message": message}
         case Finalising(instruction):
             return {"type": "finalising", "instruction": instruction}
+        case Curated():
+            return {
+                "type": "curated",
+                "covers": event.covers,
+                "history": event.history,
+                "references": list(event.references),
+                "budget": event.budget,
+                "condensed": event.condensed,
+                "selected_tokens": event.selected_tokens,
+                "history_tokens": event.history_tokens,
+                "context_tokens": event.context_tokens,
+                "entries": event.entries,
+                "unknown": list(event.unknown),
+                "model": event.model,
+                "selection_steps": event.selection_steps,
+                "select_seconds": event.select_seconds,
+                "condense_seconds": event.condense_seconds,
+            }
+        case CurationFailed():
+            return {
+                "type": "curation_failed",
+                "reason": event.reason,
+                "context_tokens": event.context_tokens,
+                "entries": event.entries,
+                "model": event.model,
+                "selection_steps": event.selection_steps,
+                "select_seconds": event.select_seconds,
+                "condense_seconds": event.condense_seconds,
+            }
         case TurnPaused(outcome):
             return {"type": "turn_paused", "outcome": outcome.value}
         case TurnFinished(outcome, answer, findings, citations, problems):
@@ -322,6 +399,33 @@ def from_json(data: dict[str, Any]) -> TurnEvent:
             return Corrected(data["message"])
         if kind == "finalising":
             return Finalising(data["instruction"])
+        if kind == "curated":
+            return Curated(
+                data["covers"],
+                data["history"],
+                tuple(data["references"]),
+                data["budget"],
+                data["condensed"],
+                data["selected_tokens"],
+                data["history_tokens"],
+                data["context_tokens"],
+                data["entries"],
+                tuple(data["unknown"]),
+                data["model"],
+                data["selection_steps"],
+                data["select_seconds"],
+                data["condense_seconds"],
+            )
+        if kind == "curation_failed":
+            return CurationFailed(
+                data["reason"],
+                data["context_tokens"],
+                data["entries"],
+                data["model"],
+                data["selection_steps"],
+                data["select_seconds"],
+                data["condense_seconds"],
+            )
         if kind == "turn_paused":
             return TurnPaused(Outcome(data["outcome"]))
         if kind == "turn_finished":

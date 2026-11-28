@@ -1,7 +1,8 @@
 # Google's Gemma 4 31B, run locally by Ollama.
-# Operating bounds: run-005's (a 32,768-token window, which is also what Ollama loads the model with, and a
-# 4,096-token output limit). Every call's budget comes from these: 27,648 tokens of prompt, 4,096 of output.
+# Operating bounds: its full supported window (262,144 tokens, which is also what Ollama loads the model with;
+# measured on the M4 Max with 64 GB, 2026-11-28: loaded alone it stays entirely on the GPU) and a 4,096-token output
+# limit. Every call's budget comes from these: 257,024 tokens of prompt, 4,096 of output.
 provider = "ollama"
 name = "gemma4:31b"
-context_window = 32_768
+context_window = 262_144
 max_output_tokens = 4096

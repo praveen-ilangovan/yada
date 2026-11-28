@@ -230,6 +230,14 @@ def agent_settings() -> dict[str, Any]:
         "read_chars_max": tool_limits(settings, call.prompt_tokens).read_chars_max,
         "outline_sections": settings.agent_outline_sections,
         "recent_turns": settings.agent_recent_turns,
+        "context": settings.agent_context.value,
+        "curator": {
+            "model": settings.curator_model,
+            "context_window": settings.curator_context_window,
+            "max_output_tokens": settings.curator_max_output_tokens,
+        }
+        if settings.agent_context.value == "curation"
+        else None,
     }
 
 
