@@ -25,6 +25,7 @@ from yada.agent.events import (
     CurationFailed,
     Finalising,
     Outcome,
+    Retrying,
     ToolFinished,
     ToolStarted,
     TurnStarted,
@@ -484,6 +485,8 @@ class _AskProgress:
             typer.echo("  Replied without a tool: asked to submit its answer (only submit_answer offered)", err=True)
         elif isinstance(notice, Corrected):
             typer.echo("  Replied without a tool: asked to submit its answer or go on", err=True)
+        elif isinstance(notice, Retrying):
+            typer.echo("  A response was cut off at the output limit (its calls not run): asked once more", err=True)
         elif isinstance(notice, Curated):
             how = f"condensed {notice.condensed}x" if notice.condensed else "unchanged"
             typer.echo(

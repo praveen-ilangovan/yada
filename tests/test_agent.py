@@ -37,6 +37,7 @@ from yada.agent.events import (
     ModelResponded,
     Outcome,
     ResultRead,
+    Retrying,
     ToolFinished,
     ToolStarted,
     TurnEvent,
@@ -584,16 +585,51 @@ def test_a_refused_submission_returns_to_investigating_with_the_steps_the_run_ha
     assert [len(tools) for tools in resumed.tools] == [7, 7]  # investigating again, with a fresh allowance
 
 
-def test_a_response_cut_off_at_the_output_limit_pauses_and_is_asked_again_on_resume() -> None:
+def test_a_response_cut_off_at_the_output_limit_is_recorded_its_calls_not_run_and_the_model_asked_once_more() -> None:
+    cut = says("Looking it up", call("c1", "a"), reasoning="Partial thou", stop=StopReason.LENGTH)
+    llm = ScriptedLlm(cut, answers(findings=[], status="not_found"))
+    toolbox = FakeToolbox()
     log = MemoryTurnLog()
-    result = run(Agent(ScriptedLlm(says("The paper fi", stop=StopReason.LENGTH)), FakeToolbox()), log)
+
+    result = run(Agent(llm, toolbox), log)
+
+    assert result.outcome is Outcome.NOT_FOUND and toolbox.executed == []  # the cut-off call was never run
+    assert kinds(log)[:4] == ["TurnStarted", "ModelResponded", "Retrying", "ModelResponded"]
+    recorded = next(e for e in log.events() if isinstance(e, ModelResponded))
+    assert recorded.stop is StopReason.LENGTH and recorded.message == cut.message  # recorded as it came
+    told = next(e for e in log.events() if isinstance(e, Retrying))
+    assert told.instruction.startswith("Your last response reached the output limit (4096 tokens, reasoning included)")
+    retry = llm.sent[1]
+    assert all("Looking it up" not in m.content and m.reasoning != "Partial thou" for m in retry)  # not shown again
+    assert (retry[-1].role, retry[-1].content) == (Role.USER, told.instruction)  # the model is told
+    assert result.steps == 2  # the retry is a model call like any other
+
+
+def test_a_retry_cut_off_too_pauses_and_a_resumed_run_tells_the_model_and_asks_once_more() -> None:
+    log = MemoryTurnLog()
+    cut = says("The paper fi", stop=StopReason.LENGTH)
+    result = run(Agent(ScriptedLlm(cut, cut), FakeToolbox()), log)
     assert result.outcome is Outcome.TRUNCATED and log.events()[-1] == TurnPaused(Outcome.TRUNCATED)
+    assert kinds(log)[-4:] == ["ModelResponded", "Retrying", "ModelResponded", "TurnPaused"]  # one retry, no more
 
     llm = ScriptedLlm(answers(findings=[], status="not_found"))
-    resumed = run(Agent(llm, FakeToolbox()), restarted(log), None)
+    restored = restarted(log)
+    resumed = run(Agent(llm, FakeToolbox()), restored, None)
 
     assert resumed.outcome is Outcome.NOT_FOUND
-    assert all("The paper fi" not in m.content for m in llm.sent[0])  # the cut-off response is not sent back
+    after = kinds(restored)[kinds(restored).index("TurnPaused") + 1 :]
+    assert after[:2] == ["Retrying", "ModelResponded"] and after[-1] == "TurnFinished"  # told, then asked once more
+    assert all("The paper fi" not in m.content for m in llm.sent[0])  # cut-off responses are not sent back
+
+
+def test_a_retry_counts_toward_the_runs_steps_and_pauses_when_none_are_left() -> None:
+    log = MemoryTurnLog()
+    llm = ScriptedLlm(says("", call("c1", "a"), stop=StopReason.LENGTH))
+
+    result = run(Agent(llm, FakeToolbox(), AgentLimits(max_steps=1)), log)
+
+    assert result.outcome is Outcome.STEP_LIMIT and len(llm.sent) == 1  # told, but no step left to ask with
+    assert kinds(log)[-2:] == ["Retrying", "TurnPaused"]
 
 
 def test_a_round_with_no_room_left_is_given_none_and_the_turn_pauses() -> None:
@@ -1005,6 +1041,7 @@ def test_every_event_reads_back_from_its_json_form() -> None:
         FinalRequested("Now give your final answer as JSON."),
         Corrected(final.NO_SUBMISSION),
         Finalising(final.FINALISE),
+        Retrying("Your last response reached the output limit."),
         TurnPaused(Outcome.STEP_LIMIT),
         TurnFinished(Outcome.ANSWERED, "A.", (Finding("X.", ("S1",)),), ("S9 was never shown",)),
     ]

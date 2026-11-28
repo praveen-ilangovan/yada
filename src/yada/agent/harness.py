@@ -19,6 +19,11 @@ was recorded last and does the next unfinished thing:
 - a reply without tool calls is not an answer: the turn finalises (``Finalising``): the model is told to submit,
   and offered only ``submit_answer``, for at most ``finalisation_attempts`` calls (else the turn pauses
   ``UNSUBMITTED``). A refused submission returns it to investigating, with all its tools and the refusal's reasons;
+- a response cut off at the output limit is recorded but never shown again, and its tool calls are never run. The
+  model is told so (``Retrying``) and asked once more, a call that counts toward the run's steps (or its finalisation
+  attempts, while finalising) like any other; if that response is cut off too, the turn pauses ``TRUNCATED``. A run
+  resuming after a cut-off response tells the model and asks once more in the same way. Nothing is continued from a
+  partial response, and the output limit is never raised;
 - otherwise the model is asked for its next step, with the working context (see ``context``).
 
 With a context curator (``curation``), the turn's history is curated instead of compacted. Before each model call
@@ -96,6 +101,7 @@ from yada.agent.events import (
     ModelResponded,
     Outcome,
     ResultRead,
+    Retrying,
     ToolFinished,
     ToolStarted,
     TurnEvent,
@@ -117,6 +123,11 @@ from yada.llm import Llm, LlmModel, StopReason, ToolCall, ToolSpec, Usage
 from yada.units import approximate_tokens
 
 SHARE_SLACK = 64
+RETRY = (
+    "Your last response reached the output limit{limit} before it was complete, so it was discarded: none of its tool "
+    "calls were run. Respond again, keeping your reasoning and your response within the limit."
+)
+"""What the model is told before it is asked once more after a response cut off at the output limit (``Retrying``)."""
 """Tokens of a round's room kept back from its shares: the investigation state's size changes a little with what the
 round returns, and estimates are rounded."""
 
@@ -307,8 +318,15 @@ class _Run:
             response, at = _last_response(events)
             outcome: Outcome | None
             if response is not None and response.stop is StopReason.LENGTH:
-                # cut off in this run: pause rather than loop; cut off in an earlier run: ask again
-                outcome = Outcome.TRUNCATED if at >= self.first_event else self.ask(events)
+                if any(isinstance(e, Retrying) for e in events[at + 1 :]):  # told: ask once more
+                    outcome = self.ask(events)
+                elif at >= self.first_event and _retried(events, at):  # this run's retry was cut off too
+                    outcome = Outcome.TRUNCATED
+                else:  # tell the model, then ask once more
+                    limit = _output_limit(events, at)
+                    told = RETRY.format(limit=f" ({limit} tokens, reasoning included)" if limit else "")
+                    self.agent._record(self.log, Retrying(told))
+                    outcome = None
             elif response is not None and response.message.tool_calls:
                 pending = _unfinished(response.message.tool_calls, events[at + 1 :])
                 outcome = self.execute(pending, events) if pending else self.ask(events)
@@ -687,6 +705,26 @@ def retrieval(events: Sequence[TurnEvent]) -> TurnRetrieval:
         if isinstance(event, ToolFinished):
             retrieved.apply(event.retrieved)
     return retrieved
+
+
+def _retried(events: Sequence[TurnEvent], at: int) -> bool:
+    """Whether the response at ``at`` answered a retry: the model was told of a cut-off response just before it."""
+    for event in reversed(events[:at]):
+        if isinstance(event, Retrying):
+            return True
+        if isinstance(event, ModelResponded):
+            return False
+    return False
+
+
+def _output_limit(events: Sequence[TurnEvent], at: int) -> int | None:
+    """The output limit of the call whose response is at ``at``: its recorded budget, else what it generated."""
+    step = sum(isinstance(e, ModelResponded) for e in events[: at + 1])
+    budgeted = next((e for e in events if isinstance(e, CallBudgeted) and e.step == step), None)
+    if budgeted is not None:
+        return budgeted.output_tokens
+    response = events[at]
+    return response.usage.output_tokens if isinstance(response, ModelResponded) else None
 
 
 def _last_response(events: Sequence[TurnEvent]) -> tuple[ModelResponded | None, int]:

@@ -7,7 +7,8 @@ changes it. In order of priority:
 1. the system message (``prompt``: the instructions, the collection's documents with their keys), and the summary
    of earlier turns (all of them, within a size limit), a system message of its own;
 2. the current turn: its question, the model's messages, the tools' results (refused submissions
-   included) and what the harness told the model (``Finalising``; ``Corrected`` and ``FinalRequested`` in older logs);
+   included) and what the harness told the model (``Finalising``, ``Retrying``; ``Corrected`` and ``FinalRequested`` in
+   older logs);
 3. earlier turns' questions and answers, most recent first.
 
 A status (the turn's retrieval coverage) may end the context: a message of its own (``Role.STATE``), after all
@@ -42,6 +43,7 @@ from yada.agent.events import (
     Finalising,
     FinalRequested,
     ModelResponded,
+    Retrying,
     ToolFinished,
     TurnEvent,
 )
@@ -223,7 +225,7 @@ def _turn(events: Sequence[TurnEvent], first_event: int, stored: Mapping[str, re
             items.append(_Item(message, round=step))
         elif isinstance(event, ToolFinished):
             items.append(_result(event, names.get(event.call_id), number, stored, step))
-        elif isinstance(event, FinalRequested | Finalising):
+        elif isinstance(event, FinalRequested | Finalising | Retrying):
             items.append(_Item(Message.user(event.instruction)))
         elif isinstance(event, Corrected):
             items.append(_Item(Message.user(event.message)))

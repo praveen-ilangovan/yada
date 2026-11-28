@@ -14,6 +14,8 @@ A turn is a sequence of events. Each is recorded (``TurnLog.append``) before the
   returned for the first time this turn (retrieval coverage);
 - ``Corrected``: what the harness told the model when it replied without calling a tool (it must submit
   its answer with ``submit_answer``, or go on investigating);
+- ``Retrying``: a response was cut off at the output limit (it is recorded, its tool calls never run): what the
+  harness told the model before asking it once more;
 - ``FinalRequested``: recorded only by earlier versions, which asked for the final answer in a separate
   phase without tools; kept so their logs still read back and resume;
 - ``Curated``: the curated history that replaces the turn's earlier messages in the model's context from then on
@@ -141,6 +143,14 @@ class Corrected:
 
 
 @dataclass(frozen=True, slots=True)
+class Retrying:
+    """The model's last response was cut off at the output limit: it is recorded but never shown again and its tool
+    calls are never run. The model is told ``instruction`` and asked once more."""
+
+    instruction: str
+
+
+@dataclass(frozen=True, slots=True)
 class Finalising:
     """The model replied without a tool call: the turn finalises. The model is told ``instruction`` and offered
     only ``submit_answer`` until it submits (a refused submission returns it to investigating)."""
@@ -225,6 +235,7 @@ TurnEvent = (
     | FinalRequested
     | Corrected
     | Finalising
+    | Retrying
     | Curated
     | CurationFailed
     | TurnPaused
@@ -309,6 +320,8 @@ def to_json(event: TurnEvent) -> dict[str, Any]:
             return {"type": "corrected", "message": message}
         case Finalising(instruction):
             return {"type": "finalising", "instruction": instruction}
+        case Retrying(instruction):
+            return {"type": "retrying", "instruction": instruction}
         case Curated():
             return {
                 "type": "curated",
@@ -397,6 +410,8 @@ def from_json(data: dict[str, Any]) -> TurnEvent:
             return Corrected(data["message"])
         if kind == "finalising":
             return Finalising(data["instruction"])
+        if kind == "retrying":
+            return Retrying(data["instruction"])
         if kind == "curated":
             return Curated(
                 data["covers"],

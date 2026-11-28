@@ -16,7 +16,7 @@ This document records the limitations only; it proposes no solutions.
 | AL-03 | The prompt budget depends on the output limit, not on the model | Context and budgets | Resolved |
 | AL-04 | Budgets are counted in steps only, with no limit on tokens or cost | Context and budgets | Open |
 | AL-05 | Each call re-sends the whole context, and caching is weak | Context and budgets | Open |
-| AL-06 | A reply cut off at the output limit pauses rather than being finalised | Completion and failures | Open |
+| AL-06 | A reply cut off at the output limit pauses rather than being finalised | Completion and failures | Resolved |
 | AL-07 | A provider error ends the process | Completion and failures | Open |
 | AL-08 | A submission's declared status is not checked against what it says | Completion and failures | Open |
 | AL-09 | How deep an investigation goes is entirely up to the model | Investigation behaviour | Open |
@@ -137,6 +137,16 @@ AL-14) and targeted tests; a full benchmark rerun once every limitation is addre
 - **Problem:** a model that writes long prose replies can spend every resume without submitting.
 - **Evidence:** run-005, Qwen3.8 R4: three replies ran past the 4,096-token output limit; each paused and was resumed,
   the question took 37 minutes and used all three resumes.
+- **Resolved (2026-11-28):** a response cut off at the output limit is recorded as it came (its text, reasoning and
+  tool calls) but never shown to the model again, and its tool calls are never run. The harness tells the model
+  (`Retrying`: the response reached the output limit, with the call's limit, reasoning included, and was discarded with
+  none of its calls run) and asks it once more in the same run, a call that counts toward the run's steps (or its
+  finalisation attempts while finalising). If that response is cut off too, or no step is left, the turn pauses
+  (`TRUNCATED`, or the step limit) and the user is told; a resumed run tells the model and asks once more in the same
+  way. Nothing is continued from a partial response (neither OpenAI's Responses API nor Ollama supports continuing
+  reasoning or an incomplete tool call), and the output limit is never raised. The CLI shows each retry. Verified by
+  harness tests (calls of a cut-off response not run, the response not shown again, one retry counted as a step, a
+  second cut-off pausing, a resumed run retrying, no steps left pausing); not yet measured with models.
 
 ### AL-07: A provider error ends the process
 
