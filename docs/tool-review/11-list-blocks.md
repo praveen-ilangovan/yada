@@ -41,7 +41,8 @@ block's key.
   positions; whether more follow.
 - **Each block, indented by depth:** a section as `[H#] section: heading` with its pages; any other block as
   `[S#] type · pages: preview`. With `types`, each also shows its section path, `(in [H#] heading > …)`. Previews are
-  `agent_preview_chars` long and are recorded as glimpsed.
+  `agent_preview_chars` long; a preview is recorded as presenting its block completely when it holds the block's
+  whole text, partially otherwise (content coverage, review 12).
 - **The call for the next part,** when more follow.
 
 **Examples:**
@@ -91,8 +92,8 @@ in the schema.
 
 ## Other changes
 
-The retrieval coverage shown to the investigator says "for this turn", not "for this question" (ADR 0003's
-terminology rules).
+The retrieval coverage shown to the investigator said "for this turn", not "for this question" (ADR 0003's
+terminology rules). Review 12 replaced it with content coverage.
 
 ## Previous definition
 

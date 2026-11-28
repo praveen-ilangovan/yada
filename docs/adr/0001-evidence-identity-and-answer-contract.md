@@ -1,7 +1,8 @@
 # ADR 0001: Evidence identity and the final answer contract
 
 **Date:** 2026-11-28
-**Status:** accepted, not yet implemented
+**Status:** accepted and implemented (f4b7bfe). Tool review 15 aligned `submit_answer` with ADR 0003, its contract
+unchanged.
 
 ## Context
 

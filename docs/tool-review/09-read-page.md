@@ -18,8 +18,8 @@ reading parameters, pagination, limits and response conventions (reviews 4 and 7
 - **Responses as `read_document`'s:** the header says whether more follow; a part that begins inside a section starts
   with its section path; blocks are indented from the part's shallowest block; the next part is asked for with the
   same arguments; there is no "end of" line.
-- **Recording as the other reads':** blocks shown whole are recorded as read; a block shown in part is recorded as
-  glimpsed until its last part is shown.
+- **Recording as the other reads' (content coverage, review 12):** a block shown whole, or to its end, is recorded as presented
+  completely; a block whose parts are still to come, partially.
 - **Facts, without suggestions:** an empty page says so; a document without source pages is refused, saying so.
 
 ## Differences from read_document with a page

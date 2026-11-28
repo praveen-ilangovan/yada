@@ -101,6 +101,7 @@ from yada.agent.eventlog import (
     LogEvent,
     event_log,
     log_events,
+    unknown_tool,
 )
 from yada.agent.eventlog import specs as event_specs
 from yada.agent.events import (
@@ -122,7 +123,7 @@ from yada.agent.events import (
     TurnPaused,
     TurnStarted,
 )
-from yada.agent.history import TokenUsage, Turn, token_usage
+from yada.agent.history import TokenUsage, Turn, curated_shown, shown_again, token_usage
 from yada.agent.prompt import Prompt, assemble
 from yada.agent.refs import RefChanges, References, RefKind
 from yada.agent.retrieved import Retrieved, TurnRetrieval
@@ -283,11 +284,14 @@ class Agent:
         elif question is not None:
             raise ValueError("this turn has started already: continue it without a question")
         else:
+            numbered = _numbered([*(turn.events for turn in earlier), events])
             for event in events:
                 if isinstance(event, TurnStarted | ToolFinished):
                     refs.apply(event.changes)
                 if isinstance(event, ToolFinished):
                     notes.apply(event.notes)
+                elif isinstance(event, Curated):  # the content its history showed again
+                    notes.apply(curated_shown(event, numbered))
             started = events[0]
             if isinstance(started, TurnStarted) and not any(isinstance(e, TurnFinished) for e in events):
                 self._observer(Resuming(started.question, sum(isinstance(e, ToolFinished) for e in events)))
@@ -380,6 +384,11 @@ class _Run:
                 continue
             if call.name in EVENT_TOOLS:
                 self.event_tool(call, share)
+                continue
+            offered = [spec.name for spec in self.tools(finalising=False)]
+            if call.name not in offered:  # one error for every unknown name, listing every tool offered
+                self.tools_run += 1
+                self.finish(call.id, unknown_tool(call.name, offered), True, share)
                 continue
             self.refs.take_changes()  # nothing should be pending; start clean
             self.notes.take_changes()
@@ -518,6 +527,8 @@ class _Run:
                 outcome.usage,
             )
             self.agent._record(self.log, curated)
+            numbered = _numbered([*(turn.events for turn in self.earlier), self.log.events()])
+            self.notes.apply(curated_shown(curated, numbered))  # derived from the log: replayed the same way
             return True
         if outcome is None:
             failed = CurationFailed(failure, needed, len(log.events), curator.model, 0, 0.0, 0.0)
@@ -608,7 +619,12 @@ class _Run:
         except EventToolError as error:
             self.finish(call.id, f"error: {error}", True, share, keyed=False)
             return
-        self.finish(call.id, "", False, share, read=read, keyed=False)
+        target = log.by_key[read.event]
+        whole = read.start == 0 and read.end == len(target.content(read.mode))
+        self.notes.take_changes()  # nothing should be pending; start clean
+        for again in shown_again(target.event, whole):  # what it shows of the documents, again
+            self.notes.record_shown(again.document_id, again.block_ids, again.extent)
+        self.finish(call.id, "", False, share, notes=self.notes.take_changes(), read=read, keyed=False)
 
     def ask(self, events: Sequence[TurnEvent]) -> Outcome | None:
         """The model's next step, or the outcome that pauses the turn."""
@@ -708,6 +724,11 @@ class _Run:
             token_usage(events),
             response.model if response is not None else None,
         )
+
+
+def _numbered(turns: Sequence[Sequence[TurnEvent]]) -> dict[str, TurnEvent]:
+    """The session's events by key (``E#``: their place in the log)."""
+    return {f"E{n}": event for n, event in enumerate((e for events in turns for e in events), start=1)}
 
 
 def _shows(event: ToolFinished) -> bool:

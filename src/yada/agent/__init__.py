@@ -73,6 +73,19 @@ def tool_limits(settings: Settings, prompt_tokens: int | None = None) -> ToolLim
     )
 
 
+def event_limits(settings: Settings, tools: ToolLimits) -> EventLimits:
+    """The event tools' limits configured in ``settings``; a read holds what the tools' reads may (``tools``)."""
+    return EventLimits(
+        events_listed=settings.agent_events_listed,
+        events_listed_max=settings.agent_events_listed_max,
+        events_found=settings.agent_events_found,
+        events_found_max=settings.agent_events_found_max,
+        read_chars=tools.read_chars,
+        read_chars_max=tools.read_chars_max,
+        preview_chars=settings.agent_preview_chars,
+    )
+
+
 def create_toolbox(
     settings: Settings, collection_id: CollectionId, limits: ToolLimits | None = None
 ) -> CollectionToolbox:
@@ -108,15 +121,7 @@ def create_agent(settings: Settings, collection_id: CollectionId, observer: Obse
     limits = AgentLimits(
         settings.agent_max_steps,
         budget,
-        events=EventLimits(
-            settings.agent_events_listed,
-            settings.agent_events_listed_max,
-            settings.agent_events_found,
-            settings.agent_events_found_max,
-            tools.read_chars,
-            tools.read_chars_max,
-            settings.agent_preview_chars,
-        ),
+        events=event_limits(settings, tools),
     )
     key = settings.llm_api_key.get_secret_value() if settings.llm_api_key is not None else None
     return Agent(

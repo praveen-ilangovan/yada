@@ -7,6 +7,11 @@ bound to one collection is not a limitation: it is an intentional architectural 
 
 This document records the limitations only; it proposes no solutions.
 
+Tool names are those of the code at the time each limitation was recorded. ADR 0003 has since renamed and revised the
+tools (`docs/tool-review/`): `search_passages` and `search_text` are `search_collection`, `list_passages` is
+`list_feus`, `reading_coverage` is `read_coverage` (content coverage), and `investigation_history` and `read_result`
+are `list_events`, `read_event` and `search_events`.
+
 ## Tracking
 
 | ID | Limitation | Area | Status |

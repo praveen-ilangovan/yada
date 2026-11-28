@@ -1,7 +1,7 @@
 # ADR 0003: Tool definition contract, common vocabulary and naming
 
 **Date:** 2026-11-28
-**Status:** accepted; applied one tool at a time
+**Status:** accepted; applied to every tool, one at a time (`docs/tool-review/`, reviews 1 to 15)
 
 ## Context
 
@@ -60,8 +60,11 @@ Pagination works at any offset. `search_collection` (`agent_search_results`), `l
 (`agent_note_chars_max`) or title (`agent_note_title_chars_max`), is a configurable maximum too, but content above it
 is refused, not clamped: clamping would silently cut it.
 
-**Previews have one length.** Wherever a tool shows a preview of a block's or a note's text, it is
+**Previews have one length.** Wherever a tool shows a preview of a block's, a note's or an event's text, it is
 `agent_preview_chars` characters long (120 by default), ending with "…" when cut.
+
+**An unknown tool** is refused with the same error for the investigator and the curator: `error: there is no tool
+'x'; the tools are: …`, every tool offered.
 
 These are interface conventions. They do not require a new implementation abstraction.
 

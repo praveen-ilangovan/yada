@@ -4,6 +4,7 @@ key resolving to the documents, blocks and pages it names, and the collection's 
 Embeddings come from the retrieval tests' keyword-counting fake, so which passage a search finds is known.
 """
 
+import json
 from pathlib import Path
 from typing import Any, BinaryIO, ClassVar
 
@@ -189,6 +190,25 @@ def test_the_documents_are_listed_with_their_keys(tools: Tools) -> None:
         "delete_note",
         "read_coverage",
     ]
+
+
+def test_every_tool_follows_the_definition_contract_in_the_agreed_vocabulary(tools: Tools) -> None:
+    from yada.agent import final
+    from yada.agent.curation import SUBMIT_SPEC
+    from yada.agent.eventlog import EventLimits, specs
+    from yada.agent.prompt import system_instructions, working_environment
+
+    every = [*tools.toolbox.specs(), *specs(EventLimits()), final.SPEC, SUBMIT_SPEC]
+
+    for spec in every:
+        parts = spec.description.split("\n\n")
+        assert parts[1].startswith("Use it: ") and parts[2].startswith("Returns: "), spec.name
+        assert all("description" in p for p in spec.parameters["properties"].values()), spec.name
+        text = json.dumps([spec.description, spec.parameters]).lower()
+        assert not any(word in text for word in ("passage", "glimps", "entries", "entry")), spec.name
+    assert len({spec.name for spec in every}) == len(every) == 23
+    model_facing = system_instructions() + working_environment("Research (2 document(s))")
+    assert "passage" not in model_facing.lower()
 
 
 def test_documents_are_listed_in_parts_in_the_order_they_were_added(engine: Engine, tmp_path: Path) -> None:
@@ -795,6 +815,28 @@ def test_sections_with_nothing_covered_are_listed_as_one_row(tools: Tools) -> No
         f"2-4. 2 sections, from [{key_of(tools, 'Results')}] Results to [{key_of(tools, 'Limits')}] Limits: "
         "4 content block(s): 0 covered, 0 partially covered, 4 uncovered"
     ]
+
+
+def test_uncovered_stretches_come_in_parts_and_can_be_kept_to_a_section(engine: Engine, tmp_path: Path) -> None:
+    tools = Tools(engine, tmp_path, ToolLimits(coverage_listed=1))
+    tools.call("list_sections", scope="D1")
+    tools.call("read_section", section=key_of(tools, "SQuAD"))
+    results = key_of(tools, "Results")
+
+    first = tools.call("read_coverage", scope="D1", show="uncovered").splitlines()
+    second = tools.call("read_coverage", scope="D1", show="uncovered", part=2).splitlines()
+    in_section = tools.call("read_coverage", scope=results, show="uncovered").splitlines()
+
+    assert first[0].endswith("2 stretch(es) in all; part 1: 1 returned (1-1); more follow")
+    assert first[-1] == "(more: read_coverage with the same arguments and part 2)"
+    assert second[0].endswith("part 2: 1 returned (2-2); no more") and second[2].endswith(
+        ": 1 content block(s): 0 covered, 0 partially covered, 1 uncovered"
+    )
+    assert in_section[0] == (
+        f"read_coverage [{results}] Results, uncovered, this turn: 1 stretch(es) in all; part 1: 1 returned (1-1); "
+        "no more"
+    )
+    assert in_section[1] == "(in all: 3 content block(s): 2 covered, 0 partially covered, 1 uncovered)"
 
 
 def test_read_coverage_comes_in_parts_of_its_limit(engine: Engine, tmp_path: Path) -> None:

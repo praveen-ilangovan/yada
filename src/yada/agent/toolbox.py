@@ -88,6 +88,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Protocol
 
+from yada.agent.eventlog import unknown_tool
 from yada.agent.refs import Entity, Ref, References, RefKind
 from yada.agent.retrieved import TurnRetrieval
 from yada.embeddings import EmbeddingModelUnavailableError
@@ -112,7 +113,7 @@ from yada.units import EmbeddingUnit, UnitKind
 
 
 class ToolError(YadaException):
-    """A tool call the model got wrong: the message tells it what to do instead."""
+    """A tool call the model got wrong: the message states what was wrong (ADR 0003: facts, no suggestions)."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -173,11 +174,11 @@ CONTENT_COVERAGE = (
 @dataclass(frozen=True, slots=True)
 class ToolLimits:
     search_results: int = 5
-    """How many passages a search returns when the model does not say."""
+    """How many FEUs a search returns when the model does not say."""
     read_chars: int = 6000
     """How much content one part of a read holds when the model does not say (characters of text)."""
     search_results_max: int = 20
-    """The most passages the model may ask one search for."""
+    """The most FEUs the model may ask one search for."""
     read_chars_max: int = 24_000
     """The most content the model may ask one part of a read to hold."""
     children_listed: int = 120
@@ -879,7 +880,7 @@ class CollectionToolbox:
 
     def run(self, call: ToolCall, refs: References, notes: InvestigationMemory, retrieved: TurnRetrieval) -> ToolResult:
         if call.name not in self._arguments:
-            return ToolResult(f"error: there is no tool {call.name!r}; use {', '.join(self._names)}", failed=True)
+            return ToolResult(unknown_tool(call.name, self._names), failed=True)
         known = self._arguments[call.name]
         unknown = [name for name in call.arguments if name not in known]
         if unknown:
@@ -1692,7 +1693,7 @@ class CollectionToolbox:
         for source in note.sources:
             key = refs.key_of(RefKind.PASSAGE, _identity(source))
             ref = refs.get(key) if key is not None else None
-            label = f"[{ref.key}] {self.describe(ref).label}" if ref is not None else "(a passage)"
+            label = f"[{ref.key}] {self.describe(ref).label}" if ref is not None else "(an FEU or block)"
             lines.append(f"{label}{_pages(source.pages)} ({self._source_coverage(source, notes).value})")
         return lines
 
@@ -1748,7 +1749,7 @@ class CollectionToolbox:
         if ref.entity is Entity.UNIT:
             unit = self._units.get_many([UnitId(ref.id)]).get(UnitId(ref.id))
             if unit is None:
-                raise ToolError(f"{ref.key} names a passage that is no longer stored")
+                raise ToolError(f"{ref.key} names an FEU that is no longer stored")
             return self._describe_unit(ref.key, unit)
         block = self._navigation.get_block(BlockId(ref.id))
         if ref.kind is RefKind.SECTION:

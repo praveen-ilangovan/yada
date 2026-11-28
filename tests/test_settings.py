@@ -212,6 +212,21 @@ def test_list_blocks_limits_are_configurable_and_checked() -> None:
         Settings(agent_blocks_listed=241)
 
 
+def test_the_event_tools_limits_reach_the_agent_from_settings() -> None:
+    from yada.agent import event_limits, tool_limits
+
+    settings = Settings(agent_events_listed=7, agent_events_found=9, agent_preview_chars=50, agent_read_chars=900)
+    limits = event_limits(settings, tool_limits(settings))
+
+    assert (limits.events_listed, limits.events_listed_max, limits.events_found, limits.events_found_max) == (
+        7,
+        100,
+        9,
+        100,
+    )
+    assert (limits.read_chars, limits.read_chars_max, limits.preview_chars) == (900, 24_000, 50)
+
+
 def test_event_tool_limits_are_configurable_and_checked() -> None:
     settings = Settings(agent_events_listed=7, agent_events_found=9)
     assert (settings.agent_events_listed, settings.agent_events_listed_max) == (7, 100)

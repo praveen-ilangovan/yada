@@ -25,7 +25,8 @@ from yada.agent.curation import (
     curate,
     tool_specs,
 )
-from yada.agent.eventlog import KINDS, EventLog, LogEvent, event_log, log_events
+from yada.agent.eventlog import KINDS, EventLimits, EventLog, LogEvent, event_log, log_events
+from yada.agent.eventlog import specs as event_specs
 from yada.agent.events import (
     CallBudgeted,
     Corrected,
@@ -50,7 +51,7 @@ from yada.agent.events import (
     to_json,
 )
 from yada.agent.harness import STEPS, Agent, AgentLimits, ModelCalling
-from yada.agent.history import TokenUsage, Turn
+from yada.agent.history import TokenUsage, Turn, curated_shown, replay_notes
 from yada.agent.refs import Cursor, Entity, Ref, RefChanges, References, RefKind
 from yada.agent.results import stub
 from yada.agent.retrieved import Retrieved, TurnRetrieval
@@ -167,7 +168,12 @@ class FakeToolbox:
 
     def specs(self) -> list[ToolSpec]:
         return [
-            ToolSpec("lookup", "Look up a passage.", {"type": "object", "properties": {"passage": {"type": "string"}}})
+            ToolSpec("lookup", "Look up a passage.", {"type": "object", "properties": {"passage": {"type": "string"}}}),
+            ToolSpec(
+                "note",
+                "Note a passage.",
+                {"type": "object", "properties": {"text": {"type": "string"}, "passage": {"type": "string"}}},
+            ),
         ]
 
     def content_coverage(self, refs: References, notes: InvestigationMemory) -> str:
@@ -267,6 +273,7 @@ def test_a_turn_investigates_with_tools_then_submits_its_answer_keeping_its_tool
     assert [[spec.name for spec in specs] for specs in llm.tools] == [
         [
             "lookup",
+            "note",
             "list_events",
             "read_event",
             "search_events",
@@ -335,7 +342,7 @@ def test_a_submission_that_does_not_validate_is_refused_once_and_the_model_goes_
     assert "S9 was never shown" in refused.content
     number = log.events().index(refused) + 1  # its key: its event's reference
     assert (llm.sent[2][-2].role, llm.sent[2][-2].content) == (Role.TOOL, f"[E{number}] " + refused.content)
-    assert len(llm.tools[2]) == 5  # its tools, still
+    assert len(llm.tools[2]) == 6  # its tools, still
     assert result.outcome is Outcome.ANSWERED and result.citations_valid
 
 
@@ -462,7 +469,7 @@ def test_a_turn_paused_by_an_earlier_version_while_finalising_goes_on_with_its_t
     llm = ScriptedLlm(answers(findings=[], status="not_found"))
     result = run(Agent(llm, FakeToolbox()), restarted(log), question=None)
 
-    assert result.outcome is Outcome.NOT_FOUND and len(llm.tools[0]) == 5
+    assert result.outcome is Outcome.NOT_FOUND and len(llm.tools[0]) == 6
     assert llm.sent[0][-2] == Message.user("Now give your final answer as JSON.")  # shown as it was sent
 
 
@@ -487,6 +494,7 @@ def test_a_reply_without_a_tool_call_finalises_offering_only_submit_answer() -> 
     assert [[spec.name for spec in tools] for tools in llm.tools] == [
         [
             "lookup",
+            "note",
             "list_events",
             "read_event",
             "search_events",
@@ -509,7 +517,7 @@ def test_a_submission_refused_while_finalising_returns_to_investigating_with_eve
 
     result = run(Agent(llm, FakeToolbox()), log)
 
-    assert [len(tools) for tools in llm.tools] == [5, 5, 1, 5, 5]
+    assert [len(tools) for tools in llm.tools] == [6, 6, 1, 6, 6]
     assert "S9 was never shown" in llm.sent[3][-2].content  # the refusal's reasons, then every tool again
     assert result.outcome is Outcome.ANSWERED and result.citations_valid
 
@@ -521,7 +529,7 @@ def test_finalisation_is_bounded_then_pauses_and_a_resumed_run_finalises_afresh(
     result = run(Agent(llm, FakeToolbox(), AgentLimits(finalisation_attempts=2)), log)
 
     assert result.outcome is Outcome.UNSUBMITTED and not result.finished
-    assert [len(tools) for tools in llm.tools] == [5, 1, 1]  # two finalisation calls, no more
+    assert [len(tools) for tools in llm.tools] == [6, 1, 1]  # two finalisation calls, no more
     assert kinds(log)[-2:] == ["Finalising", "TurnPaused"]
     resumed = ScriptedLlm(answers(findings=[], status="not_found"))
     assert run(Agent(resumed, FakeToolbox()), restarted(log), None).outcome is Outcome.NOT_FOUND
@@ -547,7 +555,7 @@ def test_other_tools_called_while_finalising_are_not_run() -> None:
 
     refused = next(e for e in log.events() if isinstance(e, ToolFinished))
     assert refused.failed and refused.content.startswith("error: lookup is not available while finalising")
-    assert toolbox.executed == [] and [len(tools) for tools in llm.tools] == [5, 1, 1]
+    assert toolbox.executed == [] and [len(tools) for tools in llm.tools] == [6, 1, 1]
     assert result.outcome is Outcome.NOT_FOUND
 
 
@@ -591,7 +599,7 @@ def test_finalising_has_its_own_budget_so_using_the_last_investigation_step_stil
     result = run(Agent(llm, FakeToolbox(), AgentLimits(max_steps=1)), MemoryTurnLog())
 
     assert result.outcome is Outcome.NOT_FOUND and result.steps == 2  # one investigating, one finalising
-    assert [len(tools) for tools in llm.tools] == [5, 1]
+    assert [len(tools) for tools in llm.tools] == [6, 1]
 
 
 def test_a_refused_submission_returns_to_investigating_with_the_steps_the_run_has_left() -> None:
@@ -607,7 +615,7 @@ def test_a_refused_submission_returns_to_investigating_with_the_steps_the_run_ha
     assert result.outcome is Outcome.STEP_LIMIT and kinds(log)[-1] == "TurnPaused"  # its 2 steps were used
     resumed = ScriptedLlm(says("", call("c2", "b")), answers("A holds.", [("A holds.", ["S1"])]))
     assert run(Agent(resumed, FakeToolbox(), AgentLimits(max_steps=2)), restarted(log), None).finished
-    assert [len(tools) for tools in resumed.tools] == [5, 5]  # investigating again, with a fresh allowance
+    assert [len(tools) for tools in resumed.tools] == [6, 6]  # investigating again, with a fresh allowance
 
 
 def test_a_response_cut_off_at_the_output_limit_is_recorded_its_calls_not_run_and_the_model_asked_once_more() -> None:
@@ -1403,7 +1411,7 @@ def test_an_empty_reply_is_not_an_answer_and_finalises() -> None:
 
     finalising = next(e for e in log.events() if isinstance(e, Finalising))
     assert finalising.instruction == final.FINALISE and result.outcome is Outcome.ANSWERED
-    assert [len(t) for t in llm.tools] == [5, 5, 1]  # only submit_answer after the empty reply
+    assert [len(t) for t in llm.tools] == [6, 6, 1]  # only submit_answer after the empty reply
 
 
 def test_a_submission_that_is_no_answer_is_always_refused() -> None:
@@ -1576,6 +1584,110 @@ def test_a_read_recorded_by_read_result_reads_back_as_a_read_of_the_results_text
     assert isinstance(earlier, ToolFinished) and earlier.read == EventRead("E3", 6, 13, "text")
     event = log_events([turn_events("a long result")])[2]
     assert event.content("text") == "a long result"  # a tool result's text is its result, as read_result read it
+
+
+def test_the_event_tools_take_their_limits_and_parts_as_the_other_tools_do() -> None:
+    limits = EventLimits(
+        events_listed=4, events_listed_max=6, events_found=2, events_found_max=3, read_chars=5, read_chars_max=8
+    )
+    log = EventLog(log_events([turn_events(*(f"result {n}" for n in range(10)))]), limits)
+
+    default = log.run("list_events", {}).splitlines()
+    most = log.run("list_events", {"limit": 50}).splitlines()
+    found = log.run("search_events", {"query": "result", "limit": 50, "part": 2}).splitlines()
+    past = log.run("search_events", {"query": "result", "part": 9})
+    schema = {spec.name: spec.parameters["properties"] for spec in event_specs(limits)}
+
+    assert default[0] == "list_events: 30 event(s) in all; part 1: 4 returned (1-4); more follow"
+    assert most[0] == "list_events: 30 event(s) in all; part 1: 6 returned (1-6); more follow"  # the maximum
+    assert found[0] == 'search_events "result": 10 event(s) in all; part 2: 3 returned (4-6); more follow'
+    assert found[-1] == "(more: search_events with the same arguments and part 3)"
+    assert past == 'search_events "result": 10 event(s) in all; part 9: 0 returned; no more'
+    assert log.read({"event": "E3"}) == EventRead("E3", 0, 5) and log.read({"event": "E3", "chars": 99}).end == 8
+    assert (schema["list_events"]["limit"]["maximum"], schema["search_events"]["limit"]["maximum"]) == (6, 3)
+    assert schema["read_event"]["chars"]["maximum"] == 8
+
+
+def test_read_event_reads_any_event_in_full_as_readable_text() -> None:
+    finished = TurnFinished(Outcome.ANSWERED, "A.", (Finding("X.", ("S1",)),), ("S9 was never shown",))
+    log = event_log([[TurnStarted("Q?", "[D1] paper.pdf", RefChanges()), finished]])
+
+    read = log.run("read_event", {"event": "E2"})
+
+    text = "Answer (answered): A.\n- X. [S1]\nCitation problems: S9 was never shown"
+    assert read == f"read_event [E2] turn 1 · turn_finished, characters 0-{len(text)} of {len(text)}; no more\n{text}"
+
+
+def test_an_unknown_tool_is_refused_alike_for_the_investigator_and_the_curator() -> None:
+    llm = ScriptedLlm(says("", ToolCall("c1", "lookupp", {})), answers(findings=[]))
+    log = MemoryTurnLog()
+    replies = iter(
+        [
+            {"message": {"role": "assistant", "content": "", "tool_calls": [{"function": {"name": "list_entries"}}]}},
+            {"message": {"role": "assistant", "content": "",
+                         "tool_calls": [{"function": {"name": "submit_selection", "arguments": {"events": []}}}]}},
+        ]
+    )  # fmt: skip
+    sent: list[Any] = []
+
+    def transport(method: str, path: str, body: Any) -> Any:
+        sent.append(body)
+        return next(replies)
+
+    run(Agent(llm, FakeToolbox()), log)
+    OllamaCurator(transport, "m", {}).select("Q?", event_log([turn_events("x")]), 8)
+
+    refused = next(e for e in log.events() if isinstance(e, ToolFinished))
+    assert refused.failed and refused.content == (
+        "error: there is no tool 'lookupp'; the tools are: lookup, note, list_events, read_event, search_events, "
+        "submit_answer"
+    )
+    assert sent[1]["messages"][-1]["content"] == (
+        "error: there is no tool 'list_entries'; the tools are: list_events, read_event, search_events, "
+        "submit_selection"
+    )
+
+
+def test_a_result_read_again_counts_toward_the_turns_coverage_whole_or_in_part() -> None:
+    notes = create_investigation_memory()
+    first = MemoryTurnLog()
+    Agent(ScriptedLlm(says("", call("c1", "a")), answers()), FakeToolbox()).run(first, References(), "A?", notes=notes)
+    llm = ScriptedLlm(
+        says("", read_call("r1", "E6", chars=3), read_call("r2", "E3")),
+        says("", read_call("r3", "E6")),
+        answers(findings=[]),
+    )
+    log = MemoryTurnLog()
+
+    Agent(llm, FakeToolbox()).run(log, References(), "B?", notes=notes, earlier=[Turn(1, tuple(first.events()))])
+
+    reads = [e.notes for e in log.events() if isinstance(e, ToolFinished)]
+    assert reads == [
+        (Shown(DOC, (BlockId("block-a"),), Extent.PARTIAL),),  # part of the result
+        (),  # a model response shows nothing of the documents
+        (Shown(DOC, (BlockId("block-a"),), Extent.COMPLETE),),  # all of it: as its call recorded it
+    ]
+    assert notes.shown(DOC, turn=True) == {BlockId("block-a"): Extent.COMPLETE}
+
+
+def test_a_curated_history_counts_what_it_shows_again_whole_unless_condensed() -> None:
+    lookup = ToolFinished("c1", "text", False, RefChanges(), (Shown(DOC, (BlockId("b1"),), Extent.COMPLETE),))
+    read = ToolFinished(
+        "r1", "", False, RefChanges(), (Shown(DOC, (BlockId("b2"),), Extent.COMPLETE),), read=EventRead("E1", 0, 4)
+    )
+    events: dict[str, TurnEvent] = {"E1": lookup, "E2": read}
+    curated = Curated(1, "h", ("E1", "E2", "E9"), 50, 0, 80, 40, 900, 9, (), "m", 2, 1.5, 2.5)
+
+    assert curated_shown(curated, events) == (Shown(DOC, (BlockId("b1"),), Extent.COMPLETE),)  # not the read's
+    assert curated_shown(replace(curated, condensed=1), events) == (Shown(DOC, (BlockId("b1"),), Extent.PARTIAL),)
+    memory = JournalMemory()
+    replay_notes(
+        [Turn(1, (TurnStarted("Q?", "", RefChanges()), lookup)), Turn(2, (replace(curated, references=("E2",)),))],
+        memory,
+    )
+    memory.begin_turn()
+    replay_notes([Turn(2, (lookup, curated))], memory)  # a later turn: its curation shows E1 again
+    assert memory.shown(DOC, turn=True) == {BlockId("b1"): Extent.COMPLETE}
 
 
 def test_the_event_tools_list_read_in_parts_losslessly_and_search_the_whole_log() -> None:

@@ -30,7 +30,7 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, Protocol
 
-from yada.agent.eventlog import EventLog, specs
+from yada.agent.eventlog import EventLog, specs, unknown_tool
 from yada.llm import NO_USAGE, ToolSpec, Usage
 from yada.providers.ollama import Transport
 
@@ -47,7 +47,7 @@ The original conversation history remains unchanged and accessible to the agent.
 
 You are provided with:
 - The task.
-- Tools giving access to the original conversation history, where each event has an associated reference.
+- Tools giving access to the original conversation history, where each event has a key (E#).
 
 ## Relevance and selection
 
@@ -56,9 +56,9 @@ events.
 
 ## Output
 
-Submit the references of the selected events with the submit_selection tool.
+Submit the keys of the selected events with the submit_selection tool.
 
-Use only references of events in the original conversation history."""
+Use only keys of events in the original conversation history."""
 
 SELECT_USER_TEMPLATE = """Task:
 {task}
@@ -290,7 +290,10 @@ class OllamaCurator:
                         arguments = {}
                 if not isinstance(arguments, dict):
                     arguments = {}
-                if name == SUBMIT:
+                offered = [spec["function"]["name"] for spec in tool_specs(tools)]
+                if name not in offered:
+                    content = unknown_tool(name, offered)
+                elif name == SUBMIT:
                     selected = arguments.get("events")
                     if isinstance(selected, list):
                         return Selection(tuple(str(r) for r in selected), step, usage=usage)

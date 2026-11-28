@@ -86,7 +86,8 @@ EVIDENCE_AND_GROUNDING = Section(
     "interpret and reason about their contents, but not to introduce unsupported facts.\n\n"
     "Distinguish what the documents explicitly state from conclusions you derive through analysis. Explain the "
     "reasoning connecting the evidence to your conclusions when necessary.\n\n"
-    "Ground factual claims and analytical conclusions in identifiable source passages. Your notes, previous "
+    "Ground factual claims and analytical conclusions in identifiable source content: the FEUs and blocks (S#) "
+    "the tools show. Your notes, previous "
     "answers and investigation history are aids to investigation, not substitutes for source evidence.\n\n"
     "Represent uncertainty faithfully. When the available evidence is incomplete, ambiguous or contradictory, "
     "acknowledge those limitations rather than presenting unsupported conclusions as established facts.",
@@ -125,7 +126,7 @@ def system_instructions(sections: Sequence[Section] = SYSTEM_INSTRUCTIONS) -> st
 
 KEYS = (
     "Everything the tools show has a key: [D#] documents, [H#] sections, [S#] FEUs or blocks, [N#] notes. Keys "
-    "stay valid for the whole conversation, so earlier questions, answers and keys can be referred to. Every event "
+    "stay valid for the whole conversation, so earlier turns, their answers and keys can be referred to. Every event "
     "of the session, each tool result included, has a key [E#] too, and is kept whole: read_event reads it."
 )
 """How the material is named: the contract every tool result, citation and earlier answer relies on."""
@@ -145,7 +146,10 @@ def conversation_memory(turns: str) -> str:
     message, before the earlier turns given verbatim; nothing for a session's first turn."""
     if not turns:
         return ""
-    return f"Earlier in this conversation (their keys are still valid; read a passage again for its details):\n{turns}"
+    return (
+        "Earlier in this conversation (their keys are still valid; read an FEU or block again for its details):\n"
+        f"{turns}"
+    )
 
 
 # --- assembly --------------------------------------------------------------------------------------

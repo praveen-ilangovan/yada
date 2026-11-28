@@ -34,6 +34,8 @@ curator runs them through `EventLog.run`.
   context. A read is recorded as which event, form and characters it showed (`EventRead`), never as a copy, and is
   rebuilt from the event. Continuation keeps every other argument: `(more: read_event with the same arguments and
   offset N)`.
+- **Coverage:** a tool result read again with `read_event` counts toward the turn's content coverage (review 12):
+  as its call recorded it when read whole, its blocks partially when read in part.
 - **A result shown in part** ends with a fact: `([E6] continues at character 3000 of 12480)`.
 - **Curation records stay out** of all three tools, for the investigator too. Their keys stay unused, and reading one
   says what it is.

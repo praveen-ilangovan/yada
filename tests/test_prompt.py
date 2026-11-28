@@ -59,7 +59,7 @@ def test_the_summary_of_earlier_turns_is_the_conversations_so_the_system_message
 
     assert later.system == first.system and first.summary == ""
     assert later.summary == (
-        "Earlier in this conversation (their keys are still valid; read a passage again for its details):\n"
+        "Earlier in this conversation (their keys are still valid; read an FEU or block again for its details):\n"
         '- Turn 1: "Q?" (answered)'
     )
 

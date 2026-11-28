@@ -26,6 +26,11 @@ once complete, it stays so.
 | `read_document`, `read_section`, `read_page` (either mode) | a block shown whole, or its last part (a read starts at a block's beginning and goes on in order) | a block whose parts are still to come |
 | `search_collection`, `list_feus` | the blocks of an FEU made of whole blocks | every block of an FEU that splits a block |
 | `navigate_document`, `list_blocks` | a block whose whole text fits the preview | a block whose preview is cut |
+| `read_event`, showing a tool result again | as the result's call recorded them, when it shows all of the result | its blocks, when it shows part of it |
+| a curated history, showing results again | as their calls recorded them, when not condensed | their blocks, when condensed |
+
+Content shown again counts toward the turn in which it is shown again (the session's is unchanged). A curated
+history's is derived from the events it was drawn from, so it replays the same way.
 
 Coverage does not depend on which tool presented the content.
 

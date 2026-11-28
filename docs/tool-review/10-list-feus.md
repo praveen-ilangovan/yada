@@ -18,7 +18,8 @@
 - **A document without stored FEUs** gives zero results with the reason, not an error. The suggestion to read it with
   `read_document` is gone.
 - **Unchanged:** document order; the keys shared with the searches; each FEU shown as `search_collection` shows one;
-  listed FEUs recorded as glimpsed and counted in the turn's retrieval coverage.
+  listed FEUs recorded as returned this turn, for the count of those not returned before. Their blocks are recorded
+  as presented (content coverage, review 12): completely for an FEU of whole blocks, partially for one that splits a block.
 
 ## Definition
 

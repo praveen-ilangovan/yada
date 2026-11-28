@@ -2,7 +2,8 @@
 
 **Date:** 2026-11-27
 **Status:** accepted and implemented. Decisions 1, 9 and 10 amended on 2026-11-28 by tool review 14 (ADR 0003): the
-curator's event-log tools are the event tools it shares with the investigator.
+curator's event-log tools are the event tools it shares with the investigator. Its prompts name events and their keys
+(`E#`), ADR 0003's vocabulary; "reference" below means an event's key.
 
 ## Context
 

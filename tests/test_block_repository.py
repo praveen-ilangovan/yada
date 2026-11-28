@@ -88,3 +88,22 @@ def test_failed_create_all_saves_nothing(engine: Engine) -> None:
 
     with pytest.raises(BlockNotFoundError):
         repository.get(valid.id)
+
+
+def test_many_blocks_and_documents_are_queried_in_chunks_with_nothing_left_out(
+    engine: Engine, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from yada.repositories import block_repository
+
+    monkeypatch.setattr(block_repository, "IN_CHUNK", 2)  # SQLite binds a bounded number of parameters per query
+    repository = BlockRepository(engine)
+    documents = [add_document(engine) for _ in range(3)]
+    blocks = [block(d, n, type=t) for d in documents for n, t in enumerate((BlockType.BODY, BlockType.TABLE))]
+    repository.create_all(blocks)
+
+    found = repository.get_many([b.id for b in blocks] + [BlockId("nowhere")])
+    counts = repository.type_counts(documents)
+
+    assert set(found) == {b.id for b in blocks}  # across three chunks of two
+    assert counts == {document: {BlockType.BODY: 1, BlockType.TABLE: 1} for document in documents}
+    assert repository.type_counts([]) == {} and repository.get_many([]) == {}

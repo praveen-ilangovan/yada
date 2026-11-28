@@ -50,7 +50,8 @@ The maximum for `chars` is also held to about half an investigator call's prompt
   - `before` moves the start that many blocks earlier, as far as the document's start.
 - **Parts:** the read goes on in reading order to the document's end. A part ends when it is full. A block too large
   for one part is split across parts by characters.
-- **Recording:** blocks shown whole are recorded as read; blocks shown in part are recorded as glimpsed.
+- **Recording (content coverage, review 12):** a block shown whole, or to its end, is recorded as presented completely; a block whose
+  parts are still to come, partially.
 
 **Returns:**
 - **A header:** the document, where the read starts, any preceding context, the part, and whether more follow.
@@ -116,6 +117,7 @@ Settings, and above the maximum taken as the maximum. The floor of 1000 is gone 
 
 Other tools' responses that named `read_from` now name `read_document`, with `start` for its key:
 `read_section`, `read_page`, `list_passages`, `reading_coverage`, the reading-in-context note and `read_result`.
+Those tools have since been reviewed: see reviews 7, 9, 10, 12 and 14.
 
 ## Previous definition
 

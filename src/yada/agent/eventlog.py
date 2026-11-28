@@ -70,6 +70,12 @@ KINDS = (
 MODES = ("text", "source")
 
 
+def unknown_tool(name: str, tools: Sequence[str]) -> str:
+    """The error for a call of a tool not offered, the investigator's or the curator's: the name, and every tool
+    offered."""
+    return f"error: there is no tool {name!r}; the tools are: {', '.join(tools)}"
+
+
 class EventToolError(ValueError):
     """A mistake in a call of an event tool that the model can correct."""
 
@@ -154,8 +160,8 @@ def specs(limits: EventLimits) -> list[ToolSpec]:
             LIST_EVENTS,
             "Lists the session's events in order, a part at a time: questions, model responses, tool calls and "
             "results, what the harness said, answers.\n\n"
-            "Use it: to see what the investigation has done, in one turn or the whole session, and find events to "
-            "read, including results left out of the conversation to save space.\n\n"
+            "Use it: to see what was done, in one turn or the whole session, and find events to read, including tool "
+            "results no longer in the conversation.\n\n"
             f"Returns: how many events there are in all, how many this part returns and their positions, the part, "
             f"and whether more follow; then {line.format(what='the beginning of its text')}.",
             {
@@ -181,7 +187,7 @@ def specs(limits: EventLimits) -> list[ToolSpec]:
         ToolSpec(
             READ_EVENT,
             "Reads one event in full, from a character offset, a part at a time.\n\n"
-            "Use it: to see an event whole, such as a tool result shown in part or left out of the conversation, or "
+            "Use it: to see an event whole, such as a tool result shown in part or no longer in the conversation, or "
             "a turn's answer.\n\n"
             "Returns: the event's key, turn and kind (for a tool result, its call), the characters this part holds "
             "of how many, and whether more follow; then its content.",
@@ -260,7 +266,7 @@ class EventLog:
                 return self.part(self.read(arguments))
         except EventToolError as error:
             return f"error: {error}"
-        return f"error: there is no tool {name!r}"
+        return unknown_tool(name, EVENT_TOOLS)
 
     def list(self, arguments: Mapping[str, Any]) -> str:
         _known(LIST_EVENTS, arguments, ("turn", "kinds", "limit", "part"))

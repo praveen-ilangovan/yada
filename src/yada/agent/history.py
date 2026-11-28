@@ -7,7 +7,8 @@ the log is the record, and these are views of it.
   (stopped at a limit, by the harness) or ``INTERRUPTED`` (stopped otherwise, e.g. the process ended);
 - ``references``: the session's keys and reading cursors, replayed from the events that added them;
 - ``replay_notes``: the session's investigation memory (notes, content shown), replayed
-  from the tool results that changed it;
+  from the tool results that changed it, and from the curated histories that showed content again
+  (``curated_shown``, derived from the events they were drawn from);
 - ``findings``: what finished turns established, as their structured final answers state it (each with
   the FEU or block keys (S#) the model gave for it);
 - ``conversation``: earlier turns for the model's next turn: the most recent verbatim, and a memory
@@ -16,7 +17,7 @@ the log is the record, and these are views of it.
   model's and the curator's apart, as the providers reported them.
 """
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from enum import StrEnum
 
@@ -33,7 +34,7 @@ from yada.agent.events import (
     TurnStarted,
 )
 from yada.agent.refs import References
-from yada.investigation import InvestigationMemory
+from yada.investigation import Extent, InvestigationMemory, MemoryEntry, Shown
 from yada.llm import NO_USAGE, Usage
 
 MEMORY_CHARS = 6000
@@ -150,12 +151,41 @@ def references(turns: Sequence[Turn]) -> References:
 
 
 def replay_notes(turns: Sequence[Turn], notes: InvestigationMemory) -> InvestigationMemory:
-    """``notes`` with the changes ``turns``' tool calls made to the investigation memory replayed in order."""
+    """``notes`` with the changes ``turns``' tool calls made to the investigation memory replayed in order, and the
+    content their curated histories showed again."""
+    numbered: dict[str, TurnEvent] = {}
     for turn in turns:
         for event in turn.events:
+            numbered[f"E{len(numbered) + 1}"] = event
             if isinstance(event, ToolFinished):
                 notes.apply(event.notes)
+            elif isinstance(event, Curated):
+                notes.apply(curated_shown(event, numbered))
     return notes
+
+
+def shown_again(event: TurnEvent, whole: bool) -> tuple[Shown, ...]:
+    """What showing ``event`` again shows of the documents: a tool result's own content, as its call recorded it
+    (``Shown``), when all of it is shown again (``whole``), else each of its blocks partially. Nothing for any other
+    event, or for a read's result, which does not repeat what it read."""
+    if not isinstance(event, ToolFinished) or event.read is not None:
+        return ()
+    return tuple(
+        Shown(entry.document_id, entry.block_ids, entry.extent if whole else Extent.PARTIAL)
+        for entry in event.notes
+        if isinstance(entry, Shown)
+    )
+
+
+def curated_shown(curated: Curated, events: Mapping[str, TurnEvent]) -> tuple[MemoryEntry, ...]:
+    """What a curated history showed again: the content of the events it was drawn from (``events``, by key), whole
+    when it was not condensed, partially when it was."""
+    return tuple(
+        entry
+        for key in curated.references
+        if (event := events.get(key)) is not None
+        for entry in shown_again(event, curated.condensed == 0)
+    )
 
 
 def findings(turns: Sequence[Turn]) -> list[Finding]:

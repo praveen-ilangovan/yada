@@ -15,7 +15,8 @@ document entity (proposed as `navigate_section`).
   (`agent_children_listed`, `agent_children_listed_max`). Above the maximum is taken as the maximum. A part past the
   end gives zero results.
 - **Previews in Settings:** `agent_preview_chars` (120), the same length in every tool that shows a preview:
-  `navigate_document`, `list_blocks` and `search_notes`. `search_notes`' previews were 160 characters.
+  `navigate_document`, `list_blocks` and `search_notes` (since review 13, `list_notes` too; since review 14,
+  `list_events` and `search_events`). `search_notes`' previews were 160 characters.
 - **Responses:** the header has the list tools' shape; when nothing is reached, the reason is stated as a fact.
   There is no "(end of the list)" line, and errors carry no suggestions.
 
@@ -42,7 +43,8 @@ content, or what comes next, without reading it all.
 - **A header:** where it moved from and in which direction; how many blocks there are in all, and why none when there
   are none; the part, how many it returns and their positions; whether more follow.
 - **Each block:** a section as `[H#] section: heading` with its pages; any other block as `[S#] type · pages:
-  preview`. Previews are recorded as glimpsed.
+  preview`. A preview is recorded as presenting its block completely when it holds the block's whole text, partially
+  otherwise (content coverage, review 12).
 - **The call for the next part,** when more follow.
 
 **Examples:**
