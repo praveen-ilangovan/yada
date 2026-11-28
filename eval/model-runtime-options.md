@@ -39,6 +39,18 @@ third-party write-ups (linked at the end); many speed figures are community or v
   `llm_url`, `llm_context_tokens` (32,768), `llm_max_output_tokens` (4,096), temperature, seed and timeout.
 - The protocol was designed for more providers, so adding one should not touch the agent.
 
+**Ollama's log (note, 2026-11-28):**
+- Ollama runs as a Homebrew service and logs to `/opt/homebrew/var/log/ollama.log` (stdout and stderr, per its
+  launchd plist).
+- Ollama 0.34.3 starts llama-server with `--log-verbosity 4`, and nothing in its configuration lowers it.
+- At that level, every request logs the server's whole prompt-cache listing. A burst of many small requests therefore
+  fills the log fast. On 2026-11-10 one 80-minute burst of tiny `/api/generate` calls wrote about 60 GB: each request
+  logged about 34,000 lines. Normal use has added about 17 MB a day since.
+- On 2026-11-28 the log was 68 GB. It was emptied with Ollama stopped (`brew services stop ollama`), and its last
+  50 MB (10 to 28 November) was kept in `ollama.log.2026-11-28.tail`.
+- Check the log's size before long runs, especially runs that make many small requests, such as token counting with
+  `prompt_eval_count`.
+
 ## 2. Candidate models
 
 The names in the request needed two corrections:
