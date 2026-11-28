@@ -12,7 +12,8 @@ prompt (layer 2), and `document_info` without a document described every documen
 - **System prompt:** the list of documents is replaced by the collection's name and how many documents it holds. The
   documents' keys are given only by the tools that show them.
 - **Fields:** each document's key `D#`, name and file type. Anything more is `read_document_info`'s.
-- **Pagination:** `limit` defaults to 20, from 1 to 100; `part` defaults to 1.
+- **Pagination:** `limit` defaults to 20, from 1 to 100; `part` defaults to 1. The default and the maximum are
+  Settings, `agent_documents_listed` and `agent_documents_listed_max`, as ADR 0003 requires.
 - **No filtering.**
 - **No count of documents returned before.**
 - **Ordering:** unchanged, the order in which documents were added to the collection.

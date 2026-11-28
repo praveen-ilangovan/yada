@@ -50,6 +50,8 @@ def tool_limits(settings: Settings, prompt_tokens: int | None = None) -> ToolLim
         settings.agent_outline_sections,
         settings.agent_search_results_max,
         max(settings.agent_read_chars, read_chars_max),
+        documents_listed=settings.agent_documents_listed,
+        documents_listed_max=settings.agent_documents_listed_max,
     )
 
 

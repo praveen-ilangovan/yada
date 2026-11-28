@@ -172,3 +172,13 @@ def test_agent_budgets_are_configurable_and_checked() -> None:
         Settings(agent_read_chars=30_000)
     with pytest.raises(ValidationError):
         Settings(agent_search_results_max=101)
+
+
+def test_list_documents_limits_are_configurable_and_checked() -> None:
+    from yada.agent import tool_limits
+
+    assert (tool_limits(Settings()).documents_listed, tool_limits(Settings()).documents_listed_max) == (20, 100)
+    narrow = tool_limits(Settings(agent_documents_listed=5, agent_documents_listed_max=10))
+    assert (narrow.documents_listed, narrow.documents_listed_max) == (5, 10)
+    with pytest.raises(ValidationError, match=r"agent_documents_listed .* must not exceed agent_documents_listed_max"):
+        Settings(agent_documents_listed=30, agent_documents_listed_max=20)

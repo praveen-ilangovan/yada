@@ -260,6 +260,12 @@ class Settings(BaseSettings):
     agent_search_results_max: PositiveInt = Field(default=20, le=100)
     """The most passages the model may ask one search for."""
 
+    agent_documents_listed: PositiveInt = 20
+    """How many documents one part of ``list_documents`` holds when the model does not say."""
+
+    agent_documents_listed_max: PositiveInt = 100
+    """The most documents the model may ask one part of ``list_documents`` to hold."""
+
     agent_read_chars: PositiveInt = 6000
     """How much content one part of an agent read holds when the model does not say, in characters."""
 
@@ -353,6 +359,11 @@ class Settings(BaseSettings):
             raise ValueError(
                 f"agent_search_results ({self.agent_search_results}) must not exceed agent_search_results_max "
                 f"({self.agent_search_results_max})"
+            )
+        if self.agent_documents_listed > self.agent_documents_listed_max:
+            raise ValueError(
+                f"agent_documents_listed ({self.agent_documents_listed}) must not exceed agent_documents_listed_max "
+                f"({self.agent_documents_listed_max})"
             )
         if self.agent_read_chars > self.agent_read_chars_max:
             raise ValueError(

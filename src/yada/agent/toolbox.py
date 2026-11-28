@@ -191,9 +191,11 @@ class ToolLimits:
     read_chars_max: int = 24_000
     """The most content the model may ask one part of a read to hold."""
     documents_listed: int = 20
-    """How many documents one part of ``list_documents`` holds when the model does not say."""
+    """How many documents one part of ``list_documents`` holds when the model does not say
+    (``Settings.agent_documents_listed``)."""
     documents_listed_max: int = 100
-    """The most documents the model may ask one part of ``list_documents`` to hold."""
+    """The most documents the model may ask one part of ``list_documents`` to hold
+    (``Settings.agent_documents_listed_max``)."""
 
 
 LIST_DOCUMENTS = "list_documents"

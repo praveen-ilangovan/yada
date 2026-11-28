@@ -226,6 +226,8 @@ def agent_settings() -> dict[str, Any]:
         "call_budget": {"prompt_tokens": call.prompt_tokens, "output_tokens": call.output_tokens},
         "search_results": settings.agent_search_results,
         "search_results_max": settings.agent_search_results_max,
+        "documents_listed": settings.agent_documents_listed,
+        "documents_listed_max": settings.agent_documents_listed_max,
         "read_chars": settings.agent_read_chars,
         "read_chars_max": tool_limits(settings, call.prompt_tokens).read_chars_max,
         "outline_sections": settings.agent_outline_sections,
