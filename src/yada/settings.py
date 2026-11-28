@@ -275,6 +275,12 @@ class Settings(BaseSettings):
     agent_preview_chars: PositiveInt = 120
     """How much of a block's or a note's text a tool's preview shows, in characters."""
 
+    agent_blocks_listed: PositiveInt = 120
+    """How many blocks one part of ``list_blocks`` holds when the model does not say."""
+
+    agent_blocks_listed_max: PositiveInt = 240
+    """The most blocks the model may ask one part of ``list_blocks`` to hold."""
+
     agent_feus_listed: PositiveInt = 5
     """How many FEUs one part of ``list_feus`` holds when the model does not say."""
 
@@ -399,6 +405,11 @@ class Settings(BaseSettings):
             raise ValueError(
                 f"agent_children_listed ({self.agent_children_listed}) must not exceed agent_children_listed_max "
                 f"({self.agent_children_listed_max})"
+            )
+        if self.agent_blocks_listed > self.agent_blocks_listed_max:
+            raise ValueError(
+                f"agent_blocks_listed ({self.agent_blocks_listed}) must not exceed agent_blocks_listed_max "
+                f"({self.agent_blocks_listed_max})"
             )
         if self.agent_feus_listed > self.agent_feus_listed_max:
             raise ValueError(

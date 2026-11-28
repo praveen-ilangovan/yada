@@ -38,8 +38,9 @@ and read.
   in order).
 - ``list_feus(scope, limit, part)``: a document's stored FEUs (or a section's, with its subsections) in document
   order, every one, a part at a time, shown as the searches show them, under the same keys.
-- ``list_blocks(ref, types, part)``: every block of a document or section in reading order, at every depth,
-  with type, pages and a preview; optionally only some block types (tables, images, code... that no FEU holds).
+- ``list_blocks(scope, types, limit, part)``: every block of a document or section in reading order, at every
+  depth, with type, pages and a preview; optionally only some block types (tables, images, code... that no FEU
+  holds), each then with its section path.
 - ``read_document_info(document)``: one document's file type, source and date added, pages, blocks by type, FEUs
   and their size, whether each search method can search it (and why not), and the collections it is in.
 
@@ -77,7 +78,6 @@ longer in the collection, a page a document does not have) are ``ToolError`` s, 
 the model; anything else (the embedding model unavailable, storage failing) is raised.
 """
 
-import json
 import re
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
@@ -167,7 +167,7 @@ class Toolbox(Protocol):
 
 
 RETRIEVAL_COVERAGE = (
-    "[Retrieval coverage for this question, kept by YADA (not part of any tool result): how many of each "
+    "[Retrieval coverage for this turn, kept by YADA (not part of any tool result): how many of each "
     "document's FEUs your searches and listings have returned so far; not whether they were relevant or "
     "read]"
 )
@@ -214,6 +214,11 @@ class ToolLimits:
     documents_listed_max: int = 100
     """The most documents the model may ask one part of ``list_documents`` to hold
     (``Settings.agent_documents_listed_max``)."""
+    blocks_listed: int = 120
+    """How many blocks one part of ``list_blocks`` holds when the model does not say
+    (``Settings.agent_blocks_listed``)."""
+    blocks_listed_max: int = 240
+    """The most blocks the model may ask one part of ``list_blocks`` to hold (``Settings.agent_blocks_listed_max``)."""
     feus_listed: int = 5
     """How many FEUs one part of ``list_feus`` holds when the model does not say (``Settings.agent_feus_listed``)."""
     feus_listed_max: int = 20
@@ -571,21 +576,40 @@ class CollectionToolbox:
             ),
             ToolSpec(
                 LIST_BLOCKS,
-                "List every block of a document [D#] or section [H#] in document order, at every depth: sections "
-                "[H#] and content blocks [S#] with their type, pages and a short preview, a part at a time. "
-                "Optionally only some types, e.g. table, image, code (which the searches do not search).",
+                "Lists every block of a document, or of a section with its subsections, in document order and at "
+                "every depth, a part at a time. You can keep only some block types, such as tables, images or code, "
+                "which are not in any FEU.\n\n"
+                "Use it: to see everything a document or section holds, including content the searches don't cover, "
+                "and get each block's key.\n\n"
+                "Returns: the scope and any types, how many blocks there are in all, the part, how many it returns "
+                "and their positions, and whether more follow; then each block, indented by depth: a section as "
+                "[H#] with its heading, any other block as [S#] with its type, pages and a preview; with types, each "
+                "block's section path.",
                 {
                     "type": "object",
                     "properties": {
-                        "ref": {"type": "string", "description": "A document (D#) or section (H#) key."},
+                        "scope": {
+                            "type": "string",
+                            "description": "A document (D#), or a section (H#) with its subsections.",
+                        },
                         "types": {
                             "type": "array",
                             "items": {"type": "string", "enum": [t.value for t in BlockType]},
                             "description": "Optional: only blocks of these types.",
                         },
-                        "part": part,
+                        "limit": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": self._limits.blocks_listed_max,
+                            "description": f"Blocks per part ({self._limits.blocks_listed} if not given).",
+                        },
+                        "part": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "description": "Which part of the list (1 first).",
+                        },
                     },
-                    "required": ["ref"],
+                    "required": ["scope"],
                 },
             ),
             ToolSpec(
@@ -1133,8 +1157,16 @@ class CollectionToolbox:
             lines.append(f"(more: {NAVIGATE} with the same arguments and part {part + 1})")
         return "\n".join(lines)
 
-    def _listing(self, blocks: Sequence[Block], refs: References, notes: InvestigationMemory) -> list[str]:
-        """One line per block: a section's key and heading; any other block's key, type, pages and preview."""
+    def _listing(
+        self,
+        blocks: Sequence[Block],
+        refs: References,
+        notes: InvestigationMemory,
+        paths: dict[BlockId, str] | None = None,
+    ) -> list[str]:
+        """One line per block: a section's key and heading; any other block's key, type, pages and preview; and,
+        in ``paths``, where each block is (its section path)."""
+        paths = paths or {}
         content = [b for b in blocks if b.type is not BlockType.SECTION]
         previews = dict(zip((b.id for b in content), self._reading.texts(content), strict=True)) if content else {}
         if content:
@@ -1143,13 +1175,15 @@ class CollectionToolbox:
         for block in blocks:
             if block.type is BlockType.SECTION:
                 section = self._section_ref(block, refs)
-                lines.append(f"[{section.key}] section: {section.label}{_pages(section.pages)}")
+                where = paths.get(block.id, "")
+                lines.append(f"[{section.key}] section{where}: {section.label}{_pages(section.pages)}")
                 continue
             passage = self._block_ref(block, refs)
             text = previews.get(block.id)
             preview = " ".join(text.split()) if isinstance(text, str) else "(no text available)"
             preview = _clip(preview, self._limits.preview_chars)
-            lines.append(f"[{passage.key}] {block.type.value}{_pages(passage.pages)}: {preview}")
+            where = paths.get(block.id, "")
+            lines.append(f"[{passage.key}] {block.type.value}{_pages(passage.pages)}{where}: {preview}")
         return lines
 
     # --- reading ---------------------------------------------------------------------------
@@ -1283,39 +1317,51 @@ class CollectionToolbox:
         return max(last) + 1 if last else None
 
     def _list_blocks(self, arguments: dict[str, Any], refs: References, notes: InvestigationMemory) -> str:
-        ref = self._ref(_text(arguments, "ref"), refs, (RefKind.DOCUMENT, RefKind.SECTION))
-        self._check_member(ref.document_id)
+        scope = self._ref(_text(arguments, "scope"), refs, (RefKind.DOCUMENT, RefKind.SECTION))
+        self._check_member(scope.document_id)
         names = _strings(arguments, "types")
         known = [t.value for t in BlockType]
         unknown = [n for n in names if n.lower() not in known]
         if unknown:
             raise ToolError(f"'types' must be among {', '.join(known)}, not {', '.join(unknown)}")
         wanted = {BlockType(n.lower()) for n in names}
+        limit = _limit(arguments, self._limits.blocks_listed, self._limits.blocks_listed_max)
         part = _integer(arguments, "part", 1, 1, None)
         walked = list(
-            self._documents.walk(ref.document_id)
-            if ref.kind is RefKind.DOCUMENT
-            else self._documents.walk_subtree(ref.block_ids[0])
+            self._documents.walk(scope.document_id)
+            if scope.kind is RefKind.DOCUMENT
+            else self._documents.walk_subtree(scope.block_ids[0])
         )
         depths: dict[BlockId, int] = {}
         for block in walked:
             depths[block.id] = depths[block.parent_id] + 1 if block.parent_id in depths else 0
         listed = [b for b in walked if not wanted or b.type in wanted]
+        offset = (part - 1) * limit
+        shown = listed[offset : offset + limit]
         kinds = f" ({', '.join(sorted(t.value for t in wanted))})" if wanted else ""
-        header = f"{LIST_BLOCKS} [{ref.key}] {ref.label}{kinds}: {len(listed)} block(s)"
-        if not listed:
-            return header
-        shown, more = _part(listed, part, self._limits.outline_sections)
-        if not shown:
-            return f"{header}; part {part} is past them"
-        first = (part - 1) * self._limits.outline_sections + 1
-        lines = [f"{header}; part {part}: {first}-{first + len(shown) - 1}"]
-        lines += [
-            "  " * depths[block.id] + line for block, line in zip(shown, self._listing(shown, refs, notes), strict=True)
+        span = f" ({offset + 1}-{offset + len(shown)})" if shown else ""
+        more = offset + len(shown) < len(listed)
+        lines = [
+            f"{LIST_BLOCKS} [{scope.key}] {scope.label}{kinds}: {len(listed)} block(s) in all; part {part}: "
+            f"{len(shown)} returned{span}; {'more follow' if more else 'no more'}"
         ]
-        types = f" types {json.dumps(sorted(names))}" if names else ""
-        lines.append(_continuation(more, f'{LIST_BLOCKS} ref "{ref.key}"{types} part {part + 1}'))
-        return "\n".join(line for line in lines if line)
+        paths = {block.id: self._in_sections(block, refs) for block in shown} if wanted else None
+        base = min((depths[block.id] for block in shown), default=0)
+        lines += [
+            "  " * (depths[block.id] - base) + line
+            for block, line in zip(shown, self._listing(shown, refs, notes, paths), strict=True)
+        ]
+        if more:
+            lines.append(f"(more: {LIST_BLOCKS} with the same arguments and part {part + 1})")
+        return "\n".join(lines)
+
+    def _in_sections(self, block: Block, refs: References) -> str:
+        """ " (in [H#] heading > ...)": the sections ``block`` is in, from the top; nothing for a top-level block."""
+        sections = [a for a in self._navigation.ancestors(block.id) if a.type is BlockType.SECTION]
+        if not sections:
+            return ""
+        path = [self._section_ref(section, refs) for section in sections]
+        return " (in " + " > ".join(f"[{p.key}] {p.label}" for p in path) + ")"
 
     def _read_size(self, arguments: dict[str, Any]) -> int:
         """How much one part of this read holds: the model's choice, within the limits, or the default."""

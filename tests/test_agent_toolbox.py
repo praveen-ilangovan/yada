@@ -976,6 +976,7 @@ def test_retrieval_coverage_names_a_document_without_stored_feus(engine: Engine,
 
     assert coverage(tools)[-1] == "[D3] paper.pdf: no stored FEUs (not searchable)"
     assert "FEUs your searches and listings have returned" in RETRIEVAL_COVERAGE and "passage" not in RETRIEVAL_COVERAGE
+    assert RETRIEVAL_COVERAGE.startswith("[Retrieval coverage for this turn,")
 
 
 def test_retrieval_coverage_counts_each_documents_feus_the_searches_returned(tools: Tools) -> None:
@@ -1082,19 +1083,68 @@ def test_a_document_without_stored_feus_lists_none(engine: Engine, tmp_path: Pat
     assert tools.call("list_feus", scope="D1", limit=0) == "error: 'limit' must be a whole number from 1"
 
 
-def test_list_blocks_lists_every_block_at_every_depth_or_only_some_types(tools: Tools) -> None:
-    listed = tools.call("list_blocks", ref="D1")
-    code = tools.call("list_blocks", ref="D1", types=["code"])
-    wrong = tools.call("list_blocks", ref="D1", types=["poem"])
+def test_list_blocks_lists_every_block_at_every_depth(tools: Tools) -> None:
+    lines = tools.call("list_blocks", scope="D1").splitlines()
 
-    lines = listed.splitlines()
-    assert lines[0] == "list_blocks [D1] bert.md: 9 block(s); part 1: 1-9"
+    assert lines[0] == "list_blocks [D1] bert.md: 9 block(s) in all; part 1: 9 returned (1-9); no more"
     assert lines[1].startswith("[H") and lines[1].endswith("section: BERT")
-    assert lines[2].startswith("  [S") and "body: BERT is pre-trained with masked tokens." in lines[2]
+    assert lines[2].startswith("  [S") and lines[2].endswith("body: BERT is pre-trained with masked tokens.")
     assert any(line.startswith("    [") and "section: SQuAD" in line for line in lines)  # nested deeper
-    assert code.splitlines()[0] == "list_blocks [D1] bert.md (code): 1 block(s); part 1: 1-1"
-    assert "code: ```python print('bert') ```" in code.splitlines()[1]
-    assert wrong.startswith("error: 'types' must be among section, body, table")
+    assert not any("(in " in line for line in lines)  # the tree shows where each block is
+
+
+def test_list_blocks_of_some_types_shows_each_ones_section_path(tools: Tools) -> None:
+    tools.call("list_sections", scope="D1")
+    bert, results, squad = (key_of(tools, label) for label in ("BERT", "Results", "SQuAD"))
+
+    code = tools.call("list_blocks", scope="D1", types=["code"]).splitlines()
+    sections = tools.call("list_blocks", scope=results, types=["section"]).splitlines()
+
+    assert code[0] == "list_blocks [D1] bert.md (code): 1 block(s) in all; part 1: 1 returned (1-1); no more"
+    assert code[1].startswith("[S")  # indented from the shallowest block shown: here, itself
+    assert code[1].endswith(
+        f" code (in [{bert}] BERT > [{results}] Results > [{squad}] SQuAD): ```python print('bert') ```"
+    )
+    assert sections[1:] == [
+        f"[{results}] section (in [{bert}] BERT): Results",
+        f"  [{squad}] section (in [{bert}] BERT > [{results}] Results): SQuAD",
+    ]
+    assert tools.call("list_blocks", scope="D1", types=["table"]) == (
+        "list_blocks [D1] bert.md (table): 0 block(s) in all; part 1: 0 returned; no more"
+    )
+
+
+def test_list_blocks_comes_in_parts_with_limit_clamped(engine: Engine, tmp_path: Path) -> None:
+    tools = Tools(engine, tmp_path, ToolLimits(blocks_listed=2, blocks_listed_max=4))
+
+    first = tools.call("list_blocks", scope="D1").splitlines()
+    clamped = tools.call("list_blocks", scope="D1", limit=50, part=2).splitlines()
+    past = tools.call("list_blocks", scope="D1", part=9)
+
+    assert first[0] == "list_blocks [D1] bert.md: 9 block(s) in all; part 1: 2 returned (1-2); more follow"
+    assert first[-1] == "(more: list_blocks with the same arguments and part 2)"
+    assert clamped[0] == "list_blocks [D1] bert.md: 9 block(s) in all; part 2: 4 returned (5-8); more follow"
+    blocks = clamped[1:-1]
+    assert min(len(line) - len(line.lstrip()) for line in blocks) == 0  # indented from the part's shallowest block
+    assert blocks[0].startswith("  [") and "section: SQuAD" in blocks[0]  # one level below Limits, in this part
+    assert past == "list_blocks [D1] bert.md: 9 block(s) in all; part 9: 0 returned; no more"
+    spec = next(s for s in tools.toolbox.specs() if s.name == "list_blocks")
+    assert spec.parameters["properties"]["limit"]["maximum"] == 4
+
+
+@pytest.mark.parametrize(
+    ("arguments", "error"),
+    [
+        (
+            {"scope": "D1", "types": ["poem"]},
+            "error: 'types' must be among section, body, table, image, chart, code, furniture, contents, not poem",
+        ),
+        ({"scope": "N1"}, "error: 'N1' is not a D# or H# key shown in this session"),
+        ({"scope": "D1", "limit": 0}, "error: 'limit' must be a whole number from 1"),
+    ],
+)
+def test_list_blocks_mistakes_say_what_was_wrong(tools: Tools, arguments: dict[str, Any], error: str) -> None:
+    assert tools.call("list_blocks", **arguments) == error
 
 
 def test_navigate_document_lists_children_in_parts_with_limit_clamped(engine: Engine, tmp_path: Path) -> None:
@@ -1149,7 +1199,7 @@ def test_previews_are_as_long_as_the_setting_in_every_tool(engine: Engine, tmp_p
     tools.call("create_note", text="A note much longer than ten characters.")
 
     navigated = tools.call("navigate_document", start="H1", to="children").splitlines()[1]
-    listed = next(line for line in tools.call("list_blocks", ref="H1").splitlines() if "body" in line)
+    listed = next(line for line in tools.call("list_blocks", scope="H1").splitlines() if "body" in line)
     noted = tools.call("search_notes").splitlines()[1]
 
     assert navigated == "[S1] body: BERT is p…"  # 9 characters and an ellipsis

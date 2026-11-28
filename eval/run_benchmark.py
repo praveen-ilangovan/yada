@@ -234,6 +234,8 @@ def agent_settings() -> dict[str, Any]:
         "children_listed": settings.agent_children_listed,
         "children_listed_max": settings.agent_children_listed_max,
         "preview_chars": settings.agent_preview_chars,
+        "blocks_listed": settings.agent_blocks_listed,
+        "blocks_listed_max": settings.agent_blocks_listed_max,
         "feus_listed": settings.agent_feus_listed,
         "feus_listed_max": settings.agent_feus_listed_max,
         "sections_found": settings.agent_sections_found,
