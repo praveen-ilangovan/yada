@@ -98,12 +98,14 @@ class CallBudgeted:
 
 
 @dataclass(frozen=True, slots=True)
-class ResultRead:
-    """What a ``read_result`` call showed: characters ``start`` to ``end`` of the result ``result`` (its key)."""
+class EventRead:
+    """What a ``read_event`` call showed: characters ``start`` to ``end`` of event ``event`` (its key), in ``mode``
+    (``text`` or ``source``). Logs before ``read_event`` recorded ``read_result``'s reads, of a result's text."""
 
-    result: str
+    event: str
     start: int
     end: int
+    mode: str = "text"
 
 
 @dataclass(frozen=True, slots=True)
@@ -115,8 +117,8 @@ class ToolStarted:
 class ToolFinished:
     call_id: str
     content: str
-    """The whole result, however much of it the model was shown (``shown``); empty for a part of another result read
-    with ``read_result`` (``read``), which is not repeated."""
+    """The whole result, however much of it the model was shown (``shown``); empty for a part of an event read with
+    ``read_event`` (``read``), which is not repeated."""
     failed: bool
     """Whether it is an error the model was told about (a bad argument, an unknown key...)."""
     changes: RefChanges
@@ -129,8 +131,8 @@ class ToolFinished:
     (``results.view``); ``None``: all of it (always, in logs before results were shown in part)."""
     share: int | None = None
     """The tokens of context the call was given for its result (``None`` in logs before shares)."""
-    read: ResultRead | None = None
-    """For ``read_result``: the result and the characters of it the model was shown."""
+    read: EventRead | None = None
+    """For ``read_event``: the event, form and characters of it the model was shown."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -325,7 +327,9 @@ def to_json(event: TurnEvent) -> dict[str, Any]:
                 "retrieved": [{"document_id": r.document_id, "unit_ids": list(r.unit_ids)} for r in retrieved],
                 "shown": shown,
                 "share": share,
-                "read": {"result": read.result, "start": read.start, "end": read.end} if read is not None else None,
+                "read": {"event": read.event, "start": read.start, "end": read.end, "mode": read.mode}
+                if read is not None
+                else None,
             }
         case FinalRequested(instruction):
             return {"type": "final_requested", "instruction": instruction}
@@ -417,7 +421,7 @@ def from_json(data: dict[str, Any]) -> TurnEvent:
                 ),
                 data.get("shown"),  # absent in logs before results were shown in part
                 data.get("share"),
-                ResultRead(r["result"], r["start"], r["end"]) if (r := data.get("read")) is not None else None,
+                _read_event(r) if (r := data.get("read")) is not None else None,
             )
         if kind == "call_budgeted":
             return CallBudgeted(data["step"], data["prompt_tokens"], data["output_tokens"])
@@ -529,3 +533,9 @@ def _read_changes(data: dict[str, Any]) -> RefChanges:
     refs = tuple(Ref(r["key"], RefKind(r["kind"]), Entity(r["entity"]), r["id"]) for r in data["refs"])
     cursors = tuple(Cursor(c["key"], c["page"], c["cursor"]) for c in data["cursors"])
     return RefChanges(refs, cursors)
+
+
+def _read_event(data: dict[str, Any]) -> EventRead:
+    """A recorded read; ``read_result``'s (before ``read_event``) read a result's text, keyed ``result``."""
+    event = data["event"] if "event" in data else data["result"]
+    return EventRead(event, data["start"], data["end"], data.get("mode", "text"))

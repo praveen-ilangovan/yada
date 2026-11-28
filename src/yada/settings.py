@@ -306,6 +306,18 @@ class Settings(BaseSettings):
     agent_coverage_listed_max: PositiveInt = 240
     """The most rows the model may ask one part of ``read_coverage`` to hold."""
 
+    agent_events_listed: PositiveInt = 20
+    """How many events one part of ``list_events`` holds when the model does not say."""
+
+    agent_events_listed_max: PositiveInt = 100
+    """The most events the model may ask one part of ``list_events`` to hold."""
+
+    agent_events_found: PositiveInt = 20
+    """How many events one part of ``search_events`` holds when the model does not say."""
+
+    agent_events_found_max: PositiveInt = 100
+    """The most events the model may ask one part of ``search_events`` to hold."""
+
     agent_notes_listed: PositiveInt = 20
     """How many notes one part of ``list_notes`` or ``search_notes`` holds when the model does not say."""
 
@@ -442,6 +454,10 @@ class Settings(BaseSettings):
                 f"agent_sections_listed ({self.agent_sections_listed}) must not exceed agent_sections_listed_max "
                 f"({self.agent_sections_listed_max})"
             )
+        for name in ("events_listed", "events_found"):
+            default, maximum = getattr(self, f"agent_{name}"), getattr(self, f"agent_{name}_max")
+            if default > maximum:
+                raise ValueError(f"agent_{name} ({default}) must not exceed agent_{name}_max ({maximum})")
         if self.agent_notes_listed > self.agent_notes_listed_max:
             raise ValueError(
                 f"agent_notes_listed ({self.agent_notes_listed}) must not exceed agent_notes_listed_max "

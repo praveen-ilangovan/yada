@@ -9,7 +9,8 @@ was recorded last and does the next unfinished thing:
 - tool calls of the last model response without a recorded result are executed (one at a time, each
   recorded), and recorded results are reused, never executed again. Each call of the round is given an equal share
   of the room the next call has for results (``share``); its result is recorded whole, with how much of it fits that
-  share (``results``), and ``read_result`` (run by the harness) reads any stored result again;
+  share (``results``). The event tools (``eventlog``: ``list_events``, ``search_events``, ``read_event``) are run by
+  the harness over the session's events; ``read_event`` records only which event and characters it showed;
 - the model finishes by calling ``submit_answer`` (``final.SPEC``), which the harness offers with the
   toolbox's tools at every step: there is no separate phase without tools. The submission is validated
   against the session's keys (see ``final``). Accepted, it is the ``TurnFinished`` (answer, findings,
@@ -40,9 +41,9 @@ messages after it are appended as they come, until the input no longer fits and 
 original log, never an earlier curation). A curation that fails within the execution limits is recorded
 (``CurationFailed``) and the call's context is compacted instead, as without a curator.
 
-Whether the history is compacted or curated, the model is offered the same tools, the curator's tools over the
-session's original event log among them (``list_entries``, ``read_entry``, ``search_entries``): every event, read in
-full by its reference ``E<n>`` (the references a curated history names).
+Whether the history is compacted or curated, the model is offered the same tools, the event tools it shares with the
+curator among them (``list_events``, ``read_event``, ``search_events``): every event of the session's original log,
+read in full by its key ``E<n>`` (the keys a curated history names), as readable text or in its stored form.
 
 Logs from earlier versions may hold ``FinalRequested`` (the request for a final answer without tools):
 it is shown to the model as it was sent, and the turn goes on as any other.
@@ -90,26 +91,28 @@ from yada.agent.context import (
     essential_tokens,
     latest_round_start,
 )
-from yada.agent.curation import (
-    LOG_TOOLS,
-    TOOL_SPECS,
-    Curation,
-    Curator,
-    EventLogTools,
-    curate,
-    log_entries,
-    present,
+from yada.agent.curation import Curation, Curator, curate, present
+from yada.agent.eventlog import (
+    EVENT_TOOLS,
+    READ_EVENT,
+    EventLimits,
+    EventLog,
+    EventToolError,
+    LogEvent,
+    event_log,
+    log_events,
 )
+from yada.agent.eventlog import specs as event_specs
 from yada.agent.events import (
     CallBudgeted,
     Curated,
     CurationFailed,
+    EventRead,
     Finalising,
     Finding,
     ModelFailed,
     ModelResponded,
     Outcome,
-    ResultRead,
     Retrying,
     ToolFinished,
     ToolStarted,
@@ -121,8 +124,6 @@ from yada.agent.events import (
 )
 from yada.agent.history import TokenUsage, Turn, token_usage
 from yada.agent.prompt import Prompt, assemble
-from yada.agent.recall import HISTORY, HistoryError, HistoryLimits, recall
-from yada.agent.recall import spec as history_spec
 from yada.agent.refs import RefChanges, References, RefKind
 from yada.agent.retrieved import Retrieved, TurnRetrieval
 from yada.agent.toolbox import Described, Toolbox
@@ -150,8 +151,8 @@ class AgentLimits:
     are not counted."""
     budget: BudgetPolicy = field(default_factory=FixedBudget)
     """How much each model call may send and receive, within the model's bounds (``yada.agent.budget``)."""
-    history: HistoryLimits = field(default_factory=HistoryLimits)
-    """How much one part of ``investigation_history`` holds."""
+    events: EventLimits = field(default_factory=EventLimits)
+    """The event tools' limits (``eventlog``)."""
     max_stubs: int = MAX_STUBS
     """The most stubs of left-out results a call's context keeps (``context``)."""
     finalisation_attempts: int = 2
@@ -266,7 +267,7 @@ class Agent:
         the context allows); ``memory`` summarises its earlier turns (their questions and findings) in
         the system prompt. ``notes`` is the session's investigation memory from before this turn (a new,
         empty one when ``None``); this turn's recorded changes are replayed into it. ``earlier`` are the
-        session's earlier turns in full, for ``investigation_history`` (this turn follows the last). Raises
+        session's earlier turns in full, for the event tools (this turn follows the last). Raises
         ``ValueError`` (a question for a started turn, or none for a new one), ``LlmError`` or errors of
         the tools' services; the log keeps everything recorded so far.
         """
@@ -377,14 +378,8 @@ class _Run:
                 self.tools_run += 1
                 self.finish(call.id, final.ONLY_SUBMIT.format(name=call.name), True, share)
                 continue
-            if call.name == HISTORY:
-                self.history(call, share)
-                continue
-            if call.name in LOG_TOOLS:
-                self.event_log(call, share)
-                continue
-            if call.name == results.READ_RESULT:
-                self.read_result(call, share)
+            if call.name in EVENT_TOOLS:
+                self.event_tool(call, share)
                 continue
             self.refs.take_changes()  # nothing should be pending; start clean
             self.notes.take_changes()
@@ -497,10 +492,10 @@ class _Run:
         def budget_for(references: Sequence[str]) -> int:
             return prompt_tokens - others - measure(present("", references))
 
-        entries = log_entries([*(turn.events for turn in self.earlier), events])
+        log = self.event_log(events)
         limit = self.agent._limits.max_steps
         try:
-            outcome = curate(curator, started.question, entries, budget_for, measure, limit)
+            outcome = curate(curator, started.question, log, budget_for, measure, limit)
         except YadaException as error:  # the curator's model unavailable or failing
             outcome = None
             failure = f"{type(error).__name__}: {error}"
@@ -514,7 +509,7 @@ class _Run:
                 outcome.selected_tokens,
                 outcome.history_tokens,
                 needed,
-                len(entries),
+                len(log.events),
                 outcome.unknown,
                 curator.model,
                 outcome.selection_steps,
@@ -525,12 +520,12 @@ class _Run:
             self.agent._record(self.log, curated)
             return True
         if outcome is None:
-            failed = CurationFailed(failure, needed, len(entries), curator.model, 0, 0.0, 0.0)
+            failed = CurationFailed(failure, needed, len(log.events), curator.model, 0, 0.0, 0.0)
         else:
             failed = CurationFailed(
                 outcome.reason,
                 needed,
-                len(entries),
+                len(log.events),
                 curator.model,
                 outcome.selection_steps,
                 round(outcome.select_seconds, 1),
@@ -549,7 +544,7 @@ class _Run:
         changes: RefChanges | None = None,
         notes: tuple[MemoryEntry, ...] = (),
         retrieved: tuple[Retrieved, ...] = (),
-        read: ResultRead | None = None,
+        read: EventRead | None = None,
         keyed: bool = True,
     ) -> None:
         """Record a call's whole result, with how much of it the model is shown within its round's ``share`` (a keyed
@@ -578,28 +573,42 @@ class _Run:
         self.agent._record(self.log, CallBudgeted(step, budget.prompt_tokens, budget.output_tokens))
         return budget
 
-    def stored(self) -> dict[str, results.StoredResult]:
-        """The session's keyed results so far, by key."""
-        return results.stored([*(turn.events for turn in self.earlier), self.log.events()])
+    def stored(self) -> dict[str, LogEvent]:
+        """The session's events so far, by key (what ``read_event`` parts are rebuilt from)."""
+        return {e.key: e for e in log_events([*(turn.events for turn in self.earlier), self.log.events()])}
 
     def tools(self, finalising: bool) -> list[ToolSpec]:
         if finalising:
             return [final.SPEC]  # finalising: only the submission
         return [
             *self.agent._toolbox.specs(),
-            history_spec(self.agent._limits.history),
-            results.spec(),
-            *_LOG_SPECS,
+            *event_specs(self.agent._limits.events),
             final.SPEC,
         ]
 
-    def event_log(self, call: ToolCall, share: Callable[[], int]) -> None:
-        """Run one of the event-log tools over the session's original event log, as the curator does: any entry (a
-        curated history names the ones it was drawn from) read in full."""
-        tools = EventLogTools(log_entries([*(turn.events for turn in self.earlier), self.log.events()]))
-        content = tools.run(call.name, call.arguments)
+    def event_log(self, events: Sequence[TurnEvent]) -> EventLog:
+        """The event tools over the session's events: its earlier turns', then ``events`` (this turn's)."""
+        return event_log([*(turn.events for turn in self.earlier), events], self.agent._limits.events)
+
+    def event_tool(self, call: ToolCall, share: Callable[[], int]) -> None:
+        """Run an event tool over the session's events, this turn's as recorded so far (changing nothing), as the
+        curator does. ``read_event`` shows a part within the call's share, and records only which event and
+        characters it showed: no new result, and nothing repeated."""
+        log = self.event_log(self.log.events())
         self.tools_run += 1
-        self.finish(call.id, content, content.startswith("error:"), share)
+        if call.name != READ_EVENT:
+            content = log.run(call.name, call.arguments)
+            self.finish(call.id, content, content.startswith("error:"), share)
+            return
+        room = results.chars_within(share(), self.calibration)
+        try:
+            read = log.read(call.arguments)
+            probe = log.part(EventRead(read.event, read.start, read.start, read.mode))
+            read = log.read(call.arguments, max(1, room - len(probe) - 2 * len(str(read.end))))
+        except EventToolError as error:
+            self.finish(call.id, f"error: {error}", True, share, keyed=False)
+            return
+        self.finish(call.id, "", False, share, read=read, keyed=False)
 
     def ask(self, events: Sequence[TurnEvent]) -> Outcome | None:
         """The model's next step, or the outcome that pauses the turn."""
@@ -665,31 +674,6 @@ class _Run:
             return False
         return context.elided == 0 and context.steps_left_out == 0 and context.left_out == 0
 
-    def history(self, call: ToolCall, share: Callable[[], int]) -> None:
-        """Run ``investigation_history`` over the session's turns, this one as recorded so far (changing nothing)."""
-        number = self.earlier[-1].number + 1 if self.earlier else 1
-        current = Turn(number, tuple(self.log.events()))
-        try:
-            content = recall(call.arguments, [*self.earlier, current], self.refs, self.agent._limits.history)
-            failed = False
-        except HistoryError as error:
-            content, failed = f"error: {error}", True
-        self.tools_run += 1
-        self.finish(call.id, content, failed, share)
-
-    def read_result(self, call: ToolCall, share: Callable[[], int]) -> None:
-        """Run ``read_result``: a part of one of the session's stored results, within ``share``. Only the result's key
-        and the characters read are recorded: no new result, and nothing repeated."""
-        turns = [*(turn.events for turn in self.earlier), self.log.events()]
-        try:
-            read = results.read(call.arguments, self.stored(), results.positions(turns), share(), self.calibration)
-        except results.ResultError as error:
-            self.tools_run += 1
-            self.finish(call.id, f"error: {error}", True, share, keyed=False)
-            return
-        self.tools_run += 1
-        self.finish(call.id, "", False, share, read=read, keyed=False)
-
     def submit(self, call: ToolCall, events: Sequence[TurnEvent], share: Callable[[], int]) -> Outcome | None:
         """Finish the turn with the submitted answer, or refuse it (the call's result says why): always if it
         is no answer at all, once if its citations do not check out."""
@@ -724,13 +708,6 @@ class _Run:
             token_usage(events),
             response.model if response is not None else None,
         )
-
-
-_LOG_SPECS = [
-    ToolSpec(spec["function"]["name"], spec["function"]["description"], spec["function"]["parameters"])
-    for spec in TOOL_SPECS
-    if spec["function"]["name"] in LOG_TOOLS
-]
 
 
 def _shows(event: ToolFinished) -> bool:

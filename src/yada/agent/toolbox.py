@@ -60,7 +60,7 @@ The session's notebook, and content coverage:
   reached the model, in content blocks (covered, partially covered, uncovered, unavailable), in the turn or the
   session: per document, per section one level down, or as the stretches not covered, a part at a time.
 
-The session's history (``investigation_history``) is the harness's: see ``recall``.
+The session's events (``list_events``, ``read_event``, ``search_events``) are the harness's: see ``eventlog``.
 
 Whatever content a tool presents is recorded in the memory (``InvestigationMemory.record_shown``), block by block,
 whichever tool presented it, as complete or partial, conservatively: a block a read shows whole, or to its end (a

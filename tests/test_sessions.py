@@ -166,13 +166,15 @@ def test_a_follow_up_can_look_back_at_everything_earlier_turns_did(library: Libr
     first = ScriptedLlm(says("", call("c1", "a")), answers("A.", [("A holds.", ["S1"])]))
     session = library.service(first, FakeToolbox(text="First text.")).create(library.collection)
     library.service(first, FakeToolbox(text="First text.")).ask(session.id, "What about a?")
-    second = ScriptedLlm(says("", ToolCall("h1", "investigation_history", {"turn": 1})), answers())
+    second = ScriptedLlm(says("", ToolCall("h1", "list_events", {"turn": 1, "kinds": ["tool_finished"]})), answers())
 
     library.service(second, FakeToolbox()).ask(session.id, "And then?")
 
     looked = [e for _, e in SessionRepository(library.engine).events(session.id) if isinstance(e, ToolFinished)][-1]
-    assert looked.content.startswith('investigation_history turn 1: "What about a?" (answered)')
-    assert '[E6] lookup {"passage": "a"}\nlookup a: [S1] First text.' in looked.content
+    assert looked.content.startswith("list_events turn 1: 1 event(s) in all")
+    assert (
+        '[E6] turn 1 · tool_finished · 26 chars: lookup {"passage": "a"} → lookup a: [S1] First text.' in looked.content
+    )
 
 
 def test_questions_and_sessions_are_checked(library: Library) -> None:

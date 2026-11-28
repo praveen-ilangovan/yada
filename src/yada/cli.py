@@ -481,7 +481,7 @@ class _AskProgress:
                 typer.echo(f"  ✗ {name}: {lines[0]}{' ' + '; '.join(reasons) if reasons else ''}", err=True)
             elif notice.read is not None:
                 read = notice.read
-                typer.echo(f"  ✓ read_result [{read.result}]: characters {read.start}-{read.end}", err=True)
+                typer.echo(f"  ✓ read_event [{read.event}]: characters {read.start}-{read.end}", err=True)
             else:
                 typer.echo(f"  ✓ {(notice.content.splitlines() or [''])[0]}", err=True)
         elif isinstance(notice, Finalising):

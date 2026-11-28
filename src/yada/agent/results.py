@@ -3,105 +3,34 @@
 - **Kept whole.** A tool result is recorded in full in the session's event log (``ToolFinished.content``), however
   much of it the model was shown; nothing in it is ever discarded.
 - **Keyed.** A result is an event of the session's log, and its key is that event's reference ``E#``: its position in
-  the log (``E1`` the session's first event), the same reference the event-log tools use. The log is append-only, so
-  a key never changes; it is derived, not stored. Reading a result again (``read_result``) makes no new result: a
-  read is not keyed.
+  the log (``E1`` the session's first event), the key the event tools use (``eventlog``). The log is append-only, so
+  a key never changes; it is derived, not stored.
 - **Shown within a share of the context.** The harness gives each call of a round of tool calls an equal share of
   the room the next model call has for results (in tokens). A result larger than its share is shown in part: its
-  start (cut at a line end where one falls in the second half) and where it continues. How much was shown is
-  recorded with the result (``ToolFinished.shown``), so the context is rebuilt with exactly the same view.
-- **Read on.** ``read_result``, which the harness runs itself, shows a part of any result of the session within its
-  own share, without calling the result's tool again: with ``next``, the part after the last one the model was shown
-  (by the result's own view or an earlier ``read_result``); without, the result from its beginning, which continuing
-  then follows on from. The harness keeps the positions: they are derived from the log (``positions``), so they
-  survive resumes. Only which result and which characters are recorded (``ResultRead``); the part is rebuilt from
-  the result itself. Each part read is shown on its own, never merged with others.
+  start (cut at a line end where one falls in the second half) and the character it continues at. How much was shown
+  is recorded with the result (``ToolFinished.shown``), so the context is rebuilt with exactly the same view.
+- **Read again.** ``read_event`` (``eventlog``, run by the harness) reads any event, results included, from any
+  character, without calling the result's tool again; it records only which event and characters it showed.
 - **Left out.** A result compacted out of the context (``context``) is replaced by a stub: its key and a short
   description (``stub``).
 
 The notebook is separate: it holds what the model chooses to write, never raw results.
 """
 
-import json
 import math
-import re
-from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
-from typing import Any
+from collections.abc import Sequence
 
-from yada.agent.events import ModelResponded, ResultRead, ToolFinished, ToolStarted, TurnEvent
-from yada.llm import ToolCall, ToolSpec
+from yada.agent.events import EventRead
 
-READ_RESULT = "read_result"
 CHARS_PER_TOKEN = 4
 """As ``approximate_tokens`` estimates: a share in tokens is this many characters (before calibration)."""
-CALL_CHARS = 200
-"""The most of a call's arguments a ``read_result`` header repeats."""
 DESCRIPTION_CHARS = 160
 """The most of a result's first line its stub keeps."""
-
-
-class ResultError(ValueError):
-    """A mistake in a ``read_result`` call the model can correct."""
-
-
-@dataclass(frozen=True, slots=True)
-class StoredResult:
-    """A recorded tool result, with its event's number in the session (``E#``) and the call it answers (``None`` if
-    not recorded)."""
-
-    number: int
-    call: ToolCall | None
-    finished: ToolFinished
-
-    @property
-    def key(self) -> str:
-        return key(self.number)
 
 
 def key(number: int) -> str:
     """The reference of the session's ``number``-th event (from 1)."""
     return f"E{number}"
-
-
-def _keyed(event: ToolFinished, call: ToolCall | None) -> bool:
-    """Whether a recorded result is keyed: every one but ``read_result``'s."""
-    return event.read is None and (call is None or call.name != READ_RESULT)
-
-
-def stored(turns: Sequence[Sequence[TurnEvent]]) -> dict[str, StoredResult]:
-    """The session's keyed results, by key, from its turns' events in order (each numbered by its event)."""
-    results: dict[str, StoredResult] = {}
-    calls: dict[str, ToolCall] = {}
-    number = 0
-    for events in turns:
-        for event in events:
-            number += 1
-            if isinstance(event, ModelResponded):
-                calls.update((c.id, c) for c in event.message.tool_calls)
-            elif isinstance(event, ToolStarted):
-                calls[event.call.id] = event.call
-            elif isinstance(event, ToolFinished):
-                call = calls.get(event.call_id)
-                if _keyed(event, call):
-                    results[key(number)] = StoredResult(number, call, event)
-    return results
-
-
-def positions(turns: Sequence[Sequence[TurnEvent]]) -> dict[str, int]:
-    """Where each keyed result of the session was last shown up to: the end of its own view (all of it, or as far as
-    it was cut), or of the last part ``read_result`` showed of it since. Continuing (``next``) reads on from there."""
-    at: dict[str, int] = {}
-    keyed = {id(found.finished): label for label, found in stored(turns).items()}
-    for events in turns:
-        for event in events:
-            if not isinstance(event, ToolFinished):
-                continue
-            if id(event) in keyed:
-                at[keyed[id(event)]] = len(event.content) if event.shown is None else event.shown
-            elif event.read is not None:
-                at[event.read.result] = event.read.end
-    return at
 
 
 def view(number: int, content: str, shown: int | None) -> str:
@@ -137,113 +66,22 @@ def stub(number: int, content: str) -> str:
     return f"[{key(number)} left out: {first}]"
 
 
-def read_stub(read: ResultRead) -> str:
-    """What replaces a part read with ``read_result`` when it is left out to save context."""
-    return f"[read_result of {read.result}, characters {read.start}-{read.end}, left out]"
+def read_stub(read: EventRead) -> str:
+    """What replaces a part read with ``read_event`` when it is left out to save context."""
+    return f"[read_event of {read.event}, characters {read.start}-{read.end}, left out]"
 
 
 def left_out(dropped: Sequence[str]) -> str:
     """The note that ends a compacted context (in its investigation state): results left out are kept and can be
-    found and read again; ``dropped`` are the keys of the results whose steps were left out entirely."""
+    reached; ``dropped`` are the keys of the results whose steps were left out entirely."""
     steps = ""
     if dropped:
         span = dropped[0] if len(dropped) == 1 else f"{dropped[0]}-{dropped[-1]}"
-        steps = f" The earliest steps of this question are left out of the conversation, with their results ({span})."
+        steps = f" The earliest steps of this turn are left out of the conversation, with their results ({span})."
     return (
-        f"Tool results left out to save context are kept whole.{steps} investigation_history lists every step and "
-        f"result of this question; {READ_RESULT} reads any result by its key [E#]."
+        f"Tool results left out to save context are kept whole.{steps} list_events, search_events and read_event "
+        "reach every event of the session by its key [E#]."
     )
-
-
-def spec() -> ToolSpec:
-    return ToolSpec(
-        READ_RESULT,
-        "Read more of a tool result [E#], without calling its tool again. Every tool result starts with its key [E#] "
-        "and is kept whole for the session. A result too long for the room it was given is shown only in part, "
-        "ending with a note that the rest is unseen: to read the rest, call read_result with the result's key and "
-        "next: true, and again while more remains; each call continues where the last part you were shown ended. "
-        "Without next, it reads the result from its beginning (and continuing then follows on from there). A result "
-        "left out of the conversation to save space is replaced by its key: read it the same way. Only result keys "
-        "[E#] can be read here: passages [S#] are read with read_section or read_document.",
-        {
-            "type": "object",
-            "properties": {
-                "result": {"type": "string", "description": "A result key (E#)."},
-                "next": {
-                    "type": "boolean",
-                    "description": "Optional: true to continue from where the last part you were shown of it ended; "
-                    "left out, it is read from its beginning.",
-                },
-            },
-            "required": ["result"],
-        },
-    )
-
-
-def read(
-    arguments: dict[str, Any],
-    results: Mapping[str, StoredResult],
-    at: Mapping[str, int],
-    share: int,
-    calibration: float = 1.0,
-) -> ResultRead:
-    """What ``read_result`` shows for ``arguments``: a part of a stored result that fits ``share`` tokens, from its
-    beginning, or (``next``) from where it was last shown up to (``at``, from ``positions``). Raises
-    ``ResultError``."""
-    unknown = [name for name in arguments if name not in ("result", "next")]
-    if unknown:
-        listed = ", ".join(repr(n) for n in unknown)
-        raise ResultError(f"{READ_RESULT} has no argument {listed} (it was not run); its arguments are: result, next")
-    wanted = arguments.get("result")
-    if not isinstance(wanted, str) or not re.fullmatch(r"\s*\[?E\d+\]?\s*", wanted):
-        given = wanted.strip().strip("[]") if isinstance(wanted, str) else ""
-        if re.fullmatch(r"[DHS]\d+", given):
-            raise ResultError(
-                f"{given} is not a result: {READ_RESULT} reads tool results, whose keys are E# (each result starts "
-                f"with its key, e.g. [E3]). To read a passage [S#] or section [H#], use read_section or read_document"
-            )
-        raise ResultError("'result' must be a result key (E#), as each tool result starts with (e.g. [E3])")
-    label = wanted.strip().strip("[]")
-    found = results.get(label)
-    if found is None:
-        held = f"the results are {', '.join(results)}" if results else "there are no results yet"
-        raise ResultError(f"there is no result {label}: {held}")
-    going_on = arguments.get("next", False)
-    if isinstance(going_on, str) and going_on.strip().lower() in ("true", "false"):
-        going_on = going_on.strip().lower() == "true"
-    if not isinstance(going_on, bool):
-        raise ResultError("'next' must be true or false")
-    content = found.finished.content
-    start = at.get(label, len(content)) if going_on else 0
-    if going_on and start >= len(content):
-        raise ResultError(
-            f"[{label}] has nothing more: you have been shown it to its end ({len(content)} characters). "
-            f'To read it again from its beginning, call {READ_RESULT} with result "{label}" and no next'
-        )
-    reserve = len(part(found, ResultRead(label, start, start))) + 2 * len(str(len(content)))
-    rest = content[start:]
-    room = chars_within(share, calibration) - reserve
-    end = len(content) if len(rest) <= room else start + _cut(rest, room)
-    return ResultRead(label, start, end)
-
-
-def part(found: StoredResult, read: ResultRead) -> str:
-    """The part ``read`` of the result ``found`` as the model is shown it: what it is, its characters, and where it
-    continues (or that it ends)."""
-    content = found.finished.content
-    header = f"{READ_RESULT} [{read.result}] {_described(found)}: characters {read.start}-{read.end} of {len(content)}"
-    more = read.end < len(content)
-    footer = _rest(read.result, read.end, len(content)) if more else f"(end of [{read.result}])"
-    return f"{header}\n{content[read.start : read.end]}\n{footer}"
-
-
-def _described(found: StoredResult) -> str:
-    if found.call is None:
-        return "(its call is not recorded)"
-    arguments = json.dumps(found.call.arguments, ensure_ascii=False)
-    if len(arguments) > CALL_CHARS:
-        arguments = arguments[: CALL_CHARS - 1] + "…"
-    return f"({found.call.name} {arguments})"
 
 
 def _continues(label: str, shown: int, total: int) -> str:
@@ -251,11 +89,8 @@ def _continues(label: str, shown: int, total: int) -> str:
 
 
 def _rest(label: str, shown: int, total: int) -> str:
-    """The note ending a part of a result that does not reach its end: how much is unseen, and the call reading on."""
-    return (
-        f"([{label}] continues: {total - shown} of its {total} characters are not shown yet. "
-        f'To read on: {READ_RESULT} {{"result": "{label}", "next": true}})'
-    )
+    """The note ending a part of a result that does not reach its end: the character it continues at."""
+    return f"([{label}] continues at character {shown} of {total})"
 
 
 def _cut(text: str, limit: int) -> int:

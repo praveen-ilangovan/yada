@@ -6,7 +6,8 @@
 - ``refs``: the D/H/S keys the model names documents, sections and passages by, and cites;
 - ``toolbox``: the tools (search, list, sections, navigation, read, notes, coverage, document metadata) over
   YADA's services, for one collection;
-- ``recall``: ``investigation_history``, the session's history for the model (run by the harness).
+- ``eventlog``: ``list_events``, ``read_event``, ``search_events``, the session's events for the model and the
+  curator (run by the harness).
 - ``prompt``: the prompt's layers (instructions, environment, tools, conversation, investigation state),
   assembled in that order.
 
@@ -16,8 +17,8 @@ uses it through its interface, and records its changes in the log.
 
 from yada.agent.budget import FixedBudget
 from yada.agent.curation import Curator, OllamaCurator
+from yada.agent.eventlog import EventLimits
 from yada.agent.harness import Agent, AgentLimits, Observer, no_notices
-from yada.agent.recall import HistoryLimits
 from yada.agent.toolbox import CollectionToolbox, ToolLimits
 from yada.database import create_db_engine
 from yada.ids import CollectionId
@@ -107,7 +108,15 @@ def create_agent(settings: Settings, collection_id: CollectionId, observer: Obse
     limits = AgentLimits(
         settings.agent_max_steps,
         budget,
-        history=HistoryLimits(tools.read_chars, tools.read_chars_max),
+        events=EventLimits(
+            settings.agent_events_listed,
+            settings.agent_events_listed_max,
+            settings.agent_events_found,
+            settings.agent_events_found_max,
+            tools.read_chars,
+            tools.read_chars_max,
+            settings.agent_preview_chars,
+        ),
     )
     key = settings.llm_api_key.get_secret_value() if settings.llm_api_key is not None else None
     return Agent(

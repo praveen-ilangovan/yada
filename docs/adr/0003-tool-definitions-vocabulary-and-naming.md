@@ -52,8 +52,9 @@ Pagination works at any offset. `search_collection` (`agent_search_results`), `l
 (`agent_documents_listed`), `read_document` (`agent_read_chars`, `agent_read_before_max`), `read_section` and `read_page`
 (`agent_read_chars`), `list_sections` (`agent_sections_listed`), `search_sections` (`agent_sections_found`),
 `list_feus` (`agent_feus_listed`), `list_blocks` (`agent_blocks_listed`), `navigate_document`
-(`agent_children_listed`), `read_coverage` (`agent_coverage_listed`), and `list_notes` and `search_notes`
-(`agent_notes_listed`) follow this.
+(`agent_children_listed`), `read_coverage` (`agent_coverage_listed`), `list_notes` and `search_notes`
+(`agent_notes_listed`), `list_events` (`agent_events_listed`), `search_events` (`agent_events_found`) and `read_event`
+(`agent_read_chars`) follow this.
 
 **Content is refused, never cut.** A size limit on what the investigator writes, such as a note's text
 (`agent_note_chars_max`) or title (`agent_note_title_chars_max`), is a configurable maximum too, but content above it
@@ -118,8 +119,7 @@ These are interface conventions. They do not require a new implementation abstra
 | `search_entries` | `search_events` |
 | `submit_answer`, `submit_selection` | unchanged |
 
-The investigator and the curator share the three event tools. This amends ADR 0002, which names the curator's tools
-`list_entries`, `read_entry` and `search_entries`, once those tools are agreed.
+The investigator and the curator share the three event tools. ADR 0002 is amended accordingly (tool review 14).
 
 ### Process
 
@@ -128,7 +128,7 @@ The investigator and the curator share the three event tools. This amends ADR 00
 - **By entity.** Tools are reviewed grouped by the entity they act on: the collection (`list_documents`,
   `search_collection`), the document (`read_document_info`, `read_document`, `list_sections`, `navigate_document`,
   `read_page`, `list_feus`, `list_blocks`), then the section (`search_sections`, `read_section`), then the
-  investigation (`read_coverage`, then the notes). `navigate_document` moves through a whole document's structure,
+  investigation (`read_coverage`, then the notes, then the events). `navigate_document` moves through a whole document's structure,
   from a document, a section or an FEU or block, so it belongs to the document. `read_coverage` reports on the
   investigation across the collection, a document or a section, so it belongs to none of them.
 - **No bulk refactor.**

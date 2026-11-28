@@ -16,12 +16,12 @@ A status (the run's steps and the turn's content coverage) may end the context: 
 in the log's messages, so earlier calls' statuses are never repeated; it is never compacted.
 
 Every tool result is shown as its view (``results.view``): its key ``E#`` (its event's reference) and as much of it as
-it was shown when recorded; a part read with ``read_result`` is rebuilt from the result it reads. Compaction happens
+it was shown when recorded; a part read with ``read_event`` is rebuilt from the event it reads. Compaction happens
 only when the context, as estimated and calibrated by what the provider reported, does not fit the budget, and stops as
 soon as it does: first the results of earlier tool rounds are replaced, oldest first, by stubs (``results.stub``: the
 key and a short description); at most ``max_stubs`` stubs are kept, the earliest steps whose results are all stubs being
 left out entirely beyond them; a note ending the context (with its investigation state) says that what was left out is
-kept and how to find and read it (``investigation_history``, ``read_result``); then earlier turns are left out, oldest
+kept and how it is reached (``list_events``, ``search_events``, ``read_event``); then earlier turns are left out, oldest
 first. The results the model is about to respond to are never compacted. Every model message keeps its reasoning: none
 of the turn's reasoning is filtered out (context pressure is the curator's, or compaction's, to manage); a response cut
 off at the output limit is left out. If even that does not fit, ``ContextFullError``. Sizes are estimated
@@ -38,6 +38,7 @@ from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass, replace
 
 from yada.agent import results
+from yada.agent.eventlog import READ_EVENT, LogEvent, part
 from yada.agent.events import (
     Corrected,
     Finalising,
@@ -104,7 +105,7 @@ def build_context(
     status: str = "",
     summary: str = "",
     first_event: int = 1,
-    stored: Mapping[str, results.StoredResult] | None = None,
+    stored: Mapping[str, LogEvent] | None = None,
     max_stubs: int = MAX_STUBS,
     curated: CuratedView | None = None,
 ) -> Context:
@@ -112,7 +113,7 @@ def build_context(
     earlier turns (if any) as a system message of its own, the earlier turns, the question and this turn's
     messages, then ``status`` (if any) as an investigation-state message (``Role.STATE``), with a note of what was
     left out when anything was. Raises ``ContextFullError``. ``first_event`` is the session number (``E#``) of
-    ``events``' first event; ``stored`` the session's results by key (what ``read_result`` parts are rebuilt
+    ``events``' first event; ``stored`` the session's events by key (what ``read_event`` parts are rebuilt
     from); at most ``max_stubs`` stubs are kept; ``curated`` (if any) replaces the messages it covers."""
     items = _curated(_turn(events, first_event, stored or {}), curated)
     protected = _latest_round(items)
@@ -158,7 +159,7 @@ def essential_tokens(
     summary: str = "",
     first_event: int = 1,
     leaving_out: Collection[str] = (),
-    stored: Mapping[str, results.StoredResult] | None = None,
+    stored: Mapping[str, LogEvent] | None = None,
     max_stubs: int = MAX_STUBS,
 ) -> int:
     """The estimated size (calibrated) of the smallest context compaction can make of the turn: the system message,
@@ -177,7 +178,7 @@ def essential_tokens(
 
 
 def latest_round_start(
-    events: Sequence[TurnEvent], first_event: int = 1, stored: Mapping[str, results.StoredResult] | None = None
+    events: Sequence[TurnEvent], first_event: int = 1, stored: Mapping[str, LogEvent] | None = None
 ) -> int:
     """How many of the turn's messages (after its question, as the context shows them) come before its last model
     message: what a curated history replaces, the last model message and its results always shown as they are."""
@@ -207,7 +208,7 @@ class _Item:
     """For a keyed result: its key."""
 
 
-def _turn(events: Sequence[TurnEvent], first_event: int, stored: Mapping[str, results.StoredResult]) -> list[_Item]:
+def _turn(events: Sequence[TurnEvent], first_event: int, stored: Mapping[str, LogEvent]) -> list[_Item]:
     """The current turn after its question, as messages: model messages with their reasoning, tool results as they
     are shown (``results``), and tool calls that were never run (in logs of earlier versions, asked for when no tools
     were offered) left out."""
@@ -232,15 +233,13 @@ def _turn(events: Sequence[TurnEvent], first_event: int, stored: Mapping[str, re
     return items
 
 
-def _result(
-    event: ToolFinished, name: str | None, number: int, stored: Mapping[str, results.StoredResult], step: int
-) -> _Item:
+def _result(event: ToolFinished, name: str | None, number: int, stored: Mapping[str, LogEvent], step: int) -> _Item:
     if event.read is not None:
-        found = stored.get(event.read.result)
-        text = results.part(found, event.read) if found else f"{results.READ_RESULT} [{event.read.result}]"
+        found = stored.get(event.read.event)
+        text = part(found, event.read) if found else f"{READ_EVENT} [{event.read.event}]"
         return _Item(Message(Role.TOOL, text, tool_call_id=event.call_id), results.read_stub(event.read), step)
-    if name == results.READ_RESULT:  # a read_result call refused: it read nothing
-        stub = f"[{results.READ_RESULT} refused, left out]"
+    if name in (READ_EVENT, "read_result"):  # a read refused (read_result: before read_event): it read nothing
+        stub = f"[{name} refused, left out]"
         return _Item(Message(Role.TOOL, event.content, tool_call_id=event.call_id), stub, step)
     text = results.view(number, event.content, event.shown)
     stub = results.stub(number, event.content)

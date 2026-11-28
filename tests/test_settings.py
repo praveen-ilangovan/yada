@@ -212,6 +212,16 @@ def test_list_blocks_limits_are_configurable_and_checked() -> None:
         Settings(agent_blocks_listed=241)
 
 
+def test_event_tool_limits_are_configurable_and_checked() -> None:
+    settings = Settings(agent_events_listed=7, agent_events_found=9)
+    assert (settings.agent_events_listed, settings.agent_events_listed_max) == (7, 100)
+    assert (settings.agent_events_found, settings.agent_events_found_max) == (9, 100)
+    with pytest.raises(ValidationError, match=r"agent_events_listed \(101\) must not exceed agent_events_listed_max"):
+        Settings(agent_events_listed=101)
+    with pytest.raises(ValidationError, match=r"agent_events_found \(101\) must not exceed agent_events_found_max"):
+        Settings(agent_events_found=101)
+
+
 def test_note_limits_are_configurable_and_checked() -> None:
     from yada.agent import tool_limits
 
