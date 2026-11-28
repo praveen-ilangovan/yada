@@ -19,7 +19,7 @@ from yada.agent.events import Finding as EventFinding
 from yada.agent.events import Outcome, ToolFinished, ToolStarted, TurnEvent, TurnFinished, TurnPaused, TurnStarted
 from yada.agent.harness import Agent, AgentLimits, Observer
 from yada.agent.history import Finding, TurnState, conversation, findings, turns
-from yada.agent.refs import RefChanges
+from yada.agent.refs import Entity, Ref, RefChanges, RefKind
 from yada.ids import CollectionId, SessionId
 from yada.llm import LlmError, Role, ToolCall
 from yada.repositories.collection_repository import CollectionInUseError, CollectionNotFoundError, CollectionRepository
@@ -95,7 +95,7 @@ def test_a_session_answers_a_question_and_its_log_is_stored(library: Library) ->
     service = library.service(
         ScriptedLlm(
             says("", call("c1", "a")),
-            answers("The act protects privacy.", [("It protects privacy.", ["S1"])], ["S1"]),
+            answers("The act protects privacy.", [("It protects privacy.", ["S1"])]),
         ),
         FakeToolbox(),
     )
@@ -124,19 +124,19 @@ def test_a_session_answers_a_question_and_its_log_is_stored(library: Library) ->
         1,
     )
     assert history.findings == (Finding(1, "It protects privacy.", ("S1",)),)  # as the final answer stated it
-    assert history.references.get("S1").block_ids == ("block-a",)  # type: ignore[union-attr]
+    assert history.references.get("S1") == Ref("S1", RefKind.PASSAGE, Entity.BLOCK, "block-a")
     assert history.session.collection_id == library.collection and history.unfinished is None
 
 
 def test_a_follow_up_sees_earlier_answers_findings_and_keys(library: Library) -> None:
-    first_answer = answers("It protects privacy.", [("It protects privacy.", ["S1"])], ["S1"])
+    first_answer = answers("It protects privacy.", [("It protects privacy.", ["S1"])])
     first = library.service(ScriptedLlm(says("", call("c1", "a")), first_answer), FakeToolbox())
     session = first.create(library.collection)
     first.ask(session.id, "What does the act protect?")
 
     llm = ScriptedLlm(
         says("", call("c2", "b")),
-        answers("Privacy, and more.", [("As before.", ["S1"]), ("Also this.", ["S2"])], ["S1", "S2"]),
+        answers("Privacy, and more.", [("As before.", ["S1"]), ("Also this.", ["S2"])]),
     )
     toolbox = FakeToolbox()
     follow_up = library.service(llm, toolbox).ask(session.id, "And what else?")
@@ -158,7 +158,7 @@ def test_a_follow_up_sees_earlier_answers_findings_and_keys(library: Library) ->
 
 
 def test_a_follow_up_can_look_back_at_everything_earlier_turns_did(library: Library) -> None:
-    first = ScriptedLlm(says("", call("c1", "a")), answers("A.", [("A holds.", ["S1"])], ["S1"]))
+    first = ScriptedLlm(says("", call("c1", "a")), answers("A.", [("A holds.", ["S1"])]))
     session = library.service(first, FakeToolbox(text="First text.")).create(library.collection)
     library.service(first, FakeToolbox(text="First text.")).ask(session.id, "What about a?")
     second = ScriptedLlm(says("", ToolCall("h1", "investigation_history", {"turn": 1})), answers())
@@ -167,7 +167,7 @@ def test_a_follow_up_can_look_back_at_everything_earlier_turns_did(library: Libr
 
     looked = [e for _, e in SessionRepository(library.engine).events(session.id) if isinstance(e, ToolFinished)][-1]
     assert looked.content.startswith('investigation_history turn 1: "What about a?" (answered)')
-    assert '[R1] lookup {"passage": "a"}\nlookup a: [S1] First text.' in looked.content
+    assert '[E6] lookup {"passage": "a"}\nlookup a: [S1] First text.' in looked.content
 
 
 def test_questions_and_sessions_are_checked(library: Library) -> None:
@@ -188,7 +188,7 @@ def test_questions_and_sessions_are_checked(library: Library) -> None:
 
 
 def test_an_interrupted_turn_resumes_in_a_new_process_at_the_unfinished_tool_call(library: Library) -> None:
-    finish = answers("A, B, C.", [("A, B and C.", ["S1", "S2", "S3"])], ["S1", "S2", "S3"])
+    finish = answers("A, B, C.", [("A, B and C.", ["S1", "S2", "S3"])])
     interrupted = library.service(
         ScriptedLlm(says("", call("c1", "a"), call("c2", "b"), call("c3", "c"))), FakeToolbox(fail_on="b")
     )
@@ -244,7 +244,7 @@ def test_a_failed_model_call_leaves_the_turn_to_resume(library: Library) -> None
 
 
 def test_a_session_in_use_by_another_run_is_refused_until_its_lease_expires(library: Library) -> None:
-    service = library.service(ScriptedLlm(says("No."), answers("Nothing.", [], [], "not_found")), FakeToolbox())
+    service = library.service(ScriptedLlm(says("No."), answers("Nothing.", [], "not_found")), FakeToolbox())
     session = service.create(library.collection)
     sessions = SessionRepository(library.engine)
     sessions.acquire(session.id, "other-run", library.clock.now, library.clock.now + LEASE)  # e.g. a killed process
@@ -359,9 +359,7 @@ def test_the_lease_is_renewed_while_a_long_model_call_runs(library: Library) -> 
         except SessionBusyError:
             attempts.append("refused")
 
-    llm = SlowLlm(
-        ScriptedLlm(says("No."), answers("Nothing.", [], [], "not_found")), seconds=1.2, during=another_run_tries
-    )
+    llm = SlowLlm(ScriptedLlm(says("No."), answers("Nothing.", [], "not_found")), seconds=1.2, during=another_run_tries)
     service = library.service(
         llm, FakeToolbox(), lease=timedelta(seconds=0.5), renew_every=timedelta(seconds=0.1), real_time=True
     )
@@ -418,7 +416,7 @@ def test_the_lease_must_be_renewed_more_often_than_it_lasts(library: Library) ->
 
 
 def test_notes_carry_over_to_later_turns_and_through_a_paused_turns_resume(library: Library) -> None:
-    first_answer = answers("It protects privacy.", [("It protects privacy.", ["S1"])], ["S1"])
+    first_answer = answers("It protects privacy.", [("It protects privacy.", ["S1"])])
     script = (says("", call("c1", "a")), says("", note("c2", "It protects privacy.")), first_answer)
     first = library.service(ScriptedLlm(*script), FakeToolbox())
     session = first.create(library.collection)

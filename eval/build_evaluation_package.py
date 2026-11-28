@@ -2,13 +2,12 @@
 (``eval/corpus/benchmark/hybrid-rubric.md``).
 
 For each run's submitted answers (a question whose run finished, i.e. ``submit_answer`` was accepted), the package
-holds the answer normalised for blinding:
+holds:
 
-- plain text: Markdown emphasis and heading marks removed;
-- citation keys renumbered ``P1, P2...`` in order of first use (ranges such as ``S34-S38`` expanded), so a key's
-  number says nothing about how long the investigation was;
-- each cited passage's text, as the source has it (the unit the model was shown, or the block it read), with its
-  document, location label and pages;
+- the answer's prose exactly as submitted (never scanned or changed), and its findings, each with the passage keys
+  (``S#``) it cites, as the investigator gave them;
+- each passage the findings cite, under its original key: its text as the source has it (the FEU or block the key
+  names), with its document, location label and pages;
 - the answer's own declared status (``answered`` or ``not_found``), which is part of what it says.
 
 Answers are shuffled within each question (seeded per question) and given item IDs (``W3-01``...). Execution status,
@@ -24,7 +23,6 @@ import csv
 import json
 import os
 import random
-import re
 import sqlite3
 import subprocess
 from datetime import UTC, datetime
@@ -39,43 +37,6 @@ CORE_COUNT = {"W3": 4, "R4": 4, "M4": 5, "X3": 4, "U4": 3}
 MAX_CORE = max(CORE_COUNT.values())
 SEPARATOR = "\n\n"
 """What joins a unit's segments."""
-KEY = re.compile(r"\bS(\d+)\b")
-RANGE = re.compile("\\bS(\\d+)\\s*[\\u2013\\u2014-]\\s*S?(\\d+)\\b")  # S34-S38, with an en or em dash too
-
-
-def plain(text: str) -> str:
-    """Markdown emphasis and heading marks removed; paragraphs and list items kept."""
-    text = re.sub(r"^\s{0,3}#{1,6}\s*", "", text, flags=re.MULTILINE)
-    text = re.sub(r"\*\*(.+?)\*\*", r"\1", text, flags=re.DOTALL)
-    text = re.sub(r"__(.+?)__", r"\1", text, flags=re.DOTALL)
-    text = re.sub(r"(?<![\w*])\*(?!\s)([^*\n]+?)(?<!\s)\*(?![\w*])", r"\1", text)
-    text = re.sub(r"(?<![\w_])_(?!\s)([^_\n]+?)(?<!\s)_(?![\w_])", r"\1", text)
-    return text.replace("【", "[").replace("】", "]")
-
-
-class Renumbering:
-    """Maps the answer's citation keys to P1, P2... in order of first use."""
-
-    def __init__(self, cited: list[str]) -> None:
-        self.cited = cited
-        self.numbers: dict[str, str] = {}
-
-    def expand(self, text: str) -> str:
-        def ranged(match: re.Match[str]) -> str:
-            low, high = int(match.group(1)), int(match.group(2))
-            keys = [k for k in self.cited if low <= int(k[1:]) <= high] or [f"S{low}", f"S{high}"]
-            return ", ".join(keys)
-
-        return RANGE.sub(ranged, text)
-
-    def apply(self, text: str) -> str:
-        def renumbered(match: re.Match[str]) -> str:
-            key = f"S{match.group(1)}"
-            if key not in self.numbers:
-                self.numbers[key] = f"P{len(self.numbers) + 1}"
-            return self.numbers[key]
-
-        return KEY.sub(renumbered, self.expand(text))
 
 
 def passages(database: sqlite3.Connection) -> tuple[dict[str, str], dict[str, str]]:
@@ -115,16 +76,6 @@ def passage_text(citation: dict[str, Any], units: dict[str, str], blocks: dict[s
 def render(
     item: str, question: dict[str, Any], session: dict[str, Any], units: dict[str, str], blocks: dict[str, str]
 ) -> str:
-    cited = [c["key"] for c in session["citations"]]
-    numbering = Renumbering(cited)
-    answer = numbering.apply(plain(session["answer"] or ""))
-    findings = [
-        (numbering.apply(plain(f["statement"])), [numbering.apply(str(k)) for k in f["citations"]])
-        for f in session["findings"]
-    ]
-    for key in cited:  # cited but never mentioned in the text: numbered after the rest
-        numbering.apply(key)
-    by_key = {c["key"]: c for c in session["citations"]}
     lines = [
         f"# {item}",
         "",
@@ -134,21 +85,25 @@ def render(
         "",
         "## Answer",
         "",
-        answer.strip(),
+        session["answer"] or "",
         "",
         "## Findings",
         "",
     ]
-    lines += [f"{i}. {statement} [{', '.join(keys)}]" for i, (statement, keys) in enumerate(findings, 1)] or ["(none)"]
+    lines += [
+        f"{i}. {f['text']}" + (f" [{', '.join(f['citations'])}]" if f["citations"] else "")
+        for i, f in enumerate(session["findings"], 1)
+    ] or ["(none)"]
     lines += ["", "## Cited passages", ""]
-    for key, number in sorted(numbering.numbers.items(), key=lambda kv: int(kv[1][1:])):
-        citation = by_key.get(key)
-        if citation is None:
-            lines += [f"### {number}", "", "(cited in the answer but not among its resolved citations)", ""]
+    for citation in session["citations"]:
+        if not citation.get("resolved", True):
+            lines += [f"### {citation['key']}", "", "(the key names nothing shown in the session)", ""]
             continue
         pages = ", ".join(str(p) for p in citation.get("pages") or []) or "?"
         text = passage_text(citation, units, blocks).strip()
-        lines += [f"### {number}: {citation.get('label', '')} (PDF p. {pages})", "", text, ""]
+        lines += [f"### {citation['key']}: {citation.get('label', '')} (PDF p. {pages})", "", text, ""]
+    if not session["citations"]:
+        lines.append("(none)")
     return "\n".join(lines).rstrip() + "\n"
 
 

@@ -45,7 +45,7 @@ def cli(engine: Engine, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Cli:
 def investigation() -> ScriptedLlm:
     return ScriptedLlm(
         says("", call("c1", "a")),
-        answers("The act protects privacy.", [("It protects personal information.", ["S1"])], ["S1"]),
+        answers("The act protects privacy.", [("It protects personal information.", ["S1"])]),
     )
 
 
@@ -70,7 +70,7 @@ def test_a_new_session_shows_its_id_progress_answer_findings_and_sources(cli: Cl
         "  1. It protects personal information. [S1]",
         "",
         "Sources",
-        "  [S1] a · p.4",
+        "  [S1] paper.pdf > Results · p.4",
         "",
         f'Session {session}  (follow up: yada ask -s {session} "...")',
     ]
@@ -80,12 +80,14 @@ def test_a_follow_up_continues_the_session(cli: Cli) -> None:
     session = session_of(
         cli.ask("-c", cli.library.collection, "What does the act protect?", llm=investigation()).stderr
     )
-    llm = ScriptedLlm(says("", call("c2", "b")), answers("More.", [("Also B.", ["S1", "S2"])], ["S1", "S2"]))
+    llm = ScriptedLlm(says("", call("c2", "b")), answers("More.", [("Also B.", ["S1", "S2"])]))
 
     result = cli.ask("-s", session, "And what else?", llm=llm)
 
     assert result.exit_code == 0, result.stderr
-    assert "  1. Also B. [S1, S2]" in result.stdout and "  [S1] a · p.4" in result.stdout  # S1 is turn 1's key
+    assert (
+        "  1. Also B. [S1, S2]" in result.stdout and "  [S1] paper.pdf > Results · p.4" in result.stdout
+    )  # S1 is turn 1's key
     assert 'Turn 1: "What does the act protect?"' in llm.sent[0][1].content  # the summary of earlier turns
 
 
@@ -122,7 +124,7 @@ def test_resuming_an_interrupted_turn_says_so(cli: Cli) -> None:
     started = cli.ask("-c", cli.library.collection, "Q?", llm=llm)
     session = session_of(started.stderr)
 
-    resumed = cli.ask("-s", session, llm=ScriptedLlm(answers(findings=[], citations=[], status="not_found")))
+    resumed = cli.ask("-s", session, llm=ScriptedLlm(answers(findings=[], status="not_found")))
 
     assert started.exit_code == 130 and resumed.exit_code == 0
     assert resumed.stderr.splitlines()[1:] == [
@@ -161,7 +163,7 @@ def test_a_paused_investigation_says_how_to_continue(cli: Cli) -> None:
 
 
 def test_a_not_found_answer_and_citations_that_do_not_check_out_are_said(cli: Cli) -> None:
-    bad = answers("Nothing about fees.", [("Fees are not covered.", ["S9"])], ["S9"], "not_found")
+    bad = answers("Nothing about fees.", [("Fees are not covered.", ["S9"])], "not_found")
     result = cli.ask("-c", cli.library.collection, "Fees?", llm=ScriptedLlm(bad, bad))
 
     assert result.exit_code == 0
@@ -215,8 +217,8 @@ def test_the_analyse_stub_is_gone() -> None:
 def test_a_refused_submission_and_a_reply_without_a_tool_are_shown_as_progress(cli: Cli) -> None:
     llm = ScriptedLlm(
         says("Done, I think."),
-        answers("X.", [("X holds.", ["S9"])], ["S9"]),
-        answers(findings=[], citations=[], status="not_found"),
+        answers("X.", [("X holds.", ["S9"])]),
+        answers(findings=[], status="not_found"),
     )
 
     result = cli.ask("-c", cli.library.collection, "Q?", llm=llm)

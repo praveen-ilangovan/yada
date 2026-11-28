@@ -108,9 +108,9 @@ from yada.agent.history import Turn
 from yada.agent.prompt import Prompt, assemble
 from yada.agent.recall import HISTORY, HistoryError, HistoryLimits, recall
 from yada.agent.recall import spec as history_spec
-from yada.agent.refs import Ref, RefChanges, References, RefKind
+from yada.agent.refs import RefChanges, References, RefKind
 from yada.agent.retrieved import Retrieved, TurnRetrieval
-from yada.agent.toolbox import Toolbox
+from yada.agent.toolbox import Described, Toolbox
 from yada.exceptions import YadaException
 from yada.investigation import InvestigationMemory, MemoryEntry, create_investigation_memory
 from yada.llm import Llm, LlmModel, StopReason, ToolCall, ToolSpec, Usage
@@ -180,8 +180,9 @@ class TurnResult:
     """The final answer, when the turn is finished."""
     findings: tuple[Finding, ...]
     """What the turn established, each with the passage keys the model gave for it."""
-    citations: tuple[Ref, ...]
-    """The cited passages that check out, each resolvable to its document, blocks and pages."""
+    citations: tuple[Described, ...]
+    """The passages the findings cite that check out, in order of first citation, each resolved from its entity
+    (document, blocks, unit, pages): derived from the findings, never stored."""
     problems: tuple[str, ...]
     """What in the final answer did not validate (none when its citations check out)."""
     steps: int
@@ -287,7 +288,7 @@ class _Run:
         self.agent, self.log, self.refs, self.notes, self.prior = agent, log, refs, notes, prior
         self.retrieved = retrieved
         self.earlier = tuple(earlier)
-        self.results_before = sum(results.count(turn.events) for turn in self.earlier)  # the session's, numbered on
+        self.events_before = sum(len(turn.events) for turn in self.earlier)  # events are numbered across the session
         self.memory = memory
         self.first_event = len(log.events())  # events from here on are this run's
         self.steps = 0  # every model call of the run (finalising included), as reported
@@ -398,7 +399,7 @@ class _Run:
             self.calibration,
             prompt.state,
             prompt.summary,
-            self.results_before + 1,
+            self.events_before + 2,  # events[1:]: the turn's events after its question
             round_calls,
             self.stored(),
             self.agent._limits.max_stubs,
@@ -434,7 +435,7 @@ class _Run:
             self.calibration,
             prompt.state,
             prompt.summary,
-            self.results_before + 1,
+            self.events_before + 2,  # events[1:]: the turn's events after its question
             self.stored(),
             self.agent._limits.max_stubs,
             curated,
@@ -448,7 +449,7 @@ class _Run:
         assert curator is not None
         started = events[0]
         assert isinstance(started, TurnStarted)
-        cut = latest_round_start(events[1:], self.results_before + 1, self.stored())
+        cut = latest_round_start(events[1:], self.events_before + 2, self.stored())
         needed = self.build(events, prompt, 10**9, self.view(events)).tokens
         others = self.build(events, prompt, 10**9, CuratedView(cut, "")).tokens  # everything but the history
         calibration = self.calibration
@@ -517,7 +518,7 @@ class _Run:
         tokens = share()
         shown = None
         if keyed and read is None:
-            number = self.results_before + results.count(self.log.events()) + 1
+            number = self.events_before + len(self.log.events()) + 1  # the event about to be recorded
             shown = results.fit(number, content, tokens, self.calibration)
         finished = ToolFinished(
             call_id, content, failed, changes or RefChanges(), notes, retrieved, shown, tokens, read
@@ -645,17 +646,20 @@ class _Run:
             self.tools_run += 1
             self.finish(call.id, final.rejection(answer.problems), True, share)
             return None
-        finished = TurnFinished(answer.outcome, answer.answer, answer.findings, answer.citations, answer.problems)
+        finished = TurnFinished(answer.outcome, answer.answer, answer.findings, answer.problems)
         self.agent._record(self.log, finished)
         return answer.outcome
 
     def result(self, outcome: Outcome, events: Sequence[TurnEvent]) -> TurnResult:
         finished = next((e for e in events if isinstance(e, TurnFinished)), None)
         response, _ = _last_response(events)
-        citations: tuple[Ref, ...] = ()
+        citations: tuple[Described, ...] = ()
         if finished is not None:
-            refs = (self.refs.get(key) for key in finished.citations)
-            citations = tuple(ref for ref in refs if ref is not None and ref.kind is RefKind.PASSAGE)
+            keys = dict.fromkeys(key for finding in finished.findings for key in finding.citations)
+            refs = (self.refs.get(key) for key in keys)
+            citations = tuple(
+                self.agent._toolbox.describe(ref) for ref in refs if ref is not None and ref.kind is RefKind.PASSAGE
+            )
         return TurnResult(
             outcome,
             finished.answer if finished is not None else None,

@@ -12,9 +12,9 @@ from docx_samples import docx, p
 from sqlalchemy import Engine
 from test_retrieval import Setup
 
-from yada.agent.refs import References, RefKind
+from yada.agent.refs import Entity, Ref, References, RefKind
 from yada.agent.retrieved import TurnRetrieval
-from yada.agent.toolbox import RETRIEVAL_COVERAGE, CollectionToolbox, ToolLimits, _percent
+from yada.agent.toolbox import RETRIEVAL_COVERAGE, CollectionToolbox, Described, ToolLimits, _percent
 from yada.ids import CollectionId
 from yada.investigation import Exposure
 from yada.llm import ToolCall
@@ -110,6 +110,12 @@ class Tools:
         result = self.toolbox.run(ToolCall("c", name, arguments), self.refs, self.notes, self.retrieved)
         return result.content
 
+    def described(self, key: str) -> Described:
+        """What key ``key`` names, resolved from its entity."""
+        ref = self.refs.get(key)
+        assert ref is not None
+        return self.toolbox.describe(ref)
+
 
 @pytest.fixture
 def tools(engine: Engine, tmp_path: Path) -> Tools:
@@ -118,7 +124,8 @@ def tools(engine: Engine, tmp_path: Path) -> Tools:
 
 def test_the_documents_are_listed_with_their_keys(tools: Tools) -> None:
     assert tools.documents == "[D1] bert.md (md)\n[D2] privacy.md (md)"
-    assert tools.refs.get("D1").document_id == tools.bert  # type: ignore[union-attr]
+    assert tools.refs.get("D1") == Ref("D1", RefKind.DOCUMENT, Entity.DOCUMENT, tools.bert)  # the entity's ID only
+    assert tools.described("D1").document_id == tools.bert
     assert [spec.name for spec in tools.toolbox.specs()] == [
         "search_passages",
         "search_text",
@@ -145,17 +152,18 @@ def test_search_shows_passages_with_their_document_section_path_and_keys(tools: 
 
     assert content.splitlines()[:2] == ['search_passages "privacy": 1 passage(s)', ""]
     assert content.splitlines()[2] == "[S1] [D2] privacy.md > [H1] Privacy Act · score 1.00"
-    passage = tools.refs.get("S1")
-    assert passage is not None and passage.kind is RefKind.PASSAGE and passage.unit_id is not None
     unit = next(u for u in tools.setup.retrieval.search(tools.collection, "privacy", 1).results).unit
+    assert tools.refs.get("S1") == Ref("S1", RefKind.PASSAGE, Entity.UNIT, unit.id)  # the FEU's ID only
+    passage = tools.described("S1")  # the rest is resolved from the FEU
     assert (passage.unit_id, passage.block_ids, passage.document_id) == (unit.id, unit.block_ids, tools.privacy)
-    assert passage.section_id == tools.refs.get("H1").block_ids[0]  # type: ignore[union-attr]
+    assert passage.label == "privacy.md > Privacy Act" and passage.pages == unit.pages
+    assert passage.section_id == tools.described("H1").block_ids[0]
     assert "Privacy of personal information." in content
 
 
 def test_reading_a_section_shows_its_blocks_and_subsections_in_order_each_keyed(tools: Tools) -> None:
     tools.call("outline_document", document="D1")
-    results = next(k for k in ("H1", "H2", "H3") if tools.refs.get(k).label == "Results")  # type: ignore[union-attr]
+    results = next(k for k in ("H1", "H2", "H3") if tools.described(k).label == "Results")
 
     content = tools.call("read_section", ref=results)
 
@@ -169,9 +177,9 @@ def test_reading_a_section_shows_its_blocks_and_subsections_in_order_each_keyed(
         "    [S3] code (text/markdown source)",
     ]
     assert lines[-1] == f"(end of {results})" and "Limits" not in content  # the next section is not read
-    code = tools.refs.get("S3")
-    assert code is not None and tools.navigation.get_block(code.block_ids[0]).type is BlockType.CODE
-    assert code.section_id == tools.refs.get("H3").block_ids[0]  # type: ignore[union-attr]
+    code = tools.described("S3")
+    assert tools.navigation.get_block(code.block_ids[0]).type is BlockType.CODE
+    assert code.section_id == tools.described("H3").block_ids[0]
 
 
 def test_a_long_read_comes_in_parts_that_continue_without_repeating(engine: Engine, tmp_path: Path) -> None:
@@ -268,8 +276,7 @@ def test_navigation_reaches_parents_children_and_siblings(tools: Tools) -> None:
         == "navigate [H1] BERT to previous: none (it has no such sibling)"
     )
     assert top.splitlines()[1] == "[H1] section: BERT"
-    passage = tools.refs.get("S1")
-    assert passage is not None and passage.section_id == tools.refs.get("H1").block_ids[0]  # type: ignore[union-attr]
+    assert tools.described("S1").section_id == tools.described("H1").block_ids[0]
     assert tools.call("navigate", ref="S1", to="next").splitlines()[1] == "[H2] section: Results"
 
 
@@ -373,7 +380,9 @@ def test_the_same_tool_call_gives_the_same_result_and_keys(tools: Tools) -> None
 
 
 def key_of(tools: Tools, label: str, prefix: str = "H") -> str:
-    return next(k for k in (f"{prefix}{n}" for n in range(1, 30)) if (r := tools.refs.get(k)) and r.label == label)
+    return next(
+        k for k in (f"{prefix}{n}" for n in range(1, 30)) if tools.refs.get(k) and tools.described(k).label == label
+    )
 
 
 def test_what_tools_present_is_recorded_as_read_or_only_glimpsed(tools: Tools) -> None:
@@ -670,7 +679,7 @@ def test_list_passages_lists_every_passage_in_document_order_under_the_searches_
     assert first.splitlines()[-1] == '(more: list_passages document "D1" limit 2 part 2)'
     listed = passages(first) + passages(rest)
     assert len(listed) == len(units) == 4 and listed[0].endswith(f"· passage 1 of {len(units)}")
-    assert [tools.refs.get(line.split("]")[0][1:]).unit_id for line in listed] == [u.id for u in units]  # type: ignore[union-attr]
+    assert [tools.described(line.split("]")[0][1:]).unit_id for line in listed] == [u.id for u in units]
     squad = passages(found)[0].split()[0]
     assert any(line.startswith(squad) for line in listed)  # the same passage, the same key
     assert past.endswith("part 9 is past them")

@@ -119,7 +119,7 @@ def replay_notes(turns: Sequence[Turn], notes: InvestigationMemory) -> Investiga
 def findings(turns: Sequence[Turn]) -> list[Finding]:
     """What the finished ``turns`` established, in order: their final answers' findings."""
     return [
-        Finding(turn.number, finding.statement, finding.citations)
+        Finding(turn.number, finding.text, finding.citations)
         for turn in turns
         if (finished := turn.finished) is not None
         for finding in finished.findings

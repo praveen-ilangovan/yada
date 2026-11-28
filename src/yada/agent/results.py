@@ -2,9 +2,10 @@
 
 - **Kept whole.** A tool result is recorded in full in the session's event log (``ToolFinished.content``), however
   much of it the model was shown; nothing in it is ever discarded.
-- **Keyed.** Every result of a session has a key, ``R1``, ``R2``..., in the order results were recorded across the
-  session's turns. The log is append-only, so a key never changes; it is derived, not stored. Reading a result again
-  (``read_result``) makes no new result and takes no key.
+- **Keyed.** A result is an event of the session's log, and its key is that event's reference ``E#``: its position in
+  the log (``E1`` the session's first event), the same reference the event-log tools use. The log is append-only, so
+  a key never changes; it is derived, not stored. Reading a result again (``read_result``) makes no new result: a
+  read is not keyed.
 - **Shown within a share of the context.** The harness gives each call of a round of tool calls an equal share of
   the room the next model call has for results (in tokens). A result larger than its share is shown in part: its
   start (cut at a line end where one falls in the second half) and where it continues. How much was shown is
@@ -46,7 +47,8 @@ class ResultError(ValueError):
 
 @dataclass(frozen=True, slots=True)
 class StoredResult:
-    """A recorded tool result, with its number in the session and the call it answers (``None`` if not recorded)."""
+    """A recorded tool result, with its event's number in the session (``E#``) and the call it answers (``None`` if
+    not recorded)."""
 
     number: int
     call: ToolCall | None
@@ -58,37 +60,31 @@ class StoredResult:
 
 
 def key(number: int) -> str:
-    return f"R{number}"
+    """The reference of the session's ``number``-th event (from 1)."""
+    return f"E{number}"
 
 
-def numbered(events: Sequence[TurnEvent]) -> list[tuple[ToolFinished, ToolCall | None]]:
-    """The results ``events`` record that have keys, in order, each with its call: every one but ``read_result``'s."""
-    calls: dict[str, ToolCall] = {}
-    kept: list[tuple[ToolFinished, ToolCall | None]] = []
-    for event in events:
-        if isinstance(event, ModelResponded):
-            calls.update((c.id, c) for c in event.message.tool_calls)
-        elif isinstance(event, ToolStarted):
-            calls[event.call.id] = event.call
-        elif isinstance(event, ToolFinished):
-            call = calls.get(event.call_id)
-            if event.read is None and (call is None or call.name != READ_RESULT):
-                kept.append((event, call))
-    return kept
-
-
-def count(events: Sequence[TurnEvent]) -> int:
-    """How many keyed results ``events`` record."""
-    return len(numbered(events))
+def _keyed(event: ToolFinished, call: ToolCall | None) -> bool:
+    """Whether a recorded result is keyed: every one but ``read_result``'s."""
+    return event.read is None and (call is None or call.name != READ_RESULT)
 
 
 def stored(turns: Sequence[Sequence[TurnEvent]]) -> dict[str, StoredResult]:
-    """The session's keyed results, by key, from its turns' events in order (numbered from 1)."""
+    """The session's keyed results, by key, from its turns' events in order (each numbered by its event)."""
     results: dict[str, StoredResult] = {}
+    calls: dict[str, ToolCall] = {}
+    number = 0
     for events in turns:
-        for finished, call in numbered(events):
-            result = StoredResult(len(results) + 1, call, finished)
-            results[result.key] = result
+        for event in events:
+            number += 1
+            if isinstance(event, ModelResponded):
+                calls.update((c.id, c) for c in event.message.tool_calls)
+            elif isinstance(event, ToolStarted):
+                calls[event.call.id] = event.call
+            elif isinstance(event, ToolFinished):
+                call = calls.get(event.call_id)
+                if _keyed(event, call):
+                    results[key(number)] = StoredResult(number, call, event)
     return results
 
 
@@ -96,15 +92,13 @@ def positions(turns: Sequence[Sequence[TurnEvent]]) -> dict[str, int]:
     """Where each keyed result of the session was last shown up to: the end of its own view (all of it, or as far as
     it was cut), or of the last part ``read_result`` showed of it since. Continuing (``next``) reads on from there."""
     at: dict[str, int] = {}
-    number = 0
+    keyed = {id(found.finished): label for label, found in stored(turns).items()}
     for events in turns:
-        keyed = {id(finished) for finished, _ in numbered(events)}
         for event in events:
             if not isinstance(event, ToolFinished):
                 continue
             if id(event) in keyed:
-                number += 1
-                at[key(number)] = len(event.content) if event.shown is None else event.shown
+                at[keyed[id(event)]] = len(event.content) if event.shown is None else event.shown
             elif event.read is not None:
                 at[event.read.result] = event.read.end
     return at
@@ -157,24 +151,24 @@ def left_out(dropped: Sequence[str]) -> str:
         steps = f" The earliest steps of this question are left out of the conversation, with their results ({span})."
     return (
         f"Tool results left out to save context are kept whole.{steps} investigation_history lists every step and "
-        f"result of this question; {READ_RESULT} reads any result by its key [R#]."
+        f"result of this question; {READ_RESULT} reads any result by its key [E#]."
     )
 
 
 def spec() -> ToolSpec:
     return ToolSpec(
         READ_RESULT,
-        "Read more of a tool result [R#], without calling its tool again. Every tool result starts with its key [R#] "
+        "Read more of a tool result [E#], without calling its tool again. Every tool result starts with its key [E#] "
         "and is kept whole for the session. A result too long for the room it was given is shown only in part, "
         "ending with a note that the rest is unseen: to read the rest, call read_result with the result's key and "
         "next: true, and again while more remains; each call continues where the last part you were shown ended. "
         "Without next, it reads the result from its beginning (and continuing then follows on from there). A result "
         "left out of the conversation to save space is replaced by its key: read it the same way. Only result keys "
-        "[R#] can be read here: passages [S#] are read with read_section or read_from.",
+        "[E#] can be read here: passages [S#] are read with read_section or read_from.",
         {
             "type": "object",
             "properties": {
-                "result": {"type": "string", "description": "A result key (R#)."},
+                "result": {"type": "string", "description": "A result key (E#)."},
                 "next": {
                     "type": "boolean",
                     "description": "Optional: true to continue from where the last part you were shown of it ended; "
@@ -201,18 +195,18 @@ def read(
         listed = ", ".join(repr(n) for n in unknown)
         raise ResultError(f"{READ_RESULT} has no argument {listed} (it was not run); its arguments are: result, next")
     wanted = arguments.get("result")
-    if not isinstance(wanted, str) or not re.fullmatch(r"\s*\[?R\d+\]?\s*", wanted):
+    if not isinstance(wanted, str) or not re.fullmatch(r"\s*\[?E\d+\]?\s*", wanted):
         given = wanted.strip().strip("[]") if isinstance(wanted, str) else ""
         if re.fullmatch(r"[DHS]\d+", given):
             raise ResultError(
-                f"{given} is not a result: {READ_RESULT} reads tool results, whose keys are R# (each result starts "
-                f"with its key, e.g. [R1]). To read a passage [S#] or section [H#], use read_section or read_from"
+                f"{given} is not a result: {READ_RESULT} reads tool results, whose keys are E# (each result starts "
+                f"with its key, e.g. [E3]). To read a passage [S#] or section [H#], use read_section or read_from"
             )
-        raise ResultError("'result' must be a result key (R#), as each tool result starts with (e.g. [R1])")
+        raise ResultError("'result' must be a result key (E#), as each tool result starts with (e.g. [E3])")
     label = wanted.strip().strip("[]")
     found = results.get(label)
     if found is None:
-        held = f"the results are R1 to R{len(results)}" if results else "there are no results yet"
+        held = f"the results are {', '.join(results)}" if results else "there are no results yet"
         raise ResultError(f"there is no result {label}: {held}")
     going_on = arguments.get("next", False)
     if isinstance(going_on, str) and going_on.strip().lower() in ("true", "false"):

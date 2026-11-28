@@ -270,6 +270,7 @@ def main() -> int:
 def verify(env: dict[str, str], session: str) -> None:
     """Check the session's stored log, as the authoritative record."""
     os.environ["YADA_DATA_DIR"] = env["YADA_DATA_DIR"]
+    from yada.agent import create_toolbox
     from yada.agent.events import FinalRequested, Outcome, ToolStarted
     from yada.database import create_db_engine
     from yada.ids import SessionId
@@ -279,6 +280,7 @@ def verify(env: dict[str, str], session: str) -> None:
 
     settings = Settings()
     history = create_session_service(settings).history(SessionId(session))
+    toolbox = create_toolbox(settings, history.session.collection_id)
     expected = [
         (Outcome.ANSWERED, "document-006.md"),
         (Outcome.ANSWERED, "document-006.md"),
@@ -290,8 +292,9 @@ def verify(env: dict[str, str], session: str) -> None:
     for turn, (outcome, document) in zip(history.turns, expected, strict=False):
         finished = turn.finished
         assert finished is not None
-        cited = [history.references.get(key) for key in finished.citations]
-        documents = {ref.label.split(" > ")[0] for ref in cited if ref is not None}
+        keys = dict.fromkeys(key for f in finished.findings for key in f.citations)
+        cited = [history.references.get(key) for key in keys]
+        documents = {toolbox.describe(ref).label.split(" > ")[0] for ref in cited if ref is not None}
         problems = f", problems: {'; '.join(finished.problems)}" if finished.problems else ""
         cites = sorted(documents) or "nothing"
         found = f"{finished.outcome.value}, {len(finished.findings)} finding(s)"
@@ -299,10 +302,6 @@ def verify(env: dict[str, str], session: str) -> None:
         check(finished.outcome is outcome, f"turn {turn.number} is {outcome.value}")
         check(not finished.problems, f"turn {turn.number}'s final answer validates")
         if outcome is Outcome.ANSWERED:
-            check(
-                bool(finished.findings) and all(f.citations for f in finished.findings),
-                f"turn {turn.number}'s findings each cite passages",
-            )
             check(document in documents, f"turn {turn.number} cites {document}")
         check(
             sum(isinstance(e, FinalRequested) for e in turn.events) == 1,

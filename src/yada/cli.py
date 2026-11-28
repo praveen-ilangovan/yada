@@ -516,7 +516,7 @@ def _show_turn(run: SessionTurn) -> None:
         typer.echo("\nFindings")
         for number, finding in enumerate(result.findings, start=1):
             keys = f" [{', '.join(finding.citations)}]" if finding.citations else ""
-            typer.echo(f"  {number}. {finding.statement}{keys}")
+            typer.echo(f"  {number}. {finding.text}{keys}")
     if result.citations:
         typer.echo("\nSources")
         for ref in result.citations:

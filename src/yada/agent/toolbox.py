@@ -75,10 +75,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Protocol
 
-from yada.agent.refs import Ref, References, RefKind
+from yada.agent.refs import Entity, Ref, References, RefKind
 from yada.agent.retrieved import TurnRetrieval
 from yada.exceptions import YadaException
-from yada.ids import BlockId, CollectionId, DocumentId
+from yada.ids import BlockId, CollectionId, DocumentId, UnitId
 from yada.investigation import Exposure, InvestigationMemory, InvestigationMemoryError, Note, Source
 from yada.lexical import LexicalMode, LexicalOrder, LexicalSearchError
 from yada.llm import ToolCall, ToolSpec
@@ -121,6 +121,22 @@ class ToolError(YadaException):
 
 
 @dataclass(frozen=True, slots=True)
+class Described:
+    """A key with what is known about the entity it names, resolved from the entity itself (never stored with the
+    key): its document, label (a document's name, a section's heading, a passage's place), blocks, FEU, source pages
+    (0-based, where the format has pages) and, for a passage, its section."""
+
+    key: str
+    kind: RefKind
+    document_id: DocumentId
+    label: str
+    block_ids: tuple[BlockId, ...] = ()
+    unit_id: UnitId | None = None
+    pages: tuple[int, ...] = ()
+    section_id: BlockId | None = None
+
+
+@dataclass(frozen=True, slots=True)
 class ToolResult:
     content: str
     failed: bool = False
@@ -138,6 +154,10 @@ class Toolbox(Protocol):
     def retrieval_coverage(self, refs: References, retrieved: TurnRetrieval) -> str:
         """The turn's retrieval coverage as the model is shown it (``retrieved``'s units, of each document's), or
         nothing to show. Assigns no keys."""
+        ...
+
+    def describe(self, ref: Ref) -> Described:
+        """What ``ref`` names, resolved from the entity."""
         ...
 
     def run(self, call: ToolCall, refs: References, notes: InvestigationMemory, retrieved: TurnRetrieval) -> ToolResult:
@@ -602,7 +622,7 @@ class CollectionToolbox:
         lines = []
         for document_id in self._collections.document_ids(self._collection_id):
             document = self._navigation.document(document_id)
-            ref = refs.add(RefKind.DOCUMENT, document.id, Path(document.location).name)
+            ref = self._document_ref(document, refs)
             lines.append(f"[{ref.key}] {ref.label} ({document.file_type.value})")
         return "\n".join(lines)
 
@@ -753,7 +773,7 @@ class CollectionToolbox:
 
     def _document_lines(self, document_id: DocumentId, refs: References) -> list[str]:
         document = self._navigation.document(document_id)
-        ref = refs.add(RefKind.DOCUMENT, document.id, Path(document.location).name)
+        ref = self._document_ref(document, refs)
         blocks = list(self._documents.walk(document_id))
         counts: dict[BlockType, int] = {}
         for block in blocks:
@@ -784,7 +804,7 @@ class CollectionToolbox:
             f"  collections: {', '.join(names) or 'none'}",
         ]
 
-    def _scope(self, arguments: dict[str, Any], refs: References) -> tuple[Ref | None, Ref | None]:
+    def _scope(self, arguments: dict[str, Any], refs: References) -> tuple[Described | None, Described | None]:
         """A search's scope: the document or section given (the section's, if both), and the section."""
         document = (
             self._ref(_text(arguments, "document"), refs, (RefKind.DOCUMENT,)) if arguments.get("document") else None
@@ -801,19 +821,10 @@ class CollectionToolbox:
         self, found_in: Document, unit: EmbeddingUnit, refs: References, notes: InvestigationMemory, detail: str
     ) -> list[str]:
         """A found unit as a passage: its key, document, section path, pages, ``detail`` and text (glimpsed)."""
-        document = refs.add(RefKind.DOCUMENT, found_in.id, Path(found_in.location).name)
+        document = self._document_ref(found_in, refs)
         location = self._navigation.locate_unit(unit)
         path = [self._section_ref(section, refs) for section in location.sections]
-        label = " > ".join([document.label, *(p.label for p in path)])
-        passage = refs.add(
-            RefKind.PASSAGE,
-            found_in.id,
-            label,
-            unit.block_ids,
-            unit.id,
-            unit.pages,
-            location.scope.id if location.scope is not None else None,
-        )
+        passage = refs.add(RefKind.PASSAGE, Entity.UNIT, unit.id)
         where = " > ".join([f"[{document.key}] {document.label}", *(f"[{p.key}] {p.label}" for p in path)])
         notes.record_examined(found_in.id, unit.block_ids, Exposure.GLIMPSED)
         return [f"\n[{passage.key}] {where}{_pages(unit.pages)} · {detail}", unit.text]
@@ -840,7 +851,7 @@ class CollectionToolbox:
         base = min(entry.depth for entry in entries)
         lines = [f"{header}, part {part}"]
         for entry in shown:
-            ref = self._section_ref(entry.section.block, refs, entry.section.heading)
+            ref = self._section_ref(entry.section.block, refs)
             lines.append(f"{'  ' * (entry.depth - base)}{entry.position}. [{ref.key}] {ref.label}{_pages(ref.pages)}")
         section_arg = f' section "{arguments["section"]}"' if arguments.get("section") else ""
         lines.append(_continuation(more, f'{OUTLINE} document "{document.key}"{section_arg} part {part + 1}'))
@@ -865,7 +876,7 @@ class CollectionToolbox:
             what = f'heading containing "{arguments["heading"]}"'
         lines = [f"{FIND} [{document.key}] {document.label}, {what}: {len(matches)} section(s)"]
         for entry in matches[:MAX_MATCHES]:
-            ref = self._section_ref(entry.section.block, refs, entry.section.heading)
+            ref = self._section_ref(entry.section.block, refs)
             path = [self._section_ref(a, refs) for a in self._navigation.ancestors(entry.section.block.id)]
             within = " (in " + " > ".join(f"[{p.key}] {p.label}" for p in path) + ")" if path else ""
             lines.append(f"{entry.position}. [{ref.key}] {ref.label}{_pages(ref.pages)}{within}")
@@ -965,11 +976,11 @@ class CollectionToolbox:
             if cursor is None:
                 raise ToolError(f"read part {page - 1} of {ref.key} first (or it has no part {page})")
             content = self._reading.resume(cursor, size=size)
-        document = refs.add(RefKind.DOCUMENT, content.document.id, Path(content.document.location).name)
+        document = self._document_ref(content.document, refs)
         lines = [
             f"read_section [{ref.key}] {ref.label} ([{document.key}] {document.label}), part {page}{_mode_note(mode)}"
         ]
-        lines += self._items(content, document, refs, [], ref.block_ids[0])
+        lines += self._items(content, refs)
         _examine(content, notes)
         if content.cursor is not None:
             refs.set_cursor(cursor_key, page + 1, content.cursor)
@@ -999,25 +1010,19 @@ class CollectionToolbox:
             if cursor is None:
                 raise ToolError(f"read part {page - 1} first (or the read has no part {page})")
             content = self._reading.resume(cursor, size=size)
-        document = refs.add(RefKind.DOCUMENT, content.document.id, Path(content.document.location).name)
+        document = self._document_ref(content.document, refs)
         context = f", starting {before} block(s) before it" if before and page == 1 else ""
         lines = [
             f"{READ_FROM} [{ref.key}] {ref.label}{context} ([{document.key}] {document.label}), part {page}"
             f"{_mode_note(mode)}"
         ]
         first = content.contents[0].block if content.contents else None
-        sections: list[tuple[int, BlockId]] = []
         if first is not None:
             ancestors = [a for a in self._navigation.ancestors(first.id) if a.type is BlockType.SECTION]
             if ancestors:
                 path = [self._section_ref(a, refs) for a in ancestors]
                 lines.append("(in " + " > ".join(f"[{p.key}] {p.label}" for p in path) + ")")
-            sections = [
-                (depth, a.id)
-                for depth, a in enumerate(self._navigation.ancestors(first.id))
-                if a.type is BlockType.SECTION
-            ]
-        lines += self._items(content, document, refs, sections, None)
+        lines += self._items(content, refs)
         _examine(content, notes)
         if content.cursor is not None:
             refs.set_cursor(cursor_key, page + 1, content.cursor)
@@ -1144,7 +1149,7 @@ class CollectionToolbox:
     def _size_hint(self, size: int) -> str:
         return f" chars {size}" if size != self._limits.read_chars else ""
 
-    def _start(self, ref: Ref, before: int) -> Block:
+    def _start(self, ref: Described, before: int) -> Block:
         """Where ``read_from`` starts: the passage's first block, the section, or the document's first block;
         then ``before`` blocks earlier in reading order (as far as the document's start)."""
         if ref.kind is RefKind.DOCUMENT:
@@ -1160,37 +1165,22 @@ class CollectionToolbox:
             block = previous
         return block
 
-    def _items(
-        self,
-        content: ContentPage,
-        document: Ref,
-        refs: References,
-        sections: list[tuple[int, BlockId]],
-        default_section: BlockId | None,
-    ) -> list[str]:
+    def _items(self, content: ContentPage, refs: References) -> list[str]:
         """The page's blocks: each section as its heading line, any other block as a citable passage."""
         lines: list[str] = []
         base = min((item.depth for item in content.contents), default=0) if content.through else 0
         for item in content.contents:
-            while sections and sections[-1][0] >= item.depth:
-                sections.pop()
             indent = "  " * max(0, item.depth - base)
             if item.block.type is BlockType.SECTION and item.offset == 0:
                 heading = self._section_ref(item.block, refs)
                 lines.append(f"{indent}[{heading.key}] {heading.label}")
-                sections.append((item.depth, item.block.id))
                 continue
-            enclosing = sections[-1][1] if sections else default_section
-            lines.append(self._passage(item, enclosing, document, refs, indent))
+            lines.append(self._passage(item, refs, indent))
         return lines
 
-    def _passage(
-        self, item: BlockContent, section_id: BlockId | None, document: Ref, refs: References, indent: str
-    ) -> str:
+    def _passage(self, item: BlockContent, refs: References, indent: str) -> str:
         pages = _item_pages(item)
-        section = refs.get(refs.key_of(RefKind.SECTION, section_id) or "") if section_id is not None else None
-        label = " > ".join(p for p in (document.label, section.label if section else "") if p)
-        passage = refs.add(RefKind.PASSAGE, document.document_id, label, (item.block.id,), None, pages, section_id)
+        passage = refs.add(RefKind.PASSAGE, Entity.BLOCK, item.block.id)
         part = ""
         if not item.complete:
             end = item.offset + len(item.data or "")
@@ -1300,9 +1290,7 @@ class CollectionToolbox:
                 "in search results or previews)"
             ]
             for document_id in self._collections.document_ids(self._collection_id):
-                document = refs.add(
-                    RefKind.DOCUMENT, document_id, Path(self._navigation.document(document_id).location).name
-                )
+                document = self._document_ref(self._navigation.document(document_id), refs)
                 tally = self._coverage.tally(document_id, notes.examined(document_id))
                 lines.append(f"[{document.key}] {document.label}: {_tally(tally)}")
             lines.append(f'(for one document, section by section: {COVERAGE} document "D#")')
@@ -1391,7 +1379,7 @@ class CollectionToolbox:
         for source in note.sources:
             key = refs.key_of(RefKind.PASSAGE, _identity(source))
             ref = refs.get(key) if key is not None else None
-            label = f"[{ref.key}] {ref.label}" if ref is not None else "(a passage)"
+            label = f"[{ref.key}] {self.describe(ref).label}" if ref is not None else "(a passage)"
             lines.append(f"{label}{_pages(source.pages)} ({self._exposure(source, notes)})")
         return lines
 
@@ -1432,35 +1420,38 @@ class CollectionToolbox:
 
     def _heading(self, section: Block) -> str:
         found = next((e for e in self._entries(section.document_id) if e.section.block.id == section.id), None)
-        return found.section.heading if found is not None else ""
+        text = " ".join((found.section.heading if found is not None else "").split()) or "(untitled)"
+        return text if len(text) <= HEADING_CHARS else text[: HEADING_CHARS - 1] + "…"
 
-    def _section_ref(self, section: Block, refs: References, heading: str | None = None) -> Ref:
-        key = refs.key_of(RefKind.SECTION, section.id)
-        if key is not None:
-            existing = refs.get(key)
-            assert existing is not None
-            return existing
-        text = " ".join((heading if heading is not None else self._heading(section)).split()) or "(untitled)"
-        if len(text) > HEADING_CHARS:
-            text = text[: HEADING_CHARS - 1] + "…"
-        return refs.add(RefKind.SECTION, section.document_id, text, (section.id,), pages=_block_pages(section))
+    def describe(self, ref: Ref) -> Described:
+        if ref.entity is Entity.DOCUMENT:
+            return self._describe_document(ref.key, self._navigation.document(DocumentId(ref.id)))
+        if ref.entity is Entity.UNIT:
+            unit = self._units.get_many([UnitId(ref.id)]).get(UnitId(ref.id))
+            if unit is None:
+                raise ToolError(f"{ref.key} names a passage that is no longer stored")
+            return self._describe_unit(ref.key, unit)
+        block = self._navigation.get_block(BlockId(ref.id))
+        if ref.kind is RefKind.SECTION:
+            return self._describe_section(ref.key, block)
+        return self._describe_block(ref.key, block)
 
-    def _block_ref(self, block: Block, refs: References) -> Ref:
-        """The passage key of a single (non-section) block, labelled with its document and enclosing section."""
-        key = refs.key_of(RefKind.PASSAGE, block.id)
-        if key is not None:
-            existing = refs.get(key)
-            assert existing is not None
-            return existing
-        document = refs.add(
-            RefKind.DOCUMENT, block.document_id, Path(self._navigation.document(block.document_id).location).name
-        )
+    def _describe_document(self, key: str, document: Document) -> Described:
+        return Described(key, RefKind.DOCUMENT, document.id, Path(document.location).name)
+
+    def _describe_section(self, key: str, section: Block) -> Described:
+        label = self._heading(section)
+        return Described(key, RefKind.SECTION, section.document_id, label, (section.id,), pages=_block_pages(section))
+
+    def _describe_block(self, key: str, block: Block) -> Described:
+        """A block as a passage, labelled with its document and enclosing section."""
         enclosing = next(
             (a for a in reversed(self._navigation.ancestors(block.id)) if a.type is BlockType.SECTION), None
         )
-        section = self._section_ref(enclosing, refs) if enclosing is not None else None
-        label = " > ".join(p for p in (document.label, section.label if section else "") if p)
-        return refs.add(
+        document = Path(self._navigation.document(block.document_id).location).name
+        label = " > ".join(p for p in (document, self._heading(enclosing) if enclosing else "") if p)
+        return Described(
+            key,
             RefKind.PASSAGE,
             block.document_id,
             label,
@@ -1469,12 +1460,44 @@ class CollectionToolbox:
             section_id=enclosing.id if enclosing is not None else None,
         )
 
-    def _ref(self, key: str, refs: References, kinds: tuple[RefKind, ...]) -> Ref:
+    def _describe_unit(self, key: str, unit: EmbeddingUnit) -> Described:
+        """An FEU as a passage, labelled with its document and section path."""
+        location = self._navigation.locate_unit(unit)
+        document = Path(self._navigation.document(unit.document_id).location).name
+        label = " > ".join([document, *(self._heading(section) for section in location.sections)])
+        return Described(
+            key,
+            RefKind.PASSAGE,
+            unit.document_id,
+            label,
+            unit.block_ids,
+            unit.id,
+            unit.pages,
+            location.scope.id if location.scope is not None else None,
+        )
+
+    def _document_ref(self, document: Document, refs: References) -> Described:
+        return self._describe_document(refs.add(RefKind.DOCUMENT, Entity.DOCUMENT, document.id).key, document)
+
+    def _section_ref(self, section: Block, refs: References) -> Described:
+        return self._describe_section(refs.add(RefKind.SECTION, Entity.BLOCK, section.id).key, section)
+
+    def _block_ref(self, block: Block, refs: References) -> Described:
+        """The passage key of a single (non-section) block (its document and enclosing section keyed first)."""
+        self._document_ref(self._navigation.document(block.document_id), refs)
+        enclosing = next(
+            (a for a in reversed(self._navigation.ancestors(block.id)) if a.type is BlockType.SECTION), None
+        )
+        if enclosing is not None:
+            self._section_ref(enclosing, refs)
+        return self._describe_block(refs.add(RefKind.PASSAGE, Entity.BLOCK, block.id).key, block)
+
+    def _ref(self, key: str, refs: References, kinds: tuple[RefKind, ...]) -> Described:
         ref = refs.get(key.strip().strip("[]"))
         wanted = " or ".join(f"{kind.value}#" for kind in kinds)
         if ref is None or ref.kind not in kinds:
             raise ToolError(f"{key!r} is not a {wanted} key shown in this session")
-        return ref
+        return self.describe(ref)
 
     def _check_member(self, document_id: DocumentId) -> None:
         if document_id not in self._collections.document_ids(self._collection_id):

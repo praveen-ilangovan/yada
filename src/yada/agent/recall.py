@@ -4,7 +4,7 @@ The session's event log is the record of everything its turns did. This tool sho
 
 - without a turn: every turn of the session (the current one included), each with its question, how it ended
   (or that it is in progress), how many model and tool calls it made, and its answer and findings;
-- with a turn: everything that turn did, in order: each tool call with its result's key ``R#``, its arguments and
+- with a turn: everything that turn did, in order: each tool call with its result's key ``E#``, its arguments and
   its whole result (refused submissions included; history listings are not repeated, and a ``read_result`` call
   shows only which result and characters it read), what the harness told the model, how many passages (FEUs) its
   searches returned per document, and its answer.
@@ -22,7 +22,8 @@ from typing import Any
 from yada.agent.events import Corrected, Finalising, FinalRequested, ToolFinished, ToolStarted
 from yada.agent.history import Turn, TurnState
 from yada.agent.refs import References, RefKind
-from yada.agent.results import READ_RESULT, count
+from yada.agent.results import READ_RESULT
+from yada.agent.results import key as result_key
 from yada.llm import ToolCall, ToolSpec
 
 HISTORY = "investigation_history"
@@ -42,7 +43,7 @@ def spec(limits: HistoryLimits) -> ToolSpec:
         HISTORY,
         "Look back over this session's investigation. Without a turn: every question asked so far (this one "
         "included), how each ended, its answer and findings. With a turn number: everything that turn did, in "
-        "order: each tool call with its result's key [R#], its arguments and whole result, and its answer. "
+        "order: each tool call with its result's key [E#], its arguments and whole result, and its answer. "
         "Results left out of the conversation to save space are all here; their keys [D#] [H#] [S#] are still "
         "valid. To read one result, use read_result.",
         {
@@ -86,7 +87,7 @@ def recall(arguments: dict[str, Any], turns: Sequence[Turn], refs: References, l
         if turn is None:
             raise HistoryError(f"there is no turn {number}: the turns are 1 to {current}")
         header = f'{HISTORY} turn {number}: "{turn.question}" ({_state(turn, number == current)})'
-        first = 1 + sum(count(t.events) for t in turns if t.number < number)
+        first = 1 + sum(len(t.events) for t in turns if t.number < number)
         body = _details(turn, refs, number == current, first)
         call = f"{HISTORY} turn {number}"
     parts = _parts(body, size)
@@ -117,16 +118,16 @@ def _summary(turn: Turn, current: bool) -> str:
     finished = turn.finished
     if finished is not None:
         lines.append(f"  Answer: {finished.answer}")
-        lines += [f"  - {f.statement} [{', '.join(f.citations)}]" for f in finished.findings]
+        lines += [f"  - {f.text}" + (f" [{', '.join(f.citations)}]" if f.citations else "") for f in finished.findings]
     return "\n".join(lines)
 
 
-def _details(turn: Turn, refs: References, current: bool, first_result: int = 1) -> str:
+def _details(turn: Turn, refs: References, current: bool, first_event: int = 1) -> str:
+    """Everything ``turn`` did; ``first_event`` is the session number (``E#``) of its first event."""
     calls: dict[str, ToolCall] = {}
     lines: list[str] = []
     returned: dict[str, int] = {}
-    step = first_result - 1
-    for event in turn.events:
+    for number, event in enumerate(turn.events, start=first_event):
         if isinstance(event, ToolStarted):
             calls[event.call.id] = event.call
         elif isinstance(event, ToolFinished):
@@ -141,9 +142,8 @@ def _details(turn: Turn, refs: References, current: bool, first_result: int = 1)
                 )
                 lines.append(f"{name} {arguments}{failed}\n{content}")
                 continue
-            step += 1
             content = "(a history listing, not repeated)" if name == HISTORY else event.content
-            lines.append(f"[R{step}] {name} {arguments}{failed}\n{content}")
+            lines.append(f"[{result_key(number)}] {name} {arguments}{failed}\n{content}")
             for change in event.retrieved:
                 key = refs.key_of(RefKind.DOCUMENT, change.document_id)
                 label = f"[{key}]" if key is not None else change.document_id
@@ -159,7 +159,7 @@ def _details(turn: Turn, refs: References, current: bool, first_result: int = 1)
     finished = turn.finished
     if finished is not None:
         answer = [f"Answer ({finished.outcome.value.replace('_', ' ')}): {finished.answer}"]
-        answer += [f"- {f.statement} [{', '.join(f.citations)}]" for f in finished.findings]
+        answer += [f"- {f.text}" + (f" [{', '.join(f.citations)}]" if f.citations else "") for f in finished.findings]
         if finished.problems:
             answer.append("Citation problems: " + "; ".join(finished.problems))
         lines.append("\n".join(answer))

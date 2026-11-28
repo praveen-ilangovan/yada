@@ -38,9 +38,9 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import Any, Protocol
 
-from yada.agent.refs import Cursor, Ref, RefChanges, RefKind
+from yada.agent.refs import Cursor, Entity, Ref, RefChanges, RefKind
 from yada.agent.retrieved import Retrieved
-from yada.ids import BlockId, DocumentId, UnitId
+from yada.ids import DocumentId, UnitId
 from yada.investigation import MemoryEntry, entry_from_json, entry_to_json
 from yada.llm import LlmModel, Message, Role, StopReason, ToolCall, Usage
 
@@ -198,9 +198,9 @@ class TurnPaused:
 
 @dataclass(frozen=True, slots=True)
 class Finding:
-    """Something the turn established, as the model stated it, with the passages it says support it."""
+    """Something the turn established, as the model stated it, with the passages it says support it (if any)."""
 
-    statement: str
+    text: str
     citations: tuple[str, ...]
 
 
@@ -211,8 +211,7 @@ class TurnFinished:
     outcome: Outcome
     answer: str
     findings: tuple[Finding, ...]
-    citations: tuple[str, ...]
-    """The passage keys the answer relies on, as the model listed them."""
+    """What the turn established, each with its evidence: the answer's citations are its findings'."""
     problems: tuple[str, ...] = ()
     """What did not validate (e.g. a key never shown); none when the citations check out."""
 
@@ -341,13 +340,12 @@ def to_json(event: TurnEvent) -> dict[str, Any]:
             }
         case TurnPaused(outcome):
             return {"type": "turn_paused", "outcome": outcome.value}
-        case TurnFinished(outcome, answer, findings, citations, problems):
+        case TurnFinished(outcome, answer, findings, problems):
             return {
                 "type": "turn_finished",
                 "outcome": outcome.value,
                 "answer": answer,
-                "findings": [{"statement": f.statement, "citations": list(f.citations)} for f in findings],
-                "citations": list(citations),
+                "findings": [{"text": f.text, "citations": list(f.citations)} for f in findings],
                 "problems": list(problems),
             }
 
@@ -432,8 +430,7 @@ def from_json(data: dict[str, Any]) -> TurnEvent:
             return TurnFinished(
                 Outcome(data["outcome"]),
                 data["answer"],
-                tuple(Finding(f["statement"], tuple(f["citations"])) for f in data["findings"]),
-                tuple(data["citations"]),
+                tuple(Finding(f["text"], tuple(f["citations"])) for f in data["findings"]),
                 tuple(data["problems"]),
             )
     except (KeyError, TypeError, ValueError) as error:
@@ -475,12 +472,8 @@ def _changes(changes: RefChanges) -> dict[str, Any]:
             {
                 "key": ref.key,
                 "kind": ref.kind.value,
-                "document_id": ref.document_id,
-                "label": ref.label,
-                "block_ids": list(ref.block_ids),
-                "unit_id": ref.unit_id,
-                "pages": list(ref.pages),
-                "section_id": ref.section_id,
+                "entity": ref.entity.value,
+                "id": ref.id,
             }
             for ref in changes.refs
         ],
@@ -489,18 +482,6 @@ def _changes(changes: RefChanges) -> dict[str, Any]:
 
 
 def _read_changes(data: dict[str, Any]) -> RefChanges:
-    refs = tuple(
-        Ref(
-            r["key"],
-            RefKind(r["kind"]),
-            DocumentId(r["document_id"]),
-            r["label"],
-            tuple(BlockId(b) for b in r["block_ids"]),
-            UnitId(r["unit_id"]) if r["unit_id"] is not None else None,
-            tuple(r["pages"]),
-            BlockId(r["section_id"]) if r["section_id"] is not None else None,
-        )
-        for r in data["refs"]
-    )
+    refs = tuple(Ref(r["key"], RefKind(r["kind"]), Entity(r["entity"]), r["id"]) for r in data["refs"])
     cursors = tuple(Cursor(c["key"], c["page"], c["cursor"]) for c in data["cursors"])
     return RefChanges(refs, cursors)

@@ -48,10 +48,10 @@ from yada.agent.events import (
 )
 from yada.agent.harness import Agent, AgentLimits, ModelCalling
 from yada.agent.history import Turn
-from yada.agent.refs import Cursor, RefChanges, References, RefKind
+from yada.agent.refs import Cursor, Entity, Ref, RefChanges, References, RefKind
 from yada.agent.results import READ_RESULT, stub
 from yada.agent.retrieved import Retrieved, TurnRetrieval
-from yada.agent.toolbox import ToolResult
+from yada.agent.toolbox import Described, ToolResult
 from yada.ids import BlockId, DocumentId, UnitId
 from yada.investigation import InvestigationMemory, Note, NoteCreated, Source
 from yada.llm import ChatResponse, LlmError, LlmModel, Message, Role, StopReason, ToolCall, ToolSpec, Usage
@@ -71,15 +71,13 @@ def says(
 def answers(
     answer: str = "The paper finds X.",
     findings: Sequence[tuple[str, Sequence[str]]] = (("X holds.", ("S1",)),),
-    citations: Sequence[str] = ("S1",),
     status: str = "answered",
 ) -> ChatResponse:
     """The model submits its final answer (with the ``submit_answer`` tool)."""
     data = {
         "status": status,
         "answer": answer,
-        "findings": [{"statement": s, "citations": list(c)} for s, c in findings],
-        "citations": list(citations),
+        "findings": [{"text": s, "citations": list(c)} for s, c in findings],
     }
     return says("", ToolCall(f"submit-{next(_SUBMISSIONS)}", final.SUBMIT, data))
 
@@ -153,14 +151,23 @@ class FakeToolbox:
         return f"[coverage: {len(retrieved.returned(DOC))} returned]" if self.coverage else ""
 
     def documents(self, refs: References) -> str:
-        document = refs.add(RefKind.DOCUMENT, DOC, "paper.pdf")
-        refs.add(RefKind.SECTION, DOC, "Results", (BlockId("section-1"),))
+        document = refs.add(RefKind.DOCUMENT, Entity.DOCUMENT, DOC)
+        refs.add(RefKind.SECTION, Entity.BLOCK, "section-1")
         return f"[{document.key}] paper.pdf (pdf)"
+
+    def describe(self, ref: Ref) -> Described:
+        """A document ``paper.pdf``, section ``Results``, and passages (blocks) on page 3."""
+        if ref.kind is RefKind.DOCUMENT:
+            return Described(ref.key, ref.kind, DOC, "paper.pdf")
+        if ref.kind is RefKind.SECTION:
+            return Described(ref.key, ref.kind, DOC, "Results", (BlockId(ref.id),))
+        return Described(ref.key, ref.kind, DOC, "paper.pdf > Results", (BlockId(ref.id),), pages=(3,))
 
     def run(self, call: ToolCall, refs: References, notes: InvestigationMemory, retrieved: TurnRetrieval) -> ToolResult:
         if call.name == "note":
-            source = refs.get(str(call.arguments["passage"]))
-            assert source is not None
+            ref = refs.get(str(call.arguments["passage"]))
+            assert ref is not None
+            source = self.describe(ref)
             created = notes.create_note(
                 str(call.arguments["text"]), sources=[Source(source.document_id, source.block_ids)]
             )
@@ -172,7 +179,7 @@ class FakeToolbox:
         if call.name != "lookup":
             return ToolResult(f"error: there is no tool {call.name!r}", failed=True)
         name = str(call.arguments["passage"])
-        ref = refs.add(RefKind.PASSAGE, DOC, name, (BlockId(f"block-{name}"),), pages=(3,))
+        ref = refs.add(RefKind.PASSAGE, Entity.BLOCK, f"block-{name}")
         retrieved.record(DOC, [UnitId(f"unit-{name}")])
         if self.fail_on == name:
             self.fail_on = None
@@ -202,7 +209,7 @@ def kinds(log: MemoryTurnLog) -> list[str]:
 def test_a_turn_investigates_with_tools_then_submits_its_answer_keeping_its_tools_throughout() -> None:
     llm = ScriptedLlm(
         says("", call("c1", "a"), call("c2", "b"), reasoning="Look both up."),
-        answers("The paper finds X and Y.", [("X holds.", ["S1"]), ("Y holds.", ["[S1]", "【S2】"])], ["S1", "S2"]),
+        answers("The paper finds X and Y.", [("X holds.", ["S1"]), ("Y holds.", ["[S1]", "【S2】"])]),
     )
     toolbox = FakeToolbox()
     log = MemoryTurnLog()
@@ -244,7 +251,8 @@ def test_a_turn_investigates_with_tools_then_submits_its_answer_keeping_its_tool
     assert [m.role for m in investigating] == [Role.SYSTEM, Role.USER, Role.ASSISTANT, Role.TOOL, Role.TOOL]
     assert investigating[2].reasoning == "Look both up."  # the model's reasoning goes back while it calls tools
     finished = log.events()[-1]
-    assert isinstance(finished, TurnFinished) and finished.citations == ("S1", "S2")
+    assert isinstance(finished, TurnFinished)
+    assert set(to_json(finished)) == {"type", "outcome", "answer", "findings", "problems"}  # no list of citations
     assert [type(n).__name__ for n in notices].count("ModelCalling") == 2
 
 
@@ -253,7 +261,7 @@ def test_tool_mistakes_are_reported_to_the_model_and_not_found_answers_may_cite_
         says("", ToolCall("c1", "delete", {})),
         says("", call("c2", "a")),
         says("Not in the documents."),
-        answers("The documents do not say.", [("Only X is discussed.", ["S1"])], ["S1"], "not_found"),
+        answers("The documents do not say.", [("Only X is discussed.", ["S1"])], "not_found"),
     )
     log = MemoryTurnLog()
 
@@ -269,7 +277,7 @@ def test_tool_mistakes_are_reported_to_the_model_and_not_found_answers_may_cite_
 
 
 def test_a_not_found_answer_needs_no_findings() -> None:
-    llm = ScriptedLlm(says("Nothing relevant."), answers("Nothing on this.", [], [], "not_found"))
+    llm = ScriptedLlm(says("Nothing relevant."), answers("Nothing on this.", [], "not_found"))
 
     result = run(Agent(llm, FakeToolbox()), MemoryTurnLog())
 
@@ -287,7 +295,7 @@ def test_a_not_found_answer_needs_no_findings() -> None:
 def test_a_submission_that_does_not_validate_is_refused_once_and_the_model_goes_on_with_its_tools() -> None:
     llm = ScriptedLlm(
         says("", call("c1", "a")),
-        answers(findings=[("X holds.", ["S1", "S9"])], citations=["S1"]),
+        answers(findings=[("X holds.", ["S1", "S9"])]),
         says("", call("c2", "b")),  # it can still investigate
         answers(),
     )
@@ -298,14 +306,14 @@ def test_a_submission_that_does_not_validate_is_refused_once_and_the_model_goes_
     refused = next(e for e in log.events() if isinstance(e, ToolFinished) and e.failed)
     assert refused.content.startswith("submit_answer: not accepted, it did not check out:")
     assert "S9 was never shown" in refused.content
-    assert 'finding 1 cites S9, which "citations" does not list' in refused.content
-    assert (llm.sent[2][-1].role, llm.sent[2][-1].content) == (Role.TOOL, "[R2] " + refused.content)  # the result
+    number = log.events().index(refused) + 1  # its key: its event's reference
+    assert (llm.sent[2][-1].role, llm.sent[2][-1].content) == (Role.TOOL, f"[E{number}] " + refused.content)
     assert len(llm.tools[2]) == 7  # its tools, still
     assert result.outcome is Outcome.ANSWERED and result.citations_valid
 
 
 def test_a_final_answer_still_invalid_after_correction_is_kept_with_its_problems_not_repaired() -> None:
-    bad = answers("X [S7].", findings=[("X holds.", ["H1"])], citations=[])
+    bad = answers("X [S7].", findings=[("X holds.", ["H1"])])  # keys written in the prose are not read
     llm = ScriptedLlm(says("", call("c1", "a")), bad, bad)
     log = MemoryTurnLog()
 
@@ -313,12 +321,8 @@ def test_a_final_answer_still_invalid_after_correction_is_kept_with_its_problems
 
     finished = log.events()[-1]
     assert isinstance(finished, TurnFinished)
-    assert finished.findings == (Finding("X holds.", ("H1",)),) and finished.citations == ()  # as given
-    assert finished.problems == (
-        "H1 is a section key, not a passage",
-        'finding 1 cites H1, which "citations" does not list',
-        "the answer's text cites S7, never shown in this conversation",
-    )
+    assert (finished.answer, finished.findings) == ("X [S7].", (Finding("X holds.", ("H1",)),))  # as given
+    assert finished.problems == ("H1 is a section key, not a passage",)
     assert result.outcome is Outcome.ANSWERED and not result.citations_valid and result.citations == ()
 
 
@@ -332,43 +336,51 @@ def test_a_final_answer_still_invalid_after_correction_is_kept_with_its_problems
             ("the response was cut off at the output limit", "the response is not a JSON object"),
         ),
         (
-            '{"status": "maybe", "answer": "", "findings": {}, "citations": "S1"}',
+            '{"status": "maybe", "answer": "", "findings": {}}',
             False,
             (
                 '"status" must be "answered" or "not_found"',
                 '"answer" must be non-empty text',
-                '"citations" must be a list of passage keys',
                 '"findings" must be a list',
             ),
         ),
+        ('{"status": "answered", "answer": "X", "findings": []}', False, ()),
+        ('{"status": "answered", "answer": "X"}', False, ()),
+        ('{"status": "answered", "answer": "X", "findings": [{"text": "Y", "citations": []}]}', False, ()),
         (
-            '{"status": "answered", "answer": "X", "findings": [], "citations": []}',
+            '{"status": "answered", "answer": "X", "findings": [{"text": " ", "citations": []}]}',
             False,
-            ("an answered question needs at least one finding",),
+            ("finding 1 has no text",),
         ),
         (
-            '{"status": "answered", "answer": "X", "findings": [{"statement": " ", "citations": []}], "citations": []}',
-            False,
-            (
-                "finding 1 has no statement",
-                "finding 1 cites no passage",
-            ),
-        ),
-        (
-            '{"status": "answered", "answer": "X", "findings": [{"statement": "Y", "citations": ["D1"]}], '
-            '"citations": ["D1"]}',
+            '{"status": "answered", "answer": "X", "findings": [{"text": "Y", "citations": ["D1"]}]}',
             False,
             ("D1 is a document key, not a passage",),
         ),
+        (
+            '{"status": "answered", "answer": "X [S9]", "findings": [{"text": "Y", "citations": ["S9"]}]}',
+            False,
+            ("S9 was never shown in this conversation",),
+        ),
     ],
-    ids=["not-json", "cut-off", "shapes", "no-findings", "empty-finding", "document-key"],
+    ids=[
+        "not-json",
+        "cut-off",
+        "shapes",
+        "no-findings-needed",
+        "findings-left-out",
+        "uncited-finding",
+        "empty-finding",
+        "document-key",
+        "unknown-key",
+    ],
 )
 def test_final_answers_are_validated_against_the_sessions_keys(
     content: str, cut_off: bool, problems: tuple[str, ...]
 ) -> None:
     refs = References()
-    refs.add(RefKind.DOCUMENT, DOC, "paper.pdf")
-    refs.add(RefKind.PASSAGE, DOC, "a", (BlockId("b1"),))
+    refs.add(RefKind.DOCUMENT, Entity.DOCUMENT, DOC)
+    refs.add(RefKind.PASSAGE, Entity.BLOCK, "b1")
 
     assert final.validate(content, cut_off, refs).problems == problems
 
@@ -377,7 +389,7 @@ def test_final_answers_are_validated_against_the_sessions_keys(
 
 
 def test_an_interruption_partway_through_a_responses_tool_calls_resumes_at_the_unfinished_call() -> None:
-    finish = (answers("X, Y, Z.", [("X, Y and Z hold.", ["S1", "S2", "S3"])], ["S1", "S2", "S3"]),)
+    finish = (answers("X, Y, Z.", [("X, Y and Z hold.", ["S1", "S2", "S3"])]),)
     log = MemoryTurnLog()
     with pytest.raises(KeyboardInterrupt):
         run(
@@ -420,7 +432,7 @@ def test_a_turn_paused_by_an_earlier_version_while_finalising_goes_on_with_its_t
         ]
     )
 
-    llm = ScriptedLlm(answers(findings=[], citations=[], status="not_found"))
+    llm = ScriptedLlm(answers(findings=[], status="not_found"))
     result = run(Agent(llm, FakeToolbox()), restarted(log), question=None)
 
     assert result.outcome is Outcome.NOT_FOUND and len(llm.tools[0]) == 7
@@ -438,7 +450,7 @@ def test_a_final_answer_recorded_but_not_yet_validated_is_finished_without_askin
 
 
 def test_a_reply_without_a_tool_call_finalises_offering_only_submit_answer() -> None:
-    llm = ScriptedLlm(says("Draft: nothing here."), answers(findings=[], citations=[], status="not_found"))
+    llm = ScriptedLlm(says("Draft: nothing here."), answers(findings=[], status="not_found"))
     log = MemoryTurnLog()
 
     result = run(Agent(llm, FakeToolbox()), log)
@@ -464,9 +476,9 @@ def test_a_submission_refused_while_finalising_returns_to_investigating_with_eve
     llm = ScriptedLlm(
         says("", call("c1", "a")),
         says("A holds, I think."),
-        answers("A holds.", [("A holds.", ["S9"])], ["S9"]),  # finalising: refused, S9 was never shown
+        answers("A holds.", [("A holds.", ["S9"])]),  # finalising: refused, S9 was never shown
         says("", call("c2", "b")),  # investigating again
-        answers("A holds.", [("A holds.", ["S1"])], ["S1"]),
+        answers("A holds.", [("A holds.", ["S1"])]),
     )
     log = MemoryTurnLog()
 
@@ -486,7 +498,7 @@ def test_finalisation_is_bounded_then_pauses_and_a_resumed_run_finalises_afresh(
     assert result.outcome is Outcome.UNSUBMITTED and not result.finished
     assert [len(tools) for tools in llm.tools] == [7, 1, 1]  # two finalisation calls, no more
     assert kinds(log)[-2:] == ["Finalising", "TurnPaused"]
-    resumed = ScriptedLlm(answers(findings=[], citations=[], status="not_found"))
+    resumed = ScriptedLlm(answers(findings=[], status="not_found"))
     assert run(Agent(resumed, FakeToolbox()), restarted(log), None).outcome is Outcome.NOT_FOUND
     assert [len(tools) for tools in resumed.tools] == [1]  # still finalising, with its own attempts
 
@@ -502,7 +514,7 @@ def test_the_investigation_state_follows_the_finalisation_instruction() -> None:
 
 def test_other_tools_called_while_finalising_are_not_run() -> None:
     toolbox = FakeToolbox()
-    llm = ScriptedLlm(says("Done."), says("", call("c1", "a")), answers(findings=[], citations=[], status="not_found"))
+    llm = ScriptedLlm(says("Done."), says("", call("c1", "a")), answers(findings=[], status="not_found"))
     log = MemoryTurnLog()
 
     result = run(Agent(llm, toolbox), log)
@@ -515,7 +527,7 @@ def test_other_tools_called_while_finalising_are_not_run() -> None:
 
 def test_a_finished_turn_is_not_run_again() -> None:
     log = MemoryTurnLog()
-    run(Agent(ScriptedLlm(answers(findings=[], citations=[], status="not_found")), FakeToolbox()), log)
+    run(Agent(ScriptedLlm(answers(findings=[], status="not_found")), FakeToolbox()), log)
 
     result = run(Agent(ScriptedLlm(), FakeToolbox()), log, question=None)
 
@@ -548,7 +560,7 @@ def test_the_step_limit_pauses_the_turn_and_a_new_run_continues_it() -> None:
 
 
 def test_finalising_has_its_own_budget_so_using_the_last_investigation_step_still_lets_it_submit() -> None:
-    llm = ScriptedLlm(says("Draft."), answers(findings=[], citations=[], status="not_found"))
+    llm = ScriptedLlm(says("Draft."), answers(findings=[], status="not_found"))
 
     result = run(Agent(llm, FakeToolbox(), AgentLimits(max_steps=1)), MemoryTurnLog())
 
@@ -561,13 +573,13 @@ def test_a_refused_submission_returns_to_investigating_with_the_steps_the_run_ha
     llm = ScriptedLlm(
         says("", call("c1", "a")),
         says("A holds."),
-        answers("A holds.", [("A holds.", ["S9"])], ["S9"]),  # finalising (not an investigation step): refused
+        answers("A holds.", [("A holds.", ["S9"])]),  # finalising (not an investigation step): refused
     )
 
     result = run(Agent(llm, FakeToolbox(), AgentLimits(max_steps=2)), log)
 
     assert result.outcome is Outcome.STEP_LIMIT and kinds(log)[-1] == "TurnPaused"  # its 2 steps were used
-    resumed = ScriptedLlm(says("", call("c2", "b")), answers("A holds.", [("A holds.", ["S1"])], ["S1"]))
+    resumed = ScriptedLlm(says("", call("c2", "b")), answers("A holds.", [("A holds.", ["S1"])]))
     assert run(Agent(resumed, FakeToolbox(), AgentLimits(max_steps=2)), restarted(log), None).finished
     assert [len(tools) for tools in resumed.tools] == [7, 7]  # investigating again, with a fresh allowance
 
@@ -577,7 +589,7 @@ def test_a_response_cut_off_at_the_output_limit_pauses_and_is_asked_again_on_res
     result = run(Agent(ScriptedLlm(says("The paper fi", stop=StopReason.LENGTH)), FakeToolbox()), log)
     assert result.outcome is Outcome.TRUNCATED and log.events()[-1] == TurnPaused(Outcome.TRUNCATED)
 
-    llm = ScriptedLlm(answers(findings=[], citations=[], status="not_found"))
+    llm = ScriptedLlm(answers(findings=[], status="not_found"))
     resumed = run(Agent(llm, FakeToolbox()), restarted(log), None)
 
     assert resumed.outcome is Outcome.NOT_FOUND
@@ -603,7 +615,7 @@ def test_a_round_with_no_room_left_is_given_none_and_the_turn_pauses() -> None:
 def prompt_tokens() -> int:
     """The estimated size of a turn's first call (system message, question and tools), as the harness builds it."""
     notices: list[Any] = []
-    probe = ScriptedLlm(answers(findings=[], citations=[], status="not_found"))
+    probe = ScriptedLlm(answers(findings=[], status="not_found"))
     Agent(probe, FakeToolbox(), observer=notices.append).run(MemoryTurnLog(), References(), "Q?")
     return next(n for n in notices if isinstance(n, ModelCalling)).context_tokens
 
@@ -627,7 +639,7 @@ def test_the_final_call_is_built_within_the_context_budget() -> None:
     final_call = [n for n in notices if isinstance(n, ModelCalling)][-1]
     assert result.outcome is Outcome.ANSWERED
     assert final_call.elided >= 1 and final_call.context_tokens <= context - reserve  # earlier results left out
-    assert llm.sent[-1][3].content.startswith("[R1 left out: lookup a: [S1] word")
+    assert llm.sent[-1][3].content.startswith("[E6 left out: lookup a: [S1] word")  # E6: the event of its result
 
 
 class RecordingBudget:
@@ -672,8 +684,8 @@ def test_a_calls_prompt_budget_is_enforced_by_compaction_and_pausing() -> None:
 
 
 def test_by_default_a_calls_output_limit_is_the_models_own_bound() -> None:
-    stated = ScriptedLlm(answers(findings=[], citations=[], status="not_found"), max_output_tokens=16_384)
-    unstated = ScriptedLlm(answers(findings=[], citations=[], status="not_found"))
+    stated = ScriptedLlm(answers(findings=[], status="not_found"), max_output_tokens=16_384)
+    unstated = ScriptedLlm(answers(findings=[], status="not_found"))
 
     run(Agent(stated, FakeToolbox()), MemoryTurnLog())
     run(Agent(unstated, FakeToolbox()), MemoryTurnLog())
@@ -704,18 +716,19 @@ def test_the_context_compacts_older_tool_results_first_then_earlier_turns_never_
 
     assert (roomy.elided, roomy.left_out) == (0, 0) and roomy.messages[-1].role is Role.TOOL  # no note: nothing out
     tools = [m for m in tight.messages if m.role is Role.TOOL]
-    assert tools[0].content == stub(1, big) and tools[0].content.startswith("[R1 left out: read [H2] Results: [S4]")
-    assert tools[-1].content.startswith("[R3] latest [S9]")  # the model responds to it next: never left out
+    # each result is keyed by its event (E1 the first of ``events``: a step is its message, call and result)
+    assert tools[0].content == stub(3, big) and tools[0].content.startswith("[E3 left out: read [H2] Results: [S4]")
+    assert tools[-1].content.startswith("[E9] latest [S9]")  # the model responds to it next: never left out
     assert tight.elided == 2 and tight.tokens <= 1000
     reasoning = [m.reasoning for m in tight.messages if m.role is Role.ASSISTANT and m.tool_calls]
     assert reasoning == [None, None, "step 2"]  # only the last model message keeps its reasoning
     assert tight.messages[-1] == Message.state(
         "Tool results left out to save context are kept whole. investigation_history lists every step and result "
-        "of this question; read_result reads any result by its key [R#]."
+        "of this question; read_result reads any result by its key [E#]."
     )  # what was left out can be found and read again
     status = build_context("system", prior, "Q?", events, [], budget=1000, status="[coverage]")
     assert status.messages[-1].role is Role.STATE and status.messages[-1].content.startswith("[coverage]\n\nTool")
-    assert status.messages[-2].content.startswith("[R3] latest [S9]")  # the latest result, as it is
+    assert status.messages[-2].content.startswith("[E9] latest [S9]")  # the latest result, as it is
     assert sum("[coverage]" in m.content for m in status.messages) == 1
 
 
@@ -727,9 +740,9 @@ def test_at_most_a_bounded_number_of_stubs_is_kept_the_earliest_steps_left_out_b
     calls = [c.id for m in context.messages if m.role is Role.ASSISTANT for c in m.tool_calls]
     tools = [m.content for m in context.messages if m.role is Role.TOOL]
     assert calls == ["c3", "c4", "c5"] and context.steps_left_out == 3  # each step whole: its message, its result
-    assert tools[0].startswith("[R4 left out: result 3 [S3] word") and tools[0].endswith("…]")
-    assert tools[1].startswith("[R5 left out: ") and tools[2].startswith("[R6] result 5 [S5]")
-    assert "earliest steps of this question are left out of the conversation, with their results (R1-R3)" in (
+    assert tools[0].startswith("[E12 left out: result 3 [S3] word") and tools[0].endswith("…]")
+    assert tools[1].startswith("[E15 left out: ") and tools[2].startswith("[E18] result 5 [S5]")
+    assert "earliest steps of this question are left out of the conversation, with their results (E3-E9)" in (
         context.messages[-1].content
     )
     assert context.elided == 5 and context.tokens <= 900
@@ -764,47 +777,38 @@ def test_the_summary_of_earlier_turns_follows_the_system_message_and_is_never_le
 # --- reference keys -----------------------------------------------------------------------
 
 
-def test_a_key_always_names_the_same_thing_and_replays_exactly() -> None:
+def test_a_key_always_names_the_same_entity_holds_only_its_id_and_replays_exactly() -> None:
     refs = References()
-    first = refs.add(RefKind.PASSAGE, DOC, "a", (BlockId("b1"),), UnitId("u1"))
-    again = refs.add(RefKind.PASSAGE, DOC, "a, shown again", (BlockId("b1"),), UnitId("u1"))
-    section = refs.add(RefKind.SECTION, DOC, "Results", (BlockId("s1"),))
+    first = refs.add(RefKind.PASSAGE, Entity.UNIT, "u1")
+    again = refs.add(RefKind.PASSAGE, Entity.UNIT, "u1")  # the same FEU, by whichever tool: the same key
+    block = refs.add(RefKind.PASSAGE, Entity.BLOCK, "b1")  # a block (its content may overlap the FEU's): its own key
+    section = refs.add(RefKind.SECTION, Entity.BLOCK, "s1")
     refs.set_cursor(section.key, 2, "cursor-2")
     changes = refs.take_changes()
 
     replayed = References()
     replayed.apply(changes)
 
-    assert (first.key, again, section.key) == ("S1", first, "H1")
+    assert (first.key, again, block.key, section.key) == ("S1", first, "S2", "H1")
+    assert first == Ref("S1", RefKind.PASSAGE, Entity.UNIT, "u1")  # the entity's ID only: nothing copied
     assert replayed.get("S1") == first and replayed.cursor("H1", 2) == "cursor-2"
-    assert replayed.add(RefKind.PASSAGE, DOC, "new", (BlockId("b2"),)).key == "S2"  # numbering continues
+    assert replayed.add(RefKind.PASSAGE, Entity.BLOCK, "b2").key == "S3"  # numbering continues
     with pytest.raises(ValueError, match="names something else"):
-        replayed.apply(RefChanges((replace(first, document_id=DocumentId("other")),)))
+        replayed.apply(RefChanges((replace(first, id="u2"),)))
 
 
 def test_unrecorded_changes_can_be_discarded() -> None:
     refs = References()
-    kept = refs.add(RefKind.PASSAGE, DOC, "a", (BlockId("b1"),))
+    kept = refs.add(RefKind.PASSAGE, Entity.BLOCK, "b1")
     refs.set_cursor("H1", 2, "c1")
     refs.take_changes()
-    refs.add(RefKind.PASSAGE, DOC, "b", (BlockId("b2"),))
+    refs.add(RefKind.PASSAGE, Entity.BLOCK, "b2")
     refs.set_cursor("H1", 2, "c2")
 
     refs.discard_changes()
 
     assert refs.get("S2") is None and refs.cursor("H1", 2) == "c1"
-    assert refs.add(RefKind.PASSAGE, DOC, "c", (BlockId("b3"),)).key == "S2" and refs.get("S1") == kept
-
-
-def test_keys_cited_in_text_are_the_shown_passages_and_the_unknown_keys() -> None:
-    refs = References()
-    refs.add(RefKind.PASSAGE, DOC, "a", (BlockId("b1"),))
-    refs.add(RefKind.SECTION, DOC, "Results", (BlockId("s1"),))
-
-    cited, unknown = refs.citations("X [S1]; Y [S1, S7]; Z [S2]; in section [H1] of [D4].")
-
-    assert [r.key for r in cited] == ["S1"]  # H1 is shown, a reference but not evidence
-    assert unknown == ("S7", "S2", "D4")  # never shown
+    assert refs.add(RefKind.PASSAGE, Entity.BLOCK, "b3").key == "S2" and refs.get("S1") == kept
 
 
 # --- tool results: shares of the room, kept whole, read again (AL-02) ---------------------------------
@@ -848,10 +852,11 @@ def test_a_rounds_calls_share_its_room_equally_and_a_result_larger_than_its_shar
     assert all(e.content.endswith(LINES) for e in finished[:2])  # kept whole in the log
     assert finished[0].shown is not None and finished[2].shown is None  # the small one shown whole
     shown = [m.content for m in llm.sent[1] if m.role is Role.TOOL]
-    assert shown[0].startswith("[R1] lookup a: [S1] line 0 ") and shown[2] == "[R3] lookup small: [S3] small"
+    # each keyed by its event: the turn's question, a budget, the model's message, then each call and its result
+    assert shown[0].startswith("[E6] lookup a: [S1] line 0 ") and shown[2] == "[E10] lookup small: [S3] small"
     unseen = len(finished[0].content) - (finished[0].shown or 0)
-    assert f"([R1] continues: {unseen} of its {len(finished[0].content)} characters are not shown yet." in shown[0]
-    assert shown[0].endswith('To read on: read_result {"result": "R1", "next": true})')
+    assert f"([E6] continues: {unseen} of its {len(finished[0].content)} characters are not shown yet." in shown[0]
+    assert shown[0].endswith('To read on: read_result {"result": "E6", "next": true})')
     assert shown[0].split("\n")[-2].startswith("line ")  # cut at a line end
     assert all(math.ceil(len(m) / 4) <= share for m in shown)
     calling = [n for n in notices if isinstance(n, ModelCalling)]
@@ -876,7 +881,7 @@ def test_read_result_reads_on_part_after_part_without_calling_its_tool_again_or_
     llm = ScriptedLlm(
         says("", call("c1", "a")),
         says(
-            "", read_call("r1", "R1", True), read_call("r2", "R1", True), read_call("r3", "R1"), read_call("r4", "R9")
+            "", read_call("r1", "E6", True), read_call("r2", "E6", True), read_call("r3", "E6"), read_call("r4", "E9")
         ),
         says("", call("c2", "b")),
         answers(),
@@ -893,27 +898,29 @@ def test_read_result_reads_on_part_after_part_without_calling_its_tool_again_or_
     assert first.read.start == stored.shown  # on from where its own view ended
     assert second.read.start == first.read.end  # then from where that part ended
     assert again.read.start == 0  # without next: from its beginning
-    assert refused.failed and refused.content == "error: there is no result R9: the results are R1 to R1"
+    assert log.events().index(stored) + 1 == 6  # its key, E6: its event's reference
+    assert refused.failed and refused.content == "error: there is no result E9: the results are E6"  # E9: no result
     shown = [m.content for m in llm.sent[2] if m.role is Role.TOOL]
     start, end = first.read.start, first.read.end
-    header = f'read_result [R1] (lookup {{"passage": "a"}}): characters {start}-{end} of {len(stored.content)}'
+    header = f'read_result [E6] (lookup {{"passage": "a"}}): characters {start}-{end} of {len(stored.content)}'
     unseen = len(stored.content) - end
     assert shown[1] == (
-        f"{header}\n{stored.content[start:end]}\n([R1] continues: {unseen} of its {len(stored.content)} characters "
-        'are not shown yet. To read on: read_result {"result": "R1", "next": true})'
+        f"{header}\n{stored.content[start:end]}\n([E6] continues: {unseen} of its {len(stored.content)} characters "
+        'are not shown yet. To read on: read_result {"result": "E6", "next": true})'
     )
-    assert shown[2] != shown[1] and shown[2].startswith("read_result [R1] (lookup {")  # each part on its own
-    assert [m.content for m in llm.sent[3] if m.role is Role.TOOL][-1] == "[R2] lookup b: [S2] small"  # no new keys
+    assert shown[2] != shown[1] and shown[2].startswith("read_result [E6] (lookup {")  # each part on its own
+    last = f"[E{log.events().index(after) + 1}] lookup b: [S2] small"  # reads take no key: the next result is keyed
+    assert [m.content for m in llm.sent[3] if m.role is Role.TOOL][-1] == last
     assert after.read is None
 
 
 def test_reading_on_continues_from_where_the_last_part_ended_across_a_resume() -> None:
-    llm = ScriptedLlm(says("", call("c1", "a")), says("", read_call("r1", "R1", True)), context_tokens=8192)
+    llm = ScriptedLlm(says("", call("c1", "a")), says("", read_call("r1", "E6", True)), context_tokens=8192)
     log = MemoryTurnLog()
     limits = AgentLimits(max_steps=2, budget=FixedBudget(fallback_output_tokens=256, margin=64))
 
     first = run(Agent(llm, SizedToolbox(a=LINES * 3), limits), log)  # pauses after its read
-    resumed = ScriptedLlm(says("", read_call("r2", "R1", True)), answers(), context_tokens=8192)
+    resumed = ScriptedLlm(says("", read_call("r2", "E6", True)), answers(), context_tokens=8192)
     restored = restarted(log)
     run(Agent(resumed, SizedToolbox(a=LINES * 3), limits), restored, None)
 
@@ -925,7 +932,7 @@ def test_reading_on_continues_from_where_the_last_part_ended_across_a_resume() -
 def test_results_are_keyed_across_the_session_and_an_earlier_turns_can_be_read() -> None:
     first = MemoryTurnLog()
     run(Agent(ScriptedLlm(says("", call("c1", "a")), answers()), SizedToolbox(a="first text")), first)
-    read = ToolCall("r1", READ_RESULT, {"result": "R1"})
+    read = ToolCall("r1", READ_RESULT, {"result": "E6"})  # the first turn's lookup: its sixth event
     llm = ScriptedLlm(says("", call("c2", "b"), read), answers())
     second = MemoryTurnLog()
 
@@ -934,10 +941,11 @@ def test_results_are_keyed_across_the_session_and_an_earlier_turns_can_be_read()
     )
 
     shown = [m.content for m in llm.sent[1] if m.role is Role.TOOL]
-    assert shown[0] == "[R2] lookup b: [S1] second text"  # R1: the first turn's lookup (its answer is no result)
+    assert len(first.events()) == 9  # events are numbered across the session: this turn's begin at E10
+    assert shown[0] == "[E15] lookup b: [S1] second text"
     assert (
         shown[1]
-        == 'read_result [R1] (lookup {"passage": "a"}): characters 0-25 of 25\nlookup a: [S1] first text\n(end of [R1])'
+        == 'read_result [E6] (lookup {"passage": "a"}): characters 0-25 of 25\nlookup a: [S1] first text\n(end of [E6])'
     )
 
 
@@ -963,9 +971,7 @@ def test_a_calls_budget_is_decided_once_recorded_and_kept_across_resumes_with_st
 
 
 def test_every_event_reads_back_from_its_json_form() -> None:
-    ref = References().add(
-        RefKind.PASSAGE, DOC, "a", (BlockId("b1"), BlockId("b2")), UnitId("u1"), (2, 3), BlockId("s1")
-    )
+    ref = References().add(RefKind.PASSAGE, Entity.UNIT, "u1")
     message = says("", call("c1", "a"), reasoning="r").message
     events: list[TurnEvent] = [
         TurnStarted("Q?", "[D1] paper.pdf", RefChanges((ref,), (Cursor("H1", 2, "cur"),))),
@@ -982,12 +988,12 @@ def test_every_event_reads_back_from_its_json_form() -> None:
         ),
         ToolFinished("c3", "a long result", False, RefChanges(), shown=6, share=256),
         CallBudgeted(2, 27_648, 4096),
-        ToolFinished("c4", "", False, RefChanges(), share=300, read=ResultRead("R1", 6, 13)),
+        ToolFinished("c4", "", False, RefChanges(), share=300, read=ResultRead("E3", 6, 13)),
         FinalRequested("Now give your final answer as JSON."),
         Corrected(final.NO_SUBMISSION),
         Finalising(final.FINALISE),
         TurnPaused(Outcome.STEP_LIMIT),
-        TurnFinished(Outcome.ANSWERED, "A.", (Finding("X.", ("S1",)),), ("S1",), ("S9 was never shown",)),
+        TurnFinished(Outcome.ANSWERED, "A.", (Finding("X.", ("S1",)),), ("S9 was never shown",)),
     ]
 
     assert [from_json(json.loads(json.dumps(to_json(e)))) for e in events] == events
@@ -1013,7 +1019,7 @@ def test_notes_are_recorded_with_tool_results_and_rebuilt_on_resume_never_put_in
     assert [type(n).__name__ for n in noted.notes] == ["NoteCreated"]  # recorded with the call's result
 
     notes = JournalMemory()
-    resumed_llm = ScriptedLlm(answers("A holds.", [("A holds.", ["S1"])], ["S1"]))
+    resumed_llm = ScriptedLlm(answers("A holds.", [("A holds.", ["S1"])]))
     result = Agent(resumed_llm, FakeToolbox()).run(restarted(log), References(), None, notes=notes)
 
     assert [n.text for n in notes.notes()] == ["A holds."]  # replayed from the log
@@ -1030,7 +1036,7 @@ def test_notes_of_an_interrupted_tool_call_are_discarded_then_made_once_on_resum
 
     notes = JournalMemory()
     toolbox = FakeToolbox()
-    finish = (answers("A holds.", [("A holds.", ["S1"])], ["S1"]),)
+    finish = (answers("A holds.", [("A holds.", ["S1"])]),)
     Agent(ScriptedLlm(*finish), toolbox).run(restarted(log), References(), None, notes=notes)
 
     assert toolbox.executed == ["c2"] and [n.id for n in notes.notes()] == ["N1"]  # once, not N1 and N2
@@ -1117,7 +1123,7 @@ def history(call_id: str, **arguments: Any) -> ToolCall:
 def first_turn() -> tuple[Turn, References]:
     """A finished turn 1: it looked up a and b, and answered."""
     log, refs = MemoryTurnLog(), References()
-    llm = ScriptedLlm(says("", call("c1", "a"), call("c2", "b")), answers("A and B.", [("A holds.", ["S1"])], ["S1"]))
+    llm = ScriptedLlm(says("", call("c1", "a"), call("c2", "b")), answers("A and B.", [("A holds.", ["S1"])]))
     Agent(llm, FakeToolbox(text="First text.")).run(log, refs, "What about a?")
     refs.take_changes()
     return Turn(1, tuple(log.events())), refs
@@ -1142,10 +1148,11 @@ def test_the_history_lists_the_sessions_turns_and_shows_any_turns_tool_calls_and
     assert "  Answer: A and B.\n  - A holds. [S1]" in listing
     assert 'Turn 2: "And c?" (this question, in progress; 1 model call(s), 1 tool call(s))' in listing
     assert first.splitlines()[0] == 'investigation_history turn 1: "What about a?" (answered), part 1 of 1'
-    assert '[R1] lookup {"passage": "a"}\nlookup a: [S1] First text.' in first  # the whole result, by its key
+    assert '[E6] lookup {"passage": "a"}\nlookup a: [S1] First text.' in first  # the whole result, by its event
     assert "Answer (answered): A and B.\n- A holds. [S1]" in first
-    assert '[R3] lookup {"passage": "c"}\nlookup c: [S3] Some text.' in current  # numbered across the session
-    assert "[R4] investigation_history {}\n(a history listing, not repeated)" in current
+    assert len(earlier.events) == 11  # events are numbered across the session: this turn's begin at E12
+    assert '[E17] lookup {"passage": "c"}\nlookup c: [S3] Some text.' in current
+    assert "[E19] investigation_history {}\n(a history listing, not repeated)" in current
     assert "Answer" not in current  # in progress
 
 
@@ -1196,14 +1203,10 @@ def test_an_empty_reply_is_not_an_answer_and_finalises() -> None:
 
 
 def test_a_submission_that_is_no_answer_is_always_refused() -> None:
-    empty = says(
-        "", ToolCall("s1", final.SUBMIT, {"status": "answered", "answer": " ", "findings": [], "citations": []})
-    )
+    empty = says("", ToolCall("s1", final.SUBMIT, {"status": "answered", "answer": " ", "findings": []}))
     extra = says(
         "",
-        ToolCall(
-            "s2", final.SUBMIT, {"status": "maybe", "answer": "X.", "findings": [], "citations": [], "confidence": 1}
-        ),
+        ToolCall("s2", final.SUBMIT, {"status": "maybe", "answer": "X.", "findings": [], "confidence": 1}),
     )
     llm = ScriptedLlm(says("", call("c1", "a")), empty, extra, answers())
     log = MemoryTurnLog()
@@ -1219,7 +1222,7 @@ def test_a_submission_that_is_no_answer_is_always_refused() -> None:
 
 def test_an_accepted_submission_ends_the_turn_and_calls_after_it_are_not_run() -> None:
     toolbox = FakeToolbox()
-    submission = answers(findings=[], citations=[], status="not_found")
+    submission = answers(findings=[], status="not_found")
     llm = ScriptedLlm(says("", *submission.message.tool_calls, call("c9", "z")))
     log = MemoryTurnLog()
 
@@ -1231,14 +1234,12 @@ def test_an_accepted_submission_ends_the_turn_and_calls_after_it_are_not_run() -
 
 def test_a_finding_with_fields_of_its_own_says_what_a_finding_has() -> None:
     refs = References()
-    refs.add(RefKind.PASSAGE, DOC, "a", (BlockId("b1"),))
-    content = (
-        '{"status": "answered", "answer": "X.", "findings": [{"fact": "X", "passage": "S1"}], "citations": ["S1"]}'
-    )
+    refs.add(RefKind.PASSAGE, Entity.BLOCK, "b1")
+    content = '{"status": "answered", "answer": "X.", "findings": [{"fact": "X", "passage": "S1"}]}'
 
     problems = final.validate(content, False, refs).problems
 
-    assert "finding 1 has 'fact', 'passage': a finding has only 'statement' and 'citations' (a list)" in problems
+    assert "finding 1 has 'fact', 'passage': a finding has only 'text' and 'citations' (a list)" in problems
 
 
 # --- context curation ---------------------------------------------------------------------

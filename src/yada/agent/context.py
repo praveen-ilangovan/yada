@@ -14,20 +14,17 @@ A status (the turn's retrieval coverage) may end the context: a message of its o
 the others, which are never changed for it. It is derived for each call, never recorded in the log's messages,
 so earlier calls' statuses are never repeated; it is never compacted.
 
-Every tool result is shown as its view (``results.view``): its key ``R#`` and as much of it as it was shown when
-recorded; a part read with ``read_result`` is rebuilt from the result it reads. Compaction happens only when the
-context, as estimated and calibrated by what the provider reported, does not fit the budget, and stops as soon as it
-does: first the results of earlier tool rounds are replaced, oldest first, by stubs (``results.stub``: the key and a
-short description); at most ``max_stubs`` stubs are kept, the earliest steps whose results are all stubs being left
-out entirely beyond them; a note ending the context (with its investigation state) says that what was left out is
-kept and how to find and read it (``investigation_history``, ``read_result``); then earlier turns are left out,
-oldest first. The results the model is about
-to respond to are never compacted. Only the last of the model's messages keeps its reasoning (as
-gpt-oss needs while calling tools); a response cut off at the output limit is left out. If even that
-does not fit, ``ContextFullError``.
-
-Sizes are estimated (``approximate_tokens``, one per four characters), times a calibration factor the
-caller derives from the tokens the provider reported for an earlier context.
+Every tool result is shown as its view (``results.view``): its key ``E#`` (its event's reference) and as much of it as
+it was shown when recorded; a part read with ``read_result`` is rebuilt from the result it reads. Compaction happens
+only when the context, as estimated and calibrated by what the provider reported, does not fit the budget, and stops as
+soon as it does: first the results of earlier tool rounds are replaced, oldest first, by stubs (``results.stub``: the
+key and a short description); at most ``max_stubs`` stubs are kept, the earliest steps whose results are all stubs being
+left out entirely beyond them; a note ending the context (with its investigation state) says that what was left out is
+kept and how to find and read it (``investigation_history``, ``read_result``); then earlier turns are left out, oldest
+first. The results the model is about to respond to are never compacted. Only the last of the model's messages keeps its
+reasoning (as gpt-oss needs while calling tools); a response cut off at the output limit is left out. If even that does
+not fit, ``ContextFullError``. Sizes are estimated (``approximate_tokens``, one per four characters), times a
+calibration factor the caller derives from the tokens the provider reported for an earlier context.
 
 When the turn was curated (``curation``; the harness's ``Curated`` event), the curated history, as presented, takes the
 place of the turn's messages it covers (all before the last model message, ``latest_round_start``): one message after
@@ -103,7 +100,7 @@ def build_context(
     calibration: float = 1.0,
     status: str = "",
     summary: str = "",
-    first_result: int = 1,
+    first_event: int = 1,
     stored: Mapping[str, results.StoredResult] | None = None,
     max_stubs: int = MAX_STUBS,
     curated: CuratedView | None = None,
@@ -111,10 +108,10 @@ def build_context(
     """The messages for the model's next call, within ``budget`` tokens: the system message, the ``summary`` of
     earlier turns (if any) as a system message of its own, the earlier turns, the question and this turn's
     messages, then ``status`` (if any) as an investigation-state message (``Role.STATE``), with a note of what was
-    left out when anything was. Raises ``ContextFullError``. ``first_result`` is the number of the turn's first
-    keyed result in the session; ``stored`` the session's results by key (what ``read_result`` parts are rebuilt
+    left out when anything was. Raises ``ContextFullError``. ``first_event`` is the session number (``E#``) of
+    ``events``' first event; ``stored`` the session's results by key (what ``read_result`` parts are rebuilt
     from); at most ``max_stubs`` stubs are kept; ``curated`` (if any) replaces the messages it covers."""
-    items = _curated(_turn(events, first_result, stored or {}), curated)
+    items = _curated(_turn(events, first_event, stored or {}), curated)
     protected = _latest_round(items)
     fixed = _fixed(system, summary, question, tools)
 
@@ -156,7 +153,7 @@ def essential_tokens(
     calibration: float = 1.0,
     status: str = "",
     summary: str = "",
-    first_result: int = 1,
+    first_event: int = 1,
     leaving_out: Collection[str] = (),
     stored: Mapping[str, results.StoredResult] | None = None,
     max_stubs: int = MAX_STUBS,
@@ -167,7 +164,7 @@ def essential_tokens(
     left out; earlier turns all left out. The rest of the budget is the room tool results can be given."""
     items = [
         item
-        for item in _turn(events, first_result, stored or {})
+        for item in _turn(events, first_event, stored or {})
         if not (item.message.role is Role.TOOL and item.message.tool_call_id in leaving_out)
     ]
     stubbed = {i for i, item in enumerate(items) if item.stub is not None}
@@ -177,11 +174,11 @@ def essential_tokens(
 
 
 def latest_round_start(
-    events: Sequence[TurnEvent], first_result: int = 1, stored: Mapping[str, results.StoredResult] | None = None
+    events: Sequence[TurnEvent], first_event: int = 1, stored: Mapping[str, results.StoredResult] | None = None
 ) -> int:
     """How many of the turn's messages (after its question, as the context shows them) come before its last model
     message: what a curated history replaces, the last model message and its results always shown as they are."""
-    items = _turn(events, first_result, stored or {})
+    items = _turn(events, first_event, stored or {})
     return max((i for i, it in enumerate(items) if it.message.role is Role.ASSISTANT), default=0)
 
 
@@ -207,16 +204,15 @@ class _Item:
     """For a keyed result: its key."""
 
 
-def _turn(events: Sequence[TurnEvent], first_result: int, stored: Mapping[str, results.StoredResult]) -> list[_Item]:
+def _turn(events: Sequence[TurnEvent], first_event: int, stored: Mapping[str, results.StoredResult]) -> list[_Item]:
     """The current turn after its question, as messages: tool results as they are shown (``results``), only the last
     model message keeping its reasoning, and tool calls that were never run (in logs of earlier versions, asked for
     when no tools were offered) left out."""
     answered = {event.call_id for event in events if isinstance(event, ToolFinished)}
     names: dict[str, str] = {}
     items: list[_Item] = []
-    number = first_result
     step = -1
-    for event in events:
+    for number, event in enumerate(events, start=first_event):
         if isinstance(event, ModelResponded) and event.stop is not StopReason.LENGTH:
             message = event.message
             names.update((c.id, c.name) for c in message.tool_calls)
@@ -226,7 +222,6 @@ def _turn(events: Sequence[TurnEvent], first_result: int, stored: Mapping[str, r
             items.append(_Item(message, round=step))
         elif isinstance(event, ToolFinished):
             items.append(_result(event, names.get(event.call_id), number, stored, step))
-            number += items[-1].key is not None
         elif isinstance(event, FinalRequested | Finalising):
             items.append(_Item(Message.user(event.instruction)))
         elif isinstance(event, Corrected):

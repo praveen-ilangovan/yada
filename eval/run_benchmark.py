@@ -11,9 +11,9 @@ For each question, writes to ``eval/corpus/benchmark/results/<run id>/<question 
 
 - ``answer.md``: what ``yada ask`` printed (answer, findings, sources), and ``process.json``: each process's
   command, exit code, time, and stderr (progress, warnings, errors);
-- ``session.json``: from the session's stored log, the turn's outcome, answer, findings, citations (resolved to
-  documents, blocks and pages), tool calls (with their arguments and results), model calls and token usage, and
-  the full event log.
+- ``session.json``: from the session's stored log, the turn's outcome, answer, findings, the passages they cite
+  (resolved to documents, blocks and pages), tool calls (with their arguments and results), model calls and token
+  usage, and the full event log.
 
 Then ``run.json`` summarises the run, with the LLM settings (``llm``: ``null`` for a sampling or reasoning option
 not configured, where the model's own default applies) and the investigation budget (``agent``) it ran under.
@@ -247,12 +247,15 @@ def paused(process: dict[str, Any]) -> bool:
 
 def export(session: str, folder: Path) -> dict[str, Any]:
     """The session's single turn, from its stored log."""
+    from yada.agent import create_toolbox
     from yada.agent.events import ModelResponded, ToolFinished, ToolStarted, to_json
     from yada.ids import SessionId
     from yada.services.session_service import create_session_service
     from yada.settings import Settings
 
-    history = create_session_service(Settings()).history(SessionId(session))
+    settings = Settings()
+    history = create_session_service(settings).history(SessionId(session))
+    toolbox = create_toolbox(settings, history.session.collection_id)
     turn = history.turns[-1]
     finished = turn.finished
     refs = history.references
@@ -270,16 +273,18 @@ def export(session: str, folder: Path) -> dict[str, Any]:
     responses = [e for e in turn.events if isinstance(e, ModelResponded)]
 
     def resolve(key: str) -> dict[str, Any]:
+        """A cited passage, resolved from the entity its key names."""
         ref = refs.get(key)
         if ref is None:
             return {"key": key, "resolved": False}
+        described = toolbox.describe(ref)
         return {
             "key": key,
-            "label": ref.label,
-            "document_id": ref.document_id,
-            "block_ids": list(ref.block_ids),
-            "pages": [p + 1 for p in ref.pages],
-            "unit_id": ref.unit_id,
+            "label": described.label,
+            "document_id": described.document_id,
+            "block_ids": list(described.block_ids),
+            "pages": [p + 1 for p in described.pages],
+            "unit_id": described.unit_id,
         }
 
     record = {
@@ -288,10 +293,10 @@ def export(session: str, folder: Path) -> dict[str, Any]:
         "state": turn.state.value,
         "outcome": turn.outcome.value if turn.outcome else None,
         "answer": finished.answer if finished else None,
-        "findings": [{"statement": f.statement, "citations": list(f.citations)} for f in finished.findings]
+        "findings": [{"text": f.text, "citations": list(f.citations)} for f in finished.findings] if finished else [],
+        "citations": [resolve(k) for k in dict.fromkeys(k for f in finished.findings for k in f.citations)]
         if finished
         else [],
-        "citations": [resolve(k) for k in finished.citations] if finished else [],
         "problems": list(finished.problems) if finished else [],
         "tool_calls": calls,
         "model_calls": len(responses),
