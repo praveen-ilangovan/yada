@@ -15,11 +15,12 @@ from test_retrieval import Setup
 from yada.agent.refs import Entity, Ref, References, RefKind
 from yada.agent.retrieved import TurnRetrieval
 from yada.agent.toolbox import RETRIEVAL_COVERAGE, CollectionToolbox, Described, ToolLimits, _percent
+from yada.content import Content
 from yada.embeddings import EmbeddingModelUnavailableError
 from yada.ids import CollectionId
 from yada.investigation import Exposure
 from yada.llm import ToolCall
-from yada.models import BlockType, SourceType
+from yada.models import Block, BlockType, SourceType
 from yada.parsers import ParsedBlock, ParsedDocument
 from yada.progress import Progress, no_progress
 from yada.providers.memory.journal import JournalMemory
@@ -148,7 +149,7 @@ def test_the_documents_are_listed_with_their_keys(tools: Tools) -> None:
         "navigate",
         "list_blocks",
         "read_section",
-        "read_from",
+        "read_document",
         "read_page",
         "create_note",
         "search_notes",
@@ -366,27 +367,27 @@ def test_navigation_reaches_parents_children_and_siblings(tools: Tools) -> None:
     assert tools.call("navigate", ref="S1", to="next").splitlines()[1] == "[H2] section: Results"
 
 
-def test_read_from_reads_on_across_sections_from_any_passage_with_preceding_context(tools: Tools) -> None:
+def test_read_document_reads_on_across_sections_from_any_passage_with_preceding_context(tools: Tools) -> None:
     tools.call("outline_document", document="D1")
     tools.call("navigate", ref="H3", to="children")  # S1: the SQuAD body; S2: the code block
 
-    content = tools.call("read_from", ref="S1", before=1)
+    content = tools.call("read_document", start="S1", before=1)
 
     lines = content.splitlines()
-    assert lines[0] == "read_from [S1] bert.md > SQuAD, starting 1 block(s) before it ([D1] bert.md), part 1"
+    assert lines[0] == "read_document [D1] bert.md from [S1], starting 1 block(s) before it, part 1; no more"
     assert lines[1] == "(in [H1] BERT > [H2] Results)"
     assert lines[2] == "  [H3] SQuAD"  # one block before the passage: its section's heading
     assert "On SQuAD, BERT answers questions well." in content
     assert "[H4] Limits" in content and "None known." in content  # on across the section boundary
-    assert lines[-1] == "(end of [D1] bert.md)"
+    assert lines[-1] == "None known."  # the document's end: no call for more
 
 
-def test_read_from_a_document_reads_all_of_it_in_parts_without_repeating(engine: Engine, tmp_path: Path) -> None:
+def test_read_document_reads_all_of_a_document_in_parts_without_repeating(engine: Engine, tmp_path: Path) -> None:
     tools = Tools(engine, tmp_path, ToolLimits(read_chars=60))
 
-    parts = [tools.call("read_from", ref="D1")]
-    while (more := parts[-1].splitlines()[-1]).startswith("(more:"):
-        parts.append(tools.call("read_from", ref="D1", part=len(parts) + 1))
+    parts = [tools.call("read_document", start="D1")]
+    while parts[-1].splitlines()[-1] == f"(more: read_document with the same arguments and part {len(parts) + 1})":
+        parts.append(tools.call("read_document", start="D1", part=len(parts) + 1))
         assert len(parts) < 20
 
     text = "\n".join(parts)
@@ -398,8 +399,73 @@ def test_read_from_a_document_reads_all_of_it_in_parts_without_repeating(engine:
         "None known.",
     ):
         assert text.count(sentence) == 1  # every block once, none repeated
-    assert more == "(end of [D1] bert.md)"
-    assert tools.call("read_from", ref="D1", part=9) == "error: read part 8 first (or the read has no part 9)"
+    assert parts[0].splitlines()[0] == "read_document [D1] bert.md from the beginning, part 1; more follow"
+    assert parts[-1].splitlines()[0].endswith(f"part {len(parts)}; no more")
+    assert tools.call("read_document", start="D1", part=9) == "error: read part 8 first (or the read has no part 9)"
+
+
+def test_read_document_starts_at_a_source_page(engine: Engine, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    tools = Tools(engine, tmp_path, paged=True)  # paper.pdf: body p.1, then a section (heading p.2) with body p.2-3,
+
+    # a table p.3 and an image p.4 (0-based pages 0 to 3 in the parser)
+    def contents(blocks: list[Block]) -> list[Content]:  # the paged fake has no content: each block's type instead
+        return [Content(b.id, None if b.type is BlockType.IMAGE else "text/plain", b.type.value) for b in blocks]
+
+    monkeypatch.setattr(tools.reading._documents, "get_contents", contents)
+    monkeypatch.setattr(tools.navigation, "outline", lambda document_id: ())  # its heading has no text
+
+    from_page_3 = tools.call("read_document", start="D3", page=3, mode="source").splitlines()
+    from_page_4 = tools.call("read_document", start="D3", page=4, before=1, mode="source").splitlines()
+
+    def shown(lines: list[str]) -> list[str]:
+        return [line.strip().split("] ")[1] for line in lines if line.strip().startswith("[S")]
+
+    assert from_page_3[0] == "read_document [D3] paper.pdf from page 3, part 1, original source; no more"
+    assert from_page_3[1].startswith("(in [H")  # it starts inside the section
+    assert shown(from_page_3) == ["body · p.2-3 (text/plain source)", "table · p.3 (text/plain source)", "image · p.4"]
+    assert from_page_4[0].startswith("read_document [D3] paper.pdf from page 4, starting 1 block(s) before it, part 1")
+    assert shown(from_page_4) == ["table · p.3 (text/plain source)", "image · p.4"]
+
+
+@pytest.mark.parametrize(
+    ("arguments", "error"),
+    [
+        ({"start": "D3", "page": 5}, "error: D3 has pages 1 to 4, not 5"),
+        ({"start": "D1", "page": 1}, "error: D1 has no source pages"),
+        ({"start": "H1", "page": 1}, "error: 'page' applies to a D# start only"),
+        ({"start": "D3", "page": 0}, "error: 'page' must be a whole number from 1"),
+        ({"start": "D1", "part": 2}, "error: read part 1 first (or the read has no part 2)"),
+        ({"start": "N1"}, "error: 'N1' is not a D# or H# or S# key shown in this session"),
+    ],
+)
+def test_read_document_mistakes_say_what_was_wrong(
+    engine: Engine, tmp_path: Path, arguments: dict[str, Any], error: str
+) -> None:
+    tools = Tools(engine, tmp_path, paged=True)
+    tools.call("outline_document", document="D1")  # shows H1
+
+    assert tools.call("read_document", **arguments) == error
+
+
+def test_read_document_takes_chars_and_before_above_their_maximums_as_the_maximums(
+    engine: Engine, tmp_path: Path
+) -> None:
+    tools = Tools(engine, tmp_path, ToolLimits(read_chars=60, read_chars_max=100, read_before_max=1))
+    tools.call("outline_document", document="D1")
+    tools.call("navigate", ref="H4", to="children")  # S1: the Limits body, the document's last block
+
+    tiny = tools.call("read_document", start="D1", chars=1)  # no floor: one character a part
+    clamped = tools.call("read_document", start="D1", chars=5000)
+    at_most = tools.call("read_document", start="D1", chars=100)
+    context = tools.call("read_document", start="S1", before=50)
+
+    assert tiny.splitlines()[0].endswith("part 1; more follow")
+    assert clamped == at_most  # 5000 is taken as the maximum, 100
+    assert (
+        context.splitlines()[0]
+        == "read_document [D1] bert.md from [S1], starting 1 block(s) before it, part 1; no more"
+    )
+    assert "[H4] Limits" in context and "None known." in context and "GLUE" not in context  # one block before only
 
 
 def test_a_section_with_nothing_beyond_its_heading_says_where_to_look(engine: Engine, tmp_path: Path) -> None:
@@ -414,7 +480,7 @@ def test_a_section_with_nothing_beyond_its_heading_says_where_to_look(engine: En
     content = tools.call("read_section", ref="H1")
 
     assert content.splitlines()[-1].startswith("(end of H1: it has nothing beyond its heading;")
-    assert "On the union." in tools.call("read_from", ref="H1")
+    assert "On the union." in tools.call("read_document", start="H1")
 
 
 @pytest.mark.parametrize(
@@ -486,7 +552,7 @@ def key_of(tools: Tools, label: str, prefix: str = "H") -> str:
 def test_what_tools_present_is_recorded_as_read_or_only_glimpsed(tools: Tools) -> None:
     tools.semantic(query="privacy", limit=1)
     glimpsed = dict(tools.notes.examined(tools.privacy))
-    tools.call("read_from", ref="D2")
+    tools.call("read_document", start="D2")
 
     assert glimpsed and set(glimpsed.values()) == {Exposure.GLIMPSED}
     assert set(tools.notes.examined(tools.privacy).values()) == {Exposure.READ}  # reading raises it
@@ -515,7 +581,7 @@ def test_coverage_shows_each_documents_reading_then_sections_and_where_to_read_o
     assert lines[4] == "Unread stretches:"
     start = lines[5].split("[")[-1].rstrip("]")
     assert lines[5].startswith("  2 passage(s) · read on from [")  # the intro, the Results body
-    assert "BERT is pre-trained" in tools.call("read_from", ref=start)  # reading resumes where it was not read
+    assert "BERT is pre-trained" in tools.call("read_document", start=start)  # reading resumes where it was not read
 
 
 def test_untouched_sections_are_listed_as_one_stretch(tools: Tools) -> None:
@@ -547,7 +613,7 @@ def test_unknown_arguments_are_refused_and_the_tool_not_run(tools: Tools) -> Non
 
 
 def test_notes_are_created_searched_read_updated_and_deleted(tools: Tools) -> None:
-    tools.call("read_from", ref="D2")
+    tools.call("read_document", start="D2")
     tools.semantic(query="bert", limit=1)  # S2, only glimpsed
 
     created = tools.call("create_note", text="The Act protects personal information.", title="Scope", passages=["S1"])
@@ -560,7 +626,7 @@ def test_notes_are_created_searched_read_updated_and_deleted(tools: Tools) -> No
 
     assert created == "create_note: created [N1] Scope"
     assert glimpsed.splitlines()[1] == (
-        "(note: S2 was only glimpsed, not read in context: read_section or read_from shows it in full)"
+        "(note: S2 was only glimpsed, not read in context: read_section or read_document shows it in full)"
     )
     assert found.splitlines() == [
         'search_notes: 1 note(s) matching "personal"',
@@ -619,24 +685,24 @@ def test_the_model_chooses_how_much_each_part_of_a_read_holds(engine: Engine, tm
     tools.call("outline_document", document="D1")
 
     small = tools.call("read_section", ref="H1")
-    whole = tools.call("read_from", ref="D1", chars=2000)
+    whole = tools.call("read_document", start="D1", chars=2000)
     too_much = tools.call("read_section", ref="H1", chars=5000)
 
     assert small.splitlines()[-1] == '(more: read_section ref "H1" part 2)'  # the default size: more to read
-    assert whole.splitlines()[-1] == "(end of [D1] bert.md)" and "None known." in whole  # all of it, at once
+    assert whole.splitlines()[0].endswith("; no more") and "None known." in whole  # all of it, at once
     assert too_much == "error: 'chars' must be a whole number from 60 to 2000"
-    larger_then_more = tools.call("read_from", ref="D2", chars=1000)
-    assert larger_then_more.splitlines()[-1] == "(end of [D2] privacy.md)"
+    larger_then_more = tools.call("read_document", start="D2", chars=1000)
+    assert larger_then_more.splitlines()[0].endswith("; no more")
 
 
 def test_a_chosen_read_size_carries_into_the_next_parts_hint(engine: Engine, tmp_path: Path) -> None:
     tools = Tools(engine, tmp_path, ToolLimits(read_chars=60, read_chars_max=2000))
 
-    first = tools.call("read_from", ref="D1", chars=100)
+    first = tools.call("read_document", start="D1", chars=100)
 
-    assert first.splitlines()[-1] == '(more: read_from ref "D1" part 2 chars 100)'
-    assert tools.call("read_from", ref="D1", part=2, chars=100).startswith(
-        "read_from [D1] bert.md ([D1] bert.md), part 2"
+    assert first.splitlines()[-1] == "(more: read_document with the same arguments and part 2)"
+    assert tools.call("read_document", start="D1", part=2, chars=100).startswith(
+        "read_document [D1] bert.md from the beginning, part 2; "
     )
 
 
@@ -876,7 +942,7 @@ def test_reads_can_show_the_original_source(tools: Tools) -> None:
 
     text = tools.call("read_section", ref="H1")
     source = tools.call("read_section", ref="H1", mode="source")
-    onward = tools.call("read_from", ref="D3", mode="source")
+    onward = tools.call("read_document", start="D3", mode="source")
 
     assert "Some text." in text and "<w:p" not in text
     assert source.splitlines()[0].endswith("part 1, original source")
@@ -984,7 +1050,7 @@ def test_a_block_larger_than_a_part_of_a_page_is_shown_in_part_and_only_glimpsed
     second = tools.call("read_page", document="D3", page=3, chars=1000, part=2)
 
     body = passages(first)[0]
-    assert "(first 1000 of 3000 characters; read the rest with read_from ref" in body
+    assert "(first 1000 of 3000 characters; read the rest with read_document start" in body
     assert first.splitlines()[-1] == '(more: read_page document "D3" page 3 part 2 chars 1000)'
     assert "| a | b |" in second and second.splitlines()[-1] == "(end of page 3)"
     examined = tools.notes.examined(tools.paper)

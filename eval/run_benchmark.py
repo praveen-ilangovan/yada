@@ -230,6 +230,7 @@ def agent_settings() -> dict[str, Any]:
         "documents_listed_max": settings.agent_documents_listed_max,
         "read_chars": settings.agent_read_chars,
         "read_chars_max": tool_limits(settings, call.prompt_tokens).read_chars_max,
+        "read_before_max": settings.agent_read_before_max,
         "outline_sections": settings.agent_outline_sections,
         "recent_turns": settings.agent_recent_turns,
         "context": settings.agent_context.value,

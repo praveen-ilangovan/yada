@@ -164,7 +164,7 @@ def spec() -> ToolSpec:
         "next: true, and again while more remains; each call continues where the last part you were shown ended. "
         "Without next, it reads the result from its beginning (and continuing then follows on from there). A result "
         "left out of the conversation to save space is replaced by its key: read it the same way. Only result keys "
-        "[E#] can be read here: passages [S#] are read with read_section or read_from.",
+        "[E#] can be read here: passages [S#] are read with read_section or read_document.",
         {
             "type": "object",
             "properties": {
@@ -200,7 +200,7 @@ def read(
         if re.fullmatch(r"[DHS]\d+", given):
             raise ResultError(
                 f"{given} is not a result: {READ_RESULT} reads tool results, whose keys are E# (each result starts "
-                f"with its key, e.g. [E3]). To read a passage [S#] or section [H#], use read_section or read_from"
+                f"with its key, e.g. [E3]). To read a passage [S#] or section [H#], use read_section or read_document"
             )
         raise ResultError("'result' must be a result key (E#), as each tool result starts with (e.g. [E3])")
     label = wanted.strip().strip("[]")

@@ -27,9 +27,10 @@ and read.
   document (``D``), its top-level blocks.
 - ``read_section(ref, part, chars, mode)``: a section, or the section around a passage, with its subsections, in
   reading order, a bounded part at a time; each block it shows becomes a passage.
-- ``read_from(ref, part, before, chars, mode)``: reading order from a passage, a section or the start of a
-  document (optionally from a few blocks before it), on across section boundaries to the end of the document, a
-  bounded part at a time: as far as the model chooses, a whole document if need be.
+- ``read_document(start, page, before, part, chars, mode)``: reading order from a document's beginning, one of its
+  source pages, a section or an FEU or block (optionally from a few blocks before it), on across section boundaries
+  to the end of the document, a bounded part at a time (cursor-based, in order): as far as the model chooses, a whole
+  document if need be. ``chars`` and ``before`` above their configured maximums are taken as the maximums.
 - ``read_page(document, page, part, chars, mode)``: the blocks whose content is on one source page (1-based),
   each whole, in reading order (``NavigationService.blocks_on_page``).
 - ``list_passages(document, section, limit, part)``: a document's stored FEUs (or one section's) in document
@@ -61,7 +62,7 @@ nothing about relevance or reading. The harness shows it to the model once, as t
 its context (see ``context``), never in a tool result; not before anything has been returned.
 
 Whatever a tool presents is recorded in the memory as examined: blocks shown by ``read_section``,
-``read_from`` and ``read_page`` as read (a block too large for one part, once its last part is shown),
+``read_document`` and ``read_page`` as read (a block too large for one part, once its last part is shown),
 search hits, listed passages and previews as glimpsed.
 
 Tools read the documents and change nothing but the memory and the retrieval coverage, whose changes the
@@ -107,8 +108,6 @@ PREVIEW_CHARS = 120
 """How much of a block's text a navigation listing shows."""
 MIN_READ_CHARS = 1000
 """The least content the model may ask one part of a read to hold."""
-MAX_BEFORE = 20
-"""The most blocks of preceding context ``read_from`` can start with."""
 MAX_MATCHES = 40
 """The most sections ``find_section`` lists for a heading."""
 MAX_STRETCHES = 10
@@ -195,6 +194,9 @@ class ToolLimits:
     documents_listed: int = 20
     """How many documents one part of ``list_documents`` holds when the model does not say
     (``Settings.agent_documents_listed``)."""
+    read_before_max: int = 20
+    """The most blocks of preceding context the model may ask ``read_document`` to start with
+    (``Settings.agent_read_before_max``)."""
     documents_listed_max: int = 100
     """The most documents the model may ask one part of ``list_documents`` to hold
     (``Settings.agent_documents_listed_max``)."""
@@ -210,7 +212,7 @@ OUTLINE = "outline_document"
 FIND = "find_section"
 NAVIGATE = "navigate"
 READ = "read_section"
-READ_FROM = "read_from"
+READ_DOCUMENT = "read_document"
 CREATE_NOTE = "create_note"
 SEARCH_NOTES = "search_notes"
 READ_NOTE = "read_note"
@@ -277,7 +279,7 @@ class CollectionToolbox:
             FIND: self._find,
             NAVIGATE: self._navigate,
             READ: self._read,
-            READ_FROM: self._read_from,
+            READ_DOCUMENT: self._read_document,
             READ_PAGE: self._read_page,
             LIST_BLOCKS: self._list_blocks,
             CREATE_NOTE: self._create_note,
@@ -517,29 +519,48 @@ class CollectionToolbox:
                 },
             ),
             ToolSpec(
-                READ_FROM,
-                "Read on in document order from a passage [S#], a section [H#] or the start of a document [D#], "
-                "across section boundaries to the end of the document, in parts: continue as far as you need, a "
-                "whole document if necessary. 'before' starts that many blocks earlier, for preceding context.",
+                READ_DOCUMENT,
+                "Reads a document in order from where you choose: its beginning, a section, an FEU or block, or a "
+                "page; on across sections to the document's end, a part at a time.\n\n"
+                "Use it: to read a document continuously beyond one section: from the start, from a search result, or "
+                "from a page.\n\n"
+                "Returns: where the read starts, the document, the part and whether more follow; the section path "
+                "where the part begins inside a section; then each block in reading order: a section as its heading "
+                "[H#], any other block as [S#] with its type, pages and content.",
                 {
                     "type": "object",
                     "properties": {
-                        "ref": {"type": "string", "description": "A passage (S#), section (H#) or document (D#) key."},
+                        "start": {
+                            "type": "string",
+                            "description": "Where to start: a document (D#) from its beginning, a section (H#) from "
+                            "its heading, or an FEU or block (S#).",
+                        },
+                        "page": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "description": "With a document (D#) only: start at this source page instead (1 first).",
+                        },
                         "before": {
                             "type": "integer",
                             "minimum": 0,
-                            "maximum": MAX_BEFORE,
-                            "description": f"Blocks of preceding context to start with (0 to {MAX_BEFORE}).",
+                            "maximum": self._limits.read_before_max,
+                            "description": "Blocks of preceding context to start with (0 if not given).",
                         },
                         "part": {
                             "type": "integer",
                             "minimum": 1,
-                            "description": "Which part of the read (1 first, then 2...); not a document page.",
+                            "description": "Which part of the read (1 first); parts are read in order.",
                         },
-                        "chars": chars,
+                        "chars": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": self._limits.read_chars_max,
+                            "description": f"How many characters this part may hold ({self._limits.read_chars} if "
+                            "not given).",
+                        },
                         "mode": mode,
                     },
-                    "required": ["ref"],
+                    "required": ["start"],
                 },
             ),
             ToolSpec(
@@ -623,7 +644,7 @@ class CollectionToolbox:
                 COVERAGE,
                 "Show what you have read in full, only glimpsed (search results, previews) and not read: for every "
                 "document; or for one document [D#] or section [H#], section by section, with the unread "
-                "stretches and a passage [S#] to read each from (with read_from).",
+                "stretches and a passage [S#] to read each from (with read_document).",
                 {
                     "type": "object",
                     "properties": {
@@ -809,7 +830,7 @@ class CollectionToolbox:
         try:
             units = list(self._units.get(document.document_id).units)
         except UnitsNotFoundError as error:
-            raise ToolError(f"{document.key} has no stored passages: read it with {READ_FROM}") from error
+            raise ToolError(f"{document.key} has no stored passages: read it with {READ_DOCUMENT}") from error
         if section is not None:
             units = [u for u in units if section.block_ids[0] in u.section_ids]
         within = f" in [{section.key}] {section.label}" if section is not None else ""
@@ -1034,7 +1055,7 @@ class CollectionToolbox:
         size = self._read_size(arguments)
         if ref.kind is RefKind.PASSAGE:
             if ref.section_id is None:
-                raise ToolError(f"{ref.key} is not in any section: it was shown in full (read on with read_from)")
+                raise ToolError(f"{ref.key} is not in any section: it was shown in full (read on with read_document)")
             section = self._navigation.get_block(ref.section_id)
             ref = self._section_ref(section, refs)
         self._check_member(ref.document_id)
@@ -1060,33 +1081,40 @@ class CollectionToolbox:
         elif page == 1 and len(content.contents) <= 1:
             lines.append(
                 f"(end of {ref.key}: it has nothing beyond its heading; its content may be in a following "
-                f'section: try {NAVIGATE} ref "{ref.key}" to "next", or {READ_FROM} ref "{ref.key}")'
+                f'section: try {NAVIGATE} ref "{ref.key}" to "next", or {READ_DOCUMENT} start "{ref.key}")'
             )
         else:
             lines.append(f"(end of {ref.key})")
         return "\n".join(lines)
 
-    def _read_from(self, arguments: dict[str, Any], refs: References, notes: InvestigationMemory) -> str:
-        ref = self._ref(_text(arguments, "ref"), refs, (RefKind.PASSAGE, RefKind.SECTION, RefKind.DOCUMENT))
+    def _read_document(self, arguments: dict[str, Any], refs: References, notes: InvestigationMemory) -> str:
+        ref = self._ref(_text(arguments, "start"), refs, (RefKind.DOCUMENT, RefKind.SECTION, RefKind.PASSAGE))
         self._check_member(ref.document_id)
-        before = _integer(arguments, "before", 0, 0, MAX_BEFORE)
-        page = _integer(arguments, "part", 1, 1, None)
-        size = self._read_size(arguments)
+        number = None if arguments.get("page") is None else _integer(arguments, "page", 1, 1, None)
+        if number is not None and ref.kind is not RefKind.DOCUMENT:
+            raise ToolError("'page' applies to a D# start only")
+        before = min(_integer(arguments, "before", 0, 0, None), self._limits.read_before_max)
+        part = _integer(arguments, "part", 1, 1, None)
+        size = min(_integer(arguments, "chars", self._limits.read_chars, 1, None), self._limits.read_chars_max)
         mode = _mode(arguments)
-        cursor_key = f"{READ_FROM}:{ref.key}:{before}" + ("" if mode is ReadMode.TEXT else f":{mode.value}")
-        if page == 1:
-            start = self._start(ref, before)
-            content = self._reading.read_on(start.id, size=size, mode=mode)
+        cursor_key = f"{READ_DOCUMENT}:{ref.key}:{number or ''}:{before}:{mode.value}"
+        if part == 1:
+            content = self._reading.read_on(self._read_start(ref, number, before).id, size=size, mode=mode)
         else:
-            cursor = refs.cursor(cursor_key, page)
+            cursor = refs.cursor(cursor_key, part)
             if cursor is None:
-                raise ToolError(f"read part {page - 1} first (or the read has no part {page})")
+                raise ToolError(f"read part {part - 1} first (or the read has no part {part})")
             content = self._reading.resume(cursor, size=size)
         document = self._document_ref(content.document, refs)
-        context = f", starting {before} block(s) before it" if before and page == 1 else ""
+        if ref.kind is RefKind.DOCUMENT:
+            origin = "the beginning" if number is None else f"page {number}"
+        else:
+            origin = f"[{ref.key}] {ref.label}" if ref.kind is RefKind.SECTION else f"[{ref.key}]"
+        context = f", starting {before} block(s) before it" if before else ""
+        more = content.cursor is not None
         lines = [
-            f"{READ_FROM} [{ref.key}] {ref.label}{context} ([{document.key}] {document.label}), part {page}"
-            f"{_mode_note(mode)}"
+            f"{READ_DOCUMENT} [{document.key}] {document.label} from {origin}{context}, part {part}{_mode_note(mode)}; "
+            f"{'more follow' if more else 'no more'}"
         ]
         first = content.contents[0].block if content.contents else None
         if first is not None:
@@ -1097,13 +1125,8 @@ class CollectionToolbox:
         lines += self._items(content, refs)
         _examine(content, notes)
         if content.cursor is not None:
-            refs.set_cursor(cursor_key, page + 1, content.cursor)
-            more = f" before {before}" if before else ""
-            lines.append(
-                f'(more: {READ_FROM} ref "{ref.key}"{more} part {page + 1}{self._size_hint(size)}{_mode_hint(mode)})'
-            )
-        else:
-            lines.append(f"(end of [{document.key}] {document.label})")
+            refs.set_cursor(cursor_key, part + 1, content.cursor)
+            lines.append(f"(more: {READ_DOCUMENT} with the same arguments and part {part + 1})")
         return "\n".join(lines)
 
     def _read_page(self, arguments: dict[str, Any], refs: References, notes: InvestigationMemory) -> str:
@@ -1118,7 +1141,7 @@ class CollectionToolbox:
         except PagesNotAvailableError as error:
             pages = self._page_count(document.document_id)
             if pages is None:
-                no_pages = f"{document.key} has no source pages: read it by section or with {READ_FROM}"
+                no_pages = f"{document.key} has no source pages: read it by section or with {READ_DOCUMENT}"
                 raise ToolError(no_pages) from error
             raise ToolError(f"{document.key} has pages 1 to {pages}, not {number}") from error
         header = f"{READ_PAGE} [{document.key}] {document.label} page {number}{_mode_note(mode)}"
@@ -1139,7 +1162,7 @@ class CollectionToolbox:
             if text is None:
                 items.append((block, f"{line}\n(no text available)", True))
             elif len(text) > size:
-                rest = f'read the rest with {READ_FROM} ref "{passage.key}"'
+                rest = f'read the rest with {READ_DOCUMENT} start "{passage.key}"'
                 items.append((block, f"{line} (first {size} of {len(text)} characters; {rest})\n{text[:size]}", False))
             else:
                 items.append((block, f"{line}\n{text}", True))
@@ -1221,21 +1244,39 @@ class CollectionToolbox:
     def _size_hint(self, size: int) -> str:
         return f" chars {size}" if size != self._limits.read_chars else ""
 
-    def _start(self, ref: Described, before: int) -> Block:
-        """Where ``read_from`` starts: the passage's first block, the section, or the document's first block;
-        then ``before`` blocks earlier in reading order (as far as the document's start)."""
-        if ref.kind is RefKind.DOCUMENT:
+    def _read_start(self, ref: Described, page: int | None, before: int) -> Block:
+        """Where ``read_document`` starts: a document's first block, or its first block with content on source ``page``
+        (1-based); a section's heading; an FEU's or block's first block. Then ``before`` blocks earlier in reading
+        order (as far as the document's start)."""
+        if ref.kind is RefKind.DOCUMENT and page is None:
             top = self._navigation.top_level(ref.document_id)
             if not top:
                 raise ToolError(f"{ref.key} has no content")
-            return top[0]
-        block = self._navigation.get_block(ref.block_ids[0])
+            block = top[0]
+        elif ref.kind is RefKind.DOCUMENT:
+            assert page is not None
+            on_page = self._blocks_on_page(ref, page)
+            if not on_page:
+                raise ToolError(f"{ref.key} has nothing on page {page}")
+            block = on_page[0]
+        else:
+            block = self._navigation.get_block(ref.block_ids[0])
         for _ in range(before):
             previous = self._navigation.previous(block.id)
             if previous is None:
                 break
             block = previous
         return block
+
+    def _blocks_on_page(self, document: Described, page: int) -> list[Block]:
+        """The document's blocks with content on source ``page`` (1-based), in reading order."""
+        try:
+            return self._navigation.blocks_on_page(document.document_id, page - 1)
+        except PagesNotAvailableError as error:
+            pages = self._page_count(document.document_id)
+            if pages is None:
+                raise ToolError(f"{document.key} has no source pages") from error
+            raise ToolError(f"{document.key} has pages 1 to {pages}, not {page}") from error
 
     def _items(self, content: ContentPage, refs: References) -> list[str]:
         """The page's blocks: each section as its heading line, any other block as a citable passage."""
@@ -1350,7 +1391,7 @@ class CollectionToolbox:
             return ""
         return (
             f"\n(note: {', '.join(glimpsed)} {'was' if len(glimpsed) == 1 else 'were'} only glimpsed, not read in "
-            f"context: {READ} or {READ_FROM} shows {'it' if len(glimpsed) == 1 else 'them'} in full)"
+            f"context: {READ} or {READ_DOCUMENT} shows {'it' if len(glimpsed) == 1 else 'them'} in full)"
         )
 
     def _reading_coverage(self, arguments: dict[str, Any], refs: References, notes: InvestigationMemory) -> str:

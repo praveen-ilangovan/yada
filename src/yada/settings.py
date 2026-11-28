@@ -273,6 +273,9 @@ class Settings(BaseSettings):
     """The most content the model may ask one part of a read to hold, in characters. The agent holds it to about
     half an agent call's prompt budget (two characters per prompt token), so a read always fits with room to spare."""
 
+    agent_read_before_max: PositiveInt = 20
+    """The most blocks of preceding context the model may ask ``read_document`` to start with (its default is 0)."""
+
     agent_outline_sections: PositiveInt = 120
     """The most sections one agent outline lists."""
 
