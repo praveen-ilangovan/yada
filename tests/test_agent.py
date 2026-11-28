@@ -17,10 +17,12 @@ from yada.agent.budget import BudgetRequest, CallBudget, FixedBudget
 from yada.agent.context import ContextFullError, PriorTurn, build_context
 from yada.agent.curation import (
     NOTICE,
+    Condensed,
     Curation,
     CurationFailure,
     EventLogTools,
     LogEntry,
+    OllamaCurator,
     Selection,
     curate,
     log_entries,
@@ -49,7 +51,7 @@ from yada.agent.events import (
     to_json,
 )
 from yada.agent.harness import Agent, AgentLimits, ModelCalling
-from yada.agent.history import Turn
+from yada.agent.history import TokenUsage, Turn
 from yada.agent.refs import Cursor, Entity, Ref, RefChanges, References, RefKind
 from yada.agent.results import READ_RESULT, stub
 from yada.agent.retrieved import Retrieved, TurnRetrieval
@@ -57,6 +59,7 @@ from yada.agent.toolbox import Described, ToolResult
 from yada.ids import BlockId, DocumentId, UnitId
 from yada.investigation import InvestigationMemory, Note, NoteCreated, Source
 from yada.llm import (
+    NO_USAGE,
     ChatResponse,
     LlmError,
     LlmGenerationError,
@@ -1082,6 +1085,47 @@ def test_a_calls_budget_is_decided_once_recorded_and_kept_across_resumes_with_st
 # --- the log's JSON form ------------------------------------------------------------------
 
 
+def test_usages_add_up_each_count_over_the_responses_that_report_it() -> None:
+    assert Usage(100, 10, 40) + Usage(50, None, None) == Usage(150, 10, 40)
+    assert NO_USAGE + NO_USAGE == NO_USAGE  # nothing reported: unknown, not zero
+
+
+def test_a_turns_token_usage_is_its_model_calls_and_curations_across_every_run() -> None:
+    first, second = Usage(1000, 50, 0), Usage(1200, 60, 900)
+    events: list[TurnEvent] = [
+        ModelResponded(says("", call("c1", "a")).message, StopReason.TOOL_CALLS, first, MODEL),
+        TurnPaused(Outcome.STEP_LIMIT),  # a resumed run's calls count too
+        Curated(1, "h", (), 1, 0, 1, 1, 1, 1, (), "m", 1, 0.0, 0.0, Usage(3000, 200, 0)),
+        CurationFailed("no selection", 1, 1, "m", 2, 0.0, 0.0, Usage(500, 20, None)),
+        ModelResponded(says("Done.").message, StopReason.END, second, MODEL),
+    ]
+
+    used = Turn(1, (TurnStarted("Q?", "", RefChanges()), *events)).usage
+
+    assert used == TokenUsage(Usage(2200, 110, 900), Usage(3500, 220, 0))
+    assert used + used == TokenUsage(Usage(4400, 220, 1800), Usage(7000, 440, 0))  # a session's: its turns'
+
+
+def test_the_ollama_curator_reports_the_tokens_of_its_calls() -> None:
+    replies = iter(
+        [
+            {"message": {"role": "assistant", "content": "", "tool_calls": [{"function": {"name": "list_entries"}}]},
+             "prompt_eval_count": 900, "eval_count": 30, "prompt_eval_cached_count": 600},
+            {"message": {"role": "assistant", "content": "",
+                         "tool_calls": [{"function": {"name": "submit_selection", "arguments": {"references": []}}}]},
+             "prompt_eval_count": 950, "eval_count": 20},
+            {"message": {"role": "assistant", "content": "short"}, "prompt_eval_count": 400, "eval_count": 80},
+        ]
+    )  # fmt: skip
+    curator = OllamaCurator(lambda method, path, body: next(replies), "gemma4:31b", {})
+    entries = log_entries([turn_events("x")])
+
+    selection = curator.select("Q?", EventLogTools(entries), 8)
+    condensed = curator.condense("long", 10, 40)
+
+    assert selection.usage == Usage(1850, 50, 600) and condensed == Condensed("short", Usage(400, 80, None))
+
+
 def test_every_event_reads_back_from_its_json_form() -> None:
     ref = References().add(RefKind.PASSAGE, Entity.UNIT, "u1")
     message = says("", call("c1", "a"), reasoning="r").message
@@ -1106,11 +1150,16 @@ def test_every_event_reads_back_from_its_json_form() -> None:
         Finalising(final.FINALISE),
         Retrying("Your last response reached the output limit."),
         ModelFailed("tool call 'lookup' has arguments that are not JSON"),
+        Curated(2, "h", ("E3",), 50, 1, 80, 40, 900, 9, (), "m", 2, 1.5, 2.5, Usage(3000, 200, 1200)),
+        CurationFailed("no selection", 900, 9, "m", 8, 3.0, 0.0, Usage(500, None, None)),
         TurnPaused(Outcome.STEP_LIMIT),
         TurnFinished(Outcome.ANSWERED, "A.", (Finding("X.", ("S1",)),), ("S9 was never shown",)),
     ]
 
     assert [from_json(json.loads(json.dumps(to_json(e)))) for e in events] == events
+    curated = next(e for e in events if isinstance(e, Curated))
+    earlier = {k: v for k, v in to_json(curated).items() if k != "usage"}  # recorded before usage was
+    assert from_json(earlier) == replace(curated, usage=NO_USAGE)  # unknown, not zero
     with pytest.raises(ValueError, match="not a turn event"):
         from_json({"type": "mystery"})
 
@@ -1383,12 +1432,18 @@ class FakeCurator:
         self.given.append(list(tools.entries))
         chosen = self.choose(list(tools.entries))
         if chosen is None:
-            return Selection(None, max_steps, f"no selection submitted within {max_steps} steps")
-        return Selection(tuple(chosen), 1)
+            return Selection(None, max_steps, f"no selection submitted within {max_steps} steps", SELECTING)
+        return Selection(tuple(chosen), 1, usage=SELECTING)
 
-    def condense(self, content: str, budget: int, chars: int) -> str:
+    def condense(self, content: str, budget: int, chars: int) -> Condensed:
         self.condensing.append((content, budget))
-        return self.condensed.pop(0) if len(self.condensed) > 1 else self.condensed[0]
+        return Condensed(self.condensed.pop(0) if len(self.condensed) > 1 else self.condensed[0], CONDENSING)
+
+
+SELECTING = Usage(1000, 50, 400)
+"""What the fake curator's selection reports using."""
+CONDENSING = Usage(800, 100, 0)
+"""What each of its condensations reports using."""
 
 
 def test_the_curators_entries_are_the_sessions_original_events_whole_its_own_records_left_out() -> None:
@@ -1446,6 +1501,11 @@ def test_curation_returns_the_selected_entries_unchanged_when_they_fit_else_cond
     assert over.condensing[1][0] == ("still " * 200).strip()  # condensed again: its own output, not reselected
     assert condensed.references == ("E6",)  # kept by the harness, whatever the condenser wrote
     assert isinstance(failing, CurationFailure) and failing.reason.startswith("condensed 2 time(s)")
+    assert (fits.usage, condensed.usage, failing.usage) == (  # every model call's tokens, selecting and condensing
+        SELECTING,
+        SELECTING + CONDENSING + CONDENSING,
+        SELECTING + CONDENSING + CONDENSING,
+    )
 
 
 def test_with_a_curator_an_input_that_does_not_fit_is_curated_from_the_original_log_every_time() -> None:
@@ -1460,6 +1520,9 @@ def test_with_a_curator_an_input_that_does_not_fit_is_curated_from_the_original_
     events = list(log.events())
     curations = [e for e in events if isinstance(e, Curated)]
     assert len(curations) >= 2 and not any(isinstance(e, CurationFailed) for e in events)
+    curator_used = sum((c.usage for c in curations), NO_USAGE)
+    assert result.turn_usage.curator == curator_used and curator_used.input_tokens  # recorded with each curation
+    assert result.turn_usage.investigator.input_tokens == 100 * result.steps  # each response's, as reported
     first = events.index(curations[0])
     result_entry = next(e for e in curator.given[0] if e.kind == "tool_finished")
     assert curations[0].references == (result_entry.reference,) and curations[0].history == "condensed history"

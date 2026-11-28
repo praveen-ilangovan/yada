@@ -18,10 +18,10 @@ from test_retrieval import PRIVACY, Setup
 from yada.agent.events import Finding as EventFinding
 from yada.agent.events import Outcome, ToolFinished, ToolStarted, TurnEvent, TurnFinished, TurnPaused, TurnStarted
 from yada.agent.harness import Agent, AgentLimits, Observer
-from yada.agent.history import Finding, TurnState, conversation, findings, turns
+from yada.agent.history import Finding, TokenUsage, TurnState, conversation, findings, turns
 from yada.agent.refs import Entity, Ref, RefChanges, RefKind
 from yada.ids import CollectionId, SessionId
-from yada.llm import LlmError, Role, ToolCall
+from yada.llm import LlmError, Role, ToolCall, Usage
 from yada.repositories.collection_repository import CollectionInUseError, CollectionNotFoundError, CollectionRepository
 from yada.repositories.session_repository import SessionBusyError, SessionNotFoundError, SessionRepository
 from yada.services.session_service import (
@@ -155,6 +155,11 @@ def test_a_follow_up_sees_earlier_answers_findings_and_keys(library: Library) ->
     assert follow_up.turn == 2 and follow_up.result.outcome is Outcome.ANSWERED
     assert [r.key for r in follow_up.result.citations] == ["S1", "S2"]  # S1 is turn 1's: keys last the session
     assert follow_up.result.citations_valid and toolbox.executed == ["c2"]
+    turn_used = TokenUsage(Usage(200, 20, None))  # each turn: two calls of 100 tokens in, 10 out
+    assert follow_up.result.turn_usage == turn_used
+    history = library.service(ScriptedLlm(), FakeToolbox()).history(session.id)
+    assert [t.usage for t in history.turns] == [turn_used, turn_used]
+    assert follow_up.session_usage == history.usage == TokenUsage(Usage(400, 40, None))  # every turn's
 
 
 def test_a_follow_up_can_look_back_at_everything_earlier_turns_did(library: Library) -> None:

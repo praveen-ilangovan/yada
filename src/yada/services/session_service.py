@@ -33,7 +33,17 @@ from datetime import UTC, datetime, timedelta
 from yada.agent import create_agent
 from yada.agent.events import TurnEvent
 from yada.agent.harness import Agent, Observer, TurnResult, no_notices
-from yada.agent.history import Finding, Turn, TurnState, conversation, findings, references, replay_notes, turns
+from yada.agent.history import (
+    Finding,
+    TokenUsage,
+    Turn,
+    TurnState,
+    conversation,
+    findings,
+    references,
+    replay_notes,
+    turns,
+)
 from yada.agent.refs import References
 from yada.database import create_db_engine
 from yada.exceptions import YadaException
@@ -69,6 +79,8 @@ class SessionTurn:
     session_id: SessionId
     turn: int
     result: TurnResult
+    session_usage: TokenUsage
+    """Tokens the session's model calls used, every turn and run of it (this one included), as reported."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -81,6 +93,11 @@ class SessionHistory:
     references: References
     notes: InvestigationMemory
     """The investigation memory as the log leaves it, unfinished turn included."""
+
+    @property
+    def usage(self) -> TokenUsage:
+        """Tokens the session's model calls used, every turn and run of it, as reported."""
+        return sum((turn.usage for turn in self.turns), TokenUsage())
 
     @property
     def unfinished(self) -> Turn | None:
@@ -178,7 +195,8 @@ class SessionService:
             agent = self._agents(session.collection_id, observer)
             notes = replay_notes(earlier, self._memories())
             result = agent.run(log, references(earlier), question, prior, memory, notes, earlier)
-            return SessionTurn(session.id, number, result)
+            used = sum((turn.usage for turn in earlier), result.turn_usage)
+            return SessionTurn(session.id, number, result, used)
         finally:
             keeper.stop()
             self._sessions.release(session.id, owner)

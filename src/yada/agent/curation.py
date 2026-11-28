@@ -30,6 +30,7 @@ from dataclasses import dataclass
 from typing import Any, Protocol
 
 from yada.agent.events import Curated, CurationFailed, TurnEvent, to_json
+from yada.llm import NO_USAGE, Usage
 from yada.providers.ollama import Transport
 
 SELECT_SYSTEM_PROMPT = """## Role and responsibility
@@ -278,6 +279,15 @@ class Selection:
     """As submitted; ``None`` when the curator did not submit within its steps."""
     steps: int
     failure: str = ""
+    usage: Usage = NO_USAGE
+    """The tokens the selection's model calls used, as reported."""
+
+
+@dataclass(frozen=True, slots=True)
+class Condensed:
+    text: str
+    usage: Usage = NO_USAGE
+    """The tokens the condensation's model call used, as reported."""
 
 
 class Curator(Protocol):
@@ -289,7 +299,7 @@ class Curator(Protocol):
         """The references the curator submits, exploring the log with ``tools`` in at most ``max_steps`` calls."""
         ...
 
-    def condense(self, content: str, budget: int, chars: int) -> str:
+    def condense(self, content: str, budget: int, chars: int) -> Condensed:
         """``content`` reduced to fit ``budget`` tokens (about ``chars`` characters)."""
         ...
 
@@ -308,6 +318,8 @@ class Curation:
     selection_steps: int
     select_seconds: float
     condense_seconds: float
+    usage: Usage = NO_USAGE
+    """The tokens the curator's model calls used, selecting and condensing, as reported."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -316,6 +328,8 @@ class CurationFailure:
     selection_steps: int
     select_seconds: float
     condense_seconds: float
+    usage: Usage = NO_USAGE
+    """The tokens the curator's model calls used before it failed, as reported."""
 
 
 def curate(
@@ -334,7 +348,9 @@ def curate(
     selection = curator.select(task, tools, max_steps)
     select_seconds = time.monotonic() - started
     if selection.references is None:
-        return CurationFailure(selection.failure or "no selection", selection.steps, select_seconds, 0.0)
+        return CurationFailure(
+            selection.failure or "no selection", selection.steps, select_seconds, 0.0, selection.usage
+        )
     chosen = set(selection.references)
     selected = [e for e in entries if e.reference in chosen]
     unknown = tuple(dict.fromkeys(r for r in selection.references if r not in tools.by_reference))
@@ -342,14 +358,15 @@ def curate(
     budget = budget_for(references)
     content = "\n\n".join(e.content for e in selected)
     selected_tokens = measure(content) if content else 0
-    history, size, condensed = content, selected_tokens, 0
+    history, size, condensed, usage = content, selected_tokens, 0, selection.usage
     started = time.monotonic()
     while size > budget:
         if condensed >= max_steps or budget <= 0:
             reason = f"condensed {condensed} time(s), still {size} tokens for a budget of {budget}"
-            return CurationFailure(reason, selection.steps, select_seconds, time.monotonic() - started)
+            return CurationFailure(reason, selection.steps, select_seconds, time.monotonic() - started, usage)
         chars = max(1, int(budget * len(history) / size))
-        history = curator.condense(history, budget, chars).strip()
+        result = curator.condense(history, budget, chars)
+        history, usage = result.text.strip(), usage + result.usage
         size = measure(history) if history else 0
         condensed += 1
     return Curation(
@@ -363,6 +380,7 @@ def curate(
         selection.steps,
         select_seconds,
         time.monotonic() - started if condensed else 0.0,
+        usage,
     )
 
 
@@ -393,11 +411,13 @@ class OllamaCurator:
             {"role": "system", "content": SELECT_SYSTEM_PROMPT},
             {"role": "user", "content": user},
         ]
+        usage = NO_USAGE
         for step in range(1, max_steps + 1):
-            message = self._chat(messages, TOOL_SPECS)
+            message, used = self._chat(messages, TOOL_SPECS)
+            usage += used
             calls = message.get("tool_calls") or []
             if not calls:
-                return Selection(None, step, "replied without calling a tool")
+                return Selection(None, step, "replied without calling a tool", usage)
             messages.append({"role": "assistant", "content": message.get("content", ""), "tool_calls": calls})
             for call in calls:
                 function = call.get("function", {}) if isinstance(call, dict) else {}
@@ -413,19 +433,23 @@ class OllamaCurator:
                 if name == SUBMIT:
                     references = arguments.get("references", [])
                     if isinstance(references, list):
-                        return Selection(tuple(str(r) for r in references), step)
+                        return Selection(tuple(str(r) for r in references), step, usage=usage)
                     content = "error: references must be a list of entry references"
                 else:
                     content = tools.run(name, arguments)
                 messages.append({"role": "tool", "tool_name": name, "content": content})
-        return Selection(None, max_steps, f"no selection submitted within {max_steps} steps")
+        return Selection(None, max_steps, f"no selection submitted within {max_steps} steps", usage)
 
-    def condense(self, content: str, budget: int, chars: int) -> str:
+    def condense(self, content: str, budget: int, chars: int) -> Condensed:
         user = CONDENSE_USER_TEMPLATE.format(budget=budget, chars=chars, content=content)
         messages = [{"role": "system", "content": CONDENSE_SYSTEM_PROMPT}, {"role": "user", "content": user}]
-        return str(self._chat(messages, None).get("content", "") or "")
+        message, usage = self._chat(messages, None)
+        return Condensed(str(message.get("content", "") or ""), usage)
 
-    def _chat(self, messages: Sequence[Mapping[str, Any]], tools: Sequence[Mapping[str, Any]] | None) -> dict[str, Any]:
+    def _chat(
+        self, messages: Sequence[Mapping[str, Any]], tools: Sequence[Mapping[str, Any]] | None
+    ) -> tuple[dict[str, Any], Usage]:
+        """The model's message, and the tokens the call used as Ollama reports them."""
         request: dict[str, Any] = {
             "model": self.model,
             "messages": list(messages),
@@ -436,5 +460,14 @@ class OllamaCurator:
         if tools is not None:
             request["tools"] = list(tools)
         response = self.send("POST", "/api/chat", request)
-        message = response.get("message", {}) if isinstance(response, dict) else {}
-        return message if isinstance(message, dict) else {}
+        data = response if isinstance(response, dict) else {}
+        message = data.get("message", {})
+        usage = Usage(
+            _count(data, "prompt_eval_count"), _count(data, "eval_count"), _count(data, "prompt_eval_cached_count")
+        )
+        return (message if isinstance(message, dict) else {}), usage
+
+
+def _count(data: Mapping[str, Any], name: str) -> int | None:
+    value = data.get(name)
+    return value if isinstance(value, int) and not isinstance(value, bool) else None

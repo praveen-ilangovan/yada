@@ -116,7 +116,7 @@ from yada.agent.events import (
     TurnPaused,
     TurnStarted,
 )
-from yada.agent.history import Turn
+from yada.agent.history import TokenUsage, Turn, token_usage
 from yada.agent.prompt import Prompt, assemble
 from yada.agent.recall import HISTORY, HistoryError, HistoryLimits, recall
 from yada.agent.recall import spec as history_spec
@@ -208,6 +208,9 @@ class TurnResult:
     """Tool calls this run executed (results reused from the log are not executed again)."""
     usage: Usage
     """Tokens this run's model calls used, as the provider reported them."""
+    turn_usage: TokenUsage
+    """Tokens the whole turn's model calls used, across all its runs (this one included): the investigating model's
+    and the curator's, as the providers reported them."""
     model: LlmModel | None
     """The model that made the turn's last response."""
 
@@ -511,6 +514,7 @@ class _Run:
                 outcome.selection_steps,
                 round(outcome.select_seconds, 1),
                 round(outcome.condense_seconds, 1),
+                outcome.usage,
             )
             self.agent._record(self.log, curated)
             return True
@@ -525,6 +529,7 @@ class _Run:
                 outcome.selection_steps,
                 round(outcome.select_seconds, 1),
                 round(outcome.condense_seconds, 1),
+                outcome.usage,
             )
         self.agent._record(self.log, failed)
         return False
@@ -701,6 +706,7 @@ class _Run:
             self.steps,
             self.tools_run,
             Usage(self.input_tokens, self.output_tokens),
+            token_usage(events),
             response.model if response is not None else None,
         )
 

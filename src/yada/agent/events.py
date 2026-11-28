@@ -45,7 +45,7 @@ from yada.agent.refs import Cursor, Entity, Ref, RefChanges, RefKind
 from yada.agent.retrieved import Retrieved
 from yada.ids import DocumentId, UnitId
 from yada.investigation import MemoryEntry, entry_from_json, entry_to_json
-from yada.llm import LlmModel, Message, Role, StopReason, ToolCall, Usage
+from yada.llm import NO_USAGE, LlmModel, Message, Role, StopReason, ToolCall, Usage
 
 
 class Outcome(StrEnum):
@@ -196,6 +196,8 @@ class Curated:
     selection_steps: int
     select_seconds: float
     condense_seconds: float
+    usage: Usage = NO_USAGE
+    """The tokens the curator's model calls used, selecting and condensing, as reported."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -209,6 +211,8 @@ class CurationFailed:
     selection_steps: int
     select_seconds: float
     condense_seconds: float
+    usage: Usage = NO_USAGE
+    """The tokens the curator's model calls used before it failed, as reported (unknown when it raised an error)."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -289,11 +293,7 @@ def to_json(event: TurnEvent) -> dict[str, Any]:
                 "type": "model_responded",
                 "message": _message(message),
                 "stop": stop.value,
-                "usage": {
-                    "input": usage.input_tokens,
-                    "output": usage.output_tokens,
-                    "cached": usage.cached_input_tokens,
-                },
+                "usage": _usage(usage),
                 "model": {
                     "provider": model.provider,
                     "name": model.name,
@@ -353,6 +353,7 @@ def to_json(event: TurnEvent) -> dict[str, Any]:
                 "selection_steps": event.selection_steps,
                 "select_seconds": event.select_seconds,
                 "condense_seconds": event.condense_seconds,
+                "usage": _usage(event.usage),
             }
         case CurationFailed():
             return {
@@ -364,6 +365,7 @@ def to_json(event: TurnEvent) -> dict[str, Any]:
                 "selection_steps": event.selection_steps,
                 "select_seconds": event.select_seconds,
                 "condense_seconds": event.condense_seconds,
+                "usage": _usage(event.usage),
             }
         case TurnPaused(outcome):
             return {"type": "turn_paused", "outcome": outcome.value}
@@ -388,7 +390,7 @@ def from_json(data: dict[str, Any]) -> TurnEvent:
             return ModelResponded(
                 _read_message(data["message"]),
                 StopReason(data["stop"]),
-                Usage(usage["input"], usage["output"], usage["cached"]),
+                _read_usage(usage),
                 LlmModel(
                     model["provider"],
                     model["name"],
@@ -444,6 +446,7 @@ def from_json(data: dict[str, Any]) -> TurnEvent:
                 data["selection_steps"],
                 data["select_seconds"],
                 data["condense_seconds"],
+                _read_usage(data.get("usage")),  # not recorded before 2026-11-28
             )
         if kind == "curation_failed":
             return CurationFailed(
@@ -454,6 +457,7 @@ def from_json(data: dict[str, Any]) -> TurnEvent:
                 data["selection_steps"],
                 data["select_seconds"],
                 data["condense_seconds"],
+                _read_usage(data.get("usage")),  # not recorded before 2026-11-28
             )
         if kind == "turn_paused":
             return TurnPaused(Outcome(data["outcome"]))
@@ -495,6 +499,14 @@ def _read_message(data: dict[str, Any]) -> Message:
         data["tool_call_id"],
         data["reasoning"],
     )
+
+
+def _usage(usage: Usage) -> dict[str, Any]:
+    return {"input": usage.input_tokens, "output": usage.output_tokens, "cached": usage.cached_input_tokens}
+
+
+def _read_usage(data: dict[str, Any] | None) -> Usage:
+    return NO_USAGE if data is None else Usage(data["input"], data["output"], data["cached"])
 
 
 def _changes(changes: RefChanges) -> dict[str, Any]:

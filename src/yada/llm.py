@@ -166,6 +166,22 @@ class Usage:
     cached_input_tokens: int | None = None
     """Input tokens the provider reused from an earlier request instead of processing again."""
 
+    def __add__(self, other: "Usage") -> "Usage":
+        """Both responses' tokens: each count summed over the responses that report it (``None`` when neither does)."""
+        return Usage(
+            _plus(self.input_tokens, other.input_tokens),
+            _plus(self.output_tokens, other.output_tokens),
+            _plus(self.cached_input_tokens, other.cached_input_tokens),
+        )
+
+
+NO_USAGE = Usage(None, None, None)
+"""No tokens reported: what a sum of usages starts from."""
+
+
+def _plus(a: int | None, b: int | None) -> int | None:
+    return b if a is None else a if b is None else a + b
+
 
 @dataclass(frozen=True, slots=True)
 class ChatResponse:

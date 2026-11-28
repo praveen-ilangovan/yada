@@ -301,8 +301,8 @@ def export(session: str, folder: Path) -> dict[str, Any]:
         "tool_calls": calls,
         "model_calls": len(responses),
         "tokens": {
-            "input": sum(e.usage.input_tokens or 0 for e in responses),
-            "output": sum(e.usage.output_tokens or 0 for e in responses),
+            role: {"input": used.input_tokens, "output": used.output_tokens, "cached": used.cached_input_tokens}
+            for role, used in (("model", turn.usage.investigator), ("curator", turn.usage.curator))
         },
         "model": responses[-1].model.name + "@" + responses[-1].model.revision if responses else None,
         "events": [to_json(e) for e in turn.events],

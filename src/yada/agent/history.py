@@ -11,7 +11,9 @@ the log is the record, and these are views of it.
 - ``findings``: what finished turns established, as their structured final answers state it (each with
   the passage keys the model gave for it);
 - ``conversation``: earlier turns for the model's next turn: the most recent verbatim, and a memory
-  of all of them (questions and findings) for the system prompt.
+  of all of them (questions and findings) for the system prompt;
+- ``token_usage``: the tokens a turn's (or the session's) model calls used, across all its runs, the investigating
+  model's and the curator's apart, as the providers reported them.
 """
 
 from collections.abc import Sequence
@@ -19,13 +21,48 @@ from dataclasses import dataclass
 from enum import StrEnum
 
 from yada.agent.context import PriorTurn
-from yada.agent.events import ModelResponded, Outcome, ToolFinished, TurnEvent, TurnFinished, TurnPaused, TurnStarted
+from yada.agent.events import (
+    Curated,
+    CurationFailed,
+    ModelResponded,
+    Outcome,
+    ToolFinished,
+    TurnEvent,
+    TurnFinished,
+    TurnPaused,
+    TurnStarted,
+)
 from yada.agent.refs import References
 from yada.investigation import InvestigationMemory
+from yada.llm import NO_USAGE, Usage
 
 MEMORY_CHARS = 6000
 """The most text the memory of earlier turns takes (the most recent turns are kept)."""
 STATEMENT_CHARS = 400
+
+
+@dataclass(frozen=True, slots=True)
+class TokenUsage:
+    """Tokens model calls used (input, output, cached input), as the providers reported them: the investigating
+    model's and the curator's apart. A count is ``None`` when no call reported it."""
+
+    investigator: Usage = NO_USAGE
+    curator: Usage = NO_USAGE
+
+    def __add__(self, other: "TokenUsage") -> "TokenUsage":
+        return TokenUsage(self.investigator + other.investigator, self.curator + other.curator)
+
+
+def token_usage(events: Sequence[TurnEvent]) -> TokenUsage:
+    """What ``events``' model calls used: every response's (``ModelResponded``) and every curation's (``Curated``,
+    ``CurationFailed``), whichever run made them."""
+    investigator = curator = NO_USAGE
+    for event in events:
+        if isinstance(event, ModelResponded):
+            investigator += event.usage
+        elif isinstance(event, Curated | CurationFailed):
+            curator += event.usage
+    return TokenUsage(investigator, curator)
 
 
 class TurnState(StrEnum):
@@ -72,6 +109,11 @@ class Turn:
     @property
     def model_calls(self) -> int:
         return sum(isinstance(e, ModelResponded) for e in self.events)
+
+    @property
+    def usage(self) -> TokenUsage:
+        """The tokens the turn's model calls used, across all its runs."""
+        return token_usage(self.events)
 
 
 @dataclass(frozen=True, slots=True)

@@ -62,6 +62,8 @@ def test_a_new_session_shows_its_id_progress_answer_findings_and_sources(cli: Cl
         f"Session {session} (collection {cli.library.collection})",
         "Investigating: What does the act protect?",
         "  ✓ lookup a: [S1] Some text.",
+        "Tokens for this question (all runs): model 200 in, 20 out",  # as the providers report them, every run
+        "Tokens for this session: model 200 in, 20 out",
     ]
     assert result.stdout.splitlines() == [
         "The act protects privacy.",
@@ -119,8 +121,8 @@ def test_an_interrupted_investigation_is_resumed_by_a_later_process(cli: Cli) ->
     assert nothing.exit_code == 1 and f'(yada ask -s {session} "...")' in nothing.stderr
 
 
-def test_resuming_an_interrupted_turn_says_so(cli: Cli) -> None:
-    llm = ScriptedLlm(KeyboardInterrupt())  # Ctrl-C during a model call
+def test_resuming_an_interrupted_turn_says_so_and_counts_the_tokens_of_every_run(cli: Cli) -> None:
+    llm = ScriptedLlm(says("", call("c1", "a")), KeyboardInterrupt())  # Ctrl-C during the second model call
     started = cli.ask("-c", cli.library.collection, "Q?", llm=llm)
     session = session_of(started.stderr)
 
@@ -128,7 +130,9 @@ def test_resuming_an_interrupted_turn_says_so(cli: Cli) -> None:
 
     assert started.exit_code == 130 and resumed.exit_code == 0
     assert resumed.stderr.splitlines()[1:] == [
-        "Resuming turn 1: Q? (0 tool result(s) kept)",
+        "Resuming turn 1: Q? (1 tool result(s) kept)",
+        "Tokens for this question (all runs): model 200 in, 20 out",  # the interrupted run's call, and this run's
+        "Tokens for this session: model 200 in, 20 out",
     ]
 
 
@@ -227,4 +231,6 @@ def test_a_refused_submission_and_a_reply_without_a_tool_are_shown_as_progress(c
     assert result.stderr.splitlines()[2:] == [
         "  Replied without a tool: asked to submit its answer (only submit_answer offered)",
         "  ✗ submit_answer: not accepted, it did not check out: S9 was never shown in this conversation",
+        "Tokens for this question (all runs): model 300 in, 30 out",
+        "Tokens for this session: model 300 in, 30 out",
     ]

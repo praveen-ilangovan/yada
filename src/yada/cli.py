@@ -32,11 +32,13 @@ from yada.agent.events import (
     TurnStarted,
 )
 from yada.agent.harness import AgentNotice, Resuming, no_notices
+from yada.agent.history import TokenUsage
 from yada.cli_progress import ProgressDisplay
 from yada.embeddings import DocumentEmbeddings
 from yada.exceptions import YadaException
 from yada.ids import CollectionId, DocumentId, SessionId, SpecId
 from yada.lexical import LexicalMode, LexicalOrder
+from yada.llm import Usage
 from yada.models import SourceType
 from yada.progress import Progress, Stage, no_progress
 from yada.repositories.session_repository import SessionBusyError
@@ -448,7 +450,7 @@ def ask(
     except YadaException as error:
         resumable = started and not isinstance(error, SessionBusyError | InvalidQuestionError)
         _fail(f"{error}" + (f"; resume the investigation with: yada ask -s {session_id}" if resumable else ""))
-    _show_turn(run)
+    _show_turn(run, usage=not quiet)
 
 
 class _AskProgress:
@@ -503,7 +505,7 @@ class _AskProgress:
             typer.echo(f"  Curation failed ({notice.reason}): compacted instead", err=True)
 
 
-def _show_turn(run: SessionTurn) -> None:
+def _show_turn(run: SessionTurn, usage: bool = True) -> None:
     result = run.result
     if not result.finished:
         reasons = {
@@ -514,6 +516,8 @@ def _show_turn(run: SessionTurn) -> None:
             Outcome.MODEL_FAILED: "the model's response could not be used, also when asked once more",
         }
         typer.echo(f"The investigation paused: {reasons[result.outcome]}.")
+        if usage:
+            _show_usage(run)
         typer.echo(f"\nSession {run.session_id}  (continue: yada ask -s {run.session_id})")
         return
     if result.outcome is Outcome.NOT_FOUND:
@@ -532,7 +536,26 @@ def _show_turn(run: SessionTurn) -> None:
         typer.echo("Warning: the answer's citations did not check out:", err=True)
         for problem in result.problems:
             typer.echo(f"  - {problem}", err=True)
+    if usage:
+        _show_usage(run)
     typer.echo(f'\nSession {run.session_id}  (follow up: yada ask -s {run.session_id} "...")')
+
+
+def _show_usage(run: SessionTurn) -> None:
+    """The tokens the question (every run of it) and the session have used so far, as the providers reported them."""
+    typer.echo(f"Tokens for this question (all runs): {_usage(run.result.turn_usage)}", err=True)
+    typer.echo(f"Tokens for this session: {_usage(run.session_usage)}", err=True)
+
+
+def _usage(usage: TokenUsage) -> str:
+    def counts(used: Usage) -> str:
+        cached = f" ({used.cached_input_tokens:,} cached)" if used.cached_input_tokens else ""
+        known = used.input_tokens is not None or used.output_tokens is not None
+        return f"{used.input_tokens or 0:,} in{cached}, {used.output_tokens or 0:,} out" if known else "not reported"
+
+    curator = usage.curator
+    curated = curator.input_tokens is not None or curator.output_tokens is not None
+    return f"model {counts(usage.investigator)}" + (f"; curator {counts(curator)}" if curated else "")
 
 
 def _pages(pages: Sequence[int]) -> str:
