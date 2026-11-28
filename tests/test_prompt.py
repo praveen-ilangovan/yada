@@ -66,4 +66,5 @@ def test_the_summary_of_earlier_turns_is_the_conversations_so_the_system_message
 
 def test_the_operational_contracts_are_stated_where_the_model_sees_them() -> None:
     assert KEYS in assemble(COLLECTION, []).system  # how everything is keyed: in the working environment
+    assert all(key in KEYS for key in ("[D#] documents", "[H#] sections", "[S#] FEUs or blocks", "[N#] notes"))
     assert "a reply without a tool call is not an answer" in final.SPEC.description  # answers: only submitted

@@ -306,6 +306,18 @@ class Settings(BaseSettings):
     agent_coverage_listed_max: PositiveInt = 240
     """The most rows the model may ask one part of ``read_coverage`` to hold."""
 
+    agent_notes_listed: PositiveInt = 20
+    """How many notes one part of ``list_notes`` or ``search_notes`` holds when the model does not say."""
+
+    agent_notes_listed_max: PositiveInt = 100
+    """The most notes the model may ask one part of ``list_notes`` or ``search_notes`` to hold."""
+
+    agent_note_chars_max: PositiveInt = 4000
+    """The longest note text the model may keep, in characters; a longer one is refused, never cut."""
+
+    agent_note_title_chars_max: PositiveInt = 120
+    """The longest note title, in characters; a longer one is refused, never cut."""
+
     agent_read_chars: PositiveInt = 6000
     """How much content one part of an agent read holds when the model does not say, in characters."""
 
@@ -429,6 +441,11 @@ class Settings(BaseSettings):
             raise ValueError(
                 f"agent_sections_listed ({self.agent_sections_listed}) must not exceed agent_sections_listed_max "
                 f"({self.agent_sections_listed_max})"
+            )
+        if self.agent_notes_listed > self.agent_notes_listed_max:
+            raise ValueError(
+                f"agent_notes_listed ({self.agent_notes_listed}) must not exceed agent_notes_listed_max "
+                f"({self.agent_notes_listed_max})"
             )
         if self.agent_coverage_listed > self.agent_coverage_listed_max:
             raise ValueError(

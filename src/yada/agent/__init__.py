@@ -65,6 +65,10 @@ def tool_limits(settings: Settings, prompt_tokens: int | None = None) -> ToolLim
         sections_listed_max=settings.agent_sections_listed_max,
         coverage_listed=settings.agent_coverage_listed,
         coverage_listed_max=settings.agent_coverage_listed_max,
+        notes_listed=settings.agent_notes_listed,
+        notes_listed_max=settings.agent_notes_listed_max,
+        note_chars_max=settings.agent_note_chars_max,
+        note_title_chars_max=settings.agent_note_title_chars_max,
     )
 
 

@@ -20,7 +20,7 @@ from yada.agent.toolbox import CONTENT_COVERAGE, CollectionToolbox, Described, T
 from yada.content import Content
 from yada.embeddings import EmbeddingModelUnavailableError
 from yada.ids import CollectionId
-from yada.investigation import Extent
+from yada.investigation import Extent, Note
 from yada.llm import ToolCall
 from yada.models import Block, BlockType, SourceType
 from yada.parsers import ParsedBlock, ParsedDocument
@@ -181,9 +181,10 @@ def test_the_documents_are_listed_with_their_keys(tools: Tools) -> None:
         "read_section",
         "read_document",
         "read_page",
-        "create_note",
+        "list_notes",
         "search_notes",
         "read_note",
+        "create_note",
         "update_note",
         "delete_note",
         "read_coverage",
@@ -632,9 +633,13 @@ def test_a_section_with_nothing_beyond_its_heading_says_so(engine: Engine, tmp_p
         ("read_section", {"section": "D1"}, "'D1' is not a H# or S# key"),
         ("list_sections", {"scope": "S1"}, "'S1' is not a D# or H# key"),
         ("read_section", {"section": "H1", "part": 0}, "'part' must be a whole number from 1"),
-        ("create_note", {"text": "x", "passages": ["H1"]}, "'H1' is not a S# key"),
+        ("create_note", {"text": "x", "sources": ["H1"]}, "'H1' is not a S# key"),
         ("create_note", {"text": " "}, "'text' must be a non-empty string"),
-        ("create_note", {"text": "x" * 4001}, "text must be at most 4000 characters"),
+        ("create_note", {"text": "x" * 4001}, "'text' is 4001 characters; at most 4000"),
+        ("create_note", {"text": "x", "title": "t" * 121}, "'title' is 121 characters; at most 120"),
+        ("search_notes", {}, "'query' must be a non-empty string"),
+        ("search_notes", {"query": " "}, "'query' must be a non-empty string"),
+        ("list_notes", {"limit": 0}, "'limit' must be a whole number from 1"),
         ("read_note", {"note": "N9"}, "note N9 does not exist"),
         ("update_note", {"note": "N9", "text": "x"}, "note N9 does not exist"),
         ("delete_note", {"note": "N9"}, "note N9 does not exist"),
@@ -841,10 +846,10 @@ def test_notes_are_created_searched_read_updated_and_deleted(tools: Tools) -> No
     tools.call("read_document", start="D2")
     tools.call("read_document", start="D1", chars=10)  # S2, the beginning of its first block
 
-    created = tools.call("create_note", text="The Act protects personal information.", title="Scope", passages=["S1"])
-    glimpsed = tools.call("create_note", text="BERT is pre-trained with masked tokens.", passages=["S2"])
+    created = tools.call("create_note", text="The Act protects personal information.", title="Scope", sources=["S1"])
+    glimpsed = tools.call("create_note", text="BERT is pre-trained with masked tokens.", sources=["S2"])
     found = tools.call("search_notes", query="personal")
-    listed = tools.call("search_notes")
+    listed = tools.call("list_notes")
     read = tools.call("read_note", note="[N1]")
     updated = tools.call("update_note", note="N1", text="The Act protects personal information, and more.")
     deleted = tools.call("delete_note", note="N2")
@@ -852,22 +857,67 @@ def test_notes_are_created_searched_read_updated_and_deleted(tools: Tools) -> No
     assert created == "create_note: created [N1] Scope"
     assert glimpsed.splitlines()[1] == "(note: S2 is partially covered)"
     assert found.splitlines() == [
-        'search_notes: 1 note(s) matching "personal"',
+        'search_notes "personal": 1 note(s) in all; part 1: 1 returned (1-1); no more',
         "[N1] Scope: The Act protects personal information. [S1]",
-        "(end of the list; read_note shows a note in full)",
     ]
-    assert listed.splitlines()[0] == "search_notes: 2 note(s) in this session"
+    assert listed.splitlines() == [
+        "list_notes: 2 note(s) in all; part 1: 2 returned (1-2); no more",
+        "[N1] Scope: The Act protects personal information. [S1]",
+        "[N2]: BERT is pre-trained with masked tokens. [S2]",
+    ]
     assert read.splitlines() == [
         "read_note [N1] Scope",
         "The Act protects personal information.",
-        "Passages:",
+        "Sources:",
         "  [S1] privacy.md > Privacy Act (covered)",
     ]
     assert updated == "update_note: updated [N1] Scope"
     assert tools.notes.note("N1").text.endswith("and more.")  # type: ignore[union-attr]
     assert deleted == "delete_note: deleted [N2]"
     assert tools.call("read_note", note="N2") == "error: note N2 was deleted"
-    assert tools.call("update_note", note="N1") == "error: give what to change: 'text', 'title' or 'passages'"
+    assert tools.call("update_note", note="N1") == "error: give what to change: 'text', 'title' or 'sources'"
+
+
+def test_update_note_replaces_what_is_given_and_refuses_empty_or_oversized_text(tools: Tools) -> None:
+    tools.call("read_document", start="D2")
+    tools.call("create_note", text="Kept.", title="Title", sources=["S1"])
+
+    cleared = tools.call("update_note", note="N1", title="", sources=[])
+    empty = tools.call("update_note", note="N1", text="  ")
+    long = tools.call("update_note", note="N1", text="x" * 4001)
+
+    assert cleared == "update_note: updated [N1]"
+    assert tools.notes.note("N1") == Note("N1", "Kept.")  # the text kept; the title and sources removed
+    assert empty == "error: 'text' must be a non-empty string"
+    assert long == "error: 'text' is 4001 characters; at most 4000"  # refused, not cut
+    assert tools.notes.note("N1") == Note("N1", "Kept.")
+
+
+def test_notes_are_listed_and_found_in_parts_of_their_limit(engine: Engine, tmp_path: Path) -> None:
+    tools = Tools(engine, tmp_path, ToolLimits(notes_listed=1, notes_listed_max=2, note_chars_max=10))
+    for text in ("First oak.", "Second.", "Third oak."):
+        tools.call("create_note", text=text)
+
+    first = tools.call("list_notes")
+    most = tools.call("list_notes", limit=50)  # above the maximum: the maximum
+    found = tools.call("search_notes", query="oak", part=2)
+    past = tools.call("list_notes", part=9)
+    specs = {spec.name: spec for spec in tools.toolbox.specs()}
+
+    assert first.splitlines() == [
+        "list_notes: 3 note(s) in all; part 1: 1 returned (1-1); more follow",
+        "[N1]: First oak.",
+        "(more: list_notes with the same arguments and part 2)",
+    ]
+    assert most.splitlines()[0] == "list_notes: 3 note(s) in all; part 1: 2 returned (1-2); more follow"
+    assert found.splitlines() == [
+        'search_notes "oak": 2 note(s) in all; part 2: 1 returned (2-2); no more',
+        "[N1]: First oak.",
+    ]
+    assert past == "list_notes: 3 note(s) in all; part 9: 0 returned; no more"
+    assert specs["list_notes"].parameters["properties"]["limit"]["maximum"] == 2
+    assert "at most 10 characters" in specs["create_note"].parameters["properties"]["text"]["description"]
+    assert tools.call("create_note", text="Eleven char") == "error: 'text' is 11 characters; at most 10"
 
 
 def test_notes_are_never_shown_unless_asked_for(tools: Tools) -> None:
@@ -1290,7 +1340,7 @@ def test_previews_are_as_long_as_the_setting_in_every_tool(engine: Engine, tmp_p
 
     navigated = tools.call("navigate_document", start="H1", to="children").splitlines()[1]
     listed = next(line for line in tools.call("list_blocks", scope="H1").splitlines() if "body" in line)
-    noted = tools.call("search_notes").splitlines()[1]
+    noted = tools.call("list_notes").splitlines()[1]
 
     assert navigated == "[S1] body: BERT is p…"  # 9 characters and an ellipsis
     assert listed.endswith(": BERT is p…")

@@ -212,6 +212,22 @@ def test_list_blocks_limits_are_configurable_and_checked() -> None:
         Settings(agent_blocks_listed=241)
 
 
+def test_note_limits_are_configurable_and_checked() -> None:
+    from yada.agent import tool_limits
+
+    limits = tool_limits(Settings(agent_notes_listed=3, agent_note_chars_max=500, agent_note_title_chars_max=40))
+    assert (limits.notes_listed, limits.notes_listed_max, limits.note_chars_max, limits.note_title_chars_max) == (
+        3,
+        100,
+        500,
+        40,
+    )
+    defaults = tool_limits(Settings())
+    assert (defaults.notes_listed, defaults.note_chars_max, defaults.note_title_chars_max) == (20, 4000, 120)
+    with pytest.raises(ValidationError, match=r"agent_notes_listed .* must not exceed agent_notes_listed_max"):
+        Settings(agent_notes_listed=101)
+
+
 def test_read_coverage_limits_are_configurable_and_checked() -> None:
     from yada.agent import tool_limits
 

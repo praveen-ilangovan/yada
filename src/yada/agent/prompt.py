@@ -124,9 +124,9 @@ def system_instructions(sections: Sequence[Section] = SYSTEM_INSTRUCTIONS) -> st
 
 
 KEYS = (
-    "Everything the tools show has a key: [D#] documents, [H#] sections, [S#] passages. Keys stay valid for the "
-    "whole conversation, so earlier questions, answers and keys can be referred to. Every tool result has a key "
-    "[E#] too, and is kept whole: read_result reads on in it."
+    "Everything the tools show has a key: [D#] documents, [H#] sections, [S#] FEUs or blocks, [N#] notes. Keys "
+    "stay valid for the whole conversation, so earlier questions, answers and keys can be referred to. Every tool "
+    "result has a key [E#] too, and is kept whole: read_result reads on in it."
 )
 """How the material is named: the contract every tool result, citation and earlier answer relies on."""
 

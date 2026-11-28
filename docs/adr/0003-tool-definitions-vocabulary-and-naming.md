@@ -52,7 +52,12 @@ Pagination works at any offset. `search_collection` (`agent_search_results`), `l
 (`agent_documents_listed`), `read_document` (`agent_read_chars`, `agent_read_before_max`), `read_section` and `read_page`
 (`agent_read_chars`), `list_sections` (`agent_sections_listed`), `search_sections` (`agent_sections_found`),
 `list_feus` (`agent_feus_listed`), `list_blocks` (`agent_blocks_listed`), `navigate_document`
-(`agent_children_listed`) and `read_coverage` (`agent_coverage_listed`) follow this.
+(`agent_children_listed`), `read_coverage` (`agent_coverage_listed`), and `list_notes` and `search_notes`
+(`agent_notes_listed`) follow this.
+
+**Content is refused, never cut.** A size limit on what the investigator writes, such as a note's text
+(`agent_note_chars_max`) or title (`agent_note_title_chars_max`), is a configurable maximum too, but content above it
+is refused, not clamped: clamping would silently cut it.
 
 **Previews have one length.** Wherever a tool shows a preview of a block's or a note's text, it is
 `agent_preview_chars` characters long (120 by default), ending with "…" when cut.
@@ -78,6 +83,8 @@ These are interface conventions. They do not require a new implementation abstra
 **Terminology rules:**
 - "Passage" is no longer used: FEU or block, as appropriate.
 - The `S#` keys are kept unchanged. They name an FEU or a block (ADR 0001).
+- The investigator is told every key it can meet: `D#` documents, `H#` sections, `S#` FEUs or blocks, `N#` notes
+  (and `E#` tool results).
 - In what the investigator is told about its investigation, "turn" is used throughout, not "question".
 - "Coverage" means content coverage only. "Read", "glimpsed" and retrieval coverage (FEUs returned) are no longer
   used. A search or listing still says how many of the FEUs it returns were not returned before in the turn.
@@ -104,7 +111,8 @@ These are interface conventions. They do not require a new implementation abstra
 | `list_passages` | `list_feus` |
 | `list_blocks` | `list_blocks` |
 | `reading_coverage` | `read_coverage` |
-| `create_note`, `search_notes`, `read_note`, `update_note`, `delete_note` | unchanged |
+| `search_notes`, `read_note`, `create_note`, `update_note`, `delete_note` | unchanged names |
+| — | `list_notes` |
 | `investigation_history`, `list_entries` | `list_events` |
 | `read_result`, `read_entry` | `read_event` |
 | `search_entries` | `search_events` |

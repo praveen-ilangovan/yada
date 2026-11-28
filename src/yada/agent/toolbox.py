@@ -51,10 +51,11 @@ default) or each block's original source (``source``).
 
 The session's notebook, and content coverage:
 
-- ``create_note(text, title, passages)``, ``search_notes(query, part)``, ``read_note(note)``,
-  ``update_note(note, text, title, passages)``, ``delete_note(note)``: arbitrary notes (``N#``) the model
-  keeps for itself, optionally referring to passages. The model sees a note only when it reads one: nothing
-  puts notes into its context;
+- ``list_notes(limit, part)``, ``search_notes(query, limit, part)``, ``read_note(note)``,
+  ``create_note(text, title, sources)``, ``update_note(note, text, title, sources)``, ``delete_note(note)``:
+  arbitrary notes (``N#``) the model keeps for itself for the session, optionally referring to FEUs or blocks
+  (``S#``). Their size is bounded (``ToolLimits.note_chars_max``, ``note_title_chars_max``): a longer text or title
+  is refused, never cut. The model sees a note only when it reads one: nothing puts notes into its context;
 - ``read_coverage(scope, show, period, limit, part)``: how much of the collection, a document or a section has
   reached the model, in content blocks (covered, partially covered, uncovered, unavailable), in the turn or the
   session: per document, per section one level down, or as the stretches not covered, a part at a time.
@@ -108,12 +109,6 @@ from yada.services.reading_service import BlockContent, ContentPage, ReadingServ
 from yada.services.retrieval_service import InvalidSearchError, NothingToSearchError, RetrievalService
 from yada.services.unit_service import UnitService
 from yada.units import EmbeddingUnit, UnitKind
-
-NOTES_LISTED = 20
-"""The most notes one part of ``search_notes`` lists."""
-MAX_NOTE_CHARS = 4000
-"""The longest note text: a note is read back into the context, so it stays a bounded size."""
-MAX_TITLE_CHARS = 120
 
 
 class ToolError(YadaException):
@@ -229,6 +224,17 @@ class ToolLimits:
     coverage_listed_max: int = 240
     """The most rows the model may ask one part of ``read_coverage`` to hold
     (``Settings.agent_coverage_listed_max``)."""
+    notes_listed: int = 20
+    """How many notes one part of ``list_notes`` or ``search_notes`` holds when the model does not say
+    (``Settings.agent_notes_listed``)."""
+    notes_listed_max: int = 100
+    """The most notes the model may ask one part of ``list_notes`` or ``search_notes`` to hold
+    (``Settings.agent_notes_listed_max``)."""
+    note_chars_max: int = 4000
+    """The longest note text: a note is read back into the context, so it stays a bounded size; a longer one is
+    refused (``Settings.agent_note_chars_max``)."""
+    note_title_chars_max: int = 120
+    """The longest note title; a longer one is refused (``Settings.agent_note_title_chars_max``)."""
 
 
 LIST_DOCUMENTS = "list_documents"
@@ -243,6 +249,7 @@ NAVIGATE = "navigate_document"
 READ = "read_section"
 READ_DOCUMENT = "read_document"
 CREATE_NOTE = "create_note"
+LIST_NOTES = "list_notes"
 SEARCH_NOTES = "search_notes"
 READ_NOTE = "read_note"
 UPDATE_NOTE = "update_note"
@@ -323,8 +330,9 @@ class CollectionToolbox:
             READ_DOCUMENT: self._read_document,
             READ_PAGE: self._read_page,
             LIST_BLOCKS: self._list_blocks,
-            CREATE_NOTE: self._create_note,
+            LIST_NOTES: self._list_notes,
             SEARCH_NOTES: self._search_notes,
+            CREATE_NOTE: self._create_note,
             READ_NOTE: self._read_note,
             UPDATE_NOTE: self._update_note,
             DELETE_NOTE: self._delete_note,
@@ -341,18 +349,30 @@ class CollectionToolbox:
             "maximum": self._limits.read_chars_max,
             "description": f"How many characters this part may hold ({self._limits.read_chars} if not given).",
         }
-        part = {"type": "integer", "minimum": 1, "description": "Which part of a long result (1 first, then 2...)."}
         mode = {
             "type": "string",
             "enum": list(MODES),
             "description": "Optional: text (readable text, the default) or source (each block's original content "
             "as stored, unchanged: e.g. Markdown, table markup).",
         }
-        passages = {
+        sources = {
             "type": "array",
             "items": {"type": "string"},
-            "description": "Optional: the passage keys (S#) the note refers to.",
+            "description": "Optional: the FEUs or blocks (S#) the note refers to.",
         }
+        note = {"type": "string", "description": "The note (N#)."}
+        notes_limit = {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": self._limits.notes_listed_max,
+            "description": f"Notes per part ({self._limits.notes_listed} if not given).",
+        }
+        list_part = {"type": "integer", "minimum": 1, "description": "Which part of the list (1 first)."}
+        listed = (
+            "how many notes there are in all, how many this part returns and their positions, the part, and "
+            "whether more follow; then each note with its key [N#], title, the beginning of its text and the keys "
+            "[S#] of its sources."
+        )
         return [
             ToolSpec(
                 LIST_DOCUMENTS,
@@ -712,64 +732,89 @@ class CollectionToolbox:
                 },
             ),
             ToolSpec(
-                CREATE_NOTE,
-                "Create a note in your notebook for this session: any text you want to keep, with an optional title "
-                "and the passages [S#] it refers to. Returns its key [N#]. Notes last for the whole session, also when "
-                "older tool results are left out of the conversation to save space; you see one only when you read it.",
+                LIST_NOTES,
+                "Lists your notes for this session in the order you created them, a part at a time.\n\n"
+                "Use it: to see what you have noted, and the notes' keys.\n\n"
+                "Returns: " + listed,
+                {"type": "object", "properties": {"limit": notes_limit, "part": list_part}},
+            ),
+            ToolSpec(
+                SEARCH_NOTES,
+                "Searches your notes for the words given, in their titles and text: notes with more of the words "
+                "first, then the most recent.\n\n"
+                "Use it: to find what you noted about something.\n\n"
+                "Returns: the query, " + listed,
                 {
                     "type": "object",
                     "properties": {
-                        "text": {"type": "string", "description": f"The note (at most {MAX_NOTE_CHARS} characters)."},
-                        "title": {"type": "string", "description": "Optional: a short title."},
-                        "passages": passages,
+                        "query": {"type": "string", "description": "Words to look for."},
+                        "limit": notes_limit,
+                        "part": list_part,
+                    },
+                    "required": ["query"],
+                },
+            ),
+            ToolSpec(
+                READ_NOTE,
+                "Reads one note in full, with its sources.\n\n"
+                "Use it: to recall a note's whole content and what it refers to.\n\n"
+                "Returns: its key [N#] and title; its text; then each source with its key [S#], place, pages and how "
+                "much of it has been presented to you this session (its coverage).",
+                {"type": "object", "properties": {"note": note}, "required": ["note"]},
+            ),
+            ToolSpec(
+                CREATE_NOTE,
+                "Creates a note for this session: any text you want to keep, with an optional title and the FEUs or "
+                "blocks it refers to. Notes last for the whole session, also when older tool results are left out of "
+                "the conversation to save space; you see one only when you read it.\n\n"
+                "Use it: to keep findings, open questions or plans you need later in the session.\n\n"
+                "Returns: its key [N#] and title; then any source not covered this session, with its coverage.",
+                {
+                    "type": "object",
+                    "properties": {
+                        "text": {
+                            "type": "string",
+                            "description": f"The note (at most {self._limits.note_chars_max} characters).",
+                        },
+                        "title": {
+                            "type": "string",
+                            "description": f"Optional: a short title (at most {self._limits.note_title_chars_max} "
+                            "characters).",
+                        },
+                        "sources": sources,
                     },
                     "required": ["text"],
                 },
             ),
             ToolSpec(
-                SEARCH_NOTES,
-                "Search your notes by words in their titles and text (all of them without a query). Lists each "
-                "note's key [N#], title and beginning.",
-                {
-                    "type": "object",
-                    "properties": {
-                        "query": {"type": "string", "description": "Optional: words to look for."},
-                        "part": part,
-                    },
-                },
-            ),
-            ToolSpec(
-                READ_NOTE,
-                "Read a note [N#] in full, with the passages it refers to.",
-                {
-                    "type": "object",
-                    "properties": {"note": {"type": "string", "description": "A note key (N#)."}},
-                    "required": ["note"],
-                },
-            ),
-            ToolSpec(
                 UPDATE_NOTE,
-                "Change a note [N#]: replace its text, its title, or the passages it refers to (what you give is "
-                "replaced, the rest kept).",
+                "Changes a note: what you give is replaced, the rest kept.\n\n"
+                "Use it: to correct or extend a note, or change what it refers to.\n\n"
+                "Returns: its key [N#] and title; then any source not covered this session, with its coverage.",
                 {
                     "type": "object",
                     "properties": {
-                        "note": {"type": "string", "description": "A note key (N#)."},
-                        "text": {"type": "string", "description": "Optional: the new text."},
-                        "title": {"type": "string", "description": "Optional: the new title."},
-                        "passages": passages,
+                        "note": note,
+                        "text": {
+                            "type": "string",
+                            "description": f"Optional: the new text (at most {self._limits.note_chars_max} "
+                            "characters).",
+                        },
+                        "title": {
+                            "type": "string",
+                            "description": 'Optional: the new title ("" removes it).',
+                        },
+                        "sources": {**sources, "description": "Optional: the new sources (S#; [] removes them)."},
                     },
                     "required": ["note"],
                 },
             ),
             ToolSpec(
                 DELETE_NOTE,
-                "Delete a note [N#] you no longer need.",
-                {
-                    "type": "object",
-                    "properties": {"note": {"type": "string", "description": "A note key (N#)."}},
-                    "required": ["note"],
-                },
+                "Deletes a note.\n\n"
+                "Use it: to remove a note that is wrong or no longer needed.\n\n"
+                "Returns: the deleted note's key [N#] and title.",
+                {"type": "object", "properties": {"note": note}, "required": ["note"]},
             ),
             ToolSpec(
                 COVERAGE,
@@ -1472,53 +1517,54 @@ class CollectionToolbox:
     # --- notes -----------------------------------------------------------------------------
 
     def _create_note(self, arguments: dict[str, Any], refs: References, notes: InvestigationMemory) -> str:
-        text = _bounded(_text(arguments, "text"), "text", MAX_NOTE_CHARS)
-        title = _bounded(_optional_text(arguments, "title") or "", "title", MAX_TITLE_CHARS)
+        text = _within(_text(arguments, "text"), "text", self._limits.note_chars_max)
+        title = _within(_optional_text(arguments, "title") or "", "title", self._limits.note_title_chars_max)
         sources = self._sources(arguments, refs)
         note = notes.create_note(text, title, sources or ())
         return f"{CREATE_NOTE}: created [{note.id}]{_titled(note)}" + self._coverage_note(note, refs, notes)
 
+    def _list_notes(self, arguments: dict[str, Any], refs: References, notes: InvestigationMemory) -> str:
+        return self._notes_list(LIST_NOTES, notes.notes(), arguments, refs)
+
     def _search_notes(self, arguments: dict[str, Any], refs: References, notes: InvestigationMemory) -> str:
-        query = _optional_text(arguments, "query")
+        query = _text(arguments, "query")
+        return self._notes_list(f'{SEARCH_NOTES} "{query}"', notes.search_notes(query), arguments, refs)
+
+    def _notes_list(self, title: str, found: Sequence[Note], arguments: dict[str, Any], refs: References) -> str:
+        """A part of ``found``: the list header, then each note's key, title, preview and sources' keys."""
+        limit = _limit(arguments, self._limits.notes_listed, self._limits.notes_listed_max)
         part = _integer(arguments, "part", 1, 1, None)
-        found = notes.search_notes(query) if query is not None else notes.notes()
-        what = f'matching "{query}"' if query is not None else "in this session"
-        lines = [f"{SEARCH_NOTES}: {len(found)} note(s) {what}"]
-        if not found:
-            return lines[0] + ("" if query is not None or notes.notes() else f" (create one with {CREATE_NOTE})")
-        shown, more = _part(found, part, NOTES_LISTED)
+        offset = (part - 1) * limit
+        shown = found[offset : offset + limit]
+        lines = [_listed(title, len(found), "note(s)", part, offset, len(shown))]
         for note in shown:
             keys = self._source_keys(note, refs)
             cited = f" [{', '.join(keys)}]" if keys else ""
             preview = _clip(" ".join(note.text.split()), self._limits.preview_chars)
             lines.append(f"[{note.id}]{_titled(note)}: {preview}{cited}")
-        query_arg = f' query "{query}"' if query is not None else ""
-        lines.append(_continuation(more, f"{SEARCH_NOTES}{query_arg} part {part + 1}"))
-        if not more:
-            lines[-1] = f"(end of the list; {READ_NOTE} shows a note in full)"
-        return "\n".join(lines)
+        return _more(lines, offset + len(shown) < len(found), part, title.split()[0])
 
     def _read_note(self, arguments: dict[str, Any], refs: References, notes: InvestigationMemory) -> str:
         note = self._note(arguments, notes)
         lines = [f"{READ_NOTE} [{note.id}]{_titled(note)}", note.text]
         if note.sources:
-            lines.append("Passages:")
+            lines.append("Sources:")
             lines += [f"  {line}" for line in self._source_lines(note, refs, notes)]
         return "\n".join(lines)
 
     def _update_note(self, arguments: dict[str, Any], refs: References, notes: InvestigationMemory) -> str:
         note = self._note(arguments, notes)
-        text = _optional_text(arguments, "text")
+        text = _text(arguments, "text") if "text" in arguments else None
         title = arguments.get("title")
         if title is not None and not isinstance(title, str):
             raise ToolError("'title' must be a string")
         sources = self._sources(arguments, refs)
         if text is None and title is None and sources is None:
-            raise ToolError("give what to change: 'text', 'title' or 'passages'")
+            raise ToolError("give what to change: 'text', 'title' or 'sources'")
         updated = notes.update_note(
             note.id,
-            _bounded(text, "text", MAX_NOTE_CHARS) if text is not None else None,
-            _bounded(title.strip(), "title", MAX_TITLE_CHARS) if title is not None else None,
+            _within(text, "text", self._limits.note_chars_max) if text is not None else None,
+            _within(title.strip(), "title", self._limits.note_title_chars_max) if title is not None else None,
             sources,
         )
         return f"{UPDATE_NOTE}: updated [{updated.id}]{_titled(updated)}" + self._coverage_note(updated, refs, notes)
@@ -1536,14 +1582,14 @@ class CollectionToolbox:
         return note
 
     def _sources(self, arguments: dict[str, Any], refs: References) -> list[Source] | None:
-        """The passages given as ``passages`` (``None`` if not given)."""
-        if arguments.get("passages") is None:
+        """The FEUs or blocks given as ``sources`` (``None`` if not given)."""
+        if arguments.get("sources") is None:
             return None
-        passages = [self._ref(key, refs, (RefKind.PASSAGE,)) for key in _strings(arguments, "passages")]
-        return [Source(p.document_id, p.block_ids, p.unit_id, p.pages) for p in passages]
+        given = [self._ref(key, refs, (RefKind.PASSAGE,)) for key in _strings(arguments, "sources")]
+        return [Source(p.document_id, p.block_ids, p.unit_id, p.pages) for p in given]
 
     def _coverage_note(self, note: Note, refs: References, notes: InvestigationMemory) -> str:
-        """The note's passages not covered in this session, each with its coverage, or nothing."""
+        """The note's sources not covered in this session, each with its coverage, or nothing."""
         statuses = [
             f"{key} is {status}"
             for source, key in zip(note.sources, self._source_keys(note, refs), strict=True)
@@ -1808,10 +1854,10 @@ def _listed(title: str, total: int, what: str, part: int, offset: int, returned:
     return f"{title}: {total} {what} in all; part {part}: {returned} returned{span}; {follow}"
 
 
-def _more(lines: list[str], more: bool, part: int) -> str:
-    """``lines``, with the call for the next part when more follow."""
+def _more(lines: list[str], more: bool, part: int, tool: str = COVERAGE) -> str:
+    """``lines``, with the call for the next part of ``tool`` when more follow."""
     if more:
-        lines.append(f"(more: {COVERAGE} with the same arguments and part {part + 1})")
+        lines.append(f"(more: {tool} with the same arguments and part {part + 1})")
     return "\n".join(lines)
 
 
@@ -1850,9 +1896,10 @@ def _clip(text: str, size: int) -> str:
     return text if len(text) <= size else text[: size - 1] + "…"
 
 
-def _bounded(text: str, what: str, size: int) -> str:
-    if len(text) > size:
-        raise ToolError(f"{what} must be at most {size} characters ({len(text)} given): split it, or say it shorter")
+def _within(text: str, name: str, maximum: int) -> str:
+    """``text``, refused when longer than ``maximum`` characters (never cut)."""
+    if len(text) > maximum:
+        raise ToolError(f"{name!r} is {len(text)} characters; at most {maximum}")
     return text
 
 
@@ -1924,18 +1971,6 @@ def _limit(arguments: dict[str, Any], default: int, maximum: int) -> int:
     """The ``limit`` asked for (``default`` if none), at least 1; more than the configured ``maximum`` is taken as the
     maximum, not refused."""
     return min(_integer(arguments, "limit", default, 1, None), maximum)
-
-
-def _part[T](items: Sequence[T], part: int, size: int) -> tuple[Sequence[T], bool]:
-    """Part ``part`` (1-based) of ``items`` in parts of ``size``, and whether more follow."""
-    start = (part - 1) * size
-    if part > 1 and start >= len(items):
-        raise ToolError(f"there is no part {part}")
-    return items[start : start + size], start + size < len(items)
-
-
-def _continuation(more: bool, call: str) -> str:
-    return f"(more: {call})" if more else "(end of the list)"
 
 
 def _normal(text: str) -> str:
