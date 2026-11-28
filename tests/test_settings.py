@@ -210,3 +210,13 @@ def test_search_sections_limits_are_configurable_and_checked() -> None:
     assert (tool_limits(Settings()).sections_found, tool_limits(Settings()).sections_found_max) == (20, 100)
     with pytest.raises(ValidationError, match=r"agent_sections_found .* must not exceed agent_sections_found_max"):
         Settings(agent_sections_found=101)
+
+
+def test_navigation_and_preview_limits_are_configurable_and_checked() -> None:
+    from yada.agent import tool_limits
+
+    limits = tool_limits(Settings())
+    assert (limits.children_listed, limits.children_listed_max, limits.preview_chars) == (120, 240, 120)
+    assert tool_limits(Settings(agent_preview_chars=40)).preview_chars == 40
+    with pytest.raises(ValidationError, match=r"agent_children_listed .* must not exceed agent_children_listed_max"):
+        Settings(agent_children_listed=300)

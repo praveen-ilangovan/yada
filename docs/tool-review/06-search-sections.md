@@ -2,8 +2,7 @@
 
 **Status:** agreed and implemented in harness-dev (2026-11-28). The conventions are in ADR 0003.
 
-`find_section` is replaced by `search_sections`. It is the first tool of the section entity, with `read_section` and
-`navigate_section`.
+`find_section` is replaced by `search_sections`. It belongs to the section entity, with `read_section`.
 
 ## Decisions
 

@@ -266,6 +266,15 @@ class Settings(BaseSettings):
     agent_documents_listed_max: PositiveInt = 100
     """The most documents the model may ask one part of ``list_documents`` to hold."""
 
+    agent_children_listed: PositiveInt = 120
+    """How many blocks one part of ``navigate_document``'s children holds when the model does not say."""
+
+    agent_children_listed_max: PositiveInt = 240
+    """The most blocks the model may ask one part of ``navigate_document``'s children to hold."""
+
+    agent_preview_chars: PositiveInt = 120
+    """How much of a block's or a note's text a tool's preview shows, in characters."""
+
     agent_sections_found: PositiveInt = 20
     """How many sections one part of ``search_sections`` holds when the model does not say."""
 
@@ -379,6 +388,11 @@ class Settings(BaseSettings):
             raise ValueError(
                 f"agent_documents_listed ({self.agent_documents_listed}) must not exceed agent_documents_listed_max "
                 f"({self.agent_documents_listed_max})"
+            )
+        if self.agent_children_listed > self.agent_children_listed_max:
+            raise ValueError(
+                f"agent_children_listed ({self.agent_children_listed}) must not exceed agent_children_listed_max "
+                f"({self.agent_children_listed_max})"
             )
         if self.agent_sections_found > self.agent_sections_found_max:
             raise ValueError(

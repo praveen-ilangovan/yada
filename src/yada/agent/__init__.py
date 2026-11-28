@@ -4,7 +4,7 @@
 - ``events``: the turn's log, recorded as it happens, from which a turn resumes exactly;
 - ``context``: the model's working context, built from the log within a token budget;
 - ``refs``: the D/H/S keys the model names documents, sections and passages by, and cites;
-- ``toolbox``: the tools (search, list, outline, navigate, read, notes, coverage, document metadata) over
+- ``toolbox``: the tools (search, list, sections, navigation, read, notes, coverage, document metadata) over
   YADA's services, for one collection;
 - ``recall``: ``investigation_history``, the session's history for the model (run by the harness).
 - ``prompt``: the prompt's layers (instructions, environment, tools, conversation, investigation state),
@@ -53,6 +53,9 @@ def tool_limits(settings: Settings, prompt_tokens: int | None = None) -> ToolLim
         documents_listed=settings.agent_documents_listed,
         documents_listed_max=settings.agent_documents_listed_max,
         read_before_max=settings.agent_read_before_max,
+        children_listed=settings.agent_children_listed,
+        children_listed_max=settings.agent_children_listed_max,
+        preview_chars=settings.agent_preview_chars,
         sections_found=settings.agent_sections_found,
         sections_found_max=settings.agent_sections_found_max,
         sections_listed=settings.agent_sections_listed,

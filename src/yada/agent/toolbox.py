@@ -23,9 +23,9 @@ and read.
 - ``search_sections(query, scope, limit, part)``: the sections whose heading contains the text (case and whitespace
   ignored), in the collection, a document or a section's subtree, in outline order (documents in the collection's
   order), a part at a time (``limit`` per part).
-- ``navigate(ref, to)``: from a section (``H``) or passage (``S``), its parent, its children, its previous
-  or next sibling, or the block before (``preceding``) or after (``following``) it in reading order; from a
-  document (``D``), its top-level blocks.
+- ``navigate_document(start, to, limit, part)``: from a section (``H``) or an FEU or block (``S``), its parent, its
+  children, its previous or next sibling, or the block before or after it in reading order; from a document (``D``),
+  its top-level blocks. Children come a part at a time (``limit`` per part).
 - ``read_section(section, part, chars, mode)``: a section (``H``), or the section containing an FEU or block
   (``S``), with its subsections, in reading order, a bounded part at a time (cursor-based, in order); each block it
   shows becomes a passage.
@@ -105,14 +105,10 @@ from yada.services.retrieval_service import InvalidSearchError, NothingToSearchE
 from yada.services.unit_service import UnitService
 from yada.units import EmbeddingUnit
 
-PREVIEW_CHARS = 120
-"""How much of a block's text a navigation listing shows."""
 MAX_STRETCHES = 10
 """The most unread stretches ``reading_coverage`` lists."""
 NOTES_LISTED = 20
 """The most notes one part of ``search_notes`` lists."""
-NOTE_PREVIEW_CHARS = 160
-"""How much of a note's text ``search_notes`` shows."""
 MAX_NOTE_CHARS = 4000
 """The longest note text: a note is read back into the context, so it stays a bounded size."""
 MAX_TITLE_CHARS = 120
@@ -188,6 +184,14 @@ class ToolLimits:
     """The most passages the model may ask one search for."""
     read_chars_max: int = 24_000
     """The most content the model may ask one part of a read to hold."""
+    children_listed: int = 120
+    """How many blocks one part of ``navigate_document``'s children holds when the model does not say
+    (``Settings.agent_children_listed``)."""
+    children_listed_max: int = 240
+    """The most blocks the model may ask one part of ``navigate_document``'s children to hold
+    (``Settings.agent_children_listed_max``)."""
+    preview_chars: int = 120
+    """How much of a block's or a note's text a preview shows (``Settings.agent_preview_chars``)."""
     sections_found: int = 20
     """How many sections one part of ``search_sections`` holds when the model does not say
     (``Settings.agent_sections_found``)."""
@@ -219,7 +223,7 @@ MATCHES = {"all": LexicalMode.WORDS, "any": LexicalMode.ANY, "phrase": LexicalMo
 LEXICAL_ONLY = ("match", "stem", "fuzzy", "order")
 LIST_SECTIONS = "list_sections"
 SEARCH_SECTIONS = "search_sections"
-NAVIGATE = "navigate"
+NAVIGATE = "navigate_document"
 READ = "read_section"
 READ_DOCUMENT = "read_document"
 CREATE_NOTE = "create_note"
@@ -232,8 +236,18 @@ LIST_PASSAGES = "list_passages"
 DOCUMENT_INFO = "read_document_info"
 LIST_BLOCKS = "list_blocks"
 READ_PAGE = "read_page"
-DIRECTIONS = ("parent", "children", "previous", "next", "following", "preceding")
-"""``previous`` and ``next`` are siblings; ``following`` and ``preceding`` are the adjacent blocks in reading order."""
+DIRECTIONS = ("parent", "children", "previous_sibling", "next_sibling", "previous_block", "next_block")
+"""Siblings are blocks at the same level in the same parent; ``previous_block`` and ``next_block`` are the adjacent
+blocks in reading order, at any level."""
+NOWHERE = {
+    "parent": "it is at the top level",
+    "children": "it has none",
+    "previous_sibling": "it has no previous sibling",
+    "next_sibling": "it has no next sibling",
+    "previous_block": "it is at the start of the document",
+    "next_block": "it is at the end of the document",
+}
+"""Why ``navigate_document`` reaches nothing in each direction."""
 MODES = tuple(ReadMode)
 _Tool = Callable[[dict[str, Any], References, InvestigationMemory], str]
 _RetrievalTool = Callable[[dict[str, Any], References, InvestigationMemory, TurnRetrieval], str]
@@ -505,17 +519,42 @@ class CollectionToolbox:
             ),
             ToolSpec(
                 NAVIGATE,
-                "Move through a document's structure from a section [H#], a passage [S#] or a document [D#]: to its "
-                "parent, its children (subsections and content blocks, with previews), its previous or next "
-                "sibling, or the block just before (preceding) or after (following) it in document order.",
+                "Moves through a document's structure from a section, an FEU or block, or a document: to its parent, "
+                "its children, its sibling before or after it, or the block before or after it in reading order.\n\n"
+                "Use it: to see what surrounds something you found, such as the section an FEU is in, a section's "
+                "subsections and content, or what comes next, without reading it all.\n\n"
+                "Returns: where it moved from and in which direction, how many blocks there are in all (and why "
+                "none, if none), how many this part returns and their positions, the part, and whether more follow; "
+                "then each block: a section as its key [H#] and heading, any other block as its key [S#], type, "
+                "pages and a preview.",
                 {
                     "type": "object",
                     "properties": {
-                        "ref": {"type": "string", "description": "A section (H#), passage (S#) or document (D#) key."},
-                        "to": {"type": "string", "enum": list(DIRECTIONS)},
-                        "part": part,
+                        "start": {
+                            "type": "string",
+                            "description": "Where to move from: a section (H#), an FEU or block (S#), or a document "
+                            "(D#, children only).",
+                        },
+                        "to": {
+                            "type": "string",
+                            "enum": list(DIRECTIONS),
+                            "description": "Siblings are at the same level in the same parent; previous_block and "
+                            "next_block are the adjacent blocks in reading order, at any level.",
+                        },
+                        "limit": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": self._limits.children_listed_max,
+                            "description": f"Blocks per part, for children ({self._limits.children_listed} if not "
+                            "given).",
+                        },
+                        "part": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "description": "Which part, for children (1 first).",
+                        },
                     },
-                    "required": ["ref", "to"],
+                    "required": ["start", "to"],
                 },
             ),
             ToolSpec(
@@ -1029,53 +1068,47 @@ class CollectionToolbox:
         return "\n".join(lines)
 
     def _navigate(self, arguments: dict[str, Any], refs: References, notes: InvestigationMemory) -> str:
-        ref = self._ref(_text(arguments, "ref"), refs, (RefKind.SECTION, RefKind.PASSAGE, RefKind.DOCUMENT))
+        ref = self._ref(_text(arguments, "start"), refs, (RefKind.SECTION, RefKind.PASSAGE, RefKind.DOCUMENT))
         to = _text(arguments, "to")
         if to not in DIRECTIONS:
             raise ToolError(f"'to' must be one of {', '.join(DIRECTIONS)}")
         self._check_member(ref.document_id)
-        header = f"{NAVIGATE} [{ref.key}] {ref.label} to {to}"
+        limit = _limit(arguments, self._limits.children_listed, self._limits.children_listed_max)
+        part = _integer(arguments, "part", 1, 1, None)
         if ref.kind is RefKind.DOCUMENT:
             if to != "children":
-                raise ToolError("from a document only 'children' (its top-level blocks) can be reached")
+                raise ToolError("from a document, only 'children' can be reached")
             blocks = self._navigation.top_level(ref.document_id)
         else:
             first, last = ref.block_ids[0], ref.block_ids[-1]
             if to == "children":
-                if ref.kind is RefKind.PASSAGE and len(ref.block_ids) == 1:
-                    blocks = self._navigation.children(first)
-                elif ref.kind is RefKind.PASSAGE:
-                    raise ToolError(f"{ref.key} spans several blocks: navigate from its section, or read it")
-                else:
-                    blocks = self._navigation.children(first)
-            elif to == "parent":
-                parent = self._navigation.parent(first)
-                blocks = [parent] if parent is not None else []
-            elif to == "previous":
-                previous = self._navigation.previous_sibling(first)
-                blocks = [previous] if previous is not None else []
-            elif to == "preceding":
-                preceding = self._navigation.previous(first)
-                blocks = [preceding] if preceding is not None else []
-            elif to == "following":
-                following = self._navigation.next(last)
-                blocks = [following] if following is not None else []
+                if ref.kind is RefKind.PASSAGE and len(ref.block_ids) > 1:
+                    raise ToolError(f"{ref.key} spans several blocks, so it has no children")
+                blocks = self._navigation.children(first)
             else:
-                following = self._navigation.next_sibling(last)
-                blocks = [following] if following is not None else []
-        if not blocks:
-            none = {
-                "parent": "it is at the top level",
-                "children": "it has none",
-                "preceding": "it is at the start of the document",
-                "following": "it is at the end of the document",
-            }.get(to, "it has no such sibling")
-            return f"{header}: none ({none})"
-        part = _integer(arguments, "part", 1, 1, None)
-        shown, more = _part(blocks, part, self._limits.outline_sections)
-        lines = [f"{header}: {len(blocks)} block(s), part {part}"]
+                found = {
+                    "parent": self._navigation.parent,
+                    "previous_sibling": self._navigation.previous_sibling,
+                    "previous_block": self._navigation.previous,
+                }.get(to)
+                block = (
+                    found(first)
+                    if found is not None
+                    else (self._navigation.next(last) if to == "next_block" else self._navigation.next_sibling(last))
+                )
+                blocks = [block] if block is not None else []
+        none = f" ({NOWHERE[to]})" if not blocks else ""
+        offset = (part - 1) * limit
+        shown = blocks[offset : offset + limit]
+        span = f" ({offset + 1}-{offset + len(shown)})" if shown else ""
+        more = offset + len(shown) < len(blocks)
+        lines = [
+            f"{NAVIGATE} [{ref.key}] {ref.label} to {to}: {len(blocks)} block(s) in all{none}; part {part}: "
+            f"{len(shown)} returned{span}; {'more follow' if more else 'no more'}"
+        ]
         lines += self._listing(shown, refs, notes)
-        lines.append(_continuation(more, f'{NAVIGATE} ref "{ref.key}" to "{to}" part {part + 1}'))
+        if more:
+            lines.append(f"(more: {NAVIGATE} with the same arguments and part {part + 1})")
         return "\n".join(lines)
 
     def _listing(self, blocks: Sequence[Block], refs: References, notes: InvestigationMemory) -> list[str]:
@@ -1093,8 +1126,7 @@ class CollectionToolbox:
             passage = self._block_ref(block, refs)
             text = previews.get(block.id)
             preview = " ".join(text.split()) if isinstance(text, str) else "(no text available)"
-            if len(preview) > PREVIEW_CHARS:
-                preview = preview[: PREVIEW_CHARS - 1] + "…"
+            preview = _clip(preview, self._limits.preview_chars)
             lines.append(f"[{passage.key}] {block.type.value}{_pages(passage.pages)}: {preview}")
         return lines
 
@@ -1383,7 +1415,8 @@ class CollectionToolbox:
         for note in shown:
             keys = self._source_keys(note, refs)
             cited = f" [{', '.join(keys)}]" if keys else ""
-            lines.append(f"[{note.id}]{_titled(note)}: {_clip(' '.join(note.text.split()), NOTE_PREVIEW_CHARS)}{cited}")
+            preview = _clip(" ".join(note.text.split()), self._limits.preview_chars)
+            lines.append(f"[{note.id}]{_titled(note)}: {preview}{cited}")
         query_arg = f' query "{query}"' if query is not None else ""
         lines.append(_continuation(more, f"{SEARCH_NOTES}{query_arg} part {part + 1}"))
         if not more:

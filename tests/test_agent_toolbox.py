@@ -146,7 +146,7 @@ def test_the_documents_are_listed_with_their_keys(tools: Tools) -> None:
         "read_document_info",
         "list_sections",
         "search_sections",
-        "navigate",
+        "navigate_document",
         "list_blocks",
         "read_section",
         "read_document",
@@ -418,34 +418,34 @@ def test_section_headings_are_never_shortened_in_any_tool(engine: Engine, tmp_pa
 def test_navigation_reaches_parents_children_and_siblings(tools: Tools) -> None:
     tools.call("list_sections", scope="D1")  # H1 BERT, H2 Results, H3 SQuAD, H4 Limits
 
-    children = tools.call("navigate", ref="H1", to="children")
-    parent = tools.call("navigate", ref="H3", to="parent")
-    following = tools.call("navigate", ref="H2", to="next")
-    previous = tools.call("navigate", ref="H2", to="previous")
-    top = tools.call("navigate", ref="D1", to="children")
+    children = tools.call("navigate_document", start="H1", to="children")
+    parent = tools.call("navigate_document", start="H3", to="parent")
+    following = tools.call("navigate_document", start="H2", to="next_sibling")
+    previous = tools.call("navigate_document", start="H2", to="previous_sibling")
+    top = tools.call("navigate_document", start="D1", to="children")
 
     assert children.splitlines() == [
-        "navigate [H1] BERT to children: 3 block(s), part 1",
+        "navigate_document [H1] BERT to children: 3 block(s) in all; part 1: 3 returned (1-3); no more",
         "[S1] body: BERT is pre-trained with masked tokens.",
         "[H2] section: Results",
         "[H4] section: Limits",
-        "(end of the list)",
     ]
     assert parent.splitlines()[1] == "[H2] section: Results"
     assert following.splitlines()[1] == "[H4] section: Limits"
     assert previous.splitlines()[1] == "[S1] body: BERT is pre-trained with masked tokens."  # a block, not a section
     assert (
-        tools.call("navigate", ref="H1", to="previous")
-        == "navigate [H1] BERT to previous: none (it has no such sibling)"
+        tools.call("navigate_document", start="H1", to="previous_sibling")
+        == "navigate_document [H1] BERT to previous_sibling: 0 block(s) in all (it has no previous sibling); part 1: "
+        "0 returned; no more"
     )
     assert top.splitlines()[1] == "[H1] section: BERT"
     assert tools.described("S1").section_id == tools.described("H1").block_ids[0]
-    assert tools.call("navigate", ref="S1", to="next").splitlines()[1] == "[H2] section: Results"
+    assert tools.call("navigate_document", start="S1", to="next_sibling").splitlines()[1] == "[H2] section: Results"
 
 
 def test_read_document_reads_on_across_sections_from_any_passage_with_preceding_context(tools: Tools) -> None:
     tools.call("list_sections", scope="D1")
-    tools.call("navigate", ref="H3", to="children")  # S1: the SQuAD body; S2: the code block
+    tools.call("navigate_document", start="H3", to="children")  # S1: the SQuAD body; S2: the code block
 
     content = tools.call("read_document", start="S1", before=1)
 
@@ -528,7 +528,7 @@ def test_read_document_takes_chars_and_before_above_their_maximums_as_the_maximu
 ) -> None:
     tools = Tools(engine, tmp_path, ToolLimits(read_chars=60, read_chars_max=100, read_before_max=1))
     tools.call("list_sections", scope="D1")
-    tools.call("navigate", ref="H4", to="children")  # S1: the Limits body, the document's last block
+    tools.call("navigate_document", start="H4", to="children")  # S1: the Limits body, the document's last block
 
     tiny = tools.call("read_document", start="D1", chars=1)  # no floor: one character a part
     clamped = tools.call("read_document", start="D1", chars=5000)
@@ -656,7 +656,7 @@ def test_what_tools_present_is_recorded_as_read_or_only_glimpsed(tools: Tools) -
     assert glimpsed and set(glimpsed.values()) == {Exposure.GLIMPSED}
     assert set(tools.notes.examined(tools.privacy).values()) == {Exposure.READ}  # reading raises it
     tools.call("list_sections", scope="D1")
-    tools.call("navigate", ref=key_of(tools, "Limits"), to="children")
+    tools.call("navigate_document", start=key_of(tools, "Limits"), to="children")
     assert set(tools.notes.examined(tools.bert).values()) == {Exposure.GLIMPSED}  # a preview is a glimpse
 
 
@@ -1038,20 +1038,83 @@ def test_list_blocks_lists_every_block_at_every_depth_or_only_some_types(tools: 
     assert wrong.startswith("error: 'types' must be among section, body, table")
 
 
+def test_navigate_document_lists_children_in_parts_with_limit_clamped(engine: Engine, tmp_path: Path) -> None:
+    tools = Tools(engine, tmp_path, ToolLimits(children_listed=1, children_listed_max=2))
+    tools.call("list_sections", scope="D1")  # H1 BERT: S1 body, H2 Results, H4 Limits
+
+    first = tools.call("navigate_document", start="H1", to="children")
+    clamped = tools.call("navigate_document", start="H1", to="children", limit=50, part=2)
+    beyond = tools.call("navigate_document", start="H1", to="children", part=9)
+
+    assert first.splitlines()[0].endswith("3 block(s) in all; part 1: 1 returned (1-1); more follow")
+    assert first.splitlines()[-1] == "(more: navigate_document with the same arguments and part 2)"
+    assert clamped.splitlines()[0].endswith("part 2: 1 returned (3-3); no more")  # 50 taken as 2
+    assert beyond.splitlines()[0].endswith("part 9: 0 returned; no more")
+
+
+@pytest.mark.parametrize(
+    ("arguments", "error"),
+    [
+        ({"start": "D1", "to": "parent"}, "error: from a document, only 'children' can be reached"),
+        (
+            {"start": "H1", "to": "next"},
+            "error: 'to' must be one of parent, children, previous_sibling, next_sibling, previous_block, next_block",
+        ),
+        ({"start": "H1", "to": "children", "limit": 0}, "error: 'limit' must be a whole number from 1"),
+        ({"start": "N1", "to": "parent"}, "error: 'N1' is not a H# or S# or D# key shown in this session"),
+    ],
+)
+def test_navigate_document_mistakes_say_what_was_wrong(tools: Tools, arguments: dict[str, Any], error: str) -> None:
+    tools.call("list_sections", scope="D1")
+
+    assert tools.call("navigate_document", **arguments) == error
+
+
+def test_an_feu_over_several_blocks_has_no_children(engine: Engine, tmp_path: Path) -> None:
+    tools = Tools(engine, tmp_path)
+    found = tools.semantic(query="bert", limit=5)
+    several = next(
+        key
+        for key in (line.split()[0].strip("[]") for line in found.splitlines() if line.startswith("[S"))
+        if len(tools.described(key).block_ids) > 1
+    )
+
+    assert tools.call("navigate_document", start=several, to="children") == (
+        f"error: {several} spans several blocks, so it has no children"
+    )
+
+
+def test_previews_are_as_long_as_the_setting_in_every_tool(engine: Engine, tmp_path: Path) -> None:
+    tools = Tools(engine, tmp_path, ToolLimits(preview_chars=10))
+    tools.call("list_sections", scope="D1")
+    tools.call("create_note", text="A note much longer than ten characters.")
+
+    navigated = tools.call("navigate_document", start="H1", to="children").splitlines()[1]
+    listed = next(line for line in tools.call("list_blocks", ref="H1").splitlines() if "body" in line)
+    noted = tools.call("search_notes").splitlines()[1]
+
+    assert navigated == "[S1] body: BERT is p…"  # 9 characters and an ellipsis
+    assert listed.endswith(": BERT is p…")
+    assert noted.endswith(": A note mu…")
+
+
 def test_navigate_reaches_the_blocks_before_and_after_in_reading_order(tools: Tools) -> None:
     tools.call("list_sections", scope="D1")
     results = key_of(tools, "Results")
 
-    following = tools.call("navigate", ref=results, to="following")  # into the section: its first block
-    preceding = tools.call("navigate", ref=results, to="preceding")  # out of it: the block before
-    last = tools.call("navigate", ref=key_of(tools, "Limits"), to="following")
+    following = tools.call("navigate_document", start=results, to="next_block")  # into the section: its first block
+    preceding = tools.call("navigate_document", start=results, to="previous_block")  # out of it: the block before
+    last = tools.call("navigate_document", start=key_of(tools, "Limits"), to="next_block")
     last_key = last.splitlines()[1].split()[0].strip("[]")
-    end = tools.call("navigate", ref=last_key, to="following")
+    end = tools.call("navigate_document", start=last_key, to="next_block")
 
     assert "body: BERT results on GLUE are strong." in following
     assert "body: BERT is pre-trained with masked tokens." in preceding
     assert "body: None known." in last
-    assert end == f"navigate [{last_key}] bert.md > Limits to following: none (it is at the end of the document)"
+    assert end == (
+        f"navigate_document [{last_key}] bert.md > Limits to next_block: 0 block(s) in all "
+        "(it is at the end of the document); part 1: 0 returned; no more"
+    )
 
 
 def test_reads_can_show_the_original_source(tools: Tools) -> None:

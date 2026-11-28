@@ -50,8 +50,11 @@ Settings is the single source of truth for tool limits: the services behind a to
 what is needed to be valid (at least 1). A request above the configured maximum is clamped to the maximum, not refused.
 Pagination works at any offset. `search_collection` (`agent_search_results`), `list_documents`
 (`agent_documents_listed`), `read_document` (`agent_read_chars`, `agent_read_before_max`), `read_section` and `read_page`
-(`agent_read_chars`), `list_sections` (`agent_sections_listed`) and `search_sections` (`agent_sections_found`)
-follow this.
+(`agent_read_chars`), `list_sections` (`agent_sections_listed`), `search_sections` (`agent_sections_found`) and
+`navigate_document` (`agent_children_listed`) follow this.
+
+**Previews have one length.** Wherever a tool shows a preview of a block's or a note's text, it is
+`agent_preview_chars` characters long (120 by default), ending with "…" when cut.
 
 These are interface conventions. They do not require a new implementation abstraction.
 
@@ -90,7 +93,7 @@ These are interface conventions. They do not require a new implementation abstra
 | `document_info` | `read_document_info` |
 | `outline_document` | `list_sections` |
 | `find_section` | `search_sections` |
-| `navigate` | `navigate_section` |
+| `navigate` | `navigate_document` |
 | `read_section` | `read_section` |
 | `read_from` | `read_document` |
 | `read_page` | `read_page` |
@@ -111,7 +114,9 @@ The investigator and the curator share the three event tools. This amends ADR 00
 - **One tool at a time.** The name, description, usage, parameters and response of each tool are reviewed and agreed
   before it is changed.
 - **By entity.** Tools are reviewed grouped by the entity they act on: the collection (`list_documents`,
-  `search_collection`), then the document (`read_document_info`, `read_document`, `list_sections`).
+  `search_collection`), the document (`read_document_info`, `read_document`, `list_sections`, `navigate_document`),
+  then the section (`search_sections`, `read_section`). `navigate_document` moves through a whole document's
+  structure, from a document, a section or an FEU or block, so it belongs to the document.
 - **No bulk refactor.**
 - **Where decisions are recorded.** Each tool's review is recorded in `docs/tool-review/`. Its decisions are recorded
   there as well.
