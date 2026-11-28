@@ -14,7 +14,7 @@ This document records the limitations only; it proposes no solutions.
 | AL-01 | One round of tool results can exceed the context, and nothing recovers from it | Context and budgets | Open |
 | AL-02 | Search results are capped by passage count, not by size | Context and budgets | Resolved |
 | AL-03 | The prompt budget depends on the output limit, not on the model | Context and budgets | Resolved |
-| AL-04 | Budgets are counted in steps only, with no limit on tokens or cost | Context and budgets | Open |
+| AL-04 | Budgets are counted in steps only, with no limit on tokens or cost | Context and budgets | Deferred |
 | AL-05 | Each call re-sends the whole context, and caching is weak | Context and budgets | Open |
 | AL-06 | A reply cut off at the output limit pauses rather than being finalised | Completion and failures | Resolved |
 | AL-07 | A provider error ends the process | Completion and failures | Resolved |
@@ -128,6 +128,19 @@ AL-14) and targeted tests; a full benchmark rerun once every limitation is addre
 - **Problem:** with paid models the cost of one investigation is unbounded and unpredictable.
 - **Evidence:** run-006, gpt-6.2-sol R4: 70 model calls over 3 processes, 1.77M input tokens, $3.10, three quarters of
   its whole five-question benchmark ($4.19).
+- **Decision (2026-11-28): token usage tracking is sufficient for v1; enforcement is deferred.**
+  - **Done:** the tokens of every model call, the investigator's and the curator's, are tracked (input, output and
+    cached input, as the providers report them). They are summed per run, per turn across all its runs, and per
+    session, and the CLI shows the question's and the session's totals (`751df6a`, harness-dev).
+  - **Kept:** the existing limits:
+    - each call's token budget (the profile's output limit, and its prompt budget);
+    - the per-run investigation steps and finalisation attempts;
+    - the single retries of AL-06 and AL-07;
+    - `max_steps` for each curation.
+  - **Deferred until hosted models are rolled out:**
+    - limits on tokens, or on model calls, across a turn's resumes or a session;
+    - limits on curations per turn and on time;
+    - monetary budgets and cost calculation.
 
 ### AL-05: Each call re-sends the whole context, and caching is weak
 
