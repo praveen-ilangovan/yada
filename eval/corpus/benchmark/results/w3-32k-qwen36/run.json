@@ -1,0 +1,54 @@
+{
+  "run_id": "w3-32k-qwen36",
+  "started_at": "2026-11-28T12:37:54+00:00",
+  "data_dir": "/Users/praveenilangovan/.local/share/yada-benchmark",
+  "llm": {
+    "profile": "qwen3.6-35b-a3b",
+    "provider": "ollama",
+    "model": "qwen3.6:35b-a3b",
+    "model_revision": null,
+    "url": null,
+    "context_window": 32768,
+    "max_output_tokens": 4096,
+    "temperature": null,
+    "seed": null,
+    "reasoning_effort": null
+  },
+  "agent": {
+    "max_steps": 8,
+    "call_budget": {
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    "search_results": 5,
+    "search_results_max": 20,
+    "read_chars": 6000,
+    "read_chars_max": 24000,
+    "outline_sections": 120,
+    "recent_turns": 3,
+    "context": "curation",
+    "curator": {
+      "model": "gemma4:31b",
+      "context_window": 262144,
+      "max_output_tokens": 24000
+    }
+  },
+  "questions": {
+    "W3": {
+      "status": "finished",
+      "outcome": "answered",
+      "collection": "literature",
+      "session_id": "5fjdval03cj4kbrshmtyi",
+      "processes": 1,
+      "exit_codes": [
+        0
+      ],
+      "seconds": 234.8,
+      "tool_calls": 12,
+      "model_calls": 9,
+      "citations": 4,
+      "problems": []
+    }
+  },
+  "finished_at": "2026-11-28T12:41:51+00:00"
+}
