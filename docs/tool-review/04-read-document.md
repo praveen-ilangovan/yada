@@ -111,6 +111,9 @@ in the schema.
 
 ## Other tools
 
+`read_section` and `read_page` take `chars` as `read_document` does: at least 1, the default and maximum from
+Settings, and above the maximum taken as the maximum. The floor of 1000 is gone from all three.
+
 Other tools' responses that named `read_from` now name `read_document`, with `start` for its key:
 `read_section`, `read_page`, `list_passages`, `reading_coverage`, the reading-in-context note and `read_result`.
 

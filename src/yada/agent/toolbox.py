@@ -40,8 +40,9 @@ and read.
 - ``read_document_info(document)``: one document's file type, source and date added, pages, blocks by type, FEUs
   and their size, whether each search method can search it (and why not), and the collections it is in.
 
-How much one part of a read holds is the model's choice (``chars``), within ``ToolLimits.read_chars_max``;
-``read_chars`` when it does not say. Each part may differ. Reads show readable text (``mode`` ``text``, the
+How much one part of a read holds is the model's choice (``chars``, at least 1; more than
+``ToolLimits.read_chars_max`` is taken as the maximum); ``read_chars`` when it does not say. Each part may differ.
+``read_document``, ``read_section`` and ``read_page`` treat it alike. Reads show readable text (``mode`` ``text``, the
 default) or each block's original source (``source``).
 
 The session's notebook, and reading coverage:
@@ -106,8 +107,6 @@ HEADING_CHARS = 80
 """How much of a heading a path or outline shows."""
 PREVIEW_CHARS = 120
 """How much of a block's text a navigation listing shows."""
-MIN_READ_CHARS = 1000
-"""The least content the model may ask one part of a read to hold."""
 MAX_MATCHES = 40
 """The most sections ``find_section`` lists for a heading."""
 MAX_STRETCHES = 10
@@ -296,10 +295,9 @@ class CollectionToolbox:
         limit, most = self._limits.search_results, self._limits.search_results_max
         chars = {
             "type": "integer",
-            "minimum": MIN_READ_CHARS,
+            "minimum": 1,
             "maximum": self._limits.read_chars_max,
-            "description": f"Optional: how many characters this part may hold ({MIN_READ_CHARS} to "
-            f"{self._limits.read_chars_max}; {self._limits.read_chars} if not given). Each part can differ.",
+            "description": f"How many characters this part may hold ({self._limits.read_chars} if not given).",
         }
         part = {"type": "integer", "minimum": 1, "description": "Which part of a long result (1 first, then 2...)."}
         mode = {
@@ -551,13 +549,7 @@ class CollectionToolbox:
                             "minimum": 1,
                             "description": "Which part of the read (1 first); parts are read in order.",
                         },
-                        "chars": {
-                            "type": "integer",
-                            "minimum": 1,
-                            "maximum": self._limits.read_chars_max,
-                            "description": f"How many characters this part may hold ({self._limits.read_chars} if "
-                            "not given).",
-                        },
+                        "chars": chars,
                         "mode": mode,
                     },
                     "required": ["start"],
@@ -1095,7 +1087,7 @@ class CollectionToolbox:
             raise ToolError("'page' applies to a D# start only")
         before = min(_integer(arguments, "before", 0, 0, None), self._limits.read_before_max)
         part = _integer(arguments, "part", 1, 1, None)
-        size = min(_integer(arguments, "chars", self._limits.read_chars, 1, None), self._limits.read_chars_max)
+        size = self._read_size(arguments)
         mode = _mode(arguments)
         cursor_key = f"{READ_DOCUMENT}:{ref.key}:{number or ''}:{before}:{mode.value}"
         if part == 1:
@@ -1236,10 +1228,7 @@ class CollectionToolbox:
 
     def _read_size(self, arguments: dict[str, Any]) -> int:
         """How much one part of this read holds: the model's choice, within the limits, or the default."""
-        if arguments.get("chars") is None:
-            return self._limits.read_chars
-        low = min(MIN_READ_CHARS, self._limits.read_chars)
-        return _integer(arguments, "chars", self._limits.read_chars, low, self._limits.read_chars_max)
+        return min(_integer(arguments, "chars", self._limits.read_chars, 1, None), self._limits.read_chars_max)
 
     def _size_hint(self, size: int) -> str:
         return f" chars {size}" if size != self._limits.read_chars else ""

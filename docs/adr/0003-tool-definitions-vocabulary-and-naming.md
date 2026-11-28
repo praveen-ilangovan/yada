@@ -49,7 +49,8 @@ is 0 (nothing, such as `read_document`'s `before`) has only a configurable maxim
 Settings is the single source of truth for tool limits: the services behind a tool set no limits of their own beyond
 what is needed to be valid (at least 1). A request above the configured maximum is clamped to the maximum, not refused.
 Pagination works at any offset. `search_collection` (`agent_search_results`), `list_documents`
-(`agent_documents_listed`) and `read_document` (`agent_read_chars`, `agent_read_before_max`) follow this.
+(`agent_documents_listed`), `read_document` (`agent_read_chars`, `agent_read_before_max`), `read_section` and `read_page`
+(`agent_read_chars`) follow this.
 
 These are interface conventions. They do not require a new implementation abstraction.
 

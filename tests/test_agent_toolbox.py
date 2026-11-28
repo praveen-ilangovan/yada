@@ -690,9 +690,33 @@ def test_the_model_chooses_how_much_each_part_of_a_read_holds(engine: Engine, tm
 
     assert small.splitlines()[-1] == '(more: read_section ref "H1" part 2)'  # the default size: more to read
     assert whole.splitlines()[0].endswith("; no more") and "None known." in whole  # all of it, at once
-    assert too_much == "error: 'chars' must be a whole number from 60 to 2000"
+    assert too_much == tools.call("read_section", ref="H1", chars=2000)  # above the maximum: taken as the maximum
+    assert tools.call("read_section", ref="H1", chars=0) == "error: 'chars' must be a whole number from 1"
     larger_then_more = tools.call("read_document", start="D2", chars=1000)
     assert larger_then_more.splitlines()[0].endswith("; no more")
+
+
+def test_every_read_takes_chars_alike_from_1_with_more_than_the_maximum_taken_as_the_maximum(
+    engine: Engine, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    tools = Tools(engine, tmp_path, ToolLimits(read_chars=60, read_chars_max=100), paged=True)
+    texts = {BlockType.BODY: "Body text.", BlockType.TABLE: "| a | b |", BlockType.IMAGE: None}
+    monkeypatch.setattr(tools.reading, "texts", lambda blocks, mode: [texts[b.type] for b in blocks])
+    monkeypatch.setattr(tools.navigation, "outline", lambda document_id: ())
+    tools.call("outline_document", document="D1")
+
+    reads: dict[str, dict[str, Any]] = {
+        "read_document": {"start": "D1"},
+        "read_section": {"ref": "H1"},
+        "read_page": {"document": "D3", "page": 3},
+    }
+    for name, arguments in reads.items():
+        assert tools.call(name, **arguments, chars=5000) == tools.call(name, **arguments, chars=100), name
+        assert not tools.call(name, **arguments, chars=1).startswith("error:"), name  # no floor of 1000
+        assert tools.call(name, **arguments, chars=0) == "error: 'chars' must be a whole number from 1", name
+    assert {spec.name: spec.parameters["properties"]["chars"] for spec in tools.toolbox.specs() if spec.name in reads}[
+        "read_page"
+    ] == next(s for s in tools.toolbox.specs() if s.name == "read_section").parameters["properties"]["chars"]
 
 
 def test_a_chosen_read_size_carries_into_the_next_parts_hint(engine: Engine, tmp_path: Path) -> None:
