@@ -33,6 +33,24 @@ def two_pages() -> bytes:
     return bytes(document.tobytes())
 
 
+STUDY = [  # study.pdf's pages: a heading (or none) and a body paragraph
+    ("Method", "The model is trained in two stages, the first of which"),
+    (None, "lasts a week. Accuracy improves."),
+    ("Limits", "Limits are discussed last."),
+]
+
+
+def study_pdf() -> bytes:
+    """A PDF with extractable text: page 1 "Method" and a paragraph, page 2 a paragraph, page 3 "Limits" and one."""
+    document = pymupdf.open()
+    for heading, body in STUDY:
+        page = document.new_page(width=600, height=800)
+        if heading is not None:
+            page.insert_text((72, 72), heading, fontsize=16)
+        page.insert_text((72, 110), body, fontsize=10)
+    return bytes(document.tobytes())
+
+
 def block(block_type: BlockType, *fragments: list[int], **location: Any) -> Block:
     versions = {"pymupdf": PYMUPDF_VERSION, "mupdf": MUPDF_VERSION}
     location = {"start_page": 0, "end_page": 1, "fragments": list(fragments), **versions, **location}

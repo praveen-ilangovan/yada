@@ -10,6 +10,8 @@ from typing import Any, BinaryIO, ClassVar
 import pytest
 from docx_samples import docx, p
 from sqlalchemy import Engine
+from test_pdf_canonical import FixedModel
+from test_pdf_content import study_pdf
 from test_retrieval import Setup
 
 from yada.agent.refs import Entity, Ref, References, RefKind
@@ -24,6 +26,8 @@ from yada.models import Block, BlockType, SourceType
 from yada.parsers import ParsedBlock, ParsedDocument
 from yada.progress import Progress, no_progress
 from yada.providers.memory.journal import JournalMemory
+from yada.providers.parsers.pdf import PdfParser
+from yada.providers.parsers.pdf.layout import DetectedRegion
 from yada.providers.search.fts5 import Fts5LexicalSearch
 from yada.providers.storage.local import LocalDocumentStorage
 from yada.repositories.block_repository import BlockRepository
@@ -63,8 +67,21 @@ class Paged:
         return ParsedDocument({}, [ParsedBlock(BlockType.BODY, at(0, 0)), section])
 
 
+STUDY_REGIONS = [  # where the fixed layout model finds a title and a text on every page (image pixels, at zoom 2)
+    DetectedRegion(17, "paragraph_title", 0.9, (120, 100, 800, 160)),
+    DetectedRegion(22, "text", 0.9, (120, 196, 800, 240)),
+]
+
+
 class Tools:
-    def __init__(self, engine: Engine, tmp_path: Path, limits: ToolLimits | None = None, paged: bool = False) -> None:
+    def __init__(
+        self,
+        engine: Engine,
+        tmp_path: Path,
+        limits: ToolLimits | None = None,
+        paged: bool = False,
+        pdf: bool = False,
+    ) -> None:
         self.setup = Setup(engine, tmp_path)
         self.bert = self.setup.document("bert.md", BERT)
         self.privacy = self.setup.document("privacy.md", PRIVACY)
@@ -82,6 +99,18 @@ class Tools:
             self.paper = documents.ingest(str(source), SourceType.FILE)
             documents.parse(self.paper)
             CollectionRepository(engine).add_documents(self.collection, [self.paper])
+        if pdf:  # study.pdf, parsed by the PDF parser with a fixed layout model, put in the collection directly
+            documents = DocumentService(
+                DocumentRepository(engine),
+                BlockRepository(engine),
+                LocalDocumentStorage(tmp_path / "docs"),
+                lambda file_type: PdfParser(FixedModel(STUDY_REGIONS)),
+            )
+            source = tmp_path / "study.pdf"
+            source.write_bytes(study_pdf())
+            self.study = documents.ingest(str(source), SourceType.FILE)
+            documents.parse(self.study)
+            CollectionRepository(engine).add_documents(self.collection, [self.study])
         self.navigation = NavigationService(documents, BlockRepository(engine))
         self.reading = reading = ReadingService(documents, self.navigation, ReadLimits(16_000, 200))
         self.toolbox = CollectionToolbox(
@@ -1164,6 +1193,70 @@ def test_a_page_is_read_by_its_number_exactly_its_blocks_with_paths_and_indentat
     assert "Body text." in "\n".join(second) and "| a | b |" in third
     assert second[2].split()[0] == passages(third)[0].split()[0]  # the same block, the same key
     assert sorted(set(tools.notes.examined(tools.paper).values())) == [Exposure.READ]
+
+
+@pytest.mark.parametrize(
+    ("mode", "note", "source"),
+    [("text", "", ""), ("source", ", original source", " (text/plain source)")],
+)
+def test_read_page_reads_a_pdf_page_in_text_and_source_modes(
+    engine: Engine, tmp_path: Path, mode: str, note: str, source: str
+) -> None:
+    tools = Tools(engine, tmp_path, pdf=True)  # study.pdf: [H1] Method (p.1) > p.1 and p.2 paragraphs; Limits (p.3)
+
+    first = tools.call("read_page", document="D3", page=1, mode=mode)
+    second = tools.call("read_page", document="D3", page=2, mode=mode)
+
+    assert first.splitlines() == [
+        f"read_page [D3] study.pdf page 1, part 1{note}; no more",
+        "[H1] Method",
+        f"  [S1] body · p.1{source}",
+        "The model is trained in two stages, the first of which",
+    ]
+    assert second.splitlines() == [
+        f"read_page [D3] study.pdf page 2, part 1{note}; no more",
+        "(in [H1] Method)",
+        f"[S2] body · p.2{source}",
+        "lasts a week. Accuracy improves.",
+    ]
+
+
+@pytest.mark.parametrize(
+    ("mode", "note", "source"),
+    [("text", "", ""), ("source", ", original source", " (text/plain source)")],
+)
+def test_read_document_reads_a_pdf_from_a_page_in_text_and_source_modes(
+    engine: Engine, tmp_path: Path, mode: str, note: str, source: str
+) -> None:
+    tools = Tools(engine, tmp_path, pdf=True)
+
+    read = tools.call("read_document", start="D3", page=2, mode=mode)
+
+    assert read.splitlines() == [
+        f"read_document [D3] study.pdf from page 2, part 1{note}; no more",
+        "(in [H1] Method)",
+        f"  [S1] body · p.2{source}",
+        "lasts a week. Accuracy improves.",
+        "[H2] Limits",
+        f"  [S2] body · p.3{source}",
+        "Limits are discussed last.",
+    ]
+
+
+@pytest.mark.parametrize("mode", ["text", "source"])
+def test_a_pdf_paragraph_larger_than_a_part_is_read_whole_across_parts(
+    engine: Engine, tmp_path: Path, mode: str
+) -> None:
+    tools = Tools(engine, tmp_path, pdf=True)
+    parts = [tools.call("read_page", document="D3", page=1, chars=20, mode=mode)]
+    while parts[-1].splitlines()[0].endswith("more follow"):
+        parts.append(tools.call("read_page", document="D3", page=1, chars=20, mode=mode, part=len(parts) + 1))
+
+    texts = ["".join(line for line in part.splitlines()[1:] if not line.startswith(("(", "[", " "))) for part in parts]
+
+    assert len(parts) > 2
+    assert parts[1].splitlines()[1] == "(in [H1] Method)"  # later parts begin inside the section
+    assert "".join(texts) == "The model is trained in two stages, the first of which"  # nothing repeated or lost
 
 
 def test_an_empty_page_is_reported_as_such(engine: Engine, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
