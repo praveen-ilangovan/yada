@@ -16,10 +16,10 @@ strict mode); a ``response_schema`` is a ``json_schema`` text format.
 Reasoning: with the profile's ``reasoning_effort`` set, the request asks for that effort, a reasoning summary and the
 reasoning's encrypted content (``reasoning.encrypted_content``); when unset, no ``reasoning`` is sent and the model's
 defaults apply. The summary is the message's ``reasoning`` text, recorded and kept as for any provider (the harness
-keeps it on the last model message only). The encrypted reasoning, which lets the model go on from its own reasoning
-between tool calls, is not part of YADA's messages: this provider keeps the latest responses' output items in memory
-and sends them back, as they came, for a model message that still has its reasoning. A resumed process does not have
-them: the message is then sent as YADA recorded it, without its reasoning (as for earlier model messages).
+keeps every model message's reasoning). The encrypted reasoning, which lets the model go on from its own reasoning
+between tool calls, is not part of YADA's messages: this provider keeps every response's output items in memory for as
+long as the process runs, and sends them back, as they came, for each model message with reasoning. A resumed process
+does not have them: such a message is then sent as YADA recorded it, without its reasoning.
 
 Stops: function calls are ``TOOL_CALLS``; an incomplete response cut off at ``max_output_tokens`` is ``LENGTH``;
 a refusal is the message's text; a response withheld by the content filter, failed or incomplete for any other
@@ -28,7 +28,6 @@ reason is an ``LlmError``.
 
 import json
 import secrets
-from collections import OrderedDict
 from collections.abc import Mapping, Sequence
 from typing import Any, Self
 
@@ -49,10 +48,6 @@ from yada.providers.llm.openai_compatible import DEFAULT_URL, OpenAiCompatibleLl
 
 PROVIDER = "openai_responses"
 
-_KEPT_OUTPUTS = 16
-"""How many responses' output items are kept to send their encrypted reasoning back (the harness sends back only
-the last model message's reasoning, so a few are plenty)."""
-
 
 class OpenAiResponsesLlm(OpenAiCompatibleLlm):
     """Answers conversations with one model behind OpenAI's Responses API."""
@@ -63,7 +58,7 @@ class OpenAiResponsesLlm(OpenAiCompatibleLlm):
         if options.get("seed") is not None:
             raise ValueError("the Responses API takes no seed: leave seed out of an openai_responses profile")
         super().__init__(model, **options)
-        self._outputs: OrderedDict[tuple[str, tuple[str, ...]], list[dict[str, Any]]] = OrderedDict()
+        self._outputs: dict[tuple[str, tuple[str, ...]], list[dict[str, Any]]] = {}
         """Each recent response's output items, by its message's text and call IDs."""
 
     @classmethod
@@ -209,8 +204,6 @@ class OpenAiResponsesLlm(OpenAiCompatibleLlm):
         message = Message(Role.ASSISTANT, content, tuple(calls), reasoning=reasoning)
         if reasoning is not None and stop is not StopReason.LENGTH:
             self._outputs[_signature(message)] = [_input_item(item) for item in output if isinstance(item, dict)]
-            while len(self._outputs) > _KEPT_OUTPUTS:
-                self._outputs.popitem(last=False)
 
         answered = response.get("model")
         revision = answered if isinstance(answered, str) and answered else self._name

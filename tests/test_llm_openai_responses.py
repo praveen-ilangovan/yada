@@ -273,7 +273,7 @@ def test_service_errors_and_retries_are_the_chat_completions_providers() -> None
 # --- reasoning sent back ------------------------------------------------------------------------
 
 
-def test_the_latest_model_message_goes_back_as_the_model_sent_it_with_its_encrypted_reasoning() -> None:
+def test_a_model_message_goes_back_as_the_model_sent_it_with_its_encrypted_reasoning() -> None:
     fake = FakeService()
     fake.replies = [
         response(reasoning(), function_call("call_1", "count_letters", '{"word": "strawberry"}')),
@@ -323,7 +323,8 @@ def test_an_investigation_runs_through_the_responses_api_with_its_state_and_reas
     submission = answers().message.tool_calls[0]
     fake.replies = [
         response(reasoning("Look it up.", "rs_1"), function_call("c1", "lookup", '{"passage": "a"}')),
-        response(reasoning("Submit.", "rs_2"), function_call("c2", submission.name, json.dumps(submission.arguments))),
+        response(reasoning("Then b.", "rs_2"), function_call("c2", "lookup", '{"passage": "b"}')),
+        response(reasoning("Submit.", "rs_3"), function_call("c3", submission.name, json.dumps(submission.arguments))),
     ]
     log = MemoryTurnLog()
 
@@ -332,7 +333,7 @@ def test_an_investigation_runs_through_the_responses_api_with_its_state_and_reas
     )
 
     assert result.outcome is Outcome.ANSWERED
-    first, second = [request["input"] for request in fake.sent()]
+    first, second, third = [request["input"] for request in fake.sent()]
     assert first[-1] == {"role": "user", "content": "What?"}
     assert [item.get("type") or item["role"] for item in second[-4:]] == [
         "reasoning",  # the model's own output, as it came
@@ -341,3 +342,5 @@ def test_an_investigation_runs_through_the_responses_api_with_its_state_and_reas
         "user",  # the investigation state, last
     ]
     assert second[-4]["encrypted_content"] == "enc-rs_1" and second[-1]["content"] == "[coverage: 1 returned]"
+    reasoned = [item["encrypted_content"] for item in third if item.get("type") == "reasoning"]
+    assert reasoned == ["enc-rs_1", "enc-rs_2"]  # every model message's reasoning goes back, not only the latest

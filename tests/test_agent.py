@@ -706,6 +706,19 @@ def turn_events(*results: str) -> list[TurnEvent]:
     return events
 
 
+def test_every_model_message_goes_back_with_its_reasoning_on_every_call() -> None:
+    llm = ScriptedLlm(
+        says("", call("c1", "a"), reasoning="First, a."),
+        says("", call("c2", "b"), reasoning="Then b."),
+        answers(),
+    )
+
+    run(Agent(llm, FakeToolbox()), MemoryTurnLog())
+
+    sent = [[m.reasoning for m in context if m.role is Role.ASSISTANT] for context in llm.sent]
+    assert sent == [[], ["First, a."], ["First, a.", "Then b."]]  # none of the turn's reasoning filtered out
+
+
 def test_the_context_compacts_older_tool_results_first_then_earlier_turns_never_the_latest_round() -> None:
     big = "read [H2] Results: [S4] " + "word " * 400
     events = turn_events(big, big, "latest [S9] " + "word " * 400)
@@ -721,7 +734,7 @@ def test_the_context_compacts_older_tool_results_first_then_earlier_turns_never_
     assert tools[-1].content.startswith("[E9] latest [S9]")  # the model responds to it next: never left out
     assert tight.elided == 2 and tight.tokens <= 1000
     reasoning = [m.reasoning for m in tight.messages if m.role is Role.ASSISTANT and m.tool_calls]
-    assert reasoning == [None, None, "step 2"]  # only the last model message keeps its reasoning
+    assert reasoning == ["step 0", "step 1", "step 2"]  # compacted or not, every model message keeps its reasoning
     assert tight.messages[-1] == Message.state(
         "Tool results left out to save context are kept whole. investigation_history lists every step and result "
         "of this question; read_result reads any result by its key [E#]."

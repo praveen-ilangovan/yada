@@ -21,10 +21,11 @@ soon as it does: first the results of earlier tool rounds are replaced, oldest f
 key and a short description); at most ``max_stubs`` stubs are kept, the earliest steps whose results are all stubs being
 left out entirely beyond them; a note ending the context (with its investigation state) says that what was left out is
 kept and how to find and read it (``investigation_history``, ``read_result``); then earlier turns are left out, oldest
-first. The results the model is about to respond to are never compacted. Only the last of the model's messages keeps its
-reasoning (as gpt-oss needs while calling tools); a response cut off at the output limit is left out. If even that does
-not fit, ``ContextFullError``. Sizes are estimated (``approximate_tokens``, one per four characters), times a
-calibration factor the caller derives from the tokens the provider reported for an earlier context.
+first. The results the model is about to respond to are never compacted. Every model message keeps its reasoning: none
+of the turn's reasoning is filtered out (context pressure is the curator's, or compaction's, to manage); a response cut
+off at the output limit is left out. If even that does not fit, ``ContextFullError``. Sizes are estimated
+(``approximate_tokens``, one per four characters), times a calibration factor the caller derives from the tokens the
+provider reported for an earlier context.
 
 When the turn was curated (``curation``; the harness's ``Curated`` event), the curated history, as presented, takes the
 place of the turn's messages it covers (all before the last model message, ``latest_round_start``): one message after
@@ -205,9 +206,9 @@ class _Item:
 
 
 def _turn(events: Sequence[TurnEvent], first_event: int, stored: Mapping[str, results.StoredResult]) -> list[_Item]:
-    """The current turn after its question, as messages: tool results as they are shown (``results``), only the last
-    model message keeping its reasoning, and tool calls that were never run (in logs of earlier versions, asked for
-    when no tools were offered) left out."""
+    """The current turn after its question, as messages: model messages with their reasoning, tool results as they
+    are shown (``results``), and tool calls that were never run (in logs of earlier versions, asked for when no tools
+    were offered) left out."""
     answered = {event.call_id for event in events if isinstance(event, ToolFinished)}
     names: dict[str, str] = {}
     items: list[_Item] = []
@@ -226,13 +227,7 @@ def _turn(events: Sequence[TurnEvent], first_event: int, stored: Mapping[str, re
             items.append(_Item(Message.user(event.instruction)))
         elif isinstance(event, Corrected):
             items.append(_Item(Message.user(event.message)))
-    last = max((i for i, it in enumerate(items) if it.message.role is Role.ASSISTANT), default=None)
-    return [
-        replace(it, message=replace(it.message, reasoning=None))
-        if it.message.role is Role.ASSISTANT and i != last and it.message.reasoning is not None
-        else it
-        for i, it in enumerate(items)
-    ]
+    return items
 
 
 def _result(
