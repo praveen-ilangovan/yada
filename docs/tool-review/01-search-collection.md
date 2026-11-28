@@ -13,7 +13,8 @@
 - **Pagination:** both methods are paged, with `limit` and `part`, at any offset. The default and maximum `limit` are
   Settings (`agent_search_results`, `agent_search_results_max`); a `limit` above the maximum is clamped to it (ADR
   0003).
-- **Lexical options:** `mode` is renamed `match`. `match`, `stem`, `fuzzy` and `order` apply to `lexical` only.
+- **Lexical options:** `mode` is renamed `match`. `match`, `stem`, `fuzzy` and `order` apply to `lexical` only; a
+  semantic search ignores them (since 2026-11-28, ADR 0003: irrelevant optional parameters are ignored, not refused).
 - **Behaviour:**
   - Ranking and ordering are unchanged.
   - Part 2 of a semantic search gives the next-ranked FEUs.
@@ -58,7 +59,7 @@ the words they contain.
 | `fuzzy` | boolean | no | false | `lexical` only | Also match spelling variants and typos. |
 | `order` | string | no | `relevance` | `lexical` only: `relevance` or `document` | Best match first, or reading order. |
 
-A `lexical`-only parameter given with `method: semantic` is an error.
+A `lexical`-only parameter given with `method: semantic` is ignored (it was an error until 2026-11-28).
 
 **Returns:** the same structure for both methods.
 - **A header**, giving:
@@ -106,7 +107,6 @@ Errors keep the common form `error: <what was wrong>`. For example:
 
 ```
 error: 'method' must be one of semantic, lexical
-error: 'match' applies to method lexical only
 error: 'S1' is not a D# or H# key shown in this session
 ```
 

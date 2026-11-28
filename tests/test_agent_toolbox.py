@@ -639,16 +639,7 @@ def test_a_section_with_nothing_beyond_its_heading_says_so(engine: Engine, tmp_p
         ("search_collection", {"query": " ", "method": "semantic"}, "'query' must be a non-empty string"),
         ("search_collection", {"query": "x"}, "'method' must be one of semantic, lexical"),
         ("search_collection", {"query": "x", "method": "semantic", "limit": 0}, "'limit' must be a whole number"),
-        (
-            "search_collection",
-            {"query": "x", "method": "semantic", "match": "any"},
-            "'match' applies to method lexical",
-        ),
-        (
-            "search_collection",
-            {"query": "x", "method": "semantic", "stem": True, "order": "document"},
-            "'stem', 'order' apply to method lexical only",
-        ),
+        ("search_collection", {"query": "x", "method": "lexical", "order": "sideways"}, "'order' must be one of"),
         ("read_section", {"section": "H99"}, "'H99' is not a H# or S# key shown in this session"),
         ("read_section", {"section": "D1"}, "'D1' is not a H# or S# key"),
         ("list_sections", {"scope": "S1"}, "'S1' is not a D# or H# key"),
@@ -663,7 +654,12 @@ def test_a_section_with_nothing_beyond_its_heading_says_so(engine: Engine, tmp_p
         ("read_note", {"note": "N9"}, "note N9 does not exist"),
         ("update_note", {"note": "N9", "text": "x"}, "note N9 does not exist"),
         ("delete_note", {"note": "N9"}, "note N9 does not exist"),
-        ("read_coverage", {"show": "sections"}, "'show' applies to a D# or H# scope only"),
+        ("read_coverage", {"scope": "D1", "show": "everything"}, "'show' must be one of sections, uncovered"),
+        (
+            "search_collection",
+            {"query": "x", "method": "semantic", "author": "Mill"},
+            "search_collection has no argument",
+        ),
         ("read_coverage", {"scope": "D1", "show": "all"}, "'show' must be one of sections, uncovered"),
         ("read_coverage", {"period": "week"}, "'period' must be one of turn, session"),
         ("read_coverage", {"scope": "S1"}, "'S1' is not a D# or H# key shown in this session"),
@@ -676,6 +672,27 @@ def test_the_models_mistakes_are_failed_results_that_say_what_to_do(
     result = tools.toolbox.run(ToolCall("c", name, arguments), tools.refs, tools.notes, tools.retrieved)
 
     assert result.failed and result.content.startswith(f"error: {error}")
+
+
+def test_optional_parameters_irrelevant_to_the_operation_are_ignored_not_refused(tools: Tools) -> None:
+    tools.call("list_sections", scope="D1")
+    results = key_of(tools, "Results")
+    lexical = {"match": "phrase", "stem": "maybe", "fuzzy": True, "order": "sideways"}  # even values lexical refuses
+
+    plain = tools.semantic(query="bert")
+    with_lexical = tools.semantic(query="bert", **lexical)
+    parent = tools.call("navigate_document", start=results, to="parent")
+    parent_paged = tools.call("navigate_document", start=results, to="parent", limit=0, part=5)
+    overview = tools.call("read_coverage")
+    overview_shown = tools.call("read_coverage", show="nonsense")
+
+    assert with_lexical.splitlines()[1:] == plain.splitlines()[1:]  # a semantic search ignores the lexical options
+    assert with_lexical.splitlines()[0].replace("5 not", "0 not") == plain.splitlines()[0].replace("5 not", "0 not")
+    assert parent_paged == parent  # limit and part page children only
+    assert overview_shown == overview  # show applies with a scope only
+    assert (
+        tools.call("read_document", start=results, page=2) == "error: 'page' applies to a D# start only"
+    )  # two starts
 
 
 def test_documents_that_left_the_collection_are_out_of_scope(tools: Tools) -> None:

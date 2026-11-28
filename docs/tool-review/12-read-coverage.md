@@ -83,7 +83,7 @@ session.
 | Name | Type | Required | Default | Constraints | Description |
 |---|---|---|---|---|---|
 | `scope` | string | no | the whole collection | a `D#` or `H#` key shown in this session | A document, or a section with its subsections. |
-| `show` | string | no | `sections` | `sections` or `uncovered`; with a scope only | Its sections one level down, or its stretches of blocks not covered. |
+| `show` | string | no | `sections` | `sections` or `uncovered`; with a scope (ignored without one) | Its sections one level down, or its stretches of blocks not covered. |
 | `period` | string | no | `turn` | `turn` or `session` | What was presented this turn, or this session. |
 | `limit` | integer | no | 120 | ≥ 1; above the maximum (240) is taken as the maximum | Rows per part. |
 | `part` | integer | no | 1 | ≥ 1 | Which part of the list. |
@@ -138,7 +138,6 @@ read_coverage, this session: 1 document(s) in all; part 1: 1 returned (1-1); no 
 Errors keep the common form `error: <what was wrong>`. For example:
 
 ```
-error: 'show' applies to a D# or H# scope only
 error: 'show' must be one of sections, uncovered
 error: 'period' must be one of turn, session
 error: 'S1' is not a D# or H# key shown in this session

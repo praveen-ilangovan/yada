@@ -40,6 +40,14 @@ concise.
 
 **Tool responses are consistent,** including pagination and errors.
 
+**Irrelevant optional parameters are ignored, not refused.** A recognised optional parameter that does not apply to
+the operation or mode a call selects is ignored, and the call runs as without it: `search_collection`'s lexical-only
+options with `method: semantic`; `navigate_document`'s `limit` and `part` with a direction other than `children`;
+`read_coverage`'s `show` without a scope. The parameter's description says when it is ignored. Genuinely invalid
+requests are still refused: an unknown parameter, a missing or malformed one, a value out of range, or parameters that
+contradict each other (such as `read_document`'s `page` with an `H#` or `S#` start: two starting points). This applies
+to the investigator's and the curator's tools alike.
+
 **Pagination defaults and limits are configurable.** A tool's page size default and maximum, like any other size
 limit a tool applies, are Settings: `agent_<name>` for the default and `agent_<name>_max` for the maximum. They reach
 the toolbox through `ToolLimits`. The values agreed in a tool's review are the Settings defaults. Settings validates

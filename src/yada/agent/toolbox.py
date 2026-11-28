@@ -15,9 +15,10 @@ and read.
   of one document or section (``scope``), that match a query, by meaning (``method`` ``semantic``:
   ``RetrievalService``, the FEUs ranked by similarity) or by the words they contain (``lexical``:
   ``LexicalSearchService``, the matching FEUs, by relevance or in document order; ``match``, ``stem``, ``fuzzy`` and
-  ``order`` are lexical only). Both are paged alike (``limit`` per ``part``), and every response states the same
-  things: how many FEUs there are in all (the ranked candidates, or the matches), how many the part returns, how many of
-  those no earlier search or listing in the turn returned, the part, and whether more follow.
+  ``order`` are lexical only: a semantic search ignores them). Both are paged alike (``limit`` per ``part``), and every
+  response states the same things: how many FEUs there are in all (the ranked candidates, or the matches), how many
+  the part returns, how many of those no earlier search or listing in the turn returned, the part, and whether more
+  follow.
 - ``list_sections(scope, limit, part)``: a document's (``D``) whole section tree, or one section's (``H``) subtree,
   numbered by outline position, with complete headings, a part at a time (``limit`` per part).
 - ``search_sections(query, scope, limit, part)``: the sections whose heading contains the text (case and whitespace
@@ -435,23 +436,24 @@ class CollectionToolbox:
                         "match": {
                             "type": "string",
                             "enum": list(MATCHES),
-                            "description": "Lexical only: FEUs with all the words (all, the default), any of them "
-                            "(any), or the exact phrase (phrase).",
+                            "description": "Lexical only (ignored by semantic): FEUs with all the words (all, the "
+                            "default), any of them (any), or the exact phrase (phrase).",
                         },
                         "stem": {
                             "type": "boolean",
-                            "description": "Lexical only: also match grammatical variants (connect, connected, "
-                            "connection). Default false.",
+                            "description": "Lexical only (ignored by semantic): also match grammatical variants "
+                            "(connect, connected, connection). Default false.",
                         },
                         "fuzzy": {
                             "type": "boolean",
-                            "description": "Lexical only: also match spelling variants and typos. Default false.",
+                            "description": "Lexical only (ignored by semantic): also match spelling variants and "
+                            "typos. Default false.",
                         },
                         "order": {
                             "type": "string",
                             "enum": [o.value for o in LexicalOrder],
-                            "description": "Lexical only: best match first (relevance, the default), or reading order "
-                            "(document).",
+                            "description": "Lexical only (ignored by semantic): best match first (relevance, the "
+                            "default), or reading order (document).",
                         },
                     },
                     "required": ["query", "method"],
@@ -591,13 +593,13 @@ class CollectionToolbox:
                             "type": "integer",
                             "minimum": 1,
                             "maximum": self._limits.children_listed_max,
-                            "description": f"Blocks per part, for children ({self._limits.children_listed} if not "
-                            "given).",
+                            "description": "Blocks per part, for children; ignored otherwise "
+                            f"({self._limits.children_listed} if not given).",
                         },
                         "part": {
                             "type": "integer",
                             "minimum": 1,
-                            "description": "Which part, for children (1 first).",
+                            "description": "Which part, for children (1 first); ignored otherwise.",
                         },
                     },
                     "required": ["start", "to"],
@@ -841,8 +843,8 @@ class CollectionToolbox:
                         "show": {
                             "type": "string",
                             "enum": list(SHOW),
-                            "description": "With a scope: its sections one level down (sections, if not given), or "
-                            "its stretches of blocks not covered (uncovered).",
+                            "description": "With a scope (ignored without one): its sections one level down (sections, "
+                            "if not given), or its stretches of blocks not covered (uncovered).",
                         },
                         "period": {
                             "type": "string",
@@ -929,10 +931,7 @@ class CollectionToolbox:
         method = _choice(arguments, "method", METHODS)
         if method is None:
             raise ToolError(f"'method' must be one of {', '.join(METHODS)}")
-        lexical_only = [name for name in LEXICAL_ONLY if arguments.get(name) is not None]
-        if method == "semantic" and lexical_only:
-            listed = ", ".join(repr(name) for name in lexical_only)
-            raise ToolError(f"{listed} {'applies' if len(lexical_only) == 1 else 'apply'} to method lexical only")
+        # The lexical-only options (LEXICAL_ONLY) are read in the lexical branch only: a semantic search ignores them.
         limit = _limit(arguments, self._limits.search_results, self._limits.search_results_max)
         part = _integer(arguments, "part", 1, 1, None)
         scope = (
@@ -1197,8 +1196,9 @@ class CollectionToolbox:
         if to not in DIRECTIONS:
             raise ToolError(f"'to' must be one of {', '.join(DIRECTIONS)}")
         self._check_member(ref.document_id)
-        limit = _limit(arguments, self._limits.children_listed, self._limits.children_listed_max)
-        part = _integer(arguments, "part", 1, 1, None)
+        children = to == "children"  # limit and part page the children: ignored for the other directions
+        limit = _limit(arguments, self._limits.children_listed, self._limits.children_listed_max) if children else 1
+        part = _integer(arguments, "part", 1, 1, None) if children else 1
         if ref.kind is RefKind.DOCUMENT:
             if to != "children":
                 raise ToolError("from a document, only 'children' can be reached")
@@ -1604,14 +1604,12 @@ class CollectionToolbox:
             if arguments.get("scope") is not None
             else None
         )
-        show = _choice(arguments, "show", SHOW)
+        show = _choice(arguments, "show", SHOW) if scope is not None else None  # without a scope, ignored
         period = _choice(arguments, "period", tuple(PERIODS)) or "turn"
         limit = _limit(arguments, self._limits.coverage_listed, self._limits.coverage_listed_max)
         part = _integer(arguments, "part", 1, 1, None)
         turn = period == "turn"
         if scope is None:
-            if show is not None:
-                raise ToolError("'show' applies to a D# or H# scope only")
             document_ids = self._collections.document_ids(self._collection_id)
             offset = (part - 1) * limit
             listed = document_ids[offset : offset + limit]

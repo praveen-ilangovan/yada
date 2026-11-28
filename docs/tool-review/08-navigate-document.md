@@ -11,7 +11,7 @@ document entity (proposed as `navigate_section`).
 - **Start:** `start` (formerly `ref`), a `D#`, `H#` or `S#` key. From a `D#`, only `children` (its top-level blocks).
 - **Directions, explicit:** `parent`, `children`, `previous_sibling`, `next_sibling`, `previous_block`, `next_block`
   (formerly `previous`, `next`, `preceding`, `following`). `to` is described in the schema.
-- **Pagination:** `limit` and `part`, for `children`. `limit` defaults to 120, with a maximum of 240. Both are Settings
+- **Pagination:** `limit` and `part`, for `children`; ignored for the other directions (ADR 0003). `limit` defaults to 120, with a maximum of 240. Both are Settings
   (`agent_children_listed`, `agent_children_listed_max`). Above the maximum is taken as the maximum. A part past the
   end gives zero results.
 - **Previews in Settings:** `agent_preview_chars` (120), the same length in every tool that shows a preview:
@@ -36,8 +36,8 @@ content, or what comes next, without reading it all.
 |---|---|---|---|---|---|
 | `start` | string | yes | — | an `H#`, `S#` or `D#` key shown in this session; a `D#` with `children` only | Where to move from. |
 | `to` | string | yes | — | `parent`, `children`, `previous_sibling`, `next_sibling`, `previous_block`, `next_block` | Siblings are at the same level in the same parent; `previous_block` and `next_block` are the adjacent blocks in reading order, at any level. |
-| `limit` | integer | no | 120 | ≥ 1; above the maximum (240) is taken as the maximum | Blocks per part, for `children`. |
-| `part` | integer | no | 1 | ≥ 1 | Which part, for `children`. |
+| `limit` | integer | no | 120 | ≥ 1; above the maximum (240) is taken as the maximum | Blocks per part, for `children`; ignored otherwise. |
+| `part` | integer | no | 1 | ≥ 1 | Which part, for `children`; ignored otherwise. |
 
 **Returns:**
 - **A header:** where it moved from and in which direction; how many blocks there are in all, and why none when there
