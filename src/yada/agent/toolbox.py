@@ -8,12 +8,13 @@ in which each document, section and passage shown carries its reference key (see
 names what it wants by those keys, and cites passages with them. The model decides how much to explore
 and read.
 
-- ``search_passages(query, limit, document, section)``: the collection's passages (FEUs) most similar to the
-  query, each with its document, section path and pages; optionally only one document's, or one section's
-  (with its subsections). ``limit`` defaults to ``ToolLimits.search_results``, up to ``search_results_max``.
-- ``search_text(query, mode, stem, fuzzy, document, section, order, limit, part)``: the passages (the same FEUs, by
-  the same keys) that contain the words, the phrase, or any of the words (``LexicalSearchService``): every one,
-  counted, a part at a time, by relevance or in document order; optionally by stem and with spelling variants.
+- ``search_collection(query, method, scope, limit, part, match, stem, fuzzy, order)``: the FEUs of the collection, or
+  of one document or section (``scope``), that match a query, by meaning (``method`` ``semantic``:
+  ``RetrievalService``, the FEUs ranked by similarity) or by the words they contain (``lexical``:
+  ``LexicalSearchService``, the matching FEUs, by relevance or in document order; ``match``, ``stem``, ``fuzzy`` and
+  ``order`` are lexical only). Both are paged alike (``limit`` per ``part``), and every response states the same
+  things: how many FEUs there are in all (the ranked candidates, or the matches), how many the part returns, how many of
+  those no earlier search or listing in the turn returned, the part, and whether more follow.
 - ``outline_document(document, section, part)``: a document's (``D``) whole section tree, or one section's
   (``H``) subtree, numbered by position, a bounded part at a time (never truncated).
 - ``find_section(document, heading | position)``: the sections whose heading contains the text, or the
@@ -49,9 +50,6 @@ The session's notebook, and reading coverage:
   per document, per section, and as unread stretches with a passage to read on from.
 
 The session's history (``investigation_history``) is the harness's: see ``recall``.
-
-Each search's first line says how many passages it returned and how many of them no search or listing had returned
-before in this question.
 
 Both searches, and ``list_passages``, record the units they return in the turn's retrieval coverage
 (``retrieved.TurnRetrieval``); ``retrieval_coverage`` shows it: for each of the collection's documents, how
@@ -94,7 +92,7 @@ from yada.services.embedding_service import EmbeddingService
 from yada.services.lexical_service import LexicalSearchService
 from yada.services.navigation_service import NavigationService, OutlineSection, PagesNotAvailableError
 from yada.services.reading_service import BlockContent, ContentPage, ReadingService, ReadMode
-from yada.services.retrieval_service import InvalidSearchError, RetrievalService
+from yada.services.retrieval_service import InvalidSearchError, NothingToSearchError, RetrievalService
 from yada.services.unit_service import UnitService
 from yada.units import EmbeddingUnit
 
@@ -191,8 +189,11 @@ class ToolLimits:
     """The most content the model may ask one part of a read to hold."""
 
 
-SEARCH = "search_passages"
-SEARCH_TEXT = "search_text"
+SEARCH = "search_collection"
+METHODS = ("semantic", "lexical")
+MATCHES = {"all": LexicalMode.WORDS, "any": LexicalMode.ANY, "phrase": LexicalMode.PHRASE}
+"""``match`` values, as the lexical search's modes."""
+LEXICAL_ONLY = ("match", "stem", "fuzzy", "order")
 OUTLINE = "outline_document"
 FIND = "find_section"
 NAVIGATE = "navigate"
@@ -255,7 +256,6 @@ class CollectionToolbox:
         self._outlines: dict[DocumentId, list[_Entry]] = {}
         self._retrieval_tools: dict[str, _RetrievalTool] = {
             SEARCH: self._search,
-            SEARCH_TEXT: self._search_text,
             LIST_PASSAGES: self._list_passages,
         }
         self._tools: dict[str, _Tool] = {
@@ -301,69 +301,63 @@ class CollectionToolbox:
         return [
             ToolSpec(
                 SEARCH,
-                "Search the collection's documents for the passages most relevant to a query (semantic search), "
-                "optionally within one document [D#] or one section [H#] (with its subsections). Returns passages "
-                "[S#] with their document [D#], section path [H#] and pages.",
+                "Searches the collection, or one document or section, for the FEUs that match a query, by meaning or "
+                "by the words they contain.\n\n"
+                "Use it: semantic when you know what you are looking for but not its wording (a scene, an idea, an "
+                "argument); lexical for exact words (names, terms, quotations, references) and to find every FEU that "
+                "contains them.\n\n"
+                "Returns: how many FEUs there are in all (the ranked candidates for semantic, the matches for "
+                "lexical), how many this part returns and how many of those no earlier search or listing in this turn "
+                "returned, the part, and whether more follow; then each FEU with its key [S#], document [D#], section "
+                "path [H#], pages, score (and, for lexical, how often the words occur) and its text.",
                 {
                     "type": "object",
                     "properties": {
-                        "query": {"type": "string", "description": "What to look for, in natural language."},
+                        "query": {"type": "string", "description": "What to find."},
+                        "method": {
+                            "type": "string",
+                            "enum": list(METHODS),
+                            "description": "Search by meaning (semantic), or by the words as written (lexical).",
+                        },
+                        "scope": {
+                            "type": "string",
+                            "description": "Optional: a document (D#), or a section (H#) with its subsections, to "
+                            "search instead of the whole collection.",
+                        },
                         "limit": {
                             "type": "integer",
                             "minimum": 1,
                             "maximum": most,
-                            "description": f"How many passages (1 to {most}; {limit} if not given).",
+                            "description": f"FEUs per part (1 to {most}; {limit} if not given).",
                         },
-                        "document": {"type": "string", "description": "Optional: search only this document (D#)."},
-                        "section": {
-                            "type": "string",
-                            "description": "Optional: search only this section (H#) and its subsections.",
+                        "part": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "description": "Which part of the results (1 if not given).",
                         },
-                    },
-                    "required": ["query"],
-                },
-            ),
-            ToolSpec(
-                SEARCH_TEXT,
-                "Find the passages [S#] that contain given words, exactly as written (lexical search): all the words "
-                "(mode words), any of them (any), or the exact phrase (phrase). Unlike search_passages, which ranks "
-                "passages by meaning and shows only the closest few, this finds every passage with the words and "
-                "says how many there are, in parts: use it for names, terms, quotations, citations and references "
-                '("Federalist No. 78"), and to find every mention of something. stem also matches grammatical '
-                "variants (connect, connected, connection); fuzzy also matches spelling variants and typos. Results "
-                "look like search_passages': passage, document [D#], section path [H#], pages, and how often the words "
-                "occur in it.",
-                {
-                    "type": "object",
-                    "properties": {
-                        "query": {"type": "string", "description": "The words or phrase to find."},
-                        "mode": {
+                        "match": {
                             "type": "string",
-                            "enum": [m.value for m in LexicalMode],
-                            "description": "words (all of them, the default), any (any of them), phrase (in order).",
+                            "enum": list(MATCHES),
+                            "description": "Lexical only: FEUs with all the words (all, the default), any of them "
+                            "(any), or the exact phrase (phrase).",
                         },
-                        "stem": {"type": "boolean", "description": "Optional: also match grammatical variants."},
-                        "fuzzy": {"type": "boolean", "description": "Optional: also match spelling variants, typos."},
-                        "document": {"type": "string", "description": "Optional: search only this document (D#)."},
-                        "section": {
-                            "type": "string",
-                            "description": "Optional: search only this section (H#) and its subsections.",
+                        "stem": {
+                            "type": "boolean",
+                            "description": "Lexical only: also match grammatical variants (connect, connected, "
+                            "connection). Default false.",
+                        },
+                        "fuzzy": {
+                            "type": "boolean",
+                            "description": "Lexical only: also match spelling variants and typos. Default false.",
                         },
                         "order": {
                             "type": "string",
                             "enum": [o.value for o in LexicalOrder],
-                            "description": "relevance (the default), or document: in reading order, to go through "
-                            "every occurrence.",
+                            "description": "Lexical only: best match first (relevance, the default), or reading order "
+                            "(document).",
                         },
-                        "limit": {
-                            "type": "integer",
-                            "minimum": 1,
-                            "maximum": most,
-                            "description": f"How many passages per part (1 to {most}; {limit} if not given).",
-                        },
-                        "part": part,
                     },
-                    "required": ["query"],
+                    "required": ["query", "method"],
                 },
             ),
             ToolSpec(
@@ -655,80 +649,96 @@ class CollectionToolbox:
         self, arguments: dict[str, Any], refs: References, notes: InvestigationMemory, retrieved: TurnRetrieval
     ) -> str:
         query = _text(arguments, "query")
-        limit = _integer(arguments, "limit", self._limits.search_results, 1, self._limits.search_results_max)
-        scope, section = self._scope(arguments, refs)
-        try:
-            found = self._retrieval.search(
-                self._collection_id,
-                query,
-                limit,
-                [scope.document_id] if scope is not None else None,
-                section.block_ids[0] if section is not None else None,
-            )
-        except InvalidSearchError as error:
-            raise ToolError(str(error)) from error
-        within = f" in [{scope.key}] {scope.label}" if scope is not None else ""
-        new = _new(retrieved, [(r.document.id, r.unit.id) for r in found.results])
-        lines = [f'search_passages "{found.query}"{within}: {len(found.results)} passage(s){_returned(new)}']
-        if found.unsearched:
-            lines[0] += f" ({len(found.unsearched)} document(s) could not be searched: not embedded)"
-        for result in found.results:
-            lines += self._passage_lines(result.document, result.unit, refs, notes, f"score {result.score:.2f}")
-            retrieved.record(result.document.id, [result.unit.id])
-        return "\n".join(lines)
-
-    def _search_text(
-        self, arguments: dict[str, Any], refs: References, notes: InvestigationMemory, retrieved: TurnRetrieval
-    ) -> str:
-        query = _text(arguments, "query")
-        mode = LexicalMode(_choice(arguments, "mode", tuple(LexicalMode)) or LexicalMode.WORDS)
-        order = LexicalOrder(_choice(arguments, "order", tuple(LexicalOrder)) or LexicalOrder.RELEVANCE)
-        stemmed, fuzzy = _flag(arguments, "stem"), _flag(arguments, "fuzzy")
+        method = _choice(arguments, "method", METHODS)
+        if method is None:
+            raise ToolError(f"'method' must be one of {', '.join(METHODS)}")
+        lexical_only = [name for name in LEXICAL_ONLY if arguments.get(name) is not None]
+        if method == "semantic" and lexical_only:
+            listed = ", ".join(repr(name) for name in lexical_only)
+            raise ToolError(f"{listed} {'applies' if len(lexical_only) == 1 else 'apply'} to method lexical only")
         limit = _integer(arguments, "limit", self._limits.search_results, 1, self._limits.search_results_max)
         part = _integer(arguments, "part", 1, 1, None)
-        scope, section = self._scope(arguments, refs)
-        try:
-            found = self._lexical.search(
-                self._collection_id,
-                query,
-                mode,
-                limit,
-                (part - 1) * limit,
-                [scope.document_id] if scope is not None else None,
-                section.block_ids[0] if section is not None else None,
-                order,
-                stemmed,
-                fuzzy,
-            )
-        except LexicalSearchError as error:
-            raise ToolError(str(error)) from error
-        how = ", ".join(
-            [mode.value, *(["stemmed"] if stemmed else []), *(["fuzzy"] if fuzzy else []), f"{order.value} order"]
+        scope = (
+            self._ref(_text(arguments, "scope"), refs, (RefKind.DOCUMENT, RefKind.SECTION))
+            if arguments.get("scope")
+            else None
         )
-        within = f" in [{scope.key}] {scope.label}" if scope is not None else ""
-        if not found.results:
-            beyond = f"; part {part} is past them" if found.total else ""
-            lines = [f'{SEARCH_TEXT} "{query}" ({how}){within}: {found.total} passage(s) contain it{beyond}']
+        if scope is not None:
+            self._check_member(scope.document_id)
+        documents = [scope.document_id] if scope is not None else None
+        section = scope.block_ids[0] if scope is not None and scope.kind is RefKind.SECTION else None
+        offset = (part - 1) * limit
+        notes_lines: list[str] = []
+        if method == "semantic":
+            how, reason, absent = "semantic", "not embedded", ""
+            try:
+                semantic = self._retrieval.search(self._collection_id, query, limit, documents, section, offset)
+            except InvalidSearchError as error:
+                raise ToolError(str(error)) from error
+            except NothingToSearchError:  # no document in scope is embedded: nothing to rank
+                total, hits = 0, []
+                unsearched = documents or list(self._collections.document_ids(self._collection_id))
+            else:
+                total = semantic.total
+                hits = [(r.document, r.unit, f"score {r.score:.2f}") for r in semantic.results]
+                unsearched = list(semantic.unsearched)
         else:
-            first, last = found.offset + 1, found.offset + len(found.results)
-            new = _new(retrieved, [(hit.document.id, hit.unit.id) for hit in found.results])
-            lines = [
-                f'{SEARCH_TEXT} "{query}" ({how}){within}: {found.total} passage(s) contain it; '
-                f"part {part}: {first}-{last}{_returned(new)}"
-            ]
-        if found.unindexed:
-            lines[0] += f" ({len(found.unindexed)} document(s) could not be searched: no stored passages)"
-        if stemmed or fuzzy:
-            matched = "; ".join(
-                f"{word}: {', '.join(terms)}" for word, terms in zip(found.words, found.terms, strict=True)
+            match = _choice(arguments, "match", tuple(MATCHES)) or "all"
+            order = LexicalOrder(_choice(arguments, "order", tuple(LexicalOrder)) or LexicalOrder.RELEVANCE)
+            stemmed, fuzzy = _flag(arguments, "stem"), _flag(arguments, "fuzzy")
+            try:
+                found = self._lexical.search(
+                    self._collection_id,
+                    query,
+                    MATCHES[match],
+                    limit,
+                    offset,
+                    documents,
+                    section,
+                    order,
+                    stemmed,
+                    fuzzy,
+                )
+            except LexicalSearchError as error:
+                raise ToolError(str(error)) from error
+            how = ", ".join(
+                [
+                    "lexical",
+                    f"match {match}",
+                    *(["stem"] if stemmed else []),
+                    *(["fuzzy"] if fuzzy else []),
+                    order.value,
+                ]
             )
-            lines.append(f"(matching terms: {matched})")
-        for hit in found.results:
-            detail = f"score {hit.score:.2f} · {hit.occurrences} occurrence(s)"
-            lines += self._passage_lines(hit.document, hit.unit, refs, notes, detail)
-            retrieved.record(hit.document.id, [hit.unit.id])
-        if found.more:
-            lines.append(f"\n(more: {SEARCH_TEXT} with the same arguments and part {part + 1})")
+            total = found.total
+            hits = [(h.document, h.unit, f"score {h.score:.2f} · {h.occurrences} occurrence(s)") for h in found.results]
+            unsearched = list(found.unindexed)
+            reason = "no stored FEUs"
+            what = {"all": "all of", "any": "any of", "phrase": "the phrase"}[match]
+            absent = f" (no FEU contains {what}: {' '.join(found.words)})" if total == 0 else ""
+            if (stemmed or fuzzy) and hits:
+                matched = "; ".join(
+                    f"{word}: {', '.join(terms)}" for word, terms in zip(found.words, found.terms, strict=True)
+                )
+                notes_lines.append(f"(matching terms: {matched})")
+        within = f" in [{scope.key}] {scope.label}" if scope is not None else ""
+        new = _new(retrieved, [(document.id, unit.id) for document, unit, _ in hits])
+        span = f" ({offset + 1}-{offset + len(hits)})" if hits else ""
+        more = offset + len(hits) < total
+        lines = [
+            f'{SEARCH} "{query}" ({how}){within}: {total} FEU(s) in all{absent}; '
+            f"part {part}: {len(hits)} returned{span}, {new} not returned before in this turn; "
+            f"{'more follow' if more else 'no more'}"
+        ]
+        if unsearched:
+            names = ", ".join(Path(self._navigation.document(d).location).name for d in unsearched)
+            lines[0] += f" ({len(unsearched)} document(s) not searched, {reason}: {names})"
+        lines += notes_lines
+        for document, unit, detail in hits:
+            lines += self._passage_lines(document, unit, refs, notes, detail)
+            retrieved.record(document.id, [unit.id])
+        if more:
+            lines.append(f"\n(more: {SEARCH} with the same arguments and part {part + 1})")
         return "\n".join(lines)
 
     def _list_passages(
@@ -790,15 +800,15 @@ class CollectionToolbox:
             stored = self._units.get(document_id)
             passages = (
                 f"{len(stored.units)} passage(s) of up to {stored.config.token_budget} tokens (from section headings "
-                "and body text only): search_text and list_passages can search and list them"
+                "and body text only): search_collection (lexical) and list_passages can search and list them"
             )
         except UnitsNotFoundError:
-            passages = "no stored passages: search_text, search_passages and list_passages cannot see it"
+            passages = "no stored passages: search_collection and list_passages cannot see it"
         specs = self._embeddings.stored_specs(document_id)
         semantic = (
-            f"search_passages can search it (embedded with {', '.join(s.model.name for s in specs)})"
+            f"search_collection (semantic) can search it (embedded with {', '.join(s.model.name for s in specs)})"
             if specs
-            else "search_passages cannot search it (not embedded)"
+            else "search_collection (semantic) cannot search it (not embedded)"
         )
         names = [self._collections.get(c).name for c in self._collections.collection_ids(document_id)]
         added = document.created_at.strftime("%Y-%m-%d")
@@ -1512,11 +1522,6 @@ class CollectionToolbox:
 def _new(retrieved: TurnRetrieval, returned: Sequence[tuple[DocumentId, UnitId]]) -> int:
     """How many of the passages a search returns no search or listing has returned before in this question."""
     return len({(d, u) for d, u in returned if u not in retrieved.returned(d)})
-
-
-def _returned(new: int) -> str:
-    """What a search's first line says of the passages it returned that are new to the question."""
-    return f", {new} not returned before in this question"
 
 
 def _examine(content: ContentPage, notes: InvestigationMemory) -> None:

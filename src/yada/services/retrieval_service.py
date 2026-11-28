@@ -73,6 +73,11 @@ class SearchResults:
     results: tuple[RetrievedUnit, ...]
     section_id: BlockId | None = None
     """The section the search was narrowed to, if any."""
+    total: int = 0
+    """How many units were ranked: every unit of the searched documents (of the section, if narrowed to one), the
+    set ``results`` is a part of."""
+    offset: int = 0
+    """How many of the ranked units come before ``results``."""
 
 
 class RetrievalService:
@@ -101,8 +106,10 @@ class RetrievalService:
         limit: int = 10,
         document_ids: Sequence[DocumentId] | None = None,
         section_id: BlockId | None = None,
+        offset: int = 0,
     ) -> SearchResults:
-        """The ``limit`` units of collection ``collection_id``'s documents most similar to ``query``: of
+        """The ``limit`` units of collection ``collection_id``'s documents most similar to ``query``, after the
+        ``offset`` most similar (a later part of the same ranking), with how many were ranked in all: of
         ``document_ids`` only, when given (each must be in the collection); of section ``section_id`` only,
         when given (``document_ids`` must then be its one document).
 
@@ -114,6 +121,8 @@ class RetrievalService:
             raise InvalidSearchError("the query is blank")
         if not 1 <= limit <= MAX_LIMIT:
             raise InvalidSearchError(f"the result limit must be from 1 to {MAX_LIMIT}, not {limit}")
+        if offset < 0:
+            raise InvalidSearchError(f"the offset must not be negative, not {offset}")
         collection = self._collections.get(collection_id)
         members = self._collections.document_ids(collection.id)
         scope = list(members)
@@ -142,12 +151,18 @@ class RetrievalService:
         if section_id is not None:
             stored = self._units.get(searched[0]).units if searched else ()
             unit_ids = {unit.id for unit in stored if section_id in unit.section_ids}
-        matches = self._search.search(embedded.vector, spec.id, searched, limit, unit_ids) if unit_ids != set() else []
+        total = len(unit_ids) if unit_ids is not None else sum(self._units.counts(searched).values())
+        ranked = (
+            self._search.search(embedded.vector, spec.id, searched, offset + limit, unit_ids)
+            if unit_ids != set() and offset < total
+            else []
+        )
+        matches = ranked[offset:]
 
         units = self._units.get_many([match.unit_id for match in matches])
         documents = {d: self._documents.get(d) for d in dict.fromkeys(match.document_id for match in matches)}
         results = []
-        for rank, match in enumerate(matches, start=1):
+        for rank, match in enumerate(matches, start=offset + 1):
             unit = units.get(match.unit_id)
             if unit is None or unit.document_id != match.document_id or unit.position != match.position:
                 raise StaleEmbeddingsError(
@@ -164,6 +179,8 @@ class RetrievalService:
             unsearched,
             tuple(results),
             section_id,
+            total,
+            offset,
         )
 
 

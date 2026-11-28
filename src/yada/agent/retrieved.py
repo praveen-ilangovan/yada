@@ -1,7 +1,7 @@
 """Retrieval coverage: which FEUs (passages) the retrieval tools have returned to the model during one turn.
 
 It is deterministic bookkeeping, nothing more: a unit counts once it has been returned by a search
-(``search_passages``, ``search_text``), whether or not it was relevant, read further or understood. It belongs to
+(``search_collection``, semantic or lexical), whether or not it was relevant, read further or understood. It belongs to
 one turn: every turn starts with nothing returned, and nothing carries over from earlier turns.
 
 Like the reference keys, it survives restarts through its changes: each tool call's newly returned units

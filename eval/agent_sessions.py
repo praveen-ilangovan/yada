@@ -166,7 +166,7 @@ def main() -> int:
             all(part in first.stdout for part in ("Findings", "Sources", f"Session {session}")),
             "answer, findings, sources and session shown",
         )
-        check("✓ search_passages" in first.stderr, "progress shown")
+        check("✓ search_collection" in first.stderr, "progress shown")
 
         print("\n2. a follow-up, interrupted at its first tool result, then resumed")
         follow = yada(

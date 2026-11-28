@@ -110,6 +110,12 @@ class Tools:
         result = self.toolbox.run(ToolCall("c", name, arguments), self.refs, self.notes, self.retrieved)
         return result.content
 
+    def semantic(self, **arguments: Any) -> str:
+        return self.call("search_collection", method="semantic", **arguments)
+
+    def lexical(self, **arguments: Any) -> str:
+        return self.call("search_collection", method="lexical", **arguments)
+
     def described(self, key: str) -> Described:
         """What key ``key`` names, resolved from its entity."""
         ref = self.refs.get(key)
@@ -127,8 +133,7 @@ def test_the_documents_are_listed_with_their_keys(tools: Tools) -> None:
     assert tools.refs.get("D1") == Ref("D1", RefKind.DOCUMENT, Entity.DOCUMENT, tools.bert)  # the entity's ID only
     assert tools.described("D1").document_id == tools.bert
     assert [spec.name for spec in tools.toolbox.specs()] == [
-        "search_passages",
-        "search_text",
+        "search_collection",
         "list_passages",
         "document_info",
         "outline_document",
@@ -148,10 +153,11 @@ def test_the_documents_are_listed_with_their_keys(tools: Tools) -> None:
 
 
 def test_search_shows_passages_with_their_document_section_path_and_keys(tools: Tools) -> None:
-    content = tools.call("search_passages", query="privacy", limit=1)
+    content = tools.semantic(query="privacy", limit=1)
 
     assert content.splitlines()[:2] == [
-        'search_passages "privacy": 1 passage(s), 1 not returned before in this question',
+        'search_collection "privacy" (semantic): 5 FEU(s) in all; part 1: 1 returned (1-1), '
+        "1 not returned before in this turn; more follow",
         "",
     ]
     assert content.splitlines()[2] == "[S1] [D2] privacy.md > [H1] Privacy Act · score 1.00"
@@ -202,7 +208,7 @@ def test_a_long_read_comes_in_parts_that_continue_without_repeating(engine: Engi
 
 
 def test_reading_a_passage_reads_the_section_around_it(tools: Tools) -> None:
-    tools.call("search_passages", query="privacy", limit=1)
+    tools.semantic(query="privacy", limit=1)
 
     content = tools.call("read_section", ref="S1")
 
@@ -337,8 +343,19 @@ def test_a_section_with_nothing_beyond_its_heading_says_where_to_look(engine: En
 @pytest.mark.parametrize(
     ("name", "arguments", "error"),
     [
-        ("search_passages", {"query": " "}, "'query' must be a non-empty string"),
-        ("search_passages", {"query": "x", "limit": 21}, "'limit' must be a whole number from 1 to 20"),
+        ("search_collection", {"query": " ", "method": "semantic"}, "'query' must be a non-empty string"),
+        ("search_collection", {"query": "x"}, "'method' must be one of semantic, lexical"),
+        ("search_collection", {"query": "x", "method": "semantic", "limit": 21}, "'limit' must be a whole number"),
+        (
+            "search_collection",
+            {"query": "x", "method": "semantic", "match": "any"},
+            "'match' applies to method lexical",
+        ),
+        (
+            "search_collection",
+            {"query": "x", "method": "semantic", "stem": True, "order": "document"},
+            "'stem', 'order' apply to method lexical only",
+        ),
         ("read_section", {"ref": "H99"}, "'H99' is not a H# or S# key shown in this session"),
         ("read_section", {"ref": "D1"}, "'D1' is not a H# or S# key"),
         ("outline_document", {"document": "S1"}, "'S1' is not a D# key"),
@@ -367,17 +384,16 @@ def test_documents_that_left_the_collection_are_out_of_scope(tools: Tools) -> No
 
     assert tools.call("read_section", ref="H1") == "error: that document is no longer in the collection"
     assert tools.call("outline_document", document="D1") == "error: that document is no longer in the collection"
-    assert (
-        "bert" not in tools.call("search_passages", query="bert").lower().split("search_passages")[1].split("\n", 1)[1]
-    )
+    assert "bert" not in tools.semantic(query="bert").lower().split("search_collection")[1].split("\n", 1)[1]
 
 
 def test_the_same_tool_call_gives_the_same_passages_and_keys_and_says_none_is_new(tools: Tools) -> None:
-    first = tools.call("search_passages", query="bert")
-    again = tools.call("search_passages", query="bert")
+    first = tools.semantic(query="bert")
+    again = tools.semantic(query="bert")
 
-    assert first.splitlines()[0] == 'search_passages "bert": 5 passage(s), 5 not returned before in this question'
-    assert again.splitlines()[0] == 'search_passages "bert": 5 passage(s), 0 not returned before in this question'
+    head = 'search_collection "bert" (semantic): 5 FEU(s) in all; part 1: 5 returned (1-5), '
+    assert first.splitlines()[0] == head + "5 not returned before in this turn; no more"
+    assert again.splitlines()[0] == head + "0 not returned before in this turn; no more"
     assert first.splitlines()[1:] == again.splitlines()[1:] and tools.refs.take_changes().refs  # keys added once
 
 
@@ -391,7 +407,7 @@ def key_of(tools: Tools, label: str, prefix: str = "H") -> str:
 
 
 def test_what_tools_present_is_recorded_as_read_or_only_glimpsed(tools: Tools) -> None:
-    tools.call("search_passages", query="privacy", limit=1)
+    tools.semantic(query="privacy", limit=1)
     glimpsed = dict(tools.notes.examined(tools.privacy))
     tools.call("read_from", ref="D2")
 
@@ -439,15 +455,15 @@ def test_untouched_sections_are_listed_as_one_stretch(tools: Tools) -> None:
 def test_unknown_arguments_are_refused_and_the_tool_not_run(tools: Tools) -> None:
     tools.refs.take_changes()  # the documents' keys, listed already
     result = tools.toolbox.run(
-        ToolCall("c", "search_passages", {"query": "privacy", "author": "Mill"}),
+        ToolCall("c", "search_collection", {"query": "privacy", "method": "semantic", "author": "Mill"}),
         tools.refs,
         tools.notes,
         tools.retrieved,
     )
 
     assert result.failed and result.content == (
-        "error: search_passages has no argument 'author' (it was not run); its arguments are: query, limit, "
-        "document, section"
+        "error: search_collection has no argument 'author' (it was not run); its arguments are: query, method, "
+        "scope, limit, part, match, stem, fuzzy, order"
     )
     assert not tools.refs.take_changes() and not tools.notes.take_changes()  # nothing shown, nothing noted
     assert not tools.retrieved.take_changes()
@@ -455,7 +471,7 @@ def test_unknown_arguments_are_refused_and_the_tool_not_run(tools: Tools) -> Non
 
 def test_notes_are_created_searched_read_updated_and_deleted(tools: Tools) -> None:
     tools.call("read_from", ref="D2")
-    tools.call("search_passages", query="bert", limit=1)  # S2, only glimpsed
+    tools.semantic(query="bert", limit=1)  # S2, only glimpsed
 
     created = tools.call("create_note", text="The Act protects personal information.", title="Scope", passages=["S1"])
     glimpsed = tools.call("create_note", text="BERT is pre-trained with masked tokens.", passages=["S2"])
@@ -491,7 +507,7 @@ def test_notes_are_created_searched_read_updated_and_deleted(tools: Tools) -> No
 def test_notes_are_never_shown_unless_asked_for(tools: Tools) -> None:
     tools.call("create_note", text="Remember: check chapter 5.")
 
-    assert "chapter 5" not in tools.call("search_passages", query="privacy")
+    assert "chapter 5" not in tools.semantic(query="privacy")
     assert "chapter 5" not in tools.call("reading_coverage")
     assert not hasattr(tools.toolbox, "notebook")  # nothing renders notes into the model's context
 
@@ -499,22 +515,26 @@ def test_notes_are_never_shown_unless_asked_for(tools: Tools) -> None:
 # --- scoped search, larger results, the read size the model chooses -------------------------
 
 
-def test_search_can_be_kept_to_a_document_or_a_section_and_return_more_passages(tools: Tools) -> None:
+def test_search_can_be_kept_to_a_document_or_a_section_and_return_more_feus(tools: Tools) -> None:
     tools.call("outline_document", document="D1")
     results = key_of(tools, "Results")
 
-    in_document = tools.call("search_passages", query="privacy", document="D1", limit=10)
-    in_section = tools.call("search_passages", query="bert", section=results, limit=10)
-    mismatch = tools.call("search_passages", query="bert", document="D2", section=results)
+    in_document = tools.semantic(query="privacy", scope="D1", limit=10)
+    in_section = tools.semantic(query="bert", scope=results, limit=10)
+    of_a_passage = tools.semantic(query="bert", scope="S1")
 
-    assert in_document.startswith('search_passages "privacy" in [D1] bert.md: ')
+    assert in_document.startswith('search_collection "privacy" (semantic) in [D1] bert.md: 4 FEU(s) in all;')
     assert "privacy.md" not in in_document.split("\n", 1)[1]
-    assert in_section.startswith(f'search_passages "bert" in [{results}] Results: ')
+    assert in_section.startswith(f'search_collection "bert" (semantic) in [{results}] Results: ')
     paths = [line for line in in_section.splitlines() if line.startswith("[S")]
     assert paths and all(f"[{results}] Results" in line for line in paths)  # Results and its SQuAD subsection
-    assert mismatch == f"error: {results} is not in D2"
-    more = tools.call("search_passages", query="bert", limit=7)  # beyond the default of 5: all there are
-    assert more.startswith('search_passages "bert": 5 passage(s)')
+    assert of_a_passage == "error: 'S1' is not a D# or H# key shown in this session"  # a document or section only
+    first, second = tools.semantic(query="bert", limit=2), tools.semantic(query="bert", limit=2, part=2)
+    assert "5 FEU(s) in all; part 1: 2 returned (1-2), " in first and first.splitlines()[0].endswith("more follow")
+    assert "5 FEU(s) in all; part 2: 2 returned (3-4), " in second and second.splitlines()[0].endswith("more follow")
+    assert not set(passages(first)) & set(passages(second))  # the next of the same ranking
+    more = tools.semantic(query="bert", limit=7)  # beyond the default of 5: all there are
+    assert more.splitlines()[0].startswith('search_collection "bert" (semantic): 5 FEU(s) in all; part 1: 5 returned')
 
 
 def test_the_model_chooses_how_much_each_part_of_a_read_holds(engine: Engine, tmp_path: Path) -> None:
@@ -550,74 +570,103 @@ def passages(content: str) -> list[str]:
     return [line for line in content.splitlines() if line.startswith("[S")]
 
 
-def test_search_text_finds_every_passage_with_the_words_counted_with_search_passages_keys(tools: Tools) -> None:
-    by_meaning = tools.call("search_passages", query="privacy", limit=1)
+def test_lexical_search_finds_every_feu_with_the_words_under_the_semantic_searchs_keys(tools: Tools) -> None:
+    by_meaning = tools.semantic(query="privacy", limit=1)
 
-    found = tools.call("search_text", query="personal information")
+    found = tools.lexical(query="personal information")
 
     assert found.splitlines()[0] == (
-        'search_text "personal information" (words, relevance order): 1 passage(s) contain it; part 1: 1-1, '
-        "0 not returned before in this question"  # search_passages returned it already
+        'search_collection "personal information" (lexical, match all, relevance): 1 FEU(s) in all; '
+        "part 1: 1 returned (1-1), 0 not returned before in this turn; no more"  # the semantic search returned it
     )
     assert passages(found) == ["[S1] [D2] privacy.md > [H1] Privacy Act · score 1.94 · 2 occurrence(s)"]  # each word
-    assert passages(by_meaning)[0].startswith("[S1] [D2] privacy.md > [H1] Privacy Act")  # the same passage, key
-    assert "Privacy of personal information." in found  # its text, as search_passages shows it
+    assert passages(by_meaning)[0].startswith("[S1] [D2] privacy.md > [H1] Privacy Act")  # the same FEU, key
+    assert "Privacy of personal information." in found  # its text, as the semantic search shows it
     assert set(tools.notes.examined(tools.privacy).values()) == {Exposure.GLIMPSED}
 
 
-def test_search_text_modes_variants_and_occurrences(tools: Tools) -> None:
-    phrase = tools.call("search_text", query="results on GLUE", mode="phrase")
-    either = tools.call("search_text", query="GLUE SQuAD", mode="any", order="document")
-    stemmed = tools.call("search_text", query="answer", stem=True)
-    fuzzy = tools.call("search_text", query="privasy", fuzzy=True)
+def test_lexical_search_matches_variants_and_occurrences(tools: Tools) -> None:
+    phrase = tools.lexical(query="results on GLUE", match="phrase")
+    either = tools.lexical(query="GLUE SQuAD", match="any", order="document")
+    stemmed = tools.lexical(query="answer", stem=True)
+    fuzzy = tools.lexical(query="privasy", fuzzy=True)
 
-    assert phrase.splitlines()[0].startswith('search_text "results on GLUE" (phrase, relevance order): 1 passage(s)')
-    assert either.splitlines()[0].startswith('search_text "GLUE SQuAD" (any, document order): 2 passage(s)')
+    assert phrase.splitlines()[0].startswith(
+        'search_collection "results on GLUE" (lexical, match phrase, relevance): 1 FEU(s) in all;'
+    )
+    assert either.splitlines()[0].startswith('search_collection "GLUE SQuAD" (lexical, match any, document): 2 FEU(s)')
     assert stemmed.splitlines()[1] == "(matching terms: answer: answer)" and "1 occurrence(s)" in stemmed
     assert "(matching terms: privasy: privasy, privacy)" in fuzzy and fuzzy.splitlines()[0].endswith(
-        "part 1: 1-1, 1 not returned before in this question"
+        "part 1: 1 returned (1-1), 1 not returned before in this turn; no more"
     )
-    assert tools.call("search_text", query="answer").splitlines()[0].endswith("0 passage(s) contain it")  # exact
+    none = tools.lexical(query="answer")  # exactly as written: no FEU says "answer"
+    assert none == (  # the facts only
+        'search_collection "answer" (lexical, match all, relevance): 0 FEU(s) in all (no FEU contains all of: answer); '
+        "part 1: 0 returned, 0 not returned before in this turn; no more"
+    )
 
 
-def test_search_text_scopes_and_parts(tools: Tools) -> None:
+def test_lexical_search_scopes_and_parts(tools: Tools) -> None:
     tools.call("outline_document", document="D1")
     results = key_of(tools, "Results")
 
-    in_privacy = tools.call("search_text", query="the", document="D2")
-    in_results = tools.call("search_text", query="bert", section=results)
-    first = tools.call("search_text", query="bert", limit=1, order="document")
-    second = tools.call("search_text", query="bert", limit=1, order="document", part=2)
-    past = tools.call("search_text", query="bert", limit=1, part=9)
+    in_privacy = tools.lexical(query="the", scope="D2")
+    in_results = tools.lexical(query="bert", scope=results)
+    first = tools.lexical(query="bert", limit=1, order="document")
+    second = tools.lexical(query="bert", limit=1, order="document", part=2)
+    past = tools.lexical(query="bert", limit=1, part=9)
 
     assert in_privacy.splitlines()[0] == (
-        'search_text "the" (words, relevance order) in [D2] privacy.md: 1 passage(s) contain it; part 1: 1-1, '
-        "1 not returned before in this question"
+        'search_collection "the" (lexical, match all, relevance) in [D2] privacy.md: 1 FEU(s) in all; '
+        "part 1: 1 returned (1-1), 1 not returned before in this turn; no more"
     )
     assert all(f"[{results}] Results" in line for line in passages(in_results)) and passages(in_results)
-    total = int(first.splitlines()[0].split(": ")[1].split()[0])
-    assert total == 3 and first.splitlines()[-1] == "(more: search_text with the same arguments and part 2)"
-    assert second.splitlines()[0].endswith("part 2: 2-2, 0 not returned before in this question")  # seen in Results
-    assert passages(first) != passages(second)
-    assert past.splitlines()[0].endswith("3 passage(s) contain it; part 9 is past them")
+    assert first.splitlines()[0].endswith(
+        ": 3 FEU(s) in all; part 1: 1 returned (1-1), 1 not returned before in this turn; more follow"
+    )
+    assert first.splitlines()[-1] == "(more: search_collection with the same arguments and part 2)"
+    assert second.splitlines()[0].endswith("part 2: 1 returned (2-2), 0 not returned before in this turn; more follow")
+    assert passages(first) != passages(second)  # (the second was returned already, searching Results)
+    assert past.splitlines()[0].endswith(
+        ": 3 FEU(s) in all; part 9: 0 returned, 0 not returned before in this turn; no more"
+    )
 
 
 @pytest.mark.parametrize(
     ("arguments", "error"),
     [
         ({"query": " -- "}, "the query has no words to look for"),
-        ({"query": "x", "mode": "regex"}, "'mode' must be one of words, any, phrase"),
+        ({"query": "x", "match": "regex"}, "'match' must be one of all, any, phrase"),
         ({"query": "x", "stem": "yes"}, "'stem' must be true or false"),
         ({"query": "x", "order": "random"}, "'order' must be one of relevance, document"),
         ({"query": "x", "limit": 21}, "'limit' must be a whole number from 1 to 20"),
-        ({"query": "x", "document": "D2", "section": "H1"}, "H1 is not in D2"),
-        ({"query": "x", "regex": True}, "search_text has no argument 'regex'"),
+        ({"query": "x", "scope": "S1"}, "'S1' is not a D# or H# key shown in this session"),
+        ({"query": "x", "regex": True}, "search_collection has no argument 'regex'"),
     ],
 )
-def test_search_text_mistakes_say_what_to_do(tools: Tools, arguments: dict[str, Any], error: str) -> None:
+def test_lexical_search_mistakes_say_what_to_do(tools: Tools, arguments: dict[str, Any], error: str) -> None:
     tools.call("outline_document", document="D1")  # shows H1, of D1
 
-    assert tools.call("search_text", **arguments).startswith(f"error: {error}")
+    assert tools.lexical(**arguments).startswith(f"error: {error}")
+
+
+def test_a_semantic_search_where_nothing_is_embedded_says_so_and_the_investigation_goes_on(
+    engine: Engine, tmp_path: Path
+) -> None:
+    tools = Tools(engine, tmp_path, paged=True)  # paper.pdf: in the collection, with no FEUs or embeddings
+    paper = next(line.split()[0].strip("[]") for line in tools.documents.splitlines() if "paper.pdf" in line)
+
+    result = tools.toolbox.run(
+        ToolCall("c", "search_collection", {"query": "x", "method": "semantic", "scope": paper}),
+        tools.refs,
+        tools.notes,
+        tools.retrieved,
+    )
+
+    assert not result.failed and result.content == (  # a response, not an error ending the investigation
+        f'search_collection "x" (semantic) in [{paper}] paper.pdf: 0 FEU(s) in all; part 1: 0 returned, '
+        "0 not returned before in this turn; no more (1 document(s) not searched, not embedded: paper.pdf)"
+    )
 
 
 # --- retrieval coverage ------------------------------------------------------------------------
@@ -633,10 +682,10 @@ def test_retrieval_coverage_counts_each_documents_passages_the_searches_returned
     bert = tools.setup.units.counts([tools.bert])[tools.bert]
     before = coverage(tools)
 
-    by_meaning = tools.call("search_passages", query="privacy", limit=1)
+    by_meaning = tools.semantic(query="privacy", limit=1)
     after_one = coverage(tools)
-    tools.call("search_text", query="bert", limit=2)
-    tools.call("search_text", query="bert", limit=2)  # the same passages: nothing new returned
+    tools.lexical(query="bert", limit=2)
+    tools.lexical(query="bert", limit=2)  # the same passages: nothing new returned
     after_three = coverage(tools)
 
     assert before == [f"[D1] bert.md: 0 of {bert} (0.0%)", "[D2] privacy.md: 0 of 1 (0.0%)"]
@@ -651,8 +700,8 @@ def test_retrieval_coverage_counts_each_documents_passages_the_searches_returned
 def test_only_what_searches_return_counts_toward_retrieval_coverage(tools: Tools) -> None:
     tools.call("outline_document", document="D1")
     tools.call("read_section", ref="H1")
-    tools.call("search_text", query="nothing-like-this")
-    failed = tools.call("search_text", query="bert", limit=99)
+    tools.lexical(query="nothing-like-this")
+    failed = tools.lexical(query="bert", limit=99)
 
     assert failed.startswith("error:")
     assert [line.split(": ")[1].split(" of ")[0] for line in coverage(tools)] == ["0", "0"]
@@ -679,7 +728,7 @@ def test_coverage_percentages_never_round_to_none_or_all(part: int, whole: int, 
 
 def test_list_passages_lists_every_passage_in_document_order_under_the_searches_keys(tools: Tools) -> None:
     units = tools.setup.units.get(tools.bert).units
-    found = tools.call("search_text", query="squad")
+    found = tools.lexical(query="squad")
 
     first = tools.call("list_passages", document="D1", limit=2)
     rest = tools.call("list_passages", document="D1", limit=2, part=2)
@@ -792,7 +841,10 @@ def test_document_info_describes_each_document_and_what_can_search_it(engine: En
     assert lines[0] == "document_info: 3 document(s)"
     bert = lines[lines.index(next(line for line in lines if line.startswith("[D1] bert.md (md, file, added "))) :][:4]
     assert bert[1] == "  no source pages; 9 block(s): 4 section, 4 body, 1 code"
-    assert bert[2].startswith("  4 passage(s) of up to 512 tokens") and "search_passages can search it" in bert[2]
+    assert (
+        bert[2].startswith("  4 passage(s) of up to 512 tokens")
+        and "search_collection (semantic) can search it" in bert[2]
+    )
     assert bert[3] == "  collections: Research"
     paper = lines[lines.index(next(line for line in lines if line.startswith("[D3] paper.pdf"))) :][:4]
     assert paper[1] == "  4 page(s); 5 block(s): 1 section, 2 body, 1 table, 1 image"
