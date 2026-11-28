@@ -26,8 +26,9 @@ and read.
 - ``navigate(ref, to)``: from a section (``H``) or passage (``S``), its parent, its children, its previous
   or next sibling, or the block before (``preceding``) or after (``following``) it in reading order; from a
   document (``D``), its top-level blocks.
-- ``read_section(ref, part, chars, mode)``: a section, or the section around a passage, with its subsections, in
-  reading order, a bounded part at a time; each block it shows becomes a passage.
+- ``read_section(section, part, chars, mode)``: a section (``H``), or the section containing an FEU or block
+  (``S``), with its subsections, in reading order, a bounded part at a time (cursor-based, in order); each block it
+  shows becomes a passage.
 - ``read_document(start, page, before, part, chars, mode)``: reading order from a document's beginning, one of its
   source pages, a section or an FEU or block (optionally from a few blocks before it), on across section boundaries
   to the end of the document, a bounded part at a time (cursor-based, in order): as far as the model chooses, a whole
@@ -538,22 +539,28 @@ class CollectionToolbox:
             ),
             ToolSpec(
                 READ,
-                "Read a section [H#] with its subsections, or the section around a passage [S#], in document "
-                "order. A long read comes in parts: part 1 first, then part 2 and so on, as the result says. "
-                "Every block shown gets a passage key [S#] you can cite.",
+                "Reads a section with its subsections, in order, a part at a time. Given an FEU or block, it reads the "
+                "section that contains it.\n\n"
+                "Use it: to read one section completely, such as a chapter or part found by a search or a list.\n\n"
+                "Returns: the section, its document, the part and whether more follow; the section path where the "
+                "part begins below the section's top level; then each block in reading order: a section as its "
+                "heading [H#], any other block as [S#] with its type, pages and content.",
                 {
                     "type": "object",
                     "properties": {
-                        "ref": {"type": "string", "description": "A section key (H#) or passage key (S#)."},
+                        "section": {
+                            "type": "string",
+                            "description": "The section to read (H#), or an FEU or block (S#) whose section to read.",
+                        },
                         "part": {
                             "type": "integer",
                             "minimum": 1,
-                            "description": "Which part of a long read (1 first, then 2...); not a document page.",
+                            "description": "Which part of the read (1 first); parts are read in order.",
                         },
                         "chars": chars,
                         "mode": mode,
                     },
-                    "required": ["ref"],
+                    "required": ["section"],
                 },
             ),
             ToolSpec(
@@ -1094,41 +1101,46 @@ class CollectionToolbox:
     # --- reading ---------------------------------------------------------------------------
 
     def _read(self, arguments: dict[str, Any], refs: References, notes: InvestigationMemory) -> str:
-        ref = self._ref(_text(arguments, "ref"), refs, (RefKind.SECTION, RefKind.PASSAGE))
-        page = _integer(arguments, "part", 1, 1, None)
+        given = self._ref(_text(arguments, "section"), refs, (RefKind.SECTION, RefKind.PASSAGE))
+        part = _integer(arguments, "part", 1, 1, None)
         size = self._read_size(arguments)
-        if ref.kind is RefKind.PASSAGE:
-            if ref.section_id is None:
-                raise ToolError(f"{ref.key} is not in any section: it was shown in full (read on with read_document)")
-            section = self._navigation.get_block(ref.section_id)
-            ref = self._section_ref(section, refs)
+        ref = given
+        if given.kind is RefKind.PASSAGE:
+            if given.section_id is None:
+                raise ToolError(f"{given.key} is not in any section")
+            ref = self._section_ref(self._navigation.get_block(given.section_id), refs)
         self._check_member(ref.document_id)
         (section_id,) = ref.block_ids
         mode = _mode(arguments)
         cursor_key = ref.key if mode is ReadMode.TEXT else f"{ref.key}:{mode.value}"
-        if page == 1:
+        if part == 1:
             content = self._reading.read(section_id, size=size, mode=mode)
         else:
-            cursor = refs.cursor(cursor_key, page)
+            cursor = refs.cursor(cursor_key, part)
             if cursor is None:
-                raise ToolError(f"read part {page - 1} of {ref.key} first (or it has no part {page})")
+                raise ToolError(f"read part {part - 1} first (or the read has no part {part})")
             content = self._reading.resume(cursor, size=size)
         document = self._document_ref(content.document, refs)
+        reached = f", the section of [{given.key}]" if given is not ref else ""
+        more = content.cursor is not None
         lines = [
-            f"read_section [{ref.key}] {ref.label} ([{document.key}] {document.label}), part {page}{_mode_note(mode)}"
+            f"{READ} [{ref.key}] {ref.label} ([{document.key}] {document.label}){reached}, part {part}"
+            f"{_mode_note(mode)}; {'more follow' if more else 'no more'}"
         ]
+        first = content.contents[0].block if content.contents else None
+        if first is not None and first.id != section_id:
+            sections = [a for a in self._navigation.ancestors(first.id) if a.type is BlockType.SECTION]
+            top = next(i for i, a in enumerate(sections) if a.id == section_id)  # the path from the section read
+            path = [self._section_ref(a, refs) for a in sections[top:]]
+            lines.append("(in " + " > ".join(f"[{p.key}] {p.label}" for p in path) + ")")
         lines += self._items(content, refs)
         _examine(content, notes)
-        if content.cursor is not None:
-            refs.set_cursor(cursor_key, page + 1, content.cursor)
-            lines.append(f'(more: {READ} ref "{ref.key}" part {page + 1}{self._size_hint(size)}{_mode_hint(mode)})')
-        elif page == 1 and len(content.contents) <= 1:
-            lines.append(
-                f"(end of {ref.key}: it has nothing beyond its heading; its content may be in a following "
-                f'section: try {NAVIGATE} ref "{ref.key}" to "next", or {READ_DOCUMENT} start "{ref.key}")'
-            )
-        else:
-            lines.append(f"(end of {ref.key})")
+        if more:
+            assert content.cursor is not None
+            refs.set_cursor(cursor_key, part + 1, content.cursor)
+            lines.append(f"(more: {READ} with the same arguments and part {part + 1})")
+        elif part == 1 and len(content.contents) <= 1:
+            lines.append("(nothing beyond its heading)")
         return "\n".join(lines)
 
     def _read_document(self, arguments: dict[str, Any], refs: References, notes: InvestigationMemory) -> str:
@@ -1322,7 +1334,7 @@ class CollectionToolbox:
     def _items(self, content: ContentPage, refs: References) -> list[str]:
         """The page's blocks: each section as its heading line, any other block as a citable passage."""
         lines: list[str] = []
-        base = min((item.depth for item in content.contents), default=0) if content.through else 0
+        base = min((item.depth for item in content.contents), default=0)
         for item in content.contents:
             indent = "  " * max(0, item.depth - base)
             if item.block.type is BlockType.SECTION and item.offset == 0:

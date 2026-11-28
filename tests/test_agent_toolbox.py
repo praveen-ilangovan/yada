@@ -252,10 +252,10 @@ def test_reading_a_section_shows_its_blocks_and_subsections_in_order_each_keyed(
     tools.call("list_sections", scope="D1")
     results = next(k for k in ("H1", "H2", "H3") if tools.described(k).label == "Results")
 
-    content = tools.call("read_section", ref=results)
+    content = tools.call("read_section", section=results)
 
     lines = content.splitlines()
-    assert lines[0] == f"read_section [{results}] Results ([D1] bert.md), part 1"
+    assert lines[0] == f"read_section [{results}] Results ([D1] bert.md), part 1; no more"
     assert lines[1] == f"[{results}] Results"
     assert lines[2:5] == ["  [S1] body", "BERT results on GLUE are strong.", "  [H3] SQuAD"]
     assert lines[5:8] == [
@@ -263,7 +263,7 @@ def test_reading_a_section_shows_its_blocks_and_subsections_in_order_each_keyed(
         "On SQuAD, BERT answers questions well.",
         "    [S3] code (text/markdown source)",
     ]
-    assert lines[-1] == f"(end of {results})" and "Limits" not in content  # the next section is not read
+    assert lines[-1] == "```" and "Limits" not in content  # the next section is not read; no closing line
     code = tools.described("S3")
     assert tools.navigation.get_block(code.block_ids[0]).type is BlockType.CODE
     assert code.section_id == tools.described("H3").block_ids[0]
@@ -273,24 +273,28 @@ def test_a_long_read_comes_in_parts_that_continue_without_repeating(engine: Engi
     tools = Tools(engine, tmp_path, ToolLimits(read_chars=60))
     tools.call("list_sections", scope="D1")
 
-    first = tools.call("read_section", ref="H1")
-    second = tools.call("read_section", ref="H1", part=2)
-    skipped = tools.call("read_section", ref="H1", part=4)
+    first = tools.call("read_section", section="H1")
+    second = tools.call("read_section", section="H1", part=2)
+    skipped = tools.call("read_section", section="H1", part=4)
 
-    assert first.splitlines()[-1] == '(more: read_section ref "H1" part 2)'
-    assert second.splitlines()[0] == "read_section [H1] BERT ([D1] bert.md), part 2"
+    assert first.splitlines()[-1] == "(more: read_section with the same arguments and part 2)"
+    assert second.splitlines()[0] == "read_section [H1] BERT ([D1] bert.md), part 2; more follow"
+    assert second.splitlines()[1].startswith("(in [H1] BERT")  # where the part begins
     first_keys = {line.split()[0] for line in first.splitlines() if line.strip().startswith("[S")}
     second_keys = {line.split()[0] for line in second.splitlines() if line.strip().startswith("[S")}
     assert first_keys and second_keys and not first_keys & second_keys
-    assert skipped == "error: read part 3 of H1 first (or it has no part 4)"
+    assert skipped == "error: read part 3 first (or the read has no part 4)"
 
 
 def test_reading_a_passage_reads_the_section_around_it(tools: Tools) -> None:
     tools.semantic(query="privacy", limit=1)
 
-    content = tools.call("read_section", ref="S1")
+    content = tools.call("read_section", section="S1")
 
-    assert content.splitlines()[0] == "read_section [H1] Privacy Act ([D2] privacy.md), part 1"
+    assert (
+        content.splitlines()[0]
+        == "read_section [H1] Privacy Act ([D2] privacy.md), the section of [S1], part 1; no more"
+    )
 
 
 def test_list_sections_lists_every_section_numbered_in_parts(engine: Engine, tmp_path: Path) -> None:
@@ -404,7 +408,7 @@ def test_section_headings_are_never_shortened_in_any_tool(engine: Engine, tmp_pa
 
     found = tools.call("search_sections", query="much longer", scope="D3")
     search = tools.semantic(query="text", scope="D3")
-    read = tools.call("read_section", ref="H1")
+    read = tools.call("read_section", section="H1")
 
     assert found.splitlines()[1] == f"[D3] long.md > [H1] {LONG} · position 1"
     assert f"[H1] {LONG}" in search and f"read_section [H1] {LONG} " in read
@@ -540,7 +544,30 @@ def test_read_document_takes_chars_and_before_above_their_maximums_as_the_maximu
     assert "[H4] Limits" in context and "None known." in context and "GLUE" not in context  # one block before only
 
 
-def test_a_section_with_nothing_beyond_its_heading_says_where_to_look(engine: Engine, tmp_path: Path) -> None:
+def test_read_section_states_that_a_block_outside_every_section_has_none(engine: Engine, tmp_path: Path) -> None:
+    tools = Tools(engine, tmp_path)
+    intro = tools.setup.document("intro.md", "Before any heading.\n\n# Body\n\nIn the section.\n")
+    tools.setup.collections.add_documents(CollectionId(tools.collection), [intro])
+    tools.call("list_documents")
+    whole = tools.call("read_document", start="D3")
+    before = next(line.split()[0].strip("[]") for line in whole.splitlines() if line.startswith("[S"))
+
+    assert tools.call("read_section", section=before) == f"error: {before} is not in any section"
+
+
+def test_a_later_part_of_a_section_says_where_it_begins_from_the_section_read(engine: Engine, tmp_path: Path) -> None:
+    tools = Tools(engine, tmp_path, ToolLimits(read_chars=60))
+    tools.call("list_sections", scope="D1")  # H1 BERT, H2 Results, H3 SQuAD, H4 Limits
+
+    tools.call("read_section", section="H2")
+    second = tools.call("read_section", section="H2", part=2).splitlines()
+
+    assert second[0] == "read_section [H2] Results ([D1] bert.md), part 2; more follow"
+    assert second[1] == "(in [H2] Results > [H3] SQuAD)"
+    assert second[2] == "[S2] body"  # indented from the part's shallowest block
+
+
+def test_a_section_with_nothing_beyond_its_heading_says_so(engine: Engine, tmp_path: Path) -> None:
     tools = Tools(engine, tmp_path)
     source = tmp_path / "essays.md"
     source.write_text("# ESSAY 1\n\n# The Union\n\nOn the union.\n")
@@ -549,9 +576,9 @@ def test_a_section_with_nothing_beyond_its_heading_says_where_to_look(engine: En
     tools.call("list_documents")
     tools.call("list_sections", scope="D3")
 
-    content = tools.call("read_section", ref="H1")
+    content = tools.call("read_section", section="H1")
 
-    assert content.splitlines()[-1].startswith("(end of H1: it has nothing beyond its heading;")
+    assert content.splitlines()[-1] == "(nothing beyond its heading)"  # the fact, no suggestion
     assert "On the union." in tools.call("read_document", start="H1")
 
 
@@ -571,10 +598,10 @@ def test_a_section_with_nothing_beyond_its_heading_says_where_to_look(engine: En
             {"query": "x", "method": "semantic", "stem": True, "order": "document"},
             "'stem', 'order' apply to method lexical only",
         ),
-        ("read_section", {"ref": "H99"}, "'H99' is not a H# or S# key shown in this session"),
-        ("read_section", {"ref": "D1"}, "'D1' is not a H# or S# key"),
+        ("read_section", {"section": "H99"}, "'H99' is not a H# or S# key shown in this session"),
+        ("read_section", {"section": "D1"}, "'D1' is not a H# or S# key"),
         ("list_sections", {"scope": "S1"}, "'S1' is not a D# or H# key"),
-        ("read_section", {"ref": "H1", "part": 0}, "'part' must be a whole number from 1"),
+        ("read_section", {"section": "H1", "part": 0}, "'part' must be a whole number from 1"),
         ("create_note", {"text": "x", "passages": ["H1"]}, "'H1' is not a S# key"),
         ("create_note", {"text": " "}, "'text' must be a non-empty string"),
         ("create_note", {"text": "x" * 4001}, "text must be at most 4000 characters"),
@@ -597,7 +624,7 @@ def test_documents_that_left_the_collection_are_out_of_scope(tools: Tools) -> No
     tools.call("list_sections", scope="D1")
     tools.setup.collections.remove_documents(CollectionId(tools.collection), [tools.bert])
 
-    assert tools.call("read_section", ref="H1") == "error: that document is no longer in the collection"
+    assert tools.call("read_section", section="H1") == "error: that document is no longer in the collection"
     assert tools.call("list_sections", scope="D1") == "error: that document is no longer in the collection"
     assert "bert" not in tools.semantic(query="bert").lower().split("search_collection")[1].split("\n", 1)[1]
 
@@ -635,7 +662,7 @@ def test_what_tools_present_is_recorded_as_read_or_only_glimpsed(tools: Tools) -
 
 def test_coverage_shows_each_documents_reading_then_sections_and_where_to_read_on(tools: Tools) -> None:
     tools.call("list_sections", scope="D1")
-    tools.call("read_section", ref=key_of(tools, "SQuAD"))
+    tools.call("read_section", section=key_of(tools, "SQuAD"))
 
     overview = tools.call("reading_coverage")
     bert = tools.call("reading_coverage", document="D1", section=key_of(tools, "BERT"))
@@ -756,14 +783,14 @@ def test_the_model_chooses_how_much_each_part_of_a_read_holds(engine: Engine, tm
     tools = Tools(engine, tmp_path, ToolLimits(read_chars=60, read_chars_max=2000))
     tools.call("list_sections", scope="D1")
 
-    small = tools.call("read_section", ref="H1")
+    small = tools.call("read_section", section="H1")
     whole = tools.call("read_document", start="D1", chars=2000)
-    too_much = tools.call("read_section", ref="H1", chars=5000)
+    too_much = tools.call("read_section", section="H1", chars=5000)
 
-    assert small.splitlines()[-1] == '(more: read_section ref "H1" part 2)'  # the default size: more to read
+    assert small.splitlines()[-1] == "(more: read_section with the same arguments and part 2)"  # more to read
     assert whole.splitlines()[0].endswith("; no more") and "None known." in whole  # all of it, at once
-    assert too_much == tools.call("read_section", ref="H1", chars=2000)  # above the maximum: taken as the maximum
-    assert tools.call("read_section", ref="H1", chars=0) == "error: 'chars' must be a whole number from 1"
+    assert too_much == tools.call("read_section", section="H1", chars=2000)  # above the maximum: taken as the maximum
+    assert tools.call("read_section", section="H1", chars=0) == "error: 'chars' must be a whole number from 1"
     larger_then_more = tools.call("read_document", start="D2", chars=1000)
     assert larger_then_more.splitlines()[0].endswith("; no more")
 
@@ -779,7 +806,7 @@ def test_every_read_takes_chars_alike_from_1_with_more_than_the_maximum_taken_as
 
     reads: dict[str, dict[str, Any]] = {
         "read_document": {"start": "D1"},
-        "read_section": {"ref": "H1"},
+        "read_section": {"section": "H1"},
         "read_page": {"document": "D3", "page": 3},
     }
     for name, arguments in reads.items():
@@ -938,7 +965,7 @@ def test_retrieval_coverage_counts_each_documents_passages_the_searches_returned
 
 def test_only_what_searches_return_counts_toward_retrieval_coverage(tools: Tools) -> None:
     tools.call("list_sections", scope="D1")
-    tools.call("read_section", ref="H1")
+    tools.call("read_section", section="H1")
     tools.lexical(query="nothing-like-this")
     failed = tools.lexical(query="bert", limit=0)
 
@@ -1036,14 +1063,14 @@ def test_reads_can_show_the_original_source(tools: Tools) -> None:
     tools.call("list_documents")  # gives the new document its key
     tools.call("list_sections", scope="D3")
 
-    text = tools.call("read_section", ref="H1")
-    source = tools.call("read_section", ref="H1", mode="source")
+    text = tools.call("read_section", section="H1")
+    source = tools.call("read_section", section="H1", mode="source")
     onward = tools.call("read_document", start="D3", mode="source")
 
     assert "Some text." in text and "<w:p" not in text
-    assert source.splitlines()[0].endswith("part 1, original source")
+    assert source.splitlines()[0].endswith("part 1, original source; no more")
     assert "<w:t>Some text.</w:t>" in source and "<w:t>Some text.</w:t>" in onward
-    assert tools.call("read_section", ref="H1", mode="raw").startswith("error: 'mode' must be one of text, source")
+    assert tools.call("read_section", section="H1", mode="raw").startswith("error: 'mode' must be one of text, source")
 
 
 def test_a_page_is_read_by_its_number_block_by_block(
