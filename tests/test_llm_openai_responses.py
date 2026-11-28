@@ -14,7 +14,18 @@ from test_agent import FakeToolbox, answers
 from yada.agent.events import MemoryTurnLog, Outcome
 from yada.agent.harness import Agent
 from yada.agent.refs import References
-from yada.llm import LlmError, Message, Role, StopReason, ToolCall, ToolSpec, Usage, create_llm, llm_for_profile
+from yada.llm import (
+    LlmError,
+    LlmGenerationError,
+    Message,
+    Role,
+    StopReason,
+    ToolCall,
+    ToolSpec,
+    Usage,
+    create_llm,
+    llm_for_profile,
+)
 from yada.model_profile import load_model_profile
 from yada.providers.llm.openai_compatible import ApiRequestError
 from yada.providers.llm.openai_responses import OpenAiResponsesLlm
@@ -257,8 +268,10 @@ def test_an_unusable_response_is_an_llm_error(reply: dict[str, Any], message: st
     fake = FakeService()
     fake.replies = [reply]
 
-    with pytest.raises(LlmError, match=message):
+    with pytest.raises(LlmError, match=message) as raised:
         llm(fake).chat([Message.user("q")], [COUNT])
+    generation = message in ("failed.*boom", "not JSON", "not an object")  # a failed generation, or the output: retried
+    assert isinstance(raised.value, LlmGenerationError) is generation
 
 
 def test_service_errors_and_retries_are_the_chat_completions_providers() -> None:

@@ -24,6 +24,11 @@ was recorded last and does the next unfinished thing:
   attempts, while finalising) like any other; if that response is cut off too, the turn pauses ``TRUNCATED``. A run
   resuming after a cut-off response tells the model and asks once more in the same way. Nothing is continued from a
   partial response, and the output limit is never raised;
+- a model call whose response cannot be used (``LlmGenerationError``: a tool call its provider could not parse, or
+  whose arguments are not an object, and the like) is recorded (``ModelFailed``) and asked once more, a call that counts
+  toward the run's steps (or finalisation attempts) like any other; if that fails too, the turn pauses
+  ``MODEL_FAILED``. A resumed run asks once more in the same way. Any other error is raised at once, as before, the log
+  left for a later run to resume (the provider has already retried what it can: rate limits, transient failures);
 - otherwise the model is asked for its next step, with the working context (see ``context``).
 
 With a context curator (``curation``), the turn's history is curated instead of compacted. Before each model call
@@ -98,6 +103,7 @@ from yada.agent.events import (
     CurationFailed,
     Finalising,
     Finding,
+    ModelFailed,
     ModelResponded,
     Outcome,
     ResultRead,
@@ -119,7 +125,7 @@ from yada.agent.retrieved import Retrieved, TurnRetrieval
 from yada.agent.toolbox import Described, Toolbox
 from yada.exceptions import YadaException
 from yada.investigation import InvestigationMemory, MemoryEntry, create_investigation_memory
-from yada.llm import Llm, LlmModel, StopReason, ToolCall, ToolSpec, Usage
+from yada.llm import Llm, LlmGenerationError, LlmModel, StopReason, ToolCall, ToolSpec, Usage
 from yada.units import approximate_tokens
 
 SHARE_SLACK = 64
@@ -316,8 +322,12 @@ class _Run:
             if finished is not None:
                 return self.result(finished.outcome, events)
             response, at = _last_response(events)
+            failed = _failed(events, at)
             outcome: Outcome | None
-            if response is not None and response.stop is StopReason.LENGTH:
+            if failed:  # the last model call's response could not be used: asked once more, then the turn pauses
+                retried = len(failed) > 1 and failed[-1] >= self.first_event
+                outcome = Outcome.MODEL_FAILED if retried else self.ask(events)
+            elif response is not None and response.stop is StopReason.LENGTH:
                 if any(isinstance(e, Retrying) for e in events[at + 1 :]):  # told: ask once more
                     outcome = self.ask(events)
                 elif at >= self.first_event and _retried(events, at):  # this run's retry was cut off too
@@ -602,7 +612,11 @@ class _Run:
         if finalisation is None:
             self.investigation_steps += 1
         self.agent._observer(ModelCalling(self.steps, context.tokens, context.elided))
-        response = self.agent._llm.chat(context.messages, tools, budget.output_tokens)
+        try:
+            response = self.agent._llm.chat(context.messages, tools, budget.output_tokens)
+        except LlmGenerationError as error:  # recoverable: asked once more (``go``); any other error is raised
+            self.agent._record(self.log, ModelFailed(str(error)))
+            return None
         self.agent._record(self.log, ModelResponded(response.message, response.stop, response.usage, response.model))
         self.input_tokens += response.usage.input_tokens or 0
         self.output_tokens += response.usage.output_tokens or 0
@@ -705,6 +719,14 @@ def retrieval(events: Sequence[TurnEvent]) -> TurnRetrieval:
         if isinstance(event, ToolFinished):
             retrieved.apply(event.retrieved)
     return retrieved
+
+
+def _failed(events: Sequence[TurnEvent], at: int) -> list[int]:
+    """Where the model calls since the last response (at ``at``) failed (``ModelFailed``), and since the run that made
+    the latest began; empty when none has, or a response came after them."""
+    failures = [i for i in range(at + 1, len(events)) if isinstance(events[i], ModelFailed)]
+    paused = [i for i in range(at + 1, len(events)) if isinstance(events[i], TurnPaused)]
+    return [i for i in failures if not paused or i > paused[-1]] if failures else []
 
 
 def _retried(events: Sequence[TurnEvent], at: int) -> bool:

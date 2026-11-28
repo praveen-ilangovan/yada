@@ -5,7 +5,8 @@ A turn is a sequence of events. Each is recorded (``TurnLog.append``) before the
 - ``TurnStarted``: the question, and the context it is asked in (the collection's documents, as listed
   to the model), with the keys that listing assigned;
 - ``ModelResponded``: the model's message (text, tool calls, reasoning), why it stopped, its usage and
-  the exact model;
+  the exact model; ``ModelFailed``: a model call whose response could not be used (``LlmGenerationError``), asked once
+  more;
 - ``CallBudgeted``: the budget of the turn's next model call (its prompt budget and output limit), decided once,
   before that call's context is built or a round of results is given room in it, and kept for it across resumes;
 - ``ToolStarted``: a tool call, recorded **before** it is executed;
@@ -62,6 +63,8 @@ class Outcome(StrEnum):
     """The model's response reached the output limit before it was complete."""
     UNSUBMITTED = "unsubmitted"
     """Asked to submit its answer (finalising), the model did not, as often as it may."""
+    MODEL_FAILED = "model_failed"
+    """The model's response could not be used (``ModelFailed``), and asking once more did not help."""
 
     @property
     def finished(self) -> bool:
@@ -143,6 +146,14 @@ class Corrected:
 
 
 @dataclass(frozen=True, slots=True)
+class ModelFailed:
+    """The model call's response could not be used (``LlmGenerationError``, e.g. a tool call its provider could not
+    parse): nothing of it is kept but ``error``. The model is asked once more."""
+
+    error: str
+
+
+@dataclass(frozen=True, slots=True)
 class Retrying:
     """The model's last response was cut off at the output limit: it is recorded but never shown again and its tool
     calls are never run. The model is told ``instruction`` and asked once more."""
@@ -203,7 +214,7 @@ class CurationFailed:
 @dataclass(frozen=True, slots=True)
 class TurnPaused:
     outcome: Outcome
-    """Why: ``STEP_LIMIT``, ``CONTEXT_LIMIT`` or ``TRUNCATED``."""
+    """Why: any ``Outcome`` that does not finish the turn."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -236,6 +247,7 @@ TurnEvent = (
     | Corrected
     | Finalising
     | Retrying
+    | ModelFailed
     | Curated
     | CurationFailed
     | TurnPaused
@@ -322,6 +334,8 @@ def to_json(event: TurnEvent) -> dict[str, Any]:
             return {"type": "finalising", "instruction": instruction}
         case Retrying(instruction):
             return {"type": "retrying", "instruction": instruction}
+        case ModelFailed(error):
+            return {"type": "model_failed", "error": error}
         case Curated():
             return {
                 "type": "curated",
@@ -412,6 +426,8 @@ def from_json(data: dict[str, Any]) -> TurnEvent:
             return Finalising(data["instruction"])
         if kind == "retrying":
             return Retrying(data["instruction"])
+        if kind == "model_failed":
+            return ModelFailed(data["error"])
         if kind == "curated":
             return Curated(
                 data["covers"],

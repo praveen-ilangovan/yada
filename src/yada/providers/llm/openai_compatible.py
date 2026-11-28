@@ -45,6 +45,7 @@ from yada.exceptions import YadaException
 from yada.llm import (
     ChatResponse,
     LlmError,
+    LlmGenerationError,
     LlmModel,
     LlmModelUnavailableError,
     Message,
@@ -371,7 +372,7 @@ class OpenAiCompatibleLlm:
             raise LlmError(f"{self._url} stopped for a reason YADA does not know: {reason!r}")
         stop = StopReason.TOOL_CALLS if calls and reason == "stop" else _STOPS[reason]
         if stop is StopReason.TOOL_CALLS and not calls:
-            raise LlmError(f"{self._url} stopped for tool calls but sent none")
+            raise LlmGenerationError(f"{self._url} stopped for tool calls but sent none")
         answered = response.get("model")
         revision = answered if isinstance(answered, str) and answered else self._name
         if self._revision is not None and revision != self._revision:
@@ -437,15 +438,15 @@ def _call(raw: Any) -> ToolCall:
     function = raw.get("function") if isinstance(raw, dict) else None
     name = function.get("name") if isinstance(function, dict) else None
     if not isinstance(function, dict) or not isinstance(name, str) or not name:
-        raise LlmError(f"the service returned a tool call without a function name: {raw!r}")
+        raise LlmGenerationError(f"the service returned a tool call without a function name: {raw!r}")
     arguments = function.get("arguments") or {}
     if isinstance(arguments, str):
         try:
             arguments = json.loads(arguments) if arguments.strip() else {}
         except ValueError as error:
-            raise LlmError(f"tool call {name!r} has arguments that are not JSON: {error}") from error
+            raise LlmGenerationError(f"tool call {name!r} has arguments that are not JSON: {error}") from error
     if not isinstance(arguments, dict):
-        raise LlmError(f"tool call {name!r} has arguments that are not an object")
+        raise LlmGenerationError(f"tool call {name!r} has arguments that are not an object")
     call_id = raw.get("id")
     return ToolCall(
         call_id if isinstance(call_id, str) and call_id else f"call_{secrets.token_hex(4)}", name, arguments

@@ -34,6 +34,7 @@ from yada.agent.events import (
     FinalRequested,
     Finding,
     MemoryTurnLog,
+    ModelFailed,
     ModelResponded,
     Outcome,
     ResultRead,
@@ -55,7 +56,18 @@ from yada.agent.retrieved import Retrieved, TurnRetrieval
 from yada.agent.toolbox import Described, ToolResult
 from yada.ids import BlockId, DocumentId, UnitId
 from yada.investigation import InvestigationMemory, Note, NoteCreated, Source
-from yada.llm import ChatResponse, LlmError, LlmModel, Message, Role, StopReason, ToolCall, ToolSpec, Usage
+from yada.llm import (
+    ChatResponse,
+    LlmError,
+    LlmGenerationError,
+    LlmModel,
+    Message,
+    Role,
+    StopReason,
+    ToolCall,
+    ToolSpec,
+    Usage,
+)
 from yada.providers.memory.journal import JournalMemory
 
 MODEL = LlmModel("fake", "scripted", "0" * 64, 32_768, frozenset({"completion", "tools"}))
@@ -632,6 +644,57 @@ def test_a_retry_counts_toward_the_runs_steps_and_pauses_when_none_are_left() ->
     assert kinds(log)[-2:] == ["Retrying", "TurnPaused"]
 
 
+def test_a_response_that_cannot_be_used_is_recorded_and_the_model_asked_once_more() -> None:
+    unusable = LlmGenerationError("tool call 'lookup' has arguments that are not JSON")
+    llm = ScriptedLlm(unusable, answers(findings=[], status="not_found"))
+    log = MemoryTurnLog()
+
+    result = run(Agent(llm, FakeToolbox()), log)
+
+    assert result.outcome is Outcome.NOT_FOUND and result.steps == 2  # the retry is a model call like any other
+    assert kinds(log)[:3] == ["TurnStarted", "ModelFailed", "ModelResponded"]
+    assert ModelFailed("tool call 'lookup' has arguments that are not JSON") in log.events()
+    assert llm.sent[0] == llm.sent[1]  # asked again exactly as before: nothing of the failure is shown
+
+
+def test_a_retry_that_fails_too_pauses_and_a_resumed_run_asks_once_more() -> None:
+    unusable = LlmGenerationError("Ollama error 500: error parsing tool call")
+    log = MemoryTurnLog()
+    result = run(Agent(ScriptedLlm(unusable, unusable), FakeToolbox()), log)
+    assert result.outcome is Outcome.MODEL_FAILED and kinds(log)[-3:] == ["ModelFailed", "ModelFailed", "TurnPaused"]
+
+    restored = restarted(log)
+    resumed = run(Agent(ScriptedLlm(answers(findings=[], status="not_found")), FakeToolbox()), restored, None)
+
+    assert resumed.outcome is Outcome.NOT_FOUND and kinds(restored)[-3:] == [
+        "ModelResponded",
+        "ToolStarted",
+        "TurnFinished",
+    ]
+
+
+def test_a_failed_call_counts_toward_the_runs_steps_and_pauses_when_none_are_left() -> None:
+    log = MemoryTurnLog()
+    llm = ScriptedLlm(LlmGenerationError("tool call 'lookup' has arguments that are not an object"))
+
+    result = run(Agent(llm, FakeToolbox(), AgentLimits(max_steps=1)), log)
+
+    assert result.outcome is Outcome.STEP_LIMIT and len(llm.sent) == 1
+    assert kinds(log)[-2:] == ["ModelFailed", "TurnPaused"]
+
+
+def test_any_other_model_error_is_raised_at_once_and_the_turn_resumes_from_its_log() -> None:
+    log = MemoryTurnLog()
+    with pytest.raises(LlmError, match="Ollama went away"):
+        run(Agent(ScriptedLlm(says("", call("c1", "a")), LlmError("Ollama went away")), FakeToolbox()), log)
+    assert not any(isinstance(e, ModelFailed | TurnPaused) for e in log.events())  # not retried, not paused
+
+    toolbox = FakeToolbox()
+    resumed = run(Agent(ScriptedLlm(answers()), toolbox), restarted(log), None)
+
+    assert resumed.outcome is Outcome.ANSWERED and toolbox.executed == []  # its recorded result reused
+
+
 def test_a_round_with_no_room_left_is_given_none_and_the_turn_pauses() -> None:
     # Recovering from it is AL-01's: here the context holds the first call's prompt and 20 tokens more, too few for
     # the model's message and any of its result.
@@ -1042,6 +1105,7 @@ def test_every_event_reads_back_from_its_json_form() -> None:
         Corrected(final.NO_SUBMISSION),
         Finalising(final.FINALISE),
         Retrying("Your last response reached the output limit."),
+        ModelFailed("tool call 'lookup' has arguments that are not JSON"),
         TurnPaused(Outcome.STEP_LIMIT),
         TurnFinished(Outcome.ANSWERED, "A.", (Finding("X.", ("S1",)),), ("S9 was never shown",)),
     ]

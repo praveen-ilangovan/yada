@@ -17,6 +17,7 @@ from yada.agent.harness import Agent
 from yada.agent.refs import References
 from yada.llm import (
     LlmError,
+    LlmGenerationError,
     LlmModelUnavailableError,
     Message,
     Role,
@@ -430,8 +431,14 @@ def test_an_unusable_response_is_an_llm_error(reply: dict[str, Any], message: st
     fake = FakeService()
     fake.replies = [reply]
 
-    with pytest.raises(LlmError, match=message):
+    with pytest.raises(LlmError, match=message) as raised:
         llm(fake).chat([Message.user("q")], [COUNT])
+    generation = message in (
+        "arguments that are not JSON",
+        "arguments that are not an object",
+        "stopped for tool calls but sent none",
+    )  # the model's own output: may be retried
+    assert isinstance(raised.value, LlmGenerationError) is generation
 
 
 # --- errors and retries ------------------------------------------------------------------------

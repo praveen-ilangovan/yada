@@ -32,6 +32,12 @@ class LlmError(YadaException):
     """The model could not answer, e.g. the provider failed or returned an unusable response."""
 
 
+class LlmGenerationError(LlmError):
+    """The model generated a response that cannot be used (a tool call its provider could not parse, or whose arguments
+    are not a JSON object; a stop for tool calls with none; a generation the service reports as failed). Asking again
+    may succeed. Every other ``LlmError`` is not expected to: the provider has already retried what it can."""
+
+
 class LlmModelUnavailableError(LlmError):
     """The configured model cannot be used: the provider is unreachable, or does not have the model (or
     its pinned revision), or the model cannot do what was asked (chat, or call tools)."""

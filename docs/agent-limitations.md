@@ -17,7 +17,7 @@ This document records the limitations only; it proposes no solutions.
 | AL-04 | Budgets are counted in steps only, with no limit on tokens or cost | Context and budgets | Open |
 | AL-05 | Each call re-sends the whole context, and caching is weak | Context and budgets | Open |
 | AL-06 | A reply cut off at the output limit pauses rather than being finalised | Completion and failures | Resolved |
-| AL-07 | A provider error ends the process | Completion and failures | Open |
+| AL-07 | A provider error ends the process | Completion and failures | Resolved |
 | AL-08 | A submission's declared status is not checked against what it says | Completion and failures | Open |
 | AL-09 | How deep an investigation goes is entirely up to the model | Investigation behaviour | Open |
 | AL-10 | The notebook and investigation-tracking tools go unused | Investigation behaviour | Open |
@@ -155,6 +155,18 @@ AL-14) and targeted tests; a full benchmark rerun once every limitation is addre
 - **Problem:** one malformed reply from a model loses the question.
 - **Evidence:** run-005, gpt-oss:20b R4: Ollama returned error 500 (`error parsing tool call`) during finalisation; the
   answer was never submitted.
+- **Resolved (2026-11-28):** providers still retry network errors and rate limits themselves (the OpenAI providers
+  429, 5xx, timeouts and dropped connections, up to the profile's `max_retries`; Ollama none). A response the model
+  generated that cannot be used is an `LlmGenerationError`: a tool call without a name or with arguments that are not a
+  JSON object (all providers), Ollama's 500 `error parsing tool call`, a stop for tool calls with none (Chat
+  Completions), a generation the Responses API reports `failed`. The harness records it (`ModelFailed`) and asks once
+  more in the same run, a call that counts toward the run's steps (or finalisation attempts); if that fails too, or no
+  step is left, the turn pauses (`MODEL_FAILED`, or the step limit) and the user is told, and a resumed run asks once
+  more in the same way. Any other error is not recoverable and is raised at once, as before: the log is left for a
+  later run to resume (`yada ask -s`). A pause exits normally, so the benchmark runner resumes it. Verified by harness
+  and provider tests (a failure retried once and counted as a step, a second failure pausing, a resumed run answering,
+  no step left pausing, other errors raised without a retry, which errors are generation failures); not yet measured
+  with models.
 
 ### AL-08: A submission's declared status is not checked against what it says
 

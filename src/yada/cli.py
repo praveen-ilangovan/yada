@@ -24,6 +24,7 @@ from yada.agent.events import (
     Curated,
     CurationFailed,
     Finalising,
+    ModelFailed,
     Outcome,
     Retrying,
     ToolFinished,
@@ -485,6 +486,8 @@ class _AskProgress:
             typer.echo("  Replied without a tool: asked to submit its answer (only submit_answer offered)", err=True)
         elif isinstance(notice, Corrected):
             typer.echo("  Replied without a tool: asked to submit its answer or go on", err=True)
+        elif isinstance(notice, ModelFailed):
+            typer.echo(f"  The model's response could not be used ({notice.error})", err=True)
         elif isinstance(notice, Retrying):
             typer.echo("  A response was cut off at the output limit (its calls not run): asked once more", err=True)
         elif isinstance(notice, Curated):
@@ -508,6 +511,7 @@ def _show_turn(run: SessionTurn) -> None:
             Outcome.CONTEXT_LIMIT: "what it must see no longer fits the model's context",
             Outcome.TRUNCATED: "a response reached the output limit (the model profile's max_output_tokens)",
             Outcome.UNSUBMITTED: "asked to submit its answer, the model did not",
+            Outcome.MODEL_FAILED: "the model's response could not be used, also when asked once more",
         }
         typer.echo(f"The investigation paused: {reasons[result.outcome]}.")
         typer.echo(f"\nSession {run.session_id}  (continue: yada ask -s {run.session_id})")

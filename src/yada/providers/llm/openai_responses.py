@@ -34,6 +34,7 @@ from typing import Any, Self
 from yada.llm import (
     ChatResponse,
     LlmError,
+    LlmGenerationError,
     LlmModelUnavailableError,
     Message,
     Role,
@@ -161,7 +162,7 @@ class OpenAiResponsesLlm(OpenAiCompatibleLlm):
         if status == "failed" or response.get("error"):
             error = response.get("error")
             detail = error.get("message", error) if isinstance(error, dict) else error
-            raise LlmError(f"{self._url}: the response failed ({detail or status})")
+            raise LlmGenerationError(f"{self._url}: the response failed ({detail or status})")
         if status == "incomplete" and reason == "content_filter":
             raise LlmError(f"{self._url} withheld the response (content filter)")
         if status == "incomplete" and reason != "max_output_tokens":
@@ -248,14 +249,14 @@ def _tool(spec: ToolSpec) -> dict[str, Any]:
 def _call(item: Mapping[str, Any]) -> ToolCall:
     name = item.get("name")
     if not isinstance(name, str) or not name:
-        raise LlmError(f"the service returned a function call without a name: {dict(item)!r}")
+        raise LlmGenerationError(f"the service returned a function call without a name: {dict(item)!r}")
     raw = item.get("arguments") or ""
     try:
         arguments = json.loads(raw) if isinstance(raw, str) and raw.strip() else (raw or {})
     except ValueError as error:
-        raise LlmError(f"function call {name!r} has arguments that are not JSON: {error}") from error
+        raise LlmGenerationError(f"function call {name!r} has arguments that are not JSON: {error}") from error
     if not isinstance(arguments, dict):
-        raise LlmError(f"function call {name!r} has arguments that are not an object")
+        raise LlmGenerationError(f"function call {name!r} has arguments that are not an object")
     call_id = item.get("call_id")
     return ToolCall(
         call_id if isinstance(call_id, str) and call_id else f"call_{secrets.token_hex(4)}", name, arguments
