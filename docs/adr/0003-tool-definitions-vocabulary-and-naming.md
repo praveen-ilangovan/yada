@@ -72,13 +72,14 @@ These are interface conventions. They do not require a new implementation abstra
 
 | Existing | New |
 |---|---|
+| — (the document list in the system prompt) | `list_documents` |
 | `search_passages`, `search_text` | `search_collection` |
 | `document_info` | `read_document_info` |
 | `outline_document` | `list_sections` |
 | `find_section` | `search_sections` |
 | `navigate` | `navigate_section` |
 | `read_section` | `read_section` |
-| `read_from` | to be reviewed |
+| `read_from` | `read_document` |
 | `read_page` | `read_page` |
 | `list_passages` | `list_feus` |
 | `list_blocks` | `list_blocks` |
@@ -96,6 +97,8 @@ The investigator and the curator share the three event tools. This amends ADR 00
 
 - **One tool at a time.** The name, description, usage, parameters and response of each tool are reviewed and agreed
   before it is changed.
+- **By entity.** Tools are reviewed grouped by the entity they act on: the collection (`list_documents`,
+  `search_collection`), then the document (`read_document_info`, `read_document`, `list_sections`).
 - **No bulk refactor.**
 - **Where decisions are recorded.** Each tool's review is recorded in `docs/tool-review/`. Its decisions are recorded
   there as well.

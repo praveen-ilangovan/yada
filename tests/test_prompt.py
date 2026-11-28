@@ -14,7 +14,7 @@ from yada.agent.prompt import (
 )
 from yada.llm import ToolSpec
 
-DOCUMENTS = "[D1] paper.pdf (pdf)\n[D2] notes.md (md)"
+COLLECTION = "Research (2 document(s))"
 TOOL = ToolSpec("lookup", "Look up a passage.", {"type": "object", "properties": {}})
 
 
@@ -47,15 +47,15 @@ def test_the_system_instructions_sections_come_in_their_order() -> None:
 
 
 def test_a_first_turns_system_message_is_the_instructions_then_the_environment() -> None:
-    prompt = assemble(DOCUMENTS, [TOOL], state="[coverage]")
+    prompt = assemble(COLLECTION, [TOOL], state="[coverage]")
 
-    assert prompt.system == f"{system_instructions()}\n\nThe collection's documents:\n{DOCUMENTS}\n\n{KEYS}"
+    assert prompt.system == f"{system_instructions()}\n\nThe collection: {COLLECTION}\n\n{KEYS}"
     assert prompt.tools == (TOOL,) and prompt.state == "[coverage]"
 
 
 def test_the_summary_of_earlier_turns_is_the_conversations_so_the_system_message_never_changes() -> None:
-    first = assemble(DOCUMENTS, [TOOL])
-    later = assemble(DOCUMENTS, [TOOL], memory='- Turn 1: "Q?" (answered)')
+    first = assemble(COLLECTION, [TOOL])
+    later = assemble(COLLECTION, [TOOL], memory='- Turn 1: "Q?" (answered)')
 
     assert later.system == first.system and first.summary == ""
     assert later.summary == (
@@ -65,5 +65,5 @@ def test_the_summary_of_earlier_turns_is_the_conversations_so_the_system_message
 
 
 def test_the_operational_contracts_are_stated_where_the_model_sees_them() -> None:
-    assert KEYS in assemble(DOCUMENTS, []).system  # how everything is keyed: in the working environment
+    assert KEYS in assemble(COLLECTION, []).system  # how everything is keyed: in the working environment
     assert "a reply without a tool call is not an answer" in final.SPEC.description  # answers: only submitted

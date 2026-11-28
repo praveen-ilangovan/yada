@@ -274,8 +274,8 @@ class Agent:
         if not events:
             if question is None or not question.strip():
                 raise ValueError("a new turn needs a question")
-            documents = self._toolbox.documents(refs)
-            self._record(log, TurnStarted(question.strip(), documents, refs.take_changes()))
+            collection = self._toolbox.collection()
+            self._record(log, TurnStarted(question.strip(), collection, refs.take_changes()))
         elif question is not None:
             raise ValueError("this turn has started already: continue it without a question")
         else:

@@ -4,7 +4,7 @@ The context is derived, never stored: it is rebuilt from the session's memory (e
 answers) and the current turn's events each time, so the log stays complete and compaction never
 changes it. In order of priority:
 
-1. the system message (``prompt``: the instructions, the collection's documents with their keys), and the summary
+1. the system message (``prompt``: the instructions, the collection's name and size), and the summary
    of earlier turns (all of them, within a size limit), a system message of its own;
 2. the current turn: its question, the model's messages, the tools' results (refused submissions
    included) and what the harness told the model (``Finalising``, ``Retrying``; ``Corrected`` and ``FinalRequested`` in

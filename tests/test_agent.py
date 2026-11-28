@@ -166,10 +166,8 @@ class FakeToolbox:
     def retrieval_coverage(self, refs: References, retrieved: TurnRetrieval) -> str:
         return f"[coverage: {len(retrieved.returned(DOC))} returned]" if self.coverage else ""
 
-    def documents(self, refs: References) -> str:
-        document = refs.add(RefKind.DOCUMENT, Entity.DOCUMENT, DOC)
-        refs.add(RefKind.SECTION, Entity.BLOCK, "section-1")
-        return f"[{document.key}] paper.pdf (pdf)"
+    def collection(self) -> str:
+        return "Papers (1 document(s))"
 
     def describe(self, ref: Ref) -> Described:
         """A document ``paper.pdf``, section ``Results``, and passages (blocks) on page 3."""
@@ -195,6 +193,8 @@ class FakeToolbox:
         if call.name != "lookup":
             return ToolResult(f"error: there is no tool {call.name!r}", failed=True)
         name = str(call.arguments["passage"])
+        refs.add(RefKind.DOCUMENT, Entity.DOCUMENT, DOC)  # shown with the passage, as its document and section
+        refs.add(RefKind.SECTION, Entity.BLOCK, "section-1")
         ref = refs.add(RefKind.PASSAGE, Entity.BLOCK, f"block-{name}")
         retrieved.record(DOC, [UnitId(f"unit-{name}")])
         if self.fail_on == name:

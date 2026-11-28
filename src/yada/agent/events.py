@@ -2,8 +2,8 @@
 
 A turn is a sequence of events. Each is recorded (``TurnLog.append``) before the harness goes on:
 
-- ``TurnStarted``: the question, and the context it is asked in (the collection's documents, as listed
-  to the model), with the keys that listing assigned;
+- ``TurnStarted``: the question, and the context it is asked in (the collection, as described to the model:
+  older logs list its documents, with the keys that listing assigned);
 - ``ModelResponded``: the model's message (text, tool calls, reasoning), why it stopped, its usage and
   the exact model; ``ModelFailed``: a model call whose response could not be used (``LlmGenerationError``), asked once
   more;
@@ -75,7 +75,8 @@ class Outcome(StrEnum):
 class TurnStarted:
     question: str
     documents: str
-    """The collection's documents as listed to the model, with their keys."""
+    """The collection as described to the model: its name and how many documents it holds (in older logs, its
+    documents, each with its key). Named ``documents`` as logs record it."""
     changes: RefChanges
 
 

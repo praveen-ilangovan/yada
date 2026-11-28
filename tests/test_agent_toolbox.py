@@ -104,7 +104,7 @@ class Tools:
         self.refs = References()
         self.notes = JournalMemory()
         self.retrieved = TurnRetrieval()
-        self.documents = self.toolbox.documents(self.refs)
+        self.documents = self.call("list_documents")  # gives the documents their keys, as the model would
 
     def call(self, name: str, **arguments: Any) -> str:
         result = self.toolbox.run(ToolCall("c", name, arguments), self.refs, self.notes, self.retrieved)
@@ -129,10 +129,16 @@ def tools(engine: Engine, tmp_path: Path) -> Tools:
 
 
 def test_the_documents_are_listed_with_their_keys(tools: Tools) -> None:
-    assert tools.documents == "[D1] bert.md (md)\n[D2] privacy.md (md)"
+    assert tools.documents.splitlines() == [
+        "list_documents: 2 document(s) in all; part 1: 2 returned (1-2); no more",
+        "[D1] bert.md (md)",
+        "[D2] privacy.md (md)",
+    ]
+    assert tools.toolbox.collection() == "Research (2 document(s))"  # all the model is told before it lists them
     assert tools.refs.get("D1") == Ref("D1", RefKind.DOCUMENT, Entity.DOCUMENT, tools.bert)  # the entity's ID only
     assert tools.described("D1").document_id == tools.bert
     assert [spec.name for spec in tools.toolbox.specs()] == [
+        "list_documents",
         "search_collection",
         "list_passages",
         "document_info",
@@ -150,6 +156,37 @@ def test_the_documents_are_listed_with_their_keys(tools: Tools) -> None:
         "delete_note",
         "reading_coverage",
     ]
+
+
+def test_documents_are_listed_in_parts_in_the_order_they_were_added(engine: Engine, tmp_path: Path) -> None:
+    tools = Tools(engine, tmp_path, paged=True)  # bert.md, privacy.md, then paper.pdf
+
+    first = tools.call("list_documents", limit=2)
+    second = tools.call("list_documents", limit=2, part=2)
+
+    assert first.splitlines() == [
+        "list_documents: 3 document(s) in all; part 1: 2 returned (1-2); more follow",
+        "[D1] bert.md (md)",
+        "[D2] privacy.md (md)",
+        "(more: list_documents with the same arguments and part 2)",
+    ]
+    assert second.splitlines() == [
+        "list_documents: 3 document(s) in all; part 2: 1 returned (3-3); no more",
+        "[D3] paper.pdf (pdf)",
+    ]
+    assert tools.call("list_documents", part=9) == "list_documents: 3 document(s) in all; part 9: 0 returned; no more"
+
+
+@pytest.mark.parametrize(
+    ("arguments", "error"),
+    [
+        ({"limit": 0}, "error: 'limit' must be a whole number from 1 to 100"),
+        ({"limit": 101}, "error: 'limit' must be a whole number from 1 to 100"),
+        ({"part": 0}, "error: 'part' must be a whole number from 1"),
+    ],
+)
+def test_list_documents_mistakes_say_what_was_wrong(tools: Tools, arguments: dict[str, Any], error: str) -> None:
+    assert tools.call("list_documents", **arguments) == error
 
 
 def test_search_shows_passages_with_their_document_section_path_and_keys(tools: Tools) -> None:
@@ -331,7 +368,7 @@ def test_a_section_with_nothing_beyond_its_heading_says_where_to_look(engine: En
     source.write_text("# ESSAY 1\n\n# The Union\n\nOn the union.\n")
     document = tools.setup.document("essays.md", source.read_text())
     tools.setup.collections.add_documents(CollectionId(tools.collection), [document])
-    tools.toolbox.documents(tools.refs)
+    tools.call("list_documents")
     tools.call("outline_document", document="D3")
 
     content = tools.call("read_section", ref="H1")
@@ -811,7 +848,6 @@ def test_a_page_is_read_by_its_number_block_by_block(
     engine: Engine, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     tools = Tools(engine, tmp_path, paged=True)
-    tools.documents = tools.toolbox.documents(tools.refs)
     texts = {BlockType.BODY: "Body text.", BlockType.TABLE: "| a | b |", BlockType.IMAGE: None}
     monkeypatch.setattr(tools.reading, "texts", lambda blocks, mode: [texts[b.type] for b in blocks])
     monkeypatch.setattr(tools.navigation, "outline", lambda document_id: ())  # its heading has no text
@@ -856,7 +892,6 @@ def test_a_block_larger_than_a_part_of_a_page_is_shown_in_part_and_only_glimpsed
     engine: Engine, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     tools = Tools(engine, tmp_path, paged=True)
-    tools.documents = tools.toolbox.documents(tools.refs)
     texts = {BlockType.BODY: "word " * 600, BlockType.TABLE: "| a | b |", BlockType.IMAGE: None}
     monkeypatch.setattr(tools.reading, "texts", lambda blocks, mode: [texts[b.type] for b in blocks])
     monkeypatch.setattr(tools.navigation, "outline", lambda document_id: ())  # its heading has no text

@@ -2,7 +2,8 @@
 
 1. **System Instructions**: who YADA is and how it investigates (``SYSTEM_INSTRUCTIONS``: its sections, in order):
    its identity and purpose, investigation principles, evidence and grounding, and completion criteria;
-2. **Working Environment**: the collection's documents, with their keys, and how everything is keyed;
+2. **Working Environment**: the collection's name and how many documents it holds (``list_documents`` lists
+   them, with their keys), and how everything is keyed;
 3. **Tool Definitions**: the tools' specs;
 4. **Conversation**: the session's earlier turns (a memory of them, and the most recent verbatim) and this
    turn's messages;
@@ -130,10 +131,10 @@ KEYS = (
 """How the material is named: the contract every tool result, citation and earlier answer relies on."""
 
 
-def working_environment(documents: str) -> str:
-    """Layer 2: the collection's documents, one per line with its key (as ``Toolbox.documents`` lists them), and how
+def working_environment(collection: str) -> str:
+    """Layer 2: the collection, by name and how many documents it holds (as ``Toolbox.collection`` gives it), and how
     everything in it is named (``KEYS``)."""
-    return f"The collection's documents:\n{documents}\n\n{KEYS}"
+    return f"The collection: {collection}\n\n{KEYS}"
 
 
 # --- 4. Conversation -------------------------------------------------------------------------------
@@ -165,8 +166,8 @@ class Prompt:
     """Layer 5, which ends the context."""
 
 
-def assemble(documents: str, tools: Sequence[ToolSpec], memory: str = "", state: str = "") -> Prompt:
-    """The prompt's layers for one call, in order: the instructions, the environment of ``documents``, ``tools``,
+def assemble(collection: str, tools: Sequence[ToolSpec], memory: str = "", state: str = "") -> Prompt:
+    """The prompt's layers for one call, in order: the instructions, the environment of ``collection``, ``tools``,
     the ``memory`` of earlier turns, and the investigation ``state``."""
-    system = f"{system_instructions()}\n\n{working_environment(documents)}"
+    system = f"{system_instructions()}\n\n{working_environment(collection)}"
     return Prompt(system, tuple(tools), conversation_memory(memory), state)

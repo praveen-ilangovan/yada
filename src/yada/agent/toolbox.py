@@ -8,6 +8,9 @@ in which each document, section and passage shown carries its reference key (see
 names what it wants by those keys, and cites passages with them. The model decides how much to explore
 and read.
 
+- ``list_documents(limit, part)``: the collection's documents in the order they were added, each with its key, name
+  and file type, a part at a time. The model is told only the collection's name and how many documents it holds
+  (``collection``): this is how it learns their keys.
 - ``search_collection(query, method, scope, limit, part, match, stem, fuzzy, order)``: the FEUs of the collection, or
   of one document or section (``scope``), that match a query, by meaning (``method`` ``semantic``:
   ``RetrievalService``, the FEUs ranked by similarity) or by the words they contain (``lexical``:
@@ -144,12 +147,12 @@ class ToolResult:
 
 
 class Toolbox(Protocol):
-    """The tools an agent can call, and what it is told about its documents."""
+    """The tools an agent can call, and what it is told about its collection."""
 
     def specs(self) -> list[ToolSpec]: ...
 
-    def documents(self, refs: References) -> str:
-        """The documents the tools work on, one per line with its key (assigned in ``refs``)."""
+    def collection(self) -> str:
+        """The collection the tools work on, as the model is told of it: its name and how many documents it holds."""
         ...
 
     def retrieval_coverage(self, refs: References, retrieved: TurnRetrieval) -> str:
@@ -187,8 +190,13 @@ class ToolLimits:
     """The most passages the model may ask one search for."""
     read_chars_max: int = 24_000
     """The most content the model may ask one part of a read to hold."""
+    documents_listed: int = 20
+    """How many documents one part of ``list_documents`` holds when the model does not say."""
+    documents_listed_max: int = 100
+    """The most documents the model may ask one part of ``list_documents`` to hold."""
 
 
+LIST_DOCUMENTS = "list_documents"
 SEARCH = "search_collection"
 METHODS = ("semantic", "lexical")
 MATCHES = {"all": LexicalMode.WORDS, "any": LexicalMode.ANY, "phrase": LexicalMode.PHRASE}
@@ -259,6 +267,7 @@ class CollectionToolbox:
             LIST_PASSAGES: self._list_passages,
         }
         self._tools: dict[str, _Tool] = {
+            LIST_DOCUMENTS: self._list_documents,
             DOCUMENT_INFO: self._document_info,
             OUTLINE: self._outline,
             FIND: self._find,
@@ -299,6 +308,27 @@ class CollectionToolbox:
             "description": "Optional: the passage keys (S#) the note refers to.",
         }
         return [
+            ToolSpec(
+                LIST_DOCUMENTS,
+                "Lists the documents in the collection, with their keys.\n\n"
+                "Use it: to see which documents the collection holds and get their keys [D#], to search or read one "
+                "of them.\n\n"
+                "Returns: how many documents there are in all, how many this part returns, the part, and whether more "
+                "follow; then each document's key [D#], name and file type, in the order they were added.",
+                {
+                    "type": "object",
+                    "properties": {
+                        "limit": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": self._limits.documents_listed_max,
+                            "description": f"Documents per part (1 to {self._limits.documents_listed_max}; "
+                            f"{self._limits.documents_listed} if not given).",
+                        },
+                        "part": {"type": "integer", "minimum": 1, "description": "Which part of the list (1 first)."},
+                    },
+                },
+            ),
             ToolSpec(
                 SEARCH,
                 "Searches the collection, or one document or section, for the FEUs that match a query, by meaning or "
@@ -615,13 +645,9 @@ class CollectionToolbox:
                 lines.append(f"{label}: no stored passages (not searchable)")
         return "\n".join(lines)
 
-    def documents(self, refs: References) -> str:
-        lines = []
-        for document_id in self._collections.document_ids(self._collection_id):
-            document = self._navigation.document(document_id)
-            ref = self._document_ref(document, refs)
-            lines.append(f"[{ref.key}] {ref.label} ({document.file_type.value})")
-        return "\n".join(lines)
+    def collection(self) -> str:
+        name = self._collections.get(self._collection_id).name
+        return f"{name} ({len(self._collections.document_ids(self._collection_id))} document(s))"
 
     def run(self, call: ToolCall, refs: References, notes: InvestigationMemory, retrieved: TurnRetrieval) -> ToolResult:
         if call.name not in self._arguments:
@@ -642,6 +668,28 @@ class CollectionToolbox:
             return ToolResult(f"error: {error}", failed=True)
         except InvestigationMemoryError as error:
             return ToolResult(f"error: {error}", failed=True)
+
+    # --- the collection ------------------------------------------------------------------------
+
+    def _list_documents(self, arguments: dict[str, Any], refs: References, notes: InvestigationMemory) -> str:
+        limit = _integer(arguments, "limit", self._limits.documents_listed, 1, self._limits.documents_listed_max)
+        part = _integer(arguments, "part", 1, 1, None)
+        document_ids = self._collections.document_ids(self._collection_id)
+        offset = (part - 1) * limit
+        shown = document_ids[offset : offset + limit]
+        span = f" ({offset + 1}-{offset + len(shown)})" if shown else ""
+        more = offset + len(shown) < len(document_ids)
+        lines = [
+            f"{LIST_DOCUMENTS}: {len(document_ids)} document(s) in all; part {part}: {len(shown)} returned{span}; "
+            f"{'more follow' if more else 'no more'}"
+        ]
+        for document_id in shown:
+            document = self._navigation.document(document_id)
+            ref = self._document_ref(document, refs)
+            lines.append(f"[{ref.key}] {ref.label} ({document.file_type.value})")
+        if more:
+            lines.append(f"(more: {LIST_DOCUMENTS} with the same arguments and part {part + 1})")
+        return "\n".join(lines)
 
     # --- search ----------------------------------------------------------------------------
 
