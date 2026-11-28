@@ -25,6 +25,12 @@ This document records the limitations only; it proposes no solutions.
 | AL-12 | Reasoning with tools needs the Responses provider, and loses continuity on resume | Providers and records | Open |
 | AL-13 | Little of the model's reasoning reaches the record | Providers and records | Open |
 | AL-14 | Hosted models cannot be identified exactly or checked in advance | Providers and records | Open |
+| AL-15 | Finalisation can repeat without end when the model never emits the submission | Completion and failures | Open |
+| AL-16 | An answer can state what the model knows instead of what it found, and nothing detects it | Completion and failures | Open |
+| AL-17 | Unproductive searches are repeated until the steps run out | Investigation behaviour | Open |
+| AL-18 | Semantic search can rank a key passage below unrelated ones | Retrieval and corpus | Open |
+| AL-19 | PDF text extraction drops em dashes, joining the words around them | Retrieval and corpus | Open |
+| AL-20 | Section labels do not identify the part of the document they belong to | Retrieval and corpus | Open |
 
 ## Order of work (agreed 2026-11-27)
 
@@ -38,6 +44,9 @@ Each limitation is discussed, implemented and reviewed on its own before the nex
 4. **Investigation depth, knowledge retention and reasoning:** AL-09 → AL-10 → AL-11.
 5. **Answer status semantics:** AL-08.
 6. **Provider capabilities, reasoning continuity and reproducibility:** AL-12 → AL-13 → AL-14.
+
+AL-15 to AL-20 were recorded on 2026-11-28 from the W3 trace analysis
+(`experiments/context_windows/quality-w3-32k-256k/ANALYSIS.md`) and are not yet ordered.
 
 **Verification:** each fix primarily with local models (whose exact revisions are recorded, unlike hosted aliases,
 AL-14) and targeted tests; a full benchmark rerun once every limitation is addressed.
@@ -176,6 +185,33 @@ AL-14) and targeted tests; a full benchmark rerun once every limitation is addre
 - **Evidence:** two Qwen3.6 U4 answers (run-005 and run-006) declared `not_found` while rejecting the false premise and
   answering it; gpt-oss's U4 had three submissions refused for an invalid status.
 
+### AL-15: Finalisation can repeat without end when the model never emits the submission
+
+- **Current behaviour:** a reply without a tool call starts finalisation: the model is told to submit and offered only
+  `submit_answer`, for `finalisation_attempts` calls, then the turn pauses `UNSUBMITTED`; each resume finalises
+  afresh with the same instruction. A reply with no text and no tool call is neither an error (AL-07) nor cut off
+  (AL-06), so it is simply asked again.
+- **Problem:** a model that does not emit the call never submits, however many times it is resumed, and its answer is
+  lost even when the investigation found the evidence.
+- **Evidence:** 2026-11-28, Gemma 4 W3 at 32K: after writing its answer as prose, it replied eight times across four
+  processes with reasoning ending "I will now call `submit_answer`", then no text and no tool call; its peak prompt
+  was 39% of the budget. The same model at 256K submitted. Whether the model ends its turn without the call or the
+  runtime drops it is not established; finalisation's instruction is a user message, and Gemma 4's renderer does not
+  show reasoning from before the last user message.
+
+### AL-16: An answer can state what the model knows instead of what it found, and nothing detects it
+
+- **Current behaviour:** validation checks that a finding's keys name passages shown in the session, not that they
+  support it (`final.validate`); the prose is not checked at all. Nothing compares what an answer says with what the
+  investigation reached.
+- **Problem:** when an investigation misses part of the evidence, the answer fills the gap from the model's own
+  knowledge, and errors there carry the authority of a cited answer.
+- **Evidence:** 2026-11-28, W3 at 256K. Gemma 4 never reached the Austerlitz or final-illness passages and grounded the
+  Austerlitz stage in the ferry passage, placing the revelation of eternal love at Austerlitz instead of Borodino (a
+  major error; quality 0.62 against 0.96 when it read that chapter). Qwen3.6 never read them either, placed the first
+  oak before Austerlitz (a listed major error), invented a passage and moved the Austerlitz sky's lines to Borodino
+  (0.40).
+
 ## Investigation behaviour
 
 ### AL-09: How deep an investigation goes is entirely up to the model
@@ -209,6 +245,52 @@ AL-14) and targeted tests; a full benchmark rerun once every limitation is addre
   not a demonstrated cause.
 - **Evidence:** hybrid evaluation: reasoning is the lowest-scoring dimension for every model below the gpt-6.2 pair,
   and the dimension on which the judges disagreed most.
+- **Seen since (2026-11-28):** reasoning errors occur with the evidence in hand. On W3 at 32K, Qwen3.6 read the
+  evidence for every stage and still misdated the second oak and reversed the order of feelings in the final illness;
+  overnight at 256K, with the final-illness passages read, it misplaced the "particle of love" thought. Every model
+  message now keeps its reasoning (`5777ab3`, harness-dev); its effect is not yet measured.
+
+### AL-17: Unproductive searches are repeated until the steps run out
+
+- **Current behaviour:** the model chooses every query; nothing shows it that a run of searches has returned nothing
+  new, or that it is looking for something the documents may not contain.
+- **Problem:** an investigation can spend its whole allowance, and its resumes', on near-identical searches,
+  including searches for a scene the model misremembers, and never reach the evidence it needs.
+- **Evidence:** 2026-11-28, W3 at 256K. Gemma 4 made 11 word searches for the Austerlitz sky ("Austerlitz sky",
+  "Austerlitz lying sky", "Austerlitz sky lying"...), none of which could match: the passages do not contain
+  "Austerlitz". Qwen3.6 spent about 30 calls over three step-limit pauses looking for a deathbed scene "with Pierre,
+  Natasha and the moon at the window" that does not exist as it remembered it ("moon window dying", "night moon shining
+  window room Pierre"...). Earlier: gpt-oss:20b re-ran the same searches on W3 at 12K (AL-01).
+## Retrieval and corpus
+
+### AL-18: Semantic search can rank a key passage below unrelated ones
+
+- **Current behaviour:** `search_passages` returns the FEUs whose embeddings are nearest the query, in that order.
+- **Problem:** a passage that answers the query can rank below unrelated ones, or outside the results, so finding it
+  depends on the model reading past the top results.
+- **Evidence:** 2026-11-28, W3: "Prince Andrew lying on the battlefield of Austerlitz looking at the sky" returns an
+  unrelated Chapter XXIV passage (p. 1287, the magic lantern) first and Chapter XIX (p. 483, regaining consciousness
+  under the sky) fourth; Book Three, Chapter XVI (the wounded Andrew looking at the sky, W3-E1) is not in the top
+  five. Overnight Gemma 4 read the fourth result (0.96); today it did not (0.62), with identical results.
+
+### AL-19: PDF text extraction drops em dashes, joining the words around them
+
+- **Current behaviour:** the text YADA extracts from the War and Peace PDF has lost its em dashes: 1 of its 2,217
+  passages keeps one.
+- **Problem:** words on either side of a dash run together ("sky—the lofty sky" is stored as "skythe lofty sky"), so a
+  word or phrase search for either word misses that occurrence, and quoted text differs from the source.
+- **Evidence:** 2026-11-28: the W3-E1 passage (the Austerlitz sky) reads "nothing but the skythe lofty sky" in the
+  stored units; at least 8 War and Peace passages show the pattern. The hybrid judge noted it in cited passages. No
+  answer's score is known to have depended on it.
+
+### AL-20: Section labels do not identify the part of the document they belong to
+
+- **Current behaviour:** a section's key is shown with its own heading only (e.g. `[H20] Chapter XVI`), with pages; the
+  book or part it is in appears only in an outline or a passage's path.
+- **Problem:** in a document whose chapter titles repeat (War and Peace has a Chapter XVI in several books), a section
+  key's label does not say which one it is.
+- **Evidence:** 2026-11-28, W3 at 256K: both weak runs (Gemma 4, Qwen3.6) read a "Chapter XVI". Not shown to have
+  changed an answer.
 
 ## Providers and records
 
