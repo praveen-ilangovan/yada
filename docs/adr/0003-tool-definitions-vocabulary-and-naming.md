@@ -1,0 +1,101 @@
+# ADR 0003: Tool definition contract, common vocabulary and naming
+
+**Date:** 2026-11-28
+**Status:** accepted; applied one tool at a time
+
+## Context
+
+A review of the investigator's tools for AL-10 found several problems with how they are defined:
+
+- Descriptions say what a tool does, but not when it is useful.
+- Argument names, paging and size parameters differ from tool to tool.
+- One concept goes by several terms: "passage", "coverage" and "glimpsed" each mean different things in different
+  places.
+- Three overlapping tools exist for looking back at an investigation, described in two different vocabularies.
+
+## Decisions
+
+### Tool definition contract
+
+**Every tool defines:**
+- **Name**
+- **Description:** what it does.
+- **Usage:** when it is useful.
+- **Parameters**
+- **Returns:** what it provides.
+
+**Every parameter defines:**
+- name;
+- type;
+- description;
+- whether it is required or optional;
+- its default, where applicable;
+- its constraints, where applicable.
+
+**Usage and Returns stay distinct parts of the contract.** Providers accept only a name, a description and a parameter
+schema. Where that is so, Usage and Returns are combined into the description, as labelled parts.
+
+**Information is not duplicated** across the description, the usage and the parameter definitions. Each is kept
+concise.
+
+**Tool responses are consistent,** including pagination and errors.
+
+These are interface conventions. They do not require a new implementation abstraction.
+
+### Common vocabulary
+
+| Term | Meaning |
+|---|---|
+| Collection | A group of documents. |
+| Document | An individual source document. |
+| Section | A structural division within a document, which may contain subsections. |
+| Block | A structural content unit. |
+| FEU | A Fundamental Embedding Unit, used for retrieval. |
+| Event | An individual event in the session history. |
+| Note | An entry in the investigation notebook. |
+| Session | The entire conversation and investigation history. |
+| Turn | The investigation of an individual user question. |
+| Run | One execution of an investigation. |
+
+**Terminology rules:**
+- "Passage" is no longer used: FEU or block, as appropriate.
+- The `S#` keys are kept unchanged. They name an FEU or a block (ADR 0001).
+- In what the investigator is told about its investigation, "turn" is used throughout, not "question".
+
+### Naming
+
+- Tool names are snake_case, in the form `verb_entity`.
+- A tool is named after its operation and its target, not its implementation or method.
+- The same concept has the same parameter name in every tool.
+
+### Tool inventory (agreed targets)
+
+| Existing | New |
+|---|---|
+| `search_passages`, `search_text` | `search_collection` |
+| `document_info` | `read_document_info` |
+| `outline_document` | `list_sections` |
+| `find_section` | `search_sections` |
+| `navigate` | `navigate_section` |
+| `read_section` | `read_section` |
+| `read_from` | to be reviewed |
+| `read_page` | `read_page` |
+| `list_passages` | `list_feus` |
+| `list_blocks` | `list_blocks` |
+| `reading_coverage` | `read_coverage` |
+| `create_note`, `search_notes`, `read_note`, `update_note`, `delete_note` | unchanged |
+| `investigation_history`, `list_entries` | `list_events` |
+| `read_result`, `read_entry` | `read_event` |
+| `search_entries` | `search_events` |
+| `submit_answer`, `submit_selection` | unchanged |
+
+The investigator and the curator share the three event tools. This amends ADR 0002, which names the curator's tools
+`list_entries`, `read_entry` and `search_entries`, once those tools are agreed.
+
+### Process
+
+- **One tool at a time.** The name, description, usage, parameters and response of each tool are reviewed and agreed
+  before it is changed.
+- **No bulk refactor.**
+- **Where decisions are recorded.** Each tool's review is recorded in `docs/tool-review/`. Its decisions are recorded
+  there as well.
