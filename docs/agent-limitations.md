@@ -1,7 +1,8 @@
 # Known agent and harness limitations
 
 Known limitations of YADA's investigation agent and harness, recorded 2026-11-27 from the evaluation phase
-(`eval/corpus/benchmark/EVALUATION-PHASE-2026-11.md`) and the code as of 93f4127. Each has a stable ID; its status
+(`eval/corpus/benchmark/EVALUATION-PHASE-2026-11.md`) and the code as of 93f4127; reviewed on 2026-11-28 against
+harness-dev after the tool refactor (ADR 0003, tool reviews 1 to 15, f6cdc5a). Each has a stable ID; its status
 changes when it is resolved (with the commit and the evidence that it is), and IDs are never reused. A session being
 bound to one collection is not a limitation: it is an intentional architectural decision (`product-decisions.md`).
 
@@ -10,7 +11,7 @@ This document records the limitations only; it proposes no solutions.
 Tool names are those of the code at the time each limitation was recorded. ADR 0003 has since renamed and revised the
 tools (`docs/tool-review/`): `search_passages` and `search_text` are `search_collection`, `list_passages` is
 `list_feus`, `reading_coverage` is `read_coverage` (content coverage), and `investigation_history` and `read_result`
-are `list_events`, `read_event` and `search_events`.
+are `list_events`, `read_event` and `search_events`. Result keys are `E#` (ADR 0001 removed `R#`).
 
 ## Tracking
 
@@ -73,6 +74,10 @@ AL-14) and targeted tests; a full benchmark rerun once every limitation is addre
   gpt-oss:20b re-ran the same searches ("sky at Austerlitz" five times, "oak Prince Andrei" four) once its earlier
   steps were out of view, and used all four runs' steps without submitting. When there is no room at all, a round
   is given none and the turn pauses `context_limit`; nothing recovers from that yet.
+- **Since (2026-11-28, harness-dev):** with a context curator configured (ADR 0002), a call whose complete input does
+  not fit has its earlier history curated from the session's original events instead of compacted; a curation that
+  fails falls back to compaction. The `context_limit` pause when a round gets no room remains. Whether curation stops
+  the loss of progress is not yet measured.
 
 ### AL-02: Search results are capped by passage count, not by size
 
@@ -97,6 +102,10 @@ AL-14) and targeted tests; a full benchmark rerun once every limitation is addre
   and the start of its first line; at most `max_stubs` (10) are kept, the earliest steps whose results are all stubs
   being left out entirely beyond them; a note in the investigation state says that results left out are kept and
   how to find (`investigation_history`) and read (`read_result`) them. The notebook is unchanged.
+- **Since (2026-11-28, harness-dev):** results are keyed `E#`, their event's key (ADR 0001). `read_result` and its
+  `next` are replaced by `read_event` (tool review 14), which reads any event from a character `offset`; a result shown
+  in part ends with the character it continues at, as a fact, and a part read continues with the same arguments and
+  the next offset. The `next` behaviour verified below is not yet re-verified with `offset`.
 - **Verification (2026-11-27):** unit and harness tests (shares, cuts, stub bound, budgets recorded once and kept
   across resumes, reads taking no key and continuing across resumes). Local gpt-oss:20b, W3: with its profile
   (27,648-token prompt budget), answered; with a 12,288-token window (to force cutting), shares stayed at about
@@ -241,11 +250,18 @@ AL-14) and targeted tests; a full benchmark rerun once every limitation is addre
 - **Evidence:** across the same five questions, gpt-6-luna made 14 tool calls and read 3 of 56 evidence passages in
   full; gpt-6.2-sol made 145 and read 36. Run-005: Gemma 4's M4 rested on one search. Hybrid evaluation: core criteria
   missed despite available evidence (e.g. M4-05, warning rather than compelling; X3-06, the limits of No. 78).
+- **Since (2026-11-28, harness-dev):** the investigation state ends each call with the turn's content coverage per
+  document (how many content blocks have been presented completely, partially or not at all, and how many are
+  unavailable), and `read_coverage` reports it by section or as stretches not covered (tool review 12). Nothing
+  requires coverage before submission; the effect on depth is not yet measured.
 
 ### AL-10: The notebook and investigation-tracking tools go unused
 
 - **Current behaviour:** notes, the investigation history, reading coverage, `list_passages`, `list_blocks` and
-  `read_page` are available to the model.
+  `read_page` are available to the model. Since 2026-11-28 (harness-dev): `list_notes`, `search_notes`, `read_note`,
+  `create_note`, `update_note` and `delete_note`; `read_coverage`; `list_events`, `read_event` and `search_events`;
+  `list_feus`, `list_blocks` and `read_page`, all redefined under ADR 0003. Whether models use them is not yet
+  measured.
 - **Problem:** investigations rely on searches, `read_section` and context that compaction discards; nothing carries
   what was learnt across steps.
 - **Evidence:** run-005: one `create_note` across four models; no `investigation_history`, `reading_coverage`,
