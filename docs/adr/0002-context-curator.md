@@ -47,7 +47,7 @@ longer fits, the curator selects the relevant history from the session's origina
 
 9. **Curator tools:** `list_events`, `read_event`, `search_events` and `submit_selection`. The first three are the
    investigator's too (ADR 0003, tool review 14). They were `list_entries`, `read_entry` and `search_entries`, over
-   the stored form only.
+   the stored form only. `submit_selection` takes the selected events' keys as `events` (tool review 15).
 
 10. **Investigator access.**
     - The investigator has the same event tools (`list_events`, `read_event`, `search_events`) in both compaction and

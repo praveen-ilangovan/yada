@@ -5,18 +5,19 @@ The model keeps all its tools until it decides it is done, then calls the ``subm
 
 - ``status``: ``answered``, or ``not_found`` when the documents do not answer the question;
 - ``answer``: the complete answer in prose. It is kept exactly as given: never scanned or changed;
-- ``findings``: each thing established, as its ``text`` with the passage keys (``S#``) supporting it, if any.
+- ``findings``: each thing established, as its ``text`` with the FEU or block keys (``S#``) supporting it, if any.
 
 The answer's evidence is its findings' citations: there is no other list of them. Findings and citations are
 needed only where the answer has them. ``validate`` checks each finding's keys against the session's: every
-key must name a passage shown in the session (an FEU or a block; a section or document key is not evidence).
+key must name an FEU or a block shown in the session (a section or document key is not evidence).
 Nothing is added or repaired: what the model gave is kept as it gave it (keys written ``[S3]`` or ``【S3】``
 are read as ``S3``), and what does not check out is reported as a problem. Validation checks that the cited
 evidence exists and was shown, not that it supports the findings.
 
 A submission that is no answer at all (``usable`` false) is always refused; one whose citations do not
 check out is refused once, and accepted with its problems recorded if it is submitted again so. A refusal
-is the tool call's result (``rejection``): the model goes on with its tools, and can submit again.
+is the tool call's result (``rejection``), an error stating what did not check out: the model goes on with its
+tools, and can submit again, as the tool's usage says.
 """
 
 import json
@@ -38,17 +39,24 @@ SCHEMA: dict[str, Any] = {
             "enum": ["answered", "not_found"],
             "description": "answered, or not_found if the documents do not answer the question.",
         },
-        "answer": {"type": "string", "description": "The complete answer in prose."},
+        "answer": {
+            "type": "string",
+            "description": "The complete answer in prose: concise; say where sources disagree or are incomplete.",
+        },
         "findings": {
             "type": "array",
-            "description": "Each thing you established: an object with exactly 'text' and 'citations'.",
+            "description": "Optional: each thing you established, as an object with 'text' and, if any support "
+            "it, 'citations'.",
             "items": {
                 "type": "object",
                 "properties": {
                     "text": {"type": "string", "description": "What you established."},
-                    "citations": {**_KEYS, "description": "The passage keys (S#) supporting it, if any: a list."},
+                    "citations": {
+                        **_KEYS,
+                        "description": "Optional: the FEU or block keys (S#) supporting it, as a list.",
+                    },
                 },
-                "required": ["text", "citations"],
+                "required": ["text"],
                 "additionalProperties": False,
             },
         },
@@ -59,25 +67,26 @@ SCHEMA: dict[str, Any] = {
 
 SPEC = ToolSpec(
     SUBMIT,
-    "Submit your final answer, when you have investigated enough; until then you keep all your tools. An answer "
-    "is given only by calling this tool: a reply without a tool call is not an answer. It is "
-    "checked: if it does not check out you are told why, and can fix it (investigating more if need be) and "
-    "submit again. status: answered, or not_found if the documents do not answer the question. answer: the "
-    "complete answer in prose (concise; say where sources disagree or are incomplete). findings: each thing you "
-    "established, as its text with the passage keys (S#) supporting it. Use only passage keys the tools showed "
-    "you; for not_found, findings may record what you checked.",
+    "Submits your final answer to the turn's question: its status, the answer in prose, and the findings it rests "
+    "on, each with the FEUs or blocks (S#) supporting it. An answer is given only with this tool.\n\n"
+    "Use it: when you have investigated enough to answer, or to report that the documents do not answer the "
+    "question (not_found: findings may record what you checked); a reply without a tool call is not an answer. "
+    "Until you submit, you keep all your tools. A "
+    "submission is checked: one that is no answer is always refused; one whose citations do not check out (keys "
+    "never shown, or not of an FEU or block) is refused once, then accepted with its problems recorded if submitted "
+    "again unchanged. After a refusal you can correct it, investigating further if need be, and submit again.\n\n"
+    "Returns: if accepted, nothing: the turn ends with it; if refused, an error listing what did not check out.",
     SCHEMA,
 )
 NO_SUBMISSION = """You replied without calling a tool. If you have investigated enough, submit your answer \
 with submit_answer; otherwise continue investigating with your tools."""
 """What logs before finalisation (``Corrected``) told the model after a reply without a tool call."""
 FINALISE = """Your reply was not submitted: an answer is given only with submit_answer. Submit your answer now \
-with submit_answer, the only tool available at this step: its answer and findings with the passage keys (S#) \
+with submit_answer, the only tool available at this step: its answer and findings with the FEU or block keys (S#) \
 supporting them, or status not_found. If it does not check out, you will be told why and can investigate further \
 with all your tools."""
 """What the model is told when a reply without a tool call starts finalisation (``Finalising``)."""
-ONLY_SUBMIT = """error: {name} is not available while finalising: only submit_answer is. Submit your answer; \
-if it does not check out, you can investigate further with all your tools."""
+ONLY_SUBMIT = """error: {name} is not available while finalising: only submit_answer is (it was not run)"""
 """The result of any other tool called while finalising (it is not run)."""
 
 
@@ -142,7 +151,8 @@ def validate(content: str, cut_off: bool, refs: References) -> FinalAnswer:
         if ref is None:
             problems.append(f"{key} was never shown in this conversation")
         elif ref.kind is not RefKind.PASSAGE:
-            problems.append(f"{key} is a {'section' if ref.kind is RefKind.SECTION else 'document'} key, not a passage")
+            kind = "section" if ref.kind is RefKind.SECTION else "document"
+            problems.append(f"{key} is a {kind} key, not an FEU or block key")
     usable = not cut_off and outcome is not None and bool(answer.strip())
     return FinalAnswer(outcome or Outcome.ANSWERED, answer, tuple(findings), tuple(dict.fromkeys(problems)), usable)
 
@@ -155,24 +165,22 @@ def check_submission(arguments: dict[str, Any], refs: References) -> FinalAnswer
     if not unknown:
         return answer
     problem = (
-        f"{SUBMIT} has no argument {', '.join(repr(n) for n in unknown)}; it takes {', '.join(SCHEMA['properties'])}"
+        f"{SUBMIT} has no argument {', '.join(repr(n) for n in unknown)}; its arguments are: "
+        f"{', '.join(SCHEMA['properties'])}"
     )
     return replace(answer, problems=(problem, *answer.problems), usable=False)
 
 
 def rejection(problems: tuple[str, ...]) -> str:
-    """The result of a submission that was refused: what did not check out."""
+    """The result of a submission that was refused: what did not check out, as facts."""
     listed = "\n".join(f"- {problem}" for problem in problems)
-    return (
-        f"{SUBMIT}: not accepted, it did not check out:\n{listed}\n"
-        "Fix these and submit again; you can still use your tools first."
-    )
+    return f"error: the answer was not accepted:\n{listed}"
 
 
 def _keys(value: Any, what: str, problems: list[str]) -> tuple[str, ...]:
     if value is None:
         value = []
     if not isinstance(value, list) or not all(isinstance(k, str) for k in value):
-        problems.append(f"{what} must be a list of passage keys")
+        problems.append(f"{what} must be a list of FEU or block keys (S#)")
         return ()
     return tuple(dict.fromkeys(k.strip().strip("[]【】 ") for k in value))

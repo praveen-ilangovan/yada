@@ -331,7 +331,7 @@ def test_a_submission_that_does_not_validate_is_refused_once_and_the_model_goes_
     result = run(Agent(llm, FakeToolbox()), log)
 
     refused = next(e for e in log.events() if isinstance(e, ToolFinished) and e.failed)
-    assert refused.content.startswith("submit_answer: not accepted, it did not check out:")
+    assert refused.content.startswith("error: the answer was not accepted:\n- ")  # the facts, no instruction
     assert "S9 was never shown" in refused.content
     number = log.events().index(refused) + 1  # its key: its event's reference
     assert (llm.sent[2][-2].role, llm.sent[2][-2].content) == (Role.TOOL, f"[E{number}] " + refused.content)
@@ -349,7 +349,7 @@ def test_a_final_answer_still_invalid_after_correction_is_kept_with_its_problems
     finished = log.events()[-1]
     assert isinstance(finished, TurnFinished)
     assert (finished.answer, finished.findings) == ("X [S7].", (Finding("X holds.", ("H1",)),))  # as given
-    assert finished.problems == ("H1 is a section key, not a passage",)
+    assert finished.problems == ("H1 is a section key, not an FEU or block key",)
     assert result.outcome is Outcome.ANSWERED and not result.citations_valid and result.citations == ()
 
 
@@ -382,7 +382,7 @@ def test_a_final_answer_still_invalid_after_correction_is_kept_with_its_problems
         (
             '{"status": "answered", "answer": "X", "findings": [{"text": "Y", "citations": ["D1"]}]}',
             False,
-            ("D1 is a document key, not a passage",),
+            ("D1 is a document key, not an FEU or block key",),
         ),
         (
             '{"status": "answered", "answer": "X [S9]", "findings": [{"text": "Y", "citations": ["S9"]}]}',
@@ -1127,7 +1127,7 @@ def test_the_ollama_curator_reports_the_tokens_of_its_calls() -> None:
             {"message": {"role": "assistant", "content": "", "tool_calls": [{"function": {"name": "list_events"}}]},
              "prompt_eval_count": 900, "eval_count": 30, "prompt_eval_cached_count": 600},
             {"message": {"role": "assistant", "content": "",
-                         "tool_calls": [{"function": {"name": "submit_selection", "arguments": {"references": []}}}]},
+                         "tool_calls": [{"function": {"name": "submit_selection", "arguments": {"events": []}}}]},
              "prompt_eval_count": 950, "eval_count": 20},
             {"message": {"role": "assistant", "content": "short"}, "prompt_eval_count": 400, "eval_count": 80},
         ]
@@ -1509,6 +1509,58 @@ def test_the_curator_and_the_investigator_have_the_same_event_tools() -> None:
     names = [spec["function"]["name"] for spec in tool_specs(log)]
 
     assert names == ["list_events", "read_event", "search_events", "submit_selection"]
+
+
+def test_the_submission_tools_follow_the_definition_contract_in_the_agreed_vocabulary() -> None:
+    submit_selection = tool_specs(event_log([turn_events("x")]))[-1]["function"]
+
+    for description in (final.SPEC.description, submit_selection["description"]):
+        assert "\n\nUse it: " in description and "\n\nReturns: " in description
+        assert "passage" not in description and "entr" not in description
+    assert "is refused once, then accepted with its problems recorded" in final.SPEC.description  # retrying: usage
+    assert submit_selection["parameters"]["required"] == ["events"]
+    assert "an empty list selects none" in submit_selection["description"]
+    assert "left out of the selection, and recorded" in submit_selection["description"]
+
+
+def test_a_finding_may_be_uncited_and_a_refusal_states_only_what_did_not_check_out() -> None:
+    refs = References()
+    refs.add(RefKind.PASSAGE, Entity.BLOCK, "b1")
+
+    uncited = final.check_submission({"status": "answered", "answer": "X.", "findings": [{"text": "X."}]}, refs)
+    extra = final.check_submission({"status": "answered", "answer": "X.", "confidence": 1}, refs)
+
+    assert uncited.usable and uncited.problems == () and uncited.findings == (Finding("X.", ()),)
+    assert final.SCHEMA["properties"]["findings"]["items"]["required"] == ["text"]  # as validation accepts
+    assert extra.problems == (
+        "submit_answer has no argument 'confidence'; its arguments are: status, answer, findings",
+    )
+    assert final.rejection(extra.problems) == (
+        "error: the answer was not accepted:\n"
+        "- submit_answer has no argument 'confidence'; its arguments are: status, answer, findings"
+    )
+
+
+def test_the_curator_submits_its_selection_as_events_and_is_told_when_it_is_not_a_list() -> None:
+    replies = iter(
+        [
+            {"message": {"role": "assistant", "content": "",
+                         "tool_calls": [{"function": {"name": "submit_selection", "arguments": {"events": "E1"}}}]}},
+            {"message": {"role": "assistant", "content": "",
+                         "tool_calls": [{"function": {"name": "submit_selection", "arguments": {"events": []}}}]}},
+        ]
+    )  # fmt: skip
+    sent: list[Any] = []
+
+    def transport(method: str, path: str, body: Any) -> Any:
+        sent.append(body)
+        return next(replies)
+
+    selection = OllamaCurator(transport, "m", {}).select("Q?", event_log([turn_events("x")]), 8)
+
+    assert selection.references == () and selection.steps == 2  # an empty selection: none selected
+    assert sent[1]["messages"][-1]["content"] == "error: 'events' must be a list of event keys (E#)"
+    assert "3 events, E1 to E3" in sent[0]["messages"][1]["content"]  # the agreed vocabulary
 
 
 def test_a_read_recorded_by_read_result_reads_back_as_a_read_of_the_results_text() -> None:

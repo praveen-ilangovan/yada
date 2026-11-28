@@ -9,7 +9,7 @@ the log is the record, and these are views of it.
 - ``replay_notes``: the session's investigation memory (notes, content shown), replayed
   from the tool results that changed it;
 - ``findings``: what finished turns established, as their structured final answers state it (each with
-  the passage keys the model gave for it);
+  the FEU or block keys (S#) the model gave for it);
 - ``conversation``: earlier turns for the model's next turn: the most recent verbatim, and a memory
   of all of them (questions and findings) for the system prompt;
 - ``token_usage``: the tokens a turn's (or the session's) model calls used, across all its runs, the investigating
@@ -122,7 +122,7 @@ class Finding:
     statement: str
     """As the model stated it in its final answer."""
     keys: tuple[str, ...]
-    """The passage keys the model gave for it (none, possibly, when the documents did not answer)."""
+    """The FEU or block keys (S#) the model gave for it (none, possibly, when the documents did not answer)."""
 
 
 def turns(events: Sequence[tuple[int, TurnEvent]]) -> list[Turn]:

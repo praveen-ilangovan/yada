@@ -117,7 +117,7 @@ These are interface conventions. They do not require a new implementation abstra
 | `investigation_history`, `list_entries` | `list_events` |
 | `read_result`, `read_entry` | `read_event` |
 | `search_entries` | `search_events` |
-| `submit_answer`, `submit_selection` | unchanged |
+| `submit_answer`, `submit_selection` | unchanged names (tool review 15) |
 
 The investigator and the curator share the three event tools. ADR 0002 is amended accordingly (tool review 14).
 

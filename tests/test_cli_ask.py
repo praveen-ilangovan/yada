@@ -230,7 +230,7 @@ def test_a_refused_submission_and_a_reply_without_a_tool_are_shown_as_progress(c
     assert result.exit_code == 0, result.stderr
     assert result.stderr.splitlines()[2:] == [
         "  Replied without a tool: asked to submit its answer (only submit_answer offered)",
-        "  ✗ submit_answer: not accepted, it did not check out: S9 was never shown in this conversation",
+        "  ✗ submit_answer: the answer was not accepted: S9 was never shown in this conversation",
         "Tokens for this question (all runs): model 300 in, 30 out",
         "Tokens for this session: model 300 in, 30 out",
     ]

@@ -202,7 +202,7 @@ class TurnResult:
     answer: str | None
     """The final answer, when the turn is finished."""
     findings: tuple[Finding, ...]
-    """What the turn established, each with the passage keys the model gave for it."""
+    """What the turn established, each with the FEU or block keys (S#) the model gave for it."""
     citations: tuple[Described, ...]
     """The passages the findings cite that check out, in order of first citation, each resolved from its entity
     (document, blocks, unit, pages): derived from the findings, never stored."""

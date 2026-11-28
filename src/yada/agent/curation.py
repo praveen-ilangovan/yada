@@ -13,7 +13,7 @@ curate (``harness``: when the next call's complete input does not fit its budget
 
 Curating takes two stages:
 
-1. **relevance selection**: the curator explores the log with its tools and submits the references of the entries
+1. **relevance selection**: the curator explores the log with its tools and submits the references of the events
    relevant to the task (``submit_selection``); the harness retrieves those events' stored form, unchanged;
 2. **conditional condensation**: only if the selected content exceeds the budget, a model reduces it to fit, as one
    text (``CONDENSE_SYSTEM_PROMPT``), again (on its own output) while it still exceeds it; it is never told the
@@ -31,14 +31,14 @@ from dataclasses import dataclass
 from typing import Any, Protocol
 
 from yada.agent.eventlog import EventLog, specs
-from yada.llm import NO_USAGE, Usage
+from yada.llm import NO_USAGE, ToolSpec, Usage
 from yada.providers.ollama import Transport
 
 SELECT_SYSTEM_PROMPT = """## Role and responsibility
 
 You are a Context Curator.
 
-Your responsibility is to select, from the conversation history of another AI agent working on a task, the entries \
+Your responsibility is to select, from the conversation history of another AI agent working on a task, the events \
 relevant to the agent's task.
 
 The original conversation history remains unchanged and accessible to the agent. You decide what remains visible.
@@ -47,23 +47,23 @@ The original conversation history remains unchanged and accessible to the agent.
 
 You are provided with:
 - The task.
-- Tools giving access to the original conversation history, where each entry has an associated reference.
+- Tools giving access to the original conversation history, where each event has an associated reference.
 
 ## Relevance and selection
 
-Identify all entries in the original conversation history that are relevant to the agent's task. Select complete \
-entries.
+Identify all events in the original conversation history that are relevant to the agent's task. Select complete \
+events.
 
 ## Output
 
-Submit the references of the selected entries with the submit_selection tool.
+Submit the references of the selected events with the submit_selection tool.
 
-Use only references of entries in the original conversation history."""
+Use only references of events in the original conversation history."""
 
 SELECT_USER_TEMPLATE = """Task:
 {task}
 
-The original conversation history has {count} entries, {first} to {last}."""
+The original conversation history has {count} events, {first} to {last}."""
 
 CONDENSE_SYSTEM_PROMPT = """## Role and responsibility
 
@@ -106,29 +106,29 @@ ACCESS = (
 
 SUBMIT = "submit_selection"
 
-SUBMIT_SPEC: dict[str, Any] = {
-    "type": "function",
-    "function": {
-        "name": SUBMIT,
-        "description": "Submit the references of the selected entries. This ends the selection.",
-        "parameters": {
-            "type": "object",
-            "properties": {
-                "references": {"type": "array", "items": {"type": "string"}, "description": "The selected entries."}
-            },
-            "required": ["references"],
+SUBMIT_SPEC = ToolSpec(
+    SUBMIT,
+    "Submits the events you selected, by their keys (E#). This ends the selection.\n\n"
+    "Use it: once you have identified every event relevant to the task. Submit only keys of the history's events; "
+    "an empty list selects none.\n\n"
+    "Returns: nothing: the selection ends with it. Keys that are not of the history's events are left out of the "
+    "selection, and recorded.",
+    {
+        "type": "object",
+        "properties": {
+            "events": {"type": "array", "items": {"type": "string"}, "description": "The selected events' keys (E#)."}
         },
+        "required": ["events"],
     },
-}
+)
 
 
 def tool_specs(log: EventLog) -> list[dict[str, Any]]:
     """The curator's tools, as Ollama takes them: the event tools, then ``submit_selection``."""
-    tools = [
+    return [
         {"type": "function", "function": {"name": t.name, "description": t.description, "parameters": t.parameters}}
-        for t in specs(log.limits)
+        for t in (*specs(log.limits), SUBMIT_SPEC)
     ]
-    return [*tools, SUBMIT_SPEC]
 
 
 # --- curating ----------------------------------------------------------------------------------------------
@@ -169,7 +169,7 @@ class Curator(Protocol):
 class Curation:
     history: str
     references: tuple[str, ...]
-    """The selected entries, in the log's order."""
+    """The selected events, in the log's order."""
     budget: int
     condensed: int
     """How many times the selected content was condensed (0: it fitted, unchanged)."""
@@ -246,7 +246,7 @@ def curate(
 
 def present(history: str, references: Sequence[str]) -> str:
     """The curated history as the investigating model is shown it: the notice, how to reach what is not shown, the
-    entries it was drawn from, then the history."""
+    events it was drawn from, then the history."""
     drawn = f"Drawn from events: {', '.join(references)}." if references else "No event was selected."
     return f"{NOTICE}\n{ACCESS}\n{drawn}\n\n{history}".rstrip()
 
@@ -291,10 +291,10 @@ class OllamaCurator:
                 if not isinstance(arguments, dict):
                     arguments = {}
                 if name == SUBMIT:
-                    references = arguments.get("references", [])
-                    if isinstance(references, list):
-                        return Selection(tuple(str(r) for r in references), step, usage=usage)
-                    content = "error: references must be a list of entry references"
+                    selected = arguments.get("events")
+                    if isinstance(selected, list):
+                        return Selection(tuple(str(r) for r in selected), step, usage=usage)
+                    content = "error: 'events' must be a list of event keys (E#)"
                 else:
                     content = tools.run(name, arguments)
                 messages.append({"role": "tool", "tool_name": name, "content": content})
