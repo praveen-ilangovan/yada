@@ -12,10 +12,10 @@
 - **Pagination:** `limit` and `part`, as `list_documents` and `search_collection` have. `limit` defaults to 120, with
   a maximum of 240. Both are Settings (`agent_sections_listed`, `agent_sections_listed_max`). Above the maximum is
   taken as the maximum.
-- **Positions:** each section keeps its position in the document's outline, also in a section's subtree. Positions
-  are what `find_section` takes as `position`.
+- **Positions:** each section keeps its position in the document's outline, also in a section's subtree.
+  `search_sections` shows the same positions (review 6).
 - **A part past the end** gives zero results, not an error.
-- **Headings are shown whole.** Section paths elsewhere still shorten long headings.
+- **Headings are shown whole.** Since review 6, section paths in every tool show them whole too.
 
 ## Definition
 
@@ -82,7 +82,8 @@ in the schema.
 
 ## Other tools
 
-`find_section`'s description now says its positions are those `list_sections` numbers.
+`find_section`'s description said its positions were those `list_sections` numbers. `search_sections` replaced it
+in review 6.
 
 ## Previous definition
 

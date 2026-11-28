@@ -266,6 +266,12 @@ class Settings(BaseSettings):
     agent_documents_listed_max: PositiveInt = 100
     """The most documents the model may ask one part of ``list_documents`` to hold."""
 
+    agent_sections_found: PositiveInt = 20
+    """How many sections one part of ``search_sections`` holds when the model does not say."""
+
+    agent_sections_found_max: PositiveInt = 100
+    """The most sections the model may ask one part of ``search_sections`` to hold."""
+
     agent_sections_listed: PositiveInt = 120
     """How many sections one part of ``list_sections`` holds when the model does not say."""
 
@@ -373,6 +379,11 @@ class Settings(BaseSettings):
             raise ValueError(
                 f"agent_documents_listed ({self.agent_documents_listed}) must not exceed agent_documents_listed_max "
                 f"({self.agent_documents_listed_max})"
+            )
+        if self.agent_sections_found > self.agent_sections_found_max:
+            raise ValueError(
+                f"agent_sections_found ({self.agent_sections_found}) must not exceed agent_sections_found_max "
+                f"({self.agent_sections_found_max})"
             )
         if self.agent_sections_listed > self.agent_sections_listed_max:
             raise ValueError(

@@ -145,7 +145,7 @@ def test_the_documents_are_listed_with_their_keys(tools: Tools) -> None:
         "list_passages",
         "read_document_info",
         "list_sections",
-        "find_section",
+        "search_sections",
         "navigate",
         "list_blocks",
         "read_section",
@@ -358,17 +358,57 @@ def test_list_sections_takes_a_limit_above_the_maximum_as_the_maximum(engine: En
     assert tools.call("list_sections", scope="D1", limit=0) == "error: 'limit' must be a whole number from 1"
 
 
-def test_sections_are_found_by_heading_or_position(tools: Tools) -> None:
-    by_heading = tools.call("find_section", document="D1", heading="  squad ")
-    by_position = tools.call("find_section", document="D1", position=4)
+def test_search_sections_finds_headings_containing_the_text_in_a_document_or_section(tools: Tools) -> None:
+    found = tools.call("search_sections", query="  squad ", scope="D1")
+    within = tools.call("search_sections", query="s", scope="H2")  # Results and its subsections: Results, SQuAD
 
-    assert by_heading.splitlines() == [
-        'find_section [D1] bert.md, heading containing "  squad ": 1 section(s)',
-        "3. [H1] SQuAD (in [H2] BERT > [H3] Results)",
+    assert found.splitlines() == [
+        'search_sections "squad" in [D1] bert.md: 1 section(s) in all; part 1: 1 returned (1-1); no more',
+        "[D1] bert.md > [H1] BERT > [H2] Results > [H3] SQuAD · position 3",
     ]
-    assert by_position.splitlines()[1] == "4. [H4] Limits (in [H2] BERT)"
-    assert tools.call("find_section", document="D1", heading="nothing").endswith(": 0 section(s)")
-    assert tools.call("find_section", document="D1") == "error: give either 'heading' or 'position'"
+    assert [line.split(" · ")[1] for line in within.splitlines()[1:]] == ["position 2", "position 3"]
+    assert tools.call("search_sections", query="nothing", scope="D1") == (
+        'search_sections "nothing" in [D1] bert.md: 0 section(s) in all; part 1: 0 returned; no more'
+    )
+
+
+def test_search_sections_searches_the_whole_collection_in_parts(tools: Tools) -> None:
+    first = tools.call("search_sections", query="i", limit=2)  # BERT has none; Limits, then Privacy Act
+    second = tools.call("search_sections", query="i", limit=2, part=2)
+    clamped = tools.call("search_sections", query="i", limit=500)
+
+    assert first.splitlines()[0] == 'search_sections "i": 2 section(s) in all; part 1: 2 returned (1-2); no more'
+    assert [line.split(" > ")[0] for line in first.splitlines()[1:]] == ["[D1] bert.md", "[D2] privacy.md"]
+    assert second.splitlines()[0] == 'search_sections "i": 2 section(s) in all; part 2: 0 returned; no more'
+    assert clamped.splitlines()[0] == first.splitlines()[0]  # above the maximum: taken as the maximum
+
+
+@pytest.mark.parametrize(
+    ("arguments", "error"),
+    [
+        ({"query": " "}, "error: 'query' must be a non-empty string"),
+        ({"query": "x", "scope": "S1"}, "error: 'S1' is not a D# or H# key shown in this session"),
+        ({"query": "x", "limit": 0}, "error: 'limit' must be a whole number from 1"),
+        ({"query": "x", "position": 1}, "error: search_sections has no argument 'position'"),
+    ],
+)
+def test_search_sections_mistakes_say_what_was_wrong(tools: Tools, arguments: dict[str, Any], error: str) -> None:
+    assert tools.call("search_sections", **arguments).startswith(error)
+
+
+def test_section_headings_are_never_shortened_in_any_tool(engine: Engine, tmp_path: Path) -> None:
+    tools = Tools(engine, tmp_path)
+    long = tools.setup.document("long.md", f"# {LONG}\n\nThe text of it.\n")
+    tools.setup.collections.add_documents(CollectionId(tools.collection), [long])
+    tools.call("list_documents")
+
+    found = tools.call("search_sections", query="much longer", scope="D3")
+    search = tools.semantic(query="text", scope="D3")
+    read = tools.call("read_section", ref="H1")
+
+    assert found.splitlines()[1] == f"[D3] long.md > [H1] {LONG} · position 1"
+    assert f"[H1] {LONG}" in search and f"read_section [H1] {LONG} " in read
+    assert "…" not in found + search + read
 
 
 def test_navigation_reaches_parents_children_and_siblings(tools: Tools) -> None:

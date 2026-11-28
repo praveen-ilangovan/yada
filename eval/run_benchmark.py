@@ -231,6 +231,8 @@ def agent_settings() -> dict[str, Any]:
         "read_chars": settings.agent_read_chars,
         "read_chars_max": tool_limits(settings, call.prompt_tokens).read_chars_max,
         "read_before_max": settings.agent_read_before_max,
+        "sections_found": settings.agent_sections_found,
+        "sections_found_max": settings.agent_sections_found_max,
         "sections_listed": settings.agent_sections_listed,
         "sections_listed_max": settings.agent_sections_listed_max,
         "outline_sections": settings.agent_outline_sections,
