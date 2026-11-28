@@ -171,7 +171,7 @@ def test_the_documents_are_listed_with_their_keys(tools: Tools) -> None:
     assert [spec.name for spec in tools.toolbox.specs()] == [
         "list_documents",
         "search_collection",
-        "list_passages",
+        "list_feus",
         "read_document_info",
         "list_sections",
         "search_sections",
@@ -1019,35 +1019,60 @@ def test_coverage_percentages_never_round_to_none_or_all(part: int, whole: int, 
 # --- listing passages and blocks, pages, sources, document metadata ------------------------------
 
 
-def test_list_passages_lists_every_passage_in_document_order_under_the_searches_keys(tools: Tools) -> None:
+def test_list_feus_lists_every_feu_in_document_order_under_the_searches_keys(tools: Tools) -> None:
     units = tools.setup.units.get(tools.bert).units
     found = tools.lexical(query="squad")
 
-    first = tools.call("list_passages", document="D1", limit=2)
-    rest = tools.call("list_passages", document="D1", limit=2, part=2)
-    past = tools.call("list_passages", document="D1", limit=2, part=9)
+    first = tools.call("list_feus", scope="D1", limit=2)
+    rest = tools.call("list_feus", scope="D1", limit=2, part=2)
+    past = tools.call("list_feus", scope="D1", limit=2, part=9)
 
-    assert first.splitlines()[0] == f"list_passages [D1] bert.md: {len(units)} passage(s); part 1: 1-2"
-    assert first.splitlines()[-1] == '(more: list_passages document "D1" limit 2 part 2)'
+    assert first.splitlines()[0] == (
+        f"list_feus [D1] bert.md: {len(units)} FEU(s) in all; part 1: 2 returned (1-2), "
+        "2 not returned before in this turn; more follow"
+    )
+    assert first.splitlines()[-1] == "(more: list_feus with the same arguments and part 2)"
+    assert rest.splitlines()[0].endswith("part 2: 2 returned (3-4), 1 not returned before in this turn; no more")
     listed = passages(first) + passages(rest)
-    assert len(listed) == len(units) == 4 and listed[0].endswith(f"· passage 1 of {len(units)}")
+    assert len(listed) == len(units) == 4 and listed[0] == "[S2] [D1] bert.md > [H1] BERT"  # no position repeated
     assert [tools.described(line.split("]")[0][1:]).unit_id for line in listed] == [u.id for u in units]
     squad = passages(found)[0].split()[0]
-    assert any(line.startswith(squad) for line in listed)  # the same passage, the same key
-    assert past.endswith("part 9 is past them")
+    assert any(line.startswith(squad) for line in listed)  # the same FEU, the same key
+    assert past == (
+        "list_feus [D1] bert.md: 4 FEU(s) in all; part 9: 0 returned, 0 not returned before in this turn; no more"
+    )
     returned = {u for change in tools.retrieved.take_changes() for u in change.unit_ids}
-    assert returned == {u.id for u in units}  # listed passages count toward retrieval coverage
+    assert returned == {u.id for u in units}  # listed FEUs count toward retrieval coverage
 
 
-def test_list_passages_can_be_kept_to_a_section(tools: Tools) -> None:
+def test_list_feus_can_be_kept_to_a_section(tools: Tools) -> None:
     tools.call("list_sections", scope="D1")
     results = key_of(tools, "Results")
 
-    listed = tools.call("list_passages", document="D1", section=results, limit=20)
+    listed = tools.call("list_feus", scope=results, limit=20)
 
-    assert listed.splitlines()[0].startswith(f"list_passages [D1] bert.md in [{results}] Results: ")
+    assert listed.splitlines()[0].startswith(f"list_feus [{results}] Results: ")
     assert passages(listed) and all(f"[{results}] Results" in line for line in passages(listed))
-    assert tools.call("list_passages", document="D2", section=results) == f"error: {results} is not in D2"
+
+
+def test_list_feus_takes_more_than_its_maximum_as_the_maximum(engine: Engine, tmp_path: Path) -> None:
+    tools = Tools(engine, tmp_path, ToolLimits(feus_listed=1, feus_listed_max=3))
+
+    assert "part 1: 1 returned (1-1)" in tools.call("list_feus", scope="D1")
+    assert "part 1: 3 returned (1-3)" in tools.call("list_feus", scope="D1", limit=50)
+    spec = next(s for s in tools.toolbox.specs() if s.name == "list_feus")
+    assert spec.parameters["properties"]["limit"]["maximum"] == 3
+
+
+def test_a_document_without_stored_feus_lists_none(engine: Engine, tmp_path: Path) -> None:
+    tools = Tools(engine, tmp_path, paged=True)  # paper.pdf has no FEUs
+
+    assert tools.call("list_feus", scope="D3") == (
+        "list_feus [D3] paper.pdf: 0 FEU(s) in all (it has no stored FEUs); part 1: 0 returned, "
+        "0 not returned before in this turn; no more"
+    )
+    assert tools.call("list_feus", scope="N1") == "error: 'N1' is not a D# or H# key shown in this session"
+    assert tools.call("list_feus", scope="D1", limit=0) == "error: 'limit' must be a whole number from 1"
 
 
 def test_list_blocks_lists_every_block_at_every_depth_or_only_some_types(tools: Tools) -> None:

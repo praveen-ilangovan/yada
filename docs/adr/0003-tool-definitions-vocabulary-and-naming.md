@@ -50,8 +50,8 @@ Settings is the single source of truth for tool limits: the services behind a to
 what is needed to be valid (at least 1). A request above the configured maximum is clamped to the maximum, not refused.
 Pagination works at any offset. `search_collection` (`agent_search_results`), `list_documents`
 (`agent_documents_listed`), `read_document` (`agent_read_chars`, `agent_read_before_max`), `read_section` and `read_page`
-(`agent_read_chars`), `list_sections` (`agent_sections_listed`), `search_sections` (`agent_sections_found`) and
-`navigate_document` (`agent_children_listed`) follow this.
+(`agent_read_chars`), `list_sections` (`agent_sections_listed`), `search_sections` (`agent_sections_found`),
+`list_feus` (`agent_feus_listed`) and `navigate_document` (`agent_children_listed`) follow this.
 
 **Previews have one length.** Wherever a tool shows a preview of a block's or a note's text, it is
 `agent_preview_chars` characters long (120 by default), ending with "…" when cut.
@@ -115,7 +115,7 @@ The investigator and the curator share the three event tools. This amends ADR 00
   before it is changed.
 - **By entity.** Tools are reviewed grouped by the entity they act on: the collection (`list_documents`,
   `search_collection`), the document (`read_document_info`, `read_document`, `list_sections`, `navigate_document`,
-  `read_page`), then the section (`search_sections`, `read_section`). `navigate_document` moves through a whole document's
+  `read_page`, `list_feus`), then the section (`search_sections`, `read_section`). `navigate_document` moves through a whole document's
   structure, from a document, a section or an FEU or block, so it belongs to the document.
 - **No bulk refactor.**
 - **Where decisions are recorded.** Each tool's review is recorded in `docs/tool-review/`. Its decisions are recorded

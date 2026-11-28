@@ -204,6 +204,14 @@ def test_list_sections_limits_are_configurable_and_checked() -> None:
         Settings(agent_sections_listed=300)
 
 
+def test_list_feus_limits_are_configurable_and_checked() -> None:
+    from yada.agent import tool_limits
+
+    assert (tool_limits(Settings()).feus_listed, tool_limits(Settings()).feus_listed_max) == (5, 20)
+    with pytest.raises(ValidationError, match=r"agent_feus_listed .* must not exceed agent_feus_listed_max"):
+        Settings(agent_feus_listed=21)
+
+
 def test_search_sections_limits_are_configurable_and_checked() -> None:
     from yada.agent import tool_limits
 

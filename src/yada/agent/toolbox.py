@@ -36,7 +36,7 @@ and read.
 - ``read_page(document, page, part, chars, mode)``: exactly the blocks whose content is on one source page
   (1-based), in reading order, each whole (``ReadingService.read_page``), a bounded part at a time (cursor-based,
   in order).
-- ``list_passages(document, section, limit, part)``: a document's stored FEUs (or one section's) in document
+- ``list_feus(scope, limit, part)``: a document's stored FEUs (or a section's, with its subsections) in document
   order, every one, a part at a time, shown as the searches show them, under the same keys.
 - ``list_blocks(ref, types, part)``: every block of a document or section in reading order, at every depth,
   with type, pages and a preview; optionally only some block types (tables, images, code... that no FEU holds).
@@ -59,7 +59,7 @@ The session's notebook, and reading coverage:
 
 The session's history (``investigation_history``) is the harness's: see ``recall``.
 
-Both searches, and ``list_passages``, record the units they return in the turn's retrieval coverage
+Both searches, and ``list_feus``, record the units they return in the turn's retrieval coverage
 (``retrieved.TurnRetrieval``); ``retrieval_coverage`` shows it: for each of the collection's documents, how
 many of its stored passages they have returned during this turn, of how many. It counts what was returned,
 nothing about relevance or reading. The harness shows it to the model once, as the investigation state ending
@@ -214,6 +214,10 @@ class ToolLimits:
     documents_listed_max: int = 100
     """The most documents the model may ask one part of ``list_documents`` to hold
     (``Settings.agent_documents_listed_max``)."""
+    feus_listed: int = 5
+    """How many FEUs one part of ``list_feus`` holds when the model does not say (``Settings.agent_feus_listed``)."""
+    feus_listed_max: int = 20
+    """The most FEUs the model may ask one part of ``list_feus`` to hold (``Settings.agent_feus_listed_max``)."""
 
 
 LIST_DOCUMENTS = "list_documents"
@@ -233,7 +237,7 @@ READ_NOTE = "read_note"
 UPDATE_NOTE = "update_note"
 DELETE_NOTE = "delete_note"
 COVERAGE = "reading_coverage"
-LIST_PASSAGES = "list_passages"
+LIST_FEUS = "list_feus"
 DOCUMENT_INFO = "read_document_info"
 LIST_BLOCKS = "list_blocks"
 READ_PAGE = "read_page"
@@ -294,7 +298,7 @@ class CollectionToolbox:
         self._outlines: dict[DocumentId, list[_Entry]] = {}
         self._retrieval_tools: dict[str, _RetrievalTool] = {
             SEARCH: self._search,
-            LIST_PASSAGES: self._list_passages,
+            LIST_FEUS: self._list_feus,
         }
         self._tools: dict[str, _Tool] = {
             LIST_DOCUMENTS: self._list_documents,
@@ -420,27 +424,34 @@ class CollectionToolbox:
                 },
             ),
             ToolSpec(
-                LIST_PASSAGES,
-                "List a document's passages [S#] (the same passages the searches return) in document order, all of "
-                "them, a part at a time; optionally only one section's [H#] (with its subsections). For going "
-                "through a document passage by passage: each comes with its section path, pages and text.",
+                LIST_FEUS,
+                "Lists a document's FEUs, or a section's with its subsections, in document order, with their text, "
+                "a part at a time.\n\n"
+                "Use it: to go through a document or section FEU by FEU, with the same keys the searches return.\n\n"
+                "Returns: the scope, how many FEUs there are in all, the part, how many it returns and their "
+                "positions, how many of them no search or listing returned before in this turn, and whether more "
+                "follow; then each FEU as search_collection shows one: its key [S#], document and section path, "
+                "pages and text.",
                 {
                     "type": "object",
                     "properties": {
-                        "document": {"type": "string", "description": "A document key (D#)."},
-                        "section": {
+                        "scope": {
                             "type": "string",
-                            "description": "Optional: only this section (H#) and its subsections.",
+                            "description": "A document (D#), or a section (H#) with its subsections.",
                         },
                         "limit": {
                             "type": "integer",
                             "minimum": 1,
-                            "maximum": most,
-                            "description": f"How many passages per part (1 to {most}; {limit} if not given).",
+                            "maximum": self._limits.feus_listed_max,
+                            "description": f"FEUs per part ({self._limits.feus_listed} if not given).",
                         },
-                        "part": part,
+                        "part": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "description": "Which part of the list (1 first).",
+                        },
                     },
-                    "required": ["document"],
+                    "required": ["scope"],
                 },
             ),
             ToolSpec(
@@ -905,37 +916,36 @@ class CollectionToolbox:
             lines.append(f"\n(more: {SEARCH} with the same arguments and part {part + 1})")
         return "\n".join(lines)
 
-    def _list_passages(
+    def _list_feus(
         self, arguments: dict[str, Any], refs: References, notes: InvestigationMemory, retrieved: TurnRetrieval
     ) -> str:
-        document = self._ref(_text(arguments, "document"), refs, (RefKind.DOCUMENT,))
-        self._check_member(document.document_id)
-        section = self._ref(_text(arguments, "section"), refs, (RefKind.SECTION,)) if arguments.get("section") else None
-        if section is not None and section.document_id != document.document_id:
-            raise ToolError(f"{section.key} is not in {document.key}")
-        limit = _integer(arguments, "limit", self._limits.search_results, 1, self._limits.search_results_max)
+        scope = self._ref(_text(arguments, "scope"), refs, (RefKind.DOCUMENT, RefKind.SECTION))
+        self._check_member(scope.document_id)
+        limit = _limit(arguments, self._limits.feus_listed, self._limits.feus_listed_max)
         part = _integer(arguments, "part", 1, 1, None)
         try:
-            units = list(self._units.get(document.document_id).units)
-        except UnitsNotFoundError as error:
-            raise ToolError(f"{document.key} has no stored passages: read it with {READ_DOCUMENT}") from error
-        if section is not None:
-            units = [u for u in units if section.block_ids[0] in u.section_ids]
-        within = f" in [{section.key}] {section.label}" if section is not None else ""
-        header = f"{LIST_PASSAGES} [{document.key}] {document.label}{within}: {len(units)} passage(s)"
-        shown = units[(part - 1) * limit : part * limit]
-        if not shown:
-            return header + (f"; part {part} is past them" if units else "")
-        first = (part - 1) * limit + 1
-        lines = [f"{header}; part {part}: {first}-{first + len(shown) - 1}"]
-        found_in = self._navigation.document(document.document_id)
-        for number, unit in enumerate(shown, start=first):
-            lines += self._passage_lines(found_in, unit, refs, notes, f"passage {number} of {len(units)}")
+            units = list(self._units.get(scope.document_id).units)
+            absent = ""
+        except UnitsNotFoundError:
+            units, absent = [], " (it has no stored FEUs)"
+        if scope.kind is RefKind.SECTION:
+            units = [u for u in units if scope.block_ids[0] in u.section_ids]
+        offset = (part - 1) * limit
+        shown = units[offset : offset + limit]
+        new = _new(retrieved, [(scope.document_id, unit.id) for unit in shown])
+        span = f" ({offset + 1}-{offset + len(shown)})" if shown else ""
+        more = offset + len(shown) < len(units)
+        lines = [
+            f"{LIST_FEUS} [{scope.key}] {scope.label}: {len(units)} FEU(s) in all{absent}; part {part}: "
+            f"{len(shown)} returned{span}, {new} not returned before in this turn; "
+            f"{'more follow' if more else 'no more'}"
+        ]
+        found_in = self._navigation.document(scope.document_id)
+        for unit in shown:
+            lines += self._passage_lines(found_in, unit, refs, notes)
             retrieved.record(found_in.id, [unit.id])
-        if part * limit < len(units):
-            arguments_shown = f'document "{document.key}"' + (f' section "{section.key}"' if section else "")
-            hint = f" limit {limit}" if limit != self._limits.search_results else ""
-            lines.append(f"\n(more: {LIST_PASSAGES} {arguments_shown}{hint} part {part + 1})")
+        if more:
+            lines.append(f"\n(more: {LIST_FEUS} with the same arguments and part {part + 1})")
         return "\n".join(lines)
 
     def _document_info(self, arguments: dict[str, Any], refs: References, notes: InvestigationMemory) -> str:
@@ -999,16 +1009,17 @@ class CollectionToolbox:
         return scope, section
 
     def _passage_lines(
-        self, found_in: Document, unit: EmbeddingUnit, refs: References, notes: InvestigationMemory, detail: str
+        self, found_in: Document, unit: EmbeddingUnit, refs: References, notes: InvestigationMemory, detail: str = ""
     ) -> list[str]:
-        """A found unit as a passage: its key, document, section path, pages, ``detail`` and text (glimpsed)."""
+        """A found unit as a passage: its key, document, section path, pages, any ``detail`` and text (glimpsed)."""
         document = self._document_ref(found_in, refs)
         location = self._navigation.locate_unit(unit)
         path = [self._section_ref(section, refs) for section in location.sections]
         passage = refs.add(RefKind.PASSAGE, Entity.UNIT, unit.id)
         where = " > ".join([f"[{document.key}] {document.label}", *(f"[{p.key}] {p.label}" for p in path)])
         notes.record_examined(found_in.id, unit.block_ids, Exposure.GLIMPSED)
-        return [f"\n[{passage.key}] {where}{_pages(unit.pages)} · {detail}", unit.text]
+        detail = f" · {detail}" if detail else ""
+        return [f"\n[{passage.key}] {where}{_pages(unit.pages)}{detail}", unit.text]
 
     # --- structure -------------------------------------------------------------------------
 
