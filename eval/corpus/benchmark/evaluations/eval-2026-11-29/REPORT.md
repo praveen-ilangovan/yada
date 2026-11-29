@@ -1,7 +1,10 @@
 # Evaluation of 2026-11-29: execution report
 
-Execution (times, tokens, costs, curation, failures), answer quality under the hybrid rubric (`hybrid/`), and a
-comparison with run-005 and run-006. Plan: `PLAN.md`.
+Execution (times, tokens, costs, curation, failures), answer quality under the hybrid rubric, and a comparison with
+run-005 and run-006. Plan: `PLAN.md`.
+
+**The revised assessment (`hybrid-revised/`) is the v0.1 investigation quality baseline.** The original assessment
+(`hybrid/`) is kept as scored.
 
 ## Run
 
@@ -112,69 +115,101 @@ Ground-truth evidence the investigator was shown (any tool) / read (reading tool
 
 Neither is a quality measure (PLAN.md, known limitations).
 
-## Answer quality
+## Answer quality: the v0.1 baseline
 
-Scored by an agent judge under the hybrid rubric; package, sheet, analysis and method in `hybrid/README.md`. Quality
-0–1, the mean over the 10 questions; every answer was submitted, so end-to-end equals submitted.
+Quality 0–1 (hybrid rubric 2.3), the mean over the 10 questions; every answer was submitted, so end-to-end equals
+submitted. Two assessments, both kept:
 
-| Configuration | Quality | Without affected grounding (AL-21) |
-|---|---|---|
-| GPT-6.2 Astra | 0.988 | 1.000 |
-| GPT-6.2 Sol | 0.963 | 0.988 |
-| GPT-5.6 Luna | 0.959 | 0.971 |
-| GPT-6 Luna | 0.922 | 0.940 |
-| Qwen3.8 | 0.891 | 0.917 |
-| Gemma 4 | 0.855 | 0.855 |
-| Qwen3.6 | 0.704 | 0.742 |
+- **Original** (`hybrid/`): five agent judges, one per question pair, on the citations recorded at run time.
+- **Revised, the baseline** (`hybrid-revised/`): the answers' citations re-extracted from their session logs with the
+  AL-21 fix (`revalidated/`, `eval/revalidate_citations.py`), the package rebuilt (same seed and items), and grounding
+  reassessed by three fresh blind agent judges for the 17 answers the defect affected; every other score is the
+  original's. Method and per-item changes in `hybrid-revised/README.md`.
 
-All U4 and U2 answers pass their gates; no critical errors; 3 major, all Qwen3.6 (R4, U4, H3).
+| Configuration | Revised (baseline) | Original | Change | Original without AL-21 grounding |
+|---|---|---|---|---|
+| GPT-6.2 Astra | **1.000** | 0.988 | +0.012 | 1.000 |
+| GPT-6.2 Sol | **0.988** | 0.963 | +0.025 | 0.988 |
+| GPT-5.6 Luna | **0.971** | 0.959 | +0.012 | 0.971 |
+| GPT-6 Luna | **0.941** | 0.922 | +0.019 | 0.940 |
+| Qwen3.8 | **0.904** | 0.891 | +0.013 | 0.917 |
+| Gemma 4 | **0.855** | 0.855 | 0 | 0.855 |
+| Qwen3.6 | **0.729** | 0.704 | +0.025 | 0.742 |
+
+Revised per question:
+
+| Configuration | W3 | R4 | M4 | X3 | U4 | N1 | H3 | X2 | C8 | U2 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| GPT-6.2 Astra | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| GPT-6.2 Sol | 1.00 | 1.00 | 0.94 | 0.94 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| GPT-5.6 Luna | 0.92 | 1.00 | 1.00 | 1.00 | 0.91 | 0.94 | 1.00 | 1.00 | 0.94 | 1.00 |
+| GPT-6 Luna | 0.94 | 1.00 | 0.90 | 0.96 | 0.96 | 0.78 | 0.94 | 1.00 | 1.00 | 0.94 |
+| Qwen3.8 | 0.86 | 0.94 | 0.94 | 0.91 | 0.92 | 0.69 | 0.99 | 0.93 | 0.94 | 0.93 |
+| Gemma 4 | 0.90 | 0.76 | 0.84 | 0.84 | 0.81 | 0.59 | 1.00 | 0.94 | 1.00 | 0.88 |
+| Qwen3.6 | 0.78 | 0.60 | 0.62 | 0.88 | 0.69 | 0.69 | 0.72 | 0.81 | 0.94 | 0.56 |
+
+Of the 17 reassessed grounding scores, 11 rose and 6 were unchanged; none fell. Mean grounding, original → revised:
+Qwen3.6 1.7 → 2.1, Qwen3.8 3.0 → 3.2, Astra 3.8 → 4.0, Sol 3.6 → 4.0, GPT-5.6 Luna 3.7 → 3.9, GPT-6 Luna 3.4 → 3.7,
+Gemma 4 3.5 (no answer affected). The ranking is the same in both. All U4 and U2 answers pass their gates; no critical
+errors; 3 major, all Qwen3.6 (R4, U4, H3).
 
 ## Comparison with run-005 and run-006
 
 The five questions both evaluations have (W3, R4, M4, X3, U4). Before: run-005 (local) and run-006 (OpenAI), scored in
-hybrid evaluation 1 (`../hybrid-2026-11-26/`); its agent judge's end-to-end quality, and the three judges' mean. Now:
-this evaluation's agent judge, and without grounding for the answers AL-21 affects.
+hybrid evaluation 1 (`../hybrid-2026-11-26/`): its agent judge, and in brackets the three judges' mean (end-to-end, an
+unsubmitted answer counting 0). Now: the revised assessment, and in brackets the original.
 
-| Configuration | Completion before → now | Before: agent (3 judges) | Now (without AL-21) |
+| Configuration | Completion before → now | Before: agent (3 judges) | Now: revised (original) |
 |---|---|---|---|
 | GPT-6.2 Astra | 5/5 → 5/5 | 1.000 (1.000) | 1.000 (1.000) |
-| GPT-6.2 Sol | 5/5 → 5/5 | 1.000 (1.000) | 0.950 (0.975) |
-| GPT-5.6 Luna | 3/5 → 5/5 | 0.588 (0.578) | 0.955 (0.968) |
-| GPT-6 Luna | 5/5 → 5/5 | 0.925 (0.924) | 0.915 (0.950) |
-| Qwen3.8 | 5/5 → 5/5 | 0.842 (0.867) | 0.890 (0.917) |
+| GPT-6.2 Sol | 5/5 → 5/5 | 1.000 (1.000) | 0.975 (0.950) |
+| GPT-5.6 Luna | 3/5 → 5/5 | 0.588 (0.578) | 0.968 (0.955) |
+| GPT-6 Luna | 5/5 → 5/5 | 0.925 (0.924) | 0.953 (0.915) |
+| Qwen3.8 | 5/5 → 5/5 | 0.842 (0.867) | 0.915 (0.890) |
 | Gemma 4 | 5/5 → 5/5 | 0.882 (0.888) | 0.830 (0.830) |
-| Qwen3.6 | 5/5 → 5/5 | 0.765 (0.784) | 0.700 (0.700) |
+| Qwen3.6 | 5/5 → 5/5 | 0.765 (0.784) | 0.713 (0.700) |
 
-Per question, agent judge, before → now:
+Per question, agent judges, before → now (revised):
 
 | Configuration | W3 | R4 | M4 | X3 | U4 |
 |---|---|---|---|---|---|
 | GPT-6.2 Astra | 1.00 → 1.00 | 1.00 → 1.00 | 1.00 → 1.00 | 1.00 → 1.00 | 1.00 → 1.00 |
-| GPT-6.2 Sol | 1.00 → 1.00 | 1.00 → 0.88 | 1.00 → 0.94 | 1.00 → 0.94 | 1.00 → 1.00 |
-| GPT-5.6 Luna | unsubmitted → 0.92 | unsubmitted → 1.00 | 0.94 → 1.00 | 1.00 → 0.94 | 1.00 → 0.91 |
-| GPT-6 Luna | 1.00 → 0.94 | 0.90 → 0.94 | 0.90 → 0.90 | 0.82 → 0.84 | 1.00 → 0.96 |
-| Qwen3.8 | 0.79 → 0.80 | 0.86 → 0.94 | 0.85 → 0.94 | 0.79 → 0.91 | 0.92 → 0.86 |
+| GPT-6.2 Sol | 1.00 → 1.00 | 1.00 → 1.00 | 1.00 → 0.94 | 1.00 → 0.94 | 1.00 → 1.00 |
+| GPT-5.6 Luna | unsubmitted → 0.92 | unsubmitted → 1.00 | 0.94 → 1.00 | 1.00 → 1.00 | 1.00 → 0.91 |
+| GPT-6 Luna | 1.00 → 0.94 | 0.90 → 1.00 | 0.90 → 0.90 | 0.82 → 0.96 | 1.00 → 0.96 |
+| Qwen3.8 | 0.79 → 0.86 | 0.86 → 0.94 | 0.85 → 0.94 | 0.79 → 0.91 | 0.92 → 0.92 |
 | Gemma 4 | 0.96 → 0.90 | 0.69 → 0.76 | 0.86 → 0.84 | 0.90 → 0.84 | 1.00 → 0.81 |
-| Qwen3.6 | 0.79 → 0.71 | 0.68 → 0.60 | 1.00 → 0.62 | 0.76 → 0.88 | 0.60 → 0.69 |
+| Qwen3.6 | 0.79 → 0.78 | 0.68 → 0.60 | 1.00 → 0.62 | 0.76 → 0.88 | 0.60 → 0.69 |
 
 API cost on the five questions, before → now: Astra $1.42 → $1.33; Sol $4.19 → $0.52; GPT-5.6 Luna $0.05 → $0.07;
 GPT-6 Luna $0.01 → $0.04. Before, each call was capped at 27,648 tokens of prompt; now at 244,736.
 
 What differs between the two, so no change can be attributed to one cause: the harness (the final answer is the reply,
-not `submit_answer`, ADR 0001 amendment; one context workflow, ADR 0004; results shown whole), the bounds (262,144-token
-window and 16,384 output for all; before, 45,056 for the OpenAI profiles and 4,096 output for the local ones), the
-judges (five agents, one per question pair, against three judges), and the sample (one run per question each time).
+not `submit_answer`, ADR 0001 amendment; one context workflow, ADR 0004; results shown whole; ranges read, AL-21), the
+bounds (262,144-token window and 16,384 output for all; before, 45,056 for the OpenAI profiles and 4,096 output for the
+local ones), the judges (agents, against three judges), and the sample (one run per question each time).
 
-## Defects and limitations found
+## Defects found, and what became of them
 
-- **Citation extraction (AL-21, `docs/agent-limitations.md`).** A citation group containing a range is dropped whole,
-  without a warning. 17 of 70 answers affected; their grounding was judged on the extracted citations only. Not fixed.
+- **Citation extraction (AL-21, `docs/agent-limitations.md`).** A citation group containing a range was dropped whole,
+  without a warning: 17 of 70 answers. Fixed (55e9522); the revised assessment re-extracts the recorded answers and
+  reassesses their grounding. The results and session logs keep the citations recorded at run time.
 - **Validator.** `eval/validate_assessment.py` expected a gate on U4 only, so U2's 7 `pass` gates were reported as
-  errors (the analysis was unaffected). Fixed: it takes each question's gate from the package's rubric; the sheet is
-  valid.
-- **Package.** U2-07's S29 could not be resolved by the builder (its claim is cited to S33 too; no score changed).
-  X3-04's S34 is a heading only. Some passages are cut mid-sentence.
-- **Assessment.** One agent judge per question, the same model family as Mike, which prepared the package and knows
-  the runs; no second judge, so no agreement measure. Mike's and Donna's sheets are blank. Judgment calls are in the
-  sheet's `notes` (`hybrid/README.md` lists the recurring ones). One sample per question and configuration;
-  temperature and seed not set.
+  errors (the analysis was unaffected). Fixed (a4d35cd): gates come from the package's rubric. Both sheets are valid.
+- **Package.** U2-07's S29, a table-of-contents block in no search unit, had no text in the package. Fixed in the
+  builder: such a block is shown as the session's tools showed it, marked (revised package only). X3-04's S34 is not a
+  fault: the block is the heading "Opinion of the Court" alone, and the model cited it.
+
+## Assessment limitations
+
+- **Judges.** Agent judges only, of the same model family as Mike, which prepared both packages and knows the runs. One
+  judge per item; no second judge, so no agreement measure. Mike's and Donna's sheets are blank.
+- **The reassessment** of the 17 used different judges from the original scores, so each change mixes the new evidence
+  with the change of judge; no unaffected answers were rescored as a control. Only grounding was reassessed; the other
+  dimensions were scored on the original package, where those answers' range citations were missing.
+- **Judgment calls that decide scores** (in the sheets' notes): reworded quotations scored as inaccurate, not invented
+  (N1-01, N1-03; the stricter reading caps grounding at 1); an uncited scene misplacement left to correctness (W3-03;
+  likewise); a single range on a heading read as weakly attached (C8-04: 3, not 2).
+- **Passages.** Some cited passages are fragments ("better!", "MAY", "[RFC2324]") or cut mid-sentence; a range can cover
+  unrelated passages (R4-07's S27-S43), assessed claim by claim.
+- **Sample.** One run per question and configuration; temperature and seed not set; ten questions.

@@ -61,3 +61,34 @@ def test_an_earlier_versions_submission_keeps_its_findings_and_declared_status()
 
     assert "**Status declared by the answer:** answered" in text
     assert "## Findings\n\n1. 418 is unused. [S2]" in text and "### S2:" in text
+
+
+def test_a_block_in_no_passage_is_shown_as_the_sessions_tools_showed_it() -> None:
+    contents = {"key": "S29", "label": "mill-on-liberty.pdf > Contents", "pages": [3], "block_ids": ["b9"]}
+    session = {
+        "answer": "Nothing on Darwin [S29].",
+        "citations": ["S29"],
+        "sources": [contents],
+        "validation": "valid",
+        "warnings": [],
+        "tool_calls": [
+            {
+                "result": "[D3] mill-on-liberty.pdf\n[S28] body · p.2\nPreface\n[S29] contents · p.3\nChapter 1 ... 6\n"
+                "Chapter 2 ... 18\n  [S30] body · p.4\nOn Liberty"
+            },
+        ],
+    }
+
+    text = package.render("U2-01", QUESTION, session, {}, {})
+
+    assert (
+        "### S29: mill-on-liberty.pdf > Contents (PDF p. 3)\n\n(as the session's tools showed it; the block is in no "
+        "passage of the database)\n\nChapter 1 ... 6\nChapter 2 ... 18\n" in text
+    )
+
+
+def test_a_cited_block_with_no_text_anywhere_says_so() -> None:
+    lost = {"key": "S7", "label": "a.pdf > x", "pages": [1], "block_ids": ["b1"]}
+    session = {"answer": "X [S7].", "citations": ["S7"], "sources": [lost], "validation": "valid", "warnings": []}
+
+    assert "(the passage's text could not be resolved)" in package.render("C8-01", QUESTION, session, {}, {})

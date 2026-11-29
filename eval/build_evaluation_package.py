@@ -10,6 +10,9 @@ For each run's final answers (a question whose run finished), the package holds:
 - for runs before the final answer was a reply (logs with ``findings``), its findings and its declared status
   (``answered`` or ``not_found``), as those answers stated them.
 
+With ``--revalidated``, each answer's citations, sources, validation and warnings are taken from
+``revalidate_citations.py``'s output instead of its recorded session (the answer and the rest are the recording's).
+
 Answers are shuffled within each question (seeded per question) and given item IDs (``W3-01``...). Execution status,
 investigation and operational measures, model names and the original scores are not in the judges' files; they are
 in ``sealed/key.json`` only. An original score is the run-004 rubric's (``results/<run>/scores.json``), which only
@@ -25,6 +28,7 @@ import csv
 import json
 import os
 import random
+import re
 import sqlite3
 import subprocess
 from datetime import UTC, datetime
@@ -65,11 +69,36 @@ def _assemble(parts: dict[int, str]) -> str:
     return "".join(text)
 
 
-def passage_text(citation: dict[str, Any], units: dict[str, str], blocks: dict[str, str]) -> str:
+def passage_text(
+    citation: dict[str, Any], units: dict[str, str], blocks: dict[str, str], session: dict[str, Any] | None = None
+) -> str:
+    """A cited passage's text: its unit's, or its blocks' rebuilt from the units; for a block in no unit (a table of
+    contents), the text the session's tools showed under its key, marked as such."""
     if citation.get("unit_id") and citation["unit_id"] in units:
         return units[citation["unit_id"]]
     texts = [blocks[b] for b in citation.get("block_ids") or [] if b in blocks]
-    return "\n\n".join(texts) if texts else "(the passage's text could not be resolved)"
+    if texts:
+        return "\n\n".join(texts)
+    shown = shown_text(citation["key"], session) if session is not None else None
+    if shown:
+        return f"(as the session's tools showed it; the block is in no passage of the database)\n\n{shown}"
+    return "(the passage's text could not be resolved)"
+
+
+_SHOWN_KEY = re.compile(r"^\s*\[[A-Z]\d+\]", re.MULTILINE)
+
+
+def shown_text(key: str, session: dict[str, Any]) -> str | None:
+    """The text a tool result showed under ``[key]`` (its heading line dropped), up to the next key's line: the first
+    result that shows it."""
+    for call in session.get("tool_calls", []):
+        result = call.get("result") or ""
+        start = re.search(rf"^\s*\[{re.escape(key)}\][^\n]*\n", result, re.MULTILINE)
+        if start is None:
+            continue
+        following = _SHOWN_KEY.search(result, start.end())
+        return result[start.end() : following.start() if following else len(result)].strip() or None
+    return None
 
 
 def rubric_questions(rubric: Path = RUBRIC) -> dict[str, tuple[int, bool]]:
@@ -116,7 +145,7 @@ def render(
             lines += [f"### {citation['key']}", "", "(the key names nothing shown in the session)", ""]
             continue
         pages = ", ".join(str(p) for p in citation.get("pages") or []) or "?"
-        text = passage_text(citation, units, blocks).strip()
+        text = passage_text(citation, units, blocks, session).strip()
         lines += [f"### {citation['key']}: {citation.get('label', '')} (PDF p. {pages})", "", text, ""]
     if not cited:
         lines.append("(none)")
@@ -156,6 +185,11 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--seed", type=int, default=20261126)
+    parser.add_argument(
+        "--revalidated",
+        type=Path,
+        help="a revalidate_citations.py output: each answer's citations, sources, validation and warnings from it",
+    )
     parser.add_argument("runs", nargs="+")
     options = parser.parse_args()
     out: Path = options.out
@@ -180,6 +214,10 @@ def main() -> None:
             session = json.loads(path.read_text())
             if session["answer"] is None:
                 continue
+            if options.revalidated is not None:
+                revised = json.loads((options.revalidated / run / f"{q}.json").read_text())
+                assert revised["session_id"] == session["session_id"], f"{run} {q}: another session"
+                session = {**session, **{k: revised[k] for k in ("citations", "sources", "validation", "warnings")}}
             original = scores.get(q, {}).get("score") if scores is not None else None
             entry = {"run": run, "session": session, "original_score": original, "scored": scores is not None}
             collected[q].append(entry)
@@ -192,6 +230,7 @@ def main() -> None:
     key: dict[str, Any] = {
         "generated_at": datetime.now(UTC).isoformat(timespec="seconds"),
         "seed": options.seed,
+        "revalidated": str(options.revalidated) if options.revalidated is not None else None,
         "commit": subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip(),
         "runs": options.runs,
         "questions": list(QUESTIONS),
