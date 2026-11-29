@@ -1,10 +1,11 @@
-# GPT-6.2 Sol, through OpenAI's Responses API (Chat Completions refuses function tools with reasoning on current models).
-# Operating bounds: run-006's (a 16,384-token output limit and a 27,648-token prompt budget), kept below the
-# model's documented capacity (a 1,050,000-token window, 128,000 output; developers.openai.com/api/docs/models,
-# 2026-11-26) until there are limits on an investigation's tokens and cost (AL-04). Every call's budget comes from
-# these. The API key is a setting (YADA_LLM_API_KEY), never here.
+# GPT-6.2 Sol through OpenAI's Responses API (Chat Completions refuses function tools with reasoning on current models).
+# Operating bounds: the evaluation's common bounds (2026-11-29), the same for every investigator model: a 262,144-token
+# window and a 16,384-token output limit, so every call's budget is 244,736 tokens of prompt and 16,384 of output;
+# within the model's documented capacity (a 1,050,000-token window, 128,000 output; developers.openai.com/api/docs/
+# models, 2026-11-26). Nothing limits an investigation's tokens or cost (AL-04). The API key is a setting
+# (YADA_LLM_API_KEY), never here.
 provider = "openai_responses"
 name = "gpt-6.2-sol"
-context_window = 45_056
+context_window = 262_144
 max_output_tokens = 16_384
 reasoning_effort = "high"

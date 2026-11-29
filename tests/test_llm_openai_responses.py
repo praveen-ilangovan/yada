@@ -124,7 +124,7 @@ def test_a_shipped_profile_selects_the_provider_within_its_bounds_and_a_seed_is_
     assert isinstance(created, OpenAiResponsesLlm)
     assert (created._name, created._context_tokens, created._max_output_tokens, created._reasoning_effort) == (
         "gpt-6.2-sol",
-        45_056,
+        262_144,
         16_384,
         LlmReasoningEffort.HIGH,
     )

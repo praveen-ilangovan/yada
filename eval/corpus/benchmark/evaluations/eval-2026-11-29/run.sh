@@ -7,7 +7,7 @@
 #   eval/corpus/benchmark/evaluations/eval-2026-11-29/run.sh local     # the three local configurations
 #   eval/corpus/benchmark/evaluations/eval-2026-11-29/run.sh frontier  # the four frontier configurations
 #
-# Frontier runs need YADA_LLM_API_KEY in the environment (never written here). All runs need Ollama (embeddings,
+# Frontier runs need YADA_LLM_API_KEY, in the environment or the repository's .env (never written here). All runs need Ollama (embeddings,
 # the curator, and the local models).
 set -u
 MODE=${1:?usage: run.sh smoke|local|frontier}
@@ -28,8 +28,8 @@ git rev-parse HEAD > "$LOGS/harness-commit-$MODE.txt"
 if [ -f "$OLLAMA_LOG" ] && [ "$(stat -f %z "$OLLAMA_LOG")" -gt 1073741824 ]; then
   echo "Ollama's log is over 1 GB: empty it first (eval/model-runtime-options.md)" >&2; exit 1
 fi
-if [ "$MODE" != local ] && [ -z "${YADA_LLM_API_KEY:-}" ]; then
-  echo "YADA_LLM_API_KEY is not set: frontier runs need it" >&2; exit 1
+if [ "$MODE" != local ] && [ -z "${YADA_LLM_API_KEY:-}" ] && ! grep -q '^YADA_LLM_API_KEY=.' .env 2>/dev/null; then
+  echo "YADA_LLM_API_KEY is not set (environment or .env): frontier runs need it" >&2; exit 1
 fi
 
 case $MODE in
