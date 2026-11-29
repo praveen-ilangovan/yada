@@ -37,7 +37,6 @@ from yada.agent.history import (
     TokenUsage,
     Turn,
     TurnState,
-    conversation,
     references,
     replay_notes,
     turns,
@@ -116,7 +115,6 @@ class SessionService:
         agents: Callable[[CollectionId, Observer], Agent],
         lease: timedelta = LEASE,
         renew_every: timedelta = RENEW_EVERY,
-        recent_turns: int = 3,
         clock: Callable[[], datetime] = _now,
         memories: Callable[[], InvestigationMemory] = create_investigation_memory,
     ) -> None:
@@ -127,7 +125,6 @@ class SessionService:
         self._agents = agents
         self._lease = lease
         self._renew_every = renew_every
-        self._recent_turns = recent_turns
         self._clock = clock
         self._memories = memories
 
@@ -186,11 +183,10 @@ class SessionService:
                 if unfinished is None:
                     raise NothingToResumeError(f"session {session.id!r} has no unfinished turn to resume")
                 number, earlier, recorded = unfinished.number, all_turns[:-1], unfinished.events
-            prior, memory = conversation(earlier, self._recent_turns)
             log = _SessionLog(self, session.id, owner, number, recorded)
             agent = self._agents(session.collection_id, observer)
             notes = replay_notes(earlier, self._memories())
-            result = agent.run(log, references(earlier), question, prior, memory, notes, earlier)
+            result = agent.run(log, references(earlier), question, notes, earlier)
             used = sum((turn.usage for turn in earlier), result.turn_usage)
             return SessionTurn(session.id, number, result, used)
         finally:
@@ -257,6 +253,5 @@ def create_session_service(settings: Settings) -> SessionService:
         SessionRepository(engine),
         CollectionRepository(engine),
         agents,
-        recent_turns=settings.agent_recent_turns,
         memories=lambda: create_investigation_memory(settings),
     )

@@ -36,7 +36,7 @@ from yada.services.navigation_service import NavigationService
 from yada.services.reading_service import ReadingService, ReadLimits
 from yada.services.retrieval_service import create_retrieval_service
 from yada.services.unit_service import create_unit_service
-from yada.settings import AgentContext, Settings
+from yada.settings import Settings
 
 
 def tool_limits(settings: Settings, prompt_tokens: int | None = None) -> ToolLimits:
@@ -134,10 +134,8 @@ def create_agent(settings: Settings, collection_id: CollectionId, observer: Obse
     )
 
 
-def create_curator(settings: Settings) -> Curator | None:
-    """The context curator configured in ``settings`` (``agent_context = curation``), or ``None`` (compaction)."""
-    if settings.agent_context is not AgentContext.CURATION:
-        return None
+def create_curator(settings: Settings) -> Curator:
+    """The context curator configured in ``settings``: every agent has one (``context``)."""
     transport = http_transport(settings.curator_url.rstrip("/"), settings.curator_timeout, "curator_url")
     options = {
         "num_ctx": settings.curator_context_window,

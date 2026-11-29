@@ -89,7 +89,7 @@ def test_a_follow_up_continues_the_session(cli: Cli) -> None:
     assert (
         "More [S1, S2]." in result.stdout and "  [S1] paper.pdf > Results · p.4" in result.stdout
     )  # S1 is turn 1's key
-    assert 'Turn 1: "What does the act protect?"' in llm.sent[0][1].content  # the summary of earlier turns
+    assert llm.sent[0][1].content == "What does the act protect?"  # turn 1, whole, before this turn's question
 
 
 def test_an_interrupted_investigation_is_resumed_by_a_later_process(cli: Cli) -> None:

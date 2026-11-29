@@ -18,7 +18,7 @@ from test_retrieval import PRIVACY, Setup
 from yada.agent.events import Outcome, ToolFinished, ToolStarted, TurnEvent, TurnFinished, TurnPaused, TurnStarted
 from yada.agent.final import Validation
 from yada.agent.harness import Agent, AgentLimits, Observer
-from yada.agent.history import TokenUsage, TurnState, conversation, turns
+from yada.agent.history import TokenUsage, TurnState, turns
 from yada.agent.refs import Entity, Ref, RefChanges, RefKind
 from yada.ids import CollectionId, SessionId
 from yada.llm import LlmError, Role, ToolCall, Usage
@@ -74,7 +74,6 @@ class Library:
             agents,
             lease,
             renew_every,
-            recent_turns=1,
             clock=(lambda: datetime.now(UTC)) if real_time else self.clock,
         )
 
@@ -109,8 +108,8 @@ def test_a_session_answers_a_question_and_its_log_is_stored(library: Library) ->
         "CallBudgeted",  # the first call's budget, decided before it
         "ModelResponded",
         "ToolStarted",
-        "CallBudgeted",  # the next call's, decided when the round's result is given room
         "ToolFinished",
+        "CallBudgeted",  # the next call's, decided before it
         "ModelResponded",  # a reply without tool calls: the final answer
         "TurnFinished",
     ]
@@ -127,7 +126,7 @@ def test_a_session_answers_a_question_and_its_log_is_stored(library: Library) ->
     assert history.session.collection_id == library.collection and history.unfinished is None
 
 
-def test_a_follow_up_sees_earlier_answers_and_keys(library: Library) -> None:
+def test_a_follow_up_is_given_every_earlier_turn_whole_and_its_keys_stay_valid(library: Library) -> None:
     first_answer = answers("It protects privacy [S1].")
     first = library.service(ScriptedLlm(says("", call("c1", "a")), first_answer), FakeToolbox())
     session = first.create(library.collection)
@@ -140,17 +139,15 @@ def test_a_follow_up_sees_earlier_answers_and_keys(library: Library) -> None:
     toolbox = FakeToolbox()
     follow_up = library.service(llm, toolbox).ask(session.id, "And what else?")
 
-    system, summary, earlier_question, earlier_answer, question, *_ = llm.sent[0]
-    assert "Earlier in this conversation" not in system.content  # the summary is the conversation's, not the system's
-    assert summary.role is Role.SYSTEM and summary.content.startswith("Earlier in this conversation")
-    assert 'Turn 1: "What does the act protect?"' in summary.content
-    assert "  - It protects privacy [S1]. (cites S1)" in summary.content  # its answer and the keys it cites
-    assert (earlier_question.content, earlier_answer.role, earlier_answer.content) == (
-        "What does the act protect?",
-        Role.ASSISTANT,
-        "It protects privacy [S1].",
-    )
-    assert question.content == "And what else?"
+    assert [(m.role, m.content) for m in llm.sent[0][1:]] == [
+        (Role.USER, "What does the act protect?"),  # turn 1, as it happened: its question,
+        (Role.ASSISTANT, ""),  # its call,
+        (Role.TOOL, "[E5] lookup a: [S1] Some text."),  # its result, whole,
+        (Role.ASSISTANT, "It protects privacy [S1]."),  # and its answer
+        (Role.USER, "And what else?"),
+        (Role.STATE, llm.sent[0][-1].content),
+    ]
+    assert llm.sent[0][2].tool_calls[0].id == "c1"
     assert follow_up.turn == 2 and follow_up.result.outcome is Outcome.ANSWERED
     assert [r.key for r in follow_up.result.sources] == ["S1", "S2"]  # S1 is turn 1's: keys last the session
     assert follow_up.result.validation is Validation.VALID and toolbox.executed == ["c2"]
@@ -172,7 +169,7 @@ def test_a_follow_up_can_look_back_at_everything_earlier_turns_did(library: Libr
     looked = [e for _, e in SessionRepository(library.engine).events(session.id) if isinstance(e, ToolFinished)][-1]
     assert looked.content.startswith("list_events turn 1: 1 event(s) in all")
     assert (
-        '[E6] turn 1 · tool_finished · 26 chars: lookup {"passage": "a"} → lookup a: [S1] First text.' in looked.content
+        '[E5] turn 1 · tool_finished · 26 chars: lookup {"passage": "a"} → lookup a: [S1] First text.' in looked.content
     )
 
 
@@ -231,7 +228,7 @@ def test_a_turn_paused_at_a_limit_is_recorded_and_resumed(library: Library) -> N
     toolbox = FakeToolbox()
     resumed = library.service(ScriptedLlm(answers()), toolbox).resume(session.id)
     assert resumed.result.outcome is Outcome.ANSWERED and toolbox.executed == []
-    assert stored_kinds(library, session.id)[-3:] == ["TurnPaused", "ModelResponded", "TurnFinished"]
+    assert stored_kinds(library, session.id)[-4:] == ["TurnPaused", "CallBudgeted", "ModelResponded", "TurnFinished"]
 
 
 def test_a_failed_model_call_leaves_the_turn_to_resume(library: Library) -> None:
@@ -283,22 +280,27 @@ def finished(number: int, question: str, answer: str, citations: tuple[str, ...]
     ]
 
 
-def test_the_conversation_gives_recent_turns_verbatim_and_a_memory_of_all() -> None:
-    log = [
-        event for n in (1, 2, 3) for event in finished(n, f"Q{n}?", f"Answer {n} [S{n}].", (f"S{n}",) if n < 3 else ())
-    ]
+def test_every_earlier_turn_is_given_whatever_their_number(library: Library) -> None:
+    service = library.service(ScriptedLlm(*(answers(f"Answer {n}.") for n in range(1, 6))), FakeToolbox())
+    session = service.create(library.collection)
+    for n in range(1, 5):
+        service.ask(session.id, f"Q{n}?")
+    llm = ScriptedLlm(answers("Answer 5."))
 
-    prior, memory = conversation(turns(log), recent=1)
+    library.service(llm, FakeToolbox()).ask(session.id, "Q5?")
 
-    assert [(p.question, p.answer) for p in prior] == [("Q3?", "Answer 3 [S3].")]
-    assert memory.splitlines() == [
-        '- Turn 1: "Q1?"',
-        "  - Answer 1 [S1]. (cites S1)",
-        '- Turn 2: "Q2?"',
-        "  - Answer 2 [S2]. (cites S2)",
-        '- Turn 3: "Q3?"',
-        "  - Answer 3 [S3].",
-    ]
+    said = [m.content for m in llm.sent[0] if m.role in (Role.USER, Role.ASSISTANT)]
+    assert said == [
+        "Q1?",
+        "Answer 1.",
+        "Q2?",
+        "Answer 2.",
+        "Q3?",
+        "Answer 3.",
+        "Q4?",
+        "Answer 4.",
+        "Q5?",
+    ]  # no recent-turn limit, nothing clipped
 
 
 def test_a_log_whose_turn_does_not_begin_with_its_question_is_refused() -> None:

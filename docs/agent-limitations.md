@@ -18,7 +18,7 @@ are `list_events`, `read_event` and `search_events`. Result keys are `E#` (ADR 0
 | ID | Limitation | Area | Status |
 |---|---|---|---|
 | AL-01 | One round of tool results can exceed the context, and nothing recovers from it | Context and budgets | Open |
-| AL-02 | Search results are capped by passage count, not by size | Context and budgets | Resolved |
+| AL-02 | Search results are capped by passage count, not by size | Context and budgets | Open |
 | AL-03 | The prompt budget depends on the output limit, not on the model | Context and budgets | Resolved |
 | AL-04 | Budgets are counted in steps only, with no limit on tokens or cost | Context and budgets | Deferred |
 | AL-05 | Each call re-sends the whole context, and caching is weak | Context and budgets | Open |
@@ -78,6 +78,12 @@ AL-14) and targeted tests; a full benchmark rerun once every limitation is addre
   not fit has its earlier history curated from the session's original events instead of compacted; a curation that
   fails falls back to compaction. The `context_limit` pause when a round gets no room remains. Whether curation stops
   the loss of progress is not yet measured.
+- **Since (2026-11-29, ADR 0004):** the complete history, earlier turns whole, is given unchanged while it fits;
+  curation always runs first when it does not, compaction only if curating fails. Results are no longer cut to a
+  share (AL-02). The same day the latest round lost its exemption: the curator's scope and the compactor's include
+  it, so a round larger than the context is reduced (curated, or stubbed by the compactor) instead of pausing; the
+  turn pauses only when not even the compactor's view fits. Whether a model shown stubs of the results it just asked
+  for asks for them again is not yet measured.
 
 ### AL-02: Search results are capped by passage count, not by size
 
@@ -106,6 +112,9 @@ AL-14) and targeted tests; a full benchmark rerun once every limitation is addre
   `next` are replaced by `read_event` (tool review 14), which reads any event from a character `offset`; a result shown
   in part ends with the character it continues at, as a fact, and a part read continues with the same arguments and
   the next offset. The `next` behaviour verified below is not yet re-verified with `offset`.
+- **Reopened (2026-11-29, ADR 0004):** equal shares and results shown in part are removed; every result is shown
+  whole, and only a context that does not fit is reduced (curation, then compaction). Nothing limits what one round
+  returns in total again; `read_event` and the stub bound are unchanged.
 - **Verification (2026-11-27):** unit and harness tests (shares, cuts, stub bound, budgets recorded once and kept
   across resumes, reads taking no key and continuing across resumes). Local gpt-oss:20b, W3: with its profile
   (27,648-token prompt budget), answered; with a 12,288-token window (to force cutting), shares stayed at about

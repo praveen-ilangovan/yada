@@ -7,9 +7,8 @@ completes, each model response as it arrives. The run is a loop over that log; e
 was recorded last and does the next unfinished thing:
 
 - tool calls of the last model response without a recorded result are executed (one at a time, each
-  recorded), and recorded results are reused, never executed again. Each call of the round is given an equal share
-  of the room the next call has for results (``share``); its result is recorded whole, with how much of it fits that
-  share (``results``). The event tools (``eventlog``: ``list_events``, ``search_events``, ``read_event``) are run by
+  recorded), and recorded results are reused, never executed again. Each result is recorded whole and shown whole
+  (``results``). The event tools (``eventlog``: ``list_events``, ``search_events``, ``read_event``) are run by
   the harness over the session's events; ``read_event`` records only which event and characters it showed;
 - a reply without tool calls that has text and was not cut off is the final answer: the harness extracts its
   citations, validates them against the session's keys and resolves their sources, deterministically and without
@@ -31,14 +30,16 @@ was recorded last and does the next unfinished thing:
   left for a later run to resume (the provider has already retried what it can: rate limits, transient failures);
 - otherwise the model is asked for its next step, with the working context (see ``context``).
 
-With a context curator (``curation``), the turn's history is curated instead of compacted. Before each model call
-the harness checks whether the complete input fits the call's budget; when it does not, the curator, with tools over
-the session's original event log, curates a history within the room the budget leaves beyond everything else the
-call's context holds (the last model message and its results included, which are always shown as they are), and the
-harness records it (``Curated``) and shows it in place of the turn's messages before that last model message; the
-messages after it are appended as they come, until the input no longer fits and the log is curated again (always the
-original log, never an earlier curation). A curation that fails within the execution limits is recorded
-(``CurationFailed``) and the call's context is compacted instead, as without a curator.
+Context management has one workflow (``context``; ADR 0004). Before each model call the harness assembles the
+session's complete eligible history, every earlier turn whole and this turn's messages, and checks whether it fits the
+call's budget. If it fits, the model is given all of it, unchanged. If it does not, the context curator (``curation``),
+with tools over the session's original event log, curates a history within the room the budget leaves beyond
+everything else the call's context holds (the last model message and its results included, which are always shown as
+they are), and the harness records it (``Curated``) and shows it in place of every earlier turn and of this turn's
+messages before that last model message; the messages after it are appended as they come, until the input no longer
+fits and the log is curated again (always the original log, never an earlier curation). A curation that fails within
+the execution limits is recorded (``CurationFailed``, which the user is told of) and the call's context is compacted
+instead; if even that does not fit, the turn pauses (``CONTEXT_LIMIT``).
 
 Whether the history is compacted or curated, the model is offered the same tools, the event tools it shares with the
 curator among them (``list_events``, ``read_event``, ``search_events``): every event of the session's original log,
@@ -71,25 +72,14 @@ the model's tool mistakes (the LLM or the search becoming unavailable) are raise
 for a later run to resume.
 """
 
-import math
-import re
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
-from functools import cache
 
-from yada.agent import final, results
+from yada.agent import final
 from yada.agent.budget import BudgetPolicy, BudgetRequest, CallBudget, FixedBudget
-from yada.agent.context import (
-    MAX_STUBS,
-    MESSAGE_OVERHEAD,
-    Context,
-    ContextFullError,
-    CuratedView,
-    PriorTurn,
-    build_context,
-    essential_tokens,
-    latest_round_start,
-)
+from yada.agent.compaction import MAX_STUBS, compact
+from yada.agent.context import Context, CuratedView, History, Reduction, history, turn_messages, validate
+from yada.agent.context import assemble as assemble_context
 from yada.agent.curation import Curation, Curator, curate, present
 from yada.agent.eventlog import (
     EVENT_TOOLS,
@@ -126,29 +116,24 @@ from yada.agent.refs import RefChanges, References, RefKind
 from yada.agent.retrieved import Retrieved, TurnRetrieval
 from yada.agent.toolbox import Described, Toolbox, ToolError
 from yada.exceptions import YadaException
-from yada.ids import BlockId, DocumentId
 from yada.investigation import (
-    Extent,
     InvestigationMemory,
     MemoryEntry,
-    Note,
     Shown,
-    Source,
     create_investigation_memory,
 )
-from yada.llm import Llm, LlmGenerationError, LlmModel, StopReason, ToolCall, ToolSpec, Usage
+from yada.llm import NO_USAGE, Llm, LlmGenerationError, LlmModel, StopReason, ToolCall, ToolSpec, Usage
 from yada.units import approximate_tokens
 
-SHARE_SLACK = 64
 STEPS = "[Investigation steps, kept by YADA: {used} of this run's {limit} used, {remaining} remaining]"
 """How many investigation steps (model calls) the run has used and has left, in the investigation state."""
+NO_CURATOR = "no context curator is configured"
+"""Why curating fails for an agent made without a curator."""
 RETRY = (
     "Your last response reached the output limit{limit} before it was complete, so it was discarded: none of its tool "
     "calls were run. Respond again, keeping your reasoning and your response within the limit."
 )
 """What the model is told before it is asked once more after a response cut off at the output limit (``Retrying``)."""
-"""Tokens of a round's room kept back from its shares: the investigation state's size changes a little with what the
-round returns, and estimates are rounded."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -252,19 +237,16 @@ class Agent:
         log: TurnLog,
         refs: References,
         question: str | None = None,
-        prior: Sequence[PriorTurn] = (),
-        memory: str = "",
         notes: InvestigationMemory | None = None,
         earlier: Sequence[Turn] = (),
     ) -> TurnResult:
         """Start the turn in ``log`` with ``question``, or (``question`` ``None``) continue it where it stopped.
 
         ``refs`` holds the session's keys from before this turn; this turn's recorded keys are replayed
-        into it. ``prior`` are the session's recent earlier turns, given to the model verbatim (as far as
-        the context allows); ``memory`` summarises its earlier turns (their questions and findings) in
-        the system prompt. ``notes`` is the session's investigation memory from before this turn (a new,
-        empty one when ``None``); this turn's recorded changes are replayed into it. ``earlier`` are the
-        session's earlier turns in full, for the event tools (this turn follows the last). Raises
+        into it. ``notes`` is the session's investigation memory from before this turn (a new, empty one when
+        ``None``); this turn's recorded changes are replayed into it. ``earlier`` are the session's earlier turns in
+        full: the model is given every one of them whole, as far as the context allows (``context``), and the event
+        tools reach all of them (this turn follows the last). Raises
         ``ValueError`` (a question for a started turn, or none for a new one), ``LlmError`` or errors of
         the tools' services; the log keeps everything recorded so far.
         """
@@ -291,7 +273,7 @@ class Agent:
             started = events[0]
             if isinstance(started, TurnStarted) and not any(isinstance(e, TurnFinished) for e in events):
                 self._observer(Resuming(started.question, sum(isinstance(e, ToolFinished) for e in events)))
-        return _Run(self, log, refs, notes, retrieved, prior, memory, earlier).go()
+        return _Run(self, log, refs, notes, retrieved, earlier).go()
 
     def _record(self, log: TurnLog, event: TurnEvent) -> None:
         log.append(event)
@@ -308,15 +290,12 @@ class _Run:
         refs: References,
         notes: InvestigationMemory,
         retrieved: TurnRetrieval,
-        prior: Sequence[PriorTurn],
-        memory: str,
         earlier: Sequence[Turn] = (),
     ) -> None:
-        self.agent, self.log, self.refs, self.notes, self.prior = agent, log, refs, notes, prior
+        self.agent, self.log, self.refs, self.notes = agent, log, refs, notes
         self.retrieved = retrieved
         self.earlier = tuple(earlier)
         self.events_before = sum(len(turn.events) for turn in self.earlier)  # events are numbered across the session
-        self.memory = memory
         self.first_event = len(log.events())  # events from here on are this run's
         self.steps = 0  # every model call of the run, as reported
         self.tools_run = 0
@@ -363,25 +342,22 @@ class _Run:
     def execute(self, calls: Sequence[ToolCall], events: Sequence[TurnEvent]) -> Outcome | None:
         """Run ``calls``, recording each before and after: a call started but not finished is run again."""
         started = {e.call.id for e in events if isinstance(e, ToolStarted)}
-        share = cache(lambda: self.share(events))  # asked for when a result is first recorded
         for call in calls:
             if call.id not in started:
                 self.agent._record(self.log, ToolStarted(call))
             if call.name in EVENT_TOOLS:
-                self.event_tool(call, share)
+                self.event_tool(call)
                 continue
             offered = [spec.name for spec in self.tools()]
             if call.name not in offered:  # one error for every unknown name, listing every tool offered
                 self.tools_run += 1
-                self.finish(call.id, unknown_tool(call.name, offered), True, share)
+                self.finish(call.id, unknown_tool(call.name, offered), True)
                 continue
             self.refs.take_changes()  # nothing should be pending; start clean
             self.notes.take_changes()
             self.retrieved.take_changes()
-            presenting = _Presenting(self.notes)
             try:
-                result = self.agent._toolbox.run(call, self.refs, presenting, self.retrieved)
-                self.present(result.content, presenting.held, share)
+                result = self.agent._toolbox.run(call, self.refs, self.notes, self.retrieved)
             except BaseException:
                 self.refs.discard_changes()  # keys not recorded must not exist: a resumed run assigns them again
                 self.notes.discard_changes()  # nor notes: a resumed run makes them again
@@ -392,129 +368,57 @@ class _Run:
                 call.id,
                 result.content,
                 result.failed,
-                share,
                 self.refs.take_changes(),
                 self.notes.take_changes(),
                 self.retrieved.take_changes(),
             )
         return None
 
-    def present(self, content: str, held: Sequence[Shown], share: Callable[[], int]) -> None:
-        """Record what a result showed of the documents (``held``, as its tool recorded it), as far as the model is
-        shown the result: all of it as recorded when it is shown whole; when it is shown in part (``results.fit``),
-        each item of it (a block or an FEU, from its key ``[S#]`` to the next item) as recorded if shown whole,
-        partially if cut, and not at all if past the cut. A block no item of the result names is not counted."""
-        number = self.events_before + len(self.log.events()) + 1  # the result about to be recorded
-        cut = results.fit(number, content, share(), self.calibration)
-        reached = None if cut is None else self.reached(content, cut)
-        for entry in held:
-            if reached is None:
-                self.notes.record_shown(entry.document_id, entry.block_ids, entry.extent)
-                continue
-            for extent in (Extent.COMPLETE, Extent.PARTIAL):
-                blocks = [b for b in entry.block_ids if reached.get(b) is extent]
-                if blocks:  # whole: as recorded; cut: partially
-                    self.notes.record_shown(
-                        entry.document_id, blocks, entry.extent if extent is Extent.COMPLETE else extent
-                    )
-
-    def reached(self, content: str, cut: int) -> dict[BlockId, Extent]:
-        """For each block an item of ``content`` names (by its key, at the start of a line), how much of the item
-        the model is shown when ``content`` is cut after ``cut`` characters: all of it, part of it, or none."""
-        starts = [m.start() for m in _ITEM.finditer(content)] + [len(content)]
-        reached: dict[BlockId, Extent] = {}
-        for match in _ITEM.finditer(content):
-            ref = self.refs.get(match.group(1)) if match.group(1).startswith("S") else None
-            if ref is None or match.start() >= cut:
-                continue
-            end = next(at for at in starts if at > match.start())
-            extent = Extent.COMPLETE if end <= cut else Extent.PARTIAL
-            for block_id in self.agent._toolbox.describe(ref).block_ids:
-                if reached.get(block_id) is not Extent.COMPLETE:
-                    reached[block_id] = extent
-        return reached
-
-    def share(self, events: Sequence[TurnEvent]) -> int:
-        """The tokens of context each call of the last response's round is given for its result: the room the next
-        model call's budget (``call_budget``) leaves beyond the smallest context compaction can make (every earlier
-        result as its stub, at most ``max_stubs`` of them, earlier turns left out, the round's own results not yet
-        in), less each result's message overhead and a little slack, divided equally among the round's calls; never
-        more than there is, and nothing when there is no room (the context is full: AL-01). A share a result does not
-        use is not given to another. A round resumed partway keeps the share its first results were given."""
-        response, _ = _last_response(events)
-        assert response is not None
-        round_calls = {call.id for call in response.message.tool_calls}
-        given = [e.share for e in events if isinstance(e, ToolFinished) and e.call_id in round_calls]
-        if given and given[0] is not None:
-            return given[0]
-        budget = self.call_budget()
-        started = events[0]
-        assert isinstance(started, TurnStarted)
-        tools = self.tools()
-        # the status as it will be: listed even before anything is returned, as it will be after
-        state = self.state(events, coverage=True)
-        prompt = assemble(started.documents, tools, self.memory, state)
-        essential = essential_tokens(
-            prompt.system,
-            started.question,
-            events[1:],
-            prompt.tools,
-            self.calibration,
-            prompt.state,
-            prompt.summary,
-            self.events_before + 2,  # events[1:]: the turn's events after its question
-            round_calls,
-            self.stored(),
-            self.agent._limits.max_stubs,
-        )
-        overhead = math.ceil(len(round_calls) * MESSAGE_OVERHEAD * self.calibration) + SHARE_SLACK
-        return max(0, (budget.prompt_tokens - essential - overhead) // len(round_calls))
-
     def curation(self, events: Sequence[TurnEvent]) -> tuple[Curated | None, int]:
         """The turn's latest curation, and how many there have been."""
         curations = [e for e in events if isinstance(e, Curated)]
         return (curations[-1] if curations else None), len(curations)
 
-    def view(self, events: Sequence[TurnEvent], skip: bool = False) -> CuratedView | None:
-        """The turn's latest curated history as shown, or ``None`` (none yet, or ``skip``: compacting instead)."""
+    def view(self, events: Sequence[TurnEvent]) -> CuratedView | None:
+        """The turn's latest curated view, reused until the history no longer fits again, or ``None`` (none yet)."""
         latest, _ = self.curation(events)
-        if latest is None or skip:
+        if latest is None:
             return None
         return CuratedView(latest.covers, present(latest.history, latest.references))
 
-    def build(
-        self, events: Sequence[TurnEvent], prompt: Prompt, prompt_tokens: int, curated: CuratedView | None
+    def history(self, events: Sequence[TurnEvent], curated: CuratedView | None) -> History:
+        """The complete eligible history: every earlier turn and this turn's messages, ``curated`` shown if given."""
+        return history([turn.events for turn in self.earlier], events[1:], self.stored(), curated)
+
+    def assemble(
+        self, events: Sequence[TurnEvent], prompt: Prompt, hist: History, view: Reduction | None = None
     ) -> Context:
-        """The context for the next call within ``prompt_tokens`` (``build_context``), ``curated`` shown if given."""
+        """The context of ``hist`` (as ``view``, if given) with the fixed parts: the system message, the tools, this
+        turn's question and the investigation state."""
         started = events[0]
         assert isinstance(started, TurnStarted)
-        return build_context(
-            prompt.system,
-            self.prior,
-            started.question,
-            events[1:],
-            prompt.tools,
-            prompt_tokens,
-            self.calibration,
-            prompt.state,
-            prompt.summary,
-            self.events_before + 2,  # events[1:]: the turn's events after its question
-            self.stored(),
-            self.agent._limits.max_stubs,
-            curated,
+        return assemble_context(
+            prompt.system, started.question, prompt.tools, hist, prompt.state, self.calibration, view
         )
 
-    def curate(self, events: Sequence[TurnEvent], prompt: Prompt, prompt_tokens: int) -> bool:
-        """Curate the session's original event log for the turn's question and record the outcome: ``Curated``
-        (True), or ``CurationFailed`` (False: the call is compacted instead). The curated history may take the room
-        the call's budget leaves beyond everything else its context holds."""
+    def remaining(self, events: Sequence[TurnEvent], prompt: Prompt, prompt_tokens: int) -> int:
+        """The tokens the call's budget leaves for the history, beyond the fixed parts of its context."""
+        return prompt_tokens - self.assemble(events, prompt, History((), (), 0, 0)).tokens
+
+    def curate(self, events: Sequence[TurnEvent], prompt: Prompt, prompt_tokens: int, needed: int) -> Context | None:
+        """Ask the curator for a view of the complete eligible history within the budget left for it, validate the
+        view (``context.validate``) and record the outcome: ``Curated``, its context returned, or ``CurationFailed``
+        (``None``: the user is told, and the call is compacted instead). The whole history is the curator's to reduce;
+        ``needed`` is what the context needed unreduced."""
         curator = self.agent._curator
-        assert curator is not None
         started = events[0]
         assert isinstance(started, TurnStarted)
-        cut = latest_round_start(events[1:], self.events_before + 2, self.stored())
-        needed = self.build(events, prompt, 10**9, self.view(events)).tokens
-        others = self.build(events, prompt, 10**9, CuratedView(cut, "")).tokens  # everything but the history
+        log = self.event_log(events)
+        if curator is None:  # an agent made without one (in tests): curating fails, as it would
+            self.agent._record(self.log, CurationFailed(NO_CURATOR, needed, len(log.events), "", 0, 0.0, 0.0))
+            return None
+        covers = turn_messages(events[1:], self.events_before + 2, self.stored())  # all of this turn's messages
+        others = self.assemble(events, prompt, self.history(events, CuratedView(covers, ""))).tokens  # all but it
         calibration = self.calibration
 
         def measure(text: str) -> int:
@@ -523,7 +427,6 @@ class _Run:
         def budget_for(references: Sequence[str]) -> int:
             return prompt_tokens - others - measure(present("", references))
 
-        log = self.event_log(events)
         limit = self.agent._limits.max_steps
         try:
             outcome = curate(curator, started.question, log, budget_for, measure, limit)
@@ -531,29 +434,43 @@ class _Run:
             outcome = None
             failure = f"{type(error).__name__}: {error}"
         if isinstance(outcome, Curation):
-            curated = Curated(
-                cut,
-                outcome.history,
-                outcome.references,
-                outcome.budget,
-                outcome.condensed,
-                outcome.selected_tokens,
-                outcome.history_tokens,
+            view = CuratedView(covers, present(outcome.history, outcome.references))
+            context = self.assemble(events, prompt, self.history(events, view))
+            problems = validate(context, prompt_tokens)
+            if not problems:
+                curated = Curated(
+                    covers,
+                    outcome.history,
+                    outcome.references,
+                    outcome.budget,
+                    outcome.condensed,
+                    outcome.selected_tokens,
+                    outcome.history_tokens,
+                    needed,
+                    len(log.events),
+                    outcome.unknown,
+                    curator.model,
+                    outcome.selection_steps,
+                    round(outcome.select_seconds, 1),
+                    round(outcome.condense_seconds, 1),
+                    outcome.usage,
+                )
+                self.agent._record(self.log, curated)
+                numbered = _numbered([*(turn.events for turn in self.earlier), self.log.events()])
+                self.notes.apply(curated_shown(curated, numbered))  # derived from the log: replayed the same way
+                return context
+            failure = f"the curated view was rejected: {'; '.join(problems)}"
+        if outcome is None or isinstance(outcome, Curation):
+            failed = CurationFailed(
+                failure,
                 needed,
                 len(log.events),
-                outcome.unknown,
                 curator.model,
-                outcome.selection_steps,
-                round(outcome.select_seconds, 1),
-                round(outcome.condense_seconds, 1),
-                outcome.usage,
+                outcome.selection_steps if outcome is not None else 0,
+                round(outcome.select_seconds, 1) if outcome is not None else 0.0,
+                round(outcome.condense_seconds, 1) if outcome is not None else 0.0,
+                outcome.usage if outcome is not None else NO_USAGE,
             )
-            self.agent._record(self.log, curated)
-            numbered = _numbered([*(turn.events for turn in self.earlier), self.log.events()])
-            self.notes.apply(curated_shown(curated, numbered))  # derived from the log: replayed the same way
-            return True
-        if outcome is None:
-            failed = CurationFailed(failure, needed, len(log.events), curator.model, 0, 0.0, 0.0)
         else:
             failed = CurationFailed(
                 outcome.reason,
@@ -566,30 +483,33 @@ class _Run:
                 outcome.usage,
             )
         self.agent._record(self.log, failed)
-        return False
+        return None
+
+    def compact(self, events: Sequence[TurnEvent], prompt: Prompt, prompt_tokens: int) -> Context | None:
+        """Ask the generic compactor for a view of the complete eligible history within the budget left for it, and
+        validate it (``context.validate``): its context, or ``None`` when it made none that is valid (the turn
+        pauses)."""
+        hist = self.history(events, None)
+        view = compact(
+            hist, self.remaining(events, prompt, prompt_tokens), self.calibration, self.agent._limits.max_stubs
+        )
+        if view is None:
+            return None
+        context = self.assemble(events, prompt, hist, view)
+        return None if validate(context, prompt_tokens) else context
 
     def finish(
         self,
         call_id: str,
         content: str,
         failed: bool,
-        share: Callable[[], int],
         changes: RefChanges | None = None,
         notes: tuple[MemoryEntry, ...] = (),
         retrieved: tuple[Retrieved, ...] = (),
         read: EventRead | None = None,
-        keyed: bool = True,
     ) -> None:
-        """Record a call's whole result, with how much of it the model is shown within its round's ``share`` (a keyed
-        result), or the part of another result it read (``read``)."""
-        tokens = share()
-        shown = None
-        if keyed and read is None:
-            number = self.events_before + len(self.log.events()) + 1  # the event about to be recorded
-            shown = results.fit(number, content, tokens, self.calibration)
-        finished = ToolFinished(
-            call_id, content, failed, changes or RefChanges(), notes, retrieved, shown, tokens, read
-        )
+        """Record a call's whole result, or the part of another result it read (``read``)."""
+        finished = ToolFinished(call_id, content, failed, changes or RefChanges(), notes, retrieved, read)
         self.agent._record(self.log, finished)
 
     def call_budget(self) -> CallBudget:
@@ -617,30 +537,27 @@ class _Run:
         """The event tools over the session's events: its earlier turns', then ``events`` (this turn's)."""
         return event_log([*(turn.events for turn in self.earlier), events], self.agent._limits.events)
 
-    def event_tool(self, call: ToolCall, share: Callable[[], int]) -> None:
+    def event_tool(self, call: ToolCall) -> None:
         """Run an event tool over the session's events, this turn's as recorded so far (changing nothing), as the
-        curator does. ``read_event`` shows a part within the call's share, and records only which event and
-        characters it showed: no new result, and nothing repeated."""
+        curator does. ``read_event`` shows the part asked for, and records only which event and characters it showed:
+        no new result, and nothing repeated."""
         log = self.event_log(self.log.events())
         self.tools_run += 1
         if call.name != READ_EVENT:
             content = log.run(call.name, call.arguments)
-            self.finish(call.id, content, content.startswith("error:"), share)
+            self.finish(call.id, content, content.startswith("error:"))
             return
-        room = results.chars_within(share(), self.calibration)
         try:
             read = log.read(call.arguments)
-            probe = log.part(EventRead(read.event, read.start, read.start, read.mode))
-            read = log.read(call.arguments, max(1, room - len(probe) - 2 * len(str(read.end))))
         except EventToolError as error:
-            self.finish(call.id, f"error: {error}", True, share, keyed=False)
+            self.finish(call.id, f"error: {error}", True)
             return
         target = log.by_key[read.event]
         whole = read.start == 0 and read.end == len(target.content(read.mode))
         self.notes.take_changes()  # nothing should be pending; start clean
         for again in shown_again(target.event, whole):  # what it shows of the documents, again
             self.notes.record_shown(again.document_id, again.block_ids, again.extent)
-        self.finish(call.id, "", False, share, notes=self.notes.take_changes(), read=read, keyed=False)
+        self.finish(call.id, "", False, notes=self.notes.take_changes(), read=read)
 
     def ask(self, events: Sequence[TurnEvent]) -> Outcome | None:
         """The model's next step, or the outcome that pauses the turn."""
@@ -651,7 +568,7 @@ class _Run:
         budget = self.call_budget()
         tools = self.tools()
         state = self.state(events)
-        prompt = assemble(started.documents, tools, self.memory, state)
+        prompt = assemble(started.documents, tools, state)
         context = self.fitted(events, prompt, budget.prompt_tokens)
         if context is None:
             return Outcome.CONTEXT_LIMIT
@@ -682,24 +599,17 @@ class _Run:
         return f"{steps}\n\n{shown}" if shown else steps
 
     def fitted(self, events: Sequence[TurnEvent], prompt: Prompt, prompt_tokens: int) -> Context | None:
-        """The context for the next call, ``None`` when it cannot fit. With a curator, an input that does not fit
-        complete (it would be compacted) is curated first, then built again; when curating fails, compacted."""
-        compacting = False
-        if self.agent._curator is not None and not self.fits(events, prompt, prompt_tokens):
-            compacting = not self.curate(events, prompt, prompt_tokens)
-            events = list(self.log.events())
-        try:
-            return self.build(events, prompt, prompt_tokens, self.view(events, skip=compacting))
-        except ContextFullError:
-            return None
-
-    def fits(self, events: Sequence[TurnEvent], prompt: Prompt, prompt_tokens: int) -> bool:
-        """Whether the next call's complete input (the turn's curated history, if any, and what follows it) fits."""
-        try:
-            context = self.build(events, prompt, prompt_tokens, self.view(events))
-        except ContextFullError:
-            return False
-        return context.elided == 0 and context.steps_left_out == 0 and context.left_out == 0
+        """The context for the next call (``context``, ADR 0004): the complete eligible history assembled with the
+        fixed parts and sent unchanged when it fits; else the curator's view; when curating fails (recorded, and so
+        told to the user), the compactor's view; ``None`` when that fails too (the turn pauses). The harness decides
+        when; the curator and the compactor decide how, and the harness validates what they return."""
+        context = self.assemble(events, prompt, self.history(events, self.view(events)))
+        if context.tokens <= prompt_tokens:
+            return context
+        curated = self.curate(events, prompt, prompt_tokens, context.tokens)
+        if curated is not None:
+            return curated
+        return self.compact(list(self.log.events()), prompt, prompt_tokens)
 
     def answer(self, response: ModelResponded) -> Outcome:
         """Finish the turn with the model's reply as its final answer, exactly as given, its citations extracted and
@@ -752,61 +662,6 @@ class _Run:
             token_usage(events),
             response.model if response is not None else None,
         )
-
-
-_ITEM = re.compile(r"^\s*\[([HS]\d+)\]", re.MULTILINE)
-"""Where an item of a tool result begins: a section's or an FEU's or block's key at the start of a line."""
-
-
-class _Presenting:
-    """The investigation memory as a tool call sees it: every change goes through, but what the call records as shown
-    is held (``held``) until the harness knows how much of its result reaches the model (``_Run.present``)."""
-
-    def __init__(self, memory: InvestigationMemory) -> None:
-        self.memory = memory
-        self.held: list[Shown] = []
-
-    def record_shown(self, document_id: DocumentId, block_ids: Sequence[BlockId], extent: Extent) -> None:
-        self.held.append(Shown(document_id, tuple(block_ids), Extent(extent)))
-
-    def shown(self, document_id: DocumentId, turn: bool = False) -> Mapping[BlockId, Extent]:
-        return self.memory.shown(document_id, turn)
-
-    def create_note(self, text: str, title: str = "", sources: Sequence[Source] = ()) -> Note:
-        return self.memory.create_note(text, title, sources)
-
-    def update_note(
-        self,
-        note_id: str,
-        text: str | None = None,
-        title: str | None = None,
-        sources: Sequence[Source] | None = None,
-    ) -> Note:
-        return self.memory.update_note(note_id, text, title, sources)
-
-    def delete_note(self, note_id: str) -> Note:
-        return self.memory.delete_note(note_id)
-
-    def note(self, note_id: str) -> Note | None:
-        return self.memory.note(note_id)
-
-    def notes(self) -> list[Note]:
-        return self.memory.notes()
-
-    def search_notes(self, query: str) -> list[Note]:
-        return self.memory.search_notes(query)
-
-    def begin_turn(self) -> None:
-        self.memory.begin_turn()
-
-    def take_changes(self) -> tuple[MemoryEntry, ...]:
-        return self.memory.take_changes()
-
-    def discard_changes(self) -> None:
-        self.memory.discard_changes()
-
-    def apply(self, entries: Sequence[MemoryEntry]) -> None:
-        self.memory.apply(entries)
 
 
 def _numbered(turns: Sequence[Sequence[TurnEvent]]) -> dict[str, TurnEvent]:

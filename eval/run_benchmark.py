@@ -254,15 +254,12 @@ def agent_settings() -> dict[str, Any]:
         "notes_listed_max": settings.agent_notes_listed_max,
         "note_chars_max": settings.agent_note_chars_max,
         "note_title_chars_max": settings.agent_note_title_chars_max,
-        "recent_turns": settings.agent_recent_turns,
-        "context": settings.agent_context.value,
+        "context": "curation, then compaction if curating fails",
         "curator": {
             "model": settings.curator_model,
             "context_window": settings.curator_context_window,
             "max_output_tokens": settings.curator_max_output_tokens,
-        }
-        if settings.agent_context.value == "curation"
-        else None,
+        },
     }
 
 

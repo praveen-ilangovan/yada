@@ -187,8 +187,8 @@ def specs(limits: EventLimits) -> list[ToolSpec]:
         ToolSpec(
             READ_EVENT,
             "Reads one event in full, from a character offset, a part at a time.\n\n"
-            "Use it: to see an event whole, such as a tool result shown in part or no longer in the conversation, or "
-            "a turn's answer.\n\n"
+            "Use it: to see an event whole, such as a tool result no longer in the conversation, or a turn's "
+            "answer.\n\n"
             "Returns: the event's key, turn and kind (for a tool result, its call), the characters this part holds "
             "of how many, and whether more follow; then its content.",
             {
@@ -295,9 +295,9 @@ class EventLog:
         title = f'{SEARCH_EVENTS} "{" ".join(query.split())}"' + (f" in turn {turn}" if turn is not None else "")
         return self._listing(title, found, limit, part, lambda e: self._snippet(e, words[0]))
 
-    def read(self, arguments: Mapping[str, Any], room: int | None = None) -> EventRead:
-        """What ``read_event`` shows for ``arguments``: which event, form and characters, at most ``chars`` (and
-        ``room``, when the context gives it less). Raises ``EventToolError``."""
+    def read(self, arguments: Mapping[str, Any]) -> EventRead:
+        """What ``read_event`` shows for ``arguments``: which event, form and characters, at most ``chars``. Raises
+        ``EventToolError``."""
         _known(READ_EVENT, arguments, ("event", "offset", "chars", "mode"))
         wanted = arguments.get("event")
         given = wanted.strip().strip("[]").upper() if isinstance(wanted, str) else ""
@@ -316,8 +316,6 @@ class EventLog:
         if offset > len(content) or (offset and offset == len(content)):
             raise EventToolError(f"'offset' {offset} is past {given}'s {len(content)} characters")
         chars = _limit(arguments, self.limits.read_chars, self.limits.read_chars_max, "chars")
-        if room is not None:
-            chars = max(1, min(chars, room))
         return EventRead(given, offset, min(len(content), offset + chars), mode)
 
     def part(self, read: EventRead) -> str:

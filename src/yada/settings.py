@@ -67,16 +67,6 @@ class LlmProvider(StrEnum):
     configured as ``openai_compatible`` is, except a profile's ``seed``, which it does not take."""
 
 
-class AgentContext(StrEnum):
-    """How the agent keeps a long turn's history within the model's context."""
-
-    COMPACTION = "compaction"
-    """Earlier results are replaced by stubs, then the earliest steps left out (``yada.agent.context``)."""
-    CURATION = "curation"
-    """A context curator (``curator_model``) replaces the earlier history with a curated one (``yada.agent.curation``):
-    relevance selection, then condensation only if the selection exceeds its budget."""
-
-
 class LlmOutputLimitParameter(StrEnum):
     """How an OpenAI-compatible request sets the output limit."""
 
@@ -235,11 +225,9 @@ class Settings(BaseSettings):
     """The most model calls one run of an investigation makes; at the limit it pauses, resumable (each resumed run has
     the same allowance). Raise it for long investigations, e.g. reading whole documents."""
 
-    agent_context: AgentContext = AgentContext.COMPACTION
-    """How a turn's history is kept within the model's context when it grows too large: compacted, or curated."""
-
     curator_model: str = "gemma4:31b"
-    """The model (served by Ollama at ``curator_url``) that curates, with ``agent_context = curation``."""
+    """The model (served by Ollama at ``curator_url``) that curates the history when the model's context does not hold
+    it (``yada.agent.context``: the one context workflow; compaction only if curating fails)."""
 
     curator_url: str = "http://localhost:11434"
     """The Ollama server the curator model is served by."""
@@ -338,10 +326,6 @@ class Settings(BaseSettings):
 
     agent_read_before_max: PositiveInt = 20
     """The most blocks of preceding context the model may ask ``read_document`` to start with (its default is 0)."""
-
-    agent_recent_turns: int = Field(default=3, ge=0)
-    """How many of a session's earlier turns the model sees verbatim (question and answer); it sees the
-    findings of all of them."""
 
     @field_validator("embedding_model")
     @classmethod

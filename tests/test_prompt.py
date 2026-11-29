@@ -52,15 +52,11 @@ def test_a_first_turns_system_message_is_the_instructions_then_the_environment()
     assert prompt.tools == (TOOL,) and prompt.state == "[coverage]"
 
 
-def test_the_summary_of_earlier_turns_is_the_conversations_so_the_system_message_never_changes() -> None:
+def test_the_system_message_never_changes_with_the_conversation_or_the_state() -> None:
     first = assemble(COLLECTION, [TOOL])
-    later = assemble(COLLECTION, [TOOL], memory='- Turn 1: "Q?" (answered)')
+    later = assemble(COLLECTION, [TOOL], state="[coverage]")
 
-    assert later.system == first.system and first.summary == ""
-    assert later.summary == (
-        "Earlier in this conversation (their keys are still valid; read an FEU or block again for its details):\n"
-        '- Turn 1: "Q?" (answered)'
-    )
+    assert later.system == first.system and not hasattr(later, "summary")  # earlier turns are the conversation
 
 
 def test_the_operational_contracts_are_stated_where_the_model_sees_them() -> None:

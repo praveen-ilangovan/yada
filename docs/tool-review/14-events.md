@@ -30,13 +30,15 @@ curator runs them through `EventLog.run`.
 - **Search matches the text form,** and the call of a tool result.
 - **A turn overview is a filtered listing:** `list_events` with `kinds` `turn_started`, `turn_finished` and
   `turn_paused`. The per-turn counts of model and tool calls, and the FEUs returned per document, are no longer given.
-- **`read_event` reads any event** from an `offset`, at most `chars` characters, and within the call's share of the
+- **`read_event` reads any event** from an `offset`, at most `chars` characters (since ADR 0004 no longer limited
+  by a share), and within the call's share of the
   context. A read is recorded as which event, form and characters it showed (`EventRead`), never as a copy, and is
   rebuilt from the event. Continuation keeps every other argument: `(more: read_event with the same arguments and
   offset N)`.
 - **Coverage:** a tool result read again with `read_event` counts toward the turn's content coverage (review 12):
   as its call recorded it when read whole, its blocks partially when read in part.
-- **A result shown in part** ends with a fact: `([E6] continues at character 3000 of 12480)`.
+- **A result shown in part** ends with a fact: `([E6] continues at character 3000 of 12480)`. Removed by ADR 0004:
+  every result is shown whole.
 - **Curation records stay out** of all three tools, for the investigator too. Their keys stay unused, and reading one
   says what it is.
 - **Limits are Settings:** `agent_events_listed` and `agent_events_found` (20/100); `read_event` uses

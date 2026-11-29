@@ -9,8 +9,6 @@ the log is the record, and these are views of it.
 - ``replay_notes``: the session's investigation memory (notes, content shown), replayed
   from the tool results that changed it, and from the curated histories that showed content again
   (``curated_shown``, derived from the events they were drawn from);
-- ``conversation``: earlier turns for the model's next turn: the most recent verbatim, and a memory
-  of all of them (each question, and the beginning of its answer with the keys it cites) for the system prompt;
 - ``token_usage``: the tokens a turn's (or the session's) model calls used, across all its runs, the investigating
   model's and the curator's apart, as the providers reported them.
 """
@@ -19,7 +17,6 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from enum import StrEnum
 
-from yada.agent.context import PriorTurn
 from yada.agent.events import (
     Curated,
     CurationFailed,
@@ -34,10 +31,6 @@ from yada.agent.events import (
 from yada.agent.refs import References
 from yada.investigation import Extent, InvestigationMemory, MemoryEntry, Shown
 from yada.llm import NO_USAGE, Usage
-
-MEMORY_CHARS = 6000
-"""The most text the memory of earlier turns takes (the most recent turns are kept)."""
-STATEMENT_CHARS = 400
 
 
 @dataclass(frozen=True, slots=True)
@@ -174,29 +167,3 @@ def curated_shown(curated: Curated, events: Mapping[str, TurnEvent]) -> tuple[Me
         if (event := events.get(key)) is not None
         for entry in shown_again(event, curated.condensed == 0)
     )
-
-
-def conversation(turns: Sequence[Turn], recent: int) -> tuple[list[PriorTurn], str]:
-    """For the next turn: the last ``recent`` finished turns verbatim (question and answer), and the memory
-    of all finished turns (each question, the beginning of its answer and the keys it cites), the most recent within
-    ``MEMORY_CHARS``."""
-    done = [t for t in turns if t.finished is not None]
-    prior = [PriorTurn(t.question, t.finished.answer) for t in done[-recent:] if t.finished] if recent else []
-    blocks: list[str] = []
-    used = 0
-    for turn in reversed(done):
-        finished = turn.finished
-        assert finished is not None
-        cites = f" (cites {', '.join(finished.citations)})" if finished.citations else ""
-        lines = [f'- Turn {turn.number}: "{_clip(turn.question)}"', f"  - {_clip(finished.answer)}{cites}"]
-        block = "\n".join(lines)
-        if used + len(block) > MEMORY_CHARS and blocks:
-            break
-        blocks.append(block)
-        used += len(block)
-    return prior, "\n".join(reversed(blocks))
-
-
-def _clip(text: str) -> str:
-    text = " ".join(text.split())
-    return text if len(text) <= STATEMENT_CHARS else text[: STATEMENT_CHARS - 1] + "…"

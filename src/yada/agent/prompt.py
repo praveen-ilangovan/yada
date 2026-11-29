@@ -5,8 +5,8 @@
 2. **Working Environment**: the collection's name and how many documents it holds (``list_documents`` lists
    them, with their keys), and how everything is keyed;
 3. **Tool Definitions**: the tools' specs;
-4. **Conversation**: the session's earlier turns (a memory of them, and the most recent verbatim) and this
-   turn's messages;
+4. **Conversation**: the session's complete eligible history: every earlier turn whole, then this turn's question
+   and messages (``context``);
 5. **Investigation State**: the run's investigation steps, used and remaining, and what the investigation has done so
    far this turn (content coverage).
 
@@ -19,14 +19,10 @@ Only the System Instructions layer is structured into sections so far. How each 
 (notes persisting), is in its own definition, not repeated here. How the final answer is given (a reply without tool
 calls, citing keys in square brackets) is in the completion criteria, as there is no tool for it.
 The other layers keep their existing content: layers 1 and 2 make the system message; the tool specs go in the
-request's tools; the conversation begins with the summary of earlier turns, a system message of its own, then
-the earlier turns given verbatim and this turn's messages; the investigation state is a message of its own
-(``Role.STATE``), the last, which each provider presents as its models take it best. ``context.build_context``
-builds the messages within the context budget.
-
-How the chat templates render a second system message differs: Qwen3.6 and Gemma 4 give it a system turn of its
-own (Gemma 4 after the tool definitions), Qwen3.8 and gpt-oss append it to the first system (or developer)
-message after a blank line, as the summary was sent before.
+request's tools; the conversation is the session's history as it happened, every earlier turn's messages and then
+this turn's; the investigation state is a message of its own (``Role.STATE``), the last, which each provider presents
+as its models take it best. ``context.build_context`` builds the messages, and fits them to the budget only when they
+do not fit.
 """
 
 from collections.abc import Sequence
@@ -142,20 +138,6 @@ def working_environment(collection: str) -> str:
     return f"The collection: {collection}\n\n{KEYS}"
 
 
-# --- 4. Conversation -------------------------------------------------------------------------------
-
-
-def conversation_memory(turns: str) -> str:
-    """Layer 4's summary of the session's earlier turns (``history.conversation``): the conversation's first
-    message, before the earlier turns given verbatim; nothing for a session's first turn."""
-    if not turns:
-        return ""
-    return (
-        "Earlier in this conversation (their keys are still valid; read an FEU or block again for its details):\n"
-        f"{turns}"
-    )
-
-
 # --- assembly --------------------------------------------------------------------------------------
 
 
@@ -167,15 +149,12 @@ class Prompt:
     """The system message: layer 1, then layer 2."""
     tools: tuple[ToolSpec, ...]
     """Layer 3."""
-    summary: str
-    """Layer 4's first message: the summary of earlier turns (nothing for a session's first turn), sent as a system
-    message of its own after the system message, before the earlier turns given verbatim."""
     state: str
     """Layer 5, which ends the context."""
 
 
-def assemble(collection: str, tools: Sequence[ToolSpec], memory: str = "", state: str = "") -> Prompt:
-    """The prompt's layers for one call, in order: the instructions, the environment of ``collection``, ``tools``,
-    the ``memory`` of earlier turns, and the investigation ``state``."""
+def assemble(collection: str, tools: Sequence[ToolSpec], state: str = "") -> Prompt:
+    """The prompt's layers for one call, in order: the instructions, the environment of ``collection``, ``tools`` and
+    the investigation ``state`` (layer 4, the conversation, is the session's history: ``context.build_context``)."""
     system = f"{system_instructions()}\n\n{working_environment(collection)}"
-    return Prompt(system, tuple(tools), conversation_memory(memory), state)
+    return Prompt(system, tuple(tools), state)

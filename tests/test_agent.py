@@ -4,7 +4,6 @@ scripted and the toolbox is a fake that counts what it executes, so what is (and
 resume is known."""
 
 import json
-import math
 from collections.abc import Callable, Mapping, Sequence, Set
 from dataclasses import replace
 from typing import Any
@@ -13,7 +12,8 @@ import pytest
 
 from yada.agent import final
 from yada.agent.budget import BudgetRequest, CallBudget, FixedBudget
-from yada.agent.context import ContextFullError, PriorTurn, build_context
+from yada.agent.compaction import MAX_STUBS, compact
+from yada.agent.context import Context, CuratedView, History, Reduction, assemble, history, validate
 from yada.agent.curation import (
     NOTICE,
     Condensed,
@@ -49,7 +49,7 @@ from yada.agent.events import (
     to_json,
 )
 from yada.agent.final import Validation
-from yada.agent.harness import STEPS, Agent, AgentLimits, ModelCalling
+from yada.agent.harness import NO_CURATOR, STEPS, Agent, AgentLimits, ModelCalling
 from yada.agent.history import TokenUsage, Turn, curated_shown, replay_notes
 from yada.agent.refs import Cursor, Entity, Ref, RefChanges, References, RefKind
 from yada.agent.results import stub
@@ -614,9 +614,9 @@ def test_any_other_model_error_is_raised_at_once_and_the_turn_resumes_from_its_l
     assert resumed.outcome is Outcome.ANSWERED and toolbox.executed == []  # its recorded result reused
 
 
-def test_a_round_with_no_room_left_is_given_none_and_the_turn_pauses() -> None:
+def test_a_round_too_large_for_the_context_is_curated_then_compacted_then_pauses() -> None:
     # Recovering from it is AL-01's: here the context holds the first call's prompt and 20 tokens more, too few for
-    # the model's message and any of its result.
+    # the model's message and its result, which compaction never touches (the model responds to it next).
     log = MemoryTurnLog()
     llm = ScriptedLlm(says("", call("c1", "a")), context_tokens=prompt_tokens() + 20 + 256 + 64)
     toolbox = FakeToolbox(text="word " * 2000)
@@ -624,10 +624,9 @@ def test_a_round_with_no_room_left_is_given_none_and_the_turn_pauses() -> None:
     result = run(Agent(llm, toolbox, AgentLimits(budget=FixedBudget(fallback_output_tokens=256, margin=64))), log)
 
     finished = next(e for e in log.events() if isinstance(e, ToolFinished))
-    assert (finished.share, finished.shown) == (0, 0)  # never more than there is: no forced minimum
-    assert finished.content.endswith("word " * 2000)  # kept whole all the same
+    assert finished.content.endswith("word " * 2000)  # kept whole
     assert result.outcome is Outcome.CONTEXT_LIMIT and not result.finished
-    assert kinds(log)[-2:] == ["ToolFinished", "TurnPaused"]
+    assert kinds(log)[-3:] == ["ToolFinished", "CurationFailed", "TurnPaused"]  # curation first, then compaction
 
 
 def prompt_tokens() -> int:
@@ -657,7 +656,9 @@ def test_the_final_call_is_built_within_the_context_budget() -> None:
     final_call = [n for n in notices if isinstance(n, ModelCalling)][-1]
     assert result.outcome is Outcome.ANSWERED
     assert final_call.elided >= 1 and final_call.context_tokens <= context - reserve  # earlier results left out
-    assert llm.sent[-1][3].content.startswith("[E6 left out: lookup a: [S1] word")  # E6: the event of its result
+    assert llm.sent[-1][3].content.startswith("[E5 left out: lookup a: [S1] word")  # E5: the event of its result
+    failed = [n for n in notices if isinstance(n, CurationFailed)]
+    assert [f.reason for f in failed] == [NO_CURATOR]  # curation first: it failed, and the user was told
 
 
 class RecordingBudget:
@@ -724,6 +725,36 @@ def turn_events(*results: str) -> list[TurnEvent]:
     return events
 
 
+class NoView(Exception):
+    """The compactor made no view that fits."""
+
+
+def build_context(
+    system: str,
+    earlier: Sequence[Sequence[TurnEvent]],
+    question: str,
+    events: Sequence[TurnEvent],
+    tools: Sequence[ToolSpec],
+    budget: int,
+    status: str = "",
+    max_stubs: int = MAX_STUBS,
+    curated: CuratedView | None = None,
+) -> Context:
+    """The context as the harness makes it without a curator: the complete history assembled, sent unchanged if it
+    fits; else the compactor's view of it within the budget left beyond the fixed parts, validated."""
+    hist = history(earlier, events, {}, curated)
+    full = assemble(system, question, tools, hist, status)
+    if full.tokens <= budget:
+        return full
+    room = budget - assemble(system, question, tools, History((), (), 0, 0), status).tokens
+    view = compact(hist, room, max_stubs=max_stubs)
+    if view is None:
+        raise NoView
+    context = assemble(system, question, tools, hist, status, view=view)
+    assert validate(context, budget) == ()
+    return context
+
+
 def test_every_model_message_goes_back_with_its_reasoning_on_every_call() -> None:
     llm = ScriptedLlm(
         says("", call("c1", "a"), reasoning="First, a."),
@@ -737,29 +768,82 @@ def test_every_model_message_goes_back_with_its_reasoning_on_every_call() -> Non
     assert sent == [[], ["First, a."], ["First, a.", "Then b."]]  # none of the turn's reasoning filtered out
 
 
-def test_the_context_compacts_older_tool_results_first_then_earlier_turns_never_the_latest_round() -> None:
+def earlier_turn(question: str, answer: str, *results: str) -> list[TurnEvent]:
+    """A finished earlier turn: its question, a step per result, and its answer as its last message."""
+    return [
+        TurnStarted(question, "Papers (1 document(s))", RefChanges()),
+        *turn_events(*results),
+        ModelResponded(says(answer).message, StopReason.END, Usage(1, 1), MODEL),
+        TurnFinished(answer, (), (), Validation.UNVERIFIABLE, (final.NO_CITATIONS,)),
+    ]
+
+
+def test_the_complete_history_is_given_unchanged_when_it_fits() -> None:
+    earlier = [earlier_turn("Earlier?", "Earlier answer.", "first [S1] text"), earlier_turn("Before?", "Before.")]
+    events = turn_events("latest [S2] text")
+
+    context = build_context("system", earlier, "Q?", events, [], budget=100_000, status="[coverage]")
+
+    assert [(m.role, m.content) for m in context.messages] == [
+        (Role.SYSTEM, "system"),
+        (Role.USER, "Earlier?"),  # every earlier turn whole, as it happened
+        (Role.ASSISTANT, ""),
+        (Role.TOOL, "[E4] first [S1] text"),  # keyed by its event across the session
+        (Role.ASSISTANT, "Earlier answer."),
+        (Role.USER, "Before?"),
+        (Role.ASSISTANT, "Before."),
+        (Role.USER, "Q?"),
+        (Role.ASSISTANT, ""),
+        (Role.TOOL, "[E13] latest [S2] text"),
+        (Role.STATE, "[coverage]"),
+    ]
+    assert context.messages[2].reasoning == "step 0" and context.messages[2].tool_calls  # reasoning and calls kept
+    assert (context.elided, context.left_out, context.steps_left_out) == (0, 0, 0)
+
+
+def test_an_earlier_turns_answer_given_with_a_tool_is_shown_as_its_last_message_and_curator_records_are_not() -> None:
+    submitted: list[TurnEvent] = [
+        TurnStarted("Earlier?", "Papers (1 document(s))", RefChanges()),
+        ModelResponded(
+            says("", ToolCall("s1", "submit_answer", {})).message, StopReason.TOOL_CALLS, Usage(1, 1), MODEL
+        ),
+        ToolStarted(ToolCall("s1", "submit_answer", {})),
+        Curated(1, "a curated history", (), 1, 0, 1, 1, 1, 1, (), "m", 1, 0.0, 0.0),
+        ModelResponded(says("cut off", stop=StopReason.LENGTH).message, StopReason.LENGTH, Usage(1, 1), MODEL),
+        TurnFinished("Submitted answer.", ("S1",)),  # an earlier version's: answered with submit_answer
+    ]
+
+    context = build_context("system", [submitted], "Q?", [], [], budget=100_000)
+
+    assert [(m.role, m.content) for m in context.messages] == [
+        (Role.SYSTEM, "system"),
+        (Role.USER, "Earlier?"),
+        (Role.ASSISTANT, ""),  # its call, which has no result, left out of it
+        (Role.ASSISTANT, "Submitted answer."),  # the answer, as it was given
+        (Role.USER, "Q?"),
+    ]
+    assert context.messages[2].tool_calls == ()
+
+
+def test_compaction_stubs_results_oldest_first_across_the_history_never_the_latest_round() -> None:
     big = "read [H2] Results: [S4] " + "word " * 400
-    events = turn_events(big, big, "latest [S9] " + "word " * 400)
-    prior = [PriorTurn("Earlier?", "Earlier answer."), PriorTurn("Before?", "Before answer.")]
+    earlier = [earlier_turn("Earlier?", "Earlier answer.", big)]
+    events = turn_events(big, "latest [S9] " + "word " * 400)
 
-    roomy = build_context("system", prior, "Q?", events, [], budget=100_000)
-    tight = build_context("system", prior, "Q?", events, [], budget=1000)
+    tight = build_context("system", earlier, "Q?", events, [], budget=1000)
 
-    assert (roomy.elided, roomy.left_out) == (0, 0) and roomy.messages[-1].role is Role.TOOL  # no note: nothing out
     tools = [m for m in tight.messages if m.role is Role.TOOL]
-    # each result is keyed by its event (E1 the first of ``events``: a step is its message, call and result)
-    assert tools[0].content == stub(3, big) and tools[0].content.startswith("[E3 left out: read [H2] Results: [S4]")
-    assert tools[-1].content.startswith("[E9] latest [S9]")  # the model responds to it next: never left out
-    assert tight.elided == 2 and tight.tokens <= 1000
+    assert tools[0].content == stub(4, big)  # the earlier turn's result, the oldest: stubbed first
+    assert tools[1].content == stub(10, big) and tools[-1].content.startswith("[E13] latest [S9]")  # never stubbed
+    assert tight.elided == 2 and tight.left_out == 0 and tight.tokens <= 1000
     reasoning = [m.reasoning for m in tight.messages if m.role is Role.ASSISTANT and m.tool_calls]
-    assert reasoning == ["step 0", "step 1", "step 2"]  # compacted or not, every model message keeps its reasoning
+    assert reasoning == ["step 0", "step 0", "step 1"]  # compacted or not, every model message keeps its reasoning
     assert tight.messages[-1] == Message.state(
         "Tool results left out to save context are kept whole. list_events, search_events and read_event reach every "
         "event of the session by its key [E#]."
-    )  # what was left out can be found and read again
-    status = build_context("system", prior, "Q?", events, [], budget=1000, status="[coverage]")
+    )
+    status = build_context("system", earlier, "Q?", events, [], budget=1000, status="[coverage]")
     assert status.messages[-1].role is Role.STATE and status.messages[-1].content.startswith("[coverage]\n\nTool")
-    assert status.messages[-2].content.startswith("[E9] latest [S9]")  # the latest result, as it is
     assert sum("[coverage]" in m.content for m in status.messages) == 1
 
 
@@ -771,38 +855,41 @@ def test_at_most_a_bounded_number_of_stubs_is_kept_the_earliest_steps_left_out_b
     calls = [c.id for m in context.messages if m.role is Role.ASSISTANT for c in m.tool_calls]
     tools = [m.content for m in context.messages if m.role is Role.TOOL]
     assert calls == ["c3", "c4", "c5"] and context.steps_left_out == 3  # each step whole: its message, its result
-    assert tools[0].startswith("[E12 left out: result 3 [S3] word") and tools[0].endswith("…]")
-    assert tools[1].startswith("[E15 left out: ") and tools[2].startswith("[E18] result 5 [S5]")
-    assert "earliest steps of this turn are left out of the conversation, with their results (E3-E9)" in (
+    assert tools[0].startswith("[E13 left out: result 3 [S3] word") and tools[0].endswith("…]")
+    assert tools[1].startswith("[E16 left out: ") and tools[2].startswith("[E19] result 5 [S5]")
+    assert "earliest steps are left out of the conversation, with their results (E4-E10)" in (
         context.messages[-1].content
     )
     assert context.elided == 5 and context.tokens <= 900
 
 
 def test_earlier_turns_are_left_out_oldest_first_when_compaction_is_not_enough() -> None:
-    prior = [PriorTurn(f"Q{n}?", "answer " * 200) for n in range(3)]
+    earlier = [earlier_turn(f"Q{n}?", "answer " * 200) for n in range(3)]
 
-    context = build_context("system", prior, "Now?", [], [], budget=500)
-    with_status = build_context("system", prior, "Now?", [], [], budget=500, status="[status]")
+    context = build_context("system", earlier, "Now?", [], [], budget=500)
+    with_status = build_context("system", earlier, "Now?", [], [], budget=500, status="[status]")
 
     questions = [m.content for m in context.messages if m.role is Role.USER]
-    assert questions == ["Q2?", "Now?"] and context.left_out == 2
+    assert questions == ["Q2?", "Now?"] and context.left_out == 2 and context.steps_left_out == 0
     assert with_status.messages[-2:] == (Message.user("Now?"), Message.state("[status]"))
     assert with_status.tokens > context.tokens  # counted in the budget
-    with pytest.raises(ContextFullError):
+    with pytest.raises(NoView):
         build_context("system " * 1000, [], "Now?", [], [], budget=500)
 
 
-def test_the_summary_of_earlier_turns_follows_the_system_message_and_is_never_left_out() -> None:
-    prior = [PriorTurn(f"Q{n}?", "answer " * 200) for n in range(3)]
+def test_a_curated_history_takes_the_place_of_every_earlier_turn_and_the_current_turns_messages_it_covers() -> None:
+    earlier = [earlier_turn("Earlier?", "Earlier answer.", "first [S1] text")]
+    events = turn_events("one", "two")
 
-    without = build_context("system", prior, "Now?", [], [], budget=500)
-    context = build_context("system", prior, "Now?", [], [], budget=500, summary="Earlier: Q0, Q1, Q2.")
+    context = build_context("system", earlier, "Q?", events, [], budget=100_000, curated=CuratedView(2, "CURATED"))
 
-    roles = [m.role for m in context.messages]
-    assert roles[:2] == [Role.SYSTEM, Role.SYSTEM] and context.messages[1].content == "Earlier: Q0, Q1, Q2."
-    assert [m.content for m in context.messages if m.role is Role.USER] == ["Q2?", "Now?"]  # Q0, Q1 left out
-    assert context.left_out == without.left_out == 2 and context.tokens > without.tokens  # counted, always kept
+    assert [(m.role, m.content) for m in context.messages] == [
+        (Role.SYSTEM, "system"),
+        (Role.USER, "Q?"),
+        (Role.USER, "CURATED"),  # in place of the earlier turn and the current turn's first step
+        (Role.ASSISTANT, ""),
+        (Role.TOOL, "[E13] two"),
+    ]
 
 
 # --- reference keys -----------------------------------------------------------------------
@@ -842,10 +929,11 @@ def test_unrecorded_changes_can_be_discarded() -> None:
     assert refs.add(RefKind.PASSAGE, Entity.BLOCK, "b3").key == "S2" and refs.get("S1") == kept
 
 
-# --- tool results: shares of the room, kept whole, read again (AL-02) ---------------------------------
+# --- tool results: kept whole, shown whole, read again ------------------------------------------
 
 LINES = "".join(f"line {n} " + "word " * 15 + "\n" for n in range(400))  # about 36,000 characters
 SMALL = AgentLimits(budget=FixedBudget(fallback_output_tokens=256, margin=64))  # with an 8,192-token window
+MEDIUM = LINES[:14_000]  # about 3,500 tokens: a round of it fits an 8,192-token window, two do not
 
 
 class SizedToolbox(FakeToolbox):
@@ -860,46 +948,49 @@ class SizedToolbox(FakeToolbox):
         return super().run(call, refs, notes, retrieved)
 
 
-def round_of(*passages: str) -> tuple[list[ToolFinished], ScriptedLlm, list[Any]]:
-    """One round looking up ``passages`` (each ``LINES`` but ``small``), then a submission, in an 8,192 window."""
-    calls = [call(f"c{n}", p) for n, p in enumerate(passages, start=1)]
-    llm = ScriptedLlm(says("", *calls), answers(), context_tokens=8192)
-    notices: list[Any] = []
+def test_every_result_of_a_round_is_recorded_and_shown_whole_when_the_context_holds_it() -> None:
+    llm = ScriptedLlm(says("", call("c1", "a"), call("c2", "b"), call("c3", "small")), answers())
     log = MemoryTurnLog()
-    toolbox = SizedToolbox(**{p: "small" if p == "small" else LINES for p in passages})
+    notices: list[Any] = []
 
-    result = run(Agent(llm, toolbox, SMALL, notices.append), log)
+    run(Agent(llm, SizedToolbox(a=LINES, b=LINES, small="small"), observer=notices.append), log)
 
-    assert result.outcome is Outcome.ANSWERED
-    return [e for e in log.events() if isinstance(e, ToolFinished)][: len(passages)], llm, notices
-
-
-def test_a_rounds_calls_share_its_room_equally_and_a_result_larger_than_its_share_is_shown_in_part() -> None:
-    finished, llm, notices = round_of("a", "b", "small")
-
-    assert len({e.share for e in finished}) == 1  # one share for every call of the round
-    share = finished[0].share
-    assert share is not None and 3 * share < 8192 - 256 - 64  # within the next call's prompt budget
-    assert all(e.content.endswith(LINES) for e in finished[:2])  # kept whole in the log
-    assert finished[0].shown is not None and finished[2].shown is None  # the small one shown whole
+    finished = [e for e in log.events() if isinstance(e, ToolFinished)]
     shown = [m.content for m in llm.sent[1] if m.role is Role.TOOL]
-    # each keyed by its event: the turn's question, a budget, the model's message, then each call and its result
-    assert shown[0].startswith("[E6] lookup a: [S1] line 0 ") and shown[2] == "[E10] lookup small: [S3] small"
-    assert shown[0].endswith(f"([E6] continues at character {finished[0].shown} of {len(finished[0].content)})")
-    assert shown[0].split("\n")[-2].startswith("line ")  # cut at a line end
-    assert all(math.ceil(len(m) / 4) <= share for m in shown)
+    assert shown == [
+        f"[E5] lookup a: [S1] {LINES}",  # whole: no share, no part
+        f"[E7] lookup b: [S2] {LINES}",
+        "[E9] lookup small: [S3] small",
+    ]
+    assert set(to_json(finished[0])) == {
+        "type",
+        "call_id",
+        "content",
+        "failed",
+        "changes",
+        "notes",
+        "retrieved",
+        "read",
+    }
     calling = [n for n in notices if isinstance(n, ModelCalling)]
-    assert calling[1].elided == 0 and calling[1].context_tokens <= 8192 - 256 - 64  # the round fits as it is
+    assert calling[1].elided == 0  # it fits: nothing reduced
+    assert not any(isinstance(e, CurationFailed | Curated) for e in log.events())  # nor curated
 
 
-def test_a_share_is_the_rooms_equal_part_and_one_left_unused_is_not_given_to_another() -> None:
-    two, _, _ = round_of("a", "b")
-    three, _, _ = round_of("a", "b", "small")
+def test_a_result_recorded_by_an_earlier_version_in_part_is_shown_whole() -> None:
+    recorded = {
+        "type": "tool_finished",
+        "call_id": "c1",
+        "content": "a long result",
+        "failed": False,
+        "changes": {"refs": [], "cursors": []},
+        "shown": 6,
+        "share": 256,
+    }
 
-    assert two[0].share is not None and three[0].share is not None
-    assert abs(2 * two[0].share - 3 * three[0].share) <= 40  # the same room, in two parts or three
-    shown = [e.shown or 0 for e in (three[0], three[1], two[0])]
-    assert 0 < shown[0] == shown[1] < shown[2]  # the small result's unused share is not given to the others
+    finished = from_json(recorded)
+
+    assert finished == ToolFinished("c1", "a long result", False, RefChanges())
 
 
 def read_call(call_id: str, event: str, **arguments: Any) -> ToolCall:
@@ -911,34 +1002,33 @@ def test_read_event_reads_a_result_from_an_offset_without_calling_its_tool_again
         says("", call("c1", "a")),
         says(
             "",
-            read_call("r1", "E6", chars=100),
-            read_call("r2", "E6", offset=100, chars=100),
-            read_call("r3", "E6", chars=60, mode="source"),
+            read_call("r1", "E5", chars=100),
+            read_call("r2", "E5", offset=100, chars=100),
+            read_call("r3", "E5", chars=60, mode="source"),
             read_call("r4", "E99"),
         ),
         says("", call("c2", "b")),
         answers(),
-        context_tokens=8192,
     )
     log = MemoryTurnLog()
     toolbox = SizedToolbox(a=LINES, b="small")
 
-    run(Agent(llm, toolbox, SMALL), log)
+    run(Agent(llm, toolbox), log)
 
     stored, first, second, source, refused, after = [e for e in log.events() if isinstance(e, ToolFinished)]
     assert toolbox.executed == ["c1", "c2"]  # the lookup was not run again
-    assert (first.content, first.read, second.read) == ("", EventRead("E6", 0, 100), EventRead("E6", 100, 200))
-    assert source.read == EventRead("E6", 0, 60, "source")
-    assert log.events().index(stored) + 1 == 6  # its key, E6: its event's reference
+    assert (first.content, first.read, second.read) == ("", EventRead("E5", 0, 100), EventRead("E5", 100, 200))
+    assert source.read == EventRead("E5", 0, 60, "source")
+    assert log.events().index(stored) + 1 == 5  # its key, E5: its event's reference
     assert refused.failed and refused.content == "error: there is no event E99"
     shown = [m.content for m in llm.sent[2] if m.role is Role.TOOL]
     header = (
-        f'read_event [E6] turn 1 · tool_finished · lookup {{"passage": "a"}}, characters 0-100 of {len(stored.content)}'
+        f'read_event [E5] turn 1 · tool_finished · lookup {{"passage": "a"}}, characters 0-100 of {len(stored.content)}'
     )
     assert shown[1] == (
         f"{header}; more follow\n{stored.content[:100]}\n(more: read_event with the same arguments and offset 100)"
     )
-    assert shown[2].startswith("read_event [E6] turn 1 · tool_finished · lookup") and "characters 100-200" in shown[2]
+    assert shown[2].startswith("read_event [E5] turn 1 · tool_finished · lookup") and "characters 100-200" in shown[2]
     assert shown[3].split("\n")[1] == json.dumps(to_json(stored), ensure_ascii=False)[:60]  # its stored form
     assert "original source, characters 0-60" in shown[3]
     last = f"[E{log.events().index(after) + 1}] lookup b: [S2] small"  # reads take no key: the next result is keyed
@@ -947,8 +1037,8 @@ def test_read_event_reads_a_result_from_an_offset_without_calling_its_tool_again
 
 
 class ItemsToolbox(FakeToolbox):
-    """``lookup`` shows three blocks as a read shows them, each item from its key: a short one, a long one, a short
-    one; it records all three as shown whole (``complete``) or partially."""
+    """``lookup`` shows three blocks as a read shows them, each item from its key; it records all three as shown whole
+    (``complete``) or partially."""
 
     def __init__(self, long: str, complete: bool = True) -> None:
         super().__init__()
@@ -963,56 +1053,35 @@ class ItemsToolbox(FakeToolbox):
         return ToolResult("read [H1] Results, part 1; no more\n[H1] Results\n" + "\n".join(items))
 
 
-def test_a_result_shown_in_part_counts_each_block_as_far_as_it_was_shown() -> None:
-    llm = ScriptedLlm(says("", call("c1", "a")), answers("Nothing on this."), context_tokens=8192)
-    log = MemoryTurnLog()
-    notes = create_investigation_memory()
-
-    run_with = Agent(llm, ItemsToolbox(LINES), SMALL)
-    run_with.run(log, References(), "What?", notes=notes)
-
-    finished = next(e for e in log.events() if isinstance(e, ToolFinished))
-    assert finished.shown is not None and finished.content.index("The third") > finished.shown  # cut in block 2
-    assert notes.shown(DOC) == {BlockId("block-1"): Extent.COMPLETE, BlockId("block-2"): Extent.PARTIAL}
-    assert finished.notes == (
-        Shown(DOC, (BlockId("block-1"),), Extent.COMPLETE),
-        Shown(DOC, (BlockId("block-2"),), Extent.PARTIAL),
-    )  # the third block, past the cut, did not reach the model: uncovered
-
-
-def test_a_result_shown_whole_counts_its_blocks_as_its_tool_recorded_them() -> None:
+def test_a_result_counts_its_blocks_as_its_tool_recorded_them() -> None:
     for complete, extent in ((True, Extent.COMPLETE), (False, Extent.PARTIAL)):
         notes = create_investigation_memory()
         llm = ScriptedLlm(says("", call("c1", "a")), answers("Nothing on this."))
 
-        Agent(llm, ItemsToolbox("A short second block.", complete)).run(
-            MemoryTurnLog(), References(), "Q?", notes=notes
-        )
+        Agent(llm, ItemsToolbox(LINES, complete)).run(MemoryTurnLog(), References(), "Q?", notes=notes)
 
-        assert notes.shown(DOC) == {BlockId(f"block-{n}"): extent for n in (1, 2, 3)}  # as recorded: nothing was cut
+        assert notes.shown(DOC) == {BlockId(f"block-{n}"): extent for n in (1, 2, 3)}  # whole: as recorded
 
 
-def test_a_read_part_fits_its_share_and_is_rebuilt_from_the_event_across_a_resume() -> None:
-    llm = ScriptedLlm(says("", call("c1", "a")), says("", read_call("r1", "E6", chars=24_000)), context_tokens=8192)
+def test_a_read_part_is_what_was_asked_for_and_is_rebuilt_from_the_event_across_a_resume() -> None:
+    llm = ScriptedLlm(says("", call("c1", "a")), says("", read_call("r1", "E5", chars=24_000)), context_tokens=65_536)
     log = MemoryTurnLog()
-    limits = AgentLimits(max_steps=2, budget=FixedBudget(fallback_output_tokens=256, margin=64))
+    limits = AgentLimits(max_steps=2)
 
     first = run(Agent(llm, SizedToolbox(a=LINES * 3), limits), log)  # pauses after its read
-    resumed = ScriptedLlm(answers(), context_tokens=8192)
+    resumed = ScriptedLlm(answers(), context_tokens=65_536)
     run(Agent(resumed, SizedToolbox(a=LINES * 3), limits), restarted(log), None)
 
     finished = [e for e in log.events() if isinstance(e, ToolFinished)][-1]
-    assert first.outcome is Outcome.STEP_LIMIT and finished.read is not None and finished.share is not None
-    assert 0 < finished.read.end < 24_000  # no more than the call's share holds
+    assert first.outcome is Outcome.STEP_LIMIT and finished.read == EventRead("E5", 0, 24_000)  # as asked: no share
     shown = [m.content for m in resumed.sent[0] if m.role is Role.TOOL][-1]
-    assert shown.startswith("read_event [E6]") and shown.endswith(f"offset {finished.read.end})")  # rebuilt
-    assert math.ceil(len(shown) / 4) <= finished.share
+    assert shown.startswith("read_event [E5]") and shown.endswith("offset 24000)")  # rebuilt
 
 
-def test_results_are_keyed_across_the_session_and_an_earlier_turns_can_be_read() -> None:
+def test_an_earlier_turn_is_given_whole_its_results_keyed_across_the_session_and_readable() -> None:
     first = MemoryTurnLog()
     run(Agent(ScriptedLlm(says("", call("c1", "a")), answers()), SizedToolbox(a="first text")), first)
-    read = read_call("r1", "E6")  # the first turn's lookup: its sixth event
+    read = read_call("r1", "E5")  # the first turn's lookup: its fifth event
     llm = ScriptedLlm(says("", call("c2", "b"), read), answers())
     second = MemoryTurnLog()
 
@@ -1022,9 +1091,15 @@ def test_results_are_keyed_across_the_session_and_an_earlier_turns_can_be_read()
 
     shown = [m.content for m in llm.sent[1] if m.role is Role.TOOL]
     assert len(first.events()) == 8  # events are numbered across the session: this turn's begin at E9
-    assert shown[0] == "[E14] lookup b: [S1] second text"
-    assert shown[1] == (
-        'read_event [E6] turn 1 · tool_finished · lookup {"passage": "a"}, characters 0-25 of 25; no more\n'
+    assert [m.content for m in llm.sent[0] if m.role is not Role.SYSTEM][:4] == [
+        "What does the paper find?",  # the earlier turn, whole, before this turn's question
+        "",
+        "[E5] lookup a: [S1] first text",
+        "The paper finds X [S1].",
+    ]
+    assert shown[1] == "[E13] lookup b: [S1] second text"
+    assert shown[2] == (
+        'read_event [E5] turn 1 · tool_finished · lookup {"passage": "a"}, characters 0-25 of 25; no more\n'
         "lookup a: [S1] first text"
     )
 
@@ -1036,15 +1111,15 @@ def test_a_calls_budget_is_decided_once_recorded_and_kept_across_resumes_with_st
 
     first = run(Agent(llm, FakeToolbox(), AgentLimits(max_steps=1, budget=policy)), log)  # pauses after a round
     resumed = ScriptedLlm(says("", call("c2", "b")), answers())
-    second = run(Agent(resumed, FakeToolbox(), AgentLimits(max_steps=2, budget=policy)), restarted(log), None)
+    again = restarted(log)
+    second = run(Agent(resumed, FakeToolbox(), AgentLimits(max_steps=2, budget=policy)), again, None)
 
     assert (first.outcome, second.outcome) == (Outcome.STEP_LIMIT, Outcome.ANSWERED)
     assert [r for _, r in policy.asked] == [BudgetRequest(1), BudgetRequest(2), BudgetRequest(3)]  # once a call
-    budgeted = [e for e in log.events() if isinstance(e, CallBudgeted)]
-    assert budgeted == [CallBudgeted(1, 20_000, 1000), CallBudgeted(2, 19_000, 1000)]  # step 2's, before it paused
-    finished = next(e for e in log.events() if isinstance(e, ToolFinished))
-    assert finished.share is not None and finished.share < 19_000  # the round's room came from step 2's budget
-    assert resumed.outputs[0] == 1000  # the resumed run's first call is step 2: its recorded budget, not asked again
+    assert [e for e in log.events() if isinstance(e, CallBudgeted)] == [CallBudgeted(1, 20_000, 1000)]
+    budgeted = [e for e in again.events() if isinstance(e, CallBudgeted)]
+    assert budgeted == [CallBudgeted(n, 20_000 - 1000 * (n - 1), 1000) for n in (1, 2, 3)]  # counted across the turn
+    assert first.steps == 1 and resumed.outputs == [1000, 1000]
 
 
 # --- the log's JSON form ------------------------------------------------------------------
@@ -1107,9 +1182,9 @@ def test_every_event_reads_back_from_its_json_form() -> None:
             (NoteCreated(Note("N1", "X.", "", (Source(DOC, (BlockId("b1"),)),))),),
             (Retrieved(DOC, (UnitId("u1"), UnitId("u2"))),),
         ),
-        ToolFinished("c3", "a long result", False, RefChanges(), shown=6, share=256),
+        ToolFinished("c3", "a long result", False, RefChanges()),
         CallBudgeted(2, 27_648, 4096),
-        ToolFinished("c4", "", False, RefChanges(), share=300, read=EventRead("E3", 6, 13, "source")),
+        ToolFinished("c4", "", False, RefChanges(), read=EventRead("E3", 6, 13, "source")),
         FinalRequested("Now give your final answer as JSON."),
         Corrected("You replied without calling a tool."),
         Finalising("Submit your answer now with submit_answer."),
@@ -1312,7 +1387,7 @@ def test_list_events_lists_the_sessions_events_and_each_turns_question_and_outco
         found.splitlines()[0]
         == 'search_events "FIRST text" in turn 1: 2 event(s) in all; part 1: 2 returned (1-2); no more'
     )
-    assert found.splitlines()[1].startswith("[E6] turn 1 · tool_finished · 26 chars: …")  # around the first word
+    assert found.splitlines()[1].startswith("[E5] turn 1 · tool_finished · 26 chars: …")  # around the first word
     assert found.splitlines()[1].endswith("lookup a: [S1] First text.")
 
 
@@ -1325,8 +1400,8 @@ def test_event_tool_mistakes_are_reported_as_facts() -> None:
             events_call("l2", "list_events", kinds=["mystery"]),
             events_call("l3", "list_events", since="yesterday"),
             events_call("s1", "search_events", query=" "),
-            read_call("r1", "E6", offset=999),
-            read_call("r2", "E6", mode="raw"),
+            read_call("r1", "E5", offset=999),
+            read_call("r2", "E5", mode="raw"),
         ),
         answers(),
     )
@@ -1339,7 +1414,7 @@ def test_event_tool_mistakes_are_reported_as_facts() -> None:
         "error: 'kinds' must be some of " + ", ".join(KINDS),
         "error: list_events has no argument 'since' (it was not run); its arguments are: turn, kinds, limit, part",
         "error: 'query' must be a non-empty string",
-        "error: 'offset' 999 is past E6's 26 characters",
+        "error: 'offset' 999 is past E5's 26 characters",
         "error: 'mode' must be one of text, source",
     ]
     assert all(e.failed for e in log.events() if isinstance(e, ToolFinished))
@@ -1524,8 +1599,8 @@ def test_a_result_read_again_counts_toward_the_turns_coverage_whole_or_in_part()
     first = MemoryTurnLog()
     Agent(ScriptedLlm(says("", call("c1", "a")), answers()), FakeToolbox()).run(first, References(), "A?", notes=notes)
     llm = ScriptedLlm(
-        says("", read_call("r1", "E6", chars=3), read_call("r2", "E3")),
-        says("", read_call("r3", "E6")),
+        says("", read_call("r1", "E5", chars=3), read_call("r2", "E3")),
+        says("", read_call("r3", "E5")),
         answers("Nothing on this."),
     )
     log = MemoryTurnLog()
@@ -1621,10 +1696,10 @@ def test_curation_returns_the_selected_entries_unchanged_when_they_fit_else_cond
 def test_with_a_curator_an_input_that_does_not_fit_is_curated_from_the_original_log_every_time() -> None:
     passages = ["a", "b", "c", "d", "e"]
     llm = ScriptedLlm(*(says("", call(f"c{n}", p)) for n, p in enumerate(passages, 1)), answers(), context_tokens=8192)
-    curator = FakeCurator(lambda es: [e.key for e in es if e.kind == "tool_finished"][:1], ["condensed history"])
+    curator = FakeCurator(lambda es: [e.key for e in es if e.kind == "tool_finished"][:2], ["condensed history"])
     log = MemoryTurnLog()
 
-    result = run(Agent(llm, SizedToolbox(**dict.fromkeys(passages, LINES)), SMALL, curator=curator), log)
+    result = run(Agent(llm, SizedToolbox(**dict.fromkeys(passages, MEDIUM)), SMALL, curator=curator), log)
 
     assert result.outcome is Outcome.ANSWERED
     events = list(log.events())
@@ -1634,21 +1709,27 @@ def test_with_a_curator_an_input_that_does_not_fit_is_curated_from_the_original_
     assert result.turn_usage.curator == curator_used and curator_used.input_tokens  # recorded with each curation
     assert result.turn_usage.investigator.input_tokens == 100 * result.steps  # each response's, as reported
     first = events.index(curations[0])
-    result_entry = next(e for e in curator.given[0] if e.kind == "tool_finished")
-    assert curations[0].references == (result_entry.key,) and curations[0].history == "condensed history"
+    selected = [e for e in curator.given[0] if e.kind == "tool_finished"][:2]
+    assert curations[0].references == tuple(e.key for e in selected) and curations[0].history == "condensed history"
     assert curations[0].condensed == 1 and 0 < curations[0].history_tokens <= curations[0].budget
     assert curations[0].selected_tokens > curations[0].budget  # the whole result did not fit: condensed
-    assert json.loads(curator.condensing[0][0])["content"].endswith(LINES)  # the whole result, not what was shown
+    condensing = curator.condensing[0][0].split("\n\n")
+    assert [json.loads(part)["content"].endswith(MEDIUM) for part in condensing] == [True, True]  # whole results
     later = curator.given[1]
     assert all(e.kind != "curated" for e in later)  # never an earlier curation
     assert [e.key for e in later][: len(curator.given[0])] == [e.key for e in curator.given[0]]
     assert later[0].kind == "turn_started"  # the original log, from its start
     sent = llm.sent[sum(isinstance(e, ModelResponded) for e in events[:first])]
     assert sent[2].role is Role.USER and sent[2].content.startswith(NOTICE)
-    assert f"Drawn from events: {result_entry.key}." in sent[2].content and sent[2].content.endswith(
-        "condensed history"
+    assert f"Drawn from events: {', '.join(e.key for e in selected)}." in sent[2].content
+    assert sent[2].content.endswith("condensed history")
+    assert [m.role for m in sent[3:]] == [Role.STATE]  # the whole history is the curator's: the latest round too
+    assert (
+        curations[0].covers
+        == sum(  # every message of the turn so far
+            isinstance(e, ModelResponded | ToolFinished) for e in events[:first]
+        )
     )
-    assert sent[3].role is Role.ASSISTANT and sent[4].role is Role.TOOL  # the latest round, as it is
     replayed = ScriptedLlm(context_tokens=8192)
     again = run(Agent(replayed, SizedToolbox(), SMALL, curator=FakeCurator()), restarted(log), None)
     assert again.outcome is Outcome.ANSWERED and not replayed.sent
@@ -1663,7 +1744,7 @@ def test_a_curation_that_fails_is_recorded_and_the_call_compacted_instead() -> N
     result = run(
         Agent(
             llm,
-            SizedToolbox(**dict.fromkeys(passages, LINES)),
+            SizedToolbox(**dict.fromkeys(passages, MEDIUM)),
             SMALL,
             notices.append,
             curator=FakeCurator(lambda es: None),
@@ -1733,3 +1814,92 @@ def test_an_earlier_versions_final_answer_is_validated_when_read_and_answered_wh
     assert (result.outcome, result.answer, result.citations) == (Outcome.ANSWERED, "Nothing.", ("S1", "S9"))
     assert (result.validation, [s.key for s in result.sources]) == (Validation.PARTIALLY_VALID, ["S1"])
     assert result.warnings == ("S9 was never shown in this conversation", "S9 was never shown in this session")
+
+
+# --- the context workflow: the harness decides when, the reducers how ---------------------------------------
+
+
+def test_the_compactor_reduces_the_latest_round_too_when_only_that_makes_the_history_fit() -> None:
+    latest = "latest [S9] " + "word " * 2000
+    events = turn_events(latest)
+
+    roomy = build_context("system", [], "Q?", events, [], budget=100_000)
+    tight = build_context("system", [], "Q?", events, [], budget=300)
+
+    assert roomy.messages[-1].content.startswith("[E4] latest [S9] word")  # whole while it fits
+    assert tight.messages[3] == Message(Role.TOOL, stub(4, latest), tool_call_id="c0")  # no exemption
+    assert tight.elided == 1 and tight.tokens <= 300
+
+
+def test_the_compactor_is_given_the_room_the_fixed_parts_leave_and_reports_when_nothing_fits() -> None:
+    hist = history([], turn_events("result " * 400), {})
+
+    assert compact(hist, 10_000) == Reduction()  # it fits as it is: nothing reduced
+    stubbed = compact(hist, 150)
+    assert stubbed is not None and stubbed.stubbed == frozenset({1}) and stubbed.note  # the only result, stubbed
+    assert compact(hist, 5) is None  # not even the model's message fits
+
+
+def test_a_view_is_valid_only_within_the_budget_and_as_a_conversation_providers_accept() -> None:
+    calls = says("", call("c1", "a"), call("c2", "b")).message
+    answered = (
+        Message.system("s"),
+        Message.user("Q?"),
+        calls,
+        Message(Role.TOOL, "A", tool_call_id="c1"),
+        Message(Role.TOOL, "B", tool_call_id="c2"),
+    )
+
+    assert validate(Context(answered, 100), 100) == ()
+    assert validate(Context(answered, 101), 100) == ("it needs about 101 tokens of context; 100 are available",)
+    assert validate(Context(answered[:-1], 10), 100) == ("tool calls without their results: c2",)
+    assert validate(Context((*answered[:3], Message.user("x"), *answered[3:]), 10), 100) == (
+        "tool calls without their results: c1, c2",
+        "a tool result (c1) answers no call of the model message before it",
+        "a tool result (c2) answers no call of the model message before it",
+    )
+    assert validate(Context((Message.user("Q?"), Message(Role.TOOL, "A", tool_call_id="c9")), 10), 100) == (
+        "a tool result (c9) answers no call of the model message before it",
+    )
+
+
+def test_a_context_that_fits_is_sent_unchanged_and_never_curated() -> None:
+    curator = FakeCurator()
+    llm = ScriptedLlm(says("", call("c1", "a")), answers())
+    log = MemoryTurnLog()
+
+    run(Agent(llm, SizedToolbox(a=LINES), curator=curator), log)
+
+    assert curator.given == [] and not any(isinstance(e, Curated | CurationFailed) for e in log.events())
+    assert [m.content for m in llm.sent[1] if m.role is Role.TOOL] == [f"[E5] lookup a: [S1] {LINES}"]
+
+
+def test_a_curated_view_that_is_not_valid_is_rejected_recorded_and_the_history_compacted_instead(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from yada.agent import harness
+
+    checked: list[Context] = []
+
+    def rejecting(context: Context, budget: int) -> tuple[str, ...]:
+        checked.append(context)
+        return ("it needs about 9999 tokens of context; 10 are available",) if len(checked) == 1 else ()
+
+    monkeypatch.setattr(harness, "validate", rejecting)
+    passages = ["a", "b", "c"]
+    llm = ScriptedLlm(*(says("", call(f"c{n}", p)) for n, p in enumerate(passages, 1)), answers(), context_tokens=8192)
+    log = MemoryTurnLog()
+    notices: list[Any] = []
+
+    result = run(
+        Agent(llm, SizedToolbox(**dict.fromkeys(passages, MEDIUM)), SMALL, notices.append, curator=FakeCurator()), log
+    )
+
+    failed = [e for e in log.events() if isinstance(e, CurationFailed)]
+    assert failed[0].reason == "the curated view was rejected: it needs about 9999 tokens of context; 10 are available"
+    assert failed[0] in notices  # the user is told
+    assert not any(isinstance(e, Curated) for e in log.events()) or log.events().index(failed[0]) < next(
+        i for i, e in enumerate(log.events()) if isinstance(e, Curated)
+    )  # nothing recorded of the rejected view
+    assert result.outcome is Outcome.ANSWERED
+    assert any(n.elided > 0 for n in notices if isinstance(n, ModelCalling))  # compacted instead

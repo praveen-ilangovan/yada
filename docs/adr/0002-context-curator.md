@@ -3,7 +3,11 @@
 **Date:** 2026-11-27
 **Status:** accepted and implemented. Decisions 1, 9 and 10 amended on 2026-11-28 by tool review 14 (ADR 0003): the
 curator's event-log tools are the event tools it shares with the investigator. Its prompts name events and their keys
-(`E#`), ADR 0003's vocabulary; "reference" below means an event's key.
+(`E#`), ADR 0003's vocabulary; "reference" below means an event's key. Amended on 2026-11-29 by ADR 0004: curation
+is the one way an overflowing context is reduced (always configured; compaction only after it fails), and a curated
+history also takes the place of every earlier turn, which the investigator is otherwise given whole. Its scope is the
+whole history, the latest model message and its results included; the harness validates its view and rejects it if it
+does not fit or breaks the provider protocol.
 
 ## Context
 

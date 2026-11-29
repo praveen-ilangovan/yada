@@ -121,8 +121,9 @@ class ToolStarted:
 class ToolFinished:
     call_id: str
     content: str
-    """The whole result, however much of it the model was shown (``shown``); empty for a part of an event read with
-    ``read_event`` (``read``), which is not repeated."""
+    """The whole result, as the model is shown it; empty for a part of an event read with ``read_event`` (``read``),
+    which is not repeated. (Logs from 2026-11-27 to 2026-11-29 also recorded a ``shown`` part and a ``share``: they
+    are no longer read, every result being shown whole.)"""
     failed: bool
     """Whether it is an error the model was told about (a bad argument, an unknown key...)."""
     changes: RefChanges
@@ -130,11 +131,6 @@ class ToolFinished:
     """The changes it made to the investigation memory, in order."""
     retrieved: tuple[Retrieved, ...] = ()
     """The units (FEUs) it returned for the first time this turn."""
-    shown: int | None = None
-    """How much of ``content`` the model was shown: its first ``shown`` characters, then where it continues
-    (``results.view``); ``None``: all of it (always, in logs before results were shown in part)."""
-    share: int | None = None
-    """The tokens of context the call was given for its result (``None`` in logs before shares)."""
     read: EventRead | None = None
     """For ``read_event``: the event, form and characters of it the model was shown."""
 
@@ -316,7 +312,7 @@ def to_json(event: TurnEvent) -> dict[str, Any]:
             }
         case ToolStarted(call):
             return {"type": "tool_started", "call": _call(call)}
-        case ToolFinished(call_id, content, failed, changes, notes, retrieved, shown, share, read):
+        case ToolFinished(call_id, content, failed, changes, notes, retrieved, read):
             return {
                 "type": "tool_finished",
                 "call_id": call_id,
@@ -325,8 +321,6 @@ def to_json(event: TurnEvent) -> dict[str, Any]:
                 "changes": _changes(changes),
                 "notes": [entry_to_json(entry) for entry in notes],
                 "retrieved": [{"document_id": r.document_id, "unit_ids": list(r.unit_ids)} for r in retrieved],
-                "shown": shown,
-                "share": share,
                 "read": {"event": read.event, "start": read.start, "end": read.end, "mode": read.mode}
                 if read is not None
                 else None,
@@ -420,8 +414,6 @@ def from_json(data: dict[str, Any]) -> TurnEvent:
                     Retrieved(DocumentId(r["document_id"]), tuple(UnitId(u) for u in r["unit_ids"]))
                     for r in data.get("retrieved", [])
                 ),
-                data.get("shown"),  # absent in logs before results were shown in part
-                data.get("share"),
                 _read_event(r) if (r := data.get("read")) is not None else None,
             )
         if kind == "call_budgeted":
