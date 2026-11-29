@@ -1,0 +1,27 @@
+[
+  {
+    "command": [
+      "yada",
+      "ask",
+      "-c",
+      "mzkde9ws3irxhhvbwcd2m",
+      "Compare 301, 302, 303, 307 and 308: their semantics, and how each treats a change of request method."
+    ],
+    "exit_code": 0,
+    "seconds": 131.9,
+    "stdout": "The investigation paused: it reached the step limit (agent_max_steps).\n\nSession opeex0yvs9mev1019tzbo  (continue: yada ask -s opeex0yvs9mev1019tzbo)\n",
+    "stderr": "Session opeex0yvs9mev1019tzbo (collection mzkde9ws3irxhhvbwcd2m)\nInvestigating: Compare 301, 302, 303, 307 and 308: their semantics, and how each treats a change of request method.\n  ✓ search_collection \"301 302 303 307 308\" (lexical, match all, relevance): 2 FEU(s) in all; part 1: 2 returned (1-2), 2 not returned before in this turn; no more\n  ✓ search_sections \"301 302 303 307 308\": 0 section(s) in all; part 1: 0 returned; no more\n  ✓ list_sections [H3] 15.4. Redirection 3xx: 10 section(s) in all; part 1: 10 returned (1-10); no more\n  ✓ read_section [H6] 15.4.2. 301 Moved Permanently ([D1] rfc9110-http-semantics.pdf), part 1; no more\n  ✓ read_section [H7] 15.4.3. 302 Found ([D1] rfc9110-http-semantics.pdf), part 1; no more\n  ✓ read_section [H8] 15.4.4. 303 See Other ([D1] rfc9110-http-semantics.pdf), part 1; no more\n  ✓ read_section [H12] 15.4.8. 307 Temporary Redirect ([D1] rfc9110-http-semantics.pdf), part 1; no more\n  ✓ read_section [H13] 15.4.9. 308 Permanent Redirect ([D1] rfc9110-http-semantics.pdf), part 1; no more\nTokens for this question (all runs): model 69,320 in (62,884 cached), 1,168 out\nTokens for this session: model 69,320 in (62,884 cached), 1,168 out\n"
+  },
+  {
+    "command": [
+      "yada",
+      "ask",
+      "-s",
+      "opeex0yvs9mev1019tzbo"
+    ],
+    "exit_code": 0,
+    "seconds": 142.6,
+    "stdout": "The following is a comparison of the HTTP status codes 301, 302, 303, 307, and 308 based on their semantics and their treatment of the request method.\n\n### Semantics and Nature of Redirection\n\n| Status Code | Name | Semantics | Duration | Resource Equivalence |\n| :--- | :--- | :--- | :--- | :--- |\n| **301** | Moved Permanently | The target resource has been assigned a new permanent URI [S3]. | Permanent | Equivalent |\n| **302** | Found | The target resource resides temporarily under a different URI [S10]. | Temporary | Equivalent |\n| **303** | See Other | The server redirects the user agent to a different resource to provide an indirect response to the original request [S15]. | N/A | Not Equivalent [S15] |\n| **307** | Temporary Redirect | The target resource resides temporarily under a different URI [S19]. | Temporary | Equivalent |\n| **308** | Permanent Redirect | The target resource has been assigned a new permanent URI [S23]. | Permanent | Equivalent |\n\n### Treatment of Request Method\n\nThe primary distinction between these codes (aside from the permanent/temporary nature) is whether the original request method (e.g., POST) is preserved when the user agent performs the automatic redirection.\n\n*   **301 (Moved Permanently) and 302 (Found):** For historical reasons, user agents may change the request method from **POST to GET** for the subsequent request [S5, S12].\n*   **303 (See Other):** This code explicitly directs the user agent to perform a retrieval request (**GET or HEAD**) targeting the new URI [S15]. It is primarily used to redirect the output of a POST action to a different resource that can be separately identified, bookmarked, and cached [S16].\n*   **307 (Temporary Redirect) and 308 (Permanent Redirect):** These codes were introduced to unambiguously indicate **method-preserving** redirects [S1]. If a user agent receives a 307 or 308, it must not change the request method; these are used specifically when the \"POST to GET\" behavior of 302 and 301 is undesired [S5, S12].\n\nSources\n  [S3] rfc9110-http-semantics.pdf > 15.4.2. 301 Moved Permanently · p.134\n  [S10] rfc9110-http-semantics.pdf > 15.4.3. 302 Found · p.135\n  [S15] rfc9110-http-semantics.pdf > 15.4.4. 303 See Other · p.135\n  [S19] rfc9110-http-semantics.pdf > 15.4.8. 307 Temporary Redirect · p.136\n  [S23] rfc9110-http-semantics.pdf > 15.4.9. 308 Permanent Redirect · p.136\n  [S5] rfc9110-http-semantics.pdf > 15.4.2. 301 Moved Permanently · p.134\n  [S12] rfc9110-http-semantics.pdf > 15.4.3. 302 Found · p.135\n  [S16] rfc9110-http-semantics.pdf > 15.4.4. 303 See Other · p.135\n  [S1] rfc9110-http-semantics.pdf > RFC 9110 HTTP Semantics > 15. Status Codes > 15.4. Redirection 3xx · p.132-133\n\nCitations: valid\n\nSession opeex0yvs9mev1019tzbo  (follow up: yada ask -s opeex0yvs9mev1019tzbo \"...\")\n",
+    "stderr": "Session opeex0yvs9mev1019tzbo (collection mzkde9ws3irxhhvbwcd2m)\nResuming turn 1: Compare 301, 302, 303, 307 and 308: their semantics, and how each treats a change of request method. (8 tool result(s) kept)\nTokens for this question (all runs): model 80,444 in (72,634 cached), 3,027 out\nTokens for this session: model 80,444 in (72,634 cached), 3,027 out\n"
+  }
+]

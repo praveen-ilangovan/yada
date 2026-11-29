@@ -1,0 +1,308 @@
+{
+  "run_id": "eval-20261129-gpt-6-luna",
+  "started_at": "2026-11-29T17:32:08+00:00",
+  "data_dir": "/Users/praveenilangovan/.local/share/yada-benchmark-eval-20261129",
+  "llm": {
+    "profile": "gpt-6-luna",
+    "provider": "openai_responses",
+    "model": "gpt-6-luna",
+    "model_revision": null,
+    "url": null,
+    "context_window": 262144,
+    "max_output_tokens": 16384,
+    "temperature": null,
+    "seed": null,
+    "reasoning_effort": "none"
+  },
+  "agent": {
+    "max_steps": 8,
+    "call_budget": {
+      "prompt_tokens": 244736,
+      "output_tokens": 16384
+    },
+    "search_results": 5,
+    "search_results_max": 20,
+    "documents_listed": 20,
+    "documents_listed_max": 100,
+    "read_chars": 6000,
+    "read_chars_max": 24000,
+    "read_before_max": 20,
+    "children_listed": 120,
+    "children_listed_max": 240,
+    "preview_chars": 120,
+    "blocks_listed": 120,
+    "blocks_listed_max": 240,
+    "feus_listed": 5,
+    "feus_listed_max": 20,
+    "sections_found": 20,
+    "sections_found_max": 100,
+    "sections_listed": 120,
+    "sections_listed_max": 240,
+    "coverage_listed": 120,
+    "coverage_listed_max": 240,
+    "events_listed": 20,
+    "events_listed_max": 100,
+    "events_found": 20,
+    "events_found_max": 100,
+    "notes_listed": 20,
+    "notes_listed_max": 100,
+    "note_chars_max": 4000,
+    "note_title_chars_max": 120,
+    "context": "curation, then compaction if curating fails",
+    "curator": {
+      "model": "gemma4:31b",
+      "context_window": 262144,
+      "max_output_tokens": 24000
+    }
+  },
+  "questions": {
+    "W3": {
+      "status": "finished",
+      "outcome": "answered",
+      "collection": "literature",
+      "session_id": "jxknj4ngwq1okvpg3hwtv",
+      "processes": 1,
+      "exit_codes": [
+        0
+      ],
+      "seconds": 17.5,
+      "tool_calls": 5,
+      "model_calls": 6,
+      "citations": 7,
+      "sources": 7,
+      "validation": "valid",
+      "warnings": [],
+      "ollama_parser_failures": {
+        "investigator": 0,
+        "curator": 0,
+        "either": 0
+      },
+      "cost_usd": 0.0051,
+      "stopped_by_spending_limit": false
+    },
+    "R4": {
+      "status": "finished",
+      "outcome": "answered",
+      "collection": "literature",
+      "session_id": "wk065n5zv4hucl56ylcek",
+      "processes": 1,
+      "exit_codes": [
+        0
+      ],
+      "seconds": 18.8,
+      "tool_calls": 7,
+      "model_calls": 8,
+      "citations": 5,
+      "sources": 5,
+      "validation": "valid",
+      "warnings": [],
+      "ollama_parser_failures": {
+        "investigator": 0,
+        "curator": 0,
+        "either": 0
+      },
+      "cost_usd": 0.0068,
+      "stopped_by_spending_limit": false
+    },
+    "M4": {
+      "status": "finished",
+      "outcome": "answered",
+      "collection": "literature",
+      "session_id": "s6di72nldlbaqn23ylu0u",
+      "processes": 1,
+      "exit_codes": [
+        0
+      ],
+      "seconds": 11.5,
+      "tool_calls": 4,
+      "model_calls": 5,
+      "citations": 4,
+      "sources": 4,
+      "validation": "valid",
+      "warnings": [],
+      "ollama_parser_failures": {
+        "investigator": 0,
+        "curator": 0,
+        "either": 0
+      },
+      "cost_usd": 0.0027,
+      "stopped_by_spending_limit": false
+    },
+    "N1": {
+      "status": "finished",
+      "outcome": "answered",
+      "collection": "reference",
+      "session_id": "d50ikyxsbfpp66ddx06ic",
+      "processes": 1,
+      "exit_codes": [
+        0
+      ],
+      "seconds": 24.2,
+      "tool_calls": 6,
+      "model_calls": 7,
+      "citations": 15,
+      "sources": 15,
+      "validation": "valid",
+      "warnings": [],
+      "ollama_parser_failures": {
+        "investigator": 0,
+        "curator": 0,
+        "either": 0
+      },
+      "cost_usd": 0.0079,
+      "stopped_by_spending_limit": false
+    },
+    "H3": {
+      "status": "finished",
+      "outcome": "answered",
+      "collection": "reference",
+      "session_id": "dsgba4rc7zgl7pzpl791f",
+      "processes": 1,
+      "exit_codes": [
+        0
+      ],
+      "seconds": 8.0,
+      "tool_calls": 1,
+      "model_calls": 2,
+      "citations": 6,
+      "sources": 6,
+      "validation": "valid",
+      "warnings": [],
+      "ollama_parser_failures": {
+        "investigator": 0,
+        "curator": 0,
+        "either": 0
+      },
+      "cost_usd": 0.0007,
+      "stopped_by_spending_limit": false
+    },
+    "X2": {
+      "status": "finished",
+      "outcome": "answered",
+      "collection": "literature",
+      "session_id": "fy55pfp5w9weseifx71ga",
+      "processes": 1,
+      "exit_codes": [
+        0
+      ],
+      "seconds": 15.2,
+      "tool_calls": 6,
+      "model_calls": 4,
+      "citations": 10,
+      "sources": 10,
+      "validation": "valid",
+      "warnings": [],
+      "ollama_parser_failures": {
+        "investigator": 0,
+        "curator": 0,
+        "either": 0
+      },
+      "cost_usd": 0.0043,
+      "stopped_by_spending_limit": false
+    },
+    "X3": {
+      "status": "finished",
+      "outcome": "answered",
+      "collection": "all",
+      "session_id": "ikvwpcy26s2smq9hrrzdq",
+      "processes": 2,
+      "exit_codes": [
+        0,
+        0
+      ],
+      "seconds": 33.7,
+      "tool_calls": 15,
+      "model_calls": 13,
+      "citations": 3,
+      "sources": 3,
+      "validation": "valid",
+      "warnings": [],
+      "ollama_parser_failures": {
+        "investigator": 0,
+        "curator": 0,
+        "either": 0
+      },
+      "cost_usd": 0.0259,
+      "stopped_by_spending_limit": false
+    },
+    "C8": {
+      "status": "finished",
+      "outcome": "answered",
+      "collection": "reference",
+      "session_id": "9qxp89s0x1d50fixxqs14",
+      "processes": 1,
+      "exit_codes": [
+        0
+      ],
+      "seconds": 5.7,
+      "tool_calls": 2,
+      "model_calls": 2,
+      "citations": 1,
+      "sources": 1,
+      "validation": "valid",
+      "warnings": [],
+      "ollama_parser_failures": {
+        "investigator": 0,
+        "curator": 0,
+        "either": 0
+      },
+      "cost_usd": 0.0003,
+      "stopped_by_spending_limit": false
+    },
+    "U2": {
+      "status": "finished",
+      "outcome": "answered",
+      "collection": "literature",
+      "session_id": "bs1p28q7iqtx32k0922rx",
+      "processes": 2,
+      "exit_codes": [
+        0,
+        0
+      ],
+      "seconds": 24.4,
+      "tool_calls": 9,
+      "model_calls": 10,
+      "citations": 2,
+      "sources": 2,
+      "validation": "valid",
+      "warnings": [],
+      "ollama_parser_failures": {
+        "investigator": 0,
+        "curator": 0,
+        "either": 0
+      },
+      "cost_usd": 0.0113,
+      "stopped_by_spending_limit": false
+    },
+    "U4": {
+      "status": "finished",
+      "outcome": "answered",
+      "collection": "literature",
+      "session_id": "b7vs92rztclzf2gh16cdy",
+      "processes": 1,
+      "exit_codes": [
+        0
+      ],
+      "seconds": 8.5,
+      "tool_calls": 1,
+      "model_calls": 2,
+      "citations": 3,
+      "sources": 3,
+      "validation": "valid",
+      "warnings": [],
+      "ollama_parser_failures": {
+        "investigator": 0,
+        "curator": 0,
+        "either": 0
+      },
+      "cost_usd": 0.0007,
+      "stopped_by_spending_limit": false
+    }
+  },
+  "spending": {
+    "limit_usd": 50.0,
+    "spent_usd": 4.7372,
+    "ledger": "/Users/praveenilangovan/.local/share/yada-benchmark-eval-20261129/logs/frontier-spending.json"
+  },
+  "finished_at": "2026-11-29T17:35:01+00:00"
+}

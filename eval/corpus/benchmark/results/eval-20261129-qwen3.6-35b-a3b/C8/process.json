@@ -1,0 +1,15 @@
+[
+  {
+    "command": [
+      "yada",
+      "ask",
+      "-c",
+      "mzkde9ws3irxhhvbwcd2m",
+      "What does RFC 9110 say about status code 418?"
+    ],
+    "exit_code": 0,
+    "seconds": 21.6,
+    "stdout": "According to **RFC 9110** (HTTP Semantics), section 15.5.19 titled \"418 (Unused)\" [S3-S5], the document states:\n\n## Status Code 418\n\n**418** was defined in an April Fools' Day RFC ([RFC2324]) that lampooned various ways HTTP was being abused. One such parody included the definition of an application-specific **418 status code**, which has subsequently been deployed as a joke often enough that the code is now considered **\"unusable for any future use.\"**\n\n## Current Status\n\nAs a result, RFC 9110 states:\n\n- The **418 status code is reserved in the IANA HTTP Status Code Registry**\n- This reservation indicates that **the status code cannot be assigned to other applications currently**\n- However, **if future circumstances require its use** (e.g., exhaustion of 4NN status codes), it *can* be re-assigned to another use\n\nIn essence, RFC 9110 formally acknowledges the historical joke origin of the 418 code while reserving it to preserve its status as an \"unused\" designation that cannot be legitimately claimed by new applications.\n\nCitations: unverifiable\n  - the answer cites no FEU or block keys (S#)\n\nSession 2yzlonk3zprlupyh7wlq9  (follow up: yada ask -s 2yzlonk3zprlupyh7wlq9 \"...\")\n",
+    "stderr": "Session 2yzlonk3zprlupyh7wlq9 (collection mzkde9ws3irxhhvbwcd2m)\nInvestigating: What does RFC 9110 say about status code 418?\n  ✓ list_documents: 3 document(s) in all; part 1: 3 returned (1-3); no more\n  ✓ search_collection \"418\" (lexical, match all, relevance) in [D2] rfc9110-http-semantics.pdf: 2 FEU(s) in all; part 1: 2 returned (1-2), 2 not returned before in this turn; no more\n  ✓ list_sections [D2] rfc9110-http-semantics.pdf: 367 section(s) in all; part 1: 50 returned (1-50); more follow\n  ✓ search_sections \"15.5.19\" in [D2] rfc9110-http-semantics.pdf: 1 section(s) in all; part 1: 1 returned (1-1); no more\n  ✓ read_section [H4] 15.5.19. 418 (Unused) ([D2] rfc9110-http-semantics.pdf), part 1; no more\nTokens for this question (all runs): model 51,080 in (43,690 cached), 1,007 out\nTokens for this session: model 51,080 in (43,690 cached), 1,007 out\n"
+  }
+]

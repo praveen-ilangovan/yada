@@ -37,6 +37,7 @@ are `list_events`, `read_event` and `search_events`. Result keys are `E#` (ADR 0
 | AL-18 | Semantic search can rank a key passage below unrelated ones | Retrieval and corpus | Open |
 | AL-19 | PDF text extraction drops em dashes, joining the words around them | Retrieval and corpus | Open |
 | AL-20 | Section labels do not identify the part of the document they belong to | Retrieval and corpus | Open |
+| AL-21 | A citation group containing a range is dropped whole, without a warning | Completion and failures | Open |
 
 ## Order of work (agreed 2026-11-27)
 
@@ -52,7 +53,8 @@ Each limitation is discussed, implemented and reviewed on its own before the nex
 6. **Provider capabilities, reasoning continuity and reproducibility:** AL-12 → AL-13 → AL-14.
 
 AL-15 to AL-20 were recorded on 2026-11-28 from the W3 trace analysis
-(`experiments/context_windows/quality-w3-32k-256k/ANALYSIS.md`) and are not yet ordered.
+(`experiments/context_windows/quality-w3-32k-256k/ANALYSIS.md`) and are not yet ordered; AL-21 on 2026-11-29 from the
+evaluation of that day.
 
 **Verification:** each fix primarily with local models (whose exact revisions are recorded, unlike hosted aliases,
 AL-14) and targeted tests; a full benchmark rerun once every limitation is addressed.
@@ -259,6 +261,18 @@ AL-14) and targeted tests; a full benchmark rerun once every limitation is addre
   major error; quality 0.62 against 0.96 when it read that chapter). Qwen3.6 never read them either, placed the first
   oak before Austerlitz (a listed major error), invented a passage and moved the Austerlitz sky's lines to Borodino
   (0.40).
+
+### AL-21: A citation group containing a range is dropped whole, without a warning
+
+- **Current behaviour:** `final.citations` reads a bracketed group only when every member is a single key (`[S1, S3]`,
+  `(S2)`, `【S4】`). A group with a range (`[S3-S5]`, `[S77, S79, S67–S68]`) does not match, so none of its keys,
+  single ones included, is extracted. Keys of other kinds (`D3`, `H80`, `E9`) are not citations either.
+- **Problem:** the answer's citations, sources and validation omit what it cited, and validation can still say `valid`
+  (or `unverifiable` when nothing else is cited): nothing tells the user or the record that citations were lost.
+- **Evidence:** 2026-11-29 evaluation (`eval/corpus/benchmark/evaluations/eval-2026-11-29/hybrid/README.md`): 17 of 70
+  answers cite ranges; N1-02 cites about 99 keys and 4 were extracted. Qwen3.6's C8 (`[S3-S5]` only) was recorded
+  `unverifiable`. All 7 configurations wrote ranges except Gemma 4. Judged on extracted citations only, these answers
+  lost grounding; the sensitivity analysis without it moves configuration means by up to 0.04 and no ranking.
 
 ## Investigation behaviour
 
