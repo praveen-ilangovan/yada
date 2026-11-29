@@ -2,65 +2,80 @@
 
 ``CollectionToolbox`` is the only part of the agent that uses YADA's services: semantic search
 (``RetrievalService``), the block tree (``NavigationService``), bounded reading (``ReadingService``,
-readable text) and reading coverage (``CoverageService``), and the investigation's memory
+readable text) and content coverage (``CoverageService``), and the investigation's memory
 (``yada.investigation.InvestigationMemory``) through its interface. Every result is text for the model,
 in which each document, section and passage shown carries its reference key (see ``refs``); the model
 names what it wants by those keys, and cites passages with them. The model decides how much to explore
 and read.
 
-- ``search_passages(query, limit, document, section)``: the collection's passages (FEUs) most similar to the
-  query, each with its document, section path and pages; optionally only one document's, or one section's
-  (with its subsections). ``limit`` defaults to ``ToolLimits.search_results``, up to ``search_results_max``.
-- ``search_text(query, mode, stem, fuzzy, document, section, order, limit, part)``: the passages (the same FEUs, by
-  the same keys) that contain the words, the phrase, or any of the words (``LexicalSearchService``): every one,
-  counted, a part at a time, by relevance or in document order; optionally by stem and with spelling variants.
-- ``outline_document(document, section, part)``: a document's (``D``) whole section tree, or one section's
-  (``H``) subtree, numbered by position, a bounded part at a time (never truncated).
-- ``find_section(document, heading | position)``: the sections whose heading contains the text, or the
-  section at a position of the outline.
-- ``navigate(ref, to)``: from a section (``H``) or passage (``S``), its parent, its children, its previous
-  or next sibling, or the block before (``preceding``) or after (``following``) it in reading order; from a
-  document (``D``), its top-level blocks.
-- ``read_section(ref, part, chars, mode)``: a section, or the section around a passage, with its subsections, in
-  reading order, a bounded part at a time; each block it shows becomes a passage.
-- ``read_from(ref, part, before, chars, mode)``: reading order from a passage, a section or the start of a
-  document (optionally from a few blocks before it), on across section boundaries to the end of the document, a
-  bounded part at a time: as far as the model chooses, a whole document if need be.
-- ``read_page(document, page, part, chars, mode)``: the blocks whose content is on one source page (1-based),
-  each whole, in reading order (``NavigationService.blocks_on_page``).
-- ``list_passages(document, section, limit, part)``: a document's stored FEUs (or one section's) in document
+- ``list_documents(limit, part)``: the collection's documents in the order they were added, each with its key, name
+  and file type, a part at a time. The model is told only the collection's name and how many documents it holds
+  (``collection``): this is how it learns their keys.
+- ``search_collection(query, method, scope, limit, part, match, stem, fuzzy, order)``: the FEUs of the collection, or
+  of one document or section (``scope``), that match a query, by meaning (``method`` ``semantic``:
+  ``RetrievalService``, the FEUs ranked by similarity) or by the words they contain (``lexical``:
+  ``LexicalSearchService``, the matching FEUs, by relevance or in document order; ``match``, ``stem``, ``fuzzy`` and
+  ``order`` are lexical only: a semantic search ignores them). Both are paged alike (``limit`` per ``part``), and every
+  response states the same things: how many FEUs there are in all (the ranked candidates, or the matches), how many
+  the part returns, how many of those no earlier search or listing in the turn returned, the part, and whether more
+  follow.
+- ``list_sections(scope, limit, part)``: a document's (``D``) whole section tree, or one section's (``H``) subtree,
+  numbered by outline position, with complete headings, a part at a time (``limit`` per part).
+- ``search_sections(query, scope, limit, part)``: the sections whose heading contains the text (case and whitespace
+  ignored), in the collection, a document or a section's subtree, in outline order (documents in the collection's
+  order), a part at a time (``limit`` per part).
+- ``navigate_document(start, to, limit, part)``: from a section (``H``) or an FEU or block (``S``), its parent, its
+  children, its previous or next sibling, or the block before or after it in reading order; from a document (``D``),
+  its top-level blocks. Children come a part at a time (``limit`` per part).
+- ``read_section(section, part, chars, mode)``: a section (``H``), or the section containing an FEU or block
+  (``S``), with its subsections, in reading order, a bounded part at a time (cursor-based, in order); each block it
+  shows becomes a passage.
+- ``read_document(start, page, before, part, chars, mode)``: reading order from a document's beginning, one of its
+  source pages, a section or an FEU or block (optionally from a few blocks before it), on across section boundaries
+  to the end of the document, a bounded part at a time (cursor-based, in order): as far as the model chooses, a whole
+  document if need be. ``chars`` and ``before`` above their configured maximums are taken as the maximums.
+- ``read_page(document, page, part, chars, mode)``: exactly the blocks whose content is on one source page
+  (1-based), in reading order, each whole (``ReadingService.read_page``), a bounded part at a time (cursor-based,
+  in order).
+- ``list_feus(scope, limit, part)``: a document's stored FEUs (or a section's, with its subsections) in document
   order, every one, a part at a time, shown as the searches show them, under the same keys.
-- ``list_blocks(ref, types, part)``: every block of a document or section in reading order, at every depth,
-  with type, pages and a preview; optionally only some block types (tables, images, code... that no FEU holds).
-- ``document_info(document)``: a document's, or every document's, file type, pages, blocks by type, stored
-  FEUs and their budget, whether each search can search it, and the collections it is in.
+- ``list_blocks(scope, types, limit, part)``: every block of a document or section in reading order, at every
+  depth, with type, pages and a preview; optionally only some block types (tables, images, code... that no FEU
+  holds), each then with its section path.
+- ``read_document_info(document)``: one document's file type, source and date added, pages, blocks by type, FEUs
+  and their size, whether each search method can search it (and why not), and the collections it is in.
 
-How much one part of a read holds is the model's choice (``chars``), within ``ToolLimits.read_chars_max``;
-``read_chars`` when it does not say. Each part may differ. Reads show readable text (``mode`` ``text``, the
+How much one part of a read holds is the model's choice (``chars``, at least 1; more than
+``ToolLimits.read_chars_max`` is taken as the maximum); ``read_chars`` when it does not say. Each part may differ.
+``read_document``, ``read_section`` and ``read_page`` treat it alike. Reads show readable text (``mode`` ``text``, the
 default) or each block's original source (``source``).
 
-The session's notebook, and reading coverage:
+The session's notebook, and content coverage:
 
-- ``create_note(text, title, passages)``, ``search_notes(query, part)``, ``read_note(note)``,
-  ``update_note(note, text, title, passages)``, ``delete_note(note)``: arbitrary notes (``N#``) the model
-  keeps for itself, optionally referring to passages. The model sees a note only when it reads one: nothing
-  puts notes into its context;
-- ``reading_coverage(document, section, part)``: what has been read in full, only glimpsed, or not read,
-  per document, per section, and as unread stretches with a passage to read on from.
+- ``list_notes(limit, part)``, ``search_notes(query, limit, part)``, ``read_note(note)``,
+  ``create_note(text, title, sources)``, ``update_note(note, text, title, sources)``, ``delete_note(note)``:
+  arbitrary notes (``N#``) the model keeps for itself for the session, optionally referring to FEUs or blocks
+  (``S#``). Their size is bounded (``ToolLimits.note_chars_max``, ``note_title_chars_max``): a longer text or title
+  is refused, never cut. The model sees a note only when it reads one: nothing puts notes into its context;
+- ``read_coverage(scope, show, period, limit, part)``: how much of the collection, a document or a section has
+  reached the model, in content blocks (covered, partially covered, uncovered, unavailable), in the turn or the
+  session: per document, per section one level down, or as the stretches not covered, a part at a time.
 
-The session's history (``investigation_history``) is the harness's: see ``recall``.
+The session's events (``list_events``, ``read_event``, ``search_events``) are the harness's: see ``eventlog``.
 
-Both searches, and ``list_passages``, record the units they return in the turn's retrieval coverage
-(``retrieved.TurnRetrieval``); ``retrieval_coverage`` shows it: for each of the collection's documents, how
-many of its stored passages they have returned during this turn, of how many. It counts what was returned,
-nothing about relevance or reading. The harness shows it to the model once, as the investigation state ending
-its context (see ``context``), never in a tool result; not before anything has been returned.
+Whatever content a tool presents is recorded in the memory (``InvestigationMemory.record_shown``), block by block,
+whichever tool presented it, as complete or partial, conservatively: a block a read shows whole, or to its end (a
+read always starts at a block's beginning); the blocks of an FEU made of whole blocks (``search_collection``,
+``list_feus``), but those of an FEU that splits a block as partial; a preview (``navigate_document``,
+``list_blocks``) that shows all of the block's text, and any other as partial. Coverage measures it, from stored
+block records only, never content: ``read_coverage`` on request, and ``content_coverage``, the turn's per document,
+which the harness shows the model once, as the investigation state ending its context (see ``context``), never in a
+tool result.
 
-Whatever a tool presents is recorded in the memory as examined: blocks shown by ``read_section``,
-``read_from`` and ``read_page`` as read (a block too large for one part, once its last part is shown),
-search hits, listed passages and previews as glimpsed.
+Both searches, and ``list_feus``, also record the FEUs they return in the turn (``retrieved.TurnRetrieval``), only
+to say how many of those they return no search or listing returned before in the turn.
 
-Tools read the documents and change nothing but the memory and the retrieval coverage, whose changes the
+Tools read the documents and change nothing but the memory and the turn's returned FEUs, whose changes the
 harness records with the call's result (or discards, if it was not recorded): so a resumed investigation can
 repeat an unfinished call safely. Arguments a tool does not take are refused, and the tool is not run.
 Mistakes the model can correct (a bad argument, an unknown key, a part not reached yet, a document no
@@ -68,56 +83,38 @@ longer in the collection, a page a document does not have) are ``ToolError`` s, 
 the model; anything else (the embedding model unavailable, storage failing) is raised.
 """
 
-import json
 import re
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Protocol
 
+from yada.agent.eventlog import unknown_tool
 from yada.agent.refs import Entity, Ref, References, RefKind
 from yada.agent.retrieved import TurnRetrieval
+from yada.embeddings import EmbeddingModelUnavailableError
 from yada.exceptions import YadaException
 from yada.ids import BlockId, CollectionId, DocumentId, UnitId
-from yada.investigation import Exposure, InvestigationMemory, InvestigationMemoryError, Note, Source
+from yada.investigation import Extent, InvestigationMemory, InvestigationMemoryError, Note, Source
 from yada.lexical import LexicalMode, LexicalOrder, LexicalSearchError
 from yada.llm import ToolCall, ToolSpec
 from yada.models import Block, BlockType, Document
+from yada.projection import PROJECTED
 from yada.repositories.collection_repository import CollectionRepository
 from yada.repositories.unit_repository import UnitsNotFoundError
-from yada.services.coverage_service import Coverage, CoverageService, SectionCoverage, Tally
+from yada.services.coverage_service import CoverageService, SectionCoverage, State, Tally
 from yada.services.document_service import DocumentService
 from yada.services.embedding_service import EmbeddingService
 from yada.services.lexical_service import LexicalSearchService
 from yada.services.navigation_service import NavigationService, OutlineSection, PagesNotAvailableError
 from yada.services.reading_service import BlockContent, ContentPage, ReadingService, ReadMode
-from yada.services.retrieval_service import InvalidSearchError, RetrievalService
+from yada.services.retrieval_service import InvalidSearchError, NothingToSearchError, RetrievalService
 from yada.services.unit_service import UnitService
-from yada.units import EmbeddingUnit
-
-HEADING_CHARS = 80
-"""How much of a heading a path or outline shows."""
-PREVIEW_CHARS = 120
-"""How much of a block's text a navigation listing shows."""
-MIN_READ_CHARS = 1000
-"""The least content the model may ask one part of a read to hold."""
-MAX_BEFORE = 20
-"""The most blocks of preceding context ``read_from`` can start with."""
-MAX_MATCHES = 40
-"""The most sections ``find_section`` lists for a heading."""
-MAX_STRETCHES = 10
-"""The most unread stretches ``reading_coverage`` lists."""
-NOTES_LISTED = 20
-"""The most notes one part of ``search_notes`` lists."""
-NOTE_PREVIEW_CHARS = 160
-"""How much of a note's text ``search_notes`` shows."""
-MAX_NOTE_CHARS = 4000
-"""The longest note text: a note is read back into the context, so it stays a bounded size."""
-MAX_TITLE_CHARS = 120
+from yada.units import EmbeddingUnit, UnitKind
 
 
 class ToolError(YadaException):
-    """A tool call the model got wrong: the message tells it what to do instead."""
+    """A tool call the model got wrong: the message states what was wrong (ADR 0003: facts, no suggestions)."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -143,17 +140,17 @@ class ToolResult:
 
 
 class Toolbox(Protocol):
-    """The tools an agent can call, and what it is told about its documents."""
+    """The tools an agent can call, and what it is told about its collection."""
 
     def specs(self) -> list[ToolSpec]: ...
 
-    def documents(self, refs: References) -> str:
-        """The documents the tools work on, one per line with its key (assigned in ``refs``)."""
+    def collection(self) -> str:
+        """The collection the tools work on, as the model is told of it: its name and how many documents it holds."""
         ...
 
-    def retrieval_coverage(self, refs: References, retrieved: TurnRetrieval) -> str:
-        """The turn's retrieval coverage as the model is shown it (``retrieved``'s units, of each document's), or
-        nothing to show. Assigns no keys."""
+    def content_coverage(self, refs: References, notes: InvestigationMemory) -> str:
+        """The turn's content coverage of each document as the model is shown it (what ``notes`` holds as shown in
+        the turn), or nothing to show. Assigns no keys."""
         ...
 
     def describe(self, ref: Ref) -> Described:
@@ -162,51 +159,122 @@ class Toolbox(Protocol):
 
     def run(self, call: ToolCall, refs: References, notes: InvestigationMemory, retrieved: TurnRetrieval) -> ToolResult:
         """Run ``call``, naming what it shows with keys from ``refs`` (adding new ones), recording in
-        ``notes`` what it presents and what it notes, and in ``retrieved`` the units (FEUs) it returns. A
+        ``notes`` what content it shows and what it notes, and in ``retrieved`` the units (FEUs) it returns. A
         ``ToolError`` is returned as a failed result; other errors are raised."""
         ...
 
 
-RETRIEVAL_COVERAGE = (
-    "[Retrieval coverage for this question, kept by YADA (not part of any tool result): how many of each "
-    "document's passages your searches and listings have returned so far; not whether they were relevant or "
-    "read]"
+CONTENT_COVERAGE = (
+    "[Content coverage for this turn, kept by YADA (not part of any tool result): how many of each document's "
+    "content blocks have been presented to you completely (covered), in part (partially covered) or not at all "
+    "(uncovered) this turn, whichever tool presented them; unavailable: their type has no content that can be "
+    "presented]"
 )
 
 
 @dataclass(frozen=True, slots=True)
 class ToolLimits:
     search_results: int = 5
-    """How many passages a search returns when the model does not say."""
+    """How many FEUs a search returns when the model does not say."""
     read_chars: int = 6000
     """How much content one part of a read holds when the model does not say (characters of text)."""
-    outline_sections: int = 120
-    """The most sections one part of an outline, or one part of a navigation listing, shows."""
     search_results_max: int = 20
-    """The most passages the model may ask one search for."""
+    """The most FEUs the model may ask one search for."""
     read_chars_max: int = 24_000
     """The most content the model may ask one part of a read to hold."""
+    children_listed: int = 120
+    """How many blocks one part of ``navigate_document``'s children holds when the model does not say
+    (``Settings.agent_children_listed``)."""
+    children_listed_max: int = 240
+    """The most blocks the model may ask one part of ``navigate_document``'s children to hold
+    (``Settings.agent_children_listed_max``)."""
+    preview_chars: int = 120
+    """How much of a block's or a note's text a preview shows (``Settings.agent_preview_chars``)."""
+    sections_found: int = 20
+    """How many sections one part of ``search_sections`` holds when the model does not say
+    (``Settings.agent_sections_found``)."""
+    sections_found_max: int = 100
+    """The most sections the model may ask one part of ``search_sections`` to hold
+    (``Settings.agent_sections_found_max``)."""
+    sections_listed: int = 120
+    """How many sections one part of ``list_sections`` holds when the model does not say
+    (``Settings.agent_sections_listed``)."""
+    sections_listed_max: int = 240
+    """The most sections the model may ask one part of ``list_sections`` to hold
+    (``Settings.agent_sections_listed_max``)."""
+    documents_listed: int = 20
+    """How many documents one part of ``list_documents`` holds when the model does not say
+    (``Settings.agent_documents_listed``)."""
+    read_before_max: int = 20
+    """The most blocks of preceding context the model may ask ``read_document`` to start with
+    (``Settings.agent_read_before_max``)."""
+    documents_listed_max: int = 100
+    """The most documents the model may ask one part of ``list_documents`` to hold
+    (``Settings.agent_documents_listed_max``)."""
+    blocks_listed: int = 120
+    """How many blocks one part of ``list_blocks`` holds when the model does not say
+    (``Settings.agent_blocks_listed``)."""
+    blocks_listed_max: int = 240
+    """The most blocks the model may ask one part of ``list_blocks`` to hold (``Settings.agent_blocks_listed_max``)."""
+    feus_listed: int = 5
+    """How many FEUs one part of ``list_feus`` holds when the model does not say (``Settings.agent_feus_listed``)."""
+    feus_listed_max: int = 20
+    """The most FEUs the model may ask one part of ``list_feus`` to hold (``Settings.agent_feus_listed_max``)."""
+    coverage_listed: int = 120
+    """How many rows (documents, sections or stretches) one part of ``read_coverage`` holds when the model does not
+    say (``Settings.agent_coverage_listed``)."""
+    coverage_listed_max: int = 240
+    """The most rows the model may ask one part of ``read_coverage`` to hold
+    (``Settings.agent_coverage_listed_max``)."""
+    notes_listed: int = 20
+    """How many notes one part of ``list_notes`` or ``search_notes`` holds when the model does not say
+    (``Settings.agent_notes_listed``)."""
+    notes_listed_max: int = 100
+    """The most notes the model may ask one part of ``list_notes`` or ``search_notes`` to hold
+    (``Settings.agent_notes_listed_max``)."""
+    note_chars_max: int = 4000
+    """The longest note text: a note is read back into the context, so it stays a bounded size; a longer one is
+    refused (``Settings.agent_note_chars_max``)."""
+    note_title_chars_max: int = 120
+    """The longest note title; a longer one is refused (``Settings.agent_note_title_chars_max``)."""
 
 
-SEARCH = "search_passages"
-SEARCH_TEXT = "search_text"
-OUTLINE = "outline_document"
-FIND = "find_section"
-NAVIGATE = "navigate"
+LIST_DOCUMENTS = "list_documents"
+SEARCH = "search_collection"
+METHODS = ("semantic", "lexical")
+MATCHES = {"all": LexicalMode.WORDS, "any": LexicalMode.ANY, "phrase": LexicalMode.PHRASE}
+"""``match`` values, as the lexical search's modes."""
+LEXICAL_ONLY = ("match", "stem", "fuzzy", "order")
+LIST_SECTIONS = "list_sections"
+SEARCH_SECTIONS = "search_sections"
+NAVIGATE = "navigate_document"
 READ = "read_section"
-READ_FROM = "read_from"
+READ_DOCUMENT = "read_document"
 CREATE_NOTE = "create_note"
+LIST_NOTES = "list_notes"
 SEARCH_NOTES = "search_notes"
 READ_NOTE = "read_note"
 UPDATE_NOTE = "update_note"
 DELETE_NOTE = "delete_note"
-COVERAGE = "reading_coverage"
-LIST_PASSAGES = "list_passages"
-DOCUMENT_INFO = "document_info"
+COVERAGE = "read_coverage"
+SHOW = ("sections", "uncovered")
+PERIODS = {"turn": "this turn", "session": "this session"}
+LIST_FEUS = "list_feus"
+DOCUMENT_INFO = "read_document_info"
 LIST_BLOCKS = "list_blocks"
 READ_PAGE = "read_page"
-DIRECTIONS = ("parent", "children", "previous", "next", "following", "preceding")
-"""``previous`` and ``next`` are siblings; ``following`` and ``preceding`` are the adjacent blocks in reading order."""
+DIRECTIONS = ("parent", "children", "previous_sibling", "next_sibling", "previous_block", "next_block")
+"""Siblings are blocks at the same level in the same parent; ``previous_block`` and ``next_block`` are the adjacent
+blocks in reading order, at any level."""
+NOWHERE = {
+    "parent": "it is at the top level",
+    "children": "it has none",
+    "previous_sibling": "it has no previous sibling",
+    "next_sibling": "it has no next sibling",
+    "previous_block": "it is at the start of the document",
+    "next_block": "it is at the end of the document",
+}
+"""Why ``navigate_document`` reaches nothing in each direction."""
 MODES = tuple(ReadMode)
 _Tool = Callable[[dict[str, Any], References, InvestigationMemory], str]
 _RetrievalTool = Callable[[dict[str, Any], References, InvestigationMemory, TurnRetrieval], str]
@@ -252,24 +320,25 @@ class CollectionToolbox:
         self._outlines: dict[DocumentId, list[_Entry]] = {}
         self._retrieval_tools: dict[str, _RetrievalTool] = {
             SEARCH: self._search,
-            SEARCH_TEXT: self._search_text,
-            LIST_PASSAGES: self._list_passages,
+            LIST_FEUS: self._list_feus,
         }
         self._tools: dict[str, _Tool] = {
+            LIST_DOCUMENTS: self._list_documents,
             DOCUMENT_INFO: self._document_info,
-            OUTLINE: self._outline,
-            FIND: self._find,
+            LIST_SECTIONS: self._list_sections,
+            SEARCH_SECTIONS: self._search_sections,
             NAVIGATE: self._navigate,
             READ: self._read,
-            READ_FROM: self._read_from,
+            READ_DOCUMENT: self._read_document,
             READ_PAGE: self._read_page,
             LIST_BLOCKS: self._list_blocks,
-            CREATE_NOTE: self._create_note,
+            LIST_NOTES: self._list_notes,
             SEARCH_NOTES: self._search_notes,
+            CREATE_NOTE: self._create_note,
             READ_NOTE: self._read_note,
             UPDATE_NOTE: self._update_note,
             DELETE_NOTE: self._delete_note,
-            COVERAGE: self._reading_coverage,
+            COVERAGE: self._read_coverage,
         }
         self._arguments = {spec.name: tuple(spec.parameters["properties"]) for spec in self.specs()}
         self._names = [spec.name for spec in self.specs()]
@@ -278,247 +347,387 @@ class CollectionToolbox:
         limit, most = self._limits.search_results, self._limits.search_results_max
         chars = {
             "type": "integer",
-            "minimum": MIN_READ_CHARS,
+            "minimum": 1,
             "maximum": self._limits.read_chars_max,
-            "description": f"Optional: how many characters this part may hold ({MIN_READ_CHARS} to "
-            f"{self._limits.read_chars_max}; {self._limits.read_chars} if not given). Each part can differ.",
+            "description": f"How many characters this part may hold ({self._limits.read_chars} if not given).",
         }
-        part = {"type": "integer", "minimum": 1, "description": "Which part of a long result (1 first, then 2...)."}
         mode = {
             "type": "string",
             "enum": list(MODES),
             "description": "Optional: text (readable text, the default) or source (each block's original content "
             "as stored, unchanged: e.g. Markdown, table markup).",
         }
-        passages = {
+        sources = {
             "type": "array",
             "items": {"type": "string"},
-            "description": "Optional: the passage keys (S#) the note refers to.",
+            "description": "Optional: the FEUs or blocks (S#) the note refers to.",
         }
+        note = {"type": "string", "description": "The note (N#)."}
+        notes_limit = {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": self._limits.notes_listed_max,
+            "description": f"Notes per part ({self._limits.notes_listed} if not given).",
+        }
+        list_part = {"type": "integer", "minimum": 1, "description": "Which part of the list (1 first)."}
+        listed = (
+            "how many notes there are in all, how many this part returns and their positions, the part, and "
+            "whether more follow; then each note with its key [N#], title, the beginning of its text and the keys "
+            "[S#] of its sources."
+        )
         return [
             ToolSpec(
-                SEARCH,
-                "Search the collection's documents for the passages most relevant to a query (semantic search), "
-                "optionally within one document [D#] or one section [H#] (with its subsections). Returns passages "
-                "[S#] with their document [D#], section path [H#] and pages.",
+                LIST_DOCUMENTS,
+                "Lists the documents in the collection, with their keys.\n\n"
+                "Use it: to see which documents the collection holds and get their keys [D#], to search or read one "
+                "of them.\n\n"
+                "Returns: how many documents there are in all, how many this part returns, the part, and whether more "
+                "follow; then each document's key [D#], name and file type, in the order they were added.",
                 {
                     "type": "object",
                     "properties": {
-                        "query": {"type": "string", "description": "What to look for, in natural language."},
+                        "limit": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": self._limits.documents_listed_max,
+                            "description": f"Documents per part (1 to {self._limits.documents_listed_max}; "
+                            f"{self._limits.documents_listed} if not given).",
+                        },
+                        "part": {"type": "integer", "minimum": 1, "description": "Which part of the list (1 first)."},
+                    },
+                },
+            ),
+            ToolSpec(
+                SEARCH,
+                "Searches the collection, or one document or section, for the FEUs that match a query, by meaning or "
+                "by the words they contain.\n\n"
+                "Use it: semantic when you know what you are looking for but not its wording (a scene, an idea, an "
+                "argument); lexical for exact words (names, terms, quotations, references) and to find every FEU that "
+                "contains them.\n\n"
+                "Returns: how many FEUs there are in all (the ranked candidates for semantic, the matches for "
+                "lexical), how many this part returns and how many of those no earlier search or listing in this turn "
+                "returned, the part, and whether more follow; then each FEU with its key [S#], document [D#], section "
+                "path [H#], pages, score (and, for lexical, how often the words occur) and its text.",
+                {
+                    "type": "object",
+                    "properties": {
+                        "query": {"type": "string", "description": "What to find."},
+                        "method": {
+                            "type": "string",
+                            "enum": list(METHODS),
+                            "description": "Search by meaning (semantic), or by the words as written (lexical).",
+                        },
+                        "scope": {
+                            "type": "string",
+                            "description": "Optional: a document (D#), or a section (H#) with its subsections, to "
+                            "search instead of the whole collection.",
+                        },
                         "limit": {
                             "type": "integer",
                             "minimum": 1,
                             "maximum": most,
-                            "description": f"How many passages (1 to {most}; {limit} if not given).",
+                            "description": f"FEUs per part (1 to {most}; {limit} if not given).",
                         },
-                        "document": {"type": "string", "description": "Optional: search only this document (D#)."},
-                        "section": {
-                            "type": "string",
-                            "description": "Optional: search only this section (H#) and its subsections.",
+                        "part": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "description": "Which part of the results (1 if not given).",
                         },
-                    },
-                    "required": ["query"],
-                },
-            ),
-            ToolSpec(
-                SEARCH_TEXT,
-                "Find the passages [S#] that contain given words, exactly as written (lexical search): all the words "
-                "(mode words), any of them (any), or the exact phrase (phrase). Unlike search_passages, which ranks "
-                "passages by meaning and shows only the closest few, this finds every passage with the words and "
-                "says how many there are, in parts: use it for names, terms, quotations, citations and references "
-                '("Federalist No. 78"), and to find every mention of something. stem also matches grammatical '
-                "variants (connect, connected, connection); fuzzy also matches spelling variants and typos. Results "
-                "look like search_passages': passage, document [D#], section path [H#], pages, and how often the words "
-                "occur in it.",
-                {
-                    "type": "object",
-                    "properties": {
-                        "query": {"type": "string", "description": "The words or phrase to find."},
-                        "mode": {
+                        "match": {
                             "type": "string",
-                            "enum": [m.value for m in LexicalMode],
-                            "description": "words (all of them, the default), any (any of them), phrase (in order).",
+                            "enum": list(MATCHES),
+                            "description": "Lexical only (ignored by semantic): FEUs with all the words (all, the "
+                            "default), any of them (any), or the exact phrase (phrase).",
                         },
-                        "stem": {"type": "boolean", "description": "Optional: also match grammatical variants."},
-                        "fuzzy": {"type": "boolean", "description": "Optional: also match spelling variants, typos."},
-                        "document": {"type": "string", "description": "Optional: search only this document (D#)."},
-                        "section": {
-                            "type": "string",
-                            "description": "Optional: search only this section (H#) and its subsections.",
+                        "stem": {
+                            "type": "boolean",
+                            "description": "Lexical only (ignored by semantic): also match grammatical variants "
+                            "(connect, connected, connection). Default false.",
+                        },
+                        "fuzzy": {
+                            "type": "boolean",
+                            "description": "Lexical only (ignored by semantic): also match spelling variants and "
+                            "typos. Default false.",
                         },
                         "order": {
                             "type": "string",
                             "enum": [o.value for o in LexicalOrder],
-                            "description": "relevance (the default), or document: in reading order, to go through "
-                            "every occurrence.",
+                            "description": "Lexical only (ignored by semantic): best match first (relevance, the "
+                            "default), or reading order (document).",
+                        },
+                    },
+                    "required": ["query", "method"],
+                },
+            ),
+            ToolSpec(
+                LIST_FEUS,
+                "Lists a document's FEUs, or a section's with its subsections, in document order, with their text, "
+                "a part at a time.\n\n"
+                "Use it: to go through a document or section FEU by FEU, with the same keys the searches return.\n\n"
+                "Returns: the scope, how many FEUs there are in all, the part, how many it returns and their "
+                "positions, how many of them no search or listing returned before in this turn, and whether more "
+                "follow; then each FEU as search_collection shows one: its key [S#], document and section path, "
+                "pages and text.",
+                {
+                    "type": "object",
+                    "properties": {
+                        "scope": {
+                            "type": "string",
+                            "description": "A document (D#), or a section (H#) with its subsections.",
                         },
                         "limit": {
                             "type": "integer",
                             "minimum": 1,
-                            "maximum": most,
-                            "description": f"How many passages per part (1 to {most}; {limit} if not given).",
+                            "maximum": self._limits.feus_listed_max,
+                            "description": f"FEUs per part ({self._limits.feus_listed} if not given).",
                         },
-                        "part": part,
+                        "part": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "description": "Which part of the list (1 first).",
+                        },
+                    },
+                    "required": ["scope"],
+                },
+            ),
+            ToolSpec(
+                DOCUMENT_INFO,
+                "Describes a document: what it is, its size and structure, its FEUs and how it can be searched.\n\n"
+                "Use it: to learn what a document is and how its content can be reached, before investigating it.\n\n"
+                "Returns: the document's key [D#] and name, file type, source and date added; its pages; its blocks, "
+                "in all and by type; its FEUs, their maximum size in tokens and the block types they are made from; "
+                "whether each search method can search it, and why not; and the collections it belongs to.",
+                {
+                    "type": "object",
+                    "properties": {"document": {"type": "string", "description": "The document to describe (D#)."}},
+                    "required": ["document"],
+                },
+            ),
+            ToolSpec(
+                LIST_SECTIONS,
+                "Lists a document's sections, or a section's subsections, as a numbered tree.\n\n"
+                "Use it: to see how a document is organised and get its sections' keys, to read or search one of "
+                "them.\n\n"
+                "Returns: how many sections there are in all, how many this part returns and their positions, the "
+                "part, and whether more follow; then each section, indented by depth, with its position in the "
+                "document's outline, its key [H#], its heading and its pages.",
+                {
+                    "type": "object",
+                    "properties": {
+                        "scope": {
+                            "type": "string",
+                            "description": "A document (D#), or a section (H#) with its subsections.",
+                        },
+                        "limit": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": self._limits.sections_listed_max,
+                            "description": f"Sections per part ({self._limits.sections_listed} if not given).",
+                        },
+                        "part": {"type": "integer", "minimum": 1, "description": "Which part of the list (1 first)."},
+                    },
+                    "required": ["scope"],
+                },
+            ),
+            ToolSpec(
+                SEARCH_SECTIONS,
+                "Searches section headings for the text given, in the collection, a document or a section's "
+                "subsections.\n\n"
+                "Use it: to find a section by its title (a chapter, part or named section) when you know some of its "
+                "heading's words.\n\n"
+                "Returns: how many sections match in all, how many this part returns and their positions, the part, "
+                "and whether more follow; then each section with its document [D#], section path [H#], heading, "
+                "position in its document's outline and pages, in outline order.",
+                {
+                    "type": "object",
+                    "properties": {
+                        "query": {
+                            "type": "string",
+                            "description": "Text the heading contains (case and spacing ignored).",
+                        },
+                        "scope": {
+                            "type": "string",
+                            "description": "Optional: a document (D#), or a section (H#) with its subsections, to "
+                            "search instead of the whole collection.",
+                        },
+                        "limit": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": self._limits.sections_found_max,
+                            "description": f"Sections per part ({self._limits.sections_found} if not given).",
+                        },
+                        "part": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "description": "Which part of the results (1 first).",
+                        },
                     },
                     "required": ["query"],
                 },
             ),
             ToolSpec(
-                LIST_PASSAGES,
-                "List a document's passages [S#] (the same passages the searches return) in document order, all of "
-                "them, a part at a time; optionally only one section's [H#] (with its subsections). For going "
-                "through a document passage by passage: each comes with its section path, pages and text.",
+                NAVIGATE,
+                "Moves through a document's structure from a section, an FEU or block, or a document: to its parent, "
+                "its children, its sibling before or after it, or the block before or after it in reading order.\n\n"
+                "Use it: to see what surrounds something you found, such as the section an FEU is in, a section's "
+                "subsections and content, or what comes next, without reading it all.\n\n"
+                "Returns: where it moved from and in which direction, how many blocks there are in all (and why "
+                "none, if none), how many this part returns and their positions, the part, and whether more follow; "
+                "then each block: a section as its key [H#] and heading, any other block as its key [S#], type, "
+                "pages and a preview.",
                 {
                     "type": "object",
                     "properties": {
-                        "document": {"type": "string", "description": "A document key (D#)."},
-                        "section": {
+                        "start": {
                             "type": "string",
-                            "description": "Optional: only this section (H#) and its subsections.",
+                            "description": "Where to move from: a section (H#), an FEU or block (S#), or a document "
+                            "(D#, children only).",
+                        },
+                        "to": {
+                            "type": "string",
+                            "enum": list(DIRECTIONS),
+                            "description": "Siblings are at the same level in the same parent; previous_block and "
+                            "next_block are the adjacent blocks in reading order, at any level.",
                         },
                         "limit": {
                             "type": "integer",
                             "minimum": 1,
-                            "maximum": most,
-                            "description": f"How many passages per part (1 to {most}; {limit} if not given).",
+                            "maximum": self._limits.children_listed_max,
+                            "description": "Blocks per part, for children; ignored otherwise "
+                            f"({self._limits.children_listed} if not given).",
                         },
-                        "part": part,
-                    },
-                    "required": ["document"],
-                },
-            ),
-            ToolSpec(
-                DOCUMENT_INFO,
-                "Describe a document [D#], or every document of the collection: file type, pages, sections, blocks "
-                "by type (body text, tables, images, code...), passages and whether each search can search it, "
-                "and the collections it belongs to.",
-                {
-                    "type": "object",
-                    "properties": {"document": {"type": "string", "description": "Optional: a document key (D#)."}},
-                },
-            ),
-            ToolSpec(
-                OUTLINE,
-                "List a document's sections [H#] as a numbered tree (every section, in parts), or one section's "
-                "subsections. Numbers are positions, usable with find_section.",
-                {
-                    "type": "object",
-                    "properties": {
-                        "document": {"type": "string", "description": "A document key (D#)."},
-                        "section": {
-                            "type": "string",
-                            "description": "Optional: a section key (H#) to list only its subtree.",
+                        "part": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "description": "Which part, for children (1 first); ignored otherwise.",
                         },
-                        "part": part,
                     },
-                    "required": ["document"],
-                },
-            ),
-            ToolSpec(
-                FIND,
-                "Find a document's sections by heading text (case-insensitive, matching part of the heading) or by "
-                "position in its outline. Returns their keys [H#], paths and pages.",
-                {
-                    "type": "object",
-                    "properties": {
-                        "document": {"type": "string", "description": "A document key (D#)."},
-                        "heading": {"type": "string", "description": "Text the heading contains."},
-                        "position": {"type": "integer", "minimum": 1, "description": "A position in the outline."},
-                    },
-                    "required": ["document"],
-                },
-            ),
-            ToolSpec(
-                NAVIGATE,
-                "Move through a document's structure from a section [H#], a passage [S#] or a document [D#]: to its "
-                "parent, its children (subsections and content blocks, with previews), its previous or next "
-                "sibling, or the block just before (preceding) or after (following) it in document order.",
-                {
-                    "type": "object",
-                    "properties": {
-                        "ref": {"type": "string", "description": "A section (H#), passage (S#) or document (D#) key."},
-                        "to": {"type": "string", "enum": list(DIRECTIONS)},
-                        "part": part,
-                    },
-                    "required": ["ref", "to"],
+                    "required": ["start", "to"],
                 },
             ),
             ToolSpec(
                 LIST_BLOCKS,
-                "List every block of a document [D#] or section [H#] in document order, at every depth: sections "
-                "[H#] and content blocks [S#] with their type, pages and a short preview, a part at a time. "
-                "Optionally only some types, e.g. table, image, code (which the searches do not search).",
+                "Lists every block of a document, or of a section with its subsections, in document order and at "
+                "every depth, a part at a time. You can keep only some block types, such as tables, images or code, "
+                "which are not in any FEU.\n\n"
+                "Use it: to see everything a document or section holds, including content the searches don't cover, "
+                "and get each block's key.\n\n"
+                "Returns: the scope and any types, how many blocks there are in all, the part, how many it returns "
+                "and their positions, and whether more follow; then each block, indented by depth: a section as "
+                "[H#] with its heading, any other block as [S#] with its type, pages and a preview; with types, each "
+                "block's section path.",
                 {
                     "type": "object",
                     "properties": {
-                        "ref": {"type": "string", "description": "A document (D#) or section (H#) key."},
+                        "scope": {
+                            "type": "string",
+                            "description": "A document (D#), or a section (H#) with its subsections.",
+                        },
                         "types": {
                             "type": "array",
                             "items": {"type": "string", "enum": [t.value for t in BlockType]},
                             "description": "Optional: only blocks of these types.",
                         },
-                        "part": part,
+                        "limit": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": self._limits.blocks_listed_max,
+                            "description": f"Blocks per part ({self._limits.blocks_listed} if not given).",
+                        },
+                        "part": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "description": "Which part of the list (1 first).",
+                        },
                     },
-                    "required": ["ref"],
+                    "required": ["scope"],
                 },
             ),
             ToolSpec(
                 READ,
-                "Read a section [H#] with its subsections, or the section around a passage [S#], in document "
-                "order. A long read comes in parts: part 1 first, then part 2 and so on, as the result says. "
-                "Every block shown gets a passage key [S#] you can cite.",
+                "Reads a section with its subsections, in order, a part at a time. Given an FEU or block, it reads the "
+                "section that contains it.\n\n"
+                "Use it: to read one section completely, such as a chapter or part found by a search or a list.\n\n"
+                "Returns: the section, its document, the part and whether more follow; the section path where the "
+                "part begins below the section's top level; then each block in reading order: a section as its "
+                "heading [H#], any other block as [S#] with its type, pages and content.",
                 {
                     "type": "object",
                     "properties": {
-                        "ref": {"type": "string", "description": "A section key (H#) or passage key (S#)."},
+                        "section": {
+                            "type": "string",
+                            "description": "The section to read (H#), or an FEU or block (S#) whose section to read.",
+                        },
                         "part": {
                             "type": "integer",
                             "minimum": 1,
-                            "description": "Which part of a long read (1 first, then 2...); not a document page.",
+                            "description": "Which part of the read (1 first); parts are read in order.",
                         },
                         "chars": chars,
                         "mode": mode,
                     },
-                    "required": ["ref"],
+                    "required": ["section"],
                 },
             ),
             ToolSpec(
-                READ_FROM,
-                "Read on in document order from a passage [S#], a section [H#] or the start of a document [D#], "
-                "across section boundaries to the end of the document, in parts: continue as far as you need, a "
-                "whole document if necessary. 'before' starts that many blocks earlier, for preceding context.",
+                READ_DOCUMENT,
+                "Reads a document in order from where you choose: its beginning, a section, an FEU or block, or a "
+                "page; on across sections to the document's end, a part at a time.\n\n"
+                "Use it: to read a document continuously beyond one section: from the start, from a search result, or "
+                "from a page.\n\n"
+                "Returns: where the read starts, the document, the part and whether more follow; the section path "
+                "where the part begins inside a section; then each block in reading order: a section as its heading "
+                "[H#], any other block as [S#] with its type, pages and content.",
                 {
                     "type": "object",
                     "properties": {
-                        "ref": {"type": "string", "description": "A passage (S#), section (H#) or document (D#) key."},
+                        "start": {
+                            "type": "string",
+                            "description": "Where to start: a document (D#) from its beginning, a section (H#) from "
+                            "its heading, or an FEU or block (S#).",
+                        },
+                        "page": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "description": "With a document (D#) only: start at this source page instead (1 first).",
+                        },
                         "before": {
                             "type": "integer",
                             "minimum": 0,
-                            "maximum": MAX_BEFORE,
-                            "description": f"Blocks of preceding context to start with (0 to {MAX_BEFORE}).",
+                            "maximum": self._limits.read_before_max,
+                            "description": "Blocks of preceding context to start with (0 if not given).",
                         },
                         "part": {
                             "type": "integer",
                             "minimum": 1,
-                            "description": "Which part of the read (1 first, then 2...); not a document page.",
+                            "description": "Which part of the read (1 first); parts are read in order.",
                         },
                         "chars": chars,
                         "mode": mode,
                     },
-                    "required": ["ref"],
+                    "required": ["start"],
                 },
             ),
             ToolSpec(
                 READ_PAGE,
-                "Read one page of a document [D#] as printed in its source (page 1 first): every block whose content "
-                "is on that page, in document order, each as a passage [S#] you can cite. A block that runs over "
-                "several pages is shown whole. Only for documents with pages (e.g. PDF).",
+                "Reads one source page of a document: every block with content on it, in reading order, a part at a "
+                "time. A block that runs over several pages is shown whole. Only for documents with source pages, "
+                "such as PDFs.\n\n"
+                "Use it: to read what is on a page, such as a page a search result or a citation points to, without "
+                "reading on past it.\n\n"
+                "Returns: the document, the page, the part and whether more follow; the section path where the part "
+                "begins inside a section; then each block in reading order: a section as its heading [H#], any other "
+                "block as [S#] with its type, pages and content.",
                 {
                     "type": "object",
                     "properties": {
-                        "document": {"type": "string", "description": "A document key (D#)."},
-                        "page": {"type": "integer", "minimum": 1, "description": "The source page number (1 first)."},
-                        "part": part,
+                        "document": {"type": "string", "description": "The document (a D# key)."},
+                        "page": {"type": "integer", "minimum": 1, "description": "The source page (1 first)."},
+                        "part": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "description": "Which part of the read (1 first); parts are read in order.",
+                        },
                         "chars": chars,
                         "mode": mode,
                     },
@@ -526,109 +735,154 @@ class CollectionToolbox:
                 },
             ),
             ToolSpec(
-                CREATE_NOTE,
-                "Create a note in your notebook for this session: any text you want to keep, with an optional title "
-                "and the passages [S#] it refers to. Returns its key [N#]. Notes last for the whole session, also when "
-                "older tool results are left out of the conversation to save space; you see one only when you read it.",
+                LIST_NOTES,
+                "Lists your notes for this session in the order you created them, a part at a time.\n\n"
+                "Use it: to see what you have noted, and the notes' keys.\n\n"
+                "Returns: " + listed,
+                {"type": "object", "properties": {"limit": notes_limit, "part": list_part}},
+            ),
+            ToolSpec(
+                SEARCH_NOTES,
+                "Searches your notes for the words given, in their titles and text: notes with more of the words "
+                "first, then the most recent.\n\n"
+                "Use it: to find what you noted about something.\n\n"
+                "Returns: the query, " + listed,
                 {
                     "type": "object",
                     "properties": {
-                        "text": {"type": "string", "description": f"The note (at most {MAX_NOTE_CHARS} characters)."},
-                        "title": {"type": "string", "description": "Optional: a short title."},
-                        "passages": passages,
+                        "query": {"type": "string", "description": "Words to look for."},
+                        "limit": notes_limit,
+                        "part": list_part,
+                    },
+                    "required": ["query"],
+                },
+            ),
+            ToolSpec(
+                READ_NOTE,
+                "Reads one note in full, with its sources.\n\n"
+                "Use it: to recall a note's whole content and what it refers to.\n\n"
+                "Returns: its key [N#] and title; its text; then each source with its key [S#], place, pages and how "
+                "much of it has been presented to you this session (its coverage).",
+                {"type": "object", "properties": {"note": note}, "required": ["note"]},
+            ),
+            ToolSpec(
+                CREATE_NOTE,
+                "Creates a note for this session: any text you want to keep, with an optional title and the FEUs or "
+                "blocks it refers to. Notes last for the whole session, also when older tool results are left out of "
+                "the conversation to save space; you see one only when you read it.\n\n"
+                "Use it: to keep findings, open questions or plans you need later in the session.\n\n"
+                "Returns: its key [N#] and title; then any source not covered this session, with its coverage.",
+                {
+                    "type": "object",
+                    "properties": {
+                        "text": {
+                            "type": "string",
+                            "description": f"The note (at most {self._limits.note_chars_max} characters).",
+                        },
+                        "title": {
+                            "type": "string",
+                            "description": f"Optional: a short title (at most {self._limits.note_title_chars_max} "
+                            "characters).",
+                        },
+                        "sources": sources,
                     },
                     "required": ["text"],
                 },
             ),
             ToolSpec(
-                SEARCH_NOTES,
-                "Search your notes by words in their titles and text (all of them without a query). Lists each "
-                "note's key [N#], title and beginning.",
-                {
-                    "type": "object",
-                    "properties": {
-                        "query": {"type": "string", "description": "Optional: words to look for."},
-                        "part": part,
-                    },
-                },
-            ),
-            ToolSpec(
-                READ_NOTE,
-                "Read a note [N#] in full, with the passages it refers to.",
-                {
-                    "type": "object",
-                    "properties": {"note": {"type": "string", "description": "A note key (N#)."}},
-                    "required": ["note"],
-                },
-            ),
-            ToolSpec(
                 UPDATE_NOTE,
-                "Change a note [N#]: replace its text, its title, or the passages it refers to (what you give is "
-                "replaced, the rest kept).",
+                "Changes a note: what you give is replaced, the rest kept.\n\n"
+                "Use it: to correct or extend a note, or change what it refers to.\n\n"
+                "Returns: its key [N#] and title; then any source not covered this session, with its coverage.",
                 {
                     "type": "object",
                     "properties": {
-                        "note": {"type": "string", "description": "A note key (N#)."},
-                        "text": {"type": "string", "description": "Optional: the new text."},
-                        "title": {"type": "string", "description": "Optional: the new title."},
-                        "passages": passages,
+                        "note": note,
+                        "text": {
+                            "type": "string",
+                            "description": f"Optional: the new text (at most {self._limits.note_chars_max} "
+                            "characters).",
+                        },
+                        "title": {
+                            "type": "string",
+                            "description": 'Optional: the new title ("" removes it).',
+                        },
+                        "sources": {**sources, "description": "Optional: the new sources (S#; [] removes them)."},
                     },
                     "required": ["note"],
                 },
             ),
             ToolSpec(
                 DELETE_NOTE,
-                "Delete a note [N#] you no longer need.",
-                {
-                    "type": "object",
-                    "properties": {"note": {"type": "string", "description": "A note key (N#)."}},
-                    "required": ["note"],
-                },
+                "Deletes a note.\n\n"
+                "Use it: to remove a note that is wrong or no longer needed.\n\n"
+                "Returns: the deleted note's key [N#] and title.",
+                {"type": "object", "properties": {"note": note}, "required": ["note"]},
             ),
             ToolSpec(
                 COVERAGE,
-                "Show what you have read in full, only glimpsed (search results, previews) and not read: for every "
-                "document; or for one document [D#] or section [H#], section by section, with the unread "
-                "stretches and a passage [S#] to read each from (with read_from).",
+                "Reports how much of the collection, a document or a section has been presented to you, in content "
+                "blocks (every block but section headings): covered (its complete content), partially covered, "
+                "uncovered (none of it) or unavailable (its type has no content that can be presented), whichever "
+                "tool presented it, in this turn or this session.\n\n"
+                "Use it: to see what has not been presented to you yet, and where it is.\n\n"
+                "Returns: the scope, what is listed and the period; how many there are in all, how many this part "
+                "returns and their positions, the part, and whether more follow; the scope's totals; then each "
+                "document with its totals; or each section one level down, with its position in the document's "
+                "outline, key [H#], heading, pages and totals (consecutive sections with nothing covered or "
+                "partially covered in one row); or each stretch of consecutive blocks not covered, with its first "
+                "and last keys [S#], pages and totals.",
                 {
                     "type": "object",
                     "properties": {
-                        "document": {"type": "string", "description": "Optional: a document key (D#)."},
-                        "section": {"type": "string", "description": "Optional: a section key (H#) of that document."},
-                        "part": part,
+                        "scope": {
+                            "type": "string",
+                            "description": "Optional: a document (D#), or a section (H#) with its subsections; the "
+                            "whole collection if not given.",
+                        },
+                        "show": {
+                            "type": "string",
+                            "enum": list(SHOW),
+                            "description": "With a scope (ignored without one): its sections one level down (sections, "
+                            "if not given), or its stretches of blocks not covered (uncovered).",
+                        },
+                        "period": {
+                            "type": "string",
+                            "enum": list(PERIODS),
+                            "description": "What was presented this turn (turn, if not given) or this session.",
+                        },
+                        "limit": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": self._limits.coverage_listed_max,
+                            "description": f"Rows per part ({self._limits.coverage_listed} if not given).",
+                        },
+                        "part": {"type": "integer", "minimum": 1, "description": "Which part of the list (1 first)."},
                     },
                 },
             ),
         ]
 
-    def retrieval_coverage(self, refs: References, retrieved: TurnRetrieval) -> str:
-        """For each document of the collection, how many of its stored passages the searches returned this turn.
+    def content_coverage(self, refs: References, notes: InvestigationMemory) -> str:
+        """For each document of the collection, its content blocks by how much of them was presented this turn.
         Assigns no keys: a document without one (added to the collection since the turn began) is named."""
+        lines = [CONTENT_COVERAGE]
         document_ids = self._collections.document_ids(self._collection_id)
-        totals = self._units.counts(document_ids)
-        lines = [RETRIEVAL_COVERAGE]
+        tallies = self._coverage.tallies({d: notes.shown(d, turn=True) for d in document_ids})
         for document_id in document_ids:
             name = Path(self._navigation.document(document_id).location).name
             key = refs.key_of(RefKind.DOCUMENT, document_id)
             label = f"[{key}] {name}" if key is not None else name
-            total, returned = totals.get(document_id, 0), len(retrieved.returned(document_id))
-            if total:
-                lines.append(f"{label}: {returned} of {total} ({_percent(returned, total)})")
-            else:
-                lines.append(f"{label}: no stored passages (not searchable)")
+            lines.append(f"{label}: {_tally(tallies[document_id])}")
         return "\n".join(lines)
 
-    def documents(self, refs: References) -> str:
-        lines = []
-        for document_id in self._collections.document_ids(self._collection_id):
-            document = self._navigation.document(document_id)
-            ref = self._document_ref(document, refs)
-            lines.append(f"[{ref.key}] {ref.label} ({document.file_type.value})")
-        return "\n".join(lines)
+    def collection(self) -> str:
+        name = self._collections.get(self._collection_id).name
+        return f"{name} ({len(self._collections.document_ids(self._collection_id))} document(s))"
 
     def run(self, call: ToolCall, refs: References, notes: InvestigationMemory, retrieved: TurnRetrieval) -> ToolResult:
         if call.name not in self._arguments:
-            return ToolResult(f"error: there is no tool {call.name!r}; use {', '.join(self._names)}", failed=True)
+            return ToolResult(unknown_tool(call.name, self._names), failed=True)
         known = self._arguments[call.name]
         unknown = [name for name in call.arguments if name not in known]
         if unknown:
@@ -646,135 +900,160 @@ class CollectionToolbox:
         except InvestigationMemoryError as error:
             return ToolResult(f"error: {error}", failed=True)
 
+    # --- the collection ------------------------------------------------------------------------
+
+    def _list_documents(self, arguments: dict[str, Any], refs: References, notes: InvestigationMemory) -> str:
+        limit = _limit(arguments, self._limits.documents_listed, self._limits.documents_listed_max)
+        part = _integer(arguments, "part", 1, 1, None)
+        document_ids = self._collections.document_ids(self._collection_id)
+        offset = (part - 1) * limit
+        shown = document_ids[offset : offset + limit]
+        span = f" ({offset + 1}-{offset + len(shown)})" if shown else ""
+        more = offset + len(shown) < len(document_ids)
+        lines = [
+            f"{LIST_DOCUMENTS}: {len(document_ids)} document(s) in all; part {part}: {len(shown)} returned{span}; "
+            f"{'more follow' if more else 'no more'}"
+        ]
+        for document_id in shown:
+            document = self._navigation.document(document_id)
+            ref = self._document_ref(document, refs)
+            lines.append(f"[{ref.key}] {ref.label} ({document.file_type.value})")
+        if more:
+            lines.append(f"(more: {LIST_DOCUMENTS} with the same arguments and part {part + 1})")
+        return "\n".join(lines)
+
     # --- search ----------------------------------------------------------------------------
 
     def _search(
         self, arguments: dict[str, Any], refs: References, notes: InvestigationMemory, retrieved: TurnRetrieval
     ) -> str:
         query = _text(arguments, "query")
-        limit = _integer(arguments, "limit", self._limits.search_results, 1, self._limits.search_results_max)
-        scope, section = self._scope(arguments, refs)
-        try:
-            found = self._retrieval.search(
-                self._collection_id,
-                query,
-                limit,
-                [scope.document_id] if scope is not None else None,
-                section.block_ids[0] if section is not None else None,
-            )
-        except InvalidSearchError as error:
-            raise ToolError(str(error)) from error
-        within = f" in [{scope.key}] {scope.label}" if scope is not None else ""
-        lines = [f'search_passages "{found.query}"{within}: {len(found.results)} passage(s)']
-        if found.unsearched:
-            lines[0] += f" ({len(found.unsearched)} document(s) could not be searched: not embedded)"
-        for result in found.results:
-            lines += self._passage_lines(result.document, result.unit, refs, notes, f"score {result.score:.2f}")
-            retrieved.record(result.document.id, [result.unit.id])
-        return "\n".join(lines)
-
-    def _search_text(
-        self, arguments: dict[str, Any], refs: References, notes: InvestigationMemory, retrieved: TurnRetrieval
-    ) -> str:
-        query = _text(arguments, "query")
-        mode = LexicalMode(_choice(arguments, "mode", tuple(LexicalMode)) or LexicalMode.WORDS)
-        order = LexicalOrder(_choice(arguments, "order", tuple(LexicalOrder)) or LexicalOrder.RELEVANCE)
-        stemmed, fuzzy = _flag(arguments, "stem"), _flag(arguments, "fuzzy")
-        limit = _integer(arguments, "limit", self._limits.search_results, 1, self._limits.search_results_max)
+        method = _choice(arguments, "method", METHODS)
+        if method is None:
+            raise ToolError(f"'method' must be one of {', '.join(METHODS)}")
+        # The lexical-only options (LEXICAL_ONLY) are read in the lexical branch only: a semantic search ignores them.
+        limit = _limit(arguments, self._limits.search_results, self._limits.search_results_max)
         part = _integer(arguments, "part", 1, 1, None)
-        scope, section = self._scope(arguments, refs)
-        try:
-            found = self._lexical.search(
-                self._collection_id,
-                query,
-                mode,
-                limit,
-                (part - 1) * limit,
-                [scope.document_id] if scope is not None else None,
-                section.block_ids[0] if section is not None else None,
-                order,
-                stemmed,
-                fuzzy,
-            )
-        except LexicalSearchError as error:
-            raise ToolError(str(error)) from error
-        how = ", ".join(
-            [mode.value, *(["stemmed"] if stemmed else []), *(["fuzzy"] if fuzzy else []), f"{order.value} order"]
+        scope = (
+            self._ref(_text(arguments, "scope"), refs, (RefKind.DOCUMENT, RefKind.SECTION))
+            if arguments.get("scope")
+            else None
         )
-        within = f" in [{scope.key}] {scope.label}" if scope is not None else ""
-        if not found.results:
-            beyond = f"; part {part} is past them" if found.total else ""
-            lines = [f'{SEARCH_TEXT} "{query}" ({how}){within}: {found.total} passage(s) contain it{beyond}']
+        if scope is not None:
+            self._check_member(scope.document_id)
+        documents = [scope.document_id] if scope is not None else None
+        section = scope.block_ids[0] if scope is not None and scope.kind is RefKind.SECTION else None
+        offset = (part - 1) * limit
+        notes_lines: list[str] = []
+        if method == "semantic":
+            how, reason, absent = "semantic", "not embedded", ""
+            try:
+                semantic = self._retrieval.search(self._collection_id, query, limit, documents, section, offset)
+            except InvalidSearchError as error:
+                raise ToolError(str(error)) from error
+            except NothingToSearchError:  # no document in scope is embedded: nothing to rank
+                total, hits = 0, []
+                unsearched = documents or list(self._collections.document_ids(self._collection_id))
+            else:
+                total = semantic.total
+                hits = [(r.document, r.unit, f"score {r.score:.2f}") for r in semantic.results]
+                unsearched = list(semantic.unsearched)
         else:
-            first, last = found.offset + 1, found.offset + len(found.results)
-            lines = [
-                f'{SEARCH_TEXT} "{query}" ({how}){within}: {found.total} passage(s) contain it; '
-                f"part {part}: {first}-{last}"
-            ]
-        if found.unindexed:
-            lines[0] += f" ({len(found.unindexed)} document(s) could not be searched: no stored passages)"
-        if stemmed or fuzzy:
-            matched = "; ".join(
-                f"{word}: {', '.join(terms)}" for word, terms in zip(found.words, found.terms, strict=True)
+            match = _choice(arguments, "match", tuple(MATCHES)) or "all"
+            order = LexicalOrder(_choice(arguments, "order", tuple(LexicalOrder)) or LexicalOrder.RELEVANCE)
+            stemmed, fuzzy = _flag(arguments, "stem"), _flag(arguments, "fuzzy")
+            try:
+                found = self._lexical.search(
+                    self._collection_id,
+                    query,
+                    MATCHES[match],
+                    limit,
+                    offset,
+                    documents,
+                    section,
+                    order,
+                    stemmed,
+                    fuzzy,
+                )
+            except LexicalSearchError as error:
+                raise ToolError(str(error)) from error
+            how = ", ".join(
+                [
+                    "lexical",
+                    f"match {match}",
+                    *(["stem"] if stemmed else []),
+                    *(["fuzzy"] if fuzzy else []),
+                    order.value,
+                ]
             )
-            lines.append(f"(matching terms: {matched})")
-        for hit in found.results:
-            detail = f"score {hit.score:.2f} · {hit.occurrences} occurrence(s)"
-            lines += self._passage_lines(hit.document, hit.unit, refs, notes, detail)
-            retrieved.record(hit.document.id, [hit.unit.id])
-        if found.more:
-            lines.append(f"\n(more: {SEARCH_TEXT} with the same arguments and part {part + 1})")
+            total = found.total
+            hits = [(h.document, h.unit, f"score {h.score:.2f} · {h.occurrences} occurrence(s)") for h in found.results]
+            unsearched = list(found.unindexed)
+            reason = "no stored FEUs"
+            what = {"all": "all of", "any": "any of", "phrase": "the phrase"}[match]
+            absent = f" (no FEU contains {what}: {' '.join(found.words)})" if total == 0 else ""
+            if (stemmed or fuzzy) and hits:
+                matched = "; ".join(
+                    f"{word}: {', '.join(terms)}" for word, terms in zip(found.words, found.terms, strict=True)
+                )
+                notes_lines.append(f"(matching terms: {matched})")
+        within = f" in [{scope.key}] {scope.label}" if scope is not None else ""
+        new = _new(retrieved, [(document.id, unit.id) for document, unit, _ in hits])
+        span = f" ({offset + 1}-{offset + len(hits)})" if hits else ""
+        more = offset + len(hits) < total
+        lines = [
+            f'{SEARCH} "{query}" ({how}){within}: {total} FEU(s) in all{absent}; '
+            f"part {part}: {len(hits)} returned{span}, {new} not returned before in this turn; "
+            f"{'more follow' if more else 'no more'}"
+        ]
+        if unsearched:
+            names = ", ".join(Path(self._navigation.document(d).location).name for d in unsearched)
+            lines[0] += f" ({len(unsearched)} document(s) not searched, {reason}: {names})"
+        lines += notes_lines
+        for document, unit, detail in hits:
+            lines += self._passage_lines(document, unit, refs, notes, detail)
+            retrieved.record(document.id, [unit.id])
+        if more:
+            lines.append(f"\n(more: {SEARCH} with the same arguments and part {part + 1})")
         return "\n".join(lines)
 
-    def _list_passages(
+    def _list_feus(
         self, arguments: dict[str, Any], refs: References, notes: InvestigationMemory, retrieved: TurnRetrieval
     ) -> str:
-        document = self._ref(_text(arguments, "document"), refs, (RefKind.DOCUMENT,))
-        self._check_member(document.document_id)
-        section = self._ref(_text(arguments, "section"), refs, (RefKind.SECTION,)) if arguments.get("section") else None
-        if section is not None and section.document_id != document.document_id:
-            raise ToolError(f"{section.key} is not in {document.key}")
-        limit = _integer(arguments, "limit", self._limits.search_results, 1, self._limits.search_results_max)
+        scope = self._ref(_text(arguments, "scope"), refs, (RefKind.DOCUMENT, RefKind.SECTION))
+        self._check_member(scope.document_id)
+        limit = _limit(arguments, self._limits.feus_listed, self._limits.feus_listed_max)
         part = _integer(arguments, "part", 1, 1, None)
         try:
-            units = list(self._units.get(document.document_id).units)
-        except UnitsNotFoundError as error:
-            raise ToolError(f"{document.key} has no stored passages: read it with {READ_FROM}") from error
-        if section is not None:
-            units = [u for u in units if section.block_ids[0] in u.section_ids]
-        within = f" in [{section.key}] {section.label}" if section is not None else ""
-        header = f"{LIST_PASSAGES} [{document.key}] {document.label}{within}: {len(units)} passage(s)"
-        shown = units[(part - 1) * limit : part * limit]
-        if not shown:
-            return header + (f"; part {part} is past them" if units else "")
-        first = (part - 1) * limit + 1
-        lines = [f"{header}; part {part}: {first}-{first + len(shown) - 1}"]
-        found_in = self._navigation.document(document.document_id)
-        for number, unit in enumerate(shown, start=first):
-            lines += self._passage_lines(found_in, unit, refs, notes, f"passage {number} of {len(units)}")
+            units = list(self._units.get(scope.document_id).units)
+            absent = ""
+        except UnitsNotFoundError:
+            units, absent = [], " (it has no stored FEUs)"
+        if scope.kind is RefKind.SECTION:
+            units = [u for u in units if scope.block_ids[0] in u.section_ids]
+        offset = (part - 1) * limit
+        shown = units[offset : offset + limit]
+        new = _new(retrieved, [(scope.document_id, unit.id) for unit in shown])
+        span = f" ({offset + 1}-{offset + len(shown)})" if shown else ""
+        more = offset + len(shown) < len(units)
+        lines = [
+            f"{LIST_FEUS} [{scope.key}] {scope.label}: {len(units)} FEU(s) in all{absent}; part {part}: "
+            f"{len(shown)} returned{span}, {new} not returned before in this turn; "
+            f"{'more follow' if more else 'no more'}"
+        ]
+        found_in = self._navigation.document(scope.document_id)
+        for unit in shown:
+            lines += self._passage_lines(found_in, unit, refs, notes)
             retrieved.record(found_in.id, [unit.id])
-        if part * limit < len(units):
-            arguments_shown = f'document "{document.key}"' + (f' section "{section.key}"' if section else "")
-            hint = f" limit {limit}" if limit != self._limits.search_results else ""
-            lines.append(f"\n(more: {LIST_PASSAGES} {arguments_shown}{hint} part {part + 1})")
+        if more:
+            lines.append(f"\n(more: {LIST_FEUS} with the same arguments and part {part + 1})")
         return "\n".join(lines)
 
     def _document_info(self, arguments: dict[str, Any], refs: References, notes: InvestigationMemory) -> str:
-        if arguments.get("document"):
-            document = self._ref(_text(arguments, "document"), refs, (RefKind.DOCUMENT,))
-            self._check_member(document.document_id)
-            document_ids = [document.document_id]
-        else:
-            document_ids = self._collections.document_ids(self._collection_id)
-        lines = [f"{DOCUMENT_INFO}: {len(document_ids)} document(s)"]
-        for document_id in document_ids:
-            lines += self._document_lines(document_id, refs)
-        return "\n".join(lines)
-
-    def _document_lines(self, document_id: DocumentId, refs: References) -> list[str]:
-        document = self._navigation.document(document_id)
-        ref = self._document_ref(document, refs)
-        blocks = list(self._documents.walk(document_id))
+        document = self._ref(_text(arguments, "document"), refs, (RefKind.DOCUMENT,))
+        self._check_member(document.document_id)
+        found = self._navigation.document(document.document_id)
+        blocks = list(self._documents.walk(document.document_id))
         counts: dict[BlockType, int] = {}
         for block in blocks:
             counts[block.type] = counts.get(block.type, 0) + 1
@@ -782,27 +1061,40 @@ class CollectionToolbox:
         pages = f"{max(ends) + 1} page(s)" if ends else "no source pages"
         by_type = ", ".join(f"{counts[t]} {t.value}" for t in BlockType if counts.get(t))
         try:
-            stored = self._units.get(document_id)
-            passages = (
-                f"{len(stored.units)} passage(s) of up to {stored.config.token_budget} tokens (from section headings "
-                "and body text only): search_text and list_passages can search and list them"
-            )
+            stored = self._units.get(document.document_id)
         except UnitsNotFoundError:
-            passages = "no stored passages: search_text, search_passages and list_passages cannot see it"
-        specs = self._embeddings.stored_specs(document_id)
-        semantic = (
-            f"search_passages can search it (embedded with {', '.join(s.model.name for s in specs)})"
-            if specs
-            else "search_passages cannot search it (not embedded)"
+            feus, lexical = "0 FEU(s)", "not available (no FEUs)"
+        else:
+            made_from = " and ".join(t.value for t in BlockType if t in PROJECTED)
+            feus = f"{len(stored.units)} FEU(s) of up to {stored.config.token_budget} tokens, from {made_from} blocks"
+            lexical = "available"
+        semantic = self._semantic_availability(document.document_id)
+        names = [self._collections.get(c).name for c in self._collections.collection_ids(document.document_id)]
+        added = found.created_at.strftime("%Y-%m-%d")
+        return "\n".join(
+            [
+                f"{DOCUMENT_INFO} [{document.key}] {document.label}",
+                f"file type {found.file_type.value}; source {found.source_type.value}; added {added}",
+                f"{pages}; {len(blocks)} block(s): {by_type or 'none'}",
+                feus,
+                f"lexical search: {lexical}; semantic search: {semantic}",
+                f"collections: {', '.join(names) or 'none'}",
+            ]
         )
-        names = [self._collections.get(c).name for c in self._collections.collection_ids(document_id)]
-        added = document.created_at.strftime("%Y-%m-%d")
-        return [
-            f"\n[{ref.key}] {ref.label} ({document.file_type.value}, {document.source_type.value}, added {added})",
-            f"  {pages}; {len(blocks)} block(s): {by_type or 'none'}",
-            f"  {passages}; {semantic}",
-            f"  collections: {', '.join(names) or 'none'}",
-        ]
+
+    def _semantic_availability(self, document_id: DocumentId) -> str:
+        """Whether a semantic search can search the document: only embeddings under the current embedding settings
+        (the spec a query is compared with) count."""
+        stored = self._embeddings.stored_specs(document_id)
+        if not stored:
+            return "not available (not embedded)"
+        try:
+            current = self._embeddings.current_spec()
+        except EmbeddingModelUnavailableError:
+            return "not available (the embedding model is unavailable)"
+        if any(spec.id == current.id for spec in stored):
+            return "available"
+        return "not available (not embedded with the current embedding settings)"
 
     def _scope(self, arguments: dict[str, Any], refs: References) -> tuple[Described | None, Described | None]:
         """A search's scope: the document or section given (the section's, if both), and the section."""
@@ -818,220 +1110,245 @@ class CollectionToolbox:
         return scope, section
 
     def _passage_lines(
-        self, found_in: Document, unit: EmbeddingUnit, refs: References, notes: InvestigationMemory, detail: str
+        self, found_in: Document, unit: EmbeddingUnit, refs: References, notes: InvestigationMemory, detail: str = ""
     ) -> list[str]:
-        """A found unit as a passage: its key, document, section path, pages, ``detail`` and text (glimpsed)."""
+        """A found unit as a passage: its key, document, section path, pages, any ``detail`` and text (shown)."""
         document = self._document_ref(found_in, refs)
         location = self._navigation.locate_unit(unit)
         path = [self._section_ref(section, refs) for section in location.sections]
         passage = refs.add(RefKind.PASSAGE, Entity.UNIT, unit.id)
         where = " > ".join([f"[{document.key}] {document.label}", *(f"[{p.key}] {p.label}" for p in path)])
-        notes.record_examined(found_in.id, unit.block_ids, Exposure.GLIMPSED)
-        return [f"\n[{passage.key}] {where}{_pages(unit.pages)} · {detail}", unit.text]
+        whole = Extent.PARTIAL if unit.kind is UnitKind.SPLIT else Extent.COMPLETE  # a split FEU: not told which
+        notes.record_shown(found_in.id, unit.block_ids, whole)
+        detail = f" · {detail}" if detail else ""
+        return [f"\n[{passage.key}] {where}{_pages(unit.pages)}{detail}", unit.text]
 
     # --- structure -------------------------------------------------------------------------
 
-    def _outline(self, arguments: dict[str, Any], refs: References, notes: InvestigationMemory) -> str:
-        document = self._ref(_text(arguments, "document"), refs, (RefKind.DOCUMENT,))
-        self._check_member(document.document_id)
+    def _list_sections(self, arguments: dict[str, Any], refs: References, notes: InvestigationMemory) -> str:
+        scope = self._ref(_text(arguments, "scope"), refs, (RefKind.DOCUMENT, RefKind.SECTION))
+        self._check_member(scope.document_id)
+        limit = _limit(arguments, self._limits.sections_listed, self._limits.sections_listed_max)
         part = _integer(arguments, "part", 1, 1, None)
-        entries = self._entries(document.document_id)
-        scope = ""
-        if arguments.get("section"):
-            section = self._ref(_text(arguments, "section"), refs, (RefKind.SECTION,))
-            if section.document_id != document.document_id:
-                raise ToolError(f"{section.key} is not in {document.key}")
-            entries = self._subtree(entries, section.block_ids[0])
-            scope = f", subtree of [{section.key}] {section.label}"
-        header = f"outline_document [{document.key}] {document.label}{scope}: {len(entries)} section(s)"
-        if not entries:
-            return f"{header}: it has no headings"
-        size = self._limits.outline_sections
-        shown, more = _part(entries, part, size)
-        base = min(entry.depth for entry in entries)
-        lines = [f"{header}, part {part}"]
+        entries = self._entries(scope.document_id)
+        if scope.kind is RefKind.SECTION:
+            entries = self._subtree(entries, scope.block_ids[0])
+        label = scope.label
+        offset = (part - 1) * limit
+        shown = entries[offset : offset + limit]
+        span = f" ({offset + 1}-{offset + len(shown)})" if shown else ""
+        more = offset + len(shown) < len(entries)
+        lines = [
+            f"{LIST_SECTIONS} [{scope.key}] {label}: {len(entries)} section(s) in all; part {part}: "
+            f"{len(shown)} returned{span}; {'more follow' if more else 'no more'}"
+        ]
+        base = min((entry.depth for entry in entries), default=0)
         for entry in shown:
             ref = self._section_ref(entry.section.block, refs)
-            lines.append(f"{'  ' * (entry.depth - base)}{entry.position}. [{ref.key}] {ref.label}{_pages(ref.pages)}")
-        section_arg = f' section "{arguments["section"]}"' if arguments.get("section") else ""
-        lines.append(_continuation(more, f'{OUTLINE} document "{document.key}"{section_arg} part {part + 1}'))
+            indent = "  " * (entry.depth - base)
+            lines.append(f"{indent}{entry.position}. [{ref.key}] {ref.label}{_pages(ref.pages)}")
+        if more:
+            lines.append(f"(more: {LIST_SECTIONS} with the same arguments and part {part + 1})")
         return "\n".join(lines)
 
-    def _find(self, arguments: dict[str, Any], refs: References, notes: InvestigationMemory) -> str:
-        document = self._ref(_text(arguments, "document"), refs, (RefKind.DOCUMENT,))
-        self._check_member(document.document_id)
-        entries = self._entries(document.document_id)
-        heading, position = arguments.get("heading"), arguments.get("position")
-        if (heading is None) == (position is None):
-            raise ToolError("give either 'heading' or 'position'")
-        if position is not None:
-            index = _integer(arguments, "position", 1, 1, len(entries) or 1)
-            if not entries:
-                raise ToolError(f"{document.key} has no sections")
-            matches = [entries[index - 1]]
-            what = f"position {index}"
+    def _search_sections(self, arguments: dict[str, Any], refs: References, notes: InvestigationMemory) -> str:
+        query = _text(arguments, "query")
+        scope = (
+            self._ref(_text(arguments, "scope"), refs, (RefKind.DOCUMENT, RefKind.SECTION))
+            if arguments.get("scope")
+            else None
+        )
+        if scope is not None:
+            self._check_member(scope.document_id)
+        limit = _limit(arguments, self._limits.sections_found, self._limits.sections_found_max)
+        part = _integer(arguments, "part", 1, 1, None)
+        if scope is None:
+            entries = [e for d in self._collections.document_ids(self._collection_id) for e in self._entries(d)]
+        elif scope.kind is RefKind.SECTION:
+            entries = self._subtree(self._entries(scope.document_id), scope.block_ids[0])
         else:
-            wanted = _normal(_text(arguments, "heading"))
-            matches = [e for e in entries if wanted in _normal(e.section.heading)]
-            what = f'heading containing "{arguments["heading"]}"'
-        lines = [f"{FIND} [{document.key}] {document.label}, {what}: {len(matches)} section(s)"]
-        for entry in matches[:MAX_MATCHES]:
-            ref = self._section_ref(entry.section.block, refs)
-            path = [self._section_ref(a, refs) for a in self._navigation.ancestors(entry.section.block.id)]
-            within = " (in " + " > ".join(f"[{p.key}] {p.label}" for p in path) + ")" if path else ""
-            lines.append(f"{entry.position}. [{ref.key}] {ref.label}{_pages(ref.pages)}{within}")
-        if len(matches) > MAX_MATCHES:
-            lines.append(f"({len(matches) - MAX_MATCHES} more; give more of the heading to narrow it)")
+            entries = self._entries(scope.document_id)
+        wanted = _normal(query)
+        matches = [entry for entry in entries if wanted in _normal(entry.section.heading)]
+        offset = (part - 1) * limit
+        shown = matches[offset : offset + limit]
+        span = f" ({offset + 1}-{offset + len(shown)})" if shown else ""
+        more = offset + len(shown) < len(matches)
+        within = f" in [{scope.key}] {scope.label}" if scope is not None else ""
+        lines = [
+            f'{SEARCH_SECTIONS} "{query}"{within}: {len(matches)} section(s) in all; part {part}: '
+            f"{len(shown)} returned{span}; {'more follow' if more else 'no more'}"
+        ]
+        for entry in shown:
+            block = entry.section.block
+            document = self._document_ref(self._navigation.document(block.document_id), refs)
+            path = [self._section_ref(a, refs) for a in self._navigation.ancestors(block.id)]
+            ref = self._section_ref(block, refs)
+            where = " > ".join([f"[{document.key}] {document.label}", *(f"[{p.key}] {p.label}" for p in path)])
+            lines.append(f"{where} > [{ref.key}] {ref.label} · position {entry.position}{_pages(ref.pages)}")
+        if more:
+            lines.append(f"(more: {SEARCH_SECTIONS} with the same arguments and part {part + 1})")
         return "\n".join(lines)
 
     def _navigate(self, arguments: dict[str, Any], refs: References, notes: InvestigationMemory) -> str:
-        ref = self._ref(_text(arguments, "ref"), refs, (RefKind.SECTION, RefKind.PASSAGE, RefKind.DOCUMENT))
+        ref = self._ref(_text(arguments, "start"), refs, (RefKind.SECTION, RefKind.PASSAGE, RefKind.DOCUMENT))
         to = _text(arguments, "to")
         if to not in DIRECTIONS:
             raise ToolError(f"'to' must be one of {', '.join(DIRECTIONS)}")
         self._check_member(ref.document_id)
-        header = f"{NAVIGATE} [{ref.key}] {ref.label} to {to}"
+        children = to == "children"  # limit and part page the children: ignored for the other directions
+        limit = _limit(arguments, self._limits.children_listed, self._limits.children_listed_max) if children else 1
+        part = _integer(arguments, "part", 1, 1, None) if children else 1
         if ref.kind is RefKind.DOCUMENT:
             if to != "children":
-                raise ToolError("from a document only 'children' (its top-level blocks) can be reached")
+                raise ToolError("from a document, only 'children' can be reached")
             blocks = self._navigation.top_level(ref.document_id)
         else:
             first, last = ref.block_ids[0], ref.block_ids[-1]
             if to == "children":
-                if ref.kind is RefKind.PASSAGE and len(ref.block_ids) == 1:
-                    blocks = self._navigation.children(first)
-                elif ref.kind is RefKind.PASSAGE:
-                    raise ToolError(f"{ref.key} spans several blocks: navigate from its section, or read it")
-                else:
-                    blocks = self._navigation.children(first)
-            elif to == "parent":
-                parent = self._navigation.parent(first)
-                blocks = [parent] if parent is not None else []
-            elif to == "previous":
-                previous = self._navigation.previous_sibling(first)
-                blocks = [previous] if previous is not None else []
-            elif to == "preceding":
-                preceding = self._navigation.previous(first)
-                blocks = [preceding] if preceding is not None else []
-            elif to == "following":
-                following = self._navigation.next(last)
-                blocks = [following] if following is not None else []
+                if ref.kind is RefKind.PASSAGE and len(ref.block_ids) > 1:
+                    raise ToolError(f"{ref.key} spans several blocks, so it has no children")
+                blocks = self._navigation.children(first)
             else:
-                following = self._navigation.next_sibling(last)
-                blocks = [following] if following is not None else []
-        if not blocks:
-            none = {
-                "parent": "it is at the top level",
-                "children": "it has none",
-                "preceding": "it is at the start of the document",
-                "following": "it is at the end of the document",
-            }.get(to, "it has no such sibling")
-            return f"{header}: none ({none})"
-        part = _integer(arguments, "part", 1, 1, None)
-        shown, more = _part(blocks, part, self._limits.outline_sections)
-        lines = [f"{header}: {len(blocks)} block(s), part {part}"]
+                found = {
+                    "parent": self._navigation.parent,
+                    "previous_sibling": self._navigation.previous_sibling,
+                    "previous_block": self._navigation.previous,
+                }.get(to)
+                block = (
+                    found(first)
+                    if found is not None
+                    else (self._navigation.next(last) if to == "next_block" else self._navigation.next_sibling(last))
+                )
+                blocks = [block] if block is not None else []
+        none = f" ({NOWHERE[to]})" if not blocks else ""
+        offset = (part - 1) * limit
+        shown = blocks[offset : offset + limit]
+        span = f" ({offset + 1}-{offset + len(shown)})" if shown else ""
+        more = offset + len(shown) < len(blocks)
+        lines = [
+            f"{NAVIGATE} [{ref.key}] {ref.label} to {to}: {len(blocks)} block(s) in all{none}; part {part}: "
+            f"{len(shown)} returned{span}; {'more follow' if more else 'no more'}"
+        ]
         lines += self._listing(shown, refs, notes)
-        lines.append(_continuation(more, f'{NAVIGATE} ref "{ref.key}" to "{to}" part {part + 1}'))
+        if more:
+            lines.append(f"(more: {NAVIGATE} with the same arguments and part {part + 1})")
         return "\n".join(lines)
 
-    def _listing(self, blocks: Sequence[Block], refs: References, notes: InvestigationMemory) -> list[str]:
-        """One line per block: a section's key and heading; any other block's key, type, pages and preview."""
+    def _listing(
+        self,
+        blocks: Sequence[Block],
+        refs: References,
+        notes: InvestigationMemory,
+        paths: dict[BlockId, str] | None = None,
+    ) -> list[str]:
+        """One line per block: a section's key and heading; any other block's key, type, pages and preview; and,
+        in ``paths``, where each block is (its section path)."""
+        paths = paths or {}
         content = [b for b in blocks if b.type is not BlockType.SECTION]
         previews = dict(zip((b.id for b in content), self._reading.texts(content), strict=True)) if content else {}
-        if content:
-            notes.record_examined(content[0].document_id, [b.id for b in content], Exposure.GLIMPSED)
+        shown: dict[Extent, list[BlockId]] = {Extent.COMPLETE: [], Extent.PARTIAL: []}
         lines = []
         for block in blocks:
             if block.type is BlockType.SECTION:
                 section = self._section_ref(block, refs)
-                lines.append(f"[{section.key}] section: {section.label}{_pages(section.pages)}")
+                where = paths.get(block.id, "")
+                lines.append(f"[{section.key}] section{where}: {section.label}{_pages(section.pages)}")
                 continue
             passage = self._block_ref(block, refs)
             text = previews.get(block.id)
-            preview = " ".join(text.split()) if isinstance(text, str) else "(no text available)"
-            if len(preview) > PREVIEW_CHARS:
-                preview = preview[: PREVIEW_CHARS - 1] + "…"
-            lines.append(f"[{passage.key}] {block.type.value}{_pages(passage.pages)}: {preview}")
+            preview = " ".join(text.split()) if isinstance(text, str) else ""
+            if preview:  # all of its text, its spacing aside, or some of it
+                whole = len(preview) <= self._limits.preview_chars
+                shown[Extent.COMPLETE if whole else Extent.PARTIAL].append(block.id)
+            preview = _clip(preview, self._limits.preview_chars) if preview else "(no text available)"
+            where = paths.get(block.id, "")
+            lines.append(f"[{passage.key}] {block.type.value}{_pages(passage.pages)}{where}: {preview}")
+        for extent, block_ids in shown.items():
+            if block_ids:
+                notes.record_shown(content[0].document_id, block_ids, extent)
         return lines
 
     # --- reading ---------------------------------------------------------------------------
 
     def _read(self, arguments: dict[str, Any], refs: References, notes: InvestigationMemory) -> str:
-        ref = self._ref(_text(arguments, "ref"), refs, (RefKind.SECTION, RefKind.PASSAGE))
-        page = _integer(arguments, "part", 1, 1, None)
+        given = self._ref(_text(arguments, "section"), refs, (RefKind.SECTION, RefKind.PASSAGE))
+        part = _integer(arguments, "part", 1, 1, None)
         size = self._read_size(arguments)
-        if ref.kind is RefKind.PASSAGE:
-            if ref.section_id is None:
-                raise ToolError(f"{ref.key} is not in any section: it was shown in full (read on with read_from)")
-            section = self._navigation.get_block(ref.section_id)
-            ref = self._section_ref(section, refs)
+        ref = given
+        if given.kind is RefKind.PASSAGE:
+            if given.section_id is None:
+                raise ToolError(f"{given.key} is not in any section")
+            ref = self._section_ref(self._navigation.get_block(given.section_id), refs)
         self._check_member(ref.document_id)
         (section_id,) = ref.block_ids
         mode = _mode(arguments)
         cursor_key = ref.key if mode is ReadMode.TEXT else f"{ref.key}:{mode.value}"
-        if page == 1:
+        if part == 1:
             content = self._reading.read(section_id, size=size, mode=mode)
         else:
-            cursor = refs.cursor(cursor_key, page)
+            cursor = refs.cursor(cursor_key, part)
             if cursor is None:
-                raise ToolError(f"read part {page - 1} of {ref.key} first (or it has no part {page})")
+                raise ToolError(f"read part {part - 1} first (or the read has no part {part})")
             content = self._reading.resume(cursor, size=size)
         document = self._document_ref(content.document, refs)
+        reached = f", the section of [{given.key}]" if given is not ref else ""
+        more = content.cursor is not None
         lines = [
-            f"read_section [{ref.key}] {ref.label} ([{document.key}] {document.label}), part {page}{_mode_note(mode)}"
-        ]
-        lines += self._items(content, refs)
-        _examine(content, notes)
-        if content.cursor is not None:
-            refs.set_cursor(cursor_key, page + 1, content.cursor)
-            lines.append(f'(more: {READ} ref "{ref.key}" part {page + 1}{self._size_hint(size)}{_mode_hint(mode)})')
-        elif page == 1 and len(content.contents) <= 1:
-            lines.append(
-                f"(end of {ref.key}: it has nothing beyond its heading; its content may be in a following "
-                f'section: try {NAVIGATE} ref "{ref.key}" to "next", or {READ_FROM} ref "{ref.key}")'
-            )
-        else:
-            lines.append(f"(end of {ref.key})")
-        return "\n".join(lines)
-
-    def _read_from(self, arguments: dict[str, Any], refs: References, notes: InvestigationMemory) -> str:
-        ref = self._ref(_text(arguments, "ref"), refs, (RefKind.PASSAGE, RefKind.SECTION, RefKind.DOCUMENT))
-        self._check_member(ref.document_id)
-        before = _integer(arguments, "before", 0, 0, MAX_BEFORE)
-        page = _integer(arguments, "part", 1, 1, None)
-        size = self._read_size(arguments)
-        mode = _mode(arguments)
-        cursor_key = f"{READ_FROM}:{ref.key}:{before}" + ("" if mode is ReadMode.TEXT else f":{mode.value}")
-        if page == 1:
-            start = self._start(ref, before)
-            content = self._reading.read_on(start.id, size=size, mode=mode)
-        else:
-            cursor = refs.cursor(cursor_key, page)
-            if cursor is None:
-                raise ToolError(f"read part {page - 1} first (or the read has no part {page})")
-            content = self._reading.resume(cursor, size=size)
-        document = self._document_ref(content.document, refs)
-        context = f", starting {before} block(s) before it" if before and page == 1 else ""
-        lines = [
-            f"{READ_FROM} [{ref.key}] {ref.label}{context} ([{document.key}] {document.label}), part {page}"
-            f"{_mode_note(mode)}"
+            f"{READ} [{ref.key}] {ref.label} ([{document.key}] {document.label}){reached}, part {part}"
+            f"{_mode_note(mode)}; {'more follow' if more else 'no more'}"
         ]
         first = content.contents[0].block if content.contents else None
-        if first is not None:
-            ancestors = [a for a in self._navigation.ancestors(first.id) if a.type is BlockType.SECTION]
-            if ancestors:
-                path = [self._section_ref(a, refs) for a in ancestors]
-                lines.append("(in " + " > ".join(f"[{p.key}] {p.label}" for p in path) + ")")
+        if first is not None and first.id != section_id:
+            sections = [a for a in self._navigation.ancestors(first.id) if a.type is BlockType.SECTION]
+            top = next(i for i, a in enumerate(sections) if a.id == section_id)  # the path from the section read
+            path = [self._section_ref(a, refs) for a in sections[top:]]
+            lines.append("(in " + " > ".join(f"[{p.key}] {p.label}" for p in path) + ")")
+        lines += self._items(content, refs)
+        _examine(content, notes)
+        if more:
+            assert content.cursor is not None
+            refs.set_cursor(cursor_key, part + 1, content.cursor)
+            lines.append(f"(more: {READ} with the same arguments and part {part + 1})")
+        elif part == 1 and len(content.contents) <= 1:
+            lines.append("(nothing beyond its heading)")
+        return "\n".join(lines)
+
+    def _read_document(self, arguments: dict[str, Any], refs: References, notes: InvestigationMemory) -> str:
+        ref = self._ref(_text(arguments, "start"), refs, (RefKind.DOCUMENT, RefKind.SECTION, RefKind.PASSAGE))
+        self._check_member(ref.document_id)
+        number = None if arguments.get("page") is None else _integer(arguments, "page", 1, 1, None)
+        if number is not None and ref.kind is not RefKind.DOCUMENT:
+            raise ToolError("'page' applies to a D# start only")
+        before = min(_integer(arguments, "before", 0, 0, None), self._limits.read_before_max)
+        part = _integer(arguments, "part", 1, 1, None)
+        size = self._read_size(arguments)
+        mode = _mode(arguments)
+        cursor_key = f"{READ_DOCUMENT}:{ref.key}:{number or ''}:{before}:{mode.value}"
+        if part == 1:
+            content = self._reading.read_on(self._read_start(ref, number, before).id, size=size, mode=mode)
+        else:
+            cursor = refs.cursor(cursor_key, part)
+            if cursor is None:
+                raise ToolError(f"read part {part - 1} first (or the read has no part {part})")
+            content = self._reading.resume(cursor, size=size)
+        document = self._document_ref(content.document, refs)
+        if ref.kind is RefKind.DOCUMENT:
+            origin = "the beginning" if number is None else f"page {number}"
+        else:
+            origin = f"[{ref.key}] {ref.label}" if ref.kind is RefKind.SECTION else f"[{ref.key}]"
+        context = f", starting {before} block(s) before it" if before else ""
+        more = content.cursor is not None
+        lines = [
+            f"{READ_DOCUMENT} [{document.key}] {document.label} from {origin}{context}, part {part}{_mode_note(mode)}; "
+            f"{'more follow' if more else 'no more'}"
+        ]
+        lines += self._in_path(content, refs)
         lines += self._items(content, refs)
         _examine(content, notes)
         if content.cursor is not None:
-            refs.set_cursor(cursor_key, page + 1, content.cursor)
-            more = f" before {before}" if before else ""
-            lines.append(
-                f'(more: {READ_FROM} ref "{ref.key}"{more} part {page + 1}{self._size_hint(size)}{_mode_hint(mode)})'
-            )
-        else:
-            lines.append(f"(end of [{document.key}] {document.label})")
+            refs.set_cursor(cursor_key, part + 1, content.cursor)
+            lines.append(f"(more: {READ_DOCUMENT} with the same arguments and part {part + 1})")
         return "\n".join(lines)
 
     def _read_page(self, arguments: dict[str, Any], refs: References, notes: InvestigationMemory) -> str:
@@ -1041,59 +1358,37 @@ class CollectionToolbox:
         part = _integer(arguments, "part", 1, 1, None)
         size = self._read_size(arguments)
         mode = _mode(arguments)
-        try:
-            blocks = self._navigation.blocks_on_page(document.document_id, number - 1)
-        except PagesNotAvailableError as error:
-            pages = self._page_count(document.document_id)
-            if pages is None:
-                no_pages = f"{document.key} has no source pages: read it by section or with {READ_FROM}"
-                raise ToolError(no_pages) from error
-            raise ToolError(f"{document.key} has pages 1 to {pages}, not {number}") from error
-        header = f"{READ_PAGE} [{document.key}] {document.label} page {number}{_mode_note(mode)}"
-        if not blocks:
-            return f"{header}: nothing on it"
-        texts = self._reading.texts([b for b in blocks if b.type is not BlockType.SECTION], mode)
-        content = iter(texts)
-        items: list[tuple[Block, str, bool]] = []  # each block as shown, and whether it is shown whole
-        for block in blocks:
-            if block.type is BlockType.SECTION:
-                section = self._section_ref(block, refs)
-                items.append((block, f"[{section.key}] {section.label}", True))
-                continue
-            data = next(content)
-            text = data.decode("utf-8", "replace") if isinstance(data, bytes) else data
-            passage = self._block_ref(block, refs)
-            line = f"[{passage.key}] {block.type.value}{_pages(passage.pages)}"
-            if text is None:
-                items.append((block, f"{line}\n(no text available)", True))
-            elif len(text) > size:
-                rest = f'read the rest with {READ_FROM} ref "{passage.key}"'
-                items.append((block, f"{line} (first {size} of {len(text)} characters; {rest})\n{text[:size]}", False))
-            else:
-                items.append((block, f"{line}\n{text}", True))
-        parts: list[list[tuple[Block, str, bool]]] = [[]]
-        used = 0
-        for item in items:
-            if parts[-1] and used + len(item[1]) > size:
-                parts.append([])
-                used = 0
-            parts[-1].append(item)
-            used += len(item[1])
-        if part > len(parts):
-            return f"{header}: {len(blocks)} block(s) in {len(parts)} part(s); there is no part {part}"
-        shown = parts[part - 1]
-        whole = [b.id for b, _, complete in shown if complete and b.type is not BlockType.SECTION]
-        partly = [b.id for b, _, complete in shown if not complete]
-        notes.record_examined(document.document_id, whole, Exposure.READ)
-        notes.record_examined(document.document_id, partly, Exposure.GLIMPSED)
-        lines = [f"{header}: {len(blocks)} block(s), part {part} of {len(parts)}"]
-        lines += [text for _, text, _ in shown]
-        if part < len(parts):
-            more = f"{self._size_hint(size)}{_mode_hint(mode)}"
-            lines.append(f'(more: {READ_PAGE} document "{document.key}" page {number} part {part + 1}{more})')
+        header = f"{READ_PAGE} [{document.key}] {document.label} page {number}, part {part}{_mode_note(mode)}"
+        cursor_key = f"{READ_PAGE}:{document.key}:{number}:{mode.value}"
+        if part == 1:
+            if not self._blocks_on_page(document, number):
+                return f"{header}; no more\n(nothing on this page)"
+            content = self._reading.read_page(document.document_id, number - 1, size=size, mode=mode)
         else:
-            lines.append(f"(end of page {number})")
+            cursor = refs.cursor(cursor_key, part)
+            if cursor is None:
+                raise ToolError(f"read part {part - 1} first (or the read has no part {part})")
+            content = self._reading.resume(cursor, size=size)
+        more = content.cursor is not None
+        lines = [f"{header}; {'more follow' if more else 'no more'}"]
+        lines += self._in_path(content, refs)
+        lines += self._items(content, refs)
+        _examine(content, notes)
+        if content.cursor is not None:
+            refs.set_cursor(cursor_key, part + 1, content.cursor)
+            lines.append(f"(more: {READ_PAGE} with the same arguments and part {part + 1})")
         return "\n".join(lines)
+
+    def _in_path(self, content: ContentPage, refs: References) -> list[str]:
+        """The "(in ...)" line of a part of ``read_document`` or ``read_page``: the sections its first block is in."""
+        first = content.contents[0].block if content.contents else None
+        if first is None:
+            return []
+        ancestors = [a for a in self._navigation.ancestors(first.id) if a.type is BlockType.SECTION]
+        if not ancestors:
+            return []
+        path = [self._section_ref(a, refs) for a in ancestors]
+        return ["(in " + " > ".join(f"[{p.key}] {p.label}" for p in path) + ")"]
 
     def _page_count(self, document_id: DocumentId) -> int | None:
         """How many source pages the document has (by its blocks' locations), or ``None`` if it records none."""
@@ -1105,59 +1400,73 @@ class CollectionToolbox:
         return max(last) + 1 if last else None
 
     def _list_blocks(self, arguments: dict[str, Any], refs: References, notes: InvestigationMemory) -> str:
-        ref = self._ref(_text(arguments, "ref"), refs, (RefKind.DOCUMENT, RefKind.SECTION))
-        self._check_member(ref.document_id)
+        scope = self._ref(_text(arguments, "scope"), refs, (RefKind.DOCUMENT, RefKind.SECTION))
+        self._check_member(scope.document_id)
         names = _strings(arguments, "types")
         known = [t.value for t in BlockType]
         unknown = [n for n in names if n.lower() not in known]
         if unknown:
             raise ToolError(f"'types' must be among {', '.join(known)}, not {', '.join(unknown)}")
         wanted = {BlockType(n.lower()) for n in names}
+        limit = _limit(arguments, self._limits.blocks_listed, self._limits.blocks_listed_max)
         part = _integer(arguments, "part", 1, 1, None)
         walked = list(
-            self._documents.walk(ref.document_id)
-            if ref.kind is RefKind.DOCUMENT
-            else self._documents.walk_subtree(ref.block_ids[0])
+            self._documents.walk(scope.document_id)
+            if scope.kind is RefKind.DOCUMENT
+            else self._documents.walk_subtree(scope.block_ids[0])
         )
         depths: dict[BlockId, int] = {}
         for block in walked:
             depths[block.id] = depths[block.parent_id] + 1 if block.parent_id in depths else 0
         listed = [b for b in walked if not wanted or b.type in wanted]
+        offset = (part - 1) * limit
+        shown = listed[offset : offset + limit]
         kinds = f" ({', '.join(sorted(t.value for t in wanted))})" if wanted else ""
-        header = f"{LIST_BLOCKS} [{ref.key}] {ref.label}{kinds}: {len(listed)} block(s)"
-        if not listed:
-            return header
-        shown, more = _part(listed, part, self._limits.outline_sections)
-        if not shown:
-            return f"{header}; part {part} is past them"
-        first = (part - 1) * self._limits.outline_sections + 1
-        lines = [f"{header}; part {part}: {first}-{first + len(shown) - 1}"]
-        lines += [
-            "  " * depths[block.id] + line for block, line in zip(shown, self._listing(shown, refs, notes), strict=True)
+        span = f" ({offset + 1}-{offset + len(shown)})" if shown else ""
+        more = offset + len(shown) < len(listed)
+        lines = [
+            f"{LIST_BLOCKS} [{scope.key}] {scope.label}{kinds}: {len(listed)} block(s) in all; part {part}: "
+            f"{len(shown)} returned{span}; {'more follow' if more else 'no more'}"
         ]
-        types = f" types {json.dumps(sorted(names))}" if names else ""
-        lines.append(_continuation(more, f'{LIST_BLOCKS} ref "{ref.key}"{types} part {part + 1}'))
-        return "\n".join(line for line in lines if line)
+        paths = {block.id: self._in_sections(block, refs) for block in shown} if wanted else None
+        base = min((depths[block.id] for block in shown), default=0)
+        lines += [
+            "  " * (depths[block.id] - base) + line
+            for block, line in zip(shown, self._listing(shown, refs, notes, paths), strict=True)
+        ]
+        if more:
+            lines.append(f"(more: {LIST_BLOCKS} with the same arguments and part {part + 1})")
+        return "\n".join(lines)
+
+    def _in_sections(self, block: Block, refs: References) -> str:
+        """ " (in [H#] heading > ...)": the sections ``block`` is in, from the top; nothing for a top-level block."""
+        sections = [a for a in self._navigation.ancestors(block.id) if a.type is BlockType.SECTION]
+        if not sections:
+            return ""
+        path = [self._section_ref(section, refs) for section in sections]
+        return " (in " + " > ".join(f"[{p.key}] {p.label}" for p in path) + ")"
 
     def _read_size(self, arguments: dict[str, Any]) -> int:
         """How much one part of this read holds: the model's choice, within the limits, or the default."""
-        if arguments.get("chars") is None:
-            return self._limits.read_chars
-        low = min(MIN_READ_CHARS, self._limits.read_chars)
-        return _integer(arguments, "chars", self._limits.read_chars, low, self._limits.read_chars_max)
+        return min(_integer(arguments, "chars", self._limits.read_chars, 1, None), self._limits.read_chars_max)
 
-    def _size_hint(self, size: int) -> str:
-        return f" chars {size}" if size != self._limits.read_chars else ""
-
-    def _start(self, ref: Described, before: int) -> Block:
-        """Where ``read_from`` starts: the passage's first block, the section, or the document's first block;
-        then ``before`` blocks earlier in reading order (as far as the document's start)."""
-        if ref.kind is RefKind.DOCUMENT:
+    def _read_start(self, ref: Described, page: int | None, before: int) -> Block:
+        """Where ``read_document`` starts: a document's first block, or its first block with content on source ``page``
+        (1-based); a section's heading; an FEU's or block's first block. Then ``before`` blocks earlier in reading
+        order (as far as the document's start)."""
+        if ref.kind is RefKind.DOCUMENT and page is None:
             top = self._navigation.top_level(ref.document_id)
             if not top:
                 raise ToolError(f"{ref.key} has no content")
-            return top[0]
-        block = self._navigation.get_block(ref.block_ids[0])
+            block = top[0]
+        elif ref.kind is RefKind.DOCUMENT:
+            assert page is not None
+            on_page = self._blocks_on_page(ref, page)
+            if not on_page:
+                raise ToolError(f"{ref.key} has nothing on page {page}")
+            block = on_page[0]
+        else:
+            block = self._navigation.get_block(ref.block_ids[0])
         for _ in range(before):
             previous = self._navigation.previous(block.id)
             if previous is None:
@@ -1165,10 +1474,20 @@ class CollectionToolbox:
             block = previous
         return block
 
+    def _blocks_on_page(self, document: Described, page: int) -> list[Block]:
+        """The document's blocks with content on source ``page`` (1-based), in reading order."""
+        try:
+            return self._navigation.blocks_on_page(document.document_id, page - 1)
+        except PagesNotAvailableError as error:
+            pages = self._page_count(document.document_id)
+            if pages is None:
+                raise ToolError(f"{document.key} has no source pages") from error
+            raise ToolError(f"{document.key} has pages 1 to {pages}, not {page}") from error
+
     def _items(self, content: ContentPage, refs: References) -> list[str]:
         """The page's blocks: each section as its heading line, any other block as a citable passage."""
         lines: list[str] = []
-        base = min((item.depth for item in content.contents), default=0) if content.through else 0
+        base = min((item.depth for item in content.contents), default=0)
         for item in content.contents:
             indent = "  " * max(0, item.depth - base)
             if item.block.type is BlockType.SECTION and item.offset == 0:
@@ -1199,55 +1518,57 @@ class CollectionToolbox:
     # --- notes -----------------------------------------------------------------------------
 
     def _create_note(self, arguments: dict[str, Any], refs: References, notes: InvestigationMemory) -> str:
-        text = _bounded(_text(arguments, "text"), "text", MAX_NOTE_CHARS)
-        title = _bounded(_optional_text(arguments, "title") or "", "title", MAX_TITLE_CHARS)
+        text = _within(_text(arguments, "text"), "text", self._limits.note_chars_max)
+        title = _within(_optional_text(arguments, "title") or "", "title", self._limits.note_title_chars_max)
         sources = self._sources(arguments, refs)
         note = notes.create_note(text, title, sources or ())
-        return f"{CREATE_NOTE}: created [{note.id}]{_titled(note)}" + self._glimpsed_warning(note, refs, notes)
+        return f"{CREATE_NOTE}: created [{note.id}]{_titled(note)}" + self._coverage_note(note, refs, notes)
+
+    def _list_notes(self, arguments: dict[str, Any], refs: References, notes: InvestigationMemory) -> str:
+        return self._notes_list(LIST_NOTES, notes.notes(), arguments, refs)
 
     def _search_notes(self, arguments: dict[str, Any], refs: References, notes: InvestigationMemory) -> str:
-        query = _optional_text(arguments, "query")
+        query = _text(arguments, "query")
+        return self._notes_list(f'{SEARCH_NOTES} "{query}"', notes.search_notes(query), arguments, refs)
+
+    def _notes_list(self, title: str, found: Sequence[Note], arguments: dict[str, Any], refs: References) -> str:
+        """A part of ``found``: the list header, then each note's key, title, preview and sources' keys."""
+        limit = _limit(arguments, self._limits.notes_listed, self._limits.notes_listed_max)
         part = _integer(arguments, "part", 1, 1, None)
-        found = notes.search_notes(query) if query is not None else notes.notes()
-        what = f'matching "{query}"' if query is not None else "in this session"
-        lines = [f"{SEARCH_NOTES}: {len(found)} note(s) {what}"]
-        if not found:
-            return lines[0] + ("" if query is not None or notes.notes() else f" (create one with {CREATE_NOTE})")
-        shown, more = _part(found, part, NOTES_LISTED)
+        offset = (part - 1) * limit
+        shown = found[offset : offset + limit]
+        lines = [_listed(title, len(found), "note(s)", part, offset, len(shown))]
         for note in shown:
             keys = self._source_keys(note, refs)
             cited = f" [{', '.join(keys)}]" if keys else ""
-            lines.append(f"[{note.id}]{_titled(note)}: {_clip(' '.join(note.text.split()), NOTE_PREVIEW_CHARS)}{cited}")
-        query_arg = f' query "{query}"' if query is not None else ""
-        lines.append(_continuation(more, f"{SEARCH_NOTES}{query_arg} part {part + 1}"))
-        if not more:
-            lines[-1] = f"(end of the list; {READ_NOTE} shows a note in full)"
-        return "\n".join(lines)
+            preview = _clip(" ".join(note.text.split()), self._limits.preview_chars)
+            lines.append(f"[{note.id}]{_titled(note)}: {preview}{cited}")
+        return _more(lines, offset + len(shown) < len(found), part, title.split()[0])
 
     def _read_note(self, arguments: dict[str, Any], refs: References, notes: InvestigationMemory) -> str:
         note = self._note(arguments, notes)
         lines = [f"{READ_NOTE} [{note.id}]{_titled(note)}", note.text]
         if note.sources:
-            lines.append("Passages:")
+            lines.append("Sources:")
             lines += [f"  {line}" for line in self._source_lines(note, refs, notes)]
         return "\n".join(lines)
 
     def _update_note(self, arguments: dict[str, Any], refs: References, notes: InvestigationMemory) -> str:
         note = self._note(arguments, notes)
-        text = _optional_text(arguments, "text")
+        text = _text(arguments, "text") if "text" in arguments else None
         title = arguments.get("title")
         if title is not None and not isinstance(title, str):
             raise ToolError("'title' must be a string")
         sources = self._sources(arguments, refs)
         if text is None and title is None and sources is None:
-            raise ToolError("give what to change: 'text', 'title' or 'passages'")
+            raise ToolError("give what to change: 'text', 'title' or 'sources'")
         updated = notes.update_note(
             note.id,
-            _bounded(text, "text", MAX_NOTE_CHARS) if text is not None else None,
-            _bounded(title.strip(), "title", MAX_TITLE_CHARS) if title is not None else None,
+            _within(text, "text", self._limits.note_chars_max) if text is not None else None,
+            _within(title.strip(), "title", self._limits.note_title_chars_max) if title is not None else None,
             sources,
         )
-        return f"{UPDATE_NOTE}: updated [{updated.id}]{_titled(updated)}" + self._glimpsed_warning(updated, refs, notes)
+        return f"{UPDATE_NOTE}: updated [{updated.id}]{_titled(updated)}" + self._coverage_note(updated, refs, notes)
 
     def _delete_note(self, arguments: dict[str, Any], refs: References, notes: InvestigationMemory) -> str:
         deleted = notes.delete_note(self._note(arguments, notes).id)
@@ -1262,99 +1583,93 @@ class CollectionToolbox:
         return note
 
     def _sources(self, arguments: dict[str, Any], refs: References) -> list[Source] | None:
-        """The passages given as ``passages`` (``None`` if not given)."""
-        if arguments.get("passages") is None:
+        """The FEUs or blocks given as ``sources`` (``None`` if not given)."""
+        if arguments.get("sources") is None:
             return None
-        passages = [self._ref(key, refs, (RefKind.PASSAGE,)) for key in _strings(arguments, "passages")]
-        return [Source(p.document_id, p.block_ids, p.unit_id, p.pages) for p in passages]
+        given = [self._ref(key, refs, (RefKind.PASSAGE,)) for key in _strings(arguments, "sources")]
+        return [Source(p.document_id, p.block_ids, p.unit_id, p.pages) for p in given]
 
-    def _glimpsed_warning(self, note: Note, refs: References, notes: InvestigationMemory) -> str:
-        glimpsed = [
-            key
+    def _coverage_note(self, note: Note, refs: References, notes: InvestigationMemory) -> str:
+        """The note's sources not covered in this session, each with its coverage, or nothing."""
+        statuses = [
+            f"{key} is {status}"
             for source, key in zip(note.sources, self._source_keys(note, refs), strict=True)
-            if self._exposure(source, notes) != "read"
+            if (status := self._source_coverage(source, notes)) != State.COVERED
         ]
-        if not glimpsed:
-            return ""
-        return (
-            f"\n(note: {', '.join(glimpsed)} {'was' if len(glimpsed) == 1 else 'were'} only glimpsed, not read in "
-            f"context: {READ} or {READ_FROM} shows {'it' if len(glimpsed) == 1 else 'them'} in full)"
-        )
+        return f"\n(note: {'; '.join(statuses)})" if statuses else ""
 
-    def _reading_coverage(self, arguments: dict[str, Any], refs: References, notes: InvestigationMemory) -> str:
-        if not arguments.get("document"):
-            if arguments.get("section"):
-                raise ToolError("give the section's document too")
-            lines = [
-                f"{COVERAGE}: what you have read of each document (passages read in full; glimpsed: only seen "
-                "in search results or previews)"
-            ]
-            for document_id in self._collections.document_ids(self._collection_id):
-                document = self._document_ref(self._navigation.document(document_id), refs)
-                tally = self._coverage.tally(document_id, notes.examined(document_id))
-                lines.append(f"[{document.key}] {document.label}: {_tally(tally)}")
-            lines.append(f'(for one document, section by section: {COVERAGE} document "D#")')
-            return "\n".join(lines)
-        document = self._ref(_text(arguments, "document"), refs, (RefKind.DOCUMENT,))
-        self._check_member(document.document_id)
-        section = None
-        if arguments.get("section"):
-            section = self._ref(_text(arguments, "section"), refs, (RefKind.SECTION,))
-            if section.document_id != document.document_id:
-                raise ToolError(f"{section.key} is not in {document.key}")
+    def _read_coverage(self, arguments: dict[str, Any], refs: References, notes: InvestigationMemory) -> str:
+        scope = (
+            self._ref(_text(arguments, "scope"), refs, (RefKind.DOCUMENT, RefKind.SECTION))
+            if arguments.get("scope") is not None
+            else None
+        )
+        show = _choice(arguments, "show", SHOW) if scope is not None else None  # without a scope, ignored
+        period = _choice(arguments, "period", tuple(PERIODS)) or "turn"
+        limit = _limit(arguments, self._limits.coverage_listed, self._limits.coverage_listed_max)
         part = _integer(arguments, "part", 1, 1, None)
-        examined = notes.examined(document.document_id)
+        turn = period == "turn"
+        if scope is None:
+            document_ids = self._collections.document_ids(self._collection_id)
+            offset = (part - 1) * limit
+            listed = document_ids[offset : offset + limit]
+            lines = [
+                _listed(f"{COVERAGE}, {PERIODS[period]}", len(document_ids), "document(s)", part, offset, len(listed))
+            ]
+            tallies = self._coverage.tallies({d: notes.shown(d, turn) for d in listed})
+            for document_id in listed:
+                document = self._document_ref(self._navigation.document(document_id), refs)
+                lines.append(f"[{document.key}] {document.label}: {_tally(tallies[document_id])}")
+            return _more(lines, offset + len(listed) < len(document_ids), part)
+        self._check_member(scope.document_id)
+        show = show or "sections"
         coverage = self._coverage.coverage(
-            document.document_id, examined, section.block_ids[0] if section is not None else None
+            scope.document_id,
+            notes.shown(scope.document_id, turn),
+            scope.block_ids[0] if scope.kind is RefKind.SECTION else None,
         )
-        scope = f", section [{section.key}] {section.label}" if section is not None else ""
-        lines = [f"{COVERAGE} [{document.key}] {document.label}{scope}: {_tally(coverage.tally)}"]
-        rows = self._coverage_rows(coverage, refs)
-        shown, more = _part(rows, part, self._limits.outline_sections) if rows else ([], False)
-        if shown:
-            lines.append(f"Sections, part {part}:")
-            lines += [f"  {row}" for row in shown]
-        if part == 1 and coverage.unread:
-            listed = coverage.unread[:MAX_STRETCHES]
-            extra = (
-                f" (the first {len(listed)} of {len(coverage.unread)})" if len(coverage.unread) > len(listed) else ""
-            )
-            lines.append(f"Unread stretches{extra}:")
-            for stretch in listed:
-                start = self._block_ref(stretch.first, refs)
-                pages = f"p.{stretch.pages[0] + 1}-{stretch.pages[1] + 1} · " if stretch.pages else ""
-                lines.append(f"  {pages}{stretch.blocks} passage(s) · read on from [{start.key}]")
-        elif part == 1 and coverage.tally.total:
-            lines.append("Nothing in it is left unread.")
-        section_arg = f' section "{section.key}"' if section is not None else ""
-        lines.append(_continuation(more, f'{COVERAGE} document "{document.key}"{section_arg} part {part + 1}'))
-        return "\n".join(lines)
+        title = f"{COVERAGE} [{scope.key}] {scope.label}, {show}, {PERIODS[period]}"
+        offset = (part - 1) * limit
+        if show == "sections":
+            sections = coverage.sections[offset : offset + limit]
+            lines = [_listed(title, len(coverage.sections), "section(s)", part, offset, len(sections))]
+            lines.append(f"(in all: {_tally(coverage.tally)})")
+            lines += self._coverage_rows(scope.document_id, sections, refs)
+            return _more(lines, offset + len(sections) < len(coverage.sections), part)
+        stretches = coverage.stretches[offset : offset + limit]
+        lines = [_listed(title, len(coverage.stretches), "stretch(es)", part, offset, len(stretches))]
+        lines.append(f"(in all: {_tally(coverage.tally)})")
+        for stretch in stretches:
+            first = self._block_ref(stretch.first, refs)
+            last = f" to [{self._block_ref(stretch.last, refs).key}]" if stretch.last.id != stretch.first.id else ""
+            lines.append(f"[{first.key}]{last}{_span_pages(stretch.pages)}: {_tally(stretch.tally)}")
+        return _more(lines, offset + len(stretches) < len(coverage.stretches), part)
 
-    def _coverage_rows(self, coverage: Coverage, refs: References) -> list[str]:
-        """One row per section one level down, consecutive sections with nothing presented collapsed into one."""
-        positions = {e.section.block.id: e.position for e in self._entries(coverage.document.id)}
+    def _coverage_rows(
+        self, document_id: DocumentId, sections: Sequence[SectionCoverage], refs: References
+    ) -> list[str]:
+        """One row per section, consecutive sections with nothing covered or partially covered collapsed into one."""
+        positions = {e.section.block.id: e.position for e in self._entries(document_id)}
         rows: list[str] = []
         run: list[SectionCoverage] = []
 
         def flush() -> None:
-            if not run:
-                return
             if len(run) == 1:
                 rows.append(self._section_row(run[0], positions, refs))
-            else:
+            elif run:
                 first, last = self._section_ref(run[0].section, refs), self._section_ref(run[-1].section, refs)
                 firsts = [s.pages[0] for s in run if s.pages]
                 lasts = [s.pages[1] for s in run if s.pages]
-                pages = f" · p.{min(firsts) + 1}-{max(lasts) + 1}" if firsts else ""
-                total = sum(s.tally.total for s in run)
+                pages = _span_pages((min(firsts), max(lasts)) if firsts else None)
+                tally = sum((s.tally for s in run), Tally())
                 rows.append(
                     f"{positions.get(run[0].section.id, '?')}-{positions.get(run[-1].section.id, '?')}. "
                     f"{len(run)} sections, from [{first.key}] {first.label} to [{last.key}] {last.label}{pages}: "
-                    f"unread ({total} passages)"
+                    f"{_tally(tally)}"
                 )
             run.clear()
 
-        for section in coverage.sections:
+        for section in sections:
             if section.tally.untouched:
                 run.append(section)
                 continue
@@ -1365,11 +1680,8 @@ class CollectionToolbox:
 
     def _section_row(self, section: SectionCoverage, positions: dict[BlockId, int], refs: References) -> str:
         ref = self._section_ref(section.section, refs)
-        pages = ""
-        if section.pages:
-            first, last = section.pages[0] + 1, section.pages[1] + 1
-            pages = f" · p.{first}" if first == last else f" · p.{first}-{last}"
-        return f"{positions.get(section.section.id, '?')}. [{ref.key}] {ref.label}{pages}: {_status(section.tally)}"
+        pages = _span_pages(section.pages)
+        return f"{positions.get(section.section.id, '?')}. [{ref.key}] {ref.label}{pages}: {_tally(section.tally)}"
 
     def _source_keys(self, note: Note, refs: References) -> list[str]:
         return [refs.key_of(RefKind.PASSAGE, _identity(s)) or "?" for s in note.sources]
@@ -1379,18 +1691,24 @@ class CollectionToolbox:
         for source in note.sources:
             key = refs.key_of(RefKind.PASSAGE, _identity(source))
             ref = refs.get(key) if key is not None else None
-            label = f"[{ref.key}] {self.describe(ref).label}" if ref is not None else "(a passage)"
-            lines.append(f"{label}{_pages(source.pages)} ({self._exposure(source, notes)})")
+            label = f"[{ref.key}] {self.describe(ref).label}" if ref is not None else "(an FEU or block)"
+            lines.append(f"{label}{_pages(source.pages)} ({self._source_coverage(source, notes).value})")
         return lines
 
-    @staticmethod
-    def _exposure(source: Source, notes: InvestigationMemory) -> str:
-        """Whether the passage's blocks were all read in full, or only glimpsed."""
-        examined = notes.examined(source.document_id)
-        exposures = [examined.get(block_id) for block_id in source.block_ids]
-        if exposures and all(e is Exposure.READ for e in exposures):
-            return "read"
-        return "only glimpsed" if any(e is not None for e in exposures) else "not shown"
+    def _source_coverage(self, source: Source, notes: InvestigationMemory) -> State:
+        """How much of the passage's blocks reached the model in this session: covered when every one that has
+        content was, uncovered when none of them was shown, partially covered otherwise; unavailable when none has
+        content that can be shown."""
+        shown = notes.shown(source.document_id)
+        states = [self._coverage.state(source.document_id, b, shown) for b in source.block_ids]
+        available = [state for state in states if state is not State.UNAVAILABLE]
+        if not available:
+            return State.UNAVAILABLE
+        if all(state is State.COVERED for state in available):
+            return State.COVERED
+        if all(state is State.UNCOVERED for state in available):
+            return State.UNCOVERED
+        return State.PARTIAL
 
     # --- helpers ---------------------------------------------------------------------------
 
@@ -1421,7 +1739,7 @@ class CollectionToolbox:
     def _heading(self, section: Block) -> str:
         found = next((e for e in self._entries(section.document_id) if e.section.block.id == section.id), None)
         text = " ".join((found.section.heading if found is not None else "").split()) or "(untitled)"
-        return text if len(text) <= HEADING_CHARS else text[: HEADING_CHARS - 1] + "…"
+        return text
 
     def describe(self, ref: Ref) -> Described:
         if ref.entity is Entity.DOCUMENT:
@@ -1429,7 +1747,7 @@ class CollectionToolbox:
         if ref.entity is Entity.UNIT:
             unit = self._units.get_many([UnitId(ref.id)]).get(UnitId(ref.id))
             if unit is None:
-                raise ToolError(f"{ref.key} names a passage that is no longer stored")
+                raise ToolError(f"{ref.key} names an FEU that is no longer stored")
             return self._describe_unit(ref.key, unit)
         block = self._navigation.get_block(BlockId(ref.id))
         if ref.kind is RefKind.SECTION:
@@ -1504,13 +1822,21 @@ class CollectionToolbox:
             raise ToolError("that document is no longer in the collection")
 
 
+def _new(retrieved: TurnRetrieval, returned: Sequence[tuple[DocumentId, UnitId]]) -> int:
+    """How many of the FEUs a search or listing returns no search or listing has returned before in this turn."""
+    return len({(d, u) for d, u in returned if u not in retrieved.returned(d)})
+
+
 def _examine(content: ContentPage, notes: InvestigationMemory) -> None:
-    """Record what a read showed: blocks shown to their end as read (a section, its heading), a block whose
-    remaining parts are still to come as glimpsed."""
-    full = [item.block.id for item in content.contents if not item.continues]
-    partial = [item.block.id for item in content.contents if item.continues]
-    notes.record_examined(content.document.id, full, Exposure.READ)
-    notes.record_examined(content.document.id, partial, Exposure.GLIMPSED)
+    """Record what a read presented of each content block: complete when shown whole or to its end (a read starts at a
+    block's beginning and goes on in order, so its earlier parts were shown), partial while parts remain."""
+    shown = [item for item in content.contents if item.block.type is not BlockType.SECTION and item.data]
+    complete = [item.block.id for item in shown if not item.continues]
+    partial = [item.block.id for item in shown if item.continues]
+    if complete:
+        notes.record_shown(content.document.id, complete, Extent.COMPLETE)
+    if partial:
+        notes.record_shown(content.document.id, partial, Extent.PARTIAL)
 
 
 def _identity(source: Source) -> str:
@@ -1518,29 +1844,39 @@ def _identity(source: Source) -> str:
     return source.unit_id if source.unit_id is not None else ",".join(source.block_ids)
 
 
+def _listed(title: str, total: int, what: str, part: int, offset: int, returned: int) -> str:
+    """A list's header: how many there are in all, the part, how many it returns and their positions, and whether
+    more follow."""
+    span = f" ({offset + 1}-{offset + returned})" if returned else ""
+    more = offset + returned < total
+    follow = "more follow" if more else "no more"
+    return f"{title}: {total} {what} in all; part {part}: {returned} returned{span}; {follow}"
+
+
+def _more(lines: list[str], more: bool, part: int, tool: str = COVERAGE) -> str:
+    """``lines``, with the call for the next part of ``tool`` when more follow."""
+    if more:
+        lines.append(f"(more: {tool} with the same arguments and part {part + 1})")
+    return "\n".join(lines)
+
+
+def _span_pages(pages: tuple[int, int] | None) -> str:
+    """First and last 0-based pages as `` · p.a-b`` (1-based)."""
+    if pages is None:
+        return ""
+    first, last = pages[0] + 1, pages[1] + 1
+    return f" · p.{first}" if first == last else f" · p.{first}-{last}"
+
+
 def _tally(tally: Tally) -> str:
+    """Content blocks by state: every state but unavailable always, unavailable when there are any."""
     if not tally.total:
-        return "no content beyond headings"
-    if tally.untouched:
-        return f"nothing read yet ({tally.total} passages)"
-    if tally.read == tally.total:
-        return f"all {tally.total} passages read"
-    share = 100 * tally.read / tally.total
-    glimpsed = f"; {tally.glimpsed} more only glimpsed" if tally.glimpsed else ""
-    return f"{tally.read} of {tally.total} passages read ({share:.1f}%){glimpsed}; {tally.unread} not read in full"
-
-
-def _status(tally: Tally) -> str:
-    if not tally.total:
-        return "no content beyond its heading"
-    if tally.read == tally.total:
-        return f"read ({tally.total} passages)"
-    if tally.read:
-        glimpsed = f", {tally.glimpsed} more glimpsed" if tally.glimpsed else ""
-        return f"partly read: {tally.read} of {tally.total} passages{glimpsed}"
-    if tally.glimpsed:
-        return f"only glimpsed: {tally.glimpsed} of {tally.total} passages"
-    return f"unread ({tally.total} passages)"
+        return "0 content block(s)"
+    unavailable = f", {tally.unavailable} unavailable" if tally.unavailable else ""
+    return (
+        f"{tally.total} content block(s): {tally.covered} covered, {tally.partial} partially covered, "
+        f"{tally.uncovered} uncovered{unavailable}"
+    )
 
 
 def _mode(arguments: dict[str, Any]) -> ReadMode:
@@ -1551,19 +1887,6 @@ def _mode_note(mode: ReadMode) -> str:
     return "" if mode is ReadMode.TEXT else ", original source"
 
 
-def _mode_hint(mode: ReadMode) -> str:
-    return "" if mode is ReadMode.TEXT else f' mode "{mode.value}"'
-
-
-def _percent(part: int, whole: int) -> str:
-    """``part`` of ``whole`` as a percentage, to one decimal place; never rounded up to 100% while incomplete, nor
-    down to 0% once something is."""
-    tenths = part * 1000 // whole
-    if part and not tenths:
-        return "<0.1%"
-    return f"{tenths // 10}.{tenths % 10}%"
-
-
 def _titled(note: Note) -> str:
     return f" {note.title}" if note.title else ""
 
@@ -1572,9 +1895,10 @@ def _clip(text: str, size: int) -> str:
     return text if len(text) <= size else text[: size - 1] + "…"
 
 
-def _bounded(text: str, what: str, size: int) -> str:
-    if len(text) > size:
-        raise ToolError(f"{what} must be at most {size} characters ({len(text)} given): split it, or say it shorter")
+def _within(text: str, name: str, maximum: int) -> str:
+    """``text``, refused when longer than ``maximum`` characters (never cut)."""
+    if len(text) > maximum:
+        raise ToolError(f"{name!r} is {len(text)} characters; at most {maximum}")
     return text
 
 
@@ -1642,16 +1966,10 @@ def _integer(arguments: dict[str, Any], name: str, default: int, low: int, high:
     return value
 
 
-def _part[T](items: Sequence[T], part: int, size: int) -> tuple[Sequence[T], bool]:
-    """Part ``part`` (1-based) of ``items`` in parts of ``size``, and whether more follow."""
-    start = (part - 1) * size
-    if part > 1 and start >= len(items):
-        raise ToolError(f"there is no part {part}")
-    return items[start : start + size], start + size < len(items)
-
-
-def _continuation(more: bool, call: str) -> str:
-    return f"(more: {call})" if more else "(end of the list)"
+def _limit(arguments: dict[str, Any], default: int, maximum: int) -> int:
+    """The ``limit`` asked for (``default`` if none), at least 1; more than the configured ``maximum`` is taken as the
+    maximum, not refused."""
+    return min(_integer(arguments, "limit", default, 1, None), maximum)
 
 
 def _normal(text: str) -> str:

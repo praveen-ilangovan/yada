@@ -193,6 +193,25 @@ def test_a_collection_is_searched_for_its_documents_most_similar_units_with_thei
     assert [r.rank for r in found.results] == [1, 2]
 
 
+def test_a_search_comes_in_parts_of_one_ranking_with_how_many_units_were_ranked(setup: Setup) -> None:
+    bert, privacy = setup.document("bert.md", BERT), setup.document("privacy.md", PRIVACY)
+    collection = setup.collections.create("Research", [bert, privacy])
+    ranked = setup.units.counts([bert, privacy])
+
+    whole = setup.retrieval.search(collection.id, "privacy", limit=10)
+    first = setup.retrieval.search(collection.id, "privacy", limit=2)
+    second = setup.retrieval.search(collection.id, "privacy", limit=2, offset=2)
+    past = setup.retrieval.search(collection.id, "privacy", limit=2, offset=99)
+
+    total = sum(ranked.values())  # every unit of the searched documents is ranked
+    assert (whole.total, first.total, second.total, past.total) == (total, total, total, total)
+    assert [r.unit for r in first.results + second.results] == [r.unit for r in whole.results][:4]  # the same order
+    assert [r.rank for r in second.results] == list(range(3, min(total, 4) + 1)) and second.offset == 2
+    assert past.results == ()
+    with pytest.raises(InvalidSearchError, match="offset"):
+        setup.retrieval.search(collection.id, "privacy", offset=-1)
+
+
 def test_documents_outside_the_collection_are_never_returned(setup: Setup) -> None:
     bert, requests = setup.document("bert.md", BERT), setup.document("requests.md", REQUESTS)
     collection = setup.collections.create("Research", [bert])
@@ -244,9 +263,9 @@ def test_invalid_searches_are_refused(setup: Setup) -> None:
 
     with pytest.raises(InvalidSearchError, match="blank"):
         setup.retrieval.search(collection.id, "   ")
-    for limit in (0, 101):
-        with pytest.raises(InvalidSearchError, match="from 1 to 100"):
-            setup.retrieval.search(collection.id, "bert", limit)
+    with pytest.raises(InvalidSearchError, match="at least 1"):
+        setup.retrieval.search(collection.id, "bert", 0)
+    assert setup.retrieval.search(collection.id, "bert", 500).results  # no ceiling: the caller's limits decide
     with pytest.raises(CollectionNotFoundError):
         setup.retrieval.search(new_id(), "bert")
 
@@ -282,6 +301,7 @@ def test_a_search_within_a_section_compares_only_that_sections_units(setup: Setu
     )
 
     assert found.section_id == results_section and found.results
+    assert found.total == sum(results_section in u.section_ids for u in units)  # the section's units only
     assert all(results_section in r.unit.section_ids for r in found.results)  # BERT's own section is not searched
     with pytest.raises(InvalidSearchError, match="needs the section's document"):
         setup.retrieval.search(collection.id, "bert", section_id=results_section)

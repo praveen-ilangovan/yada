@@ -4,20 +4,21 @@
 - ``events``: the turn's log, recorded as it happens, from which a turn resumes exactly;
 - ``context``: the model's working context, built from the log within a token budget;
 - ``refs``: the D/H/S keys the model names documents, sections and passages by, and cites;
-- ``toolbox``: the tools (search, list, outline, navigate, read, notes, coverage, document metadata) over
+- ``toolbox``: the tools (search, list, sections, navigation, read, notes, coverage, document metadata) over
   YADA's services, for one collection;
-- ``recall``: ``investigation_history``, the session's history for the model (run by the harness).
+- ``eventlog``: ``list_events``, ``read_event``, ``search_events``, the session's events for the model and the
+  curator (run by the harness).
 - ``prompt``: the prompt's layers (instructions, environment, tools, conversation, investigation state),
   assembled in that order.
 
-The investigation's memory (findings, questions, examined content) is ``yada.investigation``'s: the agent
+The investigation's memory (notes, content shown) is ``yada.investigation``'s: the agent
 uses it through its interface, and records its changes in the log.
 """
 
 from yada.agent.budget import FixedBudget
 from yada.agent.curation import Curator, OllamaCurator
+from yada.agent.eventlog import EventLimits
 from yada.agent.harness import Agent, AgentLimits, Observer, no_notices
-from yada.agent.recall import HistoryLimits
 from yada.agent.toolbox import CollectionToolbox, ToolLimits
 from yada.database import create_db_engine
 from yada.ids import CollectionId
@@ -35,7 +36,7 @@ from yada.services.navigation_service import NavigationService
 from yada.services.reading_service import ReadingService, ReadLimits
 from yada.services.retrieval_service import create_retrieval_service
 from yada.services.unit_service import create_unit_service
-from yada.settings import AgentContext, Settings
+from yada.settings import Settings
 
 
 def tool_limits(settings: Settings, prompt_tokens: int | None = None) -> ToolLimits:
@@ -45,11 +46,43 @@ def tool_limits(settings: Settings, prompt_tokens: int | None = None) -> ToolLim
     if prompt_tokens is not None:
         read_chars_max = min(read_chars_max, prompt_tokens * 2)
     return ToolLimits(
-        settings.agent_search_results,
-        settings.agent_read_chars,
-        settings.agent_outline_sections,
-        settings.agent_search_results_max,
-        max(settings.agent_read_chars, read_chars_max),
+        search_results=settings.agent_search_results,
+        read_chars=settings.agent_read_chars,
+        search_results_max=settings.agent_search_results_max,
+        read_chars_max=max(settings.agent_read_chars, read_chars_max),
+        documents_listed=settings.agent_documents_listed,
+        documents_listed_max=settings.agent_documents_listed_max,
+        read_before_max=settings.agent_read_before_max,
+        children_listed=settings.agent_children_listed,
+        children_listed_max=settings.agent_children_listed_max,
+        preview_chars=settings.agent_preview_chars,
+        blocks_listed=settings.agent_blocks_listed,
+        blocks_listed_max=settings.agent_blocks_listed_max,
+        feus_listed=settings.agent_feus_listed,
+        feus_listed_max=settings.agent_feus_listed_max,
+        sections_found=settings.agent_sections_found,
+        sections_found_max=settings.agent_sections_found_max,
+        sections_listed=settings.agent_sections_listed,
+        sections_listed_max=settings.agent_sections_listed_max,
+        coverage_listed=settings.agent_coverage_listed,
+        coverage_listed_max=settings.agent_coverage_listed_max,
+        notes_listed=settings.agent_notes_listed,
+        notes_listed_max=settings.agent_notes_listed_max,
+        note_chars_max=settings.agent_note_chars_max,
+        note_title_chars_max=settings.agent_note_title_chars_max,
+    )
+
+
+def event_limits(settings: Settings, tools: ToolLimits) -> EventLimits:
+    """The event tools' limits configured in ``settings``; a read holds what the tools' reads may (``tools``)."""
+    return EventLimits(
+        events_listed=settings.agent_events_listed,
+        events_listed_max=settings.agent_events_listed_max,
+        events_found=settings.agent_events_found,
+        events_found_max=settings.agent_events_found_max,
+        read_chars=tools.read_chars,
+        read_chars_max=tools.read_chars_max,
+        preview_chars=settings.agent_preview_chars,
     )
 
 
@@ -73,7 +106,7 @@ def create_toolbox(
         create_embedding_service(settings),
         navigation,
         reading,
-        CoverageService(documents),
+        CoverageService(documents, BlockRepository(engine)),
         limits,
     )
 
@@ -88,7 +121,7 @@ def create_agent(settings: Settings, collection_id: CollectionId, observer: Obse
     limits = AgentLimits(
         settings.agent_max_steps,
         budget,
-        history=HistoryLimits(tools.read_chars, tools.read_chars_max),
+        events=event_limits(settings, tools),
     )
     key = settings.llm_api_key.get_secret_value() if settings.llm_api_key is not None else None
     return Agent(
@@ -101,10 +134,8 @@ def create_agent(settings: Settings, collection_id: CollectionId, observer: Obse
     )
 
 
-def create_curator(settings: Settings) -> Curator | None:
-    """The context curator configured in ``settings`` (``agent_context = curation``), or ``None`` (compaction)."""
-    if settings.agent_context is not AgentContext.CURATION:
-        return None
+def create_curator(settings: Settings) -> Curator:
+    """The context curator configured in ``settings``: every agent has one (``context``)."""
     transport = http_transport(settings.curator_url.rstrip("/"), settings.curator_timeout, "curator_url")
     options = {
         "num_ctx": settings.curator_context_window,

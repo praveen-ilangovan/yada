@@ -14,6 +14,7 @@ import pytest
 
 from yada.llm import (
     LlmError,
+    LlmGenerationError,
     LlmModel,
     LlmModelUnavailableError,
     Message,
@@ -246,24 +247,25 @@ def test_tool_calls_with_json_text_arguments_or_no_id_are_read() -> None:
 
 
 @pytest.mark.parametrize(
-    ("reply", "message"),
+    ("reply", "message", "generation"),
     [
-        (answer(tool_calls=[{"function": {"arguments": {}}}]), "without a function name"),
-        (answer(tool_calls=[{"function": {"name": "f", "arguments": "{not json"}}]), "not JSON"),
-        (answer(tool_calls=[{"function": {"name": "f", "arguments": [1]}}]), "not an object"),
-        (answer(reason="unload"), "reason YADA does not know: 'unload'"),
-        ({"message": {"role": "user", "content": "x"}}, "no assistant message"),
-        ({"done": True}, "no assistant message"),
-        (answer(content=5), "not text"),  # type: ignore[arg-type]
+        (answer(tool_calls=[{"function": {"arguments": {}}}]), "without a function name", True),
+        (answer(tool_calls=[{"function": {"name": "f", "arguments": "{not json"}}]), "not JSON", True),
+        (answer(tool_calls=[{"function": {"name": "f", "arguments": [1]}}]), "not an object", True),
+        (answer(reason="unload"), "reason YADA does not know: 'unload'", False),
+        ({"message": {"role": "user", "content": "x"}}, "no assistant message", False),
+        ({"done": True}, "no assistant message", False),
+        (answer(content=5), "not text", False),  # type: ignore[arg-type]
     ],
     ids=["no-name", "bad-json", "not-object", "stop-reason", "wrong-role", "no-message", "not-text"],
 )
-def test_every_response_is_checked(reply: Any, message: str) -> None:
+def test_every_response_is_checked(reply: Any, message: str, generation: bool) -> None:
     fake = FakeOllama()
     fake.replies = [reply]
 
-    with pytest.raises(LlmError, match=message):
+    with pytest.raises(LlmError, match=message) as raised:
         llm(fake).chat([Message.user("go")], [COUNT])
+    assert isinstance(raised.value, LlmGenerationError) is generation  # only the model's own output may be retried
 
 
 def test_a_cut_short_answer_says_so_and_missing_counts_are_unknown() -> None:
@@ -291,6 +293,7 @@ def test_tools_are_refused_for_a_model_that_cannot_call_them() -> None:
     [
         (OllamaRequestError(404, "model 'gpt-oss:20b' not found"), LlmModelUnavailableError, "ollama pull"),
         (OllamaRequestError(500, "out of memory"), LlmError, "Ollama error 500: out of memory"),
+        (OllamaRequestError(500, "error parsing tool call: raw='{', err=EOF"), LlmGenerationError, "parsing tool call"),
     ],
 )
 def test_ollamas_errors_are_the_contracts(error: Exception, raised: type[Exception], message: str) -> None:

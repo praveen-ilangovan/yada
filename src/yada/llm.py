@@ -32,6 +32,12 @@ class LlmError(YadaException):
     """The model could not answer, e.g. the provider failed or returned an unusable response."""
 
 
+class LlmGenerationError(LlmError):
+    """The model generated a response that cannot be used (a tool call its provider could not parse, or whose arguments
+    are not a JSON object; a stop for tool calls with none; a generation the service reports as failed). Asking again
+    may succeed. Every other ``LlmError`` is not expected to: the provider has already retried what it can."""
+
+
 class LlmModelUnavailableError(LlmError):
     """The configured model cannot be used: the provider is unreachable, or does not have the model (or
     its pinned revision), or the model cannot do what was asked (chat, or call tools)."""
@@ -159,6 +165,22 @@ class Usage:
     output_tokens: int | None
     cached_input_tokens: int | None = None
     """Input tokens the provider reused from an earlier request instead of processing again."""
+
+    def __add__(self, other: "Usage") -> "Usage":
+        """Both responses' tokens: each count summed over the responses that report it (``None`` when neither does)."""
+        return Usage(
+            _plus(self.input_tokens, other.input_tokens),
+            _plus(self.output_tokens, other.output_tokens),
+            _plus(self.cached_input_tokens, other.cached_input_tokens),
+        )
+
+
+NO_USAGE = Usage(None, None, None)
+"""No tokens reported: what a sum of usages starts from."""
+
+
+def _plus(a: int | None, b: int | None) -> int | None:
+    return b if a is None else a if b is None else a + b
 
 
 @dataclass(frozen=True, slots=True)

@@ -1,6 +1,6 @@
 """Agent sessions in the database: creating them, follow-up questions, interruption and resumption across
 restarts (a new service and engine reading the stored log), the lease, and everything derived from the
-log (turns, findings, keys, the model's memory of earlier turns).
+log (turns, answers, keys, the model's memory of earlier turns).
 
 The LLM is scripted and the toolbox counts what it executes (see ``test_agent``).
 """
@@ -15,13 +15,13 @@ from sqlalchemy import Engine, create_engine, event
 from test_agent import FakeToolbox, ScriptedLlm, answers, call, note, says
 from test_retrieval import PRIVACY, Setup
 
-from yada.agent.events import Finding as EventFinding
 from yada.agent.events import Outcome, ToolFinished, ToolStarted, TurnEvent, TurnFinished, TurnPaused, TurnStarted
+from yada.agent.final import Validation
 from yada.agent.harness import Agent, AgentLimits, Observer
-from yada.agent.history import Finding, TurnState, conversation, findings, turns
+from yada.agent.history import TokenUsage, TurnState, turns
 from yada.agent.refs import Entity, Ref, RefChanges, RefKind
 from yada.ids import CollectionId, SessionId
-from yada.llm import LlmError, Role, ToolCall
+from yada.llm import LlmError, Role, ToolCall, Usage
 from yada.repositories.collection_repository import CollectionInUseError, CollectionNotFoundError, CollectionRepository
 from yada.repositories.session_repository import SessionBusyError, SessionNotFoundError, SessionRepository
 from yada.services.session_service import (
@@ -74,7 +74,6 @@ class Library:
             agents,
             lease,
             renew_every,
-            recent_turns=1,
             clock=(lambda: datetime.now(UTC)) if real_time else self.clock,
         )
 
@@ -95,7 +94,7 @@ def test_a_session_answers_a_question_and_its_log_is_stored(library: Library) ->
     service = library.service(
         ScriptedLlm(
             says("", call("c1", "a")),
-            answers("The act protects privacy.", [("It protects privacy.", ["S1"])]),
+            answers("The act protects privacy [S1]."),
         ),
         FakeToolbox(),
     )
@@ -109,10 +108,9 @@ def test_a_session_answers_a_question_and_its_log_is_stored(library: Library) ->
         "CallBudgeted",  # the first call's budget, decided before it
         "ModelResponded",
         "ToolStarted",
-        "CallBudgeted",  # the next call's, decided when the round's result is given room
         "ToolFinished",
-        "ModelResponded",  # submit_answer
-        "ToolStarted",
+        "CallBudgeted",  # the next call's, decided before it
+        "ModelResponded",  # a reply without tool calls: the final answer
         "TurnFinished",
     ]
     history = library.service(ScriptedLlm(), FakeToolbox()).history(session.id)  # read back by a new process
@@ -123,51 +121,56 @@ def test_a_session_answers_a_question_and_its_log_is_stored(library: Library) ->
         Outcome.ANSWERED,
         1,
     )
-    assert history.findings == (Finding(1, "It protects privacy.", ("S1",)),)  # as the final answer stated it
+    assert turn.finished is not None and turn.finished.answer == "The act protects privacy [S1]."  # as given
     assert history.references.get("S1") == Ref("S1", RefKind.PASSAGE, Entity.BLOCK, "block-a")
     assert history.session.collection_id == library.collection and history.unfinished is None
 
 
-def test_a_follow_up_sees_earlier_answers_findings_and_keys(library: Library) -> None:
-    first_answer = answers("It protects privacy.", [("It protects privacy.", ["S1"])])
+def test_a_follow_up_is_given_every_earlier_turn_whole_and_its_keys_stay_valid(library: Library) -> None:
+    first_answer = answers("It protects privacy [S1].")
     first = library.service(ScriptedLlm(says("", call("c1", "a")), first_answer), FakeToolbox())
     session = first.create(library.collection)
     first.ask(session.id, "What does the act protect?")
 
     llm = ScriptedLlm(
         says("", call("c2", "b")),
-        answers("Privacy, and more.", [("As before.", ["S1"]), ("Also this.", ["S2"])]),
+        answers("Privacy, and more [S1, S2]."),
     )
     toolbox = FakeToolbox()
     follow_up = library.service(llm, toolbox).ask(session.id, "And what else?")
 
-    system, summary, earlier_question, earlier_answer, question, *_ = llm.sent[0]
-    assert "Earlier in this conversation" not in system.content  # the summary is the conversation's, not the system's
-    assert summary.role is Role.SYSTEM and summary.content.startswith("Earlier in this conversation")
-    assert 'Turn 1: "What does the act protect?" (answered)' in summary.content
-    assert "  - It protects privacy. [S1]" in summary.content  # its finding, in the summary
-    assert (earlier_question.content, earlier_answer.role, earlier_answer.content) == (
-        "What does the act protect?",
-        Role.ASSISTANT,
-        "It protects privacy.",
-    )
-    assert question.content == "And what else?"
+    assert [(m.role, m.content) for m in llm.sent[0][1:]] == [
+        (Role.USER, "What does the act protect?"),  # turn 1, as it happened: its question,
+        (Role.ASSISTANT, ""),  # its call,
+        (Role.TOOL, "[E5] lookup a: [S1] Some text."),  # its result, whole,
+        (Role.ASSISTANT, "It protects privacy [S1]."),  # and its answer
+        (Role.USER, "And what else?"),
+        (Role.STATE, llm.sent[0][-1].content),
+    ]
+    assert llm.sent[0][2].tool_calls[0].id == "c1"
     assert follow_up.turn == 2 and follow_up.result.outcome is Outcome.ANSWERED
-    assert [r.key for r in follow_up.result.citations] == ["S1", "S2"]  # S1 is turn 1's: keys last the session
-    assert follow_up.result.citations_valid and toolbox.executed == ["c2"]
+    assert [r.key for r in follow_up.result.sources] == ["S1", "S2"]  # S1 is turn 1's: keys last the session
+    assert follow_up.result.validation is Validation.VALID and toolbox.executed == ["c2"]
+    turn_used = TokenUsage(Usage(200, 20, None))  # each turn: two calls of 100 tokens in, 10 out
+    assert follow_up.result.turn_usage == turn_used
+    history = library.service(ScriptedLlm(), FakeToolbox()).history(session.id)
+    assert [t.usage for t in history.turns] == [turn_used, turn_used]
+    assert follow_up.session_usage == history.usage == TokenUsage(Usage(400, 40, None))  # every turn's
 
 
 def test_a_follow_up_can_look_back_at_everything_earlier_turns_did(library: Library) -> None:
-    first = ScriptedLlm(says("", call("c1", "a")), answers("A.", [("A holds.", ["S1"])]))
+    first = ScriptedLlm(says("", call("c1", "a")), answers("A [S1]."))
     session = library.service(first, FakeToolbox(text="First text.")).create(library.collection)
     library.service(first, FakeToolbox(text="First text.")).ask(session.id, "What about a?")
-    second = ScriptedLlm(says("", ToolCall("h1", "investigation_history", {"turn": 1})), answers())
+    second = ScriptedLlm(says("", ToolCall("h1", "list_events", {"turn": 1, "kinds": ["tool_finished"]})), answers())
 
     library.service(second, FakeToolbox()).ask(session.id, "And then?")
 
     looked = [e for _, e in SessionRepository(library.engine).events(session.id) if isinstance(e, ToolFinished)][-1]
-    assert looked.content.startswith('investigation_history turn 1: "What about a?" (answered)')
-    assert '[E6] lookup {"passage": "a"}\nlookup a: [S1] First text.' in looked.content
+    assert looked.content.startswith("list_events turn 1: 1 event(s) in all")
+    assert (
+        '[E5] turn 1 · tool_finished · 26 chars: lookup {"passage": "a"} → lookup a: [S1] First text.' in looked.content
+    )
 
 
 def test_questions_and_sessions_are_checked(library: Library) -> None:
@@ -188,7 +191,7 @@ def test_questions_and_sessions_are_checked(library: Library) -> None:
 
 
 def test_an_interrupted_turn_resumes_in_a_new_process_at_the_unfinished_tool_call(library: Library) -> None:
-    finish = answers("A, B, C.", [("A, B and C.", ["S1", "S2", "S3"])])
+    finish = answers("A, B, C [S1, S2, S3].")
     interrupted = library.service(
         ScriptedLlm(says("", call("c1", "a"), call("c2", "b"), call("c3", "c"))), FakeToolbox(fail_on="b")
     )
@@ -209,7 +212,7 @@ def test_an_interrupted_turn_resumes_in_a_new_process_at_the_unfinished_tool_cal
     events = [e for _, e in SessionRepository(library.engine).events(session.id)]
     started = [e.call.id for e in events if isinstance(e, ToolStarted) and e.call.name == "lookup"]
     assert started == ["c1", "c2", "c3"]  # none recorded twice
-    assert [r.block_ids for r in resumed.result.citations] == [("block-a",), ("block-b",), ("block-c",)]
+    assert [r.block_ids for r in resumed.result.sources] == [("block-a",), ("block-b",), ("block-c",)]
 
 
 def test_a_turn_paused_at_a_limit_is_recorded_and_resumed(library: Library) -> None:
@@ -225,7 +228,7 @@ def test_a_turn_paused_at_a_limit_is_recorded_and_resumed(library: Library) -> N
     toolbox = FakeToolbox()
     resumed = library.service(ScriptedLlm(answers()), toolbox).resume(session.id)
     assert resumed.result.outcome is Outcome.ANSWERED and toolbox.executed == []
-    assert stored_kinds(library, session.id)[-4:] == ["TurnPaused", "ModelResponded", "ToolStarted", "TurnFinished"]
+    assert stored_kinds(library, session.id)[-4:] == ["TurnPaused", "CallBudgeted", "ModelResponded", "TurnFinished"]
 
 
 def test_a_failed_model_call_leaves_the_turn_to_resume(library: Library) -> None:
@@ -244,7 +247,7 @@ def test_a_failed_model_call_leaves_the_turn_to_resume(library: Library) -> None
 
 
 def test_a_session_in_use_by_another_run_is_refused_until_its_lease_expires(library: Library) -> None:
-    service = library.service(ScriptedLlm(says("No."), answers("Nothing.", [], "not_found")), FakeToolbox())
+    service = library.service(ScriptedLlm(says("", call("c1", "a")), answers("Nothing.")), FakeToolbox())
     session = service.create(library.collection)
     sessions = SessionRepository(library.engine)
     sessions.acquire(session.id, "other-run", library.clock.now, library.clock.now + LEASE)  # e.g. a killed process
@@ -252,7 +255,7 @@ def test_a_session_in_use_by_another_run_is_refused_until_its_lease_expires(libr
     with pytest.raises(SessionBusyError, match="in use by another run; if that run was stopped, it is free in 31s"):
         service.ask(session.id, "Q?")
     library.clock.now += LEASE + timedelta(seconds=1)
-    assert service.ask(session.id, "Q?").result.outcome is Outcome.NOT_FOUND
+    assert service.ask(session.id, "Q?").result.outcome is Outcome.ANSWERED
     with pytest.raises(SessionBusyError, match="no longer holds"):  # the other run may not write any more
         sessions.append(
             session.id, "other-run", 1, TurnPaused(Outcome.STEP_LIMIT), library.clock.now, library.clock.now
@@ -270,56 +273,34 @@ def test_a_collection_with_sessions_is_not_deleted(library: Library) -> None:
 # --- derived from the log ------------------------------------------------------------------------
 
 
-def finished(
-    number: int, question: str, answer: str, outcome: Outcome, found: tuple[EventFinding, ...]
-) -> list[tuple[int, TurnEvent]]:
-    citations = tuple(dict.fromkeys(k for f in found for k in f.citations))
+def finished(number: int, question: str, answer: str, citations: tuple[str, ...]) -> list[tuple[int, TurnEvent]]:
     return [
         (number, TurnStarted(question, "[D1] a.md", RefChanges())),
-        (number, TurnFinished(outcome, answer, found, citations)),
+        (number, TurnFinished(answer, citations, citations, Validation.VALID)),
     ]
 
 
-def test_findings_are_the_final_answers_structured_findings_not_its_sentences() -> None:
-    log = [
-        *finished(
-            1,
-            "Q1?",
-            "It protects privacy [S1]. It applies widely [S2].",  # its prose is not mined for findings
-            Outcome.ANSWERED,
-            (EventFinding("The act protects privacy.", ("S1",)), EventFinding("It applies widely.", ("S1", "S2"))),
-        ),
-        *finished(
-            2, "Q2?", "Nothing about fees.", Outcome.NOT_FOUND, (EventFinding("Fees are not covered.", ("S3",)),)
-        ),
-        *finished(3, "Q3?", "Nothing about dates.", Outcome.NOT_FOUND, ()),
-    ]
+def test_every_earlier_turn_is_given_whatever_their_number(library: Library) -> None:
+    service = library.service(ScriptedLlm(*(answers(f"Answer {n}.") for n in range(1, 6))), FakeToolbox())
+    session = service.create(library.collection)
+    for n in range(1, 5):
+        service.ask(session.id, f"Q{n}?")
+    llm = ScriptedLlm(answers("Answer 5."))
 
-    assert findings(turns(log)) == [
-        Finding(1, "The act protects privacy.", ("S1",)),
-        Finding(1, "It applies widely.", ("S1", "S2")),
-        Finding(2, "Fees are not covered.", ("S3",)),  # a not-found answer may cite what it checked
-    ]
+    library.service(llm, FakeToolbox()).ask(session.id, "Q5?")
 
-
-def test_the_conversation_gives_recent_turns_verbatim_and_a_memory_of_all() -> None:
-    log = [
-        event
-        for n in (1, 2, 3)
-        for event in finished(n, f"Q{n}?", f"Answer {n}.", Outcome.ANSWERED, (EventFinding(f"Fact {n}.", (f"S{n}",)),))
-    ]
-
-    prior, memory = conversation(turns(log), recent=1)
-
-    assert [(p.question, p.answer) for p in prior] == [("Q3?", "Answer 3.")]
-    assert memory.splitlines() == [
-        '- Turn 1: "Q1?" (answered)',
-        "  - Fact 1. [S1]",
-        '- Turn 2: "Q2?" (answered)',
-        "  - Fact 2. [S2]",
-        '- Turn 3: "Q3?" (answered)',
-        "  - Fact 3. [S3]",
-    ]
+    said = [m.content for m in llm.sent[0] if m.role in (Role.USER, Role.ASSISTANT)]
+    assert said == [
+        "Q1?",
+        "Answer 1.",
+        "Q2?",
+        "Answer 2.",
+        "Q3?",
+        "Answer 3.",
+        "Q4?",
+        "Answer 4.",
+        "Q5?",
+    ]  # no recent-turn limit, nothing clipped
 
 
 def test_a_log_whose_turn_does_not_begin_with_its_question_is_refused() -> None:
@@ -359,7 +340,7 @@ def test_the_lease_is_renewed_while_a_long_model_call_runs(library: Library) -> 
         except SessionBusyError:
             attempts.append("refused")
 
-    llm = SlowLlm(ScriptedLlm(says("No."), answers("Nothing.", [], "not_found")), seconds=1.2, during=another_run_tries)
+    llm = SlowLlm(ScriptedLlm(says("", call("c1", "a")), answers("Nothing.")), seconds=1.2, during=another_run_tries)
     service = library.service(
         llm, FakeToolbox(), lease=timedelta(seconds=0.5), renew_every=timedelta(seconds=0.1), real_time=True
     )
@@ -368,7 +349,7 @@ def test_the_lease_is_renewed_while_a_long_model_call_runs(library: Library) -> 
     result = service.ask(session.id, "Q?")
 
     assert attempts == ["refused", "refused"]  # in both model calls, each longer than the lease
-    assert result.result.outcome is Outcome.NOT_FOUND
+    assert result.result.outcome is Outcome.ANSWERED
     assert sessions.get(session.id).lease_owner is None  # given up at the end
 
 
@@ -416,7 +397,7 @@ def test_the_lease_must_be_renewed_more_often_than_it_lasts(library: Library) ->
 
 
 def test_notes_carry_over_to_later_turns_and_through_a_paused_turns_resume(library: Library) -> None:
-    first_answer = answers("It protects privacy.", [("It protects privacy.", ["S1"])])
+    first_answer = answers("It protects privacy [S1].")
     script = (says("", call("c1", "a")), says("", note("c2", "It protects privacy.")), first_answer)
     first = library.service(ScriptedLlm(*script), FakeToolbox())
     session = first.create(library.collection)

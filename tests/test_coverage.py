@@ -1,68 +1,108 @@
-"""Reading coverage: what was read of a document, section by section, and the unread stretches that remain."""
+"""Content coverage: which content blocks were presented completely or partially, section by section, and the
+stretches not covered; from stored block records only, never content."""
 
 from pathlib import Path
 
 import pytest
 from sqlalchemy import Engine
-from test_agent_toolbox import BERT
 from test_retrieval import Setup
 
-from yada.ids import BlockId
-from yada.investigation import Exposure
+from yada.ids import BlockId, DocumentId
+from yada.investigation import Extent
 from yada.models import Block, BlockType
-from yada.repositories.block_repository import BlockNotFoundError
-from yada.services.coverage_service import CoverageService, Tally
+from yada.repositories.block_repository import BlockNotFoundError, BlockRepository
+from yada.repositories.document_repository import DocumentNotFoundError
+from yada.services.coverage_service import CoverageService, State, Tally
+
+FIGURES = (
+    "# BERT\n\nBERT is pre-trained with masked tokens.\n\n![A figure](figure.png)\n\n## Results\n\n"
+    "BERT results on GLUE are strong.\n\n### SQuAD\n\nOn SQuAD, BERT answers questions well.\n\n"
+    "```python\nprint('bert')\n```\n\n## Limits\n\nNone known.\n"
+)
+
+
+class Bert:
+    def __init__(self, engine: Engine, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+        setup = Setup(engine, tmp_path)
+        self.document_id: DocumentId = setup.document("bert.md", FIGURES)
+        self.blocks = list(setup.documents.walk(self.document_id))
+        self.service = CoverageService(setup.documents, BlockRepository(engine))
+
+        def no_content(*args: object) -> None:
+            raise AssertionError("coverage read a block's content")
+
+        monkeypatch.setattr(setup.documents, "get_contents", no_content)  # coverage never reads content
+        monkeypatch.setattr(setup.documents, "get_content", no_content)
 
 
 @pytest.fixture
-def bert(engine: Engine, tmp_path: Path) -> tuple[CoverageService, list[Block]]:
-    setup = Setup(engine, tmp_path)
-    document = setup.document("bert.md", BERT)
-    return CoverageService(setup.documents), list(setup.documents.walk(document))
+def bert(engine: Engine, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Bert:
+    return Bert(engine, tmp_path, monkeypatch)
 
 
 def content(blocks: list[Block]) -> list[Block]:
     return [b for b in blocks if b.type is not BlockType.SECTION]
 
 
-def test_coverage_counts_content_blocks_read_glimpsed_and_unread(bert: tuple[CoverageService, list[Block]]) -> None:
-    service, blocks = bert
-    intro, results, squad, code, limits = content(blocks)
-    examined = {results.id: Exposure.READ, squad.id: Exposure.READ, code.id: Exposure.GLIMPSED}
+def test_blocks_presented_completely_are_covered_partially_partially_covered(bert: Bert) -> None:
+    intro, image, results, squad, _, limits = content(bert.blocks)
+    shown = {intro.id: Extent.COMPLETE, results.id: Extent.COMPLETE, squad.id: Extent.PARTIAL}
 
-    nothing = service.tally(blocks[0].document_id, {})
-    some = service.coverage(blocks[0].document_id, examined)
+    nothing = bert.service.coverage(bert.document_id, {})
+    some = bert.service.coverage(bert.document_id, shown)
 
-    assert nothing == Tally(5, 0, 0) and nothing.untouched
-    assert some.scope is None and some.tally == Tally(5, 2, 1) and some.tally.unread == 3
-    assert [s.section.id for s in some.sections] == [blocks[0].id]  # the top-level section, BERT
-    assert [(s.first.id, s.last.id, s.blocks) for s in some.unread] == [
-        (intro.id, intro.id, 1),
-        (code.id, limits.id, 2),  # a glimpsed block is not read: the stretch runs on through it
+    assert image.type is BlockType.IMAGE  # Markdown holds only its reference: no content to present
+    assert nothing.tally == Tally(uncovered=5, unavailable=1) and nothing.tally.untouched
+    assert some.scope is None and some.tally == Tally(covered=2, partial=1, uncovered=2, unavailable=1)
+    assert [s.section.id for s in some.sections] == [bert.blocks[0].id]  # the top-level section, BERT
+    assert [(s.first.id, s.last.id, s.tally) for s in some.stretches] == [
+        (squad.id, limits.id, Tally(partial=1, uncovered=2)),  # a partially covered block is not covered
     ]
+    assert bert.service.state(bert.document_id, squad.id, shown) is State.PARTIAL
+    assert bert.service.state(bert.document_id, image.id, shown) is State.UNAVAILABLE
 
 
-def test_a_sections_coverage_lists_its_subsections_one_level_down(bert: tuple[CoverageService, list[Block]]) -> None:
-    service, blocks = bert
-    top = blocks[0]
-    sections = [b for b in blocks if b.type is BlockType.SECTION]
-    _, results, squad, code, _ = content(blocks)
+def test_an_unavailable_block_neither_belongs_to_a_stretch_nor_ends_one(bert: Bert) -> None:
+    intro, *_ = content(bert.blocks)
 
-    coverage = service.coverage(top.document_id, {results.id: Exposure.READ}, top.id)
+    coverage = bert.service.coverage(bert.document_id, {})
+
+    assert [(s.first.id, s.tally) for s in coverage.stretches] == [(intro.id, Tally(uncovered=5))]
+
+
+def test_document_totals_come_from_block_counts_and_agree_with_the_breakdown(bert: Bert) -> None:
+    intro, _, _, squad, *_ = content(bert.blocks)
+    shown = {intro.id: Extent.COMPLETE, squad.id: Extent.PARTIAL}
+    other = DocumentId("not-parsed")
+
+    totals = bert.service.tallies({bert.document_id: shown})
+
+    assert totals == {bert.document_id: bert.service.coverage(bert.document_id, shown).tally}
+    assert totals[bert.document_id] == Tally(covered=1, partial=1, uncovered=3, unavailable=1)
+    assert bert.service.tallies({}) == {}
+    with pytest.raises(DocumentNotFoundError, match="not-parsed"):
+        bert.service.tallies({other: {}})
+
+
+def test_a_sections_coverage_lists_its_subsections_one_level_down(bert: Bert) -> None:
+    top = bert.blocks[0]
+    sections = [b for b in bert.blocks if b.type is BlockType.SECTION]
+    _, _, results, squad, code, _ = content(bert.blocks)
+
+    coverage = bert.service.coverage(bert.document_id, {results.id: Extent.COMPLETE}, top.id)
 
     assert coverage.scope == top
     assert [(s.section.id, s.tally) for s in coverage.sections] == [
-        (sections[1].id, Tally(3, 1, 0)),  # Results, its SQuAD subsection included
-        (sections[3].id, Tally(1, 0, 0)),  # Limits
+        (sections[1].id, Tally(covered=1, uncovered=2)),  # Results, its SQuAD subsection included
+        (sections[3].id, Tally(uncovered=1)),  # Limits
     ]
-    squad_only = service.coverage(top.document_id, {squad.id: Exposure.READ}, sections[2].id)
-    assert squad_only.tally == Tally(2, 1, 0) and [s.first.id for s in squad_only.unread] == [code.id]
+    squad_only = bert.service.coverage(bert.document_id, {squad.id: Extent.COMPLETE}, sections[2].id)
+    assert squad_only.tally == Tally(covered=1, uncovered=1)
+    assert [s.first.id for s in squad_only.stretches] == [code.id]
 
 
-def test_only_a_section_of_the_document_can_be_a_scope(bert: tuple[CoverageService, list[Block]]) -> None:
-    service, blocks = bert
-
+def test_only_a_section_of_the_document_can_be_a_scope(bert: Bert) -> None:
     with pytest.raises(BlockNotFoundError, match="is not a section"):
-        service.coverage(blocks[0].document_id, {}, content(blocks)[0].id)
+        bert.service.coverage(bert.document_id, {}, content(bert.blocks)[0].id)
     with pytest.raises(BlockNotFoundError, match="is not a section"):
-        service.coverage(blocks[0].document_id, {}, BlockId("nowhere"))
+        bert.service.coverage(bert.document_id, {}, BlockId("nowhere"))

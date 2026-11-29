@@ -2,10 +2,10 @@
 
 A session belongs to one collection. Each question is a turn the agent investigates (``yada.agent``);
 everything a turn does is appended to the session's event log as it happens (``SessionRepository``),
-and the log is the authoritative record: the session's turns, findings, reference keys and the model's
+and the log is the authoritative record: the session's turns, answers, reference keys and the model's
 context for the next turn are all derived from it (``yada.agent.history``), never stored separately.
 
-- ``create`` makes a session; ``ask`` runs a new turn, with the earlier turns' answers, findings and
+- ``create`` makes a session; ``ask`` runs a new turn, with the earlier turns' answers and
   keys in play (a follow-up can refer to them);
 - ``resume`` continues an unfinished turn exactly where it stopped: paused at a limit, or interrupted
   (the process stopped, an error), even partway through a model response's tool calls: completed tool
@@ -33,7 +33,14 @@ from datetime import UTC, datetime, timedelta
 from yada.agent import create_agent
 from yada.agent.events import TurnEvent
 from yada.agent.harness import Agent, Observer, TurnResult, no_notices
-from yada.agent.history import Finding, Turn, TurnState, conversation, findings, references, replay_notes, turns
+from yada.agent.history import (
+    TokenUsage,
+    Turn,
+    TurnState,
+    references,
+    replay_notes,
+    turns,
+)
 from yada.agent.refs import References
 from yada.database import create_db_engine
 from yada.exceptions import YadaException
@@ -69,6 +76,8 @@ class SessionTurn:
     session_id: SessionId
     turn: int
     result: TurnResult
+    session_usage: TokenUsage
+    """Tokens the session's model calls used, every turn and run of it (this one included), as reported."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -77,10 +86,14 @@ class SessionHistory:
 
     session: AgentSession
     turns: tuple[Turn, ...]
-    findings: tuple[Finding, ...]
     references: References
     notes: InvestigationMemory
     """The investigation memory as the log leaves it, unfinished turn included."""
+
+    @property
+    def usage(self) -> TokenUsage:
+        """Tokens the session's model calls used, every turn and run of it, as reported."""
+        return sum((turn.usage for turn in self.turns), TokenUsage())
 
     @property
     def unfinished(self) -> Turn | None:
@@ -102,7 +115,6 @@ class SessionService:
         agents: Callable[[CollectionId, Observer], Agent],
         lease: timedelta = LEASE,
         renew_every: timedelta = RENEW_EVERY,
-        recent_turns: int = 3,
         clock: Callable[[], datetime] = _now,
         memories: Callable[[], InvestigationMemory] = create_investigation_memory,
     ) -> None:
@@ -113,7 +125,6 @@ class SessionService:
         self._agents = agents
         self._lease = lease
         self._renew_every = renew_every
-        self._recent_turns = recent_turns
         self._clock = clock
         self._memories = memories
 
@@ -147,7 +158,6 @@ class SessionService:
         return SessionHistory(
             session,
             tuple(all_turns),
-            tuple(findings(all_turns)),
             references(all_turns),
             replay_notes(all_turns, self._memories()),
         )
@@ -173,12 +183,12 @@ class SessionService:
                 if unfinished is None:
                     raise NothingToResumeError(f"session {session.id!r} has no unfinished turn to resume")
                 number, earlier, recorded = unfinished.number, all_turns[:-1], unfinished.events
-            prior, memory = conversation(earlier, self._recent_turns)
             log = _SessionLog(self, session.id, owner, number, recorded)
             agent = self._agents(session.collection_id, observer)
             notes = replay_notes(earlier, self._memories())
-            result = agent.run(log, references(earlier), question, prior, memory, notes, earlier)
-            return SessionTurn(session.id, number, result)
+            result = agent.run(log, references(earlier), question, notes, earlier)
+            used = sum((turn.usage for turn in earlier), result.turn_usage)
+            return SessionTurn(session.id, number, result, used)
         finally:
             keeper.stop()
             self._sessions.release(session.id, owner)
@@ -243,6 +253,5 @@ def create_session_service(settings: Settings) -> SessionService:
         SessionRepository(engine),
         CollectionRepository(engine),
         agents,
-        recent_turns=settings.agent_recent_turns,
         memories=lambda: create_investigation_memory(settings),
     )

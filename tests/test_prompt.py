@@ -1,6 +1,5 @@
 """Prompt assembly: the layers in their order, the System Instructions in their sections, nothing added or lost."""
 
-from yada.agent import final
 from yada.agent.prompt import (
     COMPLETION_CRITERIA,
     EVIDENCE_AND_GROUNDING,
@@ -14,7 +13,7 @@ from yada.agent.prompt import (
 )
 from yada.llm import ToolSpec
 
-DOCUMENTS = "[D1] paper.pdf (pdf)\n[D2] notes.md (md)"
+COLLECTION = "Research (2 document(s))"
 TOOL = ToolSpec("lookup", "Look up a passage.", {"type": "object", "properties": {}})
 
 
@@ -47,23 +46,22 @@ def test_the_system_instructions_sections_come_in_their_order() -> None:
 
 
 def test_a_first_turns_system_message_is_the_instructions_then_the_environment() -> None:
-    prompt = assemble(DOCUMENTS, [TOOL], state="[coverage]")
+    prompt = assemble(COLLECTION, [TOOL], state="[coverage]")
 
-    assert prompt.system == f"{system_instructions()}\n\nThe collection's documents:\n{DOCUMENTS}\n\n{KEYS}"
+    assert prompt.system == f"{system_instructions()}\n\nThe collection: {COLLECTION}\n\n{KEYS}"
     assert prompt.tools == (TOOL,) and prompt.state == "[coverage]"
 
 
-def test_the_summary_of_earlier_turns_is_the_conversations_so_the_system_message_never_changes() -> None:
-    first = assemble(DOCUMENTS, [TOOL])
-    later = assemble(DOCUMENTS, [TOOL], memory='- Turn 1: "Q?" (answered)')
+def test_the_system_message_never_changes_with_the_conversation_or_the_state() -> None:
+    first = assemble(COLLECTION, [TOOL])
+    later = assemble(COLLECTION, [TOOL], state="[coverage]")
 
-    assert later.system == first.system and first.summary == ""
-    assert later.summary == (
-        "Earlier in this conversation (their keys are still valid; read a passage again for its details):\n"
-        '- Turn 1: "Q?" (answered)'
-    )
+    assert later.system == first.system and not hasattr(later, "summary")  # earlier turns are the conversation
 
 
 def test_the_operational_contracts_are_stated_where_the_model_sees_them() -> None:
-    assert KEYS in assemble(DOCUMENTS, []).system  # how everything is keyed: in the working environment
-    assert "a reply without a tool call is not an answer" in final.SPEC.description  # answers: only submitted
+    assert KEYS in assemble(COLLECTION, []).system  # how everything is keyed: in the working environment
+    assert all(key in KEYS for key in ("[D#] documents", "[H#] sections", "[S#] FEUs or blocks", "[N#] notes"))
+    system = assemble(COLLECTION, []).system  # the final answer: a reply without tool calls, citing keys
+    assert "a reply without tool calls is taken as your final answer" in system
+    assert "Cite the FEUs and blocks your answer rests on by their keys in square brackets" in system

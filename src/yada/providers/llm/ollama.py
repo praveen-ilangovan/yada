@@ -29,6 +29,7 @@ from typing import Any, Self
 from yada.llm import (
     ChatResponse,
     LlmError,
+    LlmGenerationError,
     LlmModel,
     LlmModelUnavailableError,
     Message,
@@ -149,6 +150,8 @@ class OllamaLlm:
             except OllamaRequestError as error:
                 if error.status == 404:  # removed since it was checked
                     raise LlmModelUnavailableError(self._client.missing(self._name)) from error
+                if error.status == 500 and "error parsing tool call" in error.message:  # the model's output
+                    raise LlmGenerationError(str(error)) from error
                 raise
         return _response(response, model)
 
@@ -254,15 +257,15 @@ def _call(raw: Any) -> ToolCall:
     function = raw.get("function") if isinstance(raw, dict) else None
     name = function.get("name") if isinstance(function, dict) else None
     if not isinstance(function, dict) or not isinstance(name, str) or not name:
-        raise LlmError(f"Ollama returned a tool call without a function name: {raw!r}")
+        raise LlmGenerationError(f"Ollama returned a tool call without a function name: {raw!r}")
     arguments = function.get("arguments") or {}
     if isinstance(arguments, str):  # some models' calls come as JSON text
         try:
             arguments = json.loads(arguments)
         except ValueError as error:
-            raise LlmError(f"tool call {name!r} has arguments that are not JSON: {error}") from error
+            raise LlmGenerationError(f"tool call {name!r} has arguments that are not JSON: {error}") from error
     if not isinstance(arguments, dict):
-        raise LlmError(f"tool call {name!r} has arguments that are not an object")
+        raise LlmGenerationError(f"tool call {name!r} has arguments that are not an object")
     call_id = raw.get("id")
     return ToolCall(
         call_id if isinstance(call_id, str) and call_id else f"call_{secrets.token_hex(4)}", name, arguments

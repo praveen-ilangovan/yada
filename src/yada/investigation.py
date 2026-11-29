@@ -7,9 +7,11 @@ The contract every investigation-memory provider fulfils, and provider selection
   and optional ``Source`` s (the passages it refers to). Notes are created, searched, read, updated and
   deleted only on request: nothing is written to them automatically, and they are not shown to anyone
   unless read. They extend the investigator's memory beyond its context window;
-- **what was examined**: the blocks whose content was presented, and how: ``READ`` (in full, in
-  context) or ``GLIMPSED`` (only a search hit's text or a preview). Exposure only ever rises. This is
-  recorded by the tools that present content, and measured by ``CoverageService``.
+- **what was shown**: each block whose content was presented to the model, whichever tool presented it (a read,
+  a search hit, a listed FEU, a preview), and whether all of its content was (``Extent.COMPLETE``) or only some of
+  it (``PARTIAL``), conservatively: when a tool cannot tell that all of it was, some of it. A block's extent only
+  ever rises. It is kept for the whole session and, separately, for the current turn (``begin_turn``), and
+  measured by ``CoverageService``.
 
 Both belong to the session, across its questions. Sources are YADA's identities (document, blocks,
 unit, pages), not the agent's reference keys, so the memory does not depend on how an agent names things.
@@ -36,13 +38,13 @@ class InvestigationMemoryError(YadaException):
     """A change the memory cannot make: an unknown or deleted note, an empty note."""
 
 
-class Exposure(StrEnum):
-    """How a block's content was presented to the investigator."""
+class Extent(StrEnum):
+    """How much of a block's content was presented to the model."""
 
-    GLIMPSED = "glimpsed"
-    """Only partly: a search hit's text, a preview, or part of a block too large for one read."""
-    READ = "read"
-    """In full, in reading context."""
+    PARTIAL = "partial"
+    """Some of it, or as much as cannot be told to be all of it."""
+    COMPLETE = "complete"
+    """All of it."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -88,19 +90,20 @@ class NoteDeleted:
 
 
 @dataclass(frozen=True, slots=True)
-class Examined:
-    """Blocks of one document presented with ``exposure`` (only those whose exposure rose)."""
+class Shown:
+    """Blocks of one document presented to the model to ``extent`` (only those whose extent rose, in the session or
+    the turn)."""
 
     document_id: DocumentId
     block_ids: tuple[BlockId, ...]
-    exposure: Exposure
+    extent: Extent
 
 
-MemoryEntry = NoteCreated | NoteUpdated | NoteDeleted | Examined
+MemoryEntry = NoteCreated | NoteUpdated | NoteDeleted | Shown
 
 
 class InvestigationMemory(Protocol):
-    """One session's notes and examined content."""
+    """One session's notes and the content shown, for the session and for its current turn."""
 
     def create_note(self, text: str, title: str = "", sources: Sequence[Source] = ()) -> Note:
         """A new note. Raises ``InvestigationMemoryError`` if ``text`` is blank."""
@@ -133,12 +136,17 @@ class InvestigationMemory(Protocol):
         """The notes that match ``query``, best first."""
         ...
 
-    def record_examined(self, document_id: DocumentId, block_ids: Sequence[BlockId], exposure: Exposure) -> None:
-        """Blocks of ``document_id`` were presented with ``exposure`` (a block read stays read)."""
+    def record_shown(self, document_id: DocumentId, block_ids: Sequence[BlockId], extent: Extent) -> None:
+        """Blocks of ``document_id`` were presented to ``extent`` (a block presented completely stays so)."""
         ...
 
-    def examined(self, document_id: DocumentId) -> Mapping[BlockId, Exposure]:
-        """The blocks of ``document_id`` presented so far, each with its highest exposure."""
+    def shown(self, document_id: DocumentId, turn: bool = False) -> Mapping[BlockId, Extent]:
+        """The blocks of ``document_id`` presented so far in the session (``turn``: in the current turn), each with
+        its highest extent."""
+        ...
+
+    def begin_turn(self) -> None:
+        """A new turn starts: what it shows is counted from here (entries replayed after this are the turn's)."""
         ...
 
     def take_changes(self) -> tuple[MemoryEntry, ...]:
@@ -191,12 +199,12 @@ def entry_to_json(entry: MemoryEntry) -> dict[str, Any]:
             }
         case NoteDeleted(note_id):
             return {"type": "note_deleted", "id": note_id}
-        case Examined(document_id, block_ids, exposure):
+        case Shown(document_id, block_ids, extent):
             return {
-                "type": "examined",
+                "type": "shown",
                 "document_id": document_id,
                 "block_ids": list(block_ids),
-                "exposure": exposure.value,
+                "extent": extent.value,
             }
 
 
@@ -218,12 +226,9 @@ def entry_from_json(data: dict[str, Any]) -> MemoryEntry:
             )
         if kind == "note_deleted":
             return NoteDeleted(data["id"])
-        if kind == "examined":
-            return Examined(
-                DocumentId(data["document_id"]),
-                tuple(BlockId(b) for b in data["block_ids"]),
-                Exposure(data["exposure"]),
-            )
+        if kind in ("shown", "examined"):  # examined: logs before content coverage, a block read or glimpsed
+            extent = Extent(data["extent"]) if kind == "shown" else _EXPOSURES[data["exposure"]]
+            return Shown(DocumentId(data["document_id"]), tuple(BlockId(b) for b in data["block_ids"]), extent)
     except (KeyError, TypeError, ValueError) as error:
         raise ValueError(f"not a memory entry: {error!r}") from error
     raise ValueError(f"not a memory entry: unknown type {data.get('type')!r}")
@@ -236,6 +241,10 @@ def _source(source: Source) -> dict[str, Any]:
         "unit_id": source.unit_id,
         "pages": list(source.pages),
     }
+
+
+_EXPOSURES = {"read": Extent.COMPLETE, "glimpsed": Extent.PARTIAL}
+"""What earlier logs' exposures were, as extents."""
 
 
 def _read_source(data: dict[str, Any]) -> Source:

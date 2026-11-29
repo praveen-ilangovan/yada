@@ -1,8 +1,10 @@
 """Measure benchmark runs from their traces: completion, tool use, ground-truth evidence coverage, tokens, time
 and (for priced models) API cost. Writes nothing; prints JSON (one object per run) for a comparison report.
 
-Evidence: a ground-truth passage is "read" when its quote is in the result of a reading tool (``read_*``), and
-"glimpsed" when it is only in other results (searches). Quotes are compared normalised (Unicode NFKC, ligatures,
+Evidence: a ground-truth passage is "read" when its quote is in the result of a tool that reads the documents
+(``READING``), and "glimpsed" when it is only in other results that show the documents (searches, listings). A note's
+text is the model's own writing, not document evidence, and is not counted at all; nor are results that show no
+document content (``NOT_EVIDENCE``). Quotes are compared normalised (Unicode NFKC, ligatures,
 quotes and dashes, line-break hyphenation and whitespace), on a prefix long enough to identify the passage.
 
 Cost: from each model call's usage (input, cached input, output; output includes reasoning) and the prices given,
@@ -19,7 +21,29 @@ from pathlib import Path
 from typing import Any
 
 BENCHMARK = Path(__file__).resolve().parent / "corpus" / "benchmark"
-READING = ("read_",)
+READING = frozenset({"read_section", "read_document", "read_page", "read_from"})
+"""The tools that read the documents' content (``read_from``: ``read_document``'s name before ADR 0003)."""
+NOT_EVIDENCE = frozenset(
+    {
+        "create_note",
+        "update_note",
+        "delete_note",
+        "read_note",
+        "search_notes",
+        "list_notes",
+        "read_coverage",
+        "reading_coverage",
+        "read_document_info",
+        "document_info",
+        "list_events",
+        "read_event",
+        "search_events",
+        "investigation_history",
+        "read_result",
+    }
+)
+"""Tools whose results are not document evidence: notes (the model's own writing), coverage, document metadata and
+the session's events (results again, which ``read_event`` does not repeat in the log)."""
 SUBMIT = "submit_answer"
 PREFIX = 60
 """How many normalised characters of a quote identify its passage (long quotes cross block boundaries)."""
@@ -45,12 +69,12 @@ def evidence(question: str, calls: list[dict[str, Any]]) -> dict[str, str]:
     read = "".join(
         re.sub(r"[^a-z0-9]+", "", normalise(c["result"] or ""))
         for c in calls
-        if c["name"].startswith(READING) and not c.get("failed")
+        if c["name"] in READING and not c.get("failed")
     )
     shown = "".join(
         re.sub(r"[^a-z0-9]+", "", normalise(c["result"] or ""))
         for c in calls
-        if not c["name"].startswith(READING) and not c.get("failed")
+        if c["name"] not in READING and c["name"] not in NOT_EVIDENCE and not c.get("failed")
     )
     found = {}
     for item in truth["evidence"]:
@@ -70,8 +94,9 @@ def submissions(events: list[dict[str, Any]]) -> set[str]:
 
 
 def path(events: list[dict[str, Any]]) -> str:
-    """The completion path: p (a reply without a tool call), F (finalising), S (a submission), R (a submission
-    refused), pause:<outcome> (the turn paused, e.g. truncated)."""
+    """The completion path: p (a reply without a tool call: since 2026-11-29 the final answer, or an empty reply), F
+    (finalising), S (a submission), R (a submission refused), pause:<outcome> (the turn paused, e.g. truncated); F, S
+    and R only in runs before the final answer was a reply."""
     submitted = submissions(events)
     steps = []
     for event in events:
@@ -151,7 +176,9 @@ def measure(run: str, prices: dict[str, Any]) -> dict[str, Any]:
             "evidence_shown": sum(v != "-" for v in found.values()),
             "evidence_total": len(found),
             "citations": len(session["citations"]),
-            "problems": session["problems"],
+            "sources": len(session.get("sources", session["citations"])),  # before validation: resolved citations
+            "validation": session.get("validation"),
+            "warnings": session.get("warnings", session.get("problems", [])),
         }
     return out
 

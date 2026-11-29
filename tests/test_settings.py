@@ -170,5 +170,120 @@ def test_agent_budgets_are_configurable_and_checked() -> None:
         Settings(agent_search_results=30)
     with pytest.raises(ValidationError, match=r"agent_read_chars .* must not exceed agent_read_chars_max"):
         Settings(agent_read_chars=30_000)
+    assert tool_limits(Settings(agent_search_results_max=500)).search_results_max == 500  # no ceiling
     with pytest.raises(ValidationError):
-        Settings(agent_search_results_max=101)
+        Settings(agent_search_results=0)
+
+
+def test_list_documents_limits_are_configurable_and_checked() -> None:
+    from yada.agent import tool_limits
+
+    assert (tool_limits(Settings()).documents_listed, tool_limits(Settings()).documents_listed_max) == (20, 100)
+    narrow = tool_limits(Settings(agent_documents_listed=5, agent_documents_listed_max=10))
+    assert (narrow.documents_listed, narrow.documents_listed_max) == (5, 10)
+    with pytest.raises(ValidationError, match=r"agent_documents_listed .* must not exceed agent_documents_listed_max"):
+        Settings(agent_documents_listed=30, agent_documents_listed_max=20)
+
+
+def test_read_document_before_maximum_is_configurable() -> None:
+    from yada.agent import tool_limits
+
+    assert tool_limits(Settings()).read_before_max == 20
+    assert tool_limits(Settings(agent_read_before_max=3)).read_before_max == 3
+    with pytest.raises(ValidationError):
+        Settings(agent_read_before_max=0)
+
+
+def test_list_sections_limits_are_configurable_and_checked() -> None:
+    from yada.agent import tool_limits
+
+    assert (tool_limits(Settings()).sections_listed, tool_limits(Settings()).sections_listed_max) == (120, 240)
+    narrow = tool_limits(Settings(agent_sections_listed=5, agent_sections_listed_max=10))
+    assert (narrow.sections_listed, narrow.sections_listed_max) == (5, 10)
+    with pytest.raises(ValidationError, match=r"agent_sections_listed .* must not exceed agent_sections_listed_max"):
+        Settings(agent_sections_listed=300)
+
+
+def test_list_blocks_limits_are_configurable_and_checked() -> None:
+    from yada.agent import tool_limits
+
+    assert (tool_limits(Settings()).blocks_listed, tool_limits(Settings()).blocks_listed_max) == (120, 240)
+    with pytest.raises(ValidationError, match=r"agent_blocks_listed .* must not exceed agent_blocks_listed_max"):
+        Settings(agent_blocks_listed=241)
+
+
+def test_the_event_tools_limits_reach_the_agent_from_settings() -> None:
+    from yada.agent import event_limits, tool_limits
+
+    settings = Settings(agent_events_listed=7, agent_events_found=9, agent_preview_chars=50, agent_read_chars=900)
+    limits = event_limits(settings, tool_limits(settings))
+
+    assert (limits.events_listed, limits.events_listed_max, limits.events_found, limits.events_found_max) == (
+        7,
+        100,
+        9,
+        100,
+    )
+    assert (limits.read_chars, limits.read_chars_max, limits.preview_chars) == (900, 24_000, 50)
+
+
+def test_event_tool_limits_are_configurable_and_checked() -> None:
+    settings = Settings(agent_events_listed=7, agent_events_found=9)
+    assert (settings.agent_events_listed, settings.agent_events_listed_max) == (7, 100)
+    assert (settings.agent_events_found, settings.agent_events_found_max) == (9, 100)
+    with pytest.raises(ValidationError, match=r"agent_events_listed \(101\) must not exceed agent_events_listed_max"):
+        Settings(agent_events_listed=101)
+    with pytest.raises(ValidationError, match=r"agent_events_found \(101\) must not exceed agent_events_found_max"):
+        Settings(agent_events_found=101)
+
+
+def test_note_limits_are_configurable_and_checked() -> None:
+    from yada.agent import tool_limits
+
+    limits = tool_limits(Settings(agent_notes_listed=3, agent_note_chars_max=500, agent_note_title_chars_max=40))
+    assert (limits.notes_listed, limits.notes_listed_max, limits.note_chars_max, limits.note_title_chars_max) == (
+        3,
+        100,
+        500,
+        40,
+    )
+    defaults = tool_limits(Settings())
+    assert (defaults.notes_listed, defaults.note_chars_max, defaults.note_title_chars_max) == (20, 4000, 120)
+    with pytest.raises(ValidationError, match=r"agent_notes_listed .* must not exceed agent_notes_listed_max"):
+        Settings(agent_notes_listed=101)
+
+
+def test_read_coverage_limits_are_configurable_and_checked() -> None:
+    from yada.agent import tool_limits
+
+    limits = tool_limits(Settings(agent_coverage_listed=5, agent_coverage_listed_max=9))
+    assert (limits.coverage_listed, limits.coverage_listed_max) == (5, 9)
+    assert (tool_limits(Settings()).coverage_listed, tool_limits(Settings()).coverage_listed_max) == (120, 240)
+    with pytest.raises(ValidationError, match=r"agent_coverage_listed .* must not exceed agent_coverage_listed_max"):
+        Settings(agent_coverage_listed=241)
+
+
+def test_list_feus_limits_are_configurable_and_checked() -> None:
+    from yada.agent import tool_limits
+
+    assert (tool_limits(Settings()).feus_listed, tool_limits(Settings()).feus_listed_max) == (5, 20)
+    with pytest.raises(ValidationError, match=r"agent_feus_listed .* must not exceed agent_feus_listed_max"):
+        Settings(agent_feus_listed=21)
+
+
+def test_search_sections_limits_are_configurable_and_checked() -> None:
+    from yada.agent import tool_limits
+
+    assert (tool_limits(Settings()).sections_found, tool_limits(Settings()).sections_found_max) == (20, 100)
+    with pytest.raises(ValidationError, match=r"agent_sections_found .* must not exceed agent_sections_found_max"):
+        Settings(agent_sections_found=101)
+
+
+def test_navigation_and_preview_limits_are_configurable_and_checked() -> None:
+    from yada.agent import tool_limits
+
+    limits = tool_limits(Settings())
+    assert (limits.children_listed, limits.children_listed_max, limits.preview_chars) == (120, 240, 120)
+    assert tool_limits(Settings(agent_preview_chars=40)).preview_chars == 40
+    with pytest.raises(ValidationError, match=r"agent_children_listed .* must not exceed agent_children_listed_max"):
+        Settings(agent_children_listed=300)

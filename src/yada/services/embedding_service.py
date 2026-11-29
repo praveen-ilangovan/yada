@@ -149,6 +149,11 @@ class EmbeddingService:
                     f"document {document_id!r}'s vectors under spec {spec.id!r} are not of these units ({where})"
                 )
 
+    def current_spec(self) -> EmbeddingSpec:
+        """The spec documents are embedded under, and queries compared with, with the configured model and settings:
+        the one a semantic search uses. Raises ``EmbeddingModelUnavailableError``."""
+        return self._spec(self._embedder.model())
+
     def _spec(self, model: EmbeddingModel) -> EmbeddingSpec:
         """The spec of documents embedded with ``model`` and this service's settings."""
         return EmbeddingSpec(model=model, document_instruction=self._instruction)

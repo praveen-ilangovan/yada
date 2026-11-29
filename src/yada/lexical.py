@@ -45,9 +45,6 @@ from yada.settings import LexicalSearchProvider, Settings
 from yada.stemming import stem
 from yada.units import DocumentUnits
 
-MAX_LIMIT = 100
-"""The most units one page holds."""
-
 _INVISIBLE = dict.fromkeys(map(ord, "\u00ad\u200b\u200c\u200d\u2060\ufeff"))
 _PRIVATE = re.compile("[\ue000-\uf8ff\U000f0000-\U0010ffff]")
 """Private-use characters: glyphs a PDF could not name (War and Peace's em dashes are U+F6DE)."""

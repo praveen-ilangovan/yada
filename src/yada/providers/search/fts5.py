@@ -20,7 +20,6 @@ from sqlalchemy import Connection, Engine, text
 
 from yada.ids import BlockId, DocumentId, UnitId
 from yada.lexical import (
-    MAX_LIMIT,
     LexicalMatch,
     LexicalMode,
     LexicalOrder,
@@ -76,8 +75,8 @@ class Fts5LexicalSearch:
     ) -> LexicalPage:
         if not query:
             raise LexicalSearchError("the query has no words to look for")
-        if not 1 <= limit <= MAX_LIMIT:
-            raise LexicalSearchError(f"the result limit must be from 1 to {MAX_LIMIT}, not {limit}")
+        if limit < 1:
+            raise LexicalSearchError(f"the result limit must be at least 1, not {limit}")
         if offset < 0:
             raise LexicalSearchError(f"the offset must not be negative, not {offset}")
         mode = LexicalMode(mode)

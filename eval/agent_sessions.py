@@ -166,7 +166,7 @@ def main() -> int:
             all(part in first.stdout for part in ("Findings", "Sources", f"Session {session}")),
             "answer, findings, sources and session shown",
         )
-        check("✓ search_passages" in first.stderr, "progress shown")
+        check("✓ search_collection" in first.stderr, "progress shown")
 
         print("\n2. a follow-up, interrupted at its first tool result, then resumed")
         follow = yada(
@@ -285,23 +285,22 @@ def verify(env: dict[str, str], session: str) -> None:
         (Outcome.ANSWERED, "document-006.md"),
         (Outcome.ANSWERED, "document-006.md"),
         (Outcome.ANSWERED, "document-008.md"),
-        (Outcome.NOT_FOUND, None),
+        (Outcome.ANSWERED, None),
         (Outcome.ANSWERED, "document-001.md"),
     ]
     check(len(history.turns) == 5 and history.unfinished is None, "5 turns, all finished")
     for turn, (outcome, document) in zip(history.turns, expected, strict=False):
         finished = turn.finished
         assert finished is not None
-        keys = dict.fromkeys(key for f in finished.findings for key in f.citations)
-        cited = [history.references.get(key) for key in keys]
+        cited = [history.references.get(key) for key in finished.sources or ()]
         documents = {toolbox.describe(ref).label.split(" > ")[0] for ref in cited if ref is not None}
-        problems = f", problems: {'; '.join(finished.problems)}" if finished.problems else ""
+        warnings = f", warnings: {'; '.join(finished.warnings)}" if finished.warnings else ""
         cites = sorted(documents) or "nothing"
-        found = f"{finished.outcome.value}, {len(finished.findings)} finding(s)"
-        print(f"    turn {turn.number}: {found}, cites {cites}{problems}")
-        check(finished.outcome is outcome, f"turn {turn.number} is {outcome.value}")
-        check(not finished.problems, f"turn {turn.number}'s final answer validates")
-        if outcome is Outcome.ANSWERED:
+        validation = finished.validation.value if finished.validation else "not validated"
+        print(f"    turn {turn.number}: {len(finished.citations)} citation(s), {validation}, cites {cites}{warnings}")
+        check(turn.outcome is outcome, f"turn {turn.number} is {outcome.value}")
+        if document is not None:
+            check(not finished.warnings, f"turn {turn.number}'s citations resolve")
             check(document in documents, f"turn {turn.number} cites {document}")
         check(
             sum(isinstance(e, FinalRequested) for e in turn.events) == 1,

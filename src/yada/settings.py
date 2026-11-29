@@ -67,16 +67,6 @@ class LlmProvider(StrEnum):
     configured as ``openai_compatible`` is, except a profile's ``seed``, which it does not take."""
 
 
-class AgentContext(StrEnum):
-    """How the agent keeps a long turn's history within the model's context."""
-
-    COMPACTION = "compaction"
-    """Earlier results are replaced by stubs, then the earliest steps left out (``yada.agent.context``)."""
-    CURATION = "curation"
-    """A context curator (``curator_model``) replaces the earlier history with a curated one (``yada.agent.curation``):
-    relevance selection, then condensation only if the selection exceeds its budget."""
-
-
 class LlmOutputLimitParameter(StrEnum):
     """How an OpenAI-compatible request sets the output limit."""
 
@@ -232,15 +222,12 @@ class Settings(BaseSettings):
     code. A local server may need none."""
 
     agent_max_steps: PositiveInt = 8
-    """The most model calls one run of an investigation makes investigating; at the limit it pauses, resumable
-    (each resumed run has the same allowance). Finalising (asking the model to submit its answer) has its own
-    budget and does not count. Raise it for long investigations, e.g. reading whole documents."""
-
-    agent_context: AgentContext = AgentContext.COMPACTION
-    """How a turn's history is kept within the model's context when it grows too large: compacted, or curated."""
+    """The most model calls one run of an investigation makes; at the limit it pauses, resumable (each resumed run has
+    the same allowance). Raise it for long investigations, e.g. reading whole documents."""
 
     curator_model: str = "gemma4:31b"
-    """The model (served by Ollama at ``curator_url``) that curates, with ``agent_context = curation``."""
+    """The model (served by Ollama at ``curator_url``) that curates the history when the model's context does not hold
+    it (``yada.agent.context``: the one context workflow; compaction only if curating fails)."""
 
     curator_url: str = "http://localhost:11434"
     """The Ollama server the curator model is served by."""
@@ -257,8 +244,78 @@ class Settings(BaseSettings):
     agent_search_results: PositiveInt = 5
     """How many passages an agent search returns when the model does not say."""
 
-    agent_search_results_max: PositiveInt = Field(default=20, le=100)
+    agent_search_results_max: PositiveInt = 20
     """The most passages the model may ask one search for."""
+
+    agent_documents_listed: PositiveInt = 20
+    """How many documents one part of ``list_documents`` holds when the model does not say."""
+
+    agent_documents_listed_max: PositiveInt = 100
+    """The most documents the model may ask one part of ``list_documents`` to hold."""
+
+    agent_children_listed: PositiveInt = 120
+    """How many blocks one part of ``navigate_document``'s children holds when the model does not say."""
+
+    agent_children_listed_max: PositiveInt = 240
+    """The most blocks the model may ask one part of ``navigate_document``'s children to hold."""
+
+    agent_preview_chars: PositiveInt = 120
+    """How much of a block's or a note's text a tool's preview shows, in characters."""
+
+    agent_blocks_listed: PositiveInt = 120
+    """How many blocks one part of ``list_blocks`` holds when the model does not say."""
+
+    agent_blocks_listed_max: PositiveInt = 240
+    """The most blocks the model may ask one part of ``list_blocks`` to hold."""
+
+    agent_feus_listed: PositiveInt = 5
+    """How many FEUs one part of ``list_feus`` holds when the model does not say."""
+
+    agent_feus_listed_max: PositiveInt = 20
+    """The most FEUs the model may ask one part of ``list_feus`` to hold."""
+
+    agent_sections_found: PositiveInt = 20
+    """How many sections one part of ``search_sections`` holds when the model does not say."""
+
+    agent_sections_found_max: PositiveInt = 100
+    """The most sections the model may ask one part of ``search_sections`` to hold."""
+
+    agent_sections_listed: PositiveInt = 120
+    """How many sections one part of ``list_sections`` holds when the model does not say."""
+
+    agent_sections_listed_max: PositiveInt = 240
+    """The most sections the model may ask one part of ``list_sections`` to hold."""
+
+    agent_coverage_listed: PositiveInt = 120
+    """How many rows (documents, sections or stretches) one part of ``read_coverage`` holds when the model does not
+    say."""
+
+    agent_coverage_listed_max: PositiveInt = 240
+    """The most rows the model may ask one part of ``read_coverage`` to hold."""
+
+    agent_events_listed: PositiveInt = 20
+    """How many events one part of ``list_events`` holds when the model does not say."""
+
+    agent_events_listed_max: PositiveInt = 100
+    """The most events the model may ask one part of ``list_events`` to hold."""
+
+    agent_events_found: PositiveInt = 20
+    """How many events one part of ``search_events`` holds when the model does not say."""
+
+    agent_events_found_max: PositiveInt = 100
+    """The most events the model may ask one part of ``search_events`` to hold."""
+
+    agent_notes_listed: PositiveInt = 20
+    """How many notes one part of ``list_notes`` or ``search_notes`` holds when the model does not say."""
+
+    agent_notes_listed_max: PositiveInt = 100
+    """The most notes the model may ask one part of ``list_notes`` or ``search_notes`` to hold."""
+
+    agent_note_chars_max: PositiveInt = 4000
+    """The longest note text the model may keep, in characters; a longer one is refused, never cut."""
+
+    agent_note_title_chars_max: PositiveInt = 120
+    """The longest note title, in characters; a longer one is refused, never cut."""
 
     agent_read_chars: PositiveInt = 6000
     """How much content one part of an agent read holds when the model does not say, in characters."""
@@ -267,12 +324,8 @@ class Settings(BaseSettings):
     """The most content the model may ask one part of a read to hold, in characters. The agent holds it to about
     half an agent call's prompt budget (two characters per prompt token), so a read always fits with room to spare."""
 
-    agent_outline_sections: PositiveInt = 120
-    """The most sections one agent outline lists."""
-
-    agent_recent_turns: int = Field(default=3, ge=0)
-    """How many of a session's earlier turns the model sees verbatim (question and answer); it sees the
-    findings of all of them."""
+    agent_read_before_max: PositiveInt = 20
+    """The most blocks of preceding context the model may ask ``read_document`` to start with (its default is 0)."""
 
     @field_validator("embedding_model")
     @classmethod
@@ -353,6 +406,50 @@ class Settings(BaseSettings):
             raise ValueError(
                 f"agent_search_results ({self.agent_search_results}) must not exceed agent_search_results_max "
                 f"({self.agent_search_results_max})"
+            )
+        if self.agent_documents_listed > self.agent_documents_listed_max:
+            raise ValueError(
+                f"agent_documents_listed ({self.agent_documents_listed}) must not exceed agent_documents_listed_max "
+                f"({self.agent_documents_listed_max})"
+            )
+        if self.agent_children_listed > self.agent_children_listed_max:
+            raise ValueError(
+                f"agent_children_listed ({self.agent_children_listed}) must not exceed agent_children_listed_max "
+                f"({self.agent_children_listed_max})"
+            )
+        if self.agent_blocks_listed > self.agent_blocks_listed_max:
+            raise ValueError(
+                f"agent_blocks_listed ({self.agent_blocks_listed}) must not exceed agent_blocks_listed_max "
+                f"({self.agent_blocks_listed_max})"
+            )
+        if self.agent_feus_listed > self.agent_feus_listed_max:
+            raise ValueError(
+                f"agent_feus_listed ({self.agent_feus_listed}) must not exceed agent_feus_listed_max "
+                f"({self.agent_feus_listed_max})"
+            )
+        if self.agent_sections_found > self.agent_sections_found_max:
+            raise ValueError(
+                f"agent_sections_found ({self.agent_sections_found}) must not exceed agent_sections_found_max "
+                f"({self.agent_sections_found_max})"
+            )
+        if self.agent_sections_listed > self.agent_sections_listed_max:
+            raise ValueError(
+                f"agent_sections_listed ({self.agent_sections_listed}) must not exceed agent_sections_listed_max "
+                f"({self.agent_sections_listed_max})"
+            )
+        for name in ("events_listed", "events_found"):
+            default, maximum = getattr(self, f"agent_{name}"), getattr(self, f"agent_{name}_max")
+            if default > maximum:
+                raise ValueError(f"agent_{name} ({default}) must not exceed agent_{name}_max ({maximum})")
+        if self.agent_notes_listed > self.agent_notes_listed_max:
+            raise ValueError(
+                f"agent_notes_listed ({self.agent_notes_listed}) must not exceed agent_notes_listed_max "
+                f"({self.agent_notes_listed_max})"
+            )
+        if self.agent_coverage_listed > self.agent_coverage_listed_max:
+            raise ValueError(
+                f"agent_coverage_listed ({self.agent_coverage_listed}) must not exceed agent_coverage_listed_max "
+                f"({self.agent_coverage_listed_max})"
             )
         if self.agent_read_chars > self.agent_read_chars_max:
             raise ValueError(

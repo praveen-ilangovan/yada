@@ -9,12 +9,23 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from test_agent import FakeToolbox, answers
+from test_agent import FakeToolbox, steps
 
 from yada.agent.events import MemoryTurnLog, Outcome
 from yada.agent.harness import Agent
 from yada.agent.refs import References
-from yada.llm import LlmError, Message, Role, StopReason, ToolCall, ToolSpec, Usage, create_llm, llm_for_profile
+from yada.llm import (
+    LlmError,
+    LlmGenerationError,
+    Message,
+    Role,
+    StopReason,
+    ToolCall,
+    ToolSpec,
+    Usage,
+    create_llm,
+    llm_for_profile,
+)
 from yada.model_profile import load_model_profile
 from yada.providers.llm.openai_compatible import ApiRequestError
 from yada.providers.llm.openai_responses import OpenAiResponsesLlm
@@ -136,7 +147,7 @@ def test_a_conversation_is_sent_whole_as_input_items_and_nothing_is_stored_by_th
         Message.user("How many r's?"),
         Message(Role.ASSISTANT, "Let me count.", (lookup,)),
         Message.tool_result(lookup, "3"),
-        Message.state("Retrieval coverage: ..."),
+        Message.state("Content coverage: ..."),
     ]
 
     llm(fake, max_output_tokens=1024).chat(conversation, [COUNT])
@@ -153,7 +164,7 @@ def test_a_conversation_is_sent_whole_as_input_items_and_nothing_is_stored_by_th
             "arguments": '{"word": "strawberry", "letter": "r"}',
         },
         {"type": "function_call_output", "call_id": "call_1", "output": "3"},
-        {"role": "user", "content": "Retrieval coverage: ..."},  # the state answers no call
+        {"role": "user", "content": "Content coverage: ..."},  # the state answers no call
     ]
     assert request["tools"] == [
         {
@@ -257,8 +268,10 @@ def test_an_unusable_response_is_an_llm_error(reply: dict[str, Any], message: st
     fake = FakeService()
     fake.replies = [reply]
 
-    with pytest.raises(LlmError, match=message):
+    with pytest.raises(LlmError, match=message) as raised:
         llm(fake).chat([Message.user("q")], [COUNT])
+    generation = message in ("failed.*boom", "not JSON", "not an object")  # a failed generation, or the output: retried
+    assert isinstance(raised.value, LlmGenerationError) is generation
 
 
 def test_service_errors_and_retries_are_the_chat_completions_providers() -> None:
@@ -273,7 +286,7 @@ def test_service_errors_and_retries_are_the_chat_completions_providers() -> None
 # --- reasoning sent back ------------------------------------------------------------------------
 
 
-def test_the_latest_model_message_goes_back_as_the_model_sent_it_with_its_encrypted_reasoning() -> None:
+def test_a_model_message_goes_back_as_the_model_sent_it_with_its_encrypted_reasoning() -> None:
     fake = FakeService()
     fake.replies = [
         response(reasoning(), function_call("call_1", "count_letters", '{"word": "strawberry"}')),
@@ -320,10 +333,10 @@ def test_a_message_without_its_reasoning_or_from_another_process_is_sent_as_yada
 
 def test_an_investigation_runs_through_the_responses_api_with_its_state_and_reasoning() -> None:
     fake = FakeService()
-    submission = answers().message.tool_calls[0]
     fake.replies = [
         response(reasoning("Look it up.", "rs_1"), function_call("c1", "lookup", '{"passage": "a"}')),
-        response(reasoning("Submit.", "rs_2"), function_call("c2", submission.name, json.dumps(submission.arguments))),
+        response(reasoning("Then b.", "rs_2"), function_call("c2", "lookup", '{"passage": "b"}')),
+        response(reasoning("Answer.", "rs_3"), text("A and B [S1, S2].")),
     ]
     log = MemoryTurnLog()
 
@@ -331,13 +344,17 @@ def test_an_investigation_runs_through_the_responses_api_with_its_state_and_reas
         log, References(), "What?"
     )
 
-    assert result.outcome is Outcome.ANSWERED
-    first, second = [request["input"] for request in fake.sent()]
-    assert first[-1] == {"role": "user", "content": "What?"}
+    assert (result.outcome, result.answer, result.citations) == (Outcome.ANSWERED, "A and B [S1, S2].", ("S1", "S2"))
+    first, second, third = [request["input"] for request in fake.sent()]
+    assert first[-2:] == [{"role": "user", "content": "What?"}, {"role": "user", "content": steps(0)}]
     assert [item.get("type") or item["role"] for item in second[-4:]] == [
         "reasoning",  # the model's own output, as it came
         "function_call",
         "function_call_output",
         "user",  # the investigation state, last
     ]
-    assert second[-4]["encrypted_content"] == "enc-rs_1" and second[-1]["content"] == "[coverage: 1 returned]"
+    assert (
+        second[-4]["encrypted_content"] == "enc-rs_1" and second[-1]["content"] == f"{steps(1)}\n\n[coverage: 1 shown]"
+    )
+    reasoned = [item["encrypted_content"] for item in third if item.get("type") == "reasoning"]
+    assert reasoned == ["enc-rs_1", "enc-rs_2"]  # every model message's reasoning goes back, not only the latest

@@ -24,17 +24,22 @@ from yada.agent.events import (
     Curated,
     CurationFailed,
     Finalising,
+    ModelFailed,
+    ModelResponded,
     Outcome,
+    Retrying,
     ToolFinished,
     ToolStarted,
     TurnStarted,
 )
 from yada.agent.harness import AgentNotice, Resuming, no_notices
+from yada.agent.history import TokenUsage
 from yada.cli_progress import ProgressDisplay
 from yada.embeddings import DocumentEmbeddings
 from yada.exceptions import YadaException
 from yada.ids import CollectionId, DocumentId, SessionId, SpecId
 from yada.lexical import LexicalMode, LexicalOrder
+from yada.llm import StopReason, Usage
 from yada.models import SourceType
 from yada.progress import Progress, Stage, no_progress
 from yada.repositories.session_repository import SessionBusyError
@@ -296,7 +301,7 @@ def delete_collection(collection_id: CollectionIdArgument) -> None:
 def search(
     collection_id: Annotated[str, typer.Argument(help="ID of the collection to search.", show_default=False)],
     query: Annotated[str, typer.Argument(help="What to look for, in natural language.", show_default=False)],
-    limit: Annotated[int, typer.Option("--limit", "-n", help="How many results to show (1-100).")] = 5,
+    limit: Annotated[int, typer.Option("--limit", "-n", help="How many results to show (at least 1).")] = 5,
 ) -> None:
     """Find the passages (embedding units) of a collection's documents most similar to a query."""
     settings = _load_settings()
@@ -329,7 +334,7 @@ def find(
     document_id: Annotated[
         str | None, typer.Option("--document", "-d", help="Only this document of the collection.", show_default=False)
     ] = None,
-    limit: Annotated[int, typer.Option("--limit", "-n", help="How many units to show (1-100).")] = 10,
+    limit: Annotated[int, typer.Option("--limit", "-n", help="How many units to show (at least 1).")] = 10,
     offset: Annotated[int, typer.Option("--offset", help="How many matching units to skip.")] = 0,
     in_order: Annotated[bool, typer.Option("--in-order", help="In document order, not by relevance.")] = False,
     stemmed: Annotated[bool, typer.Option("--stem", help="Match grammatical variants (by Porter stem).")] = False,
@@ -413,7 +418,8 @@ def ask(
     yada ask -s <session> "question"      ask a follow-up in a session
     yada ask -s <session>                 resume the session's unfinished investigation
 
-    Progress goes to stderr; the answer, its findings and sources to stdout. A stopped investigation resumes.
+    Progress goes to stderr; the answer, its sources and its citations' validation to stdout. A stopped
+    investigation resumes.
     """
     if (collection_id is None) == (session_id is None):
         raise typer.BadParameter("give exactly one of --collection/-c or --session/-s.")
@@ -446,7 +452,7 @@ def ask(
     except YadaException as error:
         resumable = started and not isinstance(error, SessionBusyError | InvalidQuestionError)
         _fail(f"{error}" + (f"; resume the investigation with: yada ask -s {session_id}" if resumable else ""))
-    _show_turn(run)
+    _show_turn(run, usage=not quiet)
 
 
 class _AskProgress:
@@ -477,13 +483,21 @@ class _AskProgress:
                 typer.echo(f"  ✗ {name}: {lines[0]}{' ' + '; '.join(reasons) if reasons else ''}", err=True)
             elif notice.read is not None:
                 read = notice.read
-                typer.echo(f"  ✓ read_result [{read.result}]: characters {read.start}-{read.end}", err=True)
+                typer.echo(f"  ✓ read_event [{read.event}]: characters {read.start}-{read.end}", err=True)
             else:
                 typer.echo(f"  ✓ {(notice.content.splitlines() or [''])[0]}", err=True)
+        elif isinstance(notice, ModelResponded):
+            message = notice.message
+            if not message.tool_calls and not message.content.strip() and notice.stop is not StopReason.LENGTH:
+                typer.echo("  Replied with neither text nor a tool call", err=True)
         elif isinstance(notice, Finalising):
             typer.echo("  Replied without a tool: asked to submit its answer (only submit_answer offered)", err=True)
         elif isinstance(notice, Corrected):
             typer.echo("  Replied without a tool: asked to submit its answer or go on", err=True)
+        elif isinstance(notice, ModelFailed):
+            typer.echo(f"  The model's response could not be used ({notice.error})", err=True)
+        elif isinstance(notice, Retrying):
+            typer.echo("  A response was cut off at the output limit (its calls not run): asked once more", err=True)
         elif isinstance(notice, Curated):
             how = f"condensed {notice.condensed}x" if notice.condensed else "unchanged"
             typer.echo(
@@ -497,7 +511,7 @@ class _AskProgress:
             typer.echo(f"  Curation failed ({notice.reason}): compacted instead", err=True)
 
 
-def _show_turn(run: SessionTurn) -> None:
+def _show_turn(run: SessionTurn, usage: bool = True) -> None:
     result = run.result
     if not result.finished:
         reasons = {
@@ -505,27 +519,42 @@ def _show_turn(run: SessionTurn) -> None:
             Outcome.CONTEXT_LIMIT: "what it must see no longer fits the model's context",
             Outcome.TRUNCATED: "a response reached the output limit (the model profile's max_output_tokens)",
             Outcome.UNSUBMITTED: "asked to submit its answer, the model did not",
+            Outcome.MODEL_FAILED: "the model's response could not be used, also when asked once more",
         }
         typer.echo(f"The investigation paused: {reasons[result.outcome]}.")
+        if usage:
+            _show_usage(run)
         typer.echo(f"\nSession {run.session_id}  (continue: yada ask -s {run.session_id})")
         return
-    if result.outcome is Outcome.NOT_FOUND:
-        typer.echo("Not found in the collection.\n")
     typer.echo(result.answer)
-    if result.findings:
-        typer.echo("\nFindings")
-        for number, finding in enumerate(result.findings, start=1):
-            keys = f" [{', '.join(finding.citations)}]" if finding.citations else ""
-            typer.echo(f"  {number}. {finding.text}{keys}")
-    if result.citations:
+    if result.sources:
         typer.echo("\nSources")
-        for ref in result.citations:
+        for ref in result.sources:
             typer.echo(f"  [{ref.key}] {ref.label}{_pages(ref.pages)}")
-    if result.problems:
-        typer.echo("Warning: the answer's citations did not check out:", err=True)
-        for problem in result.problems:
-            typer.echo(f"  - {problem}", err=True)
+    if result.validation is not None:
+        typer.echo(f"\nCitations: {result.validation.value.replace('_', ' ')}")
+        for warning in result.warnings:
+            typer.echo(f"  - {warning}")
+    if usage:
+        _show_usage(run)
     typer.echo(f'\nSession {run.session_id}  (follow up: yada ask -s {run.session_id} "...")')
+
+
+def _show_usage(run: SessionTurn) -> None:
+    """The tokens the question (every run of it) and the session have used so far, as the providers reported them."""
+    typer.echo(f"Tokens for this question (all runs): {_usage(run.result.turn_usage)}", err=True)
+    typer.echo(f"Tokens for this session: {_usage(run.session_usage)}", err=True)
+
+
+def _usage(usage: TokenUsage) -> str:
+    def counts(used: Usage) -> str:
+        cached = f" ({used.cached_input_tokens:,} cached)" if used.cached_input_tokens else ""
+        known = used.input_tokens is not None or used.output_tokens is not None
+        return f"{used.input_tokens or 0:,} in{cached}, {used.output_tokens or 0:,} out" if known else "not reported"
+
+    curator = usage.curator
+    curated = curator.input_tokens is not None or curator.output_tokens is not None
+    return f"model {counts(usage.investigator)}" + (f"; curator {counts(curator)}" if curated else "")
 
 
 def _pages(pages: Sequence[int]) -> str:

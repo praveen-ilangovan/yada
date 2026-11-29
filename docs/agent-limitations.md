@@ -1,30 +1,42 @@
 # Known agent and harness limitations
 
 Known limitations of YADA's investigation agent and harness, recorded 2026-11-27 from the evaluation phase
-(`eval/corpus/benchmark/EVALUATION-PHASE-2026-11.md`) and the code as of 93f4127. Each has a stable ID; its status
+(`eval/corpus/benchmark/EVALUATION-PHASE-2026-11.md`) and the code as of 93f4127; reviewed on 2026-11-28 against
+harness-dev after the tool refactor (ADR 0003, tool reviews 1 to 15, f6cdc5a). Each has a stable ID; its status
 changes when it is resolved (with the commit and the evidence that it is), and IDs are never reused. A session being
 bound to one collection is not a limitation: it is an intentional architectural decision (`product-decisions.md`).
 
 This document records the limitations only; it proposes no solutions.
+
+Tool names are those of the code at the time each limitation was recorded. ADR 0003 has since renamed and revised the
+tools (`docs/tool-review/`): `search_passages` and `search_text` are `search_collection`, `list_passages` is
+`list_feus`, `reading_coverage` is `read_coverage` (content coverage), and `investigation_history` and `read_result`
+are `list_events`, `read_event` and `search_events`. Result keys are `E#` (ADR 0001 removed `R#`).
 
 ## Tracking
 
 | ID | Limitation | Area | Status |
 |---|---|---|---|
 | AL-01 | One round of tool results can exceed the context, and nothing recovers from it | Context and budgets | Open |
-| AL-02 | Search results are capped by passage count, not by size | Context and budgets | Resolved |
+| AL-02 | Search results are capped by passage count, not by size | Context and budgets | Open |
 | AL-03 | The prompt budget depends on the output limit, not on the model | Context and budgets | Resolved |
-| AL-04 | Budgets are counted in steps only, with no limit on tokens or cost | Context and budgets | Open |
+| AL-04 | Budgets are counted in steps only, with no limit on tokens or cost | Context and budgets | Deferred |
 | AL-05 | Each call re-sends the whole context, and caching is weak | Context and budgets | Open |
-| AL-06 | A reply cut off at the output limit pauses rather than being finalised | Completion and failures | Open |
-| AL-07 | A provider error ends the process | Completion and failures | Open |
-| AL-08 | A submission's declared status is not checked against what it says | Completion and failures | Open |
+| AL-06 | A reply cut off at the output limit pauses rather than being finalised | Completion and failures | Resolved |
+| AL-07 | A provider error ends the process | Completion and failures | Resolved |
+| AL-08 | A submission's declared status is not checked against what it says | Completion and failures | Resolved |
 | AL-09 | How deep an investigation goes is entirely up to the model | Investigation behaviour | Open |
 | AL-10 | The notebook and investigation-tracking tools go unused | Investigation behaviour | Open |
 | AL-11 | Earlier reasoning is dropped, and reasoning is the weakest dimension | Investigation behaviour | Open |
 | AL-12 | Reasoning with tools needs the Responses provider, and loses continuity on resume | Providers and records | Open |
 | AL-13 | Little of the model's reasoning reaches the record | Providers and records | Open |
 | AL-14 | Hosted models cannot be identified exactly or checked in advance | Providers and records | Open |
+| AL-15 | Finalisation can repeat without end when the model never emits the submission | Completion and failures | Resolved |
+| AL-16 | An answer can state what the model knows instead of what it found, and nothing detects it | Completion and failures | Open |
+| AL-17 | Unproductive searches are repeated until the steps run out | Investigation behaviour | Open |
+| AL-18 | Semantic search can rank a key passage below unrelated ones | Retrieval and corpus | Open |
+| AL-19 | PDF text extraction drops em dashes, joining the words around them | Retrieval and corpus | Open |
+| AL-20 | Section labels do not identify the part of the document they belong to | Retrieval and corpus | Open |
 
 ## Order of work (agreed 2026-11-27)
 
@@ -38,6 +50,9 @@ Each limitation is discussed, implemented and reviewed on its own before the nex
 4. **Investigation depth, knowledge retention and reasoning:** AL-09 → AL-10 → AL-11.
 5. **Answer status semantics:** AL-08.
 6. **Provider capabilities, reasoning continuity and reproducibility:** AL-12 → AL-13 → AL-14.
+
+AL-15 to AL-20 were recorded on 2026-11-28 from the W3 trace analysis
+(`experiments/context_windows/quality-w3-32k-256k/ANALYSIS.md`) and are not yet ordered.
 
 **Verification:** each fix primarily with local models (whose exact revisions are recorded, unlike hosted aliases,
 AL-14) and targeted tests; a full benchmark rerun once every limitation is addressed.
@@ -59,6 +74,21 @@ AL-14) and targeted tests; a full benchmark rerun once every limitation is addre
   gpt-oss:20b re-ran the same searches ("sky at Austerlitz" five times, "oak Prince Andrei" four) once its earlier
   steps were out of view, and used all four runs' steps without submitting. When there is no room at all, a round
   is given none and the turn pauses `context_limit`; nothing recovers from that yet.
+- **Since (2026-11-28, harness-dev):** with a context curator configured (ADR 0002), a call whose complete input does
+  not fit has its earlier history curated from the session's original events instead of compacted; a curation that
+  fails falls back to compaction. The `context_limit` pause when a round gets no room remains. Whether curation stops
+  the loss of progress is not yet measured.
+- **Since (2026-11-29, ADR 0004):** the complete history, earlier turns whole, is given unchanged while it fits;
+  curation always runs first when it does not, compaction only if curating fails. Results are no longer cut to a
+  share (AL-02). The same day the latest round lost its exemption: the curator's scope and the compactor's include
+  it, so a round larger than the context is reduced (curated, or stubbed by the compactor) instead of pausing; the
+  turn pauses only when not even the compactor's view fits. Whether a model shown stubs of the results it just asked
+  for asks for them again is not yet measured.
+- **Measured (2026-11-29, Qwen3.6 at 32K):** in W3 and a three-turn session (`eval/corpus/benchmark/evaluations/
+  context-workflow-2026-11-29.md`), curation ran only on overflow (four times), every investigation continued after it
+  and answered with valid citations. Condensing curations took about 9 minutes each and kept about 550 of 30,000
+  tokens; on follow-up turns the curator kept only earlier questions and answers, and the investigator searched again
+  rather than reading earlier evidence back. Compaction and a round larger than the context were not exercised.
 
 ### AL-02: Search results are capped by passage count, not by size
 
@@ -83,6 +113,13 @@ AL-14) and targeted tests; a full benchmark rerun once every limitation is addre
   and the start of its first line; at most `max_stubs` (10) are kept, the earliest steps whose results are all stubs
   being left out entirely beyond them; a note in the investigation state says that results left out are kept and
   how to find (`investigation_history`) and read (`read_result`) them. The notebook is unchanged.
+- **Since (2026-11-28, harness-dev):** results are keyed `E#`, their event's key (ADR 0001). `read_result` and its
+  `next` are replaced by `read_event` (tool review 14), which reads any event from a character `offset`; a result shown
+  in part ends with the character it continues at, as a fact, and a part read continues with the same arguments and
+  the next offset. The `next` behaviour verified below is not yet re-verified with `offset`.
+- **Reopened (2026-11-29, ADR 0004):** equal shares and results shown in part are removed; every result is shown
+  whole, and only a context that does not fit is reduced (curation, then compaction). Nothing limits what one round
+  returns in total again; `read_event` and the stub bound are unchanged.
 - **Verification (2026-11-27):** unit and harness tests (shares, cuts, stub bound, budgets recorded once and kept
   across resumes, reads taking no key and continuing across resumes). Local gpt-oss:20b, W3: with its profile
   (27,648-token prompt budget), answered; with a 12,288-token window (to force cutting), shares stayed at about
@@ -119,6 +156,19 @@ AL-14) and targeted tests; a full benchmark rerun once every limitation is addre
 - **Problem:** with paid models the cost of one investigation is unbounded and unpredictable.
 - **Evidence:** run-006, gpt-6.2-sol R4: 70 model calls over 3 processes, 1.77M input tokens, $3.10, three quarters of
   its whole five-question benchmark ($4.19).
+- **Decision (2026-11-28): token usage tracking is sufficient for v1; enforcement is deferred.**
+  - **Done:** the tokens of every model call, the investigator's and the curator's, are tracked (input, output and
+    cached input, as the providers report them). They are summed per run, per turn across all its runs, and per
+    session, and the CLI shows the question's and the session's totals (`751df6a`, harness-dev).
+  - **Kept:** the existing limits:
+    - each call's token budget (the profile's output limit, and its prompt budget);
+    - the per-run investigation steps;
+    - the single retries of AL-06 and AL-07;
+    - `max_steps` for each curation.
+  - **Deferred until hosted models are rolled out:**
+    - limits on tokens, or on model calls, across a turn's resumes or a session;
+    - limits on curations per turn and on time;
+    - monetary budgets and cost calculation.
 
 ### AL-05: Each call re-sends the whole context, and caching is weak
 
@@ -137,6 +187,15 @@ AL-14) and targeted tests; a full benchmark rerun once every limitation is addre
 - **Problem:** a model that writes long prose replies can spend every resume without submitting.
 - **Evidence:** run-005, Qwen3.8 R4: three replies ran past the 4,096-token output limit; each paused and was resumed,
   the question took 37 minutes and used all three resumes.
+- **Resolved (2026-11-28):** a response cut off at the output limit is recorded as it came (its text, reasoning and
+  tool calls) but never shown to the model again, and its tool calls are never run. The harness tells the model
+  (`Retrying`: the response reached the output limit, with the call's limit, reasoning included, and was discarded with
+  none of its calls run) and asks it once more in the same run, a call that counts toward the run's steps. If that response is cut off too, or no step is left, the turn pauses
+  (`TRUNCATED`, or the step limit) and the user is told; a resumed run tells the model and asks once more in the same
+  way. Nothing is continued from a partial response (neither OpenAI's Responses API nor Ollama supports continuing
+  reasoning or an incomplete tool call), and the output limit is never raised. The CLI shows each retry. Verified by
+  harness tests (calls of a cut-off response not run, the response not shown again, one retry counted as a step, a
+  second cut-off pausing, a resumed run retrying, no steps left pausing); not yet measured with models.
 
 ### AL-07: A provider error ends the process
 
@@ -145,6 +204,18 @@ AL-14) and targeted tests; a full benchmark rerun once every limitation is addre
 - **Problem:** one malformed reply from a model loses the question.
 - **Evidence:** run-005, gpt-oss:20b R4: Ollama returned error 500 (`error parsing tool call`) during finalisation; the
   answer was never submitted.
+- **Resolved (2026-11-28):** providers still retry network errors and rate limits themselves (the OpenAI providers
+  429, 5xx, timeouts and dropped connections, up to the profile's `max_retries`; Ollama none). A response the model
+  generated that cannot be used is an `LlmGenerationError`: a tool call without a name or with arguments that are not a
+  JSON object (all providers), Ollama's 500 `error parsing tool call`, a stop for tool calls with none (Chat
+  Completions), a generation the Responses API reports `failed`. The harness records it (`ModelFailed`) and asks once
+  more in the same run, a call that counts toward the run's steps; if that fails too, or no
+  step is left, the turn pauses (`MODEL_FAILED`, or the step limit) and the user is told, and a resumed run asks once
+  more in the same way. Any other error is not recoverable and is raised at once, as before: the log is left for a
+  later run to resume (`yada ask -s`). A pause exits normally, so the benchmark runner resumes it. Verified by harness
+  and provider tests (a failure retried once and counted as a step, a second failure pausing, a resumed run answering,
+  no step left pausing, other errors raised without a retry, which errors are generation failures); not yet measured
+  with models.
 
 ### AL-08: A submission's declared status is not checked against what it says
 
@@ -153,6 +224,41 @@ AL-14) and targeted tests; a full benchmark rerun once every limitation is addre
 - **Problem:** `not_found` can label a full answer, misleading anything that relies on the status.
 - **Evidence:** two Qwen3.6 U4 answers (run-005 and run-006) declared `not_found` while rejecting the false premise and
   answering it; gpt-oss's U4 had three submissions refused for an invalid status.
+- **Resolved (2026-11-29):** the final answer has no status (ADR 0001, amendment): `answered` and `not_found` are no
+  longer distinguished, and a run ends `answered` with its citations validated apart.
+
+### AL-15: Finalisation can repeat without end when the model never emits the submission
+
+- **Current behaviour:** a reply without a tool call starts finalisation: the model is told to submit and offered only
+  `submit_answer`, for `finalisation_attempts` calls, then the turn pauses `UNSUBMITTED`; each resume finalises
+  afresh with the same instruction. A reply with no text and no tool call is neither an error (AL-07) nor cut off
+  (AL-06), so it is simply asked again.
+- **Problem:** a model that does not emit the call never submits, however many times it is resumed, and its answer is
+  lost even when the investigation found the evidence.
+- **Evidence:** 2026-11-28, Gemma 4 W3 at 32K: after writing its answer as prose, it replied eight times across four
+  processes with reasoning ending "I will now call `submit_answer`", then no text and no tool call; its peak prompt
+  was 39% of the budget. The same model at 256K submitted. Whether the model ends its turn without the call or the
+  runtime drops it is not established; finalisation's instruction is a user message, and Gemma 4's renderer does not
+  show reasoning from before the last user message.
+- **Cause (2026-11-29):** Ollama 0.34.3 could not parse Gemma 4's `submit_answer` calls, whose citation keys were
+  unquoted (`citations:[S15]`); it logged `gemma4 tool call parsing failed` and returned an empty reply, without an
+  error (69 of the overnight run's 70 empty replies).
+- **Resolved (2026-11-29):** there is no submission tool and no finalisation (ADR 0001, amendment): a reply without
+  tool calls that has text is the final answer. An empty reply is asked once more, then the turn pauses
+  `model_failed`, resumable. Verified by harness tests; Gemma 4 at 256K re-run on W3, R4 and M4.
+
+### AL-16: An answer can state what the model knows instead of what it found, and nothing detects it
+
+- **Current behaviour:** validation checks that the answer's citation keys name FEUs or blocks shown in the session,
+  not that they support it (`final.check`). Nothing compares what an answer says with what the
+  investigation reached.
+- **Problem:** when an investigation misses part of the evidence, the answer fills the gap from the model's own
+  knowledge, and errors there carry the authority of a cited answer.
+- **Evidence:** 2026-11-28, W3 at 256K. Gemma 4 never reached the Austerlitz or final-illness passages and grounded the
+  Austerlitz stage in the ferry passage, placing the revelation of eternal love at Austerlitz instead of Borodino (a
+  major error; quality 0.62 against 0.96 when it read that chapter). Qwen3.6 never read them either, placed the first
+  oak before Austerlitz (a listed major error), invented a passage and moved the Austerlitz sky's lines to Borodino
+  (0.40).
 
 ## Investigation behaviour
 
@@ -165,11 +271,18 @@ AL-14) and targeted tests; a full benchmark rerun once every limitation is addre
 - **Evidence:** across the same five questions, gpt-6-luna made 14 tool calls and read 3 of 56 evidence passages in
   full; gpt-6.2-sol made 145 and read 36. Run-005: Gemma 4's M4 rested on one search. Hybrid evaluation: core criteria
   missed despite available evidence (e.g. M4-05, warning rather than compelling; X3-06, the limits of No. 78).
+- **Since (2026-11-28, harness-dev):** the investigation state ends each call with the turn's content coverage per
+  document (how many content blocks have been presented completely, partially or not at all, and how many are
+  unavailable), and `read_coverage` reports it by section or as stretches not covered (tool review 12). Nothing
+  requires coverage before submission; the effect on depth is not yet measured.
 
 ### AL-10: The notebook and investigation-tracking tools go unused
 
 - **Current behaviour:** notes, the investigation history, reading coverage, `list_passages`, `list_blocks` and
-  `read_page` are available to the model.
+  `read_page` are available to the model. Since 2026-11-28 (harness-dev): `list_notes`, `search_notes`, `read_note`,
+  `create_note`, `update_note` and `delete_note`; `read_coverage`; `list_events`, `read_event` and `search_events`;
+  `list_feus`, `list_blocks` and `read_page`, all redefined under ADR 0003. Whether models use them is not yet
+  measured.
 - **Problem:** investigations rely on searches, `read_section` and context that compaction discards; nothing carries
   what was learnt across steps.
 - **Evidence:** run-005: one `create_note` across four models; no `investigation_history`, `reading_coverage`,
@@ -187,6 +300,52 @@ AL-14) and targeted tests; a full benchmark rerun once every limitation is addre
   not a demonstrated cause.
 - **Evidence:** hybrid evaluation: reasoning is the lowest-scoring dimension for every model below the gpt-6.2 pair,
   and the dimension on which the judges disagreed most.
+- **Seen since (2026-11-28):** reasoning errors occur with the evidence in hand. On W3 at 32K, Qwen3.6 read the
+  evidence for every stage and still misdated the second oak and reversed the order of feelings in the final illness;
+  overnight at 256K, with the final-illness passages read, it misplaced the "particle of love" thought. Every model
+  message now keeps its reasoning (`5777ab3`, harness-dev); its effect is not yet measured.
+
+### AL-17: Unproductive searches are repeated until the steps run out
+
+- **Current behaviour:** the model chooses every query; nothing shows it that a run of searches has returned nothing
+  new, or that it is looking for something the documents may not contain.
+- **Problem:** an investigation can spend its whole allowance, and its resumes', on near-identical searches,
+  including searches for a scene the model misremembers, and never reach the evidence it needs.
+- **Evidence:** 2026-11-28, W3 at 256K. Gemma 4 made 11 word searches for the Austerlitz sky ("Austerlitz sky",
+  "Austerlitz lying sky", "Austerlitz sky lying"...), none of which could match: the passages do not contain
+  "Austerlitz". Qwen3.6 spent about 30 calls over three step-limit pauses looking for a deathbed scene "with Pierre,
+  Natasha and the moon at the window" that does not exist as it remembered it ("moon window dying", "night moon shining
+  window room Pierre"...). Earlier: gpt-oss:20b re-ran the same searches on W3 at 12K (AL-01).
+## Retrieval and corpus
+
+### AL-18: Semantic search can rank a key passage below unrelated ones
+
+- **Current behaviour:** `search_passages` returns the FEUs whose embeddings are nearest the query, in that order.
+- **Problem:** a passage that answers the query can rank below unrelated ones, or outside the results, so finding it
+  depends on the model reading past the top results.
+- **Evidence:** 2026-11-28, W3: "Prince Andrew lying on the battlefield of Austerlitz looking at the sky" returns an
+  unrelated Chapter XXIV passage (p. 1287, the magic lantern) first and Chapter XIX (p. 483, regaining consciousness
+  under the sky) fourth; Book Three, Chapter XVI (the wounded Andrew looking at the sky, W3-E1) is not in the top
+  five. Overnight Gemma 4 read the fourth result (0.96); today it did not (0.62), with identical results.
+
+### AL-19: PDF text extraction drops em dashes, joining the words around them
+
+- **Current behaviour:** the text YADA extracts from the War and Peace PDF has lost its em dashes: 1 of its 2,217
+  passages keeps one.
+- **Problem:** words on either side of a dash run together ("sky—the lofty sky" is stored as "skythe lofty sky"), so a
+  word or phrase search for either word misses that occurrence, and quoted text differs from the source.
+- **Evidence:** 2026-11-28: the W3-E1 passage (the Austerlitz sky) reads "nothing but the skythe lofty sky" in the
+  stored units; at least 8 War and Peace passages show the pattern. The hybrid judge noted it in cited passages. No
+  answer's score is known to have depended on it.
+
+### AL-20: Section labels do not identify the part of the document they belong to
+
+- **Current behaviour:** a section's key is shown with its own heading only (e.g. `[H20] Chapter XVI`), with pages; the
+  book or part it is in appears only in an outline or a passage's path.
+- **Problem:** in a document whose chapter titles repeat (War and Peace has a Chapter XVI in several books), a section
+  key's label does not say which one it is.
+- **Evidence:** 2026-11-28, W3 at 256K: both weak runs (Gemma 4, Qwen3.6) read a "Chapter XVI". Not shown to have
+  changed an answer.
 
 ## Providers and records
 

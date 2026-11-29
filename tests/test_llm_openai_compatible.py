@@ -10,13 +10,14 @@ from pathlib import Path
 from typing import Any, ClassVar
 
 import pytest
-from test_agent import FakeToolbox, answers
+from test_agent import FakeToolbox, steps
 
 from yada.agent.events import MemoryTurnLog, Outcome
 from yada.agent.harness import Agent
 from yada.agent.refs import References
 from yada.llm import (
     LlmError,
+    LlmGenerationError,
     LlmModelUnavailableError,
     Message,
     Role,
@@ -263,7 +264,7 @@ def test_a_conversation_keeps_its_roles_tool_calls_results_and_the_investigation
         Message.user("How many r's?"),
         Message(Role.ASSISTANT, "", (lookup,), reasoning="Count them."),
         Message.tool_result(lookup, "3"),
-        Message.state("Retrieval coverage: ..."),
+        Message.state("Content coverage: ..."),
     ]
 
     response = llm(fake, temperature=0.2, seed=7).chat(conversation, [COUNT])
@@ -285,7 +286,7 @@ def test_a_conversation_keeps_its_roles_tool_calls_results_and_the_investigation
             ],
         },  # reasoning is not sent back unless configured
         {"role": "tool", "tool_call_id": "call_1", "content": "3"},
-        {"role": "user", "content": "Retrieval coverage: ..."},  # the state answers no call: not a tool message
+        {"role": "user", "content": "Content coverage: ..."},  # the state answers no call: not a tool message
     ]
     assert request["tools"] == [
         {
@@ -299,25 +300,22 @@ def test_a_conversation_keeps_its_roles_tool_calls_results_and_the_investigation
 
 def test_an_investigation_sends_its_state_last_as_a_user_message_after_the_tool_results_it_follows() -> None:
     fake = FakeService()
-    submission = answers().message.tool_calls[0]
     fake.replies = [
         completion(None, finish="tool_calls", tool_calls=[call("c1", "lookup", '{"passage": "a"}')]),
         completion(None, finish="tool_calls", tool_calls=[call("c2", "lookup", '{"passage": "b"}')]),
-        completion(
-            None, finish="tool_calls", tool_calls=[call("c3", submission.name, json.dumps(submission.arguments))]
-        ),
+        completion("A and B [S1, S2]."),
     ]
 
     result = Agent(llm(fake), FakeToolbox(coverage=True)).run(MemoryTurnLog(), References(), "What?")
 
     assert result.outcome is Outcome.ANSWERED
     first, second, third = [request["messages"] for request in fake.chats()]
-    assert first[-1] == {"role": "user", "content": "What?"}  # nothing returned yet: no state
+    assert first[-2:] == [{"role": "user", "content": "What?"}, {"role": "user", "content": steps(0)}]  # steps only
     assert second[-2:] == [
         {"role": "tool", "tool_call_id": "c1", "content": second[-2]["content"]},
-        {"role": "user", "content": "[coverage: 1 returned]"},
+        {"role": "user", "content": f"{steps(1)}\n\n[coverage: 1 shown]"},
     ]
-    assert third[-1] == {"role": "user", "content": "[coverage: 2 returned]"}  # the latest state only, once
+    assert third[-1] == {"role": "user", "content": f"{steps(2)}\n\n[coverage: 2 shown]"}  # the latest only
     assert [m.get("tool_call_id") for m in third if m["role"] == "tool"] == ["c1", "c2"]
     assert not any("coverage" in (m.get("content") or "") for m in third[:-1])
 
@@ -430,8 +428,14 @@ def test_an_unusable_response_is_an_llm_error(reply: dict[str, Any], message: st
     fake = FakeService()
     fake.replies = [reply]
 
-    with pytest.raises(LlmError, match=message):
+    with pytest.raises(LlmError, match=message) as raised:
         llm(fake).chat([Message.user("q")], [COUNT])
+    generation = message in (
+        "arguments that are not JSON",
+        "arguments that are not an object",
+        "stopped for tool calls but sent none",
+    )  # the model's own output: may be retried
+    assert isinstance(raised.value, LlmGenerationError) is generation
 
 
 # --- errors and retries ------------------------------------------------------------------------

@@ -2,26 +2,32 @@
 
 A turn is a sequence of events. Each is recorded (``TurnLog.append``) before the harness goes on:
 
-- ``TurnStarted``: the question, and the context it is asked in (the collection's documents, as listed
-  to the model), with the keys that listing assigned;
+- ``TurnStarted``: the question, and the context it is asked in (the collection, as described to the model:
+  older logs list its documents, with the keys that listing assigned);
 - ``ModelResponded``: the model's message (text, tool calls, reasoning), why it stopped, its usage and
-  the exact model;
+  the exact model; ``ModelFailed``: a model call whose response could not be used (``LlmGenerationError``), asked once
+  more;
 - ``CallBudgeted``: the budget of the turn's next model call (its prompt budget and output limit), decided once,
   before that call's context is built or a round of results is given room in it, and kept for it across resumes;
 - ``ToolStarted``: a tool call, recorded **before** it is executed;
 - ``ToolFinished``: its result, recorded as soon as it completes, with the keys and reading cursors it
-  added, the changes it made to the investigation memory (notes, examined content) and the units it
-  returned for the first time this turn (retrieval coverage);
-- ``Corrected``: what the harness told the model when it replied without calling a tool (it must submit
-  its answer with ``submit_answer``, or go on investigating);
+  added, the changes it made to the investigation memory (notes, content shown) and the units it
+  returned for the first time this turn;
+- ``Corrected``: recorded only by earlier versions: what the harness told the model when it replied without calling
+  a tool (it had to submit its answer with a tool);
+- ``Retrying``: a response was cut off at the output limit (it is recorded, its tool calls never run): what the
+  harness told the model before asking it once more;
 - ``FinalRequested``: recorded only by earlier versions, which asked for the final answer in a separate
   phase without tools; kept so their logs still read back and resume;
 - ``Curated``: the curated history that replaces the turn's earlier messages in the model's context from then on
   (``curation``): what it says, the log entries it was drawn from, and what curating it took; ``CurationFailed``: a
   curation that failed, the call compacted instead. The log itself is never changed: curation changes what the model
   sees, not what is kept;
+- ``Finalising``: recorded only by earlier versions, which offered only a submission tool after a reply without
+  tool calls; kept so their logs still read back and resume;
 - ``TurnPaused``: a run stopped at a limit (steps, context, output), the turn left to resume;
-- ``TurnFinished``: the final answer as validated: its answer, findings and citations, and any problems.
+- ``TurnFinished``: the final answer, the model's reply without tool calls, exactly as given: its citations, the
+  sources they resolved to and the validation (``final``).
 
 A turn with neither a final ``TurnFinished`` nor a ``TurnPaused`` after its last work was interrupted
 (the process stopped, or an error was raised); it resumes the same way.
@@ -38,20 +44,20 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import Any, Protocol
 
+from yada.agent.final import Validation
 from yada.agent.refs import Cursor, Entity, Ref, RefChanges, RefKind
 from yada.agent.retrieved import Retrieved
 from yada.ids import DocumentId, UnitId
 from yada.investigation import MemoryEntry, entry_from_json, entry_to_json
-from yada.llm import LlmModel, Message, Role, StopReason, ToolCall, Usage
+from yada.llm import NO_USAGE, LlmModel, Message, Role, StopReason, ToolCall, Usage
 
 
 class Outcome(StrEnum):
-    """How a turn's run ended. ``ANSWERED`` and ``NOT_FOUND`` finish the turn; the others pause it,
-    resumable from where it stopped."""
+    """How a turn's run ended (its execution, apart from how its citations validate). ``ANSWERED`` finishes the turn;
+    the others pause it, resumable from where it stopped."""
 
     ANSWERED = "answered"
-    NOT_FOUND = "not_found"
-    """The model found that the collection does not answer the question."""
+    """The model gave its final answer: a reply without tool calls."""
     STEP_LIMIT = "step_limit"
     """The run made as many model calls as it may."""
     CONTEXT_LIMIT = "context_limit"
@@ -59,18 +65,22 @@ class Outcome(StrEnum):
     TRUNCATED = "truncated"
     """The model's response reached the output limit before it was complete."""
     UNSUBMITTED = "unsubmitted"
-    """Asked to submit its answer (finalising), the model did not, as often as it may."""
+    """Recorded only by earlier versions: asked to submit its answer with a tool, the model did not."""
+    MODEL_FAILED = "model_failed"
+    """The model's response could not be used (``ModelFailed``, or a reply with neither text nor tool calls), and
+    asking once more did not help."""
 
     @property
     def finished(self) -> bool:
-        return self in (Outcome.ANSWERED, Outcome.NOT_FOUND)
+        return self is Outcome.ANSWERED
 
 
 @dataclass(frozen=True, slots=True)
 class TurnStarted:
     question: str
     documents: str
-    """The collection's documents as listed to the model, with their keys."""
+    """The collection as described to the model: its name and how many documents it holds (in older logs, its
+    documents, each with its key). Named ``documents`` as logs record it."""
     changes: RefChanges
 
 
@@ -92,12 +102,14 @@ class CallBudgeted:
 
 
 @dataclass(frozen=True, slots=True)
-class ResultRead:
-    """What a ``read_result`` call showed: characters ``start`` to ``end`` of the result ``result`` (its key)."""
+class EventRead:
+    """What a ``read_event`` call showed: characters ``start`` to ``end`` of event ``event`` (its key), in ``mode``
+    (``text`` or ``source``). Logs before ``read_event`` recorded ``read_result``'s reads, of a result's text."""
 
-    result: str
+    event: str
     start: int
     end: int
+    mode: str = "text"
 
 
 @dataclass(frozen=True, slots=True)
@@ -109,22 +121,18 @@ class ToolStarted:
 class ToolFinished:
     call_id: str
     content: str
-    """The whole result, however much of it the model was shown (``shown``); empty for a part of another result read
-    with ``read_result`` (``read``), which is not repeated."""
+    """The whole result, as the model is shown it; empty for a part of an event read with ``read_event`` (``read``),
+    which is not repeated. (Logs from 2026-11-27 to 2026-11-29 also recorded a ``shown`` part and a ``share``: they
+    are no longer read, every result being shown whole.)"""
     failed: bool
     """Whether it is an error the model was told about (a bad argument, an unknown key...)."""
     changes: RefChanges
     notes: tuple[MemoryEntry, ...] = ()
     """The changes it made to the investigation memory, in order."""
     retrieved: tuple[Retrieved, ...] = ()
-    """The units (FEUs) it returned for the first time this turn (retrieval coverage)."""
-    shown: int | None = None
-    """How much of ``content`` the model was shown: its first ``shown`` characters, then where it continues
-    (``results.view``); ``None``: all of it (always, in logs before results were shown in part)."""
-    share: int | None = None
-    """The tokens of context the call was given for its result (``None`` in logs before shares)."""
-    read: ResultRead | None = None
-    """For ``read_result``: the result and the characters of it the model was shown."""
+    """The units (FEUs) it returned for the first time this turn."""
+    read: EventRead | None = None
+    """For ``read_event``: the event, form and characters of it the model was shown."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -141,9 +149,25 @@ class Corrected:
 
 
 @dataclass(frozen=True, slots=True)
+class ModelFailed:
+    """The model call's response could not be used (``LlmGenerationError``, e.g. a tool call its provider could not
+    parse): nothing of it is kept but ``error``. The model is asked once more."""
+
+    error: str
+
+
+@dataclass(frozen=True, slots=True)
+class Retrying:
+    """The model's last response was cut off at the output limit: it is recorded but never shown again and its tool
+    calls are never run. The model is told ``instruction`` and asked once more."""
+
+    instruction: str
+
+
+@dataclass(frozen=True, slots=True)
 class Finalising:
-    """The model replied without a tool call: the turn finalises. The model is told ``instruction`` and offered
-    only ``submit_answer`` until it submits (a refused submission returns it to investigating)."""
+    """Recorded only by earlier versions: the model replied without a tool call, was told ``instruction`` and offered
+    only a submission tool. Shown to the model as it was sent."""
 
     instruction: str
 
@@ -175,6 +199,8 @@ class Curated:
     selection_steps: int
     select_seconds: float
     condense_seconds: float
+    usage: Usage = NO_USAGE
+    """The tokens the curator's model calls used, selecting and condensing, as reported."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -188,32 +214,30 @@ class CurationFailed:
     selection_steps: int
     select_seconds: float
     condense_seconds: float
+    usage: Usage = NO_USAGE
+    """The tokens the curator's model calls used before it failed, as reported (unknown when it raised an error)."""
 
 
 @dataclass(frozen=True, slots=True)
 class TurnPaused:
     outcome: Outcome
-    """Why: ``STEP_LIMIT``, ``CONTEXT_LIMIT`` or ``TRUNCATED``."""
-
-
-@dataclass(frozen=True, slots=True)
-class Finding:
-    """Something the turn established, as the model stated it, with the passages it says support it (if any)."""
-
-    text: str
-    citations: tuple[str, ...]
+    """Why: any ``Outcome`` that does not finish the turn."""
 
 
 @dataclass(frozen=True, slots=True)
 class TurnFinished:
-    """The turn's final answer, as the model submitted it (``submit_answer``) and it was accepted."""
+    """The turn's final answer: the model's reply without tool calls, exactly as given, with its citations validated
+    (``final``)."""
 
-    outcome: Outcome
     answer: str
-    findings: tuple[Finding, ...]
-    """What the turn established, each with its evidence: the answer's citations are its findings'."""
-    problems: tuple[str, ...] = ()
-    """What did not validate (e.g. a key never shown); none when the citations check out."""
+    citations: tuple[str, ...]
+    """The FEU or block keys (S#) it cites, in order of first citation."""
+    sources: tuple[str, ...] | None = None
+    """The citations that resolved, in order; ``None`` in logs from before validation statuses (derived on reading)."""
+    validation: Validation | None = None
+    """How its citations validate; ``None`` in logs from before validation statuses (derived on reading)."""
+    warnings: tuple[str, ...] = ()
+    """Why citations did not resolve, as facts (in older logs, what did not validate in a submission)."""
 
 
 TurnEvent = (
@@ -225,6 +249,8 @@ TurnEvent = (
     | FinalRequested
     | Corrected
     | Finalising
+    | Retrying
+    | ModelFailed
     | Curated
     | CurationFailed
     | TurnPaused
@@ -266,11 +292,7 @@ def to_json(event: TurnEvent) -> dict[str, Any]:
                 "type": "model_responded",
                 "message": _message(message),
                 "stop": stop.value,
-                "usage": {
-                    "input": usage.input_tokens,
-                    "output": usage.output_tokens,
-                    "cached": usage.cached_input_tokens,
-                },
+                "usage": _usage(usage),
                 "model": {
                     "provider": model.provider,
                     "name": model.name,
@@ -290,7 +312,7 @@ def to_json(event: TurnEvent) -> dict[str, Any]:
             }
         case ToolStarted(call):
             return {"type": "tool_started", "call": _call(call)}
-        case ToolFinished(call_id, content, failed, changes, notes, retrieved, shown, share, read):
+        case ToolFinished(call_id, content, failed, changes, notes, retrieved, read):
             return {
                 "type": "tool_finished",
                 "call_id": call_id,
@@ -299,9 +321,9 @@ def to_json(event: TurnEvent) -> dict[str, Any]:
                 "changes": _changes(changes),
                 "notes": [entry_to_json(entry) for entry in notes],
                 "retrieved": [{"document_id": r.document_id, "unit_ids": list(r.unit_ids)} for r in retrieved],
-                "shown": shown,
-                "share": share,
-                "read": {"result": read.result, "start": read.start, "end": read.end} if read is not None else None,
+                "read": {"event": read.event, "start": read.start, "end": read.end, "mode": read.mode}
+                if read is not None
+                else None,
             }
         case FinalRequested(instruction):
             return {"type": "final_requested", "instruction": instruction}
@@ -309,6 +331,10 @@ def to_json(event: TurnEvent) -> dict[str, Any]:
             return {"type": "corrected", "message": message}
         case Finalising(instruction):
             return {"type": "finalising", "instruction": instruction}
+        case Retrying(instruction):
+            return {"type": "retrying", "instruction": instruction}
+        case ModelFailed(error):
+            return {"type": "model_failed", "error": error}
         case Curated():
             return {
                 "type": "curated",
@@ -326,6 +352,7 @@ def to_json(event: TurnEvent) -> dict[str, Any]:
                 "selection_steps": event.selection_steps,
                 "select_seconds": event.select_seconds,
                 "condense_seconds": event.condense_seconds,
+                "usage": _usage(event.usage),
             }
         case CurationFailed():
             return {
@@ -337,16 +364,18 @@ def to_json(event: TurnEvent) -> dict[str, Any]:
                 "selection_steps": event.selection_steps,
                 "select_seconds": event.select_seconds,
                 "condense_seconds": event.condense_seconds,
+                "usage": _usage(event.usage),
             }
         case TurnPaused(outcome):
             return {"type": "turn_paused", "outcome": outcome.value}
-        case TurnFinished(outcome, answer, findings, problems):
+        case TurnFinished(answer, citations, sources, validation, warnings):
             return {
                 "type": "turn_finished",
-                "outcome": outcome.value,
                 "answer": answer,
-                "findings": [{"text": f.text, "citations": list(f.citations)} for f in findings],
-                "problems": list(problems),
+                "citations": list(citations),
+                "sources": list(sources) if sources is not None else None,
+                "validation": validation.value if validation is not None else None,
+                "warnings": list(warnings),
             }
 
 
@@ -361,7 +390,7 @@ def from_json(data: dict[str, Any]) -> TurnEvent:
             return ModelResponded(
                 _read_message(data["message"]),
                 StopReason(data["stop"]),
-                Usage(usage["input"], usage["output"], usage["cached"]),
+                _read_usage(usage),
                 LlmModel(
                     model["provider"],
                     model["name"],
@@ -381,13 +410,11 @@ def from_json(data: dict[str, Any]) -> TurnEvent:
                 data["failed"],
                 _read_changes(data["changes"]),
                 tuple(entry_from_json(entry) for entry in data.get("notes", [])),  # absent in logs before notes
-                tuple(  # absent in logs before retrieval coverage
+                tuple(  # absent in logs before FEUs returned were recorded
                     Retrieved(DocumentId(r["document_id"]), tuple(UnitId(u) for u in r["unit_ids"]))
                     for r in data.get("retrieved", [])
                 ),
-                data.get("shown"),  # absent in logs before results were shown in part
-                data.get("share"),
-                ResultRead(r["result"], r["start"], r["end"]) if (r := data.get("read")) is not None else None,
+                _read_event(r) if (r := data.get("read")) is not None else None,
             )
         if kind == "call_budgeted":
             return CallBudgeted(data["step"], data["prompt_tokens"], data["output_tokens"])
@@ -397,6 +424,10 @@ def from_json(data: dict[str, Any]) -> TurnEvent:
             return Corrected(data["message"])
         if kind == "finalising":
             return Finalising(data["instruction"])
+        if kind == "retrying":
+            return Retrying(data["instruction"])
+        if kind == "model_failed":
+            return ModelFailed(data["error"])
         if kind == "curated":
             return Curated(
                 data["covers"],
@@ -413,6 +444,7 @@ def from_json(data: dict[str, Any]) -> TurnEvent:
                 data["selection_steps"],
                 data["select_seconds"],
                 data["condense_seconds"],
+                _read_usage(data.get("usage")),  # not recorded before 2026-11-28
             )
         if kind == "curation_failed":
             return CurationFailed(
@@ -423,15 +455,21 @@ def from_json(data: dict[str, Any]) -> TurnEvent:
                 data["selection_steps"],
                 data["select_seconds"],
                 data["condense_seconds"],
+                _read_usage(data.get("usage")),  # not recorded before 2026-11-28
             )
         if kind == "turn_paused":
             return TurnPaused(Outcome(data["outcome"]))
         if kind == "turn_finished":
+            if "findings" in data:  # recorded before the final answer was a reply: a submission's findings cite
+                keys = (key for finding in data["findings"] for key in finding["citations"])
+                return TurnFinished(data["answer"], tuple(dict.fromkeys(keys)), warnings=tuple(data["problems"]))
+            sources, validation = data["sources"], data["validation"]
             return TurnFinished(
-                Outcome(data["outcome"]),
                 data["answer"],
-                tuple(Finding(f["text"], tuple(f["citations"])) for f in data["findings"]),
-                tuple(data["problems"]),
+                tuple(data["citations"]),
+                tuple(sources) if sources is not None else None,
+                Validation(validation) if validation is not None else None,
+                tuple(data["warnings"]),
             )
     except (KeyError, TypeError, ValueError) as error:
         raise ValueError(f"not a turn event: {error!r}") from error
@@ -466,6 +504,14 @@ def _read_message(data: dict[str, Any]) -> Message:
     )
 
 
+def _usage(usage: Usage) -> dict[str, Any]:
+    return {"input": usage.input_tokens, "output": usage.output_tokens, "cached": usage.cached_input_tokens}
+
+
+def _read_usage(data: dict[str, Any] | None) -> Usage:
+    return NO_USAGE if data is None else Usage(data["input"], data["output"], data["cached"])
+
+
 def _changes(changes: RefChanges) -> dict[str, Any]:
     return {
         "refs": [
@@ -485,3 +531,9 @@ def _read_changes(data: dict[str, Any]) -> RefChanges:
     refs = tuple(Ref(r["key"], RefKind(r["kind"]), Entity(r["entity"]), r["id"]) for r in data["refs"])
     cursors = tuple(Cursor(c["key"], c["page"], c["cursor"]) for c in data["cursors"])
     return RefChanges(refs, cursors)
+
+
+def _read_event(data: dict[str, Any]) -> EventRead:
+    """A recorded read; ``read_result``'s (before ``read_event``) read a result's text, keyed ``result``."""
+    event = data["event"] if "event" in data else data["result"]
+    return EventRead(event, data["start"], data["end"], data.get("mode", "text"))

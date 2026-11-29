@@ -9,11 +9,11 @@ question no collection holds is recorded as not runnable (a session searches one
 
 For each question, writes to ``eval/corpus/benchmark/results/<run id>/<question id>/``:
 
-- ``answer.md``: what ``yada ask`` printed (answer, findings, sources), and ``process.json``: each process's
-  command, exit code, time, and stderr (progress, warnings, errors);
-- ``session.json``: from the session's stored log, the turn's outcome, answer, findings, the passages they cite
-  (resolved to documents, blocks and pages), tool calls (with their arguments and results), model calls and token
-  usage, and the full event log.
+- ``answer.md``: what ``yada ask`` printed (answer, sources, citations' validation), and ``process.json``: each
+  process's command, exit code, time, and stderr (progress, warnings, errors);
+- ``session.json``: from the session's stored log, the turn's outcome, answer, the keys it cites, the sources they
+  resolved to (documents, blocks and pages), the citations' validation and warnings, tool calls (with their
+  arguments and results), model calls and token usage, and the full event log.
 
 Then ``run.json`` summarises the run, with the LLM settings (``llm``: ``null`` for a sampling or reasoning option
 not configured, where the model's own default applies) and the investigation budget (``agent``) it ran under.
@@ -137,7 +137,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             "tool_calls": len(record.get("tool_calls", [])),
             "model_calls": record.get("model_calls"),
             "citations": len(record.get("citations", [])),
-            "problems": record.get("problems", []),
+            "sources": len(record.get("sources", [])),
+            "validation": record.get("validation"),
+            "warnings": record.get("warnings", []),
         }
         print(
             f"  -> {run['questions'][question['id']]['status']} / {record.get('outcome')} in {seconds:.0f}s, "
@@ -226,18 +228,38 @@ def agent_settings() -> dict[str, Any]:
         "call_budget": {"prompt_tokens": call.prompt_tokens, "output_tokens": call.output_tokens},
         "search_results": settings.agent_search_results,
         "search_results_max": settings.agent_search_results_max,
+        "documents_listed": settings.agent_documents_listed,
+        "documents_listed_max": settings.agent_documents_listed_max,
         "read_chars": settings.agent_read_chars,
         "read_chars_max": tool_limits(settings, call.prompt_tokens).read_chars_max,
-        "outline_sections": settings.agent_outline_sections,
-        "recent_turns": settings.agent_recent_turns,
-        "context": settings.agent_context.value,
+        "read_before_max": settings.agent_read_before_max,
+        "children_listed": settings.agent_children_listed,
+        "children_listed_max": settings.agent_children_listed_max,
+        "preview_chars": settings.agent_preview_chars,
+        "blocks_listed": settings.agent_blocks_listed,
+        "blocks_listed_max": settings.agent_blocks_listed_max,
+        "feus_listed": settings.agent_feus_listed,
+        "feus_listed_max": settings.agent_feus_listed_max,
+        "sections_found": settings.agent_sections_found,
+        "sections_found_max": settings.agent_sections_found_max,
+        "sections_listed": settings.agent_sections_listed,
+        "sections_listed_max": settings.agent_sections_listed_max,
+        "coverage_listed": settings.agent_coverage_listed,
+        "coverage_listed_max": settings.agent_coverage_listed_max,
+        "events_listed": settings.agent_events_listed,
+        "events_listed_max": settings.agent_events_listed_max,
+        "events_found": settings.agent_events_found,
+        "events_found_max": settings.agent_events_found_max,
+        "notes_listed": settings.agent_notes_listed,
+        "notes_listed_max": settings.agent_notes_listed_max,
+        "note_chars_max": settings.agent_note_chars_max,
+        "note_title_chars_max": settings.agent_note_title_chars_max,
+        "context": "curation, then compaction if curating fails",
         "curator": {
             "model": settings.curator_model,
             "context_window": settings.curator_context_window,
             "max_output_tokens": settings.curator_max_output_tokens,
-        }
-        if settings.agent_context.value == "curation"
-        else None,
+        },
     }
 
 
@@ -293,16 +315,15 @@ def export(session: str, folder: Path) -> dict[str, Any]:
         "state": turn.state.value,
         "outcome": turn.outcome.value if turn.outcome else None,
         "answer": finished.answer if finished else None,
-        "findings": [{"text": f.text, "citations": list(f.citations)} for f in finished.findings] if finished else [],
-        "citations": [resolve(k) for k in dict.fromkeys(k for f in finished.findings for k in f.citations)]
-        if finished
-        else [],
-        "problems": list(finished.problems) if finished else [],
+        "citations": list(finished.citations) if finished else [],
+        "sources": [resolve(k) for k in finished.sources or ()] if finished else [],
+        "validation": finished.validation.value if finished and finished.validation else None,
+        "warnings": list(finished.warnings) if finished else [],
         "tool_calls": calls,
         "model_calls": len(responses),
         "tokens": {
-            "input": sum(e.usage.input_tokens or 0 for e in responses),
-            "output": sum(e.usage.output_tokens or 0 for e in responses),
+            role: {"input": used.input_tokens, "output": used.output_tokens, "cached": used.cached_input_tokens}
+            for role, used in (("model", turn.usage.investigator), ("curator", turn.usage.curator))
         },
         "model": responses[-1].model.name + "@" + responses[-1].model.revision if responses else None,
         "events": [to_json(e) for e in turn.events],

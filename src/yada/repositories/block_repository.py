@@ -2,13 +2,17 @@
 
 from collections.abc import Sequence
 
-from sqlalchemy import Engine
+from sqlalchemy import Engine, func
 from sqlmodel import Session, col, select
 from sqlmodel.sql.expression import SelectOfScalar
 
 from yada.exceptions import YadaException
 from yada.ids import BlockId, DocumentId
-from yada.models import Block
+from yada.models import Block, BlockType
+
+IN_CHUNK = 500
+"""The most IDs one ``IN (...)`` query binds: longer lists are queried in chunks, well within SQLite's limit on bound
+parameters, however many are asked for."""
 
 
 class BlockNotFoundError(YadaException):
@@ -44,10 +48,12 @@ class BlockRepository:
         return block
 
     def get_many(self, block_ids: Sequence[BlockId]) -> dict[BlockId, Block]:
-        """The blocks with ``block_ids`` that exist, by ID, in one query."""
+        """The blocks with ``block_ids`` that exist, by ID, in one query per ``IN_CHUNK`` of them."""
+        found: dict[BlockId, Block] = {}
         with self._session() as session:
-            found = session.exec(select(Block).where(col(Block.id).in_(list(dict.fromkeys(block_ids))))).all()
-        return {block.id: block for block in found}
+            for chunk in _chunks(list(dict.fromkeys(block_ids))):
+                found.update((b.id, b) for b in session.exec(select(Block).where(col(Block.id).in_(chunk))))
+        return found
 
     def children(self, document_id: DocumentId, parent_id: BlockId | None) -> list[Block]:
         """The children of block ``parent_id`` (``None``: document ``document_id``'s top-level blocks), by position."""
@@ -71,6 +77,21 @@ class BlockRepository:
         """All of document ``document_id``'s blocks, in one query, in no particular order."""
         with self._session() as session:
             return list(session.exec(select(Block).where(Block.document_id == document_id)))
+
+    def type_counts(self, document_ids: Sequence[DocumentId]) -> dict[DocumentId, dict[BlockType, int]]:
+        """How many blocks of each type each of ``document_ids`` has, counted in one query per ``IN_CHUNK`` of them (a
+        document without blocks is left out)."""
+        counts: dict[DocumentId, dict[BlockType, int]] = {}
+        with self._session() as session:
+            for chunk in _chunks(list(dict.fromkeys(document_ids))):
+                query = (
+                    select(Block.document_id, Block.type, func.count())
+                    .where(col(Block.document_id).in_(chunk))
+                    .group_by(col(Block.document_id), col(Block.type))
+                )
+                for document_id, block_type, count in session.exec(query):
+                    counts.setdefault(DocumentId(document_id), {})[BlockType(block_type)] = count
+        return counts
 
     def exists_for_document(self, document_id: DocumentId) -> bool:
         """Whether any block belongs to document ``document_id``."""
@@ -96,3 +117,7 @@ def _siblings(document_id: DocumentId, parent_id: BlockId | None) -> SelectOfSca
     return (
         query.where(col(Block.parent_id).is_(None)) if parent_id is None else query.where(Block.parent_id == parent_id)
     )
+
+
+def _chunks[T](items: list[T]) -> list[list[T]]:
+    return [items[i : i + IN_CHUNK] for i in range(0, len(items), IN_CHUNK)]

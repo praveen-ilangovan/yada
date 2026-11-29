@@ -157,7 +157,7 @@ def test_queries_are_words_only_never_fts_syntax(lexical: Lexical) -> None:
     ("arguments", "error"),
     [
         ({"query": " -- "}, "no words"),
-        ({"query": "the", "limit": 0}, "limit must be from 1 to 100"),
+        ({"query": "the", "limit": 0}, "limit must be at least 1"),
         ({"query": "the", "offset": -1}, "must not be negative"),
         ({"query": "the", "document_ids": [DocumentId("elsewhere")]}, "not in collection"),
     ],
