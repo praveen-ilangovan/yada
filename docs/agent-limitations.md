@@ -84,6 +84,11 @@ AL-14) and targeted tests; a full benchmark rerun once every limitation is addre
   it, so a round larger than the context is reduced (curated, or stubbed by the compactor) instead of pausing; the
   turn pauses only when not even the compactor's view fits. Whether a model shown stubs of the results it just asked
   for asks for them again is not yet measured.
+- **Measured (2026-11-29, Qwen3.6 at 32K):** in W3 and a three-turn session (`eval/corpus/benchmark/evaluations/
+  context-workflow-2026-11-29.md`), curation ran only on overflow (four times), every investigation continued after it
+  and answered with valid citations. Condensing curations took about 9 minutes each and kept about 550 of 30,000
+  tokens; on follow-up turns the curator kept only earlier questions and answers, and the investigator searched again
+  rather than reading earlier evidence back. Compaction and a round larger than the context were not exercised.
 
 ### AL-02: Search results are capped by passage count, not by size
 
