@@ -2,10 +2,10 @@
 
 A session belongs to one collection. Each question is a turn the agent investigates (``yada.agent``);
 everything a turn does is appended to the session's event log as it happens (``SessionRepository``),
-and the log is the authoritative record: the session's turns, findings, reference keys and the model's
+and the log is the authoritative record: the session's turns, answers, reference keys and the model's
 context for the next turn are all derived from it (``yada.agent.history``), never stored separately.
 
-- ``create`` makes a session; ``ask`` runs a new turn, with the earlier turns' answers, findings and
+- ``create`` makes a session; ``ask`` runs a new turn, with the earlier turns' answers and
   keys in play (a follow-up can refer to them);
 - ``resume`` continues an unfinished turn exactly where it stopped: paused at a limit, or interrupted
   (the process stopped, an error), even partway through a model response's tool calls: completed tool
@@ -34,12 +34,10 @@ from yada.agent import create_agent
 from yada.agent.events import TurnEvent
 from yada.agent.harness import Agent, Observer, TurnResult, no_notices
 from yada.agent.history import (
-    Finding,
     TokenUsage,
     Turn,
     TurnState,
     conversation,
-    findings,
     references,
     replay_notes,
     turns,
@@ -89,7 +87,6 @@ class SessionHistory:
 
     session: AgentSession
     turns: tuple[Turn, ...]
-    findings: tuple[Finding, ...]
     references: References
     notes: InvestigationMemory
     """The investigation memory as the log leaves it, unfinished turn included."""
@@ -164,7 +161,6 @@ class SessionService:
         return SessionHistory(
             session,
             tuple(all_turns),
-            tuple(findings(all_turns)),
             references(all_turns),
             replay_notes(all_turns, self._memories()),
         )

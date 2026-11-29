@@ -25,6 +25,7 @@ from yada.agent.events import (
     CurationFailed,
     Finalising,
     ModelFailed,
+    ModelResponded,
     Outcome,
     Retrying,
     ToolFinished,
@@ -38,7 +39,7 @@ from yada.embeddings import DocumentEmbeddings
 from yada.exceptions import YadaException
 from yada.ids import CollectionId, DocumentId, SessionId, SpecId
 from yada.lexical import LexicalMode, LexicalOrder
-from yada.llm import Usage
+from yada.llm import StopReason, Usage
 from yada.models import SourceType
 from yada.progress import Progress, Stage, no_progress
 from yada.repositories.session_repository import SessionBusyError
@@ -417,7 +418,8 @@ def ask(
     yada ask -s <session> "question"      ask a follow-up in a session
     yada ask -s <session>                 resume the session's unfinished investigation
 
-    Progress goes to stderr; the answer, its findings and sources to stdout. A stopped investigation resumes.
+    Progress goes to stderr; the answer, its sources and its citations' validation to stdout. A stopped
+    investigation resumes.
     """
     if (collection_id is None) == (session_id is None):
         raise typer.BadParameter("give exactly one of --collection/-c or --session/-s.")
@@ -484,6 +486,10 @@ class _AskProgress:
                 typer.echo(f"  ✓ read_event [{read.event}]: characters {read.start}-{read.end}", err=True)
             else:
                 typer.echo(f"  ✓ {(notice.content.splitlines() or [''])[0]}", err=True)
+        elif isinstance(notice, ModelResponded):
+            message = notice.message
+            if not message.tool_calls and not message.content.strip() and notice.stop is not StopReason.LENGTH:
+                typer.echo("  Replied with neither text nor a tool call", err=True)
         elif isinstance(notice, Finalising):
             typer.echo("  Replied without a tool: asked to submit its answer (only submit_answer offered)", err=True)
         elif isinstance(notice, Corrected):
@@ -520,22 +526,15 @@ def _show_turn(run: SessionTurn, usage: bool = True) -> None:
             _show_usage(run)
         typer.echo(f"\nSession {run.session_id}  (continue: yada ask -s {run.session_id})")
         return
-    if result.outcome is Outcome.NOT_FOUND:
-        typer.echo("Not found in the collection.\n")
     typer.echo(result.answer)
-    if result.findings:
-        typer.echo("\nFindings")
-        for number, finding in enumerate(result.findings, start=1):
-            keys = f" [{', '.join(finding.citations)}]" if finding.citations else ""
-            typer.echo(f"  {number}. {finding.text}{keys}")
-    if result.citations:
+    if result.sources:
         typer.echo("\nSources")
-        for ref in result.citations:
+        for ref in result.sources:
             typer.echo(f"  [{ref.key}] {ref.label}{_pages(ref.pages)}")
-    if result.problems:
-        typer.echo("Warning: the answer's citations did not check out:", err=True)
-        for problem in result.problems:
-            typer.echo(f"  - {problem}", err=True)
+    if result.validation is not None:
+        typer.echo(f"\nCitations: {result.validation.value.replace('_', ' ')}")
+        for warning in result.warnings:
+            typer.echo(f"  - {warning}")
     if usage:
         _show_usage(run)
     typer.echo(f'\nSession {run.session_id}  (follow up: yada ask -s {run.session_id} "...")')

@@ -9,11 +9,11 @@ question no collection holds is recorded as not runnable (a session searches one
 
 For each question, writes to ``eval/corpus/benchmark/results/<run id>/<question id>/``:
 
-- ``answer.md``: what ``yada ask`` printed (answer, findings, sources), and ``process.json``: each process's
-  command, exit code, time, and stderr (progress, warnings, errors);
-- ``session.json``: from the session's stored log, the turn's outcome, answer, findings, the passages they cite
-  (resolved to documents, blocks and pages), tool calls (with their arguments and results), model calls and token
-  usage, and the full event log.
+- ``answer.md``: what ``yada ask`` printed (answer, sources, citations' validation), and ``process.json``: each
+  process's command, exit code, time, and stderr (progress, warnings, errors);
+- ``session.json``: from the session's stored log, the turn's outcome, answer, the keys it cites, the sources they
+  resolved to (documents, blocks and pages), the citations' validation and warnings, tool calls (with their
+  arguments and results), model calls and token usage, and the full event log.
 
 Then ``run.json`` summarises the run, with the LLM settings (``llm``: ``null`` for a sampling or reasoning option
 not configured, where the model's own default applies) and the investigation budget (``agent``) it ran under.
@@ -137,7 +137,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             "tool_calls": len(record.get("tool_calls", [])),
             "model_calls": record.get("model_calls"),
             "citations": len(record.get("citations", [])),
-            "problems": record.get("problems", []),
+            "sources": len(record.get("sources", [])),
+            "validation": record.get("validation"),
+            "warnings": record.get("warnings", []),
         }
         print(
             f"  -> {run['questions'][question['id']]['status']} / {record.get('outcome')} in {seconds:.0f}s, "
@@ -316,11 +318,10 @@ def export(session: str, folder: Path) -> dict[str, Any]:
         "state": turn.state.value,
         "outcome": turn.outcome.value if turn.outcome else None,
         "answer": finished.answer if finished else None,
-        "findings": [{"text": f.text, "citations": list(f.citations)} for f in finished.findings] if finished else [],
-        "citations": [resolve(k) for k in dict.fromkeys(k for f in finished.findings for k in f.citations)]
-        if finished
-        else [],
-        "problems": list(finished.problems) if finished else [],
+        "citations": list(finished.citations) if finished else [],
+        "sources": [resolve(k) for k in finished.sources or ()] if finished else [],
+        "validation": finished.validation.value if finished and finished.validation else None,
+        "warnings": list(finished.warnings) if finished else [],
         "tool_calls": calls,
         "model_calls": len(responses),
         "tokens": {

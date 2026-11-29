@@ -232,9 +232,8 @@ class Settings(BaseSettings):
     code. A local server may need none."""
 
     agent_max_steps: PositiveInt = 8
-    """The most model calls one run of an investigation makes investigating; at the limit it pauses, resumable
-    (each resumed run has the same allowance). Finalising (asking the model to submit its answer) has its own
-    budget and does not count. Raise it for long investigations, e.g. reading whole documents."""
+    """The most model calls one run of an investigation makes; at the limit it pauses, resumable (each resumed run has
+    the same allowance). Raise it for long investigations, e.g. reading whole documents."""
 
     agent_context: AgentContext = AgentContext.COMPACTION
     """How a turn's history is kept within the model's context when it grows too large: compacted, or curated."""

@@ -94,8 +94,9 @@ def submissions(events: list[dict[str, Any]]) -> set[str]:
 
 
 def path(events: list[dict[str, Any]]) -> str:
-    """The completion path: p (a reply without a tool call), F (finalising), S (a submission), R (a submission
-    refused), pause:<outcome> (the turn paused, e.g. truncated)."""
+    """The completion path: p (a reply without a tool call: since 2026-11-29 the final answer, or an empty reply), F
+    (finalising), S (a submission), R (a submission refused), pause:<outcome> (the turn paused, e.g. truncated); F, S
+    and R only in runs before the final answer was a reply."""
     submitted = submissions(events)
     steps = []
     for event in events:
@@ -175,7 +176,9 @@ def measure(run: str, prices: dict[str, Any]) -> dict[str, Any]:
             "evidence_shown": sum(v != "-" for v in found.values()),
             "evidence_total": len(found),
             "citations": len(session["citations"]),
-            "problems": session["problems"],
+            "sources": len(session.get("sources", session["citations"])),  # before validation: resolved citations
+            "validation": session.get("validation"),
+            "warnings": session.get("warnings", session.get("problems", [])),
         }
     return out
 

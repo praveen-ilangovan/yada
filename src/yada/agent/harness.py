@@ -11,23 +11,22 @@ was recorded last and does the next unfinished thing:
   of the room the next call has for results (``share``); its result is recorded whole, with how much of it fits that
   share (``results``). The event tools (``eventlog``: ``list_events``, ``search_events``, ``read_event``) are run by
   the harness over the session's events; ``read_event`` records only which event and characters it showed;
-- the model finishes by calling ``submit_answer`` (``final.SPEC``), which the harness offers with the
-  toolbox's tools at every step: there is no separate phase without tools. The submission is validated
-  against the session's keys (see ``final``). Accepted, it is the ``TurnFinished`` (answer, findings,
-  citations, problems), and the turn is over; refused, its problems are the call's result and the model
-  goes on with all its tools. A submission that is no answer at all is always refused; one whose
-  citations do not check out is refused once, then accepted with its problems recorded;
-- a reply without tool calls is not an answer: the turn finalises (``Finalising``): the model is told to submit,
-  and offered only ``submit_answer``, for at most ``finalisation_attempts`` calls (else the turn pauses
-  ``UNSUBMITTED``). A refused submission returns it to investigating, with all its tools and the refusal's reasons;
+- a reply without tool calls that has text and was not cut off is the final answer: the harness extracts its
+  citations, validates them against the session's keys and resolves their sources, deterministically and without
+  another model call (``final``), records the answer exactly as given (``TurnFinished``) and the turn is over
+  (``ANSWERED``), whatever the validation (``valid``, ``partially_valid`` or ``unverifiable``). There is no
+  submission tool;
+- a reply with neither text nor tool calls cannot be used: the model is asked once more, a call that counts toward
+  the run's steps like any other; if that reply is empty too, the turn pauses ``MODEL_FAILED``. A resumed run asks
+  once more in the same way;
 - a response cut off at the output limit is recorded but never shown again, and its tool calls are never run. The
-  model is told so (``Retrying``) and asked once more, a call that counts toward the run's steps (or its finalisation
-  attempts, while finalising) like any other; if that response is cut off too, the turn pauses ``TRUNCATED``. A run
+  model is told so (``Retrying``) and asked once more, a call that counts toward the run's steps like any other; if
+  that response is cut off too, the turn pauses ``TRUNCATED``. A run
   resuming after a cut-off response tells the model and asks once more in the same way. Nothing is continued from a
   partial response, and the output limit is never raised;
 - a model call whose response cannot be used (``LlmGenerationError``: a tool call its provider could not parse, or
   whose arguments are not an object, and the like) is recorded (``ModelFailed``) and asked once more, a call that counts
-  toward the run's steps (or finalisation attempts) like any other; if that fails too, the turn pauses
+  toward the run's steps like any other; if that fails too, the turn pauses
   ``MODEL_FAILED``. A resumed run asks once more in the same way. Any other error is raised at once, as before, the log
   left for a later run to resume (the provider has already retried what it can: rate limits, transient failures);
 - otherwise the model is asked for its next step, with the working context (see ``context``).
@@ -45,8 +44,9 @@ Whether the history is compacted or curated, the model is offered the same tools
 curator among them (``list_events``, ``read_event``, ``search_events``): every event of the session's original log,
 read in full by its key ``E<n>`` (the keys a curated history names), as readable text or in its stored form.
 
-Logs from earlier versions may hold ``FinalRequested`` (the request for a final answer without tools):
-it is shown to the model as it was sent, and the turn goes on as any other.
+Logs from earlier versions may hold ``FinalRequested`` (the request for a final answer without tools), ``Corrected``
+and ``Finalising`` (what the model was told after a reply without tool calls, when an answer had to be submitted with
+a tool): each is shown to the model as it was sent, and the turn goes on as any other.
 
 The investigation's memory (``yada.investigation.InvestigationMemory``: the session's notes and what was
 examined) is changed only by tools, and each tool call's changes are recorded with its result, like the
@@ -64,9 +64,7 @@ turn: each run replays only this turn's recorded calls into it. The investigatio
 investigation steps, how many are used and how many remain (``STEPS``), on every call.
 
 So ``run`` on a log that stopped anywhere, even partway through a response's tool calls and in another
-process, continues exactly there. A run makes at most ``max_steps`` model calls investigating, and at most
-``finalisation_attempts`` finalising, each budget its own: finalising never uses investigation steps, and a
-refused submission returns to investigating with the steps that run has left. When a limit, the context or the
+process, continues exactly there. A run makes at most ``max_steps`` model calls. When a limit, the context or the
 output limit is reached, the turn is paused, not forced to an answer: the run returns that outcome and ``run``
 on the same log continues it, with fresh allowances. Errors other than
 the model's tool mistakes (the LLM or the search becoming unavailable) are raised, with the log intact
@@ -110,8 +108,6 @@ from yada.agent.events import (
     Curated,
     CurationFailed,
     EventRead,
-    Finalising,
-    Finding,
     ModelFailed,
     ModelResponded,
     Outcome,
@@ -128,7 +124,7 @@ from yada.agent.history import TokenUsage, Turn, curated_shown, shown_again, tok
 from yada.agent.prompt import Prompt, assemble
 from yada.agent.refs import RefChanges, References, RefKind
 from yada.agent.retrieved import Retrieved, TurnRetrieval
-from yada.agent.toolbox import Described, Toolbox
+from yada.agent.toolbox import Described, Toolbox, ToolError
 from yada.exceptions import YadaException
 from yada.ids import BlockId, DocumentId
 from yada.investigation import (
@@ -158,23 +154,17 @@ round returns, and estimates are rounded."""
 @dataclass(frozen=True, slots=True)
 class AgentLimits:
     max_steps: int = 8
-    """The most model calls one run makes investigating (a resumed run has its own allowance); finalising calls
-    are not counted."""
+    """The most model calls one run makes (a resumed run has its own allowance)."""
     budget: BudgetPolicy = field(default_factory=FixedBudget)
     """How much each model call may send and receive, within the model's bounds (``yada.agent.budget``)."""
     events: EventLimits = field(default_factory=EventLimits)
     """The event tools' limits (``eventlog``)."""
     max_stubs: int = MAX_STUBS
     """The most stubs of left-out results a call's context keeps (``context``)."""
-    finalisation_attempts: int = 2
-    """The most model calls finalisation makes (in one run) before the turn pauses ``UNSUBMITTED``; its own
-    budget, apart from ``max_steps``."""
 
     def __post_init__(self) -> None:
         if self.max_steps < 1:
             raise ValueError("max_steps must be at least 1")
-        if self.finalisation_attempts < 1:
-            raise ValueError("finalisation_attempts must be at least 1")
         if self.max_stubs < 0:
             raise ValueError("max_stubs must not be negative")
 
@@ -210,15 +200,17 @@ class TurnResult:
     """How a run of a turn ended."""
 
     outcome: Outcome
+    """How the run ended (its execution): answered, or why it paused."""
     answer: str | None
-    """The final answer, when the turn is finished."""
-    findings: tuple[Finding, ...]
-    """What the turn established, each with the FEU or block keys (S#) the model gave for it."""
-    citations: tuple[Described, ...]
-    """The passages the findings cite that check out, in order of first citation, each resolved from its entity
-    (document, blocks, unit, pages): derived from the findings, never stored."""
-    problems: tuple[str, ...]
-    """What in the final answer did not validate (none when its citations check out)."""
+    """The final answer, exactly as the model gave it, when the turn is finished."""
+    citations: tuple[str, ...]
+    """The FEU or block keys (S#) the answer cites, in order of first citation."""
+    sources: tuple[Described, ...]
+    """The citations that resolved, in order, each resolved from its entity (document, blocks, unit, pages)."""
+    validation: final.Validation | None
+    """How the answer's citations validate (``None`` when the turn is not finished)."""
+    warnings: tuple[str, ...]
+    """Why citations did not resolve, as facts."""
     steps: int
     """Model calls this run made."""
     tools_run: int
@@ -234,12 +226,6 @@ class TurnResult:
     @property
     def finished(self) -> bool:
         return self.outcome.finished
-
-    @property
-    def citations_valid(self) -> bool:
-        """Whether the final answer validated: its keys all name passages shown in the session, consistently
-        (see ``final.validate``). Whether the passages support it is not checked."""
-        return self.finished and not self.problems
 
 
 class Agent:
@@ -332,8 +318,7 @@ class _Run:
         self.events_before = sum(len(turn.events) for turn in self.earlier)  # events are numbered across the session
         self.memory = memory
         self.first_event = len(log.events())  # events from here on are this run's
-        self.steps = 0  # every model call of the run (finalising included), as reported
-        self.investigation_steps = 0  # the model calls of the run that count toward max_steps
+        self.steps = 0  # every model call of the run, as reported
         self.tools_run = 0
         self.input_tokens = self.output_tokens = 0
         self.calibration = 1.0
@@ -344,7 +329,7 @@ class _Run:
             events = list(self.log.events())
             finished = next((e for e in events if isinstance(e, TurnFinished)), None)
             if finished is not None:
-                return self.result(finished.outcome, events)
+                return self.result(Outcome.ANSWERED, events)
             response, at = _last_response(events)
             failed = _failed(events, at)
             outcome: Outcome | None
@@ -364,9 +349,10 @@ class _Run:
             elif response is not None and response.message.tool_calls:
                 pending = _unfinished(response.message.tool_calls, events[at + 1 :])
                 outcome = self.execute(pending, events) if pending else self.ask(events)
-            elif response is not None and at == len(events) - 1:  # replied without a tool: not an answer
-                self.agent._record(self.log, Finalising(final.FINALISE))  # (again, if it was finalising already)
-                outcome = None
+            elif response is not None and at == len(events) - 1 and response.message.content.strip():
+                outcome = self.answer(response)  # a reply without tool calls: the final answer
+            elif response is not None and at == len(events) - 1:  # neither text nor tool calls: asked once more
+                outcome = Outcome.MODEL_FAILED if _empty_before(events, at, self.first_event) else self.ask(events)
             else:
                 outcome = self.ask(events)
             if outcome is not None:
@@ -375,27 +361,16 @@ class _Run:
                 return self.result(outcome, list(self.log.events()))
 
     def execute(self, calls: Sequence[ToolCall], events: Sequence[TurnEvent]) -> Outcome | None:
-        """Run ``calls``, recording each before and after: a call started but not finished is run again. A
-        submission that is accepted finishes the turn (the calls after it are not run)."""
+        """Run ``calls``, recording each before and after: a call started but not finished is run again."""
         started = {e.call.id for e in events if isinstance(e, ToolStarted)}
-        finalising = _finalisation(events) is not None
         share = cache(lambda: self.share(events))  # asked for when a result is first recorded
         for call in calls:
             if call.id not in started:
                 self.agent._record(self.log, ToolStarted(call))
-            if call.name == final.SUBMIT:
-                outcome = self.submit(call, events, share)
-                if outcome is not None:
-                    return outcome
-                continue
-            if finalising:  # only submit_answer was offered: nothing else runs
-                self.tools_run += 1
-                self.finish(call.id, final.ONLY_SUBMIT.format(name=call.name), True, share)
-                continue
             if call.name in EVENT_TOOLS:
                 self.event_tool(call, share)
                 continue
-            offered = [spec.name for spec in self.tools(finalising=False)]
+            offered = [spec.name for spec in self.tools()]
             if call.name not in offered:  # one error for every unknown name, listing every tool offered
                 self.tools_run += 1
                 self.finish(call.id, unknown_tool(call.name, offered), True, share)
@@ -475,7 +450,7 @@ class _Run:
         budget = self.call_budget()
         started = events[0]
         assert isinstance(started, TurnStarted)
-        tools = self.tools(finalising=False)  # the larger set: what the next call may offer
+        tools = self.tools()
         # the status as it will be: listed even before anything is returned, as it will be after
         state = self.state(events, coverage=True)
         prompt = assemble(started.documents, tools, self.memory, state)
@@ -635,14 +610,8 @@ class _Run:
         """The session's events so far, by key (what ``read_event`` parts are rebuilt from)."""
         return {e.key: e for e in log_events([*(turn.events for turn in self.earlier), self.log.events()])}
 
-    def tools(self, finalising: bool) -> list[ToolSpec]:
-        if finalising:
-            return [final.SPEC]  # finalising: only the submission
-        return [
-            *self.agent._toolbox.specs(),
-            *event_specs(self.agent._limits.events),
-            final.SPEC,
-        ]
+    def tools(self) -> list[ToolSpec]:
+        return [*self.agent._toolbox.specs(), *event_specs(self.agent._limits.events)]
 
     def event_log(self, events: Sequence[TurnEvent]) -> EventLog:
         """The event tools over the session's events: its earlier turns', then ``events`` (this turn's)."""
@@ -675,23 +644,18 @@ class _Run:
 
     def ask(self, events: Sequence[TurnEvent]) -> Outcome | None:
         """The model's next step, or the outcome that pauses the turn."""
-        finalisation = _finalisation(events)
-        if finalisation is None and self.investigation_steps >= self.agent._limits.max_steps:
+        if self.steps >= self.agent._limits.max_steps:
             return Outcome.STEP_LIMIT
-        if finalisation is not None and finalisation >= self.agent._limits.finalisation_attempts:
-            return Outcome.UNSUBMITTED
         started = events[0]
         assert isinstance(started, TurnStarted)
         budget = self.call_budget()
-        tools = self.tools(finalisation is not None)
+        tools = self.tools()
         state = self.state(events)
         prompt = assemble(started.documents, tools, self.memory, state)
         context = self.fitted(events, prompt, budget.prompt_tokens)
         if context is None:
             return Outcome.CONTEXT_LIMIT
         self.steps += 1
-        if finalisation is None:
-            self.investigation_steps += 1
         self.agent._observer(ModelCalling(self.steps, context.tokens, context.elided))
         try:
             response = self.agent._llm.chat(context.messages, tools, budget.output_tokens)
@@ -710,7 +674,7 @@ class _Run:
         """The investigation state for the next model call: the run's investigation steps, used and remaining, then the
         turn's content coverage once any content has been shown (or ``coverage``: whatever it is, for sizing)."""
         limit = self.agent._limits.max_steps
-        used = min(self.investigation_steps, limit)
+        used = min(self.steps, limit)
         steps = STEPS.format(used=used, limit=limit, remaining=limit - used)
         if not coverage and not any(isinstance(e, ToolFinished) and _shows(e) for e in events):
             return steps  # nothing shown yet this turn: no all-zero snapshot
@@ -737,34 +701,51 @@ class _Run:
             return False
         return context.elided == 0 and context.steps_left_out == 0 and context.left_out == 0
 
-    def submit(self, call: ToolCall, events: Sequence[TurnEvent], share: Callable[[], int]) -> Outcome | None:
-        """Finish the turn with the submitted answer, or refuse it (the call's result says why): always if it
-        is no answer at all, once if its citations do not check out."""
-        answer = final.check_submission(call.arguments, self.refs)
-        if not answer.usable or (answer.problems and not _refused(events)):
-            self.tools_run += 1
-            self.finish(call.id, final.rejection(answer.problems), True, share)
-            return None
-        finished = TurnFinished(answer.outcome, answer.answer, answer.findings, answer.problems)
-        self.agent._record(self.log, finished)
-        return answer.outcome
+    def answer(self, response: ModelResponded) -> Outcome:
+        """Finish the turn with the model's reply as its final answer, exactly as given, its citations extracted and
+        validated (``final``): whatever the validation, the answer is kept."""
+        answer = response.message.content
+        citations = final.citations(answer)
+        checked = final.check(citations, self.unresolved)
+        self.agent._record(
+            self.log, TurnFinished(answer, citations, checked.sources, checked.validation, checked.warnings)
+        )
+        return Outcome.ANSWERED
+
+    def unresolved(self, key: str) -> str | None:
+        """Why citation ``key`` does not resolve, or ``None`` when it does: it names an FEU or a block shown in the
+        session, which can be resolved."""
+        ref = self.refs.get(key)
+        if ref is None or ref.kind is not RefKind.PASSAGE:
+            return f"{key} was never shown in this session"
+        try:
+            self.agent._toolbox.describe(ref)
+        except ToolError as error:
+            return f"{key} could not be resolved: {error}"
+        return None
 
     def result(self, outcome: Outcome, events: Sequence[TurnEvent]) -> TurnResult:
         finished = next((e for e in events if isinstance(e, TurnFinished)), None)
         response, _ = _last_response(events)
-        citations: tuple[Described, ...] = ()
+        sources: tuple[Described, ...] = ()
+        validation: final.Validation | None = None
+        warnings: tuple[str, ...] = ()
         if finished is not None:
-            keys = dict.fromkeys(key for finding in finished.findings for key in finding.citations)
+            if finished.sources is None or finished.validation is None:  # a log from before validation statuses
+                checked = final.check(finished.citations, self.unresolved)
+                keys, validation = checked.sources, checked.validation
+                warnings = tuple(dict.fromkeys((*finished.warnings, *checked.warnings)))
+            else:
+                keys, validation, warnings = finished.sources, finished.validation, finished.warnings
             refs = (self.refs.get(key) for key in keys)
-            citations = tuple(
-                self.agent._toolbox.describe(ref) for ref in refs if ref is not None and ref.kind is RefKind.PASSAGE
-            )
+            sources = tuple(self.agent._toolbox.describe(ref) for ref in refs if ref is not None)
         return TurnResult(
             outcome,
             finished.answer if finished is not None else None,
-            finished.findings if finished is not None else (),
-            citations,
-            finished.problems if finished is not None else (),
+            finished.citations if finished is not None else (),
+            sources,
+            validation,
+            warnings,
             self.steps,
             self.tools_run,
             Usage(self.input_tokens, self.output_tokens),
@@ -883,40 +864,20 @@ def _last_response(events: Sequence[TurnEvent]) -> tuple[ModelResponded | None, 
     return None, -1
 
 
-def _finalisation(events: Sequence[TurnEvent]) -> int | None:
-    """``None`` unless the turn is finalising: a reply without a tool call started it (``Finalising``) and no
-    submission has been answered since (a refusal ends it, returning the model to investigating). When finalising,
-    how many model calls it has made in this stretch: since it began, or since the turn last paused."""
-    submissions = {
-        call.id
-        for event in events
-        if isinstance(event, ModelResponded)
-        for call in event.message.tool_calls
-        if call.name == final.SUBMIT
-    }
-    start: int | None = None
-    for index, event in enumerate(events):
-        if isinstance(event, Finalising) and start is None:
-            start = index
-        elif isinstance(event, ToolFinished) and event.call_id in submissions:
-            start = None
-        elif isinstance(event, TurnPaused) and start is not None:
-            start = index  # a resumed run has its own attempts
-    if start is None:
-        return None
-    return sum(isinstance(event, ModelResponded) for event in events[start + 1 :])
-
-
-def _refused(events: Sequence[TurnEvent]) -> bool:
-    """Whether a submission was refused earlier in the turn."""
-    submissions = {
-        call.id
-        for event in events
-        if isinstance(event, ModelResponded)
-        for call in event.message.tool_calls
-        if call.name == final.SUBMIT
-    }
-    return any(isinstance(e, ToolFinished) and e.call_id in submissions and e.failed for e in events)
+def _empty_before(events: Sequence[TurnEvent], at: int, first_event: int) -> bool:
+    """Whether the reply at ``at`` (neither text nor tool calls) answered a call made because this run's previous
+    reply was empty too."""
+    for index in range(at - 1, first_event - 1, -1):
+        event = events[index]
+        if isinstance(event, ModelResponded):
+            return (
+                not event.message.tool_calls
+                and not event.message.content.strip()
+                and (event.stop is not StopReason.LENGTH)
+            )
+        if not isinstance(event, CallBudgeted | Curated | CurationFailed):
+            return False
+    return False
 
 
 def _unfinished(calls: Sequence[ToolCall], after: Sequence[TurnEvent]) -> list[ToolCall]:

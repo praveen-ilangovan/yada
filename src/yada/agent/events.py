@@ -13,8 +13,8 @@ A turn is a sequence of events. Each is recorded (``TurnLog.append``) before the
 - ``ToolFinished``: its result, recorded as soon as it completes, with the keys and reading cursors it
   added, the changes it made to the investigation memory (notes, content shown) and the units it
   returned for the first time this turn;
-- ``Corrected``: what the harness told the model when it replied without calling a tool (it must submit
-  its answer with ``submit_answer``, or go on investigating);
+- ``Corrected``: recorded only by earlier versions: what the harness told the model when it replied without calling
+  a tool (it had to submit its answer with a tool);
 - ``Retrying``: a response was cut off at the output limit (it is recorded, its tool calls never run): what the
   harness told the model before asking it once more;
 - ``FinalRequested``: recorded only by earlier versions, which asked for the final answer in a separate
@@ -23,8 +23,11 @@ A turn is a sequence of events. Each is recorded (``TurnLog.append``) before the
   (``curation``): what it says, the log entries it was drawn from, and what curating it took; ``CurationFailed``: a
   curation that failed, the call compacted instead. The log itself is never changed: curation changes what the model
   sees, not what is kept;
+- ``Finalising``: recorded only by earlier versions, which offered only a submission tool after a reply without
+  tool calls; kept so their logs still read back and resume;
 - ``TurnPaused``: a run stopped at a limit (steps, context, output), the turn left to resume;
-- ``TurnFinished``: the final answer as validated: its answer, findings and citations, and any problems.
+- ``TurnFinished``: the final answer, the model's reply without tool calls, exactly as given: its citations, the
+  sources they resolved to and the validation (``final``).
 
 A turn with neither a final ``TurnFinished`` nor a ``TurnPaused`` after its last work was interrupted
 (the process stopped, or an error was raised); it resumes the same way.
@@ -41,6 +44,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import Any, Protocol
 
+from yada.agent.final import Validation
 from yada.agent.refs import Cursor, Entity, Ref, RefChanges, RefKind
 from yada.agent.retrieved import Retrieved
 from yada.ids import DocumentId, UnitId
@@ -49,12 +53,11 @@ from yada.llm import NO_USAGE, LlmModel, Message, Role, StopReason, ToolCall, Us
 
 
 class Outcome(StrEnum):
-    """How a turn's run ended. ``ANSWERED`` and ``NOT_FOUND`` finish the turn; the others pause it,
-    resumable from where it stopped."""
+    """How a turn's run ended (its execution, apart from how its citations validate). ``ANSWERED`` finishes the turn;
+    the others pause it, resumable from where it stopped."""
 
     ANSWERED = "answered"
-    NOT_FOUND = "not_found"
-    """The model found that the collection does not answer the question."""
+    """The model gave its final answer: a reply without tool calls."""
     STEP_LIMIT = "step_limit"
     """The run made as many model calls as it may."""
     CONTEXT_LIMIT = "context_limit"
@@ -62,13 +65,14 @@ class Outcome(StrEnum):
     TRUNCATED = "truncated"
     """The model's response reached the output limit before it was complete."""
     UNSUBMITTED = "unsubmitted"
-    """Asked to submit its answer (finalising), the model did not, as often as it may."""
+    """Recorded only by earlier versions: asked to submit its answer with a tool, the model did not."""
     MODEL_FAILED = "model_failed"
-    """The model's response could not be used (``ModelFailed``), and asking once more did not help."""
+    """The model's response could not be used (``ModelFailed``, or a reply with neither text nor tool calls), and
+    asking once more did not help."""
 
     @property
     def finished(self) -> bool:
-        return self in (Outcome.ANSWERED, Outcome.NOT_FOUND)
+        return self is Outcome.ANSWERED
 
 
 @dataclass(frozen=True, slots=True)
@@ -166,8 +170,8 @@ class Retrying:
 
 @dataclass(frozen=True, slots=True)
 class Finalising:
-    """The model replied without a tool call: the turn finalises. The model is told ``instruction`` and offered
-    only ``submit_answer`` until it submits (a refused submission returns it to investigating)."""
+    """Recorded only by earlier versions: the model replied without a tool call, was told ``instruction`` and offered
+    only a submission tool. Shown to the model as it was sent."""
 
     instruction: str
 
@@ -225,23 +229,19 @@ class TurnPaused:
 
 
 @dataclass(frozen=True, slots=True)
-class Finding:
-    """Something the turn established, as the model stated it, with the passages it says support it (if any)."""
-
-    text: str
-    citations: tuple[str, ...]
-
-
-@dataclass(frozen=True, slots=True)
 class TurnFinished:
-    """The turn's final answer, as the model submitted it (``submit_answer``) and it was accepted."""
+    """The turn's final answer: the model's reply without tool calls, exactly as given, with its citations validated
+    (``final``)."""
 
-    outcome: Outcome
     answer: str
-    findings: tuple[Finding, ...]
-    """What the turn established, each with its evidence: the answer's citations are its findings'."""
-    problems: tuple[str, ...] = ()
-    """What did not validate (e.g. a key never shown); none when the citations check out."""
+    citations: tuple[str, ...]
+    """The FEU or block keys (S#) it cites, in order of first citation."""
+    sources: tuple[str, ...] | None = None
+    """The citations that resolved, in order; ``None`` in logs from before validation statuses (derived on reading)."""
+    validation: Validation | None = None
+    """How its citations validate; ``None`` in logs from before validation statuses (derived on reading)."""
+    warnings: tuple[str, ...] = ()
+    """Why citations did not resolve, as facts (in older logs, what did not validate in a submission)."""
 
 
 TurnEvent = (
@@ -374,13 +374,14 @@ def to_json(event: TurnEvent) -> dict[str, Any]:
             }
         case TurnPaused(outcome):
             return {"type": "turn_paused", "outcome": outcome.value}
-        case TurnFinished(outcome, answer, findings, problems):
+        case TurnFinished(answer, citations, sources, validation, warnings):
             return {
                 "type": "turn_finished",
-                "outcome": outcome.value,
                 "answer": answer,
-                "findings": [{"text": f.text, "citations": list(f.citations)} for f in findings],
-                "problems": list(problems),
+                "citations": list(citations),
+                "sources": list(sources) if sources is not None else None,
+                "validation": validation.value if validation is not None else None,
+                "warnings": list(warnings),
             }
 
 
@@ -467,11 +468,16 @@ def from_json(data: dict[str, Any]) -> TurnEvent:
         if kind == "turn_paused":
             return TurnPaused(Outcome(data["outcome"]))
         if kind == "turn_finished":
+            if "findings" in data:  # recorded before the final answer was a reply: a submission's findings cite
+                keys = (key for finding in data["findings"] for key in finding["citations"])
+                return TurnFinished(data["answer"], tuple(dict.fromkeys(keys)), warnings=tuple(data["problems"]))
+            sources, validation = data["sources"], data["validation"]
             return TurnFinished(
-                Outcome(data["outcome"]),
                 data["answer"],
-                tuple(Finding(f["text"], tuple(f["citations"])) for f in data["findings"]),
-                tuple(data["problems"]),
+                tuple(data["citations"]),
+                tuple(sources) if sources is not None else None,
+                Validation(validation) if validation is not None else None,
+                tuple(data["warnings"]),
             )
     except (KeyError, TypeError, ValueError) as error:
         raise ValueError(f"not a turn event: {error!r}") from error

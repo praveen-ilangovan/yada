@@ -16,7 +16,8 @@ changes with every call. Keeping that order keeps the longest possible prefix of
 previous one's, for prefix caching. Each layer is defined on its own here and assembled by ``assemble``.
 
 Only the System Instructions layer is structured into sections so far. How each tool works, and its contracts
-(notes persisting, answers submitted only with ``submit_answer``), is in its own definition, not repeated here.
+(notes persisting), is in its own definition, not repeated here. How the final answer is given (a reply without tool
+calls, citing keys in square brackets) is in the completion criteria, as there is no tool for it.
 The other layers keep their existing content: layers 1 and 2 make the system message; the tool specs go in the
 request's tools; the conversation begins with the summary of earlier turns, a system message of its own, then
 the earlier turns given verbatim and this turn's messages; the investigation state is a message of its own
@@ -103,8 +104,11 @@ COMPLETION_CRITERIA = Section(
     "relevant evidence has been found.\n\n"
     "If the available documents or investigation cannot support a reliable answer, explain what remains uncertain "
     "or unestablished. Do not mistake unsuccessful retrieval for proof of absence.\n\n"
-    "Once the investigation is sufficient, submit your answer with its supporting findings and citations. Avoid "
-    "unnecessary further investigation.",
+    "Once the investigation is sufficient, give your final answer as a reply without tool calls: a reply without "
+    "tool calls is taken as your final answer and ends the investigation. Avoid unnecessary further "
+    "investigation.\n\n"
+    "Cite the FEUs and blocks your answer rests on by their keys in square brackets, where the claim is made: [S3], "
+    "or [S3, S7] for several. Only keys of FEUs and blocks the tools have shown are citations.",
 )
 
 SYSTEM_INSTRUCTIONS: tuple[Section, ...] = (

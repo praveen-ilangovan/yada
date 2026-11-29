@@ -1,8 +1,8 @@
 # ADR 0001: Evidence identity and the final answer contract
 
 **Date:** 2026-11-28
-**Status:** accepted and implemented (f4b7bfe). Tool review 15 aligned `submit_answer` with ADR 0003, its contract
-unchanged.
+**Status:** accepted and implemented (f4b7bfe). Decisions 2 and 6 superseded on 2026-11-29: see the amendment at
+the end (the final answer is a reply without tool calls; `submit_answer` and findings are removed).
 
 ## Context
 
@@ -71,3 +71,32 @@ These are not preconditions:
 
 - compatibility with historical sessions, and versioning;
 - block stability across document deletion or re-ingestion.
+
+## Amendment (2026-11-29): the final answer is a reply
+
+**Context.** In the overnight run of 2026-11-29, Gemma 4 did not submit in 7 of 10 runs. Its `submit_answer` calls
+wrote citation keys unquoted (`citations:[S15]`); Ollama 0.34.3 could not parse them, logged a warning and returned an
+empty reply. Its plain-text answers, given before submission was required, cited `[S#]` keys that all resolved. Two
+Qwen3.6 submissions with `findings` as a JSON string were refused, then kept with their findings dropped.
+
+**Decisions.** They replace decisions 2 and 6; decisions 1, 3, 4 and 5 stand.
+
+1. **There is no submission tool.** A reply without tool calls that has text and was not cut off is the final answer.
+   The finalisation loop (offering only `submit_answer`) is removed.
+2. **The harness extracts the citations deterministically:** the `S#` keys written in square brackets (`[S3]`,
+   `[S3, S7]`; `【S3】` read the same way), in order of first citation. Other keys in a bracket (`[D2, S3]`) are not
+   citations; nor is a key outside brackets. No model call is made to extract or validate.
+3. **Validation status is separate from execution status.** The run ends `answered`; the citations are `valid` (all
+   resolve), `partially_valid` (some resolve) or `unverifiable` (none resolves, or none is given). A citation
+   resolves when its key names an FEU or block shown in the session and its entity can be resolved.
+4. **Validation never discards, modifies or suppresses the answer.** The answer is kept exactly as given, with the
+   citations, the sources that resolved and the warnings (`TurnFinished`).
+5. **Findings and the `answered`/`not_found` distinction are removed** from the final answer. The investigation
+   notebook (notes) is unchanged. The memory of earlier turns gives each question, the beginning of its answer and the
+   keys it cites.
+6. **A reply with neither text nor tool calls cannot be used:** the model is asked once more (an investigation step
+   like any other), and if that reply is empty too the turn pauses `model_failed`, resumable.
+
+**Older logs** still read back: a `turn_finished` with findings gives their keys as its citations and its problems as
+warnings, validated when read; `finalising`, `corrected` and `final_requested` events are shown as they were sent;
+`unsubmitted` pauses resume with every tool.

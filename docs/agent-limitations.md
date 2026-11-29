@@ -24,14 +24,14 @@ are `list_events`, `read_event` and `search_events`. Result keys are `E#` (ADR 0
 | AL-05 | Each call re-sends the whole context, and caching is weak | Context and budgets | Open |
 | AL-06 | A reply cut off at the output limit pauses rather than being finalised | Completion and failures | Resolved |
 | AL-07 | A provider error ends the process | Completion and failures | Resolved |
-| AL-08 | A submission's declared status is not checked against what it says | Completion and failures | Open |
+| AL-08 | A submission's declared status is not checked against what it says | Completion and failures | Resolved |
 | AL-09 | How deep an investigation goes is entirely up to the model | Investigation behaviour | Open |
 | AL-10 | The notebook and investigation-tracking tools go unused | Investigation behaviour | Open |
 | AL-11 | Earlier reasoning is dropped, and reasoning is the weakest dimension | Investigation behaviour | Open |
 | AL-12 | Reasoning with tools needs the Responses provider, and loses continuity on resume | Providers and records | Open |
 | AL-13 | Little of the model's reasoning reaches the record | Providers and records | Open |
 | AL-14 | Hosted models cannot be identified exactly or checked in advance | Providers and records | Open |
-| AL-15 | Finalisation can repeat without end when the model never emits the submission | Completion and failures | Open |
+| AL-15 | Finalisation can repeat without end when the model never emits the submission | Completion and failures | Resolved |
 | AL-16 | An answer can state what the model knows instead of what it found, and nothing detects it | Completion and failures | Open |
 | AL-17 | Unproductive searches are repeated until the steps run out | Investigation behaviour | Open |
 | AL-18 | Semantic search can rank a key passage below unrelated ones | Retrieval and corpus | Open |
@@ -148,7 +148,7 @@ AL-14) and targeted tests; a full benchmark rerun once every limitation is addre
     session, and the CLI shows the question's and the session's totals (`751df6a`, harness-dev).
   - **Kept:** the existing limits:
     - each call's token budget (the profile's output limit, and its prompt budget);
-    - the per-run investigation steps and finalisation attempts;
+    - the per-run investigation steps;
     - the single retries of AL-06 and AL-07;
     - `max_steps` for each curation.
   - **Deferred until hosted models are rolled out:**
@@ -176,8 +176,7 @@ AL-14) and targeted tests; a full benchmark rerun once every limitation is addre
 - **Resolved (2026-11-28):** a response cut off at the output limit is recorded as it came (its text, reasoning and
   tool calls) but never shown to the model again, and its tool calls are never run. The harness tells the model
   (`Retrying`: the response reached the output limit, with the call's limit, reasoning included, and was discarded with
-  none of its calls run) and asks it once more in the same run, a call that counts toward the run's steps (or its
-  finalisation attempts while finalising). If that response is cut off too, or no step is left, the turn pauses
+  none of its calls run) and asks it once more in the same run, a call that counts toward the run's steps. If that response is cut off too, or no step is left, the turn pauses
   (`TRUNCATED`, or the step limit) and the user is told; a resumed run tells the model and asks once more in the same
   way. Nothing is continued from a partial response (neither OpenAI's Responses API nor Ollama supports continuing
   reasoning or an incomplete tool call), and the output limit is never raised. The CLI shows each retry. Verified by
@@ -196,7 +195,7 @@ AL-14) and targeted tests; a full benchmark rerun once every limitation is addre
   generated that cannot be used is an `LlmGenerationError`: a tool call without a name or with arguments that are not a
   JSON object (all providers), Ollama's 500 `error parsing tool call`, a stop for tool calls with none (Chat
   Completions), a generation the Responses API reports `failed`. The harness records it (`ModelFailed`) and asks once
-  more in the same run, a call that counts toward the run's steps (or finalisation attempts); if that fails too, or no
+  more in the same run, a call that counts toward the run's steps; if that fails too, or no
   step is left, the turn pauses (`MODEL_FAILED`, or the step limit) and the user is told, and a resumed run asks once
   more in the same way. Any other error is not recoverable and is raised at once, as before: the log is left for a
   later run to resume (`yada ask -s`). A pause exits normally, so the benchmark runner resumes it. Verified by harness
@@ -211,6 +210,8 @@ AL-14) and targeted tests; a full benchmark rerun once every limitation is addre
 - **Problem:** `not_found` can label a full answer, misleading anything that relies on the status.
 - **Evidence:** two Qwen3.6 U4 answers (run-005 and run-006) declared `not_found` while rejecting the false premise and
   answering it; gpt-oss's U4 had three submissions refused for an invalid status.
+- **Resolved (2026-11-29):** the final answer has no status (ADR 0001, amendment): `answered` and `not_found` are no
+  longer distinguished, and a run ends `answered` with its citations validated apart.
 
 ### AL-15: Finalisation can repeat without end when the model never emits the submission
 
@@ -225,11 +226,17 @@ AL-14) and targeted tests; a full benchmark rerun once every limitation is addre
   was 39% of the budget. The same model at 256K submitted. Whether the model ends its turn without the call or the
   runtime drops it is not established; finalisation's instruction is a user message, and Gemma 4's renderer does not
   show reasoning from before the last user message.
+- **Cause (2026-11-29):** Ollama 0.34.3 could not parse Gemma 4's `submit_answer` calls, whose citation keys were
+  unquoted (`citations:[S15]`); it logged `gemma4 tool call parsing failed` and returned an empty reply, without an
+  error (69 of the overnight run's 70 empty replies).
+- **Resolved (2026-11-29):** there is no submission tool and no finalisation (ADR 0001, amendment): a reply without
+  tool calls that has text is the final answer. An empty reply is asked once more, then the turn pauses
+  `model_failed`, resumable. Verified by harness tests; Gemma 4 at 256K re-run on W3, R4 and M4.
 
 ### AL-16: An answer can state what the model knows instead of what it found, and nothing detects it
 
-- **Current behaviour:** validation checks that a finding's keys name passages shown in the session, not that they
-  support it (`final.validate`); the prose is not checked at all. Nothing compares what an answer says with what the
+- **Current behaviour:** validation checks that the answer's citation keys name FEUs or blocks shown in the session,
+  not that they support it (`final.check`). Nothing compares what an answer says with what the
   investigation reached.
 - **Problem:** when an investigation misses part of the evidence, the answer fills the gap from the model's own
   knowledge, and errors there carry the authority of a cited answer.

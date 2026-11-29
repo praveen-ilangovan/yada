@@ -193,12 +193,11 @@ def test_the_documents_are_listed_with_their_keys(tools: Tools) -> None:
 
 
 def test_every_tool_follows_the_definition_contract_in_the_agreed_vocabulary(tools: Tools) -> None:
-    from yada.agent import final
     from yada.agent.curation import SUBMIT_SPEC
     from yada.agent.eventlog import EventLimits, specs
     from yada.agent.prompt import system_instructions, working_environment
 
-    every = [*tools.toolbox.specs(), *specs(EventLimits()), final.SPEC, SUBMIT_SPEC]
+    every = [*tools.toolbox.specs(), *specs(EventLimits()), SUBMIT_SPEC]
 
     for spec in every:
         parts = spec.description.split("\n\n")
@@ -206,7 +205,7 @@ def test_every_tool_follows_the_definition_contract_in_the_agreed_vocabulary(too
         assert all("description" in p for p in spec.parameters["properties"].values()), spec.name
         text = json.dumps([spec.description, spec.parameters]).lower()
         assert not any(word in text for word in ("passage", "glimps", "entries", "entry")), spec.name
-    assert len({spec.name for spec in every}) == len(every) == 23
+    assert len({spec.name for spec in every}) == len(every) == 22
     model_facing = system_instructions() + working_environment("Research (2 document(s))")
     assert "passage" not in model_facing.lower()
 

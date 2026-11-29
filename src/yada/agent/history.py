@@ -1,18 +1,16 @@
-"""What a session's event log says: its turns, their state, its reference keys, findings and memory.
+"""What a session's event log says: its turns, their state, its reference keys and memory.
 
 Everything here is derived from the events alone (in order, each with its turn number), never stored:
 the log is the record, and these are views of it.
 
-- ``turns``: each turn's question, events and state: ``FINISHED`` (answered or not found), ``PAUSED``
+- ``turns``: each turn's question, events and state: ``FINISHED`` (answered), ``PAUSED``
   (stopped at a limit, by the harness) or ``INTERRUPTED`` (stopped otherwise, e.g. the process ended);
 - ``references``: the session's keys and reading cursors, replayed from the events that added them;
 - ``replay_notes``: the session's investigation memory (notes, content shown), replayed
   from the tool results that changed it, and from the curated histories that showed content again
   (``curated_shown``, derived from the events they were drawn from);
-- ``findings``: what finished turns established, as their structured final answers state it (each with
-  the FEU or block keys (S#) the model gave for it);
 - ``conversation``: earlier turns for the model's next turn: the most recent verbatim, and a memory
-  of all of them (questions and findings) for the system prompt;
+  of all of them (each question, and the beginning of its answer with the keys it cites) for the system prompt;
 - ``token_usage``: the tokens a turn's (or the session's) model calls used, across all its runs, the investigating
   model's and the curator's apart, as the providers reported them.
 """
@@ -97,9 +95,8 @@ class Turn:
     @property
     def outcome(self) -> Outcome | None:
         """How it finished, or why it paused (``None`` when interrupted)."""
-        finished = self.finished
-        if finished is not None:
-            return finished.outcome
+        if self.finished is not None:
+            return Outcome.ANSWERED
         last = self.events[-1]
         return last.outcome if isinstance(last, TurnPaused) else None
 
@@ -115,15 +112,6 @@ class Turn:
     def usage(self) -> TokenUsage:
         """The tokens the turn's model calls used, across all its runs."""
         return token_usage(self.events)
-
-
-@dataclass(frozen=True, slots=True)
-class Finding:
-    turn: int
-    statement: str
-    """As the model stated it in its final answer."""
-    keys: tuple[str, ...]
-    """The FEU or block keys (S#) the model gave for it (none, possibly, when the documents did not answer)."""
 
 
 def turns(events: Sequence[tuple[int, TurnEvent]]) -> list[Turn]:
@@ -188,34 +176,19 @@ def curated_shown(curated: Curated, events: Mapping[str, TurnEvent]) -> tuple[Me
     )
 
 
-def findings(turns: Sequence[Turn]) -> list[Finding]:
-    """What the finished ``turns`` established, in order: their final answers' findings."""
-    return [
-        Finding(turn.number, finding.text, finding.citations)
-        for turn in turns
-        if (finished := turn.finished) is not None
-        for finding in finished.findings
-    ]
-
-
 def conversation(turns: Sequence[Turn], recent: int) -> tuple[list[PriorTurn], str]:
     """For the next turn: the last ``recent`` finished turns verbatim (question and answer), and the memory
-    of all finished turns (each question, how it ended, and its findings), the most recent within
+    of all finished turns (each question, the beginning of its answer and the keys it cites), the most recent within
     ``MEMORY_CHARS``."""
     done = [t for t in turns if t.finished is not None]
     prior = [PriorTurn(t.question, t.finished.answer) for t in done[-recent:] if t.finished] if recent else []
-    by_turn: dict[int, list[Finding]] = {}
-    for finding in findings(done):
-        by_turn.setdefault(finding.turn, []).append(finding)
     blocks: list[str] = []
     used = 0
     for turn in reversed(done):
-        assert turn.finished is not None
-        lines = [f'- Turn {turn.number}: "{_clip(turn.question)}" ({turn.finished.outcome.value.replace("_", " ")})']
-        lines += [
-            f"  - {_clip(f.statement)}" + (f" [{', '.join(f.keys)}]" if f.keys else "")
-            for f in by_turn.get(turn.number, [])
-        ]
+        finished = turn.finished
+        assert finished is not None
+        cites = f" (cites {', '.join(finished.citations)})" if finished.citations else ""
+        lines = [f'- Turn {turn.number}: "{_clip(turn.question)}"', f"  - {_clip(finished.answer)}{cites}"]
         block = "\n".join(lines)
         if used + len(block) > MEMORY_CHARS and blocks:
             break

@@ -6,9 +6,8 @@ changes it. In order of priority:
 
 1. the system message (``prompt``: the instructions, the collection's name and size), and the summary
    of earlier turns (all of them, within a size limit), a system message of its own;
-2. the current turn: its question, the model's messages, the tools' results (refused submissions
-   included) and what the harness told the model (``Finalising``, ``Retrying``; ``Corrected`` and ``FinalRequested`` in
-   older logs);
+2. the current turn: its question, the model's messages, the tools' results and what the harness told the model
+   (``Retrying``; ``Finalising``, ``Corrected`` and ``FinalRequested`` in older logs);
 3. earlier turns' questions and answers, most recent first.
 
 A status (the run's steps and the turn's content coverage) may end the context: a message of its own

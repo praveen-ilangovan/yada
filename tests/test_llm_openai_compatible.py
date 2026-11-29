@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any, ClassVar
 
 import pytest
-from test_agent import FakeToolbox, answers, steps
+from test_agent import FakeToolbox, steps
 
 from yada.agent.events import MemoryTurnLog, Outcome
 from yada.agent.harness import Agent
@@ -300,13 +300,10 @@ def test_a_conversation_keeps_its_roles_tool_calls_results_and_the_investigation
 
 def test_an_investigation_sends_its_state_last_as_a_user_message_after_the_tool_results_it_follows() -> None:
     fake = FakeService()
-    submission = answers().message.tool_calls[0]
     fake.replies = [
         completion(None, finish="tool_calls", tool_calls=[call("c1", "lookup", '{"passage": "a"}')]),
         completion(None, finish="tool_calls", tool_calls=[call("c2", "lookup", '{"passage": "b"}')]),
-        completion(
-            None, finish="tool_calls", tool_calls=[call("c3", submission.name, json.dumps(submission.arguments))]
-        ),
+        completion("A and B [S1, S2]."),
     ]
 
     result = Agent(llm(fake), FakeToolbox(coverage=True)).run(MemoryTurnLog(), References(), "What?")

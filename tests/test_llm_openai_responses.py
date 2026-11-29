@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from test_agent import FakeToolbox, answers, steps
+from test_agent import FakeToolbox, steps
 
 from yada.agent.events import MemoryTurnLog, Outcome
 from yada.agent.harness import Agent
@@ -333,11 +333,10 @@ def test_a_message_without_its_reasoning_or_from_another_process_is_sent_as_yada
 
 def test_an_investigation_runs_through_the_responses_api_with_its_state_and_reasoning() -> None:
     fake = FakeService()
-    submission = answers().message.tool_calls[0]
     fake.replies = [
         response(reasoning("Look it up.", "rs_1"), function_call("c1", "lookup", '{"passage": "a"}')),
         response(reasoning("Then b.", "rs_2"), function_call("c2", "lookup", '{"passage": "b"}')),
-        response(reasoning("Submit.", "rs_3"), function_call("c3", submission.name, json.dumps(submission.arguments))),
+        response(reasoning("Answer.", "rs_3"), text("A and B [S1, S2].")),
     ]
     log = MemoryTurnLog()
 
@@ -345,7 +344,7 @@ def test_an_investigation_runs_through_the_responses_api_with_its_state_and_reas
         log, References(), "What?"
     )
 
-    assert result.outcome is Outcome.ANSWERED
+    assert (result.outcome, result.answer, result.citations) == (Outcome.ANSWERED, "A and B [S1, S2].", ("S1", "S2"))
     first, second, third = [request["input"] for request in fake.sent()]
     assert first[-2:] == [{"role": "user", "content": "What?"}, {"role": "user", "content": steps(0)}]
     assert [item.get("type") or item["role"] for item in second[-4:]] == [

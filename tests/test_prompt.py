@@ -1,6 +1,5 @@
 """Prompt assembly: the layers in their order, the System Instructions in their sections, nothing added or lost."""
 
-from yada.agent import final
 from yada.agent.prompt import (
     COMPLETION_CRITERIA,
     EVIDENCE_AND_GROUNDING,
@@ -67,4 +66,6 @@ def test_the_summary_of_earlier_turns_is_the_conversations_so_the_system_message
 def test_the_operational_contracts_are_stated_where_the_model_sees_them() -> None:
     assert KEYS in assemble(COLLECTION, []).system  # how everything is keyed: in the working environment
     assert all(key in KEYS for key in ("[D#] documents", "[H#] sections", "[S#] FEUs or blocks", "[N#] notes"))
-    assert "a reply without a tool call is not an answer" in final.SPEC.description  # answers: only submitted
+    system = assemble(COLLECTION, []).system  # the final answer: a reply without tool calls, citing keys
+    assert "a reply without tool calls is taken as your final answer" in system
+    assert "Cite the FEUs and blocks your answer rests on by their keys in square brackets" in system

@@ -9,8 +9,8 @@ Every event can be read in two forms (``mode``):
 
 - ``text`` (the default): its readable content. A tool result is its result, exactly as recorded, its call named
   apart (``LogEvent.title``); a model response its reasoning, message and tool calls; a turn's start its question; a
-  turn's end its answer, findings and problems; what the harness told the model its text. A ``read_event`` call's
-  own result is which event and characters it read, not repeated.
+  turn's end its answer, its citations' validation and warnings; what the harness told the model its text. A
+  ``read_event`` call's own result is which event and characters it read, not repeated.
 - ``source``: its stored form (``events.to_json``, as JSON), whole: nothing filtered, so access to the stored events
   is lossless.
 
@@ -400,11 +400,12 @@ def _readable(event: TurnEvent, calls: Mapping[str, ToolCall]) -> tuple[str, str
             return "", f"the model call failed: {error}"
         case TurnPaused(outcome=outcome):
             return "", f"paused: {outcome.value.replace('_', ' ')}"
-        case TurnFinished(outcome=outcome, answer=answer, findings=findings, problems=problems):
-            lines = [f"Answer ({outcome.value.replace('_', ' ')}): {answer}"]
-            lines += [f"- {f.text}" + (f" [{', '.join(f.citations)}]" if f.citations else "") for f in findings]
-            if problems:
-                lines.append("Citation problems: " + "; ".join(problems))
+        case TurnFinished(answer=answer, validation=validation, warnings=warnings):
+            lines = [f"Answer: {answer}"]
+            if validation is not None:
+                lines.append(f"Citations: {validation.value.replace('_', ' ')}")
+            if warnings:
+                lines.append("Citation warnings: " + "; ".join(warnings))
             return "", "\n".join(lines)
     return "", ""  # pragma: no cover (every kind is matched; the curator's records are not events)
 

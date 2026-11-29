@@ -1,7 +1,9 @@
 # Tool review 15: submit_answer and submit_selection
 
 **Status:** agreed and implemented in harness-dev (2026-11-28). The conventions are in ADR 0003. The contracts of
-ADR 0001 (the answer) and ADR 0002 (curation) are unchanged.
+ADR 0001 (the answer) and ADR 0002 (curation) are unchanged. **`submit_answer` was removed on 2026-11-29** (ADR 0001,
+amendment): the final answer is a reply without tool calls. What follows on it is historical; `submit_selection`
+stands.
 
 ## Decisions
 
