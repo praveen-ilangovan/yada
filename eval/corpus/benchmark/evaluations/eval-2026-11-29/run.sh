@@ -48,7 +48,7 @@ for profile in "${PROFILES[@]}"; do
   echo "$(date -u +%FT%TZ) start $run" >> "$LOGS/progress.log"
   YADA_LLM_PROFILE=$profile YADA_CURATOR_MODEL=gemma4:31b YADA_CURATOR_CONTEXT_WINDOW=262144 \
     caffeinate -dims uv run python eval/run_benchmark.py --run-id "$run" --questions $ASK --data-dir "$DATA" \
-    --resumes 3 --ollama-log "$OLLAMA_LOG" --prices "$PRICES" "${LIMIT[@]}" > "$LOGS/$run.log" 2>&1
+    --resumes 3 --ollama-log "$OLLAMA_LOG" --prices "$PRICES" ${LIMIT[@]+"${LIMIT[@]}"} > "$LOGS/$run.log" 2>&1
   echo "$(date -u +%FT%TZ) end $run exit $?" >> "$LOGS/progress.log"
 done
 echo "$(date -u +%FT%TZ) $MODE done" >> "$LOGS/progress.log"
