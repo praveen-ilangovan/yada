@@ -35,8 +35,8 @@ are `list_events`, `read_event` and `search_events`. Result keys are `E#` (ADR 0
 | AL-16 | An answer can state what the model knows instead of what it found, and nothing detects it | Completion and failures | Open |
 | AL-17 | Unproductive searches are repeated until the steps run out | Investigation behaviour | Open |
 | AL-18 | Semantic search can rank a key passage below unrelated ones | Retrieval and corpus | Open |
-| AL-19 | PDF text extraction drops em dashes, joining the words around them | Retrieval and corpus | Open |
-| AL-20 | Section labels do not identify the part of the document they belong to | Retrieval and corpus | Open |
+| AL-19 | PDF text keeps legacy private-use glyph codes (dashes, bullets) that display as nothing | Retrieval and corpus | Deferred |
+| AL-20 | Section labels do not identify the part of the document they belong to | Retrieval and corpus | Deferred |
 | AL-21 | A citation group containing a range is dropped whole, without a warning | Completion and failures | Resolved |
 
 ## Order of work (agreed 2026-11-27)
@@ -347,15 +347,35 @@ AL-14) and targeted tests; a full benchmark rerun once every limitation is addre
   under the sky) fourth; Book Three, Chapter XVI (the wounded Andrew looking at the sky, W3-E1) is not in the top
   five. Overnight Gemma 4 read the fourth result (0.96); today it did not (0.62), with identical results.
 
-### AL-19: PDF text extraction drops em dashes, joining the words around them
+### AL-19: PDF text keeps legacy private-use glyph codes (dashes, bullets) that display as nothing
 
-- **Current behaviour:** the text YADA extracts from the War and Peace PDF has lost its em dashes: 1 of its 2,217
-  passages keeps one.
-- **Problem:** words on either side of a dash run together ("sky—the lofty sky" is stored as "skythe lofty sky"), so a
-  word or phrase search for either word misses that occurrence, and quoted text differs from the source.
-- **Evidence:** 2026-11-28: the W3-E1 passage (the Austerlitz sky) reads "nothing but the skythe lofty sky" in the
-  stored units; at least 8 War and Peace passages show the pattern. The hybrid judge noted it in cited passages. No
-  answer's score is known to have depended on it.
+Recorded 2026-11-28 as "PDF text extraction drops em dashes, joining the words around them"; diagnosed 2026-11-29: no
+character is lost. **Deferred: a text normalisation improvement**, not source character loss.
+
+- **Current behaviour:** where a PDF's font has no `/ToUnicode` map and names a glyph outside the standard set, MuPDF
+  maps the glyph name through the Adobe Glyph List to a Private Use Area code point, and YADA stores it as it comes:
+  War and Peace's dashes are U+F6DE (`threequartersemdash`), Loper Bright's bullets U+F0B7 (SymbolMT). YADA does not
+  normalise them.
+- **Problem:** most fonts draw these code points as nothing (or a box), so the text people, judges and models see has
+  no visible dash ("sky\uf6dethe lofty sky" reads "skythe lofty sky"), and quoted text differs from the source. Search
+  is not affected: both full-text indexes split words at U+F6DE (the phrase "nothing but the sky the lofty sky" finds
+  the passage; the stemmed index stores "sky the lofti sky"). The effect on embeddings is not measured.
+- **Diagnosis (2026-11-29), traced on W3-E1 (War and Peace, page 466):**
+  1. *PDF* (pdfTeX 1.40.16; the stored copy is byte-identical to `eval/corpus/benchmark/files/`): the text fonts are
+     Type1 Antykwa Półtawskiego subsets with no `/ToUnicode`; their encoding's `/Differences` give code 182 the name
+     `/threequartersemdash`, a ¾-em dash (its glyph is 0.75 em wide).
+  2. *MuPDF / PyMuPDF 2.1*: `get_text`, `rawdict` and `get_texttrace` all give U+F6DE, Adobe's legacy code for that
+     glyph name.
+  3. *YADA's extractor* (`extractor.page_blocks`) and the stored units: U+F6DE, unchanged.
+- **Evidence:** benchmark corpus (`~/.local/share/yada-benchmark-eval-20261129`): War and Peace, 2,073 U+F6DE in 974
+  of its 2,217 units, against one U+2014; Loper Bright, 5 U+F0B7 (page 86, "• Under the Public Health Service Act");
+  the other seven documents have no private-use characters (the 9/11 Report, Mill, Marcus Aurelius and Loper Bright
+  have proper dashes). In the evaluation of 2026-11-29 all seven configurations were shown U+F6DE in tool results (452
+  times); no answer reproduced it. The evidence metric normalises U+2010 to U+2015, not U+F6DE; no W3 ground-truth
+  quote contains a dash, so no measure is known to be affected. No answer's score is known to have depended on it.
+- **What a fix involves (not done):** mapping the known legacy private-use glyph codes (Adobe's U+F6xx, Symbol's
+  U+F0xx) to their standard characters in YADA's text processing after extraction; stored text changes, so documents
+  must be re-ingested.
 
 ### AL-20: Section labels do not identify the part of the document they belong to
 
@@ -365,6 +385,11 @@ AL-14) and targeted tests; a full benchmark rerun once every limitation is addre
   key's label does not say which one it is.
 - **Evidence:** 2026-11-28, W3 at 256K: both weak runs (Gemma 4, Qwen3.6) read a "Chapter XVI". Not shown to have
   changed an answer.
+- **Deferred (2026-11-29):** a section's place in the document (book, part) is not given by the document; YADA infers
+  the hierarchy from its visual structure (headings and their levels), so an ancestor path in a label would be inferred
+  too, not read. Labels already distinguish identically named sections by their pages: in the evaluation of 2026-11-29,
+  Sol's W3 sources list `Chapter XVI · p.466-467` and `Chapter XVI · p.1637-1638`, and tool results give each section
+  key its pages (`[H15] Chapter XVI · p.1638-1639`).
 
 ## Providers and records
 
