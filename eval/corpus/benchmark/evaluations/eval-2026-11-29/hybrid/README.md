@@ -32,8 +32,8 @@ the template, with the scoring instructions of hybrid evaluation 1. No agent saw
 agent's sheet. All five report reading and writing nothing outside their folders. Two read back a harness file holding
 their own command output (text from their folder). The five sheets were merged unchanged.
 
-`validate_assessment.py`: valid except 7 errors, U2's gates (`pass`). The validator expects a gate on U4 only; the
-rubric, the template and the analysis give U2 one too.
+`validate_assessment.py`: valid, no warnings. (It first reported U2's 7 gates as errors, expecting a gate on U4 only;
+since 2026-11-29 it takes each question's gate from the package's `rubric.md`.)
 
 Mike and Donna have not scored.
 

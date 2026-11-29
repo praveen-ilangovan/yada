@@ -169,8 +169,9 @@ judges (five agents, one per question pair, against three judges), and the sampl
 
 - **Citation extraction (AL-21, `docs/agent-limitations.md`).** A citation group containing a range is dropped whole,
   without a warning. 17 of 70 answers affected; their grounding was judged on the extracted citations only. Not fixed.
-- **Validator.** `eval/validate_assessment.py` expects a gate on U4 only; U2 has one in the rubric, the template and
-  the analysis, so U2's 7 `pass` gates are reported as errors. The analysis is unaffected. Not fixed.
+- **Validator.** `eval/validate_assessment.py` expected a gate on U4 only, so U2's 7 `pass` gates were reported as
+  errors (the analysis was unaffected). Fixed: it takes each question's gate from the package's rubric; the sheet is
+  valid.
 - **Package.** U2-07's S29 could not be resolved by the builder (its claim is cited to S33 too; no score changed).
   X3-04's S34 is a heading only. Some passages are cut mid-sentence.
 - **Assessment.** One agent judge per question, the same model family as Mike, which prepared the package and knows

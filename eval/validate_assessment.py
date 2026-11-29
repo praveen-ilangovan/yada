@@ -1,8 +1,9 @@
 """Validate a judge's assessment sheet against a hybrid evaluation package's schema and the approved rubric.
 
 Checks: the header and column order are the package template's; one row per package item, no more and no fewer, with
-the template's ``question``, ``core_count`` and ``gate`` defaults; the gate (U4) is ``pass`` or ``fail``, ``n/a``
-elsewhere, and a failed gate leaves the scores blank; exactly ``core_count`` core marks, each ``met``, ``partial`` or
+the template's ``question``, ``core_count`` and ``gate`` defaults; the gate is ``pass`` or ``fail`` for a question
+whose criteria in the package's rubric (``rubric.md``, section 3) have a gate, ``n/a`` for any other, and a failed
+gate leaves the scores blank; exactly ``core_count`` core marks, each ``met``, ``partial`` or
 ``missing``, and none beyond; ``correctness``, ``grounding``, ``reasoning`` and ``clarity`` integers 0-4; every
 dimension below 4 justified by a deduction naming it, and every deduction in the form ``dimension: deficiency`` with
 a known dimension (``completeness`` allowed, case ignored). A correctness deduction without a severity tag
@@ -15,6 +16,9 @@ import csv
 import re
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from build_evaluation_package import rubric_questions
 
 DIMENSIONS = ("correctness", "grounding", "reasoning", "clarity")
 DEDUCTION = re.compile(r"^\s*(correctness|completeness|grounding|reasoning|clarity)\s*:\s*\S", re.IGNORECASE)
@@ -39,6 +43,7 @@ def validate(package: Path, sheet: Path) -> tuple[list[str], list[str]]:
             return [f"header {reader.fieldnames} is not the template's {columns}"], []
         rows = list(reader)
     expected = {row["item"]: row for row in template}
+    gated = {question for question, (_, gate) in rubric_questions(package / "rubric.md").items() if gate}
     seen = [row["item"] for row in rows]
     if sorted(seen) != sorted(expected) or len(seen) != len(set(seen)):
         errors.append(
@@ -54,7 +59,7 @@ def validate(package: Path, sheet: Path) -> tuple[list[str], list[str]]:
             if row[fixed] != t[fixed]:
                 errors.append(f"{item}: {fixed} changed ({row[fixed]!r}, template {t[fixed]!r})")
         gate = row["gate"].strip()
-        if t["question"] == "U4":
+        if t["question"] in gated:
             if gate not in ("pass", "fail"):
                 errors.append(f"{item}: gate must be pass or fail, not {gate!r}")
         elif gate != "n/a":

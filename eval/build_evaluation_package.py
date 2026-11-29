@@ -72,11 +72,14 @@ def passage_text(citation: dict[str, Any], units: dict[str, str], blocks: dict[s
     return "\n\n".join(texts) if texts else "(the passage's text could not be resolved)"
 
 
-def rubric_questions() -> dict[str, tuple[int, bool]]:
+def rubric_questions(rubric: Path = RUBRIC) -> dict[str, tuple[int, bool]]:
     """The questions the rubric's section 3 has criteria for, in its order: each with how many core criteria its table
-    lists, and whether it has a gate."""
-    text = RUBRIC.read_text()
-    section = text[text.index("\n## 3.") : text.index("\n## ", text.index("\n## 3.") + 1)]
+    lists, and whether it has a gate (a ``| **Gate** |`` row). ``rubric``: the approved rubric, or a package's copy
+    (which may end with section 3)."""
+    text = rubric.read_text()
+    start = text.index("\n## 3.")
+    end = text.find("\n## ", start + 1)
+    section = text[start : end if end != -1 else len(text)]
     found: dict[str, tuple[int, bool]] = {}
     for block in section.split("\n### ")[1:]:
         question = block.split(":", 1)[0].strip()
