@@ -1,0 +1,83 @@
+{
+  "run_id": "smoke-20261129-gpt-5.6-luna",
+  "started_at": "2026-11-29T14:37:25+00:00",
+  "data_dir": "/Users/praveenilangovan/.local/share/yada-benchmark-eval-20261129",
+  "llm": {
+    "profile": "gpt-5.6-luna",
+    "provider": "openai_responses",
+    "model": "gpt-5.6-luna",
+    "model_revision": null,
+    "url": null,
+    "context_window": 262144,
+    "max_output_tokens": 16384,
+    "temperature": null,
+    "seed": null,
+    "reasoning_effort": "high"
+  },
+  "agent": {
+    "max_steps": 8,
+    "call_budget": {
+      "prompt_tokens": 244736,
+      "output_tokens": 16384
+    },
+    "search_results": 5,
+    "search_results_max": 20,
+    "documents_listed": 20,
+    "documents_listed_max": 100,
+    "read_chars": 6000,
+    "read_chars_max": 24000,
+    "read_before_max": 20,
+    "children_listed": 120,
+    "children_listed_max": 240,
+    "preview_chars": 120,
+    "blocks_listed": 120,
+    "blocks_listed_max": 240,
+    "feus_listed": 5,
+    "feus_listed_max": 20,
+    "sections_found": 20,
+    "sections_found_max": 100,
+    "sections_listed": 120,
+    "sections_listed_max": 240,
+    "coverage_listed": 120,
+    "coverage_listed_max": 240,
+    "events_listed": 20,
+    "events_listed_max": 100,
+    "events_found": 20,
+    "events_found_max": 100,
+    "notes_listed": 20,
+    "notes_listed_max": 100,
+    "note_chars_max": 4000,
+    "note_title_chars_max": 120,
+    "context": "curation, then compaction if curating fails",
+    "curator": {
+      "model": "gemma4:31b",
+      "context_window": 262144,
+      "max_output_tokens": 24000
+    }
+  },
+  "questions": {
+    "C8": {
+      "status": "finished",
+      "outcome": "answered",
+      "collection": "reference",
+      "session_id": "smzjuyj2sudz1220q1abv",
+      "processes": 1,
+      "exit_codes": [
+        0
+      ],
+      "seconds": 12.2,
+      "tool_calls": 2,
+      "model_calls": 3,
+      "citations": 1,
+      "sources": 1,
+      "validation": "valid",
+      "warnings": [],
+      "ollama_parser_failures": {
+        "investigator": 0,
+        "curator": 0,
+        "either": 0
+      }
+    }
+  },
+  "finished_at": "2026-11-29T14:37:38+00:00"
+}
