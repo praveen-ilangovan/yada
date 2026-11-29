@@ -150,3 +150,41 @@ def test_other_failures_are_not_resumed(process: dict[str, Any]) -> None:
 def test_the_reference_failure_is_an_interruption_not_a_pause() -> None:
     assert runner.interrupted(TIMED_OUT) and not runner.paused(TIMED_OUT)
     assert runner.paused(PAUSED) and not runner.interrupted(PAUSED)
+
+
+# --- Ollama's parser failures, recorded per investigation ----------------------------------------------------
+
+DROPPED = (
+    'time=2026-11-29T01:34:16.447Z level=WARN source=gemma4.go:321 msg="gemma4 tool call parsing failed" '
+    "error=\"invalid character 'S' looking for beginning of value\\nrepair failed to produce valid JSON arguments\" "
+    'content="call:submit_answer{answer:<|\\"|>Prince Andrei...<|\\"|>,findings:[{citations:[S15]}]}"\n'
+)
+CURATOR_DROPPED = DROPPED.replace("call:submit_answer", "call:submit_selection").replace("01:34", "04:51")
+EVENT_DROPPED = DROPPED.replace("call:submit_answer", "call:read_event")
+OTHER = 'time=2026-11-29T01:34:17.000Z level=INFO source=server.go:1 msg="request" status=200\n'
+
+
+def test_the_tool_calls_ollama_dropped_during_an_investigation_are_recorded_by_whose_they_were(tmp_path: Path) -> None:
+    log = tmp_path / "ollama.log"
+    log.write_text(DROPPED + OTHER)
+    since = runner.log_size(log)
+    with log.open("a") as more:
+        more.write(DROPPED + OTHER + CURATOR_DROPPED + EVENT_DROPPED)
+
+    failures = runner.parser_failures(log, since)
+
+    assert failures is not None and [(f["tool"], f["role"]) for f in failures] == [
+        ("submit_answer", "investigator"),
+        ("submit_selection", "curator"),
+        ("read_event", "either"),  # both have the event tools
+    ]  # only what was logged since the investigation began
+    assert failures[0]["time"] == "2026-11-29T01:34:16.447Z" and failures[0]["parser"] == "gemma4"
+    assert failures[0]["error"].startswith("invalid character 'S' looking for beginning of value")
+    assert runner.failure_counts(failures) == {"investigator": 1, "curator": 1, "either": 1}
+
+
+def test_without_a_log_to_read_nothing_is_claimed(tmp_path: Path) -> None:
+    missing = tmp_path / "none.log"
+
+    assert runner.log_size(missing) is None and runner.parser_failures(missing, None) is None
+    assert runner.failure_counts(None) is None

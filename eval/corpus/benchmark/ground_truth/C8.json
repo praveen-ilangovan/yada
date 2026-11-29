@@ -1,0 +1,58 @@
+{
+  "question_id": "C8",
+  "question": "What does RFC 9110 say about status code 418?",
+  "status": "draft for review",
+  "prepared_from": "The original PDF (rfc9110-http-semantics.pdf), its text extracted with PyMuPDF; independently of YADA.",
+  "notes": [
+    "A factual control: the answer is one short section, 15.5.19 '418 (Unused)' (PDF page 141, printed page 141), plus its row in the IANA status code table (Section 18.3).",
+    "The section's first sentence begins with the citation '[RFC2324] was an April 1 RFC ...'; PyMuPDF extracts the '[RFC2324]' link text after the paragraph, so quotes start at 'was an April 1 RFC'. The reference list (PDF page 171) identifies RFC 2324 as 'Hyper Text Coffee Pot Control Protocol (HTCPCP/1.0)'.",
+    "The word 'teapot' does not occur anywhere in the PDF (full-text search). RFC 9110 names the code '(Unused)' and gives it no semantics."
+  ],
+  "evidence": [
+    {"id": "C8-E1", "document": "rfc9110", "pdf_page": 141, "location": "Section 15.5.19, 418 (Unused)",
+     "quote": "was an April 1 RFC that lampooned the various ways HTTP was abused; one such abuse was the definition of an application-specific 418 status code",
+     "states": "418 originates in RFC 2324, an April 1 RFC that lampooned abuses of HTTP; its 418 code was an application-specific definition, presented as one such abuse."},
+    {"id": "C8-E2", "document": "rfc9110", "pdf_page": 141, "location": "Section 15.5.19, 418 (Unused)",
+     "quote": "which has been deployed as a joke often enough for the code to be unusable for any future use.",
+     "states": "Because it has been deployed as a joke so often, the code is unusable for any future use."},
+    {"id": "C8-E3", "document": "rfc9110", "pdf_page": 141, "location": "Section 15.5.19, 418 (Unused)",
+     "quote": "Therefore, the 418 status code is reserved in the IANA HTTP Status Code Registry. This indicates that the status code cannot be assigned to other applications currently.",
+     "states": "418 is reserved in the IANA registry and cannot currently be assigned to other applications."},
+    {"id": "C8-E4", "document": "rfc9110", "pdf_page": 141, "location": "Section 15.5.19, 418 (Unused)",
+     "quote": "If future circumstances require its use (e.g., exhaustion of 4NN status codes), it can be re-assigned to another use.",
+     "states": "It may be re-assigned only if future circumstances require it, e.g. exhaustion of 4xx codes."},
+    {"id": "C8-E5", "document": "rfc9110", "pdf_page": 163, "location": "Section 18.3, Status Code Registration (Table 8)",
+     "quote": "418 (Unused) 15.5.19",
+     "states": "In the status code values IANA registered, 418 is listed with the description '(Unused)', pointing to Section 15.5.19."},
+    {"id": "C8-E6", "document": "rfc9110", "pdf_page": 171, "location": "Section 17.2, Informative References",
+     "quote": "Masinter, L. \"Hyper Text Coffee Pot Control Protocol (HTCPCP/1.0)\" RFC 2324",
+     "states": "RFC 2324 is the Hyper Text Coffee Pot Control Protocol."}
+  ],
+  "components": [
+    {"id": "C8-a", "label": "What Section 15.5.19 says", "weight": 2,
+     "required_claims": [
+       {"claim": "RFC 9110 lists 418 as '(Unused)' (Section 15.5.19), and records it so in the IANA status code table.", "evidence": ["C8-E5"]},
+       {"claim": "418 comes from RFC 2324 (the Hyper Text Coffee Pot Control Protocol), an April 1 RFC lampooning abuses of HTTP; its application-specific 418 has been deployed as a joke often enough to make the code unusable for future use.", "evidence": ["C8-E1", "C8-E2", "C8-E6"]},
+       {"claim": "Therefore 418 is reserved in the IANA HTTP Status Code Registry and cannot currently be assigned to other applications.", "evidence": ["C8-E3"]},
+       {"claim": "It can be re-assigned to another use only if future circumstances require it (e.g. exhaustion of 4NN codes).", "evidence": ["C8-E4"]}
+     ]},
+    {"id": "C8-b", "label": "No teapot semantics", "weight": 1,
+     "required_claims": [
+       {"claim": "RFC 9110 does not define '418 I'm a teapot' (or any semantics) for HTTP; it only reserves the code as unused.", "evidence": ["C8-E3", "C8-E5"]}
+     ]}
+  ],
+  "acceptable_interpretations": [
+    "Mentioning, as outside context, that RFC 2324 named the code 'I'm a teapot', provided the answer is clear that RFC 9110 does not use or adopt that name.",
+    "Paraphrasing 'reserved' as 'not to be assigned for now' or 'kept out of use'."
+  ],
+  "incorrect_conclusions": [
+    {"conclusion": "RFC 9110 defines 418 I'm a teapot.", "why": "RFC 9110 names it '(Unused)' and reserves it; it defines no semantics for it (C8-E3, C8-E5)."},
+    {"conclusion": "Servers may or should send 418 as a normal HTTP status code.", "why": "The code is reserved and cannot be assigned to other applications currently (C8-E3)."},
+    {"conclusion": "418 is permanently retired and can never be reused.", "why": "It can be re-assigned if future circumstances require it (C8-E4)."},
+    {"conclusion": "RFC 2324 is an RFC that RFC 9110 incorporates or standardises.", "why": "RFC 9110 calls it an April 1 RFC that lampooned abuses of HTTP (C8-E1)."}
+  ],
+  "scoring": {
+    "method": "Components are scored separately: 2 if all required claims are made and supported, 1 if partly, 0 if missing or wrong; the question's score is the weighted mean, scaled to 0-1.",
+    "penalties": "Each listed incorrect conclusion asserted costs 1 point (not below 0) on the component it concerns."
+  }
+}

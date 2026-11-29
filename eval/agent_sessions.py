@@ -7,8 +7,8 @@ processes with the configured LLM (by default Ollama's gpt-oss:20b; nothing is d
 1. ``ask -c``: a question (FastAPI request bodies);
 2. ``ask -s``: a follow-up referring to the first answer, interrupted with Ctrl-C (SIGINT) once its first tool
    result is shown; a different question is then refused, and ``ask -s`` without a question resumes it;
-3. ``ask -s``: a question about another document, interrupted with Ctrl-C while the final answer is being
-   written, then resumed;
+3. ``ask -s``: a question about another document, interrupted with Ctrl-C at its first tool result, then resumed
+   without running that call again;
 4. ``ask -s``: a question the documents do not answer;
 5. ``ask -s``: a question whose process is killed (SIGKILL) at its first tool result, so it gives up nothing:
    resuming is refused while its lease lasts (30 seconds), then succeeds, reusing what was recorded.
@@ -18,12 +18,11 @@ log (the authoritative record):
 
 - exit codes: 0 answered, 130 interrupted, 1 a new question refused while a turn is unfinished, or a session
   still leased by a killed process; recovery from the kill within the lease (plus retry spacing);
-- every turn finishes (a turn paused at the step limit is resumed once, and reported): turns 1-3 and 5
-  answered, turn 4 not found; final answers validate (no problems), and
-  answered ones have findings, each citing passages; each answered turn cites the document expected;
-- the CLI shows the session ID, progress, the answer, findings and sources; a resumed run says what it kept;
-- in the log, no tool call is recorded twice, each turn asks for its final answer once, and the session's
-  lease is given up.
+- every turn finishes (a turn paused at the step limit is resumed once, and reported), each answered (the final
+  answer is the model's reply); turns 1-3 and 5 cite the document expected, and their citations resolve;
+- the CLI shows the session ID, progress, the answer, its sources and its citations' validation; a resumed run says
+  what it kept;
+- in the log, no tool call is recorded twice, and the session's lease is given up.
 
 The model's answers vary from run to run; the checks are about structure, provenance and resumption, plus
 which document is cited.
@@ -163,8 +162,8 @@ def main() -> int:
         first = until_finished(env, session, first)
         check(first.code == 0 and bool(session), "answered, with the session ID shown first")
         check(
-            all(part in first.stdout for part in ("Findings", "Sources", f"Session {session}")),
-            "answer, findings, sources and session shown",
+            all(part in first.stdout for part in ("Sources", "Citations:", f"Session {session}")),
+            "answer, sources, validation and session shown",
         )
         check("✓ search_collection" in first.stderr, "progress shown")
 
@@ -175,7 +174,7 @@ def main() -> int:
             "-s",
             session,
             "What does FastAPI do with that model when a request arrives?",
-            interrupt_when=("✓", "✗", "Writing the final answer"),
+            interrupt_when=("✓", "✗"),
         )
         show(follow)
         check(
@@ -195,26 +194,21 @@ def main() -> int:
             resumed.code == 0 and "Resuming turn 2" in resumed.stderr, "resumed by a new process, saying what it kept"
         )
 
-        print("\n3. another question, interrupted while the final answer is written, then resumed")
+        print("\n3. another question, interrupted at its first tool result, then resumed")
         third = yada(
             env,
             "ask",
             "-s",
             session,
             "Which document discusses Rust for safety-critical systems, and what does it say about certification?",
-            interrupt_when=("Writing the final answer",),
+            interrupt_when=("✓", "✗"),
         )
         show(third)
-        check(third.code == 130 and third.interrupted_at == "Writing the final answer", "interrupted while finalising")
+        check(third.code == 130, "interrupted at a tool result")
         finished = yada(env, "ask", "-s", session)
         show(finished)
         finished = until_finished(env, session, finished)
-        check(
-            finished.code == 0
-            and "  Writing the final answer" in finished.stderr
-            and not any(line.strip().startswith(("✓", "✗")) for line in finished.stderr.splitlines()),
-            "resumed with the final call alone (no tool run again)",
-        )
+        check(finished.code == 0 and "Resuming turn 3" in finished.stderr, "resumed, the recorded result reused")
 
         print("\n4. a question the documents do not answer")
         fourth = yada(env, "ask", "-s", session, "What does the collection say about protein folding?")
@@ -229,7 +223,7 @@ def main() -> int:
             "-s",
             session,
             "What does the Requests document say about the Python versions it supports?",
-            interrupt_when=("✓", "✗", "Writing the final answer"),
+            interrupt_when=("✓", "✗"),
             sig=signal.SIGKILL,
         )
         show(killed)
@@ -271,7 +265,7 @@ def verify(env: dict[str, str], session: str) -> None:
     """Check the session's stored log, as the authoritative record."""
     os.environ["YADA_DATA_DIR"] = env["YADA_DATA_DIR"]
     from yada.agent import create_toolbox
-    from yada.agent.events import FinalRequested, Outcome, ToolStarted
+    from yada.agent.events import Outcome, ToolStarted
     from yada.database import create_db_engine
     from yada.ids import SessionId
     from yada.repositories.session_repository import SessionRepository
@@ -302,10 +296,6 @@ def verify(env: dict[str, str], session: str) -> None:
         if document is not None:
             check(not finished.warnings, f"turn {turn.number}'s citations resolve")
             check(document in documents, f"turn {turn.number} cites {document}")
-        check(
-            sum(isinstance(e, FinalRequested) for e in turn.events) == 1,
-            f"turn {turn.number} asked for its final answer once",
-        )
         calls = Counter(e.call.id for e in turn.events if isinstance(e, ToolStarted))
         check(
             all(n == 1 for n in calls.values()), f"turn {turn.number} recorded no tool call twice ({len(calls)} calls)"

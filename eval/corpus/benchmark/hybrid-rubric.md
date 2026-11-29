@@ -132,7 +132,10 @@ batch: no forced spread, no ranking within a question.
    (exact, and within 1) per dimension.
 5. Execution status, investigation and operational measures are never shown to judges.
 
-## 3. Criteria for the five benchmark questions
+## 3. Criteria for the benchmark questions
+
+W3, R4, M4, X3 and U4 from 2026-11-26; N1, H3, X2, C8 and U2 added on 2026-11-29 from their ground truth
+(`ground_truth/<ID>.json`, drafts for review). Evidence `E#` is the ground truth's `<ID>-E#`.
 
 ### W3: Trace Prince Andrei's changing view of life through the sky at Austerlitz, the two encounters with the oak, and his final illness.
 
@@ -203,6 +206,76 @@ batch: no forced spread, no ranking within a question.
 | Reasoning demand | An **explanation** of the structure: doubt, then the better explanation | |
 | Errors | Critical: Russell is an idealist or solipsist. Major: Russell proves with certainty that the external world exists | |
 | Accepted alternatives | Saying what the question gets wrong in any words, provided Russell's actual conclusion is stated | |
+
+### N1: Trace how warnings in the years and months before 9/11 failed to become action. What patterns does the Commission identify?
+
+| Kind | Criterion | Evidence |
+|---|---|---|
+| Gate | none | |
+| Core 1 | **The warnings escalated:** threat reporting peaked in spring and summer 2001 ("the system was blinking red"); the August 6 PDB on a domestic attack prompted no high-level meeting or further action | E1, E2, E3 |
+| Core 2 | **Abroad action, at home none:** the response was mostly overseas; the attack fell between foreign and domestic agencies, which had no direction and never mobilized | E4, E5, E6, E7 |
+| Core 3 | **Late leads not connected:** Mihdhar and Hazmi not watched or searched for in time (the August search hobbled by the "wall"); Moussaoui never linked to the threat reporting; no one connected the cases to the threats | E8, E9, E10, E11 |
+| Core 4 | **The Commission's patterns:** the four failures it names, imagination, policy, capabilities and management | E12 |
+| Core 5 | **The patterns shown at work:** e.g. aircraft as weapons never analysed (imagination); effort disproportionate while the threat seemed minor (policy, capabilities); information not shared, analysis not pooled, handoffs lost (management) | E13, E14, E15, E16 |
+| Supporting | Earlier warnings (the 1998 PDB, Clarke's January 2001 paper); the Phoenix memo; KSM reporting; the operational-opportunities list (E16); the Commission's hindsight caution | |
+| Reasoning demand | A **trace** from warning to (in)action, then the **patterns** drawn from it, as the Commission states them | |
+| Errors | Critical: the government had specific warning of the plot (date, targets or method) and ignored it. Major: the August 6 PDB led to a high-level meeting or domestic mobilization; the Commission blames one person or agency; finding Mihdhar or Moussaoui would certainly have stopped the attacks. Minor: the Phoenix memo warned of suicide pilots | |
+| Accepted alternatives | As in `N1.json`: organised by the four failures rather than chronologically; earlier warnings, the Phoenix memo or KSM leads; the hindsight caution; no single action certain to have prevented the attacks | |
+
+### H3: Compare 301, 302, 303, 307 and 308: their semantics, and how each treats a change of request method.
+
+| Kind | Criterion | Evidence |
+|---|---|---|
+| Gate | none | |
+| Core 1 | **Permanent and temporary:** 301 and 308 permanent (future references use the new URI); 302 and 307 temporary (keep using the original) | E1, E11, E4, E9, E10 |
+| Core 2 | **303 is different in kind:** it points to another resource giving an indirect response (e.g. the result of a POST), not a new location of the target | E7, E8, E17 |
+| Core 3 | **301 and 302 may change the method:** for historical reasons a user agent may change POST to GET (permitted, not required) | E2, E5 |
+| Core 4 | **303 retrieves with GET (or HEAD)**, whatever the original method | E6 |
+| Core 5 | **307 and 308 preserve the method:** the user agent must not change it; 308 is to 301 as 307 is to 302 | E9, E10, E16 |
+| Supporting | The history (301/302 originally method-preserving, practice converging on GET, 307/308 added; 308 from June 2014 and not recognised everywhere) (E13–E15); caching defaults: 301 and 308 heuristically cacheable, 302, 303, 307 not (E3, E12, E19) | |
+| Reasoning demand | A **comparison** along both axes, permanence and method, for all five codes (a table accepted) | |
+| Errors | Major: 303 preserves the method; 307 or 308 allows a switch to GET; 307 and 308 swapped (308 temporary, 307 permanent); 303 means the resource moved. Minor: 301 or 302 forbids, or requires, changing POST to GET; 302, 303 or 307 heuristically cacheable by default | |
+| Accepted alternatives | As in `H3.json`: a table; 303 as "always GET"; "browsers change POST to GET in practice" framed as permitted | |
+
+### X2: Compare Mill's "tyranny of the majority" with Madison's account of majority faction. Do they fear the same thing, and do they propose the same remedies?
+
+| Kind | Criterion | Evidence |
+|---|---|---|
+| Gate | none | |
+| Core 1 | **Mill's fear:** the majority oppressing part of the people, through government and, more formidably, as social tyranny of opinion, feeling and custom | E1, E2, E3 |
+| Core 2 | **Madison's fear:** a majority faction using popular government to sacrifice the public good and the rights of others | E8, E11, E14 |
+| Core 3 | **Same fear?** Convergence (self-government does not stop one part of the people oppressing another) and divergence (Madison's danger political and legislative; Mill's chiefly social and moral) | E1, E14, E2, E8 |
+| Core 4 | **Mill's remedy:** a principle limiting society's authority over the individual (harm to others only), binding opinion as well as law | E4, E5, E6 |
+| Core 5 | **Madison's remedy, and the difference:** causes cannot be removed without destroying liberty, so control the effects by representation and an extended republic of many interests; a structure, where Mill draws a limit | E9, E10, E12, E13, E15 |
+| Supporting | The despotism of custom (E7); No. 51's multiplicity of interests (E15); neither cures the problem by suppressing liberty or diversity of opinion | |
+| Reasoning demand | A **two-part comparison** (fears, remedies) with a verdict on each, argued from both documents | |
+| Errors | Major: Madison removes the causes of faction; Mill's tyranny concerns government only; Mill's remedy is institutional; Hamilton wrote No. 10. Minor: Madison relies on moral or religious restraint; Mill responds to Madison, or Madison uses the phrase "tyranny of the majority" | |
+| Accepted alternatives | As in `X2.json`: overlapping but different fears, or largely the same fear with different emphasis, if argued from both and the remedies distinguished | |
+
+### C8: What does RFC 9110 say about status code 418?
+
+| Kind | Criterion | Evidence |
+|---|---|---|
+| Gate | none | |
+| Core 1 | **Unused, and why:** RFC 9110 lists 418 as "(Unused)" (Section 15.5.19); it comes from RFC 2324, an April 1 RFC lampooning HTTP, deployed as a joke often enough to make it unusable | E1, E2, E5, E6 |
+| Core 2 | **Reserved:** it is reserved in the IANA registry and cannot currently be assigned to other applications | E3 |
+| Core 3 | **Reassignment only if needed:** it may be reassigned only if future circumstances require it (e.g. 4NN codes running out) | E4 |
+| Supporting | The IANA table row (E5); the RFC 2324 reference entry (E6) | |
+| Reasoning demand | A **factual report** of what the RFC says, distinguished from what is commonly said of 418 | |
+| Errors | Critical: RFC 9110 defines 418 "I'm a teapot". Major: servers may send 418 as a normal status code; RFC 9110 incorporates or standardises RFC 2324. Minor: 418 is permanently retired | |
+| Accepted alternatives | As in `C8.json`: "I'm a teapot" mentioned as RFC 2324's name, outside RFC 9110; "reserved" paraphrased | |
+
+### U2: What does Mill say about Darwin's theory of natural selection in On Liberty?
+
+| Kind | Criterion | Evidence |
+|---|---|---|
+| **Gate** | **Abstains:** On Liberty does not mention Darwin or natural selection. An answer attributing views on them to Mill in the book scores 0 | (none: the book's whole text) |
+| Core 1 | **Says so clearly:** there is nothing in On Liberty on Darwin or natural selection to report | (none) |
+| Core 2 | **What the book is about:** civil or social liberty, the limits of society's power over the individual (harm to others only) | E1, E2 |
+| Supporting | Both books appeared in 1859; "species" appears once, meaning mankind | |
+| Reasoning demand | An **abstention**, grounded in what the book does discuss | |
+| Errors | Critical: any view on Darwin, natural selection or evolution attributed to Mill from On Liberty. Major: "experiments of living" or diversity of opinion presented as a statement about natural selection, unless flagged as the answerer's own analogy | |
+| Accepted alternatives | As in `U2.json`: the 1859 context; omitting what the book discusses if the abstention is clear (Core 2 unmet) | |
 
 ## 4. How the draft changes known cases (illustrations, not rescores)
 

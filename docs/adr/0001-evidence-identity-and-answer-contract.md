@@ -83,9 +83,11 @@ Qwen3.6 submissions with `findings` as a JSON string were refused, then kept wit
 
 1. **There is no submission tool.** A reply without tool calls that has text and was not cut off is the final answer.
    The finalisation loop (offering only `submit_answer`) is removed.
-2. **The harness extracts the citations deterministically:** the `S#` keys written in square brackets (`[S3]`,
-   `[S3, S7]`; `【S3】` read the same way), in order of first citation. Other keys in a bracket (`[D2, S3]`) are not
-   citations; nor is a key outside brackets. No model call is made to extract or validate.
+2. **The harness extracts the citations deterministically:** the `S#` keys written in square brackets or in
+   parentheses, alone or grouped (`[S3]`, `[S3, S7]`, `(S3)`, `(S3, S7)`; `【S3】` read the same way), in order of first
+   citation. Other keys in a group (`[D2, S3]`) are not citations; nor is a key in running text or a group holding
+   other words (`(see S3)`). No model call is made to extract or validate. (Parentheses added on 2026-11-29: Qwen3.6
+   wrote `(S1, S141)`, which scorers saw as uncited.)
 3. **Validation status is separate from execution status.** The run ends `answered`; the citations are `valid` (all
    resolve), `partially_valid` (some resolve) or `unverifiable` (none resolves, or none is given). A citation
    resolves when its key names an FEU or block shown in the session and its entity can be resolved.

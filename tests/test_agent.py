@@ -342,9 +342,11 @@ def test_an_answer_no_citation_of_which_resolves_is_unverifiable_and_still_kept(
         ("A [S1]. B [S2, S1]. C [S3; S4].", ("S1", "S2", "S3", "S4")),
         ("A [ S1 ,S2 ] and 【S3】.", ("S1", "S2", "S3")),
         ("A [D2, S5, H3].", ("S5",)),
-        ("A S1, (S2), [S2a], [see S3], [s4].", ()),
+        ("A S1, [S2a], [see S3], (see S3), [s4], (S5], [S6).", ()),
+        ("A (S1). B (S2, S141). C (S3; S4) and [S1].", ("S1", "S2", "S141", "S3", "S4")),
+        ("A (D2, S5) and ((S6)).", ("S5", "S6")),
     ],
-    ids=["in-order-once", "spacing-and-lenticular", "mixed-keys", "not-citations"],
+    ids=["in-order-once", "spacing-and-lenticular", "mixed-keys", "not-citations", "parentheses", "parentheses-mixed"],
 )
 def test_citations_are_the_feu_or_block_keys_in_square_brackets(answer: str, keys: tuple[str, ...]) -> None:
     assert final.citations(answer) == keys

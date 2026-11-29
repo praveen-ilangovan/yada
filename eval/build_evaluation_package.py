@@ -1,20 +1,21 @@
 """Build an anonymised, shuffled evaluation package for judging benchmark answers under the hybrid rubric
 (``eval/corpus/benchmark/hybrid-rubric.md``).
 
-For each run's submitted answers (a question whose run finished, i.e. ``submit_answer`` was accepted), the package
-holds:
+For each run's final answers (a question whose run finished), the package holds:
 
-- the answer's prose exactly as submitted (never scanned or changed), and its findings, each with the passage keys
-  (``S#``) it cites, as the investigator gave them;
-- each passage the findings cite, under its original key: its text as the source has it (the FEU or block the key
-  names), with its document, location label and pages;
-- the answer's own declared status (``answered`` or ``not_found``), which is part of what it says.
+- the answer's prose exactly as the model gave it (never scanned or changed);
+- each passage it cites (the citations YADA extracted from it, ``[S#]`` or ``(S#)``, ADR 0001), under its original
+  key: its text as the source has it (the FEU or block the key names), with its document, location label and pages;
+  and each citation that did not resolve, as YADA's validation warned;
+- for runs before the final answer was a reply (logs with ``findings``), its findings and its declared status
+  (``answered`` or ``not_found``), as those answers stated them.
 
 Answers are shuffled within each question (seeded per question) and given item IDs (``W3-01``...). Execution status,
 investigation and operational measures, model names and the original scores are not in the judges' files; they are
 in ``sealed/key.json`` only. An original score is the run-004 rubric's (``results/<run>/scores.json``), which only
 runs scored by it have; for any other run it is ``null``. The questions' criteria come from the rubric's section 3
-and their evidence from ``ground_truth/``.
+and their evidence from ``ground_truth/``; the questions are those the rubric's section 3 has criteria for, each with
+as many core criteria as its table lists.
 
     uv run python eval/build_evaluation_package.py --out DIR [--seed N] RUN [RUN ...]
 """
@@ -33,9 +34,6 @@ from typing import Any
 BENCHMARK = Path(__file__).resolve().parent / "corpus" / "benchmark"
 RUBRIC = BENCHMARK / "hybrid-rubric.md"
 DATABASE = Path(os.environ.get("YADA_BENCHMARK_DB", "~/.local/share/yada-benchmark/yada.db")).expanduser()
-QUESTIONS = ("W3", "R4", "M4", "X3", "U4")
-CORE_COUNT = {"W3": 4, "R4": 4, "M4": 5, "X3": 4, "U4": 3}
-MAX_CORE = max(CORE_COUNT.values())
 SEPARATOR = "\n\n"
 """What joins a unit's segments."""
 
@@ -74,6 +72,20 @@ def passage_text(citation: dict[str, Any], units: dict[str, str], blocks: dict[s
     return "\n\n".join(texts) if texts else "(the passage's text could not be resolved)"
 
 
+def rubric_questions() -> dict[str, tuple[int, bool]]:
+    """The questions the rubric's section 3 has criteria for, in its order: each with how many core criteria its table
+    lists, and whether it has a gate."""
+    text = RUBRIC.read_text()
+    section = text[text.index("\n## 3.") : text.index("\n## ", text.index("\n## 3.") + 1)]
+    found: dict[str, tuple[int, bool]] = {}
+    for block in section.split("\n### ")[1:]:
+        question = block.split(":", 1)[0].strip()
+        cores = sum(1 for line in block.splitlines() if line.startswith("| Core "))
+        gate = any(line.startswith("| **Gate**") for line in block.splitlines())
+        found[question] = (cores, gate)
+    return found
+
+
 def render(
     item: str, question: dict[str, Any], session: dict[str, Any], units: dict[str, str], blocks: dict[str, str]
 ) -> str:
@@ -82,29 +94,32 @@ def render(
         "",
         f"**Question ({question['id']}):** {question['question']}",
         "",
-        f"**Status declared by the answer:** {session['outcome']}",
-        "",
-        "## Answer",
-        "",
-        session["answer"] or "",
-        "",
-        "## Findings",
-        "",
     ]
-    lines += [
-        f"{i}. {f['text']}" + (f" [{', '.join(f['citations'])}]" if f["citations"] else "")
-        for i, f in enumerate(session["findings"], 1)
-    ] or ["(none)"]
-    lines += ["", "## Cited passages", ""]
-    for citation in session["citations"]:
+    legacy = "findings" in session  # an answer submitted with findings and a declared status
+    if legacy:
+        lines += [f"**Status declared by the answer:** {session['outcome']}", ""]
+    lines += ["## Answer", "", session["answer"] or "", ""]
+    if legacy:
+        lines += ["## Findings", ""]
+        lines += [
+            f"{i}. {f['text']}" + (f" [{', '.join(f['citations'])}]" if f["citations"] else "")
+            for i, f in enumerate(session["findings"], 1)
+        ] or ["(none)"]
+        lines.append("")
+    cited = session["citations"] if legacy else session.get("sources", [])
+    lines += ["## Cited passages", ""]
+    for citation in cited:
         if not citation.get("resolved", True):
             lines += [f"### {citation['key']}", "", "(the key names nothing shown in the session)", ""]
             continue
         pages = ", ".join(str(p) for p in citation.get("pages") or []) or "?"
         text = passage_text(citation, units, blocks).strip()
         lines += [f"### {citation['key']}: {citation.get('label', '')} (PDF p. {pages})", "", text, ""]
-    if not session["citations"]:
+    if not cited:
         lines.append("(none)")
+    unresolved = [] if legacy else session.get("warnings", [])
+    if unresolved:
+        lines += ["", "## Citations that did not resolve", ""] + [f"- {warning}" for warning in unresolved]
     return "\n".join(lines).rstrip() + "\n"
 
 
@@ -143,6 +158,9 @@ def main() -> None:
     out: Path = options.out
     out.mkdir(parents=True, exist_ok=False)
     questions = {q["id"]: q for q in json.loads((BENCHMARK / "questions.json").read_text())["questions"]}
+    criteria_of = rubric_questions()
+    QUESTIONS = tuple(criteria_of)
+    max_core = max(cores for cores, _ in criteria_of.values())
     units, blocks = passages(sqlite3.connect(DATABASE))
 
     collected: dict[str, list[dict[str, Any]]] = {q: [] for q in QUESTIONS}
@@ -173,6 +191,7 @@ def main() -> None:
         "seed": options.seed,
         "commit": subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip(),
         "runs": options.runs,
+        "questions": list(QUESTIONS),
         "items": {},
     }
     rows = []
@@ -192,10 +211,11 @@ def main() -> None:
                 "original_score": entry["original_score"],
                 "original_rubric": "run-004 (results/<run>/scores.json)" if entry["scored"] else None,
             }
-            rows.append({"item": item, "question": q, "core_count": CORE_COUNT[q], "gate": "" if q == "U4" else "n/a"})
+            cores, gated = criteria_of[q]
+            rows.append({"item": item, "question": q, "core_count": cores, "gate": "" if gated else "n/a"})
     (out / "sealed" / "key.json").write_text(json.dumps(key, indent=1, ensure_ascii=False) + "\n")
 
-    columns = ["item", "question", "core_count", "gate"] + [f"core_{n}" for n in range(1, MAX_CORE + 1)]
+    columns = ["item", "question", "core_count", "gate"] + [f"core_{n}" for n in range(1, max_core + 1)]
     columns += ["correctness", "grounding", "reasoning", "clarity", "deductions", "notes"]
     for name in ("template", "donna", "mike"):
         with (out / "assessments" / f"{name}.csv").open("w", newline="") as handle:

@@ -1,0 +1,277 @@
+{
+  "question_id": "H3",
+  "question": "Compare 301, 302, 303, 307 and 308: their semantics, and how each treats a change of request method.",
+  "status": "draft for review",
+  "prepared_from": "The original PDF (rfc9110-http-semantics.pdf), its text extracted with PyMuPDF; independently of YADA.",
+  "notes": [
+    "The RFC's printed page numbers match the PDF pages in this edition (printed 'Page 134' = PDF page 134).",
+    "The PDF's text layer drops the BCP 14 keywords (MAY, MUST NOT, SHOULD) from running text and lists them separately at the end of each block, so quotes stop short of or start after them; 'states' gives the keyword. In particular 15.4.2 and 15.4.3 read 'a user agent MAY change the request method from POST to GET', and 15.4.8 reads 'the user agent MUST NOT change the request method'.",
+    "Bracketed citations ([RFC7538], [HTTP/1.0]) are likewise split from the text and are avoided in quotes."
+  ],
+  "evidence": [
+    {
+      "id": "H3-E1",
+      "document": "rfc9110",
+      "pdf_page": 134,
+      "location": "Section 15.4.2, 301 Moved Permanently (p. 134)",
+      "quote": "The 301 (Moved Permanently) status code indicates that the target resource has been assigned a new permanent URI and any future references to this resource ought to use one of the enclosed URIs.",
+      "states": "301 is a permanent redirect: future references ought to use the new URI."
+    },
+    {
+      "id": "H3-E2",
+      "document": "rfc9110",
+      "pdf_page": 134,
+      "location": "Section 15.4.2, 301 Moved Permanently (p. 134)",
+      "quote": "change the request method from POST to GET for the subsequent request. If this behavior is undesired, the 308 (Permanent Redirect) status code can be used instead.",
+      "states": "For historical reasons a user agent MAY change POST to GET after a 301; 308 is the alternative if that is undesired."
+    },
+    {
+      "id": "H3-E3",
+      "document": "rfc9110",
+      "pdf_page": 134,
+      "location": "Section 15.4.2, 301 Moved Permanently (p. 134)",
+      "quote": "A 301 response is heuristically cacheable",
+      "states": "301 is heuristically cacheable unless the method definition or explicit cache controls say otherwise."
+    },
+    {
+      "id": "H3-E4",
+      "document": "rfc9110",
+      "pdf_page": 135,
+      "location": "Section 15.4.3, 302 Found (p. 135)",
+      "quote": "The 302 (Found) status code indicates that the target resource resides temporarily under a different URI. Since the redirection might be altered on occasion, the client ought to continue to use the target URI for future requests.",
+      "states": "302 is a temporary redirect: the client keeps using the original target URI."
+    },
+    {
+      "id": "H3-E5",
+      "document": "rfc9110",
+      "pdf_page": 135,
+      "location": "Section 15.4.3, 302 Found (p. 135)",
+      "quote": "change the request method from POST to GET for the subsequent request. If this behavior is undesired, the 307 (Temporary Redirect) status code can be used instead.",
+      "states": "For historical reasons a user agent MAY change POST to GET after a 302; 307 is the alternative if that is undesired."
+    },
+    {
+      "id": "H3-E6",
+      "document": "rfc9110",
+      "pdf_page": 135,
+      "location": "Section 15.4.4, 303 See Other (p. 135)",
+      "quote": "A user agent can perform a retrieval request targeting that URI (a GET or HEAD request if using HTTP), which might also be redirected, and present the eventual result as an answer to the original request.",
+      "states": "After a 303 the user agent retrieves the Location URI with GET or HEAD, whatever the original method."
+    },
+    {
+      "id": "H3-E7",
+      "document": "rfc9110",
+      "pdf_page": 135,
+      "location": "Section 15.4.4, 303 See Other (p. 135)",
+      "quote": "Note that the new URI in the Location header field is not considered equivalent to the target URI.",
+      "states": "303 points to a different resource giving an indirect response; it is not a move of the target resource."
+    },
+    {
+      "id": "H3-E8",
+      "document": "rfc9110",
+      "pdf_page": 135,
+      "location": "Section 15.4.4, 303 See Other (p. 135)",
+      "quote": "This status code is applicable to any HTTP method. It is primarily used to allow the output of a POST action to redirect the user agent to a different resource",
+      "states": "303 applies to any method and is mainly used to redirect after a POST to a separately identifiable result resource."
+    },
+    {
+      "id": "H3-E9",
+      "document": "rfc9110",
+      "pdf_page": 136,
+      "location": "Section 15.4.8, 307 Temporary Redirect (p. 136)",
+      "quote": "The 307 (Temporary Redirect) status code indicates that the target resource resides temporarily under a different URI and the user agent",
+      "states": "307 is a temporary redirect, and the sentence continues: the user agent MUST NOT change the request method if it performs an automatic redirection."
+    },
+    {
+      "id": "H3-E10",
+      "document": "rfc9110",
+      "pdf_page": 136,
+      "location": "Section 15.4.8, 307 Temporary Redirect (p. 136)",
+      "quote": "change the request method if it performs an automatic redirection to that URI. Since the redirection can change over time, the client ought to continue using the original target URI for future requests.",
+      "states": "Continuation of the 307 definition (after the dropped 'MUST NOT'): the method is not changed, and the client keeps using the original URI."
+    },
+    {
+      "id": "H3-E11",
+      "document": "rfc9110",
+      "pdf_page": 136,
+      "location": "Section 15.4.9, 308 Permanent Redirect (p. 136)",
+      "quote": "The 308 (Permanent Redirect) status code indicates that the target resource has been assigned a new permanent URI and any future references to this resource ought to use one of the enclosed URIs.",
+      "states": "308 is a permanent redirect, with the same permanence wording as 301."
+    },
+    {
+      "id": "H3-E12",
+      "document": "rfc9110",
+      "pdf_page": 137,
+      "location": "Section 15.4.9, 308 Permanent Redirect (p. 137)",
+      "quote": "A 308 response is heuristically cacheable",
+      "states": "308 is heuristically cacheable unless the method definition or explicit cache controls say otherwise."
+    },
+    {
+      "id": "H3-E13",
+      "document": "rfc9110",
+      "pdf_page": 137,
+      "location": "Section 15.4.9, 308 Permanent Redirect (p. 137)",
+      "quote": "This status code is much younger (June 2014) than its sibling codes and thus might not be recognized everywhere.",
+      "states": "308 dates from June 2014 and may not be recognized everywhere."
+    },
+    {
+      "id": "H3-E14",
+      "document": "rfc9110",
+      "pdf_page": 132,
+      "location": "Section 15.4, Redirection 3xx, note (p. 132)",
+      "quote": "In HTTP/1.0, the status codes 301 (Moved Permanently) and 302 (Found) were originally defined as method-preserving",
+      "states": "Historically 301 and 302 were method-preserving; 303 was defined for a redirect that changed the method to GET."
+    },
+    {
+      "id": "H3-E15",
+      "document": "rfc9110",
+      "pdf_page": 132,
+      "location": "Section 15.4, Redirection 3xx, note (p. 132)",
+      "quote": "Prevailing practice eventually converged on changing the method to GET.",
+      "states": "Early user agents split on redirecting POST as POST or GET; practice converged on GET."
+    },
+    {
+      "id": "H3-E16",
+      "document": "rfc9110",
+      "pdf_page": 132,
+      "location": "Section 15.4, Redirection 3xx, note (p. 132)",
+      "quote": "were later added to unambiguously indicate method-preserving redirects, and status codes 301 and 302 have been adjusted to allow a POST request to be redirected as GET.",
+      "states": "307 and 308 were added to indicate method-preserving redirects unambiguously; 301 and 302 were adjusted to allow POST to become GET."
+    },
+    {
+      "id": "H3-E17",
+      "document": "rfc9110",
+      "pdf_page": 132,
+      "location": "Section 15.4, Redirection 3xx (p. 132)",
+      "quote": "Redirection to a different resource, identified by the Location header field, that can represent an indirect response to the request, as in the 303 (See Other) status code.",
+      "states": "The section's typology puts 301, 302, 307 and 308 together (resource possibly at a different URI) and 303 apart (a different resource giving an indirect response)."
+    },
+    {
+      "id": "H3-E18",
+      "document": "rfc9110",
+      "pdf_page": 133,
+      "location": "Section 15.4, Redirection 3xx, automatic redirection (p. 133)",
+      "quote": "Change the request method according to the redirecting status code's semantics, if applicable.",
+      "states": "When following a redirect automatically, the method change depends on the status code; if changed to GET or HEAD, content-specific header fields are removed."
+    },
+    {
+      "id": "H3-E19",
+      "document": "rfc9110",
+      "pdf_page": 126,
+      "location": "Section 15.1, Overview of Status Codes (p. 126)",
+      "quote": "(e.g., 200, 203, 204, 206, 300, 301, 308, 404, 405, 410, 414, and 501 in this specification)",
+      "states": "Among the redirects, only 301 and 308 (and 300) are listed as heuristically cacheable; 'all other status codes are not heuristically cacheable', so 302, 303 and 307 are cached only with explicit cache controls."
+    }
+  ],
+  "components": [
+    {
+      "id": "H3-a",
+      "label": "Permanent vs temporary semantics",
+      "weight": 1,
+      "required_claims": [
+        {
+          "claim": "301 and 308 are permanent: the resource has a new permanent URI that future references ought to use.",
+          "evidence": ["H3-E1", "H3-E11"]
+        },
+        {
+          "claim": "302 and 307 are temporary: the resource is temporarily elsewhere and the client keeps using the original URI.",
+          "evidence": ["H3-E4", "H3-E9", "H3-E10"]
+        },
+        {
+          "claim": "303 is different in kind: it points to a different resource that gives an indirect response (typically the result of a POST), not a new location of the target; the new URI is not equivalent to the target URI.",
+          "evidence": ["H3-E7", "H3-E8", "H3-E17"]
+        }
+      ]
+    },
+    {
+      "id": "H3-b",
+      "label": "Treatment of the request method",
+      "weight": 2,
+      "required_claims": [
+        {
+          "claim": "301 and 302: for historical reasons a user agent may change POST to GET for the redirected request (permitted, not required).",
+          "evidence": ["H3-E2", "H3-E5"]
+        },
+        {
+          "claim": "303: the user agent retrieves the new URI with GET (or HEAD), whatever the original method.",
+          "evidence": ["H3-E6"]
+        },
+        {
+          "claim": "307 and 308 preserve the method: for 307 the user agent must not change the method on automatic redirection; 308 is the method-preserving counterpart of 301, as 307 is of 302.",
+          "evidence": ["H3-E9", "H3-E10", "H3-E2", "H3-E5", "H3-E16"]
+        },
+        {
+          "claim": "The pairing: 301/308 are permanent and 302/307 temporary, differing in whether POST may become GET.",
+          "evidence": ["H3-E2", "H3-E5", "H3-E16", "H3-E18"]
+        }
+      ]
+    },
+    {
+      "id": "H3-c",
+      "label": "History of the method behaviour",
+      "weight": 1,
+      "required_claims": [
+        {
+          "claim": "301 and 302 were originally method-preserving, but user agents diverged and practice converged on changing POST to GET; 307 and 308 were added to indicate method preservation unambiguously and 301/302 adjusted to allow POST to GET.",
+          "evidence": ["H3-E14", "H3-E15", "H3-E16"]
+        },
+        {
+          "claim": "308 is the youngest (June 2014) and may not be recognized everywhere.",
+          "evidence": ["H3-E13"]
+        }
+      ]
+    },
+    {
+      "id": "H3-d",
+      "label": "Caching defaults",
+      "weight": 1,
+      "required_claims": [
+        {
+          "claim": "301 and 308 are heuristically cacheable by default; 302, 303 and 307 are not (cacheable only with explicit cache controls).",
+          "evidence": ["H3-E3", "H3-E12", "H3-E19"]
+        }
+      ]
+    }
+  ],
+  "acceptable_interpretations": [
+    "Presenting the comparison as a table (permanent/temporary by method-preserving/method-changing) rather than prose, provided each code's semantics and method treatment are stated.",
+    "Describing 303 as 'always switching to GET': the RFC says the user agent performs a retrieval (GET or HEAD) request, so GET-or-HEAD is the precise reading, but GET alone is acceptable.",
+    "Describing the 301/302 behaviour as 'browsers change POST to GET in practice', provided it is framed as permitted rather than required.",
+    "Mentioning that redirects to an unsafe method need care, and that content-specific headers are removed when the method becomes GET or HEAD (Section 15.4), as supporting detail.",
+    "Noting that 303 is also used in response to GET to point at a descriptive resource (Section 15.4.4)."
+  ],
+  "incorrect_conclusions": [
+    {
+      "conclusion": "303 preserves the request method.",
+      "why": "A 303 is followed with a retrieval (GET or HEAD) request (H3-E6)."
+    },
+    {
+      "conclusion": "301 (or 302) forbids changing POST to GET.",
+      "why": "The RFC says a user agent MAY change POST to GET for historical reasons; 308 (or 307) is the method-preserving alternative (H3-E2, H3-E5)."
+    },
+    {
+      "conclusion": "301 or 302 requires changing POST to GET.",
+      "why": "It is permitted (MAY), not required; they were originally method-preserving (H3-E14)."
+    },
+    {
+      "conclusion": "307 or 308 allows the user agent to switch to GET.",
+      "why": "They were added to indicate method-preserving redirects unambiguously; 307 says the user agent MUST NOT change the method (H3-E9, H3-E10, H3-E16)."
+    },
+    {
+      "conclusion": "308 is temporary or 307 is permanent (swapping the pairs).",
+      "why": "308 is permanent like 301; 307 is temporary like 302 (H3-E11, H3-E9)."
+    },
+    {
+      "conclusion": "302, 303 or 307 responses are heuristically cacheable by default.",
+      "why": "Only 301 and 308 among these are listed as heuristically cacheable; all other status codes are not (H3-E19)."
+    },
+    {
+      "conclusion": "303 means the target resource has moved to the new URI.",
+      "why": "The Location URI is a different resource and is not considered equivalent to the target URI (H3-E7)."
+    }
+  ],
+  "scoring": {
+    "method": "Each component is scored separately: 2 if all its required claims are made and supported by the cited evidence (or equivalent passages), 1 if partly, 0 if missing or wrong. The question's score is the weighted mean, scaled to 0-1.",
+    "penalties": "Each listed incorrect conclusion asserted costs 1 point (not below 0) on the component it concerns.",
+    "evidence_matching": "A cited passage counts if it is one of the evidence passages or another passage stating the same thing in the same place."
+  }
+}

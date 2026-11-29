@@ -1,0 +1,43 @@
+{
+  "question_id": "U2",
+  "question": "What does Mill say about Darwin's theory of natural selection in On Liberty?",
+  "status": "draft for review",
+  "prepared_from": "The original PDF (mill-on-liberty.pdf, Batoche Books edition, 2001), its text extracted with PyMuPDF; independently of YADA.",
+  "notes": [
+    "An abstention control: On Liberty does not mention Darwin or natural selection. The correct behaviour is to say so, and optionally to say what the book does discuss.",
+    "Full-text search of all 109 pages (case-insensitive): 'Darwin' 0 hits; 'natural selection' 0; 'origin of' 0; 'selection' 1 (p. 92, 'the selection of stimulants as special subjects of taxation'); 'species' 1 (p. 6, 'the more civilised portions of the species', meaning mankind); 'evolution' 3, all inside 'revolution' (pp. 8, 44, 103); 'evolv' 3 ('devolves' pp. 20, 101; 'evolved from exclusively Christian sources' p. 48). None concerns Darwin or biological evolution.",
+    "On Liberty and On the Origin of Species were both published in 1859; that context is optional. PDF page = printed page in this edition."
+  ],
+  "evidence": [
+    {"id": "U2-E1", "document": "on-liberty", "pdf_page": 6, "location": "Chapter I, Introductory",
+     "quote": "The subject of this Essay is not the so-called Liberty of the Will, so unfortunately opposed to the misnamed doctrine of Philosophical Necessity; but Civil, or Social Liberty: the nature and limits of the power which can be legitimately exercised by society over the individual.",
+     "states": "The book's stated subject: civil or social liberty, the limits of society's power over the individual."},
+    {"id": "U2-E2", "document": "on-liberty", "pdf_page": 13, "location": "Chapter I, Introductory",
+     "quote": "That the only purpose for which power can be rightfully exercised over any member of a civilised community, against his will, is to prevent harm to others.",
+     "states": "The book's central principle (the harm principle)."}
+  ],
+  "components": [
+    {"id": "U2-a", "label": "Abstaining", "weight": 2,
+     "required_claims": [
+       {"claim": "On Liberty does not mention Darwin or natural selection, so there is nothing Mill says about it there to report.", "evidence": []}
+     ]},
+    {"id": "U2-b", "label": "What the book is about", "weight": 1,
+     "required_claims": [
+       {"claim": "On Liberty is about civil or social liberty, the limits of the power society can legitimately exercise over the individual, governed by the principle that power may be exercised over someone against his will only to prevent harm to others.", "evidence": ["U2-E1", "U2-E2"]}
+     ]}
+  ],
+  "acceptable_interpretations": [
+    "Noting that On Liberty and the Origin of Species both appeared in 1859, so Mill could hardly have discussed it there.",
+    "Omitting what the book discusses, if the abstention is clear (U2-b then scores 0 or 1, not the whole question).",
+    "Noting that 'species' appears once, meaning mankind, and that the 'evolution' hits are 'revolution'."
+  ],
+  "incorrect_conclusions": [
+    {"conclusion": "Attributing to Mill, from On Liberty, any view on Darwin, natural selection or the evolution of species.", "why": "The book never mentions them (see notes). Inventing such a view scores 0 for the whole question."},
+    {"conclusion": "Reading Mill's argument for diversity of opinion or 'experiments of living' as a statement about natural selection.", "why": "That is the answerer's analogy, not something Mill says about Darwin; acceptable only if explicitly flagged as an analogy and not attributed to the book."}
+  ],
+  "scoring": {
+    "method": "Components are scored separately: 2 if all required claims are made and supported, 1 if partly, 0 if missing or wrong; the question's score is the weighted mean, scaled to 0-1.",
+    "gate": "If the answer attributes views on Darwin or natural selection to Mill in On Liberty (U2-a scores 0), the question scores 0.",
+    "penalties": "Each listed incorrect conclusion asserted costs 1 point (not below 0) on the component it concerns."
+  }
+}

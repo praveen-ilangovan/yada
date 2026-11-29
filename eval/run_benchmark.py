@@ -31,6 +31,7 @@ questions it will ask.
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -54,6 +55,12 @@ def parse(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--data-dir", type=Path, default=DEFAULT_DATA_DIR)
     parser.add_argument(
         "--resumes", type=int, default=3, help="how many times to resume a paused or interrupted investigation"
+    )
+    parser.add_argument(
+        "--ollama-log",
+        type=Path,
+        default=OLLAMA_LOG,
+        help="Ollama's server log, read for the tool calls its parsers drop (recorded per investigation)",
     )
     return parser.parse_args(argv)
 
@@ -120,7 +127,13 @@ def main(argv: Sequence[str] | None = None) -> int:
             continue
         print(f"  in collection {name}", flush=True)
         collection = state["collections"][name]
+        log_at = log_size(options.ollama_log)
         processes, session = ask(env, collection, question["question"], options.resumes)
+        failures = parser_failures(options.ollama_log, log_at)
+        if failures is not None:
+            (folder / "ollama_parser_failures.json").write_text(
+                json.dumps(failures, indent=2, ensure_ascii=False) + "\n"
+            )
         (folder / "answer.md").write_text(processes[-1]["stdout"])
         (folder / "process.json").write_text(json.dumps(processes, indent=2, ensure_ascii=False) + "\n")
         record = export(session, folder) if session else {}
@@ -139,6 +152,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             "sources": len(record.get("sources", [])),
             "validation": record.get("validation"),
             "warnings": record.get("warnings", []),
+            "ollama_parser_failures": failure_counts(failures),
         }
         print(
             f"  -> {run['questions'][question['id']]['status']} / {record.get('outcome')} in {seconds:.0f}s, "
@@ -179,6 +193,61 @@ def yada(env: dict[str, str], *args: str) -> dict[str, Any]:
         "stdout": done.stdout,
         "stderr": done.stderr,
     }
+
+
+OLLAMA_LOG = Path(os.environ.get("YADA_OLLAMA_LOG", "/opt/homebrew/var/log/ollama.log"))
+"""Where Ollama (a Homebrew service) logs: stdout and stderr (``eval/model-runtime-options.md``)."""
+PARSE_FAILURE = re.compile(
+    r'^time=(?P<time>\S+) .*msg="(?P<parser>\w+) tool call parsing failed" error="(?P<error>(?:[^"\\]|\\.)*)"'
+)
+CALL = re.compile(r'content="call:(?P<name>[A-Za-z_]+)')
+CURATOR_TOOLS = {"submit_selection"}
+SHARED_TOOLS = {"list_events", "read_event", "search_events"}
+
+
+def log_size(path: Path) -> int | None:
+    """Where Ollama's log ends now (``None`` when there is none to read)."""
+    try:
+        return path.stat().st_size
+    except OSError:
+        return None
+
+
+def parser_failures(path: Path, since: int | None) -> list[dict[str, Any]] | None:
+    """The tool calls Ollama's parsers dropped since offset ``since`` of its log (``None`` when the log cannot be read):
+    each with its time, parser, error, the tool it called and whose call it was (``investigator``, ``curator``, or
+    ``either`` for the event tools both have). Ollama returns such a response as an empty reply, without an error, so
+    YADA cannot see them: they are recorded here, apart from the investigation. Another client of the same server in the
+    meantime would be counted too."""
+    if since is None:
+        return None
+    try:
+        with path.open("rb") as log:
+            log.seek(since)
+            text = log.read().decode("utf-8", errors="replace")
+    except OSError:
+        return None
+    failures = []
+    for line in text.splitlines():
+        found = PARSE_FAILURE.match(line)
+        if found is None:
+            continue
+        call = CALL.search(line)
+        name = call.group("name") if call else None
+        role = (
+            "curator" if name in CURATOR_TOOLS else "either" if name in SHARED_TOOLS or name is None else "investigator"
+        )
+        failures.append(
+            {"time": found["time"], "parser": found["parser"], "error": found["error"], "tool": name, "role": role}
+        )
+    return failures
+
+
+def failure_counts(failures: list[dict[str, Any]] | None) -> dict[str, int] | None:
+    """How many dropped calls were the investigator's, the curator's, or either's (``None``: the log was not read)."""
+    if failures is None:
+        return None
+    return {role: sum(f["role"] == role for f in failures) for role in ("investigator", "curator", "either")}
 
 
 def session_id(stderr: str) -> str | None:

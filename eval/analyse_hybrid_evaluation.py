@@ -25,6 +25,7 @@ DIMENSIONS = ("correctness", "completeness", "grounding", "reasoning", "clarity"
 WEIGHTS = {"correctness": 0.30, "completeness": 0.25, "grounding": 0.25, "reasoning": 0.15, "clarity": 0.05}
 CREDIT = {"met": 1.0, "partial": 0.5, "missing": 0.0}
 QUESTIONS = ("W3", "R4", "M4", "X3", "U4")
+"""The questions of packages built before the package named them (``sealed/key.json``'s ``questions``)."""
 
 
 def completeness(row: dict[str, str]) -> int:
@@ -92,7 +93,9 @@ def main() -> None:
         judge, dimension, item = entry.split(":")
         excluded.setdefault(judge, set()).add((dimension, item))
 
-    key = json.loads((options.package / "sealed" / "key.json").read_text())["items"]
+    sealed = json.loads((options.package / "sealed" / "key.json").read_text())
+    key = sealed["items"]
+    questions = tuple(sealed.get("questions", QUESTIONS))
     sheets = {j: load(options.package, j, excluded.get(j, set())) for j in options.judges}
     items = sorted(key)
     runs = sorted({v["run"] for v in key.values()})
@@ -107,18 +110,18 @@ def main() -> None:
         entry: dict[str, Any] = {
             "model": model,
             "submitted": len(mine),
-            "unsubmitted": [q for q in QUESTIONS if q not in mine],
-            "statuses": {q: summary["questions"][q].get("status") for q in QUESTIONS},
-            "original": {q: original[q]["score"] for q in QUESTIONS} if original is not None else None,
+            "unsubmitted": [q for q in questions if q not in mine],
+            "statuses": {q: summary["questions"].get(q, {}).get("status") for q in questions},
+            "original": {q: original[q]["score"] for q in questions if q in original} if original is not None else None,
         }
         entry["original_mean"] = mean(entry["original"].values()) if entry["original"] is not None else None
         for j in options.judges:
-            per_q = {q: (sheets[j][mine[q]]["quality"] if q in mine else None) for q in QUESTIONS}
+            per_q = {q: (sheets[j][mine[q]]["quality"] if q in mine else None) for q in questions}
             submitted = [v for v in per_q.values() if v is not None]
             entry[j] = {
                 "per_question": per_q,
                 "submitted_mean": mean(submitted),
-                "end_to_end": sum(submitted) / len(QUESTIONS),
+                "end_to_end": sum(submitted) / len(questions),
                 "dimensions": {d: _mean([sheets[j][mine[q]]["scores"][d] for q in mine]) for d in DIMENSIONS},
             }
         entry["judges_mean_end_to_end"] = mean(entry[j]["end_to_end"] for j in options.judges)
@@ -168,7 +171,7 @@ def main() -> None:
 
     per_question = {
         q: {j: mean(sheets[j][i]["quality"] for i in items if key[i]["question"] == q) for j in options.judges}
-        for q in QUESTIONS
+        for q in questions
     }
     per_dimension = {
         j: {d: mean(s["scores"][d] for s in sheets[j].values() if s["scores"][d] is not None) for d in DIMENSIONS}
