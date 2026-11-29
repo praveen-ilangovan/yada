@@ -103,8 +103,9 @@ class Script:
         self.processes = list(processes)
         self.asked: list[tuple[str, ...]] = []
 
-    def __call__(self, env: dict[str, str], *args: str) -> dict[str, Any]:
+    def __call__(self, env: dict[str, str], *args: str, watch: Any = None) -> dict[str, Any]:
         self.asked.append(args)
+        self.watch = watch
         return self.processes.pop(0)
 
 
@@ -188,3 +189,67 @@ def test_without_a_log_to_read_nothing_is_claimed(tmp_path: Path) -> None:
 
     assert runner.log_size(missing) is None and runner.parser_failures(missing, None) is None
     assert runner.failure_counts(None) is None
+
+
+# --- the spending limit: cumulative across runs, stopping an investigation and any resume -----------------------
+
+PRICES = {"gpt-6.2-astra": {"input": 8.0, "cached": 0.4, "output": 40.0}}
+
+
+def test_cost_is_priced_from_the_reported_usage_and_local_models_cost_nothing() -> None:
+    calls = [("gpt-6.2-astra", 11_442, 5_134, 145), ("gemma4:31b", 90_000, 0, 900), ("gpt-6.2-astra", None, None, 10)]
+
+    cost = runner.usage_cost(calls, PRICES)
+
+    assert round(cost, 4) == round((6_308 * 8 + 5_134 * 0.4 + 155 * 40) / 1e6, 4) == 0.0587  # smoke C8's: $0.0583-ish
+
+
+def test_the_ledger_adds_every_runs_questions_up_against_one_limit(tmp_path: Path) -> None:
+    ledger = tmp_path / "spending.json"
+    first, second = runner.Spending(50, ledger, PRICES), runner.Spending(50, ledger, PRICES)  # two runs, one ledger
+
+    first.record("eval-astra/W3", 30.0)
+    second.record("eval-sol/W3", 15.0)
+
+    assert first.spent() == second.spent() == 45.0
+    assert not second.exhausted() and second.exhausted(5.0) and not second.exhausted(4.99)
+    first.record("eval-astra/W3", 31.0)  # a question recorded again: its latest cost
+    assert second.spent() == 46.0
+
+
+def test_an_investigation_is_stopped_and_not_resumed_once_the_limit_is_reached(tmp_path: Path) -> None:
+    spending = runner.Spending(50, tmp_path / "spending.json", PRICES)
+    spending.record("earlier/W3", 45.0)
+    stopped = {**TIMED_OUT, "exit_code": 130, "stopped_by_spending_limit": True}
+    script = Script(PAUSED, stopped)
+
+    processes, _ = runner.ask({}, "c", "Q?", 3, script, spending, cost=lambda session: 4.0)
+
+    assert processes == [PAUSED, stopped] and len(script.asked) == 2  # resumed under the limit, the stop not resumed
+    assert script.watch is not None and not script.watch("Session s1 (c)\n")  # 45 + 4 < 50: go on
+    assert runner.ask({}, "c", "Q?", 3, Script(PAUSED), spending, cost=lambda session: 5.0)[0] == [PAUSED]  # 50: stop
+    spending.record("earlier/R4", 1.0)
+    assert script.watch("Session s1 (c)\n")  # 46 + 4 reaches the limit: the running investigation is stopped
+
+
+def test_a_running_process_the_watch_stops_is_sent_ctrl_c_and_recorded_as_stopped(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    fake = tmp_path / "python"
+    fake.write_text(  # stands in for ``python -m yada``: a Python process, which Ctrl-C interrupts
+        f"#!/bin/sh\nexec {sys.executable} -c 'import sys, time; "
+        'print("Session s9 (collection c)", file=sys.stderr, flush=True); time.sleep(30)\'\n'
+    )
+    fake.chmod(0o755)
+    monkeypatch.setattr(runner.sys, "executable", str(fake))
+    monkeypatch.setattr(runner, "WATCH_SECONDS", 0.2)
+    seen: list[str] = []
+
+    def watch(stderr: str) -> bool:
+        seen.append(stderr)
+        return "Session s9" in stderr
+
+    process = runner.yada({}, "ask", "-c", "c", "Q?", watch=watch)
+
+    assert process["stopped_by_spending_limit"] and process["seconds"] < 10  # stopped, not left to run
+    assert process["stderr"].startswith("Session s9") and seen

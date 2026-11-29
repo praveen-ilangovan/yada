@@ -44,6 +44,15 @@ Frontier modes need `YADA_LLM_API_KEY` (the environment or `.env`). Results go t
 Each question's folder also holds `ollama_parser_failures.json` (N3). Scoring afterwards: `build_evaluation_package.py`
 over the seven runs, then judging under the hybrid rubric and `analyse_hybrid_evaluation.py`.
 
+## Spending limit
+
+Frontier runs stop at **$50 of API spending, across all four configurations** (`run.sh frontier`: the runner's
+`--spend-limit`, one ledger, `frontier-spending.json` in the logs). Each question's cost is priced from the model calls
+its session recorded (`results/run-006-prices.json`). No question starts, and no investigation is resumed, once the
+ledger reaches the limit; a running investigation is checked every 15 seconds and stopped with Ctrl-C (its log kept,
+resumable) as soon as the ledger and its own cost so far reach it. A model call in progress at that moment completes,
+so the total can exceed $50 by about one call. Questions not run are recorded as such (`run.json`).
+
 ## Estimates
 
 **Local runtime: about 3 to 5 hours** for the three configurations (one at a time; Ollama swaps models between them).

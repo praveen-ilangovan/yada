@@ -32,11 +32,15 @@ import argparse
 import json
 import os
 import re
+import signal
 import subprocess
 import sys
+import threading
 import time
 from collections.abc import Callable, Sequence
+from dataclasses import dataclass
 from datetime import UTC, datetime
+from functools import cache
 from pathlib import Path
 from typing import Any
 
@@ -57,12 +61,22 @@ def parse(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "--resumes", type=int, default=3, help="how many times to resume a paused or interrupted investigation"
     )
     parser.add_argument(
+        "--spend-limit",
+        type=float,
+        help="stop API spending at this many USD, counted across every run sharing --spend-ledger (needs --prices)",
+    )
+    parser.add_argument("--spend-ledger", type=Path, help="the JSON file the spending of every run is added to")
+    parser.add_argument("--prices", type=Path, help="JSON: {model: {input, cached, output}} in USD per 1M tokens")
+    parser.add_argument(
         "--ollama-log",
         type=Path,
         default=OLLAMA_LOG,
         help="Ollama's server log, read for the tool calls its parsers drop (recorded per investigation)",
     )
-    return parser.parse_args(argv)
+    options = parser.parse_args(argv)
+    if options.spend_limit is not None and (options.spend_ledger is None or options.prices is None):
+        parser.error("--spend-limit needs --spend-ledger and --prices")
+    return options
 
 
 def select(questions: list[dict[str, Any]], ids: Sequence[str] | None) -> list[dict[str, Any]]:
@@ -104,6 +118,10 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     llm = llm_settings()
     print(describe(llm, questions), flush=True)
+    prices = json.loads(options.prices.read_text()) if options.prices else None
+    spending = (
+        Spending(options.spend_limit, options.spend_ledger, prices or {}) if options.spend_limit is not None else None
+    )
     run: dict[str, Any] = {
         "run_id": options.run_id,
         "started_at": now(),
@@ -126,9 +144,14 @@ def main(argv: Sequence[str] | None = None) -> int:
             run["questions"][question["id"]] = {"status": "not runnable", "reason": reason}
             continue
         print(f"  in collection {name}", flush=True)
+        if spending is not None and spending.exhausted():
+            reason = f"not run: the spending limit is reached (${spending.spent():.2f} of ${spending.limit:.2f})"
+            print(f"  {reason}", flush=True)
+            run["questions"][question["id"]] = {"status": "not run", "reason": reason, "collection": name}
+            continue
         collection = state["collections"][name]
         log_at = log_size(options.ollama_log)
-        processes, session = ask(env, collection, question["question"], options.resumes)
+        processes, session = ask(env, collection, question["question"], options.resumes, spending=spending)
         failures = parser_failures(options.ollama_log, log_at)
         if failures is not None:
             (folder / "ollama_parser_failures.json").write_text(
@@ -138,6 +161,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         (folder / "process.json").write_text(json.dumps(processes, indent=2, ensure_ascii=False) + "\n")
         record = export(session, folder) if session else {}
         seconds = round(sum(p["seconds"] for p in processes), 1)
+        cost = session_cost(session, prices) if session and prices is not None else None
+        if spending is not None and cost is not None:
+            spending.record(f"{options.run_id}/{question['id']}", cost)
         run["questions"][question["id"]] = {
             "status": record.get("state", "failed"),
             "outcome": record.get("outcome"),
@@ -153,12 +179,20 @@ def main(argv: Sequence[str] | None = None) -> int:
             "validation": record.get("validation"),
             "warnings": record.get("warnings", []),
             "ollama_parser_failures": failure_counts(failures),
+            "cost_usd": round(cost, 4) if cost is not None else None,
+            "stopped_by_spending_limit": any(p.get("stopped_by_spending_limit") for p in processes),
         }
         print(
             f"  -> {run['questions'][question['id']]['status']} / {record.get('outcome')} in {seconds:.0f}s, "
             f"{len(record.get('tool_calls', []))} tool calls",
             flush=True,
         )
+    if spending is not None:
+        run["spending"] = {
+            "limit_usd": spending.limit,
+            "spent_usd": round(spending.spent(), 4),
+            "ledger": str(spending.ledger),
+        }
     run["finished_at"] = now()
     (out / "run.json").write_text(json.dumps(run, indent=2, ensure_ascii=False) + "\n")
     print(f"\nresults in {out}")
@@ -179,20 +213,127 @@ def now() -> str:
     return datetime.now(UTC).isoformat(timespec="seconds")
 
 
-def yada(env: dict[str, str], *args: str) -> dict[str, Any]:
+def yada(env: dict[str, str], *args: str, watch: Callable[[str], bool] | None = None) -> dict[str, Any]:
+    """Run ``yada`` with ``args``: its exit code, time, stdout and stderr. With ``watch``, it is asked every
+    ``WATCH_SECONDS`` with the stderr so far whether to stop the process; if so it is sent Ctrl-C (SIGINT), which ends
+    a ``yada ask`` with its log intact, resumable."""
     started = time.perf_counter()
-    done = subprocess.run([sys.executable, "-m", "yada", *args], cwd=ROOT, env=env, capture_output=True, text=True)
+    process = subprocess.Popen(
+        [sys.executable, "-m", "yada", *args],
+        cwd=ROOT,
+        env=env,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+    )
+    out: list[str] = []
+    err: list[str] = []
+    readers = [
+        threading.Thread(target=lambda: out.extend(process.stdout or ()), daemon=True),
+        threading.Thread(target=lambda: err.extend(process.stderr or ()), daemon=True),
+    ]
+    for reader in readers:
+        reader.start()
+    stopped = False
+    while True:
+        try:
+            process.wait(timeout=WATCH_SECONDS if watch is not None and not stopped else None)
+            break
+        except subprocess.TimeoutExpired:
+            if watch is not None and watch("".join(err)):
+                print("  the spending limit is reached: stopping the investigation (Ctrl-C)", flush=True)
+                process.send_signal(signal.SIGINT)
+                stopped = True
+    for reader in readers:
+        reader.join()
     seconds = round(time.perf_counter() - started, 1)
-    for line in done.stderr.splitlines():
+    stderr = "".join(err)
+    for line in stderr.splitlines():
         if line.strip().startswith(("✓", "✗", "Writing", "Resuming", "Error", "Warning")):
             print(f"  {line.strip()[:160]}", flush=True)
-    return {
+    record: dict[str, Any] = {
         "command": ["yada", *args],
-        "exit_code": done.returncode,
+        "exit_code": process.returncode,
         "seconds": seconds,
-        "stdout": done.stdout,
-        "stderr": done.stderr,
+        "stdout": "".join(out),
+        "stderr": stderr,
     }
+    if stopped:
+        record["stopped_by_spending_limit"] = True
+    return record
+
+
+WATCH_SECONDS = 15
+"""How often a running investigation's spending is checked against the limit."""
+
+
+@dataclass
+class Spending:
+    """A cumulative API spending limit, shared by every run that records to the same ledger (a JSON file of each
+    question's cost, by ``<run id>/<question>``). Costs come from the model calls each session recorded (``prices``)."""
+
+    limit: float
+    ledger: Path
+    prices: dict[str, dict[str, float]]
+
+    def spent(self) -> float:
+        """What the questions recorded so far cost."""
+        try:
+            return float(sum(json.loads(self.ledger.read_text())["questions"].values()))
+        except (OSError, ValueError, KeyError):
+            return 0.0
+
+    def exhausted(self, current: float = 0.0) -> bool:
+        """Whether what was recorded, and ``current`` (the running question's cost so far), reach the limit."""
+        return self.spent() + current >= self.limit
+
+    def record(self, key: str, cost: float) -> None:
+        try:
+            questions = json.loads(self.ledger.read_text())["questions"]
+        except (OSError, ValueError, KeyError):
+            questions = {}
+        questions[key] = round(cost, 6)
+        self.ledger.parent.mkdir(parents=True, exist_ok=True)
+        draft = self.ledger.with_suffix(".tmp")
+        draft.write_text(json.dumps({"limit_usd": self.limit, "questions": questions}, indent=1) + "\n")
+        draft.replace(self.ledger)
+
+
+def usage_cost(responses: Sequence[tuple[str, int | None, int | None, int | None]], prices: dict[str, Any]) -> float:
+    """What model calls cost, each ``(model, input, cached input, output)`` tokens as the provider reported them, at
+    ``prices`` (USD per 1M tokens); a model without a price (a local one) costs nothing."""
+    total = 0.0
+    for model, input_tokens, cached, output in responses:
+        price = prices.get(model)
+        if price is None:
+            continue
+        fresh = (input_tokens or 0) - (cached or 0)
+        total += (fresh * price["input"] + (cached or 0) * price["cached"] + (output or 0) * price["output"]) / 1e6
+    return total
+
+
+@cache
+def _sessions() -> Any:
+    from yada.database import create_db_engine
+    from yada.repositories.session_repository import SessionRepository
+    from yada.settings import Settings
+
+    return SessionRepository(create_db_engine(Settings()))
+
+
+def session_cost(session: str | None, prices: dict[str, Any]) -> float:
+    """What a session's model calls cost so far, from its stored log (the investigator's; the curator is local)."""
+    if not session:
+        return 0.0
+    from yada.agent.events import ModelResponded
+    from yada.ids import SessionId
+
+    responses = [
+        (e.model.name, e.usage.input_tokens, e.usage.cached_input_tokens, e.usage.output_tokens)
+        for _, e in _sessions().events(SessionId(session))
+        if isinstance(e, ModelResponded)
+    ]
+    return usage_cost(responses, prices)
 
 
 OLLAMA_LOG = Path(os.environ.get("YADA_OLLAMA_LOG", "/opt/homebrew/var/log/ollama.log"))
@@ -347,16 +488,36 @@ def interrupted(process: dict[str, Any]) -> bool:
 
 
 def ask(
-    env: dict[str, str], collection: str, question: str, resumes: int, run: Callable[..., dict[str, Any]] | None = None
+    env: dict[str, str],
+    collection: str,
+    question: str,
+    resumes: int,
+    run: Callable[..., dict[str, Any]] | None = None,
+    spending: "Spending | None" = None,
+    cost: Callable[[str | None], float] | None = None,
 ) -> tuple[list[dict[str, Any]], str | None]:
     """Ask ``question`` in a new session, then resume it, as a user would, while it paused at a limit or was interrupted
-    by an error it can be resumed from, at most ``resumes`` times: every process, and the session."""
+    by an error it can be resumed from, at most ``resumes`` times: every process, and the session. With ``spending``,
+    a process is stopped (Ctrl-C: its log kept, resumable) as soon as the spending recorded so far and this session's
+    (``cost``) reach the limit, and no resume starts once they have."""
     run = run or yada
-    processes = [run(env, "ask", "-c", collection, question)]
+    if spending is not None:
+        cost = cost or (lambda session: session_cost(session, spending.prices) if session else 0.0)
+    watching: Callable[[str], bool] | None = None
+    if spending is not None and cost is not None:
+        priced = cost
+
+        def watching(stderr: str) -> bool:
+            return spending.exhausted(priced(session_id(stderr)))
+
+    processes = [run(env, "ask", "-c", collection, question, watch=watching)]
     session = session_id(processes[0]["stderr"])
     while session and len(processes) <= resumes and (paused(processes[-1]) or interrupted(processes[-1])):
+        if spending is not None and cost is not None and spending.exhausted(cost(session)):
+            print("  the spending limit is reached: not resumed", flush=True)
+            break
         print(f"  {'paused' if paused(processes[-1]) else 'interrupted'}: resuming", flush=True)
-        processes.append(run(env, "ask", "-s", session))
+        processes.append(run(env, "ask", "-s", session, watch=watching))
     return processes, session
 
 
