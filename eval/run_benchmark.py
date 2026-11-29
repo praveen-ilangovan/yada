@@ -2,7 +2,8 @@
 
 Each question (from ``eval/corpus/benchmark/questions.json``) is asked with ``yada ask -c <collection> "<question>"``
 as its own process, in the benchmark data directory set up by ``setup_benchmark.py``; the agent is given the
-question text only (never the ground truth or scoring). An investigation that pauses at a limit is resumed with
+question text only (never the ground truth or scoring). An investigation that pauses at a limit, or that an error
+interrupts when ``yada ask`` says it can be resumed (the model timing out, say), is resumed with
 ``yada ask -s <session>``, as a user would, up to ``--resumes`` times. Each question is asked in the smallest
 benchmark collection holding all its documents (``all`` for one spanning ``literature`` and ``reference``); a
 question no collection holds is recorded as not runnable (a session searches one collection).
@@ -33,7 +34,7 @@ import os
 import subprocess
 import sys
 import time
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -51,7 +52,9 @@ def parse(argv: Sequence[str] | None = None) -> argparse.Namespace:
     which.add_argument("--questions", nargs="+", metavar="ID", help="the questions to ask, by ID (e.g. W3 R4)")
     which.add_argument("--all-questions", action="store_true", help="ask every benchmark question")
     parser.add_argument("--data-dir", type=Path, default=DEFAULT_DATA_DIR)
-    parser.add_argument("--resumes", type=int, default=3, help="how many times to resume a paused investigation")
+    parser.add_argument(
+        "--resumes", type=int, default=3, help="how many times to resume a paused or interrupted investigation"
+    )
     return parser.parse_args(argv)
 
 
@@ -117,11 +120,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             continue
         print(f"  in collection {name}", flush=True)
         collection = state["collections"][name]
-        processes = [yada(env, "ask", "-c", collection, question["question"])]
-        session = session_id(processes[0]["stderr"])
-        while session and paused(processes[-1]) and len(processes) <= options.resumes:
-            print("  paused: resuming", flush=True)
-            processes.append(yada(env, "ask", "-s", session))
+        processes, session = ask(env, collection, question["question"], options.resumes)
         (folder / "answer.md").write_text(processes[-1]["stdout"])
         (folder / "process.json").write_text(json.dumps(processes, indent=2, ensure_ascii=False) + "\n")
         record = export(session, folder) if session else {}
@@ -265,6 +264,31 @@ def agent_settings() -> dict[str, Any]:
 
 def paused(process: dict[str, Any]) -> bool:
     return process["exit_code"] == 0 and process["stdout"].startswith("The investigation paused")
+
+
+RESUMABLE_ERROR = "; resume the investigation with: yada ask -s "
+"""How ``yada ask`` ends an error the investigation can be resumed from (its log intact: e.g. the model timing out)."""
+
+
+def interrupted(process: dict[str, Any]) -> bool:
+    """Whether an error stopped the investigation and ``yada ask`` says it can be resumed. Not a Ctrl-C (exit 130): the
+    run itself was stopped."""
+    lines = process["stderr"].strip().splitlines()
+    return process["exit_code"] == 1 and bool(lines) and RESUMABLE_ERROR in lines[-1]
+
+
+def ask(
+    env: dict[str, str], collection: str, question: str, resumes: int, run: Callable[..., dict[str, Any]] | None = None
+) -> tuple[list[dict[str, Any]], str | None]:
+    """Ask ``question`` in a new session, then resume it, as a user would, while it paused at a limit or was interrupted
+    by an error it can be resumed from, at most ``resumes`` times: every process, and the session."""
+    run = run or yada
+    processes = [run(env, "ask", "-c", collection, question)]
+    session = session_id(processes[0]["stderr"])
+    while session and len(processes) <= resumes and (paused(processes[-1]) or interrupted(processes[-1])):
+        print(f"  {'paused' if paused(processes[-1]) else 'interrupted'}: resuming", flush=True)
+        processes.append(run(env, "ask", "-s", session))
+    return processes, session
 
 
 def export(session: str, folder: Path) -> dict[str, Any]:
