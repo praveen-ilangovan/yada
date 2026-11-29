@@ -17,8 +17,8 @@ are `list_events`, `read_event` and `search_events`. Result keys are `E#` (ADR 0
 
 | ID | Limitation | Area | Status |
 |---|---|---|---|
-| AL-01 | One round of tool results can exceed the context, and nothing recovers from it | Context and budgets | Open |
-| AL-02 | Search results are capped by passage count, not by size | Context and budgets | Open |
+| AL-01 | One round of tool results can exceed the context, and nothing recovers from it | Context and budgets | Resolved |
+| AL-02 | Search results are capped by passage count, not by size | Context and budgets | Resolved |
 | AL-03 | The prompt budget depends on the output limit, not on the model | Context and budgets | Resolved |
 | AL-04 | Budgets are counted in steps only, with no limit on tokens or cost | Context and budgets | Deferred |
 | AL-05 | Each call re-sends the whole context, and caching is weak | Context and budgets | Open |
@@ -27,7 +27,7 @@ are `list_events`, `read_event` and `search_events`. Result keys are `E#` (ADR 0
 | AL-08 | A submission's declared status is not checked against what it says | Completion and failures | Resolved |
 | AL-09 | How deep an investigation goes is entirely up to the model | Investigation behaviour | Open |
 | AL-10 | The notebook and investigation-tracking tools go unused | Investigation behaviour | Open |
-| AL-11 | Earlier reasoning is dropped, and reasoning is the weakest dimension | Investigation behaviour | Open |
+| AL-11 | Earlier reasoning is dropped, and reasoning is the weakest dimension | Investigation behaviour | Resolved |
 | AL-12 | Reasoning with tools needs the Responses provider, and loses continuity on resume | Providers and records | Open |
 | AL-13 | Little of the model's reasoning reaches the record | Providers and records | Open |
 | AL-14 | Hosted models cannot be identified exactly or checked in advance | Providers and records | Open |
@@ -37,6 +37,9 @@ are `list_events`, `read_event` and `search_events`. Result keys are `E#` (ADR 0
 | AL-18 | Semantic search can rank a key passage below unrelated ones | Retrieval and corpus | Open |
 | AL-19 | PDF text keeps legacy private-use glyph codes (dashes, bullets) that display as nothing | Retrieval and corpus | Deferred |
 | AL-20 | Section labels do not identify the part of the document they belong to | Retrieval and corpus | Deferred |
+| AL-22 | PDF text keeps line-break hyphenation, splitting words | Retrieval and corpus | Open |
+| AL-23 | A passage or block can be a fragment too small to stand as evidence | Retrieval and corpus | Open |
+| AL-24 | Words set apart in a sentence become blocks of their own, leaving gaps | Retrieval and corpus | Open |
 | AL-21 | A citation group containing a range is dropped whole, without a warning | Completion and failures | Resolved |
 
 ## Order of work (agreed 2026-11-27)
@@ -54,7 +57,7 @@ Each limitation is discussed, implemented and reviewed on its own before the nex
 
 AL-15 to AL-20 were recorded on 2026-11-28 from the W3 trace analysis
 (`experiments/context_windows/quality-w3-32k-256k/ANALYSIS.md`) and are not yet ordered; AL-21 on 2026-11-29 from the
-evaluation of that day.
+evaluation of that day, and AL-22 to AL-24 from its judges' reports and the stored passages.
 
 **Verification:** each fix primarily with local models (whose exact revisions are recorded, unlike hosted aliases,
 AL-14) and targeted tests; a full benchmark rerun once every limitation is addressed.
@@ -91,6 +94,13 @@ AL-14) and targeted tests; a full benchmark rerun once every limitation is addre
   and answered with valid citations. Condensing curations took about 9 minutes each and kept about 550 of 30,000
   tokens; on follow-up turns the curator kept only earlier questions and answers, and the investigator searched again
   rather than reading earlier evidence back. Compaction and a round larger than the context were not exercised.
+- **Resolved (2026-11-29):** nothing is stuck by a round larger than the context: the whole history, the latest round
+  included, is curated, or compacted if curating fails (ADR 0004). In the evaluation of 2026-11-29 (70 investigations,
+  every investigator at a 244,736-token prompt budget) no call came near the budget (the largest prompt 64,075 tokens):
+  no curation, compaction or `context_limit` pause. **Remaining, not measured:** compaction has never run with a
+  model; and when not even the compactor's view fits the turn pauses `context_limit`, and since compaction is
+  deterministic a resume with the same history and budget pauses again. That needs the fixed parts and the model's own
+  messages alone to exceed the budget, which no run has come near.
 
 ### AL-02: Search results are capped by passage count, not by size
 
@@ -122,6 +132,9 @@ AL-14) and targeted tests; a full benchmark rerun once every limitation is addre
 - **Reopened (2026-11-29, ADR 0004):** equal shares and results shown in part are removed; every result is shown
   whole, and only a context that does not fit is reduced (curation, then compaction). Nothing limits what one round
   returns in total again; `read_event` and the stub bound are unchanged.
+- **Resolved, superseded by ADR 0004 (2026-11-29):** a round's size is no longer a failure: a context that does not fit
+  is reduced (curation, then compaction), the latest round included (AL-01). What large rounds cost, re-sent on every
+  later call, is AL-05's. Evaluation of 2026-11-29: no round brought a call near its budget.
 - **Verification (2026-11-27):** unit and harness tests (shares, cuts, stub bound, budgets recorded once and kept
   across resumes, reads taking no key and continuing across resumes). Local gpt-oss:20b, W3: with its profile
   (27,648-token prompt budget), answered; with a 12,288-token window (to force cutting), shares stayed at about
@@ -323,6 +336,11 @@ AL-14) and targeted tests; a full benchmark rerun once every limitation is addre
   evidence for every stage and still misdated the second oak and reversed the order of feelings in the final illness;
   overnight at 256K, with the final-illness passages read, it misplaced the "particle of love" thought. Every model
   message now keeps its reasoning (`5777ab3`, harness-dev); its effect is not yet measured.
+- **Resolved (2026-11-29):** earlier reasoning is no longer dropped: every model message keeps its reasoning in the
+  context (`5777ab3`). The evidence no longer holds: in the evaluation of 2026-11-29 (`eval/corpus/benchmark/
+  evaluations/eval-2026-11-29/`, revised assessment) reasoning is not the weakest dimension for any configuration
+  (Qwen3.6 3.5, Gemma 4 3.4, Qwen3.8 3.9, GPT-6 Luna 3.6, the others 4.0, against completeness 2.8 to 4.0 and
+  grounding 2.1 to 4.0). Whether keeping reasoning caused this is not shown: the harness, bounds and judges changed too.
 
 ### AL-17: Unproductive searches are repeated until the steps run out
 
@@ -358,8 +376,9 @@ character is lost. **Deferred: a text normalisation improvement**, not source ch
   normalise them.
 - **Problem:** most fonts draw these code points as nothing (or a box), so the text people, judges and models see has
   no visible dash ("sky\uf6dethe lofty sky" reads "skythe lofty sky"), and quoted text differs from the source. Search
-  is not affected: both full-text indexes split words at U+F6DE (the phrase "nothing but the sky the lofty sky" finds
-  the passage; the stemmed index stores "sky the lofti sky"). The effect on embeddings is not measured.
+  is not affected, by design: lexical normalisation (`yada.lexical.normalise`) makes private-use characters separate
+  words, so both full-text indexes split at U+F6DE (the phrase "nothing but the sky the lofty sky" finds the passage;
+  the stemmed index stores "sky the lofti sky"). The effect on embeddings is not measured.
 - **Diagnosis (2026-11-29), traced on W3-E1 (War and Peace, page 466):**
   1. *PDF* (pdfTeX 1.40.16; the stored copy is byte-identical to `eval/corpus/benchmark/files/`): the text fonts are
      Type1 Antykwa Półtawskiego subsets with no `/ToUnicode`; their encoding's `/Differences` give code 182 the name
@@ -390,6 +409,49 @@ character is lost. **Deferred: a text normalisation improvement**, not source ch
   too, not read. Labels already distinguish identically named sections by their pages: in the evaluation of 2026-11-29,
   Sol's W3 sources list `Chapter XVI · p.466-467` and `Chapter XVI · p.1637-1638`, and tool results give each section
   key its pages (`[H15] Chapter XVI · p.1638-1639`).
+
+### AL-22: PDF text keeps line-break hyphenation, splitting words
+
+- **Current behaviour:** a word hyphenated across a line break is stored, and shown, as its two parts with a hyphen and
+  a space ("suf- fering"): the PDF reader joins PyMuPDF's lines with spaces and repairs nothing, by design
+  (`providers/parsers/pdf/content.py`, "no de-hyphenation or other repair"). Lexical search joins them again
+  (`yada.lexical.normalise`: a lowercase letter, a hyphen, a space or line break, a lowercase letter), so "diplomacy"
+  finds "diplo- macy". The same rule joins a dash printed as a hyphen and a space: Darwin's "origin of species- that
+  mystery of mysteries" is indexed as "speciesthat".
+- **Problem:** text shown to people, judges and models, and quoted from it, differs from the source; and where a
+  document prints dashes as a hyphen and a space, lexical search loses the words on both sides ("species that" does
+  not find that passage; nor would "species").
+- **Evidence:** stored units of the benchmark corpus (2026-11-29), word-hyphen-space-word occurrences: the 9/11 Report
+  3,044 in 1,060 of its 1,206 units ("suf- fering", "includ- ing", "diplo- macy"), War and Peace 1,445 in 907 ("some-
+  thing"), Marcus Aurelius 705, Mill 693 (including dashes: "writings- the"), Darwin 264 (mostly dashes, Darwin having
+  no dash characters: "species- that", "work- the"); 14 to 41 in the Federalist Papers, RFC 9110 and Loper Bright, none
+  in Russell. A judge of the evaluation of 2026-11-29 checked quotations by hand because of it ("precau- tions"). The
+  phrase "species that" does not find the Darwin passage. No score is known to have depended on it.
+
+### AL-23: A passage or block can be a fragment too small to stand as evidence
+
+- **Current behaviour:** blocks are the document's own (PyMuPDF's blocks, reconciled), whatever their size, and a block
+  can be cited on its own; a passage can likewise hold only a heading or a number.
+- **Problem:** a citation can point at a fragment that cannot support a claim by itself ("better!", "MAY",
+  "[RFC2324]", a page's heading), so a reader or a judge must find the surrounding text elsewhere, and a citation's
+  validity says nothing about it.
+- **Evidence:** evaluation of 2026-11-29, judges' reports: W3-02's S101 is "better!" (of "So much the better!"),
+  H3-01's S17 "MAY", C8-04's S5 "[RFC2324]", X3-04's S34 the heading "Opinion of the Court" alone; some passages are
+  cut mid-sentence and continue in the next key (N1-01's S219). Stored units under 20 characters: 225 of 6,466 (the
+  Federalist Papers 106, War and Peace 73: headings such as "CONTENTS", "Chapter 1", page numbers).
+
+### AL-24: Words set apart in a sentence become blocks of their own, leaving gaps
+
+- **Current behaviour:** in RFC 9110 the requirement keywords (MUST, MUST NOT, SHOULD, MAY) come out of extraction as
+  one-word blocks of their own, after their paragraph, and the paragraph keeps an empty gap where each was. The cause
+  (the PDF's layout of the keywords, PyMuPDF's block division, or YADA's reconciliation) is not established.
+- **Problem:** the sentences shown lose their normative force ("recommended a maximum of five redirections ( )"), and
+  a model or reader must reassemble them; the keyword alone is a fragment (AL-23).
+- **Evidence:** evaluation of 2026-11-29, H3 (redirect status codes): the tool results shown to the seven
+  configurations hold keyword-only blocks 48 times (SHOULD 29, MAY 9, MUST NOT 6, MUST 2, SHOULD NOT 2), e.g. page
+  133, `[S45]` "…recommended a maximum of five redirections ( )…" followed by `[S46] MAY` and `[S47] SHOULD`. The
+  question's criteria note the dropped keywords, and its judge did not count quotations missing them as misquotations.
+  No stored unit consists of a keyword alone: the gaps are in the units too, the keywords only in blocks.
 
 ## Providers and records
 
