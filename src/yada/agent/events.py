@@ -231,7 +231,7 @@ class TurnFinished:
 
     answer: str
     citations: tuple[str, ...]
-    """The FEU or block keys (S#) it cites, in order of first citation."""
+    """The FEU or block keys (S#) and ranges (``S3-S5``) it cites, in order of first citation."""
     sources: tuple[str, ...] | None = None
     """The citations that resolved, in order; ``None`` in logs from before validation statuses (derived on reading)."""
     validation: Validation | None = None

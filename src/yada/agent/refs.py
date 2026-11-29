@@ -96,6 +96,10 @@ class References:
     def get(self, key: str) -> Ref | None:
         return self._refs.get(key)
 
+    def keys(self, kind: RefKind) -> list[str]:
+        """The keys of this kind, in the order given."""
+        return [key for key, ref in self._refs.items() if ref.kind is kind]
+
     def key_of(self, kind: RefKind, identity: str) -> str | None:
         """The key of a document (its ID), section (its block ID) or passage (its unit or block ID), if it has one."""
         return self._keys.get((kind.value, identity))

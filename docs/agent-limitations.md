@@ -37,7 +37,7 @@ are `list_events`, `read_event` and `search_events`. Result keys are `E#` (ADR 0
 | AL-18 | Semantic search can rank a key passage below unrelated ones | Retrieval and corpus | Open |
 | AL-19 | PDF text extraction drops em dashes, joining the words around them | Retrieval and corpus | Open |
 | AL-20 | Section labels do not identify the part of the document they belong to | Retrieval and corpus | Open |
-| AL-21 | A citation group containing a range is dropped whole, without a warning | Completion and failures | Open |
+| AL-21 | A citation group containing a range is dropped whole, without a warning | Completion and failures | Resolved |
 
 ## Order of work (agreed 2026-11-27)
 
@@ -273,6 +273,11 @@ AL-14) and targeted tests; a full benchmark rerun once every limitation is addre
   answers cite ranges; N1-02 cites about 99 keys and 4 were extracted. Qwen3.6's C8 (`[S3-S5]` only) was recorded
   `unverifiable`. All 7 configurations wrote ranges except Gemma 4. Judged on extracted citations only, these answers
   lost grounding; the sensitivity analysis without it moves configuration means by up to 0.04 and no ranking.
+- **Resolution (2026-11-29):** ranges are read, of any size, recorded as one citation and checked against the keys
+  shown; a group's members are read one by one; malformed `S#` members are reported; other kinds of keys are ignored
+  (ADR 0001, amendment to decision 2; `final.citations`, `final.check`). Replayed on the evaluation's 70 answers: the
+  17 gain their ranges (Sol's N1 4 → 99 keys, Astra's N1 4 → 48, Qwen3.6's C8 0 → 3); none has a malformed member.
+  The recorded results are unchanged.
 
 ## Investigation behaviour
 

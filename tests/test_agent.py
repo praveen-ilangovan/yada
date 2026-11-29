@@ -310,7 +310,10 @@ def test_an_answer_some_of_whose_citations_do_not_resolve_is_kept_as_given_parti
     finished = log.events()[-1]
     assert isinstance(finished, TurnFinished) and finished.answer == answer  # as given, never changed
     assert (result.answer, result.citations, [r.key for r in result.sources]) == (answer, ("S1", "S9"), ["S1"])
-    assert (result.validation, result.warnings) == (Validation.PARTIALLY_VALID, ("S9 was never shown in this session",))
+    assert (result.validation, result.warnings) == (
+        Validation.PARTIALLY_VALID,
+        ("S9 was never shown in this session",),
+    )
     assert result.outcome is Outcome.ANSWERED and len(llm.sent) == 2  # no model call to validate
 
 
@@ -337,19 +340,118 @@ def test_an_answer_no_citation_of_which_resolves_is_unverifiable_and_still_kept(
 
 
 @pytest.mark.parametrize(
-    ("answer", "keys"),
+    ("answer", "cited"),
     [
         ("A [S1]. B [S2, S1]. C [S3; S4].", ("S1", "S2", "S3", "S4")),
-        ("A [ S1 ,S2 ] and 【S3】.", ("S1", "S2", "S3")),
+        ("A [ S1 ,S2 ] and 【S3】 and [S4, 【S5】].", ("S1", "S2", "S3", "S4", "S5")),
         ("A [D2, S5, H3].", ("S5",)),
-        ("A S1, [S2a], [see S3], (see S3), [s4], (S5], [S6).", ()),
+        ("A S1, [see S3], (see S3), [s4], (D2), [H4; E9], (A4 paper).", ()),
         ("A (S1). B (S2, S141). C (S3; S4) and [S1].", ("S1", "S2", "S141", "S3", "S4")),
         ("A (D2, S5) and ((S6)).", ("S5", "S6")),
+        (
+            "A [S3-S5]. B (S9\u2013S10). C [S12 \u2014 S13]. D [S20-21].",
+            ("S3-S5", "S9-S10", "S12-S13", "S20-S21"),
+        ),
+        ("A [S9, S36, S67\u2013S68]. B [S8, S67-S68].", ("S9", "S36", "S67-S68", "S8")),
+        ("A (S3, see also chapter 2).", ("S3",)),
+        ("A [S1-S999999999999].", ("S1-S999999999999",)),
     ],
-    ids=["in-order-once", "spacing-and-lenticular", "mixed-keys", "not-citations", "parentheses", "parentheses-mixed"],
+    ids=[
+        "in-order-once",
+        "spacing-lenticular-nested",
+        "other-keys-ignored",
+        "not-citations",
+        "parentheses",
+        "parentheses-mixed",
+        "ranges",
+        "ranges-among-keys",
+        "words-in-a-group",
+        "any-size-range",
+    ],
 )
-def test_citations_are_the_feu_or_block_keys_in_square_brackets(answer: str, keys: tuple[str, ...]) -> None:
-    assert final.citations(answer) == keys
+def test_citations_are_the_feu_or_block_keys_and_ranges_in_square_brackets_or_parentheses(
+    answer: str, cited: tuple[str, ...]
+) -> None:
+    assert final.citations(answer) == final.Cited(cited)
+
+
+@pytest.mark.parametrize(
+    ("answer", "cited", "reported"),
+    [
+        ("A [S2a, S3].", ("S3",), ("'S2a' is not a citation key or range",)),
+        ("A [S5-S3, S7].", ("S7",), ("S5-S3 is not a range: it must run from a lower key to a higher one",)),
+        ("A (S4, see S9).", ("S4",), ("'see S9' is not a citation key or range",)),
+        ("A (S5], [S6).", (), ("'S5]' is not a citation key or range", "'[S6' is not a citation key or range")),
+        ("A [S2a]. B [S2a, D3].", (), ("'S2a' is not a citation key or range",)),
+    ],
+    ids=["malformed-key", "reversed-range", "key-among-words", "mismatched-pair", "reported-once"],
+)
+def test_a_malformed_member_is_reported_and_never_costs_its_group_the_others(
+    answer: str, cited: tuple[str, ...], reported: tuple[str, ...]
+) -> None:
+    assert final.citations(answer) == final.Cited(cited, reported)
+
+
+def test_a_malformed_member_is_a_warning_and_counts_as_a_citation_that_does_not_resolve() -> None:
+    answer = "X holds [S1, S2a, D4]."
+    result = run(Agent(ScriptedLlm(says("", call("c1", "a")), answers(answer)), FakeToolbox()), MemoryTurnLog())
+
+    assert (result.answer, result.citations, [r.key for r in result.sources]) == (answer, ("S1",), ["S1"])
+    assert (result.validation, result.warnings) == (
+        Validation.PARTIALLY_VALID,
+        ("'S2a' is not a citation key or range",),
+    )
+
+
+def test_other_kinds_of_keys_are_not_citations_and_cost_nothing() -> None:
+    result = run(
+        Agent(ScriptedLlm(says("", call("c1", "a")), answers("X [S1, D3] (H80).")), FakeToolbox()), MemoryTurnLog()
+    )
+
+    assert (result.citations, result.validation, result.warnings) == (("S1",), Validation.VALID, ())
+
+
+def test_a_range_resolves_the_keys_it_covers_and_counts_those_never_shown() -> None:
+    result = run(
+        Agent(ScriptedLlm(says("", call("c1", "a"), call("c2", "b")), answers("X [S1-S3].")), FakeToolbox()),
+        MemoryTurnLog(),
+    )
+
+    assert (result.citations, [r.key for r in result.sources]) == (("S1-S3",), ["S1", "S2"])
+    assert (result.validation, result.warnings) == (
+        Validation.PARTIALLY_VALID,
+        ("S1-S3: 1 of its 3 keys were never shown in this session",),
+    )
+
+
+def test_a_range_covering_only_keys_shown_is_valid() -> None:
+    result = run(
+        Agent(ScriptedLlm(says("", call("c1", "a"), call("c2", "b")), answers("X [S1-S2].")), FakeToolbox()),
+        MemoryTurnLog(),
+    )
+
+    assert (result.citations, [r.key for r in result.sources], result.validation) == (
+        ("S1-S2",),
+        ["S1", "S2"],
+        Validation.VALID,
+    )
+
+
+def test_a_range_of_any_size_is_checked_against_the_keys_shown_only() -> None:
+    resolved: list[str] = []
+
+    def resolve(key: str) -> str | None:
+        resolved.append(key)
+        return None
+
+    checked = final.check(("S1-S1000000000000", "S2"), resolve, shown=("S2", "S5", "D1", "H3"))
+
+    assert resolved == ["S2", "S5", "S2"]  # the shown keys it covers, never the range's size
+    assert checked == final.Checked(
+        ("S2", "S5"),
+        Validation.PARTIALLY_VALID,
+        ("S1-S1000000000000: 999,999,999,998 of its 1,000,000,000,000 keys were never shown in this session",),
+    )
 
 
 def test_a_citation_that_cannot_be_resolved_any_more_is_a_warning_not_an_error() -> None:

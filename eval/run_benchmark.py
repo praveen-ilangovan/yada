@@ -12,11 +12,15 @@ For each question, writes to ``eval/corpus/benchmark/results/<run id>/<question 
 
 - ``answer.md``: what ``yada ask`` printed (answer, sources, citations' validation), and ``process.json``: each
   process's command, exit code, time, and stderr (progress, warnings, errors);
-- ``session.json``: from the session's stored log, the turn's outcome, answer, the keys it cites, the sources they
-  resolved to (documents, blocks and pages), the citations' validation and warnings, tool calls (with their
-  arguments and results), model calls and token usage, and the full event log.
+- ``session.json``: from the session's stored log, the turn's outcome, answer, what it cites (``citations``: its
+  citation expressions as written, each a key or a range such as ``S3-S5``), the sources they resolved to
+  (documents, blocks and pages), the citations' validation and warnings, tool calls (with their arguments and
+  results), model calls and token usage, and the full event log.
 
-Then ``run.json`` summarises the run, with the LLM settings (``llm``: ``null`` for a sampling or reasoning option
+Then ``run.json`` summarises the run: per question, among others, ``citation_expressions`` (how many keys and
+ranges the answer cites, a range counting once) apart from ``sources`` (how many distinct keys resolved; a range
+contributes each key shown that it covers); runs before 2026-11-29's AL-21 fix name the first ``citations``, when a
+range was not read at all. It also records the LLM settings (``llm``: ``null`` for a sampling or reasoning option
 not configured, where the model's own default applies) and the investigation budget (``agent``) it ran under.
 Scoring is separate (``scores.json``, against ``ground_truth/``).
 
@@ -174,7 +178,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             "seconds": seconds,
             "tool_calls": len(record.get("tool_calls", [])),
             "model_calls": record.get("model_calls"),
-            "citations": len(record.get("citations", [])),
+            "citation_expressions": len(record.get("citations", [])),
             "sources": len(record.get("sources", [])),
             "validation": record.get("validation"),
             "warnings": record.get("warnings", []),

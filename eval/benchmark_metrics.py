@@ -7,6 +7,9 @@ text is the model's own writing, not document evidence, and is not counted at al
 document content (``NOT_EVIDENCE``). Quotes are compared normalised (Unicode NFKC, ligatures,
 quotes and dashes, line-break hyphenation and whitespace), on a prefix long enough to identify the passage.
 
+Citations: ``citation_expressions`` counts what the answer cites as written (a key or a range such as ``S3-S5``,
+each once); ``sources`` counts the distinct keys that resolved (a range contributes each key shown that it covers).
+
 Cost: from each model call's usage (input, cached input, output; output includes reasoning) and the prices given,
 in USD per 1M tokens, for the model's short-context tier.
 
@@ -175,8 +178,8 @@ def measure(run: str, prices: dict[str, Any]) -> dict[str, Any]:
             "evidence_read": sum(v == "read" for v in found.values()),
             "evidence_shown": sum(v != "-" for v in found.values()),
             "evidence_total": len(found),
-            "citations": len(session["citations"]),
-            "sources": len(session.get("sources", session["citations"])),  # before validation: resolved citations
+            "citation_expressions": len(session["citations"]),  # keys and ranges as written, a range once
+            "sources": len(session.get("sources", session["citations"])),  # distinct keys resolved
             "validation": session.get("validation"),
             "warnings": session.get("warnings", session.get("problems", [])),
         }

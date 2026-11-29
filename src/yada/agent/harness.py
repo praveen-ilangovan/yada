@@ -615,12 +615,16 @@ class _Run:
         """Finish the turn with the model's reply as its final answer, exactly as given, its citations extracted and
         validated (``final``): whatever the validation, the answer is kept."""
         answer = response.message.content
-        citations = final.citations(answer)
-        checked = final.check(citations, self.unresolved)
+        cited = final.citations(answer)
+        checked = final.check(cited.citations, self.unresolved, cited.reported, self.shown())
         self.agent._record(
-            self.log, TurnFinished(answer, citations, checked.sources, checked.validation, checked.warnings)
+            self.log, TurnFinished(answer, cited.citations, checked.sources, checked.validation, checked.warnings)
         )
         return Outcome.ANSWERED
+
+    def shown(self) -> list[str]:
+        """The keys of the FEUs and blocks shown in the session."""
+        return self.refs.keys(RefKind.PASSAGE)
 
     def unresolved(self, key: str) -> str | None:
         """Why citation ``key`` does not resolve, or ``None`` when it does: it names an FEU or a block shown in the
@@ -642,7 +646,7 @@ class _Run:
         warnings: tuple[str, ...] = ()
         if finished is not None:
             if finished.sources is None or finished.validation is None:  # a log from before validation statuses
-                checked = final.check(finished.citations, self.unresolved)
+                checked = final.check(finished.citations, self.unresolved, shown=self.shown())
                 keys, validation = checked.sources, checked.validation
                 warnings = tuple(dict.fromkeys((*finished.warnings, *checked.warnings)))
             else:

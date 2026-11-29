@@ -99,6 +99,20 @@ Qwen3.6 submissions with `findings` as a JSON string were refused, then kept wit
 6. **A reply with neither text nor tool calls cannot be used:** the model is asked once more (an investigation step
    like any other), and if that reply is empty too the turn pauses `model_failed`, resumable.
 
+**Amendment to decision 2 (2026-11-29, AL-21): ranges, and nothing dropped in silence.** In the evaluation of
+2026-11-29, 17 of 70 answers cited ranges (`[S67–S68]`, `[S3-S5]`); a group holding one did not match, so its single
+keys were lost too, without a warning (Sol's N1: 4 of 99 cited keys extracted). Now:
+
+- only `S#` keys are citations; other kinds of keys (`D3`, `H80`, `E9`) are ignored, with no warning and no effect on
+  validation;
+- a range (`S3-S5`, `S3–S5`, `S3-5`; hyphen, en or em dash) cites every key from its first to its last, of any size;
+  it is recorded as one citation (`S3-S5`) and checked against the keys shown in the session, never expanded: the
+  shown keys it covers resolve one by one, and those never shown are one warning with their number;
+- a group's members are read one by one, so a member that is not a citation never costs the group its others;
+- a member starting like an `S#` key that is not one or a range (`S2a`, `S5-S3`), or an `S#` key among words in a
+  citation group (`see S9`), is malformed: reported as a warning, counted as a citation that does not resolve. Any
+  other bracket pair (`(see S3)`, `(D2)`) is not a citation, as before.
+
 **Older logs** still read back: a `turn_finished` with findings gives their keys as its citations and its problems as
 warnings, validated when read; `finalising`, `corrected` and `final_requested` events are shown as they were sent;
 `unsubmitted` pauses resume with every tool.

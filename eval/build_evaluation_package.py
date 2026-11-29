@@ -4,7 +4,7 @@
 For each run's final answers (a question whose run finished), the package holds:
 
 - the answer's prose exactly as the model gave it (never scanned or changed);
-- each passage it cites (the citations YADA extracted from it, ``[S#]`` or ``(S#)``, ADR 0001), under its original
+- each passage it cites (the citations YADA recorded for it, ADR 0001), under its original
   key: its text as the source has it (the FEU or block the key names), with its document, location label and pages;
   and each citation that did not resolve, as YADA's validation warned;
 - for runs before the final answer was a reply (logs with ``findings``), its findings and its declared status
