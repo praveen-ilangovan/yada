@@ -1,0 +1,50 @@
+# YADA
+
+> YADA (Yet Another Document Analyser) is an experimental investigation agent for documents. It gives a language model tools to search, read and navigate a collection of PDF, DOCX and Markdown documents, lets the model decide how to use them, and answers with citations that are checked against the evidence the model was shown. v0.1.0 is a developer-oriented command-line application, licensed AGPL-3.0-only; it runs fully locally through Ollama or with hosted models.
+
+Architecture:
+
+- Documents are parsed into one format-independent tree of sections and typed content blocks, each with its source location. PDFs combine PyMuPDF text extraction with local layout detection (PP-DocLayoutV3), which also removes page furniture such as headers and footers.
+- Retrieval units, Fundamental Embedding Units (FEUs), are built from that structure: about 512 tokens by default, never crossing a section boundary. They are embedded locally (Qwen3-Embedding 0.6B, exact cosine similarity) and indexed for lexical search (SQLite FTS5, optional Porter stemming).
+- One model-agnostic agent with 21 tools: search, document discovery, structure, navigation, bounded reading, notes, reading coverage and its own event log. A model is a profile (`config/models/*.toml`), never a code path. Providers: Ollama, the OpenAI Responses API and OpenAI-compatible Chat Completions.
+- Every model call, tool call, tool result and available reasoning is stored in a persistent event log. Sessions resume and take follow-up questions.
+- Evidence gets session-scoped keys such as `[S3]`. Citations are validated deterministically as `valid`, `partially_valid` or `unverifiable`: validation checks that cited evidence was shown to the model, not that it supports the claim.
+- The full history is sent while it fits the context budget. When it does not, a local curator model (default `gemma4:31b`) selects, and if necessary condenses, from the event log; deterministic compaction is the fallback.
+
+Key facts and limits:
+
+- There is no default investigation model: `YADA_LLM_PROFILE` must be set.
+- Investigations are limited by steps (8 model calls per run), not by tokens or cost.
+- v0.1 baseline (2026-11-29): 10 benchmark questions × 7 configurations over nine PDFs (4,046 pages), one run each, all answered. Quality 0.729 to 1.000 under a weighted rubric. All assessments were made by AI judges, one per item. No curation was needed.
+- Evaluated on one machine (Apple M4 Max, 64 GB). No minimum hardware has been established. Installation is verified on macOS only.
+- The benchmark PDFs, raw investigation logs and evaluation packages with cited passages are not distributed.
+- Open problems: whether an investigation is complete, whether evidence supports a claim, richer understanding of tables and illustrations, scanned documents (not evaluated), and PDF extraction artefacts.
+
+## Docs
+
+- [README](README.md): overview, installation, configuration, usage, evaluation and limitations
+- [Model profiles](config/models/README.md): shipped profiles and their operating bounds
+- [Settings](src/yada/settings.py): every configuration setting, documented
+- [Changelog](CHANGELOG.md): release history
+
+## Architecture decisions
+
+- [ADR 0001: evidence identity and answer contract](docs/adr/0001-evidence-identity-and-answer-contract.md)
+- [ADR 0002: context curator](docs/adr/0002-context-curator.md)
+- [ADR 0003: tool definitions, vocabulary and naming](docs/adr/0003-tool-definitions-vocabulary-and-naming.md)
+- [ADR 0004: context management workflow](docs/adr/0004-context-management-workflow.md)
+- [Product decisions](docs/product-decisions.md): recorded product and design decisions
+- [Tool reviews](docs/tool-review/): the review of each agent tool
+
+## Evaluation
+
+- [Benchmark](eval/corpus/benchmark/README.md): corpus, questions and ground truth
+- [Hybrid rubric](eval/corpus/benchmark/hybrid-rubric.md): scoring dimensions and weights
+- [v0.1 evaluation report](eval/corpus/benchmark/evaluations/eval-2026-11-29/REPORT.md): times, tokens, costs and quality
+- [Excluded material](eval/corpus/benchmark/EXCLUDED.md): what is not distributed and why
+
+## Optional
+
+- [Known limitations](docs/agent-limitations.md): the register of open, resolved and deferred limitations
+- [History rewrite](docs/history-rewrite-2026-11-30.md): original and current commit hashes
+- [Licence](LICENSE): GNU AGPL-3.0
