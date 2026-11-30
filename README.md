@@ -1,283 +1,560 @@
 # YADA
 
-YADA is an experimental **investigation agent for documents**. You give it a collection of documents and a question.
-It searches, reads and navigates the documents as an investigation, and answers with citations to the exact passages
-it was shown. YADA checks that every cited passage was actually shown to the model.
+**Yet Another Document Analyser**
 
-**Status: v0.1.0, experimental.** It is a research-grade, command-line tool for developers. Expect breaking changes,
-rough edges and the limitations listed below. It is not production software.
+Not all questions about documents require the same approach. Finding a particular fact, understanding how a character evolves throughout a novel and identifying contradictions across hundreds of pages are fundamentally different tasks.
 
-## What it does
+YADA is an experimental investigation agent that explores this distinction. Rather than prescribing a retrieval strategy, it gives language models the capabilities to search, read, navigate and investigate documents, allowing the model to determine how those capabilities should be used.
 
-- **Ingests Markdown, DOCX and PDF** into one canonical tree of sections and content blocks, each block with its source
-  location. PDF layout is detected locally with a vision model (PP-DocLayoutV3), so headers, footers and other page
-  furniture are left out.
-- **Indexes passages** (units of about 512 tokens) for semantic search, using local embeddings through Ollama, and for
-  lexical search, using SQLite FTS5 with stemming.
-- **Investigates a question** with one agent and 21 tools:
-  - search;
-  - document structure and navigation;
-  - bounded reading;
-  - a notebook;
-  - a record of what it has read;
-  - its own event log.
-- **Answers with citations.** Passages are cited as session-scoped keys (`[S3]`, `[S3-S5]`). The answer is checked
-  against what the session showed and marked `valid`, `partially_valid` or `unverifiable`, with warnings.
-- **Keeps sessions.** Every model call and tool result is stored. An investigation that reaches its step limit, or is
-  interrupted, can be resumed, and follow-up questions see the earlier turns.
-- **Handles long contexts.** The full history is sent while it fits. When it does not, a local curator model selects
-  from the event log, and deterministic compaction is the fallback (`docs/adr/0004-context-management-workflow.md`).
-- **Is model-agnostic.** A model is a profile (`config/models/*.toml`), never a code path. Local models run through
-  Ollama, hosted models through the OpenAI Responses API or any OpenAI-compatible Chat Completions service.
+As the name suggests, YADA is not an attempt to reinvent document analysis. It is an engineering exploration of building such a system from scratch, understanding the challenges involved and investigating how much can be achieved with language models running locally on a personal computer.
+
+**Current release: v0.1.0**
+
+YADA is currently a developer-oriented command-line application. It supports fully local execution and hosted language models through APIs. Expect rough edges, breaking changes and limitations. It is an experimental project, not production software.
+
+## What YADA Does
+
+- Ingests PDF, DOCX and Markdown documents into a common hierarchical representation.
+- Organises documents into collections for investigation.
+- Supports semantic and lexical search using structure-aware retrieval units.
+- Gives language models tools to search, read and navigate documents, maintain notes and examine their reading coverage.
+- Produces answers with citations to the original source material.
+- Maintains a persistent investigation history, supporting follow-up questions and resumable investigations.
+- Manages context through a dedicated local curator when necessary.
+- Supports local and hosted language models through a single model-agnostic investigation harness.
+
+## Architecture
+
+### Document Representation
+
+YADA represents documents independently of their original file formats using what we rather grandly call a **Type-Agnostic Structural Hierarchy with Typed Content Blocks**.
+
+The hierarchy represents the logical structure and containment relationships within a document without imposing predefined structural levels. Individual content blocks retain their specific types, such as text, tables, illustrations and code, alongside their original source locations.
+
+For PDFs, YADA combines conventional text extraction using PyMuPDF with a locally running vision-based layout detection model, PP-DocLayoutV3. The extracted text and detected layout regions are reconciled to reconstruct the document's structure and exclude recurring page furniture such as headers and footers.
+
+This representation provides the foundation for searching, reading and navigating documents.
+
+### Fundamental Embedding Units
+
+Rather than splitting documents into arbitrary chunks, YADA constructs Fundamental Embedding Units (FEUs) using the document structure reconstructed during ingestion.
+
+FEUs respect section boundaries, sentence boundaries and the integrity of individual content blocks, targeting a configurable token budget of approximately 512 tokens by default. Each unit retains its relationship to the original document and its underlying content blocks.
+
+YADA generates embeddings locally using Qwen3-Embedding 0.6B and supports:
+
+- Semantic search using exact cosine similarity.
+- Lexical search using SQLite FTS5 with stemming.
+
+Both search mechanisms operate over the same FEUs.
+
+An FEU is not an isolated fragment of text. It provides an entry point into the document, allowing the investigator to explore preceding or subsequent content, read the containing section, examine a page or navigate elsewhere.
+
+### The Investigation Agent
+
+YADA exposes 21 investigation tools covering search, document discovery, structure, navigation, bounded reading, note-taking, reading coverage and access to the investigation history.
+
+The model determines which tools to use and in what sequence. A factual question might require a single search, while an analytical question might involve multiple rounds of reading, navigation and reasoning.
+
+The same model-agnostic harness is used for both local and hosted inference. Models are configurations, not separate implementations of the agent.
+
+### The Event Log
+
+Every model interaction, tool call, tool response and available reasoning is recorded in a persistent event log.
+
+The event log is the permanent record of an investigation, independent of what the model can accommodate in its current context window. It allows investigations to be inspected, interrupted investigations to be resumed and working contexts to be reconstructed.
+
+Follow-up questions can continue within the same investigation session.
+
+### Evidence and Citations
+
+Every piece of evidence presented to the model receives a stable, session-scoped reference, such as `[S3]`.
+
+When the model produces an answer, YADA extracts its citations and deterministically checks whether the referenced evidence was actually presented during the investigation.
+
+Citation validation produces one of three statuses:
+
+- `valid`
+- `partially_valid`
+- `unverifiable`
+
+Validation establishes the provenance of cited evidence. It does not establish whether the evidence supports the model's interpretation.
+
+The integrity of the evidence is the responsibility of the system; the interpretation of that evidence is the responsibility of the model.
+
+### The Curator
+
+YADA treats the model's context as a working set of information rather than the permanent record of an investigation.
+
+While the complete investigation history fits within the available context budget, it is retained. When it no longer fits, a dedicated local language model, the Curator, selects and condenses relevant information from the original event log.
+
+The original history remains intact. If curation fails, the harness falls back to deterministic compaction.
+
+The curator currently defaults to Gemma 4 31B and operates locally, even when the investigation model is hosted.
+
+Further architectural details and the rationale behind these decisions are available in the [Architecture Decision Records](docs/adr/).
 
 ## Requirements
 
-- macOS or Linux with Python ≥ 3.12.12 and [uv](https://docs.astral.sh/uv/). The setup below was verified on macOS
-  only.
-- [Ollama](https://ollama.com), running locally, for embeddings (always), for local models, and for the context
-  curator.
-- For hosted models: an OpenAI API key.
-- Disk space for the models you pull (see [Evaluation](#evaluation-v01-baseline) for the sizes Ollama lists).
+- Python 3.12.12 or later.
+- [uv](https://docs.astral.sh/uv/) for dependency and environment management.
+- [Ollama](https://ollama.com), running locally, for embeddings, local inference and context curation.
+- An appropriate API key if using a hosted language model.
+- Sufficient disk space for the models you choose to download.
 
-YADA has been evaluated on one machine (below). No minimum hardware has been established.
+The installation and usage instructions have been verified on macOS. Linux has not yet been tested.
+
+YADA has been evaluated on an Apple M4 Max with 64 GB of unified memory. Minimum hardware requirements have not been established.
+
+See the [evaluation section](#evaluation-v01-baseline) for the hardware, model sizes and configurations used during development.
 
 ## Installation
 
+Clone the repository, install the dependencies and initialise the database:
+
 ```bash
-git clone <repository-url> yada && cd yada
-uv sync --locked --extra layout              # dependencies, including the PDF layout runtime
-uv run alembic upgrade head                  # create the database (in ~/.local/share/yada by default)
-ollama pull qwen3-embedding:0.6b             # the embedding model (about 0.6 GB)
+git clone <repository-url> yada
+cd yada
+
+uv sync --locked --extra layout
+uv run alembic upgrade head
 ```
 
-The PDF layout model (PP-DocLayoutV3, about 132 MB, pinned revision) is never downloaded implicitly. Fetch it once:
+Download the embedding model:
+
+```bash
+ollama pull qwen3-embedding:0.6b
+```
+
+### PDF Layout Model
+
+PDF ingestion requires PP-DocLayoutV3, a locally running layout detection model of approximately 132 MB.
+
+YADA uses a pinned revision of the model and does not download it implicitly. Fetch it once:
 
 ```bash
 uv run python -c "from yada.settings import Settings; from yada.providers.parsers.pdf.layout import download_model, model_directory; print(download_model(model_directory(Settings())))"
 ```
 
-To ingest only Markdown and DOCX you can skip `--extra layout` and the layout model.
+If you only intend to ingest Markdown and DOCX documents, you can omit `--extra layout` during installation and skip the layout model download.
 
-For development, `make install` does the same sync and migration and installs a pre-commit hook. Then use `make test`
-and `make check` (ruff and mypy, which also needs the `layout` extra).
+### Development Setup
+
+For development, `make install` performs the dependency synchronisation and database migration and installs a pre-commit hook.
+
+```bash
+make install
+make test
+make check
+```
+
+The checks use Ruff and strict mypy. The `layout` extra is required for the complete checks.
 
 ## Configuration
 
-Settings are environment variables prefixed `YADA_`, or lines in a `.env` file in the repository root, which Git
-ignores. Every setting is documented in `src/yada/settings.py`. The ones you need:
+YADA settings can be supplied as environment variables prefixed with `YADA_` or through a `.env` file in the repository root. The `.env` file is excluded from Git.
 
-| Setting | Meaning |
+All available settings are documented in [settings.py](src/yada/settings.py).
+
+| Setting | Description |
 |---|---|
-| `YADA_LLM_PROFILE` | **Required to ask questions; there is no default.** A profile name in `config/models/` or a path to a `.toml` profile |
-| `YADA_LLM_API_KEY` | The key for a hosted profile. Keep it in `.env` or the environment, never in a profile (profiles holding secrets are refused) |
-| `YADA_DATA_DIR` | Where the database, documents and layout model live (default `~/.local/share/yada`) |
-| `YADA_CURATOR_MODEL` | The local Ollama model that curates an overflowing context (default `gemma4:31b`) |
+| `YADA_LLM_PROFILE` | Required to ask questions. A shipped profile name or a path to a custom TOML profile. There is no default investigator. |
+| `YADA_LLM_API_KEY` | API key for a hosted model provider. Keep it in the environment or `.env`, never in a model profile. |
+| `YADA_DATA_DIR` | Location of the database, documents and layout model. Defaults to `~/.local/share/yada`. |
+| `YADA_CURATOR_MODEL` | Local Ollama model used for context curation. Defaults to `gemma4:31b`. |
 
-### Model profiles
+### Model Profiles
 
-The profiles shipped in `config/models/`. Their bounds are the safe operating limits YADA budgets every call within
-(`config/models/README.md`).
+Model profiles define the provider, model, reasoning configuration and operating bounds used by the investigation harness.
 
-| Profile | Provider | Model | Window / output | Reasoning |
+The context windows and output budgets below are the configured operating bounds used by YADA, rather than claims about the maximum capabilities of the underlying models.
+
+| Profile | Provider | Model | Context / output | Reasoning |
 |---|---|---|---|---|
-| `qwen3.6-35b-a3b` | Ollama | `qwen3.6:35b-a3b` | 262,144 / 16,384 | model default |
-| `gemma4-31b` | Ollama | `gemma4:31b` | 262,144 / 16,384 | model default |
-| `qwen3.8-27b` | Ollama | `qwen3.8:27b` | 262,144 / 16,384 | model default |
-| `gpt-oss-20b` | Ollama | `gpt-oss:20b` | 32,768 / 4,096 | model default (not in the v0.1 evaluation) |
-| `gpt-6.2-astra` | OpenAI Responses | `gpt-6.2-astra` | 262,144 / 16,384 | high |
-| `gpt-6.2-sol` | OpenAI Responses | `gpt-6.2-sol` | 262,144 / 16,384 | high |
-| `gpt-5.6-luna` | OpenAI Responses | `gpt-5.6-luna` | 262,144 / 16,384 | high |
-| `gpt-6-luna` | OpenAI Responses | `gpt-6-luna` | 262,144 / 16,384 | none |
+| `qwen3.6-35b-a3b` | Ollama | `qwen3.6:35b-a3b` | 262,144 / 16,384 | Model default |
+| `gemma4-31b` | Ollama | `gemma4:31b` | 262,144 / 16,384 | Model default |
+| `qwen3.8-27b` | Ollama | `qwen3.8:27b` | 262,144 / 16,384 | Model default |
+| `gpt-oss-20b` | Ollama | `gpt-oss:20b` | 32,768 / 4,096 | Model default |
+| `gpt-6.2-astra` | OpenAI Responses | `gpt-6.2-astra` | 262,144 / 16,384 | High |
+| `gpt-6.2-sol` | OpenAI Responses | `gpt-6.2-sol` | 262,144 / 16,384 | High |
+| `gpt-5.6-luna` | OpenAI Responses | `gpt-5.6-luna` | 262,144 / 16,384 | High |
+| `gpt-6-luna` | OpenAI Responses | `gpt-6-luna` | 262,144 / 16,384 | None |
 
-**Local inference.** Pull the model:
+The `gpt-oss-20b` profile was not included in the v0.1 evaluation baseline.
+
+YADA deliberately does not select an investigation model on your behalf. The evaluation results below provide a starting point for choosing a configuration based on your hardware, privacy requirements, performance expectations and budget.
+
+See the [model profile documentation](config/models/README.md) for details on configuring additional models.
+
+### Local Inference
+
+Download the model you wish to use. For example:
 
 ```bash
 ollama pull qwen3.8:27b
 ```
 
-Then select its profile in `.env`:
+Select its profile in `.env`:
 
-```
+```dotenv
 YADA_LLM_PROFILE=qwen3.8-27b
 ```
 
-YADA never downloads a model, and Ollama loads a local model with the profile's 262,144-token window.
+YADA does not download investigation models automatically. Ollama loads the selected model using the context window configured in its profile.
 
-**Hosted inference.** Put the key and a hosted profile in `.env`:
+With a local investigation model, document processing, embeddings, investigation and context curation all run locally.
 
-```
+### Hosted Inference
+
+YADA supports the OpenAI Responses API and OpenAI-compatible Chat Completions providers.
+
+For example, to use the GPT-6 Luna profile, add the following to `.env`:
+
+```dotenv
 YADA_LLM_API_KEY=<your OpenAI API key>
 YADA_LLM_PROFILE=gpt-6-luna
 ```
 
-YADA reads one profile at a time, so switching between local and hosted means changing the `YADA_LLM_PROFILE` line.
+YADA uses one investigation profile at a time. Switching between local and hosted inference requires changing the selected profile.
 
-Hosted modes send the passages the agent reads to the provider. Embeddings stay local, and so does curation.
+**Privacy:** Hosted inference sends the document passages and investigation context presented to the model to the selected provider. Embeddings and context curation remain local.
 
-**Cost.** YADA limits steps (8 model calls per run), not tokens or cost (AL-04), and each call re-sends the context.
-The ten-question evaluation cost $0.07 to $2.99 per hosted model (below). One question in an earlier run cost $3.10.
+**Cost:** YADA currently limits investigation steps, not token consumption or monetary cost. Each model call re-sends the working context. During our v0.1 evaluation, hosted configurations cost between $0.07 and $2.99 for ten investigations. A single question in an earlier experiment cost $3.10.
 
-**The curator.** By default the curator is `gemma4:31b`, a local model even when the investigator is hosted. Ollama
-needs it pulled (`ollama pull gemma4:31b`, about 20 GB) for curation to run. It is contacted only when a context
-overflows. If curation fails, the history is compacted instead, and the CLI says so. No call in the v0.1 evaluation
-needed it.
+These measurements are not cost guarantees.
+
+### Configuring the Curator
+
+The default curator is Gemma 4 31B, running locally through Ollama.
+
+```bash
+ollama pull gemma4:31b
+```
+
+The curator model is approximately 20 GB. It is only invoked when the investigation context exceeds the available budget.
+
+You do not need to download the curator to perform a basic investigation that fits within the context window. However, it must be available for the default curation mechanism to function when invoked.
+
+If curation fails, YADA falls back to deterministic compaction and reports this through the CLI.
+
+None of the investigations in the v0.1 baseline required curation.
 
 ## Usage
 
-Ingest documents (each command prints the document's ID), make a collection of them, and ask:
+### Ingest Documents
+
+YADA supports PDF, DOCX and Markdown. Each ingestion command returns the document's ID.
+
+The repository includes example documents that can be used to try YADA:
 
 ```bash
-uv run yada ingest eval/corpus/markdown/files/document-001.md           # the Requests README
-uv run yada ingest eval/corpus/markdown/files/document-006.md           # FastAPI's "Request Body" tutorial
-uv run yada collection create docs <document-id> <document-id>          # prints the collection ID
+uv run yada ingest eval/corpus/markdown/files/document-001.md
+
+uv run yada ingest eval/corpus/markdown/files/document-006.md
+```
+
+These examples contain the Requests README and FastAPI's Request Body tutorial.
+
+### Create a Collection
+
+Group the ingested documents into a collection using the IDs returned during ingestion:
+
+```bash
+uv run yada collection create docs <document-id-1> <document-id-2>
+```
+
+The command returns the collection's ID.
+
+### Ask a Question
+
+```bash
 uv run yada ask -c <collection-id> "How does FastAPI declare a request body?"
 ```
 
-- `yada ask` shows progress on stderr. The answer, its sources and the validation of its citations go to stdout, with
-  the session ID.
-- Follow up in the same session with `uv run yada ask -s <session-id> "..."`.
-- A paused or interrupted investigation resumes with `uv run yada ask -s <session-id>`.
+YADA displays investigation progress on stderr. The final answer, sources, citation validation status and session ID are written to stdout.
 
-Other commands:
+### Ask a Follow-up Question
 
-| Command | What it does |
+```bash
+uv run yada ask -s <session-id> "Can you give me an example?"
+```
+
+The investigation continues within the existing session.
+
+### Resume an Investigation
+
+If an investigation is interrupted or reaches its allocated step limit, it can be resumed:
+
+```bash
+uv run yada ask -s <session-id>
+```
+
+### Search Directly
+
+Semantic and lexical search can also be used independently of the investigation agent.
+
+```bash
+uv run yada search <collection-id> "request validation"
+
+uv run yada find <collection-id> "BaseModel"
+```
+
+Lexical search also supports `--phrase` and `--any`.
+
+### Other Commands
+
+| Command | Purpose |
 |---|---|
-| `yada search <collection-id> "<query>"` | Semantic search |
-| `yada find <collection-id> "<words>"` | Lexical search, with `--phrase` or `--any` |
-| `yada collection list` / `show` / `add` / `remove` / `delete` | Manage collections |
-| `yada units`, `embed`, `embeddings`, `reindex` | Re-run or inspect ingestion's steps |
+| `yada collection list` | List collections |
+| `yada collection show` | Inspect a collection |
+| `yada collection add` | Add documents |
+| `yada collection remove` | Remove documents |
+| `yada collection delete` | Delete a collection |
+| `yada units` | Generate a document's retrieval units |
+| `yada embed` | Generate embeddings |
+| `yada embeddings` | Inspect embeddings |
+| `yada reindex` | Rebuild the lexical index |
 
-`uv run yada --help` and `<command> --help` give the details.
+Run `uv run yada --help` or the relevant command's `--help` for further details.
 
-**What `valid` means.** Validation checks that every cited key names a passage the session showed the model. It does
-not check that the passage supports the claim (AL-16). Read the cited sources.
+### Understanding Citation Validation
 
-## Evaluation (v0.1 baseline)
+A `valid` citation status means that every cited evidence key refers to material presented to the model during the investigation.
 
-**All answer assessments in this repository were produced by AI models, not by people.** The judges were Claude
-agents and, in the earlier evaluation, also GPT. The ground truth was drafted with AI assistance and is marked "draft
-for review". Treat the scores as AI-judged measurements with the limits listed below.
+It does not mean that the answer is correct, that the cited evidence supports every claim or that the investigation gathered all relevant evidence.
 
-### The benchmark
+Read the cited sources when accuracy matters.
 
-- **Documents:** nine born-digital PDFs, 4,046 pages, in two collections:
-  - *Literature:* War and Peace, The Problems of Philosophy, On Liberty, Meditations, On the Origin of Species, The
-    Federalist Papers.
-  - *Reference:* the 9/11 Commission Report, RFC 9110, and Loper Bright v. Raimondo.
-- **Questions:** 50, of which 10 have ground truth. Verbatim evidence quotes are checked against their PDF pages
-  (`make benchmark-verify`).
-- **Evaluated:** the ten questions with ground truth. Seven are analytical or cross-document, one is a factual control,
-  and two are unanswerable or false-premise controls.
-- **The PDFs are not in this repository** (`eval/corpus/benchmark/README.md`).
-- **Not distributed either:** the raw investigation logs, and the evaluation packages' answers with their cited
-  passages. Both reproduce the benchmark editions' text at length. They were removed from the whole Git history
-  before release (`eval/corpus/benchmark/EXCLUDED.md`). The models' answers, the scores, timings, costs and the
-  method are all here.
+## Evaluation (v0.1 Baseline)
 
-### Configurations
+We wanted to evaluate YADA as an investigation system, rather than simply measure retrieval accuracy or construct another language model leaderboard.
 
-All seven ran under the same bounds:
-- a 262,144-token window and 16,384 output tokens;
-- 8 steps per run, up to 3 resumes;
-- the curator `gemma4:31b`.
+Throughout development, we repeatedly evaluated a core set of five questions, using the results to identify shortcomings in the investigation tools, context management and agent harness. Hosted models also underwent two rounds of evaluation.
 
-The plan is in `eval/corpus/benchmark/evaluations/eval-2026-11-29/PLAN.md`.
+The results below represent the final v0.1 baseline of that iterative engineering process.
 
-**Hardware** (the only machine measured):
-- Apple M4 Max with 64 GB of unified memory, macOS;
-- Ollama 0.34.3 for the local models;
-- OpenAI's API for the hosted ones.
+**All published answer assessments were conducted by AI models, not humans.** The ground truth was drafted with AI assistance and remains marked as draft for review.
 
-**Model sizes as Ollama lists them:**
+### Benchmark Corpus
 
-| Model | Size |
-|---|---|
-| `qwen3.6:35b-a3b` | 22 GB |
-| `gemma4:31b` | 20 GB |
-| `qwen3.8:27b` | 17 GB |
-| `qwen3-embedding:0.6b` | 639 MB |
+The benchmark consists of nine born-digital PDFs spanning 4,046 pages, organised into two collections.
 
-These are not memory requirements.
+**Literature**
 
-### Results (measured, 2026-11-29)
+- War and Peace
+- The Problems of Philosophy
+- On Liberty
+- Meditations
+- On the Origin of Species
+- The Federalist Papers
 
-70 investigations (10 questions × 7 configurations, one run each), all answered.
+**Reference**
 
-| Configuration | Quality (0–1) | Wall time, 10 questions | API cost, 10 questions |
-|---|---|---|---|
-| GPT-6.2 Astra (reasoning high) | 1.000 | 4.6 min | $2.99 |
-| GPT-6.2 Sol (reasoning high) | 0.988 | 3.7 min | $0.93 |
-| GPT-5.6 Luna (reasoning high) | 0.971 | 5.1 min | $0.14 |
-| GPT-6 Luna (reasoning none) | 0.941 | 2.9 min | $0.07 |
-| Qwen3.8 27B (local) | 0.904 | 89.5 min | none |
-| Gemma 4 31B (local) | 0.855 | 44.9 min | none |
-| Qwen3.6 35B-A3B (local) | 0.729 | 17.6 min | none |
+- The 9/11 Commission Report
+- RFC 9110
+- Loper Bright v. Raimondo
 
-**Quality** is under the hybrid rubric (`eval/corpus/benchmark/hybrid-rubric.md`), averaged over the ten questions.
-Its dimensions are weighted: correctness 0.30, completeness 0.25, grounding 0.25, reasoning 0.15, clarity 0.05.
+We developed 50 questions covering factual retrieval, analytical reasoning, cross-document investigation and unanswerable or false-premise questions.
 
-**How the scores were produced:**
-- Answers were anonymised and shuffled before judging.
-- The original assessment used five fresh Claude agents, one per pair of questions.
-- For the baseline, citations were re-extracted after a citation-parsing fix (AL-21). Grounding was then re-scored by
-  three further blind Claude agents for the 17 affected answers. All other scores are the original's.
-- Method: `evaluations/eval-2026-11-29/hybrid-revised/README.md`. Full report: `evaluations/eval-2026-11-29/REPORT.md`.
+Ten questions have detailed ground truth and were selected for the v0.1 evaluation. Seven are analytical or cross-document questions, one is a factual control, and two are unanswerable or false-premise controls.
 
-**Limits of these results:**
-- **Sample:** one run per question and configuration, and ten questions. Temperature and seed were not set.
-- **Judges:**
-  - AI only, and of the same model family as the assistant that prepared the evaluation packages.
-  - One judge per item, so there is no agreement measure.
-  - No human scored the v0.1 baseline.
-- **Saturation:** the benchmark no longer separates the top two models.
-- **Times** are from one machine, with the local models run one after another.
-- **Costs** are priced from recorded token usage at the prices in `eval/corpus/benchmark/results/run-006-prices.json`.
+Verbatim evidence quotations can be checked against their original PDF pages using `make benchmark-verify`, with the source PDFs available locally.
 
-## Known limitations
+### Evaluation Methodology
 
-`docs/agent-limitations.md` tracks every known limitation with a stable ID. Among the open ones:
-- Citations are checked for existence, not support (AL-16).
-- Investigation depth is up to the model (AL-09).
-- There are no token or cost limits (AL-04).
-- The whole context is re-sent on every call (AL-05).
-- PDF text keeps line-break hyphenation and some private-use glyph codes (AL-19, AL-22).
-- Some passages are fragments (AL-23).
+Seven model configurations were evaluated using the same document representation, retrieval mechanisms, investigation tools and agent harness.
 
-Other limits:
-- A session is bound to one collection; this is by design.
-- Compaction has never run with a model.
-- Nothing has been evaluated on scanned documents.
+Each configuration investigated the same ten questions under the following operating bounds:
+
+- Context window: 262,144 tokens.
+- Maximum output: 16,384 tokens.
+- Investigation limit: eight model calls per run, with up to three resumes.
+- Curator: Gemma 4 31B.
+
+Answers were anonymised and shuffled before assessment by separate AI judges.
+
+Quality scores are calculated using a weighted rubric:
+
+| Dimension | Weight |
+|---|---:|
+| Correctness | 30% |
+| Completeness | 25% |
+| Grounding | 25% |
+| Reasoning | 15% |
+| Clarity | 5% |
+
+See the [evaluation rubric](eval/corpus/benchmark/hybrid-rubric.md) and [evaluation plan](eval/corpus/benchmark/evaluations/eval-2026-11-29/PLAN.md) for further details.
+
+### Hardware
+
+All local evaluations were conducted on a single machine:
+
+- Apple M4 Max.
+- 64 GB unified memory.
+- macOS.
+- Ollama 0.34.3.
+
+Hosted investigations used OpenAI's API.
+
+The following are the model download sizes reported by Ollama, not measured memory requirements:
+
+| Model | Download size |
+|---|---:|
+| Qwen3.6 35B-A3B | 22 GB |
+| Gemma 4 31B | 20 GB |
+| Qwen3.8 27B | 17 GB |
+| Qwen3-Embedding 0.6B | 639 MB |
+
+Minimum hardware requirements have not been established.
+
+### Results
+
+Evaluation date: 29 November 2026.
+
+All 70 investigations completed, including those that required resuming.
+
+| Configuration | Quality (0–1) | Time (10 questions) | API cost (10 questions) |
+|---|---:|---:|---:|
+| GPT-6.2 Astra (high) | 1.000 | 4.6 min | $2.99 |
+| GPT-6.2 Sol (high) | 0.988 | 3.7 min | $0.93 |
+| GPT-5.6 Luna (high) | 0.971 | 5.1 min | $0.14 |
+| GPT-6 Luna (none) | 0.941 | 2.9 min | $0.07 |
+| Qwen3.8 27B (local) | 0.904 | 89.5 min | None |
+| Gemma 4 31B (local) | 0.855 | 44.9 min | None |
+| Qwen3.6 35B-A3B (local) | 0.729 | 17.6 min | None |
+
+The 70 investigations incurred $4.13 in API charges, excluding the cost of running local models. An aborted start brought the evaluation's total to $4.74.
+
+The largest prompt across all 70 investigations was 64,075 tokens. None required context curation.
+
+In a separate experiment using a 32K context window, four curations allowed investigations to continue successfully. The two curations that condensed the history took approximately nine minutes each on the tested hardware; the two that did not took under three minutes.
+
+### Assessment and Interpretation
+
+The original assessment was conducted by five fresh Claude agents, each assessing two questions.
+
+During evaluation, we discovered a defect in YADA's citation extractor that affected answers containing citation ranges. Following the fix, citations were re-extracted and the grounding of the 17 affected answers was reassessed by three further blind Claude agents. The results above represent this revised baseline.
+
+These results should be interpreted within the following limitations:
+
+- The final baseline contains ten questions and one run per question per configuration.
+- Run-to-run variation has not been measured under the final configuration.
+- All assessments were conducted by AI judges, from the same model family as the agent that prepared the evaluation packages.
+- Each item was assessed by one judge, so inter-judge agreement has not been established for this baseline.
+- The highest-scoring models have effectively reached the ceiling of what the current benchmark can distinguish.
+- Local execution times were measured on one machine.
+- API costs were calculated using recorded token usage and the prices applicable to the evaluation.
+
+These measurements are intended to help us understand YADA's behaviour and guide its development. They should not be interpreted as a general ranking of language models.
+
+See the [full evaluation report](eval/corpus/benchmark/evaluations/eval-2026-11-29/REPORT.md) and [revised assessment methodology](eval/corpus/benchmark/evaluations/eval-2026-11-29/hybrid-revised/README.md).
+
+### Availability of Evaluation Evidence
+
+The repository includes the benchmark questions, ground truth, evaluation methodology, model configurations, answers, assessment sheets, scores, timings, token usage and costs.
+
+The original benchmark PDFs are not distributed with YADA.
+
+Raw investigation logs and evaluation packages containing extensive reproductions of the source documents have also been excluded from public distribution due to copyright considerations. These materials were removed from the Git history before release.
+
+See [Excluded Evaluation Material](eval/corpus/benchmark/EXCLUDED.md) for details of what has been excluded and the implications for independently reviewing the evaluation.
+
+## Known Limitations
+
+YADA v0.1 is an experimental system. Several important problems remain open.
+
+### Investigation Completeness
+
+Making information accessible to a model does not guarantee that it will examine all relevant information.
+
+YADA provides reading coverage, investigation history and visibility into the remaining step budget. However, the model determines when to conclude an investigation.
+
+The harness cannot currently establish whether the model has gathered sufficient evidence to answer a question completely.
+
+### Evidence Interpretation
+
+Citation validation establishes whether cited material was presented to the model. It does not establish whether the material supports the associated claim.
+
+A model can misinterpret evidence, overlook relevant passages or introduce information from its own knowledge while producing citations that pass validation.
+
+### Document Understanding
+
+Although YADA identifies and represents different content types, richer interpretation of tables, illustrations and other non-textual content remains future work.
+
+The evaluated corpus consists of English PDFs with selectable text. Scanned documents have not been evaluated.
+
+PDF extraction also has known issues involving line-break hyphenation, private-use glyph codes and fragmented passages.
+
+### Context Management
+
+The complete working context is re-sent on every model call.
+
+The curator has been exercised in separate experiments, but was not invoked during the final v0.1 evaluation. Its effectiveness and performance require further investigation.
+
+The deterministic compaction fallback has not yet been exercised in a live model investigation.
+
+### Other Limitations
+
+- No graphical user interface.
+- No token or monetary cost limits for hosted investigations.
+- A session is bound to one document collection by design.
+- Hosted models cannot necessarily be pinned to an exact revision.
+
+The complete [limitations register](docs/agent-limitations.md) tracks known issues using stable identifiers, including resolved and deferred limitations.
+
+## What's Next?
+
+There are several areas we would like to explore further:
+
+- Richer understanding of tables, illustrations and other content types.
+- A user interface for interacting with documents, investigations and their evidence.
+- Better investigation strategies and meaningful stopping conditions.
+- Improved context curation.
+- More rigorous and extensive evaluations.
+
+In particular, we are interested in the distinction between what a model has been able to access, what it has actually examined and what it has understood.
+
+YADA provides a foundation for exploring these questions. It does not claim to have answered them.
 
 ## Documentation
 
-| Where | What |
+| Documentation | Description |
 |---|---|
-| `docs/adr/` | Architecture decisions: evidence identity and the answer contract, the context curator, the tool contract, the context workflow |
-| `docs/tool-review/` | The review of each agent tool |
-| `docs/product-decisions.md` | Locked product decisions |
-| `docs/agent-limitations.md` | Known limitations |
-| `config/models/README.md` | Model profiles and their bounds |
-| `eval/corpus/*/README.md` | The evaluation corpora, their provenance and licences |
-| `eval/corpus/benchmark/` | The benchmark, its evaluations and results (`EXCLUDED.md`: what is not distributed) |
-| `docs/history-rewrite-2026-11-30.md` | Original and current commit hashes, for references written before the release |
+| [Architecture Decision Records](docs/adr/) | Evidence identity, answer contracts, investigation tools, curation and context management |
+| [Tool Reviews](docs/tool-review/) | Detailed reviews of the investigation tools |
+| [Product Decisions](docs/product-decisions.md) | Recorded product and design decisions |
+| [Known Limitations](docs/agent-limitations.md) | Open, resolved and deferred limitations |
+| [Model Profiles](config/models/README.md) | Model configuration and operating bounds |
+| [Evaluation Corpora](eval/corpus/) | Document sources, provenance and licences |
+| [Benchmark](eval/corpus/benchmark/) | Questions, evaluation methodology and results |
+| [Excluded Evaluation Material](eval/corpus/benchmark/EXCLUDED.md) | Material excluded from public distribution |
+| [History Rewrite](docs/history-rewrite-2026-11-30.md) | Mapping of original and current commit hashes |
+| [Changelog](CHANGELOG.md) | Release history |
 
 ## Licence
 
-YADA is licensed under the **GNU Affero General Public License v3.0** (`LICENSE`).
+YADA is licensed under the **GNU Affero General Public License v3.0 only (AGPL-3.0-only)**.
 
-- PyMuPDF, a core dependency, is AGPL-3.0 or commercially licensed.
-- The other dependencies are under licences compatible with the AGPL-3.0: MIT, BSD, Apache-2.0, MPL-2.0, PSF and
-  LGPL.
-- The PP-DocLayoutV3 weights are Apache-2.0.
+See [LICENSE](LICENSE) for the full licence text.
 
-The documents in `eval/corpus/` keep their own licences and are not covered by YADA's; see each corpus's README.
+PyMuPDF, a core dependency, is available under the AGPL or a commercial licence. The other runtime dependencies use licences compatible with the AGPL, and the PP-DocLayoutV3 model weights are licensed under Apache-2.0.
+
+Documents included in the evaluation corpora retain their respective licences and are not covered by YADA's software licence. See the individual corpus documentation for details.
 
 ## Acknowledgements
 
-YADA was built with two AI collaborators:
-- **Mike**, Anthropic's Claude (through Claude Code), who co-authored the code, documentation and evaluation tooling,
-  prepared the evaluation packages and ran the agent judges;
-- **Donna**, OpenAI's GPT, who judged the answers of the first hybrid evaluation.
+YADA was built through a collaboration between myself and two AI partners in crime: Donna (GPT) and Mike (Claude).
 
-Every commit in this repository was made with Claude as co-author. The evaluations here are AI-generated (see
-[Evaluation](#evaluation-v01-baseline)).
+Donna has been my sounding board, research partner and architectural sparring partner throughout the project, helping explore design decisions, challenge assumptions, review implementations, develop evaluation strategies, assess results and articulate what we learned.
+
+Mike, working through Claude Code, has been responsible for much of the implementation, working directly with the repository, developing and testing the system, running experiments, maintaining technical documentation and preparing the release.
+
+My role has been to establish the direction, make architectural and product decisions, review their work and take responsibility for the project.
+
+Both have contributed to engineering discussions and evaluations. Both have different strengths, weaknesses and occasionally rather different opinions about what constitutes a sensible implementation.
+
+The resulting system reflects an iterative collaboration rather than the output of a single prompt.
+
+Claude is credited as co-author throughout the repository's commit history. All published answer assessments were conducted by AI models, with their involvement and the limitations of these assessments documented in the evaluation reports.
+
+Feedback, criticism, contributions and alternative perspectives are all welcome.
