@@ -39,18 +39,31 @@ All marks are outlined: the glyphs are converted to paths, so no font needs to b
 
 SVG is the master. Use the PNGs only where SVG is not accepted.
 
+### App icon, favicon and avatar
+
+The γ, unchanged, on a full-bleed square tile: black on white (`light`) or white on black (`dark`). The γ is centred and 64% of the tile's height, inside the inscribed circle, so a circular avatar crop never cuts it. No corner radius is drawn; platforms apply their own masks.
+
+| File | Use |
+|---|---|
+| `icon/yada-icon-{light,dark}.svg` | App icon master, 1024 × 1024 |
+| `icon/png/yada-icon-{light,dark}-{16,32,48,64,128,180,192,256,512,1024}.png` | App icon sizes (180: Apple touch icon; 192 and 512: web app manifest) |
+| `icon/png/yada-avatar-{light,dark}-{400,800}.png` | Brand avatar |
+| `icon/favicon.svg` | Favicon that follows the browser's light or dark scheme |
+| `icon/favicon-{light,dark}.ico` | Favicon fallback, 16, 32 and 48 px |
+
+At 16 px the γ's hairline arm renders faintly; the γ is not redrawn for small sizes.
+
 ## Not yet defined
 
 These need a decision before they are produced:
 
 - clear space and minimum size;
-- a square symbol container, for an app icon, favicon or avatar;
 - a lockup of the symbol beside the wordmark, if one is wanted;
 - the typefaces for the application interface (the brand fonts are not automatically the UI fonts).
 
 ## Rebuilding the assets
 
-The assets are generated, not drawn, by `tools/build_brand_assets.py` (SVG) and `tools/render_png.py` (PNG). The first shapes the text with HarfBuzz, as a browser sets it, and converts the glyphs to outlines.
+The assets are generated, not drawn, by `tools/build_brand_assets.py` (SVG), `tools/render_png.py` (PNG) and `tools/build_icons.py` (the icon set, built from `svg/yada-symbol-black.svg`). The first shapes the text with HarfBuzz, as a browser sets it, and converts the glyphs to outlines.
 
 ```sh
 # Source fonts: the variable fonts from github.com/google/fonts
@@ -59,6 +72,7 @@ The assets are generated, not drawn, by `tools/build_brand_assets.py` (SVG) and 
 uv run --no-project --with fonttools --with uharfbuzz \
   python tools/build_brand_assets.py NotoSerifDisplay.ttf Jura.ttf svg
 uv run --no-project --with resvg-py python tools/render_png.py svg png
+uv run --no-project --with resvg-py --with pillow python tools/build_icons.py .
 ```
 
 The fonts used on 2026-11-30 had these SHA-256 hashes:

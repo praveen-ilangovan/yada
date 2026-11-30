@@ -19,6 +19,7 @@ YADA lets a language model search, read and navigate a collection of documents, 
 - **Purely typographic:** no magnifying glass or other motif.
 - **Character:** minimalistic, futuristic, sophisticated.
 - **Avoid:** the conventional AI chatbot look, such as chat bubbles as the main surface, sparkle icons and purple-to-blue gradients.
+- **App icon, favicon and avatar:** the γ, unchanged, centred on a full-bleed square: black on white or white on black.
 - **Assets:** outlined SVG and PNG in `docs/design/brand/` in the repository.
 
 ## Vocabulary the interface will need
@@ -32,7 +33,7 @@ These terms come from YADA's own model and documentation:
 
 ## Open questions
 
-- Brand usage: clear space, minimum size, a square symbol container (app icon, favicon) and a symbol and wordmark lockup.
+- Brand usage: clear space, minimum size and a symbol and wordmark lockup.
 - Palette and theme: light first, dark first, or both from the start.
 - Interface typefaces: display, text and monospace (for evidence keys and passages).
 - Ingestion stages: what the progress component names and shows.
