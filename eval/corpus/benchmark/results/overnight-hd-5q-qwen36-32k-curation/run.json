@@ -1,0 +1,147 @@
+{
+  "run_id": "overnight-hd-5q-qwen36-32k-curation",
+  "started_at": "2026-11-29T00:14:00+00:00",
+  "data_dir": "/Users/praveenilangovan/.local/share/yada-benchmark-overnight-20261129",
+  "llm": {
+    "profile": "/Users/praveenilangovan/.local/share/yada-benchmark-overnight-20261129/profiles/qwen3.6-35b-a3b-32k.toml",
+    "provider": "ollama",
+    "model": "qwen3.6:35b-a3b",
+    "model_revision": null,
+    "url": null,
+    "context_window": 32768,
+    "max_output_tokens": 4096,
+    "temperature": null,
+    "seed": null,
+    "reasoning_effort": null
+  },
+  "agent": {
+    "max_steps": 8,
+    "call_budget": {
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    "search_results": 5,
+    "search_results_max": 20,
+    "documents_listed": 20,
+    "documents_listed_max": 100,
+    "read_chars": 6000,
+    "read_chars_max": 24000,
+    "read_before_max": 20,
+    "children_listed": 120,
+    "children_listed_max": 240,
+    "preview_chars": 120,
+    "blocks_listed": 120,
+    "blocks_listed_max": 240,
+    "feus_listed": 5,
+    "feus_listed_max": 20,
+    "sections_found": 20,
+    "sections_found_max": 100,
+    "sections_listed": 120,
+    "sections_listed_max": 240,
+    "coverage_listed": 120,
+    "coverage_listed_max": 240,
+    "events_listed": 20,
+    "events_listed_max": 100,
+    "events_found": 20,
+    "events_found_max": 100,
+    "notes_listed": 20,
+    "notes_listed_max": 100,
+    "note_chars_max": 4000,
+    "note_title_chars_max": 120,
+    "recent_turns": 3,
+    "context": "curation",
+    "curator": {
+      "model": "gemma4:31b",
+      "context_window": 262144,
+      "max_output_tokens": 24000
+    }
+  },
+  "questions": {
+    "W3": {
+      "status": "finished",
+      "outcome": "answered",
+      "collection": "literature",
+      "session_id": "otfsi2ms9nr8xh88y9j4k",
+      "processes": 3,
+      "exit_codes": [
+        0,
+        0,
+        0
+      ],
+      "seconds": 1050.7,
+      "tool_calls": 16,
+      "model_calls": 18,
+      "citations": 5,
+      "problems": []
+    },
+    "R4": {
+      "status": "finished",
+      "outcome": "answered",
+      "collection": "literature",
+      "session_id": "9v42a1inifjbzdo3tj7nx",
+      "processes": 2,
+      "exit_codes": [
+        0,
+        0
+      ],
+      "seconds": 188.8,
+      "tool_calls": 12,
+      "model_calls": 12,
+      "citations": 7,
+      "problems": []
+    },
+    "M4": {
+      "status": "finished",
+      "outcome": "answered",
+      "collection": "literature",
+      "session_id": "9ofab0swp53ojr6f4gcc9",
+      "processes": 1,
+      "exit_codes": [
+        0
+      ],
+      "seconds": 148.5,
+      "tool_calls": 9,
+      "model_calls": 8,
+      "citations": 4,
+      "problems": []
+    },
+    "X3": {
+      "status": "paused",
+      "outcome": "step_limit",
+      "collection": "all",
+      "session_id": "ejx7t5g1qso6kmzgrz380",
+      "processes": 4,
+      "exit_codes": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "seconds": 968.2,
+      "tool_calls": 32,
+      "model_calls": 32,
+      "citations": 0,
+      "problems": []
+    },
+    "U4": {
+      "status": "finished",
+      "outcome": "answered",
+      "collection": "literature",
+      "session_id": "h48w9rciv5ul81wshvb53",
+      "processes": 3,
+      "exit_codes": [
+        0,
+        0,
+        0
+      ],
+      "seconds": 1018.5,
+      "tool_calls": 16,
+      "model_calls": 16,
+      "citations": 0,
+      "problems": [
+        "\"findings\" must be a list"
+      ]
+    }
+  },
+  "finished_at": "2026-11-29T01:10:17+00:00"
+}
