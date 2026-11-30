@@ -25,8 +25,19 @@ def test_every_shipped_profile_is_valid(path: Path) -> None:
     assert profile.max_output_tokens < profile.context_window
 
 
-def test_the_default_profile_is_shipped_and_the_benchmark_models_have_profiles() -> None:
-    assert configured_profile(Settings(_env_file=None)).name == "gpt-oss:20b"
+def test_no_profile_is_selected_by_default_and_the_error_names_the_shipped_ones(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delenv("YADA_LLM_PROFILE", raising=False)
+    settings = Settings(_env_file=None)
+
+    assert settings.llm_profile is None
+    with pytest.raises(ModelProfileError, match=r"no model profile selected: .*gemma4-31b.*gpt-6.2-sol"):
+        configured_profile(settings)
+
+
+def test_the_benchmark_models_have_profiles() -> None:
+    assert configured_profile(Settings(_env_file=None, llm_profile="gpt-oss-20b")).name == "gpt-oss:20b"
     assert {p.stem for p in SHIPPED.glob("*.toml")} >= {
         "gpt-oss-20b", "gemma4-31b", "qwen3.8-27b", "qwen3.6-35b-a3b",
         "gpt-6-luna", "gpt-5.6-luna", "gpt-6.2-sol", "gpt-6.2-astra",

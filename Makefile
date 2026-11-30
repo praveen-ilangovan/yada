@@ -65,14 +65,14 @@ units:
 embeddings:
 	uv run --extra layout python eval/embed_corpus.py $(ARGS)
 
-# Live smoke test of the configured LLM provider and model (default: Ollama's gpt-oss:20b, which must be pulled):
+# Live smoke test of the model profile selected with YADA_LLM_PROFILE (required; its model must be available):
 # identity, a plain answer, tool-call round trips and an output limit.
 llm-smoke:
 	uv run python eval/llm_smoke.py
 
 # Live evaluation of agent sessions through `yada ask` processes: a fresh library of four Markdown documents,
 # four turns with Ctrl-C interruptions and resumption, checked against the stored session log. Needs the
-# configured embedding and LLM providers (default: Ollama with qwen3-embedding:0.6b and gpt-oss:20b).
+# configured embedding provider (default: Ollama with qwen3-embedding:0.6b) and a profile selected with YADA_LLM_PROFILE.
 agent-sessions:
 	uv run python eval/agent_sessions.py $(ARGS)
 

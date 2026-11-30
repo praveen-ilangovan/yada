@@ -2,7 +2,7 @@
 
 Builds a fresh library in a temporary data directory (four Markdown documents of the corpus, ingested and
 embedded with the configured embedding provider, and a collection), then runs ``yada ask`` as separate
-processes with the configured LLM (by default Ollama's gpt-oss:20b; nothing is downloaded):
+processes with the configured LLM profile (``YADA_LLM_PROFILE``, required; nothing is downloaded):
 
 1. ``ask -c``: a question (FastAPI request bodies);
 2. ``ask -s``: a follow-up referring to the first answer, interrupted with Ctrl-C (SIGINT) once its first tool

@@ -1,4 +1,4 @@
-"""Smoke-test the configured model profile against its real model (by default ``gpt-oss-20b``, Ollama's gpt-oss:20b).
+"""Smoke-test the configured model profile against its real model (there is no default: one must be selected).
 
 Select a profile with ``YADA_LLM_PROFILE`` (a name in ``config/models`` or a path); a hosted one also needs
 ``YADA_LLM_API_KEY``, and its service charges for the few short requests this makes. The provider must be running and

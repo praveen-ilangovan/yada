@@ -40,6 +40,7 @@ from yada.exceptions import YadaException
 from yada.ids import CollectionId, DocumentId, SessionId, SpecId
 from yada.lexical import LexicalMode, LexicalOrder
 from yada.llm import StopReason, Usage
+from yada.model_profile import configured_profile
 from yada.models import SourceType
 from yada.progress import Progress, Stage, no_progress
 from yada.repositories.session_repository import SessionBusyError
@@ -426,6 +427,10 @@ def ask(
     if collection_id is not None and (question is None or not question.strip()):
         raise typer.BadParameter("a new session needs a question.")
     settings = _load_settings()
+    try:
+        configured_profile(settings)  # before anything is created: there is no default model
+    except YadaException as error:
+        _fail(str(error))
     progress = None if quiet else _AskProgress()
     started = False  # whether an investigation began: an error after that leaves it to resume
     try:

@@ -15,6 +15,7 @@ from yada.cli import app
 from yada.ids import SessionId
 from yada.llm import LlmModelUnavailableError
 from yada.repositories.session_repository import SessionRepository
+from yada.settings import Settings
 
 runner = CliRunner()
 
@@ -39,6 +40,7 @@ class Cli:
 
 @pytest.fixture
 def cli(engine: Engine, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Cli:
+    monkeypatch.setenv("YADA_LLM_PROFILE", "gpt-oss-20b")  # a shipped profile; the scripted LLM stands in for it
     return Cli(Library(engine, tmp_path), monkeypatch)
 
 
@@ -235,3 +237,17 @@ def test_an_empty_reply_is_shown_as_progress(cli: Cli) -> None:
         "Tokens for this question (all runs): model 200 in, 20 out",
         "Tokens for this session: model 200 in, 20 out",
     ]
+
+
+def test_asking_without_a_model_profile_names_the_profiles_and_starts_nothing(
+    cli: Cli, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delenv("YADA_LLM_PROFILE")
+    monkeypatch.setattr("yada.cli.Settings", lambda: Settings(_env_file=None))
+
+    result = cli.ask("-c", cli.library.collection, "What does the act protect?", llm=investigation())
+
+    assert result.exit_code == 1
+    assert "no model profile selected: set YADA_LLM_PROFILE" in result.stderr
+    assert "gpt-6.2-sol" in result.stderr
+    assert "Session" not in result.stderr

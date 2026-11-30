@@ -137,7 +137,7 @@ def test_a_key_left_configured_does_not_stop_a_local_profile_and_bad_provider_op
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     monkeypatch.setenv("YADA_LLM_API_KEY", "sk-secret-123")
-    assert isinstance(create_llm(Settings(_env_file=None)), OllamaLlm)  # the default profile
+    assert isinstance(create_llm(Settings(_env_file=None, llm_profile="gpt-oss-20b")), OllamaLlm)  # a local profile
 
     for fields, message in [
         ({"reasoning_field": " "}, "reasoning_field must not be empty"),

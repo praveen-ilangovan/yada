@@ -209,9 +209,10 @@ class Settings(BaseSettings):
     read_block_limit: PositiveInt = 200
     """The most blocks one bounded read returns by default (blocks without content count too)."""
 
-    llm_profile: str = "gpt-oss-20b"
+    llm_profile: str | None = None
     """The model YADA reasons with: a model profile's name in ``llm_profiles_dir`` (``<name>.toml``) or a path to
-    one. The profile holds the model's configuration and safe bounds (``yada.model_profile``)."""
+    one. The profile holds the model's configuration and safe bounds (``yada.model_profile``). There is no default:
+    asking the agent needs one selected (``YADA_LLM_PROFILE``)."""
 
     llm_profiles_dir: Path = PROJECT_ROOT / "config" / "models"
     """Where model profiles are kept."""

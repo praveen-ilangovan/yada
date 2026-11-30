@@ -359,12 +359,11 @@ def test_the_configured_profile_is_created_without_contacting_it(tmp_path: Path)
     assert created._options(512) == {"num_ctx": 8192, "num_predict": 512, "temperature": 0.5, "seed": 3}
 
 
-def test_the_default_profile_is_ollamas_gpt_oss_within_its_previous_bounds() -> None:
-    settings = Settings(_env_file=None)
+def test_the_gpt_oss_profile_keeps_its_previous_bounds() -> None:
+    settings = Settings(_env_file=None, llm_profile="gpt-oss-20b")
 
     created = create_llm(settings)
 
-    assert settings.llm_profile == "gpt-oss-20b"
     assert isinstance(created, OllamaLlm)
     assert (created._name, created._context_tokens, created._temperature, created._seed) == (
         "gpt-oss:20b",

@@ -147,5 +147,11 @@ def load_model_profile(profile: str, directory: Path) -> ModelProfile:
 
 
 def configured_profile(settings: Settings) -> ModelProfile:
-    """The profile ``settings`` selects (``llm_profile`` in ``llm_profiles_dir``)."""
+    """The profile ``settings`` selects (``llm_profile`` in ``llm_profiles_dir``). Raises ``ModelProfileError`` when
+    none is selected: there is no default model."""
+    if settings.llm_profile is None:
+        directory = settings.llm_profiles_dir
+        known = sorted(p.stem for p in directory.glob("*.toml")) if directory.is_dir() else []
+        listed = f": {', '.join(known)}" if known else f" (none in {directory})"
+        raise ModelProfileError(f"no model profile selected: set YADA_LLM_PROFILE to a profile's name or path{listed}")
     return load_model_profile(settings.llm_profile, settings.llm_profiles_dir)
