@@ -7,9 +7,8 @@ most one response may have. They are operating limits, chosen per model and poss
 the agent's harness budgets every call within them (``yada.agent.budget``), with no further setting.
 
 Profiles live in ``config/models/<name>.toml`` (``llm_profiles_dir``); ``llm_profile`` selects one by name or path. A
-profile is independent of how it is used (investigation modes choose profiles; profiles know nothing of modes) and
-never holds a secret: an API key is a setting (``llm_api_key``, from the environment), and a profile naming one is
-refused.
+profile is independent of how it is used and never holds a secret: an API key is a setting (``llm_api_key``, from
+the environment), and a profile naming one is refused.
 """
 
 import tomllib

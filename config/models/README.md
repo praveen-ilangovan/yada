@@ -16,5 +16,5 @@ one by name (the file name without `.toml`; `gpt-oss-20b` by default) or by path
 The bounds are the model's **operating** limits, chosen per model (they may be set below what the model can take, as
 the hosted profiles are): selecting a profile sets the agent's budget, with no other setting. Every call gets the
 output limit `max_output_tokens` and a prompt budget of `context_window − max_output_tokens − 1,024` (a margin for the
-size estimate), so 27,648 tokens for every shipped profile (`yada.agent.budget`). Profiles are independent of investigation modes: a mode chooses profiles, a profile knows
-nothing of modes.
+size estimate) (`yada.agent.budget`): 244,736 tokens for the seven profiles of the v0.1 evaluation (a 262,144-token
+window, 16,384 output), 27,648 for `gpt-oss-20b`. There is no default profile: `YADA_LLM_PROFILE` must select one.

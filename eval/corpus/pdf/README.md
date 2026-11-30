@@ -1,6 +1,6 @@
 # PDF evaluation corpus
 
-Real-world PDF documents for evaluating YADA's future PDF block extraction against how documents are actually published, not only against hand-made fixtures. YADA does not parse PDFs yet.
+Real-world PDF documents for evaluating YADA's PDF block extraction against how documents are actually published, not only against hand-made fixtures. They were chosen before YADA parsed PDFs.
 
 These are six of the eight PDFs studied in the `yada_research` repository (`docs/research/pdf-structure-and-provenance.md`, §5). Research kept them outside its repository and recorded each file's source URL, licence and SHA-256. On 2026-11-18 they were downloaded again from the recorded URLs; **every file is byte-identical to the research copy** (same SHA-256 and size).
 
@@ -54,7 +54,7 @@ The documents keep their original licences; they are not covered by YADA's licen
 
 ## Safety
 
-The files are untrusted. They were downloaded straight into empty folders and only hashed; they have not been opened or rendered by YADA, and YADA has no PDF parser yet.
+The files are untrusted. They were downloaded straight into empty folders and only hashed; they were not opened or rendered before YADA's PDF parser was evaluated on them (`make eval*`).
 
 ## Reproducing the downloads
 
