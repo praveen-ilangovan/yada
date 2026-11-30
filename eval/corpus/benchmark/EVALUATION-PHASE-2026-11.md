@@ -69,7 +69,7 @@ sheets are frozen, and the product decisions it informed are in `docs/product-de
 | What | Where |
 |---|---|
 | Runs, traces and original scores | `results/run-005-*`, `results/run-006-*` (`session.json`, `process.json`, `run.json`, `scores.json`), `results/run-00{5,6}-comparison.md`, `results/run-00{5,6}-metrics.json`, `results/run-006-prices.json` |
-| Incidents kept as evidence | `results/aborted-run-006-gpt6luna-all-questions/` (the run started without `--questions`), `results/probe-gpt41-w3/` (the first live provider check) |
+| Incidents kept as evidence | `results/aborted-run-006-gpt6luna-all-questions/` (the run started without `--questions`), `results/probe-gpt41-w3/` (the first live provider check); both removed from the tree on 2026-11-30 (v0.1.0 release cleanup); in Git history at `768dc6d` |
 | The rubric | `hybrid-rubric.md` (complete, approved); the judges' copy in the package |
 | The evaluation package | `evaluations/hybrid-2026-11-26/`: README (procedure, blindness, every correction dated), `questions/`, `answers/` (corrected), `sealed/key.json` |
 | Assessment sheets (frozen) | `assessments/mike.csv`, `assessments/donna.csv` (merged final; `donna-as-received.csv`, `donna-core-remark-as-received.csv`, `donna-grounding-recheck-as-received.csv`, `donna-merge-log.md`, `donna-m4-01-format-test.csv`), `assessments/agent-judge.csv` with `agent-judge-report.md` (its report, isolation audit and validation) |

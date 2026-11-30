@@ -8,6 +8,9 @@ bound to one collection is not a limitation: it is an intentional architectural 
 
 This document records the limitations only; it proposes no solutions.
 
+Evidence cited here from runs and experiments other than run-005, run-006 and the evaluation of 2026-11-29
+(`experiments/`, the overnight, 32K and 256K runs of 2026-11-28 and 2026-11-29) was removed from the tree on 2026-11-30 (v0.1.0 release cleanup); in Git history at `768dc6d`.
+
 Tool names are those of the code at the time each limitation was recorded. ADR 0003 has since renamed and revised the
 tools (`docs/tool-review/`): `search_passages` and `search_text` are `search_collection`, `list_passages` is
 `list_feus`, `reading_coverage` is `read_coverage` (content coverage), and `investigation_history` and `read_result`

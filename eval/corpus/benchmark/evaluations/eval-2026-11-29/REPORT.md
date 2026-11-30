@@ -101,7 +101,7 @@ pause. The context workflow ran its first branch (complete history, sent unchang
 
 The first launch (14:45:04Z, `f2a3e64`) failed in local mode (bash 3.2 rejected an empty array under `set -u`) and
 started the frontier run first. It was stopped after Astra answered W3 and began R4; those results are kept in
-`results/eval-20261129-gpt-6.2-astra-aborted/` (`STOPPED.md`) and their $0.60 in the ledger. Fixed in `458e054`;
+`results/eval-20261129-gpt-6.2-astra-aborted/` (`STOPPED.md`; removed from the tree on 2026-11-30 (v0.1.0 release cleanup); in Git history at `768dc6d`) and their $0.60 in the ledger. Fixed in `458e054`;
 the queue was relaunched at 14:46:46Z.
 
 ## Recorded, not interpreted

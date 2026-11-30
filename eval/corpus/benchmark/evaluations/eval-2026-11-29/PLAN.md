@@ -40,7 +40,7 @@ eval/corpus/benchmark/evaluations/eval-2026-11-29/run.sh frontier  # the four fr
 ```
 
 Frontier modes need `YADA_LLM_API_KEY` (the environment or `.env`). Results go to `results/eval-20261129-<profile>/` (smoke:
-`results/smoke-20261129-<profile>/`); progress to `~/.local/share/yada-benchmark-eval-20261129/logs/progress.log`.
+`results/smoke-20261129-<profile>/`, removed from the tree on 2026-11-30 (v0.1.0 release cleanup); in Git history at `768dc6d`); progress to `~/.local/share/yada-benchmark-eval-20261129/logs/progress.log`.
 Each question's folder also holds `ollama_parser_failures.json` (N3). Scoring afterwards: `build_evaluation_package.py`
 over the seven runs, then judging under the hybrid rubric and `analyse_hybrid_evaluation.py`.
 

@@ -28,8 +28,19 @@ Set the benchmark up (ingest all nine into a dedicated data directory and create
 documents, 4 cross-document questions, 8 factual controls, and 4 unanswerable or false-premise controls. They're
 grouped by document (then cross-document, then the controls), and each records its type, the documents and
 collections it concerns, and the reasoning capabilities it is meant to test (the vocabulary is defined in the file).
-They were written independently of YADA's implementation. Ground truth and scoring criteria are still to be
-established (`ground_truth` is `null`).
+They were written independently of YADA's implementation. Ten have ground truth (`ground_truth/`, below; the
+file's `ground_truth` field stays `null`); the other forty have none yet.
+
+## Results kept in the tree
+
+`results/` holds the evidence behind the v0.1 baseline and its comparison: the evaluation of 2026-11-29
+(`eval-20261129-*`, assessed in `evaluations/eval-2026-11-29/`), run-005 and run-006 (assessed in
+`evaluations/hybrid-2026-11-26/`, closed out in `EVALUATION-PHASE-2026-11.md`), and the context workflow's
+measurement (`ctx-workflow-*`, `evaluations/context-workflow-2026-11-29.md`). Earlier runs, aborted runs, smoke tests
+and experiments were removed from the tree on 2026-11-30 for v0.1.0; they are in Git history at `768dc6d`.
+
+The session logs (`session.json`) and evaluation packages contain passages of the benchmark editions as the tools
+showed them to the models.
 
 ## Ground truth
 
