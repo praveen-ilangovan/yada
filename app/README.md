@@ -6,7 +6,7 @@ The package manager is pnpm, pinned to 11.29.0 in `package.json` (`packageManage
 
 ```sh
 pnpm install     # install from pnpm-lock.yaml
-pnpm dev         # development server
+pnpm dev         # development server at http://localhost:5174/ (fixed port)
 pnpm build       # type-check and build to dist/
 pnpm lint        # oxlint; prints nothing when there is nothing to report
 ```

@@ -150,6 +150,17 @@ make check
 
 The checks use Ruff and strict mypy. The `layout` extra is required for the complete checks.
 
+### The Application (In Development)
+
+The YADA application is at an early stage in [`app/`](app/README.md): a React, TypeScript and Vite web app that so far shows only the brand. It is not yet connected to the backend. It needs Node.js (developed with 22.20) and pnpm, which Corepack provides at the version pinned in `app/package.json`:
+
+```bash
+corepack enable
+make app
+```
+
+`make app` installs the app's locked dependencies and starts the development server at <http://localhost:5174/>. The port is fixed: if 5174 is already in use, the server stops with an error rather than moving to another port. In future, `make app` will launch the complete application, backend included.
+
 ## Configuration
 
 YADA settings can be supplied as environment variables prefixed with `YADA_` or through a `.env` file in the repository root. The `.env` file is excluded from Git.

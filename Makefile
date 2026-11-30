@@ -1,4 +1,10 @@
-.PHONY: install check format test eval eval-layout eval-reconciliation eval-sections eval-documents eval-traversal eval-content units embeddings llm-smoke agent-sessions benchmark-setup benchmark-verify reports migrate downgrade
+.PHONY: app install check format test eval eval-layout eval-reconciliation eval-sections eval-documents eval-traversal eval-content units embeddings llm-smoke agent-sessions benchmark-setup benchmark-verify reports migrate downgrade
+
+# Launch the YADA application. For now, the web app's development server only (app/: React, TypeScript and
+# Vite; pnpm through Corepack); the backend will be added. Installs the app's locked dependencies first. Runs in app/
+# so that Corepack uses the pnpm version pinned in app/package.json.
+app:
+	cd app && pnpm install --frozen-lockfile && pnpm dev
 
 # Development setup: locked dependencies (with the PDF layout runtime, which mypy and the PDF evaluations need), the
 # pre-commit hook and the database. Safe to re-run.
