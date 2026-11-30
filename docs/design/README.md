@@ -1,0 +1,19 @@
+# Design
+
+This folder holds the YADA application's design baseline, recorded on 2026-11-30, before any application code was written. We will refine the visual identity, typography, components and interaction design step by step as the application is built.
+
+## Contents
+
+- [`system/README.md`](system/README.md): the γada design system brief. It covers the product, the four phases, the identity brief agreed so far, the interface vocabulary and the open questions.
+- [`system/design-system.json`](system/design-system.json): the design system's index file.
+- [`backend-review-phases-1-2.md`](backend-review-phases-1-2.md): what the backend provides for Phases 1 and 2, and what it lacks.
+
+## The live design system
+
+The working copy is a private Claude Design System artifact. The files in `system/` mirror its `project/` folder (`project/README.md` → `system/README.md`). When the design system changes, copy its changed files here and commit them, so the repository keeps every iteration.
+
+## Baseline status
+
+- Decided: γ as the standalone symbol and γada as the basis for the wordmark. The identity should be minimalistic, futuristic and sophisticated, and avoid the conventional AI chatbot aesthetic. A magnifying glass is to be explored.
+- Not decided: palette, typefaces, wordmark treatment, components and platform. The system has no tokens, components, assets or cover yet.
+- Application implementation has not started.
