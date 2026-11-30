@@ -37,10 +37,10 @@ file's `ground_truth` field stays `null`); the other forty have none yet.
 (`eval-20261129-*`, assessed in `evaluations/eval-2026-11-29/`), run-005 and run-006 (assessed in
 `evaluations/hybrid-2026-11-26/`, closed out in `EVALUATION-PHASE-2026-11.md`), and the context workflow's
 measurement (`ctx-workflow-*`, `evaluations/context-workflow-2026-11-29.md`). Earlier runs, aborted runs, smoke tests
-and experiments were removed from the tree on 2026-11-30 for v0.1.0; they are in Git history at `768dc6d`.
+and experiments were removed from the tree on 2026-11-30 for v0.1.0; they are in Git history at `389a2a7`.
 
-The session logs (`session.json`) and evaluation packages contain passages of the benchmark editions as the tools
-showed them to the models.
+The raw session logs (`session.json`) and the evaluation packages' answers are not distributed: they reproduce
+passages of the benchmark editions (`EXCLUDED.md`).
 
 ## Ground truth
 

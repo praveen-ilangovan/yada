@@ -169,6 +169,10 @@ for review". Treat the scores as AI-judged measurements with the limits listed b
 - **Evaluated:** the ten questions with ground truth. Seven are analytical or cross-document, one is a factual control,
   and two are unanswerable or false-premise controls.
 - **The PDFs are not in this repository** (`eval/corpus/benchmark/README.md`).
+- **Not distributed either:** the raw investigation logs, and the evaluation packages' answers with their cited
+  passages. Both reproduce the benchmark editions' text at length. They were removed from the whole Git history
+  before release (`eval/corpus/benchmark/EXCLUDED.md`). The models' answers, the scores, timings, costs and the
+  method are all here.
 
 ### Configurations
 
@@ -254,7 +258,8 @@ Other limits:
 | `docs/agent-limitations.md` | Known limitations |
 | `config/models/README.md` | Model profiles and their bounds |
 | `eval/corpus/*/README.md` | The evaluation corpora, their provenance and licences |
-| `eval/corpus/benchmark/` | The benchmark, its evaluations and results |
+| `eval/corpus/benchmark/` | The benchmark, its evaluations and results (`EXCLUDED.md`: what is not distributed) |
+| `docs/history-rewrite-2026-11-30.md` | Original and current commit hashes, for references written before the release |
 
 ## Licence
 

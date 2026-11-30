@@ -1,5 +1,8 @@
 # Hybrid evaluation 2: the evaluation of 2026-11-29 (package of 2026-11-29)
 
+**Not in the public repository:** `answers/`, the answers with their cited passages, which reproduce the benchmark
+documents' text (`EXCLUDED.md` in the benchmark folder). The models' answers are in `results/<run>/<Q>/answer.md`.
+
 Answer quality of all 70 answers (10 questions × 7 configurations; execution in `../REPORT.md`), judged under the
 hybrid rubric by an agent judge.
 

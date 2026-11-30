@@ -11,7 +11,8 @@ run-005 and run-006. Plan: `PLAN.md`.
 - Harness: commit `458e054` (local and frontier); smoke tests at `d57c13c`.
 - Queue: 2026-11-29 14:46:46Z to 17:35:01Z (2 h 48 min), unattended; local, then frontier.
 - Results: `results/eval-20261129-<profile>/` (per question: `answer.md`, `session.json`, `process.json`,
-  `ollama_parser_failures.json`; per run: `run.json`). Logs: `~/.local/share/yada-benchmark-eval-20261129/logs/`.
+  `ollama_parser_failures.json`; per run: `run.json`; the session logs are kept locally, not distributed:
+  `../../EXCLUDED.md`). Logs: `~/.local/share/yada-benchmark-eval-20261129/logs/`.
 - Token figures: `eval/benchmark_metrics.py --prices results/run-006-prices.json`.
 
 ## Outcome
@@ -101,7 +102,7 @@ pause. The context workflow ran its first branch (complete history, sent unchang
 
 The first launch (14:45:04Z, `f2a3e64`) failed in local mode (bash 3.2 rejected an empty array under `set -u`) and
 started the frontier run first. It was stopped after Astra answered W3 and began R4; those results are kept in
-`results/eval-20261129-gpt-6.2-astra-aborted/` (`STOPPED.md`; removed from the tree on 2026-11-30 (v0.1.0 release cleanup); in Git history at `768dc6d`) and their $0.60 in the ledger. Fixed in `458e054`;
+`results/eval-20261129-gpt-6.2-astra-aborted/` (`STOPPED.md`; removed from the tree on 2026-11-30 (v0.1.0 release cleanup); in Git history at `389a2a7`) and their $0.60 in the ledger. Fixed in `458e054`;
 the queue was relaunched at 14:46:46Z.
 
 ## Recorded, not interpreted

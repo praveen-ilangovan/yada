@@ -1,5 +1,8 @@
 # Hybrid evaluation 1: run-005 and run-006 answers (package of 2026-11-26)
 
+**Not in the public repository:** `answers/`, the answers with their cited passages, which reproduce the benchmark
+documents' text (`EXCLUDED.md` in the benchmark folder). The models' answers are in `results/<run>/<Q>/answer.md`.
+
 Answer quality of every **submitted** answer from run-005 (four local models) and run-006 (four OpenAI models), judged
 under the approved hybrid rubric (`rubric.md`, a copy of `../../hybrid-rubric.md` at 80a772e) by two judges,
 **Donna** and **Mike**, independently.

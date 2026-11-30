@@ -85,3 +85,8 @@ eval/corpus/pdf-local/
 
 # Retrieval benchmark PDFs: third-party editions whose redistribution is not established (see the manifest)
 eval/corpus/benchmark/files/
+
+# Benchmark evidence kept locally, not distributed: raw investigation logs and evaluation packages' answers (each
+# with its cited passages) reproduce passages of the benchmark editions (eval/corpus/benchmark/EXCLUDED.md)
+eval/corpus/benchmark/results/**/session.json
+eval/corpus/benchmark/evaluations/**/answers/

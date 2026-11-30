@@ -1,5 +1,8 @@
 # Hybrid evaluation 2, revised: citations re-extracted after AL-21 (2026-11-29)
 
+**Not in the public repository:** `answers/`, the answers with their cited passages, which reproduce the benchmark
+documents' text (`EXCLUDED.md` in the benchmark folder). The models' answers are in `results/<run>/<Q>/answer.md`.
+
 The package of `../hybrid/`, rebuilt with the corrected citation extraction (AL-21, 55e9522), and the agent judge's
 sheet with grounding reassessed for the 17 answers the defect affected. `../hybrid/` (its answers, sheet and analysis),
 the results and the session logs are unchanged; no investigation was rerun.
