@@ -2,6 +2,8 @@
 
 > YADA (Yet Another Document Analyser) is an experimental investigation agent for documents. It gives a language model tools to search, read and navigate a collection of PDF, DOCX and Markdown documents, lets the model decide how to use them, and answers with citations that are checked against the evidence the model was shown. v0.1.0 is a developer-oriented command-line application, licensed AGPL-3.0-only; it runs fully locally through Ollama or with hosted models.
 
+Repository: https://github.com/praveen-ilangovan/yada
+
 Architecture:
 
 - Documents are parsed into one format-independent tree of sections and typed content blocks, each with its source location. PDFs combine PyMuPDF text extraction with local layout detection (PP-DocLayoutV3), which also removes page furniture such as headers and footers.
@@ -22,29 +24,29 @@ Key facts and limits:
 
 ## Docs
 
-- [README](README.md): overview, installation, configuration, usage, evaluation and limitations
-- [Model profiles](config/models/README.md): shipped profiles and their operating bounds
-- [Settings](src/yada/settings.py): every configuration setting, documented
-- [Changelog](CHANGELOG.md): release history
+- [README](https://github.com/praveen-ilangovan/yada/blob/main/README.md): overview, installation, configuration, usage, evaluation and limitations
+- [Model profiles](https://github.com/praveen-ilangovan/yada/blob/main/config/models/README.md): shipped profiles and their operating bounds
+- [Settings](https://github.com/praveen-ilangovan/yada/blob/main/src/yada/settings.py): every configuration setting, documented
+- [Changelog](https://github.com/praveen-ilangovan/yada/blob/main/CHANGELOG.md): release history
 
 ## Architecture decisions
 
-- [ADR 0001: evidence identity and answer contract](docs/adr/0001-evidence-identity-and-answer-contract.md)
-- [ADR 0002: context curator](docs/adr/0002-context-curator.md)
-- [ADR 0003: tool definitions, vocabulary and naming](docs/adr/0003-tool-definitions-vocabulary-and-naming.md)
-- [ADR 0004: context management workflow](docs/adr/0004-context-management-workflow.md)
-- [Product decisions](docs/product-decisions.md): recorded product and design decisions
-- [Tool reviews](docs/tool-review/): the review of each agent tool
+- [ADR 0001: evidence identity and answer contract](https://github.com/praveen-ilangovan/yada/blob/main/docs/adr/0001-evidence-identity-and-answer-contract.md)
+- [ADR 0002: context curator](https://github.com/praveen-ilangovan/yada/blob/main/docs/adr/0002-context-curator.md)
+- [ADR 0003: tool definitions, vocabulary and naming](https://github.com/praveen-ilangovan/yada/blob/main/docs/adr/0003-tool-definitions-vocabulary-and-naming.md)
+- [ADR 0004: context management workflow](https://github.com/praveen-ilangovan/yada/blob/main/docs/adr/0004-context-management-workflow.md)
+- [Product decisions](https://github.com/praveen-ilangovan/yada/blob/main/docs/product-decisions.md): recorded product and design decisions
+- [Tool reviews](https://github.com/praveen-ilangovan/yada/tree/main/docs/tool-review): the review of each agent tool
 
 ## Evaluation
 
-- [Benchmark](eval/corpus/benchmark/README.md): corpus, questions and ground truth
-- [Hybrid rubric](eval/corpus/benchmark/hybrid-rubric.md): scoring dimensions and weights
-- [v0.1 evaluation report](eval/corpus/benchmark/evaluations/eval-2026-11-29/REPORT.md): times, tokens, costs and quality
-- [Excluded material](eval/corpus/benchmark/EXCLUDED.md): what is not distributed and why
+- [Benchmark](https://github.com/praveen-ilangovan/yada/blob/main/eval/corpus/benchmark/README.md): corpus, questions and ground truth
+- [Hybrid rubric](https://github.com/praveen-ilangovan/yada/blob/main/eval/corpus/benchmark/hybrid-rubric.md): scoring dimensions and weights
+- [v0.1 evaluation report](https://github.com/praveen-ilangovan/yada/blob/main/eval/corpus/benchmark/evaluations/eval-2026-11-29/REPORT.md): times, tokens, costs and quality
+- [Excluded material](https://github.com/praveen-ilangovan/yada/blob/main/eval/corpus/benchmark/EXCLUDED.md): what is not distributed and why
 
 ## Optional
 
-- [Known limitations](docs/agent-limitations.md): the register of open, resolved and deferred limitations
-- [History rewrite](docs/history-rewrite-2026-11-30.md): original and current commit hashes
-- [Licence](LICENSE): GNU AGPL-3.0
+- [Known limitations](https://github.com/praveen-ilangovan/yada/blob/main/docs/agent-limitations.md): the register of open, resolved and deferred limitations
+- [History rewrite](https://github.com/praveen-ilangovan/yada/blob/main/docs/history-rewrite-2026-11-30.md): original and current commit hashes
+- [Licence](https://github.com/praveen-ilangovan/yada/blob/main/LICENSE): GNU AGPL-3.0

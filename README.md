@@ -113,7 +113,7 @@ See the [evaluation section](#evaluation-v01-baseline) for the hardware, model s
 Clone the repository, install the dependencies and initialise the database:
 
 ```bash
-git clone <repository-url> yada
+git clone https://github.com/praveen-ilangovan/yada.git
 cd yada
 
 uv sync --locked --extra layout
