@@ -6,6 +6,7 @@ This folder holds the YADA application's design baseline, recorded on 2026-11-30
 
 - [`system/README.md`](system/README.md): the γada design system brief. It covers the product, the four phases, the identity brief agreed so far, the interface vocabulary and the open questions.
 - [`system/design-system.json`](system/design-system.json): the design system's index file.
+- [`brand/`](brand/README.md): the locked γada brand identity (ADR 0005) and its reusable assets: the wordmark and the γ symbol as outlined SVG and PNG, for light and dark grounds.
 - [`backend-review-phases-1-2.md`](backend-review-phases-1-2.md): what the backend provides for Phases 1 and 2, and what it lacks.
 
 ## The live design system
@@ -16,4 +17,8 @@ The working copy is a private Claude Design System artifact. The files in `syste
 
 - Decided: γ as the standalone symbol and γada as the basis for the wordmark. The identity should be minimalistic, futuristic and sophisticated, and avoid the conventional AI chatbot aesthetic. A magnifying glass is to be explored.
 - Not decided: palette, typefaces, wordmark treatment, components and platform. The system has no tokens, components, assets or cover yet.
+
+## Since the baseline
+
+- 2026-11-30: the brand identity was locked ([ADR 0005](../adr/0005-brand-identity.md)). The identity is purely typographic: γ in Noto Serif Display 300, ada in Jura 400, monochrome. The magnifying-glass motif was dropped. Palette, interface typefaces, components and platform are still open.
 - Application implementation has not started.

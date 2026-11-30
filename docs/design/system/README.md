@@ -1,6 +1,6 @@
 # γada
 
-The design system for the YADA application: the desktop or web interface for YADA (Yet Another Document Analyser), an investigation agent for documents. This is a starting brief. No tokens, components or assets have been decided yet. Praveen, Donna and Mike will settle them together.
+The design system for the YADA application: the desktop or web interface for YADA (Yet Another Document Analyser), an investigation agent for documents. The brand identity is locked; tokens and components have not been decided yet. Praveen, Donna and Mike will settle them together.
 
 ## The product
 
@@ -11,13 +11,15 @@ YADA lets a language model search, read and navigate a collection of documents, 
 3. **Settings.** Investigation models, providers, embeddings, the curator and API credentials.
 4. **Investigation.** An investigation workspace, not a chat. It shows progress, answers and interactive citations. Opening a citation shows the source document with the cited unit, block or span highlighted, in an existing document viewer.
 
-## Identity brief (agreed so far)
+## Brand identity (locked 2026-11-30, ADR 0005)
 
-- **Symbol:** lowercase gamma, **γ**, stands alone as the brand symbol.
-- **Wordmark:** built on **γada**.
-- **Motif to explore:** a magnifying glass, possibly combined with the γ.
+- **Symbol:** lowercase gamma, **γ**, in Noto Serif Display, weight 300.
+- **Wordmark:** **γada**: γ in Noto Serif Display 300, ada in Jura 400. Scale 1.0, baseline shift 0, letter spacing 0, no added γ–a gap.
+- **Colour:** monochrome. Black `#000000` on light grounds, white `#FFFFFF` on dark grounds.
+- **Purely typographic:** no magnifying glass or other motif.
 - **Character:** minimalistic, futuristic, sophisticated.
 - **Avoid:** the conventional AI chatbot look, such as chat bubbles as the main surface, sparkle icons and purple-to-blue gradients.
+- **Assets:** outlined SVG and PNG in `docs/design/brand/` in the repository.
 
 ## Vocabulary the interface will need
 
@@ -30,9 +32,9 @@ These terms come from YADA's own model and documentation:
 
 ## Open questions
 
-- Wordmark: the γ treatment, letter case, and how the magnifying glass appears.
+- Brand usage: clear space, minimum size, a square symbol container (app icon, favicon) and a symbol and wordmark lockup.
 - Palette and theme: light first, dark first, or both from the start.
-- Typefaces: display, text and monospace (for evidence keys and passages).
+- Interface typefaces: display, text and monospace (for evidence keys and passages).
 - Ingestion stages: what the progress component names and shows.
 - Citation states: how valid, partially valid and unverifiable are told apart without depending on colour alone.
 - Platform: desktop app, local web app or both. This affects the components.
