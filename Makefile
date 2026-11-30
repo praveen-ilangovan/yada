@@ -1,8 +1,9 @@
 .PHONY: install check format test eval eval-layout eval-reconciliation eval-sections eval-documents eval-traversal eval-content units embeddings llm-smoke agent-sessions benchmark-setup benchmark-verify reports migrate downgrade
 
-# Development setup: locked dependencies, the pre-commit hook and the database. Safe to re-run.
+# Development setup: locked dependencies (with the PDF layout runtime, which mypy and the PDF evaluations need), the
+# pre-commit hook and the database. Safe to re-run.
 install:
-	uv sync --locked
+	uv sync --locked --extra layout
 	uv run pre-commit install
 	$(MAKE) migrate
 

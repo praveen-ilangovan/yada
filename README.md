@@ -58,8 +58,8 @@ uv run python -c "from yada.settings import Settings; from yada.providers.parser
 
 To ingest only Markdown and DOCX you can skip `--extra layout` and the layout model.
 
-For development: `make install` (the same sync, a pre-commit hook and the migration), `make test`, and `make check`
-(ruff and mypy).
+For development, `make install` does the same sync and migration and installs a pre-commit hook. Then use `make test`
+and `make check` (ruff and mypy, which also needs the `layout` extra).
 
 ## Configuration
 
@@ -89,21 +89,28 @@ The profiles shipped in `config/models/`. Their bounds are the safe operating li
 | `gpt-5.6-luna` | OpenAI Responses | `gpt-5.6-luna` | 262,144 / 16,384 | high |
 | `gpt-6-luna` | OpenAI Responses | `gpt-6-luna` | 262,144 / 16,384 | none |
 
-**Local inference.** Pull the model and select its profile:
+**Local inference.** Pull the model:
 
 ```bash
 ollama pull qwen3.8:27b
-echo 'YADA_LLM_PROFILE=qwen3.8-27b' >> .env
+```
+
+Then select its profile in `.env`:
+
+```
+YADA_LLM_PROFILE=qwen3.8-27b
 ```
 
 YADA never downloads a model, and Ollama loads a local model with the profile's 262,144-token window.
 
-**Hosted inference.** Add the key and select a hosted profile:
+**Hosted inference.** Put the key and a hosted profile in `.env`:
 
-```bash
-echo 'YADA_LLM_API_KEY=<your OpenAI API key>' >> .env
-echo 'YADA_LLM_PROFILE=gpt-6-luna' >> .env
 ```
+YADA_LLM_API_KEY=<your OpenAI API key>
+YADA_LLM_PROFILE=gpt-6-luna
+```
+
+YADA reads one profile at a time, so switching between local and hosted means changing the `YADA_LLM_PROFILE` line.
 
 Hosted modes send the passages the agent reads to the provider. Embeddings stay local, and so does curation.
 
