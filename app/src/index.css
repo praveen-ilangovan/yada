@@ -49,14 +49,6 @@
 
   /* Dimensions of the layout. */
   --container-page: 60rem;
-  --container-wordmark: 10rem;
-  --aspect-wordmark: 2277.5 / 933.5; /* the wordmark's own proportions (its SVG's viewBox) */
-}
-
-/* The wordmark's shape, painted in a colour token (bg-wordmark): the brand asset as a mask, so its geometry is the
-   asset's and its colour is ours. */
-@utility mask-wordmark {
-  mask: url('./assets/brand/yada-wordmark-black.svg') center / contain no-repeat;
 }
 
 /* Devices without hover (touch): controls that appear on hover are shown all the time. */

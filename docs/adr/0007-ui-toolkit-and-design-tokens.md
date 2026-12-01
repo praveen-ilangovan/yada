@@ -37,9 +37,11 @@ identity from one place, without editing components.
 - **One theme.** There is no light/dark switching, no detection of the system's appearance, and no theme logic.
   The `dark:` classes that shadcn components bring are removed when a component is added, rather than kept and
   disabled.
-- **The wordmark follows the tokens.** The brand asset (ADR 0005) is unchanged and is used as a CSS mask
-  (`mask-wordmark`, in `index.css`), painted with the `--color-wordmark` token. Its shape and proportions are the
-  asset's: `--aspect-wordmark` is its viewBox ratio.
+- **The wordmark follows the tokens.** The brand asset (ADR 0005) is unchanged. `Wordmark` imports the file
+  itself and draws it inline as SVG. In that rendered copy only, the fill becomes `currentColor`, coloured by
+  `--color-wordmark`. Its shape and proportions are the asset's own (its viewBox).
+  - It was first drawn as a CSS mask. Chrome rendered the mask at a lower resolution, so the strokes came out about
+    20% heavier and jagged. Drawn inline, the path renders as sharply as the asset shown as an image.
 - **Provisional values.** The values are the monochrome grounds of the brand identity (ADR 0005): a white ground
   and black ink, with the other colours derived from them. They will be replaced when the visual design is decided.
 - **Dependencies:**
@@ -58,5 +60,5 @@ identity from one place, without editing components.
 - Bringing in a shadcn component means reviewing its classes: removing its `dark:` classes, and replacing arbitrary
   values and palette colours with tokens. For Button, `ring-[3px]` became `ring-3`, and `text-white` became
   `text-destructive-foreground`.
-- The app keeps one wordmark file, the black one; only its shape is used. The white copy was removed.
+- The app keeps one wordmark file, the black one; its shape is drawn in the token's colour. The white copy was removed.
 - Supporting a second theme later means redefining the colour tokens under a selector. Components do not change.

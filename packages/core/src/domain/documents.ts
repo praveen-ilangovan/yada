@@ -13,6 +13,9 @@ export type FileType = Schemas['FileType']
 /** The file types the API accepts, as file-input `accept` extensions. */
 export const SUPPORTED_EXTENSIONS = ['.pdf', '.docx', '.md'] as const
 
+/** The same formats, named for people, in the same order. */
+export const SUPPORTED_FORMAT_NAMES = ['PDF', 'DOCX', 'Markdown'] as const
+
 export function isSupportedFile(name: string): boolean {
   const lower = name.toLowerCase()
   return SUPPORTED_EXTENSIONS.some((extension) => lower.endsWith(extension))

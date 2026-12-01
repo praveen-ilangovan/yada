@@ -8,13 +8,14 @@ import { DocumentUploader } from '@/components/domain/DocumentUploader'
 import { useCollections } from '@/hooks/useCollections'
 import { useDocuments } from '@/hooks/useDocuments'
 import { ViewerPreview } from '@/pages/ViewerPreview'
+import { WelcomeView } from '@/pages/WelcomeView'
 
 const HEADING = 'mt-6 mb-3 text-2xl font-bold'
 
 // The app's one view for now: adding documents and seeing them and the collections. It holds their state
 // (useDocuments, useCollections) and connects it to the components.
 export function HomePage() {
-  const { documents, loadError, upload, remove, retry } = useDocuments()
+  const { documents, total, loadError, upload, remove, retry } = useDocuments()
   const collections = useCollections()
   const [viewing, setViewing] = useState<Document | null>(null) // TEMPORARY: the document open in the preview
 
@@ -24,11 +25,27 @@ export function HomePage() {
     collections.refresh()
   }
 
+  // The empty library gets the welcome; but only once both first pages have been read, without error, and both say
+  // there is nothing (their totals, not the items on the page): never while loading or when the API cannot be read.
+  // It is a state, not onboarding: deleting everything brings it back.
+  const emptyLibrary =
+    documents !== null &&
+    collections.collections !== null &&
+    loadError === null &&
+    collections.loadError === null &&
+    total === 0 &&
+    collections.total === 0
+  if (emptyLibrary) return <WelcomeView onUpload={upload} />
+  // Until both first pages are read (or one fails), nothing is shown: neither the welcome nor the library appears
+  // only to be replaced a moment later.
+  const loading =
+    (documents === null && loadError === null) || (collections.collections === null && collections.loadError === null)
+  if (loading) return <main className="flex-1" aria-busy="true" />
+
   return (
-    <main className="mx-auto max-w-page px-4 py-6">
-      <h1 className="mb-6 leading-none">
-        <span role="img" aria-label="γada" className="block aspect-wordmark w-wordmark bg-wordmark mask-wordmark" />
-      </h1>
+    <main className="mx-auto w-full max-w-page px-4 py-6">
+      {/* The page's title, for assistive technology: the wordmark is now in the navbar. */}
+      <h1 className="sr-only">γada</h1>
 
       <section aria-labelledby="upload-heading">
         <h2 id="upload-heading" className={HEADING}>Add a document</h2>

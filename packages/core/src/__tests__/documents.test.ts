@@ -5,6 +5,8 @@ import {
   canRetry,
   extensionLabel,
   isSupportedFile,
+  SUPPORTED_EXTENSIONS,
+  SUPPORTED_FORMAT_NAMES,
   processingDetails,
   progressFraction,
   type Document,
@@ -55,6 +57,11 @@ describe('documents', () => {
     expect(anyProcessing([ready, queued])).toBe(true)
     expect([queued, running, failed, ready].map(canRetry)).toEqual([false, false, true, false])
     expect([queued, running, failed, ready].map(canDelete)).toEqual([true, false, true, true])
+  })
+
+  it('names each supported format, in the order of its extension', () => {
+    expect(SUPPORTED_FORMAT_NAMES.length).toBe(SUPPORTED_EXTENSIONS.length)
+    expect(SUPPORTED_FORMAT_NAMES).toEqual(['PDF', 'DOCX', 'Markdown'])
   })
 
   it('accepts the supported extensions in any case', () => {
