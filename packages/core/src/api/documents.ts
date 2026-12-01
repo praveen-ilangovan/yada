@@ -1,0 +1,49 @@
+// Documents: upload, list, read, delete, and retry their ingestion (`/api/v1/documents`).
+import type { Document } from '../domain/documents.ts'
+import { apiError, type YadaClient } from './client.ts'
+
+/** Upload a file: it is stored, its document created and its ingestion queued. */
+export async function uploadDocument(client: YadaClient, file: File): Promise<Document> {
+  const { data, error, response } = await client.POST('/api/v1/documents', {
+    body: { file: file as unknown as string }, // the generated type says string (binary); the body is multipart
+    bodySerializer: () => {
+      const form = new FormData()
+      form.append('file', file, file.name)
+      return form
+    },
+  })
+  if (data === undefined) throw apiError(response, error)
+  return data
+}
+
+/** Every document, newest first, with its processing status. */
+export async function listDocuments(client: YadaClient): Promise<Document[]> {
+  const { data, error, response } = await client.GET('/api/v1/documents')
+  if (data === undefined) throw apiError(response, error)
+  return data
+}
+
+export async function getDocument(client: YadaClient, id: string): Promise<Document> {
+  const { data, error, response } = await client.GET('/api/v1/documents/{document_id}', {
+    params: { path: { document_id: id } },
+  })
+  if (data === undefined) throw apiError(response, error)
+  return data
+}
+
+/** Delete a document, removing it from its collections. Refused (409) while its ingestion runs. */
+export async function deleteDocument(client: YadaClient, id: string): Promise<void> {
+  const { error, response } = await client.DELETE('/api/v1/documents/{document_id}', {
+    params: { path: { document_id: id } },
+  })
+  if (!response.ok) throw apiError(response, error)
+}
+
+/** Queue a failed ingestion again; it continues from the steps already stored. */
+export async function retryIngestion(client: YadaClient, id: string): Promise<Document> {
+  const { data, error, response } = await client.POST('/api/v1/documents/{document_id}/ingestion', {
+    params: { path: { document_id: id } },
+  })
+  if (data === undefined) throw apiError(response, error)
+  return data
+}

@@ -49,7 +49,8 @@ def embedder(monkeypatch: pytest.MonkeyPatch) -> FakeEmbedder:
 @pytest.fixture
 def configured(engine: Engine, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, embedder: FakeEmbedder) -> Engine:
     """Point YADA's settings at a migrated database and local storage in tmp_path, with a fake embedder."""
-    monkeypatch.setenv("YADA_DATA_DIR", str(tmp_path / "data"))  # no layout model here
+    monkeypatch.setenv("YADA_DATA_DIR", str(tmp_path / "data"))
+    monkeypatch.setenv("YADA_MODELS_DIR", str(tmp_path / "models"))  # no layout model here
     monkeypatch.setenv("YADA_STORAGE_PROVIDER", "local")
     monkeypatch.setenv("YADA_STORAGE_URL", (tmp_path / "documents").as_uri())
     return engine
@@ -171,6 +172,13 @@ def test_collections_are_created_listed_shown_changed_and_deleted(configured: En
     assert deleted.exit_code == 0
     assert runner.invoke(app, ["collection", "list"]).stdout == ""
     assert DocumentRepository(configured).get(first)  # documents outlive their collections
+
+
+def test_a_collection_may_be_created_empty(configured: Engine) -> None:
+    created = runner.invoke(app, ["collection", "create", "Empty"])
+
+    assert created.exit_code == 0
+    assert runner.invoke(app, ["collection", "list"]).stdout == f"{created.stdout.strip()}     0 document(s)  Empty\n"
 
 
 def test_documents_not_yet_available_are_reported_and_nothing_is_created(configured: Engine, tmp_path: Path) -> None:

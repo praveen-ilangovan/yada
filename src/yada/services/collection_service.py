@@ -2,7 +2,8 @@
 
 Collections and documents are many-to-many: a collection refers to its documents, and a document
 may be in any number of collections; nothing of a document's (blocks, units, embeddings) is copied.
-A collection always has at least one document.
+A collection may be empty: it can be created without documents and lose its last one (removed, or deleted).
+Whether a collection is ready to be investigated is a separate concern.
 
 Only *available* documents can join a collection: ingested, parsed, and with stored embeddings
 (under any spec: a collection is not tied to an embedding model). Every problem with the documents
@@ -24,7 +25,7 @@ from yada.settings import Settings
 
 
 class InvalidCollectionError(YadaException):
-    """The collection would be invalid: a blank name, or no documents."""
+    """The collection would be invalid: a blank name."""
 
 
 class DocumentsNotAvailableError(YadaException):
@@ -64,13 +65,11 @@ class CollectionService:
     def create(self, name: str, document_ids: Sequence[DocumentId]) -> Collection:
         """A new collection named ``name`` (surrounding whitespace removed) of ``document_ids``.
 
-        Raises ``InvalidCollectionError`` (blank name, no documents) or ``DocumentsNotAvailableError``.
+        Raises ``InvalidCollectionError`` (blank name) or ``DocumentsNotAvailableError``.
         """
         name = name.strip()
         if not name:
             raise InvalidCollectionError("a collection needs a name")
-        if not document_ids:
-            raise InvalidCollectionError("a collection needs at least one document")
         self._check_available(document_ids)
         return self._collections.create(Collection(name=name), document_ids)
 
@@ -104,18 +103,14 @@ class CollectionService:
     def remove_documents(self, collection_id: CollectionId, document_ids: Sequence[DocumentId]) -> None:
         """Remove ``document_ids`` from collection ``collection_id``; the documents themselves stay.
 
-        Raises ``CollectionNotFoundError``, ``DocumentNotInCollectionError``, or ``InvalidCollectionError``
-        if it would leave the collection empty (delete the collection instead). Nothing is removed then.
+        Raises ``CollectionNotFoundError`` or ``DocumentNotInCollectionError``; nothing is removed then. The
+        collection may be left empty.
         """
         self._collections.get(collection_id)
         members = set(self._collections.document_ids(collection_id))
         outside = [document_id for document_id in dict.fromkeys(document_ids) if document_id not in members]
         if outside:
             raise DocumentNotInCollectionError(f"not in collection {collection_id!r}: {', '.join(outside)}")
-        if members <= set(document_ids):
-            raise InvalidCollectionError(
-                f"removing them would leave collection {collection_id!r} empty: delete the collection instead"
-            )
         self._collections.remove_documents(collection_id, document_ids)
 
     def delete(self, collection_id: CollectionId) -> None:

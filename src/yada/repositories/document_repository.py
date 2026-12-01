@@ -1,7 +1,7 @@
 """Database operations for documents."""
 
 from sqlalchemy import Engine
-from sqlmodel import Session
+from sqlmodel import Session, col, select
 
 from yada.exceptions import YadaException
 from yada.ids import YadaId
@@ -35,6 +35,22 @@ class DocumentRepository:
             document = session.get(Document, document_id)
         if document is None:
             raise DocumentNotFoundError(f"no document has ID {document_id!r}")
+        return document
+
+    def list(self) -> list[Document]:
+        """Every document, newest first."""
+        with self._session() as session:
+            query = select(Document).order_by(col(Document.created_at).desc(), col(Document.id))
+            return list(session.exec(query).all())
+
+    def delete(self, document_id: YadaId) -> Document:
+        """Delete the document with ``document_id`` (the database removes its blocks, units, embeddings, events and
+        collection memberships with it) and return it. Raises ``DocumentNotFoundError``; nothing is deleted then."""
+        with self._session() as session, session.begin():
+            document = session.get(Document, document_id)
+            if document is None:
+                raise DocumentNotFoundError(f"no document has ID {document_id!r}")
+            session.delete(document)
         return document
 
     def _session(self) -> Session:

@@ -47,21 +47,29 @@ class UTCDateTime(TypeDecorator[datetime]):
 def create_db_engine(settings: Settings) -> Engine:
     """An engine for ``settings.database_url``. Nothing is connected until the engine is used.
 
-    For SQLite, the database's directory is created if needed, and every connection
-    turns on foreign keys, which SQLite otherwise ignores. PostgreSQL needs neither.
+    For SQLite, the database's directory is created if needed, and every connection turns on foreign keys, which
+    SQLite otherwise ignores, write-ahead logging (WAL), so readers (the API) and the writer (the worker or the CLI)
+    do not block each other, and a busy timeout, so a writer waits for another instead of failing at once.
+    PostgreSQL needs none of these.
     """
     url = make_url(settings.database_url)
     engine = create_engine(url)
     if url.get_backend_name() == "sqlite":
         if url.database:  # validated by Settings: an absolute file path
             Path(url.database).parent.mkdir(parents=True, exist_ok=True)
-        event.listen(engine, "connect", _enable_sqlite_foreign_keys)
+        event.listen(engine, "connect", _configure_sqlite)
     return engine
 
 
-def _enable_sqlite_foreign_keys(dbapi_connection: Any, _record: Any) -> None:
+SQLITE_BUSY_TIMEOUT_MS = 30_000
+"""How long a SQLite connection waits for another's write to finish before "database is locked"."""
+
+
+def _configure_sqlite(dbapi_connection: Any, _record: Any) -> None:
     cursor = dbapi_connection.cursor()
     cursor.execute("PRAGMA foreign_keys = ON")
+    cursor.execute(f"PRAGMA busy_timeout = {SQLITE_BUSY_TIMEOUT_MS}")
+    cursor.execute("PRAGMA journal_mode = WAL")  # stored in the database file; repeating it is harmless
     cursor.close()
 
 

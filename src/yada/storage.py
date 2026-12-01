@@ -42,6 +42,10 @@ class DocumentStorage(Protocol):
         """A readable binary stream of the object stored under ``storage_id``. The caller closes it."""
         ...
 
+    def delete(self, storage_id: str) -> None:
+        """Remove the object stored under ``storage_id``; nothing if there is none."""
+        ...
+
 
 def create_document_storage(settings: Settings) -> DocumentStorage:
     """The storage provider selected by ``settings.storage_provider``."""

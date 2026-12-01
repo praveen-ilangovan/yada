@@ -69,7 +69,8 @@ class Document(SQLModel, table=True):
     source_type: SourceType = Field(sa_type=_choice(SourceType, "source_type"))
 
     location: str = Field(sa_type=Text)
-    """Where the document came from, as the user gave it; for ``file``, the original file path."""
+    """Where the document came from, as the user gave it; for ``file``, the original file path (for a file uploaded
+    through the API, its file name: a browser gives no path)."""
 
     file_type: FileType = Field(sa_type=_choice(FileType, "file_type"))
 
@@ -319,3 +320,72 @@ class SessionEvent(SQLModel, table=True):
     """The event as ``yada.agent.events.to_json`` gives it."""
 
     created_at: datetime = Field(default_factory=lambda: datetime.now(UTC), sa_type=UTCDateTime)
+
+
+class DocumentEvent(SQLModel, table=True):
+    """One event of a document's processing log (``yada.ingestion_events``), in order, as ``SessionEvent`` is for
+    sessions. Events are only ever appended. They describe execution (progress and outcomes); the stored blocks,
+    units and embeddings stay authoritative for which stages are complete.
+    """
+
+    __tablename__ = "document_events"
+
+    document_id: DocumentId = Field(
+        primary_key=True, sa_type=String(21), foreign_key="documents.id", ondelete="CASCADE"
+    )
+
+    position: int = Field(primary_key=True)
+    """0-based, consecutive within the document."""
+
+    kind: str = Field(sa_type=Text)
+    """The event's type (as in its payload), for reading the log by eye."""
+
+    payload: dict[str, Any] = Field(sa_type=JSON)
+    """The event as ``yada.ingestion_events.to_json`` gives it."""
+
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC), sa_type=UTCDateTime)
+
+
+class JobStatus(StrEnum):
+    """Where a background job is in its execution."""
+
+    QUEUED = "queued"
+    RUNNING = "running"
+    SUCCEEDED = "succeeded"
+    FAILED = "failed"
+
+
+class Job(SQLModel, table=True):
+    """A background job (``yada.jobs``): an operation on a resource, and its execution status. Domain-agnostic: the
+    resource is named, not referenced (no foreign key), and the operation's progress is the service's own business.
+    """
+
+    __tablename__ = "jobs"
+    __table_args__ = (
+        Index("ix_jobs_status_created_at", "status", "created_at"),
+        Index("ix_jobs_resource", "resource_type", "resource_id"),
+    )
+
+    id: YadaId = Field(default_factory=new_id, primary_key=True, sa_type=String(21))
+
+    operation: str = Field(sa_type=String(64))
+    """What to do, e.g. ``ingest``; the executor resolves it."""
+
+    resource_type: str = Field(sa_type=String(32))
+    """What kind of thing the operation acts on, e.g. ``document``."""
+
+    resource_id: str = Field(sa_type=String(21))
+
+    input: dict[str, Any] = Field(default_factory=dict, sa_type=JSON)
+    """Operation-specific input beyond the resource (empty when the resource is all the operation needs)."""
+
+    status: JobStatus = Field(default=JobStatus.QUEUED, sa_type=_choice(JobStatus, "job_status"))
+
+    error: str | None = Field(default=None, sa_type=Text)
+    """Why a failed job failed."""
+
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC), sa_type=UTCDateTime)
+
+    started_at: datetime | None = Field(default=None, sa_type=UTCDateTime)
+
+    finished_at: datetime | None = Field(default=None, sa_type=UTCDateTime)

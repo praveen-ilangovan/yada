@@ -1,14 +1,24 @@
 # γada app
 
-A minimal React + TypeScript + Vite scaffold: the starting point for exploring YADA's interface design. It shows the locked wordmark on a white or black ground, following the system's light or dark setting. There is no backend integration and no application functionality yet.
+YADA's web app: React, TypeScript and Vite. It uploads documents and shows their processing (ADR 0006). Its
+components are deliberately plain until the visual design is decided.
 
-The package manager is pnpm, pinned to 11.29.0 in `package.json` (`packageManager`). With Corepack enabled (`corepack enable`), `pnpm` in this folder runs that version.
+- **Components** (`src/components/`) render and handle interaction; they use hooks, never the API client.
+- **Hooks** (`src/hooks/`) hold the data: `useDocuments` polls `GET /api/v1/documents` about once a second while
+  any ingestion is queued or running, and stops when none is. Plain React hooks for now, so TanStack Query can
+  replace them without changing the components.
+- **`@yada/core`** ([`packages/core/`](../packages/core/README.md)) has the API client, the generated API types and
+  the domain logic. Nothing about documents is decided here that core can decide.
+
+The app belongs to the pnpm workspace at the repository root (one lockfile, `pnpm-lock.yaml`), with pnpm pinned to
+11.29.0 in the root `package.json`. Run everything with `make app` from the root; on its own, the development server
+proxies `/api` to the API at 127.0.0.1:8174.
 
 ```sh
-pnpm install     # install from pnpm-lock.yaml
-pnpm dev         # development server at http://localhost:5174/ (fixed port)
-pnpm build       # type-check and build to dist/
-pnpm lint        # oxlint; prints nothing when there is nothing to report
+pnpm install                     # at the root: install the workspace from pnpm-lock.yaml
+pnpm --filter yada-app dev       # development server at http://localhost:5174/ (fixed port)
+pnpm --filter yada-app build     # type-check and build to dist/
+pnpm --filter yada-app lint      # oxlint; prints nothing when there is nothing to report
 ```
 
 pnpm 12 needs a newer Corepack than 0.34; the pin stays on 11 until that is upgraded.

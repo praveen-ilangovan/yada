@@ -54,14 +54,43 @@ class DocumentService:
         The source is stored before the record is created, so a document never
         refers to a missing stored source. Reports ``STORE`` finished to ``progress``.
         """
-        file_type = _file_type(location)
-        storage_id = new_id()
+        _file_type(location)  # an unsupported type is refused before the source is opened
         with _open_source(location, source_type) as stream:
-            self._storage.store(stream, storage_id)
-        document = Document(storage_id=storage_id, source_type=source_type, location=location, file_type=file_type)
+            document = self.store(stream, location, source_type)
         document_id = self._repository.create(document).id
         progress(ProgressEvent(Stage.STORE, finished=True))
         return document_id
+
+    def store(self, stream: BinaryIO, location: str, source_type: SourceType = SourceType.FILE) -> Document:
+        """Store the bytes read from ``stream`` as the source of a new document from ``location``, and return the
+        document's record, not yet saved: the caller saves it (as ``ingest`` does, or in the same transaction as
+        whatever must be saved with it). Its type is ``location``'s extension.
+
+        Raises ``UnsupportedFileTypeError`` before anything is stored, or a ``StorageError``.
+        """
+        file_type = _file_type(location)
+        storage_id = new_id()
+        self._storage.store(stream, storage_id)
+        return Document(storage_id=storage_id, source_type=source_type, location=location, file_type=file_type)
+
+    def list_documents(self) -> list[Document]:
+        """Every document, newest first."""
+        return self._repository.list()
+
+    def delete(self, document_id: DocumentId) -> None:
+        """Delete document ``document_id``: its record with everything stored of it (blocks, units, embeddings,
+        events) and its collection memberships, then its stored source. Raises ``DocumentNotFoundError``.
+
+        A collection may be left empty. Sessions are kept: their logs still name the document, so their citations
+        of it no longer resolve. The record goes first, so a failure to remove the source leaves at worst an
+        unreferenced stored file, never a document without its source.
+        """
+        document = self._repository.delete(document_id)
+        self._storage.delete(document.storage_id)
+
+    def is_parsed(self, document_id: DocumentId) -> bool:
+        """Whether document ``document_id``'s blocks are stored."""
+        return self._blocks.exists_for_document(document_id)
 
     def parse(self, document_id: DocumentId, progress: Progress = no_progress) -> list[Block]:
         """Parse the stored source of document ``document_id`` and store its blocks. Returns the stored blocks.

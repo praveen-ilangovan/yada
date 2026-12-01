@@ -8,5 +8,7 @@ export default defineConfig({
   server: {
     port: 5174,
     strictPort: true,
+    // The API (`make app` serves it on 127.0.0.1:8174), on the same origin as the app.
+    proxy: { '/api': 'http://127.0.0.1:8174' },
   },
 })

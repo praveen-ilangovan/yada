@@ -1,0 +1,35 @@
+"""The services the routers use, made once per application from YADA's settings (each owns a database engine)."""
+
+from dataclasses import dataclass
+from typing import Annotated
+
+from fastapi import Depends, Request
+
+from yada.database import create_db_engine
+from yada.jobs.queue import JobQueue
+from yada.services.document_service import DocumentService, create_document_service
+from yada.services.ingestion_service import IngestionService, create_ingestion_service
+from yada.settings import Settings
+
+
+@dataclass(frozen=True, slots=True)
+class Services:
+    documents: DocumentService
+    ingestion: IngestionService
+    jobs: JobQueue
+
+
+def create_services(settings: Settings) -> Services:
+    return Services(
+        create_document_service(settings),
+        create_ingestion_service(settings),
+        JobQueue(create_db_engine(settings)),
+    )
+
+
+def get_services(request: Request) -> Services:
+    services: Services = request.app.state.services
+    return services
+
+
+ServicesDep = Annotated[Services, Depends(get_services)]

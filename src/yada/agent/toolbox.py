@@ -100,7 +100,9 @@ from yada.lexical import LexicalMode, LexicalOrder, LexicalSearchError
 from yada.llm import ToolCall, ToolSpec
 from yada.models import Block, BlockType, Document
 from yada.projection import PROJECTED
+from yada.repositories.block_repository import BlockNotFoundError
 from yada.repositories.collection_repository import CollectionRepository
+from yada.repositories.document_repository import DocumentNotFoundError
 from yada.repositories.unit_repository import UnitsNotFoundError
 from yada.services.coverage_service import CoverageService, SectionCoverage, State, Tally
 from yada.services.document_service import DocumentService
@@ -1742,17 +1744,21 @@ class CollectionToolbox:
         return text
 
     def describe(self, ref: Ref) -> Described:
-        if ref.entity is Entity.DOCUMENT:
-            return self._describe_document(ref.key, self._navigation.document(DocumentId(ref.id)))
-        if ref.entity is Entity.UNIT:
-            unit = self._units.get_many([UnitId(ref.id)]).get(UnitId(ref.id))
-            if unit is None:
-                raise ToolError(f"{ref.key} names an FEU that is no longer stored")
-            return self._describe_unit(ref.key, unit)
-        block = self._navigation.get_block(BlockId(ref.id))
-        if ref.kind is RefKind.SECTION:
-            return self._describe_section(ref.key, block)
-        return self._describe_block(ref.key, block)
+        """What ``ref`` names. Raises ``ToolError`` if it is no longer stored (its document was deleted)."""
+        try:
+            if ref.entity is Entity.DOCUMENT:
+                return self._describe_document(ref.key, self._navigation.document(DocumentId(ref.id)))
+            if ref.entity is Entity.UNIT:
+                unit = self._units.get_many([UnitId(ref.id)]).get(UnitId(ref.id))
+                if unit is None:
+                    raise ToolError(f"{ref.key} names an FEU that is no longer stored")
+                return self._describe_unit(ref.key, unit)
+            block = self._navigation.get_block(BlockId(ref.id))
+            if ref.kind is RefKind.SECTION:
+                return self._describe_section(ref.key, block)
+            return self._describe_block(ref.key, block)
+        except (DocumentNotFoundError, BlockNotFoundError) as error:
+            raise ToolError(f"{ref.key} names content that is no longer stored (its document was deleted)") from error
 
     def _describe_document(self, key: str, document: Document) -> Described:
         return Described(key, RefKind.DOCUMENT, document.id, Path(document.location).name)

@@ -9,6 +9,8 @@ Expected failures (``YadaException`` and invalid configuration) are reported as
 one-line messages; anything else is a bug and shows a traceback.
 """
 
+import logging
+import signal
 import sys
 from collections.abc import Sequence
 from contextlib import nullcontext
@@ -35,9 +37,14 @@ from yada.agent.events import (
 from yada.agent.harness import AgentNotice, Resuming, no_notices
 from yada.agent.history import TokenUsage
 from yada.cli_progress import ProgressDisplay
+from yada.database import create_db_engine
 from yada.embeddings import DocumentEmbeddings
 from yada.exceptions import YadaException
+from yada.executor import Executor
 from yada.ids import CollectionId, DocumentId, SessionId, SpecId
+from yada.ingestion_events import IngestionStep
+from yada.jobs.queue import JobQueue
+from yada.jobs.worker import Worker, WorkerAlreadyRunningError
 from yada.lexical import LexicalMode, LexicalOrder
 from yada.llm import StopReason, Usage
 from yada.model_profile import configured_profile
@@ -47,6 +54,7 @@ from yada.repositories.session_repository import SessionBusyError
 from yada.services.collection_service import create_collection_service
 from yada.services.document_service import create_document_service
 from yada.services.embedding_service import create_embedding_service
+from yada.services.ingestion_service import IngestionError, NoTextToEmbedError, create_ingestion_service
 from yada.services.lexical_service import create_lexical_search_service
 from yada.services.retrieval_service import create_retrieval_service
 from yada.services.session_service import (
@@ -111,26 +119,55 @@ def ingest(
         except YadaException as error:
             _fail(str(error), display)
         try:
-            service.parse(document_id, progress)
+            create_ingestion_service(settings).ingest(DocumentId(document_id), progress)
+        except IngestionError as error:
+            _fail(_ingestion_failure(error), display)
         except YadaException as error:
-            _fail(f"document {document_id} was stored but not parsed: {error}", display)
-        try:
-            create_unit_service(settings).generate(document_id, progress)
-        except YadaException as error:
-            message = f"document {document_id} was parsed but its units were not generated: {error}; then run "
-            _fail(f"{message}`yada units {document_id}` and `yada embed {document_id}`", display)
-        try:
-            embedded = create_embedding_service(settings).embed_document(document_id, progress)
-        except YadaException as error:
-            message = (
-                f"document {document_id} was parsed but not embedded: {error}; then run `yada embed {document_id}`"
-            )
-            _fail(message, display)
-    if not embedded.units:
-        _fail(f"document {document_id} was parsed but has no text to embed, so it cannot be in a collection", display)
+            _fail(f"document {document_id} was stored but not ingested: {error}", display)
     if display is not None:
         display.ready("Document ready!", document_id, stdout_follows=sys.stdout.isatty())
     typer.echo(document_id)
+
+
+def _ingestion_failure(error: IngestionError) -> str:
+    """What ``yada ingest`` says when a step fails: what is stored, and how to continue."""
+    document_id, cause = error.document_id, error.cause
+    if isinstance(cause, NoTextToEmbedError):
+        return f"document {document_id} was parsed but has no text to embed, so it cannot be in a collection"
+    match error.step:
+        case IngestionStep.PARSE:
+            return f"document {document_id} was stored but not parsed: {cause}"
+        case IngestionStep.UNITS:
+            message = f"document {document_id} was parsed but its units were not generated: {cause}; then run "
+            return f"{message}`yada units {document_id}` and `yada embed {document_id}`"
+        case IngestionStep.EMBED:
+            return f"document {document_id} was parsed but not embedded: {cause}; then run `yada embed {document_id}`"
+
+
+@app.command()
+def worker(
+    poll: Annotated[float, typer.Option(help="Seconds between looks at an empty queue.", min=0.1)] = 1.0,
+) -> None:
+    """Run background jobs (documents uploaded through the API) one at a time, until stopped (Ctrl-C).
+
+    Only one worker can run: a second one exits at once. Jobs a previous worker left running are marked failed
+    (they were interrupted); they can be retried from the app. Its log goes to stderr.
+    """
+    settings = _load_settings()
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s worker %(levelname)s %(message)s", stream=sys.stderr)
+
+    def stop(signum: int, frame: object) -> None:
+        raise KeyboardInterrupt  # so the running job is recorded as stopped
+
+    signal.signal(signal.SIGTERM, stop)
+    runner = Worker(JobQueue(create_db_engine(settings)), Executor(settings), settings.data_dir / "worker.lock", poll)
+    try:
+        runner.run()
+    except WorkerAlreadyRunningError as error:
+        _fail(str(error))
+    except KeyboardInterrupt:
+        typer.echo("worker stopped", err=True)
+        raise typer.Exit(code=130) from None
 
 
 @app.command()
@@ -233,12 +270,14 @@ CollectionIdArgument = Annotated[str, typer.Argument(help="ID of the collection.
 @collection_app.command()
 def create(
     name: Annotated[str, typer.Argument(help="Name of the collection.", show_default=False)],
-    document_ids: DocumentIds,
+    document_ids: Annotated[
+        list[str] | None, typer.Argument(help="IDs of the documents (none: an empty collection).", show_default=False)
+    ] = None,
 ) -> None:
-    """Create a collection of ingested documents and print its collection ID."""
+    """Create a collection of ingested documents (or an empty one) and print its collection ID."""
     service = create_collection_service(_load_settings())
     try:
-        collection = service.create(name, [DocumentId(d) for d in document_ids])
+        collection = service.create(name, [DocumentId(d) for d in document_ids or []])
     except YadaException as error:
         _fail(str(error))
     typer.echo(collection.id)

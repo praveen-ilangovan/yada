@@ -1,10 +1,24 @@
-.PHONY: app install check format test eval eval-layout eval-reconciliation eval-sections eval-documents eval-traversal eval-content units embeddings llm-smoke agent-sessions benchmark-setup benchmark-verify reports migrate downgrade
+.PHONY: app app-check app-types install check format test eval eval-layout eval-reconciliation eval-sections eval-documents eval-traversal eval-content units embeddings llm-smoke agent-sessions benchmark-setup benchmark-verify reports migrate downgrade
 
-# Launch the YADA application. For now, the web app's development server only (app/: React, TypeScript and
-# Vite; pnpm through Corepack); the backend will be added. Installs the app's locked dependencies first. Runs in app/
-# so that Corepack uses the pnpm version pinned in app/package.json.
+# Launch the YADA application: the API (http://127.0.0.1:8174), the worker and the web app (http://localhost:5174/),
+# stopped together with Ctrl-C (scripts/run_app.py). Installs the workspace's locked JavaScript dependencies (pnpm
+# through Corepack, pinned in package.json) and migrates the database first. Each port is fixed: a taken port stops
+# everything.
 app:
-	cd app && pnpm install --frozen-lockfile && pnpm dev
+	pnpm install --frozen-lockfile
+	uv run alembic upgrade head
+	uv run python scripts/run_app.py
+
+# The web app's and @yada/core's checks: lint, type check and tests (Vitest).
+app-check:
+	pnpm -r lint
+	pnpm --filter @yada/core typecheck
+	pnpm -r test
+	pnpm --filter yada-app build
+
+# Regenerate @yada/core's API types from the API's OpenAPI schema (after changing the API).
+app-types:
+	pnpm generate:types
 
 # Development setup: locked dependencies (with the PDF layout runtime, which mypy and the PDF evaluations need), the
 # pre-commit hook and the database. Safe to re-run.

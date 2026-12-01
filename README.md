@@ -130,7 +130,7 @@ ollama pull qwen3-embedding:0.6b
 
 PDF ingestion requires PP-DocLayoutV3, a locally running layout detection model of approximately 132 MB.
 
-YADA uses a pinned revision of the model and does not download it implicitly. Fetch it once:
+YADA uses a pinned revision of the model and does not download it implicitly. Fetch it once (into `YADA_MODELS_DIR`):
 
 ```bash
 uv run python -c "from yada.settings import Settings; from yada.providers.parsers.pdf.layout import download_model, model_directory; print(download_model(model_directory(Settings())))"
@@ -152,14 +152,34 @@ The checks use Ruff and strict mypy. The `layout` extra is required for the comp
 
 ### The Application (In Development)
 
-The YADA application is at an early stage in [`app/`](app/README.md): a React, TypeScript and Vite web app that so far shows only the brand. It is not yet connected to the backend. It needs Node.js (developed with 22.20) and pnpm, which Corepack provides at the version pinned in `app/package.json`:
+The YADA web application is at an early stage. So far it uploads documents and shows their ingestion: you choose a
+PDF, DOCX or Markdown file, follow its progress, and retry or delete it. Ingestion runs in a background worker, so
+it continues when the browser is closed. The architecture is recorded in
+[ADR 0006](docs/adr/0006-application-architecture.md).
+
+| Part | Where | What it is |
+|---|---|---|
+| API | [`src/yada/api/`](src/yada/api/) | FastAPI over the services, at <http://127.0.0.1:8174/api/v1> |
+| Worker | `yada worker` | Runs background jobs (ingestion) one at a time |
+| Web app | [`app/`](app/README.md) | React, TypeScript and Vite, at <http://localhost:5174/> |
+| Core | [`packages/core/`](packages/core/README.md) | `@yada/core`: the API client and domain logic, without React |
+
+It needs Node.js (developed with 22.20) and pnpm, which Corepack provides at the version pinned in the root
+`package.json`, as well as the setup above (`make install`, and Ollama for embeddings):
 
 ```bash
 corepack enable
 make app
 ```
 
-`make app` installs the app's locked dependencies and starts the development server at <http://localhost:5174/>. The port is fixed: if 5174 is already in use, the server stops with an error rather than moving to another port. In future, `make app` will launch the complete application, backend included.
+`make app` installs the workspace's locked dependencies, migrates the database, and starts the API, the worker and
+the web app; Ctrl-C stops all three. The ports are fixed: if 8174 or 5174 is already in use, everything stops with
+an error rather than moving to another port. If the worker exits on its own, the API and web app keep running and
+uploads wait until `make app` is restarted. The CLI does not need any of them: `yada ingest` still runs
+synchronously, and the documents it ingests appear in the app.
+
+`make app-check` runs the frontend's lint, type checks, tests and build; `make app-types` regenerates `@yada/core`'s
+API types after the API changes.
 
 ## Configuration
 
@@ -171,7 +191,8 @@ All available settings are documented in [settings.py](src/yada/settings.py).
 |---|---|
 | `YADA_LLM_PROFILE` | Required to ask questions. A shipped profile name or a path to a custom TOML profile. There is no default investigator. |
 | `YADA_LLM_API_KEY` | API key for a hosted model provider. Keep it in the environment or `.env`, never in a model profile. |
-| `YADA_DATA_DIR` | Location of the database, documents and layout model. Defaults to `~/.local/share/yada`. |
+| `YADA_DATA_DIR` | Location of the database and documents. Defaults to `~/.local/share/yada`. |
+| `YADA_MODELS_DIR` | Location of the layout model. Defaults to `~/.local/share/yada/models`, and does not follow `YADA_DATA_DIR`. |
 | `YADA_CURATOR_MODEL` | Local Ollama model used for context curation. Defaults to `gemma4:31b`. |
 
 ### Model Profiles

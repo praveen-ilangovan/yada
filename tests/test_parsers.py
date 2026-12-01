@@ -120,7 +120,7 @@ def test_parser_is_selected_by_file_type(tmp_path: Path) -> None:
     assert isinstance(create_parser(FileType.MD), MarkdownParser)
     assert isinstance(create_parser(FileType.DOCX), DocxParser)
     with pytest.raises(LayoutUnavailableError, match="is not in"):  # PDF: the layout model is loaded first
-        create_parser(FileType.PDF, Settings(_env_file=None, data_dir=tmp_path))
+        create_parser(FileType.PDF, Settings(_env_file=None, models_dir=tmp_path))
 
 
 @pytest.mark.parametrize(

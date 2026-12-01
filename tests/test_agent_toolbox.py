@@ -17,7 +17,7 @@ from test_retrieval import Setup
 
 from yada.agent.refs import Entity, Ref, References, RefKind
 from yada.agent.retrieved import TurnRetrieval
-from yada.agent.toolbox import CONTENT_COVERAGE, CollectionToolbox, Described, ToolLimits
+from yada.agent.toolbox import CONTENT_COVERAGE, CollectionToolbox, Described, ToolError, ToolLimits
 from yada.content import Content
 from yada.embeddings import EmbeddingModelUnavailableError
 from yada.ids import CollectionId
@@ -701,6 +701,20 @@ def test_documents_that_left_the_collection_are_out_of_scope(tools: Tools) -> No
     assert tools.call("read_section", section="H1") == "error: that document is no longer in the collection"
     assert tools.call("list_sections", scope="D1") == "error: that document is no longer in the collection"
     assert "bert" not in tools.semantic(query="bert").lower().split("search_collection")[1].split("\n", 1)[1]
+
+
+def test_keys_of_a_deleted_document_no_longer_resolve(tools: Tools) -> None:
+    tools.call("list_sections", scope="D1")
+    tools.semantic(query="bert")
+    passage = next(key for key in tools.refs.keys(RefKind.PASSAGE) if tools.described(key).document_id == tools.bert)
+    tools.setup.documents.delete(tools.bert)
+
+    for key in ("D1", "H1", passage):  # a citation of any of them is unresolvable, not a crash
+        with pytest.raises(ToolError, match="no longer stored"):
+            tools.described(key)
+    assert tools.call("read_section", section="H1").startswith("error: ")
+    assert tools.call("read_document", start="D1").startswith("error: ")
+    assert tools.toolbox.collection() == "Research (1 document(s))"
 
 
 def test_the_same_tool_call_gives_the_same_passages_and_keys_and_says_none_is_new(tools: Tools) -> None:

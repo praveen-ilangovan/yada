@@ -29,6 +29,7 @@ def test_defaults(home: Path) -> None:
     settings = load()
 
     assert settings.data_dir == home / ".local/share/yada"
+    assert settings.models_dir == home / ".local/share/yada/models"
     assert settings.database_url == f"sqlite:///{home}/.local/share/yada/yada.db"
     assert settings.storage_provider is StorageProvider.LOCAL
     assert str(settings.storage_url) == (home / ".local/share/yada/documents").as_uri()
@@ -58,6 +59,13 @@ def test_default_locations_follow_data_dir(home: Path, monkeypatch: pytest.Monke
     assert settings.data_dir == home / "my data"
     assert settings.database_url == f"sqlite:///{home}/my data/yada.db"
     assert str(settings.storage_url) == (home / "my data" / "documents").as_uri()
+    assert settings.models_dir == home / ".local/share/yada/models"  # models do not follow data_dir
+
+
+def test_models_dir_is_set_on_its_own(home: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("YADA_MODELS_DIR", "~/models")
+
+    assert load().models_dir == home / "models"
 
 
 @pytest.mark.parametrize(
@@ -91,14 +99,15 @@ def test_invalid_database_url_is_a_settings_error(database_url: str) -> None:
         load(database_url=database_url)
 
 
+@pytest.mark.parametrize("setting", ["data_dir", "models_dir"])
 @pytest.mark.parametrize(
-    "data_dir",
+    "value",
     ["data", "~unknown-user-xyz/data"],
     ids=["relative", "unknown-user"],  # unknown-user: regression, used to escape as RuntimeError
 )
-def test_invalid_data_dir_is_a_settings_error(data_dir: str) -> None:
-    with pytest.raises(ValidationError, match="data_dir"):
-        load(data_dir=data_dir)
+def test_invalid_directory_is_a_settings_error(setting: str, value: str) -> None:
+    with pytest.raises(ValidationError, match=setting):
+        load(**{setting: value})
 
 
 def test_loading_settings_creates_nothing(home: Path, tmp_path: Path) -> None:

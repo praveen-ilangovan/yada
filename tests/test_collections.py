@@ -112,10 +112,13 @@ def test_only_ingested_parsed_and_embedded_documents_can_join_and_every_problem_
     assert library.collections.list_collections() == []  # nothing was created
 
 
-@pytest.mark.parametrize(("name", "documents"), [("  ", 1), ("Research", 0)], ids=["blank-name", "no-documents"])
-def test_a_collection_needs_a_name_and_documents(library: Library, name: str, documents: int) -> None:
+def test_a_collection_needs_a_name_but_may_be_empty(library: Library) -> None:
     with pytest.raises(InvalidCollectionError):
-        library.collections.create(name, [library.available() for _ in range(documents)])
+        library.collections.create("  ", [library.available()])
+
+    empty = library.collections.create("Research", [])
+
+    assert library.collections.documents(empty.id) == []
 
 
 def test_adding_documents_reports_those_already_in_and_adds_nothing_when_one_is_unavailable(library: Library) -> None:
@@ -130,17 +133,17 @@ def test_adding_documents_reports_those_already_in_and_adds_nothing_when_one_is_
     assert [d.id for d in library.collections.documents(collection.id)] == [first, second]
 
 
-def test_removing_documents_keeps_them_and_never_empties_a_collection(library: Library, engine: Engine) -> None:
+def test_removing_documents_keeps_them_and_may_empty_a_collection(library: Library, engine: Engine) -> None:
     first, second, outsider = library.available(), library.available(), library.available()
     collection = library.collections.create("Research", [first, second])
 
     with pytest.raises(DocumentNotInCollectionError, match=outsider):
         library.collections.remove_documents(collection.id, [first, outsider])
-    with pytest.raises(InvalidCollectionError, match="empty"):
-        library.collections.remove_documents(collection.id, [first, second])
     library.collections.remove_documents(collection.id, [first])
-
     assert [d.id for d in library.collections.documents(collection.id)] == [second]
+    library.collections.remove_documents(collection.id, [second])
+
+    assert library.collections.documents(collection.id) == []
     assert DocumentRepository(engine).get(first) and EmbeddingRepository(engine).exists_for_document(first)
 
 

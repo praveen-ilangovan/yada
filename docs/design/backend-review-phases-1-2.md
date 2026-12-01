@@ -1,5 +1,9 @@
 # Backend review against Phases 1 and 2
 
+> **2026-12-01:** the Phase 1 gaps (API, background worker, saved ingestion status, document listing and deletion,
+> SQLite WAL) are addressed by [ADR 0006](../adr/0006-application-architecture.md). Duplicates are deliberately not
+> detected, and there is no Default Collection.
+
 Reviewed on 2026-11-30 against `main` at `3a4b711` (v0.1.0). This review records findings only. Architecture and design decisions are still to be discussed.
 
 ## Phase 1: ingestion experience

@@ -36,6 +36,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 ENV_FILE = PROJECT_ROOT / ".env"
 
 DEFAULT_DATA_DIR = Path("~/.local/share/yada")
+DEFAULT_MODELS_DIR = DEFAULT_DATA_DIR / "models"
 
 
 class StorageProvider(StrEnum):
@@ -114,14 +115,14 @@ DEFAULT_QUERY_INSTRUCTION = "Instruct: Given a search query, retrieve passages f
 """Qwen3-Embedding's query format (``Instruct: <task>\\nQuery:<query>``), with a task for searching documents."""
 
 
-def _absolute_data_dir(value: str | Path) -> Path:
+def _absolute_data_dir(value: str | Path, setting: str = "data_dir") -> Path:
     try:
         path = Path(value).expanduser()
     except RuntimeError as error:  # e.g. "~unknown-user/..."
-        raise ValueError(f"data_dir {str(value)!r} cannot be expanded: {error}") from error
+        raise ValueError(f"{setting} {str(value)!r} cannot be expanded: {error}") from error
     if not path.is_absolute():
         raise ValueError(
-            f"data_dir must be absolute or start with '~', got {str(value)!r}: "
+            f"{setting} must be absolute or start with '~', got {str(value)!r}: "
             "a relative path would depend on the working directory"
         )
     return path.resolve()
@@ -144,6 +145,10 @@ class Settings(BaseSettings):
 
     data_dir: Path = DEFAULT_DATA_DIR
     """Local application data, such as the database. Independent of document storage."""
+
+    models_dir: Path = DEFAULT_MODELS_DIR
+    """Where YADA's local model files are kept (the PDF layout model). Independent of ``data_dir``: changing
+    ``data_dir`` does not move it. Defaults to ``~/.local/share/yada/models``."""
 
     database_url: str = ""  # replaced by the derived default before validation
     """SQLAlchemy URL of YADA's database, such as ``postgresql://user@host/yada``.
@@ -342,10 +347,10 @@ class Settings(BaseSettings):
             raise ValueError(f"{info.field_name} must not be empty; omit it to accept any revision")
         return value
 
-    @field_validator("data_dir", mode="before")
+    @field_validator("data_dir", "models_dir", mode="before")
     @classmethod
-    def _resolve_data_dir(cls, value: Any) -> Any:
-        return _absolute_data_dir(value) if isinstance(value, str | Path) else value
+    def _resolve_data_dir(cls, value: Any, info: ValidationInfo) -> Any:
+        return _absolute_data_dir(value, str(info.field_name)) if isinstance(value, str | Path) else value
 
     @field_validator("database_url")
     @classmethod
