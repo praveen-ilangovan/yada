@@ -1,11 +1,11 @@
 import { DocumentList } from './components/DocumentList.tsx'
-import { UploadForm } from './components/UploadForm.tsx'
+import { DocumentUploader } from './components/DocumentUploader.tsx'
 import { useDocuments } from './hooks/useDocuments.ts'
 
 const HEADING = 'mt-6 mb-3 text-2xl font-bold'
 
 function App() {
-  const { documents, loadError, upload, remove, retry } = useDocuments()
+  const { documents, loadError, refresh, remove, retry } = useDocuments()
 
   return (
     <main className="mx-auto max-w-page px-4 py-6">
@@ -15,7 +15,7 @@ function App() {
 
       <section aria-labelledby="upload-heading">
         <h2 id="upload-heading" className={HEADING}>Add a document</h2>
-        <UploadForm onUpload={upload} />
+        <DocumentUploader onUploaded={refresh} />
       </section>
 
       <section aria-labelledby="documents-heading">

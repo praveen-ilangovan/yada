@@ -47,9 +47,10 @@ identity from one place, without editing components.
   - `class-variance-authority`, for component variants;
   - `cn`, shadcn's class-name merge, which the current shadcn components import (instead of `clsx` and
     `tailwind-merge`, with no local helper);
-  - `radix-ui`.
+  - `radix-ui`;
+  - `lucide-react`, for icons (added with DocumentUploader, the app's first reusable component).
 
-  Icons (`lucide-react`) and animation utilities are deferred until they are needed.
+  Animation utilities are deferred until they are needed.
 
 ## Consequences
 
