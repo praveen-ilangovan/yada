@@ -1,15 +1,14 @@
 // Choosing a document and uploading it, with the upload's immediate feedback. Reusable wherever documents are
 // added: it has no heading, lists nothing and does not follow ingestion. The upload itself is `onUpload`'s.
 import { isSupportedFile, SUPPORTED_EXTENSIONS } from '@yada/core'
-import { LoaderCircle, Upload, X } from 'lucide-react'
+import { Upload, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
+import { ActionField, ActionFieldStatus, FieldFeedback, type Feedback } from '@/components/ui/action-field'
 import { Button } from '@/components/ui/button'
 
 const UPLOADED = 'Document uploaded successfully. It will be ready for analysis once processing is complete.'
 const UNSUPPORTED = `Choose a PDF, DOCX or Markdown file (${SUPPORTED_EXTENSIONS.join(', ')}).`
-
-type Feedback = { kind: 'success' | 'error'; message: string }
 
 interface Props {
   /** Uploads the file; resolves once its document is created, rejects with the reason it was not. */
@@ -77,9 +76,34 @@ export function DocumentUploader({ onUpload }: Props) {
         accept={SUPPORTED_EXTENSIONS.join(',')}
         onChange={(event) => choose(event.target.files?.[0] ?? null)}
       />
-      <div
-        className="flex min-h-12 w-full items-center gap-2 rounded-xl border border-input bg-background p-1.5"
-        aria-busy={uploading}
+      <ActionField
+        busy={uploading}
+        actions={
+          file !== null &&
+          (uploading ? (
+            <ActionFieldStatus>Uploading…</ActionFieldStatus>
+          ) : (
+            <>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                aria-label={`Clear ${file.name}`}
+                onClick={() => {
+                  clear()
+                  setFeedback(null)
+                  refocus.current = 'select'
+                }}
+              >
+                <X aria-hidden />
+              </Button>
+              <Button ref={uploadButton} type="button" onClick={submit}>
+                <Upload aria-hidden />
+                Upload
+              </Button>
+            </>
+          ))
+        }
       >
         {file === null ? (
           <button
@@ -91,44 +115,10 @@ export function DocumentUploader({ onUpload }: Props) {
             Select a document…
           </button>
         ) : (
-          <>
-            <span className="min-w-0 flex-1 pl-3 wrap-anywhere">{file.name}</span>
-            <div className="flex shrink-0 items-center gap-2">
-              {uploading ? (
-                <span role="status" className="flex h-9 items-center gap-2 px-4 text-sm font-medium">
-                  <LoaderCircle aria-hidden className="size-4 animate-spin motion-reduce:animate-none" />
-                  Uploading…
-                </span>
-              ) : (
-                <>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon"
-                    aria-label={`Clear ${file.name}`}
-                    onClick={() => {
-                      clear()
-                      setFeedback(null)
-                      refocus.current = 'select'
-                    }}
-                  >
-                    <X aria-hidden />
-                  </Button>
-                  <Button ref={uploadButton} type="button" onClick={submit}>
-                    <Upload aria-hidden />
-                    Upload
-                  </Button>
-                </>
-              )}
-            </div>
-          </>
+          <span className="min-w-0 flex-1 pl-3 wrap-anywhere">{file.name}</span>
         )}
-      </div>
-      {feedback && (
-        <p role={feedback.kind === 'error' ? 'alert' : 'status'} className="mt-2">
-          {feedback.message}
-        </p>
-      )}
+      </ActionField>
+      {feedback && <FieldFeedback feedback={feedback} />}
     </div>
   )
 }

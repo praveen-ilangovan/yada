@@ -26,6 +26,17 @@ The existing behaviour stays:
 - deleting a collection keeps its documents, and is refused while investigation sessions belong to it;
 - deleting a document removes it from its collections.
 
+**Name rule** (added the same day, with the web app's CollectionCreator):
+- A name, without surrounding whitespace, has **3 to 100 characters**.
+- Characters are Unicode code points, as Python's `len` counts them. `@yada/core` counts the same way
+  (`collectionNameLength`), so the web app and the API agree. A JavaScript string's `length` counts UTF-16 units,
+  so 👍 would be 2.
+- Blank and whitespace-only names are refused, and names are never truncated.
+- Creating and renaming enforce it in `CollectionService`, so the CLI and HTTP share it; HTTP returns 422.
+- The existing libraries were checked before it was introduced: there were no conflicting names (the benchmark's
+  `all` has exactly 3 characters).
+- Grapheme clusters are not counted as one: a combined emoji or a decomposed accent counts as several code points.
+
 **Rename** is the only new operation. `CollectionService.rename` trims the name and refuses a blank one. The
 collection keeps its ID, documents and sessions. It is available from the CLI (`yada collection rename <id>
 <name>`) and from HTTP.

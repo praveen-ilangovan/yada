@@ -312,3 +312,65 @@ def test_availability_is_checked_in_the_same_number_of_queries_for_any_number_of
         event.remove(Engine, "before_cursor_execute", count)
 
     assert small == large
+
+
+# --- the name rule: 3 to 100 characters, counted as Unicode code points, never truncated ---------------------------
+
+
+@pytest.mark.parametrize(
+    ("name", "valid"),
+    [
+        ("", False),
+        ("   ", False),
+        ("ab", False),
+        ("  ab  ", False),  # surrounding whitespace does not count
+        ("abc", True),
+        ("x" * 80, True),
+        ("x" * 81, True),
+        ("x" * 100, True),
+        ("x" * 101, False),
+        ("日本語", True),  # three code points
+        ("👍👍", False),  # two code points (four UTF-16 units: the web app counts code points too)
+        ("👍👍👍", True),
+        ("ée", True),  # a combining accent is a code point of its own
+    ],
+    ids=[
+        "empty",
+        "whitespace",
+        "2",
+        "2-padded",
+        "3",
+        "80",
+        "81",
+        "100",
+        "101",
+        "cjk-3",
+        "emoji-2",
+        "emoji-3",
+        "accent",
+    ],
+)
+def test_a_collection_name_has_3_to_100_characters(library: Library, name: str, valid: bool) -> None:
+    if valid:
+        assert library.collections.create(name, []).name == name.strip()  # stored whole, never truncated
+    else:
+        with pytest.raises(InvalidCollectionError):
+            library.collections.create(name, [])
+
+
+def test_renaming_follows_the_same_name_rule(library: Library) -> None:
+    collection = library.collections.create("Research", [])
+
+    for name in ("", "ab", "x" * 101):
+        with pytest.raises(InvalidCollectionError):
+            library.collections.rename(collection.id, name)
+
+    assert library.collections.rename(collection.id, "x" * 100).name == "x" * 100
+    assert library.collections.rename(collection.id, "  Évolution  ").name == "Évolution"
+
+
+def test_the_name_rule_says_what_is_wrong(library: Library) -> None:
+    with pytest.raises(InvalidCollectionError, match="at least 3 characters; 'ab' has 2"):
+        library.collections.create("ab", [])
+    with pytest.raises(InvalidCollectionError, match="at most 100 characters; it has 101"):
+        library.collections.create("x" * 101, [])

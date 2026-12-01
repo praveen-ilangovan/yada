@@ -185,6 +185,11 @@ def test_a_collection_is_renamed_keeping_its_id(configured: Engine) -> None:
     assert runner.invoke(app, ["collection", "list"]).stdout == f"{collection_id}     0 document(s)  Papers\n"
     assert (blank.exit_code, blank.stderr) == (1, "Error: a collection needs a name\n")
     assert (missing.exit_code, missing.stderr) == (1, "Error: no collection has ID 'nope'\n")
+    short = runner.invoke(app, ["collection", "rename", collection_id, "ab"])
+    assert (short.exit_code, short.stderr) == (1, "Error: a collection name needs at least 3 characters; 'ab' has 2\n")
+    long = runner.invoke(app, ["collection", "create", "x" * 101])
+    assert long.exit_code == 1
+    assert long.stderr == "Error: a collection name may have at most 100 characters; it has 101\n"
 
 
 def test_a_collection_may_be_created_empty(configured: Engine) -> None:

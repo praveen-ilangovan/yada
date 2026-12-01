@@ -32,7 +32,13 @@ from yada.settings import Settings
 
 
 class InvalidCollectionError(YadaException):
-    """The collection would be invalid: a blank name."""
+    """The collection would be invalid: its name is blank, or shorter or longer than allowed."""
+
+
+MIN_NAME_LENGTH = 3
+MAX_NAME_LENGTH = 100
+"""A collection's name, without surrounding whitespace, has 3 to 100 characters. Characters are Unicode code points
+(``len`` of the string), so the web app counts the same way; a name is never truncated."""
 
 
 class DocumentsNotAvailableError(YadaException):
@@ -72,7 +78,8 @@ class CollectionService:
     def create(self, name: str, document_ids: Sequence[DocumentId]) -> Collection:
         """A new collection named ``name`` (surrounding whitespace removed) of ``document_ids``.
 
-        Raises ``InvalidCollectionError`` (blank name) or ``DocumentsNotAvailableError``.
+        Raises ``InvalidCollectionError`` (a blank name, or one shorter or longer than allowed) or
+        ``DocumentsNotAvailableError``.
         """
         name = _name(name)
         self._check_available(document_ids)
@@ -83,7 +90,8 @@ class CollectionService:
 
     def rename(self, collection_id: CollectionId, name: str) -> Collection:
         """Give collection ``collection_id`` the name ``name`` (surrounding whitespace removed); it keeps its ID, its
-        documents and its sessions. Raises ``InvalidCollectionError`` (blank name) or ``CollectionNotFoundError``."""
+        documents and its sessions. Raises ``InvalidCollectionError`` (a name blank, too short or too long) or
+        ``CollectionNotFoundError``."""
         return self._collections.rename(collection_id, _name(name))
 
     def get(self, collection_id: CollectionId) -> Collection:
@@ -181,9 +189,19 @@ NO_SUCH_DOCUMENT = "no such document"
 
 
 def _name(name: str) -> str:
+    """``name`` without surrounding whitespace, if it is a valid collection name. Raises ``InvalidCollectionError``."""
     stripped = name.strip()
     if not stripped:
         raise InvalidCollectionError("a collection needs a name")
+    length = len(stripped)
+    if length < MIN_NAME_LENGTH:
+        raise InvalidCollectionError(
+            f"a collection name needs at least {MIN_NAME_LENGTH} characters; {stripped!r} has {length}"
+        )
+    if length > MAX_NAME_LENGTH:
+        raise InvalidCollectionError(
+            f"a collection name may have at most {MAX_NAME_LENGTH} characters; it has {length}"
+        )
     return stripped
 
 

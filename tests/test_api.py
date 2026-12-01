@@ -341,7 +341,7 @@ def test_creating_a_collection_refuses_a_blank_name_and_documents_not_ready(clie
     queued = upload(client)["id"]
 
     blank = client.post("/api/v1/collections", json={"name": "  "})
-    not_ready = client.post("/api/v1/collections", json={"name": "R", "document_ids": [queued, "missing"]})
+    not_ready = client.post("/api/v1/collections", json={"name": "Research", "document_ids": [queued, "missing"]})
 
     assert blank.status_code == 422 and "needs a name" in blank.json()["detail"]
     assert not_ready.status_code == 409
@@ -351,11 +351,11 @@ def test_creating_a_collection_refuses_a_blank_name_and_documents_not_ready(clie
 
 
 def test_collections_are_paged_newest_first(client: TestClient) -> None:
-    names = [collection(client, f"c{index}")["name"] for index in range(3)]
+    names = [collection(client, f"col{index}")["name"] for index in range(3)]
 
     first = client.get("/api/v1/collections?limit=2").json()
 
-    assert ([c["name"] for c in first["items"]], first["total"]) == (["c2", "c1"], 3)
+    assert ([c["name"] for c in first["items"]], first["total"]) == (["col2", "col1"], 3)
     assert [c["name"] for c in client.get("/api/v1/collections?offset=2").json()["items"]] == names[:1]
     assert client.get("/api/v1/collections?limit=201").status_code == 422
 
@@ -441,7 +441,7 @@ def test_pages_of_collections_and_their_documents_cost_a_fixed_number_of_queries
     documents = [ready(client, worker, f"d{index}.md") for index in range(4)]
     created = collection(client, "Research", documents)
     for index in range(3):
-        collection(client, f"c{index}", documents[:index])
+        collection(client, f"col{index}", documents[:index])
     statements: list[str] = []
 
     def count(conn: Any, cursor: Any, statement: str, *args: Any) -> None:
@@ -459,3 +459,13 @@ def test_pages_of_collections_and_their_documents_cost_a_fixed_number_of_queries
         assert queries(f"{documents_path}?limit=1") == queries(f"{documents_path}?limit=4")
     finally:
         event.remove(Engine, "before_cursor_execute", count)
+
+
+@pytest.mark.parametrize(("name", "status"), [("ab", 422), ("x" * 101, 422), ("abc", 201), ("x" * 100, 201)])
+def test_collection_names_are_checked_when_created_and_renamed(client: TestClient, name: str, status: int) -> None:
+    created = client.post("/api/v1/collections", json={"name": name})
+    assert created.status_code == status
+
+    existing = collection(client, "Research")
+    renamed = client.patch(f"/api/v1/collections/{existing['id']}", json={"name": name})
+    assert renamed.status_code == (200 if status == 201 else 422)
