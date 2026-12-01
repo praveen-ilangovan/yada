@@ -8,6 +8,7 @@ This folder holds the YADA application's design baseline, recorded on 2026-11-30
 - [`system/design-system.json`](system/design-system.json): the design system's index file.
 - [`brand/`](brand/README.md): the locked γada brand identity (ADR 0005) and its reusable assets: the wordmark and the γ symbol as outlined SVG and PNG, for light and dark grounds.
 - [`backend-review-phases-1-2.md`](backend-review-phases-1-2.md): what the backend provides for Phases 1 and 2, and what it lacks.
+- [`colour-palettes.md`](colour-palettes.md): six candidate palettes, previewed on dark grounds on the working app (2026-12-01). None was chosen; the app stays monochrome until the layout and components are settled.
 
 ## The live design system
 
