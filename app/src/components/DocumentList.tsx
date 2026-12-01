@@ -1,6 +1,10 @@
 import { canDelete, canRetry, describeProcessing, progressFraction, type Document } from '@yada/core'
 import { useState } from 'react'
 
+import { Button } from '@/components/ui/button'
+
+const CELL = 'border-b border-border p-2 text-left align-top'
+
 interface Props {
   documents: Document[]
   onRetry: (id: string) => Promise<void>
@@ -24,19 +28,19 @@ export function DocumentList({ documents, onRetry, onDelete }: Props) {
   return (
     <>
       {error && (
-        <p role="alert" className="error">
+        <p role="alert" className="my-2">
           {error}
         </p>
       )}
-      <table className="documents">
+      <table className="w-full border-collapse">
         <thead>
           <tr>
-            <th scope="col">Document</th>
-            <th scope="col">Type</th>
-            <th scope="col">Added</th>
-            <th scope="col">Status</th>
-            <th scope="col">
-              <span className="visually-hidden">Actions</span>
+            <th scope="col" className={`${CELL} font-bold`}>Document</th>
+            <th scope="col" className={`${CELL} font-bold`}>Type</th>
+            <th scope="col" className={`${CELL} font-bold`}>Added</th>
+            <th scope="col" className={`${CELL} font-bold`}>Status</th>
+            <th scope="col" className={`${CELL} font-bold`}>
+              <span className="sr-only">Actions</span>
             </th>
           </tr>
         </thead>
@@ -46,23 +50,25 @@ export function DocumentList({ documents, onRetry, onDelete }: Props) {
             const fraction = progress ? progressFraction(progress) : null
             return (
               <tr key={document.id}>
-                <td>{document.name}</td>
-                <td>{document.file_type}</td>
-                <td>{new Date(document.created_at).toLocaleString()}</td>
-                <td>
+                <td className={CELL}>{document.name}</td>
+                <td className={CELL}>{document.file_type}</td>
+                <td className={CELL}>{new Date(document.created_at).toLocaleString()}</td>
+                <td className={CELL}>
                   <span data-status={document.processing.status}>{describeProcessing(document.processing)}</span>
                   {document.processing.status === 'running' && (
-                    <progress max={1} value={fraction ?? undefined} aria-label={`${document.name} progress`} />
+                    <progress className="mt-1 block w-full accent-foreground" max={1} value={fraction ?? undefined} aria-label={`${document.name} progress`} />
                   )}
                 </td>
-                <td className="actions">
+                <td className={`${CELL} space-x-2 whitespace-nowrap`}>
                   {canRetry(document) && (
-                    <button type="button" onClick={() => act(() => onRetry(document.id))}>
+                    <Button type="button" variant="outline" size="sm" onClick={() => act(() => onRetry(document.id))}>
                       Retry
-                    </button>
+                    </Button>
                   )}
-                  <button
+                  <Button
                     type="button"
+                    variant="outline"
+                    size="sm"
                     disabled={!canDelete(document)}
                     title={canDelete(document) ? undefined : 'Wait until its ingestion has finished'}
                     onClick={() => {
@@ -70,7 +76,7 @@ export function DocumentList({ documents, onRetry, onDelete }: Props) {
                     }}
                   >
                     Delete
-                  </button>
+                  </Button>
                 </td>
               </tr>
             )

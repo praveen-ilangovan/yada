@@ -1,8 +1,14 @@
 # γada app
 
-YADA's web app: React, TypeScript and Vite. It uploads documents and shows their processing (ADR 0006). Its
-components are deliberately plain until the visual design is decided.
+YADA's web app: React, TypeScript and Vite, styled with Tailwind CSS and shadcn/ui on Radix (ADR 0007). It uploads
+documents and shows their processing (ADR 0006). Its styling is provisional until the visual design is decided.
 
+- **Design values** (`src/index.css`): every colour, font, spacing unit, radius, shadow and layout dimension, in one
+  `@theme` block. Components use them only through Tailwind utilities (`bg-background`, `max-w-page`, …), never
+  hardcoded values. One theme.
+- **UI primitives** (`src/components/ui/`): shadcn/ui components, copied in and owned. Add one only when it is
+  needed: `pnpm dlx shadcn@4.23.1 add <component>` from `app/`. Then remove its `dark:` classes (one theme), and
+  replace any arbitrary values or palette colours with tokens.
 - **Components** (`src/components/`) render and handle interaction; they use hooks, never the API client.
 - **Hooks** (`src/hooks/`) hold the data: `useDocuments` polls `GET /api/v1/documents` about once a second while
   any ingestion is queued or running, and stops when none is. Plain React hooks for now, so TanStack Query can
@@ -29,7 +35,7 @@ The brand assets are copies of the locked assets in [`docs/design/brand/`](../do
 
 | Here | Source |
 |---|---|
-| `src/assets/brand/yada-wordmark-{black,white}.svg` | `docs/design/brand/svg/` |
+| `src/assets/brand/yada-wordmark-black.svg` (its shape only: painted with `--color-wordmark`) | `docs/design/brand/svg/` |
 | `public/favicon.svg` | `docs/design/brand/icon/favicon.svg` |
 | `public/favicon.ico` | `docs/design/brand/icon/favicon-light.ico` |
 | `public/apple-touch-icon.png` | `docs/design/brand/icon/png/yada-icon-light-180.png` |

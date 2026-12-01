@@ -1,30 +1,27 @@
-import wordmarkBlack from './assets/brand/yada-wordmark-black.svg'
-import wordmarkWhite from './assets/brand/yada-wordmark-white.svg'
 import { DocumentList } from './components/DocumentList.tsx'
 import { UploadForm } from './components/UploadForm.tsx'
 import { useDocuments } from './hooks/useDocuments.ts'
+
+const HEADING = 'mt-6 mb-3 text-2xl font-bold'
 
 function App() {
   const { documents, loadError, upload, remove, retry } = useDocuments()
 
   return (
-    <main className="page">
-      <h1 className="wordmark">
-        <picture>
-          <source srcSet={wordmarkWhite} media="(prefers-color-scheme: dark)" />
-          <img src={wordmarkBlack} alt="γada" />
-        </picture>
+    <main className="mx-auto max-w-page px-4 py-6">
+      <h1 className="mb-6 leading-none">
+        <span role="img" aria-label="γada" className="block aspect-wordmark w-wordmark bg-wordmark mask-wordmark" />
       </h1>
 
       <section aria-labelledby="upload-heading">
-        <h2 id="upload-heading">Add a document</h2>
+        <h2 id="upload-heading" className={HEADING}>Add a document</h2>
         <UploadForm onUpload={upload} />
       </section>
 
       <section aria-labelledby="documents-heading">
-        <h2 id="documents-heading">Documents</h2>
+        <h2 id="documents-heading" className={HEADING}>Documents</h2>
         {loadError && (
-          <p role="alert" className="error">
+          <p role="alert" className="my-2">
             Cannot reach the YADA API: {loadError}
           </p>
         )}
