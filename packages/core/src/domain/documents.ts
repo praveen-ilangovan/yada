@@ -65,24 +65,35 @@ export function progressFraction(progress: Progress): number | null {
   return Math.min(1, progress.done / progress.total)
 }
 
-/** A one-line description of where a document's processing is, e.g. "Analysing layout: 12 of 40 pages". */
-export function describeProcessing(processing: Processing): string {
+/** The extension a document's file is shown with, e.g. "PDF": from its file type, not a list of formats. */
+export function extensionLabel(document: Document): string {
+  return document.file_type.toUpperCase()
+}
+
+/**
+ * Where a document's processing is, as short parts to show side by side, e.g. ["Analysing layout", "12 of 40
+ * pages"]. A stage's count is its own (no overall progress is estimated). Ready gives none: it is the normal state.
+ */
+export function processingDetails(processing: Processing): string[] {
   switch (processing.status) {
-    case 'queued':
-      return 'Waiting to be ingested'
     case 'ready':
-      return 'Ready'
+      return []
+    case 'queued':
+      return ['Waiting to be processed']
     case 'failed':
-      return `Failed: ${processing.error ?? 'unknown error'}`
+      return [sentence(processing.error ?? 'unable to process the document')]
     case 'running': {
       const progress = processing.progress
-      if (!progress) return 'Starting'
-      const label = stageLabel(progress.stage)
+      if (!progress) return ['Starting']
       const unit = UNITS[progress.stage]
       if (progress.total !== null && progress.total !== undefined && unit) {
-        return `${label}: ${progress.done} of ${progress.total} ${unit}`
+        return [stageLabel(progress.stage), `${progress.done} of ${progress.total} ${unit}`]
       }
-      return label
+      return [stageLabel(progress.stage)]
     }
   }
+}
+
+function sentence(text: string): string {
+  return text.charAt(0).toUpperCase() + text.slice(1)
 }

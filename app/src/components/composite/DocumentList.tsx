@@ -1,0 +1,52 @@
+import type { Document } from '@yada/core'
+import { useState } from 'react'
+
+import { DocumentItem } from '@/components/domain/DocumentItem'
+
+interface Props {
+  documents: Document[]
+  onRetry: (id: string) => Promise<void>
+  onDelete: (id: string) => Promise<void>
+}
+
+// DocumentItems in a responsive grid, for reviewing the component; the list's own design is still to come. The
+// columns follow the list's own width (a container query), not the window's: two when it is at least 36rem wide.
+export function DocumentList({ documents, onRetry, onDelete }: Props) {
+  const [error, setError] = useState<string | null>(null)
+
+  const act = async (action: () => Promise<void>) => {
+    setError(null)
+    try {
+      await action()
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : String(failure))
+    }
+  }
+
+  if (documents.length === 0) return <p>No documents yet.</p>
+
+  return (
+    <div className="@container">
+      {error && (
+        <p role="alert" className="my-2">
+          {error}
+        </p>
+      )}
+      <ul className="grid gap-3 @xl:grid-cols-2">
+        {documents.map((document) => (
+          // A grid item: its DocumentItem fills the cell, so cards in a row are as tall as the tallest; min-w-0 lets
+          // the cell narrow, so long names wrap instead of overflowing.
+          <li key={document.id} className="grid min-w-0">
+            <DocumentItem
+              document={document}
+              onRetry={(item) => void act(() => onRetry(item.id))}
+              onDelete={(item) => {
+                if (window.confirm(`Delete ${item.name}?`)) void act(() => onDelete(item.id))
+              }}
+            />
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}

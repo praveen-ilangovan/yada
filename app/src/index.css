@@ -28,9 +28,12 @@
   --color-ring: var(--color-foreground);
   --color-wordmark: var(--color-foreground);
 
-  /* Typography: the families; the type scale is Tailwind's (--text-*), overridable here. */
+  /* Typography: the families; the type scale is Tailwind's (--text-*), overridable here, plus a smaller step for
+     labels stamped on icons. */
   --font-sans: system-ui, sans-serif;
   --font-mono: ui-monospace, monospace;
+  --text-2xs: 0.5625rem;
+  --text-2xs--line-height: 1;
 
   /* Spacing: every spacing utility (p-4, gap-2, h-9, …) is a multiple of this unit. */
   --spacing: 0.25rem;
@@ -55,6 +58,9 @@
 @utility mask-wordmark {
   mask: url('./assets/brand/yada-wordmark-black.svg') center / contain no-repeat;
 }
+
+/* Devices without hover (touch): controls that appear on hover are shown all the time. */
+@custom-variant hover-none (@media (hover: none));
 
 @layer base {
   :root {

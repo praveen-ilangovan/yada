@@ -1,11 +1,10 @@
 // Choosing a document and uploading it, with the upload's immediate feedback. Reusable wherever documents are
-// added: it has no heading, lists nothing and does not follow ingestion; `onUploaded` hands over the document created.
-import { isSupportedFile, SUPPORTED_EXTENSIONS, type Document } from '@yada/core'
+// added: it has no heading, lists nothing and does not follow ingestion. The upload itself is `onUpload`'s.
+import { isSupportedFile, SUPPORTED_EXTENSIONS } from '@yada/core'
 import { LoaderCircle, Upload, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
-import { useDocumentUpload } from '@/hooks/useDocumentUpload'
 
 const UPLOADED = 'Document uploaded successfully. It will be ready for analysis once processing is complete.'
 const UNSUPPORTED = `Choose a PDF, DOCX or Markdown file (${SUPPORTED_EXTENSIONS.join(', ')}).`
@@ -13,12 +12,11 @@ const UNSUPPORTED = `Choose a PDF, DOCX or Markdown file (${SUPPORTED_EXTENSIONS
 type Feedback = { kind: 'success' | 'error'; message: string }
 
 interface Props {
-  /** Called with the document created for each successful upload. */
-  onUploaded?: (document: Document) => void
+  /** Uploads the file; resolves once its document is created, rejects with the reason it was not. */
+  onUpload: (file: File) => Promise<void>
 }
 
-export function DocumentUploader({ onUploaded }: Props) {
-  const upload = useDocumentUpload()
+export function DocumentUploader({ onUpload }: Props) {
   const input = useRef<HTMLInputElement>(null)
   const select = useRef<HTMLButtonElement>(null)
   const uploadButton = useRef<HTMLButtonElement>(null)
@@ -50,11 +48,10 @@ export function DocumentUploader({ onUploaded }: Props) {
     setUploading(true)
     setFeedback(null)
     try {
-      const document = await upload(file)
+      await onUpload(file)
       clear()
       refocus.current = 'select'
       setFeedback({ kind: 'success', message: UPLOADED })
-      onUploaded?.(document)
     } catch (failure) {
       // The file stays selected, so Upload can be tried again.
       refocus.current = 'upload'

@@ -3,8 +3,9 @@ import {
   anyProcessing,
   canDelete,
   canRetry,
-  describeProcessing,
+  extensionLabel,
   isSupportedFile,
+  processingDetails,
   progressFraction,
   type Document,
   type Processing,
@@ -19,18 +20,24 @@ const document = (processing: Processing): Document => ({
 })
 
 describe('documents', () => {
-  it('describes counted progress with its unit, and uncounted progress by its stage', () => {
+  it('details processing: a counted stage with its unit, an uncounted one by name, and nothing when ready', () => {
     expect(
-      describeProcessing({
+      processingDetails({
         status: 'running',
         progress: { stage: 'analyse_layout', done: 12, total: 40, finished: false },
       }),
-    ).toBe('Analysing layout: 12 of 40 pages')
+    ).toEqual(['Analysing layout', '12 of 40 pages'])
     expect(
-      describeProcessing({ status: 'running', progress: { stage: 'parse', done: 0, total: null, finished: false } }),
-    ).toBe('Parsing')
-    expect(describeProcessing({ status: 'running' })).toBe('Starting')
-    expect(describeProcessing({ status: 'failed', error: 'the model crashed' })).toBe('Failed: the model crashed')
+      processingDetails({ status: 'running', progress: { stage: 'parse', done: 0, total: null, finished: false } }),
+    ).toEqual(['Parsing'])
+    expect(processingDetails({ status: 'running' })).toEqual(['Starting'])
+    expect(processingDetails({ status: 'queued' })).toEqual(['Waiting to be processed'])
+    expect(processingDetails({ status: 'failed', error: 'not a readable PDF' })).toEqual(['Not a readable PDF'])
+    expect(processingDetails({ status: 'ready' })).toEqual([])
+  })
+
+  it('labels the extension from the file type', () => {
+    expect(extensionLabel(document({ status: 'ready' }))).toBe('MD')
   })
 
   it('gives a fraction only for counted progress', () => {

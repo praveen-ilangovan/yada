@@ -4,6 +4,7 @@ import {
   deleteDocument,
   listDocuments,
   retryIngestion,
+  uploadDocument,
   watchDocuments,
   type Document,
 } from '@yada/core'
@@ -14,8 +15,8 @@ export interface DocumentsState {
   documents: Document[] | null
   /** Why the documents could not be read (the API may not be running). */
   loadError: string | null
-  /** Read the documents again now (e.g. after one was uploaded), and keep them current. */
-  refresh: () => void
+  /** Upload a file: its document is created and its ingestion queued; the documents are read again. */
+  upload: (file: File) => Promise<void>
   remove: (id: string) => Promise<void>
   retry: (id: string) => Promise<void>
 }
@@ -47,6 +48,13 @@ export function useDocuments(): DocumentsState {
     return () => stopWatching.current?.()
   }, [watch])
 
+  const upload = useCallback(
+    async (file: File) => {
+      await uploadDocument(client, file)
+      watch()
+    },
+    [watch],
+  )
   const remove = useCallback(
     async (id: string) => {
       await deleteDocument(client, id)
@@ -62,5 +70,5 @@ export function useDocuments(): DocumentsState {
     [watch],
   )
 
-  return { documents, loadError, refresh: watch, remove, retry }
+  return { documents, loadError, upload, remove, retry }
 }

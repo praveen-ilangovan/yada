@@ -1,0 +1,42 @@
+# Frontend guidelines
+
+How YADA's web app (`app/`) is built from components. They apply to all component work. The UI toolkit and the
+design tokens are in ADR 0007; the application architecture is in ADR 0006.
+
+## Components with one responsibility
+
+Build each meaningful piece of the interface as its own component, with one clearly defined responsibility. It
+receives the data and callbacks it needs through props, so that it can be composed and reused wherever it is
+needed. Reusability should follow from good boundaries; it is not a reason to build for uses we don't have.
+
+A component knows nothing about the components that use it. For example, FileIcon knows nothing about DocumentItem,
+ProgressRing knows nothing about document ingestion, and DocumentItem knows nothing about DocumentList.
+
+## Four levels
+
+| Level | Folder (`app/src/`) | What it is | Examples | May know about |
+|---|---|---|---|---|
+| **UI primitives** | `components/ui/` | Generic building blocks, with no knowledge of YADA | Button, ProgressRing, FileIcon | Design tokens only |
+| **Domain components** | `components/domain/` | One of YADA's things or actions, independent of any page | DocumentItem, DocumentUploader | Primitives, `@yada/core` domain types and logic |
+| **Composite components** | `components/composite/` | Several domain components arranged together | DocumentList, CollectionList | Domain components and primitives |
+| **Pages** | `pages/` | Application views: they compose components, hold the application's state and connect it to the API | HomePage, and later the Library | Everything above, and the hooks (`hooks/`) |
+
+- UI primitives include the shadcn/ui components, which we own and edit. Their files use shadcn's kebab-case names
+  (`progress-ring.tsx`); the other levels use the component's name (`DocumentItem.tsx`).
+- FileIcon is a primitive: a generic file with a stamped label. DocumentItem is what gives it a document's extension.
+- `App.tsx` only renders the page.
+
+## Principles
+
+- **Composition over duplication.** Build from existing components instead of copying their markup.
+- **Generic stays generic.** UI primitives know nothing about YADA's domain: no documents, no ingestion, no API
+  types.
+- **Domain components don't depend on pages.** They work the same on any page that uses them.
+- **Data and state stay outside presentational components.** Fetching, polling and application-level state belong
+  in hooks, which pages use. Components receive the results as props and report what the user does through
+  callbacks. Domain logic that is not about presentation, such as statuses, labels and rules, belongs in
+  `@yada/core`.
+- **Design tokens only.** Every visual value comes from the tokens in `app/src/index.css`, through Tailwind
+  utilities. No hardcoded colours or arbitrary measurements in components.
+- **No premature abstraction.** No options or configuration for needs we don't have yet. Don't extract every div,
+  label or piece of text into its own component: a component should be meaningful on its own.

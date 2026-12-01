@@ -9,7 +9,8 @@ documents and shows their processing (ADR 0006). Its styling is provisional unti
 - **UI primitives** (`src/components/ui/`): shadcn/ui components, copied in and owned. Add one only when it is
   needed: `pnpm dlx shadcn@4.23.1 add <component>` from `app/`. Then remove its `dark:` classes (one theme), and
   replace any arbitrary values or palette colours with tokens.
-- **Components** (`src/components/`) render and handle interaction; they use hooks, never the API client.
+- **Components** (`src/components/`) follow the [frontend guidelines](../docs/design/frontend-guidelines.md): each has one
+  responsibility and gets its data and callbacks through props. They never use the API client.
 - **Hooks** (`src/hooks/`) hold the data: `useDocuments` polls `GET /api/v1/documents` about once a second while
   any ingestion is queued or running, and stops when none is. Plain React hooks for now, so TanStack Query can
   replace them without changing the components.
