@@ -245,7 +245,12 @@ class Collection(SQLModel, table=True):
     theirs, and is not tied to an embedding model."""
 
     __tablename__ = "collections"
-    __table_args__ = (CheckConstraint("length(trim(name)) > 0", name="name_not_blank"),)
+    __table_args__ = (
+        CheckConstraint("length(trim(name)) > 0", name="name_not_blank"),
+        # Pages of collections are newest first (created_at, then id, descending): read backwards, this gives that
+        # order.
+        Index("ix_collections_created_at_id", "created_at", "id"),
+    )
 
     id: YadaId = Field(default_factory=new_id, primary_key=True, sa_type=String(21))
 
@@ -262,6 +267,11 @@ class CollectionDocument(SQLModel, table=True):
     """
 
     __tablename__ = "collection_documents"
+    # A collection's documents, the most recently added first (added_at, then document_id, descending): read
+    # backwards, this gives a page of them without sorting.
+    __table_args__ = (
+        Index("ix_collection_documents_collection_id_added_at", "collection_id", "added_at", "document_id"),
+    )
 
     collection_id: CollectionId = Field(
         primary_key=True, sa_type=String(21), foreign_key="collections.id", ondelete="CASCADE"

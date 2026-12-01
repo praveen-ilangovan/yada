@@ -1,5 +1,7 @@
 """Database operations for documents."""
 
+from collections.abc import Sequence
+
 from sqlalchemy import Engine, func
 from sqlmodel import Session, col, select
 
@@ -48,6 +50,14 @@ class DocumentRepository:
         """Every document, newest first."""
         with self._session() as session:
             return list(session.exec(select(Document).order_by(*NEWEST_FIRST)).all())
+
+    def ids_among(self, document_ids: Sequence[YadaId]) -> set[YadaId]:
+        """Which of ``document_ids`` exist, in one query."""
+        if not document_ids:
+            return set()
+        with self._session() as session:
+            found: list[str] = list(session.exec(select(Document.id).where(col(Document.id).in_(document_ids))))
+        return {YadaId(document_id) for document_id in found}
 
     def page(self, request: PageRequest) -> Page[Document]:
         """One page of the documents, newest first, and how many there are; both read in one read transaction."""

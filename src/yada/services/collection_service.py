@@ -7,7 +7,9 @@ Whether a collection is ready to be investigated is a separate concern.
 
 Only *available* documents can join a collection: ingested, parsed, and with stored embeddings
 (under any spec: a collection is not tied to an embedding model). Every problem with the documents
-given is reported together, and nothing is changed when there is one.
+given is reported together, and nothing is changed when there is one. A document can stop being available only by
+being deleted; one deleted between the check and the write is caught by the database's foreign key, within the
+write, and reported the same way.
 """
 
 from collections.abc import Sequence
@@ -17,9 +19,14 @@ from yada.database import create_db_engine
 from yada.exceptions import YadaException
 from yada.ids import CollectionId, DocumentId
 from yada.models import Collection, Document
+from yada.pagination import Page, PageRequest
 from yada.repositories.block_repository import BlockRepository
-from yada.repositories.collection_repository import CollectionRepository
-from yada.repositories.document_repository import DocumentNotFoundError, DocumentRepository
+from yada.repositories.collection_repository import (
+    CollectionNotFoundError,
+    CollectionRepository,
+    MissingReferenceError,
+)
+from yada.repositories.document_repository import DocumentRepository
 from yada.repositories.embedding_repository import EmbeddingRepository
 from yada.settings import Settings
 
@@ -67,29 +74,49 @@ class CollectionService:
 
         Raises ``InvalidCollectionError`` (blank name) or ``DocumentsNotAvailableError``.
         """
-        name = name.strip()
-        if not name:
-            raise InvalidCollectionError("a collection needs a name")
+        name = _name(name)
         self._check_available(document_ids)
-        return self._collections.create(Collection(name=name), document_ids)
+        try:
+            return self._collections.create(Collection(name=name), document_ids)
+        except MissingReferenceError as missing:
+            raise _unavailable(missing) from missing
+
+    def rename(self, collection_id: CollectionId, name: str) -> Collection:
+        """Give collection ``collection_id`` the name ``name`` (surrounding whitespace removed); it keeps its ID, its
+        documents and its sessions. Raises ``InvalidCollectionError`` (blank name) or ``CollectionNotFoundError``."""
+        return self._collections.rename(collection_id, _name(name))
 
     def get(self, collection_id: CollectionId) -> Collection:
         """The collection with ``collection_id``. Raises ``CollectionNotFoundError``."""
         return self._collections.get(collection_id)
 
+    def summary(self, collection_id: CollectionId) -> CollectionSummary:
+        """Collection ``collection_id`` with its number of documents. Raises ``CollectionNotFoundError``."""
+        collection, count = self._collections.summary(collection_id)
+        return CollectionSummary(collection, count)
+
     def list_collections(self) -> list[CollectionSummary]:
         """Every collection, oldest first, with its number of documents."""
         return [CollectionSummary(collection, count) for collection, count in self._collections.list_collections()]
 
+    def page_collections(self, request: PageRequest) -> Page[CollectionSummary]:
+        """A page of the collections, newest first, each with its number of documents, and how many there are."""
+        return self._collections.page(request).map(lambda rows: [CollectionSummary(c, n) for c, n in rows])
+
     def documents(self, collection_id: CollectionId) -> list[Document]:
         """Collection ``collection_id``'s documents, in the order added. Raises ``CollectionNotFoundError``."""
         self._collections.get(collection_id)
-        return [self._documents.get(document_id) for document_id in self._collections.document_ids(collection_id)]
+        return self._collections.documents(collection_id)
+
+    def page_documents(self, collection_id: CollectionId, request: PageRequest) -> Page[Document]:
+        """A page of collection ``collection_id``'s documents, the most recently added first, and how many it has.
+        Raises ``CollectionNotFoundError``."""
+        return self._collections.page_documents(collection_id, request)
 
     def collections_of(self, document_id: DocumentId) -> list[Collection]:
         """The collections document ``document_id`` is in. Raises ``DocumentNotFoundError``."""
         self._documents.get(document_id)
-        return [self._collections.get(collection_id) for collection_id in self._collections.collection_ids(document_id)]
+        return self._collections.collections_of(document_id)
 
     def add_documents(self, collection_id: CollectionId, document_ids: Sequence[DocumentId]) -> list[DocumentId]:
         """Add ``document_ids`` to collection ``collection_id``; returns those that were not already in it.
@@ -98,7 +125,12 @@ class CollectionService:
         """
         self._collections.get(collection_id)
         self._check_available(document_ids)
-        return self._collections.add_documents(collection_id, document_ids)
+        try:
+            return self._collections.add_documents(collection_id, document_ids)
+        except MissingReferenceError as missing:
+            if missing.collection_missing:
+                raise CollectionNotFoundError(f"no collection has ID {collection_id!r}") from missing
+            raise _unavailable(missing) from missing
 
     def remove_documents(self, collection_id: CollectionId, document_ids: Sequence[DocumentId]) -> None:
         """Remove ``document_ids`` from collection ``collection_id``; the documents themselves stay.
@@ -120,24 +152,44 @@ class CollectionService:
 
     def availability(self, document_id: DocumentId) -> str | None:
         """Why document ``document_id`` cannot be in a collection, or ``None`` if it can."""
-        try:
-            self._documents.get(document_id)
-        except DocumentNotFoundError:
-            return "no such document"
-        if not self._blocks.exists_for_document(document_id):
-            return "not parsed (its ingestion failed): ingest the file again"
-        if not self._embeddings.exists_for_document(document_id):
-            return f"not embedded: run `yada embed {document_id}`"
-        return None
+        return self._problems([document_id]).get(document_id)
+
+    def _problems(self, document_ids: Sequence[DocumentId]) -> dict[DocumentId, str]:
+        """Why each of ``document_ids`` that cannot be in a collection cannot, in three queries whatever their
+        number."""
+        wanted = list(dict.fromkeys(document_ids))
+        existing = self._documents.ids_among(wanted)
+        parsed = self._blocks.parsed_among(wanted)
+        embedded = self._embeddings.embedded_among(wanted)
+        problems: dict[DocumentId, str] = {}
+        for document_id in wanted:
+            if document_id not in existing:
+                problems[document_id] = NO_SUCH_DOCUMENT
+            elif document_id not in parsed:
+                problems[document_id] = "not parsed (its ingestion failed): ingest the file again"
+            elif document_id not in embedded:
+                problems[document_id] = f"not embedded: run `yada embed {document_id}`"
+        return problems
 
     def _check_available(self, document_ids: Sequence[DocumentId]) -> None:
-        problems = {
-            document_id: problem
-            for document_id in dict.fromkeys(document_ids)
-            if (problem := self.availability(document_id)) is not None
-        }
+        problems = self._problems(document_ids)
         if problems:
             raise DocumentsNotAvailableError(problems)
+
+
+NO_SUCH_DOCUMENT = "no such document"
+
+
+def _name(name: str) -> str:
+    stripped = name.strip()
+    if not stripped:
+        raise InvalidCollectionError("a collection needs a name")
+    return stripped
+
+
+def _unavailable(missing: MissingReferenceError) -> DocumentsNotAvailableError:
+    """The documents deleted between the availability check and the write, reported like any unavailable one."""
+    return DocumentsNotAvailableError({document_id: NO_SUCH_DOCUMENT for document_id in missing.missing_documents})
 
 
 def create_collection_service(settings: Settings) -> CollectionService:

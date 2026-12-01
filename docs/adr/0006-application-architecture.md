@@ -69,6 +69,7 @@ yada CLI     →  the same services, synchronously
 | GET | `/documents/{id}` | One document and its processing status |
 | DELETE | `/documents/{id}` | Delete a document |
 | POST | `/documents/{id}/ingestion` | Retry a failed or unfinished ingestion: `202 Accepted` |
+| | `/collections…` | Collections and their documents (ADR 0009) |
 
 - Storing the upload and creating the document are synchronous; creating the document and submitting its job are
   one database transaction. Every upload is a new document: no duplicate detection.

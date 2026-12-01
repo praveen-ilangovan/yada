@@ -11,7 +11,7 @@ from fastapi import FastAPI
 
 from yada.api import errors
 from yada.api.dependencies import create_services
-from yada.api.routers import documents
+from yada.api.routers import collections, documents
 from yada.settings import Settings
 
 
@@ -24,5 +24,6 @@ async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
 def create_app() -> FastAPI:
     app = FastAPI(title="YADA", version="0.1.0", lifespan=_lifespan)
     app.include_router(documents.router, prefix="/api/v1")
+    app.include_router(collections.router, prefix="/api/v1")
     errors.install(app)
     return app

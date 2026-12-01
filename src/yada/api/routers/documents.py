@@ -5,15 +5,14 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, File, HTTPException, Response, UploadFile, status
 
-from yada.api.dependencies import Services, ServicesDep
+from yada.api.dependencies import ServicesDep
+from yada.api.documents_view import document_out, document_outs, read_document
 from yada.api.errors import ConflictError
 from yada.api.pagination import PageQuery
-from yada.api.schemas import DocumentOut, DocumentPage, ErrorOut, Processing, ProcessingStatus, Progress
+from yada.api.schemas import DocumentOut, DocumentPage, ErrorOut, ProcessingStatus
 from yada.executor import DOCUMENT, ingestion_job
 from yada.ids import DocumentId
-from yada.ingestion_events import IngestionFailed, IngestionProgressed
-from yada.models import Document, Job, JobStatus
-from yada.services.ingestion_service import IngestionState
+from yada.models import JobStatus
 
 router = APIRouter(prefix="/documents", tags=["documents"])
 
@@ -35,19 +34,21 @@ def upload_document(services: ServicesDep, file: Annotated[UploadFile, File()]) 
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "the file has no name")
     document = services.documents.store(file.file, name)
     job = services.jobs.submit(ingestion_job(DocumentId(document.id)), with_rows=[document])
-    return _document_out(document, job, None)
+    return document_out(document, job, None)
 
 
 @router.get("", summary="A page of the documents, newest first, with their processing status")
 def list_documents(services: ServicesDep, page: PageQuery) -> DocumentPage:
     """``total`` counts every document; processing is worked out for the page's documents only, in a fixed number of
     queries."""
-    return DocumentPage.of(services.documents.page_documents(page).map(lambda documents: _outs(services, documents)))
+    return DocumentPage.of(
+        services.documents.page_documents(page).map(lambda documents: document_outs(services, documents))
+    )
 
 
 @router.get("/{document_id}", responses=NOT_FOUND, summary="A document and its processing status")
 def get_document(document_id: str, services: ServicesDep) -> DocumentOut:
-    return _read(services, DocumentId(document_id))
+    return read_document(services, DocumentId(document_id))
 
 
 @router.delete(
@@ -80,56 +81,8 @@ def retry_ingestion(document_id: str, services: ServicesDep) -> DocumentOut:
     """Queue the document's ingestion again; it continues from the steps already stored. Only for a document whose
     processing failed (409 otherwise)."""
     id_ = DocumentId(document_id)
-    current = _read(services, id_)
+    current = read_document(services, id_)
     if current.processing.status is not ProcessingStatus.FAILED:
         raise ConflictError(f"only a failed ingestion can be retried; this document is {current.processing.status}")
     services.jobs.submit(ingestion_job(id_))
-    return _read(services, id_)
-
-
-def _outs(services: Services, documents: list[Document]) -> list[DocumentOut]:
-    ids = [DocumentId(document.id) for document in documents]
-    jobs = services.jobs.latest(DOCUMENT, ids)
-    states = services.ingestion.states(ids)
-    return [_document_out(document, jobs.get(document.id), states[DocumentId(document.id)]) for document in documents]
-
-
-def _read(services: Services, document_id: DocumentId) -> DocumentOut:
-    document = services.documents.get_document(document_id)
-    job = services.jobs.latest(DOCUMENT, [document_id]).get(document_id)
-    return _document_out(document, job, services.ingestion.state(document_id))
-
-
-def _document_out(document: Document, job: Job | None, state: IngestionState | None) -> DocumentOut:
-    return DocumentOut(
-        id=document.id,
-        name=PurePath(document.location).name,
-        file_type=document.file_type,
-        created_at=document.created_at,
-        processing=processing(job, state),
-    )
-
-
-def processing(job: Job | None, state: IngestionState | None) -> Processing:
-    """A document's processing status from its latest ingestion job (execution) and its ingestion state (stored
-    data and latest event). An active job decides; otherwise the stored data does (``ready``), and anything short
-    of ready is ``failed``, with the job's error, or the recorded failure, or (a document whose ingestion never
-    ended, e.g. ``yada ingest`` was killed) that it did not finish."""
-    last = state.last_event if state is not None else None
-    if job is not None and job.status is JobStatus.QUEUED:
-        return Processing(status=ProcessingStatus.QUEUED)
-    if job is not None and job.status is JobStatus.RUNNING:
-        progress = None
-        if isinstance(last, IngestionProgressed):
-            event = last.progress
-            progress = Progress(stage=event.stage, done=event.done, total=event.total, finished=event.finished)
-        return Processing(status=ProcessingStatus.RUNNING, progress=progress)
-    if state is not None and state.ready:
-        return Processing(status=ProcessingStatus.READY)
-    if isinstance(last, IngestionFailed):
-        error = last.message
-    elif job is not None and job.error:
-        error = job.error
-    else:
-        error = "the ingestion did not finish"
-    return Processing(status=ProcessingStatus.FAILED, error=error)
+    return read_document(services, id_)

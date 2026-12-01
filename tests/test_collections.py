@@ -10,11 +10,17 @@ from sqlmodel import Session
 from yada.embeddings import EmbeddingModel
 from yada.ids import CollectionId, DocumentId
 from yada.models import SourceType
+from yada.pagination import PageRequest
 from yada.providers.storage.local import LocalDocumentStorage
 from yada.repositories.block_repository import BlockRepository
-from yada.repositories.collection_repository import CollectionNotFoundError, CollectionRepository
+from yada.repositories.collection_repository import (
+    CollectionNotFoundError,
+    CollectionRepository,
+    MissingReferenceError,
+)
 from yada.repositories.document_repository import DocumentNotFoundError, DocumentRepository
 from yada.repositories.embedding_repository import EmbeddingRepository
+from yada.repositories.session_repository import SessionRepository
 from yada.repositories.unit_repository import UnitRepository
 from yada.services.collection_service import (
     CollectionService,
@@ -192,3 +198,117 @@ def test_the_database_refuses_a_blank_name_and_unknown_members(engine: Engine, l
     ):
         with pytest.raises(Exception, match="constraint"), Session(engine) as session, session.begin():
             session.exec(text(statement), params=params)  # type: ignore[call-overload]
+
+
+# --- rename, pages, and safety between checking and writing (ADR 0009) ---------------------------------------------
+
+
+def set_times(engine: Engine, table: str, column: str, when: str) -> None:
+    with engine.begin() as connection:
+        connection.execute(text(f"UPDATE {table} SET {column} = :when"), {"when": when})
+
+
+def test_renaming_keeps_the_collection_its_documents_and_sessions(library: Library, engine: Engine) -> None:
+    document = library.available()
+    collection = library.collections.create("Research", [document])
+    session = SessionRepository(engine).create(collection.id)
+
+    renamed = library.collections.rename(collection.id, "  Papers  ")
+
+    assert (renamed.id, renamed.name) == (collection.id, "Papers")
+    assert [d.id for d in library.collections.documents(collection.id)] == [document]
+    assert SessionRepository(engine).get(session.id).collection_id == collection.id
+    with pytest.raises(InvalidCollectionError):
+        library.collections.rename(collection.id, "   ")
+    with pytest.raises(CollectionNotFoundError):
+        library.collections.rename(CollectionId("missing"), "Papers")
+    assert library.collections.get(collection.id).name == "Papers"
+
+
+def test_a_page_of_collections_is_newest_first_with_counts_and_ties_by_id(library: Library, engine: Engine) -> None:
+    empty = library.collections.create("Empty", [])
+    full = library.collections.create("Full", [library.available(), library.available()])
+    newest = library.collections.create("Newest", [library.available()])
+
+    page = library.collections.page_collections(PageRequest(0, 2))
+    assert ([s.collection.id for s in page.items], [s.document_count for s in page.items]) == (
+        [newest.id, full.id],
+        [1, 2],
+    )
+    assert (page.total, library.collections.page_collections(PageRequest(2, 2)).items[0].document_count) == (3, 0)
+    # The CLI's list keeps its order: oldest first.
+    assert [s.collection.name for s in library.collections.list_collections()] == ["Empty", "Full", "Newest"]
+
+    set_times(engine, "collections", "created_at", "2026-12-01 12:00:00.000000")
+    ids = [s.collection.id for s in library.collections.page_collections(PageRequest()).items]
+    assert ids == sorted([empty.id, full.id, newest.id], reverse=True)
+
+
+def test_a_page_of_a_collections_documents_is_the_most_recently_added_first(library: Library, engine: Engine) -> None:
+    first, second, third = library.available(), library.available(), library.available()
+    collection = library.collections.create("Research", [first])
+    library.collections.add_documents(collection.id, [second])
+    library.collections.add_documents(collection.id, [third])
+
+    page = library.collections.page_documents(collection.id, PageRequest(0, 2))
+
+    assert ([d.id for d in page.items], page.total) == ([third, second], 3)
+    assert [d.id for d in library.collections.documents(collection.id)] == [first, second, third]  # CLI: as added
+    set_times(engine, "collection_documents", "added_at", "2026-12-01 12:00:00.000000")
+    tied = [d.id for d in library.collections.page_documents(collection.id, PageRequest()).items]
+    assert tied == sorted([first, second, third], reverse=True)
+    with pytest.raises(CollectionNotFoundError):
+        library.collections.page_documents(CollectionId("missing"), PageRequest())
+
+
+def test_a_document_deleted_after_the_check_is_reported_as_unavailable(
+    library: Library, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    collection = library.collections.create("Research", [])
+    gone = library.available()
+    monkeypatch.setattr(library.collections, "_check_available", lambda document_ids: None)  # it passed the check…
+    library.documents.delete(gone)  # …and was deleted before the write
+
+    with pytest.raises(DocumentsNotAvailableError) as raised:
+        library.collections.add_documents(collection.id, [gone])
+    assert raised.value.problems == {gone: "no such document"}
+    with pytest.raises(DocumentsNotAvailableError):
+        library.collections.create("Other", [gone])
+    assert library.collections.documents(collection.id) == []
+    assert [s.collection.name for s in library.collections.list_collections()] == ["Research"]  # nothing created
+
+
+def test_a_collection_deleted_after_the_check_is_reported_as_not_found(library: Library, engine: Engine) -> None:
+    document = library.available()
+    collection = library.collections.create("Research", [])
+    repository = CollectionRepository(engine)
+    repository.delete(collection.id)
+
+    with pytest.raises(MissingReferenceError) as raised:
+        repository.add_documents(collection.id, [document])
+
+    assert (raised.value.collection_missing, raised.value.missing_documents) == (True, [])
+
+
+def test_availability_is_checked_in_the_same_number_of_queries_for_any_number_of_documents(
+    library: Library, engine: Engine
+) -> None:
+    from sqlalchemy import event
+
+    few, many = [library.available()], [library.available() for _ in range(4)]
+    statements: list[str] = []
+
+    def count(conn: object, cursor: object, statement: str, *args: object) -> None:
+        statements.append(statement)
+
+    event.listen(Engine, "before_cursor_execute", count)
+    try:
+        library.collections.create("Few", few)
+        small = len(statements)
+        statements.clear()
+        library.collections.create("Many", many)
+        large = len(statements)
+    finally:
+        event.remove(Engine, "before_cursor_execute", count)
+
+    assert small == large

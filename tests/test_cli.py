@@ -174,6 +174,19 @@ def test_collections_are_created_listed_shown_changed_and_deleted(configured: En
     assert DocumentRepository(configured).get(first)  # documents outlive their collections
 
 
+def test_a_collection_is_renamed_keeping_its_id(configured: Engine) -> None:
+    collection_id = runner.invoke(app, ["collection", "create", "Research"]).stdout.strip()
+
+    renamed = runner.invoke(app, ["collection", "rename", collection_id, "Papers"])
+    blank = runner.invoke(app, ["collection", "rename", collection_id, "  "])
+    missing = runner.invoke(app, ["collection", "rename", "nope", "Papers"])
+
+    assert renamed.stdout == f"renamed collection {collection_id} to Papers\n"
+    assert runner.invoke(app, ["collection", "list"]).stdout == f"{collection_id}     0 document(s)  Papers\n"
+    assert (blank.exit_code, blank.stderr) == (1, "Error: a collection needs a name\n")
+    assert (missing.exit_code, missing.stderr) == (1, "Error: no collection has ID 'nope'\n")
+
+
 def test_a_collection_may_be_created_empty(configured: Engine) -> None:
     created = runner.invoke(app, ["collection", "create", "Empty"])
 

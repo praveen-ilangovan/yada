@@ -13,7 +13,7 @@ from yada.api.app import create_app
 from yada.database import create_db_engine
 from yada.embeddings import EmbeddingError, EmbeddingModel
 from yada.executor import Executor
-from yada.ids import DocumentId
+from yada.ids import CollectionId, DocumentId
 from yada.ingestion_events import IngestionProgressed, IngestionStarted, IngestionStep
 from yada.jobs.queue import JobQueue
 from yada.jobs.worker import INTERRUPTED, Worker
@@ -307,3 +307,155 @@ def test_a_page_costs_the_same_number_of_queries_whatever_its_size(client: TestC
         event.remove(Engine, "before_cursor_execute", count)
 
     assert small == large, (small, large)
+
+
+# --- collections (ADR 0009) ---------------------------------------------------------------------------------------
+
+
+def ready(client: TestClient, worker: Worker, name: str = "notes.md") -> str:
+    """A document uploaded and ingested: ready to join a collection."""
+    document_id: str = upload(client, name)["id"]
+    assert worker.run_next()
+    return document_id
+
+
+def collection(client: TestClient, name: str = "Research", document_ids: list[str] | None = None) -> dict[str, Any]:
+    response = client.post("/api/v1/collections", json={"name": name, "document_ids": document_ids or []})
+    assert response.status_code == 201, response.text
+    body: dict[str, Any] = response.json()
+    return body
+
+
+def test_a_collection_is_created_empty_or_with_ready_documents(client: TestClient, worker: Worker) -> None:
+    document_id = ready(client, worker)
+
+    empty = collection(client, "  Empty  ")
+    full = collection(client, "Full", [document_id])
+
+    assert (empty["name"], empty["document_count"]) == ("Empty", 0)
+    assert full["document_count"] == 1
+    assert client.get(f"/api/v1/collections/{full['id']}").json() == full
+
+
+def test_creating_a_collection_refuses_a_blank_name_and_documents_not_ready(client: TestClient) -> None:
+    queued = upload(client)["id"]
+
+    blank = client.post("/api/v1/collections", json={"name": "  "})
+    not_ready = client.post("/api/v1/collections", json={"name": "R", "document_ids": [queued, "missing"]})
+
+    assert blank.status_code == 422 and "needs a name" in blank.json()["detail"]
+    assert not_ready.status_code == 409
+    assert "2 document(s) cannot be in a collection" in not_ready.json()["detail"]
+    assert "missing: no such document" in not_ready.json()["detail"]
+    assert client.get("/api/v1/collections").json()["total"] == 0
+
+
+def test_collections_are_paged_newest_first(client: TestClient) -> None:
+    names = [collection(client, f"c{index}")["name"] for index in range(3)]
+
+    first = client.get("/api/v1/collections?limit=2").json()
+
+    assert ([c["name"] for c in first["items"]], first["total"]) == (["c2", "c1"], 3)
+    assert [c["name"] for c in client.get("/api/v1/collections?offset=2").json()["items"]] == names[:1]
+    assert client.get("/api/v1/collections?limit=201").status_code == 422
+
+
+def test_a_collection_is_renamed_keeping_its_identity(client: TestClient, worker: Worker) -> None:
+    created = collection(client, "Research", [ready(client, worker)])
+
+    renamed = client.patch(f"/api/v1/collections/{created['id']}", json={"name": "Papers"})
+
+    assert renamed.status_code == 200 and renamed.json() == created | {"name": "Papers"}
+    assert client.patch(f"/api/v1/collections/{created['id']}", json={"name": " "}).status_code == 422
+    assert client.patch("/api/v1/collections/missing", json={"name": "Papers"}).status_code == 404
+
+
+def test_a_collections_documents_are_paged_most_recently_added_first_with_processing(
+    client: TestClient, worker: Worker
+) -> None:
+    first, second = ready(client, worker, "a.md"), ready(client, worker, "b.md")
+    created = collection(client, "Research", [first])
+    client.post(f"/api/v1/collections/{created['id']}/documents", json={"document_ids": [second]})
+
+    page = client.get(f"/api/v1/collections/{created['id']}/documents?limit=1").json()
+
+    assert ([d["name"] for d in page["items"]], page["total"], page["limit"]) == (["b.md"], 2, 1)
+    assert page["items"][0]["processing"] == {"status": "ready", "progress": None, "error": None}
+    assert client.get("/api/v1/collections/missing/documents").status_code == 404
+
+
+def test_documents_are_added_in_a_batch_and_ones_already_in_are_left(client: TestClient, worker: Worker) -> None:
+    first, second = ready(client, worker, "a.md"), ready(client, worker, "b.md")
+    created = collection(client, "Research", [first])
+    path = f"/api/v1/collections/{created['id']}/documents"
+
+    added = client.post(path, json={"document_ids": [first, second]})
+
+    assert added.status_code == 200 and added.json() == {"added": [second]}
+    assert client.get(f"/api/v1/collections/{created['id']}").json()["document_count"] == 2
+    queued = upload(client)["id"]
+    assert client.post(path, json={"document_ids": [queued]}).status_code == 409
+    assert client.post("/api/v1/collections/missing/documents", json={"document_ids": [first]}).status_code == 404
+
+
+def test_a_document_is_removed_from_a_collection_and_kept(client: TestClient, worker: Worker) -> None:
+    document_id = ready(client, worker)
+    created = collection(client, "Research", [document_id])
+    path = f"/api/v1/collections/{created['id']}/documents/{document_id}"
+
+    assert client.delete(path).status_code == 204
+    assert client.get(f"/api/v1/collections/{created['id']}").json()["document_count"] == 0
+    assert client.get(f"/api/v1/documents/{document_id}").status_code == 200
+    assert client.delete(path).status_code == 404  # no longer a member
+    assert client.delete(f"/api/v1/collections/missing/documents/{document_id}").status_code == 404
+
+
+def test_a_collection_is_deleted_unless_sessions_belong_to_it(
+    client: TestClient, worker: Worker, settings: Settings
+) -> None:
+    document_id = ready(client, worker)
+    kept, investigated = collection(client, "Kept", [document_id]), collection(client, "Investigated")
+    SessionRepository(create_db_engine(settings)).create(CollectionId(investigated["id"]))
+
+    assert client.delete(f"/api/v1/collections/{kept['id']}").status_code == 204
+    refused = client.delete(f"/api/v1/collections/{investigated['id']}")
+    assert refused.status_code == 409 and "has agent sessions" in refused.json()["detail"]
+    assert client.get(f"/api/v1/documents/{document_id}").status_code == 200
+    assert client.delete("/api/v1/collections/missing").status_code == 404
+
+
+def test_deleting_a_document_takes_it_out_of_its_collections(client: TestClient, worker: Worker) -> None:
+    document_id = ready(client, worker)
+    created = collection(client, "Research", [document_id])
+
+    client.delete(f"/api/v1/documents/{document_id}")
+
+    assert client.get(f"/api/v1/collections/{created['id']}").json()["document_count"] == 0
+
+
+def test_pages_of_collections_and_their_documents_cost_a_fixed_number_of_queries(
+    client: TestClient, worker: Worker
+) -> None:
+    from sqlalchemy.engine import Engine
+
+    documents = [ready(client, worker, f"d{index}.md") for index in range(4)]
+    created = collection(client, "Research", documents)
+    for index in range(3):
+        collection(client, f"c{index}", documents[:index])
+    statements: list[str] = []
+
+    def count(conn: Any, cursor: Any, statement: str, *args: Any) -> None:
+        statements.append(statement)
+
+    def queries(path: str) -> int:
+        statements.clear()
+        assert client.get(path).status_code == 200
+        return len(statements)
+
+    event.listen(Engine, "before_cursor_execute", count)
+    try:
+        assert queries("/api/v1/collections?limit=1") == queries("/api/v1/collections?limit=4")
+        documents_path = f"/api/v1/collections/{created['id']}/documents"
+        assert queries(f"{documents_path}?limit=1") == queries(f"{documents_path}?limit=4")
+    finally:
+        event.remove(Engine, "before_cursor_execute", count)

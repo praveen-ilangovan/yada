@@ -1,0 +1,89 @@
+# ADR 0009: Collections in the HTTP API
+
+**Date:** 2026-12-01
+**Status:** accepted. Agreed by Praveen and Mike after a review of the existing collection domain; implemented in the
+backend and CLI. The frontend does not use it yet.
+
+## Context
+
+Collections existed in the domain, the service and the CLI, but not in the HTTP API. A review of them found no need
+to redesign the domain. It found one missing operation (rename) and some implementation issues:
+
+- the check that a document may join was separate from the write;
+- some reads cost one or more queries per document;
+- paged reads had no indexes to serve their order.
+
+## Decision
+
+### The domain is unchanged
+
+The existing behaviour stays:
+
+- collections may be empty, and names need not be unique;
+- only available documents may join (stored, parsed and embedded);
+- adding a document already in the collection does nothing;
+- removing a document that isn't in the collection is an error;
+- deleting a collection keeps its documents, and is refused while investigation sessions belong to it;
+- deleting a document removes it from its collections.
+
+**Rename** is the only new operation. `CollectionService.rename` trims the name and refuses a blank one. The
+collection keeps its ID, documents and sessions. It is available from the CLI (`yada collection rename <id>
+<name>`) and from HTTP.
+
+### API (`/api/v1`)
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/collections?offset&limit` | A page of collections, newest first: `{id, name, created_at, document_count}` |
+| POST | `/collections` `{name, document_ids?}` | Create a collection, optionally with documents: `201` |
+| GET | `/collections/{id}` | One collection |
+| PATCH | `/collections/{id}` `{name}` | Rename it |
+| DELETE | `/collections/{id}` | Delete it, keeping its documents: `204` |
+| GET | `/collections/{id}/documents?offset&limit` | A page of its documents, the most recently added first, each with its processing status |
+| POST | `/collections/{id}/documents` `{document_ids}` | Add several documents at once: `{added: [...]}`, only those not already in it |
+| DELETE | `/collections/{id}/documents/{document_id}` | Remove one document from it, keeping the document: `204` |
+
+| Error | Status |
+|---|---|
+| Collection not found; document not in the collection | 404 |
+| Blank name; invalid page parameters | 422 |
+| A document not available to join (all problems listed, nothing changed); collection in use by sessions | 409 |
+
+- **Pagination:** list endpoints use ADR 0008's shared mechanism.
+  - Collections are newest first: `created_at`, then `id`, both descending.
+  - A collection's documents are the most recently added first: `added_at`, then `document_id`, both descending.
+  - The CLI and the investigation engine keep their own orders: collections oldest first, a collection's documents
+    in the order they were added.
+- **Shared document responses:** a collection's documents use the same `DocumentOut` and processing status as
+  `/documents`, built by `yada.api.documents_view`.
+- **Rules stay in the service.** The routes call `CollectionService` and map its exceptions to status codes. They
+  validate nothing themselves.
+
+### Implementation
+
+- **Safe between check and write.** Only deleting a document can make it unavailable: nothing else removes its
+  blocks or embeddings. A document deleted after the availability check therefore fails the write on its foreign
+  key, inside the write's own transaction. That failure is reported as an unavailable document ("no such document").
+  A collection deleted meanwhile is reported as not found.
+- **A fixed number of queries.**
+  - Availability takes three queries for any number of documents.
+  - `documents()` and `collections_of()` each take one query.
+  - A page of collections reads its rows in index order and counts only the page's own collections.
+  - A page of a collection's documents works out processing status as `/documents` does.
+- **Indexes:** `ix_collections_created_at_id` and `ix_collection_documents_collection_id_added_at`. Read backwards,
+  each gives its page order without sorting.
+
+## Deferred considerations
+
+These existing limitations are recorded, not addressed. They are to be revisited with a concrete product need.
+
+- **A collection with sessions can't be deleted, and sessions can't be deleted either.** After one investigation, a
+  collection stays forever.
+- **Only ready documents can join.** A document still processing, or one that failed, must finish first. That
+  shapes any upload-into-collection flow.
+- **Names aren't unique**, so two collections can share a name.
+- **"Ready" means embedded under any spec.** After the embedding model setting changes, member documents stay
+  members but can't be searched until they are embedded again.
+- **No readiness for investigation.** An empty collection, or one with no searchable document, can still be
+  investigated; search then reports that there is nothing to search.
+- **Single-document removal.** The API removes one document per request. It has no batch removal.

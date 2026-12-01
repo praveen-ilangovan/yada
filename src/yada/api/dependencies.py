@@ -7,6 +7,7 @@ from fastapi import Depends, Request
 
 from yada.database import create_db_engine
 from yada.jobs.queue import JobQueue
+from yada.services.collection_service import CollectionService, create_collection_service
 from yada.services.document_service import DocumentService, create_document_service
 from yada.services.ingestion_service import IngestionService, create_ingestion_service
 from yada.settings import Settings
@@ -15,6 +16,7 @@ from yada.settings import Settings
 @dataclass(frozen=True, slots=True)
 class Services:
     documents: DocumentService
+    collections: CollectionService
     ingestion: IngestionService
     jobs: JobQueue
 
@@ -22,6 +24,7 @@ class Services:
 def create_services(settings: Settings) -> Services:
     return Services(
         create_document_service(settings),
+        create_collection_service(settings),
         create_ingestion_service(settings),
         JobQueue(create_db_engine(settings)),
     )

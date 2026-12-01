@@ -52,3 +52,41 @@ class ErrorOut(BaseModel):
 
 class DocumentPage(Paginated[DocumentOut]):
     """A page of documents, newest first."""
+
+
+class CollectionOut(BaseModel):
+    """A collection: a named set of documents, the scope of an investigation. Names need not be unique."""
+
+    id: str
+    name: str
+    created_at: datetime
+    document_count: int
+
+
+class CollectionPage(Paginated[CollectionOut]):
+    """A page of collections, newest first."""
+
+
+class CollectionCreate(BaseModel):
+    """A new collection: its name, and optionally its first documents (each must be ready)."""
+
+    name: str
+    document_ids: list[str] = []
+
+
+class CollectionRename(BaseModel):
+    """A collection's new name."""
+
+    name: str
+
+
+class DocumentIds(BaseModel):
+    """Documents to add to a collection (each must be ready); those already in it are left as they are."""
+
+    document_ids: list[str]
+
+
+class AddedDocuments(BaseModel):
+    """The documents that were added: those given that were not in the collection already."""
+
+    added: list[str]

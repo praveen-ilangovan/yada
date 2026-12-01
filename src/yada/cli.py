@@ -284,6 +284,19 @@ def create(
 
 
 @collection_app.command()
+def rename(
+    collection_id: CollectionIdArgument,
+    name: Annotated[str, typer.Argument(help="The collection's new name.", show_default=False)],
+) -> None:
+    """Rename a collection (its ID, documents and sessions are unchanged)."""
+    try:
+        collection = create_collection_service(_load_settings()).rename(CollectionId(collection_id), name)
+    except YadaException as error:
+        _fail(str(error))
+    typer.echo(f"renamed collection {collection.id} to {collection.name}")
+
+
+@collection_app.command()
 def add(collection_id: CollectionIdArgument, document_ids: DocumentIds) -> None:
     """Add ingested documents to a collection."""
     service = create_collection_service(_load_settings())

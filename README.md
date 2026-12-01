@@ -339,6 +339,7 @@ Lexical search also supports `--phrase` and `--any`.
 |---|---|
 | `yada collection list` | List collections |
 | `yada collection show` | Inspect a collection |
+| `yada collection rename` | Rename a collection |
 | `yada collection add` | Add documents |
 | `yada collection remove` | Remove documents |
 | `yada collection delete` | Delete a collection |
