@@ -1,9 +1,13 @@
+import type { Document } from '@yada/core'
+import { useState } from 'react'
+
 import { CollectionList } from '@/components/composite/CollectionList'
 import { DocumentList } from '@/components/composite/DocumentList'
 import { CollectionCreator } from '@/components/domain/CollectionCreator'
 import { DocumentUploader } from '@/components/domain/DocumentUploader'
 import { useCollections } from '@/hooks/useCollections'
 import { useDocuments } from '@/hooks/useDocuments'
+import { ViewerPreview } from '@/pages/ViewerPreview'
 
 const HEADING = 'mt-6 mb-3 text-2xl font-bold'
 
@@ -12,6 +16,7 @@ const HEADING = 'mt-6 mb-3 text-2xl font-bold'
 export function HomePage() {
   const { documents, loadError, upload, remove, retry } = useDocuments()
   const collections = useCollections()
+  const [viewing, setViewing] = useState<Document | null>(null) // TEMPORARY: the document open in the preview
 
   // Deleting a document takes it out of its collections, so their counts are read again.
   const removeDocument = async (id: string) => {
@@ -40,7 +45,7 @@ export function HomePage() {
         {documents === null ? (
           !loadError && <p>Loading…</p>
         ) : (
-          <DocumentList documents={documents} onRetry={retry} onDelete={removeDocument} />
+          <DocumentList documents={documents} onRetry={retry} onDelete={removeDocument} onOpen={setViewing} />
         )}
       </section>
 
@@ -64,6 +69,7 @@ export function HomePage() {
           <CollectionList collections={collections.collections} />
         )}
       </section>
+      {viewing && <ViewerPreview document={viewing} onClose={() => setViewing(null)} />}
     </main>
   )
 }

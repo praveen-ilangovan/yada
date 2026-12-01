@@ -76,6 +76,14 @@ class LocalDocumentStorage:
         except OSError as error:
             raise StorageError(f"could not read ID {storage_id!r}: {_reason(error)}") from error
 
+    def path(self, storage_id: str) -> Path:
+        path = self._path(storage_id)
+        if not path.is_file():
+            raise StorageObjectNotFoundError(f"no object is stored under ID {storage_id!r}")
+        if not os.access(path, os.R_OK):
+            raise StorageError(f"could not read ID {storage_id!r}: permission denied")
+        return path
+
     def delete(self, storage_id: str) -> None:
         path = self._path(storage_id)
         try:

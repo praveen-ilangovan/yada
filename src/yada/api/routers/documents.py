@@ -4,6 +4,7 @@ from pathlib import PurePath
 from typing import Annotated, Any
 
 from fastapi import APIRouter, File, HTTPException, Response, UploadFile, status
+from fastapi.responses import FileResponse
 
 from yada.api.dependencies import ServicesDep
 from yada.api.documents_view import document_out, document_outs, read_document
@@ -13,6 +14,7 @@ from yada.api.schemas import DocumentOut, DocumentPage, ErrorOut, ProcessingStat
 from yada.executor import DOCUMENT, ingestion_job
 from yada.ids import DocumentId
 from yada.models import JobStatus
+from yada.services.document_service import MEDIA_TYPES
 
 router = APIRouter(prefix="/documents", tags=["documents"])
 
@@ -49,6 +51,23 @@ def list_documents(services: ServicesDep, page: PageQuery) -> DocumentPage:
 @router.get("/{document_id}", responses=NOT_FOUND, summary="A document and its processing status")
 def get_document(document_id: str, services: ServicesDep) -> DocumentOut:
     return read_document(services, DocumentId(document_id))
+
+
+@router.get(
+    "/{document_id}/file",
+    response_class=FileResponse,
+    responses=NOT_FOUND
+    | {200: {"description": "The original file, unchanged", "content": {t: {} for t in MEDIA_TYPES.values()}}},
+    summary="A document's original file",
+)
+def document_file(document_id: str, services: ServicesDep) -> FileResponse:
+    """The bytes as uploaded, whatever the document's ingestion state, shown inline. Byte ranges are supported
+    (``Range: bytes=…`` gives ``206 Partial Content``), so a viewer can read a large PDF a part at a time. 404 when
+    the document is unknown or its file is missing."""
+    source = services.documents.source_file(DocumentId(document_id))
+    return FileResponse(
+        source.path, media_type=source.media_type, filename=source.name, content_disposition_type="inline"
+    )
 
 
 @router.delete(

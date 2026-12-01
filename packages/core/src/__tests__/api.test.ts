@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ApiError, createYadaClient } from '../api/client.ts'
-import { deleteDocument, listDocuments, uploadDocument } from '../api/documents.ts'
+import { deleteDocument, documentFileUrl, listDocuments, uploadDocument } from '../api/documents.ts'
 
 function fakeFetch(status: number, body: unknown, seen: Request[] = []): typeof fetch {
   return async (input) => {
@@ -62,5 +62,12 @@ describe('listing documents', () => {
     await listDocuments(client)
 
     expect(seen[0].url).toBe('http://yada.test/api/v1/documents')
+  })
+})
+
+describe("a document's original file", () => {
+  it('is served under the document, its ID escaped', () => {
+    expect(documentFileUrl('d1')).toBe('/api/v1/documents/d1/file')
+    expect(documentFileUrl('a/b', 'http://yada.test')).toBe('http://yada.test/api/v1/documents/a%2Fb/file')
   })
 })

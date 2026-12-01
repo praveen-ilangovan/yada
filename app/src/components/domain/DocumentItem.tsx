@@ -12,11 +12,13 @@ interface Props {
   document: Document
   onRetry?: (document: Document) => void
   onDelete?: (document: Document) => void
+  /** Called when the document is opened (the card is clicked); the card is not clickable without it. */
+  onOpen?: (document: Document) => void
 }
 
 const ADDED = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
 
-export function DocumentItem({ document, onRetry, onDelete }: Props) {
+export function DocumentItem({ document, onRetry, onDelete, onOpen }: Props) {
   const details =
     document.processing.status === 'ready'
       ? [`Added ${ADDED.format(new Date(document.created_at))}`]
@@ -30,7 +32,22 @@ export function DocumentItem({ document, onRetry, onDelete }: Props) {
     <div className="group relative flex items-center gap-3 rounded-xl border border-input px-4 py-8">
       <FileIcon label={extensionLabel(document)} />
       <div className="min-w-0 flex-1">
-        <p className="wrap-anywhere">{document.name}</p>
+        {onOpen ? (
+          // The name opens the document; its ::after covers the card, so the whole card is clickable, while the
+          // actions (positioned later) stay above it and remain their own buttons.
+          <button
+            type="button"
+            onClick={(event) => {
+              event.currentTarget.focus() // (Safari does not focus a clicked button) so focus can come back to it
+              onOpen(document)
+            }}
+            className="block text-left wrap-anywhere outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-3 focus-visible:after:ring-ring/50"
+          >
+            {document.name}
+          </button>
+        ) : (
+          <p className="wrap-anywhere">{document.name}</p>
+        )}
         <p className="mt-0.5 text-xs text-muted-foreground">{details.join(' · ')}</p>
       </div>
       <Status document={document} />

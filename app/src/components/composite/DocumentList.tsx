@@ -7,11 +7,13 @@ interface Props {
   documents: Document[]
   onRetry: (id: string) => Promise<void>
   onDelete: (id: string) => Promise<void>
+  /** Called when a document is opened; documents are not clickable without it. */
+  onOpen?: (document: Document) => void
 }
 
 // DocumentItems in a responsive grid, for reviewing the component; the list's own design is still to come. The
 // columns follow the list's own width (a container query), not the window's: two when it is at least 36rem wide.
-export function DocumentList({ documents, onRetry, onDelete }: Props) {
+export function DocumentList({ documents, onRetry, onDelete, onOpen }: Props) {
   const [error, setError] = useState<string | null>(null)
 
   const act = async (action: () => Promise<void>) => {
@@ -39,6 +41,7 @@ export function DocumentList({ documents, onRetry, onDelete }: Props) {
           <li key={document.id} className="grid min-w-0">
             <DocumentItem
               document={document}
+              onOpen={onOpen}
               onRetry={(item) => void act(() => onRetry(item.id))}
               onDelete={(item) => {
                 if (window.confirm(`Delete ${item.name}?`)) void act(() => onDelete(item.id))

@@ -469,3 +469,68 @@ def test_collection_names_are_checked_when_created_and_renamed(client: TestClien
     existing = collection(client, "Research")
     renamed = client.patch(f"/api/v1/collections/{existing['id']}", json={"name": name})
     assert renamed.status_code == (200 if status == 201 else 422)
+
+
+# --- a document's original file --------------------------------------------------------------------------------------
+
+
+def stored_file(tmp_path: Path) -> Path:
+    (path,) = list((tmp_path / "documents").iterdir())
+    return path
+
+
+def test_a_documents_original_file_is_served_inline_whatever_its_ingestion(client: TestClient) -> None:
+    document_id = upload(client, "Notes on Évora.md")["id"]  # queued: nothing ingested yet
+
+    response = client.get(f"/api/v1/documents/{document_id}/file")
+
+    assert response.status_code == 200 and response.content == MARKDOWN
+    assert response.headers["content-type"] == "text/markdown; charset=utf-8"
+    assert response.headers["content-disposition"].startswith("inline;")
+    assert "filename*=utf-8''Notes%20on%20%C3%89vora.md" in response.headers["content-disposition"]
+    assert response.headers["accept-ranges"] == "bytes"
+
+
+def test_byte_ranges_of_the_original_file_are_served(client: TestClient) -> None:
+    document_id = upload(client)["id"]
+    path = f"/api/v1/documents/{document_id}/file"
+
+    first = client.get(path, headers={"Range": "bytes=0-6"})
+    tail = client.get(path, headers={"Range": "bytes=-5"})
+    beyond = client.get(path, headers={"Range": f"bytes={len(MARKDOWN) + 10}-"})
+
+    assert (first.status_code, first.content) == (206, MARKDOWN[:7])
+    assert first.headers["content-range"] == f"bytes 0-6/{len(MARKDOWN)}"
+    assert (tail.status_code, tail.content) == (206, MARKDOWN[-5:])
+    assert beyond.status_code == 416
+
+
+def test_a_pdf_is_served_as_a_pdf(client: TestClient) -> None:
+    content = b"%PDF-1.7\n%stub\n"
+    document_id = upload(client, "paper.pdf", content)["id"]
+
+    response = client.get(f"/api/v1/documents/{document_id}/file")
+
+    assert (response.headers["content-type"], response.content) == ("application/pdf", content)
+
+
+def test_an_unknown_document_or_a_missing_file_is_not_found(client: TestClient, tmp_path: Path) -> None:
+    document_id = upload(client)["id"]
+    stored_file(tmp_path).unlink()
+
+    missing = client.get(f"/api/v1/documents/{document_id}/file")
+
+    assert missing.status_code == 404 and "original file" in missing.json()["detail"]
+    assert client.get("/api/v1/documents/nope/file").status_code == 404
+
+
+def test_an_unreadable_file_is_a_server_error(client: TestClient, tmp_path: Path) -> None:
+    document_id = upload(client)["id"]
+    stored = stored_file(tmp_path)
+    stored.chmod(0)
+    try:
+        response = client.get(f"/api/v1/documents/{document_id}/file")
+    finally:
+        stored.chmod(0o600)
+
+    assert response.status_code == 500 and "permission denied" in response.json()["detail"]

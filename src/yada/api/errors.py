@@ -12,7 +12,8 @@ from yada.services.collection_service import (
     DocumentsNotAvailableError,
     InvalidCollectionError,
 )
-from yada.services.document_service import UnsupportedFileTypeError
+from yada.services.document_service import SourceFileMissingError, UnsupportedFileTypeError
+from yada.storage import StorageError
 
 
 class ConflictError(YadaException):
@@ -21,6 +22,7 @@ class ConflictError(YadaException):
 
 STATUS: dict[type[YadaException], int] = {
     DocumentNotFoundError: 404,
+    SourceFileMissingError: 404,
     UnsupportedFileTypeError: 415,
     ConflictError: 409,
     InvalidPageError: 422,
@@ -29,6 +31,7 @@ STATUS: dict[type[YadaException], int] = {
     InvalidCollectionError: 422,
     DocumentsNotAvailableError: 409,
     CollectionInUseError: 409,
+    StorageError: 500,
 }
 
 

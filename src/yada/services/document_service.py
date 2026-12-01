@@ -2,6 +2,7 @@
 
 from collections import defaultdict
 from collections.abc import Callable, Iterator, Sequence
+from dataclasses import dataclass
 from functools import partial
 from pathlib import Path, PurePath
 from typing import BinaryIO, assert_never
@@ -17,7 +18,7 @@ from yada.progress import Progress, ProgressEvent, Stage, no_progress
 from yada.repositories.block_repository import BlockRepository
 from yada.repositories.document_repository import DocumentRepository
 from yada.settings import Settings
-from yada.storage import DocumentStorage, create_document_storage
+from yada.storage import DocumentStorage, StorageObjectNotFoundError, create_document_storage
 
 
 class InvalidSourceError(YadaException):
@@ -30,6 +31,27 @@ class UnsupportedFileTypeError(YadaException):
 
 class DocumentAlreadyParsedError(YadaException):
     """The document's blocks have already been stored."""
+
+
+class SourceFileMissingError(YadaException):
+    """The document exists, but its original file is no longer in storage."""
+
+
+MEDIA_TYPES = {
+    FileType.PDF: "application/pdf",
+    FileType.DOCX: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    FileType.MD: "text/markdown; charset=utf-8",
+}
+"""The media type each document format is served with."""
+
+
+@dataclass(frozen=True, slots=True)
+class SourceFile:
+    """A document's original file, where it can be read: its path, media type and name."""
+
+    path: Path
+    media_type: str
+    name: str
 
 
 class DocumentService:
@@ -203,6 +225,17 @@ class DocumentService:
     def document_ids_with_blocks(self) -> list[DocumentId]:
         """The documents that have been parsed (have blocks)."""
         return self._blocks.document_ids()
+
+    def source_file(self, document_id: DocumentId) -> SourceFile:
+        """Document ``document_id``'s original file, unchanged, whatever its ingestion's state. Raises
+        ``DocumentNotFoundError``, ``SourceFileMissingError`` (the stored file is gone), or ``StorageError`` (it
+        cannot be read)."""
+        document = self._repository.get(document_id)
+        try:
+            path = self._storage.path(document.storage_id)
+        except StorageObjectNotFoundError as error:
+            raise SourceFileMissingError(f"the original file of document {document_id!r} is missing") from error
+        return SourceFile(path, MEDIA_TYPES[document.file_type], PurePath(document.location).name)
 
     def get_document(self, document_id: DocumentId) -> Document:
         """The document with ``document_id``. Raises ``DocumentNotFoundError`` if there is none."""

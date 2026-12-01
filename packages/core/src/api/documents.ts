@@ -51,3 +51,11 @@ export async function retryIngestion(client: YadaClient, id: string): Promise<Do
   if (data === undefined) throw apiError(response, error)
   return data
 }
+
+/**
+ * Where document `id`'s original file is served, for a viewer that loads it itself (PDF.js reads it in byte
+ * ranges). Same origin unless `baseUrl` says otherwise.
+ */
+export function documentFileUrl(id: string, baseUrl = ''): string {
+  return `${baseUrl}/api/v1/documents/${encodeURIComponent(id)}/file`
+}
