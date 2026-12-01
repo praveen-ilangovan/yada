@@ -11,6 +11,7 @@ from yada.database import create_db_engine
 from yada.exceptions import YadaException
 from yada.ids import BlockId, DocumentId, YadaId, new_id
 from yada.models import Block, BlockType, Document, FileType, SourceType
+from yada.pagination import Page, PageRequest
 from yada.parsers import DocumentParser, ParsedBlock, create_parser, retrievable_block_types
 from yada.progress import Progress, ProgressEvent, Stage, no_progress
 from yada.repositories.block_repository import BlockRepository
@@ -77,6 +78,10 @@ class DocumentService:
         """Every document, newest first."""
         return self._repository.list()
 
+    def page_documents(self, request: PageRequest) -> Page[Document]:
+        """One page of the documents, newest first, with the total. ``list_documents`` gives them all."""
+        return self._repository.page(request)
+
     def delete(self, document_id: DocumentId) -> None:
         """Delete document ``document_id``: its record with everything stored of it (blocks, units, embeddings,
         events) and its collection memberships, then its stored source. Raises ``DocumentNotFoundError``.
@@ -91,6 +96,10 @@ class DocumentService:
     def is_parsed(self, document_id: DocumentId) -> bool:
         """Whether document ``document_id``'s blocks are stored."""
         return self._blocks.exists_for_document(document_id)
+
+    def parsed_among(self, document_ids: Sequence[DocumentId]) -> set[DocumentId]:
+        """Which of ``document_ids`` have their blocks stored."""
+        return self._blocks.parsed_among(document_ids)
 
     def parse(self, document_id: DocumentId, progress: Progress = no_progress) -> list[Block]:
         """Parse the stored source of document ``document_id`` and store its blocks. Returns the stored blocks.

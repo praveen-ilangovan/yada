@@ -59,6 +59,9 @@ class Document(SQLModel, table=True):
     """A document added to YADA."""
 
     __tablename__ = "documents"
+    # Lists of documents are newest first (created_at, then id, both descending): read backwards, this index gives
+    # that order, so a page is read without sorting the table.
+    __table_args__ = (Index("ix_documents_created_at_id", "created_at", "id"),)
 
     id: YadaId = Field(default_factory=new_id, primary_key=True, sa_type=String(21))
     """The document's ID."""

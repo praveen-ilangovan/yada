@@ -11,7 +11,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List all documents, newest first, with their processing status */
+        /**
+         * A page of the documents, newest first, with their processing status
+         * @description ``total`` counts every document; processing is worked out for the page's documents only, in a fixed number of
+         *     queries.
+         */
         get: operations["list_documents_api_v1_documents_get"];
         put?: never;
         /**
@@ -92,6 +96,20 @@ export interface components {
             created_at: string;
             processing: components["schemas"]["Processing"];
         };
+        /**
+         * DocumentPage
+         * @description A page of documents, newest first.
+         */
+        DocumentPage: {
+            /** Items */
+            items: components["schemas"]["DocumentOut"][];
+            /** Total */
+            total: number;
+            /** Offset */
+            offset: number;
+            /** Limit */
+            limit: number;
+        };
         /** ErrorOut */
         ErrorOut: {
             /** Detail */
@@ -165,7 +183,12 @@ export type $defs = Record<string, never>;
 export interface operations {
     list_documents_api_v1_documents_get: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description How many matching items to skip. */
+                offset?: number;
+                /** @description How many items to return, at most 200. */
+                limit?: number;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -178,7 +201,16 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DocumentOut"][];
+                    "application/json": components["schemas"]["DocumentPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

@@ -11,8 +11,8 @@ documents and shows their processing (ADR 0006). Its styling is provisional unti
   replace any arbitrary values or palette colours with tokens.
 - **Components** (`src/components/`) follow the [frontend guidelines](../docs/design/frontend-guidelines.md): each has one
   responsibility and gets its data and callbacks through props. They never use the API client.
-- **Hooks** (`src/hooks/`) hold the data: `useDocuments` polls `GET /api/v1/documents` about once a second while
-  any ingestion is queued or running, and stops when none is. Plain React hooks for now, so TanStack Query can
+- **Hooks** (`src/hooks/`) hold the data: `useDocuments` holds one page of the documents (ADR 0008) and polls it
+  about once a second while any document on it is queued or running, stopping when none is. Plain React hooks for now, so TanStack Query can
   replace them without changing the components.
 - **`@yada/core`** ([`packages/core/`](../packages/core/README.md)) has the API client, the generated API types and
   the domain logic. Nothing about documents is decided here that core can decide.

@@ -98,6 +98,14 @@ class BlockRepository:
         with self._session() as session:
             return session.exec(select(Block.id).where(Block.document_id == document_id).limit(1)).first() is not None
 
+    def parsed_among(self, document_ids: Sequence[DocumentId]) -> set[DocumentId]:
+        """Which of ``document_ids`` have blocks (were parsed), in one query."""
+        if not document_ids:
+            return set()
+        query = select(Block.document_id).where(col(Block.document_id).in_(document_ids)).distinct()
+        with self._session() as session:
+            return {DocumentId(document_id) for document_id in session.exec(query).all()}
+
     def document_ids(self) -> list[DocumentId]:
         """The documents that have blocks (were parsed), in no particular order."""
         with self._session() as session:

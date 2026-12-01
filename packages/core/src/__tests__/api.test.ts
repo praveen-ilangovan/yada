@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ApiError, createYadaClient } from '../api/client.ts'
-import { deleteDocument, uploadDocument } from '../api/documents.ts'
+import { deleteDocument, listDocuments, uploadDocument } from '../api/documents.ts'
 
 function fakeFetch(status: number, body: unknown, seen: Request[] = []): typeof fetch {
   return async (input) => {
@@ -37,5 +37,30 @@ describe('documents API', () => {
 
     await expect(failure).rejects.toBeInstanceOf(ApiError)
     await expect(failure).rejects.toMatchObject({ status: 409, message: 'the document is being ingested' })
+  })
+})
+
+describe('listing documents', () => {
+  it('asks for the page by offset and limit, and returns it with the total', async () => {
+    const seen: Request[] = []
+    const body = { items: [], total: 7, offset: 50, limit: 25 }
+    const client = createYadaClient({ baseUrl: 'http://yada.test', fetch: fakeFetch(200, body, seen) })
+
+    const listed = await listDocuments(client, { offset: 50, limit: 25 })
+
+    expect(listed).toEqual(body)
+    expect(new URL(seen[0].url).searchParams.toString()).toBe('offset=50&limit=25')
+  })
+
+  it('leaves the page to the API when none is asked for', async () => {
+    const seen: Request[] = []
+    const client = createYadaClient({
+      baseUrl: 'http://yada.test',
+      fetch: fakeFetch(200, { items: [], total: 0, offset: 0, limit: 50 }, seen),
+    })
+
+    await listDocuments(client)
+
+    expect(seen[0].url).toBe('http://yada.test/api/v1/documents')
   })
 })

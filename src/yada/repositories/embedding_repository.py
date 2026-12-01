@@ -129,6 +129,18 @@ class EmbeddingRepository:
             query = select(UnitEmbeddingRecord.unit_id).where(UnitEmbeddingRecord.document_id == document_id)
             return session.exec(query.limit(1)).first() is not None
 
+    def embedded_among(self, document_ids: Sequence[DocumentId]) -> set[DocumentId]:
+        """Which of ``document_ids`` have embeddings stored under any spec, in one query."""
+        if not document_ids:
+            return set()
+        query = (
+            select(UnitEmbeddingRecord.document_id)
+            .where(col(UnitEmbeddingRecord.document_id).in_(document_ids))
+            .distinct()
+        )
+        with Session(self._engine) as session:
+            return {DocumentId(document_id) for document_id in session.exec(query).all()}
+
     def specs_for_document(self, document_id: DocumentId) -> list[EmbeddingSpec]:
         """The specs document ``document_id`` has embeddings under, oldest first."""
         with Session(self._engine) as session:

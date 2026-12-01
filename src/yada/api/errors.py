@@ -4,6 +4,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from yada.exceptions import YadaException
+from yada.pagination import InvalidPageError
 from yada.repositories.document_repository import DocumentNotFoundError
 from yada.services.document_service import UnsupportedFileTypeError
 
@@ -16,6 +17,7 @@ STATUS: dict[type[YadaException], int] = {
     DocumentNotFoundError: 404,
     UnsupportedFileTypeError: 415,
     ConflictError: 409,
+    InvalidPageError: 422,
 }
 
 

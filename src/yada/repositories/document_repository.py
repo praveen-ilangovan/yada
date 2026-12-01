@@ -1,15 +1,22 @@
 """Database operations for documents."""
 
-from sqlalchemy import Engine
+from sqlalchemy import Engine, func
 from sqlmodel import Session, col, select
 
+from yada.database import read_transaction
 from yada.exceptions import YadaException
 from yada.ids import YadaId
 from yada.models import Document
+from yada.pagination import Page, PageRequest
 
 
 class DocumentNotFoundError(YadaException):
     """No document has the requested ID."""
+
+
+NEWEST_FIRST = (col(Document.created_at).desc(), col(Document.id).desc())
+"""The order of document lists: newest first, and by ID (descending) among documents created at the same instant,
+so it is deterministic; ``ix_documents_created_at_id`` serves it."""
 
 
 class DocumentRepository:
@@ -40,8 +47,15 @@ class DocumentRepository:
     def list(self) -> list[Document]:
         """Every document, newest first."""
         with self._session() as session:
-            query = select(Document).order_by(col(Document.created_at).desc(), col(Document.id))
-            return list(session.exec(query).all())
+            return list(session.exec(select(Document).order_by(*NEWEST_FIRST)).all())
+
+    def page(self, request: PageRequest) -> Page[Document]:
+        """One page of the documents, newest first, and how many there are; both read in one read transaction."""
+        matching = select(Document)  # search and filters, when they come, narrow this: the total counts what matches
+        with read_transaction(self._engine) as session:
+            total = session.exec(select(func.count()).select_from(matching.subquery())).one()
+            query = matching.order_by(*NEWEST_FIRST).offset(request.offset).limit(request.limit)
+            return Page.of(list(session.exec(query).all()), total, request)
 
     def delete(self, document_id: YadaId) -> Document:
         """Delete the document with ``document_id`` (the database removes its blocks, units, embeddings, events and

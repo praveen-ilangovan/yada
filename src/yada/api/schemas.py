@@ -5,6 +5,7 @@ from enum import StrEnum
 
 from pydantic import BaseModel
 
+from yada.api.pagination import Paginated
 from yada.models import FileType
 from yada.progress import Stage
 
@@ -47,3 +48,7 @@ class DocumentOut(BaseModel):
 
 class ErrorOut(BaseModel):
     detail: str
+
+
+class DocumentPage(Paginated[DocumentOut]):
+    """A page of documents, newest first."""

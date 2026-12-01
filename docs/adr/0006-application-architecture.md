@@ -65,7 +65,7 @@ yada CLI     →  the same services, synchronously
 | Method | Endpoint | Purpose |
 |---|---|---|
 | POST | `/documents` | Upload (multipart) and create a document, then queue its ingestion: `201 Created` |
-| GET | `/documents` | List all documents with their processing status |
+| GET | `/documents` | A page of the documents with their processing status (`?offset=&limit=`, ADR 0008) |
 | GET | `/documents/{id}` | One document and its processing status |
 | DELETE | `/documents/{id}` | Delete a document |
 | POST | `/documents/{id}/ingestion` | Retry a failed or unfinished ingestion: `202 Accepted` |

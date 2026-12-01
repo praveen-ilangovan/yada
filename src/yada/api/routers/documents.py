@@ -7,7 +7,8 @@ from fastapi import APIRouter, File, HTTPException, Response, UploadFile, status
 
 from yada.api.dependencies import Services, ServicesDep
 from yada.api.errors import ConflictError
-from yada.api.schemas import DocumentOut, ErrorOut, Processing, ProcessingStatus, Progress
+from yada.api.pagination import PageQuery
+from yada.api.schemas import DocumentOut, DocumentPage, ErrorOut, Processing, ProcessingStatus, Progress
 from yada.executor import DOCUMENT, ingestion_job
 from yada.ids import DocumentId
 from yada.ingestion_events import IngestionFailed, IngestionProgressed
@@ -37,13 +38,11 @@ def upload_document(services: ServicesDep, file: Annotated[UploadFile, File()]) 
     return _document_out(document, job, None)
 
 
-@router.get("", summary="List all documents, newest first, with their processing status")
-def list_documents(services: ServicesDep) -> list[DocumentOut]:
-    documents = services.documents.list_documents()
-    ids = [DocumentId(document.id) for document in documents]
-    jobs = services.jobs.latest(DOCUMENT, ids)
-    states = services.ingestion.states(ids)
-    return [_document_out(document, jobs.get(document.id), states[DocumentId(document.id)]) for document in documents]
+@router.get("", summary="A page of the documents, newest first, with their processing status")
+def list_documents(services: ServicesDep, page: PageQuery) -> DocumentPage:
+    """``total`` counts every document; processing is worked out for the page's documents only, in a fixed number of
+    queries."""
+    return DocumentPage.of(services.documents.page_documents(page).map(lambda documents: _outs(services, documents)))
 
 
 @router.get("/{document_id}", responses=NOT_FOUND, summary="A document and its processing status")
@@ -86,6 +85,13 @@ def retry_ingestion(document_id: str, services: ServicesDep) -> DocumentOut:
         raise ConflictError(f"only a failed ingestion can be retried; this document is {current.processing.status}")
     services.jobs.submit(ingestion_job(id_))
     return _read(services, id_)
+
+
+def _outs(services: Services, documents: list[Document]) -> list[DocumentOut]:
+    ids = [DocumentId(document.id) for document in documents]
+    jobs = services.jobs.latest(DOCUMENT, ids)
+    states = services.ingestion.states(ids)
+    return [_document_out(document, jobs.get(document.id), states[DocumentId(document.id)]) for document in documents]
 
 
 def _read(services: Services, document_id: DocumentId) -> DocumentOut:

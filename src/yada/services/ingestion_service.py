@@ -127,12 +127,14 @@ class IngestionService:
         return self.states([document_id])[document_id]
 
     def states(self, document_ids: list[DocumentId]) -> dict[DocumentId, IngestionState]:
-        """The ingestion state of each of ``document_ids``."""
+        """The ingestion state of each of ``document_ids``, in three queries whatever their number."""
         last = self._events.last(document_ids)
+        parsed = self._documents.parsed_among(document_ids)
+        embedded = self._stored_embeddings.embedded_among(document_ids)
         return {
             document_id: IngestionState(
-                parsed=self._documents.is_parsed(document_id),
-                embedded=self._stored_embeddings.exists_for_document(document_id),
+                parsed=document_id in parsed,
+                embedded=document_id in embedded,
                 last_event=last.get(document_id),
             )
             for document_id in document_ids
