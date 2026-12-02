@@ -61,9 +61,30 @@
           "documents"
         ],
         "summary": "A page of the documents, newest first, with their processing status",
-        "description": "``total`` counts every document; processing is worked out for the page's documents only, in a fixed number of\nqueries.",
+        "description": "``total`` counts the matching documents. Statuses are filtered and shown by the one rule (ADR 0011); details\nare worked out for the page's documents only, in a fixed number of queries.",
         "operationId": "list_documents_api_v1_documents_get",
         "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProcessingStatus"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only the documents with one of these statuses (repeat it for several, e.g. queued and running). All documents when it is not given.",
+              "title": "Status"
+            },
+            "description": "Only the documents with one of these statuses (repeat it for several, e.g. queued and running). All documents when it is not given."
+          },
           {
             "name": "offset",
             "in": "query",

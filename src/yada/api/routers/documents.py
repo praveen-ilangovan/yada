@@ -3,11 +3,11 @@
 from pathlib import PurePath
 from typing import Annotated, Any
 
-from fastapi import APIRouter, File, HTTPException, Response, UploadFile, status
+from fastapi import APIRouter, File, HTTPException, Query, Response, UploadFile, status
 from fastapi.responses import FileResponse
 
 from yada.api.dependencies import ServicesDep
-from yada.api.documents_view import document_outs, read_document
+from yada.api.documents_view import documents_with_status, read_document
 from yada.api.errors import ConflictError
 from yada.api.pagination import PageQuery
 from yada.api.schemas import DocumentOut, DocumentPage, ErrorOut
@@ -41,12 +41,22 @@ def upload_document(services: ServicesDep, file: Annotated[UploadFile, File()]) 
 
 
 @router.get("", summary="A page of the documents, newest first, with their processing status")
-def list_documents(services: ServicesDep, page: PageQuery) -> DocumentPage:
-    """``total`` counts every document; processing is worked out for the page's documents only, in a fixed number of
-    queries."""
-    return DocumentPage.of(
-        services.documents.page_documents(page).map(lambda documents: document_outs(services, documents))
-    )
+def list_documents(
+    services: ServicesDep,
+    page: PageQuery,
+    statuses: Annotated[
+        list[ProcessingStatus] | None,
+        Query(
+            alias="status",
+            description="Only the documents with one of these statuses (repeat it for several, e.g. queued and "
+            "running). All documents when it is not given.",
+        ),
+    ] = None,
+) -> DocumentPage:
+    """``total`` counts the matching documents. Statuses are filtered and shown by the one rule (ADR 0011); details
+    are worked out for the page's documents only, in a fixed number of queries."""
+    documents = services.statuses.page(page, statuses or ())
+    return DocumentPage.of(documents.map(lambda rows: documents_with_status(services, rows)))
 
 
 @router.get("/{document_id}", responses=NOT_FOUND, summary="A document and its processing status")

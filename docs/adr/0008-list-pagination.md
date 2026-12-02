@@ -24,8 +24,8 @@ GET /api/v1/documents?offset=0&limit=50
 - `offset` defaults to 0 and must be 0 or more.
 - `limit` defaults to 50 and must be from 1 to 200.
 - Values out of range, or not integers, are refused with **422**. They are never silently adjusted.
-- `total` is the number of matching items before pagination. When search, filtering and sorting arrive, they apply
-  before pagination, and to the total.
+- `total` is the number of matching items before pagination. Search, filtering and sorting apply before
+  pagination, and to the total: `GET /documents?status=…` is the first filter (ADR 0011).
 - An offset at or beyond the total returns no items, with the correct total. It is not an error.
 - Every list has an explicit, deterministic order that ends in a unique tie-breaker. Documents are newest first:
   `created_at` descending, then `id` descending.
@@ -42,12 +42,13 @@ GET /api/v1/documents?offset=0&limit=50
   - the `PageQuery` dependency, which supplies the query parameters, their validation and the 422 response;
   - `Paginated[T]`, the response's shape. Each endpoint subclasses it for a named schema, such as `DocumentPage`.
 - **No generic repository.** Each repository writes its own query: it filters, counts the matching rows and reads the
-  page, ordered, all within `read_transaction`. `DocumentRepository.page` is the pattern.
+  page, ordered, all within `read_transaction`. `CollectionRepository.page` is the pattern. The document list is
+  read by the processing-status read model instead (`ProcessingStatuses.page`, ADR 0011), as it filters by status.
 - **Complete lists stay available.** Unpaginated operations remain for callers that need everything, such as
   `DocumentService.list_documents`. The CLI and the investigation engine read collections in full, and HTTP
   pagination does not affect them.
-- **Status per page only.** Processing status is worked out for the page's documents, in a fixed number of
-  queries whatever the page size: latest jobs, latest events, which documents are parsed and which are embedded.
+- **Status per page only.** Processing status is read with the page's documents, and its details (latest jobs and
+  events) in a fixed number of queries whatever the page size (ADR 0011).
 - **Index.** `ix_documents_created_at_id` on (`created_at`, `id`). Read backwards, it gives the list's order, so a
   page is read without sorting the table.
 

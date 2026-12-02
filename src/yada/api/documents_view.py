@@ -14,13 +14,19 @@ from yada.processing_status import DOCUMENT, ProcessingStatus
 
 def document_outs(services: Services, documents: list[Document]) -> list[DocumentOut]:
     """``documents`` with their processing status, in a fixed number of queries whatever their number."""
-    ids = [DocumentId(document.id) for document in documents]
-    statuses = services.statuses.of(ids)
+    statuses = services.statuses.of([DocumentId(document.id) for document in documents])
+    return documents_with_status(services, [(document, statuses[DocumentId(document.id)]) for document in documents])
+
+
+def documents_with_status(services: Services, rows: list[tuple[Document, ProcessingStatus]]) -> list[DocumentOut]:
+    """Documents whose status has already been read (e.g. with their page), with that status's details, in a fixed
+    number of queries whatever their number."""
+    ids = [DocumentId(document.id) for document, _ in rows]
     jobs = services.jobs.latest(DOCUMENT, ids)
     events = services.ingestion.last_events(ids)
     return [
-        document_out(document, statuses[DocumentId(document.id)], jobs.get(document.id), events.get(document.id))
-        for document in documents
+        document_out(document, status, jobs.get(document.id), events.get(DocumentId(document.id)))
+        for document, status in rows
     ]
 
 

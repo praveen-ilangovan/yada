@@ -12,15 +12,18 @@ any spec), ``failed`` when it has not. The latest job is the most recently submi
 shown with a status (a running job's progress, a failure's reason) are not part of the rule.
 """
 
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 from enum import StrEnum
 from typing import Any
 
-from sqlalchemy import ColumnElement, ColumnExpressionArgument, Engine, String, and_, case, exists, type_coerce
+from sqlalchemy import ColumnElement, ColumnExpressionArgument, Engine, String, and_, case, exists, func, type_coerce
 from sqlmodel import Session, col, select
 
+from yada.database import read_transaction
 from yada.ids import DocumentId
 from yada.models import Block, Document, Job, JobStatus, UnitEmbeddingRecord
+from yada.pagination import Page, PageRequest
+from yada.repositories.document_repository import NEWEST_FIRST
 
 DOCUMENT = "document"
 """The resource type of a document's jobs."""
@@ -63,7 +66,7 @@ def processing_status(document_id: ColumnExpressionArgument[Any]) -> ColumnEleme
 
 
 class ProcessingStatuses:
-    """Reads documents' processing statuses by the rule above."""
+    """Reads documents' processing statuses by the rule above, and lists documents by them."""
 
     def __init__(self, engine: Engine) -> None:
         self._engine = engine
@@ -76,3 +79,22 @@ class ProcessingStatuses:
         with Session(self._engine) as session:
             rows = session.exec(query).all()
         return {DocumentId(document_id): ProcessingStatus(status) for document_id, status in rows}
+
+    def page(
+        self, request: PageRequest, statuses: Collection[ProcessingStatus] = ()
+    ) -> Page[tuple[Document, ProcessingStatus]]:
+        """One page of the documents, newest first, each with its status, and how many there are; with
+        ``statuses``, only the documents whose status is one of them (the total counts those). The page, its
+        statuses and the total are read in one read transaction, by the same expression, so a page never shows a
+        status its filter excluded."""
+        status = processing_status(col(Document.id))
+        matching = select(Document, status)
+        total = select(func.count()).select_from(Document)
+        if statuses:
+            wanted = status.in_([s.value for s in statuses])
+            matching, total = matching.where(wanted), total.where(wanted)
+        query = matching.order_by(*NEWEST_FIRST).offset(request.offset).limit(request.limit)
+        with read_transaction(self._engine) as session:
+            count = session.exec(total).one()
+            rows = session.exec(query).all()
+        return Page.of([(document, ProcessingStatus(value)) for document, value in rows], count, request)

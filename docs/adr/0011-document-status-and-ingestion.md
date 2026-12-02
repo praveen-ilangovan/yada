@@ -27,8 +27,11 @@ active" are not the same thing.
     them. No other job is considered, whatever the combination of jobs, so the rule holds for historical or
     unexpected job histories too.
 - **The expression is used for every status**: a single document, a page of documents, and a collection's
-  documents (`ProcessingStatuses.of`, one query for a page). Filtering by status will use the same expression in a
-  `WHERE` clause. Python no longer derives a status.
+  documents (`ProcessingStatuses.of`, one query for a page). Python no longer derives a status.
+- **Filtering uses it too.** `GET /documents?status=…` (repeatable: `?status=queued&status=running`) lists only the
+  documents with one of the given statuses, newest first as always, and `total` counts them. The list is read by
+  the read model (`ProcessingStatuses.page`): one read transaction selects each document with its status and
+  filters on the same expression, so a filtered page never shows a status its filter excluded.
 - **The details are not part of the rule.** The API adds them to a status it is given: a running ingestion's
   latest progress event, and a failure's reason (the recorded failure, else the job's error, else "the ingestion
   did not finish").
@@ -36,8 +39,10 @@ active" are not the same thing.
   (services and the worker never read jobs), so it lives in its own module, read by the API.
 - **Performance.** Each lookup is served by an existing index (`ix_jobs_resource`, and the indexes that start with
   `document_id` on `blocks` and `unit_embeddings`); the latest-job lookup sorts only one document's few jobs. No
-  index or schema change is needed. Measured at 5,000 documents (200,000 blocks and embeddings), a page of 50 or
-  200 takes as long as before (about 3 ms and 7 ms), and all 5,000 statuses are evaluated in about 5 ms.
+  index or schema change is needed. Measured at 5,000 documents (200,000 blocks and embeddings), an unfiltered page
+  of 50 or 200 takes as long as before (about 3 ms and 7 ms). A filtered page evaluates every document's status,
+  for its count and to find its page: about 25–30 ms at 5,000 documents, growing with the library. That is fine for
+  YADA today; if it ever matters, the filter for active statuses can start from the jobs instead.
 
 ### Requesting ingestion
 

@@ -1,5 +1,5 @@
 // Documents: upload, list, read, delete, and retry their ingestion (`/api/v1/documents`).
-import type { Document } from '../domain/documents.ts'
+import type { Document, ProcessingStatus } from '../domain/documents.ts'
 import type { PaginatedResponse, PaginationParams } from '../pagination.ts'
 import { apiError, type YadaClient } from './client.ts'
 
@@ -17,12 +17,23 @@ export async function uploadDocument(client: YadaClient, file: File): Promise<Do
   return data
 }
 
-/** A page of the documents, newest first, with their processing status, and how many documents there are. */
+/** Which documents a list shows: all of them when `status` is not given (or is empty). */
+export interface DocumentFilters {
+  /** Only the documents with one of these statuses, e.g. `['queued', 'running']`. */
+  status?: ProcessingStatus[]
+}
+
+/**
+ * A page of the documents, newest first, with their processing status, and how many match. With `status`, only the
+ * documents with one of those statuses (the total counts those).
+ */
 export async function listDocuments(
   client: YadaClient,
-  page: PaginationParams = {},
+  page: PaginationParams & DocumentFilters = {},
 ): Promise<PaginatedResponse<Document>> {
-  const { data, error, response } = await client.GET('/api/v1/documents', { params: { query: page } })
+  const { status, ...paging } = page
+  const query = status && status.length > 0 ? { ...paging, status } : paging
+  const { data, error, response } = await client.GET('/api/v1/documents', { params: { query } })
   if (data === undefined) throw apiError(response, error)
   return data
 }

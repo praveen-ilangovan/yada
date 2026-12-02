@@ -21,6 +21,7 @@ from yada.models import (
     SourceType,
     UnitEmbeddingRecord,
 )
+from yada.pagination import PageRequest
 from yada.processing_status import DOCUMENT, ProcessingStatus, ProcessingStatuses
 
 Q, R, S, F = JobStatus.QUEUED, JobStatus.RUNNING, JobStatus.SUCCEEDED, JobStatus.FAILED
@@ -126,3 +127,58 @@ def test_statuses_are_read_for_many_documents_at_once_and_unknown_ids_are_left_o
 
     assert statuses == {ready: ProcessingStatus.READY, running: ProcessingStatus.RUNNING}
     assert ProcessingStatuses(engine).of([]) == {}
+
+
+def test_a_page_lists_every_document_newest_first_with_its_status(engine: Engine) -> None:
+    failed = add_document(engine, (F,))
+    ready = add_document(engine, (S,), parsed=True, embedded=True)
+    queued = add_document(engine, (Q,))
+
+    page = ProcessingStatuses(engine).page(PageRequest())
+
+    assert [(d.id, s) for d, s in page.items] == [
+        (queued, ProcessingStatus.QUEUED),
+        (ready, ProcessingStatus.READY),
+        (failed, ProcessingStatus.FAILED),
+    ]
+    assert page.total == 3
+
+
+@pytest.mark.parametrize(
+    ("wanted", "expected"),
+    [
+        ({ProcessingStatus.FAILED}, ["failed b", "failed a"]),
+        ({ProcessingStatus.QUEUED, ProcessingStatus.RUNNING}, ["running", "queued"]),
+        ({ProcessingStatus.READY}, ["ready"]),
+        (set(ProcessingStatus), ["failed b", "running", "ready", "queued", "failed a"]),
+    ],
+)
+def test_a_page_can_be_limited_to_some_statuses_and_counts_only_those(
+    engine: Engine, wanted: set[ProcessingStatus], expected: list[str]
+) -> None:
+    names = {
+        add_document(engine, (F,)): "failed a",
+        add_document(engine, (Q,)): "queued",
+        add_document(engine, (S,), parsed=True, embedded=True): "ready",
+        add_document(engine, (F, R), parsed=True): "running",  # an active latest job decides, whatever is stored
+        add_document(engine, (S,), parsed=True): "failed b",  # finished, not embedded
+    }
+
+    page = ProcessingStatuses(engine).page(PageRequest(), wanted)
+
+    assert [names[DocumentId(d.id)] for d, _ in page.items] == expected  # newest first, as unfiltered
+    assert {status for _, status in page.items} <= wanted
+    assert page.total == len(expected)
+
+
+def test_a_filtered_list_is_paged_over_the_matching_documents(engine: Engine) -> None:
+    failed = [add_document(engine, (F,)) for _ in range(5)]
+    for _ in range(5):
+        add_document(engine, (S,), parsed=True, embedded=True)
+
+    statuses = ProcessingStatuses(engine)
+    pages = [statuses.page(PageRequest(offset, 2), {ProcessingStatus.FAILED}) for offset in (0, 2, 4)]
+
+    assert [[d.id for d, _ in page.items] for page in pages] == [failed[:-3:-1], failed[2:0:-1], failed[:1]]
+    assert {page.total for page in pages} == {5}
+    assert statuses.page(PageRequest(), {ProcessingStatus.RUNNING}).items == []

@@ -13,8 +13,8 @@ export interface paths {
         };
         /**
          * A page of the documents, newest first, with their processing status
-         * @description ``total`` counts every document; processing is worked out for the page's documents only, in a fixed number of
-         *     queries.
+         * @description ``total`` counts the matching documents. Statuses are filtered and shown by the one rule (ADR 0011); details
+         *     are worked out for the page's documents only, in a fixed number of queries.
          */
         get: operations["list_documents_api_v1_documents_get"];
         put?: never;
@@ -367,6 +367,8 @@ export interface operations {
     list_documents_api_v1_documents_get: {
         parameters: {
             query?: {
+                /** @description Only the documents with one of these statuses (repeat it for several, e.g. queued and running). All documents when it is not given. */
+                status?: components["schemas"]["ProcessingStatus"][] | null;
                 /** @description How many matching items to skip. */
                 offset?: number;
                 /** @description How many items to return, at most 200. */

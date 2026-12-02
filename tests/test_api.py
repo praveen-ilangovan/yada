@@ -355,6 +355,28 @@ def test_each_document_on_a_page_has_its_processing(client: TestClient, worker: 
     assert [d["processing"]["status"] for d in page(client, "?offset=2")["items"]] == ["ready"]
 
 
+def test_the_list_can_be_limited_to_some_statuses(
+    client: TestClient, settings: Settings, worker: Worker, embedder: FakeEmbedder
+) -> None:
+    uploads(client, 4)
+    worker.run_next()  # d0 ready
+    embedder.fail = True
+    worker.run_next()  # d1 failed
+    JobQueue(create_db_engine(settings)).claim_next()  # d2 running; d3 stays queued
+
+    def names(query: str) -> tuple[list[str], int]:
+        body = page(client, query)
+        return [d["name"] for d in body["items"]], body["total"]
+
+    assert names("?status=failed") == (["d1.md"], 1)
+    assert names("?status=queued&status=running") == (["d3.md", "d2.md"], 2)  # newest first, as unfiltered
+    assert names("?status=ready&status=failed&limit=1&offset=1") == (["d0.md"], 2)
+    assert names("") == (["d3.md", "d2.md", "d1.md", "d0.md"], 4)
+    statuses = [d["processing"]["status"] for d in page(client, "?status=running&status=failed")["items"]]
+    assert statuses == ["running", "failed"]
+    assert client.get("/api/v1/documents?status=done").status_code == 422
+
+
 def test_a_page_costs_the_same_number_of_queries_whatever_its_size(client: TestClient, settings: Settings) -> None:
     from sqlalchemy.engine import Engine
 

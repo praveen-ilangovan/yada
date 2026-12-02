@@ -2,14 +2,12 @@
 
 from collections.abc import Sequence
 
-from sqlalchemy import Engine, func
+from sqlalchemy import Engine
 from sqlmodel import Session, col, select
 
-from yada.database import read_transaction
 from yada.exceptions import YadaException
 from yada.ids import YadaId
 from yada.models import Document
-from yada.pagination import Page, PageRequest
 
 
 class DocumentNotFoundError(YadaException):
@@ -58,14 +56,6 @@ class DocumentRepository:
         with self._session() as session:
             found: list[str] = list(session.exec(select(Document.id).where(col(Document.id).in_(document_ids))))
         return {YadaId(document_id) for document_id in found}
-
-    def page(self, request: PageRequest) -> Page[Document]:
-        """One page of the documents, newest first, and how many there are; both read in one read transaction."""
-        matching = select(Document)  # search and filters, when they come, narrow this: the total counts what matches
-        with read_transaction(self._engine) as session:
-            total = session.exec(select(func.count()).select_from(matching.subquery())).one()
-            query = matching.order_by(*NEWEST_FIRST).offset(request.offset).limit(request.limit)
-            return Page.of(list(session.exec(query).all()), total, request)
 
     def delete(self, document_id: YadaId) -> Document:
         """Delete the document with ``document_id`` (the database removes its blocks, units, embeddings, events and

@@ -12,7 +12,6 @@ from yada.database import create_db_engine
 from yada.exceptions import YadaException
 from yada.ids import BlockId, DocumentId, YadaId, new_id
 from yada.models import Block, BlockType, Document, FileType, SourceType
-from yada.pagination import Page, PageRequest
 from yada.parsers import DocumentParser, ParsedBlock, create_parser, retrievable_block_types
 from yada.progress import Progress, ProgressEvent, Stage, no_progress
 from yada.repositories.block_repository import BlockRepository
@@ -99,10 +98,6 @@ class DocumentService:
     def list_documents(self) -> list[Document]:
         """Every document, newest first."""
         return self._repository.list()
-
-    def page_documents(self, request: PageRequest) -> Page[Document]:
-        """One page of the documents, newest first, with the total. ``list_documents`` gives them all."""
-        return self._repository.page(request)
 
     def delete(self, document_id: DocumentId) -> None:
         """Delete document ``document_id``: its record with everything stored of it (blocks, units, embeddings,

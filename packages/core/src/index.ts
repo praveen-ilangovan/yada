@@ -4,6 +4,7 @@ export { createCollection, listCollections } from './api/collections.ts'
 export {
   deleteDocument,
   documentFileUrl,
+  type DocumentFilters,
   getDocument,
   listDocuments,
   retryIngestion,

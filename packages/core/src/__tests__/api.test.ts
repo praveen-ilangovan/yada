@@ -52,6 +52,21 @@ describe('listing documents', () => {
     expect(new URL(seen[0].url).searchParams.toString()).toBe('offset=50&limit=25')
   })
 
+  it('asks for some statuses only, each one repeated as a parameter', async () => {
+    const seen: Request[] = []
+    const client = createYadaClient({
+      baseUrl: 'http://yada.test',
+      fetch: fakeFetch(200, { items: [], total: 0, offset: 0, limit: 50 }, seen),
+    })
+
+    await listDocuments(client, { status: ['queued', 'running'], limit: 10 })
+    await listDocuments(client, { status: [] })
+
+    expect(new URL(seen[0].url).searchParams.getAll('status')).toEqual(['queued', 'running'])
+    expect(new URL(seen[0].url).searchParams.get('limit')).toBe('10')
+    expect(seen[1].url).toBe('http://yada.test/api/v1/documents') // no statuses: every document
+  })
+
   it('leaves the page to the API when none is asked for', async () => {
     const seen: Request[] = []
     const client = createYadaClient({
