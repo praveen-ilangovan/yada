@@ -18,7 +18,7 @@ ProgressRing knows nothing about document ingestion, and DocumentItem knows noth
 |---|---|---|---|---|
 | **UI primitives** | `components/ui/` | Generic building blocks, with no knowledge of YADA | Button, Collapsible, ProgressRing, FileIcon, Wordmark | Design tokens only |
 | **Domain components** | `components/domain/` | One of YADA's things or actions, independent of any page | DocumentItem, DocumentUploader | Primitives, `@yada/core` domain types and logic |
-| **Composite components** | `components/composite/` | Several domain components arranged together | DocumentList, CollectionList, LibrarySection, Navbar | Domain components and primitives |
+| **Composite components** | `components/composite/` | Several domain components arranged together | DocumentList, DocumentGroup, CollectionList, LibrarySection, Navbar | Domain components and primitives |
 | **Pages** | `pages/` | Application views: they compose components, hold the application's state and connect it to the API | LibraryPage, WelcomeView, Shell | Everything above, and the hooks (`hooks/`) |
 
 - UI primitives include the shadcn/ui components, which we own and edit. Their files use shadcn's kebab-case names

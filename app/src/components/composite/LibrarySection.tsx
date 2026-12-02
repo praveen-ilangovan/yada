@@ -52,9 +52,11 @@ export function LibrarySection({ title, action, panel, children }: Props) {
   const close = () => change(false)
 
   return (
-    <section aria-labelledby={heading}>
+    // 24px between the heading and the contents, set by this stack; the panel brings its own 24px inside the reveal,
+    // so it opens and closes smoothly.
+    <section aria-labelledby={heading} className="flex flex-col gap-6">
       <Collapsible open={open} onOpenChange={change}>
-        <div className="mt-6 mb-3 flex items-center justify-between gap-4">
+        <div className="flex items-center justify-between gap-4">
           <h2 id={heading} className="text-2xl font-bold">
             {title}
           </h2>
@@ -73,10 +75,10 @@ export function LibrarySection({ title, action, panel, children }: Props) {
             close()
           }}
         >
-          <div className="pb-4">{panel(close)}</div>
+          <div className="pt-6">{panel(close)}</div>
         </CollapsibleContent>
       </Collapsible>
-      {children}
+      <div>{children}</div>
     </section>
   )
 }

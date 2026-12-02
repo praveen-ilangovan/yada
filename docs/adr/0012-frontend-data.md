@@ -27,7 +27,10 @@ was processing: a document processing elsewhere, or behind a filter, was not fol
 - **Lists are infinite** over the API's offset pages (ADR 0008): the next page starts where the last ended, the
   loaded pages are shown as one list with each item once (`app/src/data/pages.ts`), and invalidating a list reads
   all its loaded pages again. A list that cannot be read is shown as an error at once (no automatic retries) and,
-  for documents, read again every second until it can be, as before.
+  for documents, read again every second until it can be, as before. The next page is loaded as the list's end
+  comes near the viewport (`app/src/hooks/useLoadMore.ts`, an IntersectionObserver), never while the list is being
+  read. The Library reads its documents as three lists, one per group: processing (queued or running), failed and
+  ready; a document moves between them as its status changes, through the processing refresh.
 - **The processing refresh** (`app/src/data/useProcessingRefresh.ts`), mounted once for the whole app
   (`DataProvider`):
   - it asks whether anything is processing anywhere: `GET /documents?status=queued&status=running&limit=1`;

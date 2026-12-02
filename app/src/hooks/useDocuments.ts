@@ -1,7 +1,7 @@
-// The documents, as an infinite list read through the query cache. Pages use this hook; components never use the
+// The documents, or those with given statuses, as an infinite list read through the query cache. Pages use this hook; components never use the
 // API client. While anything is processing, the list is kept current by the app's processing refresh
 // (data/useProcessingRefresh.ts), whatever is loaded; what can be done to documents is in useDocumentMutations.
-import { DEFAULT_PAGE_SIZE, listDocuments, type Document } from '@yada/core'
+import { DEFAULT_PAGE_SIZE, listDocuments, type Document, type DocumentFilters } from '@yada/core'
 import { useInfiniteQuery } from '@tanstack/react-query'
 
 import { client } from '@/client'
@@ -16,17 +16,19 @@ export interface DocumentsState {
   documents: Document[] | null
   /** How many documents there are in all. */
   total: number
-  /** Whether more documents are there to load, and loading the next page of them. */
+  /** Whether more documents are there to load, and loading the next page of them (unless the list is being read). */
   hasMore: boolean
   loadMore: () => void
+  /** Whether the next page is being loaded. */
+  loadingMore: boolean
   /** Why the documents could not be read (the API may not be running). */
   loadError: string | null
 }
 
-export function useDocuments(limit: number = DEFAULT_PAGE_SIZE): DocumentsState {
+export function useDocuments(filters: DocumentFilters = {}, limit: number = DEFAULT_PAGE_SIZE): DocumentsState {
   const query = useInfiniteQuery({
-    queryKey: queryKeys.documents.list(),
-    queryFn: ({ pageParam }) => listDocuments(client, { offset: pageParam, limit }),
+    queryKey: queryKeys.documents.list(filters),
+    queryFn: ({ pageParam }) => listDocuments(client, { ...filters, offset: pageParam, limit }),
     initialPageParam: 0,
     getNextPageParam: nextOffset,
     // A list that cannot be read is tried again until it can (the API may be starting).
@@ -38,7 +40,11 @@ export function useDocuments(limit: number = DEFAULT_PAGE_SIZE): DocumentsState 
     documents: pages ? itemsOf(pages) : null,
     total: pages?.[0]?.total ?? 0,
     hasMore: query.hasNextPage,
-    loadMore: () => void query.fetchNextPage(),
+    // Not while the list is being read (e.g. by the processing refresh): fetching the next page would cancel that.
+    loadMore: () => {
+      if (!query.isFetching) void query.fetchNextPage()
+    },
+    loadingMore: query.isFetchingNextPage,
     loadError: query.error ? message(query.error) : null,
   }
 }

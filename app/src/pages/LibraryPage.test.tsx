@@ -1,11 +1,12 @@
 import type { Collection, Document, Processing } from '@yada/core'
+import { focusManager } from '@tanstack/react-query'
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { answer, json, pageFor, requests } from '@/test/api'
+import { scrollToEnd } from '@/test/intersection'
 import { renderApp } from '@/test/render'
-
 
 function document(id: string, processing: Processing = { status: 'ready' }): Document {
   return { id, name: `${id}.md`, file_type: 'md', created_at: '2026-12-02T10:00:00Z', processing }
@@ -97,6 +98,121 @@ describe('LibraryPage', () => {
     expect(screen.queryByText('Collection created successfully.')).not.toBeInTheDocument()
   })
 
+  it('groups the documents by status: Processing and Failed only when they have documents, collapsed, then Ready', async () => {
+    library({
+      documents: [
+        document('new', { status: 'running' }),
+        document('broken', { status: 'failed', error: 'no text' }),
+        document('notes'),
+      ],
+      collections: [],
+    })
+    const user = userEvent.setup()
+    await renderApp()
+
+    await screen.findByText('notes.md')
+    const documents = screen.getByRole('region', { name: 'Documents' })
+    expect(within(documents).getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
+      'Processing 1',
+      'Failed 1',
+      'Ready',
+    ])
+    expect(screen.queryByText('new.md')).not.toBeInTheDocument() // collapsed
+    expect(screen.queryByText('broken.md')).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Failed 1' }))
+
+    const card = (await screen.findByText('broken.md')).closest('li')!
+    expect(within(card).getByRole('button', { name: 'Retry' })).toBeInTheDocument()
+    expect(screen.queryByText('new.md')).not.toBeInTheDocument()
+  })
+
+  it('expands Processing after an upload, and leaves it as the person sets it while processing goes on', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    const state = library({ documents: [document('notes')], collections: [] })
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+    const { container } = await renderApp()
+    await screen.findByText('notes.md')
+    answerUploads(state)
+
+    await user.click(screen.getByRole('button', { name: 'Add document' }))
+    await user.upload(container.querySelector<HTMLInputElement>('input[type="file"]')!, new File(['#'], 'new.md'))
+    await user.click(screen.getByRole('button', { name: 'Upload' }))
+
+    const group = await screen.findByRole('button', { name: 'Processing 1' })
+    expect(group).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByText('new.md')).toBeInTheDocument()
+    await user.click(group)
+    await act(() => vi.advanceTimersByTimeAsync(2000)) // the processing refresh reads the lists twice
+    expect(screen.getByRole('button', { name: 'Processing 1' })).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('keeps Processing collapsed while what is processing changes in the background, and as it comes back', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    const state = library({ documents: [document('a', { status: 'queued' }), document('notes')], collections: [] })
+    await renderApp()
+    const group = await screen.findByRole('button', { name: 'Processing 1' })
+    expect(group).toHaveAttribute('aria-expanded', 'false') // collapsed on entering the Library
+
+    state.documents = [document('b', { status: 'queued' }), ...state.documents] // started elsewhere (the CLI)
+    await act(() => vi.advanceTimersByTimeAsync(1000))
+    expect(screen.getByRole('button', { name: 'Processing 2' })).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.queryByText('b.md')).not.toBeInTheDocument()
+
+    state.documents = state.documents.map((d) => ({ ...d, processing: { status: 'ready' as const } }))
+    await act(() => vi.advanceTimersByTimeAsync(1000))
+    expect(screen.queryByRole('button', { name: /^Processing/ })).not.toBeInTheDocument() // nothing is processing
+  })
+
+  it('collapses Processing again when it comes back by itself after an upload expanded it', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    const state = library({ documents: [document('notes')], collections: [] })
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+    const { container } = await renderApp()
+    await screen.findByText('notes.md')
+    answerUploads(state)
+    await user.click(screen.getByRole('button', { name: 'Add document' }))
+    await user.upload(container.querySelector<HTMLInputElement>('input[type="file"]')!, new File(['#'], 'new.md'))
+    await user.click(screen.getByRole('button', { name: 'Upload' }))
+    expect(await screen.findByRole('button', { name: 'Processing 1' })).toHaveAttribute('aria-expanded', 'true')
+
+    library({ documents: [document('new'), document('notes')], collections: [] }) // it is ready
+    await act(() => vi.advanceTimersByTimeAsync(1000))
+    expect(screen.queryByRole('button', { name: /^Processing/ })).not.toBeInTheDocument()
+    library({ documents: [document('c', { status: 'queued' }), document('new'), document('notes')], collections: [] })
+    // Started elsewhere, and seen when the window regains focus.
+    act(() => {
+      focusManager.setFocused(false)
+      focusManager.setFocused(true)
+    })
+
+    expect(await screen.findByRole('button', { name: 'Processing 1' })).toHaveAttribute('aria-expanded', 'false')
+    focusManager.setFocused(undefined)
+  })
+
+  it('shows the ready documents without groups or a heading of their own when nothing else is there', async () => {
+    library({ documents: [document('notes')], collections: [] })
+
+    await renderApp()
+
+    await screen.findByText('notes.md')
+    expect(screen.queryByRole('heading', { level: 3 })).not.toBeInTheDocument()
+  })
+
+  it('loads more ready documents as their end is reached', async () => {
+    library({ documents: Array.from({ length: 60 }, (_, i) => document(`d${i}`)), collections: [] })
+    await renderApp()
+    await screen.findByText('d0.md')
+    expect(screen.queryByText('d50.md')).not.toBeInTheDocument()
+
+    act(() => scrollToEnd())
+
+    expect(await screen.findByText('d59.md')).toBeInTheDocument()
+    const next = requests.map((r) => new URL(r.url)).find((url) => url.searchParams.get('offset') === '50')!
+    expect(next.searchParams.getAll('status')).toEqual(['ready'])
+    expect(screen.getAllByRole('listitem')).toHaveLength(60)
+  })
+
   it('says the API cannot be reached, and never mistakes that for an empty library', async () => {
     answer(() => json({ detail: 'down for maintenance' }, 503))
 
@@ -116,7 +232,8 @@ describe('LibraryPage', () => {
     await user.upload(container.querySelector<HTMLInputElement>('input[type="file"]')!, new File(['#'], 'new.md'))
     await user.click(screen.getByRole('button', { name: 'Upload' }))
 
-    expect(await screen.findByText('new.md')).toBeInTheDocument()
+    expect(await screen.findByText('new.md')).toBeInTheDocument() // Processing is expanded after the upload
+    expect(screen.getByRole('button', { name: 'Processing 1' })).toHaveAttribute('aria-expanded', 'true')
     expect(served).toHaveLength(1)
   })
 
@@ -143,7 +260,9 @@ describe('LibraryPage', () => {
   it('follows a processing document until it is ready', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
     const state = library({ documents: [document('notes', { status: 'queued' })], collections: [] })
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
     await renderApp()
+    await user.click(await screen.findByRole('button', { name: 'Processing 1' }))
     expect(await screen.findByText('Waiting to be processed')).toBeInTheDocument()
 
     state.documents = [document('notes', { status: 'ready' })]

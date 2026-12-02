@@ -2,6 +2,7 @@ import type { Document } from '@yada/core'
 import { useState } from 'react'
 
 import { DocumentItem } from '@/components/domain/DocumentItem'
+import { useLoadMore } from '@/hooks/useLoadMore'
 
 interface Props {
   documents: Document[]
@@ -9,12 +10,25 @@ interface Props {
   onDelete: (id: string) => Promise<unknown>
   /** Called when a document is opened; documents are not clickable without it. */
   onOpen?: (document: Document) => void
+  /** Whether more documents are there to load: the next page is loaded (`onLoadMore`) as the list's end is reached. */
+  hasMore?: boolean
+  loadingMore?: boolean
+  onLoadMore?: () => void
 }
 
-// DocumentItems in a responsive grid, for reviewing the component; the list's own design is still to come. The
-// columns follow the list's own width (a container query), not the window's: two when it is at least 36rem wide.
-export function DocumentList({ documents, onRetry, onDelete, onOpen }: Props) {
+// DocumentItems in a responsive grid, loading more as its end is reached (infinite scrolling). The columns follow the
+// list's own width (a container query), not the window's: two when it is at least 36rem wide.
+export function DocumentList({
+  documents,
+  onRetry,
+  onDelete,
+  onOpen,
+  hasMore = false,
+  loadingMore = false,
+  onLoadMore = () => {},
+}: Props) {
   const [error, setError] = useState<string | null>(null)
+  const sentinel = useLoadMore(hasMore && !loadingMore, onLoadMore)
 
   const act = async (action: () => Promise<unknown>) => {
     setError(null)
@@ -50,6 +64,12 @@ export function DocumentList({ documents, onRetry, onDelete, onOpen }: Props) {
           </li>
         ))}
       </ul>
+      {hasMore && <div ref={sentinel} aria-hidden className="h-px" />}
+      {loadingMore && (
+        <p role="status" className="mt-3 text-sm text-muted-foreground">
+          Loading more…
+        </p>
+      )}
     </div>
   )
 }

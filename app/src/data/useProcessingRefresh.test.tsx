@@ -14,6 +14,9 @@ const QUEUED: Processing = { status: 'queued' }
 const READY: Processing = { status: 'ready' }
 const FAILED: Processing = { status: 'failed', error: 'the model crashed' }
 
+/** Whether `url` is the processing refresh's question (is anything processing?), not a group's list. */
+const isProcessingAsk = (url: URL) => url.searchParams.get('limit') === '1'
+
 /** A library served by the fake API: its documents, uploads, retries, and a hook to run when processing is asked. */
 function library(documents: Document[], onProcessingAsked: () => void = () => {}) {
   const state = { documents }
@@ -21,7 +24,7 @@ function library(documents: Document[], onProcessingAsked: () => void = () => {}
     const path = url.pathname
     if (request.method === 'GET' && path === '/api/v1/collections') return json(page([]))
     if (request.method === 'GET' && path === '/api/v1/documents') {
-      if (url.searchParams.getAll('status').includes('queued')) onProcessingAsked()
+      if (isProcessingAsk(url)) onProcessingAsked()
       return json(pageFor(state.documents, url))
     }
     if (request.method === 'POST' && path === '/api/v1/documents') {
@@ -40,7 +43,7 @@ function library(documents: Document[], onProcessingAsked: () => void = () => {}
 }
 
 /** How many times the processing refresh has asked whether anything is processing. */
-const processingAsks = () => requests.filter((r) => new URL(r.url).searchParams.getAll('status').length > 0).length
+const processingAsks = () => requests.filter((r) => isProcessingAsk(new URL(r.url))).length
 
 /** Let `seconds` of polling go by. */
 const pass = (seconds: number) => act(() => vi.advanceTimersByTimeAsync(seconds * 1000))
@@ -85,7 +88,7 @@ describe('the processing refresh', () => {
     answer(async (request, url) => {
       if (url.pathname === '/api/v1/collections') return json(page([]))
       if (url.pathname !== '/api/v1/documents' || request.method !== 'GET') return undefined
-      if (url.searchParams.getAll('status').length === 0) {
+      if (!isProcessingAsk(url)) {
         const response = json(pageFor(state.documents, url))
         listed()
         return response
@@ -98,22 +101,25 @@ describe('the processing refresh', () => {
     await renderApp()
 
     expect(await screen.findByText(/^Added /)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Processing/ })).not.toBeInTheDocument()
   })
 
-  it('keeps the list current while a document that is not loaded is processing, then stops', async () => {
-    // 60 documents: the first page shows 50; the one processing is on the second, never loaded.
+  it('keeps every group current while a document is processing, then stops', async () => {
+    // 60 documents: one processing (its group collapsed), and the ready ones beyond the first page never loaded.
     const documents = Array.from({ length: 60 }, (_, i) => document(`d${i}`, i === 55 ? QUEUED : READY))
     const state = library(documents)
     await renderApp()
     await screen.findByText('d0.md')
-    expect(screen.queryByText('d55.md')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Processing 1' })).toBeInTheDocument()
 
-    state.documents = [document('d0', FAILED), ...state.documents.slice(1)] // a visible document changes meanwhile
+    state.documents = [document('d0', FAILED), ...state.documents.slice(1)] // a ready document fails meanwhile
     await pass(1)
-    expect(within(screen.getByText('d0.md').closest('li')!).getByText('The model crashed')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Failed 1' })).toBeInTheDocument()
+    expect(screen.queryByText('d0.md')).not.toBeInTheDocument() // out of the ready documents, into its collapsed group
 
     state.documents = state.documents.map((d) => (d.id === 'd55' ? { ...d, processing: READY } : d))
     await pass(2)
+    expect(screen.queryByRole('button', { name: /^Processing/ })).not.toBeInTheDocument()
     const asked = processingAsks()
     await pass(3)
     expect(processingAsks()).toBe(asked)
@@ -123,13 +129,17 @@ describe('the processing refresh', () => {
     const state = library([document('notes', FAILED)])
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
     await renderApp()
+    await user.click(await screen.findByRole('button', { name: 'Failed 1' }))
     await screen.findByText('The model crashed')
     const asked = processingAsks()
     await pass(3)
     expect(processingAsks()).toBe(asked) // off: nothing is processing
 
     await user.click(screen.getByRole('button', { name: 'Retry' }))
+    // It moves to Processing, which expands to show it.
+    expect(await screen.findByRole('button', { name: 'Processing 1' })).toHaveAttribute('aria-expanded', 'true')
     expect(await screen.findByText('Waiting to be processed')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Failed/ })).not.toBeInTheDocument()
     await pass(1)
     state.documents = [document('notes', READY)]
     await pass(2)
