@@ -19,12 +19,3 @@ export interface PaginatedResponse<T> {
 /** The API's page size when none is asked for, and the largest it accepts. */
 export const DEFAULT_PAGE_SIZE = 50
 export const MAX_PAGE_SIZE = 200
-
-/**
- * Where to go when `page` is empty because its offset lies at or beyond the end (e.g. its last item was deleted):
- * the start of the last page. Null when the page is fine where it is (it has items, or there are none at all).
- */
-export function offsetOfLastPage(page: PaginatedResponse<unknown>): number | null {
-  if (page.items.length > 0 || page.total === 0 || page.offset < page.total) return null
-  return Math.floor((page.total - 1) / page.limit) * page.limit
-}

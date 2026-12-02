@@ -1,102 +1,93 @@
-// A page of the documents and what can be done to them. Pages use this hook; components never use the API client,
-// so its data fetching can move to TanStack Query later without changing them.
-import {
-  DEFAULT_PAGE_SIZE,
-  deleteDocument,
-  listDocuments,
-  offsetOfLastPage,
-  retryIngestion,
-  uploadDocument,
-  watchDocuments,
-  type Document,
-} from '@yada/core'
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { client } from '../client.ts'
+// The documents, as an infinite list read through the query cache, and what can be done to them. Pages use this
+// hook; components never use the API client. While anything is processing, the list is kept current by the app's
+// processing refresh (data/useProcessingRefresh.ts), whatever is loaded.
+import { DEFAULT_PAGE_SIZE, deleteDocument, listDocuments, retryIngestion, uploadDocument, type Document } from '@yada/core'
+import { useInfiniteQuery, useQueryClient } from '@tanstack/react-query'
+import { useCallback } from 'react'
+
+import { client } from '@/client'
+import { itemsOf, nextOffset } from '@/data/pages'
+import { queryKeys } from '@/data/queryKeys'
+
+/** How often, in milliseconds, a list that could not be read is tried again. */
+const RECOVERY_INTERVAL = 1000
 
 export interface DocumentsState {
-  /** The current page's documents, newest first; null until the first page has loaded. */
+  /** The loaded documents, newest first; null until the first page has loaded. */
   documents: Document[] | null
   /** How many documents there are in all. */
   total: number
-  offset: number
-  limit: number
-  /** Show the page starting at `offset`. */
-  goTo: (offset: number) => void
+  /** Whether more documents are there to load, and loading the next page of them. */
+  hasMore: boolean
+  loadMore: () => void
   /** Why the documents could not be read (the API may not be running). */
   loadError: string | null
-  /** Upload a file: its document is created and its ingestion queued; the page is read again. */
+  /** Upload a file: its document is created and its ingestion queued. */
   upload: (file: File) => Promise<void>
   remove: (id: string) => Promise<void>
   retry: (id: string) => Promise<void>
 }
 
-function message(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
-}
-
-/**
- * One page of the documents, kept current: the page is polled about once a second while any document on it is
- * queued or running. After an upload, retry or delete the same page is read again; a page left empty beyond the end
- * (its last document deleted) moves to the last page.
- */
 export function useDocuments(limit: number = DEFAULT_PAGE_SIZE): DocumentsState {
-  const [offset, setOffset] = useState(0)
-  const [documents, setDocuments] = useState<Document[] | null>(null)
-  const [total, setTotal] = useState(0)
-  const [loadError, setLoadError] = useState<string | null>(null)
-  const current = useRef(offset)
-  const stopWatching = useRef<(() => void) | null>(null)
+  const queryClient = useQueryClient()
+  const query = useInfiniteQuery({
+    queryKey: queryKeys.documents.list(),
+    queryFn: ({ pageParam }) => listDocuments(client, { offset: pageParam, limit }),
+    initialPageParam: 0,
+    getNextPageParam: nextOffset,
+    // A list that cannot be read is tried again until it can (the API may be starting).
+    refetchInterval: (current) => (current.state.status === 'error' ? RECOVERY_INTERVAL : false),
+  })
 
-  // Watch the current page, replacing any earlier watcher: a stopped watcher reports nothing more, so a slow
-  // response for another page never replaces this one.
-  const watch = useCallback(() => {
-    stopWatching.current?.()
-    const asked = current.current
-    stopWatching.current = watchDocuments({
-      load: () => listDocuments(client, { offset: asked, limit }),
-      onPage: (page) => {
-        const last = offsetOfLastPage(page)
-        if (last !== null) {
-          setOffset(last) // the effect below watches the new page
-          return
-        }
-        setDocuments(page.items)
-        setTotal(page.total)
-        setLoadError(null)
-      },
-      onError: (error) => setLoadError(message(error)),
-    })
-  }, [limit])
-
-  useEffect(() => {
-    current.current = offset
-    watch()
-    return () => stopWatching.current?.()
-  }, [offset, watch])
-
-  const goTo = useCallback((next: number) => setOffset(Math.max(0, next)), [])
+  // After an upload or a retry something is processing: the lists are read again, and the processing refresh is
+  // asked again, which restarts it. After a deletion, the lists are read again. Reading them again never fails the
+  // action: invalidating does not throw when a list cannot be read (the list shows that error itself), so an upload
+  // that succeeded is reported as done whatever happens to the refresh.
+  const changed = useCallback(
+    async (processing: boolean) => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.documents.lists }),
+        processing && queryClient.invalidateQueries({ queryKey: queryKeys.processing }),
+      ])
+    },
+    [queryClient],
+  )
 
   const upload = useCallback(
     async (file: File) => {
       await uploadDocument(client, file)
-      watch()
+      await changed(true)
     },
-    [watch],
+    [changed],
   )
   const remove = useCallback(
     async (id: string) => {
       await deleteDocument(client, id)
-      watch()
+      await changed(false)
     },
-    [watch],
+    [changed],
   )
   const retry = useCallback(
     async (id: string) => {
       await retryIngestion(client, id)
-      watch()
+      await changed(true)
     },
-    [watch],
+    [changed],
   )
 
-  return { documents, total, offset, limit, goTo, loadError, upload, remove, retry }
+  const pages = query.data?.pages
+  return {
+    documents: pages ? itemsOf(pages) : null,
+    total: pages?.[0]?.total ?? 0,
+    hasMore: query.hasNextPage,
+    loadMore: () => void query.fetchNextPage(),
+    loadError: query.error ? message(query.error) : null,
+    upload,
+    remove,
+    retry,
+  }
+}
+
+function message(error: unknown): string {
+  return error instanceof Error ? error.message : String(error)
 }

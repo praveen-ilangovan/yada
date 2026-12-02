@@ -1,9 +1,10 @@
 import type { Collection, Document, Processing } from '@yada/core'
-import { act, render, screen, within } from '@testing-library/react'
+import { act, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { answer, json, page, requests } from '@/test/api'
+import { answer, json, pageFor, requests } from '@/test/api'
+import { renderWithData } from '@/test/render'
 
 import { HomePage } from './HomePage'
 
@@ -18,8 +19,8 @@ function collection(id: string, documentCount: number): Collection {
 /** A library the fake API serves: its documents and collections, read again on every request. */
 function library(state: { documents: Document[]; collections: Collection[] }) {
   answer((request, url) => {
-    if (request.method === 'GET' && url.pathname === '/api/v1/documents') return json(page(state.documents))
-    if (request.method === 'GET' && url.pathname === '/api/v1/collections') return json(page(state.collections))
+    if (request.method === 'GET' && url.pathname === '/api/v1/documents') return json(pageFor(state.documents, url))
+    if (request.method === 'GET' && url.pathname === '/api/v1/collections') return json(pageFor(state.collections, url))
     return undefined
   })
   return state
@@ -33,7 +34,7 @@ describe('HomePage', () => {
   it('shows neither the welcome nor the library while the library is being read', () => {
     answer(() => new Promise<Response>(() => {})) // the API never answers
 
-    render(<HomePage />)
+    renderWithData(<HomePage />)
 
     expect(screen.getByRole('main')).toHaveAttribute('aria-busy', 'true')
     expect(screen.queryByText('Welcome to YADA')).not.toBeInTheDocument()
@@ -43,7 +44,7 @@ describe('HomePage', () => {
   it('welcomes an empty library', async () => {
     library({ documents: [], collections: [] })
 
-    render(<HomePage />)
+    renderWithData(<HomePage />)
 
     expect(await screen.findByRole('heading', { name: 'Welcome to YADA' })).toBeInTheDocument()
   })
@@ -51,7 +52,7 @@ describe('HomePage', () => {
   it('shows the library when it has documents', async () => {
     library({ documents: [document('notes')], collections: [] })
 
-    render(<HomePage />)
+    renderWithData(<HomePage />)
 
     expect(await screen.findByText('notes.md')).toBeInTheDocument()
     expect(screen.queryByText('Welcome to YADA')).not.toBeInTheDocument()
@@ -60,7 +61,7 @@ describe('HomePage', () => {
   it('shows the library, not the welcome, when it has collections but no documents', async () => {
     library({ documents: [], collections: [collection('c1', 0)] })
 
-    render(<HomePage />)
+    renderWithData(<HomePage />)
 
     expect(await screen.findByText('Collection c1')).toBeInTheDocument()
     expect(screen.queryByText('Welcome to YADA')).not.toBeInTheDocument()
@@ -69,7 +70,7 @@ describe('HomePage', () => {
   it('says the API cannot be reached, and never mistakes that for an empty library', async () => {
     answer(() => json({ detail: 'down for maintenance' }, 503))
 
-    render(<HomePage />)
+    renderWithData(<HomePage />)
 
     expect(await screen.findByText(/Cannot reach the YADA API: down for maintenance/)).toBeInTheDocument()
     expect(screen.queryByText('Welcome to YADA')).not.toBeInTheDocument()
@@ -78,7 +79,7 @@ describe('HomePage', () => {
   it('shows a document uploaded from the welcome in the library', async () => {
     const state = library({ documents: [], collections: [] })
     const user = userEvent.setup()
-    const { container } = render(<HomePage />)
+    const { container } = renderWithData(<HomePage />)
     await screen.findByText('Welcome to YADA')
     const served = answerUploads(state)
 
@@ -89,10 +90,27 @@ describe('HomePage', () => {
     expect(served).toHaveLength(1)
   })
 
+  it('reports a successful upload as done even when reading the documents again fails', async () => {
+    library({ documents: [document('notes')], collections: [] })
+    const user = userEvent.setup()
+    const { container } = renderWithData(<HomePage />)
+    await screen.findByText('notes.md')
+    answer((request, url) => {
+      if (request.method === 'POST' && url.pathname === '/api/v1/documents') return json(document('new'), 201)
+      return json({ detail: 'the API went away' }, 503) // every read after the upload fails
+    })
+
+    await user.upload(container.querySelector<HTMLInputElement>('input[type="file"]')!, new File(['#'], 'new.md'))
+    await user.click(screen.getByRole('button', { name: 'Upload' }))
+
+    expect(await screen.findByText(/Document uploaded successfully/)).toBeInTheDocument()
+    expect(screen.queryByText('new.md')).not.toBeInTheDocument() // not shown as still selected: it was uploaded
+  })
+
   it('follows a processing document until it is ready', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
     const state = library({ documents: [document('notes', { status: 'queued' })], collections: [] })
-    render(<HomePage />)
+    renderWithData(<HomePage />)
     expect(await screen.findByText('Waiting to be processed')).toBeInTheDocument()
 
     state.documents = [document('notes', { status: 'ready' })]
@@ -108,7 +126,7 @@ describe('HomePage', () => {
     const state = library({ documents: [document('notes')], collections: [collection('c1', 1)] })
     const user = userEvent.setup()
     vi.spyOn(window, 'confirm').mockReturnValue(true)
-    render(<HomePage />)
+    renderWithData(<HomePage />)
     await screen.findByText('1 document')
     answerDeletes(state)
 
@@ -130,8 +148,8 @@ function answerUploads(state: { documents: Document[]; collections: Collection[]
       reads.documents = [created]
       return json(created, 201)
     }
-    if (request.method === 'GET' && url.pathname === '/api/v1/documents') return json(page(reads.documents))
-    if (request.method === 'GET' && url.pathname === '/api/v1/collections') return json(page(reads.collections))
+    if (request.method === 'GET' && url.pathname === '/api/v1/documents') return json(pageFor(reads.documents, url))
+    if (request.method === 'GET' && url.pathname === '/api/v1/collections') return json(pageFor(reads.collections, url))
     return undefined
   })
   return served
@@ -146,8 +164,8 @@ function answerDeletes(state: { documents: Document[]; collections: Collection[]
       state.collections = state.collections.map((c) => ({ ...c, document_count: c.document_count - 1 }))
       return new Response(null, { status: 204 })
     }
-    if (request.method === 'GET' && url.pathname === '/api/v1/documents') return json(page(state.documents))
-    if (request.method === 'GET' && url.pathname === '/api/v1/collections') return json(page(state.collections))
+    if (request.method === 'GET' && url.pathname === '/api/v1/documents') return json(pageFor(state.documents, url))
+    if (request.method === 'GET' && url.pathname === '/api/v1/collections') return json(pageFor(state.collections, url))
     return undefined
   })
 }

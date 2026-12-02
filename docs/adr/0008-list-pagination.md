@@ -54,15 +54,11 @@ GET /api/v1/documents?offset=0&limit=50
 
 ### Frontend
 
-- `@yada/core` has `PaginationParams`, `PaginatedResponse<T>`, the same defaults and limits, and
-  `offsetOfLastPage`.
+- `@yada/core` has `PaginationParams`, `PaginatedResponse<T>`, and the same defaults and limits.
 - `listDocuments(client, { offset, limit })` returns a page.
-- `watchDocuments` polls one page, and only while a document on that page is queued or running. Once stopped, it
-  reports nothing more, so a late response for another page can't replace the current one.
-- `useDocuments` holds the current page and exposes `goTo(offset)`.
-  - After an upload, retry or delete, it reads the same page again.
-  - If a page is left empty beyond the end (its last document deleted), it moves to the last page.
-  - There are no pagination controls yet; they belong to the Library's design.
+- The app reads lists as infinite lists of these pages, through TanStack Query (ADR 0012): the next page starts where
+  the last one ended, the loaded pages are shown as one list with each item once, and refreshing a list reads all
+  its loaded pages again. There are no pagination controls; the Library loads more as it is scrolled.
 
 ## Consequences
 

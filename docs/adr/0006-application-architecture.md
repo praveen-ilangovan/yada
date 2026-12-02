@@ -89,10 +89,10 @@ yada CLI     →  the same services, synchronously
 - `packages/core` (`@yada/core`): framework-independent TypeScript only — the API client (openapi-fetch), the
   types generated from the API's OpenAPI schema (openapi-typescript), and shared domain types and logic. It must
   not depend on React. Consumed from source as `workspace:*`.
-- `app/`: React components, hooks, presentation and interaction. Components use hooks, never the API client, so
-  TanStack Query can replace the plain hooks later without a large refactor.
-- The app polls `GET /documents` about once a second while any ingestion is queued or running, and stops when none
-  is. No SSE or WebSockets.
+- `app/`: React components, hooks, presentation and interaction. Components use hooks, never the API client. The
+  hooks read through TanStack Query (ADR 0012).
+- While any ingestion is queued or running, the app asks about once a second whether it still is, and refreshes the
+  document lists each time; it stops after one last refresh (ADR 0012). No SSE or WebSockets.
 
 ### Development
 

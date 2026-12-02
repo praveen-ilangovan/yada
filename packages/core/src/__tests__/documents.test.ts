@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import {
-  anyProcessing,
   canDelete,
   canRetry,
   extensionLabel,
@@ -53,8 +52,6 @@ describe('documents', () => {
     const running = document({ status: 'running' })
     const failed = document({ status: 'failed', error: 'x' })
     const ready = document({ status: 'ready' })
-    expect(anyProcessing([ready, failed])).toBe(false)
-    expect(anyProcessing([ready, queued])).toBe(true)
     expect([queued, running, failed, ready].map(canRetry)).toEqual([false, false, true, false])
     expect([queued, running, failed, ready].map(canDelete)).toEqual([true, false, true, true])
   })

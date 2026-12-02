@@ -34,7 +34,8 @@ ProgressRing knows nothing about document ingestion, and DocumentItem knows noth
 - **Domain components don't depend on pages.** They work the same on any page that uses them.
 - **Data and state stay outside presentational components.** Fetching, polling and application-level state belong
   in hooks, which pages use. Components receive the results as props and report what the user does through
-  callbacks. Domain logic that is not about presentation, such as statuses, labels and rules, belongs in
+  callbacks. The hooks read through the query cache (`app/src/data/`: the client, the query keys, the processing
+  refresh; ADR 0012), never keeping their own copy of what the API holds. Domain logic that is not about presentation, such as statuses, labels and rules, belongs in
   `@yada/core`.
 - **Design tokens only.** Every visual value comes from the tokens in `app/src/index.css`, through Tailwind
   utilities. No hardcoded colours or arbitrary measurements in components.
@@ -55,7 +56,8 @@ layout, motion, focus and scrolling are still verified there.
   structure. No snapshots.
 - **Components** are tested through their props and callbacks only, as they are used.
 - **Pages and hooks** reach the API through the app's client. In tests it is replaced by one that talks to a fake
-  API (`app/src/test/api.ts`): each test says how the API answers (`answer`), and can see what was asked
-  (`requests`). Apart from browser dialogs such as `window.confirm`, nothing else is replaced.
+  API (`app/src/test/api.ts`): each test says how the API answers (`answer`, with `pageFor` answering a list request
+  as the API would), and can see what was asked (`requests`). A page is rendered as the app renders it, inside the
+  data provider with a fresh cache (`renderWithData`). Apart from browser dialogs such as `window.confirm`, nothing else is replaced.
 - **Not tested:** library internals (Radix, Tailwind, PDF.js), styling, and anything the type checker already
   guarantees.

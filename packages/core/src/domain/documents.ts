@@ -26,11 +26,6 @@ export function isProcessing(document: Document): boolean {
   return document.processing.status === 'queued' || document.processing.status === 'running'
 }
 
-/** Whether any document's ingestion is still to finish: while one is, its status is worth watching. */
-export function anyProcessing(documents: readonly Document[]): boolean {
-  return documents.some(isProcessing)
-}
-
 export function canRetry(document: Document): boolean {
   return document.processing.status === 'failed'
 }

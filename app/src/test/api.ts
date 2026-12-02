@@ -4,7 +4,7 @@
 // `answer`. Components are tested with props and callbacks instead: they never use the API.
 
 /** How the fake API answers a request; `undefined` means it has no answer (the test fails, naming the request). */
-export type Handler = (request: Request, url: URL) => Response | Promise<Response> | undefined
+export type Handler = (request: Request, url: URL) => Response | undefined | Promise<Response | undefined>
 
 let handler: Handler = () => undefined
 /** Every request the app made, in order. */
@@ -23,6 +23,19 @@ export function json(body: unknown, status = 200): Response {
 /** A page of items, as the API's list endpoints give one (ADR 0008). */
 export function page<T>(items: T[], total = items.length, offset = 0, limit = 50) {
   return { items, total, offset, limit }
+}
+
+/**
+ * The page of `items` that `url` asks for, as the API answers a list request: only the items with one of the
+ * `status` values asked for (documents), then `offset` and `limit` (50 by default).
+ */
+export function pageFor<T extends object>(items: T[], url: URL) {
+  const statuses = url.searchParams.getAll('status')
+  const status = (item: T) => ('processing' in item ? (item.processing as { status: string }).status : '')
+  const matching = statuses.length ? items.filter((item) => statuses.includes(status(item))) : items
+  const offset = Number(url.searchParams.get('offset') ?? 0)
+  const limit = Number(url.searchParams.get('limit') ?? 50)
+  return page(matching.slice(offset, offset + limit), matching.length, offset, limit)
 }
 
 /** Where the fake API is served from. */
