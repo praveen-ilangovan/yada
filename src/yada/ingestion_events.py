@@ -4,7 +4,11 @@
 ``TurnEvent``s to ``session_events``. Every event is kept. They describe execution, progress and outcomes; the
 stored blocks, units and embeddings stay authoritative for which stages are complete.
 
-- ``IngestionStarted``: a run began, with the steps it had to do (a retried run skips the steps already done);
+- ``IngestionRestarted``: a failed document's ingestion was requested again: what its earlier runs stored was
+  cleared and a new run queued, so it starts from the beginning (ADR 0011). The earlier runs' events are kept;
+  those after this one belong to the new attempt;
+- ``IngestionStarted``: a run began, with the steps it had to do (all of them, unless the run was started directly
+  on a document whose steps are partly stored);
 - ``IngestionProgressed``: a ``ProgressEvent`` of the run, exactly as the services reported it;
 - ``IngestionSucceeded`` or ``IngestionFailed``: how the run ended. A run whose process was killed has neither.
 """
@@ -22,6 +26,11 @@ class IngestionStep(StrEnum):
     PARSE = "parse"
     UNITS = "units"
     EMBED = "embed"
+
+
+@dataclass(frozen=True, slots=True)
+class IngestionRestarted:
+    pass
 
 
 @dataclass(frozen=True, slots=True)
@@ -49,12 +58,14 @@ class IngestionFailed:
     message: str
 
 
-IngestionEvent = IngestionStarted | IngestionProgressed | IngestionSucceeded | IngestionFailed
+IngestionEvent = IngestionRestarted | IngestionStarted | IngestionProgressed | IngestionSucceeded | IngestionFailed
 
 
 def to_json(event: IngestionEvent) -> dict[str, Any]:
     """``event`` as JSON-ready data (``from_json`` reads it back)."""
     match event:
+        case IngestionRestarted():
+            return {"type": "ingestion_restarted"}
         case IngestionStarted(steps):
             return {"type": "ingestion_started", "steps": [step.value for step in steps]}
         case IngestionProgressed(ProgressEvent(stage, done, total, finished)):
@@ -74,6 +85,8 @@ def from_json(data: dict[str, Any]) -> IngestionEvent:
     """The event ``to_json`` gave ``data`` for. Raises ``ValueError`` if it is not one."""
     try:
         kind = data["type"]
+        if kind == "ingestion_restarted":
+            return IngestionRestarted()
         if kind == "ingestion_started":
             return IngestionStarted(tuple(IngestionStep(step) for step in data["steps"]))
         if kind == "progress":

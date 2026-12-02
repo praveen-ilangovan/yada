@@ -6,6 +6,7 @@ from typing import Annotated
 from fastapi import Depends, Request
 
 from yada.database import create_db_engine
+from yada.executor import IngestionRequests
 from yada.jobs.queue import JobQueue
 from yada.processing_status import ProcessingStatuses
 from yada.services.collection_service import CollectionService, create_collection_service
@@ -21,6 +22,7 @@ class Services:
     ingestion: IngestionService
     jobs: JobQueue
     statuses: ProcessingStatuses
+    ingestion_requests: IngestionRequests
 
 
 def create_services(settings: Settings) -> Services:
@@ -30,6 +32,7 @@ def create_services(settings: Settings) -> Services:
         create_ingestion_service(settings),
         JobQueue(create_db_engine(settings)),
         ProcessingStatuses(create_db_engine(settings)),
+        IngestionRequests(create_db_engine(settings)),
     )
 
 

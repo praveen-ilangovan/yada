@@ -43,7 +43,10 @@ export async function deleteDocument(client: YadaClient, id: string): Promise<vo
   if (!response.ok) throw apiError(response, error)
 }
 
-/** Queue a failed ingestion again; it continues from the steps already stored. */
+/**
+ * Request a document's ingestion. A failed document restarts from the beginning (what its earlier runs stored is
+ * cleared); a queued, running or ready one is left as it is. Either way the document is returned as it now is.
+ */
 export async function retryIngestion(client: YadaClient, id: string): Promise<Document> {
   const { data, error, response } = await client.POST('/api/v1/documents/{document_id}/ingestion', {
     params: { path: { document_id: id } },

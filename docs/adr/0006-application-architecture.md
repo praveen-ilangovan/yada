@@ -70,7 +70,7 @@ yada CLI     →  the same services, synchronously
 | GET | `/documents/{id}` | One document and its processing status |
 | GET | `/documents/{id}/file` | The original file, unchanged, inline, with byte ranges (ADR 0010) |
 | DELETE | `/documents/{id}` | Delete a document |
-| POST | `/documents/{id}/ingestion` | Retry a failed or unfinished ingestion: `202 Accepted` |
+| POST | `/documents/{id}/ingestion` | Request ingestion, idempotently: a failed document restarts from the beginning (`202 Accepted`); queued or running (`202`) and ready (`200 OK`) are left as they are (ADR 0011) |
 | | `/collections…` | Collections and their documents (ADR 0009) |
 
 - Storing the upload and creating the document are synchronous; creating the document and submitting its job are
@@ -114,6 +114,7 @@ document deleted. Whether a collection is ready to be investigated is a separate
 - One path for ingestion: `IngestionService` runs the steps for the CLI and the worker alike, and records the
   events both ways.
 - A worker that is not running leaves jobs queued; nothing is lost, and they run when it starts.
-- A crash mid-ingestion leaves a failed job and the steps that completed; a retry continues from the stored data.
+- A crash mid-ingestion leaves a failed job and the steps that completed; a retry clears them and starts again from
+  the beginning (ADR 0011).
 - Adding investigation to the API is a new operation in the executor and a new event-producing service call; the
   queue and worker do not change.

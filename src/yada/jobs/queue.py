@@ -39,6 +39,17 @@ def _now() -> datetime:
     return datetime.now(UTC)
 
 
+def new_job(request: JobRequest) -> Job:
+    """The queued job for ``request``, not saved: ``JobQueue.submit`` saves one, or a caller adds it to its own
+    transaction (e.g. one that decides whether to submit it)."""
+    return Job(
+        operation=request.operation,
+        resource_type=request.resource_type,
+        resource_id=request.resource_id,
+        input=request.input,
+    )
+
+
 class JobQueue:
     """Submits, claims and finishes jobs. Each operation is one transaction; returned jobs are detached."""
 
@@ -48,12 +59,7 @@ class JobQueue:
     def submit(self, request: JobRequest, with_rows: Sequence[SQLModel] = ()) -> Job:
         """Queue a job for ``request``, saving ``with_rows`` in the same transaction (e.g. the record the job acts
         on, so the record never exists without its job, nor the job without its record)."""
-        job = Job(
-            operation=request.operation,
-            resource_type=request.resource_type,
-            resource_id=request.resource_id,
-            input=request.input,
-        )
+        job = new_job(request)
         with self._session() as session, session.begin():
             session.add_all(with_rows)
             session.flush()  # the rows first: the job may name one of them

@@ -278,9 +278,9 @@
         "tags": [
           "documents"
         ],
-        "summary": "Retry a failed ingestion",
-        "description": "Queue the document's ingestion again; it continues from the steps already stored. Only for a document whose\nprocessing failed (409 otherwise).",
-        "operationId": "retry_ingestion_api_v1_documents__document_id__ingestion_post",
+        "summary": "Request a document's ingestion (idempotent)",
+        "description": "A failed document's ingestion restarts from the beginning: what earlier runs stored is cleared and a new run\nis queued (202). A queued or running document is left as it is (202), and so is a ready one (200). The document,\nits ID, its source file and its event log are kept (ADR 0011).",
+        "operationId": "request_ingestion_api_v1_documents__document_id__ingestion_post",
         "parameters": [
           {
             "name": "document_id",
@@ -294,7 +294,7 @@
         ],
         "responses": {
           "202": {
-            "description": "Successful Response",
+            "description": "The document's ingestion is queued or running",
             "content": {
               "application/json": {
                 "schema": {
@@ -313,15 +313,15 @@
             },
             "description": "Not Found"
           },
-          "409": {
+          "200": {
+            "description": "The document is ready: nothing was done",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorOut"
+                  "$ref": "#/components/schemas/DocumentOut"
                 }
               }
-            },
-            "description": "Conflict"
+            }
           },
           "422": {
             "description": "Validation Error",

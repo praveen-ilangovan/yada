@@ -84,11 +84,12 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Retry a failed ingestion
-         * @description Queue the document's ingestion again; it continues from the steps already stored. Only for a document whose
-         *     processing failed (409 otherwise).
+         * Request a document's ingestion (idempotent)
+         * @description A failed document's ingestion restarts from the beginning: what earlier runs stored is cleared and a new run
+         *     is queued (202). A queued or running document is left as it is (202), and so is a ready one (200). The document,
+         *     its ID, its source file and its event log are kept (ADR 0011).
          */
-        post: operations["retry_ingestion_api_v1_documents__document_id__ingestion_post"];
+        post: operations["request_ingestion_api_v1_documents__document_id__ingestion_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -568,7 +569,7 @@ export interface operations {
             };
         };
     };
-    retry_ingestion_api_v1_documents__document_id__ingestion_post: {
+    request_ingestion_api_v1_documents__document_id__ingestion_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -579,7 +580,16 @@ export interface operations {
         };
         requestBody?: never;
         responses: {
-            /** @description Successful Response */
+            /** @description The document is ready: nothing was done */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentOut"];
+                };
+            };
+            /** @description The document's ingestion is queued or running */
             202: {
                 headers: {
                     [name: string]: unknown;
@@ -590,15 +600,6 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorOut"];
-                };
-            };
-            /** @description Conflict */
-            409: {
                 headers: {
                     [name: string]: unknown;
                 };

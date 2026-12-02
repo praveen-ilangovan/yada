@@ -94,15 +94,18 @@ def delete_document(document_id: str, services: ServicesDep) -> Response:
 @router.post(
     "/{document_id}/ingestion",
     status_code=status.HTTP_202_ACCEPTED,
-    responses=NOT_FOUND | CONFLICT,
-    summary="Retry a failed ingestion",
+    responses=NOT_FOUND
+    | {
+        status.HTTP_200_OK: {"model": DocumentOut, "description": "The document is ready: nothing was done"},
+        status.HTTP_202_ACCEPTED: {"description": "The document's ingestion is queued or running"},
+    },
+    summary="Request a document's ingestion (idempotent)",
 )
-def retry_ingestion(document_id: str, services: ServicesDep) -> DocumentOut:
-    """Queue the document's ingestion again; it continues from the steps already stored. Only for a document whose
-    processing failed (409 otherwise)."""
+def request_ingestion(document_id: str, services: ServicesDep, response: Response) -> DocumentOut:
+    """A failed document's ingestion restarts from the beginning: what earlier runs stored is cleared and a new run
+    is queued (202). A queued or running document is left as it is (202), and so is a ready one (200). The document,
+    its ID, its source file and its event log are kept (ADR 0011)."""
     id_ = DocumentId(document_id)
-    current = read_document(services, id_)
-    if current.processing.status is not ProcessingStatus.FAILED:
-        raise ConflictError(f"only a failed ingestion can be retried; this document is {current.processing.status}")
-    services.jobs.submit(ingestion_job(id_))
+    if services.ingestion_requests.request(id_) is ProcessingStatus.READY:
+        response.status_code = status.HTTP_200_OK
     return read_document(services, id_)

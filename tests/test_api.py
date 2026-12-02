@@ -14,7 +14,13 @@ from yada.database import create_db_engine
 from yada.embeddings import EmbeddingError, EmbeddingModel
 from yada.executor import Executor
 from yada.ids import CollectionId, DocumentId
-from yada.ingestion_events import IngestionProgressed, IngestionStarted, IngestionStep
+from yada.ingestion_events import (
+    IngestionFailed,
+    IngestionProgressed,
+    IngestionRestarted,
+    IngestionStarted,
+    IngestionStep,
+)
 from yada.jobs.queue import JobQueue
 from yada.jobs.worker import INTERRUPTED, Worker
 from yada.progress import ProgressEvent, Stage
@@ -110,30 +116,92 @@ def test_an_unsupported_file_is_refused_and_nothing_is_stored(client: TestClient
     assert not any((tmp_path / "documents").glob("*"))
 
 
-def test_a_failed_ingestion_shows_its_error_and_can_be_retried(
-    client: TestClient, worker: Worker, embedder: FakeEmbedder
+def test_a_failed_ingestion_shows_its_error_and_restarts_from_the_beginning(
+    client: TestClient, settings: Settings, worker: Worker, embedder: FakeEmbedder
+) -> None:
+    document_id = upload(client)["id"]
+    embedder.fail = True
+    worker.run_next()  # parsed and its units stored (and indexed), then embedding failed
+
+    failed = status(client, document_id)
+    assert failed == {"status": "failed", "progress": None, "error": "the model crashed"}
+    engine = create_db_engine(settings)
+    assert all(stored(engine, document_id).values())
+
+    embedder.fail = False
+    retried = client.post(f"/api/v1/documents/{document_id}/ingestion")
+
+    assert retried.status_code == 202 and retried.json()["processing"]["status"] == "queued"
+    assert retried.json()["id"] == document_id
+    assert stored(engine, document_id) == {"blocks": 0, "units": 0, "unit_configs": 0, "units_fts": 0}
+    worker.run_next()
+    assert status(client, document_id)["status"] == "ready"
+    log = DocumentEventRepository(engine).events(DocumentId(document_id))
+    restarted = log.index(IngestionRestarted())
+    assert isinstance(log[restarted - 1], IngestionFailed)  # the earlier attempt's history is kept
+    assert log[restarted + 1] == IngestionStarted((IngestionStep.PARSE, IngestionStep.UNITS, IngestionStep.EMBED))
+    assert client.get(f"/api/v1/documents/{document_id}/file").content == MARKDOWN  # the same source file
+
+
+def test_a_document_without_text_fails_the_same_way_when_restarted(client: TestClient, worker: Worker) -> None:
+    # Its failed run stored its units (none of them) but no blocks; resuming that state refused to store the units
+    # again ("units are already stored"). A restart starts from nothing, so it fails for its own reason again.
+    document_id = upload(client, "empty.md", b"")["id"]
+    worker.run_next()
+    first = status(client, document_id)
+
+    assert client.post(f"/api/v1/documents/{document_id}/ingestion").status_code == 202
+    worker.run_next()
+
+    assert first["status"] == "failed" and "no text to embed" in first["error"]
+    assert status(client, document_id) == first
+
+
+def test_requesting_ingestion_does_nothing_unless_the_document_failed(
+    client: TestClient, settings: Settings, worker: Worker
+) -> None:
+    document_id = upload(client)["id"]
+    queue = JobQueue(create_db_engine(settings))
+
+    queued = client.post(f"/api/v1/documents/{document_id}/ingestion")
+    assert queued.status_code == 202 and queued.json()["processing"]["status"] == "queued"
+    queue.claim_next()
+    running = client.post(f"/api/v1/documents/{document_id}/ingestion")
+    assert running.status_code == 202 and running.json()["processing"]["status"] == "running"
+    assert queue.claim_next() is None  # no second job was queued
+    queue.fail_interrupted(INTERRUPTED)
+    client.post(f"/api/v1/documents/{document_id}/ingestion")  # failed: restarted
+    worker.run_next()
+    ready = client.post(f"/api/v1/documents/{document_id}/ingestion")
+    assert ready.status_code == 200 and ready.json()["processing"]["status"] == "ready"
+    assert queue.claim_next() is None
+    assert client.post("/api/v1/documents/nope/ingestion").status_code == 404
+
+
+def test_an_earlier_attempts_failure_is_not_shown_for_a_restarted_one(
+    client: TestClient, settings: Settings, worker: Worker, embedder: FakeEmbedder
 ) -> None:
     document_id = upload(client)["id"]
     embedder.fail = True
     worker.run_next()
+    client.post(f"/api/v1/documents/{document_id}/ingestion")
+    queue = JobQueue(create_db_engine(settings))
+    queue.claim_next()
 
-    failed = status(client, document_id)
-    assert failed == {"status": "failed", "progress": None, "error": "the model crashed"}
-
-    embedder.fail = False
-    retried = client.post(f"/api/v1/documents/{document_id}/ingestion")
-    assert retried.status_code == 202 and retried.json()["processing"]["status"] == "queued"
-    worker.run_next()
-    assert status(client, document_id)["status"] == "ready"
+    assert status(client, document_id) == {"status": "running", "progress": None, "error": None}
+    queue.fail_interrupted(INTERRUPTED)  # stopped before the new run recorded anything
+    assert status(client, document_id) == {"status": "failed", "progress": None, "error": INTERRUPTED}
 
 
-def test_only_a_failed_ingestion_can_be_retried(client: TestClient, worker: Worker) -> None:
-    document_id = upload(client)["id"]
-
-    assert client.post(f"/api/v1/documents/{document_id}/ingestion").status_code == 409  # queued
-    worker.run_next()
-    assert client.post(f"/api/v1/documents/{document_id}/ingestion").status_code == 409  # ready
-    assert client.post("/api/v1/documents/nope/ingestion").status_code == 404
+def stored(engine: Engine, document_id: str) -> dict[str, int]:
+    """How many rows of each stored step the document has, and of its lexical index."""
+    with engine.connect() as connection:
+        return {
+            table: connection.execute(
+                text(f"SELECT count(*) FROM {table} WHERE document_id = :id"), {"id": document_id}
+            ).scalar_one()
+            for table in ("blocks", "units", "unit_configs", "units_fts")
+        }
 
 
 def test_a_job_interrupted_by_a_stopped_worker_shows_as_failed(
