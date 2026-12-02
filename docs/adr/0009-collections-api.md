@@ -53,6 +53,7 @@ collection keeps its ID, documents and sessions. It is available from the CLI (`
 | GET | `/collections/{id}/documents?offset&limit` | A page of its documents, the most recently added first, each with its processing status |
 | POST | `/collections/{id}/documents` `{document_ids}` | Add several documents at once: `{added: [...]}`, only those not already in it |
 | DELETE | `/collections/{id}/documents/{document_id}` | Remove one document from it, keeping the document: `204` |
+| GET | `/documents/{id}/collections?offset&limit` | A page of the collections a document is in, newest first, with their counts (added with the Library, 2026-12-02); `404` for an unknown document |
 
 | Error | Status |
 |---|---|
@@ -79,6 +80,8 @@ collection keeps its ID, documents and sessions. It is available from the CLI (`
 - **A fixed number of queries.**
   - Availability takes three queries for any number of documents.
   - `documents()` and `collections_of()` each take one query.
+  - A page of a document's collections is read like a page of collections, limited to its memberships, in one read
+    transaction with the check that the document exists.
   - A page of collections reads its rows in index order and counts only the page's own collections.
   - A page of a collection's documents works out processing status as `/documents` does.
 - **Indexes:** `ix_collections_created_at_id` and `ix_collection_documents_collection_id_added_at`. Read backwards,

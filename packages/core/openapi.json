@@ -261,6 +261,86 @@
         }
       }
     },
+    "/api/v1/documents/{document_id}/collections": {
+      "get": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "A page of the collections a document is in, newest first, with their numbers of documents",
+        "description": "The collections the document belongs to, paged as every list is (ADR 0008), in the order of\n``GET /collections``. 404 when the document is unknown.",
+        "operationId": "list_document_collections_api_v1_documents__document_id__collections_get",
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Document Id"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "How many matching items to skip.",
+              "default": 0,
+              "title": "Offset"
+            },
+            "description": "How many matching items to skip."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "description": "How many items to return, at most 200.",
+              "default": 50,
+              "title": "Limit"
+            },
+            "description": "How many items to return, at most 200."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionPage"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/documents/{document_id}/file": {
       "get": {
         "tags": [

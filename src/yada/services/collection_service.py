@@ -129,6 +129,12 @@ class CollectionService:
         self._documents.get(document_id)
         return self._collections.collections_of(document_id)
 
+    def page_collections_of(self, document_id: DocumentId, request: PageRequest) -> Page[CollectionSummary]:
+        """A page of the collections document ``document_id`` is in, newest first, each with its number of
+        documents, and how many there are. Raises ``DocumentNotFoundError``."""
+        page = self._collections.page_collections_of(document_id, request)
+        return page.map(lambda rows: [CollectionSummary(c, n) for c, n in rows])
+
     def add_documents(self, collection_id: CollectionId, document_ids: Sequence[DocumentId]) -> list[DocumentId]:
         """Add ``document_ids`` to collection ``collection_id``; returns those that were not already in it.
 

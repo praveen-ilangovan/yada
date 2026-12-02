@@ -5,6 +5,7 @@ from typing import Any
 
 from fastapi import APIRouter, Response, status
 
+from yada.api.collections_view import collection_out
 from yada.api.dependencies import ServicesDep
 from yada.api.documents_view import document_outs
 from yada.api.filters import NameQuery
@@ -20,7 +21,6 @@ from yada.api.schemas import (
     ErrorOut,
 )
 from yada.ids import CollectionId, DocumentId
-from yada.services.collection_service import CollectionSummary
 
 router = APIRouter(prefix="/collections", tags=["collections"])
 
@@ -32,7 +32,7 @@ INVALID: dict[int | str, dict[str, Any]] = {422: {"model": ErrorOut}}
 @router.get("", summary="A page of the collections, newest first, with their numbers of documents")
 def list_collections(services: ServicesDep, page: PageQuery, name: NameQuery = None) -> CollectionPage:
     return CollectionPage.of(
-        services.collections.page_collections(page, name).map(lambda items: [_out(s) for s in items])
+        services.collections.page_collections(page, name).map(lambda items: [collection_out(s) for s in items])
     )
 
 
@@ -46,19 +46,19 @@ def create_collection(body: CollectionCreate, services: ServicesDep) -> Collecti
     """The name must not be blank (422). Every document given must be ready to search; otherwise nothing is created
     and each problem is reported (409). Collections may be empty."""
     collection = services.collections.create(body.name, [DocumentId(d) for d in body.document_ids])
-    return _out(services.collections.summary(CollectionId(collection.id)))
+    return collection_out(services.collections.summary(CollectionId(collection.id)))
 
 
 @router.get("/{collection_id}", responses=NOT_FOUND, summary="A collection")
 def get_collection(collection_id: str, services: ServicesDep) -> CollectionOut:
-    return _out(services.collections.summary(CollectionId(collection_id)))
+    return collection_out(services.collections.summary(CollectionId(collection_id)))
 
 
 @router.patch("/{collection_id}", responses=NOT_FOUND | INVALID, summary="Rename a collection")
 def rename_collection(collection_id: str, body: CollectionRename, services: ServicesDep) -> CollectionOut:
     """It keeps its ID, documents and sessions. The name must not be blank (422)."""
     services.collections.rename(CollectionId(collection_id), body.name)
-    return _out(services.collections.summary(CollectionId(collection_id)))
+    return collection_out(services.collections.summary(CollectionId(collection_id)))
 
 
 @router.delete(
@@ -108,10 +108,3 @@ def remove_document(collection_id: str, document_id: str, services: ServicesDep)
     """The document itself is kept; the collection may be left empty. 404 if it is not in the collection."""
     services.collections.remove_documents(CollectionId(collection_id), [DocumentId(document_id)])
     return Response(status_code=status.HTTP_204_NO_CONTENT)
-
-
-def _out(summary: CollectionSummary) -> CollectionOut:
-    collection = summary.collection
-    return CollectionOut(
-        id=collection.id, name=collection.name, created_at=collection.created_at, document_count=summary.document_count
-    )

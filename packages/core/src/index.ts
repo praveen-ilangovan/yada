@@ -1,6 +1,15 @@
 // @yada/core: framework-independent TypeScript shared by YADA's frontends. No React.
 export { ApiError, createYadaClient, type ClientOptions, type YadaClient } from './api/client.ts'
-export { createCollection, listCollections } from './api/collections.ts'
+export {
+  addDocumentsToCollection,
+  createCollection,
+  getCollection,
+  listCollectionDocuments,
+  listCollections,
+  listDocumentCollections,
+  removeDocumentFromCollection,
+  renameCollection,
+} from './api/collections.ts'
 export {
   deleteDocument,
   documentFileUrl,

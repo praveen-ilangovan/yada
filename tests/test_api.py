@@ -667,3 +667,44 @@ def test_collections_and_a_collections_documents_are_searched_by_name(client: Te
     assert listed(client, f"{members}?name=report") == (["Annual Report.md"], 1)
     assert listed(client, f"{members}?name=.md") == listed(client, members)  # the collection's own order
     assert client.get("/api/v1/collections/nope/documents?name=x").status_code == 404
+
+
+# --- a document's collections (ADR 0009) --------------------------------------------------------------------------
+
+
+def test_a_documents_collections_are_paged_newest_first_with_their_counts(client: TestClient, worker: Worker) -> None:
+    shared, other = ready(client, worker, "shared.md"), ready(client, worker, "other.md")
+    research = collection(client, "Research", [shared, other])
+    collection(client, "Unrelated", [other])
+    legal = collection(client, "Legal", [shared])
+    empty_handed = ready(client, worker, "alone.md")
+
+    first = client.get(f"/api/v1/documents/{shared}/collections?limit=1").json()
+    rest = client.get(f"/api/v1/documents/{shared}/collections?offset=1").json()
+
+    assert [(c["id"], c["document_count"]) for c in first["items"] + rest["items"]] == [
+        (legal["id"], 1),
+        (research["id"], 2),
+    ]
+    assert (first["total"], first["limit"], rest["offset"]) == (2, 1, 1)
+    assert client.get(f"/api/v1/documents/{empty_handed}/collections").json() == {
+        "items": [],
+        "total": 0,
+        "offset": 0,
+        "limit": 50,
+    }
+    assert client.get("/api/v1/documents/nope/collections").status_code == 404
+    assert client.get(f"/api/v1/documents/{shared}/collections?limit=0").status_code == 422
+
+
+def test_a_documents_collections_follow_its_memberships(client: TestClient, worker: Worker) -> None:
+    document_id = ready(client, worker)
+    research = collection(client, "Research")
+
+    def ids() -> list[str]:
+        return [c["id"] for c in client.get(f"/api/v1/documents/{document_id}/collections").json()["items"]]
+
+    client.post(f"/api/v1/collections/{research['id']}/documents", json={"document_ids": [document_id]})
+    assert ids() == [research["id"]]
+    client.delete(f"/api/v1/collections/{research['id']}/documents/{document_id}")
+    assert ids() == []

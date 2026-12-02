@@ -13,6 +13,7 @@ from yada.ids import CollectionId, DocumentId
 from yada.models import Collection, CollectionDocument, Document
 from yada.names import document_name, matching_page, needle
 from yada.pagination import Page, PageRequest
+from yada.repositories.document_repository import DocumentNotFoundError
 
 
 class CollectionNotFoundError(YadaException):
@@ -140,6 +141,23 @@ class CollectionRepository:
                 ids, total = matching_page(session, candidates, wanted, request, document_name)
                 query = members.where(col(Document.id).in_(ids))
             return Page.of(list(session.exec(query).all()), total, request)
+
+    def page_collections_of(self, document_id: DocumentId, request: PageRequest) -> Page[tuple[Collection, int]]:
+        """A page of the collections document ``document_id`` is in, newest first (the order of every collection
+        page), each with how many documents it has, and how many there are. Raises ``DocumentNotFoundError``."""
+        member = select(CollectionDocument.collection_id).where(CollectionDocument.document_id == document_id)
+        with read_transaction(self._engine) as session:
+            if session.get(Document, document_id) is None:
+                raise DocumentNotFoundError(f"no document has ID {document_id!r}")
+            total = session.exec(select(func.count()).select_from(member.subquery())).one()
+            query = (
+                _with_counts()
+                .where(col(Collection.id).in_(member))
+                .order_by(*NEWEST_FIRST)
+                .offset(request.offset)
+                .limit(request.limit)
+            )
+            return Page.of([(collection, number) for collection, number in session.exec(query)], total, request)
 
     def documents(self, collection_id: CollectionId) -> list[Document]:
         """The documents of collection ``collection_id``, in the order they were added, in one query."""

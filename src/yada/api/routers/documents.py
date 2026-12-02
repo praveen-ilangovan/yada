@@ -6,12 +6,13 @@ from typing import Annotated, Any
 from fastapi import APIRouter, File, HTTPException, Query, Response, UploadFile, status
 from fastapi.responses import FileResponse
 
+from yada.api.collections_view import collection_out
 from yada.api.dependencies import ServicesDep
 from yada.api.documents_view import documents_with_status, read_document
 from yada.api.errors import ConflictError
 from yada.api.filters import NameQuery
 from yada.api.pagination import PageQuery
-from yada.api.schemas import DocumentOut, DocumentPage, ErrorOut
+from yada.api.schemas import CollectionPage, DocumentOut, DocumentPage, ErrorOut
 from yada.executor import ingestion_job
 from yada.ids import DocumentId
 from yada.models import JobStatus
@@ -65,6 +66,18 @@ def list_documents(
 @router.get("/{document_id}", responses=NOT_FOUND, summary="A document and its processing status")
 def get_document(document_id: str, services: ServicesDep) -> DocumentOut:
     return read_document(services, DocumentId(document_id))
+
+
+@router.get(
+    "/{document_id}/collections",
+    responses=NOT_FOUND,
+    summary="A page of the collections a document is in, newest first, with their numbers of documents",
+)
+def list_document_collections(document_id: str, services: ServicesDep, page: PageQuery) -> CollectionPage:
+    """The collections the document belongs to, paged as every list is (ADR 0008), in the order of
+    ``GET /collections``. 404 when the document is unknown."""
+    collections = services.collections.page_collections_of(DocumentId(document_id), page)
+    return CollectionPage.of(collections.map(lambda items: [collection_out(s) for s in items]))
 
 
 @router.get(
