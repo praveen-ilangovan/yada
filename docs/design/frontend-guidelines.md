@@ -35,7 +35,10 @@ ProgressRing knows nothing about document ingestion, and DocumentItem knows noth
 - **Data and state stay outside presentational components.** Fetching, polling and application-level state belong
   in hooks, which pages use. Components receive the results as props and report what the user does through
   callbacks. The hooks read through the query cache (`app/src/data/`: the client, the query keys, the processing
-  refresh; ADR 0012), never keeping their own copy of what the API holds. Domain logic that is not about presentation, such as statuses, labels and rules, belongs in
+  refresh; ADR 0012), never keeping their own copy of what the API holds.
+- **One mutation per action, one policy per change.** Every action goes through its mutation hook
+  (`useDocumentMutations`, `useCollectionMutations`), whichever view starts it; what it makes stale is decided once,
+  in `app/src/data/invalidation.ts`. A view never refreshes another view's data by hand. Domain logic that is not about presentation, such as statuses, labels and rules, belongs in
   `@yada/core`.
 - **Design tokens only.** Every visual value comes from the tokens in `app/src/index.css`, through Tailwind
   utilities. No hardcoded colours or arbitrary measurements in components.

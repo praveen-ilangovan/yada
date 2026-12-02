@@ -7,7 +7,7 @@ import { DocumentUploader } from '@/components/domain/DocumentUploader'
 
 interface Props {
   /** Uploads the file; resolves once its document is created, rejects with the reason it was not. */
-  onUpload: (file: File) => Promise<void>
+  onUpload: (file: File) => Promise<unknown>
 }
 
 export function WelcomeView({ onUpload }: Props) {

@@ -5,8 +5,8 @@ import { DocumentItem } from '@/components/domain/DocumentItem'
 
 interface Props {
   documents: Document[]
-  onRetry: (id: string) => Promise<void>
-  onDelete: (id: string) => Promise<void>
+  onRetry: (id: string) => Promise<unknown>
+  onDelete: (id: string) => Promise<unknown>
   /** Called when a document is opened; documents are not clickable without it. */
   onOpen?: (document: Document) => void
 }
@@ -16,7 +16,7 @@ interface Props {
 export function DocumentList({ documents, onRetry, onDelete, onOpen }: Props) {
   const [error, setError] = useState<string | null>(null)
 
-  const act = async (action: () => Promise<void>) => {
+  const act = async (action: () => Promise<unknown>) => {
     setError(null)
     try {
       await action()

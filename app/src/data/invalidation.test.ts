@@ -1,0 +1,89 @@
+import { QueryClient } from '@tanstack/react-query'
+import { describe, expect, it } from 'vitest'
+
+import { invalidate } from './invalidation'
+import { queryKeys } from './queryKeys'
+
+/** One cached query of every kind the app reads, with a name to report it by. */
+const QUERIES = {
+  documents: queryKeys.documents.list(),
+  failedDocuments: queryKeys.documents.list({ status: ['failed'] }),
+  'd1 collections': queryKeys.documents.collectionsOf('d1'),
+  'd2 collections': queryKeys.documents.collectionsOf('d2'),
+  collections: queryKeys.collections.list(),
+  searchedCollections: queryKeys.collections.list({ name: 'res' }),
+  c1: queryKeys.collections.one('c1'),
+  'c1 documents': queryKeys.collections.documents('c1'),
+  'c1 documents searched': queryKeys.collections.documents('c1', { name: 'rep' }),
+  c2: queryKeys.collections.one('c2'),
+  'c2 documents': queryKeys.collections.documents('c2'),
+  processing: queryKeys.processing,
+} as const
+
+type Name = keyof typeof QUERIES
+
+/** Run `policy` on a cache holding every query, and say which were invalidated and which were dropped. */
+async function affected(policy: (queryClient: QueryClient) => Promise<void>) {
+  const queryClient = new QueryClient()
+  for (const key of Object.values(QUERIES)) queryClient.setQueryData(key, 'cached')
+  await policy(queryClient)
+  const names = Object.keys(QUERIES) as Name[]
+  return {
+    invalidated: names.filter((name) => queryClient.getQueryState(QUERIES[name])?.isInvalidated),
+    dropped: names.filter((name) => queryClient.getQueryState(QUERIES[name]) === undefined),
+  }
+}
+
+describe('invalidation policies', () => {
+  it('after an upload or a retry: every document list, and the processing refresh (restarting it)', async () => {
+    expect(await affected(invalidate.ingestionStarted)).toEqual({
+      invalidated: ['documents', 'failedDocuments', 'processing'],
+      dropped: [],
+    })
+  })
+
+  it("after a processing answer: every list of documents, a collection's too, but not the refresh itself", async () => {
+    expect(await affected(invalidate.processingAnswered)).toEqual({
+      invalidated: ['documents', 'failedDocuments', 'c1 documents', 'c1 documents searched', 'c2 documents'],
+      dropped: [],
+    })
+  })
+
+  it('after a deletion: every document list and everything about collections; its memberships are dropped', async () => {
+    expect(await affected((client) => invalidate.documentDeleted(client, 'd1'))).toEqual({
+      invalidated: [
+        'documents',
+        'failedDocuments',
+        'collections',
+        'searchedCollections',
+        'c1',
+        'c1 documents',
+        'c1 documents searched',
+        'c2',
+        'c2 documents',
+      ],
+      dropped: ['d1 collections'],
+    })
+  })
+
+  it('after a collection is created: the lists of collections', async () => {
+    expect(await affected(invalidate.collectionCreated)).toEqual({
+      invalidated: ['collections', 'searchedCollections'],
+      dropped: [],
+    })
+  })
+
+  it('after a rename: the lists of collections and that collection, not its documents', async () => {
+    expect(await affected((client) => invalidate.collectionRenamed(client, 'c1'))).toEqual({
+      invalidated: ['collections', 'searchedCollections', 'c1'],
+      dropped: [],
+    })
+  })
+
+  it("after a membership change: the collections' counts, that collection and its documents, and the document's memberships", async () => {
+    expect(await affected((client) => invalidate.membershipChanged(client, 'c1', 'd1'))).toEqual({
+      invalidated: ['d1 collections', 'collections', 'searchedCollections', 'c1', 'c1 documents', 'c1 documents searched'],
+      dropped: [],
+    })
+  })
+})

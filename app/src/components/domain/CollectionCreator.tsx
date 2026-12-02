@@ -15,7 +15,7 @@ const COUNTER_FROM = 81
 
 interface Props {
   /** Creates the collection; resolves once it exists, rejects with the reason it was not created. */
-  onCreate: (name: string) => Promise<void>
+  onCreate: (name: string) => Promise<unknown>
 }
 
 export function CollectionCreator({ onCreate }: Props) {

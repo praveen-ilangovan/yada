@@ -16,6 +16,7 @@ import { useEffect } from 'react'
 
 import { client } from '@/client'
 
+import { invalidate } from './invalidation'
 import { queryKeys } from './queryKeys'
 
 /** How often, in milliseconds, whether anything is processing is asked while something is. */
@@ -32,10 +33,11 @@ export function useProcessingRefresh(): void {
     refetchInterval: (query) => (query.state.data ? PROCESSING_REFRESH_INTERVAL : false),
   })
 
-  // Every answer refreshes the document lists: while something is processing, the last one (nothing is processing
-  // any more), and the first, since the lists may have been read before a document finished and this answer after.
+  // Every answer refreshes the lists of documents (invalidate.processingAnswered): while something is processing,
+  // the last one (nothing is processing any more), and the first, since the lists may have been read before a
+  // document finished and this answer after.
   useEffect(() => {
     if (processing === undefined) return
-    void queryClient.invalidateQueries({ queryKey: queryKeys.documents.lists })
+    void invalidate.processingAnswered(queryClient)
   }, [processing, dataUpdatedAt, queryClient])
 }

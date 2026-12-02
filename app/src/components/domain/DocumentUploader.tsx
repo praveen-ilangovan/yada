@@ -12,7 +12,7 @@ const UNSUPPORTED = `Choose a PDF, DOCX or Markdown file (${SUPPORTED_EXTENSIONS
 
 interface Props {
   /** Uploads the file; resolves once its document is created, rejects with the reason it was not. */
-  onUpload: (file: File) => Promise<void>
+  onUpload: (file: File) => Promise<unknown>
 }
 
 export function DocumentUploader({ onUpload }: Props) {

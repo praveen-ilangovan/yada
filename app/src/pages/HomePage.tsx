@@ -5,25 +5,26 @@ import { CollectionList } from '@/components/composite/CollectionList'
 import { DocumentList } from '@/components/composite/DocumentList'
 import { CollectionCreator } from '@/components/domain/CollectionCreator'
 import { DocumentUploader } from '@/components/domain/DocumentUploader'
+import { useCreateCollection } from '@/hooks/useCollectionMutations'
 import { useCollections } from '@/hooks/useCollections'
+import { useDeleteDocument, useRetryIngestion, useUploadDocument } from '@/hooks/useDocumentMutations'
 import { useDocuments } from '@/hooks/useDocuments'
 import { ViewerPreview } from '@/pages/ViewerPreview'
 import { WelcomeView } from '@/pages/WelcomeView'
 
 const HEADING = 'mt-6 mb-3 text-2xl font-bold'
 
-// The app's one view for now: adding documents and seeing them and the collections. It holds their state
-// (useDocuments, useCollections) and connects it to the components.
+// The app's one view for now: adding documents and seeing them and the collections. It reads them
+// (useDocuments, useCollections), and connects the components to what can be done to them (the mutation hooks, whose
+// invalidation policies keep every list current: deleting a document updates the collections' counts).
 export function HomePage() {
-  const { documents, total, loadError, upload, remove, retry } = useDocuments()
+  const { documents, total, loadError } = useDocuments()
   const collections = useCollections()
+  const upload = useUploadDocument()
+  const retry = useRetryIngestion()
+  const remove = useDeleteDocument()
+  const createCollection = useCreateCollection()
   const [viewing, setViewing] = useState<Document | null>(null) // TEMPORARY: the document open in the preview
-
-  // Deleting a document takes it out of its collections, so their counts are read again.
-  const removeDocument = async (id: string) => {
-    await remove(id)
-    collections.refresh()
-  }
 
   // The empty library gets the welcome; but only once both first pages have been read, without error, and both say
   // there is nothing (their totals, not the items on the page): never while loading or when the API cannot be read.
@@ -35,7 +36,7 @@ export function HomePage() {
     collections.loadError === null &&
     total === 0 &&
     collections.total === 0
-  if (emptyLibrary) return <WelcomeView onUpload={upload} />
+  if (emptyLibrary) return <WelcomeView onUpload={(file) => upload.mutateAsync(file)} />
   // Until both first pages are read (or one fails), nothing is shown: neither the welcome nor the library appears
   // only to be replaced a moment later.
   const loading =
@@ -49,7 +50,7 @@ export function HomePage() {
 
       <section aria-labelledby="upload-heading">
         <h2 id="upload-heading" className={HEADING}>Add a document</h2>
-        <DocumentUploader onUpload={upload} />
+        <DocumentUploader onUpload={(file) => upload.mutateAsync(file)} />
       </section>
 
       <section aria-labelledby="documents-heading">
@@ -62,7 +63,12 @@ export function HomePage() {
         {documents === null ? (
           !loadError && <p>Loading…</p>
         ) : (
-          <DocumentList documents={documents} onRetry={retry} onDelete={removeDocument} onOpen={setViewing} />
+          <DocumentList
+            documents={documents}
+            onRetry={(id) => retry.mutateAsync(id)}
+            onDelete={(id) => remove.mutateAsync(id)}
+            onOpen={setViewing}
+          />
         )}
       </section>
 
@@ -70,7 +76,7 @@ export function HomePage() {
         <h2 id="create-collection-heading" className={HEADING}>
           Create a collection
         </h2>
-        <CollectionCreator onCreate={collections.create} />
+        <CollectionCreator onCreate={(name) => createCollection.mutateAsync(name)} />
       </section>
 
       <section aria-labelledby="collections-heading">
