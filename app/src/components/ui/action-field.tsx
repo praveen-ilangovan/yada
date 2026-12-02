@@ -1,5 +1,5 @@
 // An input-like surface with its actions inside it, and the feedback beneath it: the pattern DocumentUploader and
-// CollectionCreator share. It lays things out and nothing more; what is entered, and what the actions do, belong to
+// CollectionNameForm share. It lays things out and nothing more; what is entered, and what the actions do, belong to
 // the component using it.
 import { LoaderCircle } from 'lucide-react'
 import { cn } from 'cn'

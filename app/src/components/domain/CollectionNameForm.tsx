@@ -1,8 +1,8 @@
-// Naming and creating a collection, with the creation's immediate feedback. Reusable wherever collections are made:
-// it has no heading and lists nothing. The creation itself is `onCreate`'s. The name rule is @yada/core's, which
-// counts as the API does, so what this accepts the API accepts.
+// A collection's name, entered and submitted: to create a collection, or to rename one (starting from its name), with
+// the submission's immediate feedback. It has no heading and lists nothing; what is done with the name is `onSubmit`'s.
+// The name rule is @yada/core's, which counts as the API does, so what this accepts the API accepts.
 import { COLLECTION_NAME_MAX, collectionNameLength, collectionNameState } from '@yada/core'
-import { Plus, X } from 'lucide-react'
+import { Plus, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 
 import { ActionField, ActionFieldStatus, FieldFeedback, type Feedback } from '@/components/ui/action-field'
@@ -14,14 +14,36 @@ const CREATED = 'Collection created successfully.'
 const COUNTER_FROM = 81
 
 interface Props {
-  /** Creates the collection; resolves once it exists, rejects with the reason it was not created. */
-  onCreate: (name: string) => Promise<unknown>
-  /** Called once the collection exists, in place of confirming it here: e.g. to close the panel the creator is in. */
-  onCreated?: () => void
+  /** The name to start from (renaming); empty by default (creating). */
+  initialName?: string
+  /** The submit action, and what is shown while it runs. */
+  submitLabel?: string
+  submitIcon?: LucideIcon
+  busyLabel?: string
+  /** Submits the name; resolves once done, rejects with the reason it was not. */
+  onSubmit: (name: string) => Promise<unknown>
+  /** Called once done, in place of confirming it here: e.g. to close the panel the form is in. */
+  onDone?: () => void
+  /**
+   * Called to give up (e.g. renaming), by Escape in the field or by ✕, which is then always shown and no longer clears
+   * the name. Without it, Escape does nothing here and ✕ clears the name.
+   */
+  onCancel?: () => void
+  /** Focus the field and select its text when the form appears (e.g. to rename, typing replaces the name). */
+  selectOnOpen?: boolean
 }
 
-export function CollectionCreator({ onCreate, onCreated }: Props) {
-  const [name, setName] = useState('')
+export function CollectionNameForm({
+  initialName = '',
+  submitLabel = 'Create',
+  submitIcon: SubmitIcon = Plus,
+  busyLabel = 'Creating…',
+  onSubmit,
+  onDone,
+  onCancel,
+  selectOnOpen = false,
+}: Props) {
+  const [name, setName] = useState(initialName)
   const [creating, setCreating] = useState(false)
   const [feedback, setFeedback] = useState<Feedback | null>(null)
   const field = useRef<HTMLTextAreaElement>(null)
@@ -34,6 +56,9 @@ export function CollectionCreator({ onCreate, onCreated }: Props) {
 
   const length = collectionNameLength(name)
   const state = collectionNameState(name)
+  // Submitting the name it started from would change nothing (renaming): it is not offered.
+  const unchanged = initialName !== '' && name.trim() === initialName.trim()
+  const submittable = state === 'valid' && !unchanged
   const showCounter = length >= COUNTER_FROM
 
   // The text area grows with its text: as many lines as the name wraps to, never a scroll bar.
@@ -45,6 +70,12 @@ export function CollectionCreator({ onCreate, onCreated }: Props) {
   }, [name])
 
   useEffect(() => {
+    if (!selectOnOpen) return
+    field.current?.focus()
+    field.current?.select()
+  }, [selectOnOpen])
+
+  useEffect(() => {
     if (refocus.current === null || creating) return
     const target = refocus.current === 'field' ? field.current : createButton.current
     target?.focus()
@@ -52,14 +83,14 @@ export function CollectionCreator({ onCreate, onCreated }: Props) {
   })
 
   const submit = async () => {
-    if (submitting.current || state !== 'valid') return
+    if (submitting.current || !submittable) return
     submitting.current = true
     setCreating(true)
     setFeedback(null)
     try {
-      await onCreate(name.trim())
+      await onSubmit(name.trim())
       setName('')
-      if (onCreated) return onCreated()
+      if (onDone) return onDone()
       refocus.current = 'field'
       setFeedback({ kind: 'success', message: CREATED })
     } catch (failure) {
@@ -73,6 +104,11 @@ export function CollectionCreator({ onCreate, onCreated }: Props) {
   }
 
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (event.key === 'Escape' && onCancel && !creating) {
+      event.preventDefault()
+      event.stopPropagation()
+      return onCancel()
+    }
     if (event.key !== 'Enter' || event.nativeEvent.isComposing) return
     event.preventDefault() // a name is one line: Enter creates, it never adds a line break
     void submit()
@@ -87,16 +123,19 @@ export function CollectionCreator({ onCreate, onCreated }: Props) {
         busy={creating}
         actions={
           creating ? (
-            <ActionFieldStatus>Creating…</ActionFieldStatus>
+            <ActionFieldStatus>{busyLabel}</ActionFieldStatus>
           ) : (
-            (state === 'valid' || state === 'too-long') && (
+            // Creating: the actions appear once there is a name to clear or create. With a way to give up (renaming),
+            // they are always there, and ✕ gives up rather than clearing: emptying the field must not strand it.
+            (onCancel || state === 'valid' || state === 'too-long') && (
               <>
                 <Button
                   type="button"
                   variant="ghost"
                   size="icon"
-                  aria-label="Clear the name"
+                  aria-label={onCancel ? 'Cancel' : 'Clear the name'}
                   onClick={() => {
+                    if (onCancel) return onCancel()
                     setName('')
                     setFeedback(null)
                     refocus.current = 'field'
@@ -104,9 +143,9 @@ export function CollectionCreator({ onCreate, onCreated }: Props) {
                 >
                   <X aria-hidden />
                 </Button>
-                <Button ref={createButton} type="button" disabled={state !== 'valid'} onClick={submit}>
-                  <Plus aria-hidden />
-                  Create
+                <Button ref={createButton} type="button" disabled={!submittable} onClick={submit}>
+                  <SubmitIcon aria-hidden />
+                  {submitLabel}
                 </Button>
               </>
             )

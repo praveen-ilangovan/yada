@@ -2,15 +2,15 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
-import { CollectionCreator } from './CollectionCreator'
+import { CollectionNameForm } from './CollectionNameForm'
 
 function setup(onCreate = vi.fn(async (_name: string) => {})) {
   const user = userEvent.setup()
-  render(<CollectionCreator onCreate={onCreate} />)
+  render(<CollectionNameForm onSubmit={onCreate} />)
   return { user, onCreate, field: screen.getByRole('textbox', { name: 'Collection name' }) }
 }
 
-describe('CollectionCreator', () => {
+describe('CollectionNameForm', () => {
   it('offers Create only once the name has at least 3 characters', async () => {
     const { user, field } = setup()
 
@@ -31,9 +31,39 @@ describe('CollectionCreator', () => {
     expect(field).toHaveFocus()
   })
 
-  it('hands over to onCreated, when given, instead of confirming the creation itself', async () => {
+  it('starts from a name, with the action asked for, e.g. to rename a collection', async () => {
+    const user = userEvent.setup()
+    const onSubmit = vi.fn(async (_name: string) => {})
+    render(<CollectionNameForm initialName="Research" submitLabel="Rename" busyLabel="Renaming…" onSubmit={onSubmit} />)
+    const field = screen.getByRole('textbox', { name: 'Collection name' })
+    expect(field).toHaveValue('Research')
+
+    await user.clear(field)
+    await user.type(field, 'Field notes')
+    await user.click(screen.getByRole('button', { name: 'Rename' }))
+
+    expect(onSubmit).toHaveBeenCalledWith('Field notes')
+  })
+
+  it('can focus its field and select the name on opening, refuse the unchanged name, and give up on Escape', async () => {
+    const user = userEvent.setup()
+    const onSubmit = vi.fn(async (_name: string) => {})
+    const onCancel = vi.fn()
+    render(<CollectionNameForm initialName="Research" submitLabel="Rename" selectOnOpen onSubmit={onSubmit} onCancel={onCancel} />)
+    const field = screen.getByRole('textbox', { name: 'Collection name' })
+
+    expect(field).toHaveFocus()
+    expect([(field as HTMLTextAreaElement).selectionStart, (field as HTMLTextAreaElement).selectionEnd]).toEqual([0, 8])
+    expect(screen.getByRole('button', { name: 'Rename' })).toBeDisabled()
+    await user.keyboard('{End}  {Enter}') // still the same name, without its surrounding spaces
+    expect(onSubmit).not.toHaveBeenCalled()
+    await user.keyboard('{Escape}')
+    expect(onCancel).toHaveBeenCalledOnce()
+  })
+
+  it('hands over to onDone, when given, instead of confirming the creation itself', async () => {
     const onCreated = vi.fn()
-    render(<CollectionCreator onCreate={async () => {}} onCreated={onCreated} />)
+    render(<CollectionNameForm onSubmit={async () => {}} onDone={onCreated} />)
 
     await userEvent.type(screen.getByRole('textbox', { name: 'Collection name' }), 'Field notes{Enter}')
 

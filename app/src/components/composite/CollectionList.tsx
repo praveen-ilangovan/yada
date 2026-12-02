@@ -7,6 +7,8 @@ import { cn } from 'cn'
 
 interface Props {
   collections: Collection[]
+  /** Called when a collection is opened (CollectionItem). */
+  onOpen?: (collection: Collection) => void
   /**
    * Show only the first two rows: four collections where the grid has two columns, two where it has one (CSS hides
    * the third and fourth there, so nothing is read again as the width changes).
@@ -27,6 +29,7 @@ const PREVIEW_SIZE = 4
 // follow the list's own width (a container query), not the window's: two when it is at least 36rem wide.
 export function CollectionList({
   collections,
+  onOpen,
   preview = false,
   viewAll,
   hasMore = false,
@@ -44,7 +47,7 @@ export function CollectionList({
         {shown.map((collection, index) => (
           // A one-column preview holds two rows of one: the third and fourth are hidden until there are two columns.
           <li key={collection.id} className={cn('grid min-w-0', preview && index >= 2 && '@max-xl:hidden')}>
-            <CollectionItem collection={collection} />
+            <CollectionItem collection={collection} onOpen={onOpen} />
           </li>
         ))}
       </ul>

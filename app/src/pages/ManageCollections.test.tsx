@@ -82,7 +82,7 @@ describe('Manage collections', () => {
     const user = userEvent.setup()
     await renderApp()
     await screen.findByText('ready.md')
-    await user.click(screen.getByRole('button', { name: 'Failed 1' }))
+    await user.click(screen.getByRole('button', { name: 'Failed (1)' }))
 
     const failed = (await screen.findByText('failed.md')).closest('li')!
     expect(within(failed).queryByRole('button', { name: 'Manage collections' })).not.toBeInTheDocument()

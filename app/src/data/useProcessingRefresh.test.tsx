@@ -110,11 +110,11 @@ describe('the processing refresh', () => {
     const state = library(documents)
     await renderApp()
     await screen.findByText('d0.md')
-    expect(screen.getByRole('button', { name: 'Processing 1' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Processing (1)' })).toBeInTheDocument()
 
     state.documents = [document('d0', FAILED), ...state.documents.slice(1)] // a ready document fails meanwhile
     await pass(1)
-    expect(screen.getByRole('button', { name: 'Failed 1' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Failed (1)' })).toBeInTheDocument()
     expect(screen.queryByText('d0.md')).not.toBeInTheDocument() // out of the ready documents, into its collapsed group
 
     state.documents = state.documents.map((d) => (d.id === 'd55' ? { ...d, processing: READY } : d))
@@ -129,7 +129,7 @@ describe('the processing refresh', () => {
     const state = library([document('notes', FAILED)])
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
     await renderApp()
-    await user.click(await screen.findByRole('button', { name: 'Failed 1' }))
+    await user.click(await screen.findByRole('button', { name: 'Failed (1)' }))
     await screen.findByText('The model crashed')
     const asked = processingAsks()
     await pass(3)
@@ -137,7 +137,7 @@ describe('the processing refresh', () => {
 
     await user.click(screen.getByRole('button', { name: 'Retry' }))
     // It moves to Processing, which expands to show it.
-    expect(await screen.findByRole('button', { name: 'Processing 1' })).toHaveAttribute('aria-expanded', 'true')
+    expect(await screen.findByRole('button', { name: 'Processing (1)' })).toHaveAttribute('aria-expanded', 'true')
     expect(await screen.findByText('Waiting to be processed')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /^Failed/ })).not.toBeInTheDocument()
     await pass(1)

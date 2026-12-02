@@ -73,7 +73,10 @@ describe('LibraryPage', () => {
     await renderApp()
 
     await screen.findByText('notes.md')
-    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['Collections', 'Documents'])
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
+      'Collections (1)',
+      'Documents (1)',
+    ])
     const [collections, documents] = screen.getAllByRole('region')
     expect(within(collections).getByRole('button', { name: 'New collection' })).toBeInTheDocument()
     expect(within(collections).getByText('Collection c1')).toBeInTheDocument()
@@ -113,14 +116,14 @@ describe('LibraryPage', () => {
     await screen.findByText('notes.md')
     const documents = screen.getByRole('region', { name: 'Documents' })
     expect(within(documents).getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
-      'Processing 1',
-      'Failed 1',
-      'Ready',
+      'Processing (1)',
+      'Failed (1)',
+      'Ready (1)',
     ])
     expect(screen.queryByText('new.md')).not.toBeInTheDocument() // collapsed
     expect(screen.queryByText('broken.md')).not.toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: 'Failed 1' }))
+    await user.click(screen.getByRole('button', { name: 'Failed (1)' }))
 
     const card = (await screen.findByText('broken.md')).closest('li')!
     expect(within(card).getByRole('button', { name: 'Retry' })).toBeInTheDocument()
@@ -139,24 +142,24 @@ describe('LibraryPage', () => {
     await user.upload(container.querySelector<HTMLInputElement>('input[type="file"]')!, new File(['#'], 'new.md'))
     await user.click(screen.getByRole('button', { name: 'Upload' }))
 
-    const group = await screen.findByRole('button', { name: 'Processing 1' })
+    const group = await screen.findByRole('button', { name: 'Processing (1)' })
     expect(group).toHaveAttribute('aria-expanded', 'true')
     expect(screen.getByText('new.md')).toBeInTheDocument()
     await user.click(group)
     await act(() => vi.advanceTimersByTimeAsync(2000)) // the processing refresh reads the lists twice
-    expect(screen.getByRole('button', { name: 'Processing 1' })).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.getByRole('button', { name: 'Processing (1)' })).toHaveAttribute('aria-expanded', 'false')
   })
 
   it('keeps Processing collapsed while what is processing changes in the background, and as it comes back', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
     const state = library({ documents: [document('a', { status: 'queued' }), document('notes')], collections: [] })
     await renderApp()
-    const group = await screen.findByRole('button', { name: 'Processing 1' })
+    const group = await screen.findByRole('button', { name: 'Processing (1)' })
     expect(group).toHaveAttribute('aria-expanded', 'false') // collapsed on entering the Library
 
     state.documents = [document('b', { status: 'queued' }), ...state.documents] // started elsewhere (the CLI)
     await act(() => vi.advanceTimersByTimeAsync(1000))
-    expect(screen.getByRole('button', { name: 'Processing 2' })).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.getByRole('button', { name: 'Processing (2)' })).toHaveAttribute('aria-expanded', 'false')
     expect(screen.queryByText('b.md')).not.toBeInTheDocument()
 
     state.documents = state.documents.map((d) => ({ ...d, processing: { status: 'ready' as const } }))
@@ -174,7 +177,7 @@ describe('LibraryPage', () => {
     await user.click(screen.getByRole('button', { name: 'Add document' }))
     await user.upload(container.querySelector<HTMLInputElement>('input[type="file"]')!, new File(['#'], 'new.md'))
     await user.click(screen.getByRole('button', { name: 'Upload' }))
-    expect(await screen.findByRole('button', { name: 'Processing 1' })).toHaveAttribute('aria-expanded', 'true')
+    expect(await screen.findByRole('button', { name: 'Processing (1)' })).toHaveAttribute('aria-expanded', 'true')
 
     library({ documents: [document('new'), document('notes')], collections: [] }) // it is ready
     await act(() => vi.advanceTimersByTimeAsync(1000))
@@ -186,7 +189,7 @@ describe('LibraryPage', () => {
       focusManager.setFocused(true)
     })
 
-    expect(await screen.findByRole('button', { name: 'Processing 1' })).toHaveAttribute('aria-expanded', 'false')
+    expect(await screen.findByRole('button', { name: 'Processing (1)' })).toHaveAttribute('aria-expanded', 'false')
     focusManager.setFocused(undefined)
   })
 
@@ -197,6 +200,24 @@ describe('LibraryPage', () => {
 
     await screen.findByText('notes.md')
     expect(screen.queryByRole('heading', { level: 3 })).not.toBeInTheDocument()
+  })
+
+  it('counts every document and collection, not only those loaded, beside the headings', async () => {
+    library({
+      documents: [
+        ...Array.from({ length: 60 }, (_, i) => document(`d${i}`)),
+        document('x', { status: 'failed', error: 'no text' }),
+      ],
+      collections: Array.from({ length: 7 }, (_, i) => collection(`${i}`, 0)),
+    })
+    await renderApp()
+    await screen.findByText('d0.md')
+
+    const headings = screen.getAllByRole('heading').map((h) => h.textContent)
+    expect(headings).toEqual(['Library', 'Collections (7)', 'Documents (61)', 'Failed (1)', 'Ready (60)'])
+    // The sections are named by their titles alone, without the counts.
+    expect(screen.getByRole('region', { name: 'Collections' })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Documents' })).toBeInTheDocument()
   })
 
   it('loads more ready documents as their end is reached', async () => {
@@ -273,7 +294,7 @@ describe('LibraryPage', () => {
     await user.click(screen.getByRole('button', { name: 'Upload' }))
 
     expect(await screen.findByText('new.md')).toBeInTheDocument() // Processing is expanded after the upload
-    expect(screen.getByRole('button', { name: 'Processing 1' })).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByRole('button', { name: 'Processing (1)' })).toHaveAttribute('aria-expanded', 'true')
     expect(served).toHaveLength(1)
   })
 
@@ -302,7 +323,7 @@ describe('LibraryPage', () => {
     const state = library({ documents: [document('notes', { status: 'queued' })], collections: [] })
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
     await renderApp()
-    await user.click(await screen.findByRole('button', { name: 'Processing 1' }))
+    await user.click(await screen.findByRole('button', { name: 'Processing (1)' }))
     expect(await screen.findByText('Waiting to be processed')).toBeInTheDocument()
 
     state.documents = [document('notes', { status: 'ready' })]

@@ -5,6 +5,7 @@ import { ChevronRight } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
+import { HeadingCount } from '@/components/ui/heading-count'
 
 interface Props {
   title: string
@@ -24,8 +25,10 @@ export function DocumentGroup({ title, count, children, open, onOpenChange }: Pr
             aria-hidden
             className="size-4 transition-transform group-data-[state=open]:rotate-90 motion-reduce:transition-none"
           />
-          {title}{' '}
-          <span className="font-normal text-muted-foreground">{count}</span>
+          <span>
+            {title}
+            <HeadingCount count={count} />
+          </span>
         </CollapsibleTrigger>
       </h3>
       <CollapsibleContent>

@@ -8,6 +8,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { Collapsible, CollapsibleContent } from '@/components/ui/collapsible'
+import { HeadingCount } from '@/components/ui/heading-count'
 
 export interface SectionAction {
   /** What the action is called, e.g. "New collection". */
@@ -25,6 +26,8 @@ export interface SectionAction {
 
 interface Props {
   title: string
+  /** How many things the section holds (the API's total, or the search's matches), shown beside the title. */
+  count?: number
   actions: SectionAction[]
   children: ReactNode
 }
@@ -42,7 +45,7 @@ const FOCUSABLE = [
   .map((selector) => `${selector}:not([hidden])`)
   .join(', ')
 
-export function LibrarySection({ title, actions, children }: Props) {
+export function LibrarySection({ title, count, actions, children }: Props) {
   const [open, setOpen] = useState<boolean[]>(() => actions.map((action) => action.defaultOpen ?? false))
   // Where focus goes after a panel opens (into it) or closes (back to its action). A new object each time, so every
   // opening and closing moves focus, applied once the render that shows it has been committed.
@@ -68,11 +71,13 @@ export function LibrarySection({ title, actions, children }: Props) {
   return (
     // 24px between the heading and the contents, set by this stack; each panel brings its own 24px inside its reveal,
     // so it opens and closes smoothly.
-    <section ref={section} aria-labelledby={`${id}-heading`} className="flex flex-col gap-6">
+    // The section is named by its title alone; the count is part of the heading only.
+    <section ref={section} aria-labelledby={`${id}-title`} className="flex flex-col gap-6">
       <div>
         <div className="flex items-center justify-between gap-4">
-          <h2 id={`${id}-heading`} className="text-2xl font-bold">
-            {title}
+          <h2 className="min-w-0 text-2xl font-bold wrap-anywhere">
+            <span id={`${id}-title`}>{title}</span>
+            {count !== undefined && <HeadingCount count={count} />}
           </h2>
           <div className="flex items-center gap-1">
             {actions.map(({ label, icon: Icon, iconOnlyWhenNarrow }, index) => (

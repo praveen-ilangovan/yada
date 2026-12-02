@@ -74,11 +74,12 @@ was processing: a document processing elsewhere, or behind a filter, was not fol
   route's outlet). It also runs the processing refresh (one for the whole app, whatever the view) and hosts the
   shared document preview (`PreviewHost`; views open it with `usePreview().open(document)`), so both outlast
   navigation.
-- **Views are the root's children:** the Library at `/`, and All Collections at `/collections` (every collection,
-  where the Library previews two rows). Further routes come with the views that need them; a path that is not a view
+- **Views are the root's children:** the Library at `/`, All Collections at `/collections` (every collection,
+  where the Library previews two rows), and a collection at `/collections/$collectionId` (its name, rename, and its
+  documents, searchable, each of which can be taken out of it; an unknown ID says the collection was not found). Further routes come with the views that need them; a path that is not a view
   keeps the shell and shows the not-found view, with the way back to the Library.
 - **A view's search is in its URL** (`?q=`, typed by each route's `validateSearch`): the Library searches its
-  documents, All Collections its collections, by name, as the API matches it (ADR 0009's name search). Typing replaces
+  documents, All Collections its collections, a collection its documents, by name, as the API matches it (ADR 0009's name search). Typing replaces
   the URL rather than adding to the history. A search is part of each list's query key, so it starts from the first
   page and scrolls like any list; until a new search is read, the last results stay on screen (`keepPreviousData`).
 - **The query cache is outside the router** (`DataProvider` around `RouterProvider`): what has been read is kept
@@ -93,5 +94,6 @@ was processing: a document processing elsewhere, or behind a filter, was not fol
 - Changes made outside this tab while nothing is processing here (another tab's upload, `yada ingest`, the CLI's
   repairs) are seen when the window regains focus, when a list is shown again, or on reload, not live.
 - Manage collections (a ready document's popover) uses the membership mutations and a document's memberships
-  (`useDocumentCollections`, every page read before a tick is shown). Rename, and the keys for a collection and its
-  documents, are defined with the policy table; the views that use them come with the collection detail.
+  (`useDocumentCollections`, every page read before a tick is shown). The collection view uses rename, a collection
+  (`useCollection`) and its documents (`useCollectionDocuments`); Remove from collection is the same mutation as the
+  popover's removal.

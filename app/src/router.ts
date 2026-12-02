@@ -1,8 +1,9 @@
 // The app's routes (TanStack Router, code-based and type-safe; SPA only, ADR 0012). The root route renders the shell
-// every view shares (pages/Shell.tsx); views are its children: the Library at `/`, and All Collections at
-// `/collections`.
+// every view shares (pages/Shell.tsx); views are its children: the Library at `/`, All Collections at `/collections`,
+// and a collection at `/collections/$collectionId`.
 import { createRootRoute, createRoute, createRouter, type RouterHistory } from '@tanstack/react-router'
 
+import { CollectionPage } from '@/pages/CollectionPage'
 import { CollectionsPage } from '@/pages/CollectionsPage'
 import { LibraryPage } from '@/pages/LibraryPage'
 import { NotFoundView } from '@/pages/NotFoundView'
@@ -35,7 +36,14 @@ const collectionsRoute = createRoute({
   validateSearch,
 })
 
-const routeTree = rootRoute.addChildren([libraryRoute, collectionsRoute])
+const collectionRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/collections/$collectionId',
+  component: CollectionPage,
+  validateSearch,
+})
+
+const routeTree = rootRoute.addChildren([libraryRoute, collectionsRoute, collectionRoute])
 
 /** The app's router: the browser's history unless another is given (tests use a memory history). Scroll positions
  * are restored on Back and Forward. */

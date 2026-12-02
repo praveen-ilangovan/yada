@@ -6,6 +6,7 @@ import { ArrowLeft } from 'lucide-react'
 
 import { CollectionList } from '@/components/composite/CollectionList'
 import { Button } from '@/components/ui/button'
+import { HeadingCount } from '@/components/ui/heading-count'
 import { SearchField } from '@/components/ui/search-field'
 import { useCollections } from '@/hooks/useCollections'
 import { useDebouncedSearch } from '@/hooks/useDebouncedSearch'
@@ -15,7 +16,7 @@ export function CollectionsPage() {
   const { q = '' } = useSearch({ from: '/collections' })
   const navigate = useNavigate({ from: '/collections' })
   const searching = q.trim() !== ''
-  const { collections, hasMore, loadingMore, loadMore, loadError, outdated } = useCollections({
+  const { collections, total, hasMore, loadingMore, loadMore, loadError, outdated } = useCollections({
     name: searching ? q : undefined,
   })
   // The search is applied once typing pauses (at once when cleared); the URL is replaced, not added to, so Back
@@ -34,7 +35,10 @@ export function CollectionsPage() {
             Back to the Library
           </Link>
         </Button>
-        <h1 className="text-2xl font-bold">Collections</h1>
+        <h1 className="text-2xl font-bold">
+          Collections
+          {collections !== null && <HeadingCount count={total} />}
+        </h1>
       </div>
       <SearchField
         label="Search collections"
@@ -52,7 +56,17 @@ export function CollectionsPage() {
           ? !loadError && <p>Loading…</p>
           : collections.length === 0 && searching
             ? <p>No collections match “{q}”.</p>
-            : <CollectionList collections={collections} hasMore={hasMore} loadingMore={loadingMore} onLoadMore={loadMore} />}
+            : (
+            <CollectionList
+              collections={collections}
+              onOpen={(collection) =>
+                void navigate({ to: '/collections/$collectionId', params: { collectionId: collection.id } })
+              }
+              hasMore={hasMore}
+              loadingMore={loadingMore}
+              onLoadMore={loadMore}
+            />
+          )}
       </div>
     </main>
   )

@@ -26,11 +26,13 @@ interface Props {
   onOpen?: (document: Document) => void
   /** What its Manage collections action opens, in a popover (only while open); ready documents only. */
   manageCollections?: (document: Document) => ReactNode
+  /** Its parent's own action on it, where it lists a collection's documents: taking it out of that collection. */
+  onRemoveFromCollection?: (document: Document) => void
 }
 
 const ADDED = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
 
-export function DocumentItem({ document, onRetry, onDelete, onOpen, manageCollections }: Props) {
+export function DocumentItem({ document, onRetry, onDelete, onOpen, manageCollections, onRemoveFromCollection }: Props) {
   const details =
     document.processing.status === 'ready'
       ? [`Added ${ADDED.format(new Date(document.created_at))}`]
@@ -64,7 +66,7 @@ export function DocumentItem({ document, onRetry, onDelete, onOpen, manageCollec
         <p className="mt-0.5 text-xs text-muted-foreground">{details.join(' · ')}</p>
       </div>
       <Status document={document} />
-      {(retry || remove || manage) && (
+      {(retry || remove || manage || onRemoveFromCollection) && (
         // Shown on hover, when one of them has keyboard focus or its popover is open, and always on devices without
         // hover.
         <div className="absolute right-2 bottom-1 flex gap-1 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 hover-none:opacity-100 has-data-[state=open]:opacity-100">
@@ -81,6 +83,11 @@ export function DocumentItem({ document, onRetry, onDelete, onOpen, manageCollec
           {retry && (
             <Button type="button" variant="outline" size="xs" onClick={() => onRetry(document)}>
               Retry
+            </Button>
+          )}
+          {onRemoveFromCollection && (
+            <Button type="button" variant="outline" size="xs" onClick={() => onRemoveFromCollection(document)}>
+              Remove from collection
             </Button>
           )}
           {remove && (

@@ -7,9 +7,10 @@ import { CollectionList } from '@/components/composite/CollectionList'
 import { DocumentGroup } from '@/components/composite/DocumentGroup'
 import { DocumentList } from '@/components/composite/DocumentList'
 import { LibrarySection } from '@/components/composite/LibrarySection'
-import { CollectionCreator } from '@/components/domain/CollectionCreator'
+import { CollectionNameForm } from '@/components/domain/CollectionNameForm'
 import { DocumentUploader } from '@/components/domain/DocumentUploader'
 import { Button } from '@/components/ui/button'
+import { HeadingCount } from '@/components/ui/heading-count'
 import { SearchField } from '@/components/ui/search-field'
 import { useCreateCollection } from '@/hooks/useCollectionMutations'
 import { useCollections } from '@/hooks/useCollections'
@@ -126,12 +127,13 @@ export function LibraryPage() {
 
       <LibrarySection
         title="Collections"
+        count={collections.total}
         actions={[
           {
             label: 'New collection',
             icon: Plus,
             panel: (close) => (
-              <CollectionCreator onCreate={(text) => createCollection.mutateAsync(text)} onCreated={close} />
+              <CollectionNameForm onSubmit={(text) => createCollection.mutateAsync(text)} onDone={close} />
             ),
           },
         ]}
@@ -146,6 +148,7 @@ export function LibraryPage() {
         ) : (
           <CollectionList
             collections={collections.collections}
+            onOpen={(collection) => void navigate({ to: '/collections/$collectionId', params: { collectionId: collection.id } })}
             preview
             viewAll={
               <Button asChild variant="link" className="h-auto px-0">
@@ -160,6 +163,7 @@ export function LibraryPage() {
 
       <LibrarySection
         title="Documents"
+        count={total}
         actions={[
           {
             label: 'Add document',
@@ -222,7 +226,12 @@ export function LibraryPage() {
           {ready.total > 0 && (
             <div className="flex flex-col gap-4">
               {/* Named only beside another group: on its own, the documents need no heading of their own. */}
-              {(processing.total > 0 || failed.total > 0) && <h3 className="text-base font-semibold">Ready</h3>}
+              {(processing.total > 0 || failed.total > 0) && (
+                <h3 className="text-base font-semibold">
+                  Ready
+                  <HeadingCount count={ready.total} />
+                </h3>
+              )}
               {list(ready)}
             </div>
           )}

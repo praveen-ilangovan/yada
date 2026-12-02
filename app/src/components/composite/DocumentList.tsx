@@ -6,8 +6,10 @@ import { useLoadMore } from '@/hooks/useLoadMore'
 
 interface Props {
   documents: Document[]
-  onRetry: (id: string) => Promise<unknown>
-  onDelete: (id: string) => Promise<unknown>
+  onRetry?: (id: string) => Promise<unknown>
+  onDelete?: (id: string) => Promise<unknown>
+  /** Where the documents are a collection's: taking one out of it (DocumentItem). */
+  onRemoveFromCollection?: (id: string) => Promise<unknown>
   /** Called when a document is opened; documents are not clickable without it. */
   onOpen?: (document: Document) => void
   /** What a ready document's Manage collections action opens (DocumentItem). */
@@ -26,6 +28,7 @@ export function DocumentList({
   onDelete,
   onOpen,
   manageCollections,
+  onRemoveFromCollection,
   hasMore = false,
   loadingMore = false,
   onLoadMore = () => {},
@@ -60,10 +63,16 @@ export function DocumentList({
               document={document}
               onOpen={onOpen}
               manageCollections={manageCollections}
-              onRetry={(item) => void act(() => onRetry(item.id))}
-              onDelete={(item) => {
-                if (window.confirm(`Delete ${item.name}?`)) void act(() => onDelete(item.id))
-              }}
+              onRetry={onRetry && ((item) => void act(() => onRetry(item.id)))}
+              onDelete={
+                onDelete &&
+                ((item) => {
+                  if (window.confirm(`Delete ${item.name}?`)) void act(() => onDelete(item.id))
+                })
+              }
+              onRemoveFromCollection={
+                onRemoveFromCollection && ((item) => void act(() => onRemoveFromCollection(item.id)))
+              }
             />
           </li>
         ))}

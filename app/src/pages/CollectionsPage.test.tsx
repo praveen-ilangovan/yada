@@ -47,7 +47,7 @@ describe('CollectionsPage', () => {
     await renderApp('/collections')
 
     await screen.findByText('Collection 0')
-    expect(screen.getByRole('heading', { level: 1, name: 'Collections' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Collections (60)' })).toBeInTheDocument() // all of them
     expect(screen.getAllByRole('listitem')).toHaveLength(50)
     expect(screen.getAllByRole('listitem')[2]).not.toHaveClass('@max-xl:hidden') // not a preview
 
@@ -92,6 +92,7 @@ describe('CollectionsPage', () => {
     expect(await screen.findByText('Collection 59')).toBeInTheDocument()
     expect(screen.queryByText('Collection 0')).not.toBeInTheDocument()
     expect(screen.getAllByRole('listitem')).toHaveLength(11) // 5, and 50 … 59
+    expect(screen.getByRole('heading', { level: 1, name: 'Collections (11)' })).toBeInTheDocument() // the matches
     expect(router.state.location.search).toEqual({ q: 'TION 5' })
     await user.type(screen.getByRole('searchbox', { name: 'Search collections' }), 'x')
     expect(await screen.findByText('No collections match “TION 5x”.')).toBeInTheDocument()

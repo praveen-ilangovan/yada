@@ -121,9 +121,10 @@ describe('Library search', () => {
     expect(await screen.findByText('Annual-report.md')).toBeInTheDocument()
     await screen.findByText('Report-draft.md')
     expect(screen.queryByText('notes.md')).not.toBeInTheDocument()
-    expect(group(/^Processing/)).toHaveTextContent('Processing 1')
+    expect(screen.getByRole('heading', { level: 2, name: 'Documents (3)' })).toBeInTheDocument() // the matches
+    expect(group(/^Processing/)).toHaveTextContent('Processing (1)')
     expect(group(/^Processing/)).toHaveAttribute('aria-expanded', 'true')
-    expect(group(/^Failed/)).toHaveTextContent('Failed 1')
+    expect(group(/^Failed/)).toHaveTextContent('Failed (1)')
     expect(group(/^Failed/)).toHaveAttribute('aria-expanded', 'true')
     expect(screen.getByText('Report-scan.md')).toBeInTheDocument()
     expect(screen.queryByText('broken.md')).not.toBeInTheDocument()
