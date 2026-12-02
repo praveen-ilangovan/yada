@@ -2,14 +2,14 @@
 // every view shares (pages/Shell.tsx); views are its children. For now there is one, the Library at `/`.
 import { createRootRoute, createRoute, createRouter, type RouterHistory } from '@tanstack/react-router'
 
-import { HomePage } from '@/pages/HomePage'
+import { LibraryPage } from '@/pages/LibraryPage'
 import { NotFoundView } from '@/pages/NotFoundView'
 import { Shell } from '@/pages/Shell'
 
 // A path that is no view keeps the shell and shows NotFoundView, with the way back to the Library.
 const rootRoute = createRootRoute({ component: Shell, notFoundComponent: NotFoundView })
 
-const libraryRoute = createRoute({ getParentRoute: () => rootRoute, path: '/', component: HomePage })
+const libraryRoute = createRoute({ getParentRoute: () => rootRoute, path: '/', component: LibraryPage })
 
 const routeTree = rootRoute.addChildren([libraryRoute])
 

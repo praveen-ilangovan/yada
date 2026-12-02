@@ -1,5 +1,6 @@
 import { CollectionList } from '@/components/composite/CollectionList'
 import { DocumentList } from '@/components/composite/DocumentList'
+import { LibrarySection } from '@/components/composite/LibrarySection'
 import { CollectionCreator } from '@/components/domain/CollectionCreator'
 import { DocumentUploader } from '@/components/domain/DocumentUploader'
 import { useCreateCollection } from '@/hooks/useCollectionMutations'
@@ -9,12 +10,11 @@ import { useDocuments } from '@/hooks/useDocuments'
 import { usePreview } from '@/hooks/usePreview'
 import { WelcomeView } from '@/pages/WelcomeView'
 
-const HEADING = 'mt-6 mb-3 text-2xl font-bold'
-
-// The app's one view for now: adding documents and seeing them and the collections. It reads them
-// (useDocuments, useCollections), and connects the components to what can be done to them (the mutation hooks, whose
-// invalidation policies keep every list current: deleting a document updates the collections' counts).
-export function HomePage() {
+// The Library (`/`): the collections, then the documents, each section with its action beside the heading (New
+// collection, Add document) revealing its creator in place, which closes once it has created. It reads them (useDocuments, useCollections), and connects
+// the components to what can be done to them (the mutation hooks, whose invalidation policies keep every list
+// current: deleting a document updates the collections' counts). An empty library is welcomed instead.
+export function LibraryPage() {
   const { documents, total, loadError } = useDocuments()
   const collections = useCollections()
   const upload = useUploadDocument()
@@ -42,16 +42,33 @@ export function HomePage() {
 
   return (
     <main className="mx-auto w-full max-w-page px-4 py-6">
-      {/* The page's title, for assistive technology: the wordmark is now in the navbar. */}
-      <h1 className="sr-only">γada</h1>
+      {/* The view's title, for assistive technology: the wordmark is in the navbar. */}
+      <h1 className="sr-only">Library</h1>
 
-      <section aria-labelledby="upload-heading">
-        <h2 id="upload-heading" className={HEADING}>Add a document</h2>
-        <DocumentUploader onUpload={(file) => upload.mutateAsync(file)} />
-      </section>
+      <LibrarySection
+        title="Collections"
+        action="New collection"
+        panel={(close) => (
+          <CollectionCreator onCreate={(name) => createCollection.mutateAsync(name)} onCreated={close} />
+        )}
+      >
+        {collections.loadError && (
+          <p role="alert" className="my-2">
+            Cannot read the collections: {collections.loadError}
+          </p>
+        )}
+        {collections.collections === null ? (
+          !collections.loadError && <p>Loading…</p>
+        ) : (
+          <CollectionList collections={collections.collections} />
+        )}
+      </LibrarySection>
 
-      <section aria-labelledby="documents-heading">
-        <h2 id="documents-heading" className={HEADING}>Documents</h2>
+      <LibrarySection
+        title="Documents"
+        action="Add document"
+        panel={(close) => <DocumentUploader onUpload={(file) => upload.mutateAsync(file)} onUploaded={close} />}
+      >
         {loadError && (
           <p role="alert" className="my-2">
             Cannot reach the YADA API: {loadError}
@@ -67,29 +84,7 @@ export function HomePage() {
             onOpen={preview.open}
           />
         )}
-      </section>
-
-      <section aria-labelledby="create-collection-heading">
-        <h2 id="create-collection-heading" className={HEADING}>
-          Create a collection
-        </h2>
-        <CollectionCreator onCreate={(name) => createCollection.mutateAsync(name)} />
-      </section>
-
-      <section aria-labelledby="collections-heading">
-        <h2 id="collections-heading" className={HEADING}>Collections</h2>
-        {collections.loadError && (
-          <p role="alert" className="my-2">
-            Cannot read the collections: {collections.loadError}
-          </p>
-        )}
-        {collections.collections === null ? (
-          !collections.loadError && <p>Loading…</p>
-        ) : (
-          <CollectionList collections={collections.collections} />
-        )}
-      </section>
+      </LibrarySection>
     </main>
   )
 }
-

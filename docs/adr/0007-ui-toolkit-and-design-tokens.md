@@ -34,6 +34,8 @@ identity from one place, without editing components.
   - Tailwind's default palette and shadows are cleared, so no other colours or shadows exist.
   - The type scale is Tailwind's, and can be overridden in the same block.
   - Colour tokens use shadcn/ui's names, so its components work unchanged.
+  - Motion is a token too: the inline reveal's opening and closing (`--animate-reveal-open`,
+    `--animate-reveal-close`, with their keyframes), used by `Collapsible`; none when reduced motion is asked for.
 - **One theme.** There is no light/dark switching, no detection of the system's appearance, and no theme logic.
   The `dark:` classes that shadcn components bring are removed when a component is added, rather than kept and
   disabled.

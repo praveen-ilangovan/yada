@@ -14,11 +14,12 @@ interface ActionFieldProps {
   busy?: boolean
 }
 
-/** A bordered surface at least as tall as a control, growing with its input. */
+/** A bordered surface at least as tall as a control, growing with its input. Keyboard focus anywhere inside it
+ * darkens its border: the input's own focus indication, in place of a ring of its own. */
 export function ActionField({ children, actions, busy = false }: ActionFieldProps) {
   return (
     <div
-      className="flex min-h-12 w-full items-center gap-2 rounded-xl border border-input bg-background p-1.5"
+      className="flex min-h-12 w-full items-center gap-2 rounded-xl border border-input bg-background p-1.5 transition-colors has-focus-visible:border-ring/60"
       aria-busy={busy}
     >
       {children}

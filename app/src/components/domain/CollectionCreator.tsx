@@ -16,9 +16,11 @@ const COUNTER_FROM = 81
 interface Props {
   /** Creates the collection; resolves once it exists, rejects with the reason it was not created. */
   onCreate: (name: string) => Promise<unknown>
+  /** Called once the collection exists, in place of confirming it here: e.g. to close the panel the creator is in. */
+  onCreated?: () => void
 }
 
-export function CollectionCreator({ onCreate }: Props) {
+export function CollectionCreator({ onCreate, onCreated }: Props) {
   const [name, setName] = useState('')
   const [creating, setCreating] = useState(false)
   const [feedback, setFeedback] = useState<Feedback | null>(null)
@@ -57,6 +59,7 @@ export function CollectionCreator({ onCreate }: Props) {
     try {
       await onCreate(name.trim())
       setName('')
+      if (onCreated) return onCreated()
       refocus.current = 'field'
       setFeedback({ kind: 'success', message: CREATED })
     } catch (failure) {
@@ -125,7 +128,7 @@ export function CollectionCreator({ onCreate }: Props) {
             if (feedback?.kind === 'success') setFeedback(null)
           }}
           onKeyDown={onKeyDown}
-          className="min-h-9 min-w-0 flex-1 resize-none overflow-hidden rounded-md bg-transparent py-1.5 pl-3 wrap-anywhere outline-none placeholder:text-muted-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="min-h-9 min-w-0 flex-1 resize-none overflow-hidden rounded-md bg-transparent py-1.5 pl-3 wrap-anywhere outline-none placeholder:text-muted-foreground"
         />
       </ActionField>
       {(feedback || showCounter) && (

@@ -65,6 +65,7 @@ describe('the processing refresh', () => {
     const { container } = await renderApp()
     await screen.findByText('notes.md')
 
+    await user.click(screen.getByRole('button', { name: 'Add document' })) // the uploader is revealed in place
     await user.upload(container.querySelector<HTMLInputElement>('input[type="file"]')!, new File(['#'], 'u.md'))
     await user.click(screen.getByRole('button', { name: 'Upload' }))
     await pass(1)

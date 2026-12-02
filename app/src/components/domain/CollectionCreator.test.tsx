@@ -31,6 +31,16 @@ describe('CollectionCreator', () => {
     expect(field).toHaveFocus()
   })
 
+  it('hands over to onCreated, when given, instead of confirming the creation itself', async () => {
+    const onCreated = vi.fn()
+    render(<CollectionCreator onCreate={async () => {}} onCreated={onCreated} />)
+
+    await userEvent.type(screen.getByRole('textbox', { name: 'Collection name' }), 'Field notes{Enter}')
+
+    expect(onCreated).toHaveBeenCalledOnce()
+    expect(screen.queryByText('Collection created successfully.')).not.toBeInTheDocument()
+  })
+
   it('keeps the name after a failed creation and says why', async () => {
     const { user, field } = setup(vi.fn(async () => Promise.reject(new Error('the API is not running'))))
 

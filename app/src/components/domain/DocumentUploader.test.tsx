@@ -6,7 +6,7 @@ import { DocumentUploader } from './DocumentUploader'
 
 const file = (name: string) => new File(['content'], name)
 
-/** The hidden file input the "Select a document…" button opens. */
+/** The hidden file input the "Choose a file from your computer…" button opens. */
 function fileInput(container: HTMLElement): HTMLInputElement {
   const input = container.querySelector<HTMLInputElement>('input[type="file"]')
   if (!input) throw new Error('no file input')
@@ -23,7 +23,7 @@ describe('DocumentUploader', () => {
   it('offers to select a document, and nothing else, until one is chosen', () => {
     setup()
 
-    expect(screen.getByRole('button', { name: 'Select a document…' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Choose a file from your computer…' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Upload' })).not.toBeInTheDocument()
   })
 
@@ -37,7 +37,19 @@ describe('DocumentUploader', () => {
     expect(onUpload).toHaveBeenCalledWith(expect.objectContaining({ name: 'report.pdf' }))
     expect(await screen.findByText(/Document uploaded successfully/)).toBeInTheDocument()
     expect(screen.queryByText('report.pdf')).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Select a document…' })).toHaveFocus()
+    expect(screen.getByRole('button', { name: 'Choose a file from your computer…' })).toHaveFocus()
+  })
+
+  it('hands over to onUploaded, when given, instead of confirming the upload itself', async () => {
+    const user = userEvent.setup()
+    const onUploaded = vi.fn()
+    const { container } = render(<DocumentUploader onUpload={async () => {}} onUploaded={onUploaded} />)
+
+    await user.upload(fileInput(container), file('report.pdf'))
+    await user.click(screen.getByRole('button', { name: 'Upload' }))
+
+    expect(onUploaded).toHaveBeenCalledOnce()
+    expect(screen.queryByText(/Document uploaded successfully/)).not.toBeInTheDocument()
   })
 
   it('says Uploading… while the upload is under way', async () => {
@@ -81,6 +93,6 @@ describe('DocumentUploader', () => {
     await user.click(screen.getByRole('button', { name: 'Clear draft.docx' }))
 
     expect(screen.queryByText('draft.docx')).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Select a document…' })).toHaveFocus()
+    expect(screen.getByRole('button', { name: 'Choose a file from your computer…' })).toHaveFocus()
   })
 })

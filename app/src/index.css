@@ -49,6 +49,32 @@
 
   /* Dimensions of the layout. */
   --container-page: 60rem;
+
+  /* Motion: an inline reveal opens and closes by its height (Radix Collapsible measures it), briefly. */
+  --animate-reveal-open: reveal-open 200ms ease-out;
+  --animate-reveal-close: reveal-close 150ms ease-in;
+
+  @keyframes reveal-open {
+    from {
+      height: 0;
+      opacity: 0;
+    }
+    to {
+      height: var(--radix-collapsible-content-height);
+      opacity: 1;
+    }
+  }
+
+  @keyframes reveal-close {
+    from {
+      height: var(--radix-collapsible-content-height);
+      opacity: 1;
+    }
+    to {
+      height: 0;
+      opacity: 0;
+    }
+  }
 }
 
 /* Devices without hover (touch): controls that appear on hover are shown all the time. */

@@ -13,9 +13,11 @@ const UNSUPPORTED = `Choose a PDF, DOCX or Markdown file (${SUPPORTED_EXTENSIONS
 interface Props {
   /** Uploads the file; resolves once its document is created, rejects with the reason it was not. */
   onUpload: (file: File) => Promise<unknown>
+  /** Called once the document is created, in place of confirming it here: e.g. to close the panel the uploader is in. */
+  onUploaded?: () => void
 }
 
-export function DocumentUploader({ onUpload }: Props) {
+export function DocumentUploader({ onUpload, onUploaded }: Props) {
   const input = useRef<HTMLInputElement>(null)
   const select = useRef<HTMLButtonElement>(null)
   const uploadButton = useRef<HTMLButtonElement>(null)
@@ -49,6 +51,7 @@ export function DocumentUploader({ onUpload }: Props) {
     try {
       await onUpload(file)
       clear()
+      if (onUploaded) return onUploaded()
       refocus.current = 'select'
       setFeedback({ kind: 'success', message: UPLOADED })
     } catch (failure) {
@@ -110,9 +113,9 @@ export function DocumentUploader({ onUpload }: Props) {
             ref={select}
             type="button"
             onClick={() => input.current?.click()}
-            className="min-h-9 flex-1 rounded-md pl-3 text-left text-muted-foreground outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="min-h-9 flex-1 rounded-md pl-3 text-left text-muted-foreground outline-none"
           >
-            Select a document…
+            Choose a file from your computer…
           </button>
         ) : (
           <span className="min-w-0 flex-1 pl-3 wrap-anywhere">{file.name}</span>
