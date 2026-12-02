@@ -7,13 +7,14 @@ from yada.exceptions import YadaException
 from yada.pagination import InvalidPageError
 from yada.repositories.collection_repository import CollectionInUseError, CollectionNotFoundError
 from yada.repositories.document_repository import DocumentNotFoundError
+from yada.repositories.session_repository import SessionBusyError, SessionNotFoundError
 from yada.services.collection_service import (
     DocumentNotInCollectionError,
     DocumentsNotAvailableError,
     InvalidCollectionError,
 )
 from yada.services.document_service import SourceFileMissingError, UnsupportedFileTypeError
-from yada.services.session_service import CollectionNotEligibleError
+from yada.services.session_service import CollectionNotEligibleError, InvalidSessionTitleError
 from yada.storage import StorageError
 
 
@@ -33,6 +34,9 @@ STATUS: dict[type[YadaException], int] = {
     DocumentsNotAvailableError: 409,
     CollectionInUseError: 409,
     CollectionNotEligibleError: 409,
+    SessionNotFoundError: 404,
+    InvalidSessionTitleError: 422,
+    SessionBusyError: 409,
     StorageError: 500,
 }
 

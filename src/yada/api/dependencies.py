@@ -12,6 +12,7 @@ from yada.processing_status import ProcessingStatuses
 from yada.services.collection_service import CollectionService, create_collection_service
 from yada.services.document_service import DocumentService, create_document_service
 from yada.services.ingestion_service import IngestionService, create_ingestion_service
+from yada.services.session_service import SessionService, create_session_service
 from yada.settings import Settings
 
 
@@ -23,6 +24,7 @@ class Services:
     jobs: JobQueue
     statuses: ProcessingStatuses
     ingestion_requests: IngestionRequests
+    sessions: SessionService
 
 
 def create_services(settings: Settings) -> Services:
@@ -33,6 +35,7 @@ def create_services(settings: Settings) -> Services:
         JobQueue(create_db_engine(settings)),
         ProcessingStatuses(create_db_engine(settings)),
         IngestionRequests(create_db_engine(settings)),
+        create_session_service(settings),
     )
 
 

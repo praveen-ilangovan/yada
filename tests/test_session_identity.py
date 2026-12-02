@@ -59,15 +59,15 @@ def test_a_deleted_sessions_number_is_never_given_again(library: Library) -> Non
     repository = SessionRepository(library.engine)
     first, second = service.create(library.collection), service.create(library.collection)
 
-    repository.delete(second.id)  # the latest: its number is not taken back
+    repository.delete(second.id, library.clock.now)  # the latest: its number is not taken back
     third = service.create(library.collection)
-    repository.delete(first.id)
-    repository.delete(third.id)  # every session gone
+    repository.delete(first.id, library.clock.now)
+    repository.delete(third.id, library.clock.now)  # every session gone
     fourth = service.create(library.collection)
 
     assert (third.number, fourth.number) == (3, 4)
     with pytest.raises(SessionNotFoundError):
-        repository.delete(second.id)
+        repository.delete(second.id, library.clock.now)
 
 
 def test_sessions_created_at_the_same_time_never_share_a_number(library: Library) -> None:
@@ -93,11 +93,11 @@ def test_a_person_renames_a_session_by_the_rule_for_names(library: Library) -> N
     renamed = service.rename(session.id, "  Privacy questions  ")
     service.rename(other.id, "Privacy questions")  # titles may repeat
 
-    assert (renamed.title, renamed.title_source) == ("Privacy questions", TitleSource.MANUAL)
+    assert (renamed.session.title, renamed.session.title_source) == ("Privacy questions", TitleSource.MANUAL)
     for title in ("   ", "ab", "x" * 101):
         with pytest.raises(InvalidSessionTitleError):
             service.rename(session.id, title)
-    assert service.rename(session.id, "x" * 100).title == "x" * 100
+    assert service.rename(session.id, "x" * 100).session.title == "x" * 100
     with pytest.raises(SessionNotFoundError):
         service.rename(SessionId("nope"), "A title")
 
@@ -177,7 +177,7 @@ def test_sessions_are_listed_most_recently_active_first(library: Library) -> Non
     page = service.sessions(PageRequest(offset=0, limit=2))
     rest = service.sessions(PageRequest(offset=2, limit=2))
 
-    assert [s.id for s in page.items + rest.items] == [first.id, third.id, second.id]
+    assert [s.session.id for s in page.items + rest.items] == [first.id, third.id, second.id]
     assert (page.total, rest.total) == (3, 3)
 
 
@@ -187,7 +187,7 @@ def test_deleting_a_session_removes_its_log_but_never_its_collection(library: Li
     service.ask(session.id, "What does it protect?")
     repository = SessionRepository(library.engine)
 
-    repository.delete(session.id)
+    repository.delete(session.id, library.clock.now)
 
     assert library.collections.get(library.collection).id == library.collection
     assert SessionRepository(library.engine).events(session.id) == []
@@ -225,7 +225,7 @@ def test_existing_sessions_are_numbered_titled_and_given_their_last_activity(
     repository = SessionRepository(engine)
     summary = [
         (s.id, s.number, s.title, s.title_source, s.last_active_at.isoformat())
-        for s in repository.page(PageRequest()).items
+        for s, _ in repository.page(PageRequest()).items
     ]
     assert summary == [  # most recently active first
         ("a", 1, "Session 1", TitleSource.SEQUENTIAL, "2026-11-26T08:00:00+00:00"),  # its last event

@@ -2,7 +2,7 @@
 run in the test (no worker process)."""
 
 from collections.abc import Iterator, Sequence
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -10,11 +10,13 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, event, text
 
+from yada.agent.events import TurnStarted
+from yada.agent.refs import RefChanges
 from yada.api.app import create_app
 from yada.database import create_db_engine
 from yada.embeddings import EmbeddingError, EmbeddingModel
 from yada.executor import Executor
-from yada.ids import CollectionId, DocumentId
+from yada.ids import CollectionId, DocumentId, SessionId
 from yada.ingestion_events import (
     IngestionFailed,
     IngestionProgressed,
@@ -751,3 +753,129 @@ def test_a_documents_collections_follow_its_memberships(client: TestClient, work
     assert ids() == [research["id"]]
     client.delete(f"/api/v1/collections/{research['id']}/documents/{document_id}")
     assert ids() == []
+
+
+# --- sessions --------------------------------------------------------------------------------------------------------
+
+
+def research(client: TestClient, worker: Worker) -> dict[str, Any]:
+    """A collection with a ready document: one a session can investigate."""
+    return collection(client, "Research", [ready(client, worker)])
+
+
+def create_session(client: TestClient, collection_id: str) -> dict[str, Any]:
+    response = client.post("/api/v1/sessions", json={"collection_id": collection_id})
+    assert response.status_code == 201, response.text
+    body: dict[str, Any] = response.json()
+    return body
+
+
+def sessions_listed(client: TestClient, query: str = "") -> tuple[list[str], int]:
+    body = client.get(f"/api/v1/sessions{query}").json()
+    return [item["title"] for item in body["items"]], body["total"]
+
+
+def test_a_session_is_created_for_a_collection_with_documents_and_titled_from_its_number(
+    client: TestClient, worker: Worker
+) -> None:
+    investigated = research(client, worker)
+
+    first, second = create_session(client, investigated["id"]), create_session(client, investigated["id"])
+
+    assert set(first) == {"id", "title", "collection_id", "collection_name", "created_at", "last_active_at"}
+    assert (first["title"], first["collection_id"], first["collection_name"]) == (
+        "Session 1",
+        investigated["id"],
+        "Research",
+    )
+    assert first["last_active_at"] == first["created_at"]  # creation is activity
+    assert second["title"] == "Session 2"
+    assert client.get(f"/api/v1/sessions/{first['id']}").json() == first
+
+
+def test_a_session_is_refused_for_a_missing_or_empty_collection(client: TestClient) -> None:
+    empty = collection(client, "Empty")
+
+    missing = client.post("/api/v1/sessions", json={"collection_id": "nope"})
+    refused = client.post("/api/v1/sessions", json={"collection_id": empty["id"]})
+
+    assert missing.status_code == 404
+    assert (refused.status_code, refused.json()["detail"]) == (
+        409,
+        "collection 'Empty' has no documents: add documents to it to investigate it",
+    )
+    assert client.post("/api/v1/sessions", json={}).status_code == 422
+    assert sessions_listed(client) == ([], 0)
+
+
+def test_sessions_are_listed_most_recently_active_first_with_ties_by_id(
+    client: TestClient, worker: Worker, settings: Settings
+) -> None:
+    investigated = research(client, worker)
+    first, second, third = (create_session(client, investigated["id"]) for _ in range(3))
+    repository = SessionRepository(create_db_engine(settings))
+    later = datetime.now(UTC) + timedelta(minutes=1)
+    for created in (first, second):  # active at the same instant, after the third
+        repository.record_activity(SessionId(created["id"]), later)
+    tied = sorted((first, second), key=lambda s: s["id"], reverse=True)  # by ID, descending
+
+    page = client.get("/api/v1/sessions?limit=2").json()
+    rest = client.get("/api/v1/sessions?offset=2").json()
+
+    assert [s["id"] for s in page["items"] + rest["items"]] == [tied[0]["id"], tied[1]["id"], third["id"]]
+    assert (page["total"], page["offset"], page["limit"], rest["total"]) == (3, 0, 2, 3)
+    assert {s["collection_name"] for s in page["items"]} == {"Research"}
+    assert client.get("/api/v1/sessions?limit=201").status_code == 422
+
+
+def test_a_session_is_renamed_without_counting_as_activity_and_titles_may_repeat(
+    client: TestClient, worker: Worker
+) -> None:
+    investigated = research(client, worker)
+    first, second = create_session(client, investigated["id"]), create_session(client, investigated["id"])
+
+    renamed = client.patch(f"/api/v1/sessions/{first['id']}", json={"title": "  Privacy questions  "})
+    again = client.patch(f"/api/v1/sessions/{second['id']}", json={"title": "Privacy questions"})
+
+    assert renamed.status_code == 200 and again.status_code == 200
+    assert renamed.json() == {**first, "title": "Privacy questions"}  # last_active_at unchanged
+    assert sessions_listed(client)[0] == ["Privacy questions", "Privacy questions"]  # still in their order of activity
+    for title in ("  ", "ab", "x" * 101):
+        assert client.patch(f"/api/v1/sessions/{first['id']}", json={"title": title}).status_code == 422
+    assert client.patch("/api/v1/sessions/nope", json={"title": "A title"}).status_code == 404
+    assert client.get("/api/v1/sessions/nope").status_code == 404
+
+
+def test_a_session_is_deleted_with_its_history_never_its_collection_or_documents(
+    client: TestClient, worker: Worker, settings: Settings
+) -> None:
+    investigated = research(client, worker)
+    session = create_session(client, investigated["id"])
+    repository = SessionRepository(create_db_engine(settings))
+    now = datetime.now(UTC)
+    repository.acquire(SessionId(session["id"]), "run", now, now + timedelta(seconds=30))
+    repository.append(SessionId(session["id"]), "run", 1, TurnStarted("Q?", "Research", RefChanges()), now, now)
+    repository.release(SessionId(session["id"]), "run")
+
+    deleted = client.delete(f"/api/v1/sessions/{session['id']}")
+
+    assert deleted.status_code == 204
+    assert client.get(f"/api/v1/sessions/{session['id']}").status_code == 404
+    assert repository.events(SessionId(session["id"])) == []
+    assert client.get(f"/api/v1/collections/{investigated['id']}").json()["document_count"] == 1  # kept, with its own
+    assert client.delete(f"/api/v1/sessions/{session['id']}").status_code == 404
+    assert create_session(client, investigated["id"])["title"] == "Session 2"  # its number is not given again
+
+
+def test_a_session_is_not_deleted_while_a_run_holds_it(client: TestClient, worker: Worker, settings: Settings) -> None:
+    session = create_session(client, research(client, worker)["id"])
+    repository = SessionRepository(create_db_engine(settings))
+    now = datetime.now(UTC)
+    repository.acquire(SessionId(session["id"]), "run", now, now + timedelta(minutes=5))  # a run holds it
+
+    refused = client.delete(f"/api/v1/sessions/{session['id']}")
+
+    assert refused.status_code == 409 and "cannot be deleted while it runs" in refused.json()["detail"]
+    assert client.get(f"/api/v1/sessions/{session['id']}").status_code == 200
+    repository.acquire(SessionId(session["id"]), "run", now, now - timedelta(seconds=1))  # its lease has expired
+    assert client.delete(f"/api/v1/sessions/{session['id']}").status_code == 204

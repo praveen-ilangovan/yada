@@ -80,3 +80,33 @@ class AddedDocuments(BaseModel):
     """The documents that were added: those given that were not in the collection already."""
 
     added: list[str]
+
+
+class SessionOut(BaseModel):
+    """A session: the investigation of one collection (fixed), a conversation of questions. Its title is ``Session N``
+    until renamed (titles need not be unique); sessions are listed by when they were last active: created, or a
+    question or a resume of it accepted."""
+
+    id: str
+    title: str
+    collection_id: str
+    collection_name: str
+    created_at: datetime
+    last_active_at: datetime
+
+
+class SessionPage(Paginated[SessionOut]):
+    """A page of sessions, most recently active first."""
+
+
+class SessionCreate(BaseModel):
+    """A new session: the collection it investigates (one with documents), fixed for good."""
+
+    collection_id: str
+
+
+class SessionRename(BaseModel):
+    """A session's new title: 3 to 100 characters once trimmed. A title given here is never replaced
+    automatically."""
+
+    title: str

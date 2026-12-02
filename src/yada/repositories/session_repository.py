@@ -10,7 +10,7 @@ from yada.agent.events import TurnEvent, from_json, to_json
 from yada.database import read_transaction
 from yada.exceptions import YadaException
 from yada.ids import CollectionId, SessionId
-from yada.models import AgentSession, SessionEvent, SessionNumbers, TitleSource
+from yada.models import AgentSession, Collection, SessionEvent, SessionNumbers, TitleSource
 from yada.pagination import Page, PageRequest
 
 MOST_RECENTLY_ACTIVE_FIRST = (col(AgentSession.last_active_at).desc(), col(AgentSession.id).desc())
@@ -58,14 +58,31 @@ class SessionRepository:
             session.add(created)
         return created
 
-    def page(self, request: PageRequest) -> Page[AgentSession]:
-        """A page of the sessions, most recently active first, and how many there are."""
+    def page(self, request: PageRequest) -> Page[tuple[AgentSession, str]]:
+        """A page of the sessions, most recently active first (by ID, descending, among those last active at the same
+        instant), each with its collection's name, and how many there are."""
         with read_transaction(self._engine) as session:
             total = session.exec(select(func.count()).select_from(AgentSession)).one()
             query = (
-                select(AgentSession).order_by(*MOST_RECENTLY_ACTIVE_FIRST).offset(request.offset).limit(request.limit)
+                select(AgentSession, Collection.name)
+                .join(Collection, col(Collection.id) == col(AgentSession.collection_id))
+                .order_by(*MOST_RECENTLY_ACTIVE_FIRST)
+                .offset(request.offset)
+                .limit(request.limit)
             )
-            return Page.of(list(session.exec(query).all()), total, request)
+            return Page.of([(found, name) for found, name in session.exec(query).all()], total, request)
+
+    def summary(self, session_id: SessionId) -> tuple[AgentSession, str]:
+        """Session ``session_id`` and its collection's name. Raises ``SessionNotFoundError``."""
+        with self._session() as session:
+            row = session.exec(
+                select(AgentSession, Collection.name)
+                .join(Collection, col(Collection.id) == col(AgentSession.collection_id))
+                .where(col(AgentSession.id) == session_id)
+            ).first()
+        if row is None:
+            raise SessionNotFoundError(f"no session has ID {session_id!r}")
+        return row[0], row[1]
 
     def rename(self, session_id: SessionId, title: str) -> AgentSession:
         """Give session ``session_id`` the title ``title``, as a person's (manual) title, which is never replaced
@@ -93,13 +110,18 @@ class SessionRepository:
         ``SessionNotFoundError``."""
         self._update(session_id, last_active_at=now)
 
-    def delete(self, session_id: SessionId) -> None:
-        """Remove session ``session_id`` and its event log (never its collection). Its number is not given again.
-        Raises ``SessionNotFoundError``."""
+    def delete(self, session_id: SessionId, now: datetime) -> None:
+        """Remove session ``session_id`` and its event log (never its collection), unless a run holds an unexpired
+        lease of it at ``now``: decided in the one statement that deletes, so no run can take the lease in between. Its
+        number is not given again. Raises ``SessionNotFoundError`` or ``SessionBusyError``."""
+        free = or_(col(AgentSession.lease_owner).is_(None), col(AgentSession.lease_expires_at) < now)
         with self._session() as session, session.begin():
-            removed = session.connection().execute(delete(AgentSession).where(col(AgentSession.id) == session_id))
-            if not removed.rowcount:
-                raise SessionNotFoundError(f"no session has ID {session_id!r}")
+            removed = session.connection().execute(
+                delete(AgentSession).where(and_(col(AgentSession.id) == session_id, free))
+            )
+        if not removed.rowcount:
+            self.get(session_id)  # raises if there is no such session
+            raise SessionBusyError(f"session {session_id!r} is being investigated: it cannot be deleted while it runs")
 
     def get(self, session_id: SessionId) -> AgentSession:
         """The session with ``session_id``. Raises ``SessionNotFoundError``."""

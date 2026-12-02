@@ -97,6 +97,14 @@ class SessionTurn:
 
 
 @dataclass(frozen=True, slots=True)
+class SessionSummary:
+    """A session as it is listed: the session, and the name of its collection."""
+
+    session: AgentSession
+    collection_name: str
+
+
+@dataclass(frozen=True, slots=True)
 class SessionHistory:
     """A session read back from its log."""
 
@@ -150,14 +158,25 @@ class SessionService:
         self._check_eligible(collection_id)
         return self._sessions.create(collection_id, self._clock())
 
-    def sessions(self, request: PageRequest) -> Page[AgentSession]:
-        """A page of the sessions, most recently active first, and how many there are."""
-        return self._sessions.page(request)
+    def sessions(self, request: PageRequest) -> Page[SessionSummary]:
+        """A page of the sessions, most recently active first, each with its collection's name, and how many there
+        are."""
+        return self._sessions.page(request).map(lambda rows: [SessionSummary(s, name) for s, name in rows])
 
-    def rename(self, session_id: SessionId, title: str) -> AgentSession:
+    def summary(self, session_id: SessionId) -> SessionSummary:
+        """Session ``session_id`` with its collection's name. Raises ``SessionNotFoundError``."""
+        return SessionSummary(*self._sessions.summary(session_id))
+
+    def rename(self, session_id: SessionId, title: str) -> SessionSummary:
         """Give session ``session_id`` a person's title (trimmed), which is never replaced automatically. Not activity.
         Raises ``InvalidSessionTitleError`` or ``SessionNotFoundError``."""
-        return self._sessions.rename(session_id, _title(title))
+        self._sessions.rename(session_id, _title(title))
+        return self.summary(session_id)
+
+    def delete(self, session_id: SessionId) -> None:
+        """Remove session ``session_id`` and its history, never its collection or documents; refused while a run holds
+        it (an unexpired lease). Raises ``SessionNotFoundError`` or ``SessionBusyError``."""
+        self._sessions.delete(session_id, self._clock())
 
     def retitle(self, session_id: SessionId, title: str) -> bool:
         """Give session ``session_id`` a generated title (trimmed), only while its title is still ``Session N``: a
