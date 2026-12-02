@@ -92,5 +92,6 @@ was processing: a document processing elsewhere, or behind a filter, was not fol
   That is fine for one user; a longer interval for lists without processing documents is the remedy if it matters.
 - Changes made outside this tab while nothing is processing here (another tab's upload, `yada ingest`, the CLI's
   repairs) are seen when the window regains focus, when a list is shown again, or on reload, not live.
-- Rename and the membership mutations, and the keys for a collection, its documents and a document's memberships,
-  are defined with the policy table; the views that use them come with the Library's collection management.
+- Manage collections (a ready document's popover) uses the membership mutations and a document's memberships
+  (`useDocumentCollections`, every page read before a tick is shown). Rename, and the keys for a collection and its
+  documents, are defined with the policy table; the views that use them come with the collection detail.

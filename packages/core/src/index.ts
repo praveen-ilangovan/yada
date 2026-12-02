@@ -19,7 +19,7 @@ export {
   retryIngestion,
   uploadDocument,
 } from './api/documents.ts'
-export { type NameFilter } from './api/search.ts'
+export { nameMatches, type NameFilter } from './api/search.ts'
 export * from './domain/collections.ts'
 export * from './domain/documents.ts'
 export * from './pagination.ts'

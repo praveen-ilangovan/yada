@@ -10,3 +10,21 @@ export interface NameFilter {
 export function nameQuery(name: string | undefined): { name?: string } {
   return name !== undefined && name.trim() !== '' ? { name } : {}
 }
+
+/**
+ * Whether `name` matches a search for `search`, as the API decides it (yada/names.py): the search, without
+ * surrounding whitespace, is one contiguous piece of the name, both brought to the same Unicode form (NFC) and case
+ * ignored as Unicode defines it. A blank search matches every name. For what is already in hand, such as a document's
+ * memberships, searched alongside a list the API searches.
+ *
+ * JavaScript has no case folding; upper- then lower-casing comes close ("STRASSE" finds "Straße", "ﬁ" is "fi"), and a
+ * final sigma is folded as Python folds it. Rare letters may still fold differently from Python.
+ */
+export function nameMatches(name: string, search: string): boolean {
+  const wanted = search.trim()
+  return wanted === '' || fold(name).includes(fold(wanted))
+}
+
+function fold(text: string): string {
+  return text.normalize('NFC').toUpperCase().toLowerCase().replaceAll('ς', 'σ')
+}

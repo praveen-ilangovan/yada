@@ -17,6 +17,7 @@ import { useDebouncedSearch } from '@/hooks/useDebouncedSearch'
 import { useDeleteDocument, useRetryIngestion, useUploadDocument } from '@/hooks/useDocumentMutations'
 import { useDocuments, type DocumentsState } from '@/hooks/useDocuments'
 import { usePreview } from '@/hooks/usePreview'
+import { ManageCollections } from '@/pages/ManageCollections'
 import { WelcomeView } from '@/pages/WelcomeView'
 import { cn } from 'cn'
 
@@ -91,6 +92,7 @@ export function LibraryPage() {
         onRetry={retryIngestion}
         onDelete={(id) => remove.mutateAsync(id)}
         onOpen={preview.open}
+        manageCollections={(document) => <ManageCollections document={document} />}
         hasMore={group.hasMore}
         loadingMore={group.loadingMore}
         onLoadMore={group.loadMore}

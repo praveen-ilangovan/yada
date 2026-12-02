@@ -1,11 +1,21 @@
 // One document, shown as a file on a card: its icon, full name, a footnote with its details, a status indicator
 // while it is not ready, and its actions. It is given the document and the actions' callbacks; it fetches nothing
 // and knows nothing of lists, collections or the viewer.
-import { canDelete, canRetry, extensionLabel, processingDetails, progressFraction, type Document } from '@yada/core'
+import {
+  canDelete,
+  canManageCollections,
+  canRetry,
+  extensionLabel,
+  processingDetails,
+  progressFraction,
+  type Document,
+} from '@yada/core'
 import { CircleAlert, Clock } from 'lucide-react'
+import type { ReactNode } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { FileIcon } from '@/components/ui/file-icon'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { ProgressRing } from '@/components/ui/progress-ring'
 
 interface Props {
@@ -14,16 +24,19 @@ interface Props {
   onDelete?: (document: Document) => void
   /** Called when the document is opened (the card is clicked); the card is not clickable without it. */
   onOpen?: (document: Document) => void
+  /** What its Manage collections action opens, in a popover (only while open); ready documents only. */
+  manageCollections?: (document: Document) => ReactNode
 }
 
 const ADDED = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
 
-export function DocumentItem({ document, onRetry, onDelete, onOpen }: Props) {
+export function DocumentItem({ document, onRetry, onDelete, onOpen, manageCollections }: Props) {
   const details =
     document.processing.status === 'ready'
       ? [`Added ${ADDED.format(new Date(document.created_at))}`]
       : processingDetails(document.processing)
   const retry = onRetry && canRetry(document)
+  const manage = manageCollections && canManageCollections(document)
   const remove = onDelete && canDelete(document)
 
   return (
@@ -51,9 +64,20 @@ export function DocumentItem({ document, onRetry, onDelete, onOpen }: Props) {
         <p className="mt-0.5 text-xs text-muted-foreground">{details.join(' · ')}</p>
       </div>
       <Status document={document} />
-      {(retry || remove) && (
-        // Shown on hover or when one of them has keyboard focus, and always on devices without hover.
-        <div className="absolute right-2 bottom-1 flex gap-1 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 hover-none:opacity-100">
+      {(retry || remove || manage) && (
+        // Shown on hover, when one of them has keyboard focus or its popover is open, and always on devices without
+        // hover.
+        <div className="absolute right-2 bottom-1 flex gap-1 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 hover-none:opacity-100 has-data-[state=open]:opacity-100">
+          {manage && (
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button type="button" variant="outline" size="xs">
+                  Manage collections
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent aria-label={`Collections of ${document.name}`}>{manageCollections(document)}</PopoverContent>
+            </Popover>
+          )}
           {retry && (
             <Button type="button" variant="outline" size="xs" onClick={() => onRetry(document)}>
               Retry

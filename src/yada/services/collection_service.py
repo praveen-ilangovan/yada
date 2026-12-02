@@ -183,7 +183,7 @@ class CollectionService:
             if document_id not in existing:
                 problems[document_id] = NO_SUCH_DOCUMENT
             elif document_id not in parsed:
-                problems[document_id] = "not parsed (its ingestion failed): ingest the file again"
+                problems[document_id] = "not ready: its ingestion has not finished, or it failed and can be retried"
             elif document_id not in embedded:
                 problems[document_id] = f"not embedded: run `yada embed {document_id}`"
         return problems

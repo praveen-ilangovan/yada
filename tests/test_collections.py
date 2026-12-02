@@ -112,7 +112,7 @@ def test_only_ingested_parsed_and_embedded_documents_can_join_and_every_problem_
 
     assert raised.value.problems == {
         DocumentId("missing"): "no such document",
-        stored: "not parsed (its ingestion failed): ingest the file again",
+        stored: "not ready: its ingestion has not finished, or it failed and can be retried",
         parsed: f"not embedded: run `yada embed {parsed}`",
     }
     assert library.collections.list_collections() == []  # nothing was created

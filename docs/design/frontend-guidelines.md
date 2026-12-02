@@ -16,10 +16,10 @@ ProgressRing knows nothing about document ingestion, and DocumentItem knows noth
 
 | Level | Folder (`app/src/`) | What it is | Examples | May know about |
 |---|---|---|---|---|
-| **UI primitives** | `components/ui/` | Generic building blocks, with no knowledge of YADA | Button, Collapsible, ProgressRing, FileIcon, Wordmark | Design tokens only |
-| **Domain components** | `components/domain/` | One of YADA's things or actions, independent of any page | DocumentItem, DocumentUploader | Primitives, `@yada/core` domain types and logic |
+| **UI primitives** | `components/ui/` | Generic building blocks, with no knowledge of YADA | Button, Collapsible, Popover, SearchField, ProgressRing, FileIcon, Wordmark | Design tokens only |
+| **Domain components** | `components/domain/` | One of YADA's things or actions, independent of any page | DocumentItem, DocumentUploader, CollectionPicker | Primitives, `@yada/core` domain types and logic |
 | **Composite components** | `components/composite/` | Several domain components arranged together | DocumentList, DocumentGroup, CollectionList, LibrarySection, Navbar | Domain components and primitives |
-| **Pages** | `pages/` | Application views: they compose components, hold the application's state and connect it to the API | LibraryPage, WelcomeView, Shell | Everything above, and the hooks (`hooks/`) |
+| **Pages** | `pages/` | Application views: they compose components, hold the application's state and connect it to the API | LibraryPage, CollectionsPage, ManageCollections, WelcomeView, Shell | Everything above, and the hooks (`hooks/`) |
 
 - UI primitives include the shadcn/ui components, which we own and edit. Their files use shadcn's kebab-case names
   (`progress-ring.tsx`); the other levels use the component's name (`DocumentItem.tsx`).

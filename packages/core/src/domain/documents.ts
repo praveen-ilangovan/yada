@@ -30,6 +30,11 @@ export function canRetry(document: Document): boolean {
   return document.processing.status === 'failed'
 }
 
+/** Only a ready document can be in a collection, so only its collections can be managed (the API refuses others). */
+export function canManageCollections(document: Document): boolean {
+  return document.processing.status === 'ready'
+}
+
 /** A document can be deleted unless its ingestion is running (a queued one is cancelled with it). */
 export function canDelete(document: Document): boolean {
   return document.processing.status !== 'running'

@@ -1,5 +1,5 @@
 import type { Document } from '@yada/core'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 
 import { DocumentItem } from '@/components/domain/DocumentItem'
 import { useLoadMore } from '@/hooks/useLoadMore'
@@ -10,6 +10,8 @@ interface Props {
   onDelete: (id: string) => Promise<unknown>
   /** Called when a document is opened; documents are not clickable without it. */
   onOpen?: (document: Document) => void
+  /** What a ready document's Manage collections action opens (DocumentItem). */
+  manageCollections?: (document: Document) => ReactNode
   /** Whether more documents are there to load: the next page is loaded (`onLoadMore`) as the list's end is reached. */
   hasMore?: boolean
   loadingMore?: boolean
@@ -23,6 +25,7 @@ export function DocumentList({
   onRetry,
   onDelete,
   onOpen,
+  manageCollections,
   hasMore = false,
   loadingMore = false,
   onLoadMore = () => {},
@@ -56,6 +59,7 @@ export function DocumentList({
             <DocumentItem
               document={document}
               onOpen={onOpen}
+              manageCollections={manageCollections}
               onRetry={(item) => void act(() => onRetry(item.id))}
               onDelete={(item) => {
                 if (window.confirm(`Delete ${item.name}?`)) void act(() => onDelete(item.id))

@@ -73,7 +73,7 @@ describe('membership', () => {
   })
 
   it("fails with the API's reason when a document cannot join", async () => {
-    const { client } = recording(409, { detail: 'd1: not parsed (its ingestion failed): ingest the file again' })
+    const { client } = recording(409, { detail: 'd1: not ready: its ingestion has not finished, or it failed and can be retried' })
 
     await expect(addDocumentsToCollection(client, 'c1', ['d1'])).rejects.toMatchObject({ status: 409 })
   })
