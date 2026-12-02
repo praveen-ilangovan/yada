@@ -20,8 +20,9 @@ interface Props {
   onLoadMore?: () => void
 }
 
-// DocumentItems in a responsive grid, loading more as its end is reached (infinite scrolling). The columns follow the
-// list's own width (a container query), not the window's: two when it is at least 36rem wide.
+// DocumentItems in a responsive grid, loading more as its end is reached (infinite scrolling). The cards keep one width,
+// and the grid has as many columns (up to four) as its own width fits (container queries, not the window's): the
+// card grid tokens in index.css.
 export function DocumentList({
   documents,
   onRetry,
@@ -52,7 +53,7 @@ export function DocumentList({
           {error}
         </p>
       )}
-      <ul className="grid gap-3 @xl:grid-cols-2">
+      <ul className="grid gap-3 @cards-2:grid-cols-cards-2 @cards-3:grid-cols-cards-3 @cards-4:grid-cols-cards-4">
         {documents.map((document) => (
           // A grid item: its DocumentItem fills the cell, so cards in a row are as tall as the tallest; min-w-0 lets
           // the cell narrow, so long names wrap instead of overflowing.

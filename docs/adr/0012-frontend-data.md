@@ -73,8 +73,9 @@ was processing: a document processing elsewhere, or behind a filter, was not fol
 - **TanStack Router (`@tanstack/react-router`), code-based and type-safe, in SPA mode** (no server rendering, no
   TanStack Start). The routes are defined in `app/src/router.ts`; the router's type is registered, so links and
   navigation to a route that does not exist do not type-check. No custom history handling.
-- **A root route renders the shell every view shares** (`app/src/pages/Shell.tsx`): the navbar, then the view (the
-  route's outlet). It also runs the processing refresh (one for the whole app, whatever the view) and hosts the
+- **A root route renders the shell every view shares** (`app/src/pages/Shell.tsx`): the application's sidebar
+  (shadcn/ui's Sidebar: New session, the Library, Recents, Settings; collapsible to a rail of icons, sliding over the
+  view on a narrow screen), and beside it the navbar, then the view (the route's outlet). It also runs the processing refresh (one for the whole app, whatever the view) and hosts the
   shared document preview (`PreviewHost`; views open it with `usePreview().open(document)`), so both outlast
   navigation.
 - **Views are the root's children:** the Library at `/`, All Collections at `/collections` (every collection,

@@ -16,16 +16,17 @@ ProgressRing knows nothing about document ingestion, and DocumentItem knows noth
 
 | Level | Folder (`app/src/`) | What it is | Examples | May know about |
 |---|---|---|---|---|
-| **UI primitives** | `components/ui/` | Generic building blocks, with no knowledge of YADA | Button, Collapsible, Popover, SearchField, ProgressRing, FileIcon, Wordmark | Design tokens only |
+| **UI primitives** | `components/ui/` | Generic building blocks, with no knowledge of YADA | Button, Collapsible, Popover, Sidebar, SearchField, ProgressRing, FileIcon, Wordmark | Design tokens only |
 | **Domain components** | `components/domain/` | One of YADA's things or actions, independent of any page | DocumentItem, DocumentUploader, CollectionNameForm, CollectionPicker | Primitives, `@yada/core` domain types and logic |
 | **Composite components** | `components/composite/` | Several domain components arranged together | DocumentList, DocumentGroup, CollectionList, LibrarySection, Navbar | Domain components and primitives |
-| **Pages** | `pages/` | Application views: they compose components, hold the application's state and connect it to the API | LibraryPage, CollectionsPage, CollectionPage, ManageCollections, WelcomeView, Shell | Everything above, and the hooks (`hooks/`) |
+| **Pages** | `pages/` | Application views: they compose components, hold the application's state and connect it to the API | LibraryPage, CollectionsPage, CollectionPage, ManageCollections, WelcomeView, Shell, AppSidebar | Everything above, and the hooks (`hooks/`) |
 
 - UI primitives include the shadcn/ui components, which we own and edit. Their files use shadcn's kebab-case names
   (`progress-ring.tsx`); the other levels use the component's name (`DocumentItem.tsx`).
 - FileIcon is a primitive: a generic file with a stamped label. DocumentItem is what gives it a document's extension.
 - `App.tsx` provides the query cache (`DataProvider`) around the router. The router's root route renders `Shell` (the
-  navbar, the processing refresh and the shared preview), and each view inside it.
+  application's sidebar, `pages/AppSidebar.tsx`; the navbar; the processing refresh and the shared preview), and each
+  view inside it, beside the sidebar.
 
 ## Principles
 
@@ -38,8 +39,8 @@ ProgressRing knows nothing about document ingestion, and DocumentItem knows noth
   callbacks. The hooks read through the query cache (`app/src/data/`: the client, the query keys, the processing
   refresh; ADR 0012), never keeping their own copy of what the API holds.
 - **Views are routes.** A view is a page rendered by a route (`app/src/router.ts`), inside the shell every view
-  shares (`pages/Shell.tsx`: the navbar, the processing refresh, the shared preview). A view does not render the
-  navbar or the preview itself: it opens a document with `usePreview()`.
+  shares (`pages/Shell.tsx`: the sidebar, the navbar, the processing refresh, the shared preview). A view does not
+  render the sidebar, the navbar or the preview itself: it opens a document with `usePreview()`.
 - **One mutation per action, one policy per change.** Every action goes through its mutation hook
   (`useDocumentMutations`, `useCollectionMutations`), whichever view starts it; what it makes stale is decided once,
   in `app/src/data/invalidation.ts`. A view never refreshes another view's data by hand. Domain logic that is not about presentation, such as statuses, labels and rules, belongs in

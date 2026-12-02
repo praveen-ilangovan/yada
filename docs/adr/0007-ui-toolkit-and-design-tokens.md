@@ -29,7 +29,7 @@ identity from one place, without editing components.
 - **Design values in one place.** `app/src/index.css` defines every visual constant in one `@theme` block:
   colours, font families, the spacing unit, radii, shadows and layout dimensions, the wordmark's colour among them.
   - Components use these values only through the utilities generated from them, such as `bg-background`,
-    `text-muted-foreground`, `rounded-md`, `p-4` and `max-w-page`. They contain no hardcoded colours and no
+    `text-muted-foreground`, `rounded-md`, `p-4` and `bg-sidebar`. They contain no hardcoded colours and no
     arbitrary measurements.
   - Tailwind's default palette and shadows are cleared, so no other colours or shadows exist.
   - The type scale is Tailwind's, and can be overridden in the same block.

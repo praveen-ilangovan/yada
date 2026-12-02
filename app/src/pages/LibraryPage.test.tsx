@@ -276,38 +276,49 @@ describe('LibraryPage', () => {
     expect(await screen.findByText('d59.md')).toBeInTheDocument()
     const next = requests.map((r) => new URL(r.url)).find((url) => url.searchParams.get('offset') === '50')!
     expect(next.searchParams.getAll('status')).toEqual(['ready'])
-    expect(screen.getAllByRole('listitem')).toHaveLength(60)
+    expect(within(screen.getByRole('main')).getAllByRole('listitem')).toHaveLength(60)
   })
 
-  it('previews two rows of collections, and leads to all of them when more exist', async () => {
-    library({ documents: [document('notes')], collections: ['1', '2', '3', '4', '5', '6'].map((id) => collection(id, 0)) })
+  it('previews two rows of collections, however many columns, and leads to all of them when more exist', async () => {
+    const ids = Array.from({ length: 10 }, (_, i) => `${i + 1}`)
+    library({ documents: [document('notes')], collections: ids.map((id) => collection(id, 0)) })
     const user = userEvent.setup()
     const { router } = await renderApp()
     await screen.findByText('Collection 1')
 
     const items = within(screen.getByRole('region', { name: 'Collections' })).getAllByRole('listitem')
-    expect(items.map((item) => item.textContent)).toEqual([
-      expect.stringContaining('Collection 1'),
-      expect.stringContaining('Collection 2'),
-      expect.stringContaining('Collection 3'),
-      expect.stringContaining('Collection 4'),
+    expect(items.map((item) => item.querySelector('button')?.textContent)).toEqual(
+      ids.slice(0, 8).map((id) => `Collection ${id}`), // two rows of four columns at most
+    )
+    // Two rows of fewer columns hold fewer: the rest are hidden there (container queries).
+    expect(items.map((item) => [...item.classList].find((name) => name.endsWith(':hidden')) ?? '')).toEqual([
+      '',
+      '',
+      '@max-cards-2:hidden',
+      '@max-cards-2:hidden',
+      '@max-cards-3:hidden',
+      '@max-cards-3:hidden',
+      '@max-cards-4:hidden',
+      '@max-cards-4:hidden',
     ])
-    // Two rows of one column hold two: the third and fourth are hidden there (a container query).
-    expect(items.map((item) => item.classList.contains('@max-xl:hidden'))).toEqual([false, false, true, true])
     const viewAll = screen.getByRole('link', { name: 'View all' })
-    expect(viewAll.parentElement).not.toHaveClass('@xl:hidden') // more than four: shown at every width
+    expect(viewAll.parentElement?.className).not.toMatch(/:hidden/) // more than eight: shown at every width
 
     await user.click(viewAll)
 
     expect(router.state.location.pathname).toBe('/collections')
-    expect(await screen.findByText('Collection 6')).toBeInTheDocument()
+    expect(await screen.findByText('Collection 10')).toBeInTheDocument()
   })
 
   it.each([
-    [2, 'nowhere', false],
-    [3, 'only where one column hides some', true],
-    [4, 'only where one column hides some', true],
-  ])('with %i collections, offers View all %s', async (count, _where, onlyNarrow) => {
+    [2, null],
+    [3, '@cards-2:hidden'],
+    [4, '@cards-2:hidden'],
+    [5, '@cards-3:hidden'],
+    [6, '@cards-3:hidden'],
+    [7, '@cards-4:hidden'],
+    [8, '@cards-4:hidden'],
+  ])('with %i collections, offers View all only where two rows cannot show them all (%s)', async (count, hidden) => {
     const collections = Array.from({ length: count }, (_, i) => collection(`${i + 1}`, 0))
     library({ documents: [document('notes')], collections })
 
@@ -315,8 +326,8 @@ describe('LibraryPage', () => {
 
     await screen.findByText('Collection 1')
     const viewAll = screen.queryByRole('link', { name: 'View all' })
-    if (count === 2) expect(viewAll).not.toBeInTheDocument()
-    else expect(viewAll?.parentElement?.classList.contains('@xl:hidden')).toBe(onlyNarrow)
+    if (hidden === null) expect(viewAll).not.toBeInTheDocument()
+    else expect(viewAll?.parentElement).toHaveClass(hidden)
   })
 
   it('says the API cannot be reached, and never mistakes that for an empty library', async () => {

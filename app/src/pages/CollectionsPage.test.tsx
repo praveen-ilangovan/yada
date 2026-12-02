@@ -1,5 +1,5 @@
 import type { Collection } from '@yada/core'
-import { act, screen } from '@testing-library/react'
+import { act, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -48,13 +48,13 @@ describe('CollectionsPage', () => {
 
     await screen.findByText('Collection 0')
     expect(screen.getByRole('heading', { level: 1, name: 'Collections (60)' })).toBeInTheDocument() // all of them
-    expect(screen.getAllByRole('listitem')).toHaveLength(50)
-    expect(screen.getAllByRole('listitem')[2]).not.toHaveClass('@max-xl:hidden') // not a preview
+    expect(within(screen.getByRole('main')).getAllByRole('listitem')).toHaveLength(50)
+    expect(within(screen.getByRole('main')).getAllByRole('listitem')[2]).not.toHaveClass('@max-cards-2:hidden') // not a preview
 
     act(() => scrollToEnd())
 
     expect(await screen.findByText('Collection 59')).toBeInTheDocument()
-    expect(screen.getAllByRole('listitem')).toHaveLength(60)
+    expect(within(screen.getByRole('main')).getAllByRole('listitem')).toHaveLength(60)
     expect(requests.some((r) => new URL(r.url).searchParams.get('offset') === '50')).toBe(true)
   })
 
@@ -91,7 +91,7 @@ describe('CollectionsPage', () => {
 
     expect(await screen.findByText('Collection 59')).toBeInTheDocument()
     expect(screen.queryByText('Collection 0')).not.toBeInTheDocument()
-    expect(screen.getAllByRole('listitem')).toHaveLength(11) // 5, and 50 … 59
+    expect(within(screen.getByRole('main')).getAllByRole('listitem')).toHaveLength(11) // 5, and 50 … 59
     expect(screen.getByRole('heading', { level: 1, name: 'Collections (11)' })).toBeInTheDocument() // the matches
     expect(router.state.location.search).toEqual({ q: 'TION 5' })
     await user.type(screen.getByRole('searchbox', { name: 'Search collections' }), 'x')

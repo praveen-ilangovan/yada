@@ -1,5 +1,5 @@
 /* γada's design values, in one place (ADR 0007). Components use them only through the utilities generated from
-   these tokens (bg-background, text-muted-foreground, rounded-md, max-w-page, …): change a value here, and every
+   these tokens (bg-background, text-muted-foreground, rounded-md, p-4, …): change a value here, and every
    component follows. One theme; the values are provisional until the visual design is decided. */
 
 @import 'tailwindcss';
@@ -27,6 +27,16 @@
   --color-input: var(--color-border);
   --color-ring: var(--color-foreground);
   --color-wordmark: var(--color-foreground);
+  /* The application's sidebar (shadcn/ui's Sidebar): a ground a shade below the page's, its items highlighted as
+     the rest of the app's are. */
+  --color-sidebar: color-mix(in srgb, var(--color-foreground) 3%, var(--color-background));
+  --color-sidebar-foreground: var(--color-foreground);
+  --color-sidebar-primary: var(--color-primary);
+  --color-sidebar-primary-foreground: var(--color-primary-foreground);
+  --color-sidebar-accent: var(--color-muted);
+  --color-sidebar-accent-foreground: var(--color-foreground);
+  --color-sidebar-border: var(--color-border);
+  --color-sidebar-ring: var(--color-ring);
 
   /* Typography: the families; the type scale is Tailwind's (--text-*), overridable here, plus a smaller step for
      labels stamped on icons. */
@@ -47,8 +57,15 @@
 
   --shadow-xs: 0 1px 2px 0 color-mix(in srgb, var(--color-foreground) 5%, transparent);
 
-  /* Dimensions of the layout. */
-  --container-page: 60rem;
+  /* Card grids (documents, collections): cards keep one width, 458px (two to the old 60rem page), and a grid gains a
+     column whenever its width fits another; below two cards' room it has one column, as wide as it is. The columns are
+     the grid's own (container queries), not the window's. */
+  --container-cards-2: 36rem;
+  --container-cards-3: 87.375rem;
+  --container-cards-4: 116.75rem;
+  --grid-template-columns-cards-2: repeat(2, minmax(0, 28.625rem));
+  --grid-template-columns-cards-3: repeat(3, minmax(0, 28.625rem));
+  --grid-template-columns-cards-4: repeat(4, minmax(0, 28.625rem));
 
   /* Motion: an inline reveal opens and closes by its height (Radix Collapsible measures it), briefly. */
   --animate-reveal-open: reveal-open 200ms ease-out;
