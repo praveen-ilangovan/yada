@@ -1,0 +1,269 @@
+"""A session's conversation as a person reads it, derived from its event log (the record; nothing here is stored).
+
+Each turn: its question; its state and how it ended (answered, paused and why, or interrupted); its answer with the
+citations it resolved, each described from the content it names (its document, blocks or FEU, pages and section), and
+how its citations validate; and its activity: what the investigation did, in words, from the events that recorded it.
+
+What the investigation did is told, not shown: a search's query and the names of the documents and sections it looked
+at, never its reasoning, the model's responses, a tool's raw arguments or its results. The vocabulary is a first one.
+
+A citation whose content is no longer stored (its document was deleted) is kept, marked unavailable, with what its key
+recorded (its kind and ID); one whose document only left the collection still resolves. A log this version cannot read
+(recorded by an earlier one) is refused as a whole: it is kept as it is, never reinterpreted.
+"""
+
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass
+
+from yada.agent.eventlog import EVENT_TOOLS
+from yada.agent.events import (
+    Curated,
+    ModelFailed,
+    Outcome,
+    Retrying,
+    ToolFinished,
+    ToolStarted,
+    TurnEvent,
+    TurnFinished,
+)
+from yada.agent.final import Validation
+from yada.agent.harness import answer_citations
+from yada.agent.history import Turn, TurnState
+from yada.agent.refs import Entity, Ref, References, RefKind
+from yada.agent.toolbox import (
+    COVERAGE,
+    CREATE_NOTE,
+    DELETE_NOTE,
+    DOCUMENT_INFO,
+    LIST_BLOCKS,
+    LIST_DOCUMENTS,
+    LIST_FEUS,
+    LIST_NOTES,
+    LIST_SECTIONS,
+    NAVIGATE,
+    READ,
+    READ_DOCUMENT,
+    READ_NOTE,
+    READ_PAGE,
+    SEARCH,
+    SEARCH_NOTES,
+    SEARCH_SECTIONS,
+    UPDATE_NOTE,
+    Described,
+    ToolError,
+)
+from yada.ids import BlockId, DocumentId, UnitId
+from yada.llm import ToolCall
+
+Describe = Callable[[Ref], Described]
+"""What a key names, described from the content it names; raises ``ToolError`` when it is no longer stored."""
+
+PAUSED: Mapping[Outcome, str] = {
+    Outcome.STEP_LIMIT: "It reached the most steps an investigation may take.",
+    Outcome.CONTEXT_LIMIT: "What it must consider no longer fits the model's context.",
+    Outcome.TRUNCATED: "A response reached the most the model may write at once.",
+    Outcome.MODEL_FAILED: "The model's responses could not be used, also when it was asked once more.",
+    Outcome.UNSUBMITTED: "The model did not submit its answer.",
+}
+"""Why a turn paused, for each outcome that pauses one."""
+
+INTERRUPTED = "It stopped before it finished (the process running it ended, or an error stopped it)."
+
+
+@dataclass(frozen=True, slots=True)
+class Activity:
+    """One thing the investigation did, in words: ``position`` is the event that completed it (in the session's log)."""
+
+    position: int
+    kind: str
+    """``tool`` (it used a tool), ``condensed`` (its earlier investigation was condensed to fit the model's context) or
+    ``retried`` (a response could not be used, and the model was asked once more)."""
+    text: str
+    failed: bool = False
+    """A tool call that failed (it got something wrong, and was told so)."""
+
+
+@dataclass(frozen=True, slots=True)
+class Source:
+    """A citation the answer resolved: its key, and the content it names. ``available`` is false when that content is no
+    longer stored (its document was deleted): then only what the key recorded is known (``entity`` and ``id``)."""
+
+    key: str
+    entity: Entity
+    id: str
+    """The evidence, as YADA identifies it: a block's or an FEU's ID."""
+    available: bool
+    document_id: DocumentId | None = None
+    document_name: str | None = None
+    block_ids: tuple[BlockId, ...] = ()
+    unit_id: UnitId | None = None
+    pages: tuple[int, ...] = ()
+    """The source pages, numbered from 1, where the document's format has pages."""
+    section: str | None = None
+    """Where in the document: its section path (headings, outermost first, joined by ``>``), if it has one."""
+
+
+@dataclass(frozen=True, slots=True)
+class ConversationTurn:
+    number: int
+    question: str
+    state: TurnState
+    outcome: Outcome | None
+    """How it ended: ``answered``, why it paused, or ``None`` while interrupted."""
+    reason: str | None
+    """Why it did not finish, in words: a paused or interrupted turn's."""
+    answer: str | None
+    citations: tuple[str, ...]
+    """What the answer cites, as it cites it (keys and ranges, ``S3-S5``), in order of first citation."""
+    sources: tuple[Source, ...]
+    validation: Validation | None
+    warnings: tuple[str, ...]
+    """Why citations did not resolve, as facts."""
+    activity: tuple[Activity, ...]
+
+
+def conversation(turns: Sequence[Turn], refs: References, describe: Describe) -> list[ConversationTurn]:
+    """The conversation of ``turns`` (a session's, read from its log), its keys resolved with ``refs`` (the session's)
+    and described with ``describe``."""
+    result = []
+    position = 0  # turns are recorded one after another: their events are numbered across the session
+    for turn in turns:
+        result.append(_turn(turn, position, refs, describe))
+        position += len(turn.events)
+    return result
+
+
+def _turn(turn: Turn, first: int, refs: References, describe: Describe) -> ConversationTurn:
+    finished = turn.finished
+    state, outcome = turn.state, turn.outcome
+    reason = PAUSED.get(outcome) if state is TurnState.PAUSED and outcome is not None else None
+    if state is TurnState.INTERRUPTED:
+        reason = INTERRUPTED
+    return ConversationTurn(
+        turn.number,
+        turn.question,
+        state,
+        outcome,
+        reason,
+        *_answer(finished, refs, describe),
+        _activity(turn.events, first, refs, describe),
+    )
+
+
+def _answer(
+    finished: TurnFinished | None, refs: References, describe: Describe
+) -> tuple[str | None, tuple[str, ...], tuple[Source, ...], Validation | None, tuple[str, ...]]:
+    if finished is None:
+        return None, (), (), None, ()
+    checked = answer_citations(finished, refs, describe)
+    sources = tuple(_source(ref, describe) for key in checked.sources if (ref := refs.get(key)) is not None)
+    return finished.answer, finished.citations, sources, checked.validation, checked.warnings
+
+
+def _source(ref: Ref, describe: Describe) -> Source:
+    try:
+        described = describe(ref)
+    except ToolError:
+        return Source(ref.key, ref.entity, ref.id, available=False)
+    name = _document_name(described.document_id, describe)
+    prefix = f"{name} > " if name is not None else ""
+    section = described.label[len(prefix) :] if prefix and described.label.startswith(prefix) else None
+    return Source(
+        ref.key,
+        ref.entity,
+        ref.id,
+        available=True,
+        document_id=described.document_id,
+        document_name=name,
+        block_ids=described.block_ids,
+        unit_id=described.unit_id,
+        pages=tuple(page + 1 for page in described.pages),
+        section=section or None,
+    )
+
+
+def _document_name(document_id: DocumentId, describe: Describe) -> str | None:
+    try:
+        return describe(Ref("", RefKind.DOCUMENT, Entity.DOCUMENT, document_id)).label
+    except ToolError:
+        return None
+
+
+def _activity(events: Sequence[TurnEvent], first: int, refs: References, describe: Describe) -> tuple[Activity, ...]:
+    """What the turn's investigation did, completed: a tool call once its result is recorded."""
+    started: dict[str, ToolCall] = {}
+    activity = []
+    for offset, event in enumerate(events):
+        position = first + offset
+        if isinstance(event, ToolStarted):
+            started[event.call.id] = event.call
+        elif isinstance(event, ToolFinished) and (call := started.get(event.call_id)) is not None:
+            activity.append(Activity(position, "tool", _told(call, event.failed, refs, describe), event.failed))
+        elif isinstance(event, Curated):
+            activity.append(Activity(position, "condensed", "Condensed its earlier investigation to fit the context."))
+        elif isinstance(event, Retrying | ModelFailed):
+            activity.append(Activity(position, "retried", "A response could not be used: the model was asked again."))
+    return tuple(activity)
+
+
+def _told(call: ToolCall, failed: bool, refs: References, describe: Describe) -> str:
+    """A tool call in words: what it did, with its query and the names of what it looked at, nothing else. A tool this
+    version does not know is told only as a tool (one the model made up, refused: ``failed``; or one an earlier
+    version had, under another name)."""
+    arguments = call.arguments
+
+    def named(argument: str, otherwise: str) -> str:
+        """The document or section an argument's key names, by name; ``otherwise`` when it names none."""
+        value = arguments.get(argument)
+        ref = refs.get(value) if isinstance(value, str) else None
+        if ref is None:
+            return otherwise
+        try:
+            return describe(ref).label
+        except ToolError:
+            return otherwise
+
+    def query() -> str:
+        value = arguments.get("query")
+        return f"“{value.strip()}”" if isinstance(value, str) and value.strip() else "something"
+
+    def within() -> str:
+        scope = named("scope", "")
+        return f" in {scope}" if scope else ""
+
+    name = call.name
+    if name == SEARCH:
+        return f"Searched the collection for {query()}{within()}."
+    if name == SEARCH_SECTIONS:
+        return f"Searched section titles for {query()}{within()}."
+    if name == LIST_DOCUMENTS:
+        return "Listed the collection's documents."
+    if name == DOCUMENT_INFO:
+        return f"Looked up {named('document', 'a document')}."
+    if name == LIST_SECTIONS:
+        return f"Looked at the sections of {named('scope', 'a document')}."
+    if name in (LIST_FEUS, LIST_BLOCKS):
+        return f"Looked through {named('scope', 'a document')}."
+    if name == NAVIGATE:
+        return f"Moved through {named('start', 'a document')}."
+    if name == READ:
+        return f"Read {named('section', 'a section')}."
+    if name == READ_DOCUMENT:
+        return f"Read {named('start', 'a document')}."
+    if name == READ_PAGE:
+        page = arguments.get("page")
+        where = named("document", "a document")
+        return f"Read page {page} of {where}." if isinstance(page, int) else f"Read a page of {where}."
+    if name == CREATE_NOTE:
+        return "Made a note."
+    if name == UPDATE_NOTE:
+        return "Updated a note."
+    if name == DELETE_NOTE:
+        return "Deleted a note."
+    if name in (LIST_NOTES, SEARCH_NOTES, READ_NOTE):
+        return "Reviewed its notes."
+    if name == COVERAGE:
+        return "Checked how much it has read."
+    if name in EVENT_TOOLS:
+        return "Looked back at its investigation."
+    return "Tried a tool it does not have." if failed else "Used a tool."

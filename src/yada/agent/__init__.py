@@ -15,6 +15,8 @@ The investigation's memory (notes, content shown) is ``yada.investigation``'s: t
 uses it through its interface, and records its changes in the log.
 """
 
+from collections.abc import Callable
+
 from yada.agent.budget import FixedBudget
 from yada.agent.curation import Curator, OllamaCurator
 from yada.agent.eventlog import EventLimits
@@ -91,24 +93,40 @@ def create_toolbox(
 ) -> CollectionToolbox:
     """The tools over collection ``collection_id``, with the services configured in ``settings`` and ``limits``
     (``tool_limits(settings)`` by default)."""
+    return toolboxes(settings, limits)(collection_id)
+
+
+def toolboxes(settings: Settings, limits: ToolLimits | None = None) -> Callable[[CollectionId], CollectionToolbox]:
+    """Makes the tools over a collection, each time a new toolbox (whose own caches, e.g. documents' outlines, start
+    empty), over services configured in ``settings`` made once and shared (they read the database on every call)."""
     engine = create_db_engine(settings)
     documents = create_document_service(settings)
     navigation = NavigationService(documents, BlockRepository(engine))
     reading = ReadingService(documents, navigation, ReadLimits(settings.read_size_limit, settings.read_block_limit))
+    collections = CollectionRepository(engine)
+    retrieval = create_retrieval_service(settings)
+    lexical = create_lexical_search_service(settings)
+    units = create_unit_service(settings)
+    embeddings = create_embedding_service(settings)
+    coverage = CoverageService(documents, BlockRepository(engine))
     limits = limits or tool_limits(settings)
-    return CollectionToolbox(
-        collection_id,
-        CollectionRepository(engine),
-        create_retrieval_service(settings),
-        create_lexical_search_service(settings),
-        create_unit_service(settings),
-        documents,
-        create_embedding_service(settings),
-        navigation,
-        reading,
-        CoverageService(documents, BlockRepository(engine)),
-        limits,
-    )
+
+    def toolbox(collection_id: CollectionId) -> CollectionToolbox:
+        return CollectionToolbox(
+            collection_id,
+            collections,
+            retrieval,
+            lexical,
+            units,
+            documents,
+            embeddings,
+            navigation,
+            reading,
+            coverage,
+            limits,
+        )
+
+    return toolbox
 
 
 def create_agent(settings: Settings, collection_id: CollectionId, observer: Observer = no_notices) -> Agent:

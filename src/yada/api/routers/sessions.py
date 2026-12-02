@@ -8,8 +8,8 @@ from fastapi import APIRouter, Response, status
 
 from yada.api.dependencies import ServicesDep
 from yada.api.pagination import PageQuery
-from yada.api.schemas import ErrorOut, SessionCreate, SessionOut, SessionPage, SessionRename
-from yada.api.sessions_view import session_out
+from yada.api.schemas import ConversationOut, ErrorOut, SessionCreate, SessionOut, SessionPage, SessionRename
+from yada.api.sessions_view import conversation_out, session_out
 from yada.ids import CollectionId, SessionId
 
 router = APIRouter(prefix="/sessions", tags=["sessions"])
@@ -40,6 +40,18 @@ def list_sessions(services: ServicesDep, page: PageQuery) -> SessionPage:
 @router.get("/{session_id}", responses=NOT_FOUND, summary="A session")
 def get_session(session_id: str, services: ServicesDep) -> SessionOut:
     return session_out(services.sessions.summary(SessionId(session_id)))
+
+
+@router.get(
+    "/{session_id}/conversation",
+    responses=NOT_FOUND | CONFLICT,
+    summary="A session's conversation: its questions, answers, sources and activity",
+)
+def get_conversation(session_id: str, services: ServicesDep) -> ConversationOut:
+    """Derived from the session's log. Each answer's sources are described from the content they cite; a source whose
+    document was deleted is kept, marked unavailable. A session recorded by an earlier version of YADA, which this one
+    cannot read, is refused (409); its history is kept."""
+    return conversation_out(services.sessions.conversation(SessionId(session_id)))
 
 
 @router.patch("/{session_id}", responses=NOT_FOUND | INVALID, summary="Rename a session")

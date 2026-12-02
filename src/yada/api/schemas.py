@@ -1,6 +1,7 @@
 """The API's request and response bodies. The web app's types are generated from them (``@yada/core``)."""
 
 from datetime import datetime
+from typing import Literal
 
 from pydantic import BaseModel
 
@@ -110,3 +111,55 @@ class SessionRename(BaseModel):
     automatically."""
 
     title: str
+
+
+class ActivityOut(BaseModel):
+    """One thing an investigation did, in words (never its reasoning, the model's responses, or a tool's raw
+    arguments or results). ``position`` is the event in the session's log that completed it."""
+
+    position: int
+    kind: Literal["tool", "condensed", "retried"]
+    text: str
+    failed: bool
+
+
+class SourceOut(BaseModel):
+    """A citation the answer resolved: its key (``S#``), the evidence (a block's or an FEU's ID: ``entity`` and
+    ``id``), and where it is. ``available`` is false when the evidence is no longer stored (its document was deleted):
+    then only ``key``, ``entity`` and ``id`` are known. ``pages`` are numbered from 1, where the format has pages."""
+
+    key: str
+    entity: Literal["block", "unit"]
+    id: str
+    available: bool
+    document_id: str | None
+    document_name: str | None
+    block_ids: list[str]
+    unit_id: str | None
+    pages: list[int]
+    section: str | None
+
+
+class TurnOut(BaseModel):
+    """One question and what came of it. ``state``: ``finished`` (answered), ``paused`` (``outcome`` says why; it can
+    be resumed) or ``interrupted`` (it stopped otherwise; it can be resumed). ``reason`` says, in words, why it did not
+    finish. ``citations`` are as the answer cites them (keys and ranges); ``sources`` are those that resolved."""
+
+    number: int
+    question: str
+    state: Literal["finished", "paused", "interrupted"]
+    outcome: str | None
+    reason: str | None
+    answer: str | None
+    citations: list[str]
+    sources: list[SourceOut]
+    validation: Literal["valid", "partially_valid", "unverifiable"] | None
+    warnings: list[str]
+    activity: list[ActivityOut]
+
+
+class ConversationOut(BaseModel):
+    """A session as a person reads it: the session, and its turns in order, derived from its log."""
+
+    session: SessionOut
+    turns: list[TurnOut]

@@ -75,6 +75,7 @@ class Library:
             lease,
             renew_every,
             clock=(lambda: datetime.now(UTC)) if real_time else self.clock,
+            describers=lambda _collection_id: toolbox.describe,
         )
 
 

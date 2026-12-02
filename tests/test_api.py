@@ -10,8 +10,9 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, event, text
 
-from yada.agent.events import TurnStarted
-from yada.agent.refs import RefChanges
+from yada.agent.events import TurnFinished, TurnStarted
+from yada.agent.final import Validation
+from yada.agent.refs import Entity, Ref, RefChanges, RefKind
 from yada.api.app import create_app
 from yada.database import create_db_engine
 from yada.embeddings import EmbeddingError, EmbeddingModel
@@ -879,3 +880,91 @@ def test_a_session_is_not_deleted_while_a_run_holds_it(client: TestClient, worke
     assert client.get(f"/api/v1/sessions/{session['id']}").status_code == 200
     repository.acquire(SessionId(session["id"]), "run", now, now - timedelta(seconds=1))  # its lease has expired
     assert client.delete(f"/api/v1/sessions/{session['id']}").status_code == 204
+
+
+def _answered(settings: Settings, session_id: str, block_id: str) -> None:
+    """Record in session ``session_id``'s log a turn whose answer cites block ``block_id`` as ``S1``."""
+    repository = SessionRepository(create_db_engine(settings))
+    now = datetime.now(UTC)
+    shown = RefChanges((Ref("S1", RefKind.PASSAGE, Entity.BLOCK, block_id),))
+    repository.acquire(SessionId(session_id), "run", now, now + timedelta(seconds=30))
+    for recorded in (
+        TurnStarted("What are the notes about?", "Research", shown),
+        TurnFinished("They are notes [S1].", ("S1",), ("S1",), Validation.VALID, ()),
+    ):
+        repository.append(SessionId(session_id), "run", 1, recorded, now, now + timedelta(seconds=30))
+    repository.release(SessionId(session_id), "run")
+
+
+def test_a_sessions_conversation_describes_its_sources_and_keeps_them_once_their_document_is_gone(
+    client: TestClient, worker: Worker, settings: Settings
+) -> None:
+    investigated = research(client, worker)
+    document_id = client.get(f"/api/v1/collections/{investigated['id']}/documents").json()["items"][0]["id"]
+    with create_db_engine(settings).connect() as connection:
+        block_id = connection.execute(
+            text("select id from blocks where document_id = :d and type != 'section' order by id limit 1"),
+            {"d": document_id},
+        ).scalar_one()
+    session = create_session(client, investigated["id"])
+    _answered(settings, session["id"], block_id)
+
+    read = client.get(f"/api/v1/sessions/{session['id']}/conversation")
+
+    assert read.status_code == 200, read.text
+    body = read.json()
+    assert body["session"] == client.get(f"/api/v1/sessions/{session['id']}").json()
+    (turn,) = body["turns"]
+    assert (turn["question"], turn["state"], turn["outcome"], turn["answer"], turn["validation"]) == (
+        "What are the notes about?",
+        "finished",
+        "answered",
+        "They are notes [S1].",
+        "valid",
+    )
+    (source,) = turn["sources"]
+    assert (source["key"], source["entity"], source["id"], source["available"]) == ("S1", "block", block_id, True)
+    assert (source["document_id"], source["document_name"], source["block_ids"], source["pages"]) == (
+        document_id,
+        "notes.md",
+        [block_id],
+        [],  # Markdown has no pages: the block identifies the evidence
+    )
+
+    client.delete(f"/api/v1/collections/{investigated['id']}/documents/{document_id}")  # it leaves the collection
+    assert client.get(f"/api/v1/sessions/{session['id']}/conversation").json()["turns"][0]["sources"] == [source]
+    assert client.delete(f"/api/v1/documents/{document_id}").status_code == 204  # deleted
+    (gone,) = client.get(f"/api/v1/sessions/{session['id']}/conversation").json()["turns"][0]["sources"]
+    assert gone == {
+        **source,
+        "available": False,
+        "document_id": None,
+        "document_name": None,
+        "block_ids": [],
+        "section": None,
+    }
+    assert client.get("/api/v1/sessions/nope/conversation").status_code == 404
+
+
+def test_a_session_this_version_cannot_read_is_a_conflict_and_is_kept(
+    client: TestClient, worker: Worker, settings: Settings
+) -> None:
+    session = create_session(client, research(client, worker)["id"])
+    with create_db_engine(settings).begin() as connection:  # a key from before keys had entities
+        connection.execute(
+            text(
+                "insert into session_events (session_id, position, turn, kind, payload, created_at)"
+                " values (:s, 0, 1, 'TurnStarted', :p, '2026-11-24')"
+            ),
+            {
+                "s": session["id"],
+                "p": '{"type": "TurnStarted", "question": "Q?", "documents": "R", '
+                '"changes": {"refs": [{"key": "S1"}]}}',
+            },
+        )
+
+    refused = client.get(f"/api/v1/sessions/{session['id']}/conversation")
+
+    assert refused.status_code == 409
+    assert "recorded by an earlier version of YADA" in refused.json()["detail"]
+    assert client.get(f"/api/v1/sessions/{session['id']}").status_code == 200  # listed and readable as a summary

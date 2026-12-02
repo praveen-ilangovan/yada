@@ -14,7 +14,11 @@ from yada.services.collection_service import (
     InvalidCollectionError,
 )
 from yada.services.document_service import SourceFileMissingError, UnsupportedFileTypeError
-from yada.services.session_service import CollectionNotEligibleError, InvalidSessionTitleError
+from yada.services.session_service import (
+    CollectionNotEligibleError,
+    InvalidSessionTitleError,
+    SessionUnreadableError,
+)
 from yada.storage import StorageError
 
 
@@ -37,6 +41,7 @@ STATUS: dict[type[YadaException], int] = {
     SessionNotFoundError: 404,
     InvalidSessionTitleError: 422,
     SessionBusyError: 409,
+    SessionUnreadableError: 409,
     StorageError: 500,
 }
 

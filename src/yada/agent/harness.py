@@ -112,7 +112,7 @@ from yada.agent.events import (
 )
 from yada.agent.history import TokenUsage, Turn, curated_shown, shown_again, token_usage
 from yada.agent.prompt import Prompt, assemble
-from yada.agent.refs import RefChanges, References, RefKind
+from yada.agent.refs import Ref, RefChanges, References, RefKind
 from yada.agent.retrieved import Retrieved, TurnRetrieval
 from yada.agent.toolbox import Described, Toolbox, ToolError
 from yada.exceptions import YadaException
@@ -629,14 +629,7 @@ class _Run:
     def unresolved(self, key: str) -> str | None:
         """Why citation ``key`` does not resolve, or ``None`` when it does: it names an FEU or a block shown in the
         session, which can be resolved."""
-        ref = self.refs.get(key)
-        if ref is None or ref.kind is not RefKind.PASSAGE:
-            return f"{key} was never shown in this session"
-        try:
-            self.agent._toolbox.describe(ref)
-        except ToolError as error:
-            return f"{key} could not be resolved: {error}"
-        return None
+        return unresolved(key, self.refs, self.agent._toolbox.describe)
 
     def result(self, outcome: Outcome, events: Sequence[TurnEvent]) -> TurnResult:
         finished = next((e for e in events if isinstance(e, TurnFinished)), None)
@@ -645,13 +638,9 @@ class _Run:
         validation: final.Validation | None = None
         warnings: tuple[str, ...] = ()
         if finished is not None:
-            if finished.sources is None or finished.validation is None:  # a log from before validation statuses
-                checked = final.check(finished.citations, self.unresolved, shown=self.shown())
-                keys, validation = checked.sources, checked.validation
-                warnings = tuple(dict.fromkeys((*finished.warnings, *checked.warnings)))
-            else:
-                keys, validation, warnings = finished.sources, finished.validation, finished.warnings
-            refs = (self.refs.get(key) for key in keys)
+            checked = answer_citations(finished, self.refs, self.agent._toolbox.describe)
+            validation, warnings = checked.validation, checked.warnings
+            refs = (self.refs.get(key) for key in checked.sources)
             sources = tuple(self.agent._toolbox.describe(ref) for ref in refs if ref is not None)
         return TurnResult(
             outcome,
@@ -666,6 +655,33 @@ class _Run:
             token_usage(events),
             response.model if response is not None else None,
         )
+
+
+def unresolved(key: str, refs: References, describe: Callable[[Ref], Described]) -> str | None:
+    """Why citation ``key`` does not resolve, or ``None`` when it does: it names an FEU or a block shown in the session
+    (``refs``), which can still be resolved (``describe``)."""
+    ref = refs.get(key)
+    if ref is None or ref.kind is not RefKind.PASSAGE:
+        return f"{key} was never shown in this session"
+    try:
+        describe(ref)
+    except ToolError as error:
+        return f"{key} could not be resolved: {error}"
+    return None
+
+
+def answer_citations(finished: TurnFinished, refs: References, describe: Callable[[Ref], Described]) -> final.Checked:
+    """A final answer's resolved citations (``S#`` keys, in order of first citation), their validation and the
+    warnings, as recorded when the answer was given; for a log from before validation statuses, checked now against
+    the session's keys (``refs``)."""
+    if finished.sources is not None and finished.validation is not None:
+        return final.Checked(finished.sources, finished.validation, finished.warnings)
+    checked = final.check(
+        finished.citations, lambda key: unresolved(key, refs, describe), shown=refs.keys(RefKind.PASSAGE)
+    )
+    return final.Checked(
+        checked.sources, checked.validation, tuple(dict.fromkeys((*finished.warnings, *checked.warnings)))
+    )
 
 
 def _numbered(turns: Sequence[Sequence[TurnEvent]]) -> dict[str, TurnEvent]:

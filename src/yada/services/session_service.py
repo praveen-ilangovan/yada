@@ -11,7 +11,7 @@ context for the next turn are all derived from it (``yada.agent.history``), neve
   (the process stopped, an error), even partway through a model response's tool calls: completed tool
   calls are reused, only unfinished work is done again (see ``Agent``). No new question is taken while
   a turn is unfinished, so a session's history stays linear;
-- ``history`` reads a session back.
+- ``history`` reads a session back; ``conversation`` reads it as a person does (``yada.agent.conversation``).
 
 Each session has a number, given in the order sessions are created and never reused, and a title: ``Session N`` at
 first; ``rename`` gives it a person's title, which always wins; ``retitle`` writes a generated one only while the title
@@ -36,7 +36,8 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 
-from yada.agent import create_agent
+from yada.agent import create_agent, toolboxes
+from yada.agent.conversation import ConversationTurn, Describe, conversation
 from yada.agent.events import TurnEvent
 from yada.agent.harness import Agent, Observer, TurnResult, no_notices
 from yada.agent.history import (
@@ -81,6 +82,10 @@ class CollectionNotEligibleError(YadaException):
     """The session's collection has no documents: there is nothing to investigate."""
 
 
+class SessionUnreadableError(YadaException):
+    """The session's log was recorded by an earlier version of YADA, and cannot be read by this one (it is kept)."""
+
+
 class InvalidSessionTitleError(YadaException):
     """The title would be invalid: blank, or shorter or longer than allowed (``yada.names``)."""
 
@@ -102,6 +107,14 @@ class SessionSummary:
 
     session: AgentSession
     collection_name: str
+
+
+@dataclass(frozen=True, slots=True)
+class SessionConversation:
+    """A session as a person reads it: the session, with its collection's name, and its turns."""
+
+    summary: SessionSummary
+    turns: tuple[ConversationTurn, ...]
 
 
 @dataclass(frozen=True, slots=True)
@@ -141,6 +154,7 @@ class SessionService:
         renew_every: timedelta = RENEW_EVERY,
         clock: Callable[[], datetime] = _now,
         memories: Callable[[], InvestigationMemory] = create_investigation_memory,
+        describers: Callable[[CollectionId], Describe] | None = None,
     ) -> None:
         if not timedelta(0) < renew_every < lease:
             raise ValueError("the lease must be renewed more often than it lasts")
@@ -151,6 +165,7 @@ class SessionService:
         self._renew_every = renew_every
         self._clock = clock
         self._memories = memories
+        self._describers = describers
 
     def create(self, collection_id: CollectionId) -> AgentSession:
         """A new session investigating collection ``collection_id``, which must have documents. Raises
@@ -219,6 +234,23 @@ class SessionService:
             references(all_turns),
             replay_notes(all_turns, self._memories()),
         )
+
+    def conversation(self, session_id: SessionId) -> SessionConversation:
+        """Session ``session_id`` as a person reads it: each turn's question, state, answer with its sources described,
+        and activity, derived from its log. Raises ``SessionNotFoundError`` or ``SessionUnreadableError`` (a log this
+        version cannot read, which is kept as it is)."""
+        summary = self.summary(session_id)
+        try:
+            all_turns = turns(self._sessions.events(session_id))
+        except ValueError as error:
+            raise SessionUnreadableError(
+                f"session {session_id!r} was recorded by an earlier version of YADA and cannot be read by this one "
+                "(its history is kept as it was)"
+            ) from error
+        if self._describers is None:
+            raise RuntimeError("this SessionService was made without describing sources")
+        describe = self._describers(summary.session.collection_id)
+        return SessionConversation(summary, tuple(conversation(all_turns, references(all_turns), describe)))
 
     def _check_eligible(self, collection_id: CollectionId) -> None:
         """Refuse a collection with no documents (its members are all ready: only ready documents join). Raises
@@ -328,9 +360,16 @@ def create_session_service(settings: Settings) -> SessionService:
     def agents(collection_id: CollectionId, observer: Observer) -> Agent:
         return create_agent(settings, collection_id, observer)
 
+    toolbox = toolboxes(settings)  # the services once; a new toolbox for each conversation read, so nothing it
+    # caches (documents' outlines, which a re-ingestion rebuilds) outlives the read
+
+    def describers(collection_id: CollectionId) -> Describe:
+        return toolbox(collection_id).describe
+
     return SessionService(
         SessionRepository(engine),
         CollectionRepository(engine),
         agents,
         memories=lambda: create_investigation_memory(settings),
+        describers=describers,
     )
