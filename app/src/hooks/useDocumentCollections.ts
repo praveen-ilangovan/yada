@@ -1,7 +1,7 @@
 // The collections a document is in (its memberships), read through the query cache. Every page is read before
 // anything is shown, so a collection without a tick is one the document is truly not in. Membership changes
 // invalidate it (data/invalidation.ts), and it is read again whole.
-import { DEFAULT_PAGE_SIZE, listDocumentCollections, type Collection } from '@yada/core'
+import { DEFAULT_PAGE_SIZE, errorMessage, listDocumentCollections, type Collection } from '@yada/core'
 import { useQuery } from '@tanstack/react-query'
 
 import { client } from '@/client'
@@ -32,6 +32,6 @@ export function useDocumentCollections(documentId: string, limit: number = DEFAU
   return {
     memberships: query.data ?? null,
     memberIds: query.data ? new Set(query.data.map((collection) => collection.id)) : null,
-    loadError: query.error ? (query.error instanceof Error ? query.error.message : String(query.error)) : null,
+    loadError: query.error ? errorMessage(query.error) : null,
   }
 }

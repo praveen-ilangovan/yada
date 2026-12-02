@@ -1,7 +1,8 @@
 # γada app
 
 YADA's web app: React, TypeScript and Vite, styled with Tailwind CSS and shadcn/ui on Radix (ADR 0007). It uploads
-documents and shows their processing (ADR 0006). Its styling is provisional until the visual design is decided.
+documents and follows their processing, organises them in collections, searches both, and previews documents
+(ADR 0006). Its styling is provisional until the visual design is decided.
 
 - **Design values** (`src/index.css`): every colour, font, spacing unit, radius, shadow and layout dimension, in one
   `@theme` block. Components use them only through Tailwind utilities (`bg-background`, `max-w-page`, …), never
@@ -11,9 +12,10 @@ documents and shows their processing (ADR 0006). Its styling is provisional unti
   replace any arbitrary values or palette colours with tokens.
 - **Components** (`src/components/`) follow the [frontend guidelines](../docs/design/frontend-guidelines.md): each has one
   responsibility and gets its data and callbacks through props. They never use the API client.
-- **Hooks** (`src/hooks/`) hold the data: `useDocuments` holds one page of the documents (ADR 0008) and polls it
-  about once a second while any document on it is queued or running, stopping when none is. Plain React hooks for now, so TanStack Query can
-  replace them without changing the components.
+- **Data** (`src/data/`, `src/hooks/`): what the API holds is read through one TanStack Query cache, with the query
+  keys and the invalidation policies in `src/data/`, and one hook per list or action in `src/hooks/` (ADR 0012). Lists
+  are infinite over the API's pages (ADR 0008); one processing refresh, for the whole app, follows ingestion while
+  anything is processing. Views are routes (TanStack Router, `src/router.ts`), and each view's search is in its URL.
 - **`@yada/core`** ([`packages/core/`](../packages/core/README.md)) has the API client, the generated API types and
   the domain logic. Nothing about documents is decided here that core can decide.
 

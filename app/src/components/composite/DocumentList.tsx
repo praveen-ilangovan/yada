@@ -1,4 +1,4 @@
-import type { Document } from '@yada/core'
+import { errorMessage, type Document } from '@yada/core'
 import { useState, type ReactNode } from 'react'
 
 import { DocumentItem } from '@/components/domain/DocumentItem'
@@ -41,11 +41,9 @@ export function DocumentList({
     try {
       await action()
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : String(failure))
+      setError(errorMessage(failure))
     }
   }
-
-  if (documents.length === 0) return <p>No documents yet.</p>
 
   return (
     <div className="@container">

@@ -1,5 +1,5 @@
-import type { ProcessingStatus } from '@yada/core'
-import { Link, useNavigate, useSearch } from '@tanstack/react-router'
+import type { Document, ProcessingStatus } from '@yada/core'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { Plus, Search } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
@@ -11,13 +11,15 @@ import { CollectionNameForm } from '@/components/domain/CollectionNameForm'
 import { DocumentUploader } from '@/components/domain/DocumentUploader'
 import { Button } from '@/components/ui/button'
 import { HeadingCount } from '@/components/ui/heading-count'
+import { Page, PageLoading } from '@/components/ui/page'
 import { SearchField } from '@/components/ui/search-field'
+import type { ListState } from '@/data/pages'
 import { useCreateCollection } from '@/hooks/useCollectionMutations'
 import { useCollections } from '@/hooks/useCollections'
-import { useDebouncedSearch } from '@/hooks/useDebouncedSearch'
 import { useDeleteDocument, useRetryIngestion, useUploadDocument } from '@/hooks/useDocumentMutations'
-import { useDocuments, type DocumentsState } from '@/hooks/useDocuments'
+import { useDocuments } from '@/hooks/useDocuments'
 import { usePreview } from '@/hooks/usePreview'
+import { useUrlSearch } from '@/hooks/useUrlSearch'
 import { ManageCollections } from '@/pages/ManageCollections'
 import { WelcomeView } from '@/pages/WelcomeView'
 import { cn } from 'cn'
@@ -31,21 +33,14 @@ import { cn } from 'cn'
 // mutation hooks, whose invalidation policies keep every list current: deleting a document updates the collections'
 // counts). An empty library is welcomed instead.
 export function LibraryPage() {
-  const { q = '' } = useSearch({ from: '/' })
-  const navigate = useNavigate({ from: '/' })
-  const searching = q.trim() !== ''
-  const name = searching ? q : undefined
-  // The search is applied once typing pauses (at once when cleared); the URL is replaced, not added to, so Back leaves
-  // the Library rather than each search.
-  const searchText = useDebouncedSearch(q, (text) => {
-    void navigate({ search: text === '' ? {} : { q: text }, replace: true })
-  })
+  const navigate = useNavigate()
+  const { q, searching, name, field: searchText } = useUrlSearch()
 
   const processing = useDocuments({ status: PROCESSING, name })
   const failed = useDocuments({ status: FAILED, name })
   const ready = useDocuments({ status: READY, name })
   const groups = [processing, failed, ready]
-  const documentsRead = groups.every((group) => group.documents !== null)
+  const documentsRead = groups.every((group) => group.items !== null)
   const total = processing.total + failed.total + ready.total
   const loadError = groups.find((group) => group.loadError !== null)?.loadError ?? null
   // Until a new search is applied and read, the documents shown are the last search's: dimmed, not passed off as
@@ -86,10 +81,10 @@ export function LibraryPage() {
   }
 
   /** A group's documents, with their actions, loading more as the end is reached. */
-  const list = (group: DocumentsState) =>
-    group.documents && (
+  const list = (group: ListState<Document>) =>
+    group.items && (
       <DocumentList
-        documents={group.documents}
+        documents={group.items}
         onRetry={retryIngestion}
         onDelete={(id) => remove.mutateAsync(id)}
         onOpen={preview.open}
@@ -106,7 +101,7 @@ export function LibraryPage() {
   const emptyLibrary =
     !searching &&
     documentsRead &&
-    collections.collections !== null &&
+    collections.items !== null &&
     loadError === null &&
     collections.loadError === null &&
     total === 0 &&
@@ -115,13 +110,13 @@ export function LibraryPage() {
   // Until both first pages are read (or one fails), nothing is shown: neither the welcome nor the library appears
   // only to be replaced a moment later.
   const loading =
-    (!documentsRead && loadError === null) || (collections.collections === null && collections.loadError === null)
-  if (loading) return <main className="flex-1" aria-busy="true" />
+    (!documentsRead && loadError === null) || (collections.items === null && collections.loadError === null)
+  if (loading) return <PageLoading />
 
   return (
     // The sections are 48px apart, set by this stack (the screen-reader title is positioned out of it): 24px on
     // either side of the 1px rule between them.
-    <main className="mx-auto flex w-full max-w-page flex-col gap-6 px-4 py-12">
+    <Page className="gap-6">
       {/* The view's title, for assistive technology: the wordmark is in the navbar. */}
       <h1 className="sr-only">Library</h1>
 
@@ -143,11 +138,11 @@ export function LibraryPage() {
             Cannot read the collections: {collections.loadError}
           </p>
         )}
-        {collections.collections === null ? (
+        {collections.items === null ? (
           !collections.loadError && <p>Loading…</p>
         ) : (
           <CollectionList
-            collections={collections.collections}
+            collections={collections.items}
             onOpen={(collection) => void navigate({ to: '/collections/$collectionId', params: { collectionId: collection.id } })}
             preview
             viewAll={
@@ -237,7 +232,7 @@ export function LibraryPage() {
           )}
         </div>
       </LibrarySection>
-    </main>
+    </Page>
   )
 }
 

@@ -24,7 +24,8 @@ ProgressRing knows nothing about document ingestion, and DocumentItem knows noth
 - UI primitives include the shadcn/ui components, which we own and edit. Their files use shadcn's kebab-case names
   (`progress-ring.tsx`); the other levels use the component's name (`DocumentItem.tsx`).
 - FileIcon is a primitive: a generic file with a stamped label. DocumentItem is what gives it a document's extension.
-- `App.tsx` renders the application shell (the Navbar) and the page.
+- `App.tsx` provides the query cache (`DataProvider`) around the router. The router's root route renders `Shell` (the
+  navbar, the processing refresh and the shared preview), and each view inside it.
 
 ## Principles
 

@@ -3,7 +3,7 @@
 // to the membership mutations. A change goes through the
 // shared mutation and its invalidation policy, which reads again the document's memberships and every list of
 // collections (their counts), wherever they are shown. Rendered only while the popover is open.
-import { nameMatches, type Collection, type Document } from '@yada/core'
+import { errorMessage, nameMatches, type Collection, type Document } from '@yada/core'
 import { useState } from 'react'
 
 import { CollectionPicker } from '@/components/domain/CollectionPicker'
@@ -35,7 +35,7 @@ export function ManageCollections({ document }: { document: Document }) {
       // Resolves once the memberships and counts have been read again, so the tick is the API's, not a guess.
       await (member ? remove.mutateAsync(membership) : add.mutateAsync(membership))
     } catch (error) {
-      const reason = error instanceof Error ? error.message : String(error)
+      const reason = errorMessage(error)
       setFailure(`Could not ${member ? 'remove it from' : 'add it to'} “${collection.name}”: ${reason}`)
     } finally {
       setChanging((current) => {
@@ -49,7 +49,7 @@ export function ManageCollections({ document }: { document: Document }) {
   const loadError = membershipError ?? catalogue.loadError
   return (
     <CollectionPicker
-      collections={catalogue.collections}
+      collections={catalogue.items}
       members={members}
       memberIds={memberIds}
       changing={changing}

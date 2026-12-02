@@ -1,6 +1,6 @@
-// An input-like surface with its actions inside it, and the feedback beneath it: the pattern DocumentUploader and
-// CollectionNameForm share. It lays things out and nothing more; what is entered, and what the actions do, belong to
-// the component using it.
+// An input-like surface with its actions inside it, and the feedback beneath it: a field whose actions sit within it
+// (e.g. choose a file and upload it, type a name and submit it). It lays things out and nothing more; what is entered,
+// and what the actions do, belong to the component using it.
 import { LoaderCircle } from 'lucide-react'
 import { cn } from 'cn'
 import type { ReactNode } from 'react'

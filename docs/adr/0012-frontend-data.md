@@ -29,10 +29,11 @@ was processing: a document processing elsewhere, or behind a filter, was not fol
   all its loaded pages again. A list that cannot be read is shown as an error at once (no automatic retries) and,
   for documents, read again every second until it can be, as before. The next page is loaded as the list's end
   comes near the viewport (`app/src/hooks/useLoadMore.ts`, an IntersectionObserver), never while the list is being
-  read; it is offered again once the list has been read, so a list scrolled to its end meanwhile still loads more. The Library reads its documents as three lists, one per group: processing (queued or running), failed and
-  ready; a document moves between them as its status changes, through the processing refresh.
-- **The processing refresh** (`app/src/data/useProcessingRefresh.ts`), mounted once for the whole app
-  (`DataProvider`):
+  read; it is offered again once the list has been read, so a list scrolled to its end meanwhile still loads more.
+  The Library reads its documents as three lists, one per group: processing (queued or running), failed and ready;
+  a document moves between them as its status changes, through the processing refresh.
+- **The processing refresh** (`app/src/data/useProcessingRefresh.ts`), mounted once for the whole app (by the root
+  route's `Shell`, so it outlasts navigation):
   - it asks whether anything is processing anywhere: `GET /documents?status=queued&status=running&limit=1`;
   - while the answer is yes it asks every second, and stops when it is no;
   - every answer invalidates every document list, so whatever is shown (any page, any filter) is at most a second

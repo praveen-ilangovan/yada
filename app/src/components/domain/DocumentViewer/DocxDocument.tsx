@@ -1,9 +1,10 @@
 // A DOCX document, rendered by docx-preview into the page as HTML: its own layout, styles, fonts and images, page by
 // page where the document marks its page breaks. Images and fonts come only from inside the file (as data URLs, so
 // nothing is left behind when it closes); a link to a web page opens only if followed.
+import { errorMessage } from '@yada/core'
 import { useEffect, useRef, useState } from 'react'
 
-import { fetchFile, message } from './fetchFile'
+import { fetchFile } from './fetchFile'
 import { ViewerError, ViewerLoading } from './ViewerStatus'
 
 type State = { status: 'loading' } | { status: 'ready' } | { status: 'error'; message: string }
@@ -37,7 +38,7 @@ export default function DocxDocument({ source }: { source: string }) {
       })
       if (!controller.signal.aborted) setState({ status: 'ready' })
     })().catch((error: unknown) => {
-      if (!controller.signal.aborted) setState({ status: 'error', message: message(error) })
+      if (!controller.signal.aborted) setState({ status: 'error', message: errorMessage(error) })
     })
 
     return () => {

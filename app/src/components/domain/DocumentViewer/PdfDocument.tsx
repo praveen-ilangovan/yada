@@ -4,6 +4,7 @@
 //
 // The viewer is kept in a ref, so later work can move it to a location (a page, or a point on one) through the same
 // instance; nothing does yet.
+import { errorMessage } from '@yada/core'
 import 'pdfjs-dist/legacy/web/pdf_viewer.css'
 
 import { ChevronLeft, ChevronRight } from 'lucide-react'
@@ -11,7 +12,6 @@ import { useEffect, useId, useRef, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 
-import { message } from './fetchFile'
 import { loadPdfjs, PDFJS_ASSETS } from './pdfjs'
 import { ViewerError, ViewerLoading } from './ViewerStatus'
 
@@ -156,5 +156,5 @@ function pdfFailure(error: unknown): string {
   const status = (error as { status?: unknown } | null)?.status
   if (status === 404) return 'its original file is missing, or the document no longer exists'
   if (typeof status === 'number') return `the file could not be read (${status})`
-  return message(error)
+  return errorMessage(error)
 }

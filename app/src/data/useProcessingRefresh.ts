@@ -20,7 +20,7 @@ import { invalidate } from './invalidation'
 import { queryKeys } from './queryKeys'
 
 /** How often, in milliseconds, whether anything is processing is asked while something is. */
-export const PROCESSING_REFRESH_INTERVAL = 1000
+const PROCESSING_REFRESH_INTERVAL = 1000
 
 export function useProcessingRefresh(): void {
   const queryClient = useQueryClient()

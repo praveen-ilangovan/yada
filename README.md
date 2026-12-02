@@ -152,9 +152,10 @@ The checks use Ruff and strict mypy. The `layout` extra is required for the comp
 
 ### The Application (In Development)
 
-The YADA web application is at an early stage. So far it uploads documents and shows their ingestion: you choose a
-PDF, DOCX or Markdown file, follow its progress, and retry or delete it. Ingestion runs in a background worker, so
-it continues when the browser is closed. The architecture is recorded in
+The YADA web application is at an early stage. Its Library holds the documents and collections: you upload a PDF,
+DOCX or Markdown file and follow its ingestion (retrying or deleting it), group documents in collections, search
+documents and collections by name, and preview any document. Ingestion runs in a background worker, so it continues
+when the browser is closed. The architecture is recorded in
 [ADR 0006](docs/adr/0006-application-architecture.md).
 
 | Part | Where | What it is |

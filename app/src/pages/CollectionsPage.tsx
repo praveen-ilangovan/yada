@@ -1,40 +1,28 @@
 // All Collections (`/collections`): every collection in the Library's grid, loaded as the list is scrolled, with a
 // search by name (`?q=`) and the way back to the Library. It reads them (useCollections: the same list the Library's
 // preview shows, or the matching ones while searching).
-import { Link, useNavigate, useSearch } from '@tanstack/react-router'
-import { ArrowLeft } from 'lucide-react'
+import { useNavigate } from '@tanstack/react-router'
 
 import { CollectionList } from '@/components/composite/CollectionList'
-import { Button } from '@/components/ui/button'
 import { HeadingCount } from '@/components/ui/heading-count'
+import { Page } from '@/components/ui/page'
 import { SearchField } from '@/components/ui/search-field'
 import { useCollections } from '@/hooks/useCollections'
-import { useDebouncedSearch } from '@/hooks/useDebouncedSearch'
+import { useUrlSearch } from '@/hooks/useUrlSearch'
+import { BackLink } from '@/pages/BackLink'
 import { cn } from 'cn'
 
 export function CollectionsPage() {
-  const { q = '' } = useSearch({ from: '/collections' })
-  const navigate = useNavigate({ from: '/collections' })
-  const searching = q.trim() !== ''
-  const { collections, total, hasMore, loadingMore, loadMore, loadError, outdated } = useCollections({
-    name: searching ? q : undefined,
-  })
-  // The search is applied once typing pauses (at once when cleared); the URL is replaced, not added to, so Back
-  // leaves the view. Until a new search is applied and read, the collections shown are dimmed.
-  const searchText = useDebouncedSearch(q, (text) => {
-    void navigate({ search: text === '' ? {} : { q: text }, replace: true })
-  })
+  const navigate = useNavigate()
+  const { q, searching, name, field: searchText } = useUrlSearch()
+  const { items: collections, total, hasMore, loadingMore, loadMore, loadError, outdated } = useCollections({ name })
+  // Until a new search is applied and read, the collections shown are dimmed.
   const updating = searchText.pending || outdated
 
   return (
-    <main className="mx-auto flex w-full max-w-page flex-col gap-6 px-4 py-12">
+    <Page className="gap-6">
       <div className="flex flex-col items-start gap-2">
-        <Button asChild variant="link" className="h-auto px-0 has-[>svg]:px-0">
-          <Link to="/">
-            <ArrowLeft aria-hidden />
-            Back to the Library
-          </Link>
-        </Button>
+        <BackLink to="/">Back to the Library</BackLink>
         <h1 className="text-2xl font-bold">
           Collections
           {collections !== null && <HeadingCount count={total} />}
@@ -68,6 +56,6 @@ export function CollectionsPage() {
             />
           )}
       </div>
-    </main>
+    </Page>
   )
 }

@@ -21,11 +21,6 @@ export function isSupportedFile(name: string): boolean {
   return SUPPORTED_EXTENSIONS.some((extension) => lower.endsWith(extension))
 }
 
-/** Whether the document's ingestion is still to finish (queued or running). */
-export function isProcessing(document: Document): boolean {
-  return document.processing.status === 'queued' || document.processing.status === 'running'
-}
-
 export function canRetry(document: Document): boolean {
   return document.processing.status === 'failed'
 }

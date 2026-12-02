@@ -1,6 +1,7 @@
 // One document, shown as a file on a card: its icon, full name, a footnote with its details, a status indicator
-// while it is not ready, and its actions. It is given the document and the actions' callbacks; it fetches nothing
-// and knows nothing of lists, collections or the viewer.
+// while it is not ready, and its actions. It is given the document and the actions its parent offers (callbacks, and
+// what Manage collections opens); it fetches nothing, and knows nothing of lists, routes, the viewer, or which
+// collection it is shown in.
 import {
   canDelete,
   canManageCollections,

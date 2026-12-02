@@ -1,4 +1,5 @@
-// TEMPORARY review surface for DocumentViewer: a floating panel over the blurred app, like macOS Quick Look. The
+// The shared document preview (hosted once by PreviewHost, opened with usePreview().open): DocumentViewer in a floating
+// panel over the blurred app, like macOS Quick Look. A lightweight preview, not a document reader. The
 // panel, the backdrop and closing (the X, a click outside, Escape) belong here, not to the viewer: DocumentViewer
 // knows nothing of dialogs, and is only given the X for the end of its header. The Dialog keeps focus inside, stops
 // the app behind from scrolling or responding, and returns focus to the document card afterwards.

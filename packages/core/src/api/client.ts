@@ -25,6 +25,11 @@ export class ApiError extends Error {
   }
 }
 
+/** What went wrong, in words, whatever was thrown: an Error's message (an ApiError's is the API's), or the value. */
+export function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error)
+}
+
 /** The ApiError for a failed response: the API's `detail` when it gives one. */
 export function apiError(response: Response, body: unknown): ApiError {
   const detail = (body as { detail?: unknown } | undefined)?.detail

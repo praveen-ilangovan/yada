@@ -1,7 +1,7 @@
 // A collection's name, entered and submitted: to create a collection, or to rename one (starting from its name), with
 // the submission's immediate feedback. It has no heading and lists nothing; what is done with the name is `onSubmit`'s.
 // The name rule is @yada/core's, which counts as the API does, so what this accepts the API accepts.
-import { COLLECTION_NAME_MAX, collectionNameLength, collectionNameState } from '@yada/core'
+import { COLLECTION_NAME_MAX, collectionNameLength, collectionNameState, errorMessage } from '@yada/core'
 import { Plus, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 
@@ -96,7 +96,7 @@ export function CollectionNameForm({
     } catch (failure) {
       // The name stays, so it can be corrected, or the creation tried again.
       refocus.current = 'create'
-      setFeedback({ kind: 'error', message: failure instanceof Error ? failure.message : String(failure) })
+      setFeedback({ kind: 'error', message: errorMessage(failure) })
     } finally {
       submitting.current = false
       setCreating(false)

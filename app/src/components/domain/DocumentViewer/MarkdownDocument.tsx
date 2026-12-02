@@ -2,11 +2,12 @@
 // strikethrough). Raw HTML in the document is shown as text, never run. Images are not loaded: an image's address
 // would point at the web or at files YADA does not have, so its description is shown in its place. A link opens only
 // if followed, in a new tab.
+import { errorMessage } from '@yada/core'
 import { useEffect, useState } from 'react'
 import Markdown, { type Components } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 
-import { fetchFile, message } from './fetchFile'
+import { fetchFile } from './fetchFile'
 import { ViewerError, ViewerLoading } from './ViewerStatus'
 
 type State = { status: 'loading' } | { status: 'ready'; text: string } | { status: 'error'; message: string }
@@ -22,7 +23,7 @@ export default function MarkdownDocument({ source }: { source: string }) {
         if (!controller.signal.aborted) setState({ status: 'ready', text })
       })
       .catch((error: unknown) => {
-        if (!controller.signal.aborted) setState({ status: 'error', message: message(error) })
+        if (!controller.signal.aborted) setState({ status: 'error', message: errorMessage(error) })
       })
     return () => controller.abort()
   }, [source])

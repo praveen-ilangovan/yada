@@ -3,6 +3,7 @@ import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { SEARCH_DELAY } from '@/hooks/useDebouncedSearch'
 import { answer, json, pageFor, requests } from '@/test/api'
 import { scrollToEnd } from '@/test/intersection'
 import { renderApp } from '@/test/render'
@@ -162,11 +163,11 @@ describe('Manage collections', () => {
 
     const search = within(popover).getByRole('searchbox', { name: 'Search collections' })
     await user.type(search, 'Collection 2') // only the one it is in
-    await act(() => vi.advanceTimersByTimeAsync(300))
+    await act(() => vi.advanceTimersByTimeAsync(SEARCH_DELAY))
     await waitFor(() => expect(shown()).toEqual(['Collection 2']))
     await user.clear(search)
     await user.type(search, 'Collection 1') // only others
-    await act(() => vi.advanceTimersByTimeAsync(300))
+    await act(() => vi.advanceTimersByTimeAsync(SEARCH_DELAY))
     await waitFor(() => expect(shown()).toEqual(['Collection 1']))
     expect(within(popover).queryByRole('separator')).not.toBeInTheDocument()
 
@@ -183,7 +184,7 @@ describe('Manage collections', () => {
     const popover = await manage(user, 'notes.md')
 
     await user.type(within(popover).getByRole('searchbox', { name: 'Search collections' }), '  COLLECTION 6')
-    await act(() => vi.advanceTimersByTimeAsync(300))
+    await act(() => vi.advanceTimersByTimeAsync(SEARCH_DELAY))
 
     await waitFor(() => expect(within(popover).queryByRole('button', { name: /^Collection 12\b/ })).not.toBeInTheDocument())
     const rows = within(popover)
@@ -307,7 +308,7 @@ describe('Manage collections', () => {
     const read = requests.length
 
     await user.type(within(popover).getByRole('searchbox', { name: 'Search collections' }), 'Collection 1')
-    await act(() => vi.advanceTimersByTimeAsync(300))
+    await act(() => vi.advanceTimersByTimeAsync(SEARCH_DELAY))
 
     // Collection 1, 10 … 19 and 100 … 119: 31 matches, one page.
     await waitFor(() => expect(within(popover).queryByRole('button', { name: /^Collection 2\b/ })).not.toBeInTheDocument())

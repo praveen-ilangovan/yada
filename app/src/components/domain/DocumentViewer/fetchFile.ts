@@ -14,7 +14,3 @@ export async function fetchFile(source: string, signal: AbortSignal): Promise<Re
   }
   throw new Error(detail)
 }
-
-export function message(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
-}

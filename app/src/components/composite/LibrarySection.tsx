@@ -1,6 +1,6 @@
-// A section of the Library: its heading, with its actions beside it, each revealing its own panel in place, below
-// the heading (an inline reveal, not a dialog), then the section's contents. The panels open and close independently,
-// in the actions' order. Opening one moves focus into it; Escape inside it, its action again, or the panel itself once
+// A section of a view (the Library's Collections and Documents, a collection's Documents): its heading, with its count
+// and its actions beside it, each revealing its own panel in place, below the heading (an inline reveal, not a
+// dialog), then the section's contents. The panels open and close independently, in the actions' order. Opening one moves focus into it; Escape inside it, its action again, or the panel itself once
 // it is done (e.g. a collection was created) closes it and returns focus to its action. Closing discards the panel,
 // and whatever was entered in it. Given the actions' panels and the contents; it knows nothing of what they are.
 import type { LucideIcon } from 'lucide-react'

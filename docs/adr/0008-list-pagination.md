@@ -66,7 +66,8 @@ GET /api/v1/documents?offset=0&limit=50
   items after it: one may appear on two pages, or on none. This is accepted for a local, single-user application.
   Cursor pagination would avoid it, at a cost this application doesn't need.
 - **Polling covers the shown page only.** A document processing on another page doesn't keep the polling going.
-  It is polled once that page is shown, or after a mutation.
+  It is polled once that page is shown, or after a mutation. *Superseded by ADR 0012:* one processing refresh asks
+  whether anything is processing anywhere, and refreshes every list while it is.
 - **The response changed shape.** `GET /documents` now returns a page object instead of an array, and the app was
   updated with it. The API has no other clients.
 - **The pattern for future lists:** use the `PageQuery` dependency, return a `Paginated[...]` subclass, and write a

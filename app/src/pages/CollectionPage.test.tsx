@@ -3,6 +3,7 @@ import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { SEARCH_DELAY } from '@/hooks/useDebouncedSearch'
 import { answer, json, pageFor, requests } from '@/test/api'
 import { scrollToEnd } from '@/test/intersection'
 import { renderApp } from '@/test/render'
@@ -235,7 +236,7 @@ describe('CollectionPage', () => {
     const search = screen.getByRole('searchbox', { name: "Search the collection's documents" })
     await user.clear(search)
     await user.type(search, 'field')
-    await act(() => vi.advanceTimersByTimeAsync(300))
+    await act(() => vi.advanceTimersByTimeAsync(SEARCH_DELAY))
 
     await waitFor(() => expect(router.state.location.search).toEqual({ q: 'field' }))
     await waitFor(() => expect(listed()).toHaveLength(50))
@@ -243,7 +244,7 @@ describe('CollectionPage', () => {
     act(() => scrollToEnd())
     await waitFor(() => expect(listed()).toHaveLength(60))
     await user.type(search, 'zz')
-    await act(() => vi.advanceTimersByTimeAsync(300))
+    await act(() => vi.advanceTimersByTimeAsync(SEARCH_DELAY))
     expect(await screen.findByText('No documents match “fieldzz”.')).toBeInTheDocument()
   })
 })

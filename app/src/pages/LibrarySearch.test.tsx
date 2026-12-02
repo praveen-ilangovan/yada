@@ -3,6 +3,7 @@ import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { SEARCH_DELAY } from '@/hooks/useDebouncedSearch'
 import { answer, json, page, pageFor, requests } from '@/test/api'
 import { scrollToEnd } from '@/test/intersection'
 import { renderApp } from '@/test/render'
@@ -69,7 +70,8 @@ describe('Library search', () => {
     expect(screen.getByRole('searchbox', { name: 'Search documents' })).toHaveValue('report') // shown at once
     expect(router.state.location.search).toEqual({}) // not yet applied
     expect(documentsShown()).toHaveAttribute('aria-busy', 'true') // what is shown is not presented as matches
-    await act(() => vi.advanceTimersByTimeAsync(300))
+    expect(SEARCH_DELAY).toBe(300) // the agreed pause
+    await act(() => vi.advanceTimersByTimeAsync(SEARCH_DELAY))
     await settled()
     expect(router.state.location.search).toEqual({ q: 'report' })
     expect(screen.queryByText('notes.md')).not.toBeInTheDocument()

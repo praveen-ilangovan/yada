@@ -1,6 +1,6 @@
 // Choosing a document and uploading it, with the upload's immediate feedback. Reusable wherever documents are
 // added: it has no heading, lists nothing and does not follow ingestion. The upload itself is `onUpload`'s.
-import { isSupportedFile, SUPPORTED_EXTENSIONS } from '@yada/core'
+import { errorMessage, isSupportedFile, SUPPORTED_EXTENSIONS } from '@yada/core'
 import { Upload, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
@@ -57,7 +57,7 @@ export function DocumentUploader({ onUpload, onUploaded }: Props) {
     } catch (failure) {
       // The file stays selected, so Upload can be tried again.
       refocus.current = 'upload'
-      setFeedback({ kind: 'error', message: failure instanceof Error ? failure.message : String(failure) })
+      setFeedback({ kind: 'error', message: errorMessage(failure) })
     } finally {
       setUploading(false)
     }
