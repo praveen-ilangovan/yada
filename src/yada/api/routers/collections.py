@@ -7,6 +7,7 @@ from fastapi import APIRouter, Response, status
 
 from yada.api.dependencies import ServicesDep
 from yada.api.documents_view import document_outs
+from yada.api.filters import NameQuery
 from yada.api.pagination import PageQuery
 from yada.api.schemas import (
     AddedDocuments,
@@ -29,8 +30,10 @@ INVALID: dict[int | str, dict[str, Any]] = {422: {"model": ErrorOut}}
 
 
 @router.get("", summary="A page of the collections, newest first, with their numbers of documents")
-def list_collections(services: ServicesDep, page: PageQuery) -> CollectionPage:
-    return CollectionPage.of(services.collections.page_collections(page).map(lambda items: [_out(s) for s in items]))
+def list_collections(services: ServicesDep, page: PageQuery, name: NameQuery = None) -> CollectionPage:
+    return CollectionPage.of(
+        services.collections.page_collections(page, name).map(lambda items: [_out(s) for s in items])
+    )
 
 
 @router.post(
@@ -75,9 +78,11 @@ def delete_collection(collection_id: str, services: ServicesDep) -> Response:
     responses=NOT_FOUND,
     summary="A page of a collection's documents, the most recently added first",
 )
-def list_collection_documents(collection_id: str, services: ServicesDep, page: PageQuery) -> DocumentPage:
+def list_collection_documents(
+    collection_id: str, services: ServicesDep, page: PageQuery, name: NameQuery = None
+) -> DocumentPage:
     """Each with its processing status, as ``GET /documents`` gives it."""
-    documents = services.collections.page_documents(CollectionId(collection_id), page)
+    documents = services.collections.page_documents(CollectionId(collection_id), page, name)
     return DocumentPage.of(documents.map(lambda items: document_outs(services, items)))
 
 

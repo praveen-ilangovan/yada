@@ -107,19 +107,22 @@ class CollectionService:
         """Every collection, oldest first, with its number of documents."""
         return [CollectionSummary(collection, count) for collection, count in self._collections.list_collections()]
 
-    def page_collections(self, request: PageRequest) -> Page[CollectionSummary]:
-        """A page of the collections, newest first, each with its number of documents, and how many there are."""
-        return self._collections.page(request).map(lambda rows: [CollectionSummary(c, n) for c, n in rows])
+    def page_collections(self, request: PageRequest, name: str | None = None) -> Page[CollectionSummary]:
+        """A page of the collections, newest first, each with its number of documents, and how many there are; with
+        ``name``, only those whose name contains it (``yada.names``)."""
+        return self._collections.page(request, name).map(lambda rows: [CollectionSummary(c, n) for c, n in rows])
 
     def documents(self, collection_id: CollectionId) -> list[Document]:
         """Collection ``collection_id``'s documents, in the order added. Raises ``CollectionNotFoundError``."""
         self._collections.get(collection_id)
         return self._collections.documents(collection_id)
 
-    def page_documents(self, collection_id: CollectionId, request: PageRequest) -> Page[Document]:
-        """A page of collection ``collection_id``'s documents, the most recently added first, and how many it has.
-        Raises ``CollectionNotFoundError``."""
-        return self._collections.page_documents(collection_id, request)
+    def page_documents(
+        self, collection_id: CollectionId, request: PageRequest, name: str | None = None
+    ) -> Page[Document]:
+        """A page of collection ``collection_id``'s documents, the most recently added first, and how many it has;
+        with ``name``, only those whose file name contains it (``yada.names``). Raises ``CollectionNotFoundError``."""
+        return self._collections.page_documents(collection_id, request, name)
 
     def collections_of(self, document_id: DocumentId) -> list[Collection]:
         """The collections document ``document_id`` is in. Raises ``DocumentNotFoundError``."""

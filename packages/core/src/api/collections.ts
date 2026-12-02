@@ -2,13 +2,19 @@
 import type { Collection } from '../domain/collections.ts'
 import type { PaginatedResponse, PaginationParams } from '../pagination.ts'
 import { apiError, type YadaClient } from './client.ts'
+import { nameQuery, type NameFilter } from './search.ts'
 
-/** A page of the collections, newest first, each with its number of documents, and how many there are. */
+/**
+ * A page of the collections, newest first, each with its number of documents, and how many there are; with `name`,
+ * only those whose name contains it (the total counts those).
+ */
 export async function listCollections(
   client: YadaClient,
-  page: PaginationParams = {},
+  page: PaginationParams & NameFilter = {},
 ): Promise<PaginatedResponse<Collection>> {
-  const { data, error, response } = await client.GET('/api/v1/collections', { params: { query: page } })
+  const { name, ...paging } = page
+  const query = { ...paging, ...nameQuery(name) }
+  const { data, error, response } = await client.GET('/api/v1/collections', { params: { query } })
   if (data === undefined) throw apiError(response, error)
   return data
 }

@@ -624,3 +624,46 @@ def test_an_unreadable_file_is_a_server_error(client: TestClient, tmp_path: Path
         stored.chmod(0o600)
 
     assert response.status_code == 500 and "permission denied" in response.json()["detail"]
+
+
+# --- name search (ADR 0009) ---------------------------------------------------------------------------------------
+
+
+def listed(client: TestClient, path: str) -> tuple[list[str], int]:
+    response = client.get(f"/api/v1/{path}")
+    assert response.status_code == 200, response.text
+    body = response.json()
+    return [item["name"] for item in body["items"]], body["total"]
+
+
+def test_documents_are_searched_by_name_alone_or_with_statuses(
+    client: TestClient, worker: Worker, embedder: FakeEmbedder
+) -> None:
+    ready(client, worker, "Quarterly Financial Report.md")
+    embedder.fail = True
+    ready(client, worker, "quarterly-plan.md")  # its ingestion fails
+    upload(client, "Straße.md")  # stays queued
+
+    assert listed(client, "documents?name=QUARTERLY") == (["quarterly-plan.md", "Quarterly Financial Report.md"], 2)
+    assert listed(client, "documents?name=financial%20report") == (["Quarterly Financial Report.md"], 1)
+    assert listed(client, "documents?name=quarterly&status=ready") == (["Quarterly Financial Report.md"], 1)
+    assert listed(client, "documents?name=quarterly&status=failed&status=queued") == (["quarterly-plan.md"], 1)
+    assert listed(client, "documents?name=strasse") == (["Straße.md"], 1)
+    assert listed(client, "documents?name=quaterly") == ([], 0)
+    assert listed(client, "documents?name=quarterly&limit=1&offset=1") == (["Quarterly Financial Report.md"], 2)
+    assert listed(client, "documents?name=")[1] == 3  # blank: every document
+
+
+def test_collections_and_a_collections_documents_are_searched_by_name(client: TestClient, worker: Worker) -> None:
+    notes, report = ready(client, worker, "notes.md"), ready(client, worker, "Annual Report.md")
+    research = collection(client, "Market Research", [notes, report])
+    collection(client, "Reading list")
+    collection(client, "research archive")
+
+    assert listed(client, "collections?name=RESEARCH") == (["research archive", "Market Research"], 2)
+    assert listed(client, "collections?name=research&limit=1") == (["research archive"], 2)
+    assert listed(client, "collections?name=list") == (["Reading list"], 1)
+    members = f"collections/{research['id']}/documents"
+    assert listed(client, f"{members}?name=report") == (["Annual Report.md"], 1)
+    assert listed(client, f"{members}?name=.md") == listed(client, members)  # the collection's own order
+    assert client.get("/api/v1/collections/nope/documents?name=x").status_code == 404

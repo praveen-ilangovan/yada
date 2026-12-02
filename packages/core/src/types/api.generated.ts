@@ -13,8 +13,9 @@ export interface paths {
         };
         /**
          * A page of the documents, newest first, with their processing status
-         * @description ``total`` counts the matching documents. Statuses are filtered and shown by the one rule (ADR 0011); details
-         *     are worked out for the page's documents only, in a fixed number of queries.
+         * @description ``total`` counts the matching documents: with ``status`` and ``name`` together, those that match both.
+         *     Statuses are filtered and shown by the one rule (ADR 0011); details are worked out for the page's documents
+         *     only, in a fixed number of queries.
          */
         get: operations["list_documents_api_v1_documents_get"];
         put?: never;
@@ -369,6 +370,8 @@ export interface operations {
             query?: {
                 /** @description Only the documents with one of these statuses (repeat it for several, e.g. queued and running). All documents when it is not given. */
                 status?: components["schemas"]["ProcessingStatus"][] | null;
+                /** @description Only the items whose name contains this text, ignoring case (e.g. `financ` finds `Quarterly Financial Reports`); a document's name is its file's name. Every item when it is not given or blank. The order is the list's own. */
+                name?: string | null;
                 /** @description How many matching items to skip. */
                 offset?: number;
                 /** @description How many items to return, at most 200. */
@@ -623,6 +626,8 @@ export interface operations {
     list_collections_api_v1_collections_get: {
         parameters: {
             query?: {
+                /** @description Only the items whose name contains this text, ignoring case (e.g. `financ` finds `Quarterly Financial Reports`); a document's name is its file's name. Every item when it is not given or blank. The order is the list's own. */
+                name?: string | null;
                 /** @description How many matching items to skip. */
                 offset?: number;
                 /** @description How many items to return, at most 200. */
@@ -830,6 +835,8 @@ export interface operations {
     list_collection_documents_api_v1_collections__collection_id__documents_get: {
         parameters: {
             query?: {
+                /** @description Only the items whose name contains this text, ignoring case (e.g. `financ` finds `Quarterly Financial Reports`); a document's name is its file's name. Every item when it is not given or blank. The order is the list's own. */
+                name?: string | null;
                 /** @description How many matching items to skip. */
                 offset?: number;
                 /** @description How many items to return, at most 200. */

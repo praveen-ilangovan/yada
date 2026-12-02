@@ -61,7 +61,7 @@
           "documents"
         ],
         "summary": "A page of the documents, newest first, with their processing status",
-        "description": "``total`` counts the matching documents. Statuses are filtered and shown by the one rule (ADR 0011); details\nare worked out for the page's documents only, in a fixed number of queries.",
+        "description": "``total`` counts the matching documents: with ``status`` and ``name`` together, those that match both.\nStatuses are filtered and shown by the one rule (ADR 0011); details are worked out for the page's documents\nonly, in a fixed number of queries.",
         "operationId": "list_documents_api_v1_documents_get",
         "parameters": [
           {
@@ -84,6 +84,24 @@
               "title": "Status"
             },
             "description": "Only the documents with one of these statuses (repeat it for several, e.g. queued and running). All documents when it is not given."
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only the items whose name contains this text, ignoring case (e.g. `financ` finds `Quarterly Financial Reports`); a document's name is its file's name. Every item when it is not given or blank. The order is the list's own.",
+              "title": "Name"
+            },
+            "description": "Only the items whose name contains this text, ignoring case (e.g. `financ` finds `Quarterly Financial Reports`); a document's name is its file's name. Every item when it is not given or blank. The order is the list's own."
           },
           {
             "name": "offset",
@@ -365,6 +383,24 @@
         "summary": "A page of the collections, newest first, with their numbers of documents",
         "operationId": "list_collections_api_v1_collections_get",
         "parameters": [
+          {
+            "name": "name",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only the items whose name contains this text, ignoring case (e.g. `financ` finds `Quarterly Financial Reports`); a document's name is its file's name. Every item when it is not given or blank. The order is the list's own.",
+              "title": "Name"
+            },
+            "description": "Only the items whose name contains this text, ignoring case (e.g. `financ` finds `Quarterly Financial Reports`); a document's name is its file's name. Every item when it is not given or blank. The order is the list's own."
+          },
           {
             "name": "offset",
             "in": "query",
@@ -651,6 +687,24 @@
               "type": "string",
               "title": "Collection Id"
             }
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only the items whose name contains this text, ignoring case (e.g. `financ` finds `Quarterly Financial Reports`); a document's name is its file's name. Every item when it is not given or blank. The order is the list's own.",
+              "title": "Name"
+            },
+            "description": "Only the items whose name contains this text, ignoring case (e.g. `financ` finds `Quarterly Financial Reports`); a document's name is its file's name. Every item when it is not given or blank. The order is the list's own."
           },
           {
             "name": "offset",

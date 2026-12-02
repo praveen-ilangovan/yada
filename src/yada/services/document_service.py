@@ -12,6 +12,7 @@ from yada.database import create_db_engine
 from yada.exceptions import YadaException
 from yada.ids import BlockId, DocumentId, YadaId, new_id
 from yada.models import Block, BlockType, Document, FileType, SourceType
+from yada.names import document_name
 from yada.parsers import DocumentParser, ParsedBlock, create_parser, retrievable_block_types
 from yada.progress import Progress, ProgressEvent, Stage, no_progress
 from yada.repositories.block_repository import BlockRepository
@@ -226,7 +227,7 @@ class DocumentService:
             path = self._storage.path(document.storage_id)
         except StorageObjectNotFoundError as error:
             raise SourceFileMissingError(f"the original file of document {document_id!r} is missing") from error
-        return SourceFile(path, MEDIA_TYPES[document.file_type], PurePath(document.location).name)
+        return SourceFile(path, MEDIA_TYPES[document.file_type], document_name(document.location))
 
     def get_document(self, document_id: DocumentId) -> Document:
         """The document with ``document_id``. Raises ``DocumentNotFoundError`` if there is none."""

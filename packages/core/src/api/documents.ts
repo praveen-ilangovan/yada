@@ -2,6 +2,7 @@
 import type { Document, ProcessingStatus } from '../domain/documents.ts'
 import type { PaginatedResponse, PaginationParams } from '../pagination.ts'
 import { apiError, type YadaClient } from './client.ts'
+import { nameQuery, type NameFilter } from './search.ts'
 
 /** Upload a file: it is stored, its document created and its ingestion queued. */
 export async function uploadDocument(client: YadaClient, file: File): Promise<Document> {
@@ -17,22 +18,23 @@ export async function uploadDocument(client: YadaClient, file: File): Promise<Do
   return data
 }
 
-/** Which documents a list shows: all of them when `status` is not given (or is empty). */
-export interface DocumentFilters {
+/** Which documents a list shows: all of them when neither `status` nor `name` is given (or both are empty). */
+export interface DocumentFilters extends NameFilter {
   /** Only the documents with one of these statuses, e.g. `['queued', 'running']`. */
   status?: ProcessingStatus[]
 }
 
 /**
  * A page of the documents, newest first, with their processing status, and how many match. With `status`, only the
- * documents with one of those statuses (the total counts those).
+ * documents with one of those statuses; with `name`, only those whose file name contains it; the total counts the
+ * documents that match.
  */
 export async function listDocuments(
   client: YadaClient,
   page: PaginationParams & DocumentFilters = {},
 ): Promise<PaginatedResponse<Document>> {
-  const { status, ...paging } = page
-  const query = status && status.length > 0 ? { ...paging, status } : paging
+  const { status, name, ...paging } = page
+  const query = { ...paging, ...(status && status.length > 0 ? { status } : {}), ...nameQuery(name) }
   const { data, error, response } = await client.GET('/api/v1/documents', { params: { query } })
   if (data === undefined) throw apiError(response, error)
   return data

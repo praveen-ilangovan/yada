@@ -16,12 +16,24 @@ from collections.abc import Collection, Sequence
 from enum import StrEnum
 from typing import Any
 
-from sqlalchemy import ColumnElement, ColumnExpressionArgument, Engine, String, and_, case, exists, func, type_coerce
+from sqlalchemy import (
+    ColumnElement,
+    ColumnExpressionArgument,
+    Engine,
+    String,
+    and_,
+    case,
+    exists,
+    func,
+    true,
+    type_coerce,
+)
 from sqlmodel import Session, col, select
 
 from yada.database import read_transaction
 from yada.ids import DocumentId
 from yada.models import Block, Document, Job, JobStatus, UnitEmbeddingRecord
+from yada.names import document_name, matching_page, needle
 from yada.pagination import Page, PageRequest
 from yada.repositories.document_repository import NEWEST_FIRST
 
@@ -81,20 +93,23 @@ class ProcessingStatuses:
         return {DocumentId(document_id): ProcessingStatus(status) for document_id, status in rows}
 
     def page(
-        self, request: PageRequest, statuses: Collection[ProcessingStatus] = ()
+        self, request: PageRequest, statuses: Collection[ProcessingStatus] = (), name: str | None = None
     ) -> Page[tuple[Document, ProcessingStatus]]:
-        """One page of the documents, newest first, each with its status, and how many there are; with
-        ``statuses``, only the documents whose status is one of them (the total counts those). The page, its
-        statuses and the total are read in one read transaction, by the same expression, so a page never shows a
-        status its filter excluded."""
+        """One page of the documents, newest first, each with its status, and how many there are. With
+        ``statuses``, only the documents whose status is one of them; with ``name``, only those whose file name
+        contains it (``yada.names``); the total counts the documents that match both. Everything is read in one
+        read transaction, statuses by the same expression that filters them, so a page never shows a status its
+        filter excluded."""
         status = processing_status(col(Document.id))
-        matching = select(Document, status)
-        total = select(func.count()).select_from(Document)
-        if statuses:
-            wanted = status.in_([s.value for s in statuses])
-            matching, total = matching.where(wanted), total.where(wanted)
-        query = matching.order_by(*NEWEST_FIRST).offset(request.offset).limit(request.limit)
+        by_status = status.in_([s.value for s in statuses]) if statuses else true()
+        wanted = needle(name)
         with read_transaction(self._engine) as session:
-            count = session.exec(total).one()
-            rows = session.exec(query).all()
+            if wanted is None:
+                count = session.exec(select(func.count()).select_from(Document).where(by_status)).one()
+                page = select(Document, status).where(by_status).offset(request.offset).limit(request.limit)
+            else:
+                candidates = select(Document.id, Document.location).where(by_status).order_by(*NEWEST_FIRST)
+                ids, count = matching_page(session, candidates, wanted, request, document_name)
+                page = select(Document, status).where(col(Document.id).in_(ids))
+            rows = session.exec(page.order_by(*NEWEST_FIRST)).all()
         return Page.of([(document, ProcessingStatus(value)) for document, value in rows], count, request)

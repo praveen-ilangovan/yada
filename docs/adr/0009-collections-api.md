@@ -84,6 +84,26 @@ collection keeps its ID, documents and sessions. It is available from the CLI (`
 - **Indexes:** `ix_collections_created_at_id` and `ix_collection_documents_collection_id_added_at`. Read backwards,
   each gives its page order without sorting.
 
+### Name search
+
+Added with the Library (2026-12-02). The same rule searches every list that has names: collections, documents and a
+collection's documents.
+
+- **`?name=`** on `GET /collections`, `GET /documents` (combinable with `?status=`, ADR 0011) and
+  `GET /collections/{id}/documents`. Absent or blank, the list is not filtered.
+- **The rule:** the name contains the text as one contiguous piece, ignoring case. Case is ignored as Unicode
+  defines it (`casefold`: "STRASSE" finds "Straße"), after bringing both to one Unicode form (NFC), so an accent
+  stored apart from its letter still matches. Surrounding whitespace is ignored; inner spaces count. For example,
+  "quarterly", "FINANCIAL", "financ" and "financial reports" find "Quarterly Financial Reports"; "quaterly" does
+  not. No fuzzy matching, no ranking: matches keep the list's own order.
+- **A document's name is its file's name**, never the directories of the path it was added from (`document_name`,
+  also what the API shows).
+- **One implementation** (`yada.names`), in Python, before pagination: a list's candidates are read as (ID, name) in
+  its order, within its read transaction, the matches kept, and the page and total taken from them. Every name the
+  list holds is read for each search: about 10–13 ms for 5,000 documents, and 18–27 ms combined with a status
+  filter. No schema change, index or dependency. A stored, normalised key or a search index would be the next step
+  if libraries grow far larger.
+
 ## Deferred considerations
 
 These existing limitations are recorded, not addressed. They are to be revisited with a concrete product need.

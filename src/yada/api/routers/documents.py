@@ -9,6 +9,7 @@ from fastapi.responses import FileResponse
 from yada.api.dependencies import ServicesDep
 from yada.api.documents_view import documents_with_status, read_document
 from yada.api.errors import ConflictError
+from yada.api.filters import NameQuery
 from yada.api.pagination import PageQuery
 from yada.api.schemas import DocumentOut, DocumentPage, ErrorOut
 from yada.executor import ingestion_job
@@ -52,10 +53,12 @@ def list_documents(
             "running). All documents when it is not given.",
         ),
     ] = None,
+    name: NameQuery = None,
 ) -> DocumentPage:
-    """``total`` counts the matching documents. Statuses are filtered and shown by the one rule (ADR 0011); details
-    are worked out for the page's documents only, in a fixed number of queries."""
-    documents = services.statuses.page(page, statuses or ())
+    """``total`` counts the matching documents: with ``status`` and ``name`` together, those that match both.
+    Statuses are filtered and shown by the one rule (ADR 0011); details are worked out for the page's documents
+    only, in a fixed number of queries."""
+    documents = services.statuses.page(page, statuses or (), name)
     return DocumentPage.of(documents.map(lambda rows: documents_with_status(services, rows)))
 
 

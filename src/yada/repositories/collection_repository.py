@@ -11,6 +11,7 @@ from yada.database import read_transaction
 from yada.exceptions import YadaException
 from yada.ids import CollectionId, DocumentId
 from yada.models import Collection, CollectionDocument, Document
+from yada.names import document_name, matching_page, needle
 from yada.pagination import Page, PageRequest
 
 
@@ -92,29 +93,52 @@ class CollectionRepository:
             raise CollectionNotFoundError(f"no collection has ID {collection_id!r}")
         return found[0], found[1]
 
-    def page(self, request: PageRequest) -> Page[tuple[Collection, int]]:
-        """A page of the collections, newest first, each with how many documents it has, and how many there are."""
+    def page(self, request: PageRequest, name: str | None = None) -> Page[tuple[Collection, int]]:
+        """A page of the collections, newest first, each with how many documents it has, and how many there are;
+        with ``name``, only the collections whose name contains it (``yada.names``), and the total counts those."""
+        wanted = needle(name)
         with read_transaction(self._engine) as session:
-            total = session.exec(select(func.count()).select_from(Collection)).one()
-            query = _with_counts().order_by(*NEWEST_FIRST).offset(request.offset).limit(request.limit)
+            if wanted is None:
+                total = session.exec(select(func.count()).select_from(Collection)).one()
+                query = _with_counts().order_by(*NEWEST_FIRST).offset(request.offset).limit(request.limit)
+            else:
+                candidates = select(Collection.id, Collection.name).order_by(*NEWEST_FIRST)
+                ids, total = matching_page(session, candidates, wanted, request)
+                query = _with_counts().where(col(Collection.id).in_(ids)).order_by(*NEWEST_FIRST)
             return Page.of([(collection, number) for collection, number in session.exec(query)], total, request)
 
-    def page_documents(self, collection_id: CollectionId, request: PageRequest) -> Page[Document]:
-        """A page of collection ``collection_id``'s documents, the most recently added first, and how many it has.
+    def page_documents(
+        self, collection_id: CollectionId, request: PageRequest, name: str | None = None
+    ) -> Page[Document]:
+        """A page of collection ``collection_id``'s documents, the most recently added first, and how many it has;
+        with ``name``, only the documents whose file name contains it (``yada.names``), and the total counts those.
         Raises ``CollectionNotFoundError``."""
+        wanted = needle(name)
         with read_transaction(self._engine) as session:
             if session.get(Collection, collection_id) is None:
                 raise CollectionNotFoundError(f"no collection has ID {collection_id!r}")
-            members = select(CollectionDocument).where(CollectionDocument.collection_id == collection_id)
-            total = session.exec(select(func.count()).select_from(members.subquery())).one()
-            query = (
+            members = (
                 select(Document)
                 .join(CollectionDocument, col(CollectionDocument.document_id) == col(Document.id))
                 .where(CollectionDocument.collection_id == collection_id)
                 .order_by(*LATEST_ADDED_FIRST)
-                .offset(request.offset)
-                .limit(request.limit)
             )
+            if wanted is None:
+                total = session.exec(
+                    select(func.count())
+                    .select_from(CollectionDocument)
+                    .where(CollectionDocument.collection_id == collection_id)
+                ).one()
+                query = members.offset(request.offset).limit(request.limit)
+            else:
+                candidates = (
+                    select(Document.id, Document.location)
+                    .join(CollectionDocument, col(CollectionDocument.document_id) == col(Document.id))
+                    .where(CollectionDocument.collection_id == collection_id)
+                    .order_by(*LATEST_ADDED_FIRST)
+                )
+                ids, total = matching_page(session, candidates, wanted, request, document_name)
+                query = members.where(col(Document.id).in_(ids))
             return Page.of(list(session.exec(query).all()), total, request)
 
     def documents(self, collection_id: CollectionId) -> list[Document]:

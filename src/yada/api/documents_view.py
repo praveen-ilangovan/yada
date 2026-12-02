@@ -2,13 +2,12 @@
 that status's details: a running ingestion's latest progress, a failed one's reason. Shared by every endpoint that
 returns documents (``/documents``, a collection's documents)."""
 
-from pathlib import PurePath
-
 from yada.api.dependencies import Services
 from yada.api.schemas import DocumentOut, Processing, Progress
 from yada.ids import DocumentId
 from yada.ingestion_events import IngestionEvent, IngestionFailed, IngestionProgressed
 from yada.models import Document, Job
+from yada.names import document_name
 from yada.processing_status import DOCUMENT, ProcessingStatus
 
 
@@ -40,7 +39,7 @@ def document_out(
 ) -> DocumentOut:
     return DocumentOut(
         id=document.id,
-        name=PurePath(document.location).name,
+        name=document_name(document.location),
         file_type=document.file_type,
         created_at=document.created_at,
         processing=processing(status, job, last_event),

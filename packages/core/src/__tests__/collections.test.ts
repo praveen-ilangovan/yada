@@ -28,6 +28,24 @@ describe('collections', () => {
     expect(seen[0].url).toBe('http://yada.test/api/v1/collections?limit=20')
   })
 
+  it('searches collections by name, and lists them all for a blank name', async () => {
+    const seen: Request[] = []
+    const client = createYadaClient({
+      baseUrl: 'http://yada.test',
+      fetch: async (input) => {
+        seen.push(input as Request)
+        return Response.json({ items: [], total: 0, offset: 0, limit: 50 })
+      },
+    })
+
+    await listCollections(client, { name: 'Fin Report', limit: 10 })
+    await listCollections(client, { name: '   ' })
+
+    expect(new URL(seen[0].url).searchParams.get('name')).toBe('Fin Report')
+    expect(new URL(seen[0].url).searchParams.get('limit')).toBe('10')
+    expect(seen[1].url).toBe('http://yada.test/api/v1/collections')
+  })
+
   it('counts a name as the API does: code points, without surrounding whitespace', () => {
     expect(collectionNameLength('  Research  ')).toBe(8)
     expect(collectionNameLength('日本語')).toBe(3)

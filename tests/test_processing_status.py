@@ -29,11 +29,16 @@ START = datetime(2026, 12, 1, tzinfo=UTC)
 
 
 def add_document(
-    engine: Engine, jobs: Sequence[JobStatus] = (), *, parsed: bool = False, embedded: bool = False
+    engine: Engine,
+    jobs: Sequence[JobStatus] = (),
+    *,
+    parsed: bool = False,
+    embedded: bool = False,
+    location: str = "a.md",
 ) -> DocumentId:
     """A document with ``jobs`` submitted in that order (one second apart), and blocks and embeddings stored as
     asked."""
-    document = Document(storage_id=new_id(), source_type=SourceType.FILE, location="a.md", file_type=FileType.MD)
+    document = Document(storage_id=new_id(), source_type=SourceType.FILE, location=location, file_type=FileType.MD)
     document_id = DocumentId(document.id)
     with Session(engine) as session, session.begin():
         session.add(document)
@@ -182,3 +187,29 @@ def test_a_filtered_list_is_paged_over_the_matching_documents(engine: Engine) ->
     assert [[d.id for d, _ in page.items] for page in pages] == [failed[:-3:-1], failed[2:0:-1], failed[:1]]
     assert {page.total for page in pages} == {5}
     assert statuses.page(PageRequest(), {ProcessingStatus.RUNNING}).items == []
+
+
+def test_a_page_can_be_searched_by_file_name_together_with_statuses(engine: Engine) -> None:
+    ready, failed = (S,), (F,)
+    names = {
+        add_document(engine, ready, parsed=True, embedded=True, location="/q/Quarterly Report 2025.md"): "2025",
+        add_document(engine, failed, location="/reports/notes.md"): "notes",  # a directory does not match
+        add_document(engine, failed, location="quarterly-plan.md"): "plan",
+        add_document(engine, ready, parsed=True, embedded=True, location="QUARTERLY REPORT 2026.md"): "2026",
+    }
+    statuses = ProcessingStatuses(engine)
+
+    def search(name: str, *wanted: ProcessingStatus) -> tuple[list[str], int]:
+        page = statuses.page(PageRequest(), wanted, name)
+        return [names[DocumentId(d.id)] for d, _ in page.items], page.total
+
+    assert search("quarterly") == (["2026", "plan", "2025"], 3)  # newest first, as unfiltered
+    assert search("report") == (["2026", "2025"], 2)
+    assert search("quarterly", ProcessingStatus.READY) == (["2026", "2025"], 2)
+    assert search("quarterly", ProcessingStatus.FAILED) == (["plan"], 1)
+    assert search("notes", ProcessingStatus.READY) == ([], 0)
+    assert search("  ") == (["2026", "plan", "notes", "2025"], 4)  # blank: no search
+    first, second = statuses.page(PageRequest(0, 1), (), "quarterly"), statuses.page(PageRequest(1, 2), (), "quarterly")
+    assert [names[DocumentId(d.id)] for d, _ in first.items + second.items] == ["2026", "plan", "2025"]
+    assert first.total == second.total == 3
+    assert [s for _, s in statuses.page(PageRequest(), (), "plan").items] == [ProcessingStatus.FAILED]
