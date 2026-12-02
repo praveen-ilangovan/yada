@@ -58,7 +58,8 @@ yada CLI     →  the same services, synchronously
   concern.
 - The stored document data (blocks, units, embeddings) stays authoritative for which processing stages are
   complete. Events describe execution: progress and outcomes. Job state describes background execution only; the
-  worker never reads events and services never read jobs.
+  worker never reads events and services never read jobs. A document's processing status, which combines job state
+  and stored data, is a read model defined once, outside the services (ADR 0011).
 
 ### API (`/api/v1`, resource-oriented)
 

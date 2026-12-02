@@ -7,10 +7,9 @@ yet, in order, so a document whose ingestion stopped partway continues from the 
 results all together or not at all. Every progress event is appended to the log and passed to the caller's
 ``progress``.
 
-The stored blocks, units and embeddings say which steps are complete (``state``); the log says what the runs did.
+The stored blocks, units and embeddings say which steps are complete; the log says what the runs did. A document's
+processing status is defined once, in ``yada.processing_status``.
 """
-
-from dataclasses import dataclass
 
 from yada.database import create_db_engine
 from yada.embeddings import DocumentEmbeddings
@@ -26,7 +25,6 @@ from yada.ingestion_events import (
 )
 from yada.progress import Progress, ProgressEvent, no_progress
 from yada.repositories.document_event_repository import DocumentEventRepository
-from yada.repositories.embedding_repository import EmbeddingRepository
 from yada.services.document_service import DocumentService, create_document_service
 from yada.services.embedding_service import EmbeddingService, create_embedding_service
 from yada.services.unit_service import UnitService, create_unit_service
@@ -54,35 +52,19 @@ _FAILED = {
 }
 
 
-@dataclass(frozen=True, slots=True)
-class IngestionState:
-    """How far a document's ingestion is, from its stored data, and the latest event of its log."""
-
-    parsed: bool
-    embedded: bool
-    last_event: IngestionEvent | None
-
-    @property
-    def ready(self) -> bool:
-        """Every step is stored: the document can be searched and join a collection."""
-        return self.parsed and self.embedded
-
-
 class IngestionService:
-    """Ingests stored documents and reports their state."""
+    """Ingests stored documents and reports what their ingestions did."""
 
     def __init__(
         self,
         documents: DocumentService,
         units: UnitService,
         embeddings: EmbeddingService,
-        stored_embeddings: EmbeddingRepository,
         events: DocumentEventRepository,
     ) -> None:
         self._documents = documents
         self._units = units
         self._embeddings = embeddings
-        self._stored_embeddings = stored_embeddings
         self._events = events
 
     def ingest(self, document_id: DocumentId, progress: Progress = no_progress) -> DocumentEmbeddings:
@@ -122,23 +104,11 @@ class IngestionService:
         self._events.append(document_id, IngestionSucceeded(len(embedded.units)))
         return embedded
 
-    def state(self, document_id: DocumentId) -> IngestionState:
-        """Document ``document_id``'s ingestion state (it need not exist: then nothing is stored)."""
-        return self.states([document_id])[document_id]
-
-    def states(self, document_ids: list[DocumentId]) -> dict[DocumentId, IngestionState]:
-        """The ingestion state of each of ``document_ids``, in three queries whatever their number."""
-        last = self._events.last(document_ids)
-        parsed = self._documents.parsed_among(document_ids)
-        embedded = self._stored_embeddings.embedded_among(document_ids)
-        return {
-            document_id: IngestionState(
-                parsed=document_id in parsed,
-                embedded=document_id in embedded,
-                last_event=last.get(document_id),
-            )
-            for document_id in document_ids
-        }
+    def last_events(self, document_ids: list[DocumentId]) -> dict[DocumentId, IngestionEvent]:
+        """The latest event of each of ``document_ids``' logs (those without one are left out), in one query. It
+        gives a status its details (a running ingestion's progress, a failure's reason); the status itself is
+        ``yada.processing_status``'s."""
+        return self._events.last(document_ids)
 
     def events(self, document_id: DocumentId) -> list[IngestionEvent]:
         """Document ``document_id``'s event log, in order."""
@@ -160,6 +130,5 @@ def create_ingestion_service(settings: Settings) -> IngestionService:
         create_document_service(settings),
         create_unit_service(settings),
         create_embedding_service(settings),
-        EmbeddingRepository(engine),
         DocumentEventRepository(engine),
     )

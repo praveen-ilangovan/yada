@@ -1,23 +1,13 @@
 """The API's request and response bodies. The web app's types are generated from them (``@yada/core``)."""
 
 from datetime import datetime
-from enum import StrEnum
 
 from pydantic import BaseModel
 
 from yada.api.pagination import Paginated
 from yada.models import FileType
+from yada.processing_status import ProcessingStatus
 from yada.progress import Stage
-
-
-class ProcessingStatus(StrEnum):
-    """Where a document's processing is: ``queued`` and ``running`` while its ingestion job is active, then
-    ``ready`` (every step stored) or ``failed`` (it can be retried)."""
-
-    QUEUED = "queued"
-    RUNNING = "running"
-    READY = "ready"
-    FAILED = "failed"
 
 
 class Progress(BaseModel):

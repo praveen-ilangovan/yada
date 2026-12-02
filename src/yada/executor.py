@@ -8,10 +8,10 @@ from yada.exceptions import YadaException
 from yada.ids import DocumentId
 from yada.jobs.queue import JobRequest
 from yada.models import Job
+from yada.processing_status import DOCUMENT
 from yada.services.ingestion_service import IngestionService, create_ingestion_service
 from yada.settings import Settings
 
-DOCUMENT = "document"
 INGEST = "ingest"
 
 

@@ -119,10 +119,6 @@ class DocumentService:
         """Whether document ``document_id``'s blocks are stored."""
         return self._blocks.exists_for_document(document_id)
 
-    def parsed_among(self, document_ids: Sequence[DocumentId]) -> set[DocumentId]:
-        """Which of ``document_ids`` have their blocks stored."""
-        return self._blocks.parsed_among(document_ids)
-
     def parse(self, document_id: DocumentId, progress: Progress = no_progress) -> list[Block]:
         """Parse the stored source of document ``document_id`` and store its blocks. Returns the stored blocks.
 

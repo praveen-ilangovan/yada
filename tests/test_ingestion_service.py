@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 from sqlalchemy import Engine
 
+from yada.database import create_db_engine
 from yada.embeddings import EmbeddingError, EmbeddingModel
 from yada.ids import DocumentId
 from yada.ingestion_events import (
@@ -17,6 +18,7 @@ from yada.ingestion_events import (
     IngestionSucceeded,
 )
 from yada.models import SourceType
+from yada.processing_status import ProcessingStatus, ProcessingStatuses
 from yada.progress import ProgressEvent, Stage
 from yada.services.document_service import create_document_service
 from yada.services.ingestion_service import (
@@ -82,8 +84,8 @@ def test_every_step_runs_and_every_event_is_recorded_and_passed_on(
     assert len(events) == len(seen) + 2
     assert {event.stage for event in seen} >= {Stage.PARSE, Stage.BUILD_UNITS, Stage.EMBED, Stage.PERSIST}
     assert events[-1] == IngestionSucceeded(len(embedded.units))
-    state = service.state(document_id)
-    assert state.ready and state.last_event == events[-1]
+    assert status(settings, document_id) is ProcessingStatus.READY
+    assert service.last_events([document_id]) == {document_id: events[-1]}
 
 
 def test_a_failed_step_is_recorded_and_a_retry_continues_from_the_stored_steps(
@@ -99,8 +101,8 @@ def test_a_failed_step_is_recorded_and_a_retry_continues_from_the_stored_steps(
     assert service.events(document_id)[-1] == IngestionFailed(
         IngestionStep.EMBED, "EmbeddingError", "the model crashed"
     )
-    state = service.state(document_id)
-    assert state.parsed and not state.embedded and not state.ready
+    assert create_document_service(settings).is_parsed(document_id)
+    assert status(settings, document_id) is ProcessingStatus.FAILED  # parsed, not embedded
 
     embedder.fail = False
     service.ingest(document_id)
@@ -108,7 +110,7 @@ def test_a_failed_step_is_recorded_and_a_retry_continues_from_the_stored_steps(
     events = service.events(document_id)
     retried = max(i for i, event in enumerate(events) if isinstance(event, IngestionStarted))
     assert events[retried] == IngestionStarted((IngestionStep.EMBED,))
-    assert isinstance(events[-1], IngestionSucceeded) and service.state(document_id).ready
+    assert isinstance(events[-1], IngestionSucceeded) and status(settings, document_id) is ProcessingStatus.READY
 
 
 def test_a_document_without_text_fails_at_embedding(
@@ -137,3 +139,8 @@ def test_an_interrupted_run_is_recorded_as_failed(
 
     last = service.events(document_id)[-1]
     assert last == IngestionFailed(IngestionStep.UNITS, "KeyboardInterrupt", "interrupted")
+
+
+def status(settings: Settings, document_id: DocumentId) -> ProcessingStatus:
+    """The document's processing status: with no job (the service is called directly), its stored data decides."""
+    return ProcessingStatuses(create_db_engine(settings)).of([document_id])[document_id]

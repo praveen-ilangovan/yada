@@ -7,13 +7,14 @@ from fastapi import APIRouter, File, HTTPException, Response, UploadFile, status
 from fastapi.responses import FileResponse
 
 from yada.api.dependencies import ServicesDep
-from yada.api.documents_view import document_out, document_outs, read_document
+from yada.api.documents_view import document_outs, read_document
 from yada.api.errors import ConflictError
 from yada.api.pagination import PageQuery
-from yada.api.schemas import DocumentOut, DocumentPage, ErrorOut, ProcessingStatus
-from yada.executor import DOCUMENT, ingestion_job
+from yada.api.schemas import DocumentOut, DocumentPage, ErrorOut
+from yada.executor import ingestion_job
 from yada.ids import DocumentId
 from yada.models import JobStatus
+from yada.processing_status import DOCUMENT, ProcessingStatus
 from yada.services.document_service import MEDIA_TYPES
 
 router = APIRouter(prefix="/documents", tags=["documents"])
@@ -35,8 +36,8 @@ def upload_document(services: ServicesDep, file: Annotated[UploadFile, File()]) 
     if not name:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "the file has no name")
     document = services.documents.store(file.file, name)
-    job = services.jobs.submit(ingestion_job(DocumentId(document.id)), with_rows=[document])
-    return document_out(document, job, None)
+    services.jobs.submit(ingestion_job(DocumentId(document.id)), with_rows=[document])
+    return read_document(services, DocumentId(document.id))
 
 
 @router.get("", summary="A page of the documents, newest first, with their processing status")

@@ -1,0 +1,128 @@
+"""A document's processing status, the one rule (``yada.processing_status``): the latest job decides while it is
+active, otherwise the stored data does. Built from rows directly, so every combination can be made, including job
+histories the application does not produce."""
+
+from collections.abc import Sequence
+from datetime import UTC, datetime, timedelta
+
+import pytest
+from sqlalchemy import Engine
+from sqlmodel import Session
+
+from yada.ids import DocumentId, YadaId, new_id
+from yada.models import (
+    Block,
+    BlockType,
+    Document,
+    EmbeddingSpecRecord,
+    FileType,
+    Job,
+    JobStatus,
+    SourceType,
+    UnitEmbeddingRecord,
+)
+from yada.processing_status import DOCUMENT, ProcessingStatus, ProcessingStatuses
+
+Q, R, S, F = JobStatus.QUEUED, JobStatus.RUNNING, JobStatus.SUCCEEDED, JobStatus.FAILED
+START = datetime(2026, 12, 1, tzinfo=UTC)
+
+
+def add_document(
+    engine: Engine, jobs: Sequence[JobStatus] = (), *, parsed: bool = False, embedded: bool = False
+) -> DocumentId:
+    """A document with ``jobs`` submitted in that order (one second apart), and blocks and embeddings stored as
+    asked."""
+    document = Document(storage_id=new_id(), source_type=SourceType.FILE, location="a.md", file_type=FileType.MD)
+    document_id = DocumentId(document.id)
+    with Session(engine) as session, session.begin():
+        session.add(document)
+        session.flush()
+        for i, status in enumerate(jobs):
+            session.add(job(document_id, status, START + timedelta(seconds=i)))
+        if parsed:
+            session.add(Block(document_id=document_id, type=BlockType.BODY, position=0))
+        if embedded:
+            spec = EmbeddingSpecRecord(id=new_id(), spec={})
+            session.add(spec)
+            session.flush()
+            session.add(
+                UnitEmbeddingRecord(spec_id=spec.id, unit_id=new_id(), document_id=document_id, position=0, vector=b"")
+            )
+    return document_id
+
+
+def job(document_id: str, status: JobStatus, created_at: datetime, id_: str | None = None) -> Job:
+    return Job(
+        id=YadaId(id_) if id_ else new_id(),
+        operation="ingest",
+        resource_type=DOCUMENT,
+        resource_id=document_id,
+        status=status,
+        created_at=created_at,
+    )
+
+
+def status_of(engine: Engine, document_id: DocumentId) -> ProcessingStatus:
+    return ProcessingStatuses(engine).of([document_id])[document_id]
+
+
+@pytest.mark.parametrize(
+    ("jobs", "parsed", "embedded", "expected"),
+    [
+        # No job: the data decides (e.g. a document `yada ingest` stored).
+        ((), False, False, ProcessingStatus.FAILED),
+        ((), True, False, ProcessingStatus.FAILED),
+        ((), False, True, ProcessingStatus.FAILED),
+        ((), True, True, ProcessingStatus.READY),
+        # An active latest job decides, whatever is stored.
+        ((Q,), False, False, ProcessingStatus.QUEUED),
+        ((R,), True, False, ProcessingStatus.RUNNING),
+        ((S, Q), True, True, ProcessingStatus.QUEUED),
+        # A finished latest job: the data decides, whatever the job's own outcome.
+        ((S,), True, True, ProcessingStatus.READY),
+        ((F,), True, True, ProcessingStatus.READY),  # e.g. stopped after its results were stored
+        ((S,), True, False, ProcessingStatus.FAILED),
+        ((F,), False, False, ProcessingStatus.FAILED),
+        ((F, F), True, False, ProcessingStatus.FAILED),
+        # Only the latest job counts, even when an older one is still active (two retries at once).
+        ((R, Q), True, True, ProcessingStatus.QUEUED),
+        ((Q, Q), False, False, ProcessingStatus.QUEUED),
+        ((R, F), True, True, ProcessingStatus.READY),
+        ((Q, S), False, False, ProcessingStatus.FAILED),
+    ],
+)
+def test_the_latest_job_decides_while_active_and_the_stored_data_otherwise(
+    engine: Engine, jobs: tuple[JobStatus, ...], parsed: bool, embedded: bool, expected: ProcessingStatus
+) -> None:
+    document_id = add_document(engine, jobs, parsed=parsed, embedded=embedded)
+
+    assert status_of(engine, document_id) is expected
+
+
+def test_jobs_submitted_at_the_same_instant_are_ordered_by_id(engine: Engine) -> None:
+    document_id = add_document(engine)
+    with Session(engine) as session, session.begin():
+        session.add(job(document_id, Q, START, id_="b" * 21))  # the latest: the larger ID
+        session.add(job(document_id, F, START, id_="a" * 21))
+
+    assert status_of(engine, document_id) is ProcessingStatus.QUEUED
+
+
+def test_other_resources_jobs_do_not_count(engine: Engine) -> None:
+    document_id = add_document(engine, parsed=True, embedded=True)
+    with Session(engine) as session, session.begin():
+        other = job(document_id, Q, START + timedelta(hours=1))
+        other.resource_type = "collection"
+        session.add(other)
+
+    assert status_of(engine, document_id) is ProcessingStatus.READY
+
+
+def test_statuses_are_read_for_many_documents_at_once_and_unknown_ids_are_left_out(engine: Engine) -> None:
+    ready = add_document(engine, (S,), parsed=True, embedded=True)
+    running = add_document(engine, (F, R), parsed=True)
+
+    statuses = ProcessingStatuses(engine).of([ready, running, DocumentId("missing")])
+
+    assert statuses == {ready: ProcessingStatus.READY, running: ProcessingStatus.RUNNING}
+    assert ProcessingStatuses(engine).of([]) == {}
