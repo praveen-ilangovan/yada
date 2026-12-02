@@ -284,16 +284,28 @@ class CollectionDocument(SQLModel, table=True):
     added_at: datetime = Field(default_factory=lambda: datetime.now(UTC), sa_type=UTCDateTime)
 
 
+class TitleSource(StrEnum):
+    """Where a session's title came from: a manual title is never replaced automatically."""
+
+    SEQUENTIAL = "sequential"
+    """``Session N``, given at creation from the session's number."""
+    GENERATED = "generated"
+    """Written from the session's first question (only while the title was still sequential)."""
+    MANUAL = "manual"
+    """Given by a person: it always wins."""
+
+
 class AgentSession(SQLModel, table=True):
     """An investigation of one collection: a conversation of turns, each a question the agent answers.
 
-    Everything the session did is in its events (``SessionEvent``); this row holds only what the session
-    is about (its collection, fixed) and who may write to it now. The lease is the session's lock: a
-    process works on a session only while it holds an unexpired lease, renewed with every event it
-    records. A collection cannot be deleted while it has sessions.
+    Everything the session did is in its events (``SessionEvent``); this row holds what the session is about (its
+    collection, fixed), what it is called (its number, never reused, and its title), when it was last active, and
+    who may write to it now. The lease is the session's lock: a process works on a session only while it holds an
+    unexpired lease, renewed with every event it records. A collection cannot be deleted while it has sessions.
     """
 
     __tablename__ = "sessions"
+    __table_args__ = (Index("ix_sessions_last_active_at_id", "last_active_at", "id"),)
 
     id: SessionId = Field(default_factory=new_id, primary_key=True, sa_type=String(21))
 
@@ -303,10 +315,33 @@ class AgentSession(SQLModel, table=True):
 
     created_at: datetime = Field(default_factory=lambda: datetime.now(UTC), sa_type=UTCDateTime)
 
+    number: int = Field(unique=True)
+    """The session's place in the order sessions were created (1, 2, …): never reused, even once it is deleted
+    (``SessionNumbers``)."""
+
+    title: str = Field(sa_type=Text)
+    """What the session is called: ``Session N`` at first (``title_source``)."""
+
+    title_source: TitleSource = Field(default=TitleSource.SEQUENTIAL, sa_type=_choice(TitleSource, "title_source"))
+
+    last_active_at: datetime = Field(sa_type=UTCDateTime)
+    """When the session was created, or a question or a resume of it was last accepted: sessions are listed most
+    recently active first. Reading or renaming it is not activity."""
+
     lease_owner: str | None = Field(default=None, sa_type=String(21))
     """Who holds the session's lease (a random token per run), if anyone."""
 
     lease_expires_at: datetime | None = Field(default=None, sa_type=UTCDateTime)
+
+
+class SessionNumbers(SQLModel, table=True):
+    """The last session number given (one row): the next session is numbered after it, so a number is never given
+    twice, even after its session is deleted."""
+
+    __tablename__ = "session_numbers"
+
+    id: int = Field(default=1, primary_key=True)
+    last: int = 0
 
 
 class SessionEvent(SQLModel, table=True):

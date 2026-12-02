@@ -13,6 +13,12 @@ context for the next turn are all derived from it (``yada.agent.history``), neve
   a turn is unfinished, so a session's history stays linear;
 - ``history`` reads a session back.
 
+Each session has a number, given in the order sessions are created and never reused, and a title: ``Session N`` at
+first; ``rename`` gives it a person's title, which always wins; ``retitle`` writes a generated one only while the title
+is still ``Session N``. Titles follow the rule for names (``yada.names``). Sessions are listed (``sessions``) most
+recently active first: a session is active when created, and when a question or a resume of it is accepted (a run
+that passes its checks); reading, renaming or a refused request is not activity.
+
 The investigation memory (the session's notes, what was examined) belongs to the session: it is replayed
 from the log for every run, so it carries over from turn to turn and survives restarts and resumes.
 
@@ -47,6 +53,8 @@ from yada.exceptions import YadaException
 from yada.ids import CollectionId, SessionId, new_id
 from yada.investigation import InvestigationMemory, create_investigation_memory
 from yada.models import AgentSession
+from yada.names import checked_name
+from yada.pagination import Page, PageRequest
 from yada.repositories.collection_repository import CollectionRepository
 from yada.repositories.session_repository import SessionRepository
 from yada.settings import Settings
@@ -67,6 +75,10 @@ class UnfinishedTurnError(YadaException):
 
 class NothingToResumeError(YadaException):
     """The session has no unfinished turn."""
+
+
+class InvalidSessionTitleError(YadaException):
+    """The title would be invalid: blank, or shorter or longer than allowed (``yada.names``)."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -131,25 +143,46 @@ class SessionService:
     def create(self, collection_id: CollectionId) -> AgentSession:
         """A new session investigating collection ``collection_id``. Raises ``CollectionNotFoundError``."""
         collection = self._collections.get(collection_id)
-        return self._sessions.create(collection.id)
+        return self._sessions.create(collection.id, self._clock())
 
-    def ask(self, session_id: SessionId, question: str, observer: Observer = no_notices) -> SessionTurn:
-        """Investigate ``question`` as session ``session_id``'s next turn.
+    def sessions(self, request: PageRequest) -> Page[AgentSession]:
+        """A page of the sessions, most recently active first, and how many there are."""
+        return self._sessions.page(request)
+
+    def rename(self, session_id: SessionId, title: str) -> AgentSession:
+        """Give session ``session_id`` a person's title (trimmed), which is never replaced automatically. Not activity.
+        Raises ``InvalidSessionTitleError`` or ``SessionNotFoundError``."""
+        return self._sessions.rename(session_id, _title(title))
+
+    def retitle(self, session_id: SessionId, title: str) -> bool:
+        """Give session ``session_id`` a generated title (trimmed), only while its title is still ``Session N``: a
+        person's title, given before or after, always wins. Returns whether it did. Raises
+        ``InvalidSessionTitleError`` or ``SessionNotFoundError``."""
+        return self._sessions.retitle(session_id, _title(title))
+
+    def ask(
+        self, session_id: SessionId, question: str, observer: Observer = no_notices, record_activity: bool = True
+    ) -> SessionTurn:
+        """Investigate ``question`` as session ``session_id``'s next turn. Once the run is accepted (its checks
+        passed), the session is active, unless ``record_activity`` is false (the request was accepted, and recorded,
+        before: a queued job).
 
         Raises ``SessionNotFoundError``, ``SessionBusyError``, ``InvalidQuestionError``,
         ``UnfinishedTurnError``, or the agent's errors (the turn is then left to ``resume``).
         """
         if not question.strip():
             raise InvalidQuestionError("the question is blank")
-        return self._run(session_id, question.strip(), observer)
+        return self._run(session_id, question.strip(), observer, record_activity)
 
-    def resume(self, session_id: SessionId, observer: Observer = no_notices) -> SessionTurn:
-        """Continue session ``session_id``'s unfinished turn where it stopped.
+    def resume(
+        self, session_id: SessionId, observer: Observer = no_notices, record_activity: bool = True
+    ) -> SessionTurn:
+        """Continue session ``session_id``'s unfinished turn where it stopped. Activity as for ``ask``.
 
         Raises ``SessionNotFoundError``, ``SessionBusyError``, ``NothingToResumeError``, or the agent's
         errors (the turn is then left to resume again).
         """
-        return self._run(session_id, None, observer)
+        return self._run(session_id, None, observer, record_activity)
 
     def history(self, session_id: SessionId) -> SessionHistory:
         """Session ``session_id`` as its log tells it. Raises ``SessionNotFoundError``."""
@@ -162,7 +195,9 @@ class SessionService:
             replay_notes(all_turns, self._memories()),
         )
 
-    def _run(self, session_id: SessionId, question: str | None, observer: Observer) -> SessionTurn:
+    def _run(
+        self, session_id: SessionId, question: str | None, observer: Observer, record_activity: bool
+    ) -> SessionTurn:
         session = self._sessions.get(session_id)
         owner = new_id()
         now = self._clock()
@@ -183,6 +218,8 @@ class SessionService:
                 if unfinished is None:
                     raise NothingToResumeError(f"session {session.id!r} has no unfinished turn to resume")
                 number, earlier, recorded = unfinished.number, all_turns[:-1], unfinished.events
+            if record_activity:  # accepted: every check passed
+                self._sessions.record_activity(session.id, now)
             log = _SessionLog(self, session.id, owner, number, recorded)
             agent = self._agents(session.collection_id, observer)
             notes = replay_notes(earlier, self._memories())
@@ -240,6 +277,13 @@ class _SessionLog:
         now = service._clock()
         service._sessions.append(self._session_id, self._owner, self._turn, event, now, now + service._lease)
         self._events.append(event)
+
+
+def _title(title: str) -> str:
+    try:
+        return checked_name(title, "session title")
+    except ValueError as error:
+        raise InvalidSessionTitleError(str(error)) from None
 
 
 def create_session_service(settings: Settings) -> SessionService:

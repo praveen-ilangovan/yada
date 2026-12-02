@@ -22,6 +22,25 @@ from sqlmodel.sql.expression import Select
 
 from yada.pagination import PageRequest
 
+MIN_NAME_LENGTH = 3
+MAX_NAME_LENGTH = 100
+"""A name a person gives (a collection's, a session's title) has, without surrounding whitespace, 3 to 100
+characters. Characters are Unicode code points (``len``), as the clients count them."""
+
+
+def checked_name(name: str, thing: str) -> str:
+    """``name`` without surrounding whitespace, if it is a valid name for a ``thing`` (e.g. "collection name").
+    Raises ``ValueError`` saying why not: blank, or shorter or longer than allowed."""
+    stripped = name.strip()
+    if not stripped:
+        raise ValueError(f"a {thing} cannot be blank")
+    length = len(stripped)
+    if length < MIN_NAME_LENGTH:
+        raise ValueError(f"a {thing} needs at least {MIN_NAME_LENGTH} characters; {stripped!r} has {length}")
+    if length > MAX_NAME_LENGTH:
+        raise ValueError(f"a {thing} may have at most {MAX_NAME_LENGTH} characters; it has {length}")
+    return stripped
+
 
 def document_name(location: str) -> str:
     """A document's name: its file's name, without the directories of the path it was added from."""

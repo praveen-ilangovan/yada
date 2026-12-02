@@ -1,6 +1,7 @@
 """Collections: many-to-many membership of available documents, and what changing it never touches."""
 
 from collections.abc import Sequence
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -211,7 +212,7 @@ def set_times(engine: Engine, table: str, column: str, when: str) -> None:
 def test_renaming_keeps_the_collection_its_documents_and_sessions(library: Library, engine: Engine) -> None:
     document = library.available()
     collection = library.collections.create("Research", [document])
-    session = SessionRepository(engine).create(collection.id)
+    session = SessionRepository(engine).create(collection.id, datetime.now(UTC))
 
     renamed = library.collections.rename(collection.id, "  Papers  ")
 

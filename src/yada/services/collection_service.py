@@ -19,6 +19,7 @@ from yada.database import create_db_engine
 from yada.exceptions import YadaException
 from yada.ids import CollectionId, DocumentId
 from yada.models import Collection, Document
+from yada.names import checked_name
 from yada.pagination import Page, PageRequest
 from yada.repositories.block_repository import BlockRepository
 from yada.repositories.collection_repository import (
@@ -33,12 +34,6 @@ from yada.settings import Settings
 
 class InvalidCollectionError(YadaException):
     """The collection would be invalid: its name is blank, or shorter or longer than allowed."""
-
-
-MIN_NAME_LENGTH = 3
-MAX_NAME_LENGTH = 100
-"""A collection's name, without surrounding whitespace, has 3 to 100 characters. Characters are Unicode code points
-(``len`` of the string), so the web app counts the same way; a name is never truncated."""
 
 
 class DocumentsNotAvailableError(YadaException):
@@ -198,20 +193,14 @@ NO_SUCH_DOCUMENT = "no such document"
 
 
 def _name(name: str) -> str:
-    """``name`` without surrounding whitespace, if it is a valid collection name. Raises ``InvalidCollectionError``."""
-    stripped = name.strip()
-    if not stripped:
+    """``name`` without surrounding whitespace, if it is a valid collection name (``yada.names``: 3 to 100 characters,
+    never truncated). Raises ``InvalidCollectionError``."""
+    if not name.strip():
         raise InvalidCollectionError("a collection needs a name")
-    length = len(stripped)
-    if length < MIN_NAME_LENGTH:
-        raise InvalidCollectionError(
-            f"a collection name needs at least {MIN_NAME_LENGTH} characters; {stripped!r} has {length}"
-        )
-    if length > MAX_NAME_LENGTH:
-        raise InvalidCollectionError(
-            f"a collection name may have at most {MAX_NAME_LENGTH} characters; it has {length}"
-        )
-    return stripped
+    try:
+        return checked_name(name, "collection name")
+    except ValueError as error:
+        raise InvalidCollectionError(str(error)) from None
 
 
 def _unavailable(missing: MissingReferenceError) -> DocumentsNotAvailableError:

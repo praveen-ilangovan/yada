@@ -150,6 +150,12 @@ make check
 
 The checks use Ruff and strict mypy. The `layout` extra is required for the complete checks.
 
+Database changes are Alembic migrations (`src/yada/migrations/`), applied with `uv run alembic upgrade head`. On
+SQLite, a migration that changes a table rebuilds it (copy, drop, rename), so the migrations run with foreign keys not
+enforced (dropping the old table would otherwise delete the rows that refer to it) and in one transaction. Once they
+have run, every foreign key is checked: a violation fails the migration and rolls all of it back. Enforcement is turned
+on again either way. Other databases alter tables in place and are migrated as usual.
+
 ### The Application (In Development)
 
 The YADA web application is at an early stage. Its Library holds the documents and collections: you upload a PDF,

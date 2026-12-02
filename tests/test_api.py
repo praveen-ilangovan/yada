@@ -2,6 +2,7 @@
 run in the test (no worker process)."""
 
 from collections.abc import Iterator, Sequence
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -269,7 +270,7 @@ def test_a_document_in_a_collection_is_deleted_and_the_collection_and_its_sessio
     collections = create_collection_service(settings)
     collection = collections.create("papers", [DocumentId(document_id)])
     sessions = SessionRepository(create_db_engine(settings))
-    session = sessions.create(collection.id)
+    session = sessions.create(collection.id, datetime.now(UTC))
 
     assert client.delete(f"/api/v1/documents/{document_id}").status_code == 204
 
@@ -505,7 +506,7 @@ def test_a_collection_is_deleted_unless_sessions_belong_to_it(
 ) -> None:
     document_id = ready(client, worker)
     kept, investigated = collection(client, "Kept", [document_id]), collection(client, "Investigated")
-    SessionRepository(create_db_engine(settings)).create(CollectionId(investigated["id"]))
+    SessionRepository(create_db_engine(settings)).create(CollectionId(investigated["id"]), datetime.now(UTC))
 
     assert client.delete(f"/api/v1/collections/{kept['id']}").status_code == 204
     refused = client.delete(f"/api/v1/collections/{investigated['id']}")

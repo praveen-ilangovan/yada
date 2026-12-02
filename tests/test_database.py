@@ -1,13 +1,16 @@
 """Database infrastructure: our engine setup and the Alembic environment."""
 
 import os
+import sqlite3
 from pathlib import Path
+from typing import Any
 
 import pytest
 from alembic import command
 from alembic.config import Config
-from sqlalchemy import inspect, text
+from sqlalchemy import Engine, event, inspect, text
 
+from yada import database as database_module
 from yada.database import create_db_engine
 from yada.settings import PROJECT_ROOT, Settings
 
@@ -43,3 +46,68 @@ def test_alembic_migrates_the_configured_database(tmp_path: Path, monkeypatch: p
     engine = create_db_engine(Settings(_env_file=None, database_url=f"sqlite:///{database}"))
     assert "alembic_version" in inspect(engine).get_table_names()
     engine.dispose()
+
+
+# --- migrating SQLite safely ---------------------------------------------------------------
+
+
+def _migration_database(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[Path, Config]:
+    for name in [n for n in os.environ if n.upper().startswith("YADA_")]:
+        monkeypatch.delenv(name)
+    database = tmp_path / "yada.db"
+    monkeypatch.setenv("YADA_DATABASE_URL", f"sqlite:///{database}")
+    return database, Config(PROJECT_ROOT / "alembic.ini")
+
+
+def _foreign_key_switches(monkeypatch: pytest.MonkeyPatch) -> list[str]:
+    """The foreign key PRAGMAs the migrations' connection is sent, in order (the engine the Alembic environment makes
+    is watched)."""
+    sent: list[str] = []
+    make = database_module.create_db_engine
+
+    def watched(settings: Settings) -> Engine:
+        engine = make(settings)
+
+        @event.listens_for(engine, "before_cursor_execute")
+        def record(*arguments: Any) -> None:
+            statement = arguments[2]
+            if "foreign_keys =" in statement:
+                sent.append(statement)
+
+        return engine
+
+    monkeypatch.setattr(database_module, "create_db_engine", watched)
+    return sent
+
+
+def test_migrating_sqlite_does_not_cascade_to_rows_and_enforces_foreign_keys_again_afterwards(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _, config = _migration_database(tmp_path, monkeypatch)
+    sent = _foreign_key_switches(monkeypatch)
+
+    command.upgrade(config, "head")
+
+    assert sent == ["PRAGMA foreign_keys = OFF", "PRAGMA foreign_keys = ON"]
+
+
+def test_a_migration_that_leaves_broken_foreign_keys_fails_and_changes_nothing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    database, config = _migration_database(tmp_path, monkeypatch)
+    command.upgrade(config, "92e8b0c7863d")
+    with sqlite3.connect(database) as connection:  # an event of no session (this connection enforces nothing)
+        connection.execute(
+            "insert into session_events (session_id, position, turn, kind, payload, created_at)"
+            " values ('ghost', 0, 1, 'TurnStarted', '{}', '2026-11-24')"
+        )
+    sent = _foreign_key_switches(monkeypatch)
+
+    with pytest.raises(Exception, match="breaks its foreign keys"):
+        command.upgrade(config, "head")
+
+    assert sent == ["PRAGMA foreign_keys = OFF", "PRAGMA foreign_keys = ON"]  # enforced again, though it failed
+    with sqlite3.connect(database) as connection:  # all of it rolled back: as it was
+        assert connection.execute("select version_num from alembic_version").fetchone() == ("92e8b0c7863d",)
+        assert "session_numbers" not in {row[0] for row in connection.execute("select name from sqlite_master")}
+        assert connection.execute("select count(*) from session_events").fetchone() == (1,)

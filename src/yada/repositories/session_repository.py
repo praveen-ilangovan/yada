@@ -1,14 +1,24 @@
-"""Database operations for agent sessions: their rows, their event logs, and their leases (locks)."""
+"""Database operations for agent sessions: their rows (numbers, titles, activity), their event logs, and their leases
+(locks)."""
 
 from datetime import datetime
 
-from sqlalchemy import Engine, and_, func, or_, update
+from sqlalchemy import Engine, and_, delete, func, or_, update
 from sqlmodel import Session, col, select
 
 from yada.agent.events import TurnEvent, from_json, to_json
+from yada.database import read_transaction
 from yada.exceptions import YadaException
 from yada.ids import CollectionId, SessionId
-from yada.models import AgentSession, SessionEvent
+from yada.models import AgentSession, SessionEvent, SessionNumbers, TitleSource
+from yada.pagination import Page, PageRequest
+
+MOST_RECENTLY_ACTIVE_FIRST = (col(AgentSession.last_active_at).desc(), col(AgentSession.id).desc())
+
+
+def sequential_title(number: int) -> str:
+    """A session's first title, from its number."""
+    return f"Session {number}"
 
 
 class SessionNotFoundError(YadaException):
@@ -25,12 +35,71 @@ class SessionRepository:
     def __init__(self, engine: Engine) -> None:
         self._engine = engine
 
-    def create(self, collection_id: CollectionId) -> AgentSession:
-        """A new session of collection ``collection_id`` (which must exist: the database checks)."""
+    def create(self, collection_id: CollectionId, now: datetime) -> AgentSession:
+        """A new session of collection ``collection_id`` (which must exist: the database checks), created and last
+        active ``now``. It takes the next number, in the same transaction (so no two sessions share one, and a
+        deleted session's number is never given again), and is titled ``Session N``."""
+        take_number = (
+            update(SessionNumbers)
+            .where(col(SessionNumbers.id) == 1)
+            .values(last=col(SessionNumbers.last) + 1)
+            .returning(col(SessionNumbers.last))
+        )
         with self._session() as session, session.begin():
-            created = AgentSession(collection_id=collection_id)
+            number = session.connection().execute(take_number).scalar_one()
+            created = AgentSession(
+                collection_id=collection_id,
+                created_at=now,
+                number=number,
+                title=sequential_title(number),
+                title_source=TitleSource.SEQUENTIAL,
+                last_active_at=now,
+            )
             session.add(created)
         return created
+
+    def page(self, request: PageRequest) -> Page[AgentSession]:
+        """A page of the sessions, most recently active first, and how many there are."""
+        with read_transaction(self._engine) as session:
+            total = session.exec(select(func.count()).select_from(AgentSession)).one()
+            query = (
+                select(AgentSession).order_by(*MOST_RECENTLY_ACTIVE_FIRST).offset(request.offset).limit(request.limit)
+            )
+            return Page.of(list(session.exec(query).all()), total, request)
+
+    def rename(self, session_id: SessionId, title: str) -> AgentSession:
+        """Give session ``session_id`` the title ``title``, as a person's (manual) title, which is never replaced
+        automatically. Not activity. Raises ``SessionNotFoundError``."""
+        self._update(session_id, title=title, title_source=TitleSource.MANUAL)
+        return self.get(session_id)
+
+    def retitle(self, session_id: SessionId, title: str) -> bool:
+        """Give session ``session_id`` the generated title ``title``, only if its title is still sequential: decided
+        in the one statement that writes it, so a manual title given meanwhile, before or after, always wins. Returns
+        whether it did. Raises ``SessionNotFoundError``."""
+        statement = (
+            update(AgentSession)
+            .where(and_(col(AgentSession.id) == session_id, col(AgentSession.title_source) == TitleSource.SEQUENTIAL))
+            .values(title=title, title_source=TitleSource.GENERATED)
+        )
+        with self._session() as session, session.begin():
+            if session.connection().execute(statement).rowcount:
+                return True
+        self.get(session_id)  # raises if there is no such session
+        return False
+
+    def record_activity(self, session_id: SessionId, now: datetime) -> None:
+        """Session ``session_id`` was last active ``now`` (a question or a resume of it was accepted). Raises
+        ``SessionNotFoundError``."""
+        self._update(session_id, last_active_at=now)
+
+    def delete(self, session_id: SessionId) -> None:
+        """Remove session ``session_id`` and its event log (never its collection). Its number is not given again.
+        Raises ``SessionNotFoundError``."""
+        with self._session() as session, session.begin():
+            removed = session.connection().execute(delete(AgentSession).where(col(AgentSession.id) == session_id))
+            if not removed.rowcount:
+                raise SessionNotFoundError(f"no session has ID {session_id!r}")
 
     def get(self, session_id: SessionId) -> AgentSession:
         """The session with ``session_id``. Raises ``SessionNotFoundError``."""
@@ -129,6 +198,12 @@ class SessionRepository:
                 SessionEvent(session_id=session_id, position=position, turn=turn, kind=payload["type"], payload=payload)
             )
         return position
+
+    def _update(self, session_id: SessionId, **values: object) -> None:
+        statement = update(AgentSession).where(col(AgentSession.id) == session_id).values(**values)
+        with self._session() as session, session.begin():
+            if not session.connection().execute(statement).rowcount:
+                raise SessionNotFoundError(f"no session has ID {session_id!r}")
 
     def _session(self) -> Session:
         return Session(self._engine, expire_on_commit=False)
