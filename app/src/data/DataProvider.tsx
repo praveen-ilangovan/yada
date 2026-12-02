@@ -1,10 +1,9 @@
-// What every view's data comes from: the query cache, and the processing refresh that keeps it current. Mounted once,
-// around the whole app (and around a page in its tests).
+// The query cache every view reads from. Mounted once, around the router, so it lives across every navigation (and
+// around the routed app in tests, with a cache of its own). The processing refresh is the root route's.
 import { QueryClientProvider, type QueryClient } from '@tanstack/react-query'
 import { useState, type ReactNode } from 'react'
 
 import { createQueryClient } from './queryClient'
-import { useProcessingRefresh } from './useProcessingRefresh'
 
 interface Props {
   children: ReactNode
@@ -14,15 +13,5 @@ interface Props {
 
 export function DataProvider({ children, client }: Props) {
   const [queryClient] = useState(() => client ?? createQueryClient())
-  return (
-    <QueryClientProvider client={queryClient}>
-      <ProcessingRefresh />
-      {children}
-    </QueryClientProvider>
-  )
-}
-
-function ProcessingRefresh() {
-  useProcessingRefresh()
-  return null
+  return <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
 }

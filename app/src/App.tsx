@@ -1,16 +1,16 @@
-import { Navbar } from '@/components/composite/Navbar'
+import { RouterProvider } from '@tanstack/react-router'
+
 import { DataProvider } from '@/data/DataProvider'
-import { HomePage } from '@/pages/HomePage'
+import { createAppRouter } from '@/router'
+
+const router = createAppRouter()
 
 function App() {
   return (
-    // The data every view reads (the query cache and its processing refresh), then the shell: the navbar, then the
-    // page, which fills the rest of the viewport (so a view can centre within it).
+    // The query cache outside the router, so what has been read is kept across every navigation; the routes, with
+    // the shell every view shares, inside it.
     <DataProvider>
-      <div className="flex min-h-dvh flex-col">
-        <Navbar />
-        <HomePage />
-      </div>
+      <RouterProvider router={router} />
     </DataProvider>
   )
 }

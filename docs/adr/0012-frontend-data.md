@@ -1,9 +1,9 @@
-# ADR 0012: Frontend data: TanStack Query and the processing refresh
+# ADR 0012: Frontend data and navigation: TanStack Query, the processing refresh and TanStack Router
 
 **Date:** 2026-12-02
 **Status:** accepted. Agreed by Praveen (with Harvey and Donna) and Mike while planning the Library view; the query
-cache, the retrieval hooks, the processing refresh, and the shared mutations with their invalidation policies are
-implemented. Routing will be added here when it is implemented.
+cache, the retrieval hooks, the processing refresh, the shared mutations with their invalidation policies, and
+routing are implemented.
 
 ## Context
 
@@ -61,6 +61,22 @@ was processing: a document processing elsewhere, or behind a filter, was not fol
 - **An action's outcome is its own.** An action the API accepted is reported as done even if reading the lists
   again then fails: invalidating never throws, and a list that cannot be read shows its own error. An action the API
   refuses invalidates nothing.
+
+### Navigation
+
+- **TanStack Router (`@tanstack/react-router`), code-based and type-safe, in SPA mode** (no server rendering, no
+  TanStack Start). The routes are defined in `app/src/router.ts`; the router's type is registered, so links and
+  navigation to a route that does not exist do not type-check. No custom history handling.
+- **A root route renders the shell every view shares** (`app/src/pages/Shell.tsx`): the navbar, then the view (the
+  route's outlet). It also runs the processing refresh (one for the whole app, whatever the view) and hosts the
+  shared document preview (`PreviewHost`; views open it with `usePreview().open(document)`), so both outlast
+  navigation.
+- **Views are the root's children.** For now there is one: the Library at `/` (the existing page). Further routes
+  come with the views that need them; a path that is not a view keeps the shell and shows the router's not-found
+  message.
+- **The query cache is outside the router** (`DataProvider` around `RouterProvider`): what has been read is kept
+  across every navigation, so returning to a view shows it at once while it is read again.
+- **The router restores scroll positions** on Back and Forward (`scrollRestoration`).
 
 ## Consequences
 

@@ -1,6 +1,3 @@
-import type { Document } from '@yada/core'
-import { useState } from 'react'
-
 import { CollectionList } from '@/components/composite/CollectionList'
 import { DocumentList } from '@/components/composite/DocumentList'
 import { CollectionCreator } from '@/components/domain/CollectionCreator'
@@ -9,7 +6,7 @@ import { useCreateCollection } from '@/hooks/useCollectionMutations'
 import { useCollections } from '@/hooks/useCollections'
 import { useDeleteDocument, useRetryIngestion, useUploadDocument } from '@/hooks/useDocumentMutations'
 import { useDocuments } from '@/hooks/useDocuments'
-import { ViewerPreview } from '@/pages/ViewerPreview'
+import { usePreview } from '@/hooks/usePreview'
 import { WelcomeView } from '@/pages/WelcomeView'
 
 const HEADING = 'mt-6 mb-3 text-2xl font-bold'
@@ -24,7 +21,7 @@ export function HomePage() {
   const retry = useRetryIngestion()
   const remove = useDeleteDocument()
   const createCollection = useCreateCollection()
-  const [viewing, setViewing] = useState<Document | null>(null) // TEMPORARY: the document open in the preview
+  const preview = usePreview()
 
   // The empty library gets the welcome; but only once both first pages have been read, without error, and both say
   // there is nothing (their totals, not the items on the page): never while loading or when the API cannot be read.
@@ -67,7 +64,7 @@ export function HomePage() {
             documents={documents}
             onRetry={(id) => retry.mutateAsync(id)}
             onDelete={(id) => remove.mutateAsync(id)}
-            onOpen={setViewing}
+            onOpen={preview.open}
           />
         )}
       </section>
@@ -92,7 +89,6 @@ export function HomePage() {
           <CollectionList collections={collections.collections} />
         )}
       </section>
-      {viewing && <ViewerPreview document={viewing} onClose={() => setViewing(null)} />}
     </main>
   )
 }

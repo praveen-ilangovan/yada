@@ -4,9 +4,8 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { answer, json, pageFor, requests } from '@/test/api'
-import { renderWithData } from '@/test/render'
+import { renderApp } from '@/test/render'
 
-import { HomePage } from './HomePage'
 
 function document(id: string, processing: Processing = { status: 'ready' }): Document {
   return { id, name: `${id}.md`, file_type: 'md', created_at: '2026-12-02T10:00:00Z', processing }
@@ -31,10 +30,10 @@ afterEach(() => {
 })
 
 describe('HomePage', () => {
-  it('shows neither the welcome nor the library while the library is being read', () => {
+  it('shows neither the welcome nor the library while the library is being read', async () => {
     answer(() => new Promise<Response>(() => {})) // the API never answers
 
-    renderWithData(<HomePage />)
+    await renderApp()
 
     expect(screen.getByRole('main')).toHaveAttribute('aria-busy', 'true')
     expect(screen.queryByText('Welcome to YADA')).not.toBeInTheDocument()
@@ -44,7 +43,7 @@ describe('HomePage', () => {
   it('welcomes an empty library', async () => {
     library({ documents: [], collections: [] })
 
-    renderWithData(<HomePage />)
+    await renderApp()
 
     expect(await screen.findByRole('heading', { name: 'Welcome to YADA' })).toBeInTheDocument()
   })
@@ -52,7 +51,7 @@ describe('HomePage', () => {
   it('shows the library when it has documents', async () => {
     library({ documents: [document('notes')], collections: [] })
 
-    renderWithData(<HomePage />)
+    await renderApp()
 
     expect(await screen.findByText('notes.md')).toBeInTheDocument()
     expect(screen.queryByText('Welcome to YADA')).not.toBeInTheDocument()
@@ -61,7 +60,7 @@ describe('HomePage', () => {
   it('shows the library, not the welcome, when it has collections but no documents', async () => {
     library({ documents: [], collections: [collection('c1', 0)] })
 
-    renderWithData(<HomePage />)
+    await renderApp()
 
     expect(await screen.findByText('Collection c1')).toBeInTheDocument()
     expect(screen.queryByText('Welcome to YADA')).not.toBeInTheDocument()
@@ -70,7 +69,7 @@ describe('HomePage', () => {
   it('says the API cannot be reached, and never mistakes that for an empty library', async () => {
     answer(() => json({ detail: 'down for maintenance' }, 503))
 
-    renderWithData(<HomePage />)
+    await renderApp()
 
     expect(await screen.findByText(/Cannot reach the YADA API: down for maintenance/)).toBeInTheDocument()
     expect(screen.queryByText('Welcome to YADA')).not.toBeInTheDocument()
@@ -79,7 +78,7 @@ describe('HomePage', () => {
   it('shows a document uploaded from the welcome in the library', async () => {
     const state = library({ documents: [], collections: [] })
     const user = userEvent.setup()
-    const { container } = renderWithData(<HomePage />)
+    const { container } = await renderApp()
     await screen.findByText('Welcome to YADA')
     const served = answerUploads(state)
 
@@ -93,7 +92,7 @@ describe('HomePage', () => {
   it('reports a successful upload as done even when reading the documents again fails', async () => {
     library({ documents: [document('notes')], collections: [] })
     const user = userEvent.setup()
-    const { container } = renderWithData(<HomePage />)
+    const { container } = await renderApp()
     await screen.findByText('notes.md')
     answer((request, url) => {
       if (request.method === 'POST' && url.pathname === '/api/v1/documents') return json(document('new'), 201)
@@ -110,7 +109,7 @@ describe('HomePage', () => {
   it('follows a processing document until it is ready', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
     const state = library({ documents: [document('notes', { status: 'queued' })], collections: [] })
-    renderWithData(<HomePage />)
+    await renderApp()
     expect(await screen.findByText('Waiting to be processed')).toBeInTheDocument()
 
     state.documents = [document('notes', { status: 'ready' })]
@@ -126,7 +125,7 @@ describe('HomePage', () => {
     const state = library({ documents: [document('notes')], collections: [collection('c1', 1)] })
     const user = userEvent.setup()
     vi.spyOn(window, 'confirm').mockReturnValue(true)
-    renderWithData(<HomePage />)
+    await renderApp()
     await screen.findByText('1 document')
     answerDeletes(state)
 

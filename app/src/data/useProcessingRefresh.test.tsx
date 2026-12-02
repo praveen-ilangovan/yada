@@ -3,9 +3,8 @@ import { act, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { HomePage } from '@/pages/HomePage'
 import { answer, json, page, pageFor, requests } from '@/test/api'
-import { renderWithData } from '@/test/render'
+import { renderApp } from '@/test/render'
 
 function document(id: string, processing: Processing): Document {
   return { id, name: `${id}.md`, file_type: 'md', created_at: '2026-12-02T10:00:00Z', processing }
@@ -63,7 +62,7 @@ describe('the processing refresh', () => {
       finished = true // the worker was quicker than the refresh
     })
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
-    const { container } = renderWithData(<HomePage />)
+    const { container } = await renderApp()
     await screen.findByText('notes.md')
 
     await user.upload(container.querySelector<HTMLInputElement>('input[type="file"]')!, new File(['#'], 'u.md'))
@@ -95,7 +94,7 @@ describe('the processing refresh', () => {
       return json(pageFor(state.documents, url))
     })
 
-    renderWithData(<HomePage />)
+    await renderApp()
 
     expect(await screen.findByText(/^Added /)).toBeInTheDocument()
   })
@@ -104,7 +103,7 @@ describe('the processing refresh', () => {
     // 60 documents: the first page shows 50; the one processing is on the second, never loaded.
     const documents = Array.from({ length: 60 }, (_, i) => document(`d${i}`, i === 55 ? QUEUED : READY))
     const state = library(documents)
-    renderWithData(<HomePage />)
+    await renderApp()
     await screen.findByText('d0.md')
     expect(screen.queryByText('d55.md')).not.toBeInTheDocument()
 
@@ -122,7 +121,7 @@ describe('the processing refresh', () => {
   it('stays off while nothing is processing, and restarts after a retry until the document is ready', async () => {
     const state = library([document('notes', FAILED)])
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
-    renderWithData(<HomePage />)
+    await renderApp()
     await screen.findByText('The model crashed')
     const asked = processingAsks()
     await pass(3)
@@ -142,7 +141,7 @@ describe('the processing refresh', () => {
 
   it('reads the documents again until the API can be reached', async () => {
     answer(() => json({ detail: 'starting' }, 503))
-    renderWithData(<HomePage />)
+    await renderApp()
     expect(await screen.findByText(/Cannot reach the YADA API: starting/)).toBeInTheDocument()
 
     library([document('notes', READY)])
