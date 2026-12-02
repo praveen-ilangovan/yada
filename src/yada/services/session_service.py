@@ -77,6 +77,10 @@ class NothingToResumeError(YadaException):
     """The session has no unfinished turn."""
 
 
+class CollectionNotEligibleError(YadaException):
+    """The session's collection has no documents: there is nothing to investigate."""
+
+
 class InvalidSessionTitleError(YadaException):
     """The title would be invalid: blank, or shorter or longer than allowed (``yada.names``)."""
 
@@ -141,9 +145,10 @@ class SessionService:
         self._memories = memories
 
     def create(self, collection_id: CollectionId) -> AgentSession:
-        """A new session investigating collection ``collection_id``. Raises ``CollectionNotFoundError``."""
-        collection = self._collections.get(collection_id)
-        return self._sessions.create(collection.id, self._clock())
+        """A new session investigating collection ``collection_id``, which must have documents. Raises
+        ``CollectionNotFoundError`` or ``CollectionNotEligibleError``."""
+        self._check_eligible(collection_id)
+        return self._sessions.create(collection_id, self._clock())
 
     def sessions(self, request: PageRequest) -> Page[AgentSession]:
         """A page of the sessions, most recently active first, and how many there are."""
@@ -167,8 +172,9 @@ class SessionService:
         passed), the session is active, unless ``record_activity`` is false (the request was accepted, and recorded,
         before: a queued job).
 
-        Raises ``SessionNotFoundError``, ``SessionBusyError``, ``InvalidQuestionError``,
-        ``UnfinishedTurnError``, or the agent's errors (the turn is then left to ``resume``).
+        Raises ``SessionNotFoundError``, ``CollectionNotEligibleError`` (its collection has no documents any more),
+        ``SessionBusyError``, ``InvalidQuestionError``, ``UnfinishedTurnError``, or the agent's errors (the turn is
+        then left to ``resume``).
         """
         if not question.strip():
             raise InvalidQuestionError("the question is blank")
@@ -179,8 +185,8 @@ class SessionService:
     ) -> SessionTurn:
         """Continue session ``session_id``'s unfinished turn where it stopped. Activity as for ``ask``.
 
-        Raises ``SessionNotFoundError``, ``SessionBusyError``, ``NothingToResumeError``, or the agent's
-        errors (the turn is then left to resume again).
+        Raises ``SessionNotFoundError``, ``CollectionNotEligibleError``, ``SessionBusyError``,
+        ``NothingToResumeError``, or the agent's errors (the turn is then left to resume again).
         """
         return self._run(session_id, None, observer, record_activity)
 
@@ -195,10 +201,20 @@ class SessionService:
             replay_notes(all_turns, self._memories()),
         )
 
+    def _check_eligible(self, collection_id: CollectionId) -> None:
+        """Refuse a collection with no documents (its members are all ready: only ready documents join). Raises
+        ``CollectionNotFoundError`` or ``CollectionNotEligibleError``."""
+        collection, documents = self._collections.summary(collection_id)
+        if not documents:
+            raise CollectionNotEligibleError(
+                f"collection {collection.name!r} has no documents: add documents to it to investigate it"
+            )
+
     def _run(
         self, session_id: SessionId, question: str | None, observer: Observer, record_activity: bool
     ) -> SessionTurn:
         session = self._sessions.get(session_id)
+        self._check_eligible(session.collection_id)  # it may have been emptied since: its history stays readable
         owner = new_id()
         now = self._clock()
         self._sessions.acquire(session.id, owner, now, now + self._lease)

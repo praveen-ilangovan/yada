@@ -2,7 +2,7 @@
 
 from collections.abc import Sequence
 
-from sqlalchemy import Engine, delete, func
+from sqlalchemy import ColumnElement, Engine, delete, exists, func, true
 from sqlalchemy.exc import IntegrityError
 from sqlmodel import Session, col, select
 from sqlmodel.sql.expression import Select
@@ -94,16 +94,20 @@ class CollectionRepository:
             raise CollectionNotFoundError(f"no collection has ID {collection_id!r}")
         return found[0], found[1]
 
-    def page(self, request: PageRequest, name: str | None = None) -> Page[tuple[Collection, int]]:
+    def page(
+        self, request: PageRequest, name: str | None = None, non_empty: bool = False
+    ) -> Page[tuple[Collection, int]]:
         """A page of the collections, newest first, each with how many documents it has, and how many there are;
-        with ``name``, only the collections whose name contains it (``yada.names``), and the total counts those."""
+        with ``name``, only the collections whose name contains it (``yada.names``); with ``non_empty``, only those
+        with at least one document. The total counts the collections that match, before pagination."""
         wanted = needle(name)
+        kept = _has_documents() if non_empty else true()
         with read_transaction(self._engine) as session:
             if wanted is None:
-                total = session.exec(select(func.count()).select_from(Collection)).one()
-                query = _with_counts().order_by(*NEWEST_FIRST).offset(request.offset).limit(request.limit)
+                total = session.exec(select(func.count()).select_from(Collection).where(kept)).one()
+                query = _with_counts().where(kept).order_by(*NEWEST_FIRST).offset(request.offset).limit(request.limit)
             else:
-                candidates = select(Collection.id, Collection.name).order_by(*NEWEST_FIRST)
+                candidates = select(Collection.id, Collection.name).where(kept).order_by(*NEWEST_FIRST)
                 ids, total = matching_page(session, candidates, wanted, request)
                 query = _with_counts().where(col(Collection.id).in_(ids)).order_by(*NEWEST_FIRST)
             return Page.of([(collection, number) for collection, number in session.exec(query)], total, request)
@@ -262,6 +266,11 @@ class CollectionRepository:
     def _session(self) -> Session:
         # Keep attributes loaded after commit, so returned collections work without a session.
         return Session(self._engine, expire_on_commit=False)
+
+
+def _has_documents() -> ColumnElement[bool]:
+    """Whether a collection has at least one document."""
+    return exists().where(col(CollectionDocument.collection_id) == col(Collection.id))
 
 
 def _with_counts() -> Select[Collection, int]:

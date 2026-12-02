@@ -102,10 +102,15 @@ class CollectionService:
         """Every collection, oldest first, with its number of documents."""
         return [CollectionSummary(collection, count) for collection, count in self._collections.list_collections()]
 
-    def page_collections(self, request: PageRequest, name: str | None = None) -> Page[CollectionSummary]:
+    def page_collections(
+        self, request: PageRequest, name: str | None = None, eligible: bool = False
+    ) -> Page[CollectionSummary]:
         """A page of the collections, newest first, each with its number of documents, and how many there are; with
-        ``name``, only those whose name contains it (``yada.names``)."""
-        return self._collections.page(request, name).map(lambda rows: [CollectionSummary(c, n) for c, n in rows])
+        ``name``, only those whose name contains it (``yada.names``); with ``eligible``, only those a session can
+        investigate: with at least one document (every member is ready: only ready documents join)."""
+        return self._collections.page(request, name, non_empty=eligible).map(
+            lambda rows: [CollectionSummary(c, n) for c, n in rows]
+        )
 
     def documents(self, collection_id: CollectionId) -> list[Document]:
         """Collection ``collection_id``'s documents, in the order added. Raises ``CollectionNotFoundError``."""

@@ -670,6 +670,48 @@ def test_collections_and_a_collections_documents_are_searched_by_name(client: Te
     assert client.get("/api/v1/collections/nope/documents?name=x").status_code == 404
 
 
+def test_only_collections_with_documents_are_eligible_filtered_before_pagination(
+    client: TestClient, worker: Worker
+) -> None:
+    notes, report = ready(client, worker, "notes.md"), ready(client, worker, "Annual Report.md")
+    collection(client, "Market Research", [notes])
+    collection(client, "Empty research")
+    reading = collection(client, "Reading list", [notes, report])
+    collection(client, "Empty list")
+
+    assert listed(client, "collections?eligible=true") == (["Reading list", "Market Research"], 2)
+    assert listed(client, "collections?eligible=true&limit=1") == (["Reading list"], 2)  # the total: eligible only
+    assert listed(client, "collections?eligible=true&offset=1") == (["Market Research"], 2)
+    assert listed(client, "collections?eligible=true&name=research") == (["Market Research"], 1)
+    assert listed(client, "collections")[1] == 4  # without it: every collection, as before
+    assert listed(client, "collections?eligible=false")[1] == 4
+
+    for document_id in (notes, report):  # emptied: no longer eligible
+        client.delete(f"/api/v1/collections/{reading['id']}/documents/{document_id}")
+    assert listed(client, "collections?eligible=true") == (["Market Research"], 1)
+
+
+def test_an_empty_collection_refused_to_a_session_is_a_conflict() -> None:
+    from fastapi import FastAPI
+
+    from yada.api.errors import install
+    from yada.services.session_service import CollectionNotEligibleError
+
+    app = FastAPI()
+    install(app)
+
+    @app.get("/refused")
+    def refused() -> None:
+        raise CollectionNotEligibleError("collection 'Empty' has no documents: add documents to it to investigate it")
+
+    response = TestClient(app).get("/refused")
+
+    assert (response.status_code, response.json()) == (
+        409,
+        {"detail": "collection 'Empty' has no documents: add documents to it to investigate it"},
+    )
+
+
 # --- a document's collections (ADR 0009) --------------------------------------------------------------------------
 
 

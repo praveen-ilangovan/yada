@@ -8,7 +8,7 @@ from fastapi import APIRouter, Response, status
 from yada.api.collections_view import collection_out
 from yada.api.dependencies import ServicesDep
 from yada.api.documents_view import document_outs
-from yada.api.filters import NameQuery
+from yada.api.filters import EligibleQuery, NameQuery
 from yada.api.pagination import PageQuery
 from yada.api.schemas import (
     AddedDocuments,
@@ -30,9 +30,13 @@ INVALID: dict[int | str, dict[str, Any]] = {422: {"model": ErrorOut}}
 
 
 @router.get("", summary="A page of the collections, newest first, with their numbers of documents")
-def list_collections(services: ServicesDep, page: PageQuery, name: NameQuery = None) -> CollectionPage:
+def list_collections(
+    services: ServicesDep, page: PageQuery, name: NameQuery = None, eligible: EligibleQuery = False
+) -> CollectionPage:
     return CollectionPage.of(
-        services.collections.page_collections(page, name).map(lambda items: [collection_out(s) for s in items])
+        services.collections.page_collections(page, name, eligible).map(
+            lambda items: [collection_out(s) for s in items]
+        )
     )
 
 

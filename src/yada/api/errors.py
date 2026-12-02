@@ -13,6 +13,7 @@ from yada.services.collection_service import (
     InvalidCollectionError,
 )
 from yada.services.document_service import SourceFileMissingError, UnsupportedFileTypeError
+from yada.services.session_service import CollectionNotEligibleError
 from yada.storage import StorageError
 
 
@@ -31,6 +32,7 @@ STATUS: dict[type[YadaException], int] = {
     InvalidCollectionError: 422,
     DocumentsNotAvailableError: 409,
     CollectionInUseError: 409,
+    CollectionNotEligibleError: 409,
     StorageError: 500,
 }
 

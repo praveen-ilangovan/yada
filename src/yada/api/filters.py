@@ -13,3 +13,12 @@ NameQuery = Annotated[
     ),
 ]
 """``?name=``: search a list by name (``yada.names``)."""
+
+EligibleQuery = Annotated[
+    bool,
+    Query(
+        description="Only the collections a session can investigate: those with at least one document. Applied "
+        "before pagination: the total counts only those.",
+    ),
+]
+"""``?eligible=true``: only non-empty collections (a session's collection must have documents)."""
