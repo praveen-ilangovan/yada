@@ -49,11 +49,12 @@ describe('invalidation policies', () => {
     })
   })
 
-  it('after a deletion: every document list and everything about collections; its memberships are dropped', async () => {
+  it("after a deletion: every document list, everything about collections and every document's memberships; its own are dropped", async () => {
     expect(await affected((client) => invalidate.documentDeleted(client, 'd1'))).toEqual({
       invalidated: [
         'documents',
         'failedDocuments',
+        'd2 collections',
         'collections',
         'searchedCollections',
         'c1',
@@ -73,16 +74,24 @@ describe('invalidation policies', () => {
     })
   })
 
-  it('after a rename: the lists of collections and that collection, not its documents', async () => {
+  it("after a rename: the lists of collections, that collection (not its documents) and every document's memberships", async () => {
     expect(await affected((client) => invalidate.collectionRenamed(client, 'c1'))).toEqual({
-      invalidated: ['collections', 'searchedCollections', 'c1'],
+      invalidated: ['d1 collections', 'd2 collections', 'collections', 'searchedCollections', 'c1'],
       dropped: [],
     })
   })
 
-  it("after a membership change: the collections' counts, that collection and its documents, and the document's memberships", async () => {
-    expect(await affected((client) => invalidate.membershipChanged(client, 'c1', 'd1'))).toEqual({
-      invalidated: ['d1 collections', 'collections', 'searchedCollections', 'c1', 'c1 documents', 'c1 documents searched'],
+  it("after a membership change: the collections' counts, that collection and its documents, and every document's memberships", async () => {
+    expect(await affected((client) => invalidate.membershipChanged(client, 'c1'))).toEqual({
+      invalidated: [
+        'd1 collections',
+        'd2 collections',
+        'collections',
+        'searchedCollections',
+        'c1',
+        'c1 documents',
+        'c1 documents searched',
+      ],
       dropped: [],
     })
   })

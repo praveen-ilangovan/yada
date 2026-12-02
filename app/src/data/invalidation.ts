@@ -5,10 +5,7 @@
 // an action's outcome is its own, whatever happens to the refresh that follows.
 import type { QueryClient } from '@tanstack/react-query'
 
-import { queryKeys } from './queryKeys'
-
-/** Every list of a collection's documents (`['collections', id, 'documents', …]`), whichever collection. */
-const collectionDocumentLists = { predicate: (query: { queryKey: readonly unknown[] }) => query.queryKey[0] === 'collections' && query.queryKey[2] === 'documents' }
+import { queryFilters, queryKeys } from './queryKeys'
 
 export const invalidate = {
   /** A document was uploaded, or a failed one's ingestion restarted: something is processing. The document lists
@@ -24,17 +21,18 @@ export const invalidate = {
   async processingAnswered(queryClient: QueryClient): Promise<void> {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: queryKeys.documents.lists }),
-      queryClient.invalidateQueries(collectionDocumentLists),
+      queryClient.invalidateQueries(queryFilters.everyCollectionsDocuments),
     ])
   },
 
   /** Document `id` was deleted: it leaves every document list, and every collection it was in (their counts and
-   * documents change). What was read of its memberships is dropped. */
+   * documents change, also as other documents' memberships show them). What was read of its memberships is dropped. */
   async documentDeleted(queryClient: QueryClient, id: string): Promise<void> {
     queryClient.removeQueries({ queryKey: queryKeys.documents.collectionsOf(id) })
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: queryKeys.documents.lists }),
       queryClient.invalidateQueries({ queryKey: queryKeys.collections.all }),
+      queryClient.invalidateQueries(queryFilters.everyDocumentsCollections),
     ])
   },
 
@@ -43,21 +41,23 @@ export const invalidate = {
     await queryClient.invalidateQueries({ queryKey: queryKeys.collections.lists })
   },
 
-  /** Collection `id` was renamed: the lists of collections, and the collection itself. */
+  /** Collection `id` was renamed: the lists of collections, the collection itself, and every document's memberships
+   * (which show its name). */
   async collectionRenamed(queryClient: QueryClient, id: string): Promise<void> {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: queryKeys.collections.lists }),
       queryClient.invalidateQueries({ queryKey: queryKeys.collections.one(id), exact: true }),
+      queryClient.invalidateQueries(queryFilters.everyDocumentsCollections),
     ])
   },
 
-  /** Document `documentId` joined or left collection `collectionId`: the collection's count (in the lists and on
-   * its own), its documents, and the document's memberships. */
-  async membershipChanged(queryClient: QueryClient, collectionId: string, documentId: string): Promise<void> {
+  /** A document joined or left collection `collectionId`: the collection's count (in the lists and on its own), its
+   * documents, and every document's memberships (the document's own, and the others', which show the count). */
+  async membershipChanged(queryClient: QueryClient, collectionId: string): Promise<void> {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: queryKeys.collections.lists }),
       queryClient.invalidateQueries({ queryKey: queryKeys.collections.one(collectionId) }),
-      queryClient.invalidateQueries({ queryKey: queryKeys.documents.collectionsOf(documentId) }),
+      queryClient.invalidateQueries(queryFilters.everyDocumentsCollections),
     ])
   },
 }

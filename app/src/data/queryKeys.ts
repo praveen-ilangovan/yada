@@ -24,3 +24,21 @@ export const queryKeys = {
    * refreshing the documents never refreshes it. */
   processing: ['processing'] as const,
 }
+
+/** A query, as a filter's predicate sees it. */
+type Query = { queryKey: readonly unknown[] }
+
+/**
+ * Filters for queries no key prefix reaches, because the part that varies (an ID) comes before what they read: for
+ * invalidating all of them, whichever document or collection.
+ */
+export const queryFilters = {
+  /** Every collection's documents (`collections.documents(id, …)`), whichever collection. */
+  everyCollectionsDocuments: {
+    predicate: ({ queryKey }: Query) => queryKey[0] === 'collections' && queryKey[2] === 'documents',
+  },
+  /** Every document's memberships (`documents.collectionsOf(id)`), whichever document. */
+  everyDocumentsCollections: {
+    predicate: ({ queryKey }: Query) => queryKey[0] === 'documents' && queryKey[2] === 'collections',
+  },
+}

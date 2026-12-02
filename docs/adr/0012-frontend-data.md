@@ -56,12 +56,14 @@ was processing: a document processing elsewhere, or behind a filter, was not fol
   |---|---|
   | Upload, retry | every document list; `['processing']` (restarting the refresh) |
   | A processing answer | every document list, a collection's included |
-  | Delete a document | every document list; everything about collections (counts, members); its memberships are dropped |
+  | Delete a document | every document list; everything about collections (counts, members); every document's memberships (their counts); its own are dropped |
   | Create a collection | the lists of collections |
-  | Rename a collection | the lists of collections; that collection |
-  | Add to or remove from a collection | the lists of collections (counts); that collection and its documents; the document's memberships |
+  | Rename a collection | the lists of collections; that collection; every document's memberships (they show its name) |
+  | Add to or remove from a collection | the lists of collections (counts); that collection and its documents; every document's memberships (the document's, and the others', which show the count) |
 
   No view refreshes another by hand: a deleted document updates the collections' counts through its policy.
+  Queries whose varying ID comes first (every collection's documents, every document's memberships) are reached by
+  the filters in `queryKeys.ts` (`queryFilters`), as no key prefix covers them.
 - **An action's outcome is its own.** An action the API accepted is reported as done even if reading the lists
   again then fails: invalidating never throws, and a list that cannot be read shows its own error. An action the API
   refuses invalidates nothing.

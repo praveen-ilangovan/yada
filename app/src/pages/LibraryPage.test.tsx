@@ -193,6 +193,51 @@ describe('LibraryPage', () => {
     focusManager.setFocused(undefined)
   })
 
+  it('keeps Failed collapsed for failures already there, and expands it once when a document fails meanwhile', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    const failed = { status: 'failed', error: 'no text' } as const
+    const state = library({
+      documents: [document('a', { status: 'queued' }), document('b', { status: 'queued' }), document('old', failed)],
+      collections: [],
+    })
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+    await renderApp()
+    expect(await screen.findByRole('button', { name: 'Failed (1)' })).toHaveAttribute('aria-expanded', 'false')
+
+    state.documents = state.documents.map((d) => (d.id === 'a' ? { ...d, processing: failed } : d)) // a fails
+    await act(() => vi.advanceTimersByTimeAsync(1000))
+
+    const group = await screen.findByRole('button', { name: 'Failed (2)' })
+    expect(group).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByText('a.md')).toBeInTheDocument()
+    await user.click(group) // collapsed by the person
+    await act(() => vi.advanceTimersByTimeAsync(3000)) // b is still processing: the refresh goes on
+    expect(screen.getByRole('button', { name: 'Failed (2)' })).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('expands Failed when an upload fails before it is ever seen processing', async () => {
+    const state = library({ documents: [document('notes')], collections: [] })
+    const user = userEvent.setup()
+    const { container } = await renderApp()
+    await screen.findByText('notes.md')
+    answer((request, url) => {
+      if (request.method === 'POST' && url.pathname === '/api/v1/documents') {
+        const created = document('new', { status: 'failed', error: 'no text' }) // the worker was quicker
+        state.documents = [created, ...state.documents]
+        return json({ ...created, processing: { status: 'queued' } }, 201)
+      }
+      if (url.pathname === '/api/v1/documents') return json(pageFor(state.documents, url))
+      if (url.pathname === '/api/v1/collections') return json(pageFor(state.collections, url))
+      return undefined
+    })
+
+    await user.click(screen.getByRole('button', { name: 'Add document' }))
+    await user.upload(container.querySelector<HTMLInputElement>('input[type="file"]')!, new File(['#'], 'new.md'))
+    await user.click(screen.getByRole('button', { name: 'Upload' }))
+
+    expect(await screen.findByRole('button', { name: 'Failed (1)' })).toHaveAttribute('aria-expanded', 'true')
+  })
+
   it('shows the ready documents without groups or a heading of their own when nothing else is there', async () => {
     library({ documents: [document('notes')], collections: [] })
 

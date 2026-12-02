@@ -56,7 +56,9 @@ export function LibraryPage() {
   // The Processing group is collapsed on entering the Library and expands after an upload or a retry, to show what
   // has started; otherwise only the person expands or collapses it (the processing refresh never does). Once nothing
   // is processing it disappears, and is collapsed again if it comes back by itself (an ingestion started elsewhere).
-  // Failed is collapsed until the person expands it. While searching, both are expanded whenever they have matches
+  // Failed is collapsed on entering the Library, and expands when a document that was processing while it is open
+  // fails (once for each failure: the processing refresh never expands it again, and failures already there never
+  // do); otherwise only the person expands or collapses it. While searching, both are expanded whenever they have matches
   // (each new search expands them again); the person may still collapse them, and clearing the search restores how
   // they were before it. A search hiding Processing is not Processing disappearing.
   const [processingOpen, setProcessingOpen] = useState(false)
@@ -70,13 +72,33 @@ export function LibraryPage() {
     if (wasShown.current && !processingShown) setProcessingOpen(false)
     wasShown.current = processingShown
   }, [processingShown, searching])
+
+  // The documents seen processing here (and those uploaded or retried, which may fail before they are seen): one that
+  // then appears among the failed expands Failed, and is forgotten.
+  const watched = useRef(new Set<string>())
+  const [watchedChanged, setWatchedChanged] = useState(0)
+  useEffect(() => {
+    for (const document of processing.items ?? []) watched.current.add(document.id)
+  }, [processing.items])
+  useEffect(() => {
+    const failedHere = (failed.items ?? []).filter((document) => watched.current.has(document.id))
+    if (failedHere.length === 0) return
+    for (const document of failedHere) watched.current.delete(document.id)
+    setFailedOpen(true)
+  }, [failed.items, watchedChanged])
+  const watch = (id: string) => {
+    watched.current.add(id)
+    setWatchedChanged((count) => count + 1)
+  }
+
   // The actions resolve once the lists have been read again (their invalidation policy), so the group is there.
   const uploadDocument = async (file: File) => {
-    await upload.mutateAsync(file)
+    watch((await upload.mutateAsync(file)).id)
     setProcessingOpen(true)
   }
   const retryIngestion = async (id: string) => {
     await retry.mutateAsync(id)
+    watch(id)
     setProcessingOpen(true)
   }
 

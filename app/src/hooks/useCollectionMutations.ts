@@ -36,8 +36,7 @@ export function useAddToCollection() {
   return useMutation({
     mutationFn: async ({ collectionId, documentId }: Membership) =>
       (await addDocumentsToCollection(client, collectionId, [documentId])).includes(documentId),
-    onSuccess: (_added, { collectionId, documentId }) =>
-      invalidate.membershipChanged(queryClient, collectionId, documentId),
+    onSuccess: (_added, { collectionId }) => invalidate.membershipChanged(queryClient, collectionId),
   })
 }
 
@@ -47,7 +46,6 @@ export function useRemoveFromCollection() {
   return useMutation({
     mutationFn: ({ collectionId, documentId }: Membership) =>
       removeDocumentFromCollection(client, collectionId, documentId),
-    onSuccess: (_result, { collectionId, documentId }) =>
-      invalidate.membershipChanged(queryClient, collectionId, documentId),
+    onSuccess: (_result, { collectionId }) => invalidate.membershipChanged(queryClient, collectionId),
   })
 }
