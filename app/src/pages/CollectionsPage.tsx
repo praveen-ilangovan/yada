@@ -1,14 +1,29 @@
-// All Collections (`/collections`): every collection in the Library's grid, loaded as the list is scrolled, with the
-// way back to the Library. It reads them (useCollections, the same list the Library's preview shows).
-import { Link } from '@tanstack/react-router'
+// All Collections (`/collections`): every collection in the Library's grid, loaded as the list is scrolled, with a
+// search by name (`?q=`) and the way back to the Library. It reads them (useCollections: the same list the Library's
+// preview shows, or the matching ones while searching).
+import { Link, useNavigate, useSearch } from '@tanstack/react-router'
 import { ArrowLeft } from 'lucide-react'
 
 import { CollectionList } from '@/components/composite/CollectionList'
 import { Button } from '@/components/ui/button'
+import { SearchField } from '@/components/ui/search-field'
 import { useCollections } from '@/hooks/useCollections'
+import { useDebouncedSearch } from '@/hooks/useDebouncedSearch'
+import { cn } from 'cn'
 
 export function CollectionsPage() {
-  const { collections, hasMore, loadingMore, loadMore, loadError } = useCollections()
+  const { q = '' } = useSearch({ from: '/collections' })
+  const navigate = useNavigate({ from: '/collections' })
+  const searching = q.trim() !== ''
+  const { collections, hasMore, loadingMore, loadMore, loadError, outdated } = useCollections({
+    name: searching ? q : undefined,
+  })
+  // The search is applied once typing pauses (at once when cleared); the URL is replaced, not added to, so Back
+  // leaves the view. Until a new search is applied and read, the collections shown are dimmed.
+  const searchText = useDebouncedSearch(q, (text) => {
+    void navigate({ search: text === '' ? {} : { q: text }, replace: true })
+  })
+  const updating = searchText.pending || outdated
 
   return (
     <main className="mx-auto flex w-full max-w-page flex-col gap-6 px-4 py-12">
@@ -21,13 +36,23 @@ export function CollectionsPage() {
         </Button>
         <h1 className="text-2xl font-bold">Collections</h1>
       </div>
-      <div>
+      <SearchField
+        label="Search collections"
+        placeholder="Search collections by name…"
+        value={searchText.text}
+        onChange={searchText.change}
+        busy={updating}
+      />
+      <div
+        aria-busy={updating}
+        className={cn('transition-opacity motion-reduce:transition-none', updating && 'opacity-50')}
+      >
         {loadError && <p role="alert">Cannot read the collections: {loadError}</p>}
-        {collections === null ? (
-          !loadError && <p>Loading…</p>
-        ) : (
-          <CollectionList collections={collections} hasMore={hasMore} loadingMore={loadingMore} onLoadMore={loadMore} />
-        )}
+        {collections === null
+          ? !loadError && <p>Loading…</p>
+          : collections.length === 0 && searching
+            ? <p>No collections match “{q}”.</p>
+            : <CollectionList collections={collections} hasMore={hasMore} loadingMore={loadingMore} onLoadMore={loadMore} />}
       </div>
     </main>
   )

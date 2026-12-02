@@ -77,6 +77,10 @@ was processing: a document processing elsewhere, or behind a filter, was not fol
 - **Views are the root's children:** the Library at `/`, and All Collections at `/collections` (every collection,
   where the Library previews two rows). Further routes come with the views that need them; a path that is not a view
   keeps the shell and shows the not-found view, with the way back to the Library.
+- **A view's search is in its URL** (`?q=`, typed by each route's `validateSearch`): the Library searches its
+  documents, All Collections its collections, by name, as the API matches it (ADR 0009's name search). Typing replaces
+  the URL rather than adding to the history. A search is part of each list's query key, so it starts from the first
+  page and scrolls like any list; until a new search is read, the last results stay on screen (`keepPreviousData`).
 - **The query cache is outside the router** (`DataProvider` around `RouterProvider`): what has been read is kept
   across every navigation, so returning to a view shows it at once while it is read again.
 - **The router restores scroll positions** on Back and Forward (`scrollRestoration`).

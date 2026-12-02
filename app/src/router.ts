@@ -11,12 +11,28 @@ import { Shell } from '@/pages/Shell'
 // A path that is no view keeps the shell and shows NotFoundView, with the way back to the Library.
 const rootRoute = createRootRoute({ component: Shell, notFoundComponent: NotFoundView })
 
-const libraryRoute = createRoute({ getParentRoute: () => rootRoute, path: '/', component: LibraryPage })
+/** A view's search in its URL (`?q=`): what is being searched for by name, if anything. */
+export interface SearchParams {
+  q?: string
+}
+
+/** Only a non-empty text is a search; anything else in the URL is ignored. */
+function validateSearch(search: Record<string, unknown>): SearchParams {
+  return typeof search.q === 'string' && search.q !== '' ? { q: search.q } : {}
+}
+
+const libraryRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/',
+  component: LibraryPage,
+  validateSearch,
+})
 
 const collectionsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/collections',
   component: CollectionsPage,
+  validateSearch,
 })
 
 const routeTree = rootRoute.addChildren([libraryRoute, collectionsRoute])

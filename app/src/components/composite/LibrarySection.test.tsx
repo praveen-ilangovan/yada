@@ -1,16 +1,18 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { Plus, Search } from 'lucide-react'
+import { describe, expect, it, vi } from 'vitest'
 
-import { LibrarySection } from './LibrarySection'
+import { LibrarySection, type SectionAction } from './LibrarySection'
 
-function setup() {
+/** A section with a creator (which can close itself) and, when asked, a search. */
+function setup(extra: Partial<SectionAction> | null = null) {
   const user = userEvent.setup()
-  render(
-    <LibrarySection
-      title="Collections"
-      action="New collection"
-      panel={(close) => (
+  const actions: SectionAction[] = [
+    {
+      label: 'New collection',
+      icon: Plus,
+      panel: (close) => (
         <>
           <input type="file" hidden />
           <input aria-label="Collection name" />
@@ -18,8 +20,12 @@ function setup() {
             Done
           </button>
         </>
-      )}
-    >
+      ),
+    },
+  ]
+  if (extra) actions.push({ label: 'Search', icon: Search, panel: () => <input aria-label="Search" />, ...extra })
+  render(
+    <LibrarySection title="Collections" actions={actions}>
       <p>No collections yet.</p>
     </LibrarySection>,
   )
@@ -83,5 +89,30 @@ describe('LibrarySection', () => {
     await user.click(action)
 
     expect(action).toHaveAttribute('aria-expanded', 'false')
+  })
+
+  it('shows its actions in order, each opening and closing its own panel, and says when one closes', async () => {
+    const onClose = vi.fn()
+    const { user, action } = setup({ onClose })
+    const search = screen.getByRole('button', { name: 'Search' })
+    expect(screen.getAllByRole('button').map((button) => button.textContent)).toEqual(['New collection', 'Search'])
+
+    await user.click(action)
+    await user.click(search)
+
+    expect(screen.getByRole('textbox', { name: 'Search' })).toHaveFocus()
+    expect(screen.getByRole('textbox', { name: 'Collection name' })).toBeInTheDocument() // still open
+    await user.keyboard('{Escape}')
+    expect(search).toHaveAttribute('aria-expanded', 'false')
+    expect(search).toHaveFocus()
+    expect(onClose).toHaveBeenCalledOnce()
+    expect(action).toHaveAttribute('aria-expanded', 'true')
+  })
+
+  it('opens a panel from the start when asked, without taking focus', () => {
+    setup({ defaultOpen: true })
+
+    expect(screen.getByRole('button', { name: 'Search' })).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByRole('textbox', { name: 'Search' })).not.toHaveFocus()
   })
 })

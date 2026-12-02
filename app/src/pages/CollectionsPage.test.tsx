@@ -1,7 +1,7 @@
 import type { Collection } from '@yada/core'
 import { act, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { answer, json, page, pageFor, requests } from '@/test/api'
 import { scrollToEnd } from '@/test/intersection'
@@ -21,7 +21,27 @@ function library(count: number) {
   })
 }
 
+afterEach(() => {
+  vi.useRealTimers()
+})
+
 describe('CollectionsPage', () => {
+  it('drops a search still waiting when the view is left', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    library(3)
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+    const { router } = await renderApp('/collections')
+    await screen.findByText('Collection 0')
+
+    await user.type(screen.getByRole('searchbox', { name: 'Search collections' }), 'Coll')
+    await act(() => router.navigate({ to: '/' })) // before the pause is over
+    await act(() => vi.advanceTimersByTimeAsync(1000))
+
+    expect(router.state.location.pathname).toBe('/')
+    expect(router.state.location.search).toEqual({})
+    expect(requests.some((r) => new URL(r.url).searchParams.has('name'))).toBe(false)
+  })
+
   it('shows every collection, loading more as their end is reached', async () => {
     library(60)
     await renderApp('/collections')
@@ -59,6 +79,44 @@ describe('CollectionsPage', () => {
     release()
 
     expect(await screen.findByText('Collection 59')).toBeInTheDocument()
+  })
+
+  it('searches the collections by name, and says when none match', async () => {
+    library(60) // Collection 0 … Collection 59
+    const user = userEvent.setup()
+    const { router } = await renderApp('/collections')
+    await screen.findByText('Collection 0')
+
+    await user.type(screen.getByRole('searchbox', { name: 'Search collections' }), 'TION 5')
+
+    expect(await screen.findByText('Collection 59')).toBeInTheDocument()
+    expect(screen.queryByText('Collection 0')).not.toBeInTheDocument()
+    expect(screen.getAllByRole('listitem')).toHaveLength(11) // 5, and 50 … 59
+    expect(router.state.location.search).toEqual({ q: 'TION 5' })
+    await user.type(screen.getByRole('searchbox', { name: 'Search collections' }), 'x')
+    expect(await screen.findByText('No collections match “TION 5x”.')).toBeInTheDocument()
+    expect(screen.queryByText('No collections yet.')).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Clear the search' }))
+
+    expect(await screen.findByText('Collection 0')).toBeInTheDocument()
+    expect(router.state.location.search).toEqual({})
+  })
+
+  it('opens with the search in the URL, and loads more matches from the first page on', async () => {
+    library(120) // every name matches: three pages, the end staying in view
+    await renderApp('/collections?q=Collection')
+
+    await screen.findByText('Collection 0')
+    expect(screen.getByRole('searchbox', { name: 'Search collections' })).toHaveValue('Collection')
+    act(() => scrollToEnd())
+
+    expect(await screen.findByText('Collection 119')).toBeInTheDocument()
+    const offsets = requests
+      .map((r) => new URL(r.url))
+      .filter((url) => url.pathname === '/api/v1/collections' && url.searchParams.get('name') === 'Collection')
+      .map((url) => url.searchParams.get('offset'))
+    expect(offsets).toEqual(['0', '50', '100'])
   })
 
   it('says there are no collections yet', async () => {

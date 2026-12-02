@@ -1,20 +1,31 @@
-// A section of the Library: its heading, with one action beside it that reveals a panel in place, below the heading
-// (an inline reveal, not a dialog), then the section's contents. Opening moves focus into the panel; Escape inside it,
-// the action again, or the panel itself once it is done (e.g. a collection was created), closes it and returns focus
-// to the action. Closing discards the panel, and whatever was entered in it. Given the panel and the contents; it
-// knows nothing of what they are.
-import { Plus } from 'lucide-react'
+// A section of the Library: its heading, with its actions beside it, each revealing its own panel in place, below
+// the heading (an inline reveal, not a dialog), then the section's contents. The panels open and close independently,
+// in the actions' order. Opening one moves focus into it; Escape inside it, its action again, or the panel itself once
+// it is done (e.g. a collection was created) closes it and returns focus to its action. Closing discards the panel,
+// and whatever was entered in it. Given the actions' panels and the contents; it knows nothing of what they are.
+import type { LucideIcon } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 
 import { Button } from '@/components/ui/button'
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
+import { Collapsible, CollapsibleContent } from '@/components/ui/collapsible'
+
+export interface SectionAction {
+  /** What the action is called, e.g. "New collection". */
+  label: string
+  icon: LucideIcon
+  /** The panel it reveals, given a way to close itself. */
+  panel: (close: () => void) => ReactNode
+  /** Whether the panel is open when the section first appears (e.g. a search already in the URL). */
+  defaultOpen?: boolean
+  /** Called when the panel closes, however it is closed. */
+  onClose?: () => void
+  /** Shown as its icon alone on narrow screens (its name is still announced), so the heading's row fits. */
+  iconOnlyWhenNarrow?: boolean
+}
 
 interface Props {
   title: string
-  /** The action beside the heading, e.g. "New collection": it reveals `panel`. */
-  action: string
-  /** The panel, given a way to close itself. */
-  panel: (close: () => void) => ReactNode
+  actions: SectionAction[]
   children: ReactNode
 }
 
@@ -31,53 +42,70 @@ const FOCUSABLE = [
   .map((selector) => `${selector}:not([hidden])`)
   .join(', ')
 
-export function LibrarySection({ title, action, panel, children }: Props) {
-  const [open, setOpen] = useState(false)
-  // Where focus goes after the panel opens (into it) or closes (back to the action). A new object each time, so
-  // every opening and closing moves focus, applied once the render that shows it has been committed.
-  const [focus, setFocus] = useState<{ to: 'panel' | 'action' } | null>(null)
-  const content = useRef<HTMLDivElement>(null)
-  const trigger = useRef<HTMLButtonElement>(null)
-  const heading = useId()
+export function LibrarySection({ title, actions, children }: Props) {
+  const [open, setOpen] = useState<boolean[]>(() => actions.map((action) => action.defaultOpen ?? false))
+  // Where focus goes after a panel opens (into it) or closes (back to its action). A new object each time, so every
+  // opening and closing moves focus, applied once the render that shows it has been committed.
+  const [focus, setFocus] = useState<{ index: number; to: 'panel' | 'action' } | null>(null)
+  const section = useRef<HTMLElement>(null)
+  const id = useId()
 
   useEffect(() => {
-    if (focus?.to === 'panel') content.current?.querySelector<HTMLElement>(FOCUSABLE)?.focus()
-    if (focus?.to === 'action') trigger.current?.focus()
-  }, [focus])
+    if (!focus) return
+    const target =
+      focus.to === 'panel'
+        ? section.current?.querySelector(`#${CSS.escape(`${id}-panel-${focus.index}`)}`)?.querySelector<HTMLElement>(FOCUSABLE)
+        : section.current?.querySelector<HTMLElement>(`#${CSS.escape(`${id}-action-${focus.index}`)}`)
+    target?.focus()
+  }, [focus, id])
 
-  const change = (next: boolean) => {
-    setOpen(next)
-    setFocus({ to: next ? 'panel' : 'action' })
+  const change = (index: number, next: boolean) => {
+    setOpen((current) => current.map((value, i) => (i === index ? next : value)))
+    setFocus({ index, to: next ? 'panel' : 'action' })
+    if (!next) actions[index].onClose?.()
   }
-  const close = () => change(false)
 
   return (
-    // 24px between the heading and the contents, set by this stack; the panel brings its own 24px inside the reveal,
+    // 24px between the heading and the contents, set by this stack; each panel brings its own 24px inside its reveal,
     // so it opens and closes smoothly.
-    <section aria-labelledby={heading} className="flex flex-col gap-6">
-      <Collapsible open={open} onOpenChange={change}>
+    <section ref={section} aria-labelledby={`${id}-heading`} className="flex flex-col gap-6">
+      <div>
         <div className="flex items-center justify-between gap-4">
-          <h2 id={heading} className="text-2xl font-bold">
+          <h2 id={`${id}-heading`} className="text-2xl font-bold">
             {title}
           </h2>
-          <CollapsibleTrigger asChild>
-            <Button ref={trigger} type="button" variant="ghost" size="sm">
-              <Plus aria-hidden />
-              {action}
-            </Button>
-          </CollapsibleTrigger>
+          <div className="flex items-center gap-1">
+            {actions.map(({ label, icon: Icon, iconOnlyWhenNarrow }, index) => (
+              <Button
+                key={label}
+                id={`${id}-action-${index}`}
+                type="button"
+                variant="ghost"
+                size="sm"
+                aria-expanded={open[index]}
+                aria-controls={`${id}-panel-${index}`}
+                onClick={() => change(index, !open[index])}
+              >
+                <Icon aria-hidden />
+                <span className={iconOnlyWhenNarrow ? 'max-sm:sr-only' : undefined}>{label}</span>
+              </Button>
+            ))}
+          </div>
         </div>
-        <CollapsibleContent
-          ref={content}
-          onKeyDown={(event) => {
-            if (event.key !== 'Escape') return
-            event.stopPropagation()
-            close()
-          }}
-        >
-          <div className="pt-6">{panel(close)}</div>
-        </CollapsibleContent>
-      </Collapsible>
+        {actions.map(({ label, panel }, index) => (
+          <Collapsible key={label} id={`${id}-panel-${index}`} open={open[index]}>
+            <CollapsibleContent
+              onKeyDown={(event) => {
+                if (event.key !== 'Escape') return
+                event.stopPropagation()
+                change(index, false)
+              }}
+            >
+              <div className="pt-6">{panel(() => change(index, false))}</div>
+            </CollapsibleContent>
+          </Collapsible>
+        ))}
+      </div>
       <div>{children}</div>
     </section>
   )

@@ -27,12 +27,17 @@ export function page<T>(items: T[], total = items.length, offset = 0, limit = 50
 
 /**
  * The page of `items` that `url` asks for, as the API answers a list request: only the items with one of the
- * `status` values asked for (documents), then `offset` and `limit` (50 by default).
+ * `status` values asked for (documents), and whose name contains `name` ignoring case (as the API matches it, near
+ * enough for tests), then `offset` and `limit` (50 by default).
  */
 export function pageFor<T extends object>(items: T[], url: URL) {
   const statuses = url.searchParams.getAll('status')
+  const name = url.searchParams.get('name')?.toLowerCase()
   const status = (item: T) => ('processing' in item ? (item.processing as { status: string }).status : '')
-  const matching = statuses.length ? items.filter((item) => statuses.includes(status(item))) : items
+  const named = (item: T) => ('name' in item ? String(item.name).toLowerCase() : '')
+  const matching = items
+    .filter((item) => statuses.length === 0 || statuses.includes(status(item)))
+    .filter((item) => name === undefined || named(item).includes(name))
   const offset = Number(url.searchParams.get('offset') ?? 0)
   const limit = Number(url.searchParams.get('limit') ?? 50)
   return page(matching.slice(offset, offset + limit), matching.length, offset, limit)

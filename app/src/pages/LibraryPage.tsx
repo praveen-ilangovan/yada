@@ -1,5 +1,6 @@
 import type { ProcessingStatus } from '@yada/core'
-import { Link } from '@tanstack/react-router'
+import { Link, useNavigate, useSearch } from '@tanstack/react-router'
+import { Plus, Search } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
 import { CollectionList } from '@/components/composite/CollectionList'
@@ -9,27 +10,45 @@ import { LibrarySection } from '@/components/composite/LibrarySection'
 import { CollectionCreator } from '@/components/domain/CollectionCreator'
 import { DocumentUploader } from '@/components/domain/DocumentUploader'
 import { Button } from '@/components/ui/button'
+import { SearchField } from '@/components/ui/search-field'
 import { useCreateCollection } from '@/hooks/useCollectionMutations'
 import { useCollections } from '@/hooks/useCollections'
+import { useDebouncedSearch } from '@/hooks/useDebouncedSearch'
 import { useDeleteDocument, useRetryIngestion, useUploadDocument } from '@/hooks/useDocumentMutations'
 import { useDocuments, type DocumentsState } from '@/hooks/useDocuments'
 import { usePreview } from '@/hooks/usePreview'
 import { WelcomeView } from '@/pages/WelcomeView'
+import { cn } from 'cn'
 
-// The Library (`/`): a preview of the collections (two rows, with View all leading to /collections), then the documents, each section with its action beside the heading (New
-// collection, Add document) revealing its creator in place, which closes once it has created. The documents are in
-// groups by status: Processing and Failed (each only when it has documents, collapsed until expanded), then the ready
-// ones, loaded as the list is scrolled. It reads them (useDocuments, one list per group; useCollections), and connects
-// the components to what can be done to them (the mutation hooks, whose invalidation policies keep every list
-// current: deleting a document updates the collections' counts). An empty library is welcomed instead.
+// The Library (`/`): a preview of the collections (two rows, with View all leading to /collections), then the
+// documents, each section with its actions beside the heading revealing their panels in place: New collection; Add
+// document (each closes once it has created), then Search. The documents are in groups by status: Processing and
+// Failed (each only when it has documents, collapsed until expanded), then the ready ones, loaded as the list is
+// scrolled. A search (`?q=`, by name, any status) keeps the groups, and expands those with matches. It reads them
+// (useDocuments, one list per group; useCollections), and connects the components to what can be done to them (the
+// mutation hooks, whose invalidation policies keep every list current: deleting a document updates the collections'
+// counts). An empty library is welcomed instead.
 export function LibraryPage() {
-  const processing = useDocuments({ status: PROCESSING })
-  const failed = useDocuments({ status: FAILED })
-  const ready = useDocuments({ status: READY })
+  const { q = '' } = useSearch({ from: '/' })
+  const navigate = useNavigate({ from: '/' })
+  const searching = q.trim() !== ''
+  const name = searching ? q : undefined
+  // The search is applied once typing pauses (at once when cleared); the URL is replaced, not added to, so Back leaves
+  // the Library rather than each search.
+  const searchText = useDebouncedSearch(q, (text) => {
+    void navigate({ search: text === '' ? {} : { q: text }, replace: true })
+  })
+
+  const processing = useDocuments({ status: PROCESSING, name })
+  const failed = useDocuments({ status: FAILED, name })
+  const ready = useDocuments({ status: READY, name })
   const groups = [processing, failed, ready]
   const documentsRead = groups.every((group) => group.documents !== null)
   const total = processing.total + failed.total + ready.total
   const loadError = groups.find((group) => group.loadError !== null)?.loadError ?? null
+  // Until a new search is applied and read, the documents shown are the last search's: dimmed, not passed off as
+  // matches.
+  const updating = searchText.pending || groups.some((group) => group.outdated)
   const collections = useCollections()
   const upload = useUploadDocument()
   const retry = useRetryIngestion()
@@ -40,13 +59,20 @@ export function LibraryPage() {
   // The Processing group is collapsed on entering the Library and expands after an upload or a retry, to show what
   // has started; otherwise only the person expands or collapses it (the processing refresh never does). Once nothing
   // is processing it disappears, and is collapsed again if it comes back by itself (an ingestion started elsewhere).
+  // Failed is collapsed until the person expands it. While searching, both are expanded whenever they have matches
+  // (each new search expands them again); the person may still collapse them, and clearing the search restores how
+  // they were before it. A search hiding Processing is not Processing disappearing.
   const [processingOpen, setProcessingOpen] = useState(false)
+  const [failedOpen, setFailedOpen] = useState(false)
+  const [searchOpen, setSearchOpen] = useState({ q, processing: true, failed: true })
+  const duringSearch = searchOpen.q === q ? searchOpen : { q, processing: true, failed: true }
   const processingShown = processing.total > 0
   const wasShown = useRef(processingShown)
   useEffect(() => {
+    if (searching) return
     if (wasShown.current && !processingShown) setProcessingOpen(false)
     wasShown.current = processingShown
-  }, [processingShown])
+  }, [processingShown, searching])
   // The actions resolve once the lists have been read again (their invalidation policy), so the group is there.
   const uploadDocument = async (file: File) => {
     await upload.mutateAsync(file)
@@ -75,6 +101,7 @@ export function LibraryPage() {
   // there is nothing (their totals, not the items on the page): never while loading or when the API cannot be read.
   // It is a state, not onboarding: deleting everything brings it back.
   const emptyLibrary =
+    !searching &&
     documentsRead &&
     collections.collections !== null &&
     loadError === null &&
@@ -97,10 +124,15 @@ export function LibraryPage() {
 
       <LibrarySection
         title="Collections"
-        action="New collection"
-        panel={(close) => (
-          <CollectionCreator onCreate={(name) => createCollection.mutateAsync(name)} onCreated={close} />
-        )}
+        actions={[
+          {
+            label: 'New collection',
+            icon: Plus,
+            panel: (close) => (
+              <CollectionCreator onCreate={(text) => createCollection.mutateAsync(text)} onCreated={close} />
+            ),
+          },
+        ]}
       >
         {collections.loadError && (
           <p role="alert" className="my-2">
@@ -126,30 +158,62 @@ export function LibraryPage() {
 
       <LibrarySection
         title="Documents"
-        action="Add document"
-        panel={(close) => <DocumentUploader onUpload={uploadDocument} onUploaded={close} />}
+        actions={[
+          {
+            label: 'Add document',
+            icon: Plus,
+            panel: (close) => <DocumentUploader onUpload={uploadDocument} onUploaded={close} />,
+          },
+          {
+            // Open when the Library opens with a search; closing it clears the search.
+            label: 'Search',
+            icon: Search,
+            iconOnlyWhenNarrow: true,
+            defaultOpen: searching,
+            onClose: searchText.clear,
+            panel: () => (
+              <SearchField
+                label="Search documents"
+                placeholder="Search documents by name…"
+                value={searchText.text}
+                onChange={searchText.change}
+                busy={updating}
+              />
+            ),
+          },
+        ]}
       >
         {/* The groups are 32px apart, spaced by this stack alone, whether expanded or collapsed; a group that is not shown is not
             rendered, so it takes no space. */}
-        <div className="flex flex-col gap-8">
+        <div
+          aria-busy={updating}
+          className={cn('flex flex-col gap-8 transition-opacity motion-reduce:transition-none', updating && 'opacity-50')}
+        >
           {loadError && (
             <p role="alert">
               Cannot reach the YADA API: {loadError}
             </p>
           )}
-          {documentsRead && total === 0 && <p>No documents yet.</p>}
+          {documentsRead && total === 0 && (searching ? <p>No documents match “{q}”.</p> : <p>No documents yet.</p>)}
           {processing.total > 0 && (
             <DocumentGroup
               title="Processing"
               count={processing.total}
-              open={processingOpen}
-              onOpenChange={setProcessingOpen}
+              open={searching ? duringSearch.processing : processingOpen}
+              onOpenChange={(open) =>
+                searching ? setSearchOpen({ ...duringSearch, processing: open }) : setProcessingOpen(open)
+              }
             >
               {list(processing)}
             </DocumentGroup>
           )}
           {failed.total > 0 && (
-            <DocumentGroup title="Failed" count={failed.total}>
+            <DocumentGroup
+              title="Failed"
+              count={failed.total}
+              open={searching ? duringSearch.failed : failedOpen}
+              onOpenChange={(open) => (searching ? setSearchOpen({ ...duringSearch, failed: open }) : setFailedOpen(open))}
+            >
               {list(failed)}
             </DocumentGroup>
           )}

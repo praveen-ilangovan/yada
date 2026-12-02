@@ -33,7 +33,7 @@ export function CollectionList({
   loadingMore = false,
   onLoadMore = () => {},
 }: Props) {
-  const sentinel = useLoadMore(hasMore && !loadingMore, onLoadMore)
+  const sentinel = useLoadMore(hasMore && !loadingMore, collections.length, onLoadMore)
 
   if (collections.length === 0) return <p>No collections yet.</p>
 

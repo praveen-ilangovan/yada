@@ -1,8 +1,8 @@
 // The collections, as an infinite list read through the query cache. Never polled: they change only through the
 // app's own actions, whose invalidation policies (data/invalidation.ts) read them again. Creating and changing
 // collections is in useCollectionMutations.
-import { DEFAULT_PAGE_SIZE, listCollections, type Collection } from '@yada/core'
-import { useInfiniteQuery } from '@tanstack/react-query'
+import { DEFAULT_PAGE_SIZE, listCollections, type Collection, type NameFilter } from '@yada/core'
+import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query'
 
 import { client } from '@/client'
 import { itemsOf, nextOffset } from '@/data/pages'
@@ -22,16 +22,20 @@ export interface CollectionsState {
   loadMore: () => void
   /** Whether the next page is being loaded. */
   loadingMore: boolean
+  /** Whether what is shown is the previous list's, while this one (e.g. a new search) is first read. */
+  outdated: boolean
   /** Why the collections could not be read (the API may not be running). */
   loadError: string | null
 }
 
-export function useCollections(limit: number = DEFAULT_PAGE_SIZE): CollectionsState {
+export function useCollections(filters: NameFilter = {}, limit: number = DEFAULT_PAGE_SIZE): CollectionsState {
   const query = useInfiniteQuery({
-    queryKey: queryKeys.collections.list(),
-    queryFn: ({ pageParam }) => listCollections(client, { offset: pageParam, limit }),
+    queryKey: queryKeys.collections.list(filters),
+    queryFn: ({ pageParam }) => listCollections(client, { ...filters, offset: pageParam, limit }),
     initialPageParam: 0,
     getNextPageParam: nextOffset,
+    // A new search starts from the first page; until it is read, the last results stay on screen.
+    placeholderData: keepPreviousData,
   })
 
   const pages = query.data?.pages
@@ -43,6 +47,7 @@ export function useCollections(limit: number = DEFAULT_PAGE_SIZE): CollectionsSt
       if (!query.isFetching) void query.fetchNextPage()
     },
     loadingMore: query.isFetchingNextPage,
+    outdated: query.isPlaceholderData,
     loadError: query.error ? (query.error instanceof Error ? query.error.message : String(query.error)) : null,
   }
 }

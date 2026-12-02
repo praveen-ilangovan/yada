@@ -2,7 +2,7 @@
 // API client. While anything is processing, the list is kept current by the app's processing refresh
 // (data/useProcessingRefresh.ts), whatever is loaded; what can be done to documents is in useDocumentMutations.
 import { DEFAULT_PAGE_SIZE, listDocuments, type Document, type DocumentFilters } from '@yada/core'
-import { useInfiniteQuery } from '@tanstack/react-query'
+import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query'
 
 import { client } from '@/client'
 import { itemsOf, nextOffset } from '@/data/pages'
@@ -25,6 +25,8 @@ export interface DocumentsState {
   loadMore: () => void
   /** Whether the next page is being loaded. */
   loadingMore: boolean
+  /** Whether what is shown is the previous list's, while this one (e.g. a new search) is first read. */
+  outdated: boolean
   /** Why the documents could not be read (the API may not be running). */
   loadError: string | null
 }
@@ -35,6 +37,8 @@ export function useDocuments(filters: DocumentFilters = {}, limit: number = DEFA
     queryFn: ({ pageParam }) => listDocuments(client, { ...filters, offset: pageParam, limit }),
     initialPageParam: 0,
     getNextPageParam: nextOffset,
+    // A new search starts from the first page; until it is read, the last results stay on screen.
+    placeholderData: keepPreviousData,
     // A list that cannot be read is tried again until it can (the API may be starting).
     refetchInterval: (current) => (current.state.status === 'error' ? RECOVERY_INTERVAL : false),
   })
@@ -48,6 +52,7 @@ export function useDocuments(filters: DocumentFilters = {}, limit: number = DEFA
       if (!query.isFetching) void query.fetchNextPage()
     },
     loadingMore: query.isFetchingNextPage,
+    outdated: query.isPlaceholderData,
     loadError: query.error ? message(query.error) : null,
   }
 }

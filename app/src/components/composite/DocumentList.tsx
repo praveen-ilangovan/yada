@@ -28,7 +28,7 @@ export function DocumentList({
   onLoadMore = () => {},
 }: Props) {
   const [error, setError] = useState<string | null>(null)
-  const sentinel = useLoadMore(hasMore && !loadingMore, onLoadMore)
+  const sentinel = useLoadMore(hasMore && !loadingMore, documents.length, onLoadMore)
 
   const act = async (action: () => Promise<unknown>) => {
     setError(null)
