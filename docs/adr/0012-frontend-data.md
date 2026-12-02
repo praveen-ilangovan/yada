@@ -29,7 +29,7 @@ was processing: a document processing elsewhere, or behind a filter, was not fol
   all its loaded pages again. A list that cannot be read is shown as an error at once (no automatic retries) and,
   for documents, read again every second until it can be, as before. The next page is loaded as the list's end
   comes near the viewport (`app/src/hooks/useLoadMore.ts`, an IntersectionObserver), never while the list is being
-  read. The Library reads its documents as three lists, one per group: processing (queued or running), failed and
+  read; it is offered again once the list has been read, so a list scrolled to its end meanwhile still loads more. The Library reads its documents as three lists, one per group: processing (queued or running), failed and
   ready; a document moves between them as its status changes, through the processing refresh.
 - **The processing refresh** (`app/src/data/useProcessingRefresh.ts`), mounted once for the whole app
   (`DataProvider`):
@@ -74,9 +74,9 @@ was processing: a document processing elsewhere, or behind a filter, was not fol
   route's outlet). It also runs the processing refresh (one for the whole app, whatever the view) and hosts the
   shared document preview (`PreviewHost`; views open it with `usePreview().open(document)`), so both outlast
   navigation.
-- **Views are the root's children.** For now there is one: the Library at `/` (the existing page). Further routes
-  come with the views that need them; a path that is not a view keeps the shell and shows the router's not-found
-  message.
+- **Views are the root's children:** the Library at `/`, and All Collections at `/collections` (every collection,
+  where the Library previews two rows). Further routes come with the views that need them; a path that is not a view
+  keeps the shell and shows the not-found view, with the way back to the Library.
 - **The query cache is outside the router** (`DataProvider` around `RouterProvider`): what has been read is kept
   across every navigation, so returning to a view shows it at once while it is read again.
 - **The router restores scroll positions** on Back and Forward (`scrollRestoration`).

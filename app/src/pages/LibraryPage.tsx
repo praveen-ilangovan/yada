@@ -1,4 +1,5 @@
 import type { ProcessingStatus } from '@yada/core'
+import { Link } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 
 import { CollectionList } from '@/components/composite/CollectionList'
@@ -7,6 +8,7 @@ import { DocumentList } from '@/components/composite/DocumentList'
 import { LibrarySection } from '@/components/composite/LibrarySection'
 import { CollectionCreator } from '@/components/domain/CollectionCreator'
 import { DocumentUploader } from '@/components/domain/DocumentUploader'
+import { Button } from '@/components/ui/button'
 import { useCreateCollection } from '@/hooks/useCollectionMutations'
 import { useCollections } from '@/hooks/useCollections'
 import { useDeleteDocument, useRetryIngestion, useUploadDocument } from '@/hooks/useDocumentMutations'
@@ -14,7 +16,7 @@ import { useDocuments, type DocumentsState } from '@/hooks/useDocuments'
 import { usePreview } from '@/hooks/usePreview'
 import { WelcomeView } from '@/pages/WelcomeView'
 
-// The Library (`/`): the collections, then the documents, each section with its action beside the heading (New
+// The Library (`/`): a preview of the collections (two rows, with View all leading to /collections), then the documents, each section with its action beside the heading (New
 // collection, Add document) revealing its creator in place, which closes once it has created. The documents are in
 // groups by status: Processing and Failed (each only when it has documents, collapsed until expanded), then the ready
 // ones, loaded as the list is scrolled. It reads them (useDocuments, one list per group; useCollections), and connects
@@ -87,8 +89,9 @@ export function LibraryPage() {
   if (loading) return <main className="flex-1" aria-busy="true" />
 
   return (
-    // The sections are 48px apart, set by this stack (the screen-reader title is positioned out of it).
-    <main className="mx-auto flex w-full max-w-page flex-col gap-12 px-4 py-12">
+    // The sections are 48px apart, set by this stack (the screen-reader title is positioned out of it): 24px on
+    // either side of the 1px rule between them.
+    <main className="mx-auto flex w-full max-w-page flex-col gap-6 px-4 py-12">
       {/* The view's title, for assistive technology: the wordmark is in the navbar. */}
       <h1 className="sr-only">Library</h1>
 
@@ -107,9 +110,19 @@ export function LibraryPage() {
         {collections.collections === null ? (
           !collections.loadError && <p>Loading…</p>
         ) : (
-          <CollectionList collections={collections.collections} />
+          <CollectionList
+            collections={collections.collections}
+            preview
+            viewAll={
+              <Button asChild variant="link" className="h-auto px-0">
+                <Link to="/collections">View all</Link>
+              </Button>
+            }
+          />
         )}
       </LibrarySection>
+
+      <hr />
 
       <LibrarySection
         title="Documents"

@@ -1,7 +1,9 @@
 // A fake IntersectionObserver for tests (jsdom has none): nothing comes into view by itself; `scrollToEnd` brings
-// every observed element into view, as scrolling to the end of a list would its sentinel.
+// every observed element into view, as scrolling to the end of a list would its sentinel. Once there, an element
+// observed afterwards is reported in view at once, as a browser reports an observed element's first state.
 
 const observers = new Set<FakeIntersectionObserver>()
+let atEnd = false
 
 export class FakeIntersectionObserver {
   readonly root = null
@@ -17,6 +19,7 @@ export class FakeIntersectionObserver {
 
   observe(element: Element): void {
     this.elements.add(element)
+    if (atEnd) queueMicrotask(() => this.intersect())
   }
 
   unobserve(element: Element): void {
@@ -41,9 +44,11 @@ export class FakeIntersectionObserver {
 
 /** Scroll to the end: every observed element comes into view. */
 export function scrollToEnd(): void {
+  atEnd = true
   for (const observer of [...observers]) observer.intersect()
 }
 
 export function resetIntersections(): void {
+  atEnd = false
   observers.clear()
 }

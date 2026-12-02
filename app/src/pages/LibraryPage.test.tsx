@@ -213,6 +213,46 @@ describe('LibraryPage', () => {
     expect(screen.getAllByRole('listitem')).toHaveLength(60)
   })
 
+  it('previews two rows of collections, and leads to all of them when more exist', async () => {
+    library({ documents: [document('notes')], collections: ['1', '2', '3', '4', '5', '6'].map((id) => collection(id, 0)) })
+    const user = userEvent.setup()
+    const { router } = await renderApp()
+    await screen.findByText('Collection 1')
+
+    const items = within(screen.getByRole('region', { name: 'Collections' })).getAllByRole('listitem')
+    expect(items.map((item) => item.textContent)).toEqual([
+      expect.stringContaining('Collection 1'),
+      expect.stringContaining('Collection 2'),
+      expect.stringContaining('Collection 3'),
+      expect.stringContaining('Collection 4'),
+    ])
+    // Two rows of one column hold two: the third and fourth are hidden there (a container query).
+    expect(items.map((item) => item.classList.contains('@max-xl:hidden'))).toEqual([false, false, true, true])
+    const viewAll = screen.getByRole('link', { name: 'View all' })
+    expect(viewAll.parentElement).not.toHaveClass('@xl:hidden') // more than four: shown at every width
+
+    await user.click(viewAll)
+
+    expect(router.state.location.pathname).toBe('/collections')
+    expect(await screen.findByText('Collection 6')).toBeInTheDocument()
+  })
+
+  it.each([
+    [2, 'nowhere', false],
+    [3, 'only where one column hides some', true],
+    [4, 'only where one column hides some', true],
+  ])('with %i collections, offers View all %s', async (count, _where, onlyNarrow) => {
+    const collections = Array.from({ length: count }, (_, i) => collection(`${i + 1}`, 0))
+    library({ documents: [document('notes')], collections })
+
+    await renderApp()
+
+    await screen.findByText('Collection 1')
+    const viewAll = screen.queryByRole('link', { name: 'View all' })
+    if (count === 2) expect(viewAll).not.toBeInTheDocument()
+    else expect(viewAll?.parentElement?.classList.contains('@xl:hidden')).toBe(onlyNarrow)
+  })
+
   it('says the API cannot be reached, and never mistakes that for an empty library', async () => {
     answer(() => json({ detail: 'down for maintenance' }, 503))
 

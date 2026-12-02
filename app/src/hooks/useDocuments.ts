@@ -16,7 +16,11 @@ export interface DocumentsState {
   documents: Document[] | null
   /** How many documents there are in all. */
   total: number
-  /** Whether more documents are there to load, and loading the next page of them (unless the list is being read). */
+  /**
+   * Whether more documents can be loaded now, and loading the next page of them: not while the list is being read (e.g.
+   * again, after a change), since fetching the next page would cancel that; once it has been read, it is offered
+   * again, so a list scrolled to its end in the meantime still loads more.
+   */
   hasMore: boolean
   loadMore: () => void
   /** Whether the next page is being loaded. */
@@ -39,8 +43,7 @@ export function useDocuments(filters: DocumentFilters = {}, limit: number = DEFA
   return {
     documents: pages ? itemsOf(pages) : null,
     total: pages?.[0]?.total ?? 0,
-    hasMore: query.hasNextPage,
-    // Not while the list is being read (e.g. by the processing refresh): fetching the next page would cancel that.
+    hasMore: query.hasNextPage && !query.isFetching,
     loadMore: () => {
       if (!query.isFetching) void query.fetchNextPage()
     },

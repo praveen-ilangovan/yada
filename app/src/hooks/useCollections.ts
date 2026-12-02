@@ -13,9 +13,15 @@ export interface CollectionsState {
   collections: Collection[] | null
   /** How many collections there are in all. */
   total: number
-  /** Whether more collections are there to load, and loading the next page of them. */
+  /**
+   * Whether more collections can be loaded now, and loading the next page of them: not while the list is being read (e.g.
+   * again, after a change), since fetching the next page would cancel that; once it has been read, it is offered
+   * again, so a list scrolled to its end in the meantime still loads more.
+   */
   hasMore: boolean
   loadMore: () => void
+  /** Whether the next page is being loaded. */
+  loadingMore: boolean
   /** Why the collections could not be read (the API may not be running). */
   loadError: string | null
 }
@@ -32,8 +38,11 @@ export function useCollections(limit: number = DEFAULT_PAGE_SIZE): CollectionsSt
   return {
     collections: pages ? itemsOf(pages) : null,
     total: pages?.[0]?.total ?? 0,
-    hasMore: query.hasNextPage,
-    loadMore: () => void query.fetchNextPage(),
+    hasMore: query.hasNextPage && !query.isFetching,
+    loadMore: () => {
+      if (!query.isFetching) void query.fetchNextPage()
+    },
+    loadingMore: query.isFetchingNextPage,
     loadError: query.error ? (query.error instanceof Error ? query.error.message : String(query.error)) : null,
   }
 }
