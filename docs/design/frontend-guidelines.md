@@ -40,3 +40,22 @@ ProgressRing knows nothing about document ingestion, and DocumentItem knows noth
   utilities. No hardcoded colours or arbitrary measurements in components.
 - **No premature abstraction.** No options or configuration for needs we don't have yet. Don't extract every div,
   label or piece of text into its own component: a component should be meaningful on its own.
+
+## Testing
+
+Test what we build; trust the libraries we use. Automated tests do not replace checking the app in a browser:
+layout, motion, focus and scrolling are still verified there.
+
+- **Tools.** Vitest, in a simulated browser (jsdom), with Testing Library (`@testing-library/react`, `user-event`
+  for what a person does, and `jest-dom`'s matchers). `make app-check` runs them with `@yada/core`'s tests.
+- **Where.** A test sits beside what it tests: `DocumentItem.test.tsx` next to `DocumentItem.tsx`. Shared set-up is
+  in `app/src/test/`.
+- **What.** Behaviour a person relies on: what is shown in each state, what each action does and reports, where
+  focus goes. Query by role and accessible name, as assistive technology would, never by class names or
+  structure. No snapshots.
+- **Components** are tested through their props and callbacks only, as they are used.
+- **Pages and hooks** reach the API through the app's client. In tests it is replaced by one that talks to a fake
+  API (`app/src/test/api.ts`): each test says how the API answers (`answer`), and can see what was asked
+  (`requests`). Apart from browser dialogs such as `window.confirm`, nothing else is replaced.
+- **Not tested:** library internals (Radix, Tailwind, PDF.js), styling, and anything the type checker already
+  guarantees.

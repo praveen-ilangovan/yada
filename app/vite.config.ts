@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import { cpSync, createReadStream, statSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join, relative, resolve, sep } from 'node:path'
@@ -50,5 +51,10 @@ export default defineConfig({
     strictPort: true,
     // The API (`make app` serves it on 127.0.0.1:8174), on the same origin as the app.
     proxy: { '/api': 'http://127.0.0.1:8174' },
+  },
+  // Tests (Vitest): in a simulated browser (jsdom), with Testing Library's matchers and the fake API (src/test/).
+  test: {
+    environment: 'jsdom',
+    setupFiles: ['./src/test/setup.ts'],
   },
 })
