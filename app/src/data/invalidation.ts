@@ -3,6 +3,7 @@
 //
 // They never fail: invalidating does not throw when a list cannot be read again (that list shows its own error), so
 // an action's outcome is its own, whatever happens to the refresh that follows.
+import { newerInvestigation, withSession, type Conversation, type Session } from '@yada/core'
 import type { QueryClient } from '@tanstack/react-query'
 
 import { queryFilters, queryKeys } from './queryKeys'
@@ -26,13 +27,15 @@ export const invalidate = {
   },
 
   /** Document `id` was deleted: it leaves every document list, and every collection it was in (their counts and
-   * documents change, also as other documents' memberships show them). What was read of its memberships is dropped. */
+   * documents change, also as other documents' memberships show them). What was read of its memberships is dropped.
+   * Conversations that cite it now show those sources as unavailable. */
   async documentDeleted(queryClient: QueryClient, id: string): Promise<void> {
     queryClient.removeQueries({ queryKey: queryKeys.documents.collectionsOf(id) })
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: queryKeys.documents.lists }),
       queryClient.invalidateQueries({ queryKey: queryKeys.collections.all }),
       queryClient.invalidateQueries(queryFilters.everyDocumentsCollections),
+      queryClient.invalidateQueries(queryFilters.everyConversation),
     ])
   },
 
@@ -41,14 +44,54 @@ export const invalidate = {
     await queryClient.invalidateQueries({ queryKey: queryKeys.collections.lists })
   },
 
-  /** Collection `id` was renamed: the lists of collections, the collection itself, and every document's memberships
-   * (which show its name). */
+  /** Collection `id` was renamed: the lists of collections, the collection itself, every document's memberships, and
+   * the sessions (all of which show its name). */
   async collectionRenamed(queryClient: QueryClient, id: string): Promise<void> {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: queryKeys.collections.lists }),
       queryClient.invalidateQueries({ queryKey: queryKeys.collections.one(id), exact: true }),
       queryClient.invalidateQueries(queryFilters.everyDocumentsCollections),
+      queryClient.invalidateQueries({ queryKey: ['sessions'] }),
     ])
+  },
+
+  /** A session was created: it joins Recents. */
+  async sessionCreated(queryClient: QueryClient): Promise<void> {
+    await queryClient.invalidateQueries({ queryKey: queryKeys.sessions.lists })
+  },
+
+  /**
+   * An action on a session was accepted (renamed, asked, resumed, stopped), and the API returned it: it replaces the
+   * session in its conversation and its own query (keeping the more recent investigation, should a read have
+   * overtaken it), which starts or stops following it; Recents is read again (its title, its order, its
+   * investigation).
+   */
+  async sessionUpdated(queryClient: QueryClient, session: Session): Promise<void> {
+    queryClient.setQueryData<Conversation>(queryKeys.sessions.conversation(session.id), (shown) =>
+      shown === undefined ? undefined : withSession(shown, session),
+    )
+    queryClient.setQueryData<Session>(queryKeys.sessions.one(session.id), (shown) =>
+      shown === undefined
+        ? undefined
+        : { ...session, investigation: newerInvestigation(shown.investigation, session.investigation) },
+    )
+    await queryClient.invalidateQueries({ queryKey: queryKeys.sessions.lists })
+  },
+
+  /** Session `id`'s investigation is no longer queued or running: its conversation is read again (the answer and
+   * sources the progress does not carry), with the session, and Recents. */
+  async investigationEnded(queryClient: QueryClient, id: string): Promise<void> {
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: queryKeys.sessions.conversation(id), exact: true }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.sessions.one(id), exact: true }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.sessions.lists }),
+    ])
+  },
+
+  /** Session `id` was deleted: what was read of it is dropped, and it leaves Recents. */
+  async sessionDeleted(queryClient: QueryClient, id: string): Promise<void> {
+    queryClient.removeQueries({ queryKey: queryKeys.sessions.one(id) })
+    await queryClient.invalidateQueries({ queryKey: queryKeys.sessions.lists })
   },
 
   /** A document joined or left collection `collectionId`: the collection's count (in the lists and on its own), its

@@ -1,6 +1,6 @@
 // Every query's key, in one place, so invalidation reaches exactly what it should (ADR 0012). A key starts with what
 // it reads; invalidating a prefix invalidates every query under it, whatever its filters.
-import type { DocumentFilters, NameFilter } from '@yada/core'
+import type { DocumentFilters, EligibleFilter, NameFilter } from '@yada/core'
 
 export const queryKeys = {
   documents: {
@@ -15,10 +15,21 @@ export const queryKeys = {
     all: ['collections'] as const,
     /** Every list of collections. */
     lists: ['collections', 'list'] as const,
-    list: (filters: NameFilter = {}) => ['collections', 'list', filters] as const,
+    /** With `eligible`, only those a session can investigate (with documents). */
+    list: (filters: NameFilter & EligibleFilter = {}) => ['collections', 'list', filters] as const,
     /** Collection `id`, and (under it) its documents. */
     one: (id: string) => ['collections', id] as const,
     documents: (id: string, filters: NameFilter = {}) => ['collections', id, 'documents', filters] as const,
+  },
+  sessions: {
+    /** Every list of sessions (Recents). */
+    lists: ['sessions', 'list'] as const,
+    /** Session `id`, and (under it) its conversation and the following of its progress. */
+    one: (id: string) => ['sessions', id] as const,
+    /** Session `id`'s conversation: the one representation of it in the cache, which following updates in place. */
+    conversation: (id: string) => ['sessions', id, 'conversation'] as const,
+    /** Following session `id`'s investigation: its progress, applied to the conversation (never shown itself). */
+    progress: (id: string) => ['sessions', id, 'progress'] as const,
   },
   /** Whether any document's ingestion is queued or running, anywhere in the library. Kept apart from `documents`, so
    * refreshing the documents never refreshes it. */
@@ -36,6 +47,10 @@ export const queryFilters = {
   /** Every collection's documents (`collections.documents(id, …)`), whichever collection. */
   everyCollectionsDocuments: {
     predicate: ({ queryKey }: Query) => queryKey[0] === 'collections' && queryKey[2] === 'documents',
+  },
+  /** Every session's conversation (`sessions.conversation(id)`), whichever session. */
+  everyConversation: {
+    predicate: ({ queryKey }: Query) => queryKey[0] === 'sessions' && queryKey[2] === 'conversation',
   },
   /** Every document's memberships (`documents.collectionsOf(id)`), whichever document. */
   everyDocumentsCollections: {

@@ -36,3 +36,11 @@ export function apiError(response: Response, body: unknown): ApiError {
   const message = typeof detail === 'string' ? detail : `request failed (${response.status} ${response.statusText})`
   return new ApiError(response.status, message)
 }
+
+/**
+ * Whether a failed call may succeed if made again unchanged: the API could not be reached (a network failure, not an
+ * ApiError) or failed itself (5xx: an error, or the API restarting). Not an answer about the request (4xx).
+ */
+export function isTransientError(error: unknown): boolean {
+  return !(error instanceof ApiError) || error.status >= 500
+}

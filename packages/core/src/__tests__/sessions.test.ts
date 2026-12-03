@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { ApiError, isTransientError } from '../api/client.ts'
 import {
   canAsk,
   canResume,
@@ -7,6 +8,8 @@ import {
   type Investigation,
   investigationState,
   isInvestigating,
+  latestConversation,
+  newerInvestigation,
   type Session,
   type SessionProgress,
   type Source,
@@ -14,10 +17,12 @@ import {
   type Turn,
   unfinishedTurn,
   withProgress,
+  withSession,
 } from '../domain/sessions.ts'
 
 function investigation(overrides: Partial<Investigation> = {}): Investigation {
   return {
+    id: 'job-1',
     operation: 'ask',
     status: 'succeeded',
     turn: 1,
@@ -209,5 +214,80 @@ describe('a conversation followed from its cursor', () => {
       'answered',
       null,
     ])
+  })
+})
+
+describe('a failure', () => {
+  it('is transient when the API could not be reached or failed itself, not when it answered the request', () => {
+    const unreachable = new TypeError('fetch failed')
+    expect([unreachable, new ApiError(500, 'x'), new ApiError(503, 'x')].map(isTransientError)).toEqual([
+      true,
+      true,
+      true,
+    ])
+    expect([new ApiError(404, 'x'), new ApiError(409, 'x'), new ApiError(422, 'x')].map(isTransientError)).toEqual([
+      false,
+      false,
+      false,
+    ])
+  })
+})
+
+describe('reads that arrive late', () => {
+  const queued = investigation({ status: 'queued', submitted_at: '2026-12-03T10:00:00.000000Z' })
+  const running = { ...queued, status: 'running' as const }
+  const stopping = { ...running, stop_requested_at: '2026-12-03T10:00:05.000000Z' }
+  const ended = { ...stopping, status: 'succeeded' as const }
+  const next = investigation({
+    id: 'job-2',
+    operation: 'resume',
+    status: 'queued',
+    submitted_at: '2026-12-03T10:01:00.000000Z',
+  })
+
+  it('never take an investigation back: a later job, a later stage, or a stop asked since wins', () => {
+    const order = [queued, running, stopping, ended, next]
+    for (const [i, earlier] of order.entries()) {
+      for (const later of order.slice(i)) {
+        expect(newerInvestigation(earlier, later)).toBe(later)
+        expect(newerInvestigation(later, earlier)).toBe(later)
+      }
+    }
+    const sameTime = { ...next, submitted_at: queued.submitted_at, status: 'queued' as const }
+    const lateRunning = { ...running, submitted_at: '2026-12-03T23:59:59.000000Z' } // the same job, read earlier
+    expect(newerInvestigation(ended, lateRunning)).toBe(ended) // one job is ordered by its stage, never its time
+    expect(newerInvestigation(ended, sameTime)).toBe(sameTime) // another job: never confused with the first
+    expect(newerInvestigation(null, queued)).toBe(queued)
+    expect(newerInvestigation(queued, null)).toBe(queued)
+  })
+
+  it('never take a conversation back: the turns read furthest, the session last read, the newer investigation', () => {
+    const shown: Conversation = { session: session(running), turns: [turn(1), turn(2)], cursor: 20 }
+    const late: Conversation = { session: { ...session(queued), title: 'Renamed' }, turns: [turn(1)], cursor: 12 }
+
+    const kept = latestConversation(shown, late)
+
+    expect([kept.cursor, kept.turns.length, kept.session.title, kept.session.investigation]).toEqual([
+      20,
+      2,
+      'Renamed',
+      running,
+    ])
+    const canonical: Conversation = { session: session(ended), turns: [turn(1), turn(2)], cursor: 20 }
+    expect(latestConversation(shown, canonical)).toEqual(canonical) // as far in the log: the log's own account
+    expect(latestConversation(undefined, late)).toBe(late)
+  })
+
+  it('a job that ends with nothing more recorded ends in the conversation, and an action keeps the newer stage', () => {
+    const shown: Conversation = { session: session(running), turns: [turn(1)], cursor: 20 }
+
+    const done = withProgress(shown, { cursor: 20, investigation: ended, updates: [] })
+
+    expect([done.cursor, done.session.investigation]).toEqual([20, ended])
+    expect(withSession(done, session(stopping)).session.investigation).toBe(ended) // the stop's answer came late
+    expect(withSession(done, { ...session(next), title: 'Renamed' }).session).toEqual({
+      ...session(next),
+      title: 'Renamed',
+    })
   })
 })

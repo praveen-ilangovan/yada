@@ -105,15 +105,68 @@ export function sourcesByDocument(sources: readonly Source[]): SourceGroup[] {
   return result
 }
 
+/** How far a job has gone: queued, then running, then ended (however it ended). */
+const STAGE: Record<Investigation['status'], number> = { queued: 0, running: 1, succeeded: 2, failed: 2, cancelled: 2 }
+
+/**
+ * The more recent of two reads of a session's latest investigation. Of one job (the same `id`): the one further on
+ * (queued, running, ended), or asked to stop since; on a tie, `incoming`. Of two jobs: the one submitted later (a
+ * session's next job is only accepted once its last has ended, so they never share a time, unless the system clock
+ * went back between them: accepted). A read that arrives late (begun before another that has already arrived)
+ * therefore never takes the investigation back.
+ */
+export function newerInvestigation(
+  current: Investigation | null | undefined,
+  incoming: Investigation | null | undefined,
+): Investigation | null {
+  if (!current) return incoming ?? null
+  if (!incoming) return current
+  if (current.id !== incoming.id) {
+    return current.submitted_at > incoming.submitted_at ? current : incoming // ISO 8601 times, all in UTC
+  }
+  if (STAGE[current.status] !== STAGE[incoming.status]) {
+    return STAGE[current.status] > STAGE[incoming.status] ? current : incoming
+  }
+  return current.stop_requested_at && !incoming.stop_requested_at ? current : incoming
+}
+
+/** `conversation` with `session` (as an action returned it: renamed, asked, resumed, stopped), keeping the more recent
+ * investigation of the two. */
+export function withSession(conversation: Conversation, session: Session): Conversation {
+  const investigation = newerInvestigation(conversation.session.investigation, session.investigation)
+  return { ...conversation, session: { ...session, investigation } }
+}
+
+/**
+ * The conversation to keep when it is read again (`fetched`) while `current` is shown: its turns from whichever has
+ * read further in the log (on a tie, `fetched`: the log's own account, with the answers and sources progress does not
+ * carry), the session as `fetched` reads it, and the more recent investigation of the two. A read that arrives late
+ * never takes the conversation back.
+ */
+export function latestConversation(current: Conversation | undefined, fetched: Conversation): Conversation {
+  if (current === undefined) return fetched
+  const further = fetched.cursor >= current.cursor ? fetched : current
+  const investigation = newerInvestigation(current.session.investigation, fetched.session.investigation)
+  return { ...further, session: { ...fetched.session, investigation } }
+}
+
 /**
  * `conversation` brought up to date with `progress`, read from its cursor: each update applied once, by position
- * (any before the conversation's cursor is already in it), and the cursor moved on. A turn the updates start is added
- * (unfinished, without an answer); activity is added to its turn; a pause or finish ends it. A finished turn's answer
- * and sources are not in the updates: read the conversation again once the investigation is no longer active.
- * Nothing is kept apart from the conversation: the result replaces it.
+ * (any before the conversation's cursor is already in it), the cursor moved on, and the more recent investigation
+ * kept (a job can end with nothing more recorded). A turn the updates start is added (unfinished, without an answer);
+ * activity is added to its turn; a pause or finish ends it. A finished turn's answer and sources are not in the
+ * updates: read the conversation again once the investigation is no longer active. Nothing is kept apart from the
+ * conversation: the result replaces it; with nothing new, it is the conversation given.
  */
 export function withProgress(conversation: Conversation, progress: SessionProgress): Conversation {
-  if (progress.cursor <= conversation.cursor) return conversation
+  const investigation = newerInvestigation(conversation.session.investigation, progress.investigation)
+  const session =
+    investigation === conversation.session.investigation
+      ? conversation.session
+      : { ...conversation.session, investigation }
+  if (progress.cursor <= conversation.cursor) {
+    return session === conversation.session ? conversation : { ...conversation, session }
+  }
   const turns = conversation.turns.map((turn) => ({ ...turn, activity: [...turn.activity] }))
   for (const update of progress.updates) {
     if (update.position < conversation.cursor) continue
@@ -131,7 +184,7 @@ export function withProgress(conversation: Conversation, progress: SessionProgre
       Object.assign(turn, { state: 'finished', outcome: update.outcome, reason: null })
     }
   }
-  return { ...conversation, turns, cursor: progress.cursor }
+  return { ...conversation, session, turns, cursor: progress.cursor }
 }
 
 function startedTurn(update: Update): Turn {
