@@ -532,9 +532,13 @@ export interface components {
          *     paused at a limit, or was stopped, was investigated, its status ``succeeded`` (the turn's ``state`` and ``outcome``
          *     say it paused). ``started``: its turn is in the conversation. ``unstarted_question``: a question asked whose turn
          *     has not begun: queued, or ended (``error``, or cancelled) before it began, then resuming the session asks it again.
-         *     ``stop_requested_at``: when someone asked it to stop; while it is still ``running``, it is stopping.
+         *     ``stop_requested_at``: when someone asked it to stop; while it is still ``running``, it is stopping. ``id`` is its
+         *     job's: two reads with the same ``id`` are of the same question or resume (order them by ``status``), and of two
+         *     ``id``s, the one ``submitted_at`` later is the more recent.
          */
         InvestigationOut: {
+            /** Id */
+            id: string;
             /**
              * Operation
              * @enum {string}

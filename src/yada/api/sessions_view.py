@@ -31,6 +31,7 @@ def session_out(summary: SessionSummary, investigation: Investigation | None) ->
 
 def investigation_out(investigation: Investigation) -> InvestigationOut:
     return InvestigationOut(
+        id=investigation.id,
         operation=investigation.operation,
         status=investigation.status.value,
         turn=investigation.turn,

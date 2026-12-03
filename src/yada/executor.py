@@ -143,6 +143,8 @@ class Investigation:
     ``started``: the turn is in the session's log. A question whose job never started it (it is queued, or failed or
     was stopped before the turn began) is still the session's: ``question`` keeps it, to resume (it is asked again)."""
 
+    id: str
+    """Its job's: which question or resume this is (two reads of one job are of the same investigation)."""
     operation: str
     """``ask`` or ``resume``."""
     status: JobStatus
@@ -168,6 +170,7 @@ def _investigation(job: Job, last_turn: int | None) -> Investigation:
     turn = int(job.input["turn"])
     question = job.input.get("question")
     return Investigation(
+        job.id,
         job.operation,
         job.status,
         turn,

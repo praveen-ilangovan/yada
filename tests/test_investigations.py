@@ -105,6 +105,7 @@ def test_a_question_is_accepted_queued_and_run_by_the_worker_and_its_acceptance_
 
     ran = latest(library, session.id)
     assert (ran.status, ran.started, ran.unstarted_question, ran.error) == (JobStatus.SUCCEEDED, True, None, None)
+    assert ran.id == accepted.id == jobs(library, session.id)[0].id  # the same job's investigation, read again
     (turn,) = service.history(session.id).turns
     assert (turn.state, turn.outcome, turn.question) == (TurnState.FINISHED, Outcome.ANSWERED, "What does it protect?")
     assert SessionRepository(library.engine).get(session.id).last_active_at == accepted_at  # not again when it ran

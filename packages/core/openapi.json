@@ -1939,6 +1939,10 @@
       },
       "InvestigationOut": {
         "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
           "operation": {
             "type": "string",
             "enum": [
@@ -2031,6 +2035,7 @@
         },
         "type": "object",
         "required": [
+          "id",
           "operation",
           "status",
           "turn",
@@ -2043,7 +2048,7 @@
           "stop_requested_at"
         ],
         "title": "InvestigationOut",
-        "description": "A session's latest question or resume. ``status`` is whether that work ran (``queued``, ``running``,\n``succeeded``, ``failed``, or ``cancelled``: stopped before it started), never how its turn ended: a turn that\npaused at a limit, or was stopped, was investigated, its status ``succeeded`` (the turn's ``state`` and ``outcome``\nsay it paused). ``started``: its turn is in the conversation. ``unstarted_question``: a question asked whose turn\nhas not begun: queued, or ended (``error``, or cancelled) before it began, then resuming the session asks it again.\n``stop_requested_at``: when someone asked it to stop; while it is still ``running``, it is stopping."
+        "description": "A session's latest question or resume. ``status`` is whether that work ran (``queued``, ``running``,\n``succeeded``, ``failed``, or ``cancelled``: stopped before it started), never how its turn ended: a turn that\npaused at a limit, or was stopped, was investigated, its status ``succeeded`` (the turn's ``state`` and ``outcome``\nsay it paused). ``started``: its turn is in the conversation. ``unstarted_question``: a question asked whose turn\nhas not begun: queued, or ended (``error``, or cancelled) before it began, then resuming the session asks it again.\n``stop_requested_at``: when someone asked it to stop; while it is still ``running``, it is stopping. ``id`` is its\njob's: two reads with the same ``id`` are of the same question or resume (order them by ``status``), and of two\n``id``s, the one ``submitted_at`` later is the more recent."
       },
       "Processing": {
         "properties": {

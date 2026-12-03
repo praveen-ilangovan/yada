@@ -1051,6 +1051,7 @@ def test_a_question_and_a_resume_are_queued_run_by_the_worker_and_shown_on_the_s
     resumed = client.post(f"/api/v1/sessions/{session['id']}/resume")
     assert resumed.status_code == 202, resumed.text
     assert (resumed.json()["investigation"]["operation"], resumed.json()["investigation"]["turn"]) == ("resume", 1)
+    assert resumed.json()["investigation"]["id"] != queued["id"]  # another job
     assert run.run_next()
 
     listed = client.get("/api/v1/sessions").json()["items"][0]
