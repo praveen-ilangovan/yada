@@ -6,16 +6,21 @@ import type { PaginatedResponse, PaginationParams } from '../pagination.ts'
 import { apiError, type YadaClient } from './client.ts'
 import { nameQuery, type NameFilter } from './search.ts'
 
+/** Only the collections a session can investigate: those with documents (ADR 0013). */
+export interface EligibleFilter {
+  eligible?: boolean
+}
+
 /**
  * A page of the collections, newest first, each with its number of documents, and how many there are; with `name`,
- * only those whose name contains it (the total counts those).
+ * only those whose name contains it, and with `eligible`, only those with documents (the total counts those).
  */
 export async function listCollections(
   client: YadaClient,
-  page: PaginationParams & NameFilter = {},
+  page: PaginationParams & NameFilter & EligibleFilter = {},
 ): Promise<PaginatedResponse<Collection>> {
-  const { name, ...paging } = page
-  const query = { ...paging, ...nameQuery(name) }
+  const { name, eligible, ...paging } = page
+  const query = { ...paging, ...nameQuery(name), ...(eligible ? { eligible: true } : {}) }
   const { data, error, response } = await client.GET('/api/v1/collections', { params: { query } })
   if (data === undefined) throw apiError(response, error)
   return data

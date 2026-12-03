@@ -6,6 +6,7 @@ export {
   getCollection,
   listCollectionDocuments,
   listCollections,
+  type EligibleFilter,
   listDocumentCollections,
   removeDocumentFromCollection,
   renameCollection,
@@ -20,7 +21,20 @@ export {
   uploadDocument,
 } from './api/documents.ts'
 export { nameMatches, type NameFilter } from './api/search.ts'
+export {
+  askQuestion,
+  createSession,
+  deleteSession,
+  getConversation,
+  getProgress,
+  getSession,
+  listSessions,
+  renameSession,
+  resumeSession,
+  stopSession,
+} from './api/sessions.ts'
 export * from './domain/collections.ts'
 export * from './domain/documents.ts'
+export * from './domain/sessions.ts'
 export * from './pagination.ts'
 export type { components, paths } from './types/api.generated.ts'

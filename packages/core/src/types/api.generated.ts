@@ -210,10 +210,192 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A page of the sessions, most recently active first */
+        get: operations["list_sessions_api_v1_sessions_get"];
+        put?: never;
+        /**
+         * Create a session investigating a collection
+         * @description The collection must exist (404) and have documents (409). The session is titled ``Session N``, from its number
+         *     (given in creation order, never reused).
+         */
+        post: operations["create_session_api_v1_sessions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sessions/{session_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A session */
+        get: operations["get_session_api_v1_sessions__session_id__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Delete a session and its history
+         * @description Its questions, answers and investigation are deleted for good; its collection and documents are kept. Refused
+         *     (409) while it is being investigated: a question or resume of it queued or running.
+         */
+        delete: operations["delete_session_api_v1_sessions__session_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Rename a session
+         * @description The title is trimmed and must have 3 to 100 characters (422); titles may repeat. Renaming is not activity, and a
+         *     title given here is never replaced automatically.
+         */
+        patch: operations["rename_session_api_v1_sessions__session_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/sessions/{session_id}/conversation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * A session's conversation: its questions, answers, sources and activity
+         * @description Derived from the session's log. Each answer's sources are described from the content they cite; a source whose
+         *     document was deleted is kept, marked unavailable. A session recorded by an earlier version of YADA, which this one
+         *     cannot read, is refused (409); its history is kept.
+         */
+        get: operations["get_conversation_api_v1_sessions__session_id__conversation_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sessions/{session_id}/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Follow a session's investigation: what its log recorded from a cursor on
+         * @description Start from the conversation's ``cursor``; ask again with the ``cursor`` returned, while ``investigation`` is
+         *     ``queued`` or ``running``. Each update comes once, in order, at its position in the log; with nothing new,
+         *     ``updates`` is empty. Once the investigation is no longer queued or running, its updates are all in, and the
+         *     conversation has the answer. Refused (422) for a cursor past the end of the log, and (409) as the conversation
+         *     is, for a session recorded by an earlier version of YADA.
+         */
+        get: operations["get_progress_api_v1_sessions__session_id__progress_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sessions/{session_id}/turns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask the session a question: queued as its next turn
+         * @description The question (not blank: 422) is queued for the worker, as the session's next turn, and the session is active.
+         *     Refused (409) while the session is already being investigated, while its latest turn is unfinished (resume it),
+         *     when its collection has no documents, or when its history cannot be read; and (503) when the model configuration has
+         *     a known error. ``investigation`` follows the question: its status, and whether its turn began.
+         */
+        post: operations["ask_api_v1_sessions__session_id__turns_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sessions/{session_id}/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Resume the session: continue its unfinished turn, or ask again a question that never began
+         * @description Queued for the worker: the unfinished turn continues where it stopped; with none, the latest question whose turn
+         *     never began (it failed or was stopped first) is asked again. Refused (409) when there is neither, and as a question
+         *     is (409, 503).
+         */
+        post: operations["resume_api_v1_sessions__session_id__resume_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/sessions/{session_id}/stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Stop the session's investigation: a queued one is cancelled, a running one stops at its next step
+         * @description A queued question or resume is cancelled (``cancelled``: it never runs). A running one stops before its next
+         *     model call or tool call: what it has started is finished and recorded first, and a final answer already given
+         *     still finishes the turn; then its turn pauses as ``stopped``, and its status is ``succeeded``. Until then it is
+         *     ``running`` with ``stop_requested_at`` set. Asking again changes nothing. Resume takes it up again. Refused (409)
+         *     when nothing is queued or running.
+         */
+        post: operations["stop_api_v1_sessions__session_id__stop_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * ActivityOut
+         * @description One thing an investigation did, in words (never its reasoning, the model's responses, or a tool's raw
+         *     arguments or results). ``position`` is the event in the session's log that completed it.
+         */
+        ActivityOut: {
+            /** Position */
+            position: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "tool" | "condensed" | "retried";
+            /** Text */
+            text: string;
+            /** Failed */
+            failed: boolean;
+        };
         /**
          * AddedDocuments
          * @description The documents that were added: those given that were not in the collection already.
@@ -280,6 +462,18 @@ export interface components {
             name: string;
         };
         /**
+         * ConversationOut
+         * @description A session as a person reads it: the session, and its turns in order, derived from its log. ``cursor``: how many
+         *     events of the log they were derived from; follow the session from it (``/progress``).
+         */
+        ConversationOut: {
+            session: components["schemas"]["SessionOut"];
+            /** Turns */
+            turns: components["schemas"]["TurnOut"][];
+            /** Cursor */
+            cursor: number;
+        };
+        /**
          * DocumentIds
          * @description Documents to add to a collection (each must be ready); those already in it are left as they are.
          */
@@ -331,6 +525,46 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /**
+         * InvestigationOut
+         * @description A session's latest question or resume. ``status`` is whether that work ran (``queued``, ``running``,
+         *     ``succeeded``, ``failed``, or ``cancelled``: stopped before it started), never how its turn ended: a turn that
+         *     paused at a limit, or was stopped, was investigated, its status ``succeeded`` (the turn's ``state`` and ``outcome``
+         *     say it paused). ``started``: its turn is in the conversation. ``unstarted_question``: a question asked whose turn
+         *     has not begun: queued, or ended (``error``, or cancelled) before it began, then resuming the session asks it again.
+         *     ``stop_requested_at``: when someone asked it to stop; while it is still ``running``, it is stopping.
+         */
+        InvestigationOut: {
+            /**
+             * Operation
+             * @enum {string}
+             */
+            operation: "ask" | "resume";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "queued" | "running" | "succeeded" | "failed" | "cancelled";
+            /** Turn */
+            turn: number;
+            /** Question */
+            question: string | null;
+            /** Started */
+            started: boolean;
+            /** Unstarted Question */
+            unstarted_question: string | null;
+            /** Error */
+            error: string | null;
+            /**
+             * Submitted At
+             * Format: date-time
+             */
+            submitted_at: string;
+            /** Finished At */
+            finished_at: string | null;
+            /** Stop Requested At */
+            stop_requested_at: string | null;
+        };
         /** Processing */
         Processing: {
             status: components["schemas"]["ProcessingStatus"];
@@ -359,11 +593,178 @@ export interface components {
             finished: boolean;
         };
         /**
+         * ProgressOut
+         * @description What the session's log recorded from the cursor asked with, each update once, in order; ``cursor``: where to
+         *     ask from next. ``investigation``: the latest question or resume, read before the log, so once it is no longer
+         *     queued or running, ``updates`` hold all it recorded.
+         */
+        ProgressOut: {
+            /** Cursor */
+            cursor: number;
+            investigation: components["schemas"]["InvestigationOut"] | null;
+            /** Updates */
+            updates: components["schemas"]["UpdateOut"][];
+        };
+        /**
+         * QuestionIn
+         * @description A question for the session's next turn: not blank once trimmed.
+         */
+        QuestionIn: {
+            /** Question */
+            question: string;
+        };
+        /**
+         * SessionCreate
+         * @description A new session: the collection it investigates (one with documents), fixed for good.
+         */
+        SessionCreate: {
+            /** Collection Id */
+            collection_id: string;
+        };
+        /**
+         * SessionOut
+         * @description A session: the investigation of one collection (fixed), a conversation of questions. Its title is ``Session N``
+         *     until renamed (titles need not be unique); sessions are listed by when they were last active: created, or a
+         *     question or a resume of it accepted. ``investigation``: its latest question or resume (none before the first).
+         */
+        SessionOut: {
+            /** Id */
+            id: string;
+            /** Title */
+            title: string;
+            /** Collection Id */
+            collection_id: string;
+            /** Collection Name */
+            collection_name: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Last Active At
+             * Format: date-time
+             */
+            last_active_at: string;
+            investigation: components["schemas"]["InvestigationOut"] | null;
+        };
+        /**
+         * SessionPage
+         * @description A page of sessions, most recently active first.
+         */
+        SessionPage: {
+            /** Items */
+            items: components["schemas"]["SessionOut"][];
+            /** Total */
+            total: number;
+            /** Offset */
+            offset: number;
+            /** Limit */
+            limit: number;
+        };
+        /**
+         * SessionRename
+         * @description A session's new title: 3 to 100 characters once trimmed. A title given here is never replaced
+         *     automatically.
+         */
+        SessionRename: {
+            /** Title */
+            title: string;
+        };
+        /**
+         * SourceOut
+         * @description A citation the answer resolved: its key (``S#``), the evidence (a block's or an FEU's ID: ``entity`` and
+         *     ``id``), and where it is. ``available`` is false when the evidence is no longer stored (its document was deleted):
+         *     then only ``key``, ``entity`` and ``id`` are known. ``pages`` are numbered from 1, where the format has pages.
+         */
+        SourceOut: {
+            /** Key */
+            key: string;
+            /**
+             * Entity
+             * @enum {string}
+             */
+            entity: "block" | "unit";
+            /** Id */
+            id: string;
+            /** Available */
+            available: boolean;
+            /** Document Id */
+            document_id: string | null;
+            /** Document Name */
+            document_name: string | null;
+            /** Block Ids */
+            block_ids: string[];
+            /** Unit Id */
+            unit_id: string | null;
+            /** Pages */
+            pages: number[];
+            /** Section */
+            section: string | null;
+        };
+        /**
          * Stage
          * @description The stages of making a document ready: ingesting, parsing and embedding it.
          * @enum {string}
          */
         Stage: "store" | "load_parser" | "extract_text" | "analyse_layout" | "parse" | "build_units" | "embed" | "persist" | "reuse";
+        /**
+         * TurnOut
+         * @description One question and what came of it. ``state``: ``finished`` (answered), ``paused`` (``outcome`` says why; it can
+         *     be resumed) or ``interrupted`` (it stopped otherwise; it can be resumed). ``reason`` says, in words, why it did not
+         *     finish. ``citations`` are as the answer cites them (keys and ranges); ``sources`` are those that resolved.
+         */
+        TurnOut: {
+            /** Number */
+            number: number;
+            /** Question */
+            question: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "finished" | "paused" | "interrupted";
+            /** Outcome */
+            outcome: string | null;
+            /** Reason */
+            reason: string | null;
+            /** Answer */
+            answer: string | null;
+            /** Citations */
+            citations: string[];
+            /** Sources */
+            sources: components["schemas"]["SourceOut"][];
+            /** Validation */
+            validation: ("valid" | "partially_valid" | "unverifiable") | null;
+            /** Warnings */
+            warnings: string[];
+            /** Activity */
+            activity: components["schemas"]["ActivityOut"][];
+        };
+        /**
+         * UpdateOut
+         * @description Something the investigation recorded, at ``position`` in the session's log, in turn ``turn``: ``started`` (its
+         *     ``question``), ``activity`` (what it did, as the conversation tells it), ``paused`` (``outcome`` and ``reason``, as
+         *     the turn's) or ``finished`` (``outcome``: ``answered``; the answer is the conversation's).
+         */
+        UpdateOut: {
+            /** Position */
+            position: number;
+            /** Turn */
+            turn: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "started" | "activity" | "paused" | "finished";
+            /** Question */
+            question: string | null;
+            activity: components["schemas"]["ActivityOut"] | null;
+            /** Outcome */
+            outcome: string | null;
+            /** Reason */
+            reason: string | null;
+        };
         /** ValidationError */
         ValidationError: {
             /** Location */
@@ -694,6 +1095,8 @@ export interface operations {
             query?: {
                 /** @description Only the items whose name contains this text, ignoring case (e.g. `financ` finds `Quarterly Financial Reports`); a document's name is its file's name. Every item when it is not given or blank. The order is the list's own. */
                 name?: string | null;
+                /** @description Only the collections a session can investigate: those with at least one document. Applied before pagination: the total counts only those. */
+                eligible?: boolean;
                 /** @description How many matching items to skip. */
                 offset?: number;
                 /** @description How many items to return, at most 200. */
@@ -1019,6 +1422,491 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_sessions_api_v1_sessions_get: {
+        parameters: {
+            query?: {
+                /** @description How many matching items to skip. */
+                offset?: number;
+                /** @description How many items to return, at most 200. */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_session_api_v1_sessions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SessionCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_session_api_v1_sessions__session_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_session_api_v1_sessions__session_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rename_session_api_v1_sessions__session_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SessionRename"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    get_conversation_api_v1_sessions__session_id__conversation_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConversationOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_progress_api_v1_sessions__session_id__progress_get: {
+        parameters: {
+            query: {
+                cursor: number;
+            };
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProgressOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    ask_api_v1_sessions__session_id__turns_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuestionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description The model configuration has a known error: nothing was queued */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    resume_api_v1_sessions__session_id__resume_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+            /** @description The model configuration has a known error: nothing was queued */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+        };
+    };
+    stop_api_v1_sessions__session_id__stop_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SessionOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

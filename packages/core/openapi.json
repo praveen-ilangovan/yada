@@ -482,6 +482,18 @@
             "description": "Only the items whose name contains this text, ignoring case (e.g. `financ` finds `Quarterly Financial Reports`); a document's name is its file's name. Every item when it is not given or blank. The order is the list's own."
           },
           {
+            "name": "eligible",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Only the collections a session can investigate: those with at least one document. Applied before pagination: the total counts only those.",
+              "default": false,
+              "title": "Eligible"
+            },
+            "description": "Only the collections a session can investigate: those with at least one document. Applied before pagination: the total counts only those."
+          },
+          {
             "name": "offset",
             "in": "query",
             "required": false,
@@ -973,10 +985,686 @@
           }
         }
       }
+    },
+    "/api/v1/sessions": {
+      "post": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "Create a session investigating a collection",
+        "description": "The collection must exist (404) and have documents (409). The session is titled ``Session N``, from its number\n(given in creation order, never reused).",
+        "operationId": "create_session_api_v1_sessions_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SessionCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "A page of the sessions, most recently active first",
+        "operationId": "list_sessions_api_v1_sessions_get",
+        "parameters": [
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "How many matching items to skip.",
+              "default": 0,
+              "title": "Offset"
+            },
+            "description": "How many matching items to skip."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "description": "How many items to return, at most 200.",
+              "default": 50,
+              "title": "Limit"
+            },
+            "description": "How many items to return, at most 200."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionPage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{session_id}": {
+      "get": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "A session",
+        "operationId": "get_session_api_v1_sessions__session_id__get",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "Rename a session",
+        "description": "The title is trimmed and must have 3 to 100 characters (422); titles may repeat. Renaming is not activity, and a\ntitle given here is never replaced automatically.",
+        "operationId": "rename_session_api_v1_sessions__session_id__patch",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SessionRename"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "Delete a session and its history",
+        "description": "Its questions, answers and investigation are deleted for good; its collection and documents are kept. Refused\n(409) while it is being investigated: a question or resume of it queued or running.",
+        "operationId": "delete_session_api_v1_sessions__session_id__delete",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{session_id}/conversation": {
+      "get": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "A session's conversation: its questions, answers, sources and activity",
+        "description": "Derived from the session's log. Each answer's sources are described from the content they cite; a source whose\ndocument was deleted is kept, marked unavailable. A session recorded by an earlier version of YADA, which this one\ncannot read, is refused (409); its history is kept.",
+        "operationId": "get_conversation_api_v1_sessions__session_id__conversation_get",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{session_id}/progress": {
+      "get": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "Follow a session's investigation: what its log recorded from a cursor on",
+        "description": "Start from the conversation's ``cursor``; ask again with the ``cursor`` returned, while ``investigation`` is\n``queued`` or ``running``. Each update comes once, in order, at its position in the log; with nothing new,\n``updates`` is empty. Once the investigation is no longer queued or running, its updates are all in, and the\nconversation has the answer. Refused (422) for a cursor past the end of the log, and (409) as the conversation\nis, for a session recorded by an earlier version of YADA.",
+        "operationId": "get_progress_api_v1_sessions__session_id__progress_get",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgressOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{session_id}/turns": {
+      "post": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "Ask the session a question: queued as its next turn",
+        "description": "The question (not blank: 422) is queued for the worker, as the session's next turn, and the session is active.\nRefused (409) while the session is already being investigated, while its latest turn is unfinished (resume it),\nwhen its collection has no documents, or when its history cannot be read; and (503) when the model configuration has\na known error. ``investigation`` follows the question: its status, and whether its turn began.",
+        "operationId": "ask_api_v1_sessions__session_id__turns_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuestionIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "description": "The model configuration has a known error: nothing was queued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{session_id}/resume": {
+      "post": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "Resume the session: continue its unfinished turn, or ask again a question that never began",
+        "description": "Queued for the worker: the unfinished turn continues where it stopped; with none, the latest question whose turn\nnever began (it failed or was stopped first) is asked again. Refused (409) when there is neither, and as a question\nis (409, 503).",
+        "operationId": "resume_api_v1_sessions__session_id__resume_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "503": {
+            "description": "The model configuration has a known error: nothing was queued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{session_id}/stop": {
+      "post": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "Stop the session's investigation: a queued one is cancelled, a running one stops at its next step",
+        "description": "A queued question or resume is cancelled (``cancelled``: it never runs). A running one stops before its next\nmodel call or tool call: what it has started is finished and recorded first, and a final answer already given\nstill finishes the turn; then its turn pauses as ``stopped``, and its status is ``succeeded``. Until then it is\n``running`` with ``stop_requested_at`` set. Asking again changes nothing. Resume takes it up again. Refused (409)\nwhen nothing is queued or running.",
+        "operationId": "stop_api_v1_sessions__session_id__stop_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "ActivityOut": {
+        "properties": {
+          "position": {
+            "type": "integer",
+            "title": "Position"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "tool",
+              "condensed",
+              "retried"
+            ],
+            "title": "Kind"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "failed": {
+            "type": "boolean",
+            "title": "Failed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "position",
+          "kind",
+          "text",
+          "failed"
+        ],
+        "title": "ActivityOut",
+        "description": "One thing an investigation did, in words (never its reasoning, the model's responses, or a tool's raw\narguments or results). ``position`` is the event in the session's log that completed it."
+      },
       "AddedDocuments": {
         "properties": {
           "added": {
@@ -1106,6 +1794,32 @@
         "title": "CollectionRename",
         "description": "A collection's new name."
       },
+      "ConversationOut": {
+        "properties": {
+          "session": {
+            "$ref": "#/components/schemas/SessionOut"
+          },
+          "turns": {
+            "items": {
+              "$ref": "#/components/schemas/TurnOut"
+            },
+            "type": "array",
+            "title": "Turns"
+          },
+          "cursor": {
+            "type": "integer",
+            "title": "Cursor"
+          }
+        },
+        "type": "object",
+        "required": [
+          "session",
+          "turns",
+          "cursor"
+        ],
+        "title": "ConversationOut",
+        "description": "A session as a person reads it: the session, and its turns in order, derived from its log. ``cursor``: how many\nevents of the log they were derived from; follow the session from it (``/progress``)."
+      },
       "DocumentIds": {
         "properties": {
           "document_ids": {
@@ -1223,6 +1937,114 @@
         "type": "object",
         "title": "HTTPValidationError"
       },
+      "InvestigationOut": {
+        "properties": {
+          "operation": {
+            "type": "string",
+            "enum": [
+              "ask",
+              "resume"
+            ],
+            "title": "Operation"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "succeeded",
+              "failed",
+              "cancelled"
+            ],
+            "title": "Status"
+          },
+          "turn": {
+            "type": "integer",
+            "title": "Turn"
+          },
+          "question": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Question"
+          },
+          "started": {
+            "type": "boolean",
+            "title": "Started"
+          },
+          "unstarted_question": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unstarted Question"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "submitted_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Submitted At"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "stop_requested_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stop Requested At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "operation",
+          "status",
+          "turn",
+          "question",
+          "started",
+          "unstarted_question",
+          "error",
+          "submitted_at",
+          "finished_at",
+          "stop_requested_at"
+        ],
+        "title": "InvestigationOut",
+        "description": "A session's latest question or resume. ``status`` is whether that work ran (``queued``, ``running``,\n``succeeded``, ``failed``, or ``cancelled``: stopped before it started), never how its turn ended: a turn that\npaused at a limit, or was stopped, was investigated, its status ``succeeded`` (the turn's ``state`` and ``outcome``\nsay it paused). ``started``: its turn is in the conversation. ``unstarted_question``: a question asked whose turn\nhas not begun: queued, or ended (``error``, or cancelled) before it began, then resuming the session asks it again.\n``stop_requested_at``: when someone asked it to stop; while it is still ``running``, it is stopping."
+      },
       "Processing": {
         "properties": {
           "status": {
@@ -1302,6 +2124,262 @@
         "title": "Progress",
         "description": "The latest progress of a running ingestion: its current stage, and how far it is when that is counted."
       },
+      "ProgressOut": {
+        "properties": {
+          "cursor": {
+            "type": "integer",
+            "title": "Cursor"
+          },
+          "investigation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InvestigationOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "updates": {
+            "items": {
+              "$ref": "#/components/schemas/UpdateOut"
+            },
+            "type": "array",
+            "title": "Updates"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cursor",
+          "investigation",
+          "updates"
+        ],
+        "title": "ProgressOut",
+        "description": "What the session's log recorded from the cursor asked with, each update once, in order; ``cursor``: where to\nask from next. ``investigation``: the latest question or resume, read before the log, so once it is no longer\nqueued or running, ``updates`` hold all it recorded."
+      },
+      "QuestionIn": {
+        "properties": {
+          "question": {
+            "type": "string",
+            "title": "Question"
+          }
+        },
+        "type": "object",
+        "required": [
+          "question"
+        ],
+        "title": "QuestionIn",
+        "description": "A question for the session's next turn: not blank once trimmed."
+      },
+      "SessionCreate": {
+        "properties": {
+          "collection_id": {
+            "type": "string",
+            "title": "Collection Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "collection_id"
+        ],
+        "title": "SessionCreate",
+        "description": "A new session: the collection it investigates (one with documents), fixed for good."
+      },
+      "SessionOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "collection_id": {
+            "type": "string",
+            "title": "Collection Id"
+          },
+          "collection_name": {
+            "type": "string",
+            "title": "Collection Name"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "last_active_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Last Active At"
+          },
+          "investigation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InvestigationOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "collection_id",
+          "collection_name",
+          "created_at",
+          "last_active_at",
+          "investigation"
+        ],
+        "title": "SessionOut",
+        "description": "A session: the investigation of one collection (fixed), a conversation of questions. Its title is ``Session N``\nuntil renamed (titles need not be unique); sessions are listed by when they were last active: created, or a\nquestion or a resume of it accepted. ``investigation``: its latest question or resume (none before the first)."
+      },
+      "SessionPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SessionOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "offset",
+          "limit"
+        ],
+        "title": "SessionPage",
+        "description": "A page of sessions, most recently active first."
+      },
+      "SessionRename": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title"
+        ],
+        "title": "SessionRename",
+        "description": "A session's new title: 3 to 100 characters once trimmed. A title given here is never replaced\nautomatically."
+      },
+      "SourceOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "entity": {
+            "type": "string",
+            "enum": [
+              "block",
+              "unit"
+            ],
+            "title": "Entity"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "available": {
+            "type": "boolean",
+            "title": "Available"
+          },
+          "document_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Id"
+          },
+          "document_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Name"
+          },
+          "block_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Block Ids"
+          },
+          "unit_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Id"
+          },
+          "pages": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Pages"
+          },
+          "section": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Section"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "entity",
+          "id",
+          "available",
+          "document_id",
+          "document_name",
+          "block_ids",
+          "unit_id",
+          "pages",
+          "section"
+        ],
+        "title": "SourceOut",
+        "description": "A citation the answer resolved: its key (``S#``), the evidence (a block's or an FEU's ID: ``entity`` and\n``id``), and where it is. ``available`` is false when the evidence is no longer stored (its document was deleted):\nthen only ``key``, ``entity`` and ``id`` are known. ``pages`` are numbered from 1, where the format has pages."
+      },
       "Stage": {
         "type": "string",
         "enum": [
@@ -1317,6 +2395,197 @@
         ],
         "title": "Stage",
         "description": "The stages of making a document ready: ingesting, parsing and embedding it."
+      },
+      "TurnOut": {
+        "properties": {
+          "number": {
+            "type": "integer",
+            "title": "Number"
+          },
+          "question": {
+            "type": "string",
+            "title": "Question"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "finished",
+              "paused",
+              "interrupted"
+            ],
+            "title": "State"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outcome"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "answer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer"
+          },
+          "citations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Citations"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/SourceOut"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "validation": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "valid",
+                  "partially_valid",
+                  "unverifiable"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Validation"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          },
+          "activity": {
+            "items": {
+              "$ref": "#/components/schemas/ActivityOut"
+            },
+            "type": "array",
+            "title": "Activity"
+          }
+        },
+        "type": "object",
+        "required": [
+          "number",
+          "question",
+          "state",
+          "outcome",
+          "reason",
+          "answer",
+          "citations",
+          "sources",
+          "validation",
+          "warnings",
+          "activity"
+        ],
+        "title": "TurnOut",
+        "description": "One question and what came of it. ``state``: ``finished`` (answered), ``paused`` (``outcome`` says why; it can\nbe resumed) or ``interrupted`` (it stopped otherwise; it can be resumed). ``reason`` says, in words, why it did not\nfinish. ``citations`` are as the answer cites them (keys and ranges); ``sources`` are those that resolved."
+      },
+      "UpdateOut": {
+        "properties": {
+          "position": {
+            "type": "integer",
+            "title": "Position"
+          },
+          "turn": {
+            "type": "integer",
+            "title": "Turn"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "started",
+              "activity",
+              "paused",
+              "finished"
+            ],
+            "title": "Kind"
+          },
+          "question": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Question"
+          },
+          "activity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ActivityOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outcome"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "position",
+          "turn",
+          "kind",
+          "question",
+          "activity",
+          "outcome",
+          "reason"
+        ],
+        "title": "UpdateOut",
+        "description": "Something the investigation recorded, at ``position`` in the session's log, in turn ``turn``: ``started`` (its\n``question``), ``activity`` (what it did, as the conversation tells it), ``paused`` (``outcome`` and ``reason``, as\nthe turn's) or ``finished`` (``outcome``: ``answered``; the answer is the conversation's)."
       },
       "ValidationError": {
         "properties": {
