@@ -184,7 +184,33 @@ class TurnOut(BaseModel):
 
 
 class ConversationOut(BaseModel):
-    """A session as a person reads it: the session, and its turns in order, derived from its log."""
+    """A session as a person reads it: the session, and its turns in order, derived from its log. ``cursor``: how many
+    events of the log they were derived from; follow the session from it (``/progress``)."""
 
     session: SessionOut
     turns: list[TurnOut]
+    cursor: int
+
+
+class UpdateOut(BaseModel):
+    """Something the investigation recorded, at ``position`` in the session's log, in turn ``turn``: ``started`` (its
+    ``question``), ``activity`` (what it did, as the conversation tells it), ``paused`` (``outcome`` and ``reason``, as
+    the turn's) or ``finished`` (``outcome``: ``answered``; the answer is the conversation's)."""
+
+    position: int
+    turn: int
+    kind: Literal["started", "activity", "paused", "finished"]
+    question: str | None
+    activity: ActivityOut | None
+    outcome: str | None
+    reason: str | None
+
+
+class ProgressOut(BaseModel):
+    """What the session's log recorded from the cursor asked with, each update once, in order; ``cursor``: where to
+    ask from next. ``investigation``: the latest question or resume, read before the log, so once it is no longer
+    queued or running, ``updates`` hold all it recorded."""
+
+    cursor: int
+    investigation: InvestigationOut | None
+    updates: list[UpdateOut]

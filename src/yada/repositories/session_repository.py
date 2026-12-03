@@ -1,6 +1,7 @@
 """Database operations for agent sessions: their rows (numbers, titles, activity), their event logs, and their leases
 (locks)."""
 
+from dataclasses import dataclass
 from datetime import datetime
 
 from sqlalchemy import ColumnElement, Engine, and_, delete, exists, func, not_, or_, update
@@ -23,6 +24,22 @@ MOST_RECENTLY_ACTIVE_FIRST = (col(AgentSession.last_active_at).desc(), col(Agent
 def sequential_title(number: int) -> str:
     """A session's first title, from its number."""
     return f"Session {number}"
+
+
+KEYED_KINDS = ("turn_started", "tool_finished")
+"""The kinds of event that assign reference keys (``yada.agent.history.references``)."""
+
+
+@dataclass(frozen=True, slots=True)
+class LogTail:
+    """A session's log from the turn being followed: its length (the position its next event will take), and, when
+    a cursor falls within the log, the events from the start of the cursor's turn to the end (``recent``, from
+    position ``first``) and, of the turns before, only the events that assign keys (``keyed``)."""
+
+    length: int
+    first: int
+    keyed: list[tuple[int, TurnEvent]]
+    recent: list[tuple[int, TurnEvent]]
 
 
 class SessionNotFoundError(YadaException):
@@ -150,6 +167,41 @@ class SessionRepository:
                 select(SessionEvent).where(SessionEvent.session_id == session_id).order_by(col(SessionEvent.position))
             ).all()
         return [(row.turn, from_json(row.payload)) for row in rows]
+
+    def tail(self, session_id: SessionId, cursor: int) -> LogTail:
+        """Session ``session_id``'s log from position ``cursor``'s turn, read in one snapshot: the length, and, if
+        ``cursor`` is within the log, the events from the start of its turn on, and the earlier turns' events that
+        assign keys. Reads no event when ``cursor`` is the length (or outside the log): only the primary key."""
+        rows = (
+            select(SessionEvent).where(col(SessionEvent.session_id) == session_id).order_by(col(SessionEvent.position))
+        )
+        with read_transaction(self._engine) as session:
+            last = session.exec(
+                select(func.max(SessionEvent.position)).where(col(SessionEvent.session_id) == session_id)
+            ).one()
+            length = 0 if last is None else last + 1
+            if not 0 <= cursor < length:
+                return LogTail(length, length, [], [])
+            turn = session.exec(
+                select(SessionEvent.turn).where(
+                    col(SessionEvent.session_id) == session_id, col(SessionEvent.position) == cursor
+                )
+            ).one()
+            first = session.exec(
+                select(func.min(SessionEvent.position)).where(
+                    col(SessionEvent.session_id) == session_id, col(SessionEvent.turn) == turn
+                )
+            ).one()
+            keyed = session.exec(
+                rows.where(col(SessionEvent.position) < first, col(SessionEvent.kind).in_(KEYED_KINDS))
+            ).all()
+            recent = session.exec(rows.where(col(SessionEvent.position) >= first)).all()
+            return LogTail(
+                first + len(recent),
+                first,
+                [(row.turn, from_json(row.payload)) for row in keyed],
+                [(row.turn, from_json(row.payload)) for row in recent],
+            )
 
     def acquire(self, session_id: SessionId, owner: str, now: datetime, until: datetime) -> None:
         """Take session ``session_id``'s lease for ``owner`` until ``until``, if no one else holds an

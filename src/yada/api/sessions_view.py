@@ -1,10 +1,19 @@
 """Sessions as the API shows them: each with its collection's name, and a session's conversation. Shared by every
 endpoint that returns sessions."""
 
-from yada.agent.conversation import Activity, ConversationTurn, Source
-from yada.api.schemas import ActivityOut, ConversationOut, InvestigationOut, SessionOut, SourceOut, TurnOut
+from yada.agent.conversation import Activity, ConversationTurn, Source, Update
+from yada.api.schemas import (
+    ActivityOut,
+    ConversationOut,
+    InvestigationOut,
+    ProgressOut,
+    SessionOut,
+    SourceOut,
+    TurnOut,
+    UpdateOut,
+)
 from yada.executor import Investigation
-from yada.services.session_service import SessionConversation, SessionSummary
+from yada.services.session_service import SessionConversation, SessionProgress, SessionSummary
 
 
 def session_out(summary: SessionSummary, investigation: Investigation | None) -> SessionOut:
@@ -36,7 +45,29 @@ def investigation_out(investigation: Investigation) -> InvestigationOut:
 
 def conversation_out(conversation: SessionConversation, investigation: Investigation | None) -> ConversationOut:
     return ConversationOut(
-        session=session_out(conversation.summary, investigation), turns=[_turn(t) for t in conversation.turns]
+        session=session_out(conversation.summary, investigation),
+        turns=[_turn(t) for t in conversation.turns],
+        cursor=conversation.cursor,
+    )
+
+
+def progress_out(progress: SessionProgress, investigation: Investigation | None) -> ProgressOut:
+    return ProgressOut(
+        cursor=progress.cursor,
+        investigation=investigation_out(investigation) if investigation is not None else None,
+        updates=[_update(u) for u in progress.updates],
+    )
+
+
+def _update(update: Update) -> UpdateOut:
+    return UpdateOut(
+        position=update.position,
+        turn=update.turn,
+        kind=update.kind,
+        question=update.question,
+        activity=_activity(update.activity) if update.activity is not None else None,
+        outcome=update.outcome.value if update.outcome is not None else None,
+        reason=update.reason,
     )
 
 

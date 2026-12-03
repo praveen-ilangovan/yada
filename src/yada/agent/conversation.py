@@ -7,6 +7,9 @@ how its citations validate; and its activity: what the investigation did, in wor
 What the investigation did is told, not shown: a search's query and the names of the documents and sections it looked
 at, never its reasoning, the model's responses, a tool's raw arguments or its results. The vocabulary is a first one.
 
+While a turn runs, it is followed by its updates (``updates``): each thing it did, in the same words, and its question
+and end, each at the position of the event that recorded it, so a reader that asks from a position gets each once.
+
 A citation whose content is no longer stored (its document was deleted) is kept, marked unavailable, with what its key
 recorded (its kind and ID); one whose document only left the collection still resolves. A log this version cannot read
 (recorded by an earlier one) is refused as a whole: it is kept as it is, never reinterpreted.
@@ -25,6 +28,8 @@ from yada.agent.events import (
     ToolStarted,
     TurnEvent,
     TurnFinished,
+    TurnPaused,
+    TurnStarted,
 )
 from yada.agent.final import Validation
 from yada.agent.harness import answer_citations
@@ -122,6 +127,46 @@ class ConversationTurn:
     activity: tuple[Activity, ...]
 
 
+@dataclass(frozen=True, slots=True)
+class Update:
+    """Something a session's investigation recorded, at ``position`` (its event's, in the session's log), in turn
+    ``turn``: ``started`` (its ``question``), ``activity`` (what it did, as in its conversation), ``paused``
+    (``outcome`` and ``reason``) or ``finished`` (``outcome``: answered; its answer is the conversation's)."""
+
+    position: int
+    turn: int
+    kind: str
+    question: str | None = None
+    activity: Activity | None = None
+    outcome: Outcome | None = None
+    reason: str | None = None
+
+
+def updates(turns: Sequence[Turn], first: int, refs: References, describe: Describe, since: int) -> list[Update]:
+    """The updates of ``turns`` (consecutive turns of a session's log, the first at position ``first``) at positions
+    ``since`` and after, in order; their keys resolved with ``refs`` (the session's) and described with ``describe``.
+    Earlier events are read only to pair a tool's result with its call."""
+    result = []
+    position = first
+    for turn in turns:
+        for offset, event in enumerate(turn.events):
+            at = position + offset
+            if at < since:
+                continue
+            if isinstance(event, TurnStarted):
+                result.append(Update(at, turn.number, "started", question=event.question))
+            elif isinstance(event, TurnPaused):
+                result.append(
+                    Update(at, turn.number, "paused", outcome=event.outcome, reason=PAUSED.get(event.outcome))
+                )
+            elif isinstance(event, TurnFinished):
+                result.append(Update(at, turn.number, "finished", outcome=Outcome.ANSWERED))
+        done = _activity(turn.events, position, refs, describe, since)
+        result += [Update(a.position, turn.number, "activity", activity=a) for a in done]
+        position += len(turn.events)
+    return sorted(result, key=lambda update: update.position)
+
+
 def conversation(turns: Sequence[Turn], refs: References, describe: Describe) -> list[ConversationTurn]:
     """The conversation of ``turns`` (a session's, read from its log), its keys resolved with ``refs`` (the session's)
     and described with ``describe``."""
@@ -189,14 +234,19 @@ def _document_name(document_id: DocumentId, describe: Describe) -> str | None:
         return None
 
 
-def _activity(events: Sequence[TurnEvent], first: int, refs: References, describe: Describe) -> tuple[Activity, ...]:
-    """What the turn's investigation did, completed: a tool call once its result is recorded."""
+def _activity(
+    events: Sequence[TurnEvent], first: int, refs: References, describe: Describe, since: int = 0
+) -> tuple[Activity, ...]:
+    """What the turn's investigation did, completed: a tool call once its result is recorded; only what completed at
+    position ``since`` or after."""
     started: dict[str, ToolCall] = {}
     activity = []
     for offset, event in enumerate(events):
         position = first + offset
         if isinstance(event, ToolStarted):
             started[event.call.id] = event.call
+        elif position < since:
+            continue
         elif isinstance(event, ToolFinished) and (call := started.get(event.call_id)) is not None:
             activity.append(Activity(position, "tool", _told(call, event.failed, refs, describe), event.failed))
         elif isinstance(event, Curated):

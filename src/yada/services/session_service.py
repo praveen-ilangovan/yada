@@ -11,7 +11,8 @@ context for the next turn are all derived from it (``yada.agent.history``), neve
   (the process stopped, an error), even partway through a model response's tool calls: completed tool
   calls are reused, only unfinished work is done again (see ``Agent``). No new question is taken while
   a turn is unfinished, so a session's history stays linear;
-- ``history`` reads a session back; ``conversation`` reads it as a person does (``yada.agent.conversation``).
+- ``history`` reads a session back; ``conversation`` reads it as a person does (``yada.agent.conversation``), and
+  ``progress`` follows it from a cursor (a position in its log) while it is investigated.
 
 Each session has a number, given in the order sessions are created and never reused, and a title: ``Session N`` at
 first; ``rename`` gives it a person's title, which always wins; ``retitle`` writes a generated one only while the title
@@ -37,8 +38,8 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 
 from yada.agent import create_agent, toolboxes
-from yada.agent.conversation import ConversationTurn, Describe, conversation
-from yada.agent.events import TurnEvent
+from yada.agent.conversation import ConversationTurn, Describe, Update, conversation, updates
+from yada.agent.events import ToolFinished, TurnEvent, TurnStarted
 from yada.agent.harness import Agent, Observer, TurnResult, no_notices
 from yada.agent.history import (
     TokenUsage,
@@ -86,6 +87,10 @@ class SessionUnreadableError(YadaException):
     """The session's log was recorded by an earlier version of YADA, and cannot be read by this one (it is kept)."""
 
 
+class InvalidCursorError(YadaException):
+    """The cursor is not a position in the session's log (before its start, or past its end)."""
+
+
 class InvalidSessionTitleError(YadaException):
     """The title would be invalid: blank, or shorter or longer than allowed (``yada.names``)."""
 
@@ -115,6 +120,17 @@ class SessionConversation:
 
     summary: SessionSummary
     turns: tuple[ConversationTurn, ...]
+    cursor: int
+    """How many events of the log it was derived from: where to follow it from (``progress``)."""
+
+
+@dataclass(frozen=True, slots=True)
+class SessionProgress:
+    """What a session's log recorded from a cursor on: the updates, and the cursor to follow it from next (the log's
+    length when read)."""
+
+    cursor: int
+    updates: tuple[Update, ...]
 
 
 @dataclass(frozen=True, slots=True)
@@ -241,13 +257,51 @@ class SessionService:
         version cannot read, which is kept as it is)."""
         summary = self.summary(session_id)
         try:
-            all_turns = turns(self._sessions.events(session_id))
+            events = self._sessions.events(session_id)
+            all_turns = turns(events)
         except ValueError as error:
             raise unreadable(session_id) from error
+        describe = self._describe(summary.session.collection_id)
+        return SessionConversation(
+            summary, tuple(conversation(all_turns, references(all_turns), describe)), len(events)
+        )
+
+    def progress(self, session_id: SessionId, cursor: int, *, readable: bool = False) -> SessionProgress:
+        """What session ``session_id``'s log recorded from position ``cursor`` on (a cursor this gave, or the
+        conversation's), in words, as its conversation tells it. Raises ``SessionNotFoundError``,
+        ``InvalidCursorError`` or ``SessionUnreadableError``.
+
+        ``readable``: the log is known to be readable, because a question or resume of it is queued or running (it
+        was read when accepted, and only this version has appended to it since). Then nothing before the cursor's
+        turn is read but the events that assign keys (activity names what earlier turns' keys name), and with nothing
+        new, no event is read at all. Otherwise the whole log is read, as for ``conversation``, and refused alike if
+        this version cannot read it."""
+        session = self._sessions.get(session_id)
+        try:
+            if readable:
+                tail = self._sessions.tail(session_id, cursor)
+                length, first, keyed, recent = tail.length, tail.first, tail.keyed, tail.recent
+            else:
+                recent = self._sessions.events(session_id)
+                length, first, keyed = len(recent), 0, []
+            if not 0 <= cursor <= length:
+                raise InvalidCursorError(f"cursor {cursor} is not in session {session_id!r}'s log of {length} events")
+            followed = turns(recent)
+        except ValueError as error:
+            raise unreadable(session_id) from error
+        if cursor == length:
+            return SessionProgress(length, ())
+        refs = References()  # every key the log assigned, replayed in order, as the conversation resolves them
+        for event in [event for _, event in keyed] + [event for turn in followed for event in turn.events]:
+            if isinstance(event, TurnStarted | ToolFinished):
+                refs.apply(event.changes)
+        describe = self._describe(session.collection_id)
+        return SessionProgress(length, tuple(updates(followed, first, refs, describe, cursor)))
+
+    def _describe(self, collection_id: CollectionId) -> Describe:
         if self._describers is None:
             raise RuntimeError("this SessionService was made without describing sources")
-        describe = self._describers(summary.session.collection_id)
-        return SessionConversation(summary, tuple(conversation(all_turns, references(all_turns), describe)))
+        return self._describers(collection_id)
 
     def _check_eligible(self, collection_id: CollectionId) -> None:
         """Refuse a collection with no documents (its members are all ready: only ready documents join). Raises

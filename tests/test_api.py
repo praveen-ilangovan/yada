@@ -981,6 +981,8 @@ def test_a_session_this_version_cannot_read_is_a_conflict_and_is_kept(
     assert refused.status_code == 409
     assert "recorded by an earlier version of YADA" in refused.json()["detail"]
     assert client.get(f"/api/v1/sessions/{session['id']}").status_code == 200  # listed and readable as a summary
+    for cursor in (0, 1):  # followed from any cursor, also with nothing new: refused alike
+        assert client.get(f"/api/v1/sessions/{session['id']}/progress?cursor={cursor}").status_code == 409
 
 
 def test_without_a_model_configured_a_question_is_refused_and_nothing_is_queued(
@@ -995,23 +997,29 @@ def test_without_a_model_configured_a_question_is_refused_and_nothing_is_queued(
     assert not worker.run_next()
 
 
-def test_a_question_and_a_resume_are_queued_run_by_the_worker_and_shown_on_the_session(
-    client: TestClient, worker: Worker, settings: Settings, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    session = create_session(client, research(client, worker)["id"])
+def scripted_worker(client: TestClient, settings: Settings, monkeypatch: pytest.MonkeyPatch) -> Worker:
+    """A worker whose agents' model is scripted: a question pauses at its step limit, a resume answers. A model is
+    configured (as far as the API checks)."""
     investigations = client.app.state.services.investigations  # type: ignore[attr-defined]
-    monkeypatch.setattr(investigations, "_check_settings", lambda: None)  # a model configured
-    llm = ScriptedLlm(says("", call("c1", "a")), answers("They are notes [S1]."))  # pauses, then answers
+    monkeypatch.setattr(investigations, "_check_settings", lambda: None)
+    llm = ScriptedLlm(says("", call("c1", "a")), answers("They are notes [S1]."))
 
     def agents(collection_id: CollectionId, observer: Observer) -> Agent:
         return Agent(llm, FakeToolbox(), AgentLimits(max_steps=1), observer)
 
     engine = create_db_engine(settings)
-    run = Worker(
+    return Worker(
         JobQueue(engine),
         Executor(settings, SessionService(SessionRepository(engine), CollectionRepository(engine), agents)),
         settings.data_dir / "worker.lock",
     )
+
+
+def test_a_question_and_a_resume_are_queued_run_by_the_worker_and_shown_on_the_session(
+    client: TestClient, worker: Worker, settings: Settings, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    session = create_session(client, research(client, worker)["id"])
+    run = scripted_worker(client, settings, monkeypatch)
     asked = client.post(f"/api/v1/sessions/{session['id']}/turns", json={"question": " What are the notes about? "})
 
     assert asked.status_code == 202, asked.text
@@ -1052,3 +1060,38 @@ def test_a_question_and_a_resume_are_queued_run_by_the_worker_and_shown_on_the_s
     assert client.post(f"/api/v1/sessions/{session['id']}/resume").status_code == 409  # nothing to resume
     assert client.post("/api/v1/sessions/nope/resume").status_code == 404
     assert client.delete(f"/api/v1/sessions/{session['id']}").status_code == 204
+
+
+def test_a_running_investigation_is_followed_from_the_conversations_cursor_each_update_once(
+    client: TestClient, worker: Worker, settings: Settings, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    session = create_session(client, research(client, worker)["id"])
+    run = scripted_worker(client, settings, monkeypatch)
+    progress = f"/api/v1/sessions/{session['id']}/progress"
+    cursor = client.get(f"/api/v1/sessions/{session['id']}/conversation").json()["cursor"]
+    assert cursor == 0
+    client.post(f"/api/v1/sessions/{session['id']}/turns", json={"question": "What are the notes about?"})
+
+    queued = client.get(f"{progress}?cursor={cursor}").json()
+    assert (queued["cursor"], queued["updates"], queued["investigation"]["status"]) == (0, [], "queued")
+
+    run.run_next()  # the turn runs, and pauses at its step limit
+    ran = client.get(f"{progress}?cursor={cursor}").json()
+
+    assert ran["investigation"]["status"] == "succeeded"  # no longer running: every update is in
+    assert [(u["kind"], u["turn"], u["question"], u["outcome"]) for u in ran["updates"]] == [
+        ("started", 1, "What are the notes about?", None),
+        ("activity", 1, None, None),
+        ("paused", 1, None, "step_limit"),
+    ]
+    (activity,) = [u["activity"] for u in ran["updates"] if u["activity"]]
+    conversation = client.get(f"/api/v1/sessions/{session['id']}/conversation").json()
+    assert [activity] == conversation["turns"][0]["activity"]  # as the conversation tells it
+    assert ran["cursor"] == conversation["cursor"] > ran["updates"][-1]["position"]
+    again = client.get(f"{progress}?cursor={ran['cursor']}").json()
+    assert (again["cursor"], again["updates"]) == (ran["cursor"], [])  # each update once
+
+    assert client.get(f"{progress}?cursor={ran['cursor'] + 1}").status_code == 422  # past the end
+    assert client.get(f"{progress}?cursor=-1").status_code == 422
+    assert client.get(f"{progress}").status_code == 422  # a cursor is required
+    assert client.get("/api/v1/sessions/nope/progress?cursor=0").status_code == 404

@@ -1,24 +1,26 @@
 """``/api/v1/sessions``: investigation sessions, each of one collection, their titles, and their questions and
 resumes, queued for the worker. The rules are SessionService's and Investigations'; these routes only translate them to
-HTTP. Stopping an investigation comes later."""
+HTTP; a running investigation is followed by polling its progress from a cursor. Stopping one comes later."""
 
 from typing import Any
 
-from fastapi import APIRouter, Response, status
+from fastapi import APIRouter, Query, Response, status
 
 from yada.api.dependencies import Services, ServicesDep
 from yada.api.pagination import PageQuery
 from yada.api.schemas import (
     ConversationOut,
     ErrorOut,
+    ProgressOut,
     QuestionIn,
     SessionCreate,
     SessionOut,
     SessionPage,
     SessionRename,
 )
-from yada.api.sessions_view import conversation_out, session_out
+from yada.api.sessions_view import conversation_out, progress_out, session_out
 from yada.ids import CollectionId, SessionId
+from yada.jobs.queue import ACTIVE
 from yada.services.session_service import SessionSummary
 
 router = APIRouter(prefix="/sessions", tags=["sessions"])
@@ -69,6 +71,24 @@ def get_conversation(session_id: str, services: ServicesDep) -> ConversationOut:
     return conversation_out(
         conversation, services.investigations.latest([SessionId(session_id)]).get(SessionId(session_id))
     )
+
+
+@router.get(
+    "/{session_id}/progress",
+    responses=NOT_FOUND | CONFLICT | INVALID,
+    summary="Follow a session's investigation: what its log recorded from a cursor on",
+)
+def get_progress(session_id: str, services: ServicesDep, cursor: int = Query(ge=0)) -> ProgressOut:
+    """Start from the conversation's ``cursor``; ask again with the ``cursor`` returned, while ``investigation`` is
+    ``queued`` or ``running``. Each update comes once, in order, at its position in the log; with nothing new,
+    ``updates`` is empty. Once the investigation is no longer queued or running, its updates are all in, and the
+    conversation has the answer. Refused (422) for a cursor past the end of the log, and (409) as the conversation
+    is, for a session recorded by an earlier version of YADA."""
+    investigation = services.investigations.latest([SessionId(session_id)]).get(SessionId(session_id))  # before the
+    # log: a finished investigation's events are all recorded by then
+    running = investigation is not None and investigation.status in ACTIVE
+    progress = services.sessions.progress(SessionId(session_id), cursor, readable=running)
+    return progress_out(progress, investigation)
 
 
 @router.patch("/{session_id}", responses=NOT_FOUND | INVALID, summary="Rename a session")

@@ -17,6 +17,7 @@ from yada.services.collection_service import (
 from yada.services.document_service import SourceFileMissingError, UnsupportedFileTypeError
 from yada.services.session_service import (
     CollectionNotEligibleError,
+    InvalidCursorError,
     InvalidQuestionError,
     InvalidSessionTitleError,
     NothingToResumeError,
@@ -47,6 +48,7 @@ STATUS: dict[type[YadaException], int] = {
     SessionBusyError: 409,
     SessionUnreadableError: 409,
     InvalidQuestionError: 422,
+    InvalidCursorError: 422,
     UnfinishedTurnError: 409,
     NothingToResumeError: 409,
     ModelProfileError: 503,
