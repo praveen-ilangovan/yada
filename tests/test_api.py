@@ -9,9 +9,11 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, event, text
+from test_agent import FakeToolbox, ScriptedLlm, answers, call, says
 
 from yada.agent.events import TurnFinished, TurnStarted
 from yada.agent.final import Validation
+from yada.agent.harness import Agent, AgentLimits, Observer
 from yada.agent.refs import Entity, Ref, RefChanges, RefKind
 from yada.api.app import create_app
 from yada.database import create_db_engine
@@ -28,9 +30,11 @@ from yada.ingestion_events import (
 from yada.jobs.queue import JobQueue
 from yada.jobs.worker import INTERRUPTED, Worker
 from yada.progress import ProgressEvent, Stage
+from yada.repositories.collection_repository import CollectionRepository
 from yada.repositories.document_event_repository import DocumentEventRepository
 from yada.repositories.session_repository import SessionRepository
 from yada.services.collection_service import create_collection_service
+from yada.services.session_service import SessionService
 from yada.settings import Settings
 
 MODEL = EmbeddingModel("fake", "fake-embedder", "0" * 64, 4, 2048)
@@ -783,7 +787,16 @@ def test_a_session_is_created_for_a_collection_with_documents_and_titled_from_it
 
     first, second = create_session(client, investigated["id"]), create_session(client, investigated["id"])
 
-    assert set(first) == {"id", "title", "collection_id", "collection_name", "created_at", "last_active_at"}
+    assert set(first) == {
+        "id",
+        "title",
+        "collection_id",
+        "collection_name",
+        "created_at",
+        "last_active_at",
+        "investigation",
+    }
+    assert first["investigation"] is None  # nothing asked yet
     assert (first["title"], first["collection_id"], first["collection_name"]) == (
         "Session 1",
         investigated["id"],
@@ -876,7 +889,7 @@ def test_a_session_is_not_deleted_while_a_run_holds_it(client: TestClient, worke
 
     refused = client.delete(f"/api/v1/sessions/{session['id']}")
 
-    assert refused.status_code == 409 and "cannot be deleted while it runs" in refused.json()["detail"]
+    assert refused.status_code == 409 and "cannot be deleted until that ends" in refused.json()["detail"]
     assert client.get(f"/api/v1/sessions/{session['id']}").status_code == 200
     repository.acquire(SessionId(session["id"]), "run", now, now - timedelta(seconds=1))  # its lease has expired
     assert client.delete(f"/api/v1/sessions/{session['id']}").status_code == 204
@@ -968,3 +981,74 @@ def test_a_session_this_version_cannot_read_is_a_conflict_and_is_kept(
     assert refused.status_code == 409
     assert "recorded by an earlier version of YADA" in refused.json()["detail"]
     assert client.get(f"/api/v1/sessions/{session['id']}").status_code == 200  # listed and readable as a summary
+
+
+def test_without_a_model_configured_a_question_is_refused_and_nothing_is_queued(
+    client: TestClient, worker: Worker
+) -> None:
+    session = create_session(client, research(client, worker)["id"])
+
+    refused = client.post(f"/api/v1/sessions/{session['id']}/turns", json={"question": "What is it about?"})
+
+    assert refused.status_code == 503 and "no model profile selected" in refused.json()["detail"]
+    assert client.get(f"/api/v1/sessions/{session['id']}").json() == session  # no investigation, no activity
+    assert not worker.run_next()
+
+
+def test_a_question_and_a_resume_are_queued_run_by_the_worker_and_shown_on_the_session(
+    client: TestClient, worker: Worker, settings: Settings, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    session = create_session(client, research(client, worker)["id"])
+    investigations = client.app.state.services.investigations  # type: ignore[attr-defined]
+    monkeypatch.setattr(investigations, "_check_settings", lambda: None)  # a model configured
+    llm = ScriptedLlm(says("", call("c1", "a")), answers("They are notes [S1]."))  # pauses, then answers
+
+    def agents(collection_id: CollectionId, observer: Observer) -> Agent:
+        return Agent(llm, FakeToolbox(), AgentLimits(max_steps=1), observer)
+
+    engine = create_db_engine(settings)
+    run = Worker(
+        JobQueue(engine),
+        Executor(settings, SessionService(SessionRepository(engine), CollectionRepository(engine), agents)),
+        settings.data_dir / "worker.lock",
+    )
+    asked = client.post(f"/api/v1/sessions/{session['id']}/turns", json={"question": " What are the notes about? "})
+
+    assert asked.status_code == 202, asked.text
+    queued = asked.json()["investigation"]
+    assert {k: queued[k] for k in ("operation", "status", "turn", "question", "started", "unstarted_question")} == {
+        "operation": "ask",
+        "status": "queued",
+        "turn": 1,
+        "question": "What are the notes about?",
+        "started": False,
+        "unstarted_question": "What are the notes about?",
+    }
+    assert asked.json()["last_active_at"] > session["last_active_at"]  # accepted: active
+    busy = client.post(f"/api/v1/sessions/{session['id']}/turns", json={"question": "Another?"})
+    assert busy.status_code == 409 and "already being investigated" in busy.json()["detail"]
+    assert client.delete(f"/api/v1/sessions/{session['id']}").status_code == 409
+    assert client.post(f"/api/v1/sessions/{session['id']}/turns", json={"question": "  "}).status_code == 422
+
+    assert run.run_next()  # the turn pauses at its step limit: the job succeeded
+    paused = client.get(f"/api/v1/sessions/{session['id']}/conversation").json()
+    assert (paused["session"]["investigation"]["status"], paused["session"]["investigation"]["started"]) == (
+        "succeeded",
+        True,
+    )
+    assert (paused["turns"][0]["state"], paused["turns"][0]["outcome"]) == ("paused", "step_limit")
+    unfinished = client.post(f"/api/v1/sessions/{session['id']}/turns", json={"question": "Another?"})
+    assert unfinished.status_code == 409 and "resume it first" in unfinished.json()["detail"]
+
+    resumed = client.post(f"/api/v1/sessions/{session['id']}/resume")
+    assert resumed.status_code == 202, resumed.text
+    assert (resumed.json()["investigation"]["operation"], resumed.json()["investigation"]["turn"]) == ("resume", 1)
+    assert run.run_next()
+
+    listed = client.get("/api/v1/sessions").json()["items"][0]
+    assert (listed["investigation"]["operation"], listed["investigation"]["status"]) == ("resume", "succeeded")
+    answered = client.get(f"/api/v1/sessions/{session['id']}/conversation").json()["turns"][0]
+    assert (answered["state"], answered["answer"]) == ("finished", "They are notes [S1].")
+    assert client.post(f"/api/v1/sessions/{session['id']}/resume").status_code == 409  # nothing to resume
+    assert client.post("/api/v1/sessions/nope/resume").status_code == 404
+    assert client.delete(f"/api/v1/sessions/{session['id']}").status_code == 204

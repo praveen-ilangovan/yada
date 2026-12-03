@@ -243,10 +243,7 @@ class SessionService:
         try:
             all_turns = turns(self._sessions.events(session_id))
         except ValueError as error:
-            raise SessionUnreadableError(
-                f"session {session_id!r} was recorded by an earlier version of YADA and cannot be read by this one "
-                "(its history is kept as it was)"
-            ) from error
+            raise unreadable(session_id) from error
         if self._describers is None:
             raise RuntimeError("this SessionService was made without describing sources")
         describe = self._describers(summary.session.collection_id)
@@ -257,9 +254,7 @@ class SessionService:
         ``CollectionNotFoundError`` or ``CollectionNotEligibleError``."""
         collection, documents = self._collections.summary(collection_id)
         if not documents:
-            raise CollectionNotEligibleError(
-                f"collection {collection.name!r} has no documents: add documents to it to investigate it"
-            )
+            raise not_eligible(collection.name)
 
     def _run(
         self, session_id: SessionId, question: str | None, observer: Observer, record_activity: bool
@@ -277,9 +272,7 @@ class SessionService:
             recorded: tuple[TurnEvent, ...] = ()
             if question is not None:
                 if unfinished is not None:
-                    raise UnfinishedTurnError(
-                        f"session {session.id!r} has an unfinished turn ({unfinished.state.value}): resume it first"
-                    )
+                    raise unfinished_turn(session.id, unfinished)
                 number, earlier = len(all_turns) + 1, all_turns
             else:
                 if unfinished is None:
@@ -344,6 +337,23 @@ class _SessionLog:
         now = service._clock()
         service._sessions.append(self._session_id, self._owner, self._turn, event, now, now + service._lease)
         self._events.append(event)
+
+
+def unfinished_turn(session_id: SessionId, turn: Turn) -> UnfinishedTurnError:
+    return UnfinishedTurnError(f"session {session_id!r} has an unfinished turn ({turn.state.value}): resume it first")
+
+
+def not_eligible(collection_name: str) -> CollectionNotEligibleError:
+    return CollectionNotEligibleError(
+        f"collection {collection_name!r} has no documents: add documents to it to investigate it"
+    )
+
+
+def unreadable(session_id: SessionId) -> SessionUnreadableError:
+    return SessionUnreadableError(
+        f"session {session_id!r} was recorded by an earlier version of YADA and cannot be read by this one "
+        "(its history is kept as it was)"
+    )
 
 
 def _title(title: str) -> str:

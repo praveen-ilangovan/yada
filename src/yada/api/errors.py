@@ -4,6 +4,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from yada.exceptions import YadaException
+from yada.model_profile import ModelProfileError
 from yada.pagination import InvalidPageError
 from yada.repositories.collection_repository import CollectionInUseError, CollectionNotFoundError
 from yada.repositories.document_repository import DocumentNotFoundError
@@ -16,8 +17,11 @@ from yada.services.collection_service import (
 from yada.services.document_service import SourceFileMissingError, UnsupportedFileTypeError
 from yada.services.session_service import (
     CollectionNotEligibleError,
+    InvalidQuestionError,
     InvalidSessionTitleError,
+    NothingToResumeError,
     SessionUnreadableError,
+    UnfinishedTurnError,
 )
 from yada.storage import StorageError
 
@@ -42,6 +46,10 @@ STATUS: dict[type[YadaException], int] = {
     InvalidSessionTitleError: 422,
     SessionBusyError: 409,
     SessionUnreadableError: 409,
+    InvalidQuestionError: 422,
+    UnfinishedTurnError: 409,
+    NothingToResumeError: 409,
+    ModelProfileError: 503,
     StorageError: 500,
 }
 

@@ -25,8 +25,8 @@ from yada.agent.toolbox import CollectionToolbox, ToolLimits
 from yada.database import create_db_engine
 from yada.ids import CollectionId
 from yada.investigation import create_investigation_memory
-from yada.llm import llm_for_profile
-from yada.model_profile import configured_profile
+from yada.llm import LlmModelUnavailableError, llm_for_profile
+from yada.model_profile import ModelProfileError, configured_profile
 from yada.providers.ollama import http_transport
 from yada.repositories.block_repository import BlockRepository
 from yada.repositories.collection_repository import CollectionRepository
@@ -127,6 +127,18 @@ def toolboxes(settings: Settings, limits: ToolLimits | None = None) -> Callable[
         )
 
     return toolbox
+
+
+def check_agent_settings(settings: Settings) -> None:
+    """Refuse, without contacting anything, the model configuration ``settings`` give that ``create_agent`` would
+    refuse: no profile selected, a profile that cannot be found or read, or one whose bounds leave no room for a call.
+    Raises ``ModelProfileError`` (the last as one too: the profile cannot be used). What only a call can tell (the
+    provider unreachable, the model missing, a wrong key) is left to the run."""
+    profile = configured_profile(settings)
+    try:
+        FixedBudget().within(profile.context_window, profile.max_output_tokens)
+    except LlmModelUnavailableError as error:
+        raise ModelProfileError(str(error)) from None
 
 
 def create_agent(settings: Settings, collection_id: CollectionId, observer: Observer = no_notices) -> Agent:

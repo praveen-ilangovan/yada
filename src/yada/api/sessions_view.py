@@ -2,11 +2,12 @@
 endpoint that returns sessions."""
 
 from yada.agent.conversation import Activity, ConversationTurn, Source
-from yada.api.schemas import ActivityOut, ConversationOut, SessionOut, SourceOut, TurnOut
+from yada.api.schemas import ActivityOut, ConversationOut, InvestigationOut, SessionOut, SourceOut, TurnOut
+from yada.executor import Investigation
 from yada.services.session_service import SessionConversation, SessionSummary
 
 
-def session_out(summary: SessionSummary) -> SessionOut:
+def session_out(summary: SessionSummary, investigation: Investigation | None) -> SessionOut:
     session = summary.session
     return SessionOut(
         id=session.id,
@@ -15,11 +16,28 @@ def session_out(summary: SessionSummary) -> SessionOut:
         collection_name=summary.collection_name,
         created_at=session.created_at,
         last_active_at=session.last_active_at,
+        investigation=investigation_out(investigation) if investigation is not None else None,
     )
 
 
-def conversation_out(conversation: SessionConversation) -> ConversationOut:
-    return ConversationOut(session=session_out(conversation.summary), turns=[_turn(t) for t in conversation.turns])
+def investigation_out(investigation: Investigation) -> InvestigationOut:
+    return InvestigationOut(
+        operation=investigation.operation,
+        status=investigation.status.value,
+        turn=investigation.turn,
+        question=investigation.question,
+        started=investigation.started,
+        unstarted_question=investigation.unstarted_question,
+        error=investigation.error,
+        submitted_at=investigation.submitted_at,
+        finished_at=investigation.finished_at,
+    )
+
+
+def conversation_out(conversation: SessionConversation, investigation: Investigation | None) -> ConversationOut:
+    return ConversationOut(
+        session=session_out(conversation.summary, investigation), turns=[_turn(t) for t in conversation.turns]
+    )
 
 
 def _turn(turn: ConversationTurn) -> TurnOut:

@@ -83,10 +83,28 @@ class AddedDocuments(BaseModel):
     added: list[str]
 
 
+class InvestigationOut(BaseModel):
+    """A session's latest question or resume. ``status`` is whether that work ran (``queued``, ``running``,
+    ``succeeded``, ``failed``), never how its turn ended: a turn that paused at a limit was investigated, its status
+    ``succeeded`` (the turn's ``state`` and ``outcome`` say it paused). ``started``: its turn is in the conversation.
+    ``unstarted_question``: a question asked whose turn has not begun: queued, or ended (``error``) before it began,
+    then resuming the session asks it again."""
+
+    operation: Literal["ask", "resume"]
+    status: Literal["queued", "running", "succeeded", "failed"]
+    turn: int
+    question: str | None
+    started: bool
+    unstarted_question: str | None
+    error: str | None
+    submitted_at: datetime
+    finished_at: datetime | None
+
+
 class SessionOut(BaseModel):
     """A session: the investigation of one collection (fixed), a conversation of questions. Its title is ``Session N``
     until renamed (titles need not be unique); sessions are listed by when they were last active: created, or a
-    question or a resume of it accepted."""
+    question or a resume of it accepted. ``investigation``: its latest question or resume (none before the first)."""
 
     id: str
     title: str
@@ -94,6 +112,7 @@ class SessionOut(BaseModel):
     collection_name: str
     created_at: datetime
     last_active_at: datetime
+    investigation: InvestigationOut | None
 
 
 class SessionPage(Paginated[SessionOut]):
@@ -104,6 +123,12 @@ class SessionCreate(BaseModel):
     """A new session: the collection it investigates (one with documents), fixed for good."""
 
     collection_id: str
+
+
+class QuestionIn(BaseModel):
+    """A question for the session's next turn: not blank once trimmed."""
+
+    question: str
 
 
 class SessionRename(BaseModel):

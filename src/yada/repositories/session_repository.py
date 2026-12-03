@@ -3,15 +3,19 @@
 
 from datetime import datetime
 
-from sqlalchemy import Engine, and_, delete, func, or_, update
+from sqlalchemy import ColumnElement, Engine, and_, delete, exists, func, not_, or_, update
 from sqlmodel import Session, col, select
 
 from yada.agent.events import TurnEvent, from_json, to_json
 from yada.database import read_transaction
 from yada.exceptions import YadaException
 from yada.ids import CollectionId, SessionId
-from yada.models import AgentSession, Collection, SessionEvent, SessionNumbers, TitleSource
+from yada.jobs.queue import ACTIVE
+from yada.models import AgentSession, Collection, Job, SessionEvent, SessionNumbers, TitleSource
 from yada.pagination import Page, PageRequest
+
+SESSION = "session"
+"""Jobs on a session name it so (``Job.resource_type``): its investigation's questions and resumes."""
 
 MOST_RECENTLY_ACTIVE_FIRST = (col(AgentSession.last_active_at).desc(), col(AgentSession.id).desc())
 
@@ -111,17 +115,25 @@ class SessionRepository:
         self._update(session_id, last_active_at=now)
 
     def delete(self, session_id: SessionId, now: datetime) -> None:
-        """Remove session ``session_id`` and its event log (never its collection), unless a run holds an unexpired
-        lease of it at ``now``: decided in the one statement that deletes, so no run can take the lease in between. Its
-        number is not given again. Raises ``SessionNotFoundError`` or ``SessionBusyError``."""
+        """Remove session ``session_id``, its event log and its jobs (never its collection), unless it is being
+        investigated: a run holds an unexpired lease of it at ``now``, or a job of it is queued or running. Decided in
+        the one statement that deletes, so no run can take the lease, nor a job be accepted, in between; its finished
+        jobs go in the same transaction. Its number is not given again. Raises ``SessionNotFoundError`` or
+        ``SessionBusyError``."""
         free = or_(col(AgentSession.lease_owner).is_(None), col(AgentSession.lease_expires_at) < now)
+        idle = not_(exists().where(*_jobs_of(session_id), col(Job.status).in_(ACTIVE)))
         with self._session() as session, session.begin():
             removed = session.connection().execute(
-                delete(AgentSession).where(and_(col(AgentSession.id) == session_id, free))
+                delete(AgentSession).where(and_(col(AgentSession.id) == session_id, free, idle))
             )
+            if removed.rowcount:
+                session.connection().execute(delete(Job).where(*_jobs_of(session_id)))
         if not removed.rowcount:
             self.get(session_id)  # raises if there is no such session
-            raise SessionBusyError(f"session {session_id!r} is being investigated: it cannot be deleted while it runs")
+            raise SessionBusyError(
+                f"session {session_id!r} is being investigated (a question or resume of it is queued or running): "
+                "it cannot be deleted until that ends"
+            )
 
     def get(self, session_id: SessionId) -> AgentSession:
         """The session with ``session_id``. Raises ``SessionNotFoundError``."""
@@ -229,3 +241,8 @@ class SessionRepository:
 
     def _session(self) -> Session:
         return Session(self._engine, expire_on_commit=False)
+
+
+def _jobs_of(session_id: SessionId) -> tuple[ColumnElement[bool], ...]:
+    """Conditions selecting session ``session_id``'s jobs."""
+    return (col(Job.resource_type) == SESSION, col(Job.resource_id) == session_id)

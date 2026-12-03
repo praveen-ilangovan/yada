@@ -1,22 +1,34 @@
-"""``/api/v1/sessions``: investigation sessions, each of one collection, and their titles. The rules are
-SessionService's; these routes only translate them to HTTP. Investigating (asking, resuming, stopping) comes with the
-session jobs."""
+"""``/api/v1/sessions``: investigation sessions, each of one collection, their titles, and their questions and
+resumes, queued for the worker. The rules are SessionService's and Investigations'; these routes only translate them to
+HTTP. Stopping an investigation comes later."""
 
 from typing import Any
 
 from fastapi import APIRouter, Response, status
 
-from yada.api.dependencies import ServicesDep
+from yada.api.dependencies import Services, ServicesDep
 from yada.api.pagination import PageQuery
-from yada.api.schemas import ConversationOut, ErrorOut, SessionCreate, SessionOut, SessionPage, SessionRename
+from yada.api.schemas import (
+    ConversationOut,
+    ErrorOut,
+    QuestionIn,
+    SessionCreate,
+    SessionOut,
+    SessionPage,
+    SessionRename,
+)
 from yada.api.sessions_view import conversation_out, session_out
 from yada.ids import CollectionId, SessionId
+from yada.services.session_service import SessionSummary
 
 router = APIRouter(prefix="/sessions", tags=["sessions"])
 
 NOT_FOUND: dict[int | str, dict[str, Any]] = {404: {"model": ErrorOut}}
 CONFLICT: dict[int | str, dict[str, Any]] = {409: {"model": ErrorOut}}
 INVALID: dict[int | str, dict[str, Any]] = {422: {"model": ErrorOut}}
+UNCONFIGURED: dict[int | str, dict[str, Any]] = {
+    503: {"model": ErrorOut, "description": "The model configuration has a known error: nothing was queued"}
+}
 
 
 @router.post(
@@ -29,17 +41,19 @@ def create_session(body: SessionCreate, services: ServicesDep) -> SessionOut:
     """The collection must exist (404) and have documents (409). The session is titled ``Session N``, from its number
     (given in creation order, never reused)."""
     session = services.sessions.create(CollectionId(body.collection_id))
-    return session_out(services.sessions.summary(session.id))
+    return _out(services, services.sessions.summary(session.id))
 
 
 @router.get("", summary="A page of the sessions, most recently active first")
 def list_sessions(services: ServicesDep, page: PageQuery) -> SessionPage:
-    return SessionPage.of(services.sessions.sessions(page).map(lambda items: [session_out(s) for s in items]))
+    found = services.sessions.sessions(page)
+    latest = services.investigations.latest([SessionId(s.session.id) for s in found.items])
+    return SessionPage.of(found.map(lambda items: [session_out(s, latest.get(SessionId(s.session.id))) for s in items]))
 
 
 @router.get("/{session_id}", responses=NOT_FOUND, summary="A session")
 def get_session(session_id: str, services: ServicesDep) -> SessionOut:
-    return session_out(services.sessions.summary(SessionId(session_id)))
+    return _out(services, services.sessions.summary(SessionId(session_id)))
 
 
 @router.get(
@@ -51,14 +65,46 @@ def get_conversation(session_id: str, services: ServicesDep) -> ConversationOut:
     """Derived from the session's log. Each answer's sources are described from the content they cite; a source whose
     document was deleted is kept, marked unavailable. A session recorded by an earlier version of YADA, which this one
     cannot read, is refused (409); its history is kept."""
-    return conversation_out(services.sessions.conversation(SessionId(session_id)))
+    conversation = services.sessions.conversation(SessionId(session_id))
+    return conversation_out(
+        conversation, services.investigations.latest([SessionId(session_id)]).get(SessionId(session_id))
+    )
 
 
 @router.patch("/{session_id}", responses=NOT_FOUND | INVALID, summary="Rename a session")
 def rename_session(session_id: str, body: SessionRename, services: ServicesDep) -> SessionOut:
     """The title is trimmed and must have 3 to 100 characters (422); titles may repeat. Renaming is not activity, and a
     title given here is never replaced automatically."""
-    return session_out(services.sessions.rename(SessionId(session_id), body.title))
+    return _out(services, services.sessions.rename(SessionId(session_id), body.title))
+
+
+@router.post(
+    "/{session_id}/turns",
+    status_code=status.HTTP_202_ACCEPTED,
+    responses=NOT_FOUND | CONFLICT | INVALID | UNCONFIGURED,
+    summary="Ask the session a question: queued as its next turn",
+)
+def ask(session_id: str, body: QuestionIn, services: ServicesDep) -> SessionOut:
+    """The question (not blank: 422) is queued for the worker, as the session's next turn, and the session is active.
+    Refused (409) while the session is already being investigated, while its latest turn is unfinished (resume it),
+    when its collection has no documents, or when its history cannot be read; and (503) when the model configuration has
+    a known error. ``investigation`` follows the question: its status, and whether its turn began."""
+    services.investigations.ask(SessionId(session_id), body.question)
+    return _out(services, services.sessions.summary(SessionId(session_id)))
+
+
+@router.post(
+    "/{session_id}/resume",
+    status_code=status.HTTP_202_ACCEPTED,
+    responses=NOT_FOUND | CONFLICT | UNCONFIGURED,
+    summary="Resume the session: continue its unfinished turn, or ask again a question that never began",
+)
+def resume(session_id: str, services: ServicesDep) -> SessionOut:
+    """Queued for the worker: the unfinished turn continues where it stopped; with none, the latest question whose turn
+    never began (it failed or was stopped first) is asked again. Refused (409) when there is neither, and as a question
+    is (409, 503)."""
+    services.investigations.resume(SessionId(session_id))
+    return _out(services, services.sessions.summary(SessionId(session_id)))
 
 
 @router.delete(
@@ -69,6 +115,11 @@ def rename_session(session_id: str, body: SessionRename, services: ServicesDep) 
 )
 def delete_session(session_id: str, services: ServicesDep) -> Response:
     """Its questions, answers and investigation are deleted for good; its collection and documents are kept. Refused
-    (409) while an investigation of it runs."""
+    (409) while it is being investigated: a question or resume of it queued or running."""
     services.sessions.delete(SessionId(session_id))
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+def _out(services: Services, summary: SessionSummary) -> SessionOut:
+    session_id = SessionId(summary.session.id)
+    return session_out(summary, services.investigations.latest([session_id]).get(session_id))

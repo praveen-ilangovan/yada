@@ -1,24 +1,58 @@
 """The executor: resolves a job's contract and calls the service that performs it (ADR 0006).
 
 The only place where jobs meet the domain. The worker hands it each job; the API builds job requests with the
-functions here, so the operation and resource names live in one place, and requests a document's ingestion here
-(``IngestionRequests``).
+functions here, so the operation and resource names live in one place, and requests a document's ingestion
+(``IngestionRequests``) and a session's questions and resumes (``Investigations``) here.
 """
+
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass
+from datetime import UTC, datetime
+from typing import Any
 
 from sqlalchemy import Engine, delete, exists, func, literal, update
 from sqlmodel import Session, col, select
 
+from yada.agent.events import from_json
+from yada.agent.history import Turn, TurnState, turns
 from yada.exceptions import YadaException
-from yada.ids import DocumentId
+from yada.ids import DocumentId, SessionId
 from yada.ingestion_events import IngestionRestarted, to_json
 from yada.jobs.queue import ACTIVE, JobRequest, new_job
-from yada.models import Block, Document, DocumentEvent, Job, UnitConfigRecord, UnitEmbeddingRecord, UnitRecord
+from yada.models import (
+    AgentSession,
+    Block,
+    Collection,
+    CollectionDocument,
+    Document,
+    DocumentEvent,
+    Job,
+    JobStatus,
+    SessionEvent,
+    UnitConfigRecord,
+    UnitEmbeddingRecord,
+    UnitRecord,
+)
 from yada.processing_status import DOCUMENT, ProcessingStatus, processing_status
 from yada.repositories.document_repository import DocumentNotFoundError
+from yada.repositories.session_repository import SESSION, SessionBusyError, SessionNotFoundError
 from yada.services.ingestion_service import IngestionService, create_ingestion_service
+from yada.services.session_service import (
+    InvalidQuestionError,
+    NothingToResumeError,
+    SessionService,
+    create_session_service,
+    not_eligible,
+    unfinished_turn,
+    unreadable,
+)
 from yada.settings import Settings
 
 INGEST = "ingest"
+ASK = "ask"
+"""Investigate a question as a session's next turn (``SessionService.ask``)."""
+RESUME = "resume"
+"""Continue a session's unfinished turn (``SessionService.resume``)."""
 
 
 class UnknownOperationError(YadaException):
@@ -90,16 +124,224 @@ class IngestionRequests:
         )
 
 
-class Executor:
-    """Runs jobs with the services configured in ``settings``, made once, when first needed."""
+def question_job(session_id: SessionId, question: str, turn: int) -> JobRequest:
+    """The job that investigates ``question`` as session ``session_id``'s turn ``turn`` (its next, when accepted)."""
+    return JobRequest(ASK, SESSION, session_id, {"question": question, "turn": turn})
 
-    def __init__(self, settings: Settings) -> None:
+
+def resume_job(session_id: SessionId, turn: int) -> JobRequest:
+    """The job that continues session ``session_id``'s unfinished turn ``turn``."""
+    return JobRequest(RESUME, SESSION, session_id, {"turn": turn})
+
+
+@dataclass(frozen=True, slots=True)
+class Investigation:
+    """A session's latest question or resume, as its job records it. The job's status is whether the work ran, never
+    how the turn ended (the log says that): a turn that paused at a limit was investigated, and its job succeeded.
+
+    ``started``: the turn is in the session's log. A question whose job never started it (it is queued, or failed or
+    was stopped before the turn began) is still the session's: ``question`` keeps it, to resume (it is asked again)."""
+
+    operation: str
+    """``ask`` or ``resume``."""
+    status: JobStatus
+    turn: int
+    question: str | None
+    """The question asked (an ``ask``'s; a resume's turn has its question in the log)."""
+    started: bool
+    error: str | None
+    """Why its job failed."""
+    submitted_at: datetime
+    finished_at: datetime | None
+
+    @property
+    def unstarted_question(self) -> str | None:
+        """The question asked, while its turn is not in the log: queued, running before the turn began, or ended so."""
+        return self.question if self.operation == ASK and not self.started else None
+
+
+def _investigation(job: Job, last_turn: int | None) -> Investigation:
+    turn = int(job.input["turn"])
+    question = job.input.get("question")
+    return Investigation(
+        job.operation,
+        job.status,
+        turn,
+        question if isinstance(question, str) else None,
+        last_turn is not None and last_turn >= turn,  # turns are recorded in order
+        job.error,
+        job.created_at,
+        job.finished_at,
+    )
+
+
+def _now() -> datetime:
+    return datetime.now(UTC)
+
+
+class Investigations:
+    """Requesting a session's investigation, a question or a resume, as a job for the worker (ADR 0006), and reading
+    the latest of each session's.
+
+    A request is accepted, in one transaction, only if: the session exists; it is not already being investigated (a
+    job of it queued or running, or a run holding its unexpired lease, e.g. from the command line); its collection
+    has documents; its log is readable; what is asked fits its turns (below); and the model configuration has no
+    known error (``check_settings``, which contacts nothing). Then the session is active (``last_active_at``) and the
+    job is queued. The transaction starts by writing the session's row, which locks it: requests for the same session
+    run one after the other, and each decides from what the one before it committed, so a session never has two
+    active jobs.
+
+    - ``ask``: a non-blank question, when no turn is unfinished. It becomes the next turn when the job runs.
+    - ``resume``: continues the unfinished turn; with none, asks again the latest question whose turn never began (its
+      job failed or was stopped before), as the next turn; with neither, there is nothing to resume.
+
+    Nothing is resumed automatically: an interrupted job (the worker stopped) is failed when the worker starts again,
+    and its session waits for a request.
+    """
+
+    def __init__(
+        self, engine: Engine, check_settings: Callable[[], None], clock: Callable[[], datetime] = _now
+    ) -> None:
+        self._engine = engine
+        self._check_settings = check_settings
+        self._clock = clock
+
+    def ask(self, session_id: SessionId, question: str) -> Investigation:
+        """Queue ``question`` as session ``session_id``'s next turn. Raises ``InvalidQuestionError``,
+        ``SessionNotFoundError``, ``SessionBusyError``, ``CollectionNotEligibleError``, ``SessionUnreadableError``,
+        ``UnfinishedTurnError`` or ``ModelProfileError``."""
+        if not question.strip():
+            raise InvalidQuestionError("the question is blank")
+
+        def decide(all_turns: list[Turn], latest: Job | None) -> JobRequest:
+            unfinished = _unfinished(all_turns)
+            if unfinished is not None:
+                raise unfinished_turn(session_id, unfinished)
+            return question_job(session_id, question.strip(), len(all_turns) + 1)
+
+        return self._accept(session_id, decide)
+
+    def resume(self, session_id: SessionId) -> Investigation:
+        """Queue the continuation of session ``session_id``'s unfinished turn, or ask again its question that never
+        began. Raises ``SessionNotFoundError``, ``SessionBusyError``, ``CollectionNotEligibleError``,
+        ``SessionUnreadableError``, ``NothingToResumeError`` or ``ModelProfileError``."""
+
+        def decide(all_turns: list[Turn], latest: Job | None) -> JobRequest:
+            unfinished = _unfinished(all_turns)
+            if unfinished is not None:
+                return resume_job(session_id, unfinished.number)
+            last = all_turns[-1].number if all_turns else None
+            unstarted = _investigation(latest, last).unstarted_question if latest is not None else None
+            if unstarted is not None:
+                return question_job(session_id, unstarted, len(all_turns) + 1)
+            raise NothingToResumeError(
+                f"session {session_id!r} has no unfinished turn, nor a question that never began, to resume"
+            )
+
+        return self._accept(session_id, decide)
+
+    def latest(self, session_ids: Sequence[SessionId]) -> dict[SessionId, Investigation]:
+        """The latest question or resume of each of ``session_ids`` (those never asked anything are left out)."""
+        if not session_ids:
+            return {}
+        with Session(self._engine) as session:
+            jobs = session.exec(
+                select(Job)
+                .where(col(Job.resource_type) == SESSION, col(Job.resource_id).in_(session_ids))
+                .order_by(col(Job.created_at), col(Job.id))
+            ).all()
+            last_turns: dict[str, int] = dict(
+                session.exec(
+                    select(SessionEvent.session_id, func.max(SessionEvent.turn))
+                    .where(col(SessionEvent.session_id).in_(session_ids))
+                    .group_by(col(SessionEvent.session_id))
+                ).all()
+            )
+        latest = {job.resource_id: job for job in jobs}  # later jobs replace earlier ones
+        return {SessionId(sid): _investigation(job, last_turns.get(sid)) for sid, job in latest.items()}
+
+    def _accept(self, session_id: SessionId, decide: Callable[[list[Turn], Job | None], JobRequest]) -> Investigation:
+        with Session(self._engine, expire_on_commit=False) as session, session.begin():
+            locked = session.connection().execute(
+                update(AgentSession).where(col(AgentSession.id) == session_id).values(id=AgentSession.id)
+            )
+            if not locked.rowcount:
+                raise SessionNotFoundError(f"no session has ID {session_id!r}")
+            found = session.exec(select(AgentSession).where(col(AgentSession.id) == session_id)).one()
+            now = self._clock()
+            jobs = session.exec(
+                select(Job)
+                .where(col(Job.resource_type) == SESSION, col(Job.resource_id) == session_id)
+                .order_by(col(Job.created_at).desc(), col(Job.id).desc())
+            )
+            latest = jobs.first()
+            _check_idle(session, found, now)
+            _check_eligible(session, found)
+            all_turns = _turns(session, session_id)
+            request = decide(all_turns, latest)
+            self._check_settings()
+            found.last_active_at = now
+            job = new_job(request)
+            session.add(job)
+            session.flush()
+        last = all_turns[-1].number if all_turns else None
+        return _investigation(job, last)
+
+
+def _check_idle(session: Session, found: AgentSession, now: datetime) -> None:
+    active = session.exec(
+        select(Job.status).where(
+            col(Job.resource_type) == SESSION, col(Job.resource_id) == found.id, col(Job.status).in_(ACTIVE)
+        )
+    ).first()
+    if active is not None:
+        raise SessionBusyError(f"session {found.id!r} is already being investigated (a question or resume is {active})")
+    expires = found.lease_expires_at
+    if found.lease_owner is not None and expires is not None and expires >= now:
+        free_in = max(1, int((expires - now).total_seconds()) + 1)
+        raise SessionBusyError(
+            f"session {found.id!r} is in use by another run; if that run was stopped, it is free in {free_in}s"
+        )
+
+
+def _check_eligible(session: Session, found: AgentSession) -> None:
+    has_documents = exists().where(col(CollectionDocument.collection_id) == found.collection_id)
+    if not session.exec(select(has_documents)).one():
+        name = session.exec(select(Collection.name).where(col(Collection.id) == found.collection_id)).one()
+        raise not_eligible(name)
+
+
+def _turns(session: Session, session_id: SessionId) -> list[Turn]:
+    rows = session.exec(
+        select(SessionEvent).where(col(SessionEvent.session_id) == session_id).order_by(col(SessionEvent.position))
+    ).all()
+    try:
+        return turns([(row.turn, from_json(row.payload)) for row in rows])
+    except ValueError as error:
+        raise unreadable(session_id) from error
+
+
+def _unfinished(all_turns: list[Turn]) -> Turn | None:
+    last = all_turns[-1] if all_turns else None
+    return last if last is not None and last.state is not TurnState.FINISHED else None
+
+
+class Executor:
+    """Runs jobs with the services configured in ``settings``, made once, when first needed (or those given)."""
+
+    def __init__(self, settings: Settings, sessions: SessionService | None = None) -> None:
         self._settings = settings
         self._ingestion: IngestionService | None = None
+        self._sessions = sessions
 
     def __call__(self, job: Job) -> None:
         if (job.operation, job.resource_type) == (INGEST, DOCUMENT):
             self.ingestion.ingest(DocumentId(job.resource_id))
+        elif (job.operation, job.resource_type) == (ASK, SESSION):
+            # accepted, and recorded as activity, when queued; how the turn ends (answered or paused) is the log's
+            self.sessions.ask(SessionId(job.resource_id), _text(job.input, "question"), record_activity=False)
+        elif (job.operation, job.resource_type) == (RESUME, SESSION):
+            self.sessions.resume(SessionId(job.resource_id), record_activity=False)
         else:
             raise UnknownOperationError(f"no operation {job.operation!r} on a {job.resource_type!r}")
 
@@ -108,3 +350,16 @@ class Executor:
         if self._ingestion is None:
             self._ingestion = create_ingestion_service(self._settings)
         return self._ingestion
+
+    @property
+    def sessions(self) -> SessionService:
+        if self._sessions is None:
+            self._sessions = create_session_service(self._settings)
+        return self._sessions
+
+
+def _text(values: dict[str, Any], name: str) -> str:
+    value = values.get(name)
+    if not isinstance(value, str):
+        raise UnknownOperationError(f"the job has no {name!r}")
+    return value
