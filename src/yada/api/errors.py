@@ -4,6 +4,7 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
 from yada.exceptions import YadaException
+from yada.executor import NothingToStopError
 from yada.model_profile import ModelProfileError
 from yada.pagination import InvalidPageError
 from yada.repositories.collection_repository import CollectionInUseError, CollectionNotFoundError
@@ -51,6 +52,7 @@ STATUS: dict[type[YadaException], int] = {
     InvalidCursorError: 422,
     UnfinishedTurnError: 409,
     NothingToResumeError: 409,
+    NothingToStopError: 409,
     ModelProfileError: 503,
     StorageError: 500,
 }

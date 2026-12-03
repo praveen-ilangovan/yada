@@ -1095,3 +1095,30 @@ def test_a_running_investigation_is_followed_from_the_conversations_cursor_each_
     assert client.get(f"{progress}?cursor=-1").status_code == 422
     assert client.get(f"{progress}").status_code == 422  # a cursor is required
     assert client.get("/api/v1/sessions/nope/progress?cursor=0").status_code == 404
+
+
+def test_a_queued_investigation_is_stopped_on_request_cancelled_and_never_run(
+    client: TestClient, worker: Worker, settings: Settings, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    session = create_session(client, research(client, worker)["id"])
+    run = scripted_worker(client, settings, monkeypatch)
+    stop = f"/api/v1/sessions/{session['id']}/stop"
+    assert client.post(stop).status_code == 409  # nothing to stop
+    client.post(f"/api/v1/sessions/{session['id']}/turns", json={"question": "What are the notes about?"})
+
+    stopped = client.post(stop)
+    again = client.post(stop)
+
+    assert stopped.status_code == 202, stopped.text
+    cancelled = stopped.json()["investigation"]
+    assert (cancelled["status"], cancelled["started"], cancelled["unstarted_question"]) == (
+        "cancelled",
+        False,
+        "What are the notes about?",
+    )
+    assert cancelled["stop_requested_at"] is not None
+    assert again.status_code == 409  # cancelled: nothing is queued or running any more (a running one: 202, as before)
+    assert client.get(f"/api/v1/sessions/{session['id']}").json()["investigation"] == cancelled  # nothing changed
+    assert not run.run_next()  # never run
+    assert client.delete(f"/api/v1/sessions/{session['id']}").status_code == 204  # no longer being investigated
+    assert client.post("/api/v1/sessions/nope/stop").status_code == 404

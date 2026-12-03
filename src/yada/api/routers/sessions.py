@@ -1,6 +1,6 @@
 """``/api/v1/sessions``: investigation sessions, each of one collection, their titles, and their questions and
 resumes, queued for the worker. The rules are SessionService's and Investigations'; these routes only translate them to
-HTTP; a running investigation is followed by polling its progress from a cursor. Stopping one comes later."""
+HTTP; a running investigation is followed by polling its progress from a cursor, and stopped on request."""
 
 from typing import Any
 
@@ -124,6 +124,22 @@ def resume(session_id: str, services: ServicesDep) -> SessionOut:
     never began (it failed or was stopped first) is asked again. Refused (409) when there is neither, and as a question
     is (409, 503)."""
     services.investigations.resume(SessionId(session_id))
+    return _out(services, services.sessions.summary(SessionId(session_id)))
+
+
+@router.post(
+    "/{session_id}/stop",
+    status_code=status.HTTP_202_ACCEPTED,
+    responses=NOT_FOUND | CONFLICT,
+    summary="Stop the session's investigation: a queued one is cancelled, a running one stops at its next step",
+)
+def stop(session_id: str, services: ServicesDep) -> SessionOut:
+    """A queued question or resume is cancelled (``cancelled``: it never runs). A running one stops before its next
+    model call or tool call: what it has started is finished and recorded first, and a final answer already given
+    still finishes the turn; then its turn pauses as ``stopped``, and its status is ``succeeded``. Until then it is
+    ``running`` with ``stop_requested_at`` set. Asking again changes nothing. Resume takes it up again. Refused (409)
+    when nothing is queued or running."""
+    services.investigations.stop(SessionId(session_id))
     return _out(services, services.sessions.summary(SessionId(session_id)))
 
 

@@ -40,6 +40,7 @@ def investigation_out(investigation: Investigation) -> InvestigationOut:
         error=investigation.error,
         submitted_at=investigation.submitted_at,
         finished_at=investigation.finished_at,
+        stop_requested_at=investigation.stop_requested_at,
     )
 
 

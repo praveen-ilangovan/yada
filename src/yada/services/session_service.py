@@ -40,7 +40,7 @@ from datetime import UTC, datetime, timedelta
 from yada.agent import create_agent, toolboxes
 from yada.agent.conversation import ConversationTurn, Describe, Update, conversation, updates
 from yada.agent.events import ToolFinished, TurnEvent, TurnStarted
-from yada.agent.harness import Agent, Observer, TurnResult, no_notices
+from yada.agent.harness import Agent, Observer, TurnResult, never, no_notices
 from yada.agent.history import (
     TokenUsage,
     Turn,
@@ -216,11 +216,16 @@ class SessionService:
         return self._sessions.retitle(session_id, _title(title))
 
     def ask(
-        self, session_id: SessionId, question: str, observer: Observer = no_notices, record_activity: bool = True
+        self,
+        session_id: SessionId,
+        question: str,
+        observer: Observer = no_notices,
+        record_activity: bool = True,
+        stop_requested: Callable[[], bool] = never,
     ) -> SessionTurn:
         """Investigate ``question`` as session ``session_id``'s next turn. Once the run is accepted (its checks
         passed), the session is active, unless ``record_activity`` is false (the request was accepted, and recorded,
-        before: a queued job).
+        before: a queued job). Once ``stop_requested`` says so, the turn pauses as stopped (``Agent.run``).
 
         Raises ``SessionNotFoundError``, ``CollectionNotEligibleError`` (its collection has no documents any more),
         ``SessionBusyError``, ``InvalidQuestionError``, ``UnfinishedTurnError``, or the agent's errors (the turn is
@@ -228,17 +233,21 @@ class SessionService:
         """
         if not question.strip():
             raise InvalidQuestionError("the question is blank")
-        return self._run(session_id, question.strip(), observer, record_activity)
+        return self._run(session_id, question.strip(), observer, record_activity, stop_requested)
 
     def resume(
-        self, session_id: SessionId, observer: Observer = no_notices, record_activity: bool = True
+        self,
+        session_id: SessionId,
+        observer: Observer = no_notices,
+        record_activity: bool = True,
+        stop_requested: Callable[[], bool] = never,
     ) -> SessionTurn:
-        """Continue session ``session_id``'s unfinished turn where it stopped. Activity as for ``ask``.
+        """Continue session ``session_id``'s unfinished turn where it stopped. Activity and stopping as for ``ask``.
 
         Raises ``SessionNotFoundError``, ``CollectionNotEligibleError``, ``SessionBusyError``,
         ``NothingToResumeError``, or the agent's errors (the turn is then left to resume again).
         """
-        return self._run(session_id, None, observer, record_activity)
+        return self._run(session_id, None, observer, record_activity, stop_requested)
 
     def history(self, session_id: SessionId) -> SessionHistory:
         """Session ``session_id`` as its log tells it. Raises ``SessionNotFoundError``."""
@@ -311,7 +320,12 @@ class SessionService:
             raise not_eligible(collection.name)
 
     def _run(
-        self, session_id: SessionId, question: str | None, observer: Observer, record_activity: bool
+        self,
+        session_id: SessionId,
+        question: str | None,
+        observer: Observer,
+        record_activity: bool,
+        stop_requested: Callable[[], bool],
     ) -> SessionTurn:
         session = self._sessions.get(session_id)
         self._check_eligible(session.collection_id)  # it may have been emptied since: its history stays readable
@@ -337,7 +351,7 @@ class SessionService:
             log = _SessionLog(self, session.id, owner, number, recorded)
             agent = self._agents(session.collection_id, observer)
             notes = replay_notes(earlier, self._memories())
-            result = agent.run(log, references(earlier), question, notes, earlier)
+            result = agent.run(log, references(earlier), question, notes, earlier, stop_requested)
             used = sum((turn.usage for turn in earlier), result.turn_usage)
             return SessionTurn(session.id, number, result, used)
         finally:

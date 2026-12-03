@@ -69,6 +69,7 @@ PAUSED: Mapping[Outcome, str] = {
     Outcome.TRUNCATED: "A response reached the most the model may write at once.",
     Outcome.MODEL_FAILED: "The model's responses could not be used, also when it was asked once more.",
     Outcome.UNSUBMITTED: "The model did not submit its answer.",
+    Outcome.STOPPED: "It was stopped on request.",
 }
 """Why a turn paused, for each outcome that pauses one."""
 

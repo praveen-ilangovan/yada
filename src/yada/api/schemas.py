@@ -85,13 +85,14 @@ class AddedDocuments(BaseModel):
 
 class InvestigationOut(BaseModel):
     """A session's latest question or resume. ``status`` is whether that work ran (``queued``, ``running``,
-    ``succeeded``, ``failed``), never how its turn ended: a turn that paused at a limit was investigated, its status
-    ``succeeded`` (the turn's ``state`` and ``outcome`` say it paused). ``started``: its turn is in the conversation.
-    ``unstarted_question``: a question asked whose turn has not begun: queued, or ended (``error``) before it began,
-    then resuming the session asks it again."""
+    ``succeeded``, ``failed``, or ``cancelled``: stopped before it started), never how its turn ended: a turn that
+    paused at a limit, or was stopped, was investigated, its status ``succeeded`` (the turn's ``state`` and ``outcome``
+    say it paused). ``started``: its turn is in the conversation. ``unstarted_question``: a question asked whose turn
+    has not begun: queued, or ended (``error``, or cancelled) before it began, then resuming the session asks it again.
+    ``stop_requested_at``: when someone asked it to stop; while it is still ``running``, it is stopping."""
 
     operation: Literal["ask", "resume"]
-    status: Literal["queued", "running", "succeeded", "failed"]
+    status: Literal["queued", "running", "succeeded", "failed", "cancelled"]
     turn: int
     question: str | None
     started: bool
@@ -99,6 +100,7 @@ class InvestigationOut(BaseModel):
     error: str | None
     submitted_at: datetime
     finished_at: datetime | None
+    stop_requested_at: datetime | None
 
 
 class SessionOut(BaseModel):

@@ -69,6 +69,9 @@ class Outcome(StrEnum):
     MODEL_FAILED = "model_failed"
     """The model's response could not be used (``ModelFailed``, or a reply with neither text nor tool calls), and
     asking once more did not help."""
+    STOPPED = "stopped"
+    """Someone asked it to stop: it stopped before its next model call or tool call (one already made is finished and
+    recorded first)."""
 
     @property
     def finished(self) -> bool:

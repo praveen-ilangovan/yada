@@ -176,6 +176,11 @@ AgentNotice = TurnEvent | ModelCalling | Resuming
 Observer = Callable[[AgentNotice], None]
 
 
+def never() -> bool:
+    """No stop is ever requested: the default for runs nothing can stop."""
+    return False
+
+
 def no_notices(notice: AgentNotice) -> None:
     """The default ``Observer``: ignores everything."""
 
@@ -239,8 +244,14 @@ class Agent:
         question: str | None = None,
         notes: InvestigationMemory | None = None,
         earlier: Sequence[Turn] = (),
+        stop_requested: Callable[[], bool] = never,
     ) -> TurnResult:
         """Start the turn in ``log`` with ``question``, or (``question`` ``None``) continue it where it stopped.
+
+        ``stop_requested`` is asked before each model call and each tool call (and again after the context for a model
+        call is prepared, which may have asked the curator): once it says so, the turn pauses (``Outcome.STOPPED``)
+        before starting anything more. Work already started is finished and recorded first, and a final answer already
+        given finishes the turn; resuming continues from there, as from any pause.
 
         ``refs`` holds the session's keys from before this turn; this turn's recorded keys are replayed
         into it. ``notes`` is the session's investigation memory from before this turn (a new, empty one when
@@ -273,7 +284,7 @@ class Agent:
             started = events[0]
             if isinstance(started, TurnStarted) and not any(isinstance(e, TurnFinished) for e in events):
                 self._observer(Resuming(started.question, sum(isinstance(e, ToolFinished) for e in events)))
-        return _Run(self, log, refs, notes, retrieved, earlier).go()
+        return _Run(self, log, refs, notes, retrieved, earlier, stop_requested).go()
 
     def _record(self, log: TurnLog, event: TurnEvent) -> None:
         log.append(event)
@@ -291,8 +302,10 @@ class _Run:
         notes: InvestigationMemory,
         retrieved: TurnRetrieval,
         earlier: Sequence[Turn] = (),
+        stop_requested: Callable[[], bool] = never,
     ) -> None:
         self.agent, self.log, self.refs, self.notes = agent, log, refs, notes
+        self.stop_requested = stop_requested
         self.retrieved = retrieved
         self.earlier = tuple(earlier)
         self.events_before = sum(len(turn.events) for turn in self.earlier)  # events are numbered across the session
@@ -343,6 +356,8 @@ class _Run:
         """Run ``calls``, recording each before and after: a call started but not finished is run again."""
         started = {e.call.id for e in events if isinstance(e, ToolStarted)}
         for call in calls:
+            if self.stop_requested():  # the calls left are made when the turn is resumed
+                return Outcome.STOPPED
             if call.id not in started:
                 self.agent._record(self.log, ToolStarted(call))
             if call.name in EVENT_TOOLS:
@@ -563,6 +578,8 @@ class _Run:
         """The model's next step, or the outcome that pauses the turn."""
         if self.steps >= self.agent._limits.max_steps:
             return Outcome.STEP_LIMIT
+        if self.stop_requested():
+            return Outcome.STOPPED
         started = events[0]
         assert isinstance(started, TurnStarted)
         budget = self.call_budget()
@@ -572,6 +589,8 @@ class _Run:
         context = self.fitted(events, prompt, budget.prompt_tokens)
         if context is None:
             return Outcome.CONTEXT_LIMIT
+        if self.stop_requested():  # asked while the context was prepared (the curator may have been asked)
+            return Outcome.STOPPED
         self.steps += 1
         self.agent._observer(ModelCalling(self.steps, context.tokens, context.elided))
         try:

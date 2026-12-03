@@ -15,10 +15,11 @@ from sqlmodel import Session, col, select
 
 from yada.agent.events import from_json
 from yada.agent.history import Turn, TurnState, turns
+from yada.database import create_db_engine
 from yada.exceptions import YadaException
 from yada.ids import DocumentId, SessionId
 from yada.ingestion_events import IngestionRestarted, to_json
-from yada.jobs.queue import ACTIVE, JobRequest, new_job
+from yada.jobs.queue import ACTIVE, JobQueue, JobRequest, new_job
 from yada.models import (
     AgentSession,
     Block,
@@ -153,6 +154,9 @@ class Investigation:
     """Why its job failed."""
     submitted_at: datetime
     finished_at: datetime | None
+    stop_requested_at: datetime | None
+    """When someone asked it to stop: a queued one was cancelled then; a running one is stopping until it is no longer
+    running."""
 
     @property
     def unstarted_question(self) -> str | None:
@@ -172,6 +176,7 @@ def _investigation(job: Job, last_turn: int | None) -> Investigation:
         job.error,
         job.created_at,
         job.finished_at,
+        job.stop_requested_at,
     )
 
 
@@ -179,9 +184,13 @@ def _now() -> datetime:
     return datetime.now(UTC)
 
 
+class NothingToStopError(YadaException):
+    """The session is not being investigated: no question or resume of it is queued or running."""
+
+
 class Investigations:
-    """Requesting a session's investigation, a question or a resume, as a job for the worker (ADR 0006), and reading
-    the latest of each session's.
+    """Requesting a session's investigation, a question or a resume, as a job for the worker (ADR 0006), stopping it,
+    and reading the latest of each session's.
 
     A request is accepted, in one transaction, only if: the session exists; it is not already being investigated (a
     job of it queued or running, or a run holding its unexpired lease, e.g. from the command line); its collection
@@ -197,6 +206,9 @@ class Investigations:
 
     Nothing is resumed automatically: an interrupted job (the worker stopped) is failed when the worker starts again,
     and its session waits for a request.
+
+    ``stop``: a queued job is cancelled (it never runs); a running one is asked to stop, and stops before its next
+    model call or tool call (``Agent.run``), its turn paused as stopped. Either way, ``resume`` takes it up again.
     """
 
     def __init__(
@@ -239,6 +251,35 @@ class Investigations:
             )
 
         return self._accept(session_id, decide)
+
+    def stop(self, session_id: SessionId) -> Investigation:
+        """Stop session ``session_id``'s queued or running question or resume. Once asked, asking again changes
+        nothing. Decided with the session's row locked, by the transaction's first write: a job the worker has claimed
+        is stopped as a running one; one it has not is cancelled (a claim waiting meanwhile then skips it, as claims
+        take only jobs still queued). Raises ``SessionNotFoundError`` or ``NothingToStopError`` (nothing is queued or
+        running: e.g. it finished first)."""
+        with Session(self._engine, expire_on_commit=False) as session, session.begin():
+            locked = session.connection().execute(
+                update(AgentSession).where(col(AgentSession.id) == session_id).values(id=AgentSession.id)
+            )
+            if not locked.rowcount:
+                raise SessionNotFoundError(f"no session has ID {session_id!r}")
+            job = session.exec(
+                select(Job).where(
+                    col(Job.resource_type) == SESSION, col(Job.resource_id) == session_id, col(Job.status).in_(ACTIVE)
+                )
+            ).first()
+            if job is None:
+                raise NothingToStopError(f"session {session_id!r} is not being investigated: there is nothing to stop")
+            now = self._clock()
+            if job.stop_requested_at is None:  # asked again: nothing changes
+                job.stop_requested_at = now
+            if job.status is JobStatus.QUEUED:  # the worker cannot claim it meanwhile: its claim waits, then skips it
+                job.status, job.finished_at = JobStatus.CANCELLED, now
+            last_turn = session.exec(
+                select(func.max(SessionEvent.turn)).where(col(SessionEvent.session_id) == session_id)
+            ).one()
+        return _investigation(job, last_turn)
 
     def latest(self, session_ids: Sequence[SessionId]) -> dict[SessionId, Investigation]:
         """The latest question or resume of each of ``session_ids`` (those never asked anything are left out)."""
@@ -333,15 +374,23 @@ class Executor:
         self._settings = settings
         self._ingestion: IngestionService | None = None
         self._sessions = sessions
+        self._queue: JobQueue | None = None
 
     def __call__(self, job: Job) -> None:
         if (job.operation, job.resource_type) == (INGEST, DOCUMENT):
             self.ingestion.ingest(DocumentId(job.resource_id))
         elif (job.operation, job.resource_type) == (ASK, SESSION):
             # accepted, and recorded as activity, when queued; how the turn ends (answered or paused) is the log's
-            self.sessions.ask(SessionId(job.resource_id), _text(job.input, "question"), record_activity=False)
+            self.sessions.ask(
+                SessionId(job.resource_id),
+                _text(job.input, "question"),
+                record_activity=False,
+                stop_requested=self._stop_requested(job),
+            )
         elif (job.operation, job.resource_type) == (RESUME, SESSION):
-            self.sessions.resume(SessionId(job.resource_id), record_activity=False)
+            self.sessions.resume(
+                SessionId(job.resource_id), record_activity=False, stop_requested=self._stop_requested(job)
+            )
         else:
             raise UnknownOperationError(f"no operation {job.operation!r} on a {job.resource_type!r}")
 
@@ -350,6 +399,12 @@ class Executor:
         if self._ingestion is None:
             self._ingestion = create_ingestion_service(self._settings)
         return self._ingestion
+
+    def _stop_requested(self, job: Job) -> Callable[[], bool]:
+        if self._queue is None:
+            self._queue = JobQueue(create_db_engine(self._settings))
+        queue = self._queue
+        return lambda: queue.stop_requested(job.id)
 
     @property
     def sessions(self) -> SessionService:

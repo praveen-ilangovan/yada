@@ -401,6 +401,8 @@ class JobStatus(StrEnum):
     RUNNING = "running"
     SUCCEEDED = "succeeded"
     FAILED = "failed"
+    CANCELLED = "cancelled"
+    """Stopped on request before it started: it never ran."""
 
 
 class Job(SQLModel, table=True):
@@ -437,3 +439,6 @@ class Job(SQLModel, table=True):
     started_at: datetime | None = Field(default=None, sa_type=UTCDateTime)
 
     finished_at: datetime | None = Field(default=None, sa_type=UTCDateTime)
+
+    stop_requested_at: datetime | None = Field(default=None, sa_type=UTCDateTime)
+    """When it was asked to stop: a queued job is cancelled then; a running one stops where its operation can."""

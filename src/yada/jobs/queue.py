@@ -1,9 +1,10 @@
 """The job queue: jobs in YADA's database (the ``jobs`` table), submitted, claimed and finished.
 
-A job is ``queued`` when submitted, ``running`` once the worker claims it, then ``succeeded`` or ``failed``. Only one
-worker runs (``yada.jobs.worker``), so claiming needs no lease: a job left ``running`` when the worker starts was
-interrupted, and is failed (``fail_interrupted``). A failed job is never retried automatically; retrying submits a
-new job.
+A job is ``queued`` when submitted, ``running`` once the worker claims it, then ``succeeded`` or ``failed``; or
+``cancelled``, stopped on request before it was claimed (it never runs). Only one worker runs (``yada.jobs.worker``),
+so claiming needs no lease: a job left ``running`` when the worker starts was interrupted, and is failed
+(``fail_interrupted``). A failed job is never retried automatically; retrying submits a new job. A running job asked to
+stop (``stop_requested_at``) stops where its operation can (``stop_requested``).
 """
 
 from collections.abc import Sequence
@@ -67,16 +68,33 @@ class JobQueue:
         return job
 
     def claim_next(self) -> Job | None:
-        """Mark the oldest queued job running and return it, or ``None`` if none is queued."""
-        with self._session() as session, session.begin():
-            job = session.exec(
-                select(Job).where(Job.status == JobStatus.QUEUED).order_by(col(Job.created_at), col(Job.id)).limit(1)
-            ).first()
-            if job is None:
-                return None
-            job.status = JobStatus.RUNNING
-            job.started_at = _now()
-        return job
+        """Mark the oldest queued job running and return it, or ``None`` if none is queued. Claimed only if still queued
+        when marked (it may have been cancelled since it was found): then the next is tried."""
+        while True:
+            with self._session() as session, session.begin():
+                job = session.exec(
+                    select(Job)
+                    .where(Job.status == JobStatus.QUEUED)
+                    .order_by(col(Job.created_at), col(Job.id))
+                    .limit(1)
+                ).first()
+                if job is None:
+                    return None
+                started = _now()
+                claimed = session.connection().execute(
+                    update(Job)
+                    .where(and_(col(Job.id) == job.id, col(Job.status) == JobStatus.QUEUED))
+                    .values(status=JobStatus.RUNNING, started_at=started)
+                )
+            if claimed.rowcount:
+                job.status, job.started_at = JobStatus.RUNNING, started
+                return job
+
+    def stop_requested(self, job_id: str) -> bool:
+        """Whether job ``job_id`` has been asked to stop."""
+        with self._session() as session:
+            requested = session.exec(select(Job.stop_requested_at).where(col(Job.id) == job_id)).first()
+        return requested is not None
 
     def succeed(self, job_id: str) -> None:
         """Record that running job ``job_id`` succeeded."""
@@ -133,7 +151,7 @@ class JobQueue:
             and_(
                 col(Job.resource_type) == resource_type,
                 col(Job.resource_id) == resource_id,
-                col(Job.status).in_([JobStatus.SUCCEEDED, JobStatus.FAILED]),
+                col(Job.status).in_([JobStatus.SUCCEEDED, JobStatus.FAILED, JobStatus.CANCELLED]),
             )
         )
         with self._session() as session, session.begin():

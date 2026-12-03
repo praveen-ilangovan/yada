@@ -577,6 +577,7 @@ def _show_turn(run: SessionTurn, usage: bool = True) -> None:
             Outcome.TRUNCATED: "a response reached the output limit (the model profile's max_output_tokens)",
             Outcome.UNSUBMITTED: "asked to submit its answer, the model did not",
             Outcome.MODEL_FAILED: "the model's response could not be used, also when asked once more",
+            Outcome.STOPPED: "it was stopped on request",
         }
         typer.echo(f"The investigation paused: {reasons[result.outcome]}.")
         if usage:
