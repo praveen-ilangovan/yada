@@ -164,10 +164,15 @@ documents and collections by name, and preview any document. Ingestion runs in a
 when the browser is closed. The architecture is recorded in
 [ADR 0006](docs/adr/0006-application-architecture.md).
 
+The API also runs investigations: sessions of a collection, where questions are asked and resumed through the worker,
+followed while they run, stopped on request, and read back as conversations with their sources
+([ADR 0013](docs/adr/0013-sessions-and-investigation-lifecycle.md)). The app's Sessions views come next; generating
+session titles waits for the app's Settings.
+
 | Part | Where | What it is |
 |---|---|---|
 | API | [`src/yada/api/`](src/yada/api/) | FastAPI over the services, at <http://127.0.0.1:8174/api/v1> |
-| Worker | `yada worker` | Runs background jobs (ingestion) one at a time |
+| Worker | `yada worker` | Runs background jobs (ingestion, and investigations' questions and resumes) one at a time |
 | Web app | [`app/`](app/README.md) | React, TypeScript and Vite, at <http://localhost:5174/> |
 | Core | [`packages/core/`](packages/core/README.md) | `@yada/core`: the API client and domain logic, without React |
 
@@ -182,8 +187,9 @@ make app
 `make app` installs the workspace's locked dependencies, migrates the database, and starts the API, the worker and
 the web app; Ctrl-C stops all three. The ports are fixed: if 8174 or 5174 is already in use, everything stops with
 an error rather than moving to another port. If the worker exits on its own, the API and web app keep running and
-uploads wait until `make app` is restarted. The CLI does not need any of them: `yada ingest` still runs
-synchronously, and the documents it ingests appear in the app.
+uploads and questions wait until `make app` is restarted. The CLI does not need any of them: `yada ingest` and `yada
+ask` still run synchronously, and what they make appears in the app. A question asked in the CLI is not coordinated
+with those queued through the API (ADR 0013).
 
 `make app-check` runs the frontend's lint, type checks, tests and build; `make app-types` regenerates `@yada/core`'s
 API types after the API changes.
@@ -564,6 +570,7 @@ YADA provides a foundation for exploring these questions. It does not claim to h
 | [Tool Reviews](docs/tool-review/) | Detailed reviews of the investigation tools |
 | [Product Decisions](docs/product-decisions.md) | Recorded product and design decisions |
 | [Known Limitations](docs/agent-limitations.md) | Open, resolved and deferred limitations |
+| [Known Issues](docs/known-issues.md) | Application problems known and not yet fixed |
 | [Model Profiles](config/models/README.md) | Model configuration and operating bounds |
 | [Evaluation Corpora](eval/corpus/) | Document sources, provenance and licences |
 | [Benchmark](eval/corpus/benchmark/) | Questions, evaluation methodology and results |
