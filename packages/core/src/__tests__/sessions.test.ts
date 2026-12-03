@@ -12,6 +12,7 @@ import {
   newerInvestigation,
   type Session,
   type SessionProgress,
+  sessionTitleState,
   type Source,
   sourcesByDocument,
   type Turn,
@@ -289,5 +290,17 @@ describe('reads that arrive late', () => {
       ...session(next),
       title: 'Renamed',
     })
+  })
+})
+
+describe('a session title', () => {
+  it('follows the rule for names: 3 to 100 characters once trimmed', () => {
+    expect(['  ', 'ab', '  abc  ', 'x'.repeat(100), 'x'.repeat(101)].map(sessionTitleState)).toEqual([
+      'empty',
+      'too-short',
+      'valid',
+      'valid',
+      'too-long',
+    ])
   })
 })

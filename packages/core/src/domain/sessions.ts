@@ -3,6 +3,7 @@
 // conversation brought up to date with the progress read since (ADR 0013). The API decides; these only read what it
 // reports, the same way everywhere.
 import type { components } from '../types/api.generated.ts'
+import { collectionNameState, type CollectionNameState } from './collections.ts'
 
 type Schemas = components['schemas']
 
@@ -19,6 +20,12 @@ export type SessionProgress = Schemas['ProgressOut']
  * collections. */
 export const SESSION_TITLE_MIN = 3
 export const SESSION_TITLE_MAX = 100
+
+/** Where a session title stands against the rule: the rule for names, counted as the API counts (as for a collection
+ * name). */
+export function sessionTitleState(title: string): CollectionNameState {
+  return collectionNameState(title)
+}
 
 /**
  * What a session's investigation is doing:

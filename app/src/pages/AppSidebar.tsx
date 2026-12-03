@@ -1,12 +1,14 @@
 // The application's sidebar (shadcn/ui's Sidebar), beside every view. At the top, closing or opening it, and starting a
-// new session; then the Library; then Recents (the sessions, scrolling on their own once there are more than fit);
-// Settings at the bottom. Collapsed, it keeps a rail of icons (with tooltips), so every action stays at hand; on a
-// narrow screen it slides over the view instead. New session and Settings are shown but not yet available: their
-// views do not exist yet.
-import { Link, useRouterState } from '@tanstack/react-router'
+// new session (New session's view); then the Library; then Recents: the sessions, most recently active first, each
+// opening its session, marked while it is being investigated, with Rename and Delete in its menu, scrolling on their
+// own and loading more as they are scrolled. Settings at the bottom. Collapsed, it keeps a rail of icons (with
+// tooltips), so every action stays at hand, and Recents is hidden; on a narrow screen it slides over the view instead.
+// Settings is shown but not yet available: its view does not exist yet.
+import { Link, useNavigate, useRouterState } from '@tanstack/react-router'
 import { LibraryBig, PanelLeft, Settings, SquarePen } from 'lucide-react'
 import { useEffect, type ReactNode } from 'react'
 
+import { SessionItem } from '@/components/domain/SessionItem'
 import { Button } from '@/components/ui/button'
 import {
   Sidebar,
@@ -22,11 +24,15 @@ import {
   useSidebar,
 } from '@/components/ui/sidebar'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { useLoadMore } from '@/hooks/useLoadMore'
+import { useDeleteSession, useRenameSession } from '@/hooks/useSessionMutations'
+import { useSessions } from '@/hooks/useSessions'
 
 export function AppSidebar() {
   const pathname = useRouterState({ select: (state) => state.location.pathname })
   const inLibrary = pathname === '/' || pathname.startsWith('/collections')
   const { setOpenMobile } = useSidebar()
+  const navigate = useNavigate()
 
   // On a narrow screen the sidebar covers the view: going somewhere closes it, to show where.
   useEffect(() => setOpenMobile(false), [pathname, setOpenMobile])
@@ -36,7 +42,7 @@ export function AppSidebar() {
       <nav aria-label="Application" className="flex min-h-0 flex-1 flex-col">
         <SidebarHeader className="flex-row items-center justify-between group-data-[collapsible=icon]:flex-col">
           <SidebarToggle />
-          <IconAction label="New session" unavailable>
+          <IconAction label="New session" onClick={() => void navigate({ to: '/sessions/new' })}>
             <SquarePen aria-hidden />
           </IconAction>
         </SidebarHeader>
@@ -54,11 +60,13 @@ export function AppSidebar() {
           </SidebarMenu>
         </SidebarGroup>
 
-        {/* Recents scrolls on its own, between the Library and Settings. Empty until sessions exist. */}
+        {/* Recents scrolls on its own, between the Library and Settings; hidden on the collapsed rail. */}
         <SidebarContent>
-          <SidebarGroup>
+          <SidebarGroup className="group-data-[collapsible=icon]:hidden">
             <SidebarGroupLabel>Recents</SidebarGroupLabel>
-            <SidebarGroupContent />
+            <SidebarGroupContent>
+              <Recents pathname={pathname} />
+            </SidebarGroupContent>
           </SidebarGroup>
         </SidebarContent>
 
@@ -74,6 +82,50 @@ export function AppSidebar() {
         </SidebarFooter>
       </nav>
     </Sidebar>
+  )
+}
+
+/** The sessions, most recently active first, loading more as the list is scrolled. Deleting the session shown leads to
+ * New session. */
+function Recents({ pathname }: { pathname: string }) {
+  const navigate = useNavigate()
+  const { items: sessions, hasMore, loadingMore, loadMore, loadError } = useSessions()
+  const rename = useRenameSession()
+  const remove = useDeleteSession()
+  const sentinel = useLoadMore(hasMore && !loadingMore, sessions?.length ?? 0, loadMore)
+
+  if (loadError) return <p className="px-2 text-xs text-muted-foreground">Cannot read the sessions: {loadError}</p>
+  if (!sessions) return null
+  return (
+    <>
+      <SidebarMenu>
+        {sessions.map((session) => {
+          const current = pathname === `/sessions/${session.id}`
+          return (
+            <SessionItem
+              key={session.id}
+              session={session}
+              current={current}
+              link={(content) => (
+                <Link
+                  to="/sessions/$sessionId"
+                  params={{ sessionId: session.id }}
+                  aria-current={current ? 'page' : undefined}
+                >
+                  {content}
+                </Link>
+              )}
+              onRename={(title) => rename.mutateAsync({ id: session.id, title })}
+              onDelete={async () => {
+                await remove.mutateAsync(session.id)
+                if (current) void navigate({ to: '/sessions/new' })
+              }}
+            />
+          )
+        })}
+      </SidebarMenu>
+      {hasMore && <div ref={sentinel} aria-hidden className="h-px" />}
+    </>
   )
 }
 
