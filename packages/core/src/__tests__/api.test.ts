@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ApiError, createYadaClient, errorMessage } from '../api/client.ts'
-import { deleteDocument, documentFileUrl, listDocuments, uploadDocument } from '../api/documents.ts'
+import { deleteDocument, documentFileUrl, getBlockLocations, listDocuments, uploadDocument } from '../api/documents.ts'
 
 function fakeFetch(status: number, body: unknown, seen: Request[] = []): typeof fetch {
   return async (input) => {
@@ -92,6 +92,18 @@ describe('listing documents', () => {
     await listDocuments(client)
 
     expect(seen[0].url).toBe('http://yada.test/api/v1/documents')
+  })
+})
+
+describe("a document's block locations", () => {
+  it('asks for every block in one request, each one repeated as a parameter', async () => {
+    const seen: Request[] = []
+    const located = { blocks: [{ block_id: 'b1', type: 'body', lines: [3, 4] }], missing: ['b2'] }
+    const client = createYadaClient({ baseUrl: 'http://yada.test', fetch: fakeFetch(200, located, seen) })
+
+    expect(await getBlockLocations(client, 'd1', ['b1', 'b2'])).toEqual(located)
+    expect(new URL(seen[0].url).pathname).toBe('/api/v1/documents/d1/locations')
+    expect(new URL(seen[0].url).searchParams.getAll('block')).toEqual(['b1', 'b2'])
   })
 })
 

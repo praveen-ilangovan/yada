@@ -96,6 +96,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/documents/{document_id}/locations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Where blocks of a document are in its source
+         * @description Each block's location as stored when the document was parsed (read in one query; nothing is read from the
+         *     source file), for a viewer to show the blocks as evidence: for Markdown, the source lines that show it. Blocks
+         *     that are not the document's are listed as ``missing``. 404 when the document is unknown.
+         */
+        get: operations["block_locations_api_v1_documents__document_id__locations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/documents/{document_id}/ingestion": {
         parameters: {
             query?: never;
@@ -427,6 +449,36 @@ export interface components {
             /** Added */
             added: string[];
         };
+        /**
+         * BlockLocationOut
+         * @description Where one block is in its document's source, as stored when it was parsed, for a viewer to show it as evidence.
+         *     ``lines``: for a Markdown document, the first and last of the source lines that show the block (1-based, inclusive;
+         *     a section's heading alone); ``null`` for other formats, whose locations are not given yet.
+         */
+        BlockLocationOut: {
+            /** Block Id */
+            block_id: string;
+            type: components["schemas"]["BlockType"];
+            /** Lines */
+            lines: number[] | null;
+        };
+        /**
+         * BlockLocationsOut
+         * @description The locations of the blocks asked for that are the document's (in the order asked), and those that are not
+         *     (``missing``: unknown, another document's, or gone since it was processed again).
+         */
+        BlockLocationsOut: {
+            /** Blocks */
+            blocks: components["schemas"]["BlockLocationOut"][];
+            /** Missing */
+            missing: string[];
+        };
+        /**
+         * BlockType
+         * @description What a block is.
+         * @enum {string}
+         */
+        BlockType: "section" | "body" | "table" | "image" | "chart" | "code" | "furniture" | "contents";
         /**
          * BlocksOut
          * @description Content blocks (every block but section headings) by how much of each was presented to the model during the
@@ -1288,6 +1340,49 @@ export interface operations {
                     "application/pdf": unknown;
                     "application/vnd.openxmlformats-officedocument.wordprocessingml.document": unknown;
                     "text/markdown; charset=utf-8": unknown;
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    block_locations_api_v1_documents__document_id__locations_get: {
+        parameters: {
+            query: {
+                /** @description A block's ID; repeat it for several. */
+                block: string[];
+            };
+            header?: never;
+            path: {
+                document_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BlockLocationsOut"];
                 };
             };
             /** @description Not Found */

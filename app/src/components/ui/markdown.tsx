@@ -2,16 +2,53 @@
 // the design tokens: the same everywhere it is shown (a Markdown document, an answer). Raw HTML is shown as text, never
 // run. Images are not loaded: an image's address would point at the web or at files YADA does not have, so its
 // description is shown in its place. A link opens only if followed, in a new tab. It knows nothing of where the text
-// came from.
+// came from. Given ranges of source lines (`highlightLines`), it marks the outermost elements that lie wholly within
+// one of them (`data-evidence`), by where each element was written in the text (the Markdown tree's positions): what
+// marks look like, and what is done with them, is the caller's business.
+import { useMemo } from 'react'
 import Markdown, { type Components } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 
-export function MarkdownContent({ children }: { children: string }) {
+interface Props {
+  children: string
+  /** Ranges of source lines (1-based, first and last inclusive) whose elements are marked. */
+  highlightLines?: readonly (readonly number[])[]
+}
+
+export function MarkdownContent({ children, highlightLines }: Props) {
+  const rehypePlugins = useMemo(
+    () => (highlightLines && highlightLines.length > 0 ? [markLines(highlightLines)] : []),
+    [highlightLines],
+  )
   return (
-    <Markdown remarkPlugins={[remarkGfm]} components={COMPONENTS}>
+    <Markdown remarkPlugins={[remarkGfm]} rehypePlugins={rehypePlugins} components={COMPONENTS}>
       {children}
     </Markdown>
   )
+}
+
+/** The parts of the HTML tree (hast) marking reads and writes. */
+interface Node {
+  type: string
+  properties?: Record<string, unknown>
+  position?: { start: { line: number }; end: { line: number } }
+  children?: Node[]
+}
+
+/** A rehype plugin marking each outermost element written wholly within one of `ranges` as `data-evidence`. */
+function markLines(ranges: readonly (readonly number[])[]) {
+  const within = ({ start, end }: NonNullable<Node['position']>) =>
+    ranges.some(([first, last]) => start.line >= first && end.line <= last)
+  const mark = (node: Node): void => {
+    for (const child of node.children ?? []) {
+      if (child.type === 'element' && child.position && within(child.position)) {
+        child.properties = { ...child.properties, dataEvidence: '' }
+      } else {
+        mark(child)
+      }
+    }
+  }
+  return () => mark
 }
 
 /** The elements Markdown produces, styled from the design tokens (the base styles reset them). */

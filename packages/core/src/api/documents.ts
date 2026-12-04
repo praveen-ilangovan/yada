@@ -1,5 +1,5 @@
 // Documents: upload, list, read, delete, and retry their ingestion (`/api/v1/documents`).
-import type { Document, ProcessingStatus } from '../domain/documents.ts'
+import type { BlockLocations, Document, ProcessingStatus } from '../domain/documents.ts'
 import type { PaginatedResponse, PaginationParams } from '../pagination.ts'
 import { apiError, type YadaClient } from './client.ts'
 import { nameQuery, type NameFilter } from './search.ts'
@@ -43,6 +43,17 @@ export async function listDocuments(
 export async function getDocument(client: YadaClient, id: string): Promise<Document> {
   const { data, error, response } = await client.GET('/api/v1/documents/{document_id}', {
     params: { path: { document_id: id } },
+  })
+  if (data === undefined) throw apiError(response, error)
+  return data
+}
+
+/** Where blocks `blockIds` of document `id` are in its source, as stored when it was parsed (for Markdown, the lines
+ * that show each), in one request; those that are not its blocks are listed as `missing`. Fails with 404 when the
+ * document does not exist. */
+export async function getBlockLocations(client: YadaClient, id: string, blockIds: readonly string[]): Promise<BlockLocations> {
+  const { data, error, response } = await client.GET('/api/v1/documents/{document_id}/locations', {
+    params: { path: { document_id: id }, query: { block: [...blockIds] } },
   })
   if (data === undefined) throw apiError(response, error)
   return data

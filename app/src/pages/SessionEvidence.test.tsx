@@ -1,12 +1,12 @@
 // The evidence viewer in a session, as the app runs it: opened from the analysis panel's sources (the answer's
 // citations are text), showing the cited source's document with where the source is; closing it returns to where
 // it was opened, focus included, and over the panel it closes alone.
-import type { Session, Source, Turn, TurnDetails } from '@yada/core'
+import type { BlockLocations, Session, Source, Turn, TurnDetails } from '@yada/core'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
-import { answer, json, page } from '@/test/api'
+import { answer, FAKE_API, fakeFetch, json, page, requests } from '@/test/api'
 import { renderApp } from '@/test/render'
 
 const SESSION: Session = {
@@ -67,7 +67,22 @@ const DETAILS: TurnDetails = {
   warnings: [],
 }
 
-function served() {
+/** The viewer reads a document's file with the browser's fetch, at the API's own path: in these tests, from the fake
+ * API too, so the document is rendered. */
+const browserFetch = globalThis.fetch
+beforeEach(() => {
+  globalThis.fetch = (input, init) => fakeFetch(new URL(String(input instanceof Request ? input.url : input), FAKE_API), init)
+})
+afterEach(() => {
+  globalThis.fetch = browserFetch
+})
+
+const LOCATED: BlockLocations = { blocks: [{ block_id: 'b1', type: 'body', lines: [3, 3] }], missing: [] }
+
+/** Session s1, its turn and its details, and document act.md, whose block b1 is its paragraph on line 3. `blockIds`
+ * are the blocks S1 names; `located` is where the API says they are. */
+function served(blockIds: string[] = ['b1'], located: BlockLocations = LOCATED) {
+  const details = { ...DETAILS, sources: [{ ...S1, block_ids: blockIds, presented_in_turn: true }] }
   answer((request, url) => {
     if (request.method !== 'GET') return undefined
     switch (url.pathname) {
@@ -78,7 +93,9 @@ function served() {
       case '/api/v1/sessions/s1/conversation':
         return json({ session: SESSION, turns: [TURN], cursor: 5 })
       case '/api/v1/sessions/s1/turns/1/details':
-        return json(DETAILS)
+        return json(details)
+      case '/api/v1/documents/act/locations':
+        return json(located)
       case '/api/v1/documents/act':
         return json({ id: 'act', name: 'act.md', file_type: 'md', created_at: 'then', processing: { status: 'ready' } })
       case '/api/v1/documents/act/file':
@@ -125,5 +142,44 @@ describe('the evidence viewer in a session', () => {
 
     await user.keyboard('{Escape}')
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+  })
+})
+
+describe('the evidence viewer on a Markdown source', () => {
+  async function openS1() {
+    await renderApp('/sessions/s1')
+    const user = userEvent.setup()
+    await user.click(await screen.findByText(/It protects privacy/))
+    const panel = await screen.findByRole('dialog', { name: 'Analysis of question 1' })
+    await user.click(await within(panel).findByRole('button', { name: /\[S1\]/ }))
+    return screen.findByRole('dialog', { name: 'act.md' })
+  }
+  const highlighted = (viewer: HTMLElement) => [...viewer.querySelectorAll('[data-evidence]')].map((e) => e.textContent)
+
+  it('asks where the source’s blocks are, in one request, and highlights them', async () => {
+    served()
+    const viewer = await openS1()
+
+    await waitFor(() => expect(highlighted(viewer)).toEqual(['It protects privacy.']))
+    const asked = requests.filter((r) => new URL(r.url).pathname === '/api/v1/documents/act/locations')
+    expect(asked.map((r) => new URL(r.url).searchParams.getAll('block'))).toEqual([['b1']])
+    expect(within(viewer).queryByText(/cannot be found/)).toBeNull()
+  })
+
+  it('highlights the blocks found, and says when some were not', async () => {
+    served(['b1', 'b9'], { ...LOCATED, missing: ['b9'] })
+    const viewer = await openS1()
+
+    await waitFor(() => expect(highlighted(viewer)).toEqual(['It protects privacy.']))
+    expect(within(viewer).getByText(/Some of its blocks cannot be found/)).toBeInTheDocument()
+  })
+
+  it('says when none of its blocks can be found, and highlights nothing', async () => {
+    served(['b9'], { blocks: [], missing: ['b9'] })
+    const viewer = await openS1()
+
+    expect(await within(viewer).findByText(/Its place in the document as stored now cannot be found/)).toBeInTheDocument()
+    expect(await within(viewer).findByText('It protects privacy.')).toBeInTheDocument() // the document, unmarked
+    expect(highlighted(viewer)).toEqual([])
   })
 })

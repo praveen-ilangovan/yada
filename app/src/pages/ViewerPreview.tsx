@@ -8,10 +8,19 @@
 //
 // Opened on a document, it shows the document. Opened on a source (the evidence viewer), it reads the source's
 // document, then shows it with the source's place in it: its caption ([S6] · p. 642 · Chapter XII) under the name, and
-// the renderer taken to it.
-import { documentFileUrl, errorMessage, getDocument, type Document, type Source } from '@yada/core'
+// the renderer taken to it. For Markdown it also reads where the source's blocks are (their lines, as stored when the
+// document was parsed), which are highlighted; blocks that are not found are said not to be, never guessed.
+import {
+  documentFileUrl,
+  errorMessage,
+  getBlockLocations,
+  getDocument,
+  type BlockLocations,
+  type Document,
+  type Source,
+} from '@yada/core'
 import { useQuery } from '@tanstack/react-query'
-import { useState, type ReactNode } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 
 import { client } from '@/client'
 import { sourceCaption } from '@/components/domain/analysisFormat'
@@ -35,7 +44,21 @@ export function EvidencePreview({ source, onClose }: { source: Source; onClose: 
     queryKey: queryKeys.documents.one(documentId),
     queryFn: () => getDocument(client, documentId),
   })
-  const focus: ViewerFocus = { caption: sourceCaption(source), pages: source.pages, blockIds: source.block_ids }
+  const markdown = document?.file_type === 'md'
+  const located = useQuery({
+    queryKey: queryKeys.documents.locations(documentId, source.block_ids),
+    queryFn: () => getBlockLocations(client, documentId, source.block_ids),
+    enabled: markdown && source.block_ids.length > 0,
+  })
+  const failed = located.isError || source.block_ids.length === 0
+  // Kept while what it is made of is unchanged: the renderer highlights, and scrolls, only when it changes.
+  const place = useMemo(() => (markdown ? markdownPlace(located.data, failed) : {}), [markdown, located.data, failed])
+  const focus: ViewerFocus = {
+    caption: sourceCaption(source),
+    pages: source.pages,
+    blockIds: source.block_ids,
+    ...place,
+  }
   const name = document?.name ?? source.document_name ?? source.key
   return (
     <PreviewFrame title={name} onClose={onClose}>
@@ -49,6 +72,16 @@ export function EvidencePreview({ source, onClose }: { source: Source; onClose: 
       )}
     </PreviewFrame>
   )
+}
+
+/** Where a Markdown source's blocks are: the lines that show those found, and whether some or all were not (or could
+ * not be looked for); nothing until they are known. */
+function markdownPlace(located: BlockLocations | undefined, failed: boolean): Pick<ViewerFocus, 'lines' | 'notFound'> {
+  if (failed) return { notFound: 'all' }
+  if (!located) return {}
+  const lines = located.blocks.flatMap((block) => (block.lines ? [block.lines] : []))
+  if (lines.length === 0) return { notFound: 'all' }
+  return { lines, notFound: located.missing.length > 0 ? 'some' : undefined }
 }
 
 function Viewed({ document, focus }: { document: Document; focus?: ViewerFocus }) {

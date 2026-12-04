@@ -258,6 +258,24 @@ class DocumentService:
         """The document with ``document_id``. Raises ``DocumentNotFoundError`` if there is none."""
         return self._repository.get(document_id)
 
+    def located_blocks(
+        self, document_id: DocumentId, block_ids: Sequence[BlockId]
+    ) -> tuple[list[Block], list[BlockId]]:
+        """Document ``document_id``'s blocks among ``block_ids`` (each once, in the order asked), with their stored
+        source locations, in one query; and the IDs asked for that are not its blocks (unknown, another document's, or
+        gone since it was processed again). Raises ``DocumentNotFoundError`` if there is no such document."""
+        document = self.get_document(document_id)
+        found = self._blocks.get_many(block_ids)
+        blocks: list[Block] = []
+        missing: list[BlockId] = []
+        for block_id in dict.fromkeys(block_ids):
+            block = found.get(block_id)
+            if block is not None and block.document_id == document.id:
+                blocks.append(block)
+            else:
+                missing.append(block_id)
+        return blocks, missing
+
     def get_block(self, block_id: BlockId) -> Block:
         """The block with ``block_id``. Raises ``BlockNotFoundError`` if there is none."""
         return self._blocks.get(block_id)

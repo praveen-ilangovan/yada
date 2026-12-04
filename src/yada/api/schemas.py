@@ -6,7 +6,7 @@ from typing import Literal
 from pydantic import BaseModel
 
 from yada.api.pagination import Paginated
-from yada.models import FileType
+from yada.models import BlockType, FileType
 from yada.processing_status import ProcessingStatus
 from yada.progress import Stage
 
@@ -43,6 +43,24 @@ class ErrorOut(BaseModel):
 
 class DocumentPage(Paginated[DocumentOut]):
     """A page of documents, newest first."""
+
+
+class BlockLocationOut(BaseModel):
+    """Where one block is in its document's source, as stored when it was parsed, for a viewer to show it as evidence.
+    ``lines``: for a Markdown document, the first and last of the source lines that show the block (1-based, inclusive;
+    a section's heading alone); ``null`` for other formats, whose locations are not given yet."""
+
+    block_id: str
+    type: BlockType
+    lines: list[int] | None
+
+
+class BlockLocationsOut(BaseModel):
+    """The locations of the blocks asked for that are the document's (in the order asked), and those that are not
+    (``missing``: unknown, another document's, or gone since it was processed again)."""
+
+    blocks: list[BlockLocationOut]
+    missing: list[str]
 
 
 class CollectionOut(BaseModel):

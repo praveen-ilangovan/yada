@@ -24,3 +24,9 @@ The working copy is a private Claude Design System artifact. The files in `syste
 
 - 2026-11-30: the brand identity was locked ([ADR 0005](../adr/0005-brand-identity.md)). The identity is purely typographic: γ in Noto Serif Display 300, ada in Jura 400, monochrome. The magnifying-glass motif was dropped. Palette, interface typefaces, components and platform are still open.
 - Application implementation has not started.
+
+## For the visual design round
+
+- Evidence highlighting (2026-12-04). The evidence viewer marks a source's blocks with the muted background and a
+  foreground outline (Markdown, T6.2; DOCX and PDF to follow). It works, but it is visually insufficient. Establish one
+  highlighting style for Markdown, DOCX and PDF.

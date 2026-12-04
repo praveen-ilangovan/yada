@@ -9,6 +9,9 @@ export type ProcessingStatus = Schemas['ProcessingStatus']
 export type Progress = Schemas['Progress']
 export type Stage = Schemas['Stage']
 export type FileType = Schemas['FileType']
+/** Where blocks of a document are in its source (`GET /documents/{id}/locations`), and those asked for that are not
+ * its blocks. */
+export type BlockLocations = Schemas['BlockLocationsOut']
 
 /** The file types the API accepts, as file-input `accept` extensions. */
 export const SUPPORTED_EXTENSIONS = ['.pdf', '.docx', '.md'] as const

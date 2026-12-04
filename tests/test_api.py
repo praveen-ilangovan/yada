@@ -1231,3 +1231,39 @@ def test_a_queued_investigation_is_stopped_on_request_cancelled_and_never_run(
     assert not run.run_next()  # never run
     assert client.delete(f"/api/v1/sessions/{session['id']}").status_code == 204  # no longer being investigated
     assert client.post("/api/v1/sessions/nope/stop").status_code == 404
+
+
+EVIDENCE = Path(__file__).parent / "fixtures" / "markdown-evidence"
+
+
+def test_block_locations_give_the_lines_that_show_each_block_and_list_those_that_are_not_the_documents(
+    client: TestClient, worker: Worker, settings: Settings
+) -> None:
+    document_id = upload(client, "evidence.md", (EVIDENCE / "document.md").read_bytes())["id"]
+    assert worker.run_next()
+    other = ready(client, worker)
+    with create_db_engine(settings).connect() as connection:
+        rows = connection.execute(
+            text("select id, document_id, type, source_location from blocks where document_id in (:d, :o)"),
+            {"d": document_id, "o": other},
+        ).all()
+    ours = {row.type: row.id for row in rows if row.document_id == document_id and row.type in ("code", "table")}
+    heading = next(
+        row.id for row in rows if row.document_id == document_id and '"heading_end_line": 5' in row.source_location
+    )
+    theirs = next(row.id for row in rows if row.document_id == other)
+
+    asked = [ours["code"], heading, "unknown", theirs, ours["table"], ours["code"]]
+    response = client.get(f"/api/v1/documents/{document_id}/locations", params={"block": asked})
+
+    assert response.status_code == 200, response.text
+    assert response.json() == {
+        "blocks": [  # in the order asked, each once
+            {"block_id": ours["code"], "type": "code", "lines": [19, 22]},
+            {"block_id": heading, "type": "section", "lines": [5, 5]},  # its heading alone
+            {"block_id": ours["table"], "type": "table", "lines": [24, 26]},
+        ],
+        "missing": ["unknown", theirs],
+    }
+    assert client.get("/api/v1/documents/unknown/locations", params={"block": [heading]}).status_code == 404
+    assert client.get(f"/api/v1/documents/{document_id}/locations").status_code == 422  # no block asked for

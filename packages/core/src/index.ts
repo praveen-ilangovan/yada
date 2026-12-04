@@ -22,6 +22,7 @@ export {
   deleteDocument,
   documentFileUrl,
   type DocumentFilters,
+  getBlockLocations,
   getDocument,
   listDocuments,
   retryIngestion,

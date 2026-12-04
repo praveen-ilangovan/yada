@@ -12,11 +12,12 @@ from yada.api.documents_view import documents_with_status, read_document
 from yada.api.errors import ConflictError
 from yada.api.filters import NameQuery
 from yada.api.pagination import PageQuery
-from yada.api.schemas import CollectionPage, DocumentOut, DocumentPage, ErrorOut
+from yada.api.schemas import BlockLocationOut, BlockLocationsOut, CollectionPage, DocumentOut, DocumentPage, ErrorOut
 from yada.executor import ingestion_job
-from yada.ids import DocumentId
-from yada.models import JobStatus
+from yada.ids import BlockId, DocumentId
+from yada.models import Block, FileType, JobStatus
 from yada.processing_status import DOCUMENT, ProcessingStatus
+from yada.providers.parsers.markdown.blocks import evidence_lines
 from yada.services.document_service import MEDIA_TYPES
 
 router = APIRouter(prefix="/documents", tags=["documents"])
@@ -95,6 +96,29 @@ def document_file(document_id: str, services: ServicesDep) -> FileResponse:
     return FileResponse(
         source.path, media_type=source.media_type, filename=source.name, content_disposition_type="inline"
     )
+
+
+@router.get("/{document_id}/locations", responses=NOT_FOUND, summary="Where blocks of a document are in its source")
+def block_locations(
+    document_id: str,
+    services: ServicesDep,
+    blocks: Annotated[list[str], Query(alias="block", description="A block's ID; repeat it for several.")],
+) -> BlockLocationsOut:
+    """Each block's location as stored when the document was parsed (read in one query; nothing is read from the
+    source file), for a viewer to show the blocks as evidence: for Markdown, the source lines that show it. Blocks
+    that are not the document's are listed as ``missing``. 404 when the document is unknown."""
+    document = services.documents.get_document(DocumentId(document_id))
+    found, missing = services.documents.located_blocks(document.id, [BlockId(b) for b in blocks])
+    markdown = document.file_type is FileType.MD
+    return BlockLocationsOut(
+        blocks=[BlockLocationOut(block_id=b.id, type=b.type, lines=_lines(b) if markdown else None) for b in found],
+        missing=list(missing),
+    )
+
+
+def _lines(block: Block) -> list[int] | None:
+    lines = evidence_lines(block)
+    return list(lines) if lines is not None else None
 
 
 @router.delete(

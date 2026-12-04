@@ -9,6 +9,8 @@ export const queryKeys = {
     list: (filters: DocumentFilters = {}) => ['documents', 'list', filters] as const,
     /** Document `id` on its own (the evidence viewer's), and (under it) its memberships. */
     one: (id: string) => ['documents', id] as const,
+    /** Where blocks `blockIds` of document `id` are in its source (the evidence viewer's highlights). */
+    locations: (id: string, blockIds: readonly string[]) => ['documents', id, 'locations', blockIds] as const,
     /** The collections document `id` is in (the picker's memberships). */
     collectionsOf: (id: string) => ['documents', id, 'collections'] as const,
   },
