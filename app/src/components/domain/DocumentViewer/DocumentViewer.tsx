@@ -3,7 +3,7 @@
 // name, and knows nothing else: not collections, investigations, ingestion or the app's navigation. It fills the
 // space it is given; where that is, is the caller's business. It may be given a place in the document to show
 // (`focus`): what it is in a line under the name, and the renderer taken to it (a PDF to its first page; Markdown to
-// its lines and DOCX to its paragraphs, highlighted), with any notes on it (that some of its blocks cannot be found,
+// its lines, DOCX to its paragraphs and PDF to its regions, highlighted), with any notes on it (that some of its blocks cannot be found,
 // or cannot be highlighted here) under the caption: nothing is guessed in their place.
 import type { FileType } from '@yada/core'
 import { lazy, Suspense, type ReactNode } from 'react'
@@ -24,13 +24,15 @@ export interface DocumentViewerProps {
 
 /** A place in a document: what it is, in a line ("[S6] · p. 642 · Chapter XII"), its pages (from 1; none where the
  * format has none) and its blocks; once located, for Markdown the source lines that show its blocks (1-based, first
- * and last inclusive), for DOCX the paragraphs of the marked copy that do; and notes on it, each a line. */
+ * and last inclusive), for DOCX the paragraphs of the marked copy that do, for PDF their regions ([page, x0, y0, x1,
+ * y1]: ADR 0014); and notes on it, each a line. */
 export interface ViewerFocus {
   caption: string
   pages: readonly number[]
   blockIds: readonly string[]
   lines?: readonly (readonly number[])[]
   paragraphs?: readonly MarkedRange[]
+  regions?: readonly (readonly number[])[]
   notes?: readonly string[]
 }
 

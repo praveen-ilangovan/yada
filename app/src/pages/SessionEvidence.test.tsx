@@ -77,11 +77,11 @@ afterEach(() => {
   globalThis.fetch = browserFetch
 })
 
-const LOCATED: BlockLocations = { blocks: [{ block_id: 'b1', type: 'body', lines: [3, 3], paragraphs: null }], missing: [] }
+const LOCATED: BlockLocations = { blocks: [{ block_id: 'b1', type: 'body', lines: [3, 3], paragraphs: null, regions: null }], missing: [] }
 
 /** Session s1, its turn and its details, and document act.md, whose block b1 is its paragraph on line 3. `blockIds`
  * are the blocks S1 names; `located` is where the API says they are. */
-function served(blockIds: string[] = ['b1'], located: BlockLocations = LOCATED, format: 'md' | 'docx' = 'md') {
+function served(blockIds: string[] = ['b1'], located: BlockLocations = LOCATED, format: 'md' | 'docx' | 'pdf' = 'md') {
   const details = { ...DETAILS, sources: [{ ...S1, block_ids: blockIds, presented_in_turn: true }] }
   answer((request, url) => {
     if (request.method !== 'GET') return undefined
@@ -99,8 +99,8 @@ function served(blockIds: string[] = ['b1'], located: BlockLocations = LOCATED, 
       case '/api/v1/documents/act':
         return json({ id: 'act', name: 'act.md', file_type: format, created_at: 'then', processing: { status: 'ready' } })
       case '/api/v1/documents/act/file':
-        // A DOCX is not rendered here (docx-preview needs a browser's layout): its file is said to be missing.
-        if (format === 'docx') return json({ detail: 'no file' }, 404)
+        // A DOCX or a PDF is not rendered here (their renderers need a browser): its file is said to be missing.
+        if (format !== 'md') return json({ detail: 'no file' }, 404)
         return new Response('# The act\n\nIt protects privacy.\n', { headers: { 'content-type': 'text/markdown' } })
     }
     return undefined
@@ -190,8 +190,8 @@ describe('the evidence viewer on a DOCX source', () => {
   it('asks for the marked copy, and says which blocks cannot be highlighted in this view', async () => {
     const located: BlockLocations = {
       blocks: [
-        { block_id: 'b1', type: 'body', lines: null, paragraphs: [3, 4] },
-        { block_id: 'f1', type: 'furniture', lines: null, paragraphs: null }, // a footnote
+        { block_id: 'b1', type: 'body', lines: null, paragraphs: [3, 4], regions: null },
+        { block_id: 'f1', type: 'furniture', lines: null, paragraphs: null, regions: null }, // a footnote
       ],
       missing: [],
     }
@@ -206,5 +206,34 @@ describe('the evidence viewer on a DOCX source', () => {
     expect(await within(viewer).findByText(/Some of its blocks cannot be highlighted in this view/)).toBeInTheDocument()
     const files = () => requests.filter((r) => new URL(r.url).pathname === '/api/v1/documents/act/file')
     await waitFor(() => expect(files().map((r) => new URL(r.url).searchParams.get('view'))).toEqual(['marked']))
+  })
+})
+
+describe('the evidence viewer on a PDF source', () => {
+  async function openS1() {
+    await renderApp('/sessions/s1')
+    const user = userEvent.setup()
+    await user.click(await screen.findByText(/It protects privacy/))
+    const panel = await screen.findByRole('dialog', { name: 'Analysis of question 1' })
+    await user.click(await within(panel).findByRole('button', { name: /\[S1\]/ }))
+    return screen.findByRole('dialog', { name: 'act.md' })
+  }
+
+  it('says when the document records no block locations, and shows the cited page instead', async () => {
+    served(['b1'], { blocks: [{ block_id: 'b1', type: 'body', lines: null, paragraphs: null, regions: null }], missing: [] }, 'pdf')
+    const viewer = await openS1()
+
+    expect(
+      await within(viewer).findByText('Block locations are not recorded for this document. Showing the cited page instead.'),
+    ).toBeInTheDocument()
+  })
+
+  it('says nothing more when the blocks have their regions', async () => {
+    const regions = [[0, 72, 99.25, 116.47, 112.99]]
+    served(['b1'], { blocks: [{ block_id: 'b1', type: 'body', lines: null, paragraphs: null, regions }], missing: [] }, 'pdf')
+    const viewer = await openS1()
+
+    await waitFor(() => expect(requests.some((r) => new URL(r.url).pathname.endsWith('/locations'))).toBe(true))
+    expect(within(viewer).queryByText(/not recorded|cannot be found|cannot be highlighted/)).toBeNull()
   })
 })

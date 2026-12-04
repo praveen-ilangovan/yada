@@ -108,8 +108,8 @@ export interface paths {
          * Where blocks of a document are in its source
          * @description Each block's location as stored when the document was parsed (read in one query; nothing is read from the
          *     source file), for a viewer to show the blocks as evidence: for Markdown, the source lines that show each; for
-         *     DOCX, the paragraphs of the marked copy. Blocks that are not the document's are listed as ``missing``. 404 when
-         *     the document is unknown.
+         *     DOCX, the paragraphs of the marked copy; for PDF, the regions on its pages. Blocks that are not the document's
+         *     are listed as ``missing``. 404 when the document is unknown.
          */
         get: operations["block_locations_api_v1_documents__document_id__locations_get"];
         put?: never;
@@ -457,8 +457,10 @@ export interface components {
          *     ``lines``: for a Markdown document, the first and last of the source lines that show the block (1-based, inclusive;
          *     a section's heading alone). ``paragraphs``: for a DOCX, the first and last raw paragraphs of its main part that
          *     show it (a section's heading paragraph alone), as the marked copy numbers them (``GET …/file?view=marked``);
-         *     ``null`` for furniture (footnotes, endnotes, headers, footers), which is not marked. ``null`` where they do not
-         *     apply.
+         *     ``null`` for furniture (footnotes, endnotes, headers, footers), which is not marked. ``regions``: for a PDF, where
+         *     the block is on its pages, as ``[page, x0, y0, x1, y1]`` each (ADR 0014: points in the page's unrotated space, from
+         *     the top left of its CropBox; pages from 0); ``null`` for a block stored before regions were. ``null`` where they do
+         *     not apply.
          */
         BlockLocationOut: {
             /** Block Id */
@@ -468,6 +470,8 @@ export interface components {
             lines: number[] | null;
             /** Paragraphs */
             paragraphs: number[] | null;
+            /** Regions */
+            regions: number[][] | null;
         };
         /**
          * BlockLocationsOut

@@ -50,13 +50,16 @@ class BlockLocationOut(BaseModel):
     ``lines``: for a Markdown document, the first and last of the source lines that show the block (1-based, inclusive;
     a section's heading alone). ``paragraphs``: for a DOCX, the first and last raw paragraphs of its main part that
     show it (a section's heading paragraph alone), as the marked copy numbers them (``GET …/file?view=marked``);
-    ``null`` for furniture (footnotes, endnotes, headers, footers), which is not marked. ``null`` where they do not
-    apply."""
+    ``null`` for furniture (footnotes, endnotes, headers, footers), which is not marked. ``regions``: for a PDF, where
+    the block is on its pages, as ``[page, x0, y0, x1, y1]`` each (ADR 0014: points in the page's unrotated space, from
+    the top left of its CropBox; pages from 0); ``null`` for a block stored before regions were. ``null`` where they do
+    not apply."""
 
     block_id: str
     type: BlockType
     lines: list[int] | None
     paragraphs: list[int] | None
+    regions: list[list[float]] | None
 
 
 class BlockLocationsOut(BaseModel):

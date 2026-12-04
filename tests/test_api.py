@@ -14,6 +14,8 @@ from docx_samples import BODY, docx
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, event, text
 from test_agent import FakeToolbox, ScriptedLlm, answers, call, says
+from test_pdf_canonical import FixedModel
+from test_pdf_regions import heading_and_body_pdf
 
 from yada.agent.events import ToolFinished, ToolStarted, TurnEvent, TurnFinished, TurnStarted
 from yada.agent.final import Validation
@@ -36,6 +38,7 @@ from yada.jobs.queue import JobQueue
 from yada.jobs.worker import INTERRUPTED, Worker
 from yada.llm import ToolCall
 from yada.progress import ProgressEvent, Stage
+from yada.providers.parsers.pdf import PdfParser
 from yada.repositories.collection_repository import CollectionRepository
 from yada.repositories.document_event_repository import DocumentEventRepository
 from yada.repositories.session_repository import SessionRepository
@@ -1263,9 +1266,10 @@ def test_block_locations_give_the_lines_that_show_each_block_and_list_those_that
     assert response.status_code == 200, response.text
     assert response.json() == {
         "blocks": [  # in the order asked, each once
-            {"block_id": ours["code"], "type": "code", "lines": [19, 22], "paragraphs": None},
-            {"block_id": heading, "type": "section", "lines": [5, 5], "paragraphs": None},  # its heading alone
-            {"block_id": ours["table"], "type": "table", "lines": [24, 26], "paragraphs": None},
+            {"block_id": ours["code"], "type": "code", "lines": [19, 22], "paragraphs": None, "regions": None},
+            # a section: its heading alone
+            {"block_id": heading, "type": "section", "lines": [5, 5], "paragraphs": None, "regions": None},
+            {"block_id": ours["table"], "type": "table", "lines": [24, 26], "paragraphs": None, "regions": None},
         ],
         "missing": ["unknown", theirs],
     }
@@ -1312,8 +1316,44 @@ def test_docx_block_locations_give_the_marked_paragraphs_a_sections_heading_alon
 
     assert located == {
         "blocks": [
-            {"block_id": section.id, "type": "section", "lines": None, "paragraphs": [heading, heading]},
-            {"block_id": furniture.id, "type": "furniture", "lines": None, "paragraphs": None},
+            {
+                "block_id": section.id,
+                "type": "section",
+                "lines": None,
+                "paragraphs": [heading, heading],
+                "regions": None,
+            },
+            {"block_id": furniture.id, "type": "furniture", "lines": None, "paragraphs": None, "regions": None},
         ],
         "missing": [],
     }
+
+
+def test_pdf_block_locations_give_their_regions_or_none_for_blocks_stored_before_them(
+    client: TestClient, worker: Worker, settings: Settings, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    pdf, regions = heading_and_body_pdf()
+    monkeypatch.setattr(
+        "yada.services.document_service.create_parser", lambda file_type, settings=None: PdfParser(FixedModel(regions))
+    )
+    document_id = upload(client, "report.pdf", pdf)["id"]
+    assert worker.run_next()
+    with create_db_engine(settings).begin() as connection:
+        rows = connection.execute(
+            text("select id, type, source_location from blocks where document_id = :d order by type desc"),
+            {"d": document_id},
+        ).all()
+        section, body = rows  # "section", then "body"
+        stored = json.loads(body.source_location)
+        older = {key: value for key, value in stored.items() if key != "regions"}  # as stored before regions were
+        connection.execute(
+            text("update blocks set source_location = :l where id = :b"), {"l": json.dumps(older), "b": body.id}
+        )
+
+    located = client.get(f"/api/v1/documents/{document_id}/locations", params={"block": [section.id, body.id]}).json()
+
+    assert [(b["type"], b["regions"], b["lines"], b["paragraphs"]) for b in located["blocks"]] == [
+        ("section", json.loads(section.source_location)["regions"], None, None),
+        ("body", None, None, None),
+    ]
+    assert located["blocks"][0]["regions"][0][0] == 0  # on page 0, as [page, x0, y0, x1, y1]

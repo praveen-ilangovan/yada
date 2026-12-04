@@ -3,6 +3,8 @@ kept, never computed anew. Points in the page's unrotated space, the origin at t
 (ADR 0014). Each fixture is drawn with PyMuPDF and parsed by the whole pipeline, its layout regions given."""
 
 import io
+import json
+from pathlib import Path
 from typing import Any
 
 import pymupdf
@@ -150,3 +152,35 @@ def test_an_image_with_its_caption_and_a_table_keep_their_own_boxes() -> None:
     x0, y0, _x1, y1 = image[0][1:]
     assert (x0, y0) == pytest.approx((95, 100), abs=1) and y1 >= 270  # the picture and its caption
     assert table[0][1:] == pytest.approx([95, 388, 320, 420], abs=1)
+
+
+def heading_and_body_pdf() -> tuple[bytes, list[DetectedRegion]]:
+    """A one-page PDF with a heading and a paragraph, and the layout regions that find them (for other tests)."""
+    document = pymupdf.open()
+    page = document.new_page(width=600, height=800)
+    page.insert_text((72, 72), "Overview", fontsize=16)
+    page.insert_text((72, 110), "Body text.", fontsize=10)
+    regions = [
+        detected("paragraph_title", page, pymupdf.Rect(60, 50, 400, 80)),
+        detected("text", page, pymupdf.Rect(60, 95, 400, 118)),
+    ]
+    return document.tobytes(), regions
+
+
+FIXTURE = Path(__file__).parent / "fixtures" / "pdf-regions"
+
+
+def test_the_shared_fixtures_regions_are_where_the_viewer_expects_them() -> None:
+    """The regions the app's viewer is checked against (expected.json) are the ones the parser stores: on pages turned
+    0, 90, 180 and 270 degrees, and on one whose CropBox is offset unevenly."""
+    expected = json.loads((FIXTURE / "expected.json").read_text())["pages"]
+    everywhere = [DetectedRegion(0, "text", 0.9, (0, 0, 2000, 2000))]  # every page's text, however it is turned
+
+    with (FIXTURE / "rotated-and-cropped.pdf").open("rb") as stream:
+        blocks = [found for block in PdfParser(FixedModel(everywhere)).parse(stream).blocks for found in _flat(block)]
+
+    first: dict[int, list[float]] = {}
+    for block in blocks:
+        for region in block.source_location["regions"]:
+            first.setdefault(int(region[0]), region)
+    assert [first[page["page"]] for page in expected] == [page["region"] for page in expected]

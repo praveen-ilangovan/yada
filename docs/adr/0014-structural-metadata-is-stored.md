@@ -131,4 +131,8 @@ Existing documents have no regions until they are filled (T6.6).
 **Verified** with drawn fixtures parsed by the whole pipeline: text parts, a section's heading alone, two columns
 (a region each), pages rotated 90° and 270° (unrotated boxes), an offset CropBox (origin at its top left), an image
 without text (its layout region), an image with its caption (the composite's box) and a table (its layout region).
-**Not verified:** charts (the corpus has none), vertical text, `UserUnit`, a CropBox extending beyond the MediaBox.
+Shown in the evidence viewer (T6.5): the same rotated and cropped pages (tests/fixtures/pdf-regions, its regions
+checked against PDF.js's own viewports), and a paragraph, a heading, an image with its caption, a table and a chart in
+a corpus paper (eval/corpus/pdf, document-001). **Not verified:** charts beyond that one (no fixture triggers the
+chart label), vertical text, `UserUnit`, a CropBox extending beyond the MediaBox (PDF.js clips it to the MediaBox;
+PyMuPDF's space may then differ).

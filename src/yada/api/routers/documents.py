@@ -131,11 +131,11 @@ def block_locations(
 ) -> BlockLocationsOut:
     """Each block's location as stored when the document was parsed (read in one query; nothing is read from the
     source file), for a viewer to show the blocks as evidence: for Markdown, the source lines that show each; for
-    DOCX, the paragraphs of the marked copy. Blocks that are not the document's are listed as ``missing``. 404 when
-    the document is unknown."""
+    DOCX, the paragraphs of the marked copy; for PDF, the regions on its pages. Blocks that are not the document's
+    are listed as ``missing``. 404 when the document is unknown."""
     document = services.documents.get_document(DocumentId(document_id))
     found, missing = services.documents.located_blocks(document.id, [BlockId(b) for b in blocks])
-    markdown, docx = document.file_type is FileType.MD, document.file_type is FileType.DOCX
+    markdown, docx, pdf = (document.file_type is kind for kind in (FileType.MD, FileType.DOCX, FileType.PDF))
     return BlockLocationsOut(
         blocks=[
             BlockLocationOut(
@@ -143,6 +143,7 @@ def block_locations(
                 type=b.type,
                 lines=_pair(evidence_lines(b)) if markdown else None,
                 paragraphs=_pair(evidence_paragraphs(b)) if docx else None,
+                regions=b.source_location.get("regions") if pdf else None,
             )
             for b in found
         ],

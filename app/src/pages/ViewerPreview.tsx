@@ -46,7 +46,7 @@ export function EvidencePreview({ source, onClose }: { source: Source; onClose: 
     queryFn: () => getDocument(client, documentId),
   })
   const format = document?.file_type
-  const highlighted = format === 'md' || format === 'docx'
+  const highlighted = format === 'md' || format === 'docx' || format === 'pdf'
   const located = useQuery({
     queryKey: queryKeys.documents.locations(documentId, source.block_ids),
     queryFn: () => getBlockLocations(client, documentId, source.block_ids),
@@ -55,7 +55,7 @@ export function EvidencePreview({ source, onClose }: { source: Source; onClose: 
   const failed = located.isError || source.block_ids.length === 0
   // Kept while what it is made of is unchanged: the renderer highlights, and scrolls, only when it changes.
   const place = useMemo(
-    () => (format === 'md' || format === 'docx' ? evidencePlace(format, located.data, failed) : {}),
+    () => (format === 'md' || format === 'docx' || format === 'pdf' ? evidencePlace(format, located.data, failed) : {}),
     [format, located.data, failed],
   )
   const focus: ViewerFocus = {
@@ -81,28 +81,34 @@ export function EvidencePreview({ source, onClose }: { source: Source; onClose: 
 
 const CANNOT_BE_FOUND = 'Its place in the document as stored now cannot be found.'
 
-/** Where a source's blocks are in a Markdown document (lines) or a DOCX (paragraphs), and notes on those not found or
- * that the view cannot highlight; nothing until they are known. */
+/** Where a source's blocks are in a Markdown document (lines), a DOCX (paragraphs) or a PDF (regions), and notes on
+ * those not found or that the view cannot highlight; nothing until they are known. */
 function evidencePlace(
-  format: 'md' | 'docx',
+  format: 'md' | 'docx' | 'pdf',
   located: BlockLocations | undefined,
   failed: boolean,
-): Pick<ViewerFocus, 'lines' | 'paragraphs' | 'notes'> {
+): Pick<ViewerFocus, 'lines' | 'paragraphs' | 'regions' | 'notes'> {
   if (failed) return { notes: [CANNOT_BE_FOUND] }
   if (!located) return {}
-  const shown = located.blocks.filter((block) => (format === 'md' ? block.lines : block.paragraphs))
+  const shown = located.blocks.filter((block) =>
+    format === 'md' ? block.lines : format === 'docx' ? block.paragraphs : block.regions,
+  )
   const notes: string[] = []
   if (located.blocks.length === 0) notes.push(CANNOT_BE_FOUND)
   else if (located.missing.length > 0) {
     notes.push('Some of its blocks cannot be found in the document as stored now; those found are highlighted.')
   }
-  if (shown.length < located.blocks.length) {
+  if (format === 'pdf' && shown.length < located.blocks.length) {
+    // Stored before regions were (ADR 0014): the viewer opens at the source's page.
+    notes.push('Block locations are not recorded for this document. Showing the cited page instead.')
+  } else if (shown.length < located.blocks.length) {
     notes.push(
       shown.length > 0
         ? 'Some of its blocks cannot be highlighted in this view (footnotes, headers and footers).'
         : 'Its blocks cannot be highlighted in this view (footnotes, headers and footers).',
     )
   }
+  if (format === 'pdf') return { regions: shown.flatMap((block) => block.regions!), notes }
   return format === 'md'
     ? { lines: shown.map((block) => block.lines!), notes }
     : {

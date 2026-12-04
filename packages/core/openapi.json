@@ -417,7 +417,7 @@
           "documents"
         ],
         "summary": "Where blocks of a document are in its source",
-        "description": "Each block's location as stored when the document was parsed (read in one query; nothing is read from the\nsource file), for a viewer to show the blocks as evidence: for Markdown, the source lines that show each; for\nDOCX, the paragraphs of the marked copy. Blocks that are not the document's are listed as ``missing``. 404 when\nthe document is unknown.",
+        "description": "Each block's location as stored when the document was parsed (read in one query; nothing is read from the\nsource file), for a viewer to show the blocks as evidence: for Markdown, the source lines that show each; for\nDOCX, the paragraphs of the marked copy; for PDF, the regions on its pages. Blocks that are not the document's\nare listed as ``missing``. 404 when the document is unknown.",
         "operationId": "block_locations_api_v1_documents__document_id__locations_get",
         "parameters": [
           {
@@ -1877,6 +1877,23 @@
               }
             ],
             "title": "Paragraphs"
+          },
+          "regions": {
+            "anyOf": [
+              {
+                "items": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Regions"
           }
         },
         "type": "object",
@@ -1884,10 +1901,11 @@
           "block_id",
           "type",
           "lines",
-          "paragraphs"
+          "paragraphs",
+          "regions"
         ],
         "title": "BlockLocationOut",
-        "description": "Where one block is in its document's source, as stored when it was parsed, for a viewer to show it as evidence.\n``lines``: for a Markdown document, the first and last of the source lines that show the block (1-based, inclusive;\na section's heading alone). ``paragraphs``: for a DOCX, the first and last raw paragraphs of its main part that\nshow it (a section's heading paragraph alone), as the marked copy numbers them (``GET \u2026/file?view=marked``);\n``null`` for furniture (footnotes, endnotes, headers, footers), which is not marked. ``null`` where they do not\napply."
+        "description": "Where one block is in its document's source, as stored when it was parsed, for a viewer to show it as evidence.\n``lines``: for a Markdown document, the first and last of the source lines that show the block (1-based, inclusive;\na section's heading alone). ``paragraphs``: for a DOCX, the first and last raw paragraphs of its main part that\nshow it (a section's heading paragraph alone), as the marked copy numbers them (``GET \u2026/file?view=marked``);\n``null`` for furniture (footnotes, endnotes, headers, footers), which is not marked. ``regions``: for a PDF, where\nthe block is on its pages, as ``[page, x0, y0, x1, y1]`` each (ADR 0014: points in the page's unrotated space, from\nthe top left of its CropBox; pages from 0); ``null`` for a block stored before regions were. ``null`` where they do\nnot apply."
       },
       "BlockLocationsOut": {
         "properties": {
