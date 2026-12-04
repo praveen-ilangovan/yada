@@ -15,6 +15,7 @@ from sqlalchemy import Engine, create_engine, event
 from test_agent import FakeToolbox, ScriptedLlm, answers, call, note, says
 from test_retrieval import PRIVACY, Setup
 
+from yada.agent.details import Evidence
 from yada.agent.events import Outcome, ToolFinished, ToolStarted, TurnEvent, TurnFinished, TurnPaused, TurnStarted
 from yada.agent.final import Validation
 from yada.agent.harness import Agent, AgentLimits, Observer
@@ -60,6 +61,7 @@ class Library:
         lease: timedelta = LEASE,
         renew_every: timedelta = timedelta(seconds=10),
         real_time: bool = False,
+        evidence: Evidence | None = None,
     ) -> SessionService:
         """A service on a new engine (nothing shared with earlier services but the database)."""
         engine = create_engine(self.engine.url)
@@ -76,6 +78,7 @@ class Library:
             renew_every,
             clock=(lambda: datetime.now(UTC)) if real_time else self.clock,
             describers=lambda _collection_id: toolbox.describe,
+            evidence=(lambda _collection_id: evidence) if evidence is not None else None,
         )
 
 

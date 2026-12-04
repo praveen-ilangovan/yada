@@ -168,6 +168,14 @@ class SessionRepository:
             ).all()
         return [(row.turn, from_json(row.payload)) for row in rows]
 
+    def timed_events(self, session_id: SessionId) -> list[tuple[int, TurnEvent, datetime]]:
+        """Session ``session_id``'s events in order, each with its turn number and when it was recorded."""
+        with self._session() as session:
+            rows = session.exec(
+                select(SessionEvent).where(SessionEvent.session_id == session_id).order_by(col(SessionEvent.position))
+            ).all()
+        return [(row.turn, from_json(row.payload), row.created_at) for row in rows]
+
     def tail(self, session_id: SessionId, cursor: int) -> LogTail:
         """Session ``session_id``'s log from position ``cursor``'s turn, read in one snapshot: the length, and, if
         ``cursor`` is within the log, the events from the start of its turn on, and the earlier turns' events that
@@ -281,7 +289,14 @@ class SessionRepository:
             ).one()
             position = 0 if last is None else last + 1
             session.add(
-                SessionEvent(session_id=session_id, position=position, turn=turn, kind=payload["type"], payload=payload)
+                SessionEvent(
+                    session_id=session_id,
+                    position=position,
+                    turn=turn,
+                    kind=payload["type"],
+                    payload=payload,
+                    created_at=now,
+                )
             )
         return position
 

@@ -174,12 +174,13 @@ def conversation(turns: Sequence[Turn], refs: References, describe: Describe) ->
     result = []
     position = 0  # turns are recorded one after another: their events are numbered across the session
     for turn in turns:
-        result.append(_turn(turn, position, refs, describe))
+        result.append(conversation_turn(turn, position, refs, describe))
         position += len(turn.events)
     return result
 
 
-def _turn(turn: Turn, first: int, refs: References, describe: Describe) -> ConversationTurn:
+def conversation_turn(turn: Turn, first: int, refs: References, describe: Describe) -> ConversationTurn:
+    """Turn ``turn`` of a session (its first event at position ``first`` of the log) as the conversation reads it."""
     finished = turn.finished
     state, outcome = turn.state, turn.outcome
     reason = PAUSED.get(outcome) if state is TurnState.PAUSED and outcome is not None else None
@@ -211,7 +212,7 @@ def _source(ref: Ref, describe: Describe) -> Source:
         described = describe(ref)
     except ToolError:
         return Source(ref.key, ref.entity, ref.id, available=False)
-    name = _document_name(described.document_id, describe)
+    name = document_name(described.document_id, describe)
     prefix = f"{name} > " if name is not None else ""
     section = described.label[len(prefix) :] if prefix and described.label.startswith(prefix) else None
     return Source(
@@ -228,7 +229,7 @@ def _source(ref: Ref, describe: Describe) -> Source:
     )
 
 
-def _document_name(document_id: DocumentId, describe: Describe) -> str | None:
+def document_name(document_id: DocumentId, describe: Describe) -> str | None:
     try:
         return describe(Ref("", RefKind.DOCUMENT, Entity.DOCUMENT, document_id)).label
     except ToolError:

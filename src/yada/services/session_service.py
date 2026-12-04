@@ -11,8 +11,9 @@ context for the next turn are all derived from it (``yada.agent.history``), neve
   (the process stopped, an error), even partway through a model response's tool calls: completed tool
   calls are reused, only unfinished work is done again (see ``Agent``). No new question is taken while
   a turn is unfinished, so a session's history stays linear;
-- ``history`` reads a session back; ``conversation`` reads it as a person does (``yada.agent.conversation``), and
-  ``progress`` follows it from a cursor (a position in its log) while it is investigated.
+- ``history`` reads a session back; ``conversation`` reads it as a person does (``yada.agent.conversation``),
+  ``progress`` follows it from a cursor (a position in its log) while it is investigated, and ``details`` reads one
+  turn's analysis in detail (``yada.agent.details``).
 
 Each session has a number, given in the order sessions are created and never reused, and a title: ``Session N`` at
 first; ``rename`` gives it a person's title, which always wins; ``retitle`` writes a generated one only while the title
@@ -39,6 +40,7 @@ from datetime import UTC, datetime, timedelta
 
 from yada.agent import create_agent, toolboxes
 from yada.agent.conversation import ConversationTurn, Describe, Update, conversation, updates
+from yada.agent.details import Evidence, TurnDetails, details
 from yada.agent.events import ToolFinished, TurnEvent, TurnStarted
 from yada.agent.harness import Agent, Observer, TurnResult, never, no_notices
 from yada.agent.history import (
@@ -89,6 +91,10 @@ class SessionUnreadableError(YadaException):
 
 class InvalidCursorError(YadaException):
     """The cursor is not a position in the session's log (before its start, or past its end)."""
+
+
+class TurnNotFoundError(YadaException):
+    """The session has no turn with that number."""
 
 
 class InvalidSessionTitleError(YadaException):
@@ -171,6 +177,7 @@ class SessionService:
         clock: Callable[[], datetime] = _now,
         memories: Callable[[], InvestigationMemory] = create_investigation_memory,
         describers: Callable[[CollectionId], Describe] | None = None,
+        evidence: Callable[[CollectionId], Evidence] | None = None,
     ) -> None:
         if not timedelta(0) < renew_every < lease:
             raise ValueError("the lease must be renewed more often than it lasts")
@@ -182,6 +189,7 @@ class SessionService:
         self._clock = clock
         self._memories = memories
         self._describers = describers
+        self._evidence = evidence
 
     def create(self, collection_id: CollectionId) -> AgentSession:
         """A new session investigating collection ``collection_id``, which must have documents. Raises
@@ -274,6 +282,25 @@ class SessionService:
         return SessionConversation(
             summary, tuple(conversation(all_turns, references(all_turns), describe)), len(events)
         )
+
+    def details(self, session_id: SessionId, number: int) -> TurnDetails:
+        """Turn ``number`` of session ``session_id`` in detail, derived from its log and the content it names as stored
+        now (``yada.agent.details``); a turn still being analysed, as far as it is recorded. Raises
+        ``SessionNotFoundError``, ``SessionUnreadableError`` or ``TurnNotFoundError``."""
+        summary = self.summary(session_id)
+        try:
+            timed = self._sessions.timed_events(session_id)
+            all_turns = turns([(turn, event) for turn, event, _ in timed])
+        except ValueError as error:
+            raise unreadable(session_id) from error
+        index = next((i for i, turn in enumerate(all_turns) if turn.number == number), None)
+        if index is None:
+            raise TurnNotFoundError(f"session {session_id!r} has no turn {number}")
+        times = [at for turn, _, at in timed if turn == number]
+        if self._evidence is None:
+            raise RuntimeError("this SessionService was made without reading evidence")
+        evidence = self._evidence(summary.session.collection_id)
+        return details(all_turns, index, times, references(all_turns), self._memories(), evidence)
 
     def progress(self, session_id: SessionId, cursor: int, *, readable: bool = False) -> SessionProgress:
         """What session ``session_id``'s log recorded from position ``cursor`` on (a cursor this gave, or the
@@ -444,10 +471,14 @@ def create_session_service(settings: Settings) -> SessionService:
     def describers(collection_id: CollectionId) -> Describe:
         return toolbox(collection_id).describe
 
+    def evidence(collection_id: CollectionId) -> Evidence:
+        return toolbox(collection_id)
+
     return SessionService(
         SessionRepository(engine),
         CollectionRepository(engine),
         agents,
         memories=lambda: create_investigation_memory(settings),
         describers=describers,
+        evidence=evidence,
     )

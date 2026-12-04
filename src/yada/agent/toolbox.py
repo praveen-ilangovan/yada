@@ -84,7 +84,7 @@ the model; anything else (the embedding model unavailable, storage failing) is r
 """
 
 import re
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Protocol
@@ -104,7 +104,7 @@ from yada.repositories.block_repository import BlockNotFoundError
 from yada.repositories.collection_repository import CollectionRepository
 from yada.repositories.document_repository import DocumentNotFoundError
 from yada.repositories.unit_repository import UnitsNotFoundError
-from yada.services.coverage_service import CoverageService, SectionCoverage, State, Tally
+from yada.services.coverage_service import Coverage, CoverageService, SectionCoverage, State, Tally
 from yada.services.document_service import DocumentService
 from yada.services.embedding_service import EmbeddingService
 from yada.services.lexical_service import LexicalSearchService
@@ -1759,6 +1759,35 @@ class CollectionToolbox:
             return self._describe_block(ref.key, block)
         except (DocumentNotFoundError, BlockNotFoundError) as error:
             raise ToolError(f"{ref.key} names content that is no longer stored (its document was deleted)") from error
+
+    def text(self, ref: Ref) -> str | None:
+        """The whole text of the passage ``ref`` names (an FEU's, or a block's own); ``None`` when it has none (an
+        image, say). Raises ``ToolError`` when its content cannot be read: no longer stored, or its stored source
+        missing."""
+        try:
+            if ref.entity is Entity.UNIT:
+                unit = self._units.get_many([UnitId(ref.id)]).get(UnitId(ref.id))
+                if unit is None:
+                    raise ToolError(f"{ref.key} names an FEU that is no longer stored")
+                return unit.text
+            (text,) = self._reading.texts([self._navigation.get_block(BlockId(ref.id))])
+        except ToolError:
+            raise
+        except YadaException as error:
+            raise ToolError(f"{ref.key}'s content cannot be read: {error}") from error
+        return text if isinstance(text, str) else None
+
+    def presented(self, document_id: DocumentId, shown: Mapping[BlockId, Extent]) -> Coverage:
+        """How much of document ``document_id`` the blocks ``shown`` cover (``CoverageService``). Raises ``ToolError``
+        when the document is no longer stored, or the blocks are not its blocks now (it was processed again since
+        they were shown)."""
+        try:
+            blocks = self._navigation.get_blocks(list(shown))
+            if any(block.document_id != document_id for block in blocks):
+                raise ToolError(f"blocks shown of document {document_id!r} are not its blocks")
+            return self._coverage.coverage(document_id, shown)
+        except (DocumentNotFoundError, BlockNotFoundError) as error:
+            raise ToolError(f"document {document_id!r} is not stored as it was when shown") from error
 
     def _describe_document(self, key: str, document: Document) -> Described:
         return Described(key, RefKind.DOCUMENT, document.id, Path(document.location).name)
