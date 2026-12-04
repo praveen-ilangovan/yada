@@ -1,0 +1,46 @@
+// What a turn's analysis did, step by step, in order: each step's time (its date too, the first time and whenever the
+// day changes), its words (the conversation's), whether it failed, what a search or listing newly returned, and a
+// curation's sizes (estimated tokens). Pauses, curations that failed and changes of model are steps too. Given the
+// steps; it fetches nothing.
+import type { AnalysisStep } from '@yada/core'
+
+import { count, counted, timeSince } from '@/components/domain/analysisFormat'
+
+interface Props {
+  steps: AnalysisStep[]
+}
+
+export function AnalysisActivity({ steps }: Props) {
+  if (steps.length === 0) return <p className="text-sm text-muted-foreground">No steps were recorded.</p>
+  return (
+    <ol className="flex flex-col gap-3 border-l border-border pl-4 text-sm">
+      {steps.map((step, index) => (
+        <li key={`${step.kind}/${step.position}`} className="flex flex-col gap-0.5">
+          <span className="text-muted-foreground tabular-nums">
+            <time dateTime={step.at}>{timeSince(step.at, steps[index - 1]?.at)}</time>
+          </span>
+          <span>
+            {step.text}
+            {step.failed && <span className="text-muted-foreground"> Failed.</span>}
+          </span>
+          {step.returned && <span className="text-muted-foreground">{returned(step.returned)}</span>}
+          {step.curation && <span className="text-muted-foreground">{curation(step.curation)}</span>}
+        </li>
+      ))}
+    </ol>
+  )
+}
+
+function returned({ passages, documents }: NonNullable<AnalysisStep['returned']>): string {
+  if (passages === 0) return 'Returned no passages not already returned in this analysis.'
+  return `Returned ${counted(passages, 'new passage')} from ${counted(documents, 'document')}.`
+}
+
+function curation(sizes: NonNullable<AnalysisStep['curation']>): string {
+  const condensed = sizes.condensed === 0 ? 'kept as it was' : `condensed ${counted(sizes.condensed, 'time')}`
+  return (
+    `Drew on ${count(sizes.drawn_from)} of ${counted(sizes.available, 'earlier entry', 'earlier entries')}, ${condensed}: ` +
+    `about ${count(sizes.history_tokens)} tokens, from about ${count(sizes.context_tokens)} needed before curating, ` +
+    `with room for ${count(sizes.budget_tokens)}. Took ${sizes.seconds.toFixed(1)} s.`
+  )
+}

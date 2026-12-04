@@ -1,0 +1,312 @@
+import { ApiError, type PresentedDocument, type SourceDetail, type TurnDetails } from '@yada/core'
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it, vi } from 'vitest'
+
+import { AnalysisPanel } from './AnalysisPanel'
+
+function source(key: string, more: Partial<SourceDetail> = {}): SourceDetail {
+  return {
+    key,
+    entity: 'block',
+    id: `block-${key}`,
+    available: true,
+    document_id: 'act',
+    document_name: 'act.pdf',
+    block_ids: [`block-${key}`],
+    unit_id: null,
+    pages: [4],
+    section: 'Part 2',
+    presented_in_turn: true,
+    ...more,
+  }
+}
+
+const blocks = (full: number, part: number, not: number, unavailable = 0) => ({
+  presented_in_full: full,
+  presented_in_part: part,
+  not_presented: not,
+  unavailable,
+})
+
+const ACT: PresentedDocument = {
+  document_id: 'act',
+  document_name: 'act.pdf',
+  blocks: blocks(42, 17, 310, 3),
+  sections: [
+    { heading: 'Part 1', pages: [1, 3], blocks: blocks(0, 0, 40) },
+    { heading: null, pages: [4, 9], blocks: blocks(42, 2, 10, 3) },
+    { heading: 'Part 3', pages: [10, 12], blocks: blocks(0, 15, 260) },
+  ],
+}
+
+function details(more: Partial<TurnDetails> = {}): TurnDetails {
+  return {
+    number: 2,
+    question: 'What does the act protect?',
+    state: 'finished',
+    outcome: 'answered',
+    reason: null,
+    started_at: '2026-12-03T10:00:00Z',
+    last_activity_at: '2026-12-03T10:04:12Z',
+    elapsed_seconds: 252,
+    pauses: [],
+    models: [
+      {
+        role: 'analysing',
+        provider: 'openai',
+        name: 'gpt-oss-120b',
+        revision: null,
+        count: 12,
+        input_tokens: 48210,
+        output_tokens: 3120,
+        cached_input_tokens: null,
+      },
+      {
+        role: 'curating',
+        provider: null,
+        name: 'curator-small',
+        revision: null,
+        count: 3,
+        input_tokens: null,
+        output_tokens: null,
+        cached_input_tokens: null,
+      },
+    ],
+    unusable_responses: 1,
+    tool_calls: 9,
+    failed_tool_calls: 2,
+    activity: [
+      {
+        position: 3,
+        at: '2026-12-03T10:00:05Z',
+        kind: 'tool',
+        text: 'Searched the collection for “privacy”.',
+        failed: false,
+        returned: { passages: 8, documents: 2 },
+        curation: null,
+        model: null,
+      },
+      {
+        position: 5,
+        at: '2026-12-03T10:00:09Z',
+        kind: 'tool',
+        text: 'Read page 40 of act.pdf.',
+        failed: true,
+        returned: null,
+        curation: null,
+        model: null,
+      },
+      {
+        position: 7,
+        at: '2026-12-03T10:01:00Z',
+        kind: 'condensed',
+        text: 'Condensed its earlier analysis to fit the context.',
+        failed: false,
+        returned: null,
+        curation: {
+          drawn_from: 12,
+          available: 30,
+          condensed: 2,
+          history_tokens: 3200,
+          context_tokens: 9800,
+          budget_tokens: 8000,
+          seconds: 4.25,
+        },
+        model: null,
+      },
+      {
+        position: 9,
+        at: '2026-12-03T10:02:00Z',
+        kind: 'model',
+        text: 'Continued with gpt-oss-20b.',
+        failed: false,
+        returned: null,
+        curation: null,
+        model: 'gpt-oss-20b',
+      },
+    ],
+    presented: [ACT, { document_id: 'gone', document_name: null, blocks: null, sections: [] }],
+    sources: [
+      source('S4', { available: false, document_id: null, document_name: null, pages: [], section: null, presented_in_turn: null }),
+      source('S1'),
+      source('S3', { presented_in_turn: false, pages: [7, 8], section: null }),
+      source('S2', { document_id: 'notes', document_name: 'notes.md', pages: [] }),
+    ],
+    validation: 'partially_valid',
+    warnings: ['S9 does not refer to a passage that was presented.'],
+    ...more,
+  }
+}
+
+function show(props: Partial<Parameters<typeof AnalysisPanel>[0]> = {}) {
+  const callbacks = { onClose: vi.fn(), onReturnFocus: vi.fn() }
+  render(
+    <>
+      <p>The conversation</p>
+      <button type="button" data-details-opener="">
+        Another answer
+      </button>
+      <AnalysisPanel
+        turn={{ number: 2, question: 'What does the act protect?' }}
+        details={details()}
+        error={null}
+        {...callbacks}
+        {...props}
+      />
+    </>,
+  )
+  return callbacks
+}
+
+const section = (name: string) => screen.getByRole('region', { name })
+
+describe('the analysis panel', () => {
+  it('is a dialog named for its turn, with an overview, the activity, and the sources and validation', () => {
+    show()
+
+    const panel = screen.getByRole('dialog', { name: 'Analysis of question 2' })
+    expect(within(panel).getByText('What does the act protect?')).toBeInTheDocument()
+    expect(within(panel).getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
+      'Overview',
+      'Activity',
+      'Sources and validation',
+    ])
+  })
+
+  it('gives the overview: how it ended, its time (waiting included), models by role, tool calls and documents', () => {
+    show()
+    const overview = section('Overview')
+
+    expect(within(overview).getByText('Answered')).toBeInTheDocument()
+    expect(within(overview).getByText('4 min 12 s')).toBeInTheDocument()
+    expect(within(overview).getByText(/including any time it waited/)).toBeInTheDocument()
+    expect(within(overview).getByText('None')).toBeInTheDocument() // no pauses
+    expect(within(overview).getByText('Analysing: 12 model calls')).toBeInTheDocument()
+    expect(within(overview).getByText('Tokens: 48,210 in, 3,120 out, not reported cached in')).toBeInTheDocument()
+    // A curator's curations are never called model calls.
+    expect(within(overview).getByText('Curating the context: 3 curations')).toBeInTheDocument()
+    expect(within(overview).getByText(/A curation can make several model calls/)).toBeInTheDocument()
+    expect(within(overview).getByText('Tokens not reported')).toBeInTheDocument()
+    expect(within(overview).getByText(/1 response could not be used/)).toBeInTheDocument()
+    expect(within(overview).getByText('9, 2 failed')).toBeInTheDocument()
+    expect(within(overview).getByText('2 with content presented, 2 cited')).toBeInTheDocument()
+  })
+
+  it.each([
+    [{ state: 'paused' as const, outcome: 'stopped', reason: 'It was stopped on request.' }, 'Stopped'],
+    [{ state: 'paused' as const, outcome: 'step_limit', reason: 'It reached its step limit.' }, 'Paused'],
+    [{ state: 'interrupted' as const, outcome: null, reason: 'It stopped before it finished.' }, 'Interrupted'],
+  ])('says how a turn that did not answer ended, and why (%o)', (ended, word) => {
+    show({
+      details: details({
+        ...ended,
+        validation: null,
+        warnings: [],
+        sources: [],
+        pauses: [{ position: 9, at: '2026-12-03T10:03:00Z', outcome: 'stopped', reason: 'It was stopped on request.' }],
+      }),
+    })
+    const overview = section('Overview')
+
+    expect(within(overview).getByText(word)).toBeInTheDocument()
+    expect(within(overview).getAllByText(ended.reason).length).toBeGreaterThan(0)
+    expect(within(section('Sources and validation')).getByText(/no answer, so no citations to check/)).toBeInTheDocument()
+  })
+
+  it('lists the activity in order, with what failed, what searches returned, curation sizes and model changes', () => {
+    show()
+    const steps = within(section('Activity')).getAllByRole('listitem')
+
+    expect(steps).toHaveLength(4)
+    expect(steps[0]).toHaveTextContent('Searched the collection for “privacy”.')
+    expect(steps[0]).toHaveTextContent('Returned 8 new passages from 2 documents.')
+    expect(steps[1]).toHaveTextContent('Read page 40 of act.pdf. Failed.')
+    expect(steps[2]).toHaveTextContent('Drew on 12 of 30 earlier entries, condensed 2 times')
+    expect(steps[2]).toHaveTextContent('Took 4.3 s.')
+    expect(steps[3]).toHaveTextContent('Continued with gpt-oss-20b.')
+    expect(within(steps[0]).getByRole('time')).toHaveAttribute('datetime', '2026-12-03T10:00:05Z')
+  })
+
+  it('says how the citations check out without claiming correctness, with the warnings', () => {
+    show()
+    const sources = section('Sources and validation')
+
+    expect(within(sources).getByText('Some citations do not refer to a passage that was presented.')).toBeInTheDocument()
+    expect(within(sources).getByText('S9 does not refer to a passage that was presented.')).toBeInTheDocument()
+    expect(within(sources).getByText(/does not establish whether the answer is correct/)).toBeInTheDocument()
+  })
+
+  it('lists the sources in citation order, each a compact reference, saying which are gone or not presented in this turn', () => {
+    show()
+
+    expect(within(screen.getByRole('list', { name: 'Sources' })).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      'No longer available · [S4]',
+      'act.pdf · [S1] · p. 4 · Part 2',
+      'act.pdf · [S3] · p. 7–8 · not presented during this analysis',
+      'notes.md · [S2] · Part 2',
+    ])
+    expect(screen.queryByText(/cites\./)).toBeNull() // no excerpts
+  })
+
+  it('counts what was presented of each document, four counts kept apart, and its sections on request', async () => {
+    show()
+    const user = userEvent.setup()
+    const sources = section('Sources and validation')
+
+    const act = within(sources).getByRole('button', { name: /act\.pdf/ })
+    expect(act).toHaveTextContent('In full 42 · In part 17 · Not presented 310 · Unavailable 3')
+    expect(act).toHaveAttribute('aria-expanded', 'false')
+    expect(within(sources).getByText(/Cannot be measured now/)).toBeInTheDocument() // the deleted one
+    expect(within(sources).queryByText(/%/)).toBeNull() // never one combined figure
+
+    await user.click(act)
+    const listed = () =>
+      within(within(sources).getByRole('list', { name: 'Sections of act.pdf' }))
+        .getAllByRole('listitem')
+        .map((item) => item.firstChild?.textContent)
+    expect(listed()).toEqual(['(heading unavailable) · p. 4–9', 'Part 3 · p. 10–12']) // only those with content presented
+
+    await user.click(within(sources).getByRole('button', { name: 'Show all 3 sections' }))
+    expect(listed()).toEqual(['Part 1 · p. 1–3', '(heading unavailable) · p. 4–9', 'Part 3 · p. 10–12'])
+    await user.click(within(sources).getByRole('button', { name: 'Show only sections with content presented' }))
+    expect(listed()).toHaveLength(2)
+  })
+
+  it('says when no document content was presented', () => {
+    show({ details: details({ presented: [] }) })
+
+    expect(within(section('Sources and validation')).getByText('No document content was presented.')).toBeInTheDocument()
+  })
+
+  it('says it is reading the details', () => {
+    show({ details: undefined })
+    expect(screen.getByRole('progressbar', { name: 'Reading the analysis' })).toBeInTheDocument()
+  })
+
+  it('says why the details cannot be read', () => {
+    show({ details: undefined, error: new ApiError(500, 'internal error') })
+    expect(screen.getByRole('alert')).toHaveTextContent('Cannot read this analysis')
+  })
+
+  it.each([
+    ['Escape', async (user: ReturnType<typeof userEvent.setup>) => user.keyboard('{Escape}')],
+    ['its close button', async (user: ReturnType<typeof userEvent.setup>) => user.click(screen.getByRole('button', { name: 'Close' }))],
+    ['a click outside it', async (user: ReturnType<typeof userEvent.setup>) => user.click(screen.getByText('The conversation'))],
+  ])('closes with %s', async (_, dismiss) => {
+    const { onClose } = show()
+    await dismiss(userEvent.setup())
+    expect(onClose).toHaveBeenCalledOnce()
+  })
+
+  it('stays open on a click on what opens a turn’s details (which switches it instead)', async () => {
+    const { onClose } = show()
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Another answer' }))
+    expect(onClose).not.toHaveBeenCalled()
+  })
+
+  it('moves focus into itself as it opens', () => {
+    show()
+    expect(screen.getByRole('dialog')).toContainElement(document.activeElement as HTMLElement)
+  })
+})

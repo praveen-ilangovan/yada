@@ -67,6 +67,24 @@ describe('invalidation policies', () => {
     })
   })
 
+  it("after a deletion: every conversation and every turn's details, whichever session, but not the sessions", async () => {
+    const queryClient = new QueryClient()
+    const keys = {
+      conversation: queryKeys.sessions.conversation('s1'),
+      details: queryKeys.sessions.turnDetails('s2', 1, 'finished/3'),
+      session: queryKeys.sessions.one('s1'),
+    }
+    for (const key of Object.values(keys)) queryClient.setQueryData(key, 'cached')
+
+    await invalidate.documentDeleted(queryClient, 'd1')
+
+    expect(Object.entries(keys).map(([name, key]) => [name, queryClient.getQueryState(key)?.isInvalidated])).toEqual([
+      ['conversation', true],
+      ['details', true],
+      ['session', false],
+    ])
+  })
+
   it('after a collection is created: the lists of collections', async () => {
     expect(await affected(invalidate.collectionCreated)).toEqual({
       invalidated: ['collections', 'searchedCollections'],

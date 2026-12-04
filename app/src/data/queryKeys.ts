@@ -30,6 +30,10 @@ export const queryKeys = {
     conversation: (id: string) => ['sessions', id, 'conversation'] as const,
     /** Following session `id`'s investigation: its progress, applied to the conversation (never shown itself). */
     progress: (id: string) => ['sessions', id, 'progress'] as const,
+    /** Turn `number` of session `id` in detail, as it was when the conversation showed it at `revision` (its state and
+     * how many steps it had): a turn that changes since is read again; one that does not, never. */
+    turnDetails: (id: string, number: number, revision: string) =>
+      ['sessions', id, 'turns', number, 'details', revision] as const,
   },
   /** Whether any document's ingestion is queued or running, anywhere in the library. Kept apart from `documents`, so
    * refreshing the documents never refreshes it. */
@@ -51,6 +55,10 @@ export const queryFilters = {
   /** Every session's conversation (`sessions.conversation(id)`), whichever session. */
   everyConversation: {
     predicate: ({ queryKey }: Query) => queryKey[0] === 'sessions' && queryKey[2] === 'conversation',
+  },
+  /** Every turn's details (`sessions.turnDetails(id, …)`), whichever session. */
+  everyTurnDetails: {
+    predicate: ({ queryKey }: Query) => queryKey[0] === 'sessions' && queryKey[2] === 'turns' && queryKey[4] === 'details',
   },
   /** Every document's memberships (`documents.collectionsOf(id)`), whichever document. */
   everyDocumentsCollections: {
