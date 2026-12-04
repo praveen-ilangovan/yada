@@ -281,6 +281,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/sessions/{session_id}/turns/{number}/details": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * One turn's analysis in detail: timing, models, activity, what was presented, and sources with excerpts
+         * @description Derived on request from the session's log and the content it names as stored now: nothing of it is stored. A
+         *     turn still being analysed is read as far as it is recorded. Content that cannot be read now (a deleted document,
+         *     a missing source file) is marked so where it is used; the rest is returned. Refused (404) for an unknown session
+         *     or turn, and (409) as the conversation is, for a session recorded by an earlier version of YADA.
+         */
+        get: operations["get_turn_details_api_v1_sessions__session_id__turns__number__details_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/sessions/{session_id}/progress": {
         parameters: {
             query?: never;
@@ -404,6 +427,22 @@ export interface components {
             /** Added */
             added: string[];
         };
+        /**
+         * BlocksOut
+         * @description Content blocks (every block but section headings) by how much of each was presented to the model during the
+         *     turn: in full, in part, not at all; ``unavailable``: content YADA cannot retrieve from the format, never presented
+         *     and no part of what could be. Blocks are counted, not words; presented is not read, understood or used.
+         */
+        BlocksOut: {
+            /** Presented In Full */
+            presented_in_full: number;
+            /** Presented In Part */
+            presented_in_part: number;
+            /** Not Presented */
+            not_presented: number;
+            /** Unavailable */
+            unavailable: number;
+        };
         /** Body_upload_document_api_v1_documents_post */
         Body_upload_document_api_v1_documents_post: {
             /** File */
@@ -474,6 +513,28 @@ export interface components {
             cursor: number;
         };
         /**
+         * CurationOut
+         * @description A curated history's sizes, as recorded (tokens are estimates): the log entries it was ``drawn_from`` of those
+         *     ``available``, how many times it was ``condensed`` to fit (0: kept as it was), its size, the context the call
+         *     needed before curating, the room it had, and how long curating took.
+         */
+        CurationOut: {
+            /** Drawn From */
+            drawn_from: number;
+            /** Available */
+            available: number;
+            /** Condensed */
+            condensed: number;
+            /** History Tokens */
+            history_tokens: number;
+            /** Context Tokens */
+            context_tokens: number;
+            /** Budget Tokens */
+            budget_tokens: number;
+            /** Seconds */
+            seconds: number;
+        };
+        /**
          * DocumentIds
          * @description Documents to add to a collection (each must be ready); those already in it are left as they are.
          */
@@ -508,6 +569,20 @@ export interface components {
             offset: number;
             /** Limit */
             limit: number;
+        };
+        /**
+         * DocumentPresentedOut
+         * @description A document whose content was presented to the model during the turn, and how much, as stored now: ``blocks``
+         *     is ``null`` (and ``sections`` empty) when it cannot be measured (deleted, or processed again since).
+         */
+        DocumentPresentedOut: {
+            /** Document Id */
+            document_id: string;
+            /** Document Name */
+            document_name: string | null;
+            blocks: components["schemas"]["BlocksOut"] | null;
+            /** Sections */
+            sections: components["schemas"]["SectionPresentedOut"][];
         };
         /** ErrorOut */
         ErrorOut: {
@@ -569,6 +644,52 @@ export interface components {
             /** Stop Requested At */
             stop_requested_at: string | null;
         };
+        /**
+         * ModelUseOut
+         * @description A model that served the turn, in one role: ``analysing`` (``count``: the responses it gave; identified by
+         *     provider, name and revision) or ``curating`` (the context curator, recorded by ``name`` alone; ``count``: the
+         *     curations it made, each of which may take several model calls). Tokens are as its provider reported them, summed
+         *     over the calls that reported them: ``null`` when none did.
+         */
+        ModelUseOut: {
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "analysing" | "curating";
+            /** Provider */
+            provider: string | null;
+            /** Name */
+            name: string;
+            /** Revision */
+            revision: string | null;
+            /** Count */
+            count: number;
+            /** Input Tokens */
+            input_tokens: number | null;
+            /** Output Tokens */
+            output_tokens: number | null;
+            /** Cached Input Tokens */
+            cached_input_tokens: number | null;
+        };
+        /**
+         * PauseOut
+         * @description A run of the turn paused: at ``position`` in the session's log, recorded ``at``, and why (``outcome``, and
+         *     ``reason`` in words, as the turn's).
+         */
+        PauseOut: {
+            /** Position */
+            position: number;
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Outcome */
+            outcome: string;
+            /** Reason */
+            reason: string;
+        };
         /** Processing */
         Processing: {
             status: components["schemas"]["ProcessingStatus"];
@@ -616,6 +737,29 @@ export interface components {
         QuestionIn: {
             /** Question */
             question: string;
+        };
+        /**
+         * ReturnedOut
+         * @description The passages (FEUs) a search or listing returned for the first time in the turn, and how many documents they
+         *     are of.
+         */
+        ReturnedOut: {
+            /** Passages */
+            passages: number;
+            /** Documents */
+            documents: number;
+        };
+        /**
+         * SectionPresentedOut
+         * @description A top-level section: its heading (``null`` when it cannot be told), its first and last pages (from 1, where
+         *     the format has pages) and its content blocks.
+         */
+        SectionPresentedOut: {
+            /** Heading */
+            heading: string | null;
+            /** Pages */
+            pages: number[] | null;
+            blocks: components["schemas"]["BlocksOut"];
         };
         /**
          * SessionCreate
@@ -676,6 +820,44 @@ export interface components {
             title: string;
         };
         /**
+         * SourceDetailOut
+         * @description A source, as the conversation's, with an ``excerpt`` of the text it cites (flattened, cut at a word to 300
+         *     characters at most; ``null`` when it has no text or ``content_available`` is false: its content cannot be read
+         *     now), and whether any of it was presented during this turn (``presented_in_turn``: else in an earlier turn;
+         *     ``null`` when the source is no longer stored).
+         */
+        SourceDetailOut: {
+            /** Key */
+            key: string;
+            /**
+             * Entity
+             * @enum {string}
+             */
+            entity: "block" | "unit";
+            /** Id */
+            id: string;
+            /** Available */
+            available: boolean;
+            /** Document Id */
+            document_id: string | null;
+            /** Document Name */
+            document_name: string | null;
+            /** Block Ids */
+            block_ids: string[];
+            /** Unit Id */
+            unit_id: string | null;
+            /** Pages */
+            pages: number[];
+            /** Section */
+            section: string | null;
+            /** Excerpt */
+            excerpt: string | null;
+            /** Content Available */
+            content_available: boolean;
+            /** Presented In Turn */
+            presented_in_turn: boolean | null;
+        };
+        /**
          * SourceOut
          * @description A citation the answer resolved: its key (``S#``), the evidence (a block's or an FEU's ID: ``entity`` and
          *     ``id``), and where it is. ``available`` is false when the evidence is no longer stored (its document was deleted):
@@ -712,6 +894,95 @@ export interface components {
          * @enum {string}
          */
         Stage: "store" | "load_parser" | "extract_text" | "analyse_layout" | "parse" | "build_units" | "embed" | "persist" | "reuse";
+        /**
+         * StepOut
+         * @description One step of the turn, at ``position`` in the session's log, recorded ``at``: ``tool``, ``condensed`` and
+         *     ``retried`` as the conversation tells them (``text``), ``condensing_failed`` (the context was shortened instead),
+         *     ``paused`` (``text``: why), or ``model`` (the analysing model changed to ``model``).
+         */
+        StepOut: {
+            /** Position */
+            position: number;
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "tool" | "condensed" | "retried" | "condensing_failed" | "paused" | "model";
+            /** Text */
+            text: string;
+            /** Failed */
+            failed: boolean;
+            returned: components["schemas"]["ReturnedOut"] | null;
+            curation: components["schemas"]["CurationOut"] | null;
+            /** Model */
+            model: string | null;
+        };
+        /**
+         * TurnDetailsOut
+         * @description One turn's analysis in detail, derived on request from the session's log and the content it names as stored
+         *     now; nothing of it is stored. It says what is recorded, and what it measures: none of it measures how good the
+         *     answer is.
+         *
+         *     ``started_at`` and ``last_activity_at``: when its first and last events were recorded; ``elapsed_seconds``: the
+         *     wall-clock time between them, including any time it waited between runs (working time is not recorded). ``pauses``:
+         *     each time a run paused; an interruption resumed since is not recorded. ``models``: each model that served it;
+         *     ``unusable_responses``: responses that could not be used (their model and tokens are not recorded). ``presented``:
+         *     the documents whose content was presented to the model during the turn (all its runs), in the order first
+         *     presented; content earlier turns carried into its history whole is not counted. ``sources``, ``validation`` and
+         *     ``warnings``: as the conversation's.
+         */
+        TurnDetailsOut: {
+            /** Number */
+            number: number;
+            /** Question */
+            question: string;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "finished" | "paused" | "interrupted";
+            /** Outcome */
+            outcome: string | null;
+            /** Reason */
+            reason: string | null;
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /**
+             * Last Activity At
+             * Format: date-time
+             */
+            last_activity_at: string;
+            /** Elapsed Seconds */
+            elapsed_seconds: number;
+            /** Pauses */
+            pauses: components["schemas"]["PauseOut"][];
+            /** Models */
+            models: components["schemas"]["ModelUseOut"][];
+            /** Unusable Responses */
+            unusable_responses: number;
+            /** Tool Calls */
+            tool_calls: number;
+            /** Failed Tool Calls */
+            failed_tool_calls: number;
+            /** Activity */
+            activity: components["schemas"]["StepOut"][];
+            /** Presented */
+            presented: components["schemas"]["DocumentPresentedOut"][];
+            /** Sources */
+            sources: components["schemas"]["SourceDetailOut"][];
+            /** Validation */
+            validation: ("valid" | "partially_valid" | "unverifiable") | null;
+            /** Warnings */
+            warnings: string[];
+        };
         /**
          * TurnOut
          * @description One question and what came of it. ``state``: ``finished`` (answered), ``paused`` (``outcome`` says why; it can
@@ -1678,6 +1949,56 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ConversationOut"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_turn_details_api_v1_sessions__session_id__turns__number__details_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+                number: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TurnDetailsOut"];
                 };
             };
             /** @description Not Found */

@@ -1,7 +1,7 @@
 // Sessions (`/api/v1/sessions`): creating, listing, reading, renaming and deleting them; reading a conversation and
-// following it from a cursor; asking, resuming and stopping an investigation (ADR 0013). The rules are the API's:
-// these only call it.
-import type { Conversation, Session, SessionProgress } from '../domain/sessions.ts'
+// following it from a cursor; reading one turn's analysis in detail; asking, resuming and stopping an investigation
+// (ADR 0013). The rules are the API's: these only call it.
+import type { Conversation, Session, SessionProgress, TurnDetails } from '../domain/sessions.ts'
 import type { PaginatedResponse, PaginationParams } from '../pagination.ts'
 import { apiError, type YadaClient } from './client.ts'
 
@@ -63,6 +63,17 @@ export async function getConversation(client: YadaClient, id: string): Promise<C
 export async function getProgress(client: YadaClient, id: string, cursor: number): Promise<SessionProgress> {
   const { data, error, response } = await client.GET('/api/v1/sessions/{session_id}/progress', {
     params: { path: { session_id: id }, query: { cursor } },
+  })
+  if (data === undefined) throw apiError(response, error)
+  return data
+}
+
+/** Turn `number` of session `id` in detail: its timing, models, activity, what was presented and its sources with
+ * excerpts, derived on request. Fails with 404 when the session or the turn does not exist, and 409 as the conversation
+ * does. */
+export async function getTurnDetails(client: YadaClient, id: string, number: number): Promise<TurnDetails> {
+  const { data, error, response } = await client.GET('/api/v1/sessions/{session_id}/turns/{number}/details', {
+    params: { path: { session_id: id, number } },
   })
   if (data === undefined) throw apiError(response, error)
   return data

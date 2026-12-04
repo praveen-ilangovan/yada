@@ -15,6 +15,13 @@ export type Source = Schemas['SourceOut']
 export type Activity = Schemas['ActivityOut']
 export type Update = Schemas['UpdateOut']
 export type SessionProgress = Schemas['ProgressOut']
+/** One turn's analysis in detail (`GET …/turns/{number}/details`), derived on request: what its log substantiates. */
+export type TurnDetails = Schemas['TurnDetailsOut']
+export type AnalysisStep = Schemas['StepOut']
+export type ModelUse = Schemas['ModelUseOut']
+export type PresentedDocument = Schemas['DocumentPresentedOut']
+export type PresentedBlocks = Schemas['BlocksOut']
+export type SourceDetail = Schemas['SourceDetailOut']
 
 /** A session's title, without surrounding whitespace, has 3 to 100 characters: the rule for names, as for
  * collections. */

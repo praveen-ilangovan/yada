@@ -8,6 +8,7 @@ import {
   getConversation,
   getProgress,
   getSession,
+  getTurnDetails,
   listSessions,
   renameSession,
   resumeSession,
@@ -113,6 +114,22 @@ describe('an investigation', () => {
       ['GET', '/api/v1/sessions/s1/conversation', undefined],
       ['GET', '/api/v1/sessions/s1/progress?cursor=7', undefined],
     ])
+  })
+})
+
+describe("a turn's details", () => {
+  it('are read by the session and the turn number', async () => {
+    const details = { number: 2, question: 'Why?', sources: [], presented: [], activity: [], models: [] }
+    const read = recording(200, details)
+    expect(await getTurnDetails(read.client, 's/1', 2)).toEqual(details)
+    expect(requested(read.seen)).toEqual([['GET', '/api/v1/sessions/s%2F1/turns/2/details', undefined]])
+  })
+
+  it('fail with the API status and reason', async () => {
+    const missing = recording(404, { detail: "session 's1' has no turn 3" })
+    await expect(getTurnDetails(missing.client, 's1', 3)).rejects.toThrow(
+      new ApiError(404, "session 's1' has no turn 3"),
+    )
   })
 })
 
