@@ -94,3 +94,41 @@ Every outline heading (1,684) and every readable conversation and turn's details
   PDF whose page count is unknown is treated as one without pages.
 - A page count makes `read_document_info` read no blocks, and page reads check their bounds without reading them all.
 - This is not a decision to store whatever ingestion establishes: each piece of metadata is decided on its own.
+
+## Addendum (2026-12-04): PDF block regions
+
+**Context.** Evidence is highlighted at block level (T6). A Markdown block's stored lines and a DOCX block's stored
+paragraphs are enough to find it in what the viewer renders. A PDF block's stored location is not: its fragments are
+character ranges of PyMuPDF's text blocks, which PDF.js, the viewer, does not have, and an image or chart without text
+has only its page. The parser does establish where every block is on its page, as boxes in the canonical tree
+(`CanonicalPart.bbox`, `CanonicalNode.bbox`), and discarded them when writing locations.
+
+**Decision.** Parsing keeps those boxes in each PDF block's `source_location`, as `regions`: a list of
+`[page, x0, y0, x1, y1]`. Nothing is computed for them: they are boxes the parser already has, as it has them.
+
+- A section, a body block or a table of contents: one region per text part, in the order of `fragments`, from
+  `CanonicalPart.bbox` (a section's parts are its heading's, so its regions are its heading alone).
+- A table, an image or a chart: one region, its extent as reconciliation has it, kept on the canonical node
+  (`CanonicalNode.extent`): a composite's box (its regions and text, its caption included), or a tagged block's layout
+  region (a text-less visual's box is its region). Not `CanonicalNode.bbox`, which for a block with text is the union
+  of its text parts (a captioned figure's would be its caption alone) and which places and orders blocks; that role is
+  unchanged.
+- Furniture is not in the tree, and has none.
+
+**Coordinate system.** PyMuPDF's text extraction space, which the stored fragments already refer to:
+
+- PDF points (1/72 inch), as the parser has them (most rounded to two decimal places by reconciliation);
+- the page as it is before any rotation: a page's `/Rotate` is not applied, so a viewer turns the regions with the
+  page;
+- the origin at the top left of the page's CropBox (its visible area), x to the right and y down. A viewer converts
+  to PDF user space with the CropBox, which it reads from the file (x + CropBox x0, CropBox y1 − y), so no page size
+  or rotation is stored;
+- `page` counts from 0, as `start_page` does.
+
+Regions stay valid when PyMuPDF changes; fragments do not (they are read back only with the versions recorded).
+Existing documents have no regions until they are filled (T6.6).
+
+**Verified** with drawn fixtures parsed by the whole pipeline: text parts, a section's heading alone, two columns
+(a region each), pages rotated 90° and 270° (unrotated boxes), an offset CropBox (origin at its top left), an image
+without text (its layout region), an image with its caption (the composite's box) and a table (its layout region).
+**Not verified:** charts (the corpus has none), vertical text, `UserUnit`, a CropBox extending beyond the MediaBox.

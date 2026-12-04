@@ -184,7 +184,9 @@ def test_the_parser_runs_the_whole_pipeline() -> None:
     (section,) = parsed.blocks
     # "Overview": characters [0, 8) of the first PyMuPDF block on page 0
     versions = {"pymupdf": PYMUPDF_VERSION, "mupdf": MUPDF_VERSION}
-    location = {"start_page": 0, "end_page": 0, "fragments": [[0, 0, 0, 8]], **versions}
+    # ... on the page where PyMuPDF found it (its box, points from the top left)
+    boxes = [[0, 72.0, 54.8, 138.67, 76.78]]
+    location = {"start_page": 0, "end_page": 0, "fragments": [[0, 0, 0, 8]], "regions": boxes, **versions}
     assert (section.type, section.source_location) == (BlockType.SECTION, location)
     assert [child.type for child in section.children] == [BlockType.BODY]  # the footer is left out
 
