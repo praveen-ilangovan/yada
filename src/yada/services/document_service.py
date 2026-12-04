@@ -15,6 +15,7 @@ from yada.models import Block, BlockType, Document, FileType, SourceType
 from yada.names import document_name
 from yada.parsers import DocumentParser, ParsedBlock, create_parser, retrievable_block_types
 from yada.progress import Progress, ProgressEvent, Stage, no_progress
+from yada.projection import TextProjector, create_text_projector
 from yada.repositories.block_repository import BlockRepository
 from yada.repositories.document_repository import DocumentRepository
 from yada.settings import Settings
@@ -64,12 +65,14 @@ class DocumentService:
         storage: DocumentStorage,
         parsers: Callable[[FileType], DocumentParser] = create_parser,
         readers: Callable[[FileType], ContentReader] = create_content_reader,
+        projectors: Callable[[FileType], TextProjector] = create_text_projector,
     ) -> None:
         self._repository = repository
         self._blocks = blocks
         self._storage = storage
         self._parsers = parsers
         self._readers = readers
+        self._projectors = projectors
 
     def ingest(self, location: str, source_type: SourceType, progress: Progress = no_progress) -> YadaId:
         """Store the document at ``location`` and record it. Returns the new document's ID.
@@ -116,11 +119,13 @@ class DocumentService:
         return self._blocks.exists_for_document(document_id)
 
     def parse(self, document_id: DocumentId, progress: Progress = no_progress) -> list[Block]:
-        """Parse the stored source of document ``document_id`` and store its blocks. Returns the stored blocks.
+        """Parse the stored source of document ``document_id`` and store its blocks, each section with its heading
+        (``headings``). Returns the stored blocks.
 
         Blocks are stored all together or not at all, parents before children. Raises
         ``DocumentNotFoundError``, ``DocumentAlreadyParsedError``, ``ParserNotAvailableError``,
-        ``LayoutUnavailableError`` (PDF) or ``ParseError``; nothing is stored in those cases.
+        ``LayoutUnavailableError`` (PDF), ``ParseError``, or the errors of ``headings`` (a section whose heading cannot
+        be read back from the source the parser located it in); nothing is stored in those cases.
 
         Reports to ``progress``: ``LOAD_PARSER``, ``PARSE`` (finished with the number of blocks
         stored), and the parser's own stages in between.
@@ -134,9 +139,28 @@ class DocumentService:
         progress(ProgressEvent(Stage.PARSE))
         with self._storage.get(document.storage_id) as stream:
             parsed = parser.parse(stream, progress)
-        blocks = self._blocks.create_all(_to_rows(parsed.blocks, document.id, parent_id=None))
+        rows = _to_rows(parsed.blocks, document.id, parent_id=None)
+        for section, heading in self.headings(document, [row for row in rows if row.type is BlockType.SECTION]):
+            section.heading = heading
+        blocks = self._blocks.create_all(rows)
         progress(ProgressEvent(Stage.PARSE, len(blocks), finished=True))
         return blocks
+
+    def headings(self, document: Document, sections: Sequence[Block]) -> list[tuple[Block, str | None]]:
+        """Each of ``sections`` (all of ``document``) with its heading's text, read from the stored source and
+        projected as an FEU's text is (``TextProjector.project``): what ``Block.heading`` holds (ADR 0014). ``None`` for
+        a section whose content the format cannot retrieve.
+
+        Reads the stored source once (not at all for no sections); raises ``ContentUnavailableError``,
+        ``ProjectionNotAvailableError`` or a ``StorageError``.
+        """
+        if not sections:
+            return []
+        projector = self._projectors(document.file_type)
+        return [
+            (block, projector.project(block, content) if content.data is not None else None)
+            for block, content in self._contents(document, list(sections), frozenset({BlockType.SECTION}))
+        ]
 
     def walk(self, document_id: DocumentId) -> Iterator[Block]:
         """Document ``document_id``'s blocks in reading order: each block, then its children, by position.

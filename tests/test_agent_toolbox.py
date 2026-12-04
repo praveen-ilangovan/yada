@@ -5,6 +5,7 @@ Embeddings come from the retrieval tests' keyword-counting fake, so which passag
 """
 
 import json
+from collections.abc import Iterator, Sequence
 from pathlib import Path
 from typing import Any, BinaryIO, ClassVar
 
@@ -26,6 +27,7 @@ from yada.llm import ToolCall
 from yada.models import Block, BlockType, SourceType
 from yada.parsers import ParsedBlock, ParsedDocument
 from yada.progress import Progress, no_progress
+from yada.projection import PageRange
 from yada.providers.memory.journal import JournalMemory
 from yada.providers.parsers.pdf import PdfParser
 from yada.providers.parsers.pdf.layout import DetectedRegion
@@ -69,6 +71,19 @@ class Paged:
         return ParsedDocument({}, [ParsedBlock(BlockType.BODY, at(0, 0)), section])
 
 
+class Headings:
+    """Stands in for a format's content reader and projector: every section's heading reads ``Results``."""
+
+    def read(self, stream: BinaryIO, blocks: Sequence[Block]) -> Iterator[Content]:
+        return iter([Content(block.id, "text/plain", "Results") for block in blocks])
+
+    def project(self, block: Block, content: Content) -> str:
+        return str(content.data)
+
+    def pages(self, block: Block, content: Content) -> tuple[PageRange, ...]:
+        return ()
+
+
 STUDY_REGIONS = [  # where the fixed layout model finds a title and a text on every page (image pixels, at zoom 2)
     DetectedRegion(17, "paragraph_title", 0.9, (120, 100, 800, 160)),
     DetectedRegion(22, "text", 0.9, (120, 196, 800, 240)),
@@ -99,7 +114,15 @@ class Tools:
             source = tmp_path / "paper.pdf"
             source.write_bytes(b"%PDF")
             self.paper = documents.ingest(str(source), SourceType.FILE)
-            documents.parse(self.paper)
+            # Its locations are not in a real source: parsed with stand-ins that read every section's heading.
+            DocumentService(
+                DocumentRepository(engine),
+                BlockRepository(engine),
+                LocalDocumentStorage(tmp_path / "docs"),
+                lambda _: Paged(),
+                lambda _: Headings(),
+                lambda _: Headings(),
+            ).parse(self.paper)
             CollectionRepository(engine).add_documents(self.collection, [self.paper])
         if pdf:  # study.pdf, parsed by the PDF parser with a fixed layout model, put in the collection directly
             documents = DocumentService(

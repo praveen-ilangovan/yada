@@ -4,7 +4,7 @@ The DOCX sample holds every kind of block (sections, body, a list, an image, a c
 of contents, furniture), so the same moves are checked whatever the blocks hold.
 """
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterator, Sequence
 from pathlib import Path
 from typing import Any, BinaryIO, ClassVar
 
@@ -12,10 +12,12 @@ import pytest
 from docx_samples import docx
 from sqlalchemy import Engine
 
+from yada.content import Content
 from yada.ids import BlockId, DocumentId
 from yada.models import Block, BlockType, SourceType
 from yada.parsers import ParsedBlock, ParsedDocument
 from yada.progress import Progress, no_progress
+from yada.projection import PageRange
 from yada.providers.storage.local import LocalDocumentStorage
 from yada.repositories.block_repository import BlockNotFoundError, BlockRepository
 from yada.repositories.document_repository import DocumentNotFoundError, DocumentRepository
@@ -29,6 +31,19 @@ GUIDE = (
 )
 
 
+class Headings:
+    """Stands in for a format's content reader and projector: every section's heading reads ``Heading``."""
+
+    def read(self, stream: BinaryIO, blocks: Sequence[Block]) -> Iterator[Content]:
+        return iter([Content(block.id, "text/plain", "Heading") for block in blocks])
+
+    def project(self, block: Block, content: Content) -> str:
+        return str(content.data)
+
+    def pages(self, block: Block, content: Content) -> tuple[PageRange, ...]:
+        return ()
+
+
 class Library:
     def __init__(self, engine: Engine, tmp_path: Path) -> None:
         self.tmp_path = tmp_path
@@ -39,7 +54,10 @@ class Library:
     def document_service(self, parser: Any = None) -> DocumentService:
         storage = LocalDocumentStorage(self.tmp_path / "docs")
         repositories = (DocumentRepository(self.engine), BlockRepository(self.engine), storage)
-        return DocumentService(*repositories) if parser is None else DocumentService(*repositories, lambda _: parser)
+        if parser is None:
+            return DocumentService(*repositories)
+        # A fake parser's locations are not in a real source: its sections' headings are read by stand-ins.
+        return DocumentService(*repositories, lambda _: parser, lambda _: Headings(), lambda _: Headings())
 
     def add(self, name: str, data: bytes, parser: Any = None) -> DocumentId:
         source = self.tmp_path / name

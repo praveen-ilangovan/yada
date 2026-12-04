@@ -3,6 +3,7 @@
 import io
 import os
 from collections import defaultdict
+from collections.abc import Iterator, Sequence
 from pathlib import Path
 from typing import Any, BinaryIO
 
@@ -170,6 +171,46 @@ def test_parse_stores_docx_blocks(service: DocumentService, engine: Engine, tmp_
     assert {block.type.value for block in stored} == {
         "section", "body", "image", "chart", "table", "contents", "furniture"
     }  # fmt: skip
+
+
+def test_parse_stores_each_section_with_its_heading_as_projected(service: DocumentService, tmp_path: Path) -> None:
+    document_id = ingest_markdown(
+        service, tmp_path, b"# Guide  *one*\n\nIntro.\n\n## Setup\n\n- a\n\n#\n\nUnder an empty heading.\n"
+    )
+
+    stored = service.parse(document_id)
+
+    assert [(b.type.value, b.heading) for b in stored if b.type is BlockType.SECTION] == [
+        ("section", "Guide *one*"),  # the heading's projected text, as an FEU holds it
+        ("section", "Setup"),
+        ("section", ""),  # an empty heading: known to be empty, not unknown
+    ]
+    assert all(b.heading is None for b in stored if b.type is not BlockType.SECTION)
+
+
+def test_parse_stores_docx_section_headings(service: DocumentService, tmp_path: Path) -> None:
+    source = tmp_path / "report.docx"
+    source.write_bytes(docx().getvalue())
+
+    stored = service.parse(service.ingest(str(source), SourceType.FILE))
+
+    assert [b.heading for b in stored if b.type is BlockType.SECTION] == ["Intro", "Detail", "Chapter two"]
+
+
+def test_a_heading_that_cannot_be_read_back_fails_the_parse_and_stores_nothing(
+    repository: DocumentRepository, engine: Engine, storage: LocalDocumentStorage, tmp_path: Path
+) -> None:
+    class Unreadable:
+        def read(self, stream: BinaryIO, blocks: Sequence[Block]) -> Iterator[Content]:
+            raise ContentUnavailableError("the heading is not where the parser said")
+
+    service = DocumentService(repository, BlockRepository(engine), storage, readers=lambda _: Unreadable())
+    document_id = ingest_markdown(service, tmp_path, NOTES)
+
+    with pytest.raises(ContentUnavailableError):
+        service.parse(document_id)
+
+    assert not service.is_parsed(document_id)
 
 
 def test_parse_uses_the_stored_copy(service: DocumentService, engine: Engine, tmp_path: Path) -> None:

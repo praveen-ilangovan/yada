@@ -2,7 +2,8 @@
 
 Content retrieval preserves the source (Markdown source lines, DOCX WordprocessingML, PDF
 text); a ``TextProjector`` turns one format's content into the text an embedding unit is
-made of. Projection is a derived view, never stored: the block and its content are unchanged.
+made of. Projection is a derived view: the block and its content are unchanged. Two projections are stored: an
+FEU's text (``units``), and a section's heading (``Block.heading``, projected when the document is parsed: ADR 0014).
 
 Only section headings and body blocks are projected so far (``PROJECTED``). A section's
 projection is its heading's text alone, its descendants being blocks of their own.
