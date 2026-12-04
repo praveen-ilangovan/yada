@@ -188,6 +188,143 @@ class TurnOut(BaseModel):
     activity: list[ActivityOut]
 
 
+class PauseOut(BaseModel):
+    """A run of the turn paused: at ``position`` in the session's log, recorded ``at``, and why (``outcome``, and
+    ``reason`` in words, as the turn's)."""
+
+    position: int
+    at: datetime
+    outcome: str
+    reason: str
+
+
+class ModelUseOut(BaseModel):
+    """A model that served the turn, in one role: ``analysing`` (``count``: the responses it gave; identified by
+    provider, name and revision) or ``curating`` (the context curator, recorded by ``name`` alone; ``count``: the
+    curations it made, each of which may take several model calls). Tokens are as its provider reported them, summed
+    over the calls that reported them: ``null`` when none did."""
+
+    role: Literal["analysing", "curating"]
+    provider: str | None
+    name: str
+    revision: str | None
+    count: int
+    input_tokens: int | None
+    output_tokens: int | None
+    cached_input_tokens: int | None
+
+
+class ReturnedOut(BaseModel):
+    """The passages (FEUs) a search or listing returned for the first time in the turn, and how many documents they
+    are of."""
+
+    passages: int
+    documents: int
+
+
+class CurationOut(BaseModel):
+    """A curated history's sizes, as recorded (tokens are estimates): the log entries it was ``drawn_from`` of those
+    ``available``, how many times it was ``condensed`` to fit (0: kept as it was), its size, the context the call
+    needed before curating, the room it had, and how long curating took."""
+
+    drawn_from: int
+    available: int
+    condensed: int
+    history_tokens: int
+    context_tokens: int
+    budget_tokens: int
+    seconds: float
+
+
+class StepOut(BaseModel):
+    """One step of the turn, at ``position`` in the session's log, recorded ``at``: ``tool``, ``condensed`` and
+    ``retried`` as the conversation tells them (``text``), ``condensing_failed`` (the context was shortened instead),
+    ``paused`` (``text``: why), or ``model`` (the analysing model changed to ``model``)."""
+
+    position: int
+    at: datetime
+    kind: Literal["tool", "condensed", "retried", "condensing_failed", "paused", "model"]
+    text: str
+    failed: bool
+    returned: ReturnedOut | None
+    curation: CurationOut | None
+    model: str | None
+
+
+class BlocksOut(BaseModel):
+    """Content blocks (every block but section headings) by how much of each was presented to the model during the
+    turn: in full, in part, not at all; ``unavailable``: content YADA cannot retrieve from the format, never presented
+    and no part of what could be. Blocks are counted, not words; presented is not read, understood or used."""
+
+    presented_in_full: int
+    presented_in_part: int
+    not_presented: int
+    unavailable: int
+
+
+class SectionPresentedOut(BaseModel):
+    """A top-level section: its heading (``null`` when it cannot be told), its first and last pages (from 1, where
+    the format has pages) and its content blocks."""
+
+    heading: str | None
+    pages: list[int] | None
+    blocks: BlocksOut
+
+
+class DocumentPresentedOut(BaseModel):
+    """A document whose content was presented to the model during the turn, and how much, as stored now: ``blocks``
+    is ``null`` (and ``sections`` empty) when it cannot be measured (deleted, or processed again since)."""
+
+    document_id: str
+    document_name: str | None
+    blocks: BlocksOut | None
+    sections: list[SectionPresentedOut]
+
+
+class SourceDetailOut(SourceOut):
+    """A source, as the conversation's, with an ``excerpt`` of the text it cites (flattened, cut at a word to 300
+    characters at most; ``null`` when it has no text or ``content_available`` is false: its content cannot be read
+    now), and whether any of it was presented during this turn (``presented_in_turn``: else in an earlier turn;
+    ``null`` when the source is no longer stored)."""
+
+    excerpt: str | None
+    content_available: bool
+    presented_in_turn: bool | None
+
+
+class TurnDetailsOut(BaseModel):
+    """One turn's analysis in detail, derived on request from the session's log and the content it names as stored
+    now; nothing of it is stored. It says what is recorded, and what it measures: none of it measures how good the
+    answer is.
+
+    ``started_at`` and ``last_activity_at``: when its first and last events were recorded; ``elapsed_seconds``: the
+    wall-clock time between them, including any time it waited between runs (working time is not recorded). ``pauses``:
+    each time a run paused; an interruption resumed since is not recorded. ``models``: each model that served it;
+    ``unusable_responses``: responses that could not be used (their model and tokens are not recorded). ``presented``:
+    the documents whose content was presented to the model during the turn (all its runs), in the order first
+    presented; content earlier turns carried into its history whole is not counted. ``sources``, ``validation`` and
+    ``warnings``: as the conversation's."""
+
+    number: int
+    question: str
+    state: Literal["finished", "paused", "interrupted"]
+    outcome: str | None
+    reason: str | None
+    started_at: datetime
+    last_activity_at: datetime
+    elapsed_seconds: float
+    pauses: list[PauseOut]
+    models: list[ModelUseOut]
+    unusable_responses: int
+    tool_calls: int
+    failed_tool_calls: int
+    activity: list[StepOut]
+    presented: list[DocumentPresentedOut]
+    sources: list[SourceDetailOut]
+    validation: Literal["valid", "partially_valid", "unverifiable"] | None
+    warnings: list[str]
+
+
 class ConversationOut(BaseModel):
     """A session as a person reads it: the session, and its turns in order, derived from its log. ``cursor``: how many
     events of the log they were derived from; follow the session from it (``/progress``)."""

@@ -4,7 +4,7 @@ HTTP; a running investigation is followed by polling its progress from a cursor,
 
 from typing import Any
 
-from fastapi import APIRouter, Query, Response, status
+from fastapi import APIRouter, Path, Query, Response, status
 
 from yada.api.dependencies import Services, ServicesDep
 from yada.api.pagination import PageQuery
@@ -17,8 +17,9 @@ from yada.api.schemas import (
     SessionOut,
     SessionPage,
     SessionRename,
+    TurnDetailsOut,
 )
-from yada.api.sessions_view import conversation_out, progress_out, session_out
+from yada.api.sessions_view import conversation_out, details_out, progress_out, session_out
 from yada.ids import CollectionId, SessionId
 from yada.jobs.queue import ACTIVE
 from yada.services.session_service import SessionSummary
@@ -71,6 +72,19 @@ def get_conversation(session_id: str, services: ServicesDep) -> ConversationOut:
     return conversation_out(
         conversation, services.investigations.latest([SessionId(session_id)]).get(SessionId(session_id))
     )
+
+
+@router.get(
+    "/{session_id}/turns/{number}/details",
+    responses=NOT_FOUND | CONFLICT,
+    summary="One turn's analysis in detail: timing, models, activity, what was presented, and sources with excerpts",
+)
+def get_turn_details(session_id: str, services: ServicesDep, number: int = Path(ge=1)) -> TurnDetailsOut:
+    """Derived on request from the session's log and the content it names as stored now: nothing of it is stored. A
+    turn still being analysed is read as far as it is recorded. Content that cannot be read now (a deleted document,
+    a missing source file) is marked so where it is used; the rest is returned. Refused (404) for an unknown session
+    or turn, and (409) as the conversation is, for a session recorded by an earlier version of YADA."""
+    return details_out(services.sessions.details(SessionId(session_id), number))
 
 
 @router.get(

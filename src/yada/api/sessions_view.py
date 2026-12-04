@@ -2,17 +2,29 @@
 endpoint that returns sessions."""
 
 from yada.agent.conversation import Activity, ConversationTurn, Source, Update
+from yada.agent.details import DocumentPresented, ModelUse, SourceDetail, Step, TurnDetails
 from yada.api.schemas import (
     ActivityOut,
+    BlocksOut,
     ConversationOut,
+    CurationOut,
+    DocumentPresentedOut,
     InvestigationOut,
+    ModelUseOut,
+    PauseOut,
     ProgressOut,
+    ReturnedOut,
+    SectionPresentedOut,
     SessionOut,
+    SourceDetailOut,
     SourceOut,
+    StepOut,
+    TurnDetailsOut,
     TurnOut,
     UpdateOut,
 )
 from yada.executor import Investigation
+from yada.services.coverage_service import Tally
 from yada.services.session_service import SessionConversation, SessionProgress, SessionSummary
 
 
@@ -58,6 +70,100 @@ def progress_out(progress: SessionProgress, investigation: Investigation | None)
         cursor=progress.cursor,
         investigation=investigation_out(investigation) if investigation is not None else None,
         updates=[_update(u) for u in progress.updates],
+    )
+
+
+def details_out(details: TurnDetails) -> TurnDetailsOut:
+    return TurnDetailsOut(
+        number=details.number,
+        question=details.question,
+        state=details.state.value,
+        outcome=details.outcome.value if details.outcome is not None else None,
+        reason=details.reason,
+        started_at=details.started_at,
+        last_activity_at=details.last_activity_at,
+        elapsed_seconds=details.elapsed.total_seconds(),
+        pauses=[
+            PauseOut(position=p.position, at=p.at, outcome=p.outcome.value, reason=p.reason) for p in details.pauses
+        ],
+        models=[_model(m) for m in details.models],
+        unusable_responses=details.unusable_responses,
+        tool_calls=details.tool_calls,
+        failed_tool_calls=details.failed_tool_calls,
+        activity=[_step(s) for s in details.activity],
+        presented=[_presented(d) for d in details.presented],
+        sources=[_source_detail(s) for s in details.sources],
+        validation=details.validation.value if details.validation is not None else None,
+        warnings=list(details.warnings),
+    )
+
+
+def _model(use: ModelUse) -> ModelUseOut:
+    return ModelUseOut(
+        role=use.role,
+        provider=use.provider,
+        name=use.name,
+        revision=use.revision,
+        count=use.count,
+        input_tokens=use.usage.input_tokens,
+        output_tokens=use.usage.output_tokens,
+        cached_input_tokens=use.usage.cached_input_tokens,
+    )
+
+
+def _step(step: Step) -> StepOut:
+    returned, curation = step.returned, step.curation
+    return StepOut(
+        position=step.position,
+        at=step.at,
+        kind=step.kind,
+        text=step.text,
+        failed=step.failed,
+        returned=ReturnedOut(passages=returned.passages, documents=returned.documents) if returned else None,
+        curation=CurationOut(
+            drawn_from=curation.drawn_from,
+            available=curation.available,
+            condensed=curation.condensed,
+            history_tokens=curation.history_tokens,
+            context_tokens=curation.context_tokens,
+            budget_tokens=curation.budget_tokens,
+            seconds=curation.seconds,
+        )
+        if curation
+        else None,
+        model=step.model,
+    )
+
+
+def _blocks(tally: Tally) -> BlocksOut:
+    return BlocksOut(
+        presented_in_full=tally.covered,
+        presented_in_part=tally.partial,
+        not_presented=tally.uncovered,
+        unavailable=tally.unavailable,
+    )
+
+
+def _presented(document: DocumentPresented) -> DocumentPresentedOut:
+    return DocumentPresentedOut(
+        document_id=document.document_id,
+        document_name=document.name,
+        blocks=_blocks(document.tally) if document.tally is not None else None,
+        sections=[
+            SectionPresentedOut(
+                heading=s.heading, pages=list(s.pages) if s.pages is not None else None, blocks=_blocks(s.tally)
+            )
+            for s in document.sections
+        ],
+    )
+
+
+def _source_detail(detail: SourceDetail) -> SourceDetailOut:
+    return SourceDetailOut(
+        **_source(detail.source).model_dump(),
+        excerpt=detail.excerpt,
+        content_available=detail.content_available,
+        presented_in_turn=detail.presented_in_turn,
     )
 
 

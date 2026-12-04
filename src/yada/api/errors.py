@@ -23,6 +23,7 @@ from yada.services.session_service import (
     InvalidSessionTitleError,
     NothingToResumeError,
     SessionUnreadableError,
+    TurnNotFoundError,
     UnfinishedTurnError,
 )
 from yada.storage import StorageError
@@ -48,6 +49,7 @@ STATUS: dict[type[YadaException], int] = {
     InvalidSessionTitleError: 422,
     SessionBusyError: 409,
     SessionUnreadableError: 409,
+    TurnNotFoundError: 404,
     InvalidQuestionError: 422,
     InvalidCursorError: 422,
     UnfinishedTurnError: 409,

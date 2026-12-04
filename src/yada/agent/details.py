@@ -25,9 +25,12 @@ measures; none of it measures how good the answer is.
 - **sources**: the conversation's, each with an excerpt of the text it cites and whether any of that text was
   presented during the turn (an answer can cite a passage presented in an earlier turn). An excerpt is ``None`` when
   the passage has no text, or its content cannot be read now (``content_available``).
+
+Content that cannot be read now (its document deleted, or its stored source missing) is marked so where it is used
+(a source unavailable, a document unmeasured, a name or heading unknown); the rest of the details are kept.
 """
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from typing import Protocol
@@ -35,7 +38,6 @@ from typing import Protocol
 from yada.agent.conversation import (
     PAUSED,
     Activity,
-    Describe,
     Source,
     conversation_turn,
     document_name,
@@ -54,10 +56,12 @@ from yada.agent.final import Validation
 from yada.agent.history import Turn, TurnState, curated_shown, replay_notes
 from yada.agent.refs import Entity, Ref, References, RefKind
 from yada.agent.toolbox import Described, ToolError
+from yada.content import ContentUnavailableError
 from yada.ids import BlockId, DocumentId
 from yada.investigation import Extent, InvestigationMemory, MemoryEntry, Shown
 from yada.llm import NO_USAGE, Usage
 from yada.services.coverage_service import Coverage, Tally
+from yada.storage import StorageError
 
 ANALYSING = "analysing"
 CURATING = "curating"
@@ -224,8 +228,8 @@ def details(
     if len(times) != len(turn.events):
         raise ValueError(f"{len(times)} times for {len(turn.events)} events")
     first = sum(len(earlier.events) for earlier in turns[:index])
-    describe: Describe = evidence.describe
-    read = conversation_turn(turn, first, refs, describe)
+    evidence = _Guarded(evidence)
+    read = conversation_turn(turn, first, refs, evidence.describe)
     shown = _shown(turns, index, memory)
     return TurnDetails(
         turn.number,
@@ -251,6 +255,30 @@ def details(
         read.validation,
         read.warnings,
     )
+
+
+class _Guarded:
+    """``evidence``, with content whose stored source cannot be read (``StorageError``, ``ContentUnavailableError``)
+    told as unavailable (``ToolError``), as deleted content is: the rest of the details are kept."""
+
+    def __init__(self, evidence: Evidence) -> None:
+        self._evidence = evidence
+
+    def describe(self, ref: Ref) -> Described:
+        return _guarded(lambda: self._evidence.describe(ref))
+
+    def text(self, ref: Ref) -> str | None:
+        return _guarded(lambda: self._evidence.text(ref))
+
+    def presented(self, document_id: DocumentId, shown: Mapping[BlockId, Extent]) -> Coverage:
+        return _guarded(lambda: self._evidence.presented(document_id, shown))
+
+
+def _guarded[T](read: Callable[[], T]) -> T:
+    try:
+        return read()
+    except (StorageError, ContentUnavailableError) as error:
+        raise ToolError(f"content cannot be read: {error}") from error
 
 
 def excerpt(text: str, size: int = EXCERPT_CHARS) -> str | None:

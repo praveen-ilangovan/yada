@@ -11,7 +11,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import Engine, event, text
 from test_agent import FakeToolbox, ScriptedLlm, answers, call, says
 
-from yada.agent.events import TurnFinished, TurnStarted
+from yada.agent.events import ToolFinished, ToolStarted, TurnEvent, TurnFinished, TurnStarted
 from yada.agent.final import Validation
 from yada.agent.harness import Agent, AgentLimits, Observer
 from yada.agent.refs import Entity, Ref, RefChanges, RefKind
@@ -19,7 +19,7 @@ from yada.api.app import create_app
 from yada.database import create_db_engine
 from yada.embeddings import EmbeddingError, EmbeddingModel
 from yada.executor import Executor
-from yada.ids import CollectionId, DocumentId, SessionId
+from yada.ids import BlockId, CollectionId, DocumentId, SessionId
 from yada.ingestion_events import (
     IngestionFailed,
     IngestionProgressed,
@@ -27,8 +27,10 @@ from yada.ingestion_events import (
     IngestionStarted,
     IngestionStep,
 )
+from yada.investigation import Extent, Shown
 from yada.jobs.queue import JobQueue
 from yada.jobs.worker import INTERRUPTED, Worker
+from yada.llm import ToolCall
 from yada.progress import ProgressEvent, Stage
 from yada.repositories.collection_repository import CollectionRepository
 from yada.repositories.document_event_repository import DocumentEventRepository
@@ -959,6 +961,71 @@ def test_a_sessions_conversation_describes_its_sources_and_keeps_them_once_their
     assert client.get("/api/v1/sessions/nope/conversation").status_code == 404
 
 
+def test_a_turns_details_measure_what_was_presented_and_excerpt_its_sources_as_stored_now(
+    client: TestClient, worker: Worker, settings: Settings, tmp_path: Path
+) -> None:
+    investigated = research(client, worker)
+    document_id = client.get(f"/api/v1/collections/{investigated['id']}/documents").json()["items"][0]["id"]
+    with create_db_engine(settings).connect() as connection:
+        block_id = connection.execute(
+            text("select id from blocks where document_id = :d and type != 'section' order by id limit 1"),
+            {"d": document_id},
+        ).scalar_one()
+    session = create_session(client, investigated["id"])
+    repository = SessionRepository(create_db_engine(settings))
+    now = datetime(2026, 12, 4, 9, tzinfo=UTC)
+    search = ToolCall("c1", "search_collection", {"query": "notes"})
+    presented = (Shown(DocumentId(document_id), (BlockId(block_id),), Extent.COMPLETE),)
+    repository.acquire(SessionId(session["id"]), "run", now, now + timedelta(days=1))
+    keyed = RefChanges((Ref("S1", RefKind.PASSAGE, Entity.BLOCK, block_id),))
+    log: list[TurnEvent] = [
+        TurnStarted("What are the notes about?", "Research", RefChanges()),
+        ToolStarted(search),
+        ToolFinished("c1", "a result", False, keyed, presented),
+        TurnFinished("They are notes [S1].", ("S1",), ("S1",), Validation.VALID, ()),
+    ]
+    for at, recorded in enumerate(log):
+        moment = now + timedelta(minutes=at)
+        repository.append(SessionId(session["id"]), "run", 1, recorded, moment, moment + timedelta(days=1))
+    repository.release(SessionId(session["id"]), "run")
+    url = f"/api/v1/sessions/{session['id']}/turns/1/details"
+
+    read = client.get(url)
+
+    assert read.status_code == 200, read.text
+    body = read.json()
+    assert (body["number"], body["state"], body["outcome"], body["validation"]) == (1, "finished", "answered", "valid")
+    assert (body["elapsed_seconds"], body["pauses"], body["models"], body["tool_calls"]) == (180.0, [], [], 1)
+    (step,) = body["activity"]
+    assert (step["kind"], step["text"], step["returned"]) == ("tool", "Searched the collection for “notes”.", None)
+    (document,) = body["presented"]
+    assert (document["document_id"], document["document_name"]) == (document_id, "notes.md")
+    assert document["blocks"]["presented_in_full"] == 1 and document["blocks"]["presented_in_part"] == 0
+    assert [section["heading"] for section in document["sections"]] == ["Notes"]
+    (source,) = body["sources"]
+    assert (source["key"], source["excerpt"], source["content_available"], source["presented_in_turn"]) == (
+        "S1",
+        "Some text worth embedding.",
+        True,
+        True,
+    )
+
+    for stored in (tmp_path / "documents").rglob("*"):  # the library's document store, emptied
+        if stored.is_file():
+            stored.unlink()
+    degraded = client.get(url)  # what cannot be read now is marked so; the rest is kept
+    assert degraded.status_code == 200, degraded.text
+    (missing,) = degraded.json()["sources"]
+    assert (missing["available"], missing["excerpt"], missing["content_available"]) == (False, None, False)
+    (measured,) = degraded.json()["presented"]
+    assert measured["blocks"] == document["blocks"]  # measured from the blocks, as stored
+    assert degraded.json()["activity"] == body["activity"]
+
+    assert client.get(f"/api/v1/sessions/{session['id']}/turns/2/details").status_code == 404
+    assert client.get("/api/v1/sessions/nope/turns/1/details").status_code == 404
+    assert client.get(f"/api/v1/sessions/{session['id']}/turns/0/details").status_code == 422
+
+
 def test_a_session_this_version_cannot_read_is_a_conflict_and_is_kept(
     client: TestClient, worker: Worker, settings: Settings
 ) -> None:
@@ -983,6 +1050,7 @@ def test_a_session_this_version_cannot_read_is_a_conflict_and_is_kept(
     assert client.get(f"/api/v1/sessions/{session['id']}").status_code == 200  # listed and readable as a summary
     for cursor in (0, 1):  # followed from any cursor, also with nothing new: refused alike
         assert client.get(f"/api/v1/sessions/{session['id']}/progress?cursor={cursor}").status_code == 409
+    assert client.get(f"/api/v1/sessions/{session['id']}/turns/1/details").status_code == 409
 
 
 def test_without_a_model_configured_a_question_is_refused_and_nothing_is_queued(
