@@ -1,0 +1,159 @@
+import { ApiError, type Investigation, type Session, type Turn } from '@yada/core'
+import { fireEvent, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { useState } from 'react'
+import { describe, expect, it, vi } from 'vitest'
+
+import { QuestionComposer } from './QuestionComposer'
+
+function investigation(status: Investigation['status'], more: Partial<Investigation> = {}): Investigation {
+  return {
+    id: 'job-1',
+    operation: 'ask',
+    status,
+    turn: 1,
+    question: 'Why?',
+    started: true,
+    unstarted_question: null,
+    error: null,
+    submitted_at: 'then',
+    finished_at: null,
+    stop_requested_at: null,
+    ...more,
+  }
+}
+
+function session(latest: Investigation | null = null): Session {
+  return {
+    id: 's1',
+    title: 'Session 1',
+    collection_id: 'c1',
+    collection_name: 'Research',
+    created_at: 'then',
+    last_active_at: 'now',
+    investigation: latest,
+  }
+}
+
+const finished: Turn = {
+  number: 1,
+  question: 'Why?',
+  state: 'finished',
+  outcome: 'answered',
+  reason: null,
+  answer: 'Because.',
+  citations: [],
+  sources: [],
+  validation: 'valid',
+  warnings: [],
+  activity: [],
+}
+const paused: Turn = { ...finished, state: 'paused', outcome: 'step_limit', answer: null, reason: 'It reached its step limit.' }
+
+function show(
+  props: { session?: Session; turns?: Turn[]; pending?: 'ask' | 'stop' | 'resume' | null; error?: unknown } = {},
+) {
+  const callbacks = { onAsk: vi.fn(), onStop: vi.fn(), onResume: vi.fn() }
+  function Composer() {
+    const [draft, setDraft] = useState('')
+    return (
+      <QuestionComposer
+        session={props.session ?? session()}
+        turns={props.turns ?? [finished]}
+        draft={draft}
+        onDraftChange={setDraft}
+        pending={props.pending ?? null}
+        error={props.error ?? null}
+        autoFocus={false}
+        {...callbacks}
+      />
+    )
+  }
+  render(<Composer />)
+  return callbacks
+}
+
+const box = () => screen.getByRole('textbox', { name: 'Question' })
+
+describe('the question composer', () => {
+  it('asks the question written, trimmed, with Enter or the Ask button, never a blank one', async () => {
+    const { onAsk } = show()
+    const user = userEvent.setup()
+
+    expect(box()).toHaveAttribute('placeholder', 'Ask a question about Research')
+    expect(screen.getByRole('button', { name: 'Ask' })).toBeDisabled()
+    await user.type(box(), '   {Enter}')
+    expect(onAsk).not.toHaveBeenCalled()
+
+    await user.type(box(), 'What does it protect?  {Enter}')
+    expect(onAsk).toHaveBeenLastCalledWith('What does it protect?')
+    await user.click(screen.getByRole('button', { name: 'Ask' }))
+    expect(onAsk).toHaveBeenCalledTimes(2)
+  })
+
+  it('adds a line with Shift+Enter, and never sends while an input method is composing', async () => {
+    const { onAsk } = show()
+    const user = userEvent.setup()
+
+    await user.type(box(), 'First{Shift>}{Enter}{/Shift}second')
+    expect(box()).toHaveValue('First\nsecond')
+    fireEvent.keyDown(box(), { key: 'Enter', isComposing: true })
+    expect(onAsk).not.toHaveBeenCalled()
+  })
+
+  it.each([['queued' as const], ['running' as const]])('offers Stop while the analysis is %s, the draft still editable', async (status) => {
+    const { onAsk, onStop } = show({ session: session(investigation(status)), turns: [] })
+    const user = userEvent.setup()
+
+    await user.type(box(), 'And then?{Enter}')
+    expect(box()).toHaveValue('And then?')
+    expect(onAsk).not.toHaveBeenCalled()
+    expect(screen.queryByRole('button', { name: 'Ask' })).toBeNull()
+    await user.click(screen.getByRole('button', { name: 'Stop analysis' }))
+    expect(onStop).toHaveBeenCalledOnce()
+  })
+
+  it('says it is stopping once asked to', () => {
+    show({ session: session(investigation('running', { stop_requested_at: 'now' })), turns: [] })
+
+    expect(screen.getByRole('button', { name: /Stopping/ })).toBeDisabled()
+    expect(screen.queryByRole('button', { name: 'Stop analysis' })).toBeNull()
+  })
+
+  it('says a turn did not finish, and offers only Resume: no new question until it has', async () => {
+    const { onAsk, onResume } = show({ session: session(investigation('succeeded')), turns: [finished, { ...paused, number: 2 }] })
+    const user = userEvent.setup()
+
+    expect(screen.getByText(/did not finish\. Resume it to continue/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Ask' })).toBeNull()
+    await user.type(box(), 'Something else?{Enter}')
+    expect(onAsk).not.toHaveBeenCalled()
+    await user.click(screen.getByRole('button', { name: 'Resume analysis' }))
+    expect(onResume).toHaveBeenCalledOnce()
+  })
+
+  it('offers to resume a question that never started, or to ask another', async () => {
+    const latest = investigation('failed', { turn: 2, started: false, unstarted_question: 'And then?' })
+    const { onAsk, onResume } = show({ session: session(latest) })
+    const user = userEvent.setup()
+
+    expect(screen.getByText(/did not start\. Resume to ask it again, or ask another/)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Resume analysis' }))
+    expect(onResume).toHaveBeenCalledOnce()
+    await user.type(box(), 'Something else?{Enter}')
+    expect(onAsk).toHaveBeenCalledWith('Something else?')
+  })
+
+  it('disables its actions while one is under way', async () => {
+    show({ pending: 'ask' })
+    await userEvent.setup().type(box(), 'Why?')
+
+    expect(screen.getByRole('button', { name: 'Ask' })).toBeDisabled()
+  })
+
+  it('says why an action failed', () => {
+    show({ error: new ApiError(409, 'the session is being analysed') })
+
+    expect(screen.getByRole('alert')).toHaveTextContent('the session is being analysed')
+  })
+})

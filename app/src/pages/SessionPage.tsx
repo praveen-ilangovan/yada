@@ -2,19 +2,28 @@
 // conversation, followed while it is being analysed, and the analysis panel: one turn's analysis in detail, opened
 // from that turn, for any turn but the one being analysed now. The panel and the analysis are independent: opening,
 // closing or switching it leaves the analysis running and its activity updating inline, and the analysis ending
-// leaves the panel as it is. Asking, stopping and resuming come next (T5). It reads the session (useSession), its
-// conversation (useConversation) and the turn's details (useTurnDetails); renaming and deleting are in Recents. A
-// conversation recorded by an earlier version of YADA cannot be shown (409): the session is, and says so.
+// leaves the panel as it is. Below the conversation, floating at the bottom of the view, the question composer: asking,
+// stopping and resuming. It never dismisses the panel, and on wide screens (xl) it narrows to the space left of an
+// open panel; on narrower ones the panel covers it. The view follows the conversation's end while the reader is there,
+// and goes to it on asking. It reads the session (useSession), its conversation (useConversation) and the turn's
+// details (useTurnDetails), and acts through the session mutations; renaming and deleting are in Recents. A
+// conversation recorded by an earlier version of YADA cannot be shown (409): the session is, and says so, with no
+// composer.
 import { ApiError, errorMessage, isInvestigating } from '@yada/core'
+import { cn } from 'cn'
 import { useParams } from '@tanstack/react-router'
 import { useRef, useState } from 'react'
 
 import { AnalysisPanel } from '@/components/composite/AnalysisPanel'
 import { Conversation } from '@/components/composite/Conversation'
-import { detailsButtonId } from '@/components/domain/turnDetailsOpener'
+import { detailsButtonId, KEEPS_PANEL_OPEN } from '@/components/domain/analysisPanelTargets'
+import { QuestionComposer } from '@/components/domain/QuestionComposer'
 import { FileStackIcon } from '@/components/ui/file-stack-icon'
 import { Page, PageLoading } from '@/components/ui/page'
 import { useConversation } from '@/hooks/useConversation'
+import { useDraft } from '@/hooks/useDraft'
+import { useFollowEnd } from '@/hooks/useFollowEnd'
+import { useAskQuestion, useResumeSession, useStopSession } from '@/hooks/useSessionMutations'
 import { useSession } from '@/hooks/useSessions'
 import { useTurnDetails } from '@/hooks/useTurnDetails'
 
@@ -40,7 +49,9 @@ export function SessionPage() {
     )
   }
   return (
-    <Page className="gap-12">
+    // As tall as the view at least, so the composer is at its bottom however short the conversation; no padding
+    // below, so the composer rests where it floats.
+    <Page className="flex-1 gap-12 pb-0">
       {/* The title on the left; the collection it investigates on the right of the same row, secondary to it. */}
       <div className="flex items-center justify-between gap-6">
         <h1 className="min-w-0 text-2xl font-bold wrap-anywhere">{session.title}</h1>
@@ -69,6 +80,17 @@ function SessionConversation({ sessionId }: { sessionId: string }) {
   if (selected !== null && conversation && shown === undefined) setSelected(null)
   const details = useTurnDetails(sessionId, shown)
 
+  const [draft, setDraft] = useDraft(sessionId)
+  const ask = useAskQuestion()
+  const stop = useStopSession()
+  const resume = useResumeSession()
+  const [failure, setFailure] = useState<unknown>(null)
+  const last = conversation?.turns.at(-1)
+  const follow = useFollowEnd(
+    `${conversation?.turns.length}/${last?.activity.length}/${last?.answer?.length}/${investigation?.unstarted_question}`,
+  )
+  const pending = ask.isPending ? 'ask' : stop.isPending ? 'stop' : resume.isPending ? 'resume' : null
+
   if (conversation) {
     return (
       <>
@@ -93,6 +115,48 @@ function SessionConversation({ sessionId }: { sessionId: string }) {
             target?.focus()
           }}
         />
+        {/* Floating at the bottom of the view, below the conversation (at the end, it rests there, so it never covers
+            it); on wide screens, left of an open panel, which keeps the full height. */}
+        <div
+          {...{ [KEEPS_PANEL_OPEN]: '' }}
+          className={cn('sticky bottom-0 z-10 -mx-4 mt-auto bg-background md:-mx-12', shown && 'xl:pr-(--container-lg)')}
+        >
+          <div className="px-4 pt-2 pb-4 md:px-12 md:pb-6">
+            <QuestionComposer
+              session={conversation.session}
+              turns={conversation.turns}
+              draft={draft}
+              onDraftChange={(next) => {
+                setDraft(next)
+                setFailure(null)
+              }}
+              pending={pending}
+              error={failure}
+              autoFocus={conversation.turns.length === 0 && !investigation?.unstarted_question}
+              onAsk={(question) => {
+                setFailure(null)
+                ask.mutate(
+                  { id: sessionId, question },
+                  {
+                    onSuccess: () => {
+                      setDraft('')
+                      follow()
+                    },
+                    onError: setFailure,
+                  },
+                )
+              }}
+              onStop={() => {
+                setFailure(null)
+                stop.mutate(sessionId, { onError: setFailure })
+              }}
+              onResume={() => {
+                setFailure(null)
+                resume.mutate(sessionId, { onSuccess: follow, onError: setFailure })
+              }}
+            />
+          </div>
+        </div>
       </>
     )
   }

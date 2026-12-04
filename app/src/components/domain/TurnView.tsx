@@ -11,7 +11,7 @@ import type { MouseEvent } from 'react'
 
 import { ActivitySection } from '@/components/domain/ActivitySection'
 import { QuestionBubble } from '@/components/domain/QuestionBubble'
-import { DETAILS_OPENER, detailsButtonId } from '@/components/domain/turnDetailsOpener'
+import { DETAILS_OPENER, detailsButtonId } from '@/components/domain/analysisPanelTargets'
 import { Button } from '@/components/ui/button'
 import { MarkdownContent } from '@/components/ui/markdown'
 import { cn } from 'cn'

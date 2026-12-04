@@ -1,11 +1,13 @@
-// Runs before every test file of the app: jest-dom's matchers (toBeInTheDocument, toHaveFocus…), a clean document
-// and a fresh fake API after each test, the app's API client replaced by one that talks to the fake API, a fake
+// Runs before every test file of the app: jest-dom's matchers (toBeInTheDocument, toHaveFocus…), a clean document,
+// a fresh fake API and no drafts after each test, the app's API client replaced by one that talks to the fake API, a fake
 // IntersectionObserver (jsdom has none; test/intersection.ts), a ResizeObserver that never fires, and a matchMedia that
 // answers as a desktop would.
 import '@testing-library/jest-dom/vitest'
 
 import { cleanup } from '@testing-library/react'
 import { afterEach, vi } from 'vitest'
+
+import { resetDrafts } from '@/hooks/useDraft'
 
 import { resetFakeApi } from './api'
 import { FakeIntersectionObserver, resetIntersections } from './intersection'
@@ -43,4 +45,5 @@ afterEach(() => {
   cleanup()
   resetFakeApi()
   resetIntersections()
+  resetDrafts()
 })

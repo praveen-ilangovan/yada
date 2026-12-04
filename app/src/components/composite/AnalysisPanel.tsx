@@ -2,8 +2,8 @@
 // beside it: not dimmed, still scrolling, still followed while another turn is analysed. Three sections: an
 // overview, the activity, and the sources with how their citations check out and how much of each document was
 // presented. It closes with Escape, its close button, or a click outside it, except on what opens a turn's details
-// (that switches it to that turn instead). Focus moves in when it opens; where it returns is the opener's to say.
-// Given the turn, its details as they are being read, and callbacks; it fetches nothing.
+// (that switches it to that turn instead) or in the question composer. Focus moves in when it opens; where it returns
+// is the opener's to say. Given the turn, its details as they are being read, and callbacks; it fetches nothing.
 import { errorMessage, type TurnDetails } from '@yada/core'
 import type { ReactNode } from 'react'
 
@@ -11,7 +11,7 @@ import { AnalysisActivity } from '@/components/domain/AnalysisActivity'
 import { AnalysisOverview } from '@/components/domain/AnalysisOverview'
 import { AnalysisSources } from '@/components/domain/AnalysisSources'
 import { PresentedDocuments } from '@/components/domain/PresentedDocuments'
-import { DETAILS_OPENER } from '@/components/domain/turnDetailsOpener'
+import { DETAILS_OPENER, KEEPS_PANEL_OPEN } from '@/components/domain/analysisPanelTargets'
 import { ProgressRing } from '@/components/ui/progress-ring'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 
@@ -32,9 +32,12 @@ export function AnalysisPanel({ turn, details, error, onClose, onReturnFocus }: 
       <SheetContent
         side="right"
         className="w-full gap-0 sm:max-w-lg"
-        // A click on what opens a turn's details switches the panel to that turn, rather than closing it first.
+        // A click on what opens a turn's details switches the panel to that turn, rather than closing it first; one
+        // in what keeps it open (the question composer) leaves it as it is.
         onInteractOutside={(event) => {
-          if ((event.target as Element | null)?.closest?.(`[${DETAILS_OPENER}]`)) event.preventDefault()
+          if ((event.target as Element | null)?.closest?.(`[${DETAILS_OPENER}], [${KEEPS_PANEL_OPEN}]`)) {
+            event.preventDefault()
+          }
         }}
         // Focus may leave for the conversation (to open another turn's details): the panel stays until dismissed.
         onFocusOutside={(event) => event.preventDefault()}
