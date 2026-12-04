@@ -1,4 +1,4 @@
-import type { Collection, Investigation, Session } from '@yada/core'
+import type { Collection, Investigation, Session, Turn } from '@yada/core'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -36,9 +36,22 @@ const RUNNING: Investigation = {
 
 /** Sessions and eligible collections served by the fake API, which a test may change, as the API would. */
 function served(sessions: Session[], eligible: Collection[] = [RESEARCH]) {
-  const state = { sessions, eligible, refuseDelete: null as string | null }
+  const state = {
+    sessions,
+    eligible,
+    refuseDelete: null as string | null,
+    turns: {} as Record<string, Turn[]>,
+    unreadable: new Set<string>(),
+  }
   answer(async (request, url) => {
     const path = url.pathname
+    const read = path.match(/^\/api\/v1\/sessions\/([^/]+)\/conversation$/)
+    if (read && request.method === 'GET') {
+      const found = state.sessions.find((s) => s.id === read[1])
+      if (!found) return json({ detail: 'no session' }, 404)
+      if (state.unreadable.has(found.id)) return json({ detail: 'recorded by an earlier version of YADA' }, 409)
+      return json({ session: found, turns: state.turns[found.id] ?? [], cursor: 0 })
+    }
     if (request.method === 'GET' && path === '/api/v1/sessions') return json(pageFor(state.sessions, url))
     if (request.method === 'POST' && path === '/api/v1/sessions') {
       const created = session('s-new', `Session ${state.sessions.length + 1}`)
@@ -185,6 +198,41 @@ describe('New session', () => {
 })
 
 describe('a session', () => {
+  it('shows its conversation below its heading', async () => {
+    const state = served([session('s1', 'Privacy law')])
+    state.turns.s1 = [
+      {
+        number: 1,
+        question: 'What does the act protect?',
+        state: 'finished',
+        outcome: 'answered',
+        reason: null,
+        answer: 'It protects **privacy**.',
+        citations: [],
+        sources: [],
+        validation: 'valid',
+        warnings: [],
+        activity: [],
+      },
+    ]
+    await renderApp('/sessions/s1')
+
+    const turn = await screen.findByRole('article', { name: 'Question 1' })
+    expect(within(turn).getByText('What does the act protect?')).toBeInTheDocument()
+    expect(within(turn).getByText('privacy').tagName).toBe('STRONG')
+    expect(screen.getByRole('heading', { name: 'Privacy law', level: 1 })).toBeInTheDocument()
+    expect(screen.getByText('Research')).toBeInTheDocument() // its collection, on the heading's row
+  })
+
+  it('recorded by an earlier version says its conversation cannot be shown, and keeps its heading', async () => {
+    const state = served([session('s1', 'Session 1')])
+    state.unreadable.add('s1')
+    await renderApp('/sessions/s1')
+
+    expect(await screen.findByText(/recorded by an earlier version of YADA/)).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Session 1', level: 1 })).toBeInTheDocument()
+  })
+
   it('that does not exist says so', async () => {
     served([])
     await renderApp('/sessions/gone')
