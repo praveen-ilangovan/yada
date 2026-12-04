@@ -1,7 +1,8 @@
 // A read-only view of one document: its name above its content, rendered by the renderer for its format, which is
 // loaded only when a document of that format is opened. It is given where the file is (`source`), its format and its
 // name, and knows nothing else: not collections, investigations, ingestion or the app's navigation. It fills the
-// space it is given; where that is, is the caller's business.
+// space it is given; where that is, is the caller's business. It may be given a place in the document to show
+// (`focus`): what it is in a line under the name, and the renderer taken to it (a PDF to its first page).
 import type { FileType } from '@yada/core'
 import { lazy, Suspense, type ReactNode } from 'react'
 
@@ -14,6 +15,22 @@ export interface DocumentViewerProps {
   name: string
   /** Something the caller places at the end of the header (e.g. a control to close the view); nothing by default. */
   headerAction?: ReactNode
+  /** A place in the document to show, if any. */
+  focus?: ViewerFocus
+}
+
+/** A place in a document: what it is, in a line ("[S6] · p. 642 · Chapter XII"), its pages (from 1; none where the
+ * format has none) and its blocks. */
+export interface ViewerFocus {
+  caption: string
+  pages: readonly number[]
+  blockIds: readonly string[]
+}
+
+/** What every renderer is given. */
+export interface RendererProps {
+  source: string
+  focus?: ViewerFocus
 }
 
 const RENDERERS = {
@@ -22,18 +39,21 @@ const RENDERERS = {
   md: lazy(() => import('./MarkdownDocument')),
 } satisfies Record<FileType, unknown>
 
-export function DocumentViewer({ source, format, name, headerAction }: DocumentViewerProps) {
+export function DocumentViewer({ source, format, name, headerAction, focus }: DocumentViewerProps) {
   const Renderer = RENDERERS[format]
   return (
     <section aria-label={name} className="flex h-full min-h-0 flex-col">
       <header className="flex shrink-0 items-start gap-2 border-b border-border py-2 pr-2 pl-4">
-        <h2 className="min-w-0 flex-1 self-center font-medium wrap-anywhere">{name}</h2>
+        <div className="min-w-0 flex-1 self-center">
+          <h2 className="font-medium wrap-anywhere">{name}</h2>
+          {focus && <p className="text-sm text-muted-foreground wrap-anywhere">{focus.caption}</p>}
+        </div>
         {headerAction}
       </header>
       <div className="min-h-0 flex-1">
         <Suspense fallback={<ViewerLoading />}>
           {/* A new key for each document: the renderer starts afresh, and nothing of the previous one is kept. */}
-          <Renderer key={source} source={source} />
+          <Renderer key={source} source={source} focus={focus} />
         </Suspense>
       </div>
     </section>

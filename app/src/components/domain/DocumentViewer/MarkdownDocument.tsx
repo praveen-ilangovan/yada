@@ -5,12 +5,13 @@ import { useEffect, useState } from 'react'
 
 import { MarkdownContent } from '@/components/ui/markdown'
 
+import type { RendererProps } from './DocumentViewer'
 import { fetchFile } from './fetchFile'
 import { ViewerError, ViewerLoading } from './ViewerStatus'
 
 type State = { status: 'loading' } | { status: 'ready'; text: string } | { status: 'error'; message: string }
 
-export default function MarkdownDocument({ source }: { source: string }) {
+export default function MarkdownDocument({ source }: RendererProps) {
   const [state, setState] = useState<State>({ status: 'loading' })
 
   useEffect(() => {

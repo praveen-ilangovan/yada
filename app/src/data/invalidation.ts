@@ -27,10 +27,11 @@ export const invalidate = {
   },
 
   /** Document `id` was deleted: it leaves every document list, and every collection it was in (their counts and
-   * documents change, also as other documents' memberships show them). What was read of its memberships is dropped.
+   * documents change, also as other documents' memberships show them). What was read of it, memberships included, is
+   * dropped.
    * Conversations that cite it now show those sources as unavailable, and turns' details also what was presented of it. */
   async documentDeleted(queryClient: QueryClient, id: string): Promise<void> {
-    queryClient.removeQueries({ queryKey: queryKeys.documents.collectionsOf(id) })
+    queryClient.removeQueries({ queryKey: queryKeys.documents.one(id) }) // with its memberships
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: queryKeys.documents.lists }),
       queryClient.invalidateQueries({ queryKey: queryKeys.collections.all }),

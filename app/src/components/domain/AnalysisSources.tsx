@@ -1,14 +1,17 @@
 // What a turn's answer cites, and how its citations check out: whether each citation refers to a passage that was
-// presented (which says nothing of whether the answer is correct), with the warnings; then its sources in the order the
-// answer cites them, each a compact reference to where its content is (document · key · pages · section), and whether
-// it was presented during this turn's analysis (an answer can cite a passage presented for an earlier question). A
-// source whose document is no longer stored says so. Given the details; it fetches nothing.
-import type { SourceDetail, TurnDetails } from '@yada/core'
+// presented (which says nothing of whether the answer is correct), with the warnings, which name the citations that did
+// not resolve; then its sources, grouped by document (in the order the answer first cites them) and, in each, in
+// citation order. A source is a citation that resolved when the answer was given: its key named a passage presented in
+// this session, during this analysis or for an earlier question (said so). Each opens in the evidence viewer, unless
+// its document is no longer stored (those come last, by key only). Citations that did not resolve are never listed as
+// sources. Given the details; it reports which source is to be opened, and fetches nothing.
+import { sourcesByDocument, type SourceDetail, type TurnDetails } from '@yada/core'
 
-import { pageRange } from '@/components/domain/analysisFormat'
+import { sourceCaption } from '@/components/domain/analysisFormat'
 
 interface Props {
   details: TurnDetails
+  onOpenSource: (source: SourceDetail) => void
 }
 
 const VALIDATION: Record<'valid' | 'partially_valid' | 'unverifiable', string> = {
@@ -17,7 +20,8 @@ const VALIDATION: Record<'valid' | 'partially_valid' | 'unverifiable', string> =
   unverifiable: 'No citation refers to a passage that was presented, or the answer cites none.',
 }
 
-export function AnalysisSources({ details }: Props) {
+export function AnalysisSources({ details, onOpenSource }: Props) {
+  const groups = sourcesByDocument(details.sources)
   return (
     <div className="flex flex-col gap-6 text-sm">
       <div className="flex flex-col gap-2">
@@ -26,7 +30,7 @@ export function AnalysisSources({ details }: Props) {
           <>
             <p>{VALIDATION[details.validation]}</p>
             {details.warnings.length > 0 && (
-              <ul className="list-disc pl-5 text-muted-foreground">
+              <ul aria-label="Warnings" className="list-disc pl-5 text-muted-foreground">
                 {details.warnings.map((warning) => (
                   <li key={warning}>{warning}</li>
                 ))}
@@ -40,15 +44,38 @@ export function AnalysisSources({ details }: Props) {
           <p className="text-muted-foreground">There is no answer, so no citations to check.</p>
         )}
       </div>
-      {details.sources.length > 0 && (
+      {groups.length > 0 && (
         <div className="flex flex-col gap-2">
           <h4 className="font-medium">Sources</h4>
-          <ul aria-label="Sources" className="flex flex-col gap-1.5">
-            {details.sources.map((source) => (
-              <li key={source.key} className="wrap-anywhere">
-                <SourceReference source={source} />
-              </li>
-            ))}
+          <p className="text-muted-foreground">
+            The citations that resolved when the answer was given, each to a passage presented in this session.
+            Citations that did not resolve are not sources: the warnings name them.
+          </p>
+          <ul aria-label="Sources" className="flex flex-col gap-3">
+            {groups.map((group) => {
+              const name = group.documentName ?? 'No longer stored'
+              return (
+                <li key={group.documentId ?? 'unavailable'} className="flex flex-col gap-1">
+                  <p className={group.documentId === null ? 'text-muted-foreground' : 'font-medium wrap-anywhere'}>{name}</p>
+                  {group.documentId === null && (
+                    <p className="text-muted-foreground">
+                      Resolved when the answer was given; their documents have since been deleted.
+                    </p>
+                  )}
+                  <ul aria-label={`Sources from ${name}`} className="flex flex-col gap-1">
+                    {group.sources.map((source) => (
+                      <li key={source.key} className="wrap-anywhere">
+                        {group.documentId === null ? (
+                          <span className="text-muted-foreground">[{source.key}]</span>
+                        ) : (
+                          <SourceReference source={source} onOpen={() => onOpenSource(source)} />
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </li>
+              )
+            })}
           </ul>
         </div>
       )}
@@ -56,20 +83,20 @@ export function AnalysisSources({ details }: Props) {
   )
 }
 
-/** One source, on one line: its document (or that it is no longer stored), key, pages and section. */
-function SourceReference({ source }: { source: SourceDetail }) {
-  const where = [`[${source.key}]`, pageRange(source.pages), source.section].filter(Boolean).join(' · ')
+/** One source of a stored document: its key, pages and section, a button that opens it in the evidence viewer; and,
+ * when it was presented for an earlier question rather than during this analysis, that. */
+function SourceReference({ source, onOpen }: { source: SourceDetail; onOpen: () => void }) {
   return (
     <>
-      {source.available && source.document_name ? (
-        <span>{source.document_name}</span>
-      ) : (
-        <span className="text-muted-foreground">No longer available</span>
-      )}
-      <span className="text-muted-foreground"> · </span>
-      <span>{where}</span>
+      <button
+        type="button"
+        onClick={onOpen}
+        className="rounded-sm text-left underline-offset-4 hover:underline focus-visible:outline-1 focus-visible:outline-offset-2"
+      >
+        {sourceCaption(source)}
+      </button>
       {source.presented_in_turn === false && (
-        <span className="text-muted-foreground"> · not presented during this analysis</span>
+        <span className="text-muted-foreground"> · presented for an earlier question</span>
       )}
     </>
   )

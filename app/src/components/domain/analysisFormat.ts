@@ -45,3 +45,9 @@ export function pageRange(pages: readonly number[] | null): string | null {
   const last = pages.at(-1)
   return `p. ${first === last ? first : `${first}–${last}`}`
 }
+
+/** Where a source's content is, in a line: its key, its pages and its section, where it has them ("[S6] · p. 642 ·
+ * Chapter XII"). */
+export function sourceCaption(source: { key: string; pages: readonly number[]; section: string | null }): string {
+  return [`[${source.key}]`, pageRange(source.pages), source.section].filter(Boolean).join(' · ')
+}

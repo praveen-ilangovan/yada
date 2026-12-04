@@ -7,6 +7,8 @@ export const queryKeys = {
     /** Every list of documents, whatever its filters and however many of its pages are loaded. */
     lists: ['documents', 'list'] as const,
     list: (filters: DocumentFilters = {}) => ['documents', 'list', filters] as const,
+    /** Document `id` on its own (the evidence viewer's), and (under it) its memberships. */
+    one: (id: string) => ['documents', id] as const,
     /** The collections document `id` is in (the picker's memberships). */
     collectionsOf: (id: string) => ['documents', id, 'collections'] as const,
   },

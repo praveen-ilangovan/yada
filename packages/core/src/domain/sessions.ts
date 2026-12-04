@@ -87,19 +87,20 @@ export function isInvestigating(turn: Turn, investigation: Investigation | null 
   return isActive(investigation) && investigation?.turn === turn.number
 }
 
-/** A turn's sources from one document, in the order the answer first cites them. */
-export interface SourceGroup {
+/** A turn's sources from one document, in the order the answer first cites them (the conversation's sources, or the
+ * details', which say more of each). */
+export interface SourceGroup<S extends Source = Source> {
   /** `null` for sources whose document is no longer stored: only their keys are known. */
   documentId: string | null
   documentName: string | null
-  sources: Source[]
+  sources: S[]
 }
 
 /** `sources` grouped by document, each group where its document is first cited; the sources whose document is no
  * longer stored come last, together. */
-export function sourcesByDocument(sources: readonly Source[]): SourceGroup[] {
-  const groups = new Map<string, SourceGroup>()
-  const unavailable: Source[] = []
+export function sourcesByDocument<S extends Source>(sources: readonly S[]): SourceGroup<S>[] {
+  const groups = new Map<string, SourceGroup<S>>()
+  const unavailable: S[] = []
   for (const source of sources) {
     if (!source.available || source.document_id === null) {
       unavailable.push(source)

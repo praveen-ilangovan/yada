@@ -4,12 +4,13 @@
 import { errorMessage } from '@yada/core'
 import { useEffect, useRef, useState } from 'react'
 
+import type { RendererProps } from './DocumentViewer'
 import { fetchFile } from './fetchFile'
 import { ViewerError, ViewerLoading } from './ViewerStatus'
 
 type State = { status: 'loading' } | { status: 'ready' } | { status: 'error'; message: string }
 
-export default function DocxDocument({ source }: { source: string }) {
+export default function DocxDocument({ source }: RendererProps) {
   const body = useRef<HTMLDivElement>(null)
   const styles = useRef<HTMLDivElement>(null)
   const [state, setState] = useState<State>({ status: 'loading' })

@@ -2,8 +2,8 @@
 // reads the file in byte ranges, and keeps its text layer, so text can be selected as the browser allows. Pages are
 // shown at their natural size (100%); a page wider or taller than the view scrolls.
 //
-// The viewer is kept in a ref, so later work can move it to a location (a page, or a point on one) through the same
-// instance; nothing does yet.
+// Given a place in it (`focus`), it opens at that place's first page. The viewer is kept in a ref, so later work can
+// move it to a point on a page through the same instance.
 import { errorMessage } from '@yada/core'
 import 'pdfjs-dist/legacy/web/pdf_viewer.css'
 
@@ -12,6 +12,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 
+import type { RendererProps } from './DocumentViewer'
 import { loadPdfjs, PDFJS_ASSETS } from './pdfjs'
 import { ViewerError, ViewerLoading } from './ViewerStatus'
 
@@ -19,7 +20,8 @@ type PDFViewer = import('pdfjs-dist/legacy/web/pdf_viewer.mjs').PDFViewer
 
 type State = { status: 'loading' } | { status: 'ready'; pages: number } | { status: 'error'; message: string }
 
-export default function PdfDocument({ source }: { source: string }) {
+export default function PdfDocument({ source, focus }: RendererProps) {
+  const firstPage = focus?.pages[0]
   const container = useRef<HTMLDivElement>(null)
   const pagesElement = useRef<HTMLDivElement>(null)
   const viewer = useRef<PDFViewer | null>(null)
@@ -49,6 +51,7 @@ export default function PdfDocument({ source }: { source: string }) {
       linkService.setViewer(pdfViewer)
       eventBus.on('pagesinit', () => {
         pdfViewer.currentScaleValue = '1' // 100%: the page's own size, never fitted to the view
+        if (firstPage !== undefined) pdfViewer.currentPageNumber = Math.min(Math.max(1, firstPage), pdfViewer.pagesCount)
       })
       eventBus.on('pagechanging', ({ pageNumber }: { pageNumber: number }) => setPage(pageNumber))
 
@@ -74,7 +77,7 @@ export default function PdfDocument({ source }: { source: string }) {
       closed = true
       release()
     }
-  }, [source])
+  }, [source, firstPage])
 
   const goTo = (pageNumber: number) => {
     if (viewer.current && state.status === 'ready') {

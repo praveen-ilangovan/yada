@@ -140,7 +140,7 @@ function details(more: Partial<TurnDetails> = {}): TurnDetails {
 }
 
 function show(props: Partial<Parameters<typeof AnalysisPanel>[0]> = {}) {
-  const callbacks = { onClose: vi.fn(), onReturnFocus: vi.fn() }
+  const callbacks = { onClose: vi.fn(), onReturnFocus: vi.fn(), onOpenSource: vi.fn() }
   render(
     <>
       <p>The conversation</p>
@@ -237,16 +237,34 @@ describe('the analysis panel', () => {
     expect(within(sources).getByText(/does not establish whether the answer is correct/)).toBeInTheDocument()
   })
 
-  it('lists the sources in citation order, each a compact reference, saying which are gone or not presented in this turn', () => {
+  it('groups the resolved sources by document, in citation order, telling apart those presented earlier and those gone', () => {
     show()
+    const sources = screen.getByRole('list', { name: 'Sources' })
+    const listed = (name: string) =>
+      within(within(sources).getByRole('list', { name })).getAllByRole('listitem').map((item) => item.textContent)
 
-    expect(within(screen.getByRole('list', { name: 'Sources' })).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
-      'No longer available · [S4]',
-      'act.pdf · [S1] · p. 4 · Part 2',
-      'act.pdf · [S3] · p. 7–8 · not presented during this analysis',
-      'notes.md · [S2] · Part 2',
+    expect(listed('Sources from act.pdf')).toEqual([
+      '[S1] · p. 4 · Part 2',
+      '[S3] · p. 7–8 · presented for an earlier question',
     ])
-    expect(screen.queryByText(/cites\./)).toBeNull() // no excerpts
+    expect(listed('Sources from notes.md')).toEqual(['[S2] · Part 2'])
+    expect(listed('Sources from No longer stored')).toEqual(['[S4]']) // last, by key only
+    expect(within(sources).getByText(/their documents have since been deleted/)).toBeInTheDocument()
+    // Citations that did not resolve are never sources: the warnings name them.
+    expect(screen.getByText(/Citations that did not resolve are not sources/)).toBeInTheDocument()
+    expect(within(screen.getByRole('list', { name: 'Warnings' })).getByText(/S9/)).toBeInTheDocument()
+    expect(within(sources).queryByText(/S9/)).toBeNull()
+  })
+
+  it('opens a source from its reference, unless its document is no longer stored', async () => {
+    const { onOpenSource, onClose } = show()
+    const sources = within(screen.getByRole('list', { name: 'Sources' }))
+
+    await userEvent.setup().click(sources.getByRole('button', { name: /\[S1\]/ }))
+
+    expect(onOpenSource).toHaveBeenCalledWith(expect.objectContaining({ key: 'S1' }))
+    expect(onClose).not.toHaveBeenCalled()
+    expect(sources.getAllByRole('button')).toHaveLength(3) // S4's document is gone: no button
   })
 
   it('counts what was presented of each document, four counts kept apart, and its sections on request', async () => {
@@ -254,7 +272,7 @@ describe('the analysis panel', () => {
     const user = userEvent.setup()
     const sources = section('Sources and validation')
 
-    const act = within(sources).getByRole('button', { name: /act\.pdf/ })
+    const act = within(sources).getByRole('button', { name: /act\.pdf.*In full/ })
     expect(act).toHaveTextContent('In full 42 · In part 17 · Not presented 310 · Unavailable 3')
     expect(act).toHaveAttribute('aria-expanded', 'false')
     expect(within(sources).getByText(/Cannot be measured now/)).toBeInTheDocument() // the deleted one

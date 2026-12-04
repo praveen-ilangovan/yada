@@ -22,6 +22,7 @@ import { FileStackIcon } from '@/components/ui/file-stack-icon'
 import { Page, PageLoading } from '@/components/ui/page'
 import { useConversation } from '@/hooks/useConversation'
 import { useDraft } from '@/hooks/useDraft'
+import { usePreview } from '@/hooks/usePreview'
 import { useFollowEnd } from '@/hooks/useFollowEnd'
 import { useAskQuestion, useResumeSession, useStopSession } from '@/hooks/useSessionMutations'
 import { useSession } from '@/hooks/useSessions'
@@ -80,6 +81,7 @@ function SessionConversation({ sessionId }: { sessionId: string }) {
   if (selected !== null && conversation && shown === undefined) setSelected(null)
   const details = useTurnDetails(sessionId, shown)
 
+  const preview = usePreview()
   const [draft, setDraft] = useDraft(sessionId)
   const ask = useAskQuestion()
   const stop = useStopSession()
@@ -114,6 +116,7 @@ function SessionConversation({ sessionId }: { sessionId: string }) {
             const target = focused?.isConnected ? focused : globalThis.document.getElementById(detailsButtonId(turn))
             target?.focus()
           }}
+          onOpenSource={preview.openSource}
         />
         {/* Floating at the bottom of the view, below the conversation (at the end, it rests there, so it never covers
             it); on wide screens, left of an open panel, which keeps the full height. */}

@@ -4,7 +4,7 @@
 // presented. It closes with Escape, its close button, or a click outside it, except on what opens a turn's details
 // (that switches it to that turn instead) or in the question composer. Focus moves in when it opens; where it returns
 // is the opener's to say. Given the turn, its details as they are being read, and callbacks; it fetches nothing.
-import { errorMessage, type TurnDetails } from '@yada/core'
+import { errorMessage, type Source, type TurnDetails } from '@yada/core'
 import type { ReactNode } from 'react'
 
 import { AnalysisActivity } from '@/components/domain/AnalysisActivity'
@@ -24,9 +24,11 @@ interface Props {
   onClose: () => void
   /** Focus is to return (to what opened it): called as it closes. */
   onReturnFocus: () => void
+  /** Asks for a source to be shown in the evidence viewer (over the panel, which stays open). */
+  onOpenSource: (source: Source) => void
 }
 
-export function AnalysisPanel({ turn, details, error, onClose, onReturnFocus }: Props) {
+export function AnalysisPanel({ turn, details, error, onClose, onReturnFocus, onOpenSource }: Props) {
   return (
     <Sheet open={turn !== null} onOpenChange={(open) => !open && onClose()} modal={false}>
       <SheetContent
@@ -53,7 +55,7 @@ export function AnalysisPanel({ turn, details, error, onClose, onReturnFocus }: 
               <SheetDescription className="truncate">{turn.question}</SheetDescription>
             </SheetHeader>
             <div className="flex-1 overflow-y-auto p-4">
-              <Body details={details} error={error} />
+              <Body details={details} error={error} onOpenSource={onOpenSource} />
             </div>
           </>
         )}
@@ -62,7 +64,15 @@ export function AnalysisPanel({ turn, details, error, onClose, onReturnFocus }: 
   )
 }
 
-function Body({ details, error }: { details: TurnDetails | undefined; error: unknown }) {
+function Body({
+  details,
+  error,
+  onOpenSource,
+}: {
+  details: TurnDetails | undefined
+  error: unknown
+  onOpenSource: (source: Source) => void
+}) {
   if (details) {
     return (
       <div className="flex flex-col gap-10">
@@ -74,7 +84,7 @@ function Body({ details, error }: { details: TurnDetails | undefined; error: unk
         </Section>
         <Section title="Sources and validation">
           <div className="flex flex-col gap-6">
-            <AnalysisSources details={details} />
+            <AnalysisSources details={details} onOpenSource={onOpenSource} />
             <div className="flex flex-col gap-2">
               <h4 className="text-sm font-medium">Documents presented</h4>
               <PresentedDocuments documents={details.presented} />
