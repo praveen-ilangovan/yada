@@ -122,6 +122,7 @@ class Block(SQLModel, table=True):
             postgresql_where=_ROOT,
         ),
         CheckConstraint("position >= 0", name="position_not_negative"),
+        CheckConstraint("heading IS NULL OR type = 'section'", name="heading_only_on_sections"),
     )
 
     id: BlockId = Field(default_factory=new_id, primary_key=True, sa_type=String(21))
@@ -143,6 +144,14 @@ class Block(SQLModel, table=True):
     """References to the block's binary content (e.g. images) kept in document storage, in order.
 
     Only references: the content itself is never stored in the database.
+    """
+
+    heading: str | None = Field(default=None, sa_type=Text)
+    """A section's heading text, established when the document is parsed (ADR 0014): projected from the source as an
+    FEU's text is (``TextProjector.project``), so ``""`` for a section whose heading is empty. ``None`` when it is not
+    known (a section of a document parsed before headings were stored, whose source could not be read since), and for
+    every block that is not a section (the database guarantees it). The one block content stored: the rest is read
+    from the source when needed.
     """
 
 

@@ -111,3 +111,33 @@ def test_a_migration_that_leaves_broken_foreign_keys_fails_and_changes_nothing(
         assert connection.execute("select version_num from alembic_version").fetchone() == ("92e8b0c7863d",)
         assert "session_numbers" not in {row[0] for row in connection.execute("select name from sqlite_master")}
         assert connection.execute("select count(*) from session_events").fetchone() == (1,)
+
+
+def test_storing_headings_keeps_existing_blocks_with_their_headings_unknown_and_reverts(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    database, config = _migration_database(tmp_path, monkeypatch)
+    command.upgrade(config, "c4e1a7b9d2f6")
+    with sqlite3.connect(database) as connection:
+        connection.execute(
+            "insert into documents (id, storage_id, source_type, location, file_type, created_at)"
+            " values ('d', 's', 'file', '/a.md', 'md', '2026-12-01')"
+        )
+        connection.execute(
+            "insert into blocks (id, document_id, parent_id, type, position, source_location, assets)"
+            " values ('h', 'd', null, 'section', 0, '{}', '[]'), ('b', 'd', 'h', 'body', 0, '{}', '[]')"
+        )
+
+    command.upgrade(config, "e8a3c5f1b7d2")
+
+    with sqlite3.connect(database) as connection:
+        assert connection.execute("select id, heading from blocks order by id").fetchall() == [("b", None), ("h", None)]
+        connection.execute("update blocks set heading = 'Introduction' where id = 'h'")
+        with pytest.raises(sqlite3.IntegrityError, match="heading_only_on_sections"):
+            connection.execute("update blocks set heading = 'Body' where id = 'b'")
+
+    command.downgrade(config, "c4e1a7b9d2f6")
+
+    with sqlite3.connect(database) as connection:
+        assert connection.execute("select count(*) from blocks").fetchone() == (2,)
+        assert "heading" not in {row[1] for row in connection.execute("pragma table_info(blocks)")}
