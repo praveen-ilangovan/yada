@@ -187,3 +187,21 @@ def test_the_parser_runs_the_whole_pipeline() -> None:
     location = {"start_page": 0, "end_page": 0, "fragments": [[0, 0, 0, 8]], **versions}
     assert (section.type, section.source_location) == (BlockType.SECTION, location)
     assert [child.type for child in section.children] == [BlockType.BODY]  # the footer is left out
+
+
+def test_the_parser_counts_every_page_blank_and_content_free_ones_too() -> None:
+    document = pymupdf.open()
+    page = document.new_page(width=600, height=800)
+    page.insert_text((72, 72), "Overview", fontsize=16)
+    page.insert_text((72, 110), "Body text.", fontsize=10)
+    document.new_page(width=600, height=800).draw_rect(pymupdf.Rect(50, 50, 550, 750))  # a border: no content
+    document.new_page(width=600, height=800)  # a trailing blank page
+    regions = [
+        DetectedRegion(17, "paragraph_title", 0.9, (120, 100, 800, 160)),
+        DetectedRegion(22, "text", 0.9, (120, 196, 800, 240)),
+    ]
+
+    parsed = PdfParser(FixedModel(regions)).parse(io.BytesIO(document.tobytes()))
+
+    assert parsed.pages == 3  # the PDF's own count: no block is on pages 2 and 3
+    assert max(block.source_location["end_page"] for block in parsed.blocks) == 0

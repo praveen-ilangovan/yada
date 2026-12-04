@@ -14,7 +14,8 @@ never loads the whole document. Two operations need more:
 Nothing here reads a document's source.
 
 Pages are the 0-based source pages of ``source_location`` (``start_page``/``end_page``), which only
-paged formats (PDF) record: asking for a page of a document without pages is an error.
+paged formats (PDF) record; how many there are is the document's stored ``page_count`` (blank pages too). Asking
+for a page of a document without pages is an error.
 """
 
 from collections.abc import Sequence
@@ -108,21 +109,24 @@ class NavigationService:
         return self._blocks.type_counts([document.id]).get(document.id, {})
 
     def blocks_on_page(self, document_id: DocumentId, page: int) -> list[Block]:
-        """Document ``document_id``'s blocks whose own content is on 0-based source ``page``, in reading order.
+        """Document ``document_id``'s blocks whose own content is on 0-based source ``page``, in reading order (none
+        on a page without content, a blank one say).
 
         A section's own content is its heading (its descendants are blocks of their own); any other
         block's is its whole extent. Raises ``DocumentNotFoundError`` or ``PagesNotAvailableError``.
         """
         if page < 0:
             raise PagesNotAvailableError(f"pages are numbered from 0, not {page}")
-        walked = list(self._documents.walk(document_id))
-        paged = [(block, pages) for block in walked if (pages := _own_pages(block)) is not None]
-        if not paged:
+        document = self._documents.get_document(document_id)
+        if document.page_count is None:
             raise PagesNotAvailableError(f"document {document_id!r} records no source pages")
-        last = max(location.get("end_page", 0) for location in (block.source_location for block, _ in paged))
-        if page > last:
-            raise PagesNotAvailableError(f"document {document_id!r} has pages 0 to {last}, not {page}")
-        return [block for block, (first, final) in paged if first <= page <= final]
+        if page >= document.page_count:
+            raise PagesNotAvailableError(
+                f"document {document_id!r} has pages 0 to {document.page_count - 1}, not {page}"
+            )
+        walked = self._documents.walk(document.id)
+        paged = [(block, pages) for block in walked if (pages := _own_pages(block)) is not None]
+        return [block for block, (first, final) in paged if first <= page <= final]  # none on a blank page
 
     # --- moving around ----------------------------------------------------------------------
 

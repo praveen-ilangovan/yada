@@ -69,7 +69,7 @@ class Paged:
                 ParsedBlock(BlockType.IMAGE, at(3, 3)),
             ],
         )
-        return ParsedDocument({}, [ParsedBlock(BlockType.BODY, at(0, 0)), section])
+        return ParsedDocument({}, [ParsedBlock(BlockType.BODY, at(0, 0)), section], pages=4)
 
 
 class Headings:
@@ -1606,6 +1606,18 @@ def test_an_empty_page_is_reported_as_such(engine: Engine, tmp_path: Path, monke
     assert tools.call("read_page", document="D3", page=2, part=2) == (
         "error: read part 1 first (or the read has no part 2)"
     )
+
+
+def test_pages_are_the_stored_page_count_a_trailing_blank_page_too(engine: Engine, tmp_path: Path) -> None:
+    tools = Tools(engine, tmp_path, paged=True)  # paper.pdf: blocks on pages 1 to 4
+    with engine.begin() as connection:  # its PDF has a fifth page, blank: no block is on it
+        connection.execute(sql("update documents set page_count = 5 where id = :d"), {"d": tools.paper})
+
+    assert tools.call("read_document_info", document="D3").splitlines()[2].startswith("5 page(s);")
+    assert tools.call("read_page", document="D3", page=5) == (
+        "read_page [D3] paper.pdf page 5, part 1; no more\n(nothing on this page)"
+    )
+    assert tools.call("read_page", document="D3", page=6) == "error: D3 has pages 1 to 5, not 6"
 
 
 @pytest.mark.parametrize(

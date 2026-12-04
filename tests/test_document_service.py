@@ -213,6 +213,19 @@ def test_a_heading_that_cannot_be_read_back_fails_the_parse_and_stores_nothing(
     assert not service.is_parsed(document_id)
 
 
+def test_formats_without_intrinsic_pages_store_no_page_count(service: DocumentService, tmp_path: Path) -> None:
+    markdown = ingest_markdown(service, tmp_path, NOTES)
+    source = tmp_path / "report.docx"
+    source.write_bytes(docx().getvalue())
+    document = service.ingest(str(source), SourceType.FILE)
+
+    service.parse(markdown)
+    service.parse(document)
+
+    assert service.get_document(markdown).page_count is None
+    assert service.get_document(document).page_count is None
+
+
 def test_parse_uses_the_stored_copy(service: DocumentService, engine: Engine, tmp_path: Path) -> None:
     document_id = ingest_markdown(service, tmp_path, b"# Stored\n\nText.\n")
     (tmp_path / "notes.md").write_bytes(b"Edited later.\n")

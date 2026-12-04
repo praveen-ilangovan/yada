@@ -1062,8 +1062,7 @@ class CollectionToolbox:
         self._check_member(document.document_id)
         found = self._navigation.document(document.document_id)
         counts = self._navigation.type_counts(document.document_id)
-        page_count = self._page_count(document.document_id)
-        pages = f"{page_count} page(s)" if page_count is not None else "no source pages"
+        pages = f"{found.page_count} page(s)" if found.page_count is not None else "no source pages"
         by_type = ", ".join(f"{counts[t]} {t.value}" for t in BlockType if counts.get(t))
         try:
             stored = self._units.get(document.document_id)
@@ -1397,15 +1396,6 @@ class CollectionToolbox:
         path = [self._section_ref(a, refs) for a in ancestors]
         return ["(in " + " > ".join(f"[{p.key}] {p.label}" for p in path) + ")"]
 
-    def _page_count(self, document_id: DocumentId) -> int | None:
-        """How many source pages the document has (by its blocks' locations), or ``None`` if it records none."""
-        last = [
-            end
-            for block in self._documents.walk(document_id)
-            if isinstance(end := block.source_location.get("end_page"), int)
-        ]
-        return max(last) + 1 if last else None
-
     def _list_blocks(self, arguments: dict[str, Any], refs: References, notes: InvestigationMemory) -> str:
         scope = self._ref(_text(arguments, "scope"), refs, (RefKind.DOCUMENT, RefKind.SECTION))
         self._check_member(scope.document_id)
@@ -1486,7 +1476,7 @@ class CollectionToolbox:
         try:
             return self._navigation.blocks_on_page(document.document_id, page - 1)
         except PagesNotAvailableError as error:
-            pages = self._page_count(document.document_id)
+            pages = self._navigation.document(document.document_id).page_count
             if pages is None:
                 raise ToolError(f"{document.key} has no source pages") from error
             raise ToolError(f"{document.key} has pages 1 to {pages}, not {page}") from error

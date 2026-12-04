@@ -50,6 +50,10 @@ class ParsedDocument:
     blocks: list[ParsedBlock]
     """Top-level blocks, in document order."""
 
+    pages: int | None = None
+    """How many pages the source has, every page counted (blank ones too, though no block is on them): the format's
+    own pagination. ``None`` for a format without intrinsic pages (Markdown; DOCX, whose pages depend on rendering)."""
+
 
 class DocumentParser(Protocol):
     """Parses documents of one file type."""

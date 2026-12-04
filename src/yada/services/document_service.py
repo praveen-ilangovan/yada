@@ -120,9 +120,10 @@ class DocumentService:
 
     def parse(self, document_id: DocumentId, progress: Progress = no_progress) -> list[Block]:
         """Parse the stored source of document ``document_id`` and store its blocks, each section with its heading
-        (``headings``). Returns the stored blocks.
+        (``headings``), and its page count (``Document.page_count``, as the parser counted the pages). Returns the
+        stored blocks.
 
-        Blocks are stored all together or not at all, parents before children. Raises
+        Blocks and page count are stored all together or not at all, parents before children. Raises
         ``DocumentNotFoundError``, ``DocumentAlreadyParsedError``, ``ParserNotAvailableError``,
         ``LayoutUnavailableError`` (PDF), ``ParseError``, or the errors of ``headings`` (a section whose heading cannot
         be read back from the source the parser located it in); nothing is stored in those cases.
@@ -142,7 +143,7 @@ class DocumentService:
         rows = _to_rows(parsed.blocks, document.id, parent_id=None)
         for section, heading in self.headings(document, [row for row in rows if row.type is BlockType.SECTION]):
             section.heading = heading
-        blocks = self._blocks.create_all(rows)
+        blocks = self._repository.record_parse(document.id, parsed.pages, rows)  # with its page count, together
         progress(ProgressEvent(Stage.PARSE, len(blocks), finished=True))
         return blocks
 

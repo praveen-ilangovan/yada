@@ -218,7 +218,7 @@ class Paged:
                 ParsedBlock(BlockType.IMAGE, at(3, 3)),
             ],
         )
-        return ParsedDocument({}, [ParsedBlock(BlockType.BODY, at(0, 0)), section])
+        return ParsedDocument({}, [ParsedBlock(BlockType.BODY, at(0, 0)), section], pages=4)
 
 
 def test_blocks_are_found_by_the_page_their_own_content_is_on(library: Library) -> None:

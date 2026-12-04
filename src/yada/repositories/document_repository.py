@@ -7,7 +7,7 @@ from sqlmodel import Session, col, select
 
 from yada.exceptions import YadaException
 from yada.ids import YadaId
-from yada.models import Document
+from yada.models import Block, Document
 
 
 class DocumentNotFoundError(YadaException):
@@ -35,6 +35,18 @@ class DocumentRepository:
         with self._session() as session, session.begin():
             session.add(document)
         return document
+
+    def record_parse(self, document_id: YadaId, page_count: int | None, blocks: Sequence[Block]) -> list[Block]:
+        """Store what parsing document ``document_id`` found, all together or nothing if this raises: its page count
+        and its ``blocks`` (inserted in the given order, so a parent must come before its children). Raises
+        ``DocumentNotFoundError``."""
+        with self._session() as session, session.begin():
+            document = session.get(Document, document_id)
+            if document is None:
+                raise DocumentNotFoundError(f"no document has ID {document_id!r}")
+            document.page_count = page_count
+            session.add_all(blocks)
+        return list(blocks)
 
     def get(self, document_id: YadaId) -> Document:
         """The document with ``document_id``. Raises ``DocumentNotFoundError`` if there is none."""

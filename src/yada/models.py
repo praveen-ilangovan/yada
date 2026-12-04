@@ -61,7 +61,10 @@ class Document(SQLModel, table=True):
     __tablename__ = "documents"
     # Lists of documents are newest first (created_at, then id, both descending): read backwards, this index gives
     # that order, so a page is read without sorting the table.
-    __table_args__ = (Index("ix_documents_created_at_id", "created_at", "id"),)
+    __table_args__ = (
+        Index("ix_documents_created_at_id", "created_at", "id"),
+        CheckConstraint("page_count IS NULL OR page_count >= 0", name="page_count_not_negative"),
+    )
 
     id: YadaId = Field(default_factory=new_id, primary_key=True, sa_type=String(21))
     """The document's ID."""
@@ -76,6 +79,11 @@ class Document(SQLModel, table=True):
     through the API, its file name: a browser gives no path)."""
 
     file_type: FileType = Field(sa_type=_choice(FileType, "file_type"))
+
+    page_count: int | None = Field(default=None)
+    """How many pages the source has, as its parser counted them when it was parsed (ADR 0014): every page, blank
+    ones included. ``None`` for a format without intrinsic pages (Markdown, DOCX), and for a document not parsed yet
+    (or parsed before page counts were stored, until filled)."""
 
     created_at: datetime = Field(default_factory=lambda: datetime.now(UTC), sa_type=UTCDateTime)
 

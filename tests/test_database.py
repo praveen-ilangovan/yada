@@ -141,3 +141,29 @@ def test_storing_headings_keeps_existing_blocks_with_their_headings_unknown_and_
     with sqlite3.connect(database) as connection:
         assert connection.execute("select count(*) from blocks").fetchone() == (2,)
         assert "heading" not in {row[1] for row in connection.execute("pragma table_info(blocks)")}
+
+
+def test_storing_page_counts_keeps_existing_documents_with_their_count_unknown_and_reverts(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    database, config = _migration_database(tmp_path, monkeypatch)
+    command.upgrade(config, "e8a3c5f1b7d2")
+    with sqlite3.connect(database) as connection:
+        connection.execute(
+            "insert into documents (id, storage_id, source_type, location, file_type, created_at)"
+            " values ('d', 's', 'file', '/a.pdf', 'pdf', '2026-12-01')"
+        )
+
+    command.upgrade(config, "a6d2f9c4e1b8")
+
+    with sqlite3.connect(database) as connection:
+        assert connection.execute("select id, page_count from documents").fetchall() == [("d", None)]
+        connection.execute("update documents set page_count = 0 where id = 'd'")
+        with pytest.raises(sqlite3.IntegrityError, match="page_count_not_negative"):
+            connection.execute("update documents set page_count = -1 where id = 'd'")
+
+    command.downgrade(config, "e8a3c5f1b7d2")
+
+    with sqlite3.connect(database) as connection:
+        assert connection.execute("select count(*) from documents").fetchone() == (1,)
+        assert "page_count" not in {row[1] for row in connection.execute("pragma table_info(documents)")}

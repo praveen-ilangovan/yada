@@ -1,8 +1,9 @@
-# ADR 0014: Section headings are stored
+# ADR 0014: Structural metadata is stored: section headings and page counts
 
 **Date:** 2026-12-04
 **Status:** accepted. Agreed by Praveen (with Harvey and Donna) and Mike after tracing why reading a conversation parsed
-whole documents; implemented.
+whole documents (section headings), and then why a document's page count was derived from its blocks (page counts);
+implemented.
 
 ## Context
 
@@ -25,6 +26,13 @@ failed (500) only because a section's name could not be read ([known issues](../
 
 The parser had established every heading at ingestion, when it made the section blocks: the reads reconstructed it.
 
+A document's **page count** was not stored either. It was derived on every use (`read_document_info`, the page bounds
+of `read_page` and `read_document`) from its blocks, as the last page any block is on, reading all of them (14,084 for
+War and Peace: 130–230 ms a use). That is also **wrong for trailing pages without blocks**: the 9/11 Commission
+Report has 585 pages, its last one with no text or images (only drawings), so it was given 584, and the agent was
+refused page 585, which the document viewer (counting the PDF's pages) shows. The PDF parser counts every page when it
+parses; the count was dropped.
+
 ## Decision
 
 - **A section's heading is canonical structural metadata of the document**, stored with its block
@@ -43,15 +51,23 @@ The parser had established every heading at ingestion, when it made the section 
   with the blocks in the same transaction (all or nothing, as before). A heading that cannot be read back fails the
   parse; unit generation, which projects every heading, would fail on the same document. The parsers are unchanged: the
   projection stays the one definition of a heading's text.
+- **A document's page count** is document metadata, stored with it (`documents.page_count`): how many pages the
+  source has, as its parser counts them, every page included (blank ones, and ones without content, such as a page of
+  drawings only). It is the format's own pagination: `NULL` for a format without intrinsic pages (Markdown; DOCX,
+  whose pages depend on how it is rendered). It is stored with the blocks when the document is parsed, in the same
+  transaction, from the parser's result (`ParsedDocument.pages`); the database guarantees it is not negative. Page
+  bounds and counts are read from it, never derived from the blocks: a page without blocks is a page all the same,
+  read as having nothing on it.
 - **Read, never reconstructed.** The outline is the section blocks (one query), and names are taken from the blocks in
   hand: a source's section path, activity, a turn's details (from the sections the coverage already holds: no lookup
   per section), `list_sections`, `search_sections` (a heading not known never matches) and `read_coverage`. None of
   them reads the source.
-- **Documents parsed before this** are given headings once, by a one-off data migration: the schema migration
-  (`e8a3c5f1b7d2`) adds the column empty, and an operational script, kept outside the repository, reads each
-  document's source once and fills its unknown headings, each document's in one transaction, skipping (and reporting)
-  a document whose source cannot be read. It is idempotent, and it is not a product capability: no command, API or
-  maintenance surface. New documents get their headings when they are parsed.
+- **Documents parsed before this** are given headings and page counts once, by a one-off data migration: the schema
+  migrations (`e8a3c5f1b7d2`, `a6d2f9c4e1b8`) add the columns empty, and an operational script, kept outside the
+  repository, reads each document's source once and fills its unknown headings and, for a PDF, its page count (the
+  PDF's own, as the parser counts it), each document's in one transaction, skipping (and reporting) a document whose
+  source cannot be read. It is idempotent, and it is not a product capability: no command, API or maintenance
+  surface. New documents get both when they are parsed.
 
 ## Measured (copy of the benchmark library, warm process)
 
@@ -72,7 +88,8 @@ Every outline heading (1,684) and every readable conversation and turn's details
   missing, the conversation is returned with its sources described; only their text (excerpts) is marked unreadable.
 - Parsing reads the stored source once more, for the headings (1.5 s for War and Peace, 4.7 s for the 9 benchmark
   documents), against a parse that runs layout detection on every page.
-- A document whose source was missing when the existing libraries were filled keeps its headings unknown; restoring
-  its source does not fill them, since the script is not part of YADA. Ingesting it again does.
-- Not decided here: other metadata ingestion establishes and does not store (a document's page count is derived
-  from its blocks' locations).
+- A document whose source was missing when the existing libraries were filled keeps its headings and page count
+  unknown; restoring its source does not fill them, since the script is not part of YADA. Ingesting it again does. A
+  PDF whose page count is unknown is treated as one without pages.
+- A page count makes `read_document_info` read no blocks, and page reads check their bounds without reading them all.
+- This is not a decision to store whatever ingestion establishes: each piece of metadata is decided on its own.

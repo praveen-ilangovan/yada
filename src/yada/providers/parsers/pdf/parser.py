@@ -41,4 +41,4 @@ class PdfParser:
         progress(ProgressEvent(Stage.EXTRACT_TEXT, pages, pages, finished=True))
         reconciled = reconcile(source, self._detector.detect(BytesIO(data), progress))
         tree = build_document_tree(source, reconciled, discover_sections(source, reconciled))
-        return ParsedDocument(metadata={}, blocks=to_parsed_blocks(tree))
+        return ParsedDocument(metadata={}, blocks=to_parsed_blocks(tree), pages=pages)
