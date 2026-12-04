@@ -80,7 +80,7 @@ describe('Recents', () => {
     const [privacy, first] = recents()
     expect(first).toHaveAttribute('aria-current', 'page')
     expect(privacy).not.toHaveAttribute('aria-current')
-    expect(within(first).getByRole('progressbar', { name: 'Being investigated' })).toBeInTheDocument()
+    expect(within(first).getByRole('progressbar', { name: 'Being analysed' })).toBeInTheDocument()
     expect(within(privacy).queryByRole('progressbar')).toBeNull()
     expect(await screen.findByRole('heading', { name: 'Session 1', level: 1 })).toBeInTheDocument()
 
@@ -143,7 +143,7 @@ describe('Recents', () => {
 
   it('says why a deletion was refused', async () => {
     const state = served([session('s1', 'Session 1')])
-    state.refuseDelete = "session 's1' is being investigated"
+    state.refuseDelete = "session 's1' is being analysed"
     vi.spyOn(window, 'confirm').mockReturnValue(true)
     const user = userEvent.setup()
     await renderApp('/')
@@ -152,7 +152,7 @@ describe('Recents', () => {
     await user.click(within(sidebar()).getByRole('button', { name: 'Actions for Session 1' }))
     await user.click(await screen.findByRole('menuitem', { name: 'Delete' }))
 
-    expect(await within(sidebar()).findByRole('alert')).toHaveTextContent("session 's1' is being investigated")
+    expect(await within(sidebar()).findByRole('alert')).toHaveTextContent("session 's1' is being analysed")
     expect(recents()).toHaveLength(1)
   })
 })

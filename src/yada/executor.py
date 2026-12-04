@@ -273,7 +273,7 @@ class Investigations:
                 )
             ).first()
             if job is None:
-                raise NothingToStopError(f"session {session_id!r} is not being investigated: there is nothing to stop")
+                raise NothingToStopError(f"session {session_id!r} is not being analysed: there is nothing to stop")
             now = self._clock()
             if job.stop_requested_at is None:  # asked again: nothing changes
                 job.stop_requested_at = now
@@ -339,7 +339,7 @@ def _check_idle(session: Session, found: AgentSession, now: datetime) -> None:
         )
     ).first()
     if active is not None:
-        raise SessionBusyError(f"session {found.id!r} is already being investigated (a question or resume is {active})")
+        raise SessionBusyError(f"session {found.id!r} is already being analysed (a question or resume is {active})")
     expires = found.lease_expires_at
     if found.lease_owner is not None and expires is not None and expires >= now:
         free_in = max(1, int((expires - now).total_seconds()) + 1)

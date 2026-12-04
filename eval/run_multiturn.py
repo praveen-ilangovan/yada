@@ -56,7 +56,7 @@ def main() -> None:
         }
 
     def paused(process: dict[str, Any]) -> bool:
-        return bool(process["exit_code"] == 0 and process["stdout"].startswith("The investigation paused"))
+        return bool(process["exit_code"] == 0 and process["stdout"].startswith("The analysis paused"))
 
     session: str | None = None
     turns = []

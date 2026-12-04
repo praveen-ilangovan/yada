@@ -20,7 +20,7 @@ export function NewSessionPage() {
     <Page className="gap-6">
       <div className="flex flex-col gap-2">
         <h1 className="text-2xl font-bold">New session</h1>
-        <p className="text-muted-foreground">Choose the collection to investigate.</p>
+        <p className="text-muted-foreground">Choose the collection to analyse.</p>
       </div>
       {loadError && <p role="alert">Cannot read the collections: {loadError}</p>}
       {create.error && <p role="alert">Cannot create the session: {errorMessage(create.error)}</p>}

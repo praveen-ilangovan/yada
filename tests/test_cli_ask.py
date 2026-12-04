@@ -62,7 +62,7 @@ def test_a_new_session_shows_its_id_progress_answer_sources_and_validation(cli: 
     session = session_of(result.stderr)
     assert result.stderr.splitlines() == [
         f"Session {session} (collection {cli.library.collection})",
-        "Investigating: What does the act protect?",
+        "Analysing: What does the act protect?",
         "  ✓ lookup a: [S1] Some text.",
         "Tokens for this question (all runs): model 200 in, 20 out",  # as the providers report them, every run
         "Tokens for this session: model 200 in, 20 out",
@@ -161,7 +161,7 @@ def test_a_paused_investigation_says_how_to_continue(cli: Cli) -> None:
     session = session_of(result.stderr)
     assert result.exit_code == 0
     assert result.stdout.splitlines() == [
-        "The investigation paused: it reached the step limit (agent_max_steps).",
+        "The analysis paused: it reached the step limit (agent_max_steps).",
         "",
         f"Session {session}  (continue: yada ask -s {session})",
     ]
@@ -194,7 +194,7 @@ def test_an_error_during_the_investigation_leaves_it_to_resume(cli: Cli) -> None
     session = session_of(result.stderr)
     assert result.exit_code == 1
     assert result.stderr.splitlines()[-1] == (
-        f"Error: Ollama is not reachable; resume the investigation with: yada ask -s {session}"
+        f"Error: Ollama is not reachable; resume the analysis with: yada ask -s {session}"
     )
 
 

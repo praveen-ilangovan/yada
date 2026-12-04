@@ -189,7 +189,7 @@ def test_a_session_already_being_investigated_is_refused_while_its_job_is_active
         lambda: accept.resume(session.id),
     ]
     for refused in refusals:
-        with pytest.raises(SessionBusyError, match=r"already being investigated .* queued"):
+        with pytest.raises(SessionBusyError, match=r"already being analysed .* queued"):
             refused()
     JobQueue(library.engine).claim_next()  # running
     with pytest.raises(SessionBusyError, match="running"):

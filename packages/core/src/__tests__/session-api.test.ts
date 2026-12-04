@@ -73,9 +73,9 @@ describe('sessions', () => {
   })
 
   it('fail with the API status and reason', async () => {
-    const busy = recording(409, { detail: "session 's1' is being investigated" })
+    const busy = recording(409, { detail: "session 's1' is being analysed" })
     await expect(deleteSession(busy.client, 's1')).rejects.toThrow(
-      new ApiError(409, "session 's1' is being investigated"),
+      new ApiError(409, "session 's1' is being analysed"),
     )
     const unconfigured = recording(503, { detail: 'no model profile selected' })
     await expect(askQuestion(unconfigured.client, 's1', 'Why?')).rejects.toMatchObject({

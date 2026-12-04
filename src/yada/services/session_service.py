@@ -413,7 +413,7 @@ def unfinished_turn(session_id: SessionId, turn: Turn) -> UnfinishedTurnError:
 
 def not_eligible(collection_name: str) -> CollectionNotEligibleError:
     return CollectionNotEligibleError(
-        f"collection {collection_name!r} has no documents: add documents to it to investigate it"
+        f"collection {collection_name!r} has no documents: add documents to it to analyse it"
     )
 
 

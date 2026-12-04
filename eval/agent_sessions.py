@@ -128,7 +128,7 @@ def setup(env: dict[str, str]) -> str:
 def until_finished(env: dict[str, str], session: str, run: Run) -> Run:
     """``run``, or, if its investigation paused at a limit (the model's choices vary), the run that resumes
     it, as a user would with ``yada ask -s``. Pausing is noted; a turn still paused fails the checks later."""
-    if run.code == 0 and run.stdout.startswith("The investigation paused"):
+    if run.code == 0 and run.stdout.startswith("The analysis paused"):
         pauses.append(run.stdout.splitlines()[0])
         print("    (paused: resuming it, as a user would)")
         resumed = yada(env, "ask", "-s", session)

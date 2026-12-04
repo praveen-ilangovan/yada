@@ -455,9 +455,7 @@ def ask(
     ] = None,
     collection_id: Annotated[
         str | None,
-        typer.Option(
-            "--collection", "-c", help="Start a new session investigating this collection.", show_default=False
-        ),
+        typer.Option("--collection", "-c", help="Start a new session analysing this collection.", show_default=False),
     ] = None,
     session_id: Annotated[
         str | None, typer.Option("--session", "-s", help="Continue this session.", show_default=False)
@@ -469,10 +467,10 @@ def ask(
     \b
     yada ask -c <collection> "question"   start a new session
     yada ask -s <session> "question"      ask a follow-up in a session
-    yada ask -s <session>                 resume the session's unfinished investigation
+    yada ask -s <session>                 resume the session's unfinished analysis
 
     Progress goes to stderr; the answer, its sources and its citations' validation to stdout. A stopped
-    investigation resumes.
+    analysis resumes.
     """
     if (collection_id is None) == (session_id is None):
         raise typer.BadParameter("give exactly one of --collection/-c or --session/-s.")
@@ -508,7 +506,7 @@ def ask(
         _fail(f"{error} ({hint})")
     except YadaException as error:
         resumable = started and not isinstance(error, SessionBusyError | InvalidQuestionError)
-        _fail(f"{error}" + (f"; resume the investigation with: yada ask -s {session_id}" if resumable else ""))
+        _fail(f"{error}" + (f"; resume the analysis with: yada ask -s {session_id}" if resumable else ""))
     _show_turn(run, usage=not quiet)
 
 
@@ -526,7 +524,7 @@ class _AskProgress:
     def __call__(self, notice: AgentNotice) -> None:
         # Said as the run goes: a refused question or a session in use never gets here.
         if isinstance(notice, TurnStarted):
-            typer.echo(f"Investigating: {notice.question}", err=True)
+            typer.echo(f"Analysing: {notice.question}", err=True)
         elif isinstance(notice, Resuming):
             kept = f"{notice.tool_results} tool result(s) kept"
             typer.echo(f"Resuming turn {self._turn}: {notice.question} ({kept})", err=True)
@@ -579,7 +577,7 @@ def _show_turn(run: SessionTurn, usage: bool = True) -> None:
             Outcome.MODEL_FAILED: "the model's response could not be used, also when asked once more",
             Outcome.STOPPED: "it was stopped on request",
         }
-        typer.echo(f"The investigation paused: {reasons[result.outcome]}.")
+        typer.echo(f"The analysis paused: {reasons[result.outcome]}.")
         if usage:
             _show_usage(run)
         typer.echo(f"\nSession {run.session_id}  (continue: yada ask -s {run.session_id})")

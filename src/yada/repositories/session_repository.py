@@ -148,7 +148,7 @@ class SessionRepository:
         if not removed.rowcount:
             self.get(session_id)  # raises if there is no such session
             raise SessionBusyError(
-                f"session {session_id!r} is being investigated (a question or resume of it is queued or running): "
+                f"session {session_id!r} is being analysed (a question or resume of it is queued or running): "
                 "it cannot be deleted until that ends"
             )
 

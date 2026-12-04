@@ -22,8 +22,8 @@ interface Props {
 }
 
 const BUSY: Partial<Record<InvestigationState, string>> = {
-  queued: 'Waiting to be investigated',
-  running: 'Being investigated',
+  queued: 'Waiting to be analysed',
+  running: 'Being analysed',
   stopping: 'Stopping',
 }
 

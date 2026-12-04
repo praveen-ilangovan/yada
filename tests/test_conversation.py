@@ -161,7 +161,7 @@ def test_what_the_investigation_did_is_told_in_words_with_queries_and_names_only
         "Read page 3 of paper.pdf.",
         "Made a note.",
         "Reviewed its notes.",
-        "Looked back at its investigation.",
+        "Looked back at its analysis.",
         "Used a tool.",
         "Read a section.",
         "Tried a tool it does not have.",

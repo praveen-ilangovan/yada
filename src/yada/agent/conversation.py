@@ -64,7 +64,7 @@ Describe = Callable[[Ref], Described]
 """What a key names, described from the content it names; raises ``ToolError`` when it is no longer stored."""
 
 PAUSED: Mapping[Outcome, str] = {
-    Outcome.STEP_LIMIT: "It reached the most steps an investigation may take.",
+    Outcome.STEP_LIMIT: "It reached the most steps an analysis may take.",
     Outcome.CONTEXT_LIMIT: "What it must consider no longer fits the model's context.",
     Outcome.TRUNCATED: "A response reached the most the model may write at once.",
     Outcome.MODEL_FAILED: "The model's responses could not be used, also when it was asked once more.",
@@ -251,7 +251,7 @@ def _activity(
         elif isinstance(event, ToolFinished) and (call := started.get(event.call_id)) is not None:
             activity.append(Activity(position, "tool", _told(call, event.failed, refs, describe), event.failed))
         elif isinstance(event, Curated):
-            activity.append(Activity(position, "condensed", "Condensed its earlier investigation to fit the context."))
+            activity.append(Activity(position, "condensed", "Condensed its earlier analysis to fit the context."))
         elif isinstance(event, Retrying | ModelFailed):
             activity.append(Activity(position, "retried", "A response could not be used: the model was asked again."))
     return tuple(activity)
@@ -316,5 +316,5 @@ def _told(call: ToolCall, failed: bool, refs: References, describe: Describe) ->
     if name == COVERAGE:
         return "Checked how much it has read."
     if name in EVENT_TOOLS:
-        return "Looked back at its investigation."
+        return "Looked back at its analysis."
     return "Tried a tool it does not have." if failed else "Used a tool."

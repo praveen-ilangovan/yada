@@ -709,13 +709,13 @@ def test_an_empty_collection_refused_to_a_session_is_a_conflict() -> None:
 
     @app.get("/refused")
     def refused() -> None:
-        raise CollectionNotEligibleError("collection 'Empty' has no documents: add documents to it to investigate it")
+        raise CollectionNotEligibleError("collection 'Empty' has no documents: add documents to it to analyse it")
 
     response = TestClient(app).get("/refused")
 
     assert (response.status_code, response.json()) == (
         409,
-        {"detail": "collection 'Empty' has no documents: add documents to it to investigate it"},
+        {"detail": "collection 'Empty' has no documents: add documents to it to analyse it"},
     )
 
 
@@ -816,7 +816,7 @@ def test_a_session_is_refused_for_a_missing_or_empty_collection(client: TestClie
     assert missing.status_code == 404
     assert (refused.status_code, refused.json()["detail"]) == (
         409,
-        "collection 'Empty' has no documents: add documents to it to investigate it",
+        "collection 'Empty' has no documents: add documents to it to analyse it",
     )
     assert client.post("/api/v1/sessions", json={}).status_code == 422
     assert sessions_listed(client) == ([], 0)
@@ -1034,7 +1034,7 @@ def test_a_question_and_a_resume_are_queued_run_by_the_worker_and_shown_on_the_s
     }
     assert asked.json()["last_active_at"] > session["last_active_at"]  # accepted: active
     busy = client.post(f"/api/v1/sessions/{session['id']}/turns", json={"question": "Another?"})
-    assert busy.status_code == 409 and "already being investigated" in busy.json()["detail"]
+    assert busy.status_code == 409 and "already being analysed" in busy.json()["detail"]
     assert client.delete(f"/api/v1/sessions/{session['id']}").status_code == 409
     assert client.post(f"/api/v1/sessions/{session['id']}/turns", json={"question": "  "}).status_code == 422
 
