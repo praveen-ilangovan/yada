@@ -218,8 +218,9 @@ an explicit event when a run resumes (a meaningful step of the analysis's lifecy
   twice, and nothing recovers by itself.
 - **Stopping waits for work in progress**: at most one model call (up to the provider's timeout) or one tool call.
 - **Historical sessions** recorded before keys had entities cannot be read (409); they are kept, never rewritten.
-- **Missing document storage** fails a conversation (500) instead of marking its sources unavailable: recorded in
-  [known issues](../known-issues.md). Following progress is not affected.
+- **Missing document storage** no longer affects a conversation or its progress (2026-12-04): sections are named from
+  their stored headings ([ADR 0014](0014-section-headings-are-stored.md)). A turn's details mark the cited text that
+  cannot be read; a heading not known is `null`.
 - **Analysis details** say only what the log substantiates: elapsed time includes waits between runs; past
   interruptions, and what each call's context held, are not recorded; coverage counts blocks, not words; a curator's
   own model calls are not counted; an unusable response's model and tokens are unknown. Each is stated with the
