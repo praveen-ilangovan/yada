@@ -161,13 +161,15 @@ read.
   context held is not recorded, so content earlier turns carried into this turn's history is **not counted** as
   presented in this turn. Content shown again by the event tools, or by a curated history (in part when condensed),
   is, as the turn's own record counts it.
-- **Sources.** The conversation's, each with an excerpt of the text it cites (its spacing flattened, cut at a word to
-  300 characters at most; none for a passage without text) and whether any of it was presented during this turn: an
-  answer can cite a passage presented in an earlier turn. The documents cited are the sources' documents; validation
-  and warnings are the conversation's.
-- **What cannot be read now** (a deleted document, a missing stored source, a document processed again since its
-  blocks were shown) is marked so where it is used: a source unavailable with no excerpt, a document unmeasured, a
-  name or heading unknown. The rest of the details are returned.
+- **Sources.** The conversation's, each with whether any of it was presented during this turn: an answer can cite a
+  passage presented in an earlier turn. A source names where its content is (document, pages, section, blocks), for
+  the document viewer to show; its text is not read or excerpted (excerpts were dropped on 2026-12-04: the viewer
+  shows the passage itself, in place). The documents cited are the sources' documents; validation and warnings are
+  the conversation's.
+- **What cannot be read now** (a deleted document, a document processed again since its blocks were shown) is marked
+  so where it is used: a source unavailable, a document unmeasured, a name or heading unknown. The rest of the
+  details are returned. Nothing in the details is read from a document's stored source, so a missing source file
+  changes none of them; the viewer says so when it cannot show one.
 - **Not shown**, as in the conversation: the model's reasoning, its notes, raw tool arguments and results, model error
   text, and each call's budget.
 

@@ -79,13 +79,14 @@ parses; the count was dropped.
 | `search_sections`, 9 documents | 3,047 ms | 23 ms |
 | First search hit in War and Peace in a run | +1,527 ms | none |
 
-What the details still read from the source is the cited blocks' text, for their excerpts (block text is not stored).
+What the details then still read from the source was the cited blocks' text, for their excerpts (block text is not
+stored); the excerpts were dropped later the same day (ADR 0013), and the details read nothing from the source.
 Every outline heading (1,684) and every readable conversation and turn's details were the same before and after.
 
 ## Consequences
 
 - Reading a conversation, its progress and its sections' names no longer needs the document store: with a source
-  missing, the conversation is returned with its sources described; only their text (excerpts) is marked unreadable.
+  missing, the conversation and a turn's details are returned with their sources described, as they would be with it.
 - Parsing reads the stored source once more, for the headings (1.5 s for War and Peace, 4.7 s for the 9 benchmark
   documents), against a parse that runs layout detection on every page.
 - A document whose source was missing when the existing libraries were filled keeps its headings and page count

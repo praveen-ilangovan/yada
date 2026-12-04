@@ -282,13 +282,9 @@ class DocumentPresentedOut(BaseModel):
 
 
 class SourceDetailOut(SourceOut):
-    """A source, as the conversation's, with an ``excerpt`` of the text it cites (flattened, cut at a word to 300
-    characters at most; ``null`` when it has no text or ``content_available`` is false: its content cannot be read
-    now), and whether any of it was presented during this turn (``presented_in_turn``: else in an earlier turn;
-    ``null`` when the source is no longer stored)."""
+    """A source, as the conversation's, with whether any of it was presented during this turn (``presented_in_turn``:
+    else in an earlier turn; ``null`` when the source is no longer stored)."""
 
-    excerpt: str | None
-    content_available: bool
     presented_in_turn: bool | None
 
 

@@ -68,9 +68,8 @@ export async function getProgress(client: YadaClient, id: string, cursor: number
   return data
 }
 
-/** Turn `number` of session `id` in detail: its timing, models, activity, what was presented and its sources with
- * excerpts, derived on request. Fails with 404 when the session or the turn does not exist, and 409 as the conversation
- * does. */
+/** Turn `number` of session `id` in detail: its timing, models, activity, what was presented and its sources, derived
+ * on request. Fails with 404 when the session or the turn does not exist, and 409 as the conversation does. */
 export async function getTurnDetails(client: YadaClient, id: string, number: number): Promise<TurnDetails> {
   const { data, error, response } = await client.GET('/api/v1/sessions/{session_id}/turns/{number}/details', {
     params: { path: { session_id: id, number } },

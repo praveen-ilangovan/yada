@@ -1005,7 +1005,7 @@ def test_a_conversation_stays_readable_with_its_section_names_when_its_source_fi
     assert client.get(progress).json()["updates"] == followed["updates"]
 
 
-def test_a_turns_details_measure_what_was_presented_and_excerpt_its_sources_as_stored_now(
+def test_a_turns_details_measure_what_was_presented_and_name_its_sources_as_stored_now(
     client: TestClient, worker: Worker, settings: Settings, tmp_path: Path
 ) -> None:
     investigated = research(client, worker)
@@ -1047,22 +1047,15 @@ def test_a_turns_details_measure_what_was_presented_and_excerpt_its_sources_as_s
     assert document["blocks"]["presented_in_full"] == 1 and document["blocks"]["presented_in_part"] == 0
     assert [section["heading"] for section in document["sections"]] == ["Notes"]
     (source,) = body["sources"]
-    assert (source["key"], source["excerpt"], source["content_available"], source["presented_in_turn"]) == (
-        "S1",
-        "Some text worth embedding.",
-        True,
-        True,
-    )
+    assert (source["key"], source["available"], source["presented_in_turn"]) == ("S1", True, True)
+    assert "excerpt" not in source  # a source names where its content is; its text is not read
 
     for stored in (tmp_path / "documents").rglob("*"):  # the library's document store, emptied
         if stored.is_file():
             stored.unlink()
-    degraded = client.get(url)  # what cannot be read now is marked so; the rest is kept
+    degraded = client.get(url)  # nothing of the details is read from the source
     assert degraded.status_code == 200, degraded.text
-    (missing,) = degraded.json()["sources"]
-    # The source is still described (its document and section are stored); only its content cannot be read.
-    assert (missing["available"], missing["excerpt"], missing["content_available"]) == (True, None, False)
-    assert missing["section"] == source["section"]
+    assert degraded.json()["sources"] == body["sources"]
     (measured,) = degraded.json()["presented"]
     assert measured["blocks"] == document["blocks"]  # measured from the blocks, as stored
     assert [section["heading"] for section in measured["sections"]] == ["Notes"]  # stored, not read from the source

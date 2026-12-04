@@ -1,5 +1,5 @@
 """One turn's analysis in detail: what its log substantiates (timing, pauses, models, activity, the content presented,
-its sources with excerpts), derived on request and never stored. Logs are built by hand, or recorded by a scripted LLM
+its sources), derived on request and never stored. Logs are built by hand, or recorded by a scripted LLM
 and a fake toolbox (``test_sessions``); the evidence is a fake over the fake toolbox's descriptions.
 """
 
@@ -17,13 +17,11 @@ from yada.agent.conversation import PAUSED
 from yada.agent.details import (
     ANALYSING,
     CURATING,
-    EXCERPT_CHARS,
     Curation,
     ModelUse,
     Returned,
     TurnDetails,
     details,
-    excerpt,
 )
 from yada.agent.events import (
     Curated,
@@ -58,15 +56,12 @@ T0 = datetime(2026, 12, 4, 9, tzinfo=UTC)
 
 
 class FakeEvidence:
-    """Describes as ``FakeToolbox`` does. Each block's text is ``texts``' (``Some text.`` otherwise); ``unreadable``
-    blocks' content cannot be read. Document ``DOC`` has content blocks ``b1``..``b5`` (and ``unavailable`` more that
-    cannot be presented), all in one top-level section ``s1`` on pages 2 to 4 (from 0), whose stored heading is
-    ``heading``; ``unmeasurable`` documents cannot be measured."""
+    """Describes as ``FakeToolbox`` does. Document ``DOC`` has content blocks ``b1``..``b5`` (and ``unavailable``
+    more that cannot be presented), all in one top-level section ``s1`` on pages 2 to 4 (from 0), whose stored heading
+    is ``heading``; ``unmeasurable`` documents cannot be measured."""
 
     def __init__(
         self,
-        texts: Mapping[str, str | None] | None = None,
-        unreadable: frozenset[str] = frozenset(),
         unmeasurable: frozenset[DocumentId] = frozenset(),
         gone: frozenset[str] = frozenset(),
         unavailable: int = 0,
@@ -75,19 +70,12 @@ class FakeEvidence:
     ) -> None:
         self.toolbox = FakeToolbox(gone=gone)
         self.heading = heading
-        self.texts = texts or {}
-        self.unreadable = unreadable
         self.unmeasurable = unmeasurable
         self.unavailable = unavailable
         self.blocks = [BlockId(block) for block in blocks]
 
     def describe(self, ref: Ref) -> Described:
         return self.toolbox.describe(ref)
-
-    def text(self, ref: Ref) -> str | None:
-        if ref.id in self.unreadable:
-            raise ToolError(f"{ref.key}'s content cannot be read")
-        return self.texts.get(ref.id, "Some text.")
 
     def presented(self, document_id: DocumentId, shown: Mapping[BlockId, Extent]) -> Coverage:
         if document_id in self.unmeasurable:
@@ -278,45 +266,22 @@ def test_a_document_that_cannot_be_measured_now_is_listed_unmeasured() -> None:
     assert (presented.document_id, presented.name, presented.tally, presented.sections) == (DOC, "paper.pdf", None, ())
 
 
-def test_each_source_has_an_excerpt_and_says_whether_it_was_presented_in_this_turn() -> None:
-    long = "word " * 100
-    read = analysed(FakeEvidence(texts={"b1": "  It   protects\nprivacy. ", "b2": long, "b3": None}))
+def test_each_source_says_whether_it_was_presented_in_this_turn_without_reading_its_text() -> None:
+    read = analysed(FakeEvidence(gone=frozenset({"S3"})))
 
-    assert [(s.source.key, s.excerpt, s.content_available, s.presented_in_turn) for s in read.sources] == [
-        ("S1", "It protects privacy.", True, True),
-        ("S2", excerpt(long), True, True),  # presented again in this turn, by the curated history
-        ("S3", None, True, False),  # no text (an image, say); presented in the earlier turn only
-    ]
-    assert (read.validation, read.warnings) == (Validation.VALID, ())
-
-
-def test_a_source_whose_content_cannot_be_read_has_no_excerpt_and_the_rest_is_kept() -> None:
-    read = analysed(FakeEvidence(unreadable=frozenset({"b1"}), gone=frozenset({"S3"})))
-
-    assert [
-        (s.source.key, s.source.available, s.excerpt, s.content_available, s.presented_in_turn) for s in read.sources
-    ] == [
-        ("S1", True, None, False, True),  # its source file is missing, say
-        ("S2", True, "Some text.", True, True),
-        ("S3", False, None, False, None),  # no longer stored
+    assert [(s.source.key, s.source.available, s.presented_in_turn) for s in read.sources] == [
+        ("S1", True, True),
+        ("S2", True, True),  # presented again in this turn, by the curated history
+        ("S3", False, None),  # no longer stored
     ]
     assert read.presented and read.activity
 
 
-@pytest.mark.parametrize(
-    ("text", "expected"),
-    [
-        ("", None),
-        ("  \n ", None),
-        ("short  text\n here", "short text here"),
-        ("a" * EXCERPT_CHARS, "a" * EXCERPT_CHARS),
-        ("a" * (EXCERPT_CHARS + 1), "a" * (EXCERPT_CHARS - 1) + "…"),  # no word boundary: cut mid-word
-        ("ab " * 200, ("ab " * 100).rstrip() + "…"),  # 299 characters to the last boundary, then the ellipsis
-    ],
-)
-def test_an_excerpt_is_the_text_flattened_and_cut_at_a_word(text: str, expected: str | None) -> None:
-    assert excerpt(text) == expected
-    assert expected is None or len(expected) <= EXCERPT_CHARS
+def test_a_source_presented_only_in_an_earlier_turn_says_so() -> None:
+    read = analysed(FakeEvidence())
+
+    assert [(s.source.key, s.presented_in_turn) for s in read.sources] == [("S1", True), ("S2", True), ("S3", False)]
+    assert (read.validation, read.warnings) == (Validation.VALID, ())
 
 
 @pytest.fixture
@@ -344,7 +309,7 @@ def test_a_turn_resumed_with_another_model_is_read_in_detail_from_the_sessions_l
     ]
     assert [step.kind for step in read.activity] == ["tool", "paused", "model"]
     assert [p.outcome for p in read.pauses] == [Outcome.STEP_LIMIT]
-    assert [(s.source.key, s.excerpt, s.presented_in_turn) for s in read.sources] == [("S1", "Some text.", True)]
+    assert [(s.source.key, s.presented_in_turn) for s in read.sources] == [("S1", True)]
     (presented,) = read.presented
     assert presented.tally == Tally(covered=1, partial=0, uncovered=1, unavailable=0)  # block-a in full
     with pytest.raises(TurnNotFoundError):

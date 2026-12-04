@@ -289,7 +289,7 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * One turn's analysis in detail: timing, models, activity, what was presented, and sources with excerpts
+         * One turn's analysis in detail: timing, models, activity, what was presented, and sources
          * @description Derived on request from the session's log and the content it names as stored now: nothing of it is stored. A
          *     turn still being analysed is read as far as it is recorded. Content that cannot be read now (a deleted document,
          *     a missing source file) is marked so where it is used; the rest is returned. Refused (404) for an unknown session
@@ -821,10 +821,8 @@ export interface components {
         };
         /**
          * SourceDetailOut
-         * @description A source, as the conversation's, with an ``excerpt`` of the text it cites (flattened, cut at a word to 300
-         *     characters at most; ``null`` when it has no text or ``content_available`` is false: its content cannot be read
-         *     now), and whether any of it was presented during this turn (``presented_in_turn``: else in an earlier turn;
-         *     ``null`` when the source is no longer stored).
+         * @description A source, as the conversation's, with whether any of it was presented during this turn (``presented_in_turn``:
+         *     else in an earlier turn; ``null`` when the source is no longer stored).
          */
         SourceDetailOut: {
             /** Key */
@@ -850,10 +848,6 @@ export interface components {
             pages: number[];
             /** Section */
             section: string | null;
-            /** Excerpt */
-            excerpt: string | null;
-            /** Content Available */
-            content_available: boolean;
             /** Presented In Turn */
             presented_in_turn: boolean | null;
         };

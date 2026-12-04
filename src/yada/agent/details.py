@@ -22,9 +22,9 @@ measures; none of it measures how good the answer is.
   was read closely, understood or used. Content earlier turns carried into this turn's history whole is not counted
   (what each call's context held is not recorded); content shown again by the event tools, or by a curated history,
   is. A document deleted since, or processed again (its blocks are not those recorded), is listed unmeasured;
-- **sources**: the conversation's, each with an excerpt of the text it cites and whether any of that text was
-  presented during the turn (an answer can cite a passage presented in an earlier turn). An excerpt is ``None`` when
-  the passage has no text, or its content cannot be read now (``content_available``).
+- **sources**: the conversation's, each with whether any of the content it cites was presented during the turn (an
+  answer can cite a passage presented in an earlier turn). Their text is not read: a source names where its content
+  is (document, pages, section, blocks), for a viewer to show.
 
 Content that cannot be read now (its document deleted, or its stored source missing) is marked so where it is used
 (a source unavailable, a document unmeasured, a name or heading unknown); the rest of the details are kept.
@@ -67,20 +67,12 @@ from yada.storage import StorageError
 ANALYSING = "analysing"
 CURATING = "curating"
 
-EXCERPT_CHARS = 300
-"""The most characters an excerpt holds, its ellipsis included."""
-
 
 class Evidence(Protocol):
     """The content a session's log names, read as it is stored now."""
 
     def describe(self, ref: Ref) -> Described:
         """What ``ref`` names. Raises ``ToolError`` if it is no longer stored."""
-        ...
-
-    def text(self, ref: Ref) -> str | None:
-        """The whole text of the passage ``ref`` names (an FEU's, or a block's own); ``None`` when it has none (an
-        image, say). Raises ``ToolError`` when its content cannot be read (no longer stored, or its source missing)."""
         ...
 
     def presented(self, document_id: DocumentId, shown: Mapping[BlockId, Extent]) -> Coverage:
@@ -182,10 +174,6 @@ class DocumentPresented:
 @dataclass(frozen=True, slots=True)
 class SourceDetail:
     source: Source
-    excerpt: str | None
-    """Its text, flattened, cut at a word to ``EXCERPT_CHARS`` at most; ``None`` when it has none or cannot be read."""
-    content_available: bool
-    """Whether its content can be read now."""
     presented_in_turn: bool | None
     """Whether any of its blocks was presented during this turn (if not, in an earlier one); ``None`` when the source
     is no longer stored."""
@@ -252,7 +240,7 @@ def details(
         sum(isinstance(event, ToolFinished) and event.failed for event in turn.events),
         _steps(turn.events, first, times, read.activity),
         tuple(_presented(document_id, blocks, evidence) for document_id, blocks in shown.items()),
-        tuple(_source(source, refs, evidence, shown) for source in read.sources),
+        tuple(_source(source, shown) for source in read.sources),
         read.validation,
         read.warnings,
     )
@@ -268,9 +256,6 @@ class _Guarded:
     def describe(self, ref: Ref) -> Described:
         return _guarded(lambda: self._evidence.describe(ref))
 
-    def text(self, ref: Ref) -> str | None:
-        return _guarded(lambda: self._evidence.text(ref))
-
     def presented(self, document_id: DocumentId, shown: Mapping[BlockId, Extent]) -> Coverage:
         return _guarded(lambda: self._evidence.presented(document_id, shown))
 
@@ -280,18 +265,6 @@ def _guarded[T](read: Callable[[], T]) -> T:
         return read()
     except (StorageError, ContentUnavailableError) as error:
         raise ToolError(f"content cannot be read: {error}") from error
-
-
-def excerpt(text: str, size: int = EXCERPT_CHARS) -> str | None:
-    """``text`` with its spacing flattened, cut at the last word boundary that leaves room for an ellipsis when it is
-    longer than ``size`` (mid-word only when no boundary does); ``None`` when it has no text."""
-    flat = " ".join(text.split())
-    if not flat:
-        return None
-    if len(flat) <= size:
-        return flat
-    cut = flat.rfind(" ", 0, size)
-    return flat[: cut if cut > 0 else size - 1].rstrip() + "…"
 
 
 def _shown(
@@ -390,17 +363,7 @@ def _presented(document_id: DocumentId, shown: Mapping[BlockId, Extent], evidenc
     return DocumentPresented(document_id, name, coverage.tally, sections)
 
 
-def _source(
-    source: Source, refs: References, evidence: Evidence, shown: Mapping[DocumentId, Mapping[BlockId, Extent]]
-) -> SourceDetail:
-    ref = refs.get(source.key)
-    if not source.available or ref is None:
-        return SourceDetail(source, None, False, None)
-    presented = source.document_id is not None and any(
-        block_id in shown.get(source.document_id, {}) for block_id in source.block_ids
-    )
-    try:
-        text = evidence.text(ref)
-    except ToolError:
-        return SourceDetail(source, None, False, presented)
-    return SourceDetail(source, excerpt(text) if text is not None else None, True, presented)
+def _source(source: Source, shown: Mapping[DocumentId, Mapping[BlockId, Extent]]) -> SourceDetail:
+    if not source.available or source.document_id is None:
+        return SourceDetail(source, None)
+    return SourceDetail(source, any(block_id in shown.get(source.document_id, {}) for block_id in source.block_ids))

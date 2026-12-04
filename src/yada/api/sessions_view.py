@@ -161,8 +161,6 @@ def _presented(document: DocumentPresented) -> DocumentPresentedOut:
 def _source_detail(detail: SourceDetail) -> SourceDetailOut:
     return SourceDetailOut(
         **_source(detail.source).model_dump(),
-        excerpt=detail.excerpt,
-        content_available=detail.content_available,
         presented_in_turn=detail.presented_in_turn,
     )
 

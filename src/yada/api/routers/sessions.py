@@ -77,7 +77,7 @@ def get_conversation(session_id: str, services: ServicesDep) -> ConversationOut:
 @router.get(
     "/{session_id}/turns/{number}/details",
     responses=NOT_FOUND | CONFLICT,
-    summary="One turn's analysis in detail: timing, models, activity, what was presented, and sources with excerpts",
+    summary="One turn's analysis in detail: timing, models, activity, what was presented, and sources",
 )
 def get_turn_details(session_id: str, services: ServicesDep, number: int = Path(ge=1)) -> TurnDetailsOut:
     """Derived on request from the session's log and the content it names as stored now: nothing of it is stored. A

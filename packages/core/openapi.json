@@ -1341,7 +1341,7 @@
         "tags": [
           "sessions"
         ],
-        "summary": "One turn's analysis in detail: timing, models, activity, what was presented, and sources with excerpts",
+        "summary": "One turn's analysis in detail: timing, models, activity, what was presented, and sources",
         "description": "Derived on request from the session's log and the content it names as stored now: nothing of it is stored. A\nturn still being analysed is read as far as it is recorded. Content that cannot be read now (a deleted document,\na missing source file) is marked so where it is used; the rest is returned. Refused (404) for an unknown session\nor turn, and (409) as the conversation is, for a session recorded by an earlier version of YADA.",
         "operationId": "get_turn_details_api_v1_sessions__session_id__turns__number__details_get",
         "parameters": [
@@ -2736,21 +2736,6 @@
             ],
             "title": "Section"
           },
-          "excerpt": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Excerpt"
-          },
-          "content_available": {
-            "type": "boolean",
-            "title": "Content Available"
-          },
           "presented_in_turn": {
             "anyOf": [
               {
@@ -2775,12 +2760,10 @@
           "unit_id",
           "pages",
           "section",
-          "excerpt",
-          "content_available",
           "presented_in_turn"
         ],
         "title": "SourceDetailOut",
-        "description": "A source, as the conversation's, with an ``excerpt`` of the text it cites (flattened, cut at a word to 300\ncharacters at most; ``null`` when it has no text or ``content_available`` is false: its content cannot be read\nnow), and whether any of it was presented during this turn (``presented_in_turn``: else in an earlier turn;\n``null`` when the source is no longer stored)."
+        "description": "A source, as the conversation's, with whether any of it was presented during this turn (``presented_in_turn``:\nelse in an earlier turn; ``null`` when the source is no longer stored)."
       },
       "SourceOut": {
         "properties": {
