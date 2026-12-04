@@ -4,6 +4,7 @@ Embeddings come from a keyword-counting fake, so which unit is most similar to a
 """
 
 import math
+import random
 from collections.abc import Sequence
 from dataclasses import replace
 from pathlib import Path
@@ -102,6 +103,101 @@ def test_exact_search_can_be_kept_to_given_units(engine: Engine) -> None:
 
     assert [m.position for m in matches] == [1, 2]  # the best unit, 0, is not among those given
     assert search.search((1.0, 0.0), SPEC.id, [first], limit=10, unit_ids=set()) == []
+
+
+def test_equal_scores_at_the_limit_are_cut_by_document_then_position(engine: Engine) -> None:
+    first = stored(engine, SPEC, (0.0, 1.0), (1.0, 2.0), (1.0, 2.0))
+    second = stored(engine, SPEC, (1.0, 2.0), (1.0, 0.0))
+    search = ExactCosineSearch(EmbeddingRepository(engine))
+
+    matches = search.search((1.0, 1.0), SPEC.id, [first, second], limit=2)  # three identical vectors: equal scores
+
+    assert [(m.document_id, m.position) for m in matches] == sorted([(first, 1), (first, 2), (second, 0)])[:2]
+    assert matches[0].score == matches[1].score
+
+
+def test_near_equal_scores_are_ranked_by_score_not_by_the_tie_break(engine: Engine) -> None:
+    first = stored(engine, SPEC, (1.0, 1e-4))  # first by document, but a hair less similar
+    second = stored(engine, SPEC, (1.0, 0.99e-4))
+    search = ExactCosineSearch(EmbeddingRepository(engine))
+
+    matches = search.search((1.0, 0.0), SPEC.id, sorted([first, second]), limit=2)
+
+    assert 0 < matches[0].score - matches[1].score < 1e-8
+    assert [m.document_id for m in matches] == [second, first]
+
+
+def test_a_zero_vector_has_no_direction_and_scores_zero(engine: Engine) -> None:
+    document = stored(engine, SPEC, (0.0, 0.0), (-1.0, 0.0), (1.0, 0.0))
+    search = ExactCosineSearch(EmbeddingRepository(engine))
+
+    matches = search.search((1.0, 0.0), SPEC.id, [document], limit=3)
+
+    assert [(m.position, m.score) for m in matches] == [(2, 1.0), (0, 0.0), (1, -1.0)]
+
+
+def wide(dimensions: int) -> EmbeddingSpec:
+    return EmbeddingSpec(replace(MODEL, name=f"wide-{dimensions}", dimensions=dimensions), "")
+
+
+def stored_many(engine: Engine, spec: EmbeddingSpec, vectors: Sequence[Sequence[float]]) -> DocumentId:
+    document = Document(storage_id=new_id(), source_type=SourceType.FILE, location="x.md", file_type=FileType.MD)
+    document_id = DocumentRepository(engine).create(document).id
+    units = tuple(UnitEmbedding(derived_id(document_id, str(n)), n, tuple(v)) for n, v in enumerate(vectors))
+    EmbeddingRepository(engine).save(DocumentEmbeddings(document_id, spec, units))
+    return document_id
+
+
+def correctly_rounded(
+    query: Sequence[float], vectors: dict[tuple[DocumentId, int], tuple[float, ...]], limit: int
+) -> list[tuple[DocumentId, int, float]]:
+    """The ranking as it was computed before scoring was vectorised: correctly rounded sums (``math.fsum``)."""
+    query_norm = math.sqrt(math.fsum(x * x for x in query))
+    scored = []
+    for (document_id, position), vector in vectors.items():
+        norm = math.sqrt(math.fsum(x * x for x in vector))
+        dot = math.fsum(q * v for q, v in zip(query, vector, strict=True))
+        scored.append((dot / (query_norm * norm) if norm else 0.0, document_id, position))
+    best = sorted(scored, key=lambda s: (-s[0], s[1], s[2]))[:limit]
+    return [(document_id, position, score) for score, document_id, position in best]
+
+
+def test_the_ranking_is_the_correctly_rounded_one_and_identical_vectors_tie_exactly(engine: Engine) -> None:
+    spec, rng = wide(64), random.Random(7)
+    as_stored: dict[tuple[DocumentId, int], tuple[float, ...]] = {}
+    documents = []
+    for _ in range(3):
+        vectors = [tuple(rng.gauss(0, 1) for _ in range(64)) for _ in range(150)]
+        vectors[10] = vectors[20] = vectors[0]  # duplicates: exact ties, wherever they sit
+        vectors[30] = tuple(0.0 for _ in range(64))
+        document_id = stored_many(engine, spec, vectors)
+        documents.append(document_id)
+        units = EmbeddingRepository(engine).get(document_id, spec.id).units  # as stored: rounded to 32 bits
+        as_stored.update(((document_id, unit.position), unit.vector) for unit in units)
+    search = ExactCosineSearch(EmbeddingRepository(engine))
+
+    for query in [as_stored[(documents[0], 0)], *(tuple(rng.gauss(0, 1) for _ in range(64)) for _ in range(20))]:
+        matches = search.search(query, spec.id, documents, limit=len(as_stored))
+        reference = correctly_rounded(query, as_stored, len(as_stored))
+
+        assert [(m.document_id, m.position) for m in matches] == [(d, p) for d, p, _ in reference]
+        assert max(abs(m.score - r[2]) for m, r in zip(matches, reference, strict=True)) < 1e-12
+    query = as_stored[(documents[0], 0)]
+    tied = {(m.document_id, m.position): m.score for m in search.search(query, spec.id, documents, len(as_stored))}
+    for document_id in documents:
+        assert tied[(document_id, 0)] == tied[(document_id, 10)] == tied[(document_id, 20)]  # bit for bit
+
+
+def test_a_unit_scores_the_same_whichever_units_are_searched_with_it(engine: Engine) -> None:
+    spec, rng = wide(37), random.Random(11)
+    document_id = stored_many(engine, spec, [[rng.gauss(0, 1) for _ in range(37)] for _ in range(101)])
+    search = ExactCosineSearch(EmbeddingRepository(engine))
+    query = [rng.gauss(0, 1) for _ in range(37)]
+
+    everything = {m.unit_id: m.score for m in search.search(query, spec.id, [document_id], limit=101)}
+    for kept in ({derived_id(document_id, "57")}, {derived_id(document_id, str(n)) for n in range(3, 101, 7)}):
+        within = search.search(query, spec.id, [document_id], limit=101, unit_ids=kept)
+        assert {m.unit_id: m.score for m in within} == {u: everything[u] for u in kept}  # bit for bit
 
 
 def test_a_query_that_cannot_be_compared_is_refused(engine: Engine) -> None:

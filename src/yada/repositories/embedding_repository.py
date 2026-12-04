@@ -7,7 +7,8 @@ Each spec is stored once (``embedding_specs``), and its vectors refer to it by I
 
 import math
 import struct
-from collections.abc import Iterator, Sequence
+from collections.abc import Sequence
+from dataclasses import dataclass
 
 from sqlalchemy import Engine, func
 from sqlalchemy.exc import IntegrityError
@@ -15,7 +16,7 @@ from sqlmodel import Session, col, select
 
 from yada.embeddings import DocumentEmbeddings, EmbeddingSpec, UnitEmbedding
 from yada.exceptions import YadaException
-from yada.ids import DocumentId, SpecId
+from yada.ids import DocumentId, SpecId, UnitId
 from yada.models import EmbeddingSpecRecord, UnitEmbeddingRecord
 
 
@@ -29,6 +30,16 @@ class EmbeddingsAlreadyStoredError(YadaException):
 
 class StoredEmbeddingsError(YadaException):
     """Stored embeddings do not match their spec (e.g. a vector of the wrong length): the database was changed."""
+
+
+@dataclass(frozen=True, slots=True)
+class PackedVectors:
+    """Stored vectors as stored: each little-endian 32-bit floats, ``dimensions`` of them (``4 * dimensions`` bytes)."""
+
+    dimensions: int
+    keys: tuple[tuple[DocumentId, UnitId, int], ...]
+    """Each vector's document, unit and position among its document's units, in the order of ``vectors``."""
+    vectors: tuple[bytes, ...]
 
 
 class EmbeddingRepository:
@@ -96,12 +107,11 @@ class EmbeddingRepository:
         )
         return DocumentEmbeddings(document_id, spec, units)
 
-    def vectors(
-        self, spec_id: SpecId, document_ids: Sequence[DocumentId]
-    ) -> Iterator[tuple[DocumentId, UnitEmbedding]]:
-        """Every vector stored under spec ``spec_id`` for ``document_ids``, each with its document, in
-        document then unit order. Read in one query; raises ``EmbeddingsNotFoundError`` for an unknown
-        spec and ``StoredEmbeddingsError`` for a vector that does not match it."""
+    def packed_vectors(self, spec_id: SpecId, document_ids: Sequence[DocumentId]) -> PackedVectors:
+        """Every vector stored under spec ``spec_id`` for ``document_ids``, as stored (packed, not decoded), each with
+        its document, unit and position, in document then unit order. Read in one query; raises
+        ``EmbeddingsNotFoundError`` for an unknown spec and ``StoredEmbeddingsError`` for a vector that does not match
+        it."""
         with Session(self._engine) as session:
             record = session.get(EmbeddingSpecRecord, spec_id)
             if record is None:
@@ -116,7 +126,12 @@ class EmbeddingRepository:
             ).all()
         dimensions = _spec(record).model.dimensions
         for row in rows:
-            yield row.document_id, UnitEmbedding(row.unit_id, row.position, _unpack(row.vector, dimensions))
+            _check_size(row.vector, dimensions)
+        return PackedVectors(
+            dimensions,
+            tuple((DocumentId(row.document_id), UnitId(row.unit_id), row.position) for row in rows),
+            tuple(row.vector for row in rows),
+        )
 
     def exists(self, document_id: DocumentId, spec_id: SpecId) -> bool:
         """Whether document ``document_id`` has embeddings stored under spec ``spec_id``."""
@@ -186,6 +201,10 @@ def _pack(vector: Sequence[float], dimensions: int) -> bytes:
 
 
 def _unpack(data: bytes, dimensions: int) -> tuple[float, ...]:
+    _check_size(data, dimensions)
+    return struct.unpack(f"<{dimensions}f", data)
+
+
+def _check_size(data: bytes, dimensions: int) -> None:
     if len(data) != 4 * dimensions:
         raise StoredEmbeddingsError(f"a stored vector of {len(data)} bytes, not {dimensions} 32-bit floats")
-    return struct.unpack(f"<{dimensions}f", data)

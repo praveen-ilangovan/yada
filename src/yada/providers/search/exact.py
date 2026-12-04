@@ -1,14 +1,30 @@
 """Exact cosine similarity over the stored vectors: every candidate vector is compared, no index.
 
-Exact, so it is the reference other providers can be checked against, and fast enough for local
-collections (thousands of vectors: one database read, then a dot product per vector). Ties are
-broken by document ID, then unit position, so a search always gives the same ranking.
+Exact, so it is the reference other providers can be checked against: every candidate is scored, and the ranking is
+complete and deterministic. Ties are broken by document ID, then unit position, so a search always gives the same
+ranking.
+
+Scoring is vectorised (NumPy): the candidates' stored 32-bit floats are decoded into one matrix of 64-bit floats, and
+each score is the dot product of its vector with the query over the product of their norms, in 64-bit arithmetic. Each
+vector's score is computed from that vector alone (``einsum`` per row, unlike a BLAS matrix product, whose summation
+order can depend on where a row sits), so the same vector gets the same score whichever other vectors are searched
+with it, and identical vectors score exactly alike: their order is the tie-break's.
+
+Precision: the sums are not correctly rounded, as ``math.fsum``'s were. On the benchmark library (30 queries, 6,466
+vectors) scores differed from correctly rounded ones by at most 1.2e-15, while neighbouring distinct scores differ by
+1.8e-9 or more, and every ranking was the same (measured 2026-12-04). Two distinct vectors whose scores differ by less
+than about 1e-15 could be ordered differently than correctly rounded sums would order them.
+
+Memory: everything is built for each search and freed after, linear in the number of vectors searched: the stored
+bytes read (4 per dimension per vector), one contiguous copy of them (4) and the 64-bit matrix (8), about 16 bytes per
+dimension per vector at the peak. For 6,466 vectors of 1,024 dimensions the peak traced was 103 MiB (82 MiB before,
+when vectors were decoded one by one into tuples).
 """
 
-import heapq
 import math
-import operator
 from collections.abc import Collection, Sequence
+
+import numpy as np
 
 from yada.ids import DocumentId, SpecId, UnitId
 from yada.repositories.embedding_repository import EmbeddingRepository
@@ -34,20 +50,32 @@ class ExactCosineSearch:
         query_norm = math.sqrt(math.fsum(x * x for x in query))
         if not math.isfinite(query_norm) or query_norm == 0:
             raise VectorSearchError("the query vector has no direction (zero or not finite)")
-        scored: list[tuple[float, str, int, VectorMatch]] = []
+        stored = self._embeddings.packed_vectors(spec_id, document_ids)
         wanted = set(unit_ids) if unit_ids is not None else None
-        for document_id, unit in self._embeddings.vectors(spec_id, document_ids):
-            if wanted is not None and unit.unit_id not in wanted:
-                continue
-            if len(unit.vector) != len(query):
-                raise VectorSearchError(
-                    f"the query has {len(query)} dimensions, the vectors of spec {spec_id!r} {len(unit.vector)}"
-                )
-            norm = math.sqrt(math.fsum(x * x for x in unit.vector))
-            dot = math.fsum(map(operator.mul, query, unit.vector))
-            score = dot / (query_norm * norm) if norm else 0.0
-            scored.append(
-                (score, document_id, unit.position, VectorMatch(document_id, unit.unit_id, unit.position, score))
+        kept = [
+            (key, vector)
+            for key, vector in zip(stored.keys, stored.vectors, strict=True)
+            if wanted is None or key[1] in wanted
+        ]
+        if not kept:
+            return []
+        if stored.dimensions != len(query):
+            raise VectorSearchError(
+                f"the query has {len(query)} dimensions, the vectors of spec {spec_id!r} {stored.dimensions}"
             )
-        best = heapq.nsmallest(limit, scored, key=lambda item: (-item[0], item[1], item[2]))
-        return [match for *_, match in best]
+        keys = [key for key, _ in kept]
+        matrix = (
+            np.frombuffer(b"".join(vector for _, vector in kept), dtype="<f4")
+            .reshape(len(kept), stored.dimensions)
+            .astype(np.float64)
+        )
+        dots = np.einsum("ij,j->i", matrix, np.asarray(query, dtype=np.float64))
+        norms = np.sqrt(np.einsum("ij,ij->i", matrix, matrix))
+        scores = np.zeros(len(kept))
+        np.divide(dots, query_norm * norms, out=scores, where=norms != 0)  # a zero vector: no direction, score 0
+        candidates: Sequence[int] = range(len(kept))
+        if limit < len(kept):  # every unit scoring at least the limit-th best: ties at the cut are ranked too
+            cut = np.partition(scores, len(kept) - limit)[len(kept) - limit]
+            candidates = np.flatnonzero(scores >= cut).tolist()
+        best = sorted(candidates, key=lambda i: (-scores[i], keys[i][0], keys[i][2]))[:limit]
+        return [VectorMatch(keys[i][0], keys[i][1], keys[i][2], float(scores[i])) for i in best]
