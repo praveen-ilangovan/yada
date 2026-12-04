@@ -35,6 +35,7 @@ export {
   getConversation,
   getProgress,
   getSession,
+  getTurnDetails,
   listSessions,
   renameSession,
   resumeSession,
