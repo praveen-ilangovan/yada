@@ -71,7 +71,8 @@ def test_an_answered_turn_is_its_question_answer_described_sources_and_activity_
         (4,),  # its page, numbered from 1
         "Results",
     )
-    assert [(a.kind, a.text, a.failed) for a in turn.activity] == [("tool", "Used a tool.", False)]  # not one of ours
+    # Not one of this version's tools: told by the name it was recorded under.
+    assert [(a.kind, a.text, a.failed) for a in turn.activity] == [("tool", "Used lookup.", False)]
     assert SECRET not in repr(read)
     assert read.summary.session.id == session.id and read.summary.collection_name == "Research"
 
@@ -162,7 +163,7 @@ def test_what_the_investigation_did_is_told_in_words_with_queries_and_names_only
         "Made a note.",
         "Reviewed its notes.",
         "Looked back at its analysis.",
-        "Used a tool.",
+        "Used search_passages.",  # an earlier version's tool, by the name it was recorded under
         "Read a section.",
         "Tried a tool it does not have.",
         "A response could not be used: the model was asked again.",

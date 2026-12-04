@@ -259,8 +259,8 @@ def _activity(
 
 def _told(call: ToolCall, failed: bool, refs: References, describe: Describe) -> str:
     """A tool call in words: what it did, with its query and the names of what it looked at, nothing else. A tool this
-    version does not know is told only as a tool (one the model made up, refused: ``failed``; or one an earlier
-    version had, under another name)."""
+    version does not know is told by the name it was recorded under (one an earlier version had), never by its
+    arguments; one the model made up (refused: ``failed``) only as a tool it does not have."""
     arguments = call.arguments
 
     def named(argument: str, otherwise: str) -> str:
@@ -317,4 +317,4 @@ def _told(call: ToolCall, failed: bool, refs: References, describe: Describe) ->
         return "Checked how much it has read."
     if name in EVENT_TOOLS:
         return "Looked back at its analysis."
-    return "Tried a tool it does not have." if failed else "Used a tool."
+    return "Tried a tool it does not have." if failed else f"Used {name}."
