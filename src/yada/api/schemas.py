@@ -48,11 +48,15 @@ class DocumentPage(Paginated[DocumentOut]):
 class BlockLocationOut(BaseModel):
     """Where one block is in its document's source, as stored when it was parsed, for a viewer to show it as evidence.
     ``lines``: for a Markdown document, the first and last of the source lines that show the block (1-based, inclusive;
-    a section's heading alone); ``null`` for other formats, whose locations are not given yet."""
+    a section's heading alone). ``paragraphs``: for a DOCX, the first and last raw paragraphs of its main part that
+    show it (a section's heading paragraph alone), as the marked copy numbers them (``GET …/file?view=marked``);
+    ``null`` for furniture (footnotes, endnotes, headers, footers), which is not marked. ``null`` where they do not
+    apply."""
 
     block_id: str
     type: BlockType
     lines: list[int] | None
+    paragraphs: list[int] | None
 
 
 class BlockLocationsOut(BaseModel):

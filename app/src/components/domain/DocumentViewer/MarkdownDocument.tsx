@@ -3,11 +3,13 @@
 // (`focus.lines`: the source lines that show its blocks, as stored when it was parsed), the elements written there are
 // outlined, and the first is scrolled into view.
 import { errorMessage } from '@yada/core'
+import { cn } from 'cn'
 import { useEffect, useRef, useState } from 'react'
 
 import { MarkdownContent } from '@/components/ui/markdown'
 
 import type { RendererProps } from './DocumentViewer'
+import { EVIDENCE_HIGHLIGHT } from './evidenceHighlight'
 import { fetchFile } from './fetchFile'
 import { ViewerError, ViewerLoading } from './ViewerStatus'
 
@@ -44,7 +46,7 @@ export default function MarkdownDocument({ source, focus }: RendererProps) {
     <div className="h-full overflow-auto">
       <article
         ref={article}
-        className="mx-auto max-w-3xl px-6 py-6 wrap-break-word [&_[data-evidence]]:rounded-sm [&_[data-evidence]]:bg-muted [&_[data-evidence]]:outline-2 [&_[data-evidence]]:outline-offset-4 [&_[data-evidence]]:outline-foreground"
+        className={cn('mx-auto max-w-3xl px-6 py-6 wrap-break-word', EVIDENCE_HIGHLIGHT)}
       >
         <MarkdownContent highlightLines={lines}>{state.text}</MarkdownContent>
       </article>

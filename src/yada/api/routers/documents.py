@@ -1,7 +1,7 @@
 """``/api/v1/documents``: upload, list, read and delete documents, and retry their ingestion."""
 
 from pathlib import PurePath
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, File, HTTPException, Query, Response, UploadFile, status
 from fastapi.responses import FileResponse
@@ -15,8 +15,10 @@ from yada.api.pagination import PageQuery
 from yada.api.schemas import BlockLocationOut, BlockLocationsOut, CollectionPage, DocumentOut, DocumentPage, ErrorOut
 from yada.executor import ingestion_job
 from yada.ids import BlockId, DocumentId
-from yada.models import Block, FileType, JobStatus
+from yada.models import FileType, JobStatus
+from yada.parsers import ParseError
 from yada.processing_status import DOCUMENT, ProcessingStatus
+from yada.providers.parsers.docx.marking import evidence_paragraphs
 from yada.providers.parsers.markdown.blocks import evidence_lines
 from yada.services.document_service import MEDIA_TYPES
 
@@ -88,10 +90,33 @@ def list_document_collections(document_id: str, services: ServicesDep, page: Pag
     | {200: {"description": "The original file, unchanged", "content": {t: {} for t in MEDIA_TYPES.values()}}},
     summary="A document's original file",
 )
-def document_file(document_id: str, services: ServicesDep) -> FileResponse:
+def document_file(
+    document_id: str,
+    services: ServicesDep,
+    view: Annotated[
+        Literal["marked"] | None,
+        Query(
+            description="``marked``: for a DOCX, a copy with every paragraph of its main part marked by a bookmark "
+            "named after its raw index, made now and kept nowhere, for a viewer to find blocks' paragraphs (``X-Yada-"
+            "Paragraph-Marker`` gives the names' beginning); 422 for other formats."
+        ),
+    ] = None,
+) -> Response:
     """The bytes as uploaded, whatever the document's ingestion state, shown inline. Byte ranges are supported
     (``Range: bytes=…`` gives ``206 Partial Content``), so a viewer can read a large PDF a part at a time. 404 when
-    the document is unknown or its file is missing."""
+    the document is unknown or its file is missing. With ``view=marked``, a DOCX's marked copy instead: the original
+    is unchanged."""
+    if view == "marked":
+        try:
+            marked = services.documents.marked_docx(DocumentId(document_id))
+        except (ValueError, ParseError) as error:
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, str(error)) from error
+        source = services.documents.source_file(DocumentId(document_id))
+        return Response(
+            marked.data,
+            media_type=source.media_type,
+            headers={"Content-Disposition": "inline", "X-Yada-Paragraph-Marker": marked.marker},
+        )
     source = services.documents.source_file(DocumentId(document_id))
     return FileResponse(
         source.path, media_type=source.media_type, filename=source.name, content_disposition_type="inline"
@@ -105,20 +130,28 @@ def block_locations(
     blocks: Annotated[list[str], Query(alias="block", description="A block's ID; repeat it for several.")],
 ) -> BlockLocationsOut:
     """Each block's location as stored when the document was parsed (read in one query; nothing is read from the
-    source file), for a viewer to show the blocks as evidence: for Markdown, the source lines that show it. Blocks
-    that are not the document's are listed as ``missing``. 404 when the document is unknown."""
+    source file), for a viewer to show the blocks as evidence: for Markdown, the source lines that show each; for
+    DOCX, the paragraphs of the marked copy. Blocks that are not the document's are listed as ``missing``. 404 when
+    the document is unknown."""
     document = services.documents.get_document(DocumentId(document_id))
     found, missing = services.documents.located_blocks(document.id, [BlockId(b) for b in blocks])
-    markdown = document.file_type is FileType.MD
+    markdown, docx = document.file_type is FileType.MD, document.file_type is FileType.DOCX
     return BlockLocationsOut(
-        blocks=[BlockLocationOut(block_id=b.id, type=b.type, lines=_lines(b) if markdown else None) for b in found],
+        blocks=[
+            BlockLocationOut(
+                block_id=b.id,
+                type=b.type,
+                lines=_pair(evidence_lines(b)) if markdown else None,
+                paragraphs=_pair(evidence_paragraphs(b)) if docx else None,
+            )
+            for b in found
+        ],
         missing=list(missing),
     )
 
 
-def _lines(block: Block) -> list[int] | None:
-    lines = evidence_lines(block)
-    return list(lines) if lines is not None else None
+def _pair(pair: tuple[int, int] | None) -> list[int] | None:
+    return list(pair) if pair is not None else None
 
 
 @router.delete(

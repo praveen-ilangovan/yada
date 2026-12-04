@@ -8,8 +8,9 @@
 //
 // Opened on a document, it shows the document. Opened on a source (the evidence viewer), it reads the source's
 // document, then shows it with the source's place in it: its caption ([S6] · p. 642 · Chapter XII) under the name, and
-// the renderer taken to it. For Markdown it also reads where the source's blocks are (their lines, as stored when the
-// document was parsed), which are highlighted; blocks that are not found are said not to be, never guessed.
+// the renderer taken to it. For Markdown and DOCX it also reads where the source's blocks are (lines; paragraphs of
+// the DOCX's marked copy), as stored when the document was parsed, which are highlighted; blocks that are not found,
+// or that the view cannot highlight (a DOCX's footnotes, headers and footers), are said to be, never guessed.
 import {
   documentFileUrl,
   errorMessage,
@@ -44,15 +45,19 @@ export function EvidencePreview({ source, onClose }: { source: Source; onClose: 
     queryKey: queryKeys.documents.one(documentId),
     queryFn: () => getDocument(client, documentId),
   })
-  const markdown = document?.file_type === 'md'
+  const format = document?.file_type
+  const highlighted = format === 'md' || format === 'docx'
   const located = useQuery({
     queryKey: queryKeys.documents.locations(documentId, source.block_ids),
     queryFn: () => getBlockLocations(client, documentId, source.block_ids),
-    enabled: markdown && source.block_ids.length > 0,
+    enabled: highlighted && source.block_ids.length > 0,
   })
   const failed = located.isError || source.block_ids.length === 0
   // Kept while what it is made of is unchanged: the renderer highlights, and scrolls, only when it changes.
-  const place = useMemo(() => (markdown ? markdownPlace(located.data, failed) : {}), [markdown, located.data, failed])
+  const place = useMemo(
+    () => (format === 'md' || format === 'docx' ? evidencePlace(format, located.data, failed) : {}),
+    [format, located.data, failed],
+  )
   const focus: ViewerFocus = {
     caption: sourceCaption(source),
     pages: source.pages,
@@ -74,14 +79,36 @@ export function EvidencePreview({ source, onClose }: { source: Source; onClose: 
   )
 }
 
-/** Where a Markdown source's blocks are: the lines that show those found, and whether some or all were not (or could
- * not be looked for); nothing until they are known. */
-function markdownPlace(located: BlockLocations | undefined, failed: boolean): Pick<ViewerFocus, 'lines' | 'notFound'> {
-  if (failed) return { notFound: 'all' }
+const CANNOT_BE_FOUND = 'Its place in the document as stored now cannot be found.'
+
+/** Where a source's blocks are in a Markdown document (lines) or a DOCX (paragraphs), and notes on those not found or
+ * that the view cannot highlight; nothing until they are known. */
+function evidencePlace(
+  format: 'md' | 'docx',
+  located: BlockLocations | undefined,
+  failed: boolean,
+): Pick<ViewerFocus, 'lines' | 'paragraphs' | 'notes'> {
+  if (failed) return { notes: [CANNOT_BE_FOUND] }
   if (!located) return {}
-  const lines = located.blocks.flatMap((block) => (block.lines ? [block.lines] : []))
-  if (lines.length === 0) return { notFound: 'all' }
-  return { lines, notFound: located.missing.length > 0 ? 'some' : undefined }
+  const shown = located.blocks.filter((block) => (format === 'md' ? block.lines : block.paragraphs))
+  const notes: string[] = []
+  if (located.blocks.length === 0) notes.push(CANNOT_BE_FOUND)
+  else if (located.missing.length > 0) {
+    notes.push('Some of its blocks cannot be found in the document as stored now; those found are highlighted.')
+  }
+  if (shown.length < located.blocks.length) {
+    notes.push(
+      shown.length > 0
+        ? 'Some of its blocks cannot be highlighted in this view (footnotes, headers and footers).'
+        : 'Its blocks cannot be highlighted in this view (footnotes, headers and footers).',
+    )
+  }
+  return format === 'md'
+    ? { lines: shown.map((block) => block.lines!), notes }
+    : {
+        paragraphs: shown.map((block) => ({ type: block.type, first: block.paragraphs![0], last: block.paragraphs![1] })),
+        notes,
+      }
 }
 
 function Viewed({ document, focus }: { document: Document; focus?: ViewerFocus }) {

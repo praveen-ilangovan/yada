@@ -1,12 +1,16 @@
 """The HTTP API's documents: upload and queue, processing status, retry and deletion, with the worker's executor
 run in the test (no worker process)."""
 
+import io
+import json
+import zipfile
 from collections.abc import Iterator, Sequence
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
 import pytest
+from docx_samples import BODY, docx
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, event, text
 from test_agent import FakeToolbox, ScriptedLlm, answers, call, says
@@ -1259,11 +1263,57 @@ def test_block_locations_give_the_lines_that_show_each_block_and_list_those_that
     assert response.status_code == 200, response.text
     assert response.json() == {
         "blocks": [  # in the order asked, each once
-            {"block_id": ours["code"], "type": "code", "lines": [19, 22]},
-            {"block_id": heading, "type": "section", "lines": [5, 5]},  # its heading alone
-            {"block_id": ours["table"], "type": "table", "lines": [24, 26]},
+            {"block_id": ours["code"], "type": "code", "lines": [19, 22], "paragraphs": None},
+            {"block_id": heading, "type": "section", "lines": [5, 5], "paragraphs": None},  # its heading alone
+            {"block_id": ours["table"], "type": "table", "lines": [24, 26], "paragraphs": None},
         ],
         "missing": ["unknown", theirs],
     }
     assert client.get("/api/v1/documents/unknown/locations", params={"block": [heading]}).status_code == 404
     assert client.get(f"/api/v1/documents/{document_id}/locations").status_code == 422  # no block asked for
+
+
+def test_a_docx_marked_copy_is_made_on_request_and_leaves_the_original_as_it_was(
+    client: TestClient, worker: Worker
+) -> None:
+    document_id = upload(client, "report.docx", docx(BODY).getvalue())["id"]
+    assert worker.run_next()
+    original = client.get(f"/api/v1/documents/{document_id}/file").content
+
+    marked = client.get(f"/api/v1/documents/{document_id}/file", params={"view": "marked"})
+
+    assert marked.status_code == 200, marked.text
+    assert marked.headers["content-type"] == "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    assert marked.headers["x-yada-paragraph-marker"] == "_yada_p_"
+    part = zipfile.ZipFile(io.BytesIO(marked.content)).read("word/document.xml")
+    assert b'w:name="_yada_p_0"' in part
+    assert client.get(f"/api/v1/documents/{document_id}/file").content == original  # the original, unchanged
+    markdown = ready(client, worker)
+    assert client.get(f"/api/v1/documents/{markdown}/file", params={"view": "marked"}).status_code == 422
+    assert client.get("/api/v1/documents/unknown/file", params={"view": "marked"}).status_code == 404
+
+
+def test_docx_block_locations_give_the_marked_paragraphs_a_sections_heading_alone_and_none_for_furniture(
+    client: TestClient, worker: Worker, settings: Settings
+) -> None:
+    document_id = upload(client, "report.docx", docx(BODY).getvalue())["id"]
+    assert worker.run_next()
+    with create_db_engine(settings).connect() as connection:
+        rows = connection.execute(
+            text("select id, type, source_location from blocks where document_id = :d"), {"d": document_id}
+        ).all()
+    section = next(row for row in rows if row.type == "section")
+    furniture = next(row for row in rows if row.type == "furniture")
+    heading = json.loads(section.source_location)["heading_paragraph"]
+
+    located = client.get(
+        f"/api/v1/documents/{document_id}/locations", params={"block": [section.id, furniture.id]}
+    ).json()
+
+    assert located == {
+        "blocks": [
+            {"block_id": section.id, "type": "section", "lines": None, "paragraphs": [heading, heading]},
+            {"block_id": furniture.id, "type": "furniture", "lines": None, "paragraphs": None},
+        ],
+        "missing": [],
+    }

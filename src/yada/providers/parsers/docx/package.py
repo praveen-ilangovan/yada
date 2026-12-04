@@ -23,6 +23,7 @@ Guarantees:
 Every failure is a ``ParseError`` naming the part (and, for XML, line and column).
 """
 
+import io
 import posixpath
 import re
 import shutil
@@ -199,6 +200,20 @@ class DocxPackage:
         """Stream a part as secure XML events, each with where it is in the part's bytes, which
         are added to ``located.source`` as they are read."""
         return self._parse_located(part, self._iter_part(part, self.limits.max_part_bytes), located)
+
+    def rewritten(self, part: str, data: bytes) -> bytes:
+        """The package with ``part``'s bytes replaced by ``data``: every other entry is copied as it is (read within
+        the limits, as every part is, and written again with its own name, date and compression)."""
+        out = io.BytesIO()
+        with zipfile.ZipFile(out, "w") as target:
+            for info in self._zip.infolist():
+                if info.is_dir():
+                    target.writestr(info, b"")
+                elif info.filename == part:
+                    target.writestr(info, data)
+                else:
+                    target.writestr(info, b"".join(self._iter_part(info.filename, self.limits.max_part_bytes)))
+        return out.getvalue()
 
     # --- reading ---------------------------------------------------------------------
 

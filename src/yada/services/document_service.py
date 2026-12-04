@@ -16,6 +16,7 @@ from yada.names import document_name
 from yada.parsers import DocumentParser, ParsedBlock, create_parser, retrievable_block_types
 from yada.progress import Progress, ProgressEvent, Stage, no_progress
 from yada.projection import TextProjector, create_text_projector
+from yada.providers.parsers.docx.marking import MarkedDocx, marked_copy
 from yada.repositories.block_repository import BlockRepository
 from yada.repositories.document_repository import DocumentRepository
 from yada.settings import Settings
@@ -275,6 +276,17 @@ class DocumentService:
             else:
                 missing.append(block_id)
         return blocks, missing
+
+    def marked_docx(self, document_id: DocumentId) -> MarkedDocx:
+        """DOCX document ``document_id``'s original with every paragraph of its main part marked (``marking``), made
+        now and kept nowhere: the original is not changed. Raises ``DocumentNotFoundError``, ``SourceFileMissingError``,
+        ``StorageError``, ``ValueError`` for a document that is not a DOCX, and ``ParseError`` for one that cannot be
+        marked."""
+        document = self.get_document(document_id)
+        if document.file_type is not FileType.DOCX:
+            raise ValueError(f"document {document_id!r} is a {document.file_type.value}, not a DOCX")
+        with self.source_file(document_id).path.open("rb") as stream:
+            return marked_copy(stream)
 
     def get_block(self, block_id: BlockId) -> Block:
         """The block with ``block_id``. Raises ``BlockNotFoundError`` if there is none."""
