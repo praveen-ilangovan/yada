@@ -98,7 +98,9 @@ def create_toolbox(
 
 def toolboxes(settings: Settings, limits: ToolLimits | None = None) -> Callable[[CollectionId], CollectionToolbox]:
     """Makes the tools over a collection, each time a new toolbox (whose own caches, e.g. documents' outlines, start
-    empty), over services configured in ``settings`` made once and shared (they read the database on every call)."""
+    empty), over services configured in ``settings`` made once and shared. They read the database on every call, but
+    for the ``CoverageService``, which keeps each document's block structure once read, for as long as it is used (a
+    document's blocks never change once stored)."""
     engine = create_db_engine(settings)
     documents = create_document_service(settings)
     navigation = NavigationService(documents, BlockRepository(engine))

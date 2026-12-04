@@ -108,7 +108,13 @@ from yada.services.coverage_service import Coverage, CoverageService, SectionCov
 from yada.services.document_service import DocumentService
 from yada.services.embedding_service import EmbeddingService
 from yada.services.lexical_service import LexicalSearchService
-from yada.services.navigation_service import NavigationService, OutlineSection, PagesNotAvailableError
+from yada.services.navigation_service import (
+    UNKNOWN_HEADING,
+    NavigationService,
+    OutlineSection,
+    PagesNotAvailableError,
+    section_title,
+)
 from yada.services.reading_service import BlockContent, ContentPage, ReadingService, ReadMode
 from yada.services.retrieval_service import InvalidSearchError, NothingToSearchError, RetrievalService
 from yada.services.unit_service import UnitService
@@ -1055,12 +1061,9 @@ class CollectionToolbox:
         document = self._ref(_text(arguments, "document"), refs, (RefKind.DOCUMENT,))
         self._check_member(document.document_id)
         found = self._navigation.document(document.document_id)
-        blocks = list(self._documents.walk(document.document_id))
-        counts: dict[BlockType, int] = {}
-        for block in blocks:
-            counts[block.type] = counts.get(block.type, 0) + 1
-        ends = [end for b in blocks if isinstance(end := b.source_location.get("end_page"), int)]
-        pages = f"{max(ends) + 1} page(s)" if ends else "no source pages"
+        counts = self._navigation.type_counts(document.document_id)
+        page_count = self._page_count(document.document_id)
+        pages = f"{page_count} page(s)" if page_count is not None else "no source pages"
         by_type = ", ".join(f"{counts[t]} {t.value}" for t in BlockType if counts.get(t))
         try:
             stored = self._units.get(document.document_id)
@@ -1077,7 +1080,7 @@ class CollectionToolbox:
             [
                 f"{DOCUMENT_INFO} [{document.key}] {document.label}",
                 f"file type {found.file_type.value}; source {found.source_type.value}; added {added}",
-                f"{pages}; {len(blocks)} block(s): {by_type or 'none'}",
+                f"{pages}; {sum(counts.values())} block(s): {by_type or 'none'}",
                 feus,
                 f"lexical search: {lexical}; semantic search: {semantic}",
                 f"collections: {', '.join(names) or 'none'}",
@@ -1171,7 +1174,9 @@ class CollectionToolbox:
         else:
             entries = self._entries(scope.document_id)
         wanted = _normal(query)
-        matches = [entry for entry in entries if wanted in _normal(entry.section.heading)]
+        matches = [  # a heading not known cannot match
+            entry for entry in entries if entry.section.heading is not None and wanted in _normal(entry.section.heading)
+        ]
         offset = (part - 1) * limit
         shown = matches[offset : offset + limit]
         span = f" ({offset + 1}-{offset + len(shown)})" if shown else ""
@@ -1738,10 +1743,10 @@ class CollectionToolbox:
         end = next((i for i in range(start + 1, len(entries)) if entries[i].depth <= depth), len(entries))
         return entries[start:end]
 
-    def _heading(self, section: Block) -> str:
-        found = next((e for e in self._entries(section.document_id) if e.section.block.id == section.id), None)
-        text = " ".join((found.section.heading if found is not None else "").split()) or "(untitled)"
-        return text
+    @staticmethod
+    def _heading(section: Block) -> str:
+        """The section's stored heading as its label (ADR 0014): never read from the source."""
+        return section_title(section) or UNKNOWN_HEADING
 
     def describe(self, ref: Ref) -> Described:
         """What ``ref`` names. Raises ``ToolError`` if it is no longer stored (its document was deleted)."""

@@ -4,13 +4,14 @@ The DOCX sample holds every kind of block (sections, body, a list, an image, a c
 of contents, furniture), so the same moves are checked whatever the blocks hold.
 """
 
+from collections import Counter
 from collections.abc import Callable, Iterator, Sequence
 from pathlib import Path
 from typing import Any, BinaryIO, ClassVar
 
 import pytest
 from docx_samples import docx
-from sqlalchemy import Engine
+from sqlalchemy import Engine, text
 
 from yada.content import Content
 from yada.ids import BlockId, DocumentId
@@ -129,7 +130,7 @@ def test_blocks_are_found_by_id_in_the_order_asked(library: Library) -> None:
         library.navigation.top_level(DocumentId("missing"))
 
 
-def flatten(sections: tuple[OutlineSection, ...], depth: int = 0) -> list[tuple[int, str]]:
+def flatten(sections: tuple[OutlineSection, ...], depth: int = 0) -> list[tuple[int, str | None]]:
     return [item for s in sections for item in [(depth, s.heading), *flatten(s.subsections, depth + 1)]]
 
 
@@ -147,6 +148,56 @@ def test_a_docx_outline_leaves_out_headings_that_are_not_sections(library: Libra
     document_id = library.add("report.docx", docx().getvalue())
 
     assert flatten(library.navigation.outline(document_id)) == [(0, "Intro"), (1, "Detail"), (0, "Chapter two")]
+
+
+def test_the_outline_is_read_from_the_stored_headings_never_the_source(library: Library) -> None:
+    document_id = library.add("guide.md", GUIDE.encode())
+    for stored in (library.tmp_path / "docs").rglob("*"):  # the source is gone
+        if stored.is_file():
+            stored.unlink()
+    deep = library.navigation.outline(document_id)[0].subsections[0].block
+    with library.engine.begin() as connection:  # a heading not known (parsed before headings were stored)
+        connection.execute(text("update blocks set heading = null where id = :id"), {"id": deep.id})
+
+    assert flatten(library.navigation.outline(document_id)) == [(0, "Guide"), (1, None), (1, "Setup"), (0, "")]
+
+
+class Nested:
+    """A parser putting a section inside a block that is not a section (no format does yet)."""
+
+    retrievable: ClassVar[frozenset[BlockType]] = frozenset()
+
+    def parse(self, stream: BinaryIO, progress: Progress = no_progress) -> ParsedDocument:
+        def section(*children: ParsedBlock) -> ParsedBlock:
+            return ParsedBlock(BlockType.SECTION, {}, list(children))
+
+        quote = ParsedBlock(BlockType.BODY, {}, [section()])
+        return ParsedDocument({}, [section(section(), quote, section()), section()])
+
+
+def test_a_section_inside_another_block_is_placed_under_its_nearest_enclosing_section(library: Library) -> None:
+    document_id = library.add("nested.md", b"", parser=Nested())
+
+    outline = library.navigation.outline(document_id)
+
+    assert [(depth, heading) for depth, heading in flatten(outline)] == [
+        (0, "Heading"),
+        (1, "Heading"),
+        (1, "Heading"),  # inside the body block: under the section enclosing it, in reading order
+        (1, "Heading"),
+        (0, "Heading"),
+    ]
+    quoted = outline[0].subsections[1].block
+    assert library.navigation.get_block(quoted.parent_id).type is BlockType.BODY  # type: ignore[arg-type]
+
+
+def test_a_documents_blocks_are_counted_by_type(library: Library) -> None:
+    document_id = library.add("guide.md", GUIDE.encode())
+
+    walked = Counter(block.type for block in library.documents.walk(document_id))
+    assert library.navigation.type_counts(document_id) == walked == {BlockType.SECTION: 4, BlockType.BODY: 4}
+    with pytest.raises(DocumentNotFoundError):
+        library.navigation.type_counts(DocumentId("missing"))
 
 
 class Paged:

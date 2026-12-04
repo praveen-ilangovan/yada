@@ -78,6 +78,12 @@ class BlockRepository:
         with self._session() as session:
             return list(session.exec(select(Block).where(Block.document_id == document_id)))
 
+    def sections(self, document_id: DocumentId) -> list[Block]:
+        """Document ``document_id``'s section blocks, with their headings, in one query, in no particular order."""
+        with self._session() as session:
+            query = select(Block).where(Block.document_id == document_id, Block.type == BlockType.SECTION)
+            return list(session.exec(query))
+
     def type_counts(self, document_ids: Sequence[DocumentId]) -> dict[DocumentId, dict[BlockType, int]]:
         """How many blocks of each type each of ``document_ids`` has, counted in one query per ``IN_CHUNK`` of them (a
         document without blocks is left out)."""

@@ -961,6 +961,50 @@ def test_a_sessions_conversation_describes_its_sources_and_keeps_them_once_their
     assert client.get("/api/v1/sessions/nope/conversation").status_code == 404
 
 
+def test_a_conversation_stays_readable_with_its_section_names_when_its_source_files_are_missing(
+    client: TestClient, worker: Worker, settings: Settings, tmp_path: Path
+) -> None:
+    investigated = research(client, worker)
+    document_id = client.get(f"/api/v1/collections/{investigated['id']}/documents").json()["items"][0]["id"]
+    with create_db_engine(settings).connect() as connection:
+        section_id, block_id = connection.execute(
+            text(
+                "select section.id, block.id from blocks section join blocks block on block.parent_id = section.id"
+                " where section.document_id = :d and section.type = 'section' and block.type != 'section' limit 1"
+            ),
+            {"d": document_id},
+        ).one()
+    session = create_session(client, investigated["id"])
+    repository = SessionRepository(create_db_engine(settings))
+    now = datetime(2026, 12, 4, 9, tzinfo=UTC)
+    repository.acquire(SessionId(session["id"]), "run", now, now + timedelta(days=1))
+    keyed = RefChanges(
+        (Ref("H1", RefKind.SECTION, Entity.BLOCK, section_id), Ref("S1", RefKind.PASSAGE, Entity.BLOCK, block_id))
+    )
+    for recorded in (
+        TurnStarted("What are the notes about?", "Research", keyed),
+        ToolStarted(ToolCall("c1", "read_section", {"section": "H1"})),
+        ToolFinished("c1", "the section", False, RefChanges(), ()),
+        TurnFinished("They are notes [S1].", ("S1",), ("S1",), Validation.VALID, ()),
+    ):
+        repository.append(SessionId(session["id"]), "run", 1, recorded, now, now + timedelta(days=1))
+    repository.release(SessionId(session["id"]), "run")
+    conversation = f"/api/v1/sessions/{session['id']}/conversation"
+    progress = f"/api/v1/sessions/{session['id']}/progress?cursor=0"
+    read, followed = client.get(conversation).json(), client.get(progress).json()
+    (turn,) = read["turns"]
+    assert [step["text"] for step in turn["activity"]] == ["Read Notes."]  # the section by its heading
+    (source,) = turn["sources"]
+    assert (source["available"], source["document_name"], source["section"]) == (True, "notes.md", "Notes")
+
+    stored_file(tmp_path).unlink()  # the library's document store, without the document's source
+
+    without = client.get(conversation)  # nothing of it is read from the source: the same, still readable
+    assert without.status_code == 200, without.text
+    assert without.json()["turns"] == read["turns"]
+    assert client.get(progress).json()["updates"] == followed["updates"]
+
+
 def test_a_turns_details_measure_what_was_presented_and_excerpt_its_sources_as_stored_now(
     client: TestClient, worker: Worker, settings: Settings, tmp_path: Path
 ) -> None:
@@ -1016,9 +1060,12 @@ def test_a_turns_details_measure_what_was_presented_and_excerpt_its_sources_as_s
     degraded = client.get(url)  # what cannot be read now is marked so; the rest is kept
     assert degraded.status_code == 200, degraded.text
     (missing,) = degraded.json()["sources"]
-    assert (missing["available"], missing["excerpt"], missing["content_available"]) == (False, None, False)
+    # The source is still described (its document and section are stored); only its content cannot be read.
+    assert (missing["available"], missing["excerpt"], missing["content_available"]) == (True, None, False)
+    assert missing["section"] == source["section"]
     (measured,) = degraded.json()["presented"]
     assert measured["blocks"] == document["blocks"]  # measured from the blocks, as stored
+    assert [section["heading"] for section in measured["sections"]] == ["Notes"]  # stored, not read from the source
     assert degraded.json()["activity"] == body["activity"]
 
     assert client.get(f"/api/v1/sessions/{session['id']}/turns/2/details").status_code == 404

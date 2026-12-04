@@ -12,6 +12,7 @@ from typing import Any, BinaryIO, ClassVar
 import pytest
 from docx_samples import docx, p
 from sqlalchemy import Engine
+from sqlalchemy import text as sql
 from test_pdf_canonical import FixedModel
 from test_pdf_content import study_pdf
 from test_retrieval import Setup
@@ -449,6 +450,27 @@ def test_search_sections_finds_headings_containing_the_text_in_a_document_or_sec
     )
 
 
+def test_a_section_whose_heading_is_not_known_is_named_so_and_never_found_by_its_title(
+    engine: Engine, tools: Tools
+) -> None:
+    with engine.begin() as connection:  # parsed before headings were stored, and its source not readable since
+        connection.execute(
+            sql("update blocks set heading = null where document_id = :d and heading = 'SQuAD'"), {"d": tools.bert}
+        )
+
+    listed = tools.call("list_sections", scope="D1").splitlines()
+
+    assert listed[1:] == [
+        "1. [H1] BERT",
+        "  2. [H2] Results",
+        "    3. [H3] (heading unavailable)",  # not "(untitled)": that is an empty heading
+        "  4. [H4] Limits",
+    ]
+    assert tools.call("search_sections", query="squad", scope="D1").startswith(
+        'search_sections "squad" in [D1] bert.md: 0 section(s) in all'
+    )
+
+
 def test_search_sections_searches_the_whole_collection_in_parts(tools: Tools) -> None:
     first = tools.call("search_sections", query="i", limit=2)  # BERT has none; Limits, then Privacy Act
     second = tools.call("search_sections", query="i", limit=2, part=2)
@@ -561,7 +583,6 @@ def test_read_document_starts_at_a_source_page(engine: Engine, tmp_path: Path, m
         return [Content(b.id, None if b.type is BlockType.IMAGE else "text/plain", b.type.value) for b in blocks]
 
     monkeypatch.setattr(tools.reading._documents, "get_contents", contents)
-    monkeypatch.setattr(tools.navigation, "outline", lambda document_id: ())  # its heading has no text
 
     from_page_3 = tools.call("read_document", start="D3", page=3, mode="source").splitlines()
     from_page_4 = tools.call("read_document", start="D3", page=4, before=1, mode="source").splitlines()
@@ -1488,7 +1509,6 @@ def paper_texts(tools: Tools, monkeypatch: pytest.MonkeyPatch, texts: dict[Block
         return [Content(b.id, None if t is None else "text/plain", t) for b, t in zip(blocks, found, strict=True)]
 
     monkeypatch.setattr(tools.reading._documents, "get_contents", contents)
-    monkeypatch.setattr(tools.navigation, "outline", lambda document_id: ())  # its heading has no text
 
 
 def test_a_page_is_read_by_its_number_exactly_its_blocks_with_paths_and_indentation(

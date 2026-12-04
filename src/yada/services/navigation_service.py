@@ -9,13 +9,15 @@ Each step is a small query (a block, its parent, or the child at a position), so
 never loads the whole document. Two operations need more:
 
 - ``blocks_on_page`` reads the document's block records (not its source), as ``walk`` does;
-- ``outline`` reads the sections' headings from the source, once, to label the outline.
+- ``outline`` reads the document's section blocks, with the headings stored with them (ADR 0014).
+
+Nothing here reads a document's source.
 
 Pages are the 0-based source pages of ``source_location`` (``start_page``/``end_page``), which only
 paged formats (PDF) record: asking for a page of a document without pages is an error.
 """
 
-from collections.abc import Callable, Sequence
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -23,11 +25,24 @@ from yada.database import create_db_engine
 from yada.exceptions import YadaException
 from yada.ids import BlockId, DocumentId
 from yada.models import Block, BlockType, Document
-from yada.projection import TextProjector, create_text_projector
 from yada.repositories.block_repository import BlockNotFoundError, BlockRepository
 from yada.services.document_service import DocumentService, create_document_service
 from yada.settings import Settings
 from yada.units import EmbeddingUnit
+
+UNKNOWN_HEADING = "(heading unavailable)"
+"""How a section whose heading is not known (``Block.heading`` is ``None``) is named where a name must be shown."""
+
+UNTITLED = "(untitled)"
+"""How a section whose heading is empty is named."""
+
+
+def section_title(section: Block) -> str | None:
+    """Section ``section``'s heading on one line (whitespace runs made one space), ``UNTITLED`` if it is empty; ``None``
+    if it is not known."""
+    if section.heading is None:
+        return None
+    return " ".join(section.heading.split()) or UNTITLED
 
 
 class PagesNotAvailableError(YadaException):
@@ -39,8 +54,8 @@ class OutlineSection:
     """A section in a document's outline: its block, its heading text, and its subsections."""
 
     block: Block
-    heading: str
-    """The heading's text (as projected for embedding); ``""`` for a section with an empty heading."""
+    heading: str | None
+    """The heading's text, as stored (``Block.heading``): ``""`` for an empty heading, ``None`` if it is not known."""
     subsections: tuple["OutlineSection", ...]
 
 
@@ -63,15 +78,9 @@ class UnitLocation:
 class NavigationService:
     """Navigates documents' block trees, through the ``DocumentService`` and the block records."""
 
-    def __init__(
-        self,
-        documents: DocumentService,
-        blocks: BlockRepository,
-        projectors: Callable[..., TextProjector] = create_text_projector,
-    ) -> None:
+    def __init__(self, documents: DocumentService, blocks: BlockRepository) -> None:
         self._documents = documents
         self._blocks = blocks
-        self._projectors = projectors
 
     # --- finding blocks ---------------------------------------------------------------------
 
@@ -91,6 +100,12 @@ class NavigationService:
         if missing:
             raise BlockNotFoundError(f"no block has ID {', '.join(repr(m) for m in missing)}")
         return [found[block_id] for block_id in block_ids]
+
+    def type_counts(self, document_id: DocumentId) -> dict[BlockType, int]:
+        """How many blocks of each type document ``document_id`` has (types it has none of left out), counted in one
+        query. Raises ``DocumentNotFoundError``."""
+        document = self._documents.get_document(document_id)
+        return self._blocks.type_counts([document.id]).get(document.id, {})
 
     def blocks_on_page(self, document_id: DocumentId, page: int) -> list[Block]:
         """Document ``document_id``'s blocks whose own content is on 0-based source ``page``, in reading order.
@@ -180,28 +195,43 @@ class NavigationService:
     # --- the outline -------------------------------------------------------------------------
 
     def outline(self, document_id: DocumentId) -> tuple[OutlineSection, ...]:
-        """Document ``document_id``'s sections as a tree, with their headings' text, in reading order.
+        """Document ``document_id``'s sections as a tree, with their stored headings, in reading order.
 
-        Reads the stored source once, for the headings. Raises ``DocumentNotFoundError`` or the
-        errors of ``DocumentService.walk_content``.
+        Reads the section blocks (one query), never the source; should a section's parent not be a section, the
+        whole block tree is read to place it (``walk``). Raises ``DocumentNotFoundError``.
         """
         document = self._documents.get_document(document_id)
-        projector = self._projectors(document.file_type)
-        subsections: dict[BlockId | None, list[tuple[Block, str]]] = {}
+        sections = {block.id: block for block in self._blocks.sections(document.id)}
+        if all(block.parent_id is None or block.parent_id in sections for block in sections.values()):
+            children: dict[BlockId | None, list[Block]] = {}
+            for block in sections.values():
+                children.setdefault(block.parent_id, []).append(block)
+            for siblings in children.values():
+                siblings.sort(key=lambda block: block.position)
+
+            def nested(parent: BlockId | None) -> tuple[OutlineSection, ...]:
+                return tuple(OutlineSection(b, b.heading, nested(b.id)) for b in children.get(parent, []))
+
+            return nested(None)
+        return self._outline_in(list(self._documents.walk(document.id)))
+
+    @staticmethod
+    def _outline_in(walked: list[Block]) -> tuple[OutlineSection, ...]:
+        """The outline of a whole block tree in reading order: each section under its nearest enclosing section."""
+        subsections: dict[BlockId | None, list[Block]] = {}
         parents: dict[BlockId, BlockId | None] = {}
         sections: set[BlockId] = set()
-        for block, content in self._documents.walk_content(document.id, frozenset({BlockType.SECTION})):
+        for block in walked:
             parents[block.id] = block.parent_id
             if block.type is BlockType.SECTION:
                 sections.add(block.id)
-                heading = projector.project(block, content) if content.data is not None else ""
                 enclosing = block.parent_id  # the nearest enclosing section (all parents come first in walk)
                 while enclosing is not None and enclosing not in sections:
                     enclosing = parents[enclosing]
-                subsections.setdefault(enclosing, []).append((block, heading))
+                subsections.setdefault(enclosing, []).append(block)
 
         def tree(parent: BlockId | None) -> tuple[OutlineSection, ...]:
-            return tuple(OutlineSection(b, h, tree(b.id)) for b, h in subsections.get(parent, []))
+            return tuple(OutlineSection(b, b.heading, tree(b.id)) for b in subsections.get(parent, []))
 
         return tree(None)
 

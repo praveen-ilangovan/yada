@@ -54,13 +54,14 @@ from yada.agent.events import (
 )
 from yada.agent.final import Validation
 from yada.agent.history import Turn, TurnState, curated_shown, replay_notes
-from yada.agent.refs import Entity, Ref, References, RefKind
+from yada.agent.refs import Ref, References
 from yada.agent.toolbox import Described, ToolError
 from yada.content import ContentUnavailableError
 from yada.ids import BlockId, DocumentId
 from yada.investigation import Extent, InvestigationMemory, MemoryEntry, Shown
 from yada.llm import NO_USAGE, Usage
 from yada.services.coverage_service import Coverage, Tally
+from yada.services.navigation_service import section_title
 from yada.storage import StorageError
 
 ANALYSING = "analysing"
@@ -157,7 +158,7 @@ class Step:
 
 @dataclass(frozen=True, slots=True)
 class SectionPresented:
-    """A top-level section of a document presented during the turn: its heading (``None`` when it cannot be told)
+    """A top-level section of a document presented during the turn: its heading (``None`` when it is not known)
     and pages (the first and last, from 1, where the format has pages), and its content blocks by how much of them
     was presented."""
 
@@ -380,20 +381,13 @@ def _presented(document_id: DocumentId, shown: Mapping[BlockId, Extent], evidenc
         return DocumentPresented(document_id, name, None, ())
     sections = tuple(
         SectionPresented(
-            _heading(section.section.id, evidence),
+            section_title(section.section),  # the block in hand: its stored heading, never the source (ADR 0014)
             (section.pages[0] + 1, section.pages[1] + 1) if section.pages is not None else None,
             section.tally,
         )
         for section in coverage.sections
     )
     return DocumentPresented(document_id, name, coverage.tally, sections)
-
-
-def _heading(block_id: BlockId, evidence: Evidence) -> str | None:
-    try:
-        return evidence.describe(Ref("", RefKind.SECTION, Entity.BLOCK, block_id)).label or None
-    except ToolError:
-        return None
 
 
 def _source(

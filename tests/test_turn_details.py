@@ -60,8 +60,8 @@ T0 = datetime(2026, 12, 4, 9, tzinfo=UTC)
 class FakeEvidence:
     """Describes as ``FakeToolbox`` does. Each block's text is ``texts``' (``Some text.`` otherwise); ``unreadable``
     blocks' content cannot be read. Document ``DOC`` has content blocks ``b1``..``b5`` (and ``unavailable`` more that
-    cannot be presented), all in one top-level section ``s1`` on pages 2 to 4 (from 0); ``unmeasurable`` documents
-    cannot be measured."""
+    cannot be presented), all in one top-level section ``s1`` on pages 2 to 4 (from 0), whose stored heading is
+    ``heading``; ``unmeasurable`` documents cannot be measured."""
 
     def __init__(
         self,
@@ -71,8 +71,10 @@ class FakeEvidence:
         gone: frozenset[str] = frozenset(),
         unavailable: int = 0,
         blocks: Sequence[str] = ("b1", "b2", "b3", "b4", "b5"),
+        heading: str | None = "Results",
     ) -> None:
         self.toolbox = FakeToolbox(gone=gone)
+        self.heading = heading
         self.texts = texts or {}
         self.unreadable = unreadable
         self.unmeasurable = unmeasurable
@@ -94,7 +96,9 @@ class FakeEvidence:
         complete = sum(shown.get(b) is Extent.COMPLETE for b in content)
         partial = sum(shown.get(b) is Extent.PARTIAL for b in content)
         tally = Tally(complete, partial, len(content) - complete - partial, self.unavailable)
-        section = Block(id=BlockId("s1"), document_id=document_id, type=BlockType.SECTION, position=0)
+        section = Block(
+            id=BlockId("s1"), document_id=document_id, type=BlockType.SECTION, position=0, heading=self.heading
+        )
         return Coverage(
             Document(
                 id=document_id,
@@ -252,6 +256,20 @@ def test_what_was_presented_is_the_turns_own_across_its_runs_measured_in_blocks(
     assert presented.tally == Tally(covered=1, partial=1, uncovered=3, unavailable=2)
     (section,) = presented.sections
     assert (section.heading, section.pages, section.tally) == ("Results", (3, 5), presented.tally)
+
+
+@pytest.mark.parametrize(
+    ("stored", "heading"),
+    [
+        ("  Results\n and  methods ", "Results and methods"),  # on one line
+        ("", "(untitled)"),  # known to be empty
+        (None, None),  # not known: told apart from an empty heading
+    ],
+)
+def test_a_presented_sections_heading_is_its_stored_heading(stored: str | None, heading: str | None) -> None:
+    (presented,) = analysed(FakeEvidence(heading=stored)).presented
+
+    assert [section.heading for section in presented.sections] == [heading]
 
 
 def test_a_document_that_cannot_be_measured_now_is_listed_unmeasured() -> None:

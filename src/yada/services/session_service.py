@@ -465,8 +465,9 @@ def create_session_service(settings: Settings) -> SessionService:
     def agents(collection_id: CollectionId, observer: Observer) -> Agent:
         return create_agent(settings, collection_id, observer)
 
-    toolbox = toolboxes(settings)  # the services once; a new toolbox for each conversation read, so nothing it
-    # caches (documents' outlines, which a re-ingestion rebuilds) outlives the read
+    toolbox = toolboxes(settings)  # the services once, shared by every read; a new toolbox for each read, so what it
+    # caches (documents' outlines) lasts that read. The shared CoverageService keeps each document's block structure for
+    # the life of the process: a document's blocks never change once stored (parsing again is refused).
 
     def describers(collection_id: CollectionId) -> Describe:
         return toolbox(collection_id).describe
