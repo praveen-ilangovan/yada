@@ -44,6 +44,7 @@ are `list_events`, `read_event` and `search_events`. Result keys are `E#` (ADR 0
 | AL-23 | A passage or block can be a fragment too small to stand as evidence | Retrieval and corpus | Open |
 | AL-24 | Words set apart in a sentence become blocks of their own, leaving gaps | Retrieval and corpus | Open |
 | AL-21 | A citation group containing a range is dropped whole, without a warning | Completion and failures | Resolved |
+| AL-25 | Square-bracket citations inside a parenthetical clause are not extracted | Completion and failures | Open |
 
 ## Order of work (agreed 2026-11-27)
 
@@ -294,6 +295,25 @@ AL-14) and targeted tests; a full benchmark rerun once every limitation is addre
   (ADR 0001, amendment to decision 2; `final.citations`, `final.check`). Replayed on the evaluation's 70 answers: the
   17 gain their ranges (Sol's N1 4 → 99 keys, Astra's N1 4 → 48, Qwen3.6's C8 0 → 3); none has a malformed member.
   The recorded results are unchanged.
+
+### AL-25: Square-bracket citations inside a parenthetical clause are not extracted
+
+- **Current behaviour:** `final.citations` reads the first bracket pair that holds no other bracket of its own kind
+  (`_GROUP`). When an answer writes square-bracket citations inside a parenthetical clause on one line, the round group
+  is matched first and takes the square brackets in with it, so the square group is never read on its own. The group's
+  members are then split at commas and semicolons:
+  - `(… the inductive principle [S1, S26])`: the members `'… the inductive principle [S1'` and `'S26]'` are reported as
+    malformed, and neither key is extracted;
+  - `(see the principle [S1])`: the only member doesn't start with a key, so the group isn't treated as a citation.
+    The key is neither extracted nor reported.
+- **Problem:** what the answer cites at that point is missing from its citations and sources. With a comma, validation
+  falls to `partially_valid` and the record carries misleading warnings, although the keys are well formed. Without
+  one, the citation is lost silently, and validation can still say `valid`.
+- **Evidence:** regression check of 2026-12-05 (`eval/corpus/benchmark/results/regression-20261205-gemma4-31b/`):
+  Gemma 4's R4 wrote `(which is empirical and probabilistic because it relies on experience and the inductive principle
+  [S1, S26])` and was recorded `partially_valid` with two warnings. Both keys are cited elsewhere in that answer, so no
+  source was lost there. Both forms reproduce with `final.citations` directly. Not seen in the evaluation of 2026-11-29:
+  its answers were replayed under AL-21, and none had a malformed member.
 
 ## Investigation behaviour
 
