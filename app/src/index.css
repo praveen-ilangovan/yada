@@ -11,11 +11,14 @@
 
   /* Colours: monochrome grounds from the brand identity (ADR 0005), the rest derived from them. Names follow
      shadcn/ui's, so its components work unchanged. */
-  --color-background: #ffffff;
-  --color-foreground: #000000;
+  /* Emerald Noir, the initial dark palette (2026-12-05; docs/design/colour-palettes.md). */
+  --color-background: #092328;
+  --color-foreground: #dcd7c9;
+  --color-card: #12544f;
+  --color-card-foreground: var(--color-foreground);
   --color-muted: color-mix(in srgb, var(--color-foreground) 6%, var(--color-background));
-  --color-muted-foreground: color-mix(in srgb, var(--color-foreground) 60%, var(--color-background));
-  --color-primary: var(--color-foreground);
+  --color-muted-foreground: #9cb080;
+  --color-primary: #8bbb92;
   --color-primary-foreground: var(--color-background);
   --color-secondary: var(--color-muted);
   --color-secondary-foreground: var(--color-foreground);
@@ -25,13 +28,13 @@
   --color-destructive-foreground: var(--color-background);
   --color-border: color-mix(in srgb, var(--color-foreground) 20%, var(--color-background));
   --color-input: var(--color-border);
-  --color-ring: var(--color-foreground);
+  --color-ring: var(--color-primary);
   --color-wordmark: var(--color-foreground);
   /* The application's sidebar (shadcn/ui's Sidebar): a ground a shade below the page's, its items highlighted as
      the rest of the app's are. */
-  --color-sidebar: color-mix(in srgb, var(--color-foreground) 3%, var(--color-background));
+  --color-sidebar: #273338;
   --color-sidebar-foreground: var(--color-foreground);
-  --color-sidebar-primary: var(--color-primary);
+  --color-sidebar-primary: var(--color-primary);  /* the selected item */
   --color-sidebar-primary-foreground: var(--color-primary-foreground);
   --color-sidebar-accent: var(--color-muted);
   --color-sidebar-accent-foreground: var(--color-foreground);
@@ -99,7 +102,7 @@
 
 @layer base {
   :root {
-    color-scheme: light;
+    color-scheme: dark;
   }
 
   * {

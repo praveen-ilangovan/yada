@@ -1,10 +1,48 @@
-# Colour palettes (exploration, 2026-12-01)
+# Colour palettes
 
-Six candidate palettes, previewed on the working application before the visual design. No palette was chosen. The
-app stays monochrome until the layout, components, typography and user journeys are settled; this is the
-reference for when colour is revisited.
+## Approved: Emerald Noir (2026-12-05)
 
-## The palettes
+YADA's initial dark palette, approved by Praveen (with Harvey and Donna) at the start of the visual enhancement phase,
+after three experiments on the working application. It is the working visual foundation, not an irreversible
+decision: individual colours may be revisited as the components are refined. It replaces the provisional monochrome
+token values of ADR 0007; the brand identity (ADR 0005) is unchanged.
+
+| Role | Hex | Token | Used by |
+|---|---|---|---|
+| Main background | `#092328` | `background` | the page and the topbar |
+| Sidebar background | `#273338` | `sidebar` | the sidebar |
+| Card surface | `#12544F` | `card` | collection and document cards |
+| Primary foreground | `#DCD7C9` | `foreground` | the wordmark, headings, primary text and icons |
+| Secondary foreground | `#9CB080` | `muted-foreground` | metadata, counts and dates |
+| Accent | `#8BBB92` | `primary`, `ring`, `sidebar-primary` | selected navigation, primary actions and links, focus rings |
+
+- **Derived colours** are mixed from the foreground and the background, as before: borders, dividers and inputs
+  (20% foreground), hover and selection fills and the evidence highlight's fill (`muted`, 6%), the overlay behind
+  sheets and dialogs (20%) and the shadow (5%).
+- **Selected navigation:** the sidebar's selected item takes the accent (`sidebar-primary`); hovering keeps the derived
+  fill (`sidebar-accent`).
+- **One theme, dark** (`color-scheme: dark`, so native controls and scrollbars are dark too). Semantic status colours
+  are not defined yet.
+
+### The experiments (2026-12-05)
+
+The same role mappings and derived colours in each; only the six values differed.
+
+| Role | 01 Forest & Parchment | 02 Emerald Noir (approved) | 03 Olive Archive |
+|---|---|---|---|
+| Main background | `#181C14` | `#092328` | `#1B211A` |
+| Sidebar background | `#1B211A` | `#273338` | `#181C14` |
+| Card surface | `#2C3930` | `#12544F` | `#3C3D37` |
+| Primary foreground | `#ECDFCC` | `#DCD7C9` | `#EBD5AB` |
+| Secondary foreground | `#9CB080` | `#9CB080` | `#9CB080` |
+| Accent | `#8BAE66` | `#8BBB92` | `#8BAE66` |
+
+## Exploration (2026-12-01)
+
+Six candidate palettes, previewed on the working application before the visual design. No palette was chosen then;
+the app stayed monochrome until the layout, components, typography and user journeys were settled.
+
+### The palettes
 
 | | Anchors (darkest → lightest) |
 |---|---|
@@ -15,7 +53,7 @@ reference for when colour is revisited.
 | 05 Graphite & Ash | `#37353E` `#44444E` `#715A5A` `#D3DAD9` |
 | 06 Charcoal & Sand | `#222831` `#393E46` `#948979` `#DFD0B8` |
 
-## How they were previewed
+### How they were previewed
 
 - **Dark grounds.** The palettes were chosen partly for the character of their darker colours, so the darkest
   anchor is the ground and the lightest is the text and the wordmark. The intermediate anchors provide the hover
@@ -26,7 +64,7 @@ reference for when colour is revisited.
 - **A scratch library** showed every document state: waiting, analysing (with progress), failed with Retry, and
   ready.
 
-## Token values
+### Token values
 
 The `secondary` and `muted` surfaces equal `accent`; `input` equals `border`; `destructive` and its foreground
 equal `foreground` and `background`.
@@ -50,7 +88,7 @@ button's text are at least 5:1; focus rings are at least 4:1 (they are drawn at 
 text. The other four use the lightest anchor: their mid accents reach only 1.9–4.3:1 against the darkest anchor
 (terracotta 3.3:1, 05's red-grey 1.9:1), below the 4.5:1 that button text needs.
 
-## Observations
+### Observations
 
 - **The progress bar ignores the tokens.** Chrome does not apply `accent-color` to `<progress>`, so the bar keeps
   its native green and grey under every palette, and under the monochrome baseline too. It needs styling from the

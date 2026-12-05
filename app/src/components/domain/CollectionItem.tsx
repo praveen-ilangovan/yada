@@ -13,7 +13,7 @@ interface Props {
 export function CollectionItem({ collection, onOpen }: Props) {
   return (
     // DocumentItem's card: the same boundary, padding (which reserves its actions' band), icon size and type.
-    <div className="relative flex items-center gap-3 rounded-xl border border-input px-4 py-8">
+    <div className="relative flex items-center gap-3 rounded-xl border border-input bg-card px-4 py-8">
       <FileStackIcon />
       <div className="min-w-0 flex-1">
         {onOpen ? (

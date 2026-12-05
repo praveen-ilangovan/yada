@@ -9,7 +9,7 @@ This folder holds the YADA application's design baseline, recorded on 2026-11-30
 - [`brand/`](brand/README.md): the locked γada brand identity (ADR 0005) and its reusable assets: the wordmark and the γ symbol as outlined SVG and PNG, for light and dark grounds.
 - [`backend-review-phases-1-2.md`](backend-review-phases-1-2.md): what the backend provides for Phases 1 and 2, and what it lacks.
 - [`frontend-guidelines.md`](frontend-guidelines.md): how the web app is built from components (primitives, domain components, composites and pages), and the principles they follow.
-- [`colour-palettes.md`](colour-palettes.md): six candidate palettes, previewed on dark grounds on the working app (2026-12-01). None was chosen; the app stays monochrome until the layout and components are settled.
+- [`colour-palettes.md`](colour-palettes.md): the approved palette, Emerald Noir (2026-12-05), its three experiments, and the six candidate palettes explored on 2026-12-01.
 
 ## The live design system
 
@@ -27,6 +27,8 @@ The working copy is a private Claude Design System artifact. The files in `syste
 - 2026-12-05: no Settings for now ([product decisions](../product-decisions.md)). The brief's third experience,
   Settings, is superseded: models are chosen in the composer, credentials stay in `.env`, and the sidebar has no
   Settings entry.
+- 2026-12-05: the visual enhancement phase began with colour. Emerald Noir is the initial dark palette
+  ([colour-palettes.md](colour-palettes.md)); the working visual foundation, open to refinement.
 
 ## For the visual design round
 

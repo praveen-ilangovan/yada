@@ -45,7 +45,7 @@ export function DocumentItem({ document, onRetry, onDelete, onOpen, manageCollec
   return (
     // The vertical padding is equal top and bottom, so the content stays centred; the bottom padding is also the
     // band the actions appear in, so revealing them never resizes the card, moves the content or covers it.
-    <div className="group relative flex items-center gap-3 rounded-xl border border-input px-4 py-8">
+    <div className="group relative flex items-center gap-3 rounded-xl border border-input bg-card px-4 py-8">
       <FileIcon label={extensionLabel(document)} />
       <div className="min-w-0 flex-1">
         {onOpen ? (
