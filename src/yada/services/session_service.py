@@ -61,6 +61,7 @@ from yada.names import checked_name
 from yada.pagination import Page, PageRequest
 from yada.repositories.collection_repository import CollectionRepository
 from yada.repositories.session_repository import SessionRepository
+from yada.run_configuration import RunConfiguration, settings_configuration
 from yada.settings import Settings
 
 LEASE = timedelta(seconds=30)
@@ -178,7 +179,10 @@ class SessionService:
         memories: Callable[[], InvestigationMemory] = create_investigation_memory,
         describers: Callable[[CollectionId], Describe] | None = None,
         evidence: Callable[[CollectionId], Evidence] | None = None,
+        configuration: Callable[[], RunConfiguration] | None = None,
     ) -> None:
+        """``configuration``: what each run's agent is built with, recorded as the run begins (``session_runs``);
+        ``None`` records no runs (tests with agents that stand in for configured ones)."""
         if not timedelta(0) < renew_every < lease:
             raise ValueError("the lease must be renewed more often than it lasts")
         self._sessions = sessions
@@ -190,6 +194,7 @@ class SessionService:
         self._memories = memories
         self._describers = describers
         self._evidence = evidence
+        self._configuration = configuration
 
     def create(self, collection_id: CollectionId) -> AgentSession:
         """A new session investigating collection ``collection_id``, which must have documents. Raises
@@ -376,6 +381,12 @@ class SessionService:
             if record_activity:  # accepted: every check passed
                 self._sessions.record_activity(session.id, now)
             log = _SessionLog(self, session.id, owner, number, recorded)
+            if self._configuration is not None:  # this attempt and what it is built with, apart from the log
+                configured = self._configuration()
+                at = self._clock()
+                self._sessions.record_run(
+                    session.id, owner, number, configured.investigator, configured.curator, at, at + self._lease
+                )
             agent = self._agents(session.collection_id, observer)
             notes = replay_notes(earlier, self._memories())
             result = agent.run(log, references(earlier), question, notes, earlier, stop_requested)
@@ -482,4 +493,5 @@ def create_session_service(settings: Settings) -> SessionService:
         memories=lambda: create_investigation_memory(settings),
         describers=describers,
         evidence=evidence,
+        configuration=lambda: settings_configuration(settings),
     )

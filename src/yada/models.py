@@ -409,6 +409,37 @@ class SessionEvent(SQLModel, table=True):
     created_at: datetime = Field(default_factory=lambda: datetime.now(UTC), sa_type=UTCDateTime)
 
 
+class SessionRun(SQLModel, table=True):
+    """One run of a session's turn (an execution attempt: its start, or a resume) and the configuration it was built
+    with (``yada.run_configuration``; product decision of 2026-12-05). Kept apart from the event log, which it never
+    changes: the log's events, and so the keys (``E#``) and context derived from it, are exactly as without it.
+
+    Written once, as the run begins, and never changed. An attempt that ends before recording any event leaves its row
+    too, so several attempts of a turn may begin at the same ``first_event``."""
+
+    __tablename__ = "session_runs"
+
+    session_id: SessionId = Field(primary_key=True, sa_type=String(21), foreign_key="sessions.id", ondelete="CASCADE")
+
+    turn: int = Field(primary_key=True)
+    """The 1-based turn the run belongs to."""
+
+    attempt: int = Field(primary_key=True)
+    """The run's place among its turn's runs: 1 for its start, then 2, 3, … for each resume."""
+
+    started_at: datetime = Field(sa_type=UTCDateTime)
+
+    first_event: int
+    """How many events the session's log held when the run began: the position its first event takes, if it records
+    any."""
+
+    investigator: dict[str, Any] = Field(sa_type=JSON)
+    """The investigator's configuration snapshot (``run_configuration.investigator_snapshot``)."""
+
+    curator: dict[str, Any] = Field(sa_type=JSON)
+    """The curator's configuration snapshot (``run_configuration.curator_snapshot``)."""
+
+
 class DocumentEvent(SQLModel, table=True):
     """One event of a document's processing log (``yada.ingestion_events``), in order, as ``SessionEvent`` is for
     sessions. Events are only ever appended. They describe execution (progress and outcomes); the stored blocks,

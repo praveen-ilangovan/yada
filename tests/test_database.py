@@ -217,3 +217,23 @@ def test_recording_provenance_keeps_existing_documents_unrecorded_and_reverts(
         assert connection.execute("select count(*) from documents").fetchone() == (1,)
         columns = {row[1] for row in connection.execute("pragma table_info(documents)")}
         assert not columns & {"sha256", "byte_size", "parse_provenance"}
+
+
+def test_recording_session_runs_adds_an_empty_table_and_reverts(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    database, config = _migration_database(tmp_path, monkeypatch)
+    command.upgrade(config, "d5a9e2c7f4b1")
+
+    command.upgrade(config, "e2c7a9f4b6d1")
+
+    with sqlite3.connect(database) as connection:
+        columns = [row[1] for row in connection.execute("pragma table_info(session_runs)")]
+        assert columns == ["session_id", "turn", "attempt", "started_at", "first_event", "investigator", "curator"]
+        assert connection.execute("select count(*) from session_runs").fetchone() == (0,)
+
+    command.downgrade(config, "d5a9e2c7f4b1")
+
+    with sqlite3.connect(database) as connection:
+        tables = {row[0] for row in connection.execute("select name from sqlite_master where type = 'table'")}
+        assert "session_runs" not in tables

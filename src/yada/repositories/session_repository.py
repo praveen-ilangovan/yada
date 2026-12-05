@@ -3,6 +3,7 @@
 
 from dataclasses import dataclass
 from datetime import datetime
+from typing import Any
 
 from sqlalchemy import ColumnElement, Engine, and_, delete, exists, func, not_, or_, update
 from sqlmodel import Session, col, select
@@ -12,7 +13,7 @@ from yada.database import read_transaction
 from yada.exceptions import YadaException
 from yada.ids import CollectionId, SessionId
 from yada.jobs.queue import ACTIVE
-from yada.models import AgentSession, Collection, Job, SessionEvent, SessionNumbers, TitleSource
+from yada.models import AgentSession, Collection, Job, SessionEvent, SessionNumbers, SessionRun, TitleSource
 from yada.pagination import Page, PageRequest
 
 SESSION = "session"
@@ -299,6 +300,65 @@ class SessionRepository:
                 )
             )
         return position
+
+    def record_run(
+        self,
+        session_id: SessionId,
+        owner: str,
+        turn: int,
+        investigator: dict[str, Any],
+        curator: dict[str, Any],
+        now: datetime,
+        until: datetime,
+    ) -> SessionRun:
+        """Record that a run of turn ``turn`` of session ``session_id`` begins ``now`` with the configuration given,
+        as the turn's next attempt, renewing ``owner``'s lease until ``until``, in one transaction. Nothing of the
+        session's log changes. Raises ``SessionBusyError`` if ``owner`` no longer holds the lease (nothing is
+        recorded)."""
+        renew = (
+            update(AgentSession)
+            .where(
+                and_(
+                    col(AgentSession.id) == session_id,
+                    col(AgentSession.lease_owner) == owner,
+                    col(AgentSession.lease_expires_at) >= now,
+                )
+            )
+            .values(lease_expires_at=until)
+        )
+        with self._session() as session, session.begin():
+            if not session.connection().execute(renew).rowcount:
+                raise SessionBusyError(f"this run no longer holds session {session_id!r}'s lease")
+            last_event = session.exec(
+                select(func.max(SessionEvent.position)).where(SessionEvent.session_id == session_id)
+            ).one()
+            last_attempt = session.exec(
+                select(func.max(SessionRun.attempt)).where(
+                    col(SessionRun.session_id) == session_id, col(SessionRun.turn) == turn
+                )
+            ).one()
+            run = SessionRun(
+                session_id=session_id,
+                turn=turn,
+                attempt=1 if last_attempt is None else last_attempt + 1,
+                started_at=now,
+                first_event=0 if last_event is None else last_event + 1,
+                investigator=investigator,
+                curator=curator,
+            )
+            session.add(run)
+        return run
+
+    def runs(self, session_id: SessionId) -> list[SessionRun]:
+        """Session ``session_id``'s runs, by turn, then attempt."""
+        with self._session() as session:
+            return list(
+                session.exec(
+                    select(SessionRun)
+                    .where(col(SessionRun.session_id) == session_id)
+                    .order_by(col(SessionRun.turn), col(SessionRun.attempt))
+                ).all()
+            )
 
     def _update(self, session_id: SessionId, **values: object) -> None:
         statement = update(AgentSession).where(col(AgentSession.id) == session_id).values(**values)

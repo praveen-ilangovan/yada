@@ -15,8 +15,7 @@ The investigation's memory (notes, content shown) is ``yada.investigation``'s: t
 uses it through its interface, and records its changes in the log.
 """
 
-from collections.abc import Callable, Mapping
-from typing import Any
+from collections.abc import Callable
 
 from yada.agent.budget import FixedBudget
 from yada.agent.curation import Curator, OllamaCurator
@@ -31,6 +30,7 @@ from yada.model_profile import CuratorProfile, ModelProfileError, configured_pro
 from yada.providers.ollama import http_transport
 from yada.repositories.block_repository import BlockRepository
 from yada.repositories.collection_repository import CollectionRepository
+from yada.run_configuration import settings_curator
 from yada.services.coverage_service import CoverageService
 from yada.services.document_service import create_document_service
 from yada.services.embedding_service import create_embedding_service
@@ -167,25 +167,14 @@ def create_agent(settings: Settings, collection_id: CollectionId, observer: Obse
     )
 
 
-CURATOR_SAMPLING = {"temperature": 0.6, "top_p": 0.95, "top_k": 20, "seed": 0}
-"""The sampling a curator configured by settings is run with (the command line's and the benchmark's curator)."""
-
-
 def create_curator(settings: Settings) -> Curator:
-    """The context curator configured in ``settings``: every agent has one (``context``)."""
-    options = {
-        "num_ctx": settings.curator_context_window,
-        "num_predict": settings.curator_max_output_tokens,
-        **CURATOR_SAMPLING,
-    }
-    return _ollama_curator(settings.curator_model, settings.curator_url, settings.curator_timeout, options)
+    """The context curator configured in ``settings``: every agent has one (``context``). Described as a curator
+    profile (``run_configuration.settings_curator``), so that it is built, and recorded, as a profile's is."""
+    return curator_for_profile(settings_curator(settings))
 
 
 def curator_for_profile(curator: CuratorProfile) -> Curator:
-    """The context curator a model profile's ``curator`` table describes (product decision of 2026-12-05)."""
-    return _ollama_curator(curator.name, str(curator.url), curator.timeout_seconds, curator.options())
-
-
-def _ollama_curator(model: str, url: str, timeout: float, options: Mapping[str, Any]) -> OllamaCurator:
-    """The one way a curator is made, from settings or from a profile."""
-    return OllamaCurator(http_transport(url.rstrip("/"), timeout, "curator_url"), model, options)
+    """The context curator a curator profile describes: a model profile's ``curator`` table (product decision of
+    2026-12-05), or the settings' curator. The one way a curator is made."""
+    transport = http_transport(str(curator.url).rstrip("/"), curator.timeout_seconds, "curator_url")
+    return OllamaCurator(transport, curator.name, curator.options())
