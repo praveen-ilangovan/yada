@@ -1,14 +1,17 @@
 """Parser selection and Markdown block extraction."""
 
+import importlib.metadata
 import io
+import pyexpat
 from datetime import date
 from pathlib import Path
 from typing import Any
 
 import pytest
+from docx_samples import docx
 
 from yada.models import BlockType, FileType
-from yada.parsers import ParsedBlock, ParseError, create_parser, retrievable_block_types
+from yada.parsers import ParsedBlock, ParseError, create_parser, library_versions, retrievable_block_types
 from yada.providers.parsers.docx import DocxParser
 from yada.providers.parsers.markdown import MarkdownParser
 from yada.providers.parsers.pdf import PdfParser
@@ -170,3 +173,21 @@ def test_each_parser_declares_its_retrievable_block_types(
     monkeypatch.setattr(parser, "__init__", no_instances)  # e.g. a PDF parser needs the layout model
 
     assert retrievable_block_types(file_type) == expected
+
+
+def test_each_parser_records_what_produced_its_result() -> None:
+    markdown = MarkdownParser().parse(io.BytesIO(b"# Notes\n"))
+    document = DocxParser().parse(docx())
+
+    assert markdown.provenance == {
+        "parser": "markdown",
+        "rules": "0.1",
+        "libraries": {
+            name: importlib.metadata.version(name) for name in ("markdown-it-py", "mdit-py-plugins", "PyYAML")
+        },
+    }
+    assert document.provenance == {"parser": "docx", "rules": "0.1", "libraries": {"expat": pyexpat.EXPAT_VERSION}}
+
+
+def test_a_library_version_that_cannot_be_looked_up_is_left_out() -> None:
+    assert library_versions("PyYAML", "no-such-distribution") == {"PyYAML": importlib.metadata.version("PyYAML")}

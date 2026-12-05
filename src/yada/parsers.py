@@ -8,6 +8,7 @@ content can be rebuilt from the ``source_location`` it writes. Every block it fi
 stored and traversable whether or not its type is retrievable.
 """
 
+import importlib.metadata
 from dataclasses import dataclass, field
 from typing import Any, BinaryIO, ClassVar, Protocol
 
@@ -58,6 +59,11 @@ class ParsedDocument:
     """How many pages the source has, every page counted (blank ones too, though no block is on them): the format's
     own pagination. ``None`` for a format without intrinsic pages (Markdown; DOCX, whose pages depend on rendering)."""
 
+    provenance: dict[str, Any] = field(default_factory=dict)
+    """What produced this result (ADR 0016): the parser (``parser``), the version of its rules (``rules``: what it
+    writes to blocks and locations; bumped when that changes), the libraries that read the source, by distribution
+    name (``libraries``), and any model (PDF: ``layout_model``). A version that cannot be looked up is left out."""
+
 
 class DocumentParser(Protocol):
     """Parses documents of one file type."""
@@ -71,6 +77,17 @@ class DocumentParser(Protocol):
 
         A parser with slow stages reports them to ``progress`` (e.g. PDF layout, page by page)."""
         ...
+
+
+def library_versions(*names: str) -> dict[str, str]:
+    """The installed versions of the distributions ``names``; one that cannot be looked up is left out."""
+    versions = {}
+    for name in names:
+        try:
+            versions[name] = importlib.metadata.version(name)
+        except Exception:  # best-effort (ADR 0016): not installed as a distribution, or its metadata unreadable
+            continue
+    return versions
 
 
 def create_parser(file_type: FileType, settings: Settings | None = None) -> DocumentParser:

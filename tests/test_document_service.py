@@ -1,7 +1,10 @@
 """DocumentService ingestion and parsing, with real local storage and a migrated database."""
 
+import hashlib
+import importlib.metadata
 import io
 import os
+import platform
 from collections import defaultdict
 from collections.abc import Iterator, Sequence
 from pathlib import Path
@@ -212,6 +215,7 @@ def test_a_heading_that_cannot_be_read_back_fails_the_parse_and_stores_nothing(
 
     assert not service.is_parsed(document_id)
     assert service.get_document(document_id).source_metadata is None  # stored with the blocks, or not at all
+    assert service.get_document(document_id).parse_provenance is None
 
 
 def test_parse_stores_the_documents_own_metadata_as_json(service: DocumentService, tmp_path: Path) -> None:
@@ -259,6 +263,30 @@ def test_docx_document_properties_are_stored(service: DocumentService, tmp_path:
     service.parse(document_id)
 
     assert service.get_document(document_id).source_metadata == {"custom": {"Client": {"vt:lpwstr": "Acme"}}}
+
+
+def test_storing_records_the_originals_sha256_and_size(service: DocumentService, tmp_path: Path) -> None:
+    content = b"# Notes\n\nText.\n"
+    document_id = ingest_markdown(service, tmp_path, content)
+    uploaded = service.store(io.BytesIO(b"prefix" + content), "upload.md")  # as an upload is, from a stream
+
+    stored = service.get_document(document_id)
+    assert (stored.sha256, stored.byte_size) == (hashlib.sha256(content).hexdigest(), len(content))
+    assert (uploaded.sha256, uploaded.byte_size) == (hashlib.sha256(b"prefix" + content).hexdigest(), 6 + len(content))
+
+
+def test_parse_records_what_produced_the_blocks(service: DocumentService, tmp_path: Path) -> None:
+    document_id = ingest_markdown(service, tmp_path, NOTES)
+    assert service.get_document(document_id).parse_provenance is None  # not parsed yet: not recorded
+
+    service.parse(document_id)
+
+    provenance = service.get_document(document_id).parse_provenance
+    assert provenance == {
+        "yada": importlib.metadata.version("yada"),
+        "python": platform.python_version(),
+        **MarkdownParser().parse(io.BytesIO(b"")).provenance,
+    }
 
 
 def test_formats_without_intrinsic_pages_store_no_page_count(service: DocumentService, tmp_path: Path) -> None:

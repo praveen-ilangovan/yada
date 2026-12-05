@@ -228,3 +228,17 @@ def test_the_parser_gives_the_document_information_as_pymupdf_reads_it() -> None
         "creationDate": "D:20240105100000+02'00'",
         "encryption": "Standard V5 R6 256-bit AES",
     }
+
+
+def test_the_parser_records_its_rules_extraction_and_layout_model() -> None:
+    document = pymupdf.open()
+    document.new_page(width=600, height=800)
+
+    parsed = PdfParser(FixedModel([])).parse(io.BytesIO(document.tobytes()))
+
+    assert parsed.provenance == {
+        "parser": "pdf",
+        "rules": "0.1",
+        "libraries": {"pymupdf": PYMUPDF_VERSION, "mupdf": MUPDF_VERSION},
+        "layout_model": {"name": "stand-in", "revision": "r1", "settings": {}, "runtime": {}},  # LayoutModelInfo
+    }

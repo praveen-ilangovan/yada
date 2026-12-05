@@ -190,3 +190,30 @@ def test_storing_document_metadata_keeps_existing_documents_unrecorded_and_rever
     with sqlite3.connect(database) as connection:
         assert connection.execute("select count(*) from documents").fetchone() == (1,)
         assert "source_metadata" not in {row[1] for row in connection.execute("pragma table_info(documents)")}
+
+
+def test_recording_provenance_keeps_existing_documents_unrecorded_and_reverts(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    database, config = _migration_database(tmp_path, monkeypatch)
+    command.upgrade(config, "b3f8d1e6a2c9")
+    with sqlite3.connect(database) as connection:
+        connection.execute(
+            "insert into documents (id, storage_id, source_type, location, file_type, created_at)"
+            " values ('d', 's', 'file', '/a.md', 'md', '2026-12-01')"
+        )
+
+    command.upgrade(config, "d5a9e2c7f4b1")
+
+    with sqlite3.connect(database) as connection:
+        row = connection.execute("select sha256, byte_size, parse_provenance from documents").fetchall()
+        assert row == [(None, None, None)]
+        with pytest.raises(sqlite3.IntegrityError, match="byte_size_not_negative"):
+            connection.execute("update documents set byte_size = -1 where id = 'd'")
+
+    command.downgrade(config, "b3f8d1e6a2c9")
+
+    with sqlite3.connect(database) as connection:
+        assert connection.execute("select count(*) from documents").fetchone() == (1,)
+        columns = {row[1] for row in connection.execute("pragma table_info(documents)")}
+        assert not columns & {"sha256", "byte_size", "parse_provenance"}

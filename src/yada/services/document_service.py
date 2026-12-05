@@ -1,7 +1,10 @@
 """Documents: ingesting a source, parsing it into stored blocks, traversing them and retrieving their content."""
 
+import hashlib
+import io
+import platform
 from collections import defaultdict
-from collections.abc import Callable, Iterator, Sequence
+from collections.abc import Buffer, Callable, Iterator, Sequence
 from dataclasses import dataclass
 from functools import partial
 from pathlib import Path, PurePath
@@ -14,7 +17,7 @@ from yada.exceptions import YadaException
 from yada.ids import BlockId, DocumentId, YadaId, new_id
 from yada.models import Block, BlockType, Document, FileType, SourceType
 from yada.names import document_name
-from yada.parsers import DocumentParser, ParsedBlock, create_parser, retrievable_block_types
+from yada.parsers import DocumentParser, ParsedBlock, create_parser, library_versions, retrievable_block_types
 from yada.progress import Progress, ProgressEvent, Stage, no_progress
 from yada.projection import TextProjector, create_text_projector
 from yada.providers.parsers.docx.marking import MarkedDocx, marked_copy
@@ -94,12 +97,22 @@ class DocumentService:
         document's record, not yet saved: the caller saves it (as ``ingest`` does, or in the same transaction as
         whatever must be saved with it). Its type is ``location``'s extension.
 
+        The record holds the stored bytes' SHA-256 and size (ADR 0016), computed as they are stored.
+
         Raises ``UnsupportedFileTypeError`` before anything is stored, or a ``StorageError``.
         """
         file_type = _file_type(location)
         storage_id = new_id()
-        self._storage.store(stream, storage_id)
-        return Document(storage_id=storage_id, source_type=source_type, location=location, file_type=file_type)
+        counted = _Digesting(stream)  # its SHA-256 and size, from the bytes as they are stored: no second read
+        self._storage.store(io.BufferedReader(counted), storage_id)
+        return Document(
+            storage_id=storage_id,
+            source_type=source_type,
+            location=location,
+            file_type=file_type,
+            sha256=counted.digest.hexdigest(),
+            byte_size=counted.size,
+        )
 
     def list_documents(self) -> list[Document]:
         """Every document, newest first."""
@@ -122,12 +135,13 @@ class DocumentService:
 
     def parse(self, document_id: DocumentId, progress: Progress = no_progress) -> list[Block]:
         """Parse the stored source of document ``document_id`` and store its blocks, each section with its heading
-        (``headings``), its page count (``Document.page_count``, as the parser counted the pages) and its own metadata
-        (``Document.source_metadata``: what ``document_metadata.retained`` keeps of the parser's). Returns the stored
+        (``headings``), its page count (``Document.page_count``, as the parser counted the pages), its own metadata
+        (``Document.source_metadata``: what ``document_metadata.retained`` keeps of the parser's) and what produced it
+        (``Document.parse_provenance``: the YADA and Python versions with the parser's provenance). Returns the stored
         blocks.
 
-        Blocks, page count and metadata are stored all together or not at all, parents before children. Raises
-        ``DocumentNotFoundError``, ``DocumentAlreadyParsedError``, ``ParserNotAvailableError``,
+        Blocks, page count, metadata and provenance are stored all together or not at all, parents before children.
+        Raises ``DocumentNotFoundError``, ``DocumentAlreadyParsedError``, ``ParserNotAvailableError``,
         ``LayoutUnavailableError`` (PDF), ``ParseError``, or the errors of ``headings`` (a section whose heading cannot
         be read back from the source the parser located it in); nothing is stored in those cases.
 
@@ -147,7 +161,8 @@ class DocumentService:
         for section, heading in self.headings(document, [row for row in rows if row.type is BlockType.SECTION]):
             section.heading = heading
         metadata = retained(parsed.metadata)  # best-effort: what cannot be kept is dropped, never an error
-        blocks = self._repository.record_parse(document.id, parsed.pages, metadata, rows)  # all together
+        provenance = retained({**_running(), **parsed.provenance})  # serialised as metadata is, best-effort too
+        blocks = self._repository.record_parse(document.id, parsed.pages, metadata, provenance, rows)  # all together
         progress(ProgressEvent(Stage.PARSE, len(blocks), finished=True))
         return blocks
 
@@ -309,6 +324,32 @@ class DocumentService:
             with self._storage.get(document.storage_id) as stream:
                 read = reader.read(stream, wanted)
         return ((block, next(read) if block.type in readable else Content(block.id, None, None)) for block in blocks)
+
+
+class _Digesting(io.RawIOBase):
+    """``stream`` as it is read, counting its bytes and their SHA-256."""
+
+    def __init__(self, stream: BinaryIO) -> None:
+        super().__init__()
+        self._stream = stream
+        self.digest = hashlib.sha256()
+        self.size = 0
+
+    def readable(self) -> bool:
+        return True
+
+    def readinto(self, buffer: Buffer) -> int:
+        view = memoryview(buffer).cast("B")
+        data = self._stream.read(len(view))
+        view[: len(data)] = data
+        self.digest.update(data)
+        self.size += len(data)
+        return len(data)
+
+
+def _running() -> dict[str, str]:
+    """The versions of YADA and Python running a parse (ADR 0016); one that cannot be looked up is left out."""
+    return {**library_versions("yada"), "python": platform.python_version()}
 
 
 def _preorder(children: dict[BlockId | None, list[Block]], start: list[Block] | None = None) -> Iterator[Block]:

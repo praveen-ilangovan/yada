@@ -17,9 +17,15 @@ from mdit_py_plugins.front_matter import front_matter_plugin
 from mdit_py_plugins.tasklists import tasklists_plugin
 
 from yada.models import BlockType
-from yada.parsers import ParsedDocument, ParseError
+from yada.parsers import ParsedDocument, ParseError, library_versions
 from yada.progress import Progress, no_progress
 from yada.providers.parsers.markdown.blocks import extract_blocks
+
+RULES_VERSION = "0.1"
+"""The version of the rules this parser maps Markdown to blocks and locations by (``blocks``), recorded with every
+document it parses (ADR 0016); bumped whenever what it writes changes."""
+
+_LIBRARIES = ("markdown-it-py", "mdit-py-plugins", "PyYAML")
 
 
 class MarkdownParser:
@@ -43,7 +49,10 @@ class MarkdownParser:
         metadata: dict[str, Any] = {}
         if tokens and tokens[0].type == "front_matter":
             metadata = _load_front_matter(tokens.pop(0).content)
-        return ParsedDocument(metadata=metadata, blocks=extract_blocks(SyntaxTreeNode(tokens), text))
+        provenance = {"parser": "markdown", "rules": RULES_VERSION, "libraries": library_versions(*_LIBRARIES)}
+        return ParsedDocument(
+            metadata=metadata, blocks=extract_blocks(SyntaxTreeNode(tokens), text), provenance=provenance
+        )
 
 
 def _load_front_matter(source: str) -> dict[str, Any]:

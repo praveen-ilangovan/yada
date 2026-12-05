@@ -11,6 +11,7 @@ from typing import Any
 
 from sqlalchemy import (
     JSON,
+    BigInteger,
     CheckConstraint,
     Enum,
     ForeignKeyConstraint,
@@ -64,6 +65,7 @@ class Document(SQLModel, table=True):
     __table_args__ = (
         Index("ix_documents_created_at_id", "created_at", "id"),
         CheckConstraint("page_count IS NULL OR page_count >= 0", name="page_count_not_negative"),
+        CheckConstraint("byte_size IS NULL OR byte_size >= 0", name="byte_size_not_negative"),
     )
 
     id: YadaId = Field(default_factory=new_id, primary_key=True, sa_type=String(21))
@@ -80,10 +82,24 @@ class Document(SQLModel, table=True):
 
     file_type: FileType = Field(sa_type=_choice(FileType, "file_type"))
 
+    sha256: str | None = Field(default=None, sa_type=String(64))
+    """The SHA-256 of the stored original (hex), computed while it was stored (ADR 0016): YADA's record of what it
+    holds, not used to find duplicates (ADR 0006). ``None`` for a document stored before it was recorded."""
+
+    byte_size: int | None = Field(default=None, sa_type=BigInteger)
+    """How many bytes the stored original has, counted while it was stored (ADR 0016). ``None`` for a document stored
+    before it was recorded."""
+
     page_count: int | None = Field(default=None)
     """How many pages the source has, as its parser counted them when it was parsed (ADR 0014): every page, blank
     ones included. ``None`` for a format without intrinsic pages (Markdown, DOCX), and for a document not parsed yet
     (or parsed before page counts were stored, until filled)."""
+
+    parse_provenance: dict[str, Any] | None = Field(default=None, sa_type=JSON(none_as_null=True))
+    """What produced the document's blocks and locations, recorded when it was parsed (ADR 0016): the YADA and Python
+    versions, and the parser's own (``ParsedDocument.provenance``: its rules version, the libraries that read the
+    source, the PDF layout model). It describes the current parse, replaced when the document is parsed again.
+    ``None`` for a document not parsed yet, or parsed before provenance was recorded (unknown for good)."""
 
     source_metadata: dict[str, Any] | None = Field(default=None, sa_type=JSON(none_as_null=True))
     """The document's own metadata, as its source has it (ADR 0015): PDF document information, DOCX document

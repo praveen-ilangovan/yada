@@ -5,6 +5,7 @@ tree, each as validated; furniture is left out. Block locations are provisional 
 until their design is settled. ``create_parser`` gives it PP-DocLayoutV3.
 """
 
+from dataclasses import asdict
 from io import BytesIO
 from typing import BinaryIO, ClassVar
 
@@ -17,6 +18,11 @@ from yada.providers.parsers.pdf.extractor import PdfSourceExtractor
 from yada.providers.parsers.pdf.layout import LayoutModel, PdfLayoutDetector
 from yada.providers.parsers.pdf.reconciliation import reconcile
 from yada.providers.parsers.pdf.sections import discover_sections
+
+RULES_VERSION = "0.1"
+"""The version of the rules this pipeline makes blocks and locations by (reconciliation, sections, the canonical
+tree), recorded with every document it parses (ADR 0016); bumped whenever what it writes changes. The extraction's own
+versions (PyMuPDF, MuPDF) are recorded beside it, and also on every block, as before."""
 
 
 class PdfParser:
@@ -39,7 +45,19 @@ class PdfParser:
         source = PdfSourceExtractor(self._limits).extract(BytesIO(data))
         pages = len(source.pages)
         progress(ProgressEvent(Stage.EXTRACT_TEXT, pages, pages, finished=True))
-        reconciled = reconcile(source, self._detector.detect(BytesIO(data), progress))
+        layout = self._detector.detect(BytesIO(data), progress)
+        reconciled = reconcile(source, layout)
         tree = build_document_tree(source, reconciled, discover_sections(source, reconciled))
+        provenance = {
+            "parser": "pdf",
+            "rules": RULES_VERSION,
+            "libraries": {
+                "pymupdf": source.pymupdf_version,
+                **({"mupdf": source.mupdf_version} if source.mupdf_version else {}),
+            },
+            "layout_model": asdict(layout.model),
+        }
         # Its metadata: the document information as PyMuPDF reads it, as extracted (ADR 0015).
-        return ParsedDocument(metadata=source.metadata, blocks=to_parsed_blocks(tree), pages=pages)
+        return ParsedDocument(
+            metadata=source.metadata, blocks=to_parsed_blocks(tree), pages=pages, provenance=provenance
+        )

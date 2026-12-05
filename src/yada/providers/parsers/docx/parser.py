@@ -1,6 +1,7 @@
 """DOCX documents as blocks: the main document, then notes, headers and footers as furniture."""
 
 import re
+from pyexpat import EXPAT_VERSION
 from typing import IO, BinaryIO, ClassVar
 
 from yada.models import BlockType
@@ -19,6 +20,10 @@ from yada.providers.parsers.docx.package import (
 )
 from yada.providers.parsers.docx.properties import document_properties
 from yada.providers.parsers.docx.styles import DocxStyles
+
+RULES_VERSION = "0.1"
+"""The version of the rules this parser maps a package to blocks and locations by (its paragraph counting included),
+recorded with every document it parses (ADR 0016); bumped whenever what it writes changes."""
 
 
 class DocxParser:
@@ -50,7 +55,8 @@ class DocxParser:
                     if block is not None:
                         blocks.append(block)
             metadata = document_properties(package)  # last: best-effort, never an error (ADR 0015)
-        return ParsedDocument(metadata=metadata, blocks=blocks)
+        provenance = {"parser": "docx", "rules": RULES_VERSION, "libraries": {"expat": EXPAT_VERSION}}
+        return ParsedDocument(metadata=metadata, blocks=blocks, provenance=provenance)
 
 
 def _natural(part: str) -> list[str | int]:
