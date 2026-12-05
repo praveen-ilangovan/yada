@@ -178,6 +178,40 @@ class ResumeIn(BaseModel):
     curator: str | None = None
 
 
+class AvailabilityOut(BaseModel):
+    """Whether a model can be used, as far as a lightweight check tells (an Ollama server listing it; a hosted model's
+    API key configured), and if not, why. It informs a choice; it never prevents an attempt."""
+
+    model: str
+    available: bool
+    reason: str | None
+
+
+class ModelOut(BaseModel):
+    """A model profile as a person chooses it: ``id`` is what a selection names."""
+
+    id: str
+    display_name: str
+    provider: str
+    investigator: AvailabilityOut
+    curator: AvailabilityOut | None
+    """As the curator, for a profile that can curate; ``null``: it cannot."""
+
+
+class ModelPreferencesOut(BaseModel):
+    """The investigator and the curator selected: those last chosen, or the first of each list (``null``: none)."""
+
+    investigator: str | None
+    curator: str | None
+
+
+class ModelPreferencesIn(BaseModel):
+    """The investigator, the curator or both just chosen, to remember."""
+
+    investigator: str | None = None
+    curator: str | None = None
+
+
 class SessionRename(BaseModel):
     """A session's new title: 3 to 100 characters once trimmed. A title given here is never replaced
     automatically."""

@@ -28,6 +28,7 @@ export {
   retryIngestion,
   uploadDocument,
 } from './api/documents.ts'
+export { getModelPreferences, listModels, setModelPreferences } from './api/models.ts'
 export { nameMatches, type NameFilter } from './api/search.ts'
 export {
   askQuestion,
@@ -44,6 +45,7 @@ export {
 } from './api/sessions.ts'
 export * from './domain/collections.ts'
 export * from './domain/documents.ts'
+export * from './domain/models.ts'
 export * from './domain/sessions.ts'
 export * from './pagination.ts'
 export type { components, paths } from './types/api.generated.ts'

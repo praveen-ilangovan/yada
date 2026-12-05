@@ -72,10 +72,11 @@ def test_a_profile_is_found_by_name_in_the_directory_or_by_path(tmp_path: Path) 
         (VALID.replace('"m:7b"', '" "'), "name must name a model"),
         (VALID.replace('"ollama"', '"llamafile"'), "provider"),
         (VALID + 'revision = ""\n', "revision must not be empty"),
+        (VALID + 'display_name = " "\n', "display_name must not be empty"),
         ("provider = ", "cannot be read"),
     ],
     ids=["unknown-field", "secret", "output-not-within-window", "empty-name", "unknown-provider", "empty-revision",
-         "not-toml"],
+         "empty-display-name", "not-toml"],
 )  # fmt: skip
 def test_an_invalid_profile_is_refused_with_what_is_wrong(tmp_path: Path, text: str, message: str) -> None:
     write(tmp_path, text)

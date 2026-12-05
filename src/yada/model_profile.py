@@ -122,6 +122,9 @@ class ModelProfile(BaseModel):
     provider: LlmProvider
     """Which provider runs the model."""
 
+    display_name: str | None = None
+    """How the application shows the model, purely presentation; the profile's name (its file's) when omitted."""
+
     name: str
     """The model as the provider names it (e.g. ``gpt-oss:20b``, ``gpt-6.2-sol``). YADA never downloads it: it must
     already be available to the provider (for Ollama: ``ollama pull <name>``)."""
@@ -181,6 +184,8 @@ class ModelProfile(BaseModel):
             raise ValueError("name must name a model")
         if self.revision is not None and not self.revision.strip():
             raise ValueError("revision must not be empty; omit it to accept any revision")
+        if self.display_name is not None and not self.display_name.strip():
+            raise ValueError("display_name must not be empty; omit it to show the profile's name")
         if self.reasoning_field is not None and not self.reasoning_field.strip():
             raise ValueError("reasoning_field must not be empty; omit it not to send reasoning back")
         if self.max_output_tokens >= self.context_window:

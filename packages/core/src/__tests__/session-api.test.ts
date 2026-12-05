@@ -87,6 +87,18 @@ describe('sessions', () => {
 })
 
 describe('an investigation', () => {
+  it('is asked with the models selected, and resumed with either substituted', async () => {
+    const asked = recording(202, SESSION)
+    await askQuestion(asked.client, 's1', 'Why?', { investigator: 'qwen3.8-27b', curator: 'gemma4-31b' })
+    const resumed = recording(202, SESSION)
+    await resumeSession(resumed.client, 's1', { curator: 'gemma4-31b' })
+
+    expect([...requested(asked.seen), ...requested(resumed.seen)]).toEqual([
+      ['POST', '/api/v1/sessions/s1/turns', { question: 'Why?', investigator: 'qwen3.8-27b', curator: 'gemma4-31b' }],
+      ['POST', '/api/v1/sessions/s1/resume', { curator: 'gemma4-31b' }],
+    ])
+  })
+
   it('is asked, resumed and stopped, each answered with the session', async () => {
     const asked = recording(202, SESSION)
     expect(await askQuestion(asked.client, 's1', 'What does it protect?')).toEqual(SESSION)

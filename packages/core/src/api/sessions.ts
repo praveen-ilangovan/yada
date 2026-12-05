@@ -1,6 +1,7 @@
 // Sessions (`/api/v1/sessions`): creating, listing, reading, renaming and deleting them; reading a conversation and
 // following it from a cursor; reading one turn's analysis in detail; asking, resuming and stopping an investigation
 // (ADR 0013). The rules are the API's: these only call it.
+import type { ModelSelection, ModelSubstitution } from '../domain/models.ts'
 import type { Conversation, Session, SessionProgress, TurnDetails } from '../domain/sessions.ts'
 import type { PaginatedResponse, PaginationParams } from '../pagination.ts'
 import { apiError, type YadaClient } from './client.ts'
@@ -78,22 +79,36 @@ export async function getTurnDetails(client: YadaClient, id: string, number: num
   return data
 }
 
-/** Ask session `id` `question`, queued as its next turn; the session, with the question as its investigation. Fails
- * with the API's reason: a blank question (422), a session being investigated or with an unfinished turn (409), or a
- * model configuration with a known error (503). */
-export async function askQuestion(client: YadaClient, id: string, question: string): Promise<Session> {
+/** Ask session `id` `question`, queued as its next turn, with the models `selection` names; the session, with the
+ * question as its investigation. Fails with the API's reason: a blank question or a selection that cannot be used
+ * (422), a session being investigated or with an unfinished turn (409), or, without a selection, a model configuration
+ * with a known error (503). */
+export async function askQuestion(
+  client: YadaClient,
+  id: string,
+  question: string,
+  selection?: ModelSelection,
+): Promise<Session> {
   const { data, error, response } = await client.POST('/api/v1/sessions/{session_id}/turns', {
     ...path(id),
-    body: { question },
+    body: { question, ...selection },
   })
   if (data === undefined) throw apiError(response, error)
   return data
 }
 
-/** Resume session `id`: its unfinished turn continues, or a question that never began is asked again. Fails with 409
- * when there is nothing to resume, and as `askQuestion` does. */
-export async function resumeSession(client: YadaClient, id: string): Promise<Session> {
-  const { data, error, response } = await client.POST('/api/v1/sessions/{session_id}/resume', path(id))
+/** Resume session `id`: its unfinished turn continues with the models it last ran with, or a question that never
+ * began is asked again with its own; `substitution` replaces either model, or both. Fails with 409 when there is
+ * nothing to resume, with 422 for a substitution that cannot be used, and as `askQuestion` does. */
+export async function resumeSession(
+  client: YadaClient,
+  id: string,
+  substitution?: ModelSubstitution,
+): Promise<Session> {
+  const { data, error, response } = await client.POST('/api/v1/sessions/{session_id}/resume', {
+    ...path(id),
+    ...(substitution ? { body: substitution } : {}),
+  })
   if (data === undefined) throw apiError(response, error)
   return data
 }

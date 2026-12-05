@@ -11,7 +11,7 @@ from fastapi import FastAPI
 
 from yada.api import errors
 from yada.api.dependencies import create_services
-from yada.api.routers import collections, documents, sessions
+from yada.api.routers import collections, documents, models, sessions
 from yada.settings import Settings
 
 
@@ -26,5 +26,6 @@ def create_app() -> FastAPI:
     app.include_router(documents.router, prefix="/api/v1")
     app.include_router(collections.router, prefix="/api/v1")
     app.include_router(sessions.router, prefix="/api/v1")
+    app.include_router(models.router, prefix="/api/v1")
     errors.install(app)
     return app

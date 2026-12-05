@@ -440,6 +440,19 @@ class SessionRun(SQLModel, table=True):
     """The curator's configuration snapshot (``run_configuration.curator_snapshot``)."""
 
 
+class ModelPreferences(SQLModel, table=True):
+    """The investigator and the curator a person last chose (one row; product decision of 2026-12-05), by model
+    profile name, kept as soon as they are chosen. Not a default: a selection remembered across conversations and
+    restarts."""
+
+    __tablename__ = "model_preferences"
+
+    id: int = Field(default=1, primary_key=True)
+    investigator: str | None = Field(default=None, sa_type=Text)
+    curator: str | None = Field(default=None, sa_type=Text)
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(UTC), sa_type=UTCDateTime)
+
+
 class DocumentEvent(SQLModel, table=True):
     """One event of a document's processing log (``yada.ingestion_events``), in order, as ``SessionEvent`` is for
     sessions. Events are only ever appended. They describe execution (progress and outcomes); the stored blocks,

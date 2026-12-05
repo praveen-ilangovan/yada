@@ -237,3 +237,23 @@ def test_recording_session_runs_adds_an_empty_table_and_reverts(
     with sqlite3.connect(database) as connection:
         tables = {row[0] for row in connection.execute("select name from sqlite_master where type = 'table'")}
         assert "session_runs" not in tables
+
+
+def test_remembering_model_preferences_adds_an_empty_table_and_reverts(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    database, config = _migration_database(tmp_path, monkeypatch)
+    command.upgrade(config, "e2c7a9f4b6d1")
+
+    command.upgrade(config, "f6b1d8a3c2e7")
+
+    with sqlite3.connect(database) as connection:
+        columns = [row[1] for row in connection.execute("pragma table_info(model_preferences)")]
+        assert columns == ["id", "investigator", "curator", "updated_at"]
+        assert connection.execute("select count(*) from model_preferences").fetchone() == (0,)
+
+    command.downgrade(config, "e2c7a9f4b6d1")
+
+    with sqlite3.connect(database) as connection:
+        tables = {row[0] for row in connection.execute("select name from sqlite_master where type = 'table'")}
+        assert "model_preferences" not in tables

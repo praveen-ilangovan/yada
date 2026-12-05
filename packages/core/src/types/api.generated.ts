@@ -363,10 +363,13 @@ export interface paths {
         put?: never;
         /**
          * Ask the session a question: queued as its next turn
-         * @description The question (not blank: 422) is queued for the worker, as the session's next turn, and the session is active.
-         *     Refused (409) while the session is already being investigated, while its latest turn is unfinished (resume it),
-         *     when its collection has no documents, or when its history cannot be read; and (503) when the model configuration has
-         *     a known error. ``investigation`` follows the question: its status, and whether its turn began.
+         * @description The question (not blank: 422) is queued for the worker, as the session's next turn, with the models its
+         *     ``investigator`` and ``curator`` profiles name, and the session is active. Refused (422) when a profile named is
+         *     missing or invalid, when the curator's profile declares no curator, or when only one of the two is given; (409)
+         *     while the session is already being investigated, while its latest turn is unfinished (resume it), when its
+         *     collection has no documents, or when its history cannot be read. Without a selection, the server's configured
+         *     models are used, and refused (503) when that configuration has a known error. ``investigation`` follows the
+         *     question: its status, and whether its turn began.
          */
         post: operations["ask_api_v1_sessions__session_id__turns_post"];
         delete?: never;
@@ -386,9 +389,12 @@ export interface paths {
         put?: never;
         /**
          * Resume the session: continue its unfinished turn, or ask again a question that never began
-         * @description Queued for the worker: the unfinished turn continues where it stopped; with none, the latest question whose turn
-         *     never began (it failed or was stopped first) is asked again. Refused (409) when there is neither, and as a question
-         *     is (409, 503).
+         * @description Queued for the worker: the unfinished turn continues where it stopped, with the models it last ran with; with
+         *     none, the latest question whose turn never began (it failed or was stopped first) is asked again, with the models
+         *     it was asked with. Either way, an ``investigator`` or ``curator`` given replaces that model (each profile checked:
+         *     422 with the reason). A turn recorded before runs were, or a question asked without a selection, keeps no model
+         *     to replace from: given one, both are needed (422); given none, the server's configured models are used, for now.
+         *     Refused (409) when there is nothing to resume, and as a question is (409, 503).
          */
         post: operations["resume_api_v1_sessions__session_id__resume_post"];
         delete?: never;
@@ -415,6 +421,53 @@ export interface paths {
          *     when nothing is queued or running.
          */
         post: operations["stop_api_v1_sessions__session_id__stop_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/models": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The models to choose from: each model profile, and its availability
+         * @description Every model profile, in alphabetical order of display name: each can investigate, and one with a curator
+         *     configuration can curate too. Availability is checked now, lightly: an Ollama model's server lists it; a hosted
+         *     model has an API key configured. Nothing is monitored, and no model is called.
+         */
+        get: operations["list_models_api_v1_models_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/preferences/models": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The investigator and the curator selected
+         * @description Those last chosen, each still a model to choose from; otherwise the first of each list.
+         */
+        get: operations["get_model_preferences_api_v1_preferences_models_get"];
+        /**
+         * Remember the investigator, the curator or both, as chosen
+         * @description Kept at once, for every conversation and after a restart; the one not given is kept. Refused (422) for a
+         *     profile that is not a model to choose from, or a curator whose profile cannot curate.
+         */
+        put: operations["set_model_preferences_api_v1_preferences_models_put"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -450,6 +503,19 @@ export interface components {
         AddedDocuments: {
             /** Added */
             added: string[];
+        };
+        /**
+         * AvailabilityOut
+         * @description Whether a model can be used, as far as a lightweight check tells (an Ollama server listing it; a hosted model's
+         *     API key configured), and if not, why. It informs a choice; it never prevents an attempt.
+         */
+        AvailabilityOut: {
+            /** Model */
+            model: string;
+            /** Available */
+            available: boolean;
+            /** Reason */
+            reason: string | null;
         };
         /**
          * BlockLocationOut
@@ -708,6 +774,40 @@ export interface components {
             stop_requested_at: string | null;
         };
         /**
+         * ModelOut
+         * @description A model profile as a person chooses it: ``id`` is what a selection names.
+         */
+        ModelOut: {
+            /** Id */
+            id: string;
+            /** Display Name */
+            display_name: string;
+            /** Provider */
+            provider: string;
+            investigator: components["schemas"]["AvailabilityOut"];
+            curator: components["schemas"]["AvailabilityOut"] | null;
+        };
+        /**
+         * ModelPreferencesIn
+         * @description The investigator, the curator or both just chosen, to remember.
+         */
+        ModelPreferencesIn: {
+            /** Investigator */
+            investigator?: string | null;
+            /** Curator */
+            curator?: string | null;
+        };
+        /**
+         * ModelPreferencesOut
+         * @description The investigator and the curator selected: those last chosen, or the first of each list (``null``: none).
+         */
+        ModelPreferencesOut: {
+            /** Investigator */
+            investigator: string | null;
+            /** Curator */
+            curator: string | null;
+        };
+        /**
          * ModelUseOut
          * @description A model that served the turn, in one role: ``analysing`` (``count``: the responses it gave; identified by
          *     provider, name and revision) or ``curating`` (the context curator, recorded by ``name`` alone; ``count``: the
@@ -795,11 +895,27 @@ export interface components {
         };
         /**
          * QuestionIn
-         * @description A question for the session's next turn: not blank once trimmed.
+         * @description A question for the session's next turn: not blank once trimmed. ``investigator`` and ``curator`` name the model
+         *     profiles to investigate it with, both or neither (for now: omitted, the server's configured models are used).
          */
         QuestionIn: {
             /** Question */
             question: string;
+            /** Investigator */
+            investigator?: string | null;
+            /** Curator */
+            curator?: string | null;
+        };
+        /**
+         * ResumeIn
+         * @description What to resume with, instead of what the turn last ran with: an investigator, a curator, or both (model profile
+         *     names). A turn recorded before runs were, or a question asked without a selection, needs both.
+         */
+        ResumeIn: {
+            /** Investigator */
+            investigator?: string | null;
+            /** Curator */
+            curator?: string | null;
         };
         /**
          * ReturnedOut
@@ -2255,7 +2371,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ResumeIn"] | null;
+            };
+        };
         responses: {
             /** @description Successful Response */
             202: {
@@ -2284,13 +2404,13 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorOut"];
                 };
             };
-            /** @description Validation Error */
+            /** @description Unprocessable Entity */
             422: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
+                    "application/json": components["schemas"]["ErrorOut"];
                 };
             };
             /** @description The model configuration has a known error: nothing was queued */
@@ -2349,6 +2469,79 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_models_api_v1_models_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelOut"][];
+                };
+            };
+        };
+    };
+    get_model_preferences_api_v1_preferences_models_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelPreferencesOut"];
+                };
+            };
+        };
+    };
+    set_model_preferences_api_v1_preferences_models_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModelPreferencesIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelPreferencesOut"];
+                };
+            };
+            /** @description Unprocessable Entity */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorOut"];
                 };
             };
         };

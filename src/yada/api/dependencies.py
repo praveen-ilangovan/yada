@@ -9,6 +9,7 @@ from yada.agent import check_agent_settings
 from yada.database import create_db_engine
 from yada.executor import IngestionRequests, Investigations
 from yada.jobs.queue import JobQueue
+from yada.model_catalogue import ModelCatalogue
 from yada.processing_status import ProcessingStatuses
 from yada.run_configuration import resolve_resume, resolve_selection
 from yada.services.collection_service import CollectionService, create_collection_service
@@ -28,6 +29,7 @@ class Services:
     ingestion_requests: IngestionRequests
     sessions: SessionService
     investigations: Investigations
+    models: ModelCatalogue
 
 
 def create_services(settings: Settings) -> Services:
@@ -45,6 +47,7 @@ def create_services(settings: Settings) -> Services:
             check_selection=lambda selection: resolve_selection(selection, settings),
             check_resume=lambda recorded, substitution: resolve_resume(recorded, substitution, settings),
         ),
+        ModelCatalogue(settings, create_db_engine(settings)),
     )
 
 
