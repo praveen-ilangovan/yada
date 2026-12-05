@@ -40,16 +40,15 @@ describe('the application shell', () => {
     expect(within(screen.getByRole('banner')).getByRole('img', { name: 'γada' })).toBeInTheDocument() // the wordmark
   })
 
-  it('leads to New session, offers Settings (not yet available), and shows no sessions when there are none', async () => {
+  it('leads to New session, offers no Settings, and shows no sessions when there are none', async () => {
     emptyLibrary()
     const user = userEvent.setup()
     const { router } = await renderApp('/collections')
 
-    const settings = within(sidebar()).getByRole('button', { name: 'Settings' })
-    expect(settings).toHaveAttribute('aria-disabled', 'true')
+    expect(within(sidebar()).queryByRole('button', { name: 'Settings' })).toBeNull()
     await user.click(within(sidebar()).getByRole('button', { name: 'New session' }))
     await waitFor(() => expect(router.state.location.pathname).toBe('/sessions/new'))
-    expect(within(sidebar()).queryAllByRole('listitem').map((item) => item.textContent)).toEqual(['Library', 'Settings'])
+    expect(within(sidebar()).queryAllByRole('listitem').map((item) => item.textContent)).toEqual(['Library'])
   })
 
   it('leads to the Library from any view', async () => {

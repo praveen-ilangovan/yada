@@ -1,11 +1,10 @@
 // The application's sidebar (shadcn/ui's Sidebar), beside every view. At the top, closing or opening it, and starting a
 // new session (New session's view); then the Library; then Recents: the sessions, most recently active first, each
 // opening its session, marked while it is being investigated, with Rename and Delete in its menu, scrolling on their
-// own and loading more as they are scrolled. Settings at the bottom. Collapsed, it keeps a rail of icons (with
-// tooltips), so every action stays at hand, and Recents is hidden; on a narrow screen it slides over the view instead.
-// Settings is shown but not yet available: its view does not exist yet.
+// own and loading more as they are scrolled. Collapsed, it keeps a rail of icons (with tooltips), so every action
+// stays at hand, and Recents is hidden; on a narrow screen it slides over the view instead.
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router'
-import { LibraryBig, PanelLeft, Settings, SquarePen } from 'lucide-react'
+import { LibraryBig, PanelLeft, SquarePen } from 'lucide-react'
 import { useEffect, type ReactNode } from 'react'
 
 import { SessionItem } from '@/components/domain/SessionItem'
@@ -13,7 +12,6 @@ import { Button } from '@/components/ui/button'
 import {
   Sidebar,
   SidebarContent,
-  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
@@ -60,7 +58,7 @@ export function AppSidebar() {
           </SidebarMenu>
         </SidebarGroup>
 
-        {/* Recents scrolls on its own, between the Library and Settings; hidden on the collapsed rail. */}
+        {/* Recents scrolls on its own, below the Library; hidden on the collapsed rail. */}
         <SidebarContent>
           <SidebarGroup className="group-data-[collapsible=icon]:hidden">
             <SidebarGroupLabel>Recents</SidebarGroupLabel>
@@ -69,17 +67,6 @@ export function AppSidebar() {
             </SidebarGroupContent>
           </SidebarGroup>
         </SidebarContent>
-
-        <SidebarFooter>
-          <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton aria-disabled tooltip="Settings">
-                <Settings aria-hidden />
-                <span>Settings</span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
-        </SidebarFooter>
       </nav>
     </Sidebar>
   )
