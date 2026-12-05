@@ -9,6 +9,10 @@ the agent's harness budgets every call within them (``yada.agent.budget``), with
 Profiles live in ``config/models/<name>.toml`` (``llm_profiles_dir``); ``llm_profile`` selects one by name or path. A
 profile is independent of how it is used and never holds a secret: an API key is a setting (``llm_api_key``, from
 the environment), and a profile naming one is refused.
+
+A profile may also declare, in a ``curator`` table of its own, how its model is run as the context curator
+(``CuratorProfile``): only for an Ollama model, with every value stated there. Nothing is taken from the profile's
+other fields, and nothing is merged (product decision of 2026-12-05).
 """
 
 import tomllib
@@ -34,6 +38,80 @@ SECRET_KEYS = frozenset({"api_key", "key", "token", "secret", "password"})
 
 class ModelProfileError(YadaException):
     """A profile cannot be found, read or used."""
+
+
+def _refuse_secrets(data: Any) -> Any:
+    if isinstance(data, dict):
+        secret = sorted(k for k in data if str(k).lower() in SECRET_KEYS)
+        if secret:
+            raise ValueError(
+                f"a profile never holds a secret ({', '.join(secret)}): set the API key in the environment "
+                "(YADA_LLM_API_KEY) or .env"
+            )
+    return data
+
+
+DEFAULT_OLLAMA_URL = "http://localhost:11434"
+"""Ollama's own address: where a curator is served when its table names no ``url``."""
+
+
+class CuratorProfile(BaseModel):
+    """How a profile's model is run as the context curator (``yada.agent.curation.OllamaCurator``): an Ollama model,
+    every value stated in the profile's ``curator`` table, none taken from the profile's other fields."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    name: str
+    """The model as Ollama names it."""
+
+    url: AnyHttpUrl = AnyHttpUrl(DEFAULT_OLLAMA_URL)
+    """The Ollama server the curator is served by; Ollama's own address when omitted (never the profile's ``url``)."""
+
+    context_window: PositiveInt
+    """The context window the curator is loaded with (Ollama's ``num_ctx``)."""
+
+    max_output_tokens: PositiveInt
+    """The most tokens one curator call may generate, its thinking included (Ollama's ``num_predict``)."""
+
+    temperature: float | None = Field(default=None, ge=0)
+    """Sampling temperature; sent only when set."""
+
+    top_p: float | None = Field(default=None, gt=0, le=1)
+    """Nucleus sampling; sent only when set."""
+
+    top_k: PositiveInt | None = None
+    """Top-k sampling; sent only when set."""
+
+    seed: int | None = None
+    """A sampling seed; sent only when set."""
+
+    timeout_seconds: PositiveFloat = 3600.0
+    """How long one curator call may take."""
+
+    @model_validator(mode="before")
+    @classmethod
+    def _no_secrets(cls, data: Any) -> Any:
+        return _refuse_secrets(data)
+
+    @model_validator(mode="after")
+    def _check(self) -> Self:
+        if not self.name.strip():
+            raise ValueError("name must name a model")
+        if self.max_output_tokens >= self.context_window:
+            raise ValueError(
+                f"max_output_tokens ({self.max_output_tokens}) must be less than context_window "
+                f"({self.context_window}): a call holds the prompt too"
+            )
+        return self
+
+    def options(self) -> dict[str, Any]:
+        """The Ollama options a curator call is made with: the window and output limit, and each sampling value set."""
+        sampling = {"temperature": self.temperature, "top_p": self.top_p, "top_k": self.top_k, "seed": self.seed}
+        return {
+            "num_ctx": self.context_window,
+            "num_predict": self.max_output_tokens,
+            **{name: value for name, value in sampling.items() if value is not None},
+        }
 
 
 class ModelProfile(BaseModel):
@@ -88,17 +166,14 @@ class ModelProfile(BaseModel):
     """For ``openai_compatible`` and ``openai_responses``: how many times a rate-limited or transiently failed request
     is retried."""
 
+    curator: CuratorProfile | None = None
+    """How this model is run as the context curator, if it may be: the profile's ``curator`` table, only for an
+    ``ollama`` profile. Omitted, the profile does not curate."""
+
     @model_validator(mode="before")
     @classmethod
     def _no_secrets(cls, data: Any) -> Any:
-        if isinstance(data, dict):
-            secret = sorted(k for k in data if str(k).lower() in SECRET_KEYS)
-            if secret:
-                raise ValueError(
-                    f"a profile never holds a secret ({', '.join(secret)}): set the API key in the environment "
-                    "(YADA_LLM_API_KEY) or .env"
-                )
-        return data
+        return _refuse_secrets(data)
 
     @model_validator(mode="after")
     def _check(self) -> Self:
@@ -112,6 +187,10 @@ class ModelProfile(BaseModel):
             raise ValueError(
                 f"max_output_tokens ({self.max_output_tokens}) must be less than context_window "
                 f"({self.context_window}): a call holds the prompt too"
+            )
+        if self.curator is not None and self.provider is not LlmProvider.OLLAMA:
+            raise ValueError(
+                f"curator: only an Ollama model can curate; this profile's provider is {self.provider.value}"
             )
         return self
 

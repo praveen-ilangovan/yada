@@ -90,3 +90,42 @@ def test_a_missing_profile_lists_the_profiles_there_are(tmp_path: Path) -> None:
 
     with pytest.raises(ModelProfileError, match=r"'gone' not found .*profiles in .*: local-a, local-b"):
         load_model_profile("gone", tmp_path)
+
+
+CURATOR = '[curator]\nname = "m:7b"\ncontext_window = 8192\nmax_output_tokens = 2048\n'
+HOSTED = 'provider = "openai_responses"\nname = "gpt-x"\ncontext_window = 8192\nmax_output_tokens = 2048\n'
+
+
+def test_only_gemma4_declares_a_curator() -> None:
+    curators = {path.stem for path in SHIPPED.glob("*.toml") if load_model_profile(path.stem, SHIPPED).curator}
+
+    assert curators == {"gemma4-31b"}
+
+
+def test_a_curator_table_holds_only_what_it_states(tmp_path: Path) -> None:
+    write(tmp_path, VALID.replace("m:7b", "investigator:7b") + 'url = "http://elsewhere:9999"\n' + CURATOR)
+
+    curator = load_model_profile("m", tmp_path).curator
+
+    assert curator is not None
+    assert (curator.name, str(curator.url), curator.timeout_seconds) == ("m:7b", "http://localhost:11434/", 3600)
+    assert curator.options() == {"num_ctx": 8192, "num_predict": 2048}  # no sampling unless stated
+
+
+@pytest.mark.parametrize(
+    ("text", "message"),
+    [
+        (HOSTED + CURATOR, "curator: only an Ollama model can curate; this profile's provider is openai_responses"),
+        (VALID + CURATOR + 'token = "t"\n', "never holds a secret"),
+        (VALID + CURATOR + "top_n = 3\n", "curator.top_n: Extra inputs are not permitted"),
+        (VALID + CURATOR.replace("2048", "8192"), r"max_output_tokens \(8192\) must be less than context_window"),
+        (VALID + CURATOR.replace('name = "m:7b"\n', ""), "curator.name: Field required"),
+        (VALID + CURATOR + "top_p = 1.5\n", "curator.top_p"),
+    ],
+    ids=["hosted", "secret", "unknown-field", "output-not-within-window", "no-name", "top-p-out-of-range"],
+)
+def test_an_invalid_curator_table_is_refused_with_what_is_wrong(tmp_path: Path, text: str, message: str) -> None:
+    write(tmp_path, text)
+
+    with pytest.raises(ModelProfileError, match=message):
+        load_model_profile("m", tmp_path)

@@ -12,9 +12,27 @@ one by name (the file name without `.toml`; `gpt-oss-20b` by default) or by path
 | `context_window` | The most tokens one call may hold, prompt and response together (for Ollama, the window the model is loaded with, so its memory) |
 | `max_output_tokens` | The most tokens one response may have, reasoning included; less than `context_window` |
 | `revision`, `url`, `temperature`, `seed`, `reasoning_effort`, `output_limit_parameter`, `reasoning_field`, `timeout_seconds`, `max_retries` | Optional; see the schema |
+| `curator` | Optional table: how the model is run as the context curator. Ollama profiles only; see below |
 
 The bounds are the model's **operating** limits, chosen per model (they may be set below what the model can take, as
 the hosted profiles are): selecting a profile sets the agent's budget, with no other setting. Every call gets the
 output limit `max_output_tokens` and a prompt budget of `context_window − max_output_tokens − 1,024` (a margin for the
 size estimate) (`yada.agent.budget`): 244,736 tokens for the seven profiles of the v0.1 evaluation (a 262,144-token
 window, 16,384 output), 27,648 for `gpt-oss-20b`. There is no default profile: `YADA_LLM_PROFILE` must select one.
+
+## The curator table
+
+A profile may declare, in a `[curator]` table, how its model is run as the context curator (`yada.model_profile.
+CuratorProfile`; product decision of 2026-12-05). Only an `ollama` profile may. Every value is stated in the table:
+nothing is taken from the profile's other fields, and nothing is merged.
+
+| Field | Meaning |
+|---|---|
+| `name` | The model as Ollama names it |
+| `context_window`, `max_output_tokens` | Ollama's `num_ctx` and `num_predict` for a curator call; the output less than the window |
+| `url` | The Ollama server; `http://localhost:11434` when omitted (never the profile's `url`) |
+| `temperature`, `top_p`, `top_k`, `seed` | Sampling, sent only when set |
+| `timeout_seconds` | How long one curator call may take; 3,600 when omitted |
+
+Only `gemma4-31b` declares one: the configuration the v0.1 evaluation curated with. The command line and the benchmark
+runner configure their curator with `YADA_CURATOR_*`, as before.

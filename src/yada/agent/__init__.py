@@ -15,7 +15,8 @@ The investigation's memory (notes, content shown) is ``yada.investigation``'s: t
 uses it through its interface, and records its changes in the log.
 """
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
+from typing import Any
 
 from yada.agent.budget import FixedBudget
 from yada.agent.curation import Curator, OllamaCurator
@@ -26,7 +27,7 @@ from yada.database import create_db_engine
 from yada.ids import CollectionId
 from yada.investigation import create_investigation_memory
 from yada.llm import LlmModelUnavailableError, llm_for_profile
-from yada.model_profile import ModelProfileError, configured_profile
+from yada.model_profile import CuratorProfile, ModelProfileError, configured_profile
 from yada.providers.ollama import http_transport
 from yada.repositories.block_repository import BlockRepository
 from yada.repositories.collection_repository import CollectionRepository
@@ -166,15 +167,25 @@ def create_agent(settings: Settings, collection_id: CollectionId, observer: Obse
     )
 
 
+CURATOR_SAMPLING = {"temperature": 0.6, "top_p": 0.95, "top_k": 20, "seed": 0}
+"""The sampling a curator configured by settings is run with (the command line's and the benchmark's curator)."""
+
+
 def create_curator(settings: Settings) -> Curator:
     """The context curator configured in ``settings``: every agent has one (``context``)."""
-    transport = http_transport(settings.curator_url.rstrip("/"), settings.curator_timeout, "curator_url")
     options = {
         "num_ctx": settings.curator_context_window,
         "num_predict": settings.curator_max_output_tokens,
-        "temperature": 0.6,
-        "top_p": 0.95,
-        "top_k": 20,
-        "seed": 0,
+        **CURATOR_SAMPLING,
     }
-    return OllamaCurator(transport, settings.curator_model, options)
+    return _ollama_curator(settings.curator_model, settings.curator_url, settings.curator_timeout, options)
+
+
+def curator_for_profile(curator: CuratorProfile) -> Curator:
+    """The context curator a model profile's ``curator`` table describes (product decision of 2026-12-05)."""
+    return _ollama_curator(curator.name, str(curator.url), curator.timeout_seconds, curator.options())
+
+
+def _ollama_curator(model: str, url: str, timeout: float, options: Mapping[str, Any]) -> OllamaCurator:
+    """The one way a curator is made, from settings or from a profile."""
+    return OllamaCurator(http_transport(url.rstrip("/"), timeout, "curator_url"), model, options)

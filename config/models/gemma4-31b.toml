@@ -7,3 +7,17 @@ provider = "ollama"
 name = "gemma4:31b"
 context_window = 262_144
 max_output_tokens = 16_384
+
+# As the context curator: the configuration the v0.1 evaluation curated with (2026-11-29), stated in full (the product
+# decision of 2026-12-05: nothing is taken from the investigator settings above). The command line and benchmarks still
+# configure their curator with YADA_CURATOR_* (the same values by default).
+[curator]
+name = "gemma4:31b"
+url = "http://localhost:11434"
+context_window = 262_144
+max_output_tokens = 24_000
+temperature = 0.6
+top_p = 0.95
+top_k = 20
+seed = 0
+timeout_seconds = 3600
