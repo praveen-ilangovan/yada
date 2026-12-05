@@ -18,7 +18,7 @@ from yada.settings import Settings
 
 
 class ParseError(YadaException):
-    """The document could not be parsed, e.g. invalid encoding or front matter."""
+    """The document could not be parsed, e.g. invalid encoding. Never for its metadata alone (ADR 0015)."""
 
 
 class ParserNotAvailableError(YadaException):
@@ -45,7 +45,11 @@ class ParsedDocument:
     """The result of parsing one document."""
 
     metadata: dict[str, Any]
-    """Document-level metadata, such as Markdown front matter. Empty if there is none."""
+    """The document's own metadata as its format has it (ADR 0015): PDF document information as PyMuPDF reads it, DOCX
+    document properties, Markdown front matter. Native names, values and structure, no common schema, nothing
+    inferred; values as the format's reader gives them (a YAML date is a ``date``). Empty if there is none, or if
+    none could be read: metadata is best-effort, and alone never makes parsing fail. What of it is stored is what
+    ``document_metadata.retained`` keeps."""
 
     blocks: list[ParsedBlock]
     """Top-level blocks, in document order."""

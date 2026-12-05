@@ -211,6 +211,32 @@ def test_a_heading_that_cannot_be_read_back_fails_the_parse_and_stores_nothing(
         service.parse(document_id)
 
     assert not service.is_parsed(document_id)
+    assert service.get_document(document_id).source_metadata is None  # stored with the blocks, or not at all
+
+
+def test_parse_stores_the_documents_own_metadata_as_json(service: DocumentService, tmp_path: Path) -> None:
+    document_id = ingest_markdown(service, tmp_path, b"---\ntitle: Notes\ndate: 2024-01-05\n1: a\n'1': b\n---\nText.\n")
+    assert service.get_document(document_id).source_metadata is None  # not parsed yet: not recorded
+
+    service.parse(document_id)
+
+    # a YAML date as ISO 8601; 1 and '1' are both written "1": ambiguous, so neither is kept
+    assert service.get_document(document_id).source_metadata == {"title": "Notes", "date": "2024-01-05"}
+
+
+@pytest.mark.parametrize(
+    "source",
+    [b"# Notes\n\nText.\n", b"---\ntitle: [unclosed\n---\nText.\n"],
+    ids=["no-front-matter", "invalid-front-matter"],
+)
+def test_a_parsed_document_without_metadata_that_can_be_kept_stores_none_and_is_parsed(
+    service: DocumentService, tmp_path: Path, source: bytes
+) -> None:
+    document_id = ingest_markdown(service, tmp_path, source)
+
+    stored = service.parse(document_id)
+
+    assert stored and service.get_document(document_id).source_metadata == {}  # parsed: none, unlike None
 
 
 def test_formats_without_intrinsic_pages_store_no_page_count(service: DocumentService, tmp_path: Path) -> None:

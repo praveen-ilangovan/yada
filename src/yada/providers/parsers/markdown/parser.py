@@ -2,7 +2,9 @@
 
 GFM is markdown-it's ``gfm-like`` preset (CommonMark, tables, strikethrough,
 autolinks, raw HTML) plus task lists and footnotes. Front matter is a leading
-``---``-fenced YAML mapping, loaded safely (plain data only, no Python objects).
+``---``-fenced YAML mapping, loaded safely (plain data only, no Python objects) and
+best-effort (ADR 0015): front matter that is not valid YAML, or not a mapping, is not
+metadata (``{}``), and never makes parsing fail. Either way it is not content.
 """
 
 from typing import Any, BinaryIO, ClassVar
@@ -45,12 +47,10 @@ class MarkdownParser:
 
 
 def _load_front_matter(source: str) -> dict[str, Any]:
+    """The front matter's YAML mapping, its values as YAML loads them (a date is a ``date``), or ``{}`` if it is not
+    one or cannot be loaded."""
     try:
         data = yaml.safe_load(source)
-    except yaml.YAMLError as error:
-        raise ParseError(f"invalid YAML front matter: {error}") from error
-    if data is None:
+    except Exception:  # best-effort (ADR 0015): YAML errors, and e.g. RecursionError on very deep nesting
         return {}
-    if not isinstance(data, dict):
-        raise ParseError(f"front matter must be a YAML mapping, got {type(data).__name__}")
-    return data
+    return data if isinstance(data, dict) else {}

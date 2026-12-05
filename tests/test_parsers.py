@@ -1,6 +1,7 @@
 """Parser selection and Markdown block extraction."""
 
 import io
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -106,14 +107,34 @@ def test_markdown_without_front_matter_has_empty_metadata() -> None:
     assert MarkdownParser().parse(io.BytesIO(b"# Just a heading\n")).metadata == {}
 
 
+def test_markdown_front_matter_is_given_as_yaml_loads_it() -> None:
+    parsed = MarkdownParser().parse(io.BytesIO(b"---\ntitle: Notes\ndate: 2024-01-05\ntags: [a, b]\n---\nText\n"))
+
+    assert parsed.metadata == {"title": "Notes", "date": date(2024, 1, 5), "tags": ["a", "b"]}  # kept as JSON later
+
+
 @pytest.mark.parametrize(
     "source",
-    [b"---\ntitle: [unclosed\n---\nText\n", b"---\n- a\n- b\n---\nText\n", b"# Caf\xe9\n"],
-    ids=["invalid-yaml", "front-matter-not-a-mapping", "not-utf8"],
+    [
+        b"---\ntitle: [unclosed\n---\nText\n",
+        b"---\n- a\n- b\n---\nText\n",
+        b"---\n" + b"[" * 5000 + b"]" * 5000 + b"\n---\nText\n",
+    ],
+    ids=["invalid-yaml", "front-matter-not-a-mapping", "nested-too-deep"],
 )
-def test_malformed_markdown_is_a_parse_error(source: bytes) -> None:
+def test_front_matter_that_is_not_metadata_is_left_out_and_the_document_still_parses(source: bytes) -> None:
+    parsed = MarkdownParser().parse(io.BytesIO(source))
+
+    assert parsed.metadata == {}
+    text_line = source.split(b"\n").index(b"Text") + 1  # the front matter is not content, whatever it holds
+    assert [(block.type, block.source_location["start_line"]) for block in parsed.blocks] == [
+        (BlockType.BODY, text_line)
+    ]
+
+
+def test_markdown_that_is_not_utf8_is_a_parse_error() -> None:
     with pytest.raises(ParseError):
-        MarkdownParser().parse(io.BytesIO(source))
+        MarkdownParser().parse(io.BytesIO(b"# Caf\xe9\n"))
 
 
 def test_parser_is_selected_by_file_type(tmp_path: Path) -> None:

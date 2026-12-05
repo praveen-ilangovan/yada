@@ -167,3 +167,26 @@ def test_storing_page_counts_keeps_existing_documents_with_their_count_unknown_a
     with sqlite3.connect(database) as connection:
         assert connection.execute("select count(*) from documents").fetchone() == (1,)
         assert "page_count" not in {row[1] for row in connection.execute("pragma table_info(documents)")}
+
+
+def test_storing_document_metadata_keeps_existing_documents_unrecorded_and_reverts(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    database, config = _migration_database(tmp_path, monkeypatch)
+    command.upgrade(config, "a6d2f9c4e1b8")
+    with sqlite3.connect(database) as connection:
+        connection.execute(
+            "insert into documents (id, storage_id, source_type, location, file_type, created_at)"
+            " values ('d', 's', 'file', '/a.md', 'md', '2026-12-01')"
+        )
+
+    command.upgrade(config, "b3f8d1e6a2c9")
+
+    with sqlite3.connect(database) as connection:
+        assert connection.execute("select id, source_metadata from documents").fetchall() == [("d", None)]
+
+    command.downgrade(config, "a6d2f9c4e1b8")
+
+    with sqlite3.connect(database) as connection:
+        assert connection.execute("select count(*) from documents").fetchone() == (1,)
+        assert "source_metadata" not in {row[1] for row in connection.execute("pragma table_info(documents)")}

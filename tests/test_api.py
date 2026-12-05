@@ -102,6 +102,17 @@ def status(client: TestClient, document_id: str) -> dict[str, Any]:
     return processing
 
 
+def test_a_documents_own_metadata_is_stored_but_not_part_of_the_documents_api(
+    client: TestClient, worker: Worker
+) -> None:
+    created = upload(client, content=b"---\ntitle: Notes\n---\n# Notes\n\nText.\n")
+    assert worker.run_next()
+
+    shown = client.get(f"/api/v1/documents/{created['id']}").json()
+
+    assert shown.keys() == created.keys() == {"id", "name", "file_type", "created_at", "processing"}
+
+
 def test_an_upload_is_stored_and_queued_and_the_worker_makes_it_ready(client: TestClient, worker: Worker) -> None:
     created = upload(client)
 

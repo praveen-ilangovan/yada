@@ -85,6 +85,12 @@ class Document(SQLModel, table=True):
     ones included. ``None`` for a format without intrinsic pages (Markdown, DOCX), and for a document not parsed yet
     (or parsed before page counts were stored, until filled)."""
 
+    source_metadata: dict[str, Any] | None = Field(default=None, sa_type=JSON(none_as_null=True))
+    """The document's own metadata, as its source has it (ADR 0015): PDF document information, DOCX document
+    properties, Markdown front matter, kept best-effort (``document_metadata.retained``). Never YADA's own properties
+    of the document, which are its other fields. ``{}`` when it was parsed and none was found or could be kept; ``None``
+    for a document not parsed yet (or parsed before metadata was stored)."""
+
     created_at: datetime = Field(default_factory=lambda: datetime.now(UTC), sa_type=UTCDateTime)
 
 

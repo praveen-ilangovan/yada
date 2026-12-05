@@ -180,7 +180,7 @@ def test_the_parser_runs_the_whole_pipeline() -> None:
 
     parsed = PdfParser(FixedModel(regions)).parse(io.BytesIO(document.tobytes()))
 
-    assert parsed.metadata == {}
+    assert parsed.metadata == {"format": "PDF 1.7"}  # PyMuPDF's: no document information, but its format
     (section,) = parsed.blocks
     # "Overview": characters [0, 8) of the first PyMuPDF block on page 0
     versions = {"pymupdf": PYMUPDF_VERSION, "mupdf": MUPDF_VERSION}
@@ -207,3 +207,24 @@ def test_the_parser_counts_every_page_blank_and_content_free_ones_too() -> None:
 
     assert parsed.pages == 3  # the PDF's own count: no block is on pages 2 and 3
     assert max(block.source_location["end_page"] for block in parsed.blocks) == 0
+
+
+def test_the_parser_gives_the_document_information_as_pymupdf_reads_it() -> None:
+    document = pymupdf.open()
+    document.new_page(width=600, height=800)
+    document.set_metadata({"title": "Report", "author": "A. Author", "creationDate": "D:20240105100000+02'00'"})
+    info = document.xref_get_key(-1, "Info")[1]
+    document.xref_set_key(int(info.split()[0]), "Department", "(Legal)")  # a custom entry, which PyMuPDF does not read
+    data = document.tobytes(encryption=pymupdf.PDF_ENCRYPT_AES_256, owner_pw="owner")  # opens without a password
+
+    parsed = PdfParser(FixedModel([])).parse(io.BytesIO(data))
+
+    # PyMuPDF's names (creationDate, not CreationDate), its format and encryption, values as written; empty ones and
+    # custom entries are not read
+    assert parsed.metadata == {
+        "format": "PDF 1.7",
+        "title": "Report",
+        "author": "A. Author",
+        "creationDate": "D:20240105100000+02'00'",
+        "encryption": "Standard V5 R6 256-bit AES",
+    }
