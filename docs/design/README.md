@@ -30,9 +30,10 @@ The working copy is a private Claude Design System artifact. The files in `syste
 
 ## For the visual design round
 
-- Evidence highlighting (2026-12-04). The evidence viewer marks a source's blocks with the muted background and a
-  foreground outline (Markdown, T6.2; DOCX and PDF to follow). It works, but it is visually insufficient. Establish one
-  highlighting style for Markdown, DOCX and PDF.
+- Evidence highlighting (2026-12-04, status corrected 2026-12-05). The evidence viewer highlights a source's blocks
+  in all three formats: Markdown by their stored lines (T6.2), DOCX in a marked copy of the document, and PDF by their
+  stored regions (T6.5). It works, but it is visually insufficient. Establish one highlighting style for Markdown, DOCX
+  and PDF.
 
 ## Pending UI improvements
 
@@ -40,3 +41,6 @@ The working copy is a private Claude Design System artifact. The files in `syste
   step shows "Nothing recorded" with no reason. The reason (for example, a model that did not answer within its
   timeout) is kept on the analysis job, not in the turn's log or its runs, so the panel cannot show it. Seen in the
   model-selection check (step 9), where three attempts failed this way.
+- Error messages (noted 2026-12-01, recorded 2026-12-05). Failures are shown as the API's message, or the browser's
+  network error, as they come (`errorMessage` in `@yada/core`). Two improvements are pending: friendly failure
+  messages, and a clearer message when the API cannot be reached.
