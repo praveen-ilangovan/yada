@@ -30,3 +30,10 @@ The working copy is a private Claude Design System artifact. The files in `syste
 - Evidence highlighting (2026-12-04). The evidence viewer marks a source's blocks with the muted background and a
   foreground outline (Markdown, T6.2; DOCX and PDF to follow). It works, but it is visually insufficient. Establish one
   highlighting style for Markdown, DOCX and PDF.
+
+## Pending UI improvements
+
+- Why an attempt failed (2026-12-05). The analysis panel lists each run of a turn; one that failed before its first
+  step shows "Nothing recorded" with no reason. The reason (for example, a model that did not answer within its
+  timeout) is kept on the analysis job, not in the turn's log or its runs, so the panel cannot show it. Seen in the
+  model-selection check (step 9), where three attempts failed this way.
