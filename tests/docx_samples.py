@@ -70,7 +70,15 @@ FOOTNOTES = (
 HEADER = f"<w:hdr {NAMESPACES}>{p('Running head')}</w:hdr>"
 
 
-def docx(body: str = BODY, *, document: str | None = None, root_target: str = "word/document.xml") -> io.BytesIO:
+def docx(
+    body: str = BODY,
+    *,
+    document: str | None = None,
+    root_target: str = "word/document.xml",
+    package_relationships: str = "",
+    parts: dict[str, str] | None = None,
+) -> io.BytesIO:
+    """A small DOCX package; ``package_relationships`` are added to ``_rels/.rels`` and ``parts`` to the package."""
     files = {
         "[Content_Types].xml": '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
         '<Default Extension="xml" ContentType="application/xml"/>'
@@ -78,7 +86,8 @@ def docx(body: str = BODY, *, document: str | None = None, root_target: str = "w
         '<Override PartName="/word/document.xml" '
         'ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>',
         "_rels/.rels": '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
-        f'<Relationship Id="rId1" Type="{RELS}/officeDocument" Target="{root_target}"/></Relationships>',
+        f'<Relationship Id="rId1" Type="{RELS}/officeDocument" Target="{root_target}"/>'
+        f"{package_relationships}</Relationships>",
         "word/_rels/document.xml.rels": '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
         f'<Relationship Id="rId1" Type="{RELS}/styles" Target="styles.xml"/>'
         f'<Relationship Id="rId2" Type="{RELS}/footnotes" Target="footnotes.xml"/>'
@@ -87,6 +96,7 @@ def docx(body: str = BODY, *, document: str | None = None, root_target: str = "w
         "word/styles.xml": STYLES,
         "word/footnotes.xml": FOOTNOTES,
         "word/header1.xml": HEADER,
+        **(parts or {}),
     }
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as package:

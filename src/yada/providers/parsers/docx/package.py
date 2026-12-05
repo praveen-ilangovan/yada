@@ -161,6 +161,9 @@ class DocxPackage:
         try:
             self._entries = self._index_entries()
             content_types = self._content_types()
+            self._package_relationships = self._relationships(
+                self._require(_ROOT_RELATIONSHIPS, "package relationships part")
+            )
             self.document_part = self._resolve_document_part()
             self._check_main_content_type(content_types)
             self._document_relationships = self._relationships_of(self.document_part)
@@ -191,6 +194,23 @@ class DocxPackage:
         if len(parts) > 1:
             raise ParseError(f"ambiguous DOCX package: several {relationship_type.rsplit('/', 1)[-1]} parts")
         return parts[0] if parts else None
+
+    def package_parts(self, relationship_type: str) -> list[str]:
+        """Parts the package itself relates to with ``relationship_type`` (``_rels/.rels``: e.g. its document
+        properties), in relationship order. Raises ``ParseError`` for a target that is not a part of the package."""
+        rels_part = self._require(_ROOT_RELATIONSHIPS, "package relationships part")
+        return [
+            self._require(
+                self._resolve_target(relationship, "", rels_part), f"{relationship_type.rsplit('/', 1)[-1]} part"
+            )
+            for relationship in self._package_relationships
+            if relationship.type == relationship_type
+        ]
+
+    def iter_small_xml(self, part: str) -> Iterator[XmlEvent]:
+        """``iter_xml`` for a part expected to be small (as relationship and content-type parts are), within
+        ``max_small_part_bytes``."""
+        return self._parse(part, self._iter_part(part, self.limits.max_small_part_bytes))
 
     def iter_xml(self, part: str) -> Iterator[XmlEvent]:
         """Stream a part as secure XML events, chunk by chunk."""
@@ -351,7 +371,7 @@ class DocxPackage:
 
     def _resolve_document_part(self) -> str:
         rels_part = self._require(_ROOT_RELATIONSHIPS, "package relationships part")
-        relationships = self._relationships(rels_part)
+        relationships = self._package_relationships
         matches = [r for r in relationships if r.type == OFFICE_DOCUMENT]
         if len(matches) > 1:
             raise ParseError("ambiguous DOCX package: several officeDocument relationships")

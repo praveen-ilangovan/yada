@@ -239,6 +239,28 @@ def test_a_parsed_document_without_metadata_that_can_be_kept_stores_none_and_is_
     assert stored and service.get_document(document_id).source_metadata == {}  # parsed: none, unlike None
 
 
+def test_docx_document_properties_are_stored(service: DocumentService, tmp_path: Path) -> None:
+    rels = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/custom-properties"
+    custom = (
+        '<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/custom-properties"'
+        ' xmlns:vt="http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes">'
+        '<property fmtid="{D5CDD505-2E9C-101B-9397-08002B2CF9AE}" pid="2" name="Client"><vt:lpwstr>Acme</vt:lpwstr>'
+        "</property></Properties>"
+    )
+    source = tmp_path / "report.docx"
+    source.write_bytes(
+        docx(
+            package_relationships=f'<Relationship Id="rId9" Type="{rels}" Target="docProps/custom.xml"/>',
+            parts={"docProps/custom.xml": custom},
+        ).getvalue()
+    )
+    document_id = service.ingest(str(source), SourceType.FILE)
+
+    service.parse(document_id)
+
+    assert service.get_document(document_id).source_metadata == {"custom": {"Client": {"vt:lpwstr": "Acme"}}}
+
+
 def test_formats_without_intrinsic_pages_store_no_page_count(service: DocumentService, tmp_path: Path) -> None:
     markdown = ingest_markdown(service, tmp_path, NOTES)
     source = tmp_path / "report.docx"

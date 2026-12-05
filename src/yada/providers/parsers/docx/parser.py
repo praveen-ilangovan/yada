@@ -17,6 +17,7 @@ from yada.providers.parsers.docx.package import (
     PackageLimits,
     seekable,
 )
+from yada.providers.parsers.docx.properties import document_properties
 from yada.providers.parsers.docx.styles import DocxStyles
 
 
@@ -48,7 +49,8 @@ class DocxParser:
                     block: ParsedBlock | None = extract_part_block(package.iter_xml(part), part)
                     if block is not None:
                         blocks.append(block)
-        return ParsedDocument(metadata={}, blocks=blocks)
+            metadata = document_properties(package)  # last: best-effort, never an error (ADR 0015)
+        return ParsedDocument(metadata=metadata, blocks=blocks)
 
 
 def _natural(part: str) -> list[str | int]:
