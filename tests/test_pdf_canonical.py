@@ -1,6 +1,8 @@
 """The canonical PDF tree on hand-built pages: recovered headings, visual placement, types, the parser."""
 
+import hashlib
 import io
+from typing import Any
 
 import pymupdf
 import pytest
@@ -15,9 +17,9 @@ from yada.providers.parsers.pdf.canonical import (
     tree_failures,
     walk,
 )
-from yada.providers.parsers.pdf.extractor import MUPDF_VERSION, PYMUPDF_VERSION
+from yada.providers.parsers.pdf.extractor import MUPDF_VERSION, PYMUPDF_VERSION, PdfSourceExtractor
 from yada.providers.parsers.pdf.layout import DetectedRegion, LayoutModelInfo, LayoutPage, LayoutRegion, PdfLayout
-from yada.providers.parsers.pdf.layout.detector import Image
+from yada.providers.parsers.pdf.layout.detector import Image, PdfLayoutDetector
 from yada.providers.parsers.pdf.models import (
     Box,
     PdfBlock,
@@ -242,3 +244,33 @@ def test_the_parser_records_its_rules_extraction_and_layout_model() -> None:
         "libraries": {"pymupdf": PYMUPDF_VERSION, "mupdf": MUPDF_VERSION},
         "layout_model": {"name": "stand-in", "revision": "r1", "settings": {}, "runtime": {}},  # LayoutModelInfo
     }
+
+
+def test_the_parser_hashes_the_pdf_once_for_the_extraction_and_the_layout(monkeypatch: pytest.MonkeyPatch) -> None:
+    document = pymupdf.open()
+    document.new_page(width=600, height=800).insert_text((72, 72), "Overview", fontsize=16)
+    data = document.tobytes()
+    hashed: list[int] = []
+    sha256 = hashlib.sha256
+
+    def counted(content: bytes = b"") -> Any:
+        hashed.append(len(content))
+        return sha256(content)
+
+    monkeypatch.setattr(hashlib, "sha256", counted)
+    parsed = PdfParser(FixedModel([DetectedRegion(17, "paragraph_title", 0.9, (120, 100, 800, 160))])).parse(
+        io.BytesIO(data)
+    )
+
+    assert hashed == [len(data)]  # once, not once each
+    assert parsed.blocks  # the extraction and the layout were paired (tag_blocks compares their hashes)
+
+
+def test_the_extractor_and_detector_called_alone_hash_what_they_read() -> None:
+    document = pymupdf.open()
+    document.new_page(width=600, height=800)
+    data = document.tobytes()
+    expected = hashlib.sha256(data).hexdigest()
+
+    assert PdfSourceExtractor().extract(io.BytesIO(data)).sha256 == expected
+    assert PdfLayoutDetector(FixedModel([])).detect(io.BytesIO(data)).sha256 == expected

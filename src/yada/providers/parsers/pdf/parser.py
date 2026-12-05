@@ -5,6 +5,7 @@ tree, each as validated; furniture is left out. Block locations are provisional 
 until their design is settled. ``create_parser`` gives it PP-DocLayoutV3.
 """
 
+import hashlib
 from dataclasses import asdict
 from io import BytesIO
 from typing import BinaryIO, ClassVar
@@ -42,10 +43,11 @@ class PdfParser:
         """Reports ``EXTRACT_TEXT`` and ``ANALYSE_LAYOUT`` (page by page) to ``progress``."""
         data = read_pdf(stream, self._limits)
         progress(ProgressEvent(Stage.EXTRACT_TEXT))
-        source = PdfSourceExtractor(self._limits).extract(BytesIO(data))
+        sha256 = hashlib.sha256(data).hexdigest()  # once: the extraction and the layout read these very bytes
+        source = PdfSourceExtractor(self._limits).extract(BytesIO(data), sha256)
         pages = len(source.pages)
         progress(ProgressEvent(Stage.EXTRACT_TEXT, pages, pages, finished=True))
-        layout = self._detector.detect(BytesIO(data), progress)
+        layout = self._detector.detect(BytesIO(data), progress, sha256)
         reconciled = reconcile(source, layout)
         tree = build_document_tree(source, reconciled, discover_sections(source, reconciled))
         provenance = {
