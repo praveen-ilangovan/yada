@@ -349,6 +349,15 @@ class SessionRepository:
             session.add(run)
         return run
 
+    def last_run(self, session_id: SessionId, turn: int) -> SessionRun | None:
+        """Turn ``turn`` of session ``session_id``'s latest run, if any was recorded."""
+        with self._session() as session:
+            return session.exec(
+                select(SessionRun)
+                .where(col(SessionRun.session_id) == session_id, col(SessionRun.turn) == turn)
+                .order_by(col(SessionRun.attempt).desc())
+            ).first()
+
     def runs(self, session_id: SessionId) -> list[SessionRun]:
         """Session ``session_id``'s runs, by turn, then attempt."""
         with self._session() as session:

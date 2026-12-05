@@ -170,6 +170,14 @@ class QuestionIn(BaseModel):
         return self
 
 
+class ResumeIn(BaseModel):
+    """What to resume with, instead of what the turn last ran with: an investigator, a curator, or both (model profile
+    names). A turn recorded before runs were, or a question asked without a selection, needs both."""
+
+    investigator: str | None = None
+    curator: str | None = None
+
+
 class SessionRename(BaseModel):
     """A session's new title: 3 to 100 characters once trimmed. A title given here is never replaced
     automatically."""

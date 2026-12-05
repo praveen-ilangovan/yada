@@ -30,6 +30,7 @@ from yada.models import (
     Job,
     JobStatus,
     SessionEvent,
+    SessionRun,
     UnitConfigRecord,
     UnitEmbeddingRecord,
     UnitRecord,
@@ -37,7 +38,7 @@ from yada.models import (
 from yada.processing_status import DOCUMENT, ProcessingStatus, processing_status
 from yada.repositories.document_repository import DocumentNotFoundError
 from yada.repositories.session_repository import SESSION, SessionBusyError, SessionNotFoundError
-from yada.run_configuration import ModelSelection
+from yada.run_configuration import ModelSelection, ModelSubstitution, Recorded, substituted
 from yada.services.ingestion_service import IngestionService, create_ingestion_service
 from yada.services.session_service import (
     InvalidQuestionError,
@@ -143,9 +144,25 @@ def job_selection(values: dict[str, Any]) -> ModelSelection | None:
     return None
 
 
-def resume_job(session_id: SessionId, turn: int) -> JobRequest:
-    """The job that continues session ``session_id``'s unfinished turn ``turn``."""
-    return JobRequest(RESUME, SESSION, session_id, {"turn": turn})
+def resume_job(
+    session_id: SessionId, turn: int, substitution: ModelSubstitution | None = None, recorded: bool = False
+) -> JobRequest:
+    """The job that continues session ``session_id``'s unfinished turn ``turn``. ``recorded`` (the app's): with the
+    models the turn last ran with, each role named in ``substitution`` replaced; otherwise with the settings' models."""
+    chosen = {}
+    if substitution is not None:
+        chosen = {
+            k: v for k, v in (("investigator", substitution.investigator), ("curator", substitution.curator)) if v
+        }
+    return JobRequest(RESUME, SESSION, session_id, {"turn": turn, **({"recorded": True} if recorded else {}), **chosen})
+
+
+def job_substitution(values: dict[str, Any]) -> ModelSubstitution:
+    """The roles a resume job names to replace (none named: keep both)."""
+    investigator, curator = values.get("investigator"), values.get("curator")
+    return ModelSubstitution(
+        investigator if isinstance(investigator, str) else None, curator if isinstance(curator, str) else None
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -233,14 +250,18 @@ class Investigations:
         check_settings: Callable[[], None],
         clock: Callable[[], datetime] = _now,
         check_selection: Callable[[ModelSelection], object] = lambda _selection: None,
+        check_resume: Callable[[Recorded | None, ModelSubstitution], object] = lambda _recorded, _substitution: None,
     ) -> None:
         """``check_settings`` checks the settings' model configuration, for a request that selects no models;
         ``check_selection`` checks a selection (``resolve_selection``: its profiles exist, are valid, and the curator's
-        curates), raising ``SelectionError``. Neither contacts anything."""
+        curates), raising ``SelectionError``; ``check_resume`` checks what an unfinished turn would resume with
+        (``resolve_resume``: its last run's configuration, still valid, with the roles substituted). None contacts
+        anything."""
         self._engine = engine
         self._check_settings = check_settings
         self._clock = clock
         self._check_selection = check_selection
+        self._check_resume = check_resume
 
     def ask(self, session_id: SessionId, question: str, selection: ModelSelection | None = None) -> Investigation:
         """Queue ``question`` as session ``session_id``'s next turn, with the models ``selection`` names (``None``:
@@ -258,20 +279,24 @@ class Investigations:
 
         return self._accept(session_id, decide)
 
-    def resume(self, session_id: SessionId) -> Investigation:
-        """Queue the continuation of session ``session_id``'s unfinished turn, or ask again its question that never
-        began. Raises ``SessionNotFoundError``, ``SessionBusyError``, ``CollectionNotEligibleError``,
-        ``SessionUnreadableError``, ``NothingToResumeError`` or ``ModelProfileError``."""
+    def resume(self, session_id: SessionId, substitution: ModelSubstitution | None = None) -> Investigation:
+        """Queue the continuation of session ``session_id``'s unfinished turn, with the models it last ran with, or ask
+        again its question that never began, with the models it was asked with; either way, each role named in
+        ``substitution`` replaced. Raises ``SessionNotFoundError``, ``SessionBusyError``,
+        ``CollectionNotEligibleError``, ``SessionUnreadableError``, ``NothingToResumeError``, ``SelectionError`` or
+        ``ModelProfileError``."""
+        replacing = substitution or ModelSubstitution()
 
         def decide(all_turns: list[Turn], latest: Job | None) -> JobRequest:
             unfinished = _unfinished(all_turns)
             if unfinished is not None:
-                return resume_job(session_id, unfinished.number)
+                return resume_job(session_id, unfinished.number, replacing, recorded=True)
             last = all_turns[-1].number if all_turns else None
             unstarted = _investigation(latest, last).unstarted_question if latest is not None else None
-            if unstarted is not None:  # asked again with the models it was asked with
+            if unstarted is not None:  # asked again with the models it was asked with, as substituted
                 assert latest is not None
-                return question_job(session_id, unstarted, len(all_turns) + 1, job_selection(latest.input))
+                selection = substituted(job_selection(latest.input), replacing)
+                return question_job(session_id, unstarted, len(all_turns) + 1, selection)
             raise NothingToResumeError(
                 f"session {session_id!r} has no unfinished turn, nor a question that never began, to resume"
             )
@@ -346,8 +371,15 @@ class Investigations:
             _check_eligible(session, found)
             all_turns = _turns(session, session_id)
             request = decide(all_turns, latest)
-            selected = job_selection(request.input) if request.operation == ASK else None
-            if selected is not None:
+            if request.operation == RESUME and request.input.get("recorded"):
+                previous = session.exec(
+                    select(SessionRun)
+                    .where(col(SessionRun.session_id) == session_id, col(SessionRun.turn) == request.input["turn"])
+                    .order_by(col(SessionRun.attempt).desc())
+                ).first()
+                recorded = (previous.investigator, previous.curator) if previous is not None else None
+                self._check_resume(recorded, job_substitution(request.input))
+            elif (selected := job_selection(request.input) if request.operation == ASK else None) is not None:
                 self._check_selection(selected)
             else:
                 self._check_settings()
@@ -420,7 +452,11 @@ class Executor:
             )
         elif (job.operation, job.resource_type) == (RESUME, SESSION):
             self.sessions.resume(
-                SessionId(job.resource_id), record_activity=False, stop_requested=self._stop_requested(job)
+                SessionId(job.resource_id),
+                record_activity=False,
+                stop_requested=self._stop_requested(job),
+                substitution=job_substitution(job.input),
+                recorded=bool(job.input.get("recorded")),  # a job queued before runs were recorded: the settings'
             )
         else:
             raise UnknownOperationError(f"no operation {job.operation!r} on a {job.resource_type!r}")

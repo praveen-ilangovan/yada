@@ -63,8 +63,11 @@ from yada.repositories.collection_repository import CollectionRepository
 from yada.repositories.session_repository import SessionRepository
 from yada.run_configuration import (
     ModelSelection,
+    ModelSubstitution,
+    Recorded,
     ResolvedModels,
     RunConfiguration,
+    resolve_resume,
     resolve_selection,
     resolve_settings,
 )
@@ -171,6 +174,13 @@ def _now() -> datetime:
     return datetime.now(UTC)
 
 
+@dataclass(frozen=True, slots=True)
+class Resume:
+    """An app's resume: from the models the turn last ran with, the roles in ``substitution`` replaced."""
+
+    substitution: ModelSubstitution
+
+
 class SessionService:
     """Creates, continues, resumes and reads agent sessions."""
 
@@ -186,11 +196,14 @@ class SessionService:
         describers: Callable[[CollectionId], Describe] | None = None,
         evidence: Callable[[CollectionId], Evidence] | None = None,
         resolve: Callable[[ModelSelection | None], ResolvedModels] | None = None,
+        resolve_resume: Callable[[Recorded | None, ModelSubstitution], ResolvedModels] | None = None,
     ) -> None:
         """``agents`` builds each run's agent from the models it resolved to. ``resolve`` resolves a run's models,
         once, as it begins: those a person selected, or (``None``) those the settings configure; the run's agent is
-        built from them, and they are recorded as its configuration (``session_runs``). Without ``resolve`` (tests with
-        agents that stand in for configured ones), nothing is resolved or recorded."""
+        built from them, and they are recorded as its configuration (``session_runs``). ``resolve_resume`` resolves
+        those an unfinished turn resumes with in the app (``run_configuration.resolve_resume``): those its last run
+        recorded, with the roles a person substituted. Without them (tests with agents that stand in for configured
+        ones), nothing is resolved or recorded."""
         if not timedelta(0) < renew_every < lease:
             raise ValueError("the lease must be renewed more often than it lasts")
         self._sessions = sessions
@@ -203,6 +216,7 @@ class SessionService:
         self._describers = describers
         self._evidence = evidence
         self._resolve = resolve
+        self._resolve_resume = resolve_resume
 
     def create(self, collection_id: CollectionId) -> AgentSession:
         """A new session investigating collection ``collection_id``, which must have documents. Raises
@@ -264,13 +278,18 @@ class SessionService:
         observer: Observer = no_notices,
         record_activity: bool = True,
         stop_requested: Callable[[], bool] = never,
+        substitution: ModelSubstitution | None = None,
+        recorded: bool = False,
     ) -> SessionTurn:
         """Continue session ``session_id``'s unfinished turn where it stopped. Activity and stopping as for ``ask``.
+        With ``recorded`` (the app's resumes), the models are those the turn last ran with, each role named in
+        ``substitution`` replaced; without (the command line's), those the settings configure, as ever.
 
         Raises ``SessionNotFoundError``, ``CollectionNotEligibleError``, ``SessionBusyError``,
         ``NothingToResumeError``, or the agent's errors (the turn is then left to resume again).
         """
-        return self._run(session_id, None, observer, record_activity, stop_requested, None)
+        how = Resume(substitution or ModelSubstitution()) if recorded else None
+        return self._run(session_id, None, observer, record_activity, stop_requested, how)
 
     def history(self, session_id: SessionId) -> SessionHistory:
         """Session ``session_id`` as its log tells it. Raises ``SessionNotFoundError``."""
@@ -368,7 +387,7 @@ class SessionService:
         observer: Observer,
         record_activity: bool,
         stop_requested: Callable[[], bool],
-        selection: ModelSelection | None,
+        selection: "ModelSelection | Resume | None",
     ) -> SessionTurn:
         session = self._sessions.get(session_id)
         self._check_eligible(session.collection_id)  # it may have been emptied since: its history stays readable
@@ -393,8 +412,13 @@ class SessionService:
                 self._sessions.record_activity(session.id, now)
             log = _SessionLog(self, session.id, owner, number, recorded)
             models = None
-            if self._resolve is not None:  # resolved once: this attempt is built with, and records, exactly these
-                models = self._resolve(selection)
+            if isinstance(selection, Resume) and self._resolve_resume is not None:  # from the turn's last run
+                previous = self._sessions.last_run(session.id, number)
+                recorded_with = (previous.investigator, previous.curator) if previous is not None else None
+                models = self._resolve_resume(recorded_with, selection.substitution)
+            elif self._resolve is not None:  # resolved once: this attempt is built with, and records, exactly these
+                models = self._resolve(selection if isinstance(selection, ModelSelection) else None)
+            if models is not None:
                 configured = RunConfiguration.of(models)
                 at = self._clock()
                 self._sessions.record_run(
@@ -492,6 +516,9 @@ def create_session_service(settings: Settings) -> SessionService:
     def resolve(selection: ModelSelection | None) -> ResolvedModels:
         return resolve_selection(selection, settings) if selection is not None else resolve_settings(settings)
 
+    def resolving_resume(recorded: Recorded | None, substitution: ModelSubstitution) -> ResolvedModels:
+        return resolve_resume(recorded, substitution, settings)
+
     toolbox = toolboxes(settings)  # the services once, shared by every read; a new toolbox for each read, so what it
     # caches (documents' outlines) lasts that read. The shared CoverageService keeps each document's block structure for
     # the life of the process: a document's blocks never change once stored (parsing again is refused).
@@ -510,4 +537,5 @@ def create_session_service(settings: Settings) -> SessionService:
         describers=describers,
         evidence=evidence,
         resolve=resolve,
+        resolve_resume=resolving_resume,
     )

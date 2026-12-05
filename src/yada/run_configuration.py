@@ -12,9 +12,11 @@ key is never read into it, and any credentials in a URL are removed.
   sampling), described as a ``CuratorProfile`` too.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 from urllib.parse import urlsplit, urlunsplit
+
+from pydantic import ValidationError
 
 from yada.exceptions import YadaException
 from yada.model_profile import CuratorProfile, ModelProfile, ModelProfileError, configured_profile, load_model_profile
@@ -69,14 +71,108 @@ class RunConfiguration:
 def resolve_selection(selection: ModelSelection, settings: Settings) -> ResolvedModels:
     """The profiles ``selection`` names (in ``llm_profiles_dir``), read now. Raises ``SelectionError`` when one is
     missing or invalid, or when the curator's profile declares no curator table."""
+    return ResolvedModels(
+        _investigator(selection.investigator, settings),
+        selection.investigator,
+        _curator(selection.curator, settings),
+        selection.curator,
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class ModelSubstitution:
+    """The models a person chose to replace when resuming, either or both (``None``: keep that role's)."""
+
+    investigator: str | None = None
+    curator: str | None = None
+
+    @property
+    def empty(self) -> bool:
+        return self.investigator is None and self.curator is None
+
+
+def resolve_snapshot(investigator: dict[str, Any], curator: dict[str, Any]) -> ResolvedModels:
+    """The models a run's recorded snapshots describe, rebuilt from them alone (no profile file is read). Raises
+    ``SelectionError`` when they no longer validate (say, the profile schema changed since)."""
     try:
-        investigator = load_model_profile(selection.investigator, settings.llm_profiles_dir)
-        curating = load_model_profile(selection.curator, settings.llm_profiles_dir)
+        return ResolvedModels(
+            ModelProfile.model_validate(investigator["configuration"]),
+            str(investigator["profile"]),
+            CuratorProfile.model_validate(curator["configuration"]),
+            curator.get("profile"),
+        )
+    except (KeyError, TypeError, ValidationError) as error:
+        raise SelectionError(
+            f"the configuration this turn last ran with can no longer be used ({error}): choose the models to resume "
+            "with"
+        ) from None
+
+
+Recorded = tuple[dict[str, Any], dict[str, Any]]
+"""A recorded run's investigator and curator snapshots."""
+
+
+def resolve_resume(recorded: Recorded | None, substitution: ModelSubstitution, settings: Settings) -> ResolvedModels:
+    """The models an unfinished turn resumes with: those its last run was recorded with (``recorded``: its investigator
+    and curator snapshots), each role a person named in ``substitution`` replaced by that profile, read now. A turn
+    with no recorded run (from before runs were recorded) resumes with the models named, both required, or, with none
+    named, with those ``settings`` configure (for now, until the composer always names them). Raises
+    ``SelectionError``, or ``ModelProfileError`` as ``resolve_settings`` does."""
+    if recorded is None:
+        if substitution.empty:
+            return resolve_settings(settings)
+        if substitution.investigator is None or substitution.curator is None:
+            raise SelectionError(
+                "this turn has no recorded configuration to keep the other model from: name both the investigator "
+                "and the curator"
+            )
+        return resolve_selection(ModelSelection(substitution.investigator, substitution.curator), settings)
+    if substitution.investigator is not None and substitution.curator is not None:  # nothing kept from the snapshot
+        return resolve_selection(ModelSelection(substitution.investigator, substitution.curator), settings)
+    models = resolve_snapshot(*recorded)
+    if substitution.investigator is not None:
+        models = replace(
+            models,
+            investigator=_investigator(substitution.investigator, settings),
+            investigator_profile=substitution.investigator,
+        )
+    if substitution.curator is not None:
+        models = replace(models, curator=_curator(substitution.curator, settings), curator_profile=substitution.curator)
+    return models
+
+
+def substituted(selection: ModelSelection | None, substitution: ModelSubstitution) -> ModelSelection | None:
+    """A question's ``selection`` with the roles named in ``substitution`` replaced, for asking it again. Raises
+    ``SelectionError`` when it had no selection and only one role is named."""
+    if substitution.empty:
+        return selection
+    if selection is None:
+        if substitution.investigator is None or substitution.curator is None:
+            raise SelectionError(
+                "this question was asked without a selection to keep the other model from: name both the "
+                "investigator and the curator"
+            )
+        return ModelSelection(substitution.investigator, substitution.curator)
+    return ModelSelection(
+        substitution.investigator or selection.investigator, substitution.curator or selection.curator
+    )
+
+
+def _investigator(name: str, settings: Settings) -> ModelProfile:
+    try:
+        return load_model_profile(name, settings.llm_profiles_dir)
+    except ModelProfileError as error:
+        raise SelectionError(str(error)) from error
+
+
+def _curator(name: str, settings: Settings) -> CuratorProfile:
+    try:
+        curating = load_model_profile(name, settings.llm_profiles_dir)
     except ModelProfileError as error:
         raise SelectionError(str(error)) from error
     if curating.curator is None:
-        raise SelectionError(f"model profile {selection.curator!r} cannot curate: it declares no curator table")
-    return ResolvedModels(investigator, selection.investigator, curating.curator, selection.curator)
+        raise SelectionError(f"model profile {name!r} cannot curate: it declares no curator table")
+    return curating.curator
 
 
 def resolve_settings(settings: Settings) -> ResolvedModels:

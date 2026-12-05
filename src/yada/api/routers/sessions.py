@@ -2,9 +2,9 @@
 resumes, queued for the worker. The rules are SessionService's and Investigations'; these routes only translate them to
 HTTP; a running investigation is followed by polling its progress from a cursor, and stopped on request."""
 
-from typing import Any
+from typing import Annotated, Any
 
-from fastapi import APIRouter, Path, Query, Response, status
+from fastapi import APIRouter, Body, Path, Query, Response, status
 
 from yada.api.dependencies import Services, ServicesDep
 from yada.api.pagination import PageQuery
@@ -13,6 +13,7 @@ from yada.api.schemas import (
     ErrorOut,
     ProgressOut,
     QuestionIn,
+    ResumeIn,
     SessionCreate,
     SessionOut,
     SessionPage,
@@ -22,7 +23,7 @@ from yada.api.schemas import (
 from yada.api.sessions_view import conversation_out, details_out, progress_out, session_out
 from yada.ids import CollectionId, SessionId
 from yada.jobs.queue import ACTIVE
-from yada.run_configuration import ModelSelection
+from yada.run_configuration import ModelSelection, ModelSubstitution
 from yada.services.session_service import SessionSummary
 
 router = APIRouter(prefix="/sessions", tags=["sessions"])
@@ -139,14 +140,18 @@ def ask(session_id: str, body: QuestionIn, services: ServicesDep) -> SessionOut:
 @router.post(
     "/{session_id}/resume",
     status_code=status.HTTP_202_ACCEPTED,
-    responses=NOT_FOUND | CONFLICT | UNCONFIGURED,
+    responses=NOT_FOUND | CONFLICT | INVALID | UNCONFIGURED,
     summary="Resume the session: continue its unfinished turn, or ask again a question that never began",
 )
-def resume(session_id: str, services: ServicesDep) -> SessionOut:
-    """Queued for the worker: the unfinished turn continues where it stopped; with none, the latest question whose turn
-    never began (it failed or was stopped first) is asked again. Refused (409) when there is neither, and as a question
-    is (409, 503)."""
-    services.investigations.resume(SessionId(session_id))
+def resume(session_id: str, services: ServicesDep, body: Annotated[ResumeIn | None, Body()] = None) -> SessionOut:
+    """Queued for the worker: the unfinished turn continues where it stopped, with the models it last ran with; with
+    none, the latest question whose turn never began (it failed or was stopped first) is asked again, with the models
+    it was asked with. Either way, an ``investigator`` or ``curator`` given replaces that model (each profile checked:
+    422 with the reason). A turn recorded before runs were, or a question asked without a selection, keeps no model
+    to replace from: given one, both are needed (422); given none, the server's configured models are used, for now.
+    Refused (409) when there is nothing to resume, and as a question is (409, 503)."""
+    substitution = ModelSubstitution(body.investigator, body.curator) if body is not None else None
+    services.investigations.resume(SessionId(session_id), substitution)
     return _out(services, services.sessions.summary(SessionId(session_id)))
 
 

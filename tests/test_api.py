@@ -42,7 +42,7 @@ from yada.providers.parsers.pdf import PdfParser
 from yada.repositories.collection_repository import CollectionRepository
 from yada.repositories.document_event_repository import DocumentEventRepository
 from yada.repositories.session_repository import SessionRepository
-from yada.run_configuration import ResolvedModels
+from yada.run_configuration import ResolvedModels, resolve_resume
 from yada.services.collection_service import create_collection_service
 from yada.services.session_service import SessionService
 from yada.settings import Settings
@@ -1169,6 +1169,7 @@ def scripted_worker(client: TestClient, settings: Settings, monkeypatch: pytest.
     configured (as far as the API checks)."""
     investigations = client.app.state.services.investigations  # type: ignore[attr-defined]
     monkeypatch.setattr(investigations, "_check_settings", lambda: None)
+    monkeypatch.setattr(investigations, "_check_resume", lambda _recorded, _substitution: None)
     llm = ScriptedLlm(says("", call("c1", "a")), answers("They are notes [S1]."))
 
     def agents(collection_id: CollectionId, observer: Observer, models: ResolvedModels | None = None) -> Agent:
@@ -1180,6 +1181,28 @@ def scripted_worker(client: TestClient, settings: Settings, monkeypatch: pytest.
         Executor(settings, SessionService(SessionRepository(engine), CollectionRepository(engine), agents)),
         settings.data_dir / "worker.lock",
     )
+
+
+def test_a_resume_names_the_models_to_substitute_and_a_legacy_turn_needs_both(
+    client: TestClient, worker: Worker, settings: Settings, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    session = create_session(client, research(client, worker)["id"])
+    run = scripted_worker(client, settings, monkeypatch)
+    client.post(f"/api/v1/sessions/{session['id']}/turns", json={"question": "What are the notes about?"})
+    assert run.run_next()  # paused at its step limit, with no run recorded (a legacy turn, as far as resuming goes)
+    investigations = client.app.state.services.investigations  # type: ignore[attr-defined]
+    investigations._check_resume = lambda recorded, substitution: resolve_resume(recorded, substitution, settings)
+    resume = f"/api/v1/sessions/{session['id']}/resume"
+
+    one = client.post(resume, json={"investigator": "qwen3.8-27b"})
+    unknown = client.post(resume, json={"investigator": "no-such-model", "curator": "gemma4-31b"})
+    both = client.post(resume, json={"investigator": "qwen3.8-27b", "curator": "gemma4-31b"})
+
+    assert one.status_code == 422 and "name both the investigator and the curator" in one.text
+    assert unknown.status_code == 422 and "model profile 'no-such-model' not found" in unknown.text
+    assert both.status_code == 202, both.text
+    job = JobQueue(create_db_engine(settings)).latest("session", [session["id"]])[session["id"]]
+    assert job.input == {"turn": 1, "recorded": True, "investigator": "qwen3.8-27b", "curator": "gemma4-31b"}
 
 
 def test_a_question_and_a_resume_are_queued_run_by_the_worker_and_shown_on_the_session(
