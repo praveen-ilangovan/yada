@@ -45,6 +45,7 @@ are `list_events`, `read_event` and `search_events`. Result keys are `E#` (ADR 0
 | AL-24 | Words set apart in a sentence become blocks of their own, leaving gaps | Retrieval and corpus | Open |
 | AL-21 | A citation group containing a range is dropped whole, without a warning | Completion and failures | Resolved |
 | AL-25 | Square-bracket citations inside a parenthetical clause are not extracted | Completion and failures | Open |
+| AL-26 | A local model's call can go unanswered within the timeout at a large context | Providers and records | Open |
 
 ## Order of work (agreed 2026-11-27)
 
@@ -504,3 +505,18 @@ character is lost. **Deferred: a text normalisation improvement**, not source ch
   model version is not recorded, so a later run may silently use a different model.
 - **Evidence:** gpt-6.2's refusal of reasoning effort `none` appeared only at the first chat. Run-006 responses named
   `gpt-6.2-astra` and `gpt-6.2-sol` with no dated snapshot, where gpt-4.1's named `gpt-4.1-2025-04-14`.
+
+### AL-26: A local model's call can go unanswered within the timeout at a large context
+
+- **Current behaviour:** an investigator's call to Ollama that is not answered within its profile's timeout fails the
+  run, and the turn is interrupted; a resume makes the same call again. The shipped local profiles set no investigator
+  timeout, so it is the default of 600 seconds (the 3,600 seconds in Gemma 4's profile are its curator's).
+- **Problem:** a turn whose context had grown could not continue on either local model it was tried with; it continued
+  only on a hosted one.
+- **Evidence:** model-selection check of 2026-12-05 (step 9, scratch library, the M4 Max with 64 GB). In one turn,
+  Qwen3.8's calls with 37,774 to 47,767 input tokens were each answered in under about a minute. Its next call, after a
+  24,000-character section read, was not answered within 600 seconds twice (18:19 to 18:29 and 18:29 to 18:39), and
+  Gemma 4 31B's call at the same step was not either (18:40 to 18:50): "Ollama at http://localhost:11434 did not answer
+  within 600 seconds" each time. The size of the call that went unanswered is not recorded. GPT-6 Luna answered the
+  same step in seconds (44,732 input tokens by its own count). Qwen3.8's first call of that run, the first after the
+  switch to it, was answered about four minutes after the run began. The cause is not established.
