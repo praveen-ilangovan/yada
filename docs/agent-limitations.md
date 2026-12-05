@@ -46,6 +46,7 @@ are `list_events`, `read_event` and `search_events`. Result keys are `E#` (ADR 0
 | AL-21 | A citation group containing a range is dropped whole, without a warning | Completion and failures | Resolved |
 | AL-25 | Square-bracket citations inside a parenthetical clause are not extracted | Completion and failures | Open |
 | AL-26 | A local model's call can go unanswered within the timeout at a large context | Providers and records | Open |
+| AL-27 | Content already read in a turn is read again after its context is curated | Investigation behaviour | Open |
 
 ## Order of work (agreed 2026-11-27)
 
@@ -377,6 +378,20 @@ AL-14) and targeted tests; a full benchmark rerun once every limitation is addre
   "Austerlitz". Qwen3.6 spent about 30 calls over three step-limit pauses looking for a deathbed scene "with Pierre,
   Natasha and the moon at the window" that does not exist as it remembered it ("moon window dying", "night moon shining
   window room Pierre"...). Earlier: gpt-oss:20b re-ran the same searches on W3 at 12K (AL-01).
+### AL-27: Content already read in a turn is read again after its context is curated
+
+- **Current behaviour:** after the turn's history was curated to fit a smaller model's prompt budget, the model read
+  again, from its first part, a section the turn had already read part by part.
+- **Problem:** steps of a limited allowance go on content the turn already presented, and fewer remain for what it has
+  not.
+- **Evidence:** model-selection check of 2026-12-05 (step 9, scratch library, a turn asking for Chapter II of *On
+  Liberty* and Books 4 and 5 of the *Meditations* in full). Gemma 4 read parts 1 to 7 of the chapter and paused at its
+  step limit. The turn was resumed with gpt-oss:20b (a 32,768-token window); Gemma 4 curated its history twice, and
+  gpt-oss:20b then spent 7 of its 8 steps reading parts 1 to 7 again (the same passages, S16 to S49) before reading
+  part 8. The other runs of that turn continued from where the previous one stopped (Qwen3.8 read parts 11 to 16; GPT-6
+  Luna read the *Meditations*, which no run had read). Seen once. AL-10 (context that compaction discards) and AL-17
+  (repeated searches) do not cover a repeated read.
+
 ## Retrieval and corpus
 
 ### AL-18: Semantic search can rank a key passage below unrelated ones
