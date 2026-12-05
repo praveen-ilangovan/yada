@@ -61,7 +61,13 @@ from yada.names import checked_name
 from yada.pagination import Page, PageRequest
 from yada.repositories.collection_repository import CollectionRepository
 from yada.repositories.session_repository import SessionRepository
-from yada.run_configuration import RunConfiguration, settings_configuration
+from yada.run_configuration import (
+    ModelSelection,
+    ResolvedModels,
+    RunConfiguration,
+    resolve_selection,
+    resolve_settings,
+)
 from yada.settings import Settings
 
 LEASE = timedelta(seconds=30)
@@ -172,17 +178,19 @@ class SessionService:
         self,
         sessions: SessionRepository,
         collections: CollectionRepository,
-        agents: Callable[[CollectionId, Observer], Agent],
+        agents: Callable[[CollectionId, Observer, ResolvedModels | None], Agent],
         lease: timedelta = LEASE,
         renew_every: timedelta = RENEW_EVERY,
         clock: Callable[[], datetime] = _now,
         memories: Callable[[], InvestigationMemory] = create_investigation_memory,
         describers: Callable[[CollectionId], Describe] | None = None,
         evidence: Callable[[CollectionId], Evidence] | None = None,
-        configuration: Callable[[], RunConfiguration] | None = None,
+        resolve: Callable[[ModelSelection | None], ResolvedModels] | None = None,
     ) -> None:
-        """``configuration``: what each run's agent is built with, recorded as the run begins (``session_runs``);
-        ``None`` records no runs (tests with agents that stand in for configured ones)."""
+        """``agents`` builds each run's agent from the models it resolved to. ``resolve`` resolves a run's models,
+        once, as it begins: those a person selected, or (``None``) those the settings configure; the run's agent is
+        built from them, and they are recorded as its configuration (``session_runs``). Without ``resolve`` (tests with
+        agents that stand in for configured ones), nothing is resolved or recorded."""
         if not timedelta(0) < renew_every < lease:
             raise ValueError("the lease must be renewed more often than it lasts")
         self._sessions = sessions
@@ -194,7 +202,7 @@ class SessionService:
         self._memories = memories
         self._describers = describers
         self._evidence = evidence
-        self._configuration = configuration
+        self._resolve = resolve
 
     def create(self, collection_id: CollectionId) -> AgentSession:
         """A new session investigating collection ``collection_id``, which must have documents. Raises
@@ -235,10 +243,12 @@ class SessionService:
         observer: Observer = no_notices,
         record_activity: bool = True,
         stop_requested: Callable[[], bool] = never,
+        selection: ModelSelection | None = None,
     ) -> SessionTurn:
-        """Investigate ``question`` as session ``session_id``'s next turn. Once the run is accepted (its checks
-        passed), the session is active, unless ``record_activity`` is false (the request was accepted, and recorded,
-        before: a queued job). Once ``stop_requested`` says so, the turn pauses as stopped (``Agent.run``).
+        """Investigate ``question`` as session ``session_id``'s next turn, with the models ``selection`` names
+        (``None``: those the settings configure). Once the run is accepted (its checks passed), the session is active,
+        unless ``record_activity`` is false (the request was accepted, and recorded, before: a queued job). Once
+        ``stop_requested`` says so, the turn pauses as stopped (``Agent.run``).
 
         Raises ``SessionNotFoundError``, ``CollectionNotEligibleError`` (its collection has no documents any more),
         ``SessionBusyError``, ``InvalidQuestionError``, ``UnfinishedTurnError``, or the agent's errors (the turn is
@@ -246,7 +256,7 @@ class SessionService:
         """
         if not question.strip():
             raise InvalidQuestionError("the question is blank")
-        return self._run(session_id, question.strip(), observer, record_activity, stop_requested)
+        return self._run(session_id, question.strip(), observer, record_activity, stop_requested, selection)
 
     def resume(
         self,
@@ -260,7 +270,7 @@ class SessionService:
         Raises ``SessionNotFoundError``, ``CollectionNotEligibleError``, ``SessionBusyError``,
         ``NothingToResumeError``, or the agent's errors (the turn is then left to resume again).
         """
-        return self._run(session_id, None, observer, record_activity, stop_requested)
+        return self._run(session_id, None, observer, record_activity, stop_requested, None)
 
     def history(self, session_id: SessionId) -> SessionHistory:
         """Session ``session_id`` as its log tells it. Raises ``SessionNotFoundError``."""
@@ -358,6 +368,7 @@ class SessionService:
         observer: Observer,
         record_activity: bool,
         stop_requested: Callable[[], bool],
+        selection: ModelSelection | None,
     ) -> SessionTurn:
         session = self._sessions.get(session_id)
         self._check_eligible(session.collection_id)  # it may have been emptied since: its history stays readable
@@ -381,13 +392,15 @@ class SessionService:
             if record_activity:  # accepted: every check passed
                 self._sessions.record_activity(session.id, now)
             log = _SessionLog(self, session.id, owner, number, recorded)
-            if self._configuration is not None:  # this attempt and what it is built with, apart from the log
-                configured = self._configuration()
+            models = None
+            if self._resolve is not None:  # resolved once: this attempt is built with, and records, exactly these
+                models = self._resolve(selection)
+                configured = RunConfiguration.of(models)
                 at = self._clock()
                 self._sessions.record_run(
                     session.id, owner, number, configured.investigator, configured.curator, at, at + self._lease
                 )
-            agent = self._agents(session.collection_id, observer)
+            agent = self._agents(session.collection_id, observer, models)
             notes = replay_notes(earlier, self._memories())
             result = agent.run(log, references(earlier), question, notes, earlier, stop_requested)
             used = sum((turn.usage for turn in earlier), result.turn_usage)
@@ -473,8 +486,11 @@ def create_session_service(settings: Settings) -> SessionService:
     """A ``SessionService`` over the configured database, with agents configured from ``settings``."""
     engine = create_db_engine(settings)
 
-    def agents(collection_id: CollectionId, observer: Observer) -> Agent:
-        return create_agent(settings, collection_id, observer)
+    def agents(collection_id: CollectionId, observer: Observer, models: ResolvedModels | None) -> Agent:
+        return create_agent(settings, collection_id, observer, models)
+
+    def resolve(selection: ModelSelection | None) -> ResolvedModels:
+        return resolve_selection(selection, settings) if selection is not None else resolve_settings(settings)
 
     toolbox = toolboxes(settings)  # the services once, shared by every read; a new toolbox for each read, so what it
     # caches (documents' outlines) lasts that read. The shared CoverageService keeps each document's block structure for
@@ -493,5 +509,5 @@ def create_session_service(settings: Settings) -> SessionService:
         memories=lambda: create_investigation_memory(settings),
         describers=describers,
         evidence=evidence,
-        configuration=lambda: settings_configuration(settings),
+        resolve=resolve,
     )

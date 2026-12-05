@@ -20,15 +20,18 @@ from yada.repositories.collection_repository import CollectionRepository
 from yada.repositories.session_repository import SessionRepository
 from yada.run_configuration import (
     CURATOR_SAMPLING,
+    ResolvedModels,
     RunConfiguration,
     curator_snapshot,
     investigator_snapshot,
+    resolve_settings,
     settings_configuration,
 )
 from yada.services.session_service import SessionService
 from yada.settings import PROJECT_ROOT, Settings
 
-CONFIGURED = RunConfiguration({"profile": "investigator", "configuration": {"name": "i"}}, {"source": "settings"})
+MODELS = resolve_settings(Settings(_env_file=None, llm_profile="gemma4-31b"))
+CONFIGURED = RunConfiguration.of(MODELS)
 
 
 @pytest.fixture
@@ -37,12 +40,12 @@ def library(engine: Any, tmp_path: Path) -> Library:
 
 
 def service(
-    library: Library, llm: Any, limits: AgentLimits | None = None, configuration: RunConfiguration | None = CONFIGURED
+    library: Library, llm: Any, limits: AgentLimits | None = None, models: ResolvedModels | None = MODELS
 ) -> SessionService:
     engine = create_engine(library.engine.url)
     event.listen(engine, "connect", lambda connection, _: connection.execute("PRAGMA foreign_keys = ON"))
 
-    def agents(collection_id: CollectionId, observer: Observer) -> Agent:
+    def agents(collection_id: CollectionId, observer: Observer, models: ResolvedModels | None = None) -> Agent:
         return Agent(llm, FakeToolbox(), limits or AgentLimits(), observer)
 
     return SessionService(
@@ -52,19 +55,19 @@ def service(
         LEASE,
         timedelta(seconds=10),
         clock=library.clock,
-        configuration=(lambda: configuration) if configuration is not None else None,
+        resolve=(lambda _selection: models) if models is not None else None,
     )
 
 
 def investigate(library: Library, recorded: bool) -> tuple[SessionId, list[Any]]:
     """Two turns, the first paused at its step limit and resumed twice, the second a follow-up that sees the first
     turn's keys: every request the model was sent."""
-    configuration = CONFIGURED if recorded else None
+    models = MODELS if recorded else None
     sent: list[Any] = []
 
     def run(llm: ScriptedLlm, limits: AgentLimits | None = None) -> SessionService:
         sent.append(llm.sent)
-        return service(library, llm, limits, configuration)
+        return service(library, llm, limits, models)
 
     session = run(ScriptedLlm()).create(library.collection)
     run(ScriptedLlm(says("", call("c1", "a"))), AgentLimits(max_steps=1)).ask(session.id, "What is in it?")
@@ -115,7 +118,7 @@ def test_an_attempt_that_records_no_event_still_leaves_its_run(library: Library)
         failing.ask(session.id, "Q?")
     first = len(stored_payloads(library, session.id))
 
-    def no_agent(collection_id: CollectionId, observer: Observer) -> Agent:
+    def no_agent(collection_id: CollectionId, observer: Observer, models: ResolvedModels | None) -> Agent:
         raise LlmError("the model is not available")
 
     broken = service(library, ScriptedLlm())

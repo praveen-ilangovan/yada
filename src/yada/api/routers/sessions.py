@@ -22,6 +22,7 @@ from yada.api.schemas import (
 from yada.api.sessions_view import conversation_out, details_out, progress_out, session_out
 from yada.ids import CollectionId, SessionId
 from yada.jobs.queue import ACTIVE
+from yada.run_configuration import ModelSelection
 from yada.services.session_service import SessionSummary
 
 router = APIRouter(prefix="/sessions", tags=["sessions"])
@@ -119,11 +120,19 @@ def rename_session(session_id: str, body: SessionRename, services: ServicesDep) 
     summary="Ask the session a question: queued as its next turn",
 )
 def ask(session_id: str, body: QuestionIn, services: ServicesDep) -> SessionOut:
-    """The question (not blank: 422) is queued for the worker, as the session's next turn, and the session is active.
-    Refused (409) while the session is already being investigated, while its latest turn is unfinished (resume it),
-    when its collection has no documents, or when its history cannot be read; and (503) when the model configuration has
-    a known error. ``investigation`` follows the question: its status, and whether its turn began."""
-    services.investigations.ask(SessionId(session_id), body.question)
+    """The question (not blank: 422) is queued for the worker, as the session's next turn, with the models its
+    ``investigator`` and ``curator`` profiles name, and the session is active. Refused (422) when a profile named is
+    missing or invalid, when the curator's profile declares no curator, or when only one of the two is given; (409)
+    while the session is already being investigated, while its latest turn is unfinished (resume it), when its
+    collection has no documents, or when its history cannot be read. Without a selection, the server's configured
+    models are used, and refused (503) when that configuration has a known error. ``investigation`` follows the
+    question: its status, and whether its turn began."""
+    selection = (
+        ModelSelection(body.investigator, body.curator)
+        if body.investigator is not None and body.curator is not None
+        else None
+    )
+    services.investigations.ask(SessionId(session_id), body.question, selection)
     return _out(services, services.sessions.summary(SessionId(session_id)))
 
 

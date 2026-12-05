@@ -42,6 +42,7 @@ from yada.providers.parsers.pdf import PdfParser
 from yada.repositories.collection_repository import CollectionRepository
 from yada.repositories.document_event_repository import DocumentEventRepository
 from yada.repositories.session_repository import SessionRepository
+from yada.run_configuration import ResolvedModels
 from yada.services.collection_service import create_collection_service
 from yada.services.session_service import SessionService
 from yada.settings import Settings
@@ -1123,6 +1124,46 @@ def test_without_a_model_configured_a_question_is_refused_and_nothing_is_queued(
     assert not worker.run_next()
 
 
+def test_a_question_with_a_selection_is_queued_with_it_with_no_model_configured(
+    client: TestClient, worker: Worker, settings: Settings
+) -> None:
+    session = create_session(client, research(client, worker)["id"])
+
+    asked = client.post(
+        f"/api/v1/sessions/{session['id']}/turns",
+        json={"question": "What is it about?", "investigator": "qwen3.8-27b", "curator": "gemma4-31b"},
+    )
+
+    assert asked.status_code == 202, asked.text
+    job = JobQueue(create_db_engine(settings)).latest("session", [session["id"]])[session["id"]]
+    assert {k: job.input.get(k) for k in ("investigator", "curator")} == {
+        "investigator": "qwen3.8-27b",
+        "curator": "gemma4-31b",
+    }
+
+
+@pytest.mark.parametrize(
+    ("selection", "message"),
+    [
+        ({"investigator": "qwen3.8-27b"}, "give both investigator and curator, or neither"),
+        ({"curator": "gemma4-31b"}, "give both investigator and curator, or neither"),
+        ({"investigator": "no-such-model", "curator": "gemma4-31b"}, "model profile 'no-such-model' not found"),
+        ({"investigator": "gemma4-31b", "curator": "qwen3.8-27b"}, "'qwen3.8-27b' cannot curate"),
+    ],
+    ids=["investigator-alone", "curator-alone", "unknown-profile", "curator-that-does-not-curate"],
+)
+def test_a_selection_that_cannot_be_used_is_refused_and_nothing_is_queued(
+    client: TestClient, worker: Worker, selection: dict[str, str], message: str
+) -> None:
+    session = create_session(client, research(client, worker)["id"])
+
+    refused = client.post(f"/api/v1/sessions/{session['id']}/turns", json={"question": "What is it?", **selection})
+
+    assert refused.status_code == 422 and message in refused.text
+    assert client.get(f"/api/v1/sessions/{session['id']}").json() == session  # no investigation, no activity
+    assert not worker.run_next()
+
+
 def scripted_worker(client: TestClient, settings: Settings, monkeypatch: pytest.MonkeyPatch) -> Worker:
     """A worker whose agents' model is scripted: a question pauses at its step limit, a resume answers. A model is
     configured (as far as the API checks)."""
@@ -1130,7 +1171,7 @@ def scripted_worker(client: TestClient, settings: Settings, monkeypatch: pytest.
     monkeypatch.setattr(investigations, "_check_settings", lambda: None)
     llm = ScriptedLlm(says("", call("c1", "a")), answers("They are notes [S1]."))
 
-    def agents(collection_id: CollectionId, observer: Observer) -> Agent:
+    def agents(collection_id: CollectionId, observer: Observer, models: ResolvedModels | None = None) -> Agent:
         return Agent(llm, FakeToolbox(), AgentLimits(max_steps=1), observer)
 
     engine = create_db_engine(settings)

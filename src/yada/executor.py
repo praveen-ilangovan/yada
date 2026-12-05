@@ -37,6 +37,7 @@ from yada.models import (
 from yada.processing_status import DOCUMENT, ProcessingStatus, processing_status
 from yada.repositories.document_repository import DocumentNotFoundError
 from yada.repositories.session_repository import SESSION, SessionBusyError, SessionNotFoundError
+from yada.run_configuration import ModelSelection
 from yada.services.ingestion_service import IngestionService, create_ingestion_service
 from yada.services.session_service import (
     InvalidQuestionError,
@@ -125,9 +126,21 @@ class IngestionRequests:
         )
 
 
-def question_job(session_id: SessionId, question: str, turn: int) -> JobRequest:
-    """The job that investigates ``question`` as session ``session_id``'s turn ``turn`` (its next, when accepted)."""
-    return JobRequest(ASK, SESSION, session_id, {"question": question, "turn": turn})
+def question_job(
+    session_id: SessionId, question: str, turn: int, selection: ModelSelection | None = None
+) -> JobRequest:
+    """The job that investigates ``question`` as session ``session_id``'s turn ``turn`` (its next, when accepted), with
+    the models ``selection`` names (``None``: those the settings configure)."""
+    chosen = {"investigator": selection.investigator, "curator": selection.curator} if selection is not None else {}
+    return JobRequest(ASK, SESSION, session_id, {"question": question, "turn": turn, **chosen})
+
+
+def job_selection(values: dict[str, Any]) -> ModelSelection | None:
+    """The models a job's input names, if it names them (jobs queued before selections were carried do not)."""
+    investigator, curator = values.get("investigator"), values.get("curator")
+    if isinstance(investigator, str) and isinstance(curator, str):
+        return ModelSelection(investigator, curator)
+    return None
 
 
 def resume_job(session_id: SessionId, turn: int) -> JobRequest:
@@ -215,16 +228,25 @@ class Investigations:
     """
 
     def __init__(
-        self, engine: Engine, check_settings: Callable[[], None], clock: Callable[[], datetime] = _now
+        self,
+        engine: Engine,
+        check_settings: Callable[[], None],
+        clock: Callable[[], datetime] = _now,
+        check_selection: Callable[[ModelSelection], object] = lambda _selection: None,
     ) -> None:
+        """``check_settings`` checks the settings' model configuration, for a request that selects no models;
+        ``check_selection`` checks a selection (``resolve_selection``: its profiles exist, are valid, and the curator's
+        curates), raising ``SelectionError``. Neither contacts anything."""
         self._engine = engine
         self._check_settings = check_settings
         self._clock = clock
+        self._check_selection = check_selection
 
-    def ask(self, session_id: SessionId, question: str) -> Investigation:
-        """Queue ``question`` as session ``session_id``'s next turn. Raises ``InvalidQuestionError``,
-        ``SessionNotFoundError``, ``SessionBusyError``, ``CollectionNotEligibleError``, ``SessionUnreadableError``,
-        ``UnfinishedTurnError`` or ``ModelProfileError``."""
+    def ask(self, session_id: SessionId, question: str, selection: ModelSelection | None = None) -> Investigation:
+        """Queue ``question`` as session ``session_id``'s next turn, with the models ``selection`` names (``None``:
+        those the settings configure). Raises ``InvalidQuestionError``, ``SessionNotFoundError``,
+        ``SessionBusyError``, ``CollectionNotEligibleError``, ``SessionUnreadableError``, ``UnfinishedTurnError``,
+        ``SelectionError`` or ``ModelProfileError``."""
         if not question.strip():
             raise InvalidQuestionError("the question is blank")
 
@@ -232,7 +254,7 @@ class Investigations:
             unfinished = _unfinished(all_turns)
             if unfinished is not None:
                 raise unfinished_turn(session_id, unfinished)
-            return question_job(session_id, question.strip(), len(all_turns) + 1)
+            return question_job(session_id, question.strip(), len(all_turns) + 1, selection)
 
         return self._accept(session_id, decide)
 
@@ -247,8 +269,9 @@ class Investigations:
                 return resume_job(session_id, unfinished.number)
             last = all_turns[-1].number if all_turns else None
             unstarted = _investigation(latest, last).unstarted_question if latest is not None else None
-            if unstarted is not None:
-                return question_job(session_id, unstarted, len(all_turns) + 1)
+            if unstarted is not None:  # asked again with the models it was asked with
+                assert latest is not None
+                return question_job(session_id, unstarted, len(all_turns) + 1, job_selection(latest.input))
             raise NothingToResumeError(
                 f"session {session_id!r} has no unfinished turn, nor a question that never began, to resume"
             )
@@ -323,7 +346,11 @@ class Investigations:
             _check_eligible(session, found)
             all_turns = _turns(session, session_id)
             request = decide(all_turns, latest)
-            self._check_settings()
+            selected = job_selection(request.input) if request.operation == ASK else None
+            if selected is not None:
+                self._check_selection(selected)
+            else:
+                self._check_settings()
             found.last_active_at = now
             job = new_job(request)
             session.add(job)
@@ -389,6 +416,7 @@ class Executor:
                 _text(job.input, "question"),
                 record_activity=False,
                 stop_requested=self._stop_requested(job),
+                selection=job_selection(job.input),
             )
         elif (job.operation, job.resource_type) == (RESUME, SESSION):
             self.sessions.resume(

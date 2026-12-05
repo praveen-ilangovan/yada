@@ -1,9 +1,9 @@
 """The API's request and response bodies. The web app's types are generated from them (``@yada/core``)."""
 
 from datetime import datetime
-from typing import Literal
+from typing import Literal, Self
 
-from pydantic import BaseModel
+from pydantic import BaseModel, model_validator
 
 from yada.api.pagination import Paginated
 from yada.models import BlockType, FileType
@@ -156,9 +156,18 @@ class SessionCreate(BaseModel):
 
 
 class QuestionIn(BaseModel):
-    """A question for the session's next turn: not blank once trimmed."""
+    """A question for the session's next turn: not blank once trimmed. ``investigator`` and ``curator`` name the model
+    profiles to investigate it with, both or neither (for now: omitted, the server's configured models are used)."""
 
     question: str
+    investigator: str | None = None
+    curator: str | None = None
+
+    @model_validator(mode="after")
+    def _both_or_neither(self) -> Self:
+        if (self.investigator is None) != (self.curator is None):
+            raise ValueError("give both investigator and curator, or neither")
+        return self
 
 
 class SessionRename(BaseModel):

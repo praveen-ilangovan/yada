@@ -258,7 +258,7 @@ def test_of_requests_made_at_the_same_time_exactly_one_is_accepted(library: Libr
 def _failing_service(library: Library) -> SessionService:
     """A service whose agent cannot be made (the model is unavailable): its runs fail before their turn begins."""
 
-    def agents(collection_id: CollectionId, observer: object) -> object:
+    def agents(collection_id: CollectionId, observer: object, models: object = None) -> object:
         raise LlmModelUnavailableError("the provider is unreachable")
 
     engine = _engine(library)

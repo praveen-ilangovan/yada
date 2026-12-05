@@ -30,7 +30,7 @@ from yada.model_profile import CuratorProfile, ModelProfileError, configured_pro
 from yada.providers.ollama import http_transport
 from yada.repositories.block_repository import BlockRepository
 from yada.repositories.collection_repository import CollectionRepository
-from yada.run_configuration import settings_curator
+from yada.run_configuration import ResolvedModels, resolve_settings, settings_curator
 from yada.services.coverage_service import CoverageService
 from yada.services.document_service import create_document_service
 from yada.services.embedding_service import create_embedding_service
@@ -144,11 +144,18 @@ def check_agent_settings(settings: Settings) -> None:
         raise ModelProfileError(str(error)) from None
 
 
-def create_agent(settings: Settings, collection_id: CollectionId, observer: Observer = no_notices) -> Agent:
-    """An ``Agent`` for collection ``collection_id`` with the model profile, tools and limits configured in
-    ``settings``. Nothing is contacted until it runs; a profile that cannot be used is refused here
+def create_agent(
+    settings: Settings,
+    collection_id: CollectionId,
+    observer: Observer = no_notices,
+    models: ResolvedModels | None = None,
+) -> Agent:
+    """An ``Agent`` for collection ``collection_id`` with the tools and limits configured in ``settings``, run by
+    ``models``: the investigator's profile and the curator they resolve to (``None``: those ``settings`` configure,
+    ``resolve_settings``). Nothing is contacted until it runs; a profile that cannot be used is refused here
     (``ModelProfileError``, or ``LlmModelUnavailableError`` when its bounds leave no room for a call)."""
-    profile = configured_profile(settings)
+    models = models if models is not None else resolve_settings(settings)
+    profile = models.investigator
     budget = FixedBudget()  # the profile's bounds set every call's budget
     tools = tool_limits(settings, budget.within(profile.context_window, profile.max_output_tokens).prompt_tokens)
     limits = AgentLimits(
@@ -163,7 +170,7 @@ def create_agent(settings: Settings, collection_id: CollectionId, observer: Obse
         limits,
         observer,
         lambda: create_investigation_memory(settings),
-        create_curator(settings),
+        curator_for_profile(models.curator),
     )
 
 

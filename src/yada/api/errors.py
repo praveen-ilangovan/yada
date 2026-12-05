@@ -10,6 +10,7 @@ from yada.pagination import InvalidPageError
 from yada.repositories.collection_repository import CollectionInUseError, CollectionNotFoundError
 from yada.repositories.document_repository import DocumentNotFoundError
 from yada.repositories.session_repository import SessionBusyError, SessionNotFoundError
+from yada.run_configuration import SelectionError
 from yada.services.collection_service import (
     DocumentNotInCollectionError,
     DocumentsNotAvailableError,
@@ -55,6 +56,7 @@ STATUS: dict[type[YadaException], int] = {
     UnfinishedTurnError: 409,
     NothingToResumeError: 409,
     NothingToStopError: 409,
+    SelectionError: 422,
     ModelProfileError: 503,
     StorageError: 500,
 }

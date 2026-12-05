@@ -25,6 +25,7 @@ from yada.ids import CollectionId, SessionId
 from yada.llm import LlmError, Role, ToolCall, Usage
 from yada.repositories.collection_repository import CollectionInUseError, CollectionNotFoundError, CollectionRepository
 from yada.repositories.session_repository import SessionBusyError, SessionNotFoundError, SessionRepository
+from yada.run_configuration import ResolvedModels
 from yada.services.session_service import (
     InvalidQuestionError,
     NothingToResumeError,
@@ -67,7 +68,7 @@ class Library:
         engine = create_engine(self.engine.url)
         event.listen(engine, "connect", lambda connection, _: connection.execute("PRAGMA foreign_keys = ON"))
 
-        def agents(collection_id: CollectionId, observer: Observer) -> Agent:
+        def agents(collection_id: CollectionId, observer: Observer, models: ResolvedModels | None = None) -> Agent:
             return Agent(llm, toolbox, limits or AgentLimits(), observer)
 
         return SessionService(
