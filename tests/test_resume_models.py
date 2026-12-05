@@ -18,6 +18,7 @@ from yada.agent.events import CallBudgeted, CurationFailed, Outcome
 from yada.agent.harness import Agent, AgentLimits, Observer
 from yada.executor import ASK, RESUME, job_selection, job_substitution
 from yada.ids import CollectionId
+from yada.llm import LlmError
 from yada.repositories.collection_repository import CollectionRepository
 from yada.repositories.session_repository import SessionRepository
 from yada.run_configuration import (
@@ -273,6 +274,116 @@ def test_switching_to_a_larger_window_on_resume_needs_no_reduction(library: Libr
 
     assert turn.result.outcome is Outcome.ANSWERED
     assert [m.investigator.name for m in built] == ["small:8b", "big:31b"]
+
+
+# --- a call that went unanswered, then a switch ---------------------------------------------------
+
+BIG = (262144 - 16384 - 1024, 16384)  # every call's prompt and output budget, by profile
+SMALL = (12288 - 2048 - 1024, 2048)
+
+
+def unanswered(library: Library, profiles: Settings, investigator: str) -> tuple[SessionService, Any, int]:
+    """A turn whose first call was answered (a lookup) and whose second went unanswered (the provider failed): its
+    budget is recorded, its response is not. The service, the session, and how many events the log holds."""
+    passage = "A long passage of the document, read in full. " * 300
+    scripts: list[Any] = [
+        ([says("", call("c1", "a")), LlmError("Ollama did not answer")], AgentLimits(), FakeToolbox(text=passage))
+    ]
+    service = app_service(library, profiles, scripts, [])
+    session = service.create(library.collection)
+    with pytest.raises(LlmError):
+        service.ask(session.id, "What does it say?", selection=ModelSelection(investigator, "gemma4-31b"))
+    events = SessionRepository(library.engine).events(session.id)
+    assert [(e.step, e.prompt_tokens, e.output_tokens) for _, e in events if isinstance(e, CallBudgeted)][-1][0] == 2
+    return service, session, len(events)
+
+
+def resumed(service: SessionService, session: Any, substitution: ModelSubstitution) -> tuple[Any, ScriptedLlm]:
+    llms: list[ScriptedLlm] = []
+
+    def capturing(collection_id: CollectionId, observer: Observer, models: ResolvedModels | None) -> Agent:
+        assert models is not None
+        llm = ScriptedLlm(
+            answers("It says X [S1]."),
+            context_tokens=models.investigator.context_window,
+            max_output_tokens=models.investigator.max_output_tokens,
+        )
+        llms.append(llm)
+        return Agent(llm, FakeToolbox(), AgentLimits(), observer)
+
+    service._agents = capturing
+    turn = service.resume(session.id, recorded=True, substitution=substitution)
+    return turn, llms[0]
+
+
+def budgets_from(library: Library, session: Any, position: int) -> list[tuple[int, int, int]]:
+    events = SessionRepository(library.engine).events(session.id)[position:]
+    return [(e.step, e.prompt_tokens, e.output_tokens) for _, e in events if isinstance(e, CallBudgeted)]
+
+
+@pytest.mark.parametrize(
+    ("before", "after", "budget"),
+    [("big", "small", SMALL), ("small", "big", BIG)],
+    ids=["large-to-small", "small-to-large"],
+)
+def test_after_an_unanswered_call_another_investigator_budgets_the_call_again(
+    library: Library, profiles: Settings, before: str, after: str, budget: tuple[int, int]
+) -> None:
+    service, session, position = unanswered(library, profiles, before)
+
+    turn, llm = resumed(service, session, ModelSubstitution(investigator=after))
+
+    assert turn.result.outcome is Outcome.ANSWERED
+    assert budgets_from(library, session, position) == [(2, *budget)]  # recorded again, for the same step
+    assert llm.outputs == [budget[1]]  # the call asks for no more than its model's output limit
+    assert estimate(llm.sent[0]) <= budget[0]
+
+
+def test_after_an_unanswered_call_the_same_configuration_reuses_its_budget(
+    library: Library, profiles: Settings
+) -> None:
+    (profiles.llm_profiles_dir / "big-again.toml").write_text(  # the same model, shown and selected otherwise
+        'provider = "ollama"\nname = "big:31b"\ndisplay_name = "Big, again"\ncontext_window = 262144\n'
+        "max_output_tokens = 16384\n"
+    )
+    for substitution in (ModelSubstitution(), ModelSubstitution(investigator="big-again")):
+        service, session, position = unanswered(library, profiles, "big")
+
+        turn, llm = resumed(service, session, substitution)
+
+        assert turn.result.outcome is Outcome.ANSWERED
+        assert budgets_from(library, session, position) == []  # the recorded budget, as before
+        assert llm.outputs == [BIG[1]]
+
+
+def test_the_budget_is_compared_with_the_run_that_recorded_it_not_the_last_attempt(
+    library: Library, profiles: Settings
+) -> None:
+    service, session, position = unanswered(library, profiles, "big")
+
+    def no_agent(collection_id: CollectionId, observer: Observer, models: ResolvedModels | None) -> Agent:
+        raise LlmError("the model is not available")
+
+    service._agents = no_agent  # an attempt with the small model that records nothing
+    with pytest.raises(LlmError):
+        service.resume(session.id, recorded=True, substitution=ModelSubstitution(investigator="small"))
+    turn, llm = resumed(service, session, ModelSubstitution())  # the small model again, as last run
+
+    assert turn.result.outcome is Outcome.ANSWERED
+    assert budgets_from(library, session, position) == [(2, *SMALL)]
+    assert llm.outputs == [SMALL[1]]
+
+
+def test_a_budget_recorded_before_runs_were_is_asked_for_again(library: Library, profiles: Settings) -> None:
+    service, session, position = unanswered(library, profiles, "big")
+    with library.engine.begin() as connection:  # as a turn recorded before configurations were
+        connection.exec_driver_sql("delete from session_runs where session_id = ?", (session.id,))
+
+    turn, llm = resumed(service, session, ModelSubstitution("big", "gemma4-31b"))
+
+    assert turn.result.outcome is Outcome.ANSWERED
+    assert budgets_from(library, session, position) == [(2, *BIG)]  # the same figures, asked for again
+    assert llm.outputs == [BIG[1]]
 
 
 def harness_context_after_a_switch() -> tuple[list[Any], list[Any]]:

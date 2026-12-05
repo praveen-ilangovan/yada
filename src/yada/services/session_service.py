@@ -34,9 +34,10 @@ written only while its writer holds the unexpired lease, checked in the same tra
 """
 
 import threading
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
+from typing import Any
 
 from yada.agent import create_agent, toolboxes
 from yada.agent.conversation import ConversationTurn, Describe, Update, conversation, updates
@@ -50,7 +51,7 @@ from yada.agent.details import (
     details,
 )
 from yada.agent.events import ToolFinished, TurnEvent, TurnStarted
-from yada.agent.harness import Agent, Observer, TurnResult, never, no_notices
+from yada.agent.harness import Agent, Observer, TurnResult, never, no_notices, pending_budget
 from yada.agent.history import (
     TokenUsage,
     Turn,
@@ -75,6 +76,7 @@ from yada.run_configuration import (
     Recorded,
     ResolvedModels,
     RunConfiguration,
+    execution_configuration,
     resolve_resume,
     resolve_selection,
     resolve_settings,
@@ -395,6 +397,27 @@ class SessionService:
             raise RuntimeError("this SessionService was made without describing sources")
         return self._describers(collection_id)
 
+    def _budgeted_otherwise(
+        self,
+        session_id: SessionId,
+        number: int,
+        first: int,
+        events: Sequence[TurnEvent],
+        investigator: dict[str, Any],
+    ) -> bool:
+        """Whether the budget recorded for the turn's next call, if one was and the call went unanswered, was recorded
+        under an investigator configured otherwise than ``investigator`` (``execution_configuration``), or by a run
+        whose configuration was not recorded: the call's budget is then asked for again. The run that recorded it owns
+        its position (``first``: where the turn begins in the session's log), as the turn's details attribute events."""
+        at = pending_budget(events)
+        if at is None:
+            return False
+        owners = [r for r in self._sessions.runs(session_id) if r.turn == number and r.first_event <= first + at]
+        owner = max(owners, key=lambda r: r.attempt, default=None)
+        if owner is None:
+            return True
+        return execution_configuration(owner.investigator) != execution_configuration(investigator)
+
     def _check_eligible(self, collection_id: CollectionId) -> None:
         """Refuse a collection with no documents (its members are all ready: only ready documents join). Raises
         ``CollectionNotFoundError`` or ``CollectionNotEligibleError``."""
@@ -434,6 +457,7 @@ class SessionService:
                 self._sessions.record_activity(session.id, now)
             log = _SessionLog(self, session.id, owner, number, recorded)
             models = None
+            rebudget = False
             if isinstance(selection, Resume) and self._resolve_resume is not None:  # from the turn's last run
                 previous = self._sessions.last_run(session.id, number)
                 recorded_with = (previous.investigator, previous.curator) if previous is not None else None
@@ -443,12 +467,15 @@ class SessionService:
             if models is not None:
                 configured = RunConfiguration.of(models)
                 at = self._clock()
+                rebudget = self._budgeted_otherwise(
+                    session.id, number, sum(len(turn.events) for turn in earlier), recorded, configured.investigator
+                )
                 self._sessions.record_run(
                     session.id, owner, number, configured.investigator, configured.curator, at, at + self._lease
                 )
             agent = self._agents(session.collection_id, observer, models)
             notes = replay_notes(earlier, self._memories())
-            result = agent.run(log, references(earlier), question, notes, earlier, stop_requested)
+            result = agent.run(log, references(earlier), question, notes, earlier, stop_requested, rebudget)
             used = sum((turn.usage for turn in earlier), result.turn_usage)
             return SessionTurn(session.id, number, result, used)
         finally:

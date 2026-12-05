@@ -245,6 +245,7 @@ class Agent:
         notes: InvestigationMemory | None = None,
         earlier: Sequence[Turn] = (),
         stop_requested: Callable[[], bool] = never,
+        rebudget: bool = False,
     ) -> TurnResult:
         """Start the turn in ``log`` with ``question``, or (``question`` ``None``) continue it where it stopped.
 
@@ -257,7 +258,9 @@ class Agent:
         into it. ``notes`` is the session's investigation memory from before this turn (a new, empty one when
         ``None``); this turn's recorded changes are replayed into it. ``earlier`` are the session's earlier turns in
         full: the model is given every one of them whole, as far as the context allows (``context``), and the event
-        tools reach all of them (this turn follows the last). Raises
+        tools reach all of them (this turn follows the last). ``rebudget``: the budget recorded for the turn's next
+        call (``pending_budget``) was recorded under another investigator configuration, so it is asked for again and
+        recorded, not reused. Raises
         ``ValueError`` (a question for a started turn, or none for a new one), ``LlmError`` or errors of
         the tools' services; the log keeps everything recorded so far.
         """
@@ -284,7 +287,7 @@ class Agent:
             started = events[0]
             if isinstance(started, TurnStarted) and not any(isinstance(e, TurnFinished) for e in events):
                 self._observer(Resuming(started.question, sum(isinstance(e, ToolFinished) for e in events)))
-        return _Run(self, log, refs, notes, retrieved, earlier, stop_requested).go()
+        return _Run(self, log, refs, notes, retrieved, earlier, stop_requested, rebudget).go()
 
     def _record(self, log: TurnLog, event: TurnEvent) -> None:
         log.append(event)
@@ -303,9 +306,11 @@ class _Run:
         retrieved: TurnRetrieval,
         earlier: Sequence[Turn] = (),
         stop_requested: Callable[[], bool] = never,
+        rebudget: bool = False,
     ) -> None:
         self.agent, self.log, self.refs, self.notes = agent, log, refs, notes
         self.stop_requested = stop_requested
+        self.rebudget = rebudget  # the recorded budget of the run's first call is not reused
         self.retrieved = retrieved
         self.earlier = tuple(earlier)
         self.events_before = sum(len(turn.events) for turn in self.earlier)  # events are numbered across the session
@@ -528,12 +533,14 @@ class _Run:
         self.agent._record(self.log, finished)
 
     def call_budget(self) -> CallBudget:
-        """The budget of the turn's next model call: as recorded (``CallBudgeted``, by an earlier run too), or asked of
-        the budget policy once and recorded. Steps are counted across the turn."""
+        """The budget of the turn's next model call: as recorded (``CallBudgeted``, by an earlier run too; the latest
+        for its step), or asked of the budget policy once and recorded. A run told to (``rebudget``) asks again for its
+        first call rather than reuse what another configuration recorded. Steps are counted across the turn."""
         events = self.log.events()
         step = sum(isinstance(e, ModelResponded) for e in events) + 1
-        recorded = next((e for e in events if isinstance(e, CallBudgeted) and e.step == step), None)
-        if recorded is not None:
+        recorded = _budgeted(events, step)
+        rebudget, self.rebudget = self.rebudget, False
+        if recorded is not None and not rebudget:
             return CallBudget(recorded.prompt_tokens, recorded.output_tokens)
         if self.bounds is None:
             self.bounds = self.agent._llm.model()
@@ -740,10 +747,23 @@ def _retried(events: Sequence[TurnEvent], at: int) -> bool:
     return False
 
 
+def pending_budget(events: Sequence[TurnEvent]) -> int | None:
+    """Where in a turn's ``events`` the budget of its next model call was recorded (the latest for that step), if
+    one was and the call was not answered: an earlier run budgeted it, then ended before its response."""
+    step = sum(isinstance(e, ModelResponded) for e in events) + 1
+    found = [i for i, e in enumerate(events) if isinstance(e, CallBudgeted) and e.step == step]
+    return found[-1] if found else None
+
+
+def _budgeted(events: Sequence[TurnEvent], step: int) -> CallBudgeted | None:
+    """The budget recorded for ``step``: the latest, should it have been asked for again (``rebudget``)."""
+    return next((e for e in reversed(events) if isinstance(e, CallBudgeted) and e.step == step), None)
+
+
 def _output_limit(events: Sequence[TurnEvent], at: int) -> int | None:
     """The output limit of the call whose response is at ``at``: its recorded budget, else what it generated."""
     step = sum(isinstance(e, ModelResponded) for e in events[: at + 1])
-    budgeted = next((e for e in events if isinstance(e, CallBudgeted) and e.step == step), None)
+    budgeted = _budgeted(events[: at + 1], step)
     if budgeted is not None:
         return budgeted.output_tokens
     response = events[at]

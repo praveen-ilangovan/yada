@@ -12,6 +12,7 @@ key is never read into it, and any credentials in a URL are removed.
   sampling), described as a ``CuratorProfile`` too.
 """
 
+from collections.abc import Mapping
 from dataclasses import dataclass, replace
 from typing import Any
 from urllib.parse import urlsplit, urlunsplit
@@ -195,6 +196,15 @@ def investigator_snapshot(selected: str, profile: ModelProfile) -> dict[str, Any
         "profile": selected,
         "configuration": _without_credentials(profile.model_dump(mode="json", exclude={"curator"})),
     }
+
+
+def execution_configuration(investigator: Mapping[str, Any]) -> dict[str, Any]:
+    """What an investigator snapshot (``investigator_snapshot``) runs the model with: its configuration, without how
+    it is shown (``display_name``) or which profile it was selected by. Two runs with the same are configured alike,
+    whatever their profiles are called."""
+    configuration = dict(investigator.get("configuration") or {})
+    configuration.pop("display_name", None)
+    return configuration
 
 
 def curator_snapshot(curator: CuratorProfile, profile: str | None) -> dict[str, Any]:
