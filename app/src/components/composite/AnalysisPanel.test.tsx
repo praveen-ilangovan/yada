@@ -1,4 +1,4 @@
-import { ApiError, type PresentedDocument, type SourceDetail, type TurnDetails } from '@yada/core'
+import { ApiError, type AnalysisRun, type ConfiguredModel, type PresentedDocument, type SourceDetail, type TurnDetails } from '@yada/core'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
@@ -38,6 +38,52 @@ const ACT: PresentedDocument = {
     { heading: null, pages: [4, 9], blocks: blocks(42, 2, 10, 3) },
     { heading: 'Part 3', pages: [10, 12], blocks: blocks(0, 15, 260) },
   ],
+}
+
+function configured(more: Partial<ConfiguredModel> = {}): ConfiguredModel {
+  return {
+    profile: 'gemma4-31b',
+    display_name: 'gemma4-31b',
+    provider: 'ollama',
+    name: 'gemma4:31b',
+    revision: null,
+    context_window: 262_144,
+    max_output_tokens: 24_000,
+    ...more,
+  }
+}
+
+const took = (role: 'analysing' | 'curating', name: string, count: number) => ({
+  role,
+  provider: 'ollama',
+  name,
+  revision: null,
+  count,
+  input_tokens: null,
+  output_tokens: null,
+  cached_input_tokens: null,
+})
+
+const STARTED: AnalysisRun = {
+  attempt: 1,
+  started_at: '2026-12-03T10:00:00Z',
+  investigator: configured({ display_name: 'Gemma 4 31B' }),
+  curator: configured(),
+  events: 14,
+  models: [took('analysing', 'gemma4:31b', 4), took('curating', 'gemma4:31b', 2)],
+  curations: 2,
+  curation_failures: 0,
+}
+
+const RESUMED: AnalysisRun = {
+  attempt: 2,
+  started_at: '2026-12-03T11:00:00Z',
+  investigator: configured({ profile: 'luna', display_name: 'Luna', provider: 'openai_responses', name: 'luna' }),
+  curator: configured({ profile: null, display_name: 'gemma4:31b', context_window: 32_768 }),
+  events: 9,
+  models: [{ ...took('analysing', 'luna', 3), provider: 'openai_responses' }],
+  curations: 0,
+  curation_failures: 0,
 }
 
 function details(more: Partial<TurnDetails> = {}): TurnDetails {
@@ -163,13 +209,14 @@ function show(props: Partial<Parameters<typeof AnalysisPanel>[0]> = {}) {
 const section = (name: string) => screen.getByRole('region', { name })
 
 describe('the analysis panel', () => {
-  it('is a dialog named for its turn, with an overview, the activity, and the sources and validation', () => {
+  it('is a dialog named for its turn, with an overview, its runs, the activity, and the sources and validation', () => {
     show()
 
     const panel = screen.getByRole('dialog', { name: 'Analysis of question 2' })
     expect(within(panel).getByText('What does the act protect?')).toBeInTheDocument()
     expect(within(panel).getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
       'Overview',
+      'Runs',
       'Activity',
       'Sources and validation',
     ])
@@ -213,6 +260,69 @@ describe('the analysis panel', () => {
     expect(within(overview).getByText(word)).toBeInTheDocument()
     expect(within(overview).getAllByText(ended.reason).length).toBeGreaterThan(0)
     expect(within(section('Sources and validation')).getByText(/no answer, so no citations to check/)).toBeInTheDocument()
+  })
+
+  it('lists the runs in the order they began, each one configured apart from what took part', () => {
+    show({ details: details({ runs: [STARTED, RESUMED] }) })
+    const runs = within(section('Runs')).getAllByRole('listitem').filter((item) => item.parentElement?.tagName === 'OL')
+
+    expect(runs.map((run) => within(run).getByRole('heading', { level: 4 }).textContent?.split(' · ')[0])).toEqual([
+      'Started',
+      'Resumed',
+    ])
+    // Configured: as recorded when the run began.
+    expect(runs[0]).toHaveTextContent('Investigator: Gemma 4 31B')
+    expect(runs[0]).toHaveTextContent('ollama · gemma4:31b · 262,144-token window')
+    expect(runs[0]).toHaveTextContent('Curator: gemma4-31b')
+    expect(runs[1]).toHaveTextContent('Investigator: Luna')
+    expect(runs[1]).toHaveTextContent(/Curator: gemma4:31b.*configured by the server's settings/)
+    // Took part: from the run's own events; a curator configured but not needed takes no part.
+    expect(runs[0]).toHaveTextContent('Analysing: gemma4:31b (4 model calls)')
+    expect(runs[0]).toHaveTextContent('Curating: gemma4:31b (2 curations)')
+    expect(runs[1]).toHaveTextContent('Analysing: luna (3 model calls)')
+    expect(runs[1]).not.toHaveTextContent('Curating:')
+  })
+
+  it.each([
+    [{ curations: 2, curation_failures: 0 }, 'Performed 2 times'],
+    [{ curations: 0, curation_failures: 1 }, 'Failed 1 time'],
+    [{ curations: 1, curation_failures: 2 }, 'Performed 1 time; failed 2 times'],
+    [{ curations: 0, curation_failures: 0 }, 'Not needed'],
+  ])('says whether curation was performed, failed or not needed (%o)', (curation, said) => {
+    show({ details: details({ runs: [{ ...STARTED, ...curation }] }) })
+
+    expect(within(section('Runs')).getByText(said)).toBeInTheDocument()
+  })
+
+  it('says an attempt that ended before its first step recorded nothing, and claims nothing of its curation', () => {
+    const nothing = { ...STARTED, events: 0, models: [], curations: 0 }
+    show({ details: details({ runs: [nothing, { ...RESUMED, attempt: 2 }] }) })
+    const runs = section('Runs')
+
+    expect(within(runs).getByText('Nothing recorded: it ended before its first step.')).toBeInTheDocument()
+    expect(within(runs).getAllByText('Not needed')).toHaveLength(1) // the second run's only
+  })
+
+  it('tells runs from before configurations were recorded as unrecorded, never inferred', () => {
+    const legacy: AnalysisRun = {
+      ...STARTED,
+      attempt: null,
+      started_at: null,
+      investigator: null,
+      curator: null,
+    }
+    const unrecorded = { ...legacy, models: [took('analysing', 'gemma4:31b', 4)], curations: 0 }
+    show({ details: details({ runs: [unrecorded, { ...RESUMED, attempt: 1 }] }) })
+    const runs = section('Runs')
+
+    expect(within(runs).getAllByRole('heading', { level: 4 }).map((h) => h.textContent?.split(' · ')[0])).toEqual([
+      'Before configurations were recorded',
+      'Resumed',
+    ])
+    expect(within(runs).getByText(/Not recorded: this run began before configurations were recorded/)).toBeInTheDocument()
+    // What took part is still told, from its events; that curation was not needed is not claimed without a curator.
+    expect(within(runs).getByText('Analysing: gemma4:31b')).toBeInTheDocument()
+    expect(within(runs).getByText('None recorded')).toBeInTheDocument()
   })
 
   it('lists the activity in order, with what failed, what searches returned, curation sizes and model changes', () => {

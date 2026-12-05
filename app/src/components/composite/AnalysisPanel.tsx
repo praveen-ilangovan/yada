@@ -1,14 +1,16 @@
 // A turn's analysis in detail, in a panel that slides in from the right over the conversation, which stays as it is
-// beside it: not dimmed, still scrolling, still followed while another turn is analysed. Three sections: an
-// overview, the activity, and the sources with how their citations check out and how much of each document was
-// presented. It closes with Escape, its close button, or a click outside it, except on what opens a turn's details
-// (that switches it to that turn instead) or in the question composer. Focus moves in when it opens; where it returns
-// is the opener's to say. Given the turn, its details as they are being read, and callbacks; it fetches nothing.
+// beside it: not dimmed, still scrolling, still followed while another turn is analysed. Four sections: an overview,
+// its runs (each one's configured models and those that took part), the activity, and the sources with how their
+// citations check out and how much of each document was presented. It closes with Escape, its close button, or a
+// click outside it, except on what opens a turn's details (that switches it to that turn instead) or in the question
+// composer. Focus moves in when it opens; where it returns is the opener's to say. Given the turn, its details as they
+// are being read, and callbacks; it fetches nothing.
 import { errorMessage, type Source, type TurnDetails } from '@yada/core'
 import type { ReactNode } from 'react'
 
 import { AnalysisActivity } from '@/components/domain/AnalysisActivity'
 import { AnalysisOverview } from '@/components/domain/AnalysisOverview'
+import { AnalysisRuns } from '@/components/domain/AnalysisRuns'
 import { AnalysisSources } from '@/components/domain/AnalysisSources'
 import { PresentedDocuments } from '@/components/domain/PresentedDocuments'
 import { DETAILS_OPENER, KEEPS_PANEL_OPEN } from '@/components/domain/analysisPanelTargets'
@@ -78,6 +80,12 @@ function Body({
       <div className="flex flex-col gap-10">
         <Section title="Overview">
           <AnalysisOverview details={details} />
+        </Section>
+        <Section title="Runs">
+          <p className="text-sm text-muted-foreground">
+            Each time the analysis started or resumed: the models it was configured with, and those that took part.
+          </p>
+          <AnalysisRuns runs={details.runs} />
         </Section>
         <Section title="Activity">
           <AnalysisActivity steps={details.activity} />
