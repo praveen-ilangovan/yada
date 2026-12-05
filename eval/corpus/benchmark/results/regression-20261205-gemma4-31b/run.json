@@ -1,0 +1,136 @@
+{
+  "run_id": "regression-20261205-gemma4-31b",
+  "started_at": "2026-12-05T13:22:51+00:00",
+  "data_dir": "/Users/praveenilangovan/.local/share/yada-benchmark-regression-20261205",
+  "llm": {
+    "profile": "gemma4-31b",
+    "provider": "ollama",
+    "model": "gemma4:31b",
+    "model_revision": null,
+    "url": null,
+    "context_window": 262144,
+    "max_output_tokens": 16384,
+    "temperature": null,
+    "seed": null,
+    "reasoning_effort": null
+  },
+  "agent": {
+    "max_steps": 8,
+    "call_budget": {
+      "prompt_tokens": 244736,
+      "output_tokens": 16384
+    },
+    "search_results": 5,
+    "search_results_max": 20,
+    "documents_listed": 20,
+    "documents_listed_max": 100,
+    "read_chars": 6000,
+    "read_chars_max": 24000,
+    "read_before_max": 20,
+    "children_listed": 120,
+    "children_listed_max": 240,
+    "preview_chars": 120,
+    "blocks_listed": 120,
+    "blocks_listed_max": 240,
+    "feus_listed": 5,
+    "feus_listed_max": 20,
+    "sections_found": 20,
+    "sections_found_max": 100,
+    "sections_listed": 120,
+    "sections_listed_max": 240,
+    "coverage_listed": 120,
+    "coverage_listed_max": 240,
+    "events_listed": 20,
+    "events_listed_max": 100,
+    "events_found": 20,
+    "events_found_max": 100,
+    "notes_listed": 20,
+    "notes_listed_max": 100,
+    "note_chars_max": 4000,
+    "note_title_chars_max": 120,
+    "context": "curation, then compaction if curating fails",
+    "curator": {
+      "model": "gemma4:31b",
+      "context_window": 262144,
+      "max_output_tokens": 24000
+    }
+  },
+  "questions": {
+    "W3": {
+      "status": "finished",
+      "outcome": "answered",
+      "collection": "literature",
+      "session_id": "conr10tocijxvfbupdau4",
+      "processes": 1,
+      "exit_codes": [
+        0
+      ],
+      "seconds": 314.6,
+      "tool_calls": 8,
+      "model_calls": 7,
+      "citation_expressions": 8,
+      "sources": 8,
+      "validation": "valid",
+      "warnings": [],
+      "ollama_parser_failures": {
+        "investigator": 0,
+        "curator": 0,
+        "either": 0
+      },
+      "cost_usd": 0.0,
+      "stopped_by_spending_limit": false
+    },
+    "R4": {
+      "status": "finished",
+      "outcome": "answered",
+      "collection": "literature",
+      "session_id": "8eud1gyas71wdrizon984",
+      "processes": 1,
+      "exit_codes": [
+        0
+      ],
+      "seconds": 369.6,
+      "tool_calls": 7,
+      "model_calls": 7,
+      "citation_expressions": 16,
+      "sources": 16,
+      "validation": "partially_valid",
+      "warnings": [
+        "'which is empirical and probabilistic because it relies on experience and the inductive principle [S1' is not a citation key or range",
+        "'S26]' is not a citation key or range"
+      ],
+      "ollama_parser_failures": {
+        "investigator": 0,
+        "curator": 0,
+        "either": 0
+      },
+      "cost_usd": 0.0,
+      "stopped_by_spending_limit": false
+    },
+    "M4": {
+      "status": "finished",
+      "outcome": "answered",
+      "collection": "literature",
+      "session_id": "11eq6255sp8mjiw9bdnw5",
+      "processes": 1,
+      "exit_codes": [
+        0
+      ],
+      "seconds": 225.4,
+      "tool_calls": 3,
+      "model_calls": 4,
+      "citation_expressions": 3,
+      "sources": 3,
+      "validation": "valid",
+      "warnings": [],
+      "ollama_parser_failures": {
+        "investigator": 0,
+        "curator": 0,
+        "either": 0
+      },
+      "cost_usd": 0.0,
+      "stopped_by_spending_limit": false
+    }
+  },
+  "finished_at": "2026-12-05T13:38:01+00:00"
+}
