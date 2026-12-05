@@ -173,7 +173,11 @@ describe('following an investigation', () => {
     const { result } = renderHook(() => ({ read: useConversation('s1'), ask: useAskQuestion() }), { wrapper })
     await waitFor(() => expect(result.current.read.data?.cursor).toBe(0))
 
-    await act(() => result.current.ask.mutateAsync({ id: 's1', question: 'What does it protect?' }))
+    await act(() => result.current.ask.mutateAsync({
+        id: 's1',
+        question: 'What does it protect?',
+        selection: { investigator: 'gemma4-31b', curator: 'gemma4-31b' },
+      }))
     expect(conversation()?.session.investigation?.status).toBe('queued') // the action's answer: followed from now
     recorded(state, 3, 'running') // the turn began, and listed the documents
     await pass(1)

@@ -40,7 +40,15 @@ from datetime import UTC, datetime, timedelta
 
 from yada.agent import create_agent, toolboxes
 from yada.agent.conversation import ConversationTurn, Describe, Update, conversation, updates
-from yada.agent.details import Evidence, RecordedRun, TurnDetails, details
+from yada.agent.details import (
+    ConfiguredModel,
+    Evidence,
+    RecordedRun,
+    TurnDetails,
+    configured_curator,
+    configured_investigator,
+    details,
+)
 from yada.agent.events import ToolFinished, TurnEvent, TurnStarted
 from yada.agent.harness import Agent, Observer, TurnResult, never, no_notices
 from yada.agent.history import (
@@ -138,6 +146,9 @@ class SessionConversation:
     turns: tuple[ConversationTurn, ...]
     cursor: int
     """How many events of the log it was derived from: where to follow it from (``progress``)."""
+    resume_models: tuple[ConfiguredModel, ConfiguredModel] | None = None
+    """For an unfinished last turn, the investigator and curator its last run was recorded with (what resuming uses
+    unless substituted); ``None`` when it has none recorded, or no turn is unfinished."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -313,8 +324,14 @@ class SessionService:
         except ValueError as error:
             raise unreadable(session_id) from error
         describe = self._describe(summary.session.collection_id)
+        last = all_turns[-1] if all_turns else None
+        resume_models = None
+        if last is not None and last.state is not TurnState.FINISHED:
+            run = self._sessions.last_run(session_id, last.number)
+            if run is not None:
+                resume_models = (configured_investigator(run.investigator), configured_curator(run.curator))
         return SessionConversation(
-            summary, tuple(conversation(all_turns, references(all_turns), describe)), len(events)
+            summary, tuple(conversation(all_turns, references(all_turns), describe)), len(events), resume_models
         )
 
     def details(self, session_id: SessionId, number: int) -> TurnDetails:

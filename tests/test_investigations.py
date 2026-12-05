@@ -27,6 +27,7 @@ from yada.model_profile import ModelProfileError
 from yada.models import Job, JobStatus
 from yada.repositories.collection_repository import CollectionRepository
 from yada.repositories.session_repository import SessionBusyError, SessionNotFoundError, SessionRepository
+from yada.run_configuration import ModelSelection
 from yada.services.session_service import (
     CollectionNotEligibleError,
     InvalidQuestionError,
@@ -36,6 +37,8 @@ from yada.services.session_service import (
     UnfinishedTurnError,
 )
 from yada.settings import Settings
+
+SELECTED = ModelSelection("gemma4-31b", "gemma4-31b")
 
 
 @pytest.fixture
@@ -270,7 +273,7 @@ def test_a_question_whose_job_fails_before_its_turn_begins_is_kept_and_resuming_
 ) -> None:
     service = library.service(ScriptedLlm(answers("It protects privacy.")), FakeToolbox())
     session = service.create(library.collection)
-    requests(library).ask(session.id, "What does it protect?")
+    requests(library).ask(session.id, "What does it protect?", SELECTED)
     worker(library, _failing_service(library), tmp_path).run_next()
 
     failed = latest(library, session.id)
@@ -317,7 +320,7 @@ def test_a_job_left_running_by_a_killed_worker_is_failed_when_a_worker_starts_an
 ) -> None:
     service = library.service(ScriptedLlm(answers("It protects privacy.")), FakeToolbox())
     session = service.create(library.collection)
-    requests(library).ask(session.id, "What does it protect?")
+    requests(library).ask(session.id, "What does it protect?", SELECTED)
     JobQueue(library.engine).claim_next()  # the killed worker had claimed it, and its run held the lease
     SessionRepository(library.engine).acquire(
         session.id, "killed", library.clock.now, library.clock.now + timedelta(seconds=30)

@@ -3,7 +3,13 @@
 //
 // They never fail: invalidating does not throw when a list cannot be read again (that list shows its own error), so
 // an action's outcome is its own, whatever happens to the refresh that follows.
-import { newerInvestigation, withSession, type Conversation, type Session } from '@yada/core'
+import {
+  newerInvestigation,
+  withSession,
+  type Conversation,
+  type ModelPreferences,
+  type Session,
+} from '@yada/core'
 import type { QueryClient } from '@tanstack/react-query'
 
 import { queryFilters, queryKeys } from './queryKeys'
@@ -55,6 +61,11 @@ export const invalidate = {
       queryClient.invalidateQueries(queryFilters.everyDocumentsCollections),
       queryClient.invalidateQueries({ queryKey: ['sessions'] }),
     ])
+  },
+
+  /** A model was chosen and remembered: the API returns the selection as it now is, which replaces it. */
+  modelsChosen(queryClient: QueryClient, preferences: ModelPreferences): void {
+    queryClient.setQueryData(queryKeys.models.preferences, preferences)
   },
 
   /** A session was created: it joins Recents. */

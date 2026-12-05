@@ -7,6 +7,8 @@ import {
   renameSession,
   resumeSession,
   stopSession,
+  type ModelSelection,
+  type ModelSubstitution,
 } from '@yada/core'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 
@@ -40,20 +42,22 @@ export function useDeleteSession() {
   })
 }
 
-/** Ask a session a question: queued as its next turn, then followed. */
+/** Ask a session a question, with the models selected: queued as its next turn, then followed. */
 export function useAskQuestion() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ({ id, question }: { id: string; question: string }) => askQuestion(client, id, question),
+    mutationFn: ({ id, question, selection }: { id: string; question: string; selection: ModelSelection }) =>
+      askQuestion(client, id, question, selection),
     onSuccess: (session) => invalidate.sessionUpdated(queryClient, session),
   })
 }
 
-/** Resume a session: its unfinished turn, or a question that never began. */
+/** Resume a session: its unfinished turn, or a question that never began, with either model substituted. */
 export function useResumeSession() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (id: string) => resumeSession(client, id),
+    mutationFn: ({ id, substitution }: { id: string; substitution?: ModelSubstitution }) =>
+      resumeSession(client, id, substitution),
     onSuccess: (session) => invalidate.sessionUpdated(queryClient, session),
   })
 }

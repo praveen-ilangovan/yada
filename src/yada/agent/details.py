@@ -317,8 +317,8 @@ def _run(run: RecordedRun | None, events: Sequence[TurnEvent]) -> RunDetail:
     return RunDetail(
         run.attempt if run else None,
         run.started_at if run else None,
-        _investigator(run.investigator) if run else None,
-        _curator(run.curator) if run else None,
+        configured_investigator(run.investigator) if run else None,
+        configured_curator(run.curator) if run else None,
         len(events),
         _models(events),
         sum(isinstance(event, Curated) for event in events),
@@ -326,7 +326,8 @@ def _run(run: RecordedRun | None, events: Sequence[TurnEvent]) -> RunDetail:
     )
 
 
-def _investigator(snapshot: Mapping[str, Any]) -> ConfiguredModel:
+def configured_investigator(snapshot: Mapping[str, Any]) -> ConfiguredModel:
+    """The investigator a run's snapshot records."""
     configuration = snapshot.get("configuration") or {}
     profile = snapshot.get("profile")
     return ConfiguredModel(
@@ -340,7 +341,8 @@ def _investigator(snapshot: Mapping[str, Any]) -> ConfiguredModel:
     )
 
 
-def _curator(snapshot: Mapping[str, Any]) -> ConfiguredModel:
+def configured_curator(snapshot: Mapping[str, Any]) -> ConfiguredModel:
+    """The curator a run's snapshot records."""
     configuration = snapshot.get("configuration") or {}
     profile = snapshot.get("profile")
     name = str(configuration.get("name", ""))

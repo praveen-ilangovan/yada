@@ -9,7 +9,16 @@
 // details (useTurnDetails), and acts through the session mutations; renaming and deleting are in Recents. A
 // conversation recorded by an earlier version of YADA cannot be shown (409): the session is, and says so, with no
 // composer.
-import { ApiError, errorMessage, isInvestigating } from '@yada/core'
+import {
+  ApiError,
+  askSelection,
+  errorMessage,
+  isInvestigating,
+  keptModels,
+  resumeSubstitution,
+  shownModels,
+  type ModelRole,
+} from '@yada/core'
 import { cn } from 'cn'
 import { useParams } from '@tanstack/react-router'
 import { useRef, useState } from 'react'
@@ -24,6 +33,7 @@ import { useConversation } from '@/hooks/useConversation'
 import { useDraft } from '@/hooks/useDraft'
 import { usePreview } from '@/hooks/usePreview'
 import { useFollowEnd } from '@/hooks/useFollowEnd'
+import { useChooseModel, useModelPreferences, useModels } from '@/hooks/useModels'
 import { useAskQuestion, useResumeSession, useStopSession } from '@/hooks/useSessionMutations'
 import { useSession } from '@/hooks/useSessions'
 import { useTurnDetails } from '@/hooks/useTurnDetails'
@@ -87,6 +97,14 @@ function SessionConversation({ sessionId }: { sessionId: string }) {
   const stop = useStopSession()
   const resume = useResumeSession()
   const [failure, setFailure] = useState<unknown>(null)
+  const models = useModels()
+  const remembered = useModelPreferences()
+  const chooseModel = useChooseModel()
+  // The models chosen in this view since its last ask or resume: they are remembered at once, and, for a resume,
+  // substitute the models its turn keeps.
+  const [chosen, setChosen] = useState<Partial<Record<ModelRole, string>>>({})
+  const kept = conversation ? keptModels(conversation) : null
+  const modelsShown = shownModels(kept, remembered.data, chosen)
   const last = conversation?.turns.at(-1)
   const follow = useFollowEnd(
     `${conversation?.turns.length}/${last?.activity.length}/${last?.answer?.length}/${investigation?.unstarted_question}`,
@@ -138,11 +156,17 @@ function SessionConversation({ sessionId }: { sessionId: string }) {
               autoFocus={conversation.turns.length === 0 && !investigation?.unstarted_question}
               onAsk={(question) => {
                 setFailure(null)
+                const selection = askSelection(modelsShown, remembered.data)
+                if (selection === null) {
+                  setFailure(new Error('There is no model to ask with: choose an investigator and a curator.'))
+                  return
+                }
                 ask.mutate(
-                  { id: sessionId, question },
+                  { id: sessionId, question, selection },
                   {
                     onSuccess: () => {
                       setDraft('')
+                      setChosen({})
                       follow()
                     },
                     onError: setFailure,
@@ -155,8 +179,31 @@ function SessionConversation({ sessionId }: { sessionId: string }) {
               }}
               onResume={() => {
                 setFailure(null)
-                resume.mutate(sessionId, { onSuccess: follow, onError: setFailure })
+                const substitution = resumeSubstitution(kept, modelsShown, chosen)
+                if (substitution === null) {
+                  setFailure(new Error('Choose an investigator and a curator to resume with.'))
+                  return
+                }
+                resume.mutate(
+                  { id: sessionId, substitution: Object.keys(substitution).length > 0 ? substitution : undefined },
+                  {
+                    onSuccess: () => {
+                      setChosen({})
+                      follow()
+                    },
+                    onError: setFailure,
+                  },
+                )
               }}
+              models={models.data}
+              shown={modelsShown}
+              kept={kept}
+              onChooseModel={(role, id) => {
+                setFailure(null)
+                setChosen((before) => ({ ...before, [role]: id }))
+                chooseModel.mutate({ role, id }, { onError: setFailure })
+              }}
+              onCheckModels={() => void models.refetch()}
             />
           </div>
         </div>

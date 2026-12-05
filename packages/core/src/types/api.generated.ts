@@ -364,12 +364,11 @@ export interface paths {
         /**
          * Ask the session a question: queued as its next turn
          * @description The question (not blank: 422) is queued for the worker, as the session's next turn, with the models its
-         *     ``investigator`` and ``curator`` profiles name, and the session is active. Refused (422) when a profile named is
-         *     missing or invalid, when the curator's profile declares no curator, or when only one of the two is given; (409)
-         *     while the session is already being investigated, while its latest turn is unfinished (resume it), when its
-         *     collection has no documents, or when its history cannot be read. Without a selection, the server's configured
-         *     models are used, and refused (503) when that configuration has a known error. ``investigation`` follows the
-         *     question: its status, and whether its turn began.
+         *     ``investigator`` and ``curator`` profiles name (both required), and the session is active. Refused (422) when a
+         *     profile named is missing or invalid, or the curator's profile declares no curator; (409) while the session is
+         *     already being investigated, while its latest turn is unfinished (resume it), when its collection has no documents,
+         *     or when its history cannot be read. ``investigation`` follows the question: its status, and whether its turn
+         *     began.
          */
         post: operations["ask_api_v1_sessions__session_id__turns_post"];
         delete?: never;
@@ -393,8 +392,8 @@ export interface paths {
          *     none, the latest question whose turn never began (it failed or was stopped first) is asked again, with the models
          *     it was asked with. Either way, an ``investigator`` or ``curator`` given replaces that model (each profile checked:
          *     422 with the reason). A turn recorded before runs were, or a question asked without a selection, keeps no model
-         *     to replace from: given one, both are needed (422); given none, the server's configured models are used, for now.
-         *     Refused (409) when there is nothing to resume, and as a question is (409, 503).
+         *     to replace from: both are needed (422 otherwise). Refused (409) when there is nothing to resume, and as a question
+         *     is (409).
          */
         post: operations["resume_api_v1_sessions__session_id__resume_post"];
         delete?: never;
@@ -662,6 +661,7 @@ export interface components {
             turns: components["schemas"]["TurnOut"][];
             /** Cursor */
             cursor: number;
+            resume_models?: components["schemas"]["ResumeModelsOut"] | null;
         };
         /**
          * CurationOut
@@ -794,6 +794,10 @@ export interface components {
             finished_at: string | null;
             /** Stop Requested At */
             stop_requested_at: string | null;
+            /** Investigator */
+            investigator?: string | null;
+            /** Curator */
+            curator?: string | null;
         };
         /**
          * ModelOut
@@ -917,27 +921,36 @@ export interface components {
         };
         /**
          * QuestionIn
-         * @description A question for the session's next turn: not blank once trimmed. ``investigator`` and ``curator`` name the model
-         *     profiles to investigate it with, both or neither (for now: omitted, the server's configured models are used).
+         * @description A question for the session's next turn (not blank once trimmed), with the models to investigate it with: the
+         *     ``investigator`` and ``curator`` model profiles.
          */
         QuestionIn: {
             /** Question */
             question: string;
             /** Investigator */
-            investigator?: string | null;
+            investigator: string;
             /** Curator */
-            curator?: string | null;
+            curator: string;
         };
         /**
          * ResumeIn
          * @description What to resume with, instead of what the turn last ran with: an investigator, a curator, or both (model profile
-         *     names). A turn recorded before runs were, or a question asked without a selection, needs both.
+         *     names). A turn recorded before runs were, or a question asked without a selection, has none to keep: it needs
+         *     both.
          */
         ResumeIn: {
             /** Investigator */
             investigator?: string | null;
             /** Curator */
             curator?: string | null;
+        };
+        /**
+         * ResumeModelsOut
+         * @description The investigator and the curator an unfinished turn last ran with, as recorded.
+         */
+        ResumeModelsOut: {
+            investigator: components["schemas"]["ConfiguredModelOut"];
+            curator: components["schemas"]["ConfiguredModelOut"];
         };
         /**
          * ReturnedOut

@@ -1112,14 +1112,12 @@ def test_a_session_this_version_cannot_read_is_a_conflict_and_is_kept(
     assert client.get(f"/api/v1/sessions/{session['id']}/turns/1/details").status_code == 409
 
 
-def test_without_a_model_configured_a_question_is_refused_and_nothing_is_queued(
-    client: TestClient, worker: Worker
-) -> None:
+def test_a_question_must_name_its_models_and_without_them_nothing_is_queued(client: TestClient, worker: Worker) -> None:
     session = create_session(client, research(client, worker)["id"])
 
     refused = client.post(f"/api/v1/sessions/{session['id']}/turns", json={"question": "What is it about?"})
 
-    assert refused.status_code == 503 and "no model profile selected" in refused.json()["detail"]
+    assert refused.status_code == 422 and "investigator" in refused.text and "curator" in refused.text
     assert client.get(f"/api/v1/sessions/{session['id']}").json() == session  # no investigation, no activity
     assert not worker.run_next()
 
@@ -1145,8 +1143,8 @@ def test_a_question_with_a_selection_is_queued_with_it_with_no_model_configured(
 @pytest.mark.parametrize(
     ("selection", "message"),
     [
-        ({"investigator": "qwen3.8-27b"}, "give both investigator and curator, or neither"),
-        ({"curator": "gemma4-31b"}, "give both investigator and curator, or neither"),
+        ({"investigator": "qwen3.8-27b"}, "curator"),
+        ({"curator": "gemma4-31b"}, "investigator"),
         ({"investigator": "no-such-model", "curator": "gemma4-31b"}, "model profile 'no-such-model' not found"),
         ({"investigator": "gemma4-31b", "curator": "qwen3.8-27b"}, "'qwen3.8-27b' cannot curate"),
     ],
@@ -1188,17 +1186,22 @@ def test_a_resume_names_the_models_to_substitute_and_a_legacy_turn_needs_both(
 ) -> None:
     session = create_session(client, research(client, worker)["id"])
     run = scripted_worker(client, settings, monkeypatch)
-    client.post(f"/api/v1/sessions/{session['id']}/turns", json={"question": "What are the notes about?"})
+    client.post(
+        f"/api/v1/sessions/{session['id']}/turns",
+        json={"question": "What are the notes about?", "investigator": "gemma4-31b", "curator": "gemma4-31b"},
+    )
     assert run.run_next()  # paused at its step limit, with no run recorded (a legacy turn, as far as resuming goes)
     investigations = client.app.state.services.investigations  # type: ignore[attr-defined]
     investigations._check_resume = lambda recorded, substitution: resolve_resume(recorded, substitution, settings)
     resume = f"/api/v1/sessions/{session['id']}/resume"
 
+    nothing = client.post(resume)
     one = client.post(resume, json={"investigator": "qwen3.8-27b"})
     unknown = client.post(resume, json={"investigator": "no-such-model", "curator": "gemma4-31b"})
     both = client.post(resume, json={"investigator": "qwen3.8-27b", "curator": "gemma4-31b"})
 
     assert one.status_code == 422 and "name both the investigator and the curator" in one.text
+    assert nothing.status_code == 422 and "no recorded configuration to resume with" in nothing.text
     assert unknown.status_code == 422 and "model profile 'no-such-model' not found" in unknown.text
     assert both.status_code == 202, both.text
     job = JobQueue(create_db_engine(settings)).latest("session", [session["id"]])[session["id"]]
@@ -1210,7 +1213,10 @@ def test_a_question_and_a_resume_are_queued_run_by_the_worker_and_shown_on_the_s
 ) -> None:
     session = create_session(client, research(client, worker)["id"])
     run = scripted_worker(client, settings, monkeypatch)
-    asked = client.post(f"/api/v1/sessions/{session['id']}/turns", json={"question": " What are the notes about? "})
+    asked = client.post(
+        f"/api/v1/sessions/{session['id']}/turns",
+        json={"question": " What are the notes about? ", "investigator": "gemma4-31b", "curator": "gemma4-31b"},
+    )
 
     assert asked.status_code == 202, asked.text
     queued = asked.json()["investigation"]
@@ -1223,10 +1229,19 @@ def test_a_question_and_a_resume_are_queued_run_by_the_worker_and_shown_on_the_s
         "unstarted_question": "What are the notes about?",
     }
     assert asked.json()["last_active_at"] > session["last_active_at"]  # accepted: active
-    busy = client.post(f"/api/v1/sessions/{session['id']}/turns", json={"question": "Another?"})
+    busy = client.post(
+        f"/api/v1/sessions/{session['id']}/turns",
+        json={"question": "Another?", "investigator": "gemma4-31b", "curator": "gemma4-31b"},
+    )
     assert busy.status_code == 409 and "already being analysed" in busy.json()["detail"]
     assert client.delete(f"/api/v1/sessions/{session['id']}").status_code == 409
-    assert client.post(f"/api/v1/sessions/{session['id']}/turns", json={"question": "  "}).status_code == 422
+    assert (
+        client.post(
+            f"/api/v1/sessions/{session['id']}/turns",
+            json={"question": "  ", "investigator": "gemma4-31b", "curator": "gemma4-31b"},
+        ).status_code
+        == 422
+    )
 
     assert run.run_next()  # the turn pauses at its step limit: the job succeeded
     paused = client.get(f"/api/v1/sessions/{session['id']}/conversation").json()
@@ -1235,7 +1250,10 @@ def test_a_question_and_a_resume_are_queued_run_by_the_worker_and_shown_on_the_s
         True,
     )
     assert (paused["turns"][0]["state"], paused["turns"][0]["outcome"]) == ("paused", "step_limit")
-    unfinished = client.post(f"/api/v1/sessions/{session['id']}/turns", json={"question": "Another?"})
+    unfinished = client.post(
+        f"/api/v1/sessions/{session['id']}/turns",
+        json={"question": "Another?", "investigator": "gemma4-31b", "curator": "gemma4-31b"},
+    )
     assert unfinished.status_code == 409 and "resume it first" in unfinished.json()["detail"]
 
     resumed = client.post(f"/api/v1/sessions/{session['id']}/resume")
@@ -1261,7 +1279,10 @@ def test_a_running_investigation_is_followed_from_the_conversations_cursor_each_
     progress = f"/api/v1/sessions/{session['id']}/progress"
     cursor = client.get(f"/api/v1/sessions/{session['id']}/conversation").json()["cursor"]
     assert cursor == 0
-    client.post(f"/api/v1/sessions/{session['id']}/turns", json={"question": "What are the notes about?"})
+    client.post(
+        f"/api/v1/sessions/{session['id']}/turns",
+        json={"question": "What are the notes about?", "investigator": "gemma4-31b", "curator": "gemma4-31b"},
+    )
 
     queued = client.get(f"{progress}?cursor={cursor}").json()
     assert (queued["cursor"], queued["updates"], queued["investigation"]["status"]) == (0, [], "queued")
@@ -1295,7 +1316,10 @@ def test_a_queued_investigation_is_stopped_on_request_cancelled_and_never_run(
     run = scripted_worker(client, settings, monkeypatch)
     stop = f"/api/v1/sessions/{session['id']}/stop"
     assert client.post(stop).status_code == 409  # nothing to stop
-    client.post(f"/api/v1/sessions/{session['id']}/turns", json={"question": "What are the notes about?"})
+    client.post(
+        f"/api/v1/sessions/{session['id']}/turns",
+        json={"question": "What are the notes about?", "investigator": "gemma4-31b", "curator": "gemma4-31b"},
+    )
 
     stopped = client.post(stop)
     again = client.post(stop)

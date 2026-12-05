@@ -115,16 +115,12 @@ Recorded = tuple[dict[str, Any], dict[str, Any]]
 def resolve_resume(recorded: Recorded | None, substitution: ModelSubstitution, settings: Settings) -> ResolvedModels:
     """The models an unfinished turn resumes with: those its last run was recorded with (``recorded``: its investigator
     and curator snapshots), each role a person named in ``substitution`` replaced by that profile, read now. A turn
-    with no recorded run (from before runs were recorded) resumes with the models named, both required, or, with none
-    named, with those ``settings`` configure (for now, until the composer always names them). Raises
-    ``SelectionError``, or ``ModelProfileError`` as ``resolve_settings`` does."""
+    with no recorded run (from before runs were recorded) resumes with the models named, both required. Raises
+    ``SelectionError``."""
     if recorded is None:
-        if substitution.empty:
-            return resolve_settings(settings)
         if substitution.investigator is None or substitution.curator is None:
             raise SelectionError(
-                "this turn has no recorded configuration to keep the other model from: name both the investigator "
-                "and the curator"
+                "this turn has no recorded configuration to resume with: name both the investigator and the curator"
             )
         return resolve_selection(ModelSelection(substitution.investigator, substitution.curator), settings)
     if substitution.investigator is not None and substitution.curator is not None:  # nothing kept from the snapshot
@@ -141,16 +137,14 @@ def resolve_resume(recorded: Recorded | None, substitution: ModelSubstitution, s
     return models
 
 
-def substituted(selection: ModelSelection | None, substitution: ModelSubstitution) -> ModelSelection | None:
+def substituted(selection: ModelSelection | None, substitution: ModelSubstitution) -> ModelSelection:
     """A question's ``selection`` with the roles named in ``substitution`` replaced, for asking it again. Raises
-    ``SelectionError`` when it had no selection and only one role is named."""
-    if substitution.empty:
-        return selection
+    ``SelectionError`` when it had no selection and both roles are not named."""
     if selection is None:
         if substitution.investigator is None or substitution.curator is None:
             raise SelectionError(
-                "this question was asked without a selection to keep the other model from: name both the "
-                "investigator and the curator"
+                "this question was asked without a selection to keep the models from: name both the investigator "
+                "and the curator"
             )
         return ModelSelection(substitution.investigator, substitution.curator)
     return ModelSelection(

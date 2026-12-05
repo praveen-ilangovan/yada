@@ -1,9 +1,9 @@
 """The API's request and response bodies. The web app's types are generated from them (``@yada/core``)."""
 
 from datetime import datetime
-from typing import Literal, Self
+from typing import Literal
 
-from pydantic import BaseModel, model_validator
+from pydantic import BaseModel
 
 from yada.api.pagination import Paginated
 from yada.models import BlockType, FileType
@@ -129,6 +129,10 @@ class InvestigationOut(BaseModel):
     submitted_at: datetime
     finished_at: datetime | None
     stop_requested_at: datetime | None
+    investigator: str | None = None
+    """The investigator its request named (a question's selection, or a resume's substitution); ``null``: none."""
+    curator: str | None = None
+    """The curator its request named; ``null``: none."""
 
 
 class SessionOut(BaseModel):
@@ -156,23 +160,18 @@ class SessionCreate(BaseModel):
 
 
 class QuestionIn(BaseModel):
-    """A question for the session's next turn: not blank once trimmed. ``investigator`` and ``curator`` name the model
-    profiles to investigate it with, both or neither (for now: omitted, the server's configured models are used)."""
+    """A question for the session's next turn (not blank once trimmed), with the models to investigate it with: the
+    ``investigator`` and ``curator`` model profiles."""
 
     question: str
-    investigator: str | None = None
-    curator: str | None = None
-
-    @model_validator(mode="after")
-    def _both_or_neither(self) -> Self:
-        if (self.investigator is None) != (self.curator is None):
-            raise ValueError("give both investigator and curator, or neither")
-        return self
+    investigator: str
+    curator: str
 
 
 class ResumeIn(BaseModel):
     """What to resume with, instead of what the turn last ran with: an investigator, a curator, or both (model profile
-    names). A turn recorded before runs were, or a question asked without a selection, needs both."""
+    names). A turn recorded before runs were, or a question asked without a selection, has none to keep: it needs
+    both."""
 
     investigator: str | None = None
     curator: str | None = None
@@ -438,6 +437,16 @@ class ConversationOut(BaseModel):
     session: SessionOut
     turns: list[TurnOut]
     cursor: int
+    resume_models: "ResumeModelsOut | None" = None
+    """For an unfinished last turn, the models it last ran with, which resuming uses unless a person substitutes
+    either; ``null`` when it has none recorded (it ran before configurations were: both must be chosen to resume)."""
+
+
+class ResumeModelsOut(BaseModel):
+    """The investigator and the curator an unfinished turn last ran with, as recorded."""
+
+    investigator: ConfiguredModelOut
+    curator: ConfiguredModelOut
 
 
 class UpdateOut(BaseModel):

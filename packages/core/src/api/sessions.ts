@@ -81,13 +81,12 @@ export async function getTurnDetails(client: YadaClient, id: string, number: num
 
 /** Ask session `id` `question`, queued as its next turn, with the models `selection` names; the session, with the
  * question as its investigation. Fails with the API's reason: a blank question or a selection that cannot be used
- * (422), a session being investigated or with an unfinished turn (409), or, without a selection, a model configuration
- * with a known error (503). */
+ * (422), or a session being investigated or with an unfinished turn (409). */
 export async function askQuestion(
   client: YadaClient,
   id: string,
   question: string,
-  selection?: ModelSelection,
+  selection: ModelSelection,
 ): Promise<Session> {
   const { data, error, response } = await client.POST('/api/v1/sessions/{session_id}/turns', {
     ...path(id),

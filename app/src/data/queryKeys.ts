@@ -42,6 +42,12 @@ export const queryKeys = {
   /** Whether any document's ingestion is queued or running, anywhere in the library. Kept apart from `documents`, so
    * refreshing the documents never refreshes it. */
   processing: ['processing'] as const,
+  models: {
+    /** The models to choose from, with their availability as last read. */
+    list: ['models', 'list'] as const,
+    /** The investigator and the curator selected (remembered as chosen). */
+    preferences: ['models', 'preferences'] as const,
+  },
 }
 
 /** A query, as a filter's predicate sees it. */

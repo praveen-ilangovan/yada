@@ -189,6 +189,10 @@ class Investigation:
     stop_requested_at: datetime | None
     """When someone asked it to stop: a queued one was cancelled then; a running one is stopping until it is no longer
     running."""
+    investigator: str | None = None
+    """The investigator its request named (a question's selection, a resume's substitution), if any."""
+    curator: str | None = None
+    """The curator its request named, if any."""
 
     @property
     def unstarted_question(self) -> str | None:
@@ -210,7 +214,14 @@ def _investigation(job: Job, last_turn: int | None) -> Investigation:
         job.created_at,
         job.finished_at,
         job.stop_requested_at,
+        _named(job.input, "investigator"),
+        _named(job.input, "curator"),
     )
+
+
+def _named(values: dict[str, Any], role: str) -> str | None:
+    value = values.get(role)
+    return value if isinstance(value, str) else None
 
 
 def _now() -> datetime:

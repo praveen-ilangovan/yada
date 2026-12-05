@@ -1,4 +1,4 @@
-import { ApiError, type Investigation, type Session, type Turn } from '@yada/core'
+import { ApiError, type Investigation, type KeptModels, type Model, type Session, type ShownModels, type Turn } from '@yada/core'
 import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
@@ -50,10 +50,34 @@ const finished: Turn = {
 }
 const paused: Turn = { ...finished, state: 'paused', outcome: 'step_limit', answer: null, reason: 'It reached its step limit.' }
 
+const GEMMA: Model = {
+  id: 'gemma4-31b',
+  display_name: 'Gemma 4 31B',
+  provider: 'ollama',
+  investigator: { model: 'gemma4:31b', available: true, reason: null },
+  curator: { model: 'gemma4:31b', available: true, reason: null },
+}
+const LUNA: Model = {
+  id: 'gpt-6-luna',
+  display_name: 'GPT-6 Luna',
+  provider: 'openai_responses',
+  investigator: { model: 'gpt-6-luna', available: false, reason: 'no API key is configured' },
+  curator: null,
+}
+const MODELS = [GEMMA, LUNA]
+const REMEMBERED: ShownModels = { investigator: 'gemma4-31b', curator: 'gemma4-31b' }
+
 function show(
-  props: { session?: Session; turns?: Turn[]; pending?: 'ask' | 'stop' | 'resume' | null; error?: unknown } = {},
+  props: {
+    session?: Session
+    turns?: Turn[]
+    pending?: 'ask' | 'stop' | 'resume' | null
+    error?: unknown
+    shown?: ShownModels
+    kept?: KeptModels | null
+  } = {},
 ) {
-  const callbacks = { onAsk: vi.fn(), onStop: vi.fn(), onResume: vi.fn() }
+  const callbacks = { onAsk: vi.fn(), onStop: vi.fn(), onResume: vi.fn(), onChooseModel: vi.fn(), onCheckModels: vi.fn() }
   function Composer() {
     const [draft, setDraft] = useState('')
     return (
@@ -65,6 +89,9 @@ function show(
         pending={props.pending ?? null}
         error={props.error ?? null}
         autoFocus={false}
+        models={MODELS}
+        shown={props.shown ?? REMEMBERED}
+        kept={props.kept ?? null}
         {...callbacks}
       />
     )
@@ -155,5 +182,54 @@ describe('the question composer', () => {
     show({ error: new ApiError(409, 'the session is being analysed') })
 
     expect(screen.getByRole('alert')).toHaveTextContent('the session is being analysed')
+  })
+})
+
+describe('the models', () => {
+  it('offers every model as the investigator, each with its availability, and reports a choice', async () => {
+    const { onChooseModel, onCheckModels } = show()
+    const investigator = screen.getByRole('combobox', { name: 'Investigator' })
+
+    expect([...investigator.querySelectorAll('option')].map((o) => o.textContent)).toEqual([
+      'Gemma 4 31B',
+      'GPT-6 Luna (unavailable: no API key is configured)',
+    ])
+    expect(investigator).toHaveValue('gemma4-31b')
+    await userEvent.selectOptions(investigator, 'gpt-6-luna')
+    expect(onChooseModel).toHaveBeenCalledWith('investigator', 'gpt-6-luna')
+    expect(onCheckModels).toHaveBeenCalled() // checked again as the list is used
+  })
+
+  it('keeps the curator under Advanced options, offering only the models that curate', async () => {
+    const { onChooseModel } = show()
+    expect(screen.queryByRole('combobox', { name: 'Curator' })).toBeNull()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Advanced options' }))
+    const curator = screen.getByRole('combobox', { name: 'Curator' })
+
+    expect([...curator.querySelectorAll('option')].map((o) => o.value)).toEqual(['gemma4-31b'])
+    fireEvent.change(curator, { target: { value: 'gemma4-31b' } })
+    expect(onChooseModel).toHaveBeenCalledWith('curator', 'gemma4-31b')
+  })
+
+  it('never disables asking for a model shown as unavailable: the attempt says what failed', async () => {
+    const { onAsk } = show({ shown: { investigator: 'gpt-6-luna', curator: 'gemma4-31b' } })
+
+    await userEvent.type(box(), 'Why?{Enter}')
+
+    expect(onAsk).toHaveBeenCalledWith('Why?')
+  })
+
+  it('shows a kept model that is not one to choose as kept, for a resume', async () => {
+    const kept: KeptModels = {
+      investigator: { profile: 'gemma4-31b', label: 'Gemma 4 31B' },
+      curator: { profile: null, label: 'gemma4:31b' },
+    }
+    show({ turns: [paused], shown: { investigator: 'gemma4-31b', curator: null }, kept })
+    await userEvent.click(screen.getByRole('button', { name: 'Advanced options' }))
+
+    const curator = screen.getByRole('combobox', { name: 'Curator' })
+    expect(curator.querySelector('option:checked')?.textContent).toBe('gemma4:31b (as last run)')
+    expect(screen.getByRole('button', { name: 'Resume analysis' })).toBeEnabled()
   })
 })

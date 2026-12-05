@@ -131,11 +131,11 @@ def test_a_snapshot_that_no_longer_validates_asks_for_models_to_be_chosen(profil
     assert resolve_resume((investigator, curator), ModelSubstitution("small", "small"), profiles).investigator
 
 
-def test_a_legacy_turn_resumes_with_the_settings_or_with_both_models_named(profiles: Settings) -> None:
-    assert resolve_resume(None, ModelSubstitution(), profiles) == resolve_settings(profiles)  # for now
+def test_a_legacy_turn_resumes_only_with_both_models_named(profiles: Settings) -> None:
     assert resolve_resume(None, ModelSubstitution("small", "gemma4-31b"), profiles).investigator.name == "small:8b"
-    with pytest.raises(SelectionError, match=r"no recorded configuration .*name both"):
-        resolve_resume(None, ModelSubstitution(investigator="small"), profiles)
+    for named in (ModelSubstitution(), ModelSubstitution(investigator="small")):  # never the environment's models
+        with pytest.raises(SelectionError, match=r"no recorded configuration to resume with: name both"):
+            resolve_resume(None, named, profiles)
 
 
 def test_a_question_asked_again_keeps_its_selection_with_the_roles_substituted() -> None:
@@ -144,8 +144,9 @@ def test_a_question_asked_again_keeps_its_selection_with_the_roles_substituted()
     assert substituted(asked, ModelSubstitution()) == asked
     assert substituted(asked, ModelSubstitution(curator="small")) == ModelSelection("qwen3.8-27b", "small")
     assert substituted(None, ModelSubstitution("small", "small")) == ModelSelection("small", "small")
-    with pytest.raises(SelectionError, match=r"without a selection .*name both"):
-        substituted(None, ModelSubstitution(investigator="small"))
+    for named in (ModelSubstitution(), ModelSubstitution(investigator="small")):
+        with pytest.raises(SelectionError, match=r"without a selection .*name both"):
+            substituted(None, named)
 
 
 # --- runs ----------------------------------------------------------------------------------------
@@ -378,3 +379,35 @@ def test_a_question_that_never_started_can_be_asked_again_with_a_model_substitut
 
     assert again.operation == ASK
     assert job_selection(jobs(library, session.id)[-1].input) == ModelSelection("small", "gemma4-31b")
+
+
+# --- what the composer is told -----------------------------------------------------------------
+
+
+def test_the_conversation_says_what_an_unfinished_turn_resumes_with_and_nothing_for_a_legacy_one(
+    library: Library, profiles: Settings
+) -> None:
+    built: list[ResolvedModels] = []
+    toolbox = FakeToolbox()
+    scripts: list[Any] = [([says("", call("c1", "a"))], AgentLimits(max_steps=1), toolbox)]
+    service = app_service(library, profiles, scripts, built)
+    service._describers = lambda _collection: toolbox.describe
+    session = service.create(library.collection)
+    service.ask(session.id, "What is in it?", selection=ModelSelection("qwen3.8-27b", "gemma4-31b"))
+    legacy = library.service(ScriptedLlm(says("", call("c1", "a"))), toolbox, AgentLimits(max_steps=1))
+    old = legacy.create(library.collection)
+    legacy.ask(old.id, "What is in it?")  # no run recorded
+
+    models = service.conversation(session.id).resume_models
+
+    assert models is not None
+    assert (models[0].profile, models[0].name, models[1].profile) == ("qwen3.8-27b", "qwen3.8:27b", "gemma4-31b")
+    assert legacy.conversation(old.id).resume_models is None
+
+
+def test_an_investigation_names_the_models_its_request_named(library: Library) -> None:
+    session = library.service(ScriptedLlm(), FakeToolbox()).create(library.collection)
+
+    asked = requests(library).ask(session.id, "What is in it?", ModelSelection("qwen3.8-27b", "gemma4-31b"))
+
+    assert (asked.investigator, asked.curator) == ("qwen3.8-27b", "gemma4-31b")

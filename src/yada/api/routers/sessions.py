@@ -122,18 +122,12 @@ def rename_session(session_id: str, body: SessionRename, services: ServicesDep) 
 )
 def ask(session_id: str, body: QuestionIn, services: ServicesDep) -> SessionOut:
     """The question (not blank: 422) is queued for the worker, as the session's next turn, with the models its
-    ``investigator`` and ``curator`` profiles name, and the session is active. Refused (422) when a profile named is
-    missing or invalid, when the curator's profile declares no curator, or when only one of the two is given; (409)
-    while the session is already being investigated, while its latest turn is unfinished (resume it), when its
-    collection has no documents, or when its history cannot be read. Without a selection, the server's configured
-    models are used, and refused (503) when that configuration has a known error. ``investigation`` follows the
-    question: its status, and whether its turn began."""
-    selection = (
-        ModelSelection(body.investigator, body.curator)
-        if body.investigator is not None and body.curator is not None
-        else None
-    )
-    services.investigations.ask(SessionId(session_id), body.question, selection)
+    ``investigator`` and ``curator`` profiles name (both required), and the session is active. Refused (422) when a
+    profile named is missing or invalid, or the curator's profile declares no curator; (409) while the session is
+    already being investigated, while its latest turn is unfinished (resume it), when its collection has no documents,
+    or when its history cannot be read. ``investigation`` follows the question: its status, and whether its turn
+    began."""
+    services.investigations.ask(SessionId(session_id), body.question, ModelSelection(body.investigator, body.curator))
     return _out(services, services.sessions.summary(SessionId(session_id)))
 
 
@@ -148,8 +142,8 @@ def resume(session_id: str, services: ServicesDep, body: Annotated[ResumeIn | No
     none, the latest question whose turn never began (it failed or was stopped first) is asked again, with the models
     it was asked with. Either way, an ``investigator`` or ``curator`` given replaces that model (each profile checked:
     422 with the reason). A turn recorded before runs were, or a question asked without a selection, keeps no model
-    to replace from: given one, both are needed (422); given none, the server's configured models are used, for now.
-    Refused (409) when there is nothing to resume, and as a question is (409, 503)."""
+    to replace from: both are needed (422 otherwise). Refused (409) when there is nothing to resume, and as a question
+    is (409)."""
     substitution = ModelSubstitution(body.investigator, body.curator) if body is not None else None
     services.investigations.resume(SessionId(session_id), substitution)
     return _out(services, services.sessions.summary(SessionId(session_id)))

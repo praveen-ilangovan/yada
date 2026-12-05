@@ -1,6 +1,16 @@
 // The question composer in a session, as the app runs it: asking, stopping and resuming through the API, the draft
 // kept and refused requests explained, and the analysis panel left as it is.
-import type { Investigation, Session, SessionProgress, Turn, TurnDetails } from '@yada/core'
+import type {
+  ConfiguredModel,
+  Investigation,
+  Model,
+  ModelPreferences,
+  ResumeModels,
+  Session,
+  SessionProgress,
+  Turn,
+  TurnDetails,
+} from '@yada/core'
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -77,10 +87,50 @@ function details(number: number): TurnDetails {
 }
 
 /** Sessions s1 and s2 as the fake API serves them; a test changes them, or refuses the next request, as the API would. */
-function served(turns: Turn[], latest: Investigation | null = null) {
-  const state = { turns, investigation: latest, refuse: null as string | null }
+const GEMMA: Model = {
+  id: 'gemma4-31b',
+  display_name: 'Gemma 4 31B',
+  provider: 'ollama',
+  investigator: { model: 'gemma4:31b', available: true, reason: null },
+  curator: { model: 'gemma4:31b', available: true, reason: null },
+}
+const QWEN: Model = {
+  id: 'qwen3.8-27b',
+  display_name: 'Qwen 3.8 27B',
+  provider: 'ollama',
+  investigator: { model: 'qwen3.8:27b', available: true, reason: null },
+  curator: null,
+}
+
+function configured(profile: string, name: string): ConfiguredModel {
+  return { profile, display_name: profile, provider: 'ollama', name, revision: null, context_window: 262_144, max_output_tokens: 16_384 }
+}
+
+/** The models the paused turn last ran with: Qwen investigating, Gemma curating. */
+const RECORDED: ResumeModels = {
+  investigator: configured('qwen3.8-27b', 'qwen3.8:27b'),
+  curator: configured('gemma4-31b', 'gemma4:31b'),
+}
+
+function served(turns: Turn[], latest: Investigation | null = null, resumeModels: ResumeModels | null = null) {
+  const state = {
+    turns,
+    investigation: latest,
+    refuse: null as string | null,
+    preferences: { investigator: 'gemma4-31b', curator: 'gemma4-31b' } as ModelPreferences,
+    bodies: [] as [string, unknown][],
+  }
   answer(async (request, url) => {
     const path = url.pathname
+    if (path === '/api/v1/models') return json([GEMMA, QWEN])
+    if (path === '/api/v1/preferences/models') {
+      if (request.method === 'PUT') state.preferences = { ...state.preferences, ...((await request.json()) as object) }
+      return json(state.preferences)
+    }
+    if (request.method === 'POST') {
+      const text = await request.clone().text()
+      state.bodies.push([path, text ? JSON.parse(text) : undefined])
+    }
     const refuse = () => {
       const detail = state.refuse
       state.refuse = null
@@ -104,7 +154,7 @@ function served(turns: Turn[], latest: Investigation | null = null) {
     if (path === '/api/v1/sessions/s1') return json(session('s1', state.investigation))
     if (path === '/api/v1/sessions/s2') return json(session('s2', null))
     if (path === '/api/v1/sessions/s1/conversation') {
-      return json({ session: session('s1', state.investigation), turns: state.turns, cursor: 5 })
+      return json({ session: session('s1', state.investigation), turns: state.turns, cursor: 5, resume_models: resumeModels })
     }
     if (path === '/api/v1/sessions/s2/conversation') return json({ session: session('s2', null), turns: [], cursor: 0 })
     if (path === '/api/v1/sessions/s1/progress') {
@@ -148,6 +198,23 @@ describe('the question composer in a session', () => {
     expect(posted('/turns')).toHaveLength(1)
   })
 
+  it('asks with the models remembered, and a model chosen is remembered at once and asked with', async () => {
+    const state = served([ANSWERED])
+    await renderApp('/sessions/s1')
+    const person = user()
+    const investigator = await screen.findByRole('combobox', { name: 'Investigator' })
+    await waitFor(() => expect(investigator).toHaveValue('gemma4-31b'))
+
+    await person.selectOptions(investigator, 'qwen3.8-27b')
+    await waitFor(() => expect(state.preferences.investigator).toBe('qwen3.8-27b')) // remembered as chosen
+    await person.type(box(), 'And then?{Enter}')
+
+    await screen.findByRole('button', { name: 'Stop analysis' })
+    expect(state.bodies).toEqual([
+      ['/api/v1/sessions/s1/turns', { question: 'And then?', investigator: 'qwen3.8-27b', curator: 'gemma4-31b' }],
+    ])
+  })
+
   it('stops the analysis, then says it is stopping', async () => {
     served([ANSWERED], investigation('running'))
     await renderApp('/sessions/s1')
@@ -168,6 +235,46 @@ describe('the question composer in a session', () => {
 
     expect(await screen.findByRole('button', { name: 'Stop analysis' })).toBeInTheDocument()
     expect(posted('/resume')).toHaveLength(1)
+  })
+
+  it('resumes with the models the turn last ran with, shown as such, unless one is chosen instead', async () => {
+    const state = served([ANSWERED, PAUSED], investigation('succeeded', { turn: 2, started: true }), RECORDED)
+    await renderApp('/sessions/s1')
+    const investigator = await screen.findByRole('combobox', { name: 'Investigator' })
+    await waitFor(() => expect(investigator).toHaveValue('qwen3.8-27b')) // as last run, not the remembered Gemma
+
+    await user().click(screen.getByRole('button', { name: 'Resume analysis' }))
+
+    await screen.findByRole('button', { name: 'Stop analysis' })
+    expect(state.bodies).toEqual([['/api/v1/sessions/s1/resume', undefined]]) // by default: nothing substituted
+  })
+
+  it('substitutes the model chosen before resuming, and remembers it', async () => {
+    const state = served([ANSWERED, PAUSED], investigation('succeeded', { turn: 2, started: true }), RECORDED)
+    await renderApp('/sessions/s1')
+    const person = user()
+    const investigator = await screen.findByRole('combobox', { name: 'Investigator' })
+    await waitFor(() => expect(investigator).toHaveValue('qwen3.8-27b'))
+
+    await person.selectOptions(investigator, 'gemma4-31b')
+    await person.click(screen.getByRole('button', { name: 'Resume analysis' }))
+
+    await screen.findByRole('button', { name: 'Stop analysis' })
+    expect(state.bodies).toEqual([['/api/v1/sessions/s1/resume', { investigator: 'gemma4-31b' }]])
+    expect(state.preferences.investigator).toBe('gemma4-31b')
+  })
+
+  it('resumes a turn with no recorded models with the models remembered, both named', async () => {
+    const state = served([ANSWERED, PAUSED], investigation('succeeded', { turn: 2, started: true }))
+    await renderApp('/sessions/s1')
+    await waitFor(() => expect(screen.getByRole('combobox', { name: 'Investigator' })).toHaveValue('gemma4-31b'))
+
+    await user().click(screen.getByRole('button', { name: 'Resume analysis' }))
+
+    await screen.findByRole('button', { name: 'Stop analysis' })
+    expect(state.bodies).toEqual([
+      ['/api/v1/sessions/s1/resume', { investigator: 'gemma4-31b', curator: 'gemma4-31b' }],
+    ])
   })
 
   it('keeps the draft when the question is refused, and says why', async () => {

@@ -1574,7 +1574,7 @@
           "sessions"
         ],
         "summary": "Ask the session a question: queued as its next turn",
-        "description": "The question (not blank: 422) is queued for the worker, as the session's next turn, with the models its\n``investigator`` and ``curator`` profiles name, and the session is active. Refused (422) when a profile named is\nmissing or invalid, when the curator's profile declares no curator, or when only one of the two is given; (409)\nwhile the session is already being investigated, while its latest turn is unfinished (resume it), when its\ncollection has no documents, or when its history cannot be read. Without a selection, the server's configured\nmodels are used, and refused (503) when that configuration has a known error. ``investigation`` follows the\nquestion: its status, and whether its turn began.",
+        "description": "The question (not blank: 422) is queued for the worker, as the session's next turn, with the models its\n``investigator`` and ``curator`` profiles name (both required), and the session is active. Refused (422) when a\nprofile named is missing or invalid, or the curator's profile declares no curator; (409) while the session is\nalready being investigated, while its latest turn is unfinished (resume it), when its collection has no documents,\nor when its history cannot be read. ``investigation`` follows the question: its status, and whether its turn\nbegan.",
         "operationId": "ask_api_v1_sessions__session_id__turns_post",
         "parameters": [
           {
@@ -1657,7 +1657,7 @@
           "sessions"
         ],
         "summary": "Resume the session: continue its unfinished turn, or ask again a question that never began",
-        "description": "Queued for the worker: the unfinished turn continues where it stopped, with the models it last ran with; with\nnone, the latest question whose turn never began (it failed or was stopped first) is asked again, with the models\nit was asked with. Either way, an ``investigator`` or ``curator`` given replaces that model (each profile checked:\n422 with the reason). A turn recorded before runs were, or a question asked without a selection, keeps no model\nto replace from: given one, both are needed (422); given none, the server's configured models are used, for now.\nRefused (409) when there is nothing to resume, and as a question is (409, 503).",
+        "description": "Queued for the worker: the unfinished turn continues where it stopped, with the models it last ran with; with\nnone, the latest question whose turn never began (it failed or was stopped first) is asked again, with the models\nit was asked with. Either way, an ``investigator`` or ``curator`` given replaces that model (each profile checked:\n422 with the reason). A turn recorded before runs were, or a question asked without a selection, keeps no model\nto replace from: both are needed (422 otherwise). Refused (409) when there is nothing to resume, and as a question\nis (409).",
         "operationId": "resume_api_v1_sessions__session_id__resume_post",
         "parameters": [
           {
@@ -2318,6 +2318,16 @@
           "cursor": {
             "type": "integer",
             "title": "Cursor"
+          },
+          "resume_models": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResumeModelsOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -2629,6 +2639,28 @@
               }
             ],
             "title": "Stop Requested At"
+          },
+          "investigator": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Investigator"
+          },
+          "curator": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Curator"
           }
         },
         "type": "object",
@@ -2986,34 +3018,22 @@
             "title": "Question"
           },
           "investigator": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "type": "string",
             "title": "Investigator"
           },
           "curator": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
+            "type": "string",
             "title": "Curator"
           }
         },
         "type": "object",
         "required": [
-          "question"
+          "question",
+          "investigator",
+          "curator"
         ],
         "title": "QuestionIn",
-        "description": "A question for the session's next turn: not blank once trimmed. ``investigator`` and ``curator`` name the model\nprofiles to investigate it with, both or neither (for now: omitted, the server's configured models are used)."
+        "description": "A question for the session's next turn (not blank once trimmed), with the models to investigate it with: the\n``investigator`` and ``curator`` model profiles."
       },
       "ResumeIn": {
         "properties": {
@@ -3042,7 +3062,24 @@
         },
         "type": "object",
         "title": "ResumeIn",
-        "description": "What to resume with, instead of what the turn last ran with: an investigator, a curator, or both (model profile\nnames). A turn recorded before runs were, or a question asked without a selection, needs both."
+        "description": "What to resume with, instead of what the turn last ran with: an investigator, a curator, or both (model profile\nnames). A turn recorded before runs were, or a question asked without a selection, has none to keep: it needs\nboth."
+      },
+      "ResumeModelsOut": {
+        "properties": {
+          "investigator": {
+            "$ref": "#/components/schemas/ConfiguredModelOut"
+          },
+          "curator": {
+            "$ref": "#/components/schemas/ConfiguredModelOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "investigator",
+          "curator"
+        ],
+        "title": "ResumeModelsOut",
+        "description": "The investigator and the curator an unfinished turn last ran with, as recorded."
       },
       "ReturnedOut": {
         "properties": {

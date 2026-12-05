@@ -25,6 +25,7 @@ const SESSION = {
   investigation: null,
 }
 const PAGE = { items: [SESSION], total: 1, offset: 0, limit: 50 }
+const GEMMA = { investigator: 'gemma4-31b', curator: 'gemma4-31b' }
 
 /** A client whose requests are recorded (with their bodies) and answered with `status` and `body`. */
 function recording(status: number, body: unknown) {
@@ -78,11 +79,9 @@ describe('sessions', () => {
     await expect(deleteSession(busy.client, 's1')).rejects.toThrow(
       new ApiError(409, "session 's1' is being analysed"),
     )
-    const unconfigured = recording(503, { detail: 'no model profile selected' })
-    await expect(askQuestion(unconfigured.client, 's1', 'Why?')).rejects.toMatchObject({
-      status: 503,
-      message: 'no model profile selected',
-    })
+    const refused = recording(422, { detail: "model profile 'gone' not found" })
+    await expect(askQuestion(refused.client, 's1', 'Why?', { investigator: 'gone', curator: 'gemma4-31b' })).rejects
+      .toMatchObject({ status: 422, message: "model profile 'gone' not found" })
   })
 })
 
@@ -101,14 +100,14 @@ describe('an investigation', () => {
 
   it('is asked, resumed and stopped, each answered with the session', async () => {
     const asked = recording(202, SESSION)
-    expect(await askQuestion(asked.client, 's1', 'What does it protect?')).toEqual(SESSION)
+    expect(await askQuestion(asked.client, 's1', 'What does it protect?', GEMMA)).toEqual(SESSION)
     const resumed = recording(202, SESSION)
     await resumeSession(resumed.client, 's1')
     const stopped = recording(202, SESSION)
     await stopSession(stopped.client, 's1')
 
     expect([...requested(asked.seen), ...requested(resumed.seen), ...requested(stopped.seen)]).toEqual([
-      ['POST', '/api/v1/sessions/s1/turns', { question: 'What does it protect?' }],
+      ['POST', '/api/v1/sessions/s1/turns', { question: 'What does it protect?', ...GEMMA }],
       ['POST', '/api/v1/sessions/s1/resume', undefined],
       ['POST', '/api/v1/sessions/s1/stop', undefined],
     ])

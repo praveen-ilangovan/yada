@@ -46,9 +46,12 @@ from yada.jobs.queue import JobQueue
 from yada.llm import Role, ToolCall
 from yada.models import JobStatus
 from yada.repositories.session_repository import SessionNotFoundError
+from yada.run_configuration import ModelSelection
 from yada.services.session_service import NothingToResumeError
 
 # --- the agent: where it stops, and resuming --------------------------------------------------------------------------
+
+SELECTED = ModelSelection("gemma4-31b", "gemma4-31b")
 
 
 def start(agent: Agent, log: MemoryTurnLog, stop: Callable[[], bool]) -> Any:
@@ -178,7 +181,7 @@ def test_a_queued_question_stopped_is_cancelled_never_run_and_resuming_asks_it(
 ) -> None:
     service = library.service(ScriptedLlm(answers("It protects privacy.")), FakeToolbox())
     session = service.create(library.collection)
-    requests(library).ask(session.id, "What does it protect?")
+    requests(library).ask(session.id, "What does it protect?", SELECTED)
 
     stopped = requests(library).stop(session.id)
 

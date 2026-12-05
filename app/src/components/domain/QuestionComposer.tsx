@@ -3,20 +3,33 @@
 // for a new line; never while composing with an input method). While the analysis is queued or running: Stop (the
 // draft can still be written). While it stops: that it is stopping. When a turn paused or was interrupted (why is in
 // the conversation): that it did not finish, and Resume; no new question until it is resumed and finished, as the API
-// requires. When a question never started: Resume asks it again, or a new one can be asked instead. Given the
-// session, its turns, the draft, what is pending and what failed; it reports what the person does. It fetches nothing.
+// requires. When a question never started: Resume asks it again, or a new one can be asked instead.
+//
+// The models (product decision of 2026-12-05): the investigator chosen beside the action, the curator under Advanced
+// options, each listing every model with its availability as last checked. A model shown as unavailable can still be
+// chosen, and never disables Ask or Resume: the attempt is made, and a failure is said below. A resume keeps the
+// models its turn last ran with unless one is chosen instead; a kept model that is not one to choose (say, a curator
+// the server's settings configured) is shown as kept. Given the session, its turns, the draft, the models, what is
+// shown and kept, what is pending and what failed; it reports what the person does. It fetches nothing.
 import {
   canAsk,
+  curators,
   errorMessage,
   investigationState,
   unfinishedTurn,
+  type KeptModels,
+  type Model,
+  type ModelAvailability,
+  type ModelRole,
   type Session,
+  type ShownModels,
   type Turn,
 } from '@yada/core'
-import { ArrowUp, Play, Square } from 'lucide-react'
+import { ArrowUp, ChevronRight, Play, Square } from 'lucide-react'
 import type { KeyboardEvent } from 'react'
 
 import { Button } from '@/components/ui/button'
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { ProgressRing } from '@/components/ui/progress-ring'
 import { Textarea } from '@/components/ui/textarea'
 
@@ -34,6 +47,15 @@ interface Props {
   onAsk: (question: string) => void
   onStop: () => void
   onResume: () => void
+  /** The models to choose from (`undefined` while they are read). */
+  models: Model[] | undefined
+  /** The model shown for each role: a profile, or `null` for a kept one that is not a profile. */
+  shown: ShownModels
+  /** What a resume keeps, if anything. */
+  kept: KeptModels | null
+  onChooseModel: (role: ModelRole, id: string) => void
+  /** A model list is about to be used: its availability is checked again. */
+  onCheckModels: () => void
 }
 
 export function QuestionComposer({
@@ -47,6 +69,11 @@ export function QuestionComposer({
   onAsk,
   onStop,
   onResume,
+  models,
+  shown,
+  kept,
+  onChooseModel,
+  onCheckModels,
 }: Props) {
   const state = investigationState(session, turns)
   const unfinished = unfinishedTurn(turns)
@@ -79,7 +106,23 @@ export function QuestionComposer({
           rows={1}
           className="max-h-48 overflow-y-auto px-1"
         />
+        <Collapsible className="flex flex-col gap-2">
         <div className="flex items-center justify-end gap-2">
+          <ModelSelect
+            role="investigator"
+            models={models}
+            value={shown.investigator}
+            kept={kept?.investigator.label}
+            onChoose={onChooseModel}
+            onCheck={onCheckModels}
+          />
+          <CollapsibleTrigger className="group mr-auto flex items-center gap-1 rounded-sm text-sm text-muted-foreground focus-visible:outline-1 focus-visible:outline-offset-4">
+            <ChevronRight
+              aria-hidden
+              className="size-4 transition-transform group-data-[state=open]:rotate-90 motion-reduce:transition-none"
+            />
+            Advanced options
+          </CollapsibleTrigger>
           {state === 'resumable' && (
             <Button size="sm" variant="secondary" onClick={onResume} disabled={pending !== null}>
               <Play aria-hidden />
@@ -104,6 +147,17 @@ export function QuestionComposer({
             )
           )}
         </div>
+        <CollapsibleContent>
+          <ModelSelect
+            role="curator"
+            models={models ? curators(models) : undefined}
+            value={shown.curator}
+            kept={kept?.curator.label}
+            onChoose={onChooseModel}
+            onCheck={onCheckModels}
+          />
+        </CollapsibleContent>
+        </Collapsible>
       </div>
       {error ? (
         <p role="alert" className="px-4 text-sm">
@@ -112,4 +166,54 @@ export function QuestionComposer({
       ) : null}
     </div>
   )
+}
+
+const ROLE_NAMES: Record<ModelRole, string> = { investigator: 'Investigator', curator: 'Curator' }
+
+/** A role's model, chosen from `models`: each named with its availability; the shown one kept when it is not among
+ * them. */
+function ModelSelect({
+  role,
+  models,
+  value,
+  kept,
+  onChoose,
+  onCheck,
+}: {
+  role: ModelRole
+  models: Model[] | undefined
+  value: string | null
+  kept: string | undefined
+  onChoose: (role: ModelRole, id: string) => void
+  onCheck: () => void
+}) {
+  const listed = models ?? []
+  const missing = value === null || !listed.some((model) => model.id === value)
+  return (
+    <label className="flex items-center gap-1.5 text-sm text-muted-foreground">
+      {ROLE_NAMES[role]}
+      <select
+        value={value ?? ''}
+        onFocus={onCheck}
+        onChange={(event) => event.target.value && onChoose(role, event.target.value)}
+        className="max-w-56 rounded-md border border-input bg-background px-1.5 py-1 text-sm text-foreground"
+      >
+        {missing && (
+          <option value={value ?? ''}>
+            {models === undefined ? 'Loading models…' : `${kept ?? value ?? 'None'} (as last run)`}
+          </option>
+        )}
+        {listed.map((model) => (
+          <option key={model.id} value={model.id}>
+            {model.display_name}
+            {availability(role === 'curator' ? model.curator : model.investigator)}
+          </option>
+        ))}
+      </select>
+    </label>
+  )
+}
+
+function availability(of: ModelAvailability | null): string {
+  return of && !of.available ? ` (unavailable: ${of.reason ?? 'unknown'})` : ''
 }

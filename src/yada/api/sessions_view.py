@@ -14,6 +14,7 @@ from yada.api.schemas import (
     ModelUseOut,
     PauseOut,
     ProgressOut,
+    ResumeModelsOut,
     ReturnedOut,
     RunOut,
     SectionPresentedOut,
@@ -56,6 +57,8 @@ def investigation_out(investigation: Investigation) -> InvestigationOut:
         submitted_at=investigation.submitted_at,
         finished_at=investigation.finished_at,
         stop_requested_at=investigation.stop_requested_at,
+        investigator=investigation.investigator,
+        curator=investigation.curator,
     )
 
 
@@ -64,6 +67,14 @@ def conversation_out(conversation: SessionConversation, investigation: Investiga
         session=session_out(conversation.summary, investigation),
         turns=[_turn(t) for t in conversation.turns],
         cursor=conversation.cursor,
+        resume_models=(
+            ResumeModelsOut(
+                investigator=_configured(conversation.resume_models[0]),
+                curator=_configured(conversation.resume_models[1]),
+            )
+            if conversation.resume_models is not None
+            else None
+        ),
     )
 
 
