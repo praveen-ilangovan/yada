@@ -121,3 +121,24 @@ investigation runs and model profiles already own their configuration. Decisions
 
 Credits, billing, pricing tiers and cost limits; a hosted (non-Ollama) curator; a model profile management UI;
 changes to investigation tools, retrieval, FEUs or embeddings; any mode infrastructure.
+
+## 2026-12-05: No Settings for now
+
+**Status: locked.** Decided by Praveen (with Harvey and Donna) after reviewing an inventory of the application's
+configuration.
+
+**Supersedes** the Settings requirements of the original design brief (`docs/design/system/README.md`, experience 3:
+"investigation models, providers, embeddings, the curator and API credentials") and the Settings entry in the
+sidebar described in ADR 0012. The application has no Settings view, and its sidebar no Settings entry.
+
+### Decisions
+
+1. **Model selection and preferences are handled by the composer** (the entry above): the models are chosen per
+   turn, and the last ones chosen are remembered.
+2. **API credentials stay in `.env`** (`YADA_LLM_API_KEY`). The application has no credential management.
+3. **All other configuration stays where it is:** the environment and `.env` (`YADA_*`), the model profiles
+   (`config/models/`), and the code.
+4. **Nothing is built for Settings:** no settings infrastructure, no API endpoints, no user interface.
+5. **Settings is revisited when there is a genuine product requirement.** What ADR 0013 deferred until Settings exist
+   (generating session titles, S8, and how changed settings reach the worker) stays deferred.
+

@@ -24,6 +24,9 @@ The working copy is a private Claude Design System artifact. The files in `syste
 
 - 2026-11-30: the brand identity was locked ([ADR 0005](../adr/0005-brand-identity.md)). The identity is purely typographic: γ in Noto Serif Display 300, ada in Jura 400, monochrome. The magnifying-glass motif was dropped. Palette, interface typefaces, components and platform are still open.
 - Application implementation has not started.
+- 2026-12-05: no Settings for now ([product decisions](../product-decisions.md)). The brief's third experience,
+  Settings, is superseded: models are chosen in the composer, credentials stay in `.env`, and the sidebar has no
+  Settings entry.
 
 ## For the visual design round
 
