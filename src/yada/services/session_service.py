@@ -40,7 +40,7 @@ from datetime import UTC, datetime, timedelta
 
 from yada.agent import create_agent, toolboxes
 from yada.agent.conversation import ConversationTurn, Describe, Update, conversation, updates
-from yada.agent.details import Evidence, TurnDetails, details
+from yada.agent.details import Evidence, RecordedRun, TurnDetails, details
 from yada.agent.events import ToolFinished, TurnEvent, TurnStarted
 from yada.agent.harness import Agent, Observer, TurnResult, never, no_notices
 from yada.agent.history import (
@@ -334,7 +334,12 @@ class SessionService:
         if self._evidence is None:
             raise RuntimeError("this SessionService was made without reading evidence")
         evidence = self._evidence(summary.session.collection_id)
-        return details(all_turns, index, times, references(all_turns), self._memories(), evidence)
+        runs = [
+            RecordedRun(run.attempt, run.started_at, run.first_event, run.investigator, run.curator)
+            for run in self._sessions.runs(session_id)
+            if run.turn == number
+        ]
+        return details(all_turns, index, times, references(all_turns), self._memories(), evidence, runs)
 
     def progress(self, session_id: SessionId, cursor: int, *, readable: bool = False) -> SessionProgress:
         """What session ``session_id``'s log recorded from position ``cursor`` on (a cursor this gave, or the

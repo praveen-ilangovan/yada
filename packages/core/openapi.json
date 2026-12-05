@@ -2224,6 +2224,85 @@
         "title": "CollectionRename",
         "description": "A collection's new name."
       },
+      "ConfiguredModelOut": {
+        "properties": {
+          "profile": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profile"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name"
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "revision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revision"
+          },
+          "context_window": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Context Window"
+          },
+          "max_output_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Output Tokens"
+          }
+        },
+        "type": "object",
+        "required": [
+          "profile",
+          "display_name",
+          "provider",
+          "name",
+          "revision",
+          "context_window",
+          "max_output_tokens"
+        ],
+        "title": "ConfiguredModelOut",
+        "description": "A model a run was configured with, as recorded when it began: ``profile``, the profile it was selected by\n(``null`` for a curator the server's settings configured); ``display_name``, how it is shown; ``name``, the model\nas its provider names it; its window and output limit."
+      },
       "ConversationOut": {
         "properties": {
           "session": {
@@ -2984,6 +3063,85 @@
         "title": "ReturnedOut",
         "description": "The passages (FEUs) a search or listing returned for the first time in the turn, and how many documents they\nare of."
       },
+      "RunOut": {
+        "properties": {
+          "attempt": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attempt"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "investigator": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConfiguredModelOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "curator": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConfiguredModelOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "events": {
+            "type": "integer",
+            "title": "Events"
+          },
+          "models": {
+            "items": {
+              "$ref": "#/components/schemas/ModelUseOut"
+            },
+            "type": "array",
+            "title": "Models"
+          },
+          "curations": {
+            "type": "integer",
+            "title": "Curations"
+          },
+          "curation_failures": {
+            "type": "integer",
+            "title": "Curation Failures"
+          }
+        },
+        "type": "object",
+        "required": [
+          "attempt",
+          "started_at",
+          "investigator",
+          "curator",
+          "events",
+          "models",
+          "curations",
+          "curation_failures"
+        ],
+        "title": "RunOut",
+        "description": "One run of the turn (its start, or a resume), as configured and as it went. ``attempt``, ``started_at``,\n``investigator`` and ``curator`` are ``null`` for the runs from before configurations were recorded (a legacy\nturn's), told as one entry: unrecorded, never inferred. ``events``: the events it recorded (``0`` for an attempt\nthat failed before recording any). ``models``: the models that took part, from its events, which may differ from\nthose configured (a curator configured but never needed takes no part). ``curations`` and ``curation_failures``:\nhow often the curator curated, or failed to; neither means curation was not needed."
+      },
       "SectionPresentedOut": {
         "properties": {
           "heading": {
@@ -3559,6 +3717,13 @@
             },
             "type": "array",
             "title": "Warnings"
+          },
+          "runs": {
+            "items": {
+              "$ref": "#/components/schemas/RunOut"
+            },
+            "type": "array",
+            "title": "Runs"
           }
         },
         "type": "object",
@@ -3580,7 +3745,8 @@
           "presented",
           "sources",
           "validation",
-          "warnings"
+          "warnings",
+          "runs"
         ],
         "title": "TurnDetailsOut",
         "description": "One turn's analysis in detail, derived on request from the session's log and the content it names as stored\nnow; nothing of it is stored. It says what is recorded, and what it measures: none of it measures how good the\nanswer is.\n\n``started_at`` and ``last_activity_at``: when its first and last events were recorded; ``elapsed_seconds``: the\nwall-clock time between them, including any time it waited between runs (working time is not recorded). ``pauses``:\neach time a run paused; an interruption resumed since is not recorded. ``models``: each model that served it;\n``unusable_responses``: responses that could not be used (their model and tokens are not recorded). ``presented``:\nthe documents whose content was presented to the model during the turn (all its runs), in the order first\npresented; content earlier turns carried into its history whole is not counted. ``sources``, ``validation`` and\n``warnings``: as the conversation's."

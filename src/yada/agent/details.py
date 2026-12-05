@@ -33,7 +33,7 @@ Content that cannot be read now (its document deleted, or its stored source miss
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime, timedelta
-from typing import Protocol
+from typing import Any, Protocol
 
 from yada.agent.conversation import (
     PAUSED,
@@ -180,6 +180,52 @@ class SourceDetail:
 
 
 @dataclass(frozen=True, slots=True)
+class RecordedRun:
+    """One run (execution attempt) of the turn as ``session_runs`` recorded it: where in the session's log it began and
+    the configuration snapshots it was built with (``yada.run_configuration``)."""
+
+    attempt: int
+    started_at: datetime
+    first_event: int
+    investigator: Mapping[str, Any]
+    curator: Mapping[str, Any]
+
+
+@dataclass(frozen=True, slots=True)
+class ConfiguredModel:
+    """A model a run was configured with, as its snapshot records it: ``profile``, the profile it was selected by
+    (``None`` for a curator the settings configured); ``display_name``, how it is shown."""
+
+    profile: str | None
+    display_name: str
+    provider: str | None
+    name: str
+    revision: str | None
+    context_window: int | None
+    max_output_tokens: int | None
+
+
+@dataclass(frozen=True, slots=True)
+class RunDetail:
+    """One run of the turn: what it was configured with, and what took part in it.
+
+    ``attempt``, ``started_at``, ``investigator`` and ``curator`` are ``None`` for the turn's runs from before
+    configurations were recorded (a legacy turn's, or the earlier runs of a turn resumed since), told as one, never
+    inferred. ``events``: how many events the run recorded (an attempt that failed before recording any has none).
+    ``models``: the models that served it, from its events. ``curations`` and ``curation_failures``: how often its
+    configured curator curated, or failed to; neither means curation was not needed."""
+
+    attempt: int | None
+    started_at: datetime | None
+    investigator: ConfiguredModel | None
+    curator: ConfiguredModel | None
+    events: int
+    models: tuple[ModelUse, ...]
+    curations: int
+    curation_failures: int
+
+
+@dataclass(frozen=True, slots=True)
 class TurnDetails:
     number: int
     question: str
@@ -200,6 +246,8 @@ class TurnDetails:
     sources: tuple[SourceDetail, ...]
     validation: Validation | None
     warnings: tuple[str, ...]
+    runs: tuple[RunDetail, ...] = ()
+    """The turn's runs, in order: each one's configuration, and the models that took part (``models`` sums them)."""
 
 
 def details(
@@ -209,10 +257,11 @@ def details(
     refs: References,
     memory: InvestigationMemory,
     evidence: Evidence,
+    runs: Sequence[RecordedRun] = (),
 ) -> TurnDetails:
     """Turn ``turns[index]`` in detail. ``turns`` are the session's, in order; ``times``, when each of that turn's
     events was recorded; ``refs``, the session's keys; ``memory``, a new investigation memory, into which the turns up
-    to this one are replayed."""
+    to this one are replayed; ``runs``, the turn's recorded runs (none for a legacy turn)."""
     turn = turns[index]
     if len(times) != len(turn.events):
         raise ValueError(f"{len(times)} times for {len(turn.events)} events")
@@ -243,6 +292,66 @@ def details(
         tuple(_source(source, shown) for source in read.sources),
         read.validation,
         read.warnings,
+        _runs(turn.events, first, runs),
+    )
+
+
+def _runs(events: Sequence[TurnEvent], first: int, recorded: Sequence[RecordedRun]) -> tuple[RunDetail, ...]:
+    """The turn's runs, each with the events it recorded: a recorded run's from where it began (its ``first_event``)
+    to where the next began, or to the turn's end. Several attempts may begin at the same place (an attempt that
+    recorded nothing): each keeps its own entry, the earlier ones with no events. Events before the first recorded
+    run (all of a legacy turn's) are one entry, its configuration unrecorded."""
+    end = first + len(events)
+    ordered = sorted(recorded, key=lambda run: run.attempt)
+    starts = [min(max(run.first_event, first), end) for run in ordered]
+    found: list[RunDetail] = []
+    if not ordered or starts[0] > first:
+        found.append(_run(None, events[: (starts[0] if ordered else end) - first]))
+    for i, run in enumerate(ordered):
+        stop = starts[i + 1] if i + 1 < len(ordered) else end
+        found.append(_run(run, events[starts[i] - first : stop - first]))
+    return tuple(found)
+
+
+def _run(run: RecordedRun | None, events: Sequence[TurnEvent]) -> RunDetail:
+    return RunDetail(
+        run.attempt if run else None,
+        run.started_at if run else None,
+        _investigator(run.investigator) if run else None,
+        _curator(run.curator) if run else None,
+        len(events),
+        _models(events),
+        sum(isinstance(event, Curated) for event in events),
+        sum(isinstance(event, CurationFailed) for event in events),
+    )
+
+
+def _investigator(snapshot: Mapping[str, Any]) -> ConfiguredModel:
+    configuration = snapshot.get("configuration") or {}
+    profile = snapshot.get("profile")
+    return ConfiguredModel(
+        profile,
+        configuration.get("display_name") or profile or str(configuration.get("name", "")),
+        configuration.get("provider"),
+        str(configuration.get("name", "")),
+        configuration.get("revision"),
+        configuration.get("context_window"),
+        configuration.get("max_output_tokens"),
+    )
+
+
+def _curator(snapshot: Mapping[str, Any]) -> ConfiguredModel:
+    configuration = snapshot.get("configuration") or {}
+    profile = snapshot.get("profile")
+    name = str(configuration.get("name", ""))
+    return ConfiguredModel(
+        profile,
+        profile or name,
+        "ollama",  # the only curator there is
+        name,
+        None,
+        configuration.get("context_window"),
+        configuration.get("max_output_tokens"),
     )
 
 

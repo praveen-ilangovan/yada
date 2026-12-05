@@ -65,6 +65,7 @@ const DETAILS: TurnDetails = {
   sources: [{ ...S1, presented_in_turn: true }],
   validation: 'valid',
   warnings: [],
+  runs: [],
 }
 
 /** The viewer reads a document's file with the browser's fetch, at the API's own path: in these tests, from the fake

@@ -7,9 +7,10 @@ from collections.abc import Mapping, Sequence
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
+from typing import Any
 
 import pytest
-from sqlalchemy import Engine
+from sqlalchemy import Engine, create_engine
 from test_agent import DOC, MODEL, FakeToolbox, ScriptedLlm, answers, call, says
 from test_sessions import Library
 
@@ -17,8 +18,10 @@ from yada.agent.conversation import PAUSED
 from yada.agent.details import (
     ANALYSING,
     CURATING,
+    ConfiguredModel,
     Curation,
     ModelUse,
+    RecordedRun,
     Returned,
     TurnDetails,
     details,
@@ -37,18 +40,31 @@ from yada.agent.events import (
     TurnStarted,
 )
 from yada.agent.final import Validation
-from yada.agent.harness import AgentLimits
+from yada.agent.harness import Agent, AgentLimits
 from yada.agent.history import Turn, TurnState, references
 from yada.agent.refs import Entity, Ref, RefChanges, RefKind
 from yada.agent.retrieved import Retrieved
 from yada.agent.toolbox import Described, ToolError
+from yada.api.sessions_view import details_out
 from yada.ids import BlockId, DocumentId, UnitId, YadaId
 from yada.investigation import Extent, Shown, create_investigation_memory
-from yada.llm import LlmModel, Message, Role, StopReason, ToolCall, Usage
+from yada.llm import LlmError, LlmModel, Message, Role, StopReason, ToolCall, Usage
+from yada.model_profile import load_model_profile
 from yada.models import Block, BlockType, Document, FileType, SourceType
+from yada.repositories.collection_repository import CollectionRepository
+from yada.repositories.session_repository import SessionRepository
+from yada.run_configuration import (
+    ModelSelection,
+    ModelSubstitution,
+    ResolvedModels,
+    RunConfiguration,
+    resolve_resume,
+    resolve_selection,
+    resolve_settings,
+)
 from yada.services.coverage_service import Coverage, SectionCoverage, Tally
-from yada.services.session_service import SessionUnreadableError, TurnNotFoundError
-from yada.settings import Settings
+from yada.services.session_service import SessionService, SessionUnreadableError, TurnNotFoundError
+from yada.settings import PROJECT_ROOT, Settings
 
 OTHER = replace(MODEL, name="stronger", revision="1" * 64)
 DOC2 = DocumentId("doc2")
@@ -331,3 +347,121 @@ def test_details_of_a_log_this_version_cannot_read_are_refused(library: Library)
 
     with pytest.raises(SessionUnreadableError):
         service.details(session.id, 1)
+
+
+# --- runs: what each was configured with, and what took part --------------------------------------
+
+GEMMA = load_model_profile("gemma4-31b", PROJECT_ROOT / "config" / "models")
+QWEN = load_model_profile("qwen3.8-27b", PROJECT_ROOT / "config" / "models")
+assert GEMMA.curator is not None
+STARTED = RunConfiguration.of(ResolvedModels(GEMMA, "gemma4-31b", GEMMA.curator, "gemma4-31b"))
+RESUMED = RunConfiguration.of(ResolvedModels(QWEN, "qwen3.8-27b", GEMMA.curator, "gemma4-31b"))
+FIRST = 6  # the analysed turn's first event, after the earlier turn's 6
+RESUME = FIRST + 5  # after its pause
+
+
+def run(attempt: int, first_event: int, configuration: RunConfiguration) -> RecordedRun:
+    return RecordedRun(attempt, TIMES[0], first_event, configuration.investigator, configuration.curator)
+
+
+def with_runs(*runs: RecordedRun) -> TurnDetails:
+    turns = [EARLIER, Turn(2, ANALYSED)]
+    memory = create_investigation_memory(Settings())
+    return details(turns, 1, TIMES, references(turns), memory, FakeEvidence(), runs)
+
+
+def test_each_run_shows_its_configuration_apart_from_the_models_that_took_part() -> None:
+    first, second = with_runs(run(1, FIRST, STARTED), run(2, RESUME, RESUMED)).runs
+
+    assert (first.attempt, first.events, second.attempt, second.events) == (1, 5, 2, 8)
+    assert first.investigator == ConfiguredModel(
+        "gemma4-31b", "gemma4-31b", "ollama", "gemma4:31b", None, 262_144, 16_384
+    )
+    assert first.curator == ConfiguredModel("gemma4-31b", "gemma4-31b", "ollama", "gemma4:31b", None, 262_144, 24_000)
+    # configured with a curator, but none was needed: it took no part
+    assert [m.role for m in first.models] == [ANALYSING] and (first.curations, first.curation_failures) == (0, 0)
+    assert second.investigator is not None and second.investigator.name == "qwen3.8:27b"
+    # what took part is what the events record, whatever was configured (here the scripted model "stronger")
+    assert [(m.role, m.name, m.count) for m in second.models] == [(CURATING, "curator", 2), (ANALYSING, "stronger", 2)]
+    assert (second.curations, second.curation_failures) == (1, 1)
+
+
+def test_an_attempt_that_recorded_nothing_keeps_its_place_with_no_events() -> None:
+    runs = with_runs(run(1, FIRST, STARTED), run(2, RESUME, RESUMED), run(3, RESUME, RESUMED)).runs
+
+    assert [(r.attempt, r.events) for r in runs] == [(1, 5), (2, 0), (3, 8)]  # 2 and 3 began at the same place
+    assert runs[1].models == () and runs[1].investigator == runs[2].investigator
+
+
+def test_a_legacy_turns_runs_are_one_entry_their_configuration_unrecorded() -> None:
+    (legacy,) = with_runs().runs
+
+    assert (legacy.attempt, legacy.started_at, legacy.investigator, legacy.curator) == (None, None, None, None)
+    assert legacy.events == len(ANALYSED)
+    assert legacy.models == analysed().models  # what took part is still known, from the events
+
+
+def test_runs_from_before_configurations_were_recorded_are_told_apart_never_inferred() -> None:
+    unrecorded, recorded = with_runs(run(1, RESUME, RESUMED)).runs
+
+    assert (unrecorded.attempt, unrecorded.investigator, unrecorded.events) == (None, None, 5)
+    assert (recorded.attempt, recorded.events) == (1, 8)
+
+
+def test_a_settings_curator_is_shown_by_its_model_with_no_profile() -> None:
+    configured = RunConfiguration.of(resolve_settings(Settings(_env_file=None, llm_profile="gemma4-31b")))
+
+    (only,) = with_runs(run(1, FIRST, configured)).runs[:1]
+
+    assert only.curator == ConfiguredModel(None, "gemma4:31b", "ollama", "gemma4:31b", None, 262_144, 24_000)
+
+
+def test_the_details_api_shows_each_run(library: Library) -> None:
+    read = with_runs(run(1, FIRST, STARTED), run(2, RESUME, RESUMED))
+
+    shown = details_out(read).model_dump()["runs"]
+
+    assert [(r["attempt"], r["investigator"]["profile"], r["curator"]["name"], r["events"]) for r in shown] == [
+        (1, "gemma4-31b", "gemma4:31b", 5),
+        (2, "qwen3.8-27b", "gemma4:31b", 8),
+    ]
+    assert shown[1]["curations"] == 1 and shown[1]["curation_failures"] == 1
+
+
+def test_a_sessions_details_show_every_attempt_as_recorded(library: Library, tmp_path: Path) -> None:
+    settings = Settings(_env_file=None, llm_profile="gemma4-31b")
+    scripts = [ScriptedLlm(says("", call("c1", "a"))), ScriptedLlm(answers("It protects privacy [S1]."))]
+    failing = [True]
+
+    def agents(collection_id: Any, observer: Any, models: ResolvedModels | None) -> Agent:
+        if models is not None and models.investigator_profile == "gpt-oss-20b" and failing.pop():
+            raise LlmError("the model is not available")  # an attempt that records no event
+        limits = AgentLimits(max_steps=1) if len(scripts) == 2 else AgentLimits()
+        return Agent(scripts.pop(0), FakeToolbox(), limits, observer)
+
+    engine = create_engine(library.engine.url)
+    service = SessionService(
+        SessionRepository(engine),
+        CollectionRepository(engine),
+        agents,
+        clock=library.clock,
+        evidence=lambda _collection: FakeEvidence(blocks=("block-a",)),
+        resolve=lambda selection: resolve_selection(selection, settings) if selection else resolve_settings(settings),
+        resolve_resume=lambda recorded, substitution: resolve_resume(recorded, substitution, settings),
+    )
+    session = service.create(library.collection)
+    service.ask(session.id, "What does it protect?", selection=ModelSelection("gemma4-31b", "gemma4-31b"))
+    with pytest.raises(LlmError):
+        service.resume(session.id, recorded=True, substitution=ModelSubstitution(investigator="gpt-oss-20b"))
+    service.resume(session.id, recorded=True, substitution=ModelSubstitution(investigator="qwen3.8-27b"))
+
+    runs = service.details(session.id, 1).runs
+
+    assert [(r.attempt, r.investigator and r.investigator.profile, r.events) for r in runs] == [
+        (1, "gemma4-31b", 6),
+        (2, "gpt-oss-20b", 0),  # failed before recording anything: kept, configured, nothing took part
+        (3, "qwen3.8-27b", 3),
+    ]
+    assert all(r.curator is not None and r.curator.profile == "gemma4-31b" for r in runs)
+    assert runs[1].models == ()
+    assert sum(r.events for r in runs) == len(SessionRepository(library.engine).events(session.id))  # every event, once

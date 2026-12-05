@@ -630,6 +630,28 @@ export interface components {
             name: string;
         };
         /**
+         * ConfiguredModelOut
+         * @description A model a run was configured with, as recorded when it began: ``profile``, the profile it was selected by
+         *     (``null`` for a curator the server's settings configured); ``display_name``, how it is shown; ``name``, the model
+         *     as its provider names it; its window and output limit.
+         */
+        ConfiguredModelOut: {
+            /** Profile */
+            profile: string | null;
+            /** Display Name */
+            display_name: string;
+            /** Provider */
+            provider: string | null;
+            /** Name */
+            name: string;
+            /** Revision */
+            revision: string | null;
+            /** Context Window */
+            context_window: number | null;
+            /** Max Output Tokens */
+            max_output_tokens: number | null;
+        };
+        /**
          * ConversationOut
          * @description A session as a person reads it: the session, and its turns in order, derived from its log. ``cursor``: how many
          *     events of the log they were derived from; follow the session from it (``/progress``).
@@ -929,6 +951,31 @@ export interface components {
             documents: number;
         };
         /**
+         * RunOut
+         * @description One run of the turn (its start, or a resume), as configured and as it went. ``attempt``, ``started_at``,
+         *     ``investigator`` and ``curator`` are ``null`` for the runs from before configurations were recorded (a legacy
+         *     turn's), told as one entry: unrecorded, never inferred. ``events``: the events it recorded (``0`` for an attempt
+         *     that failed before recording any). ``models``: the models that took part, from its events, which may differ from
+         *     those configured (a curator configured but never needed takes no part). ``curations`` and ``curation_failures``:
+         *     how often the curator curated, or failed to; neither means curation was not needed.
+         */
+        RunOut: {
+            /** Attempt */
+            attempt: number | null;
+            /** Started At */
+            started_at: string | null;
+            investigator: components["schemas"]["ConfiguredModelOut"] | null;
+            curator: components["schemas"]["ConfiguredModelOut"] | null;
+            /** Events */
+            events: number;
+            /** Models */
+            models: components["schemas"]["ModelUseOut"][];
+            /** Curations */
+            curations: number;
+            /** Curation Failures */
+            curation_failures: number;
+        };
+        /**
          * SectionPresentedOut
          * @description A top-level section: its heading (``null`` when it cannot be told), its first and last pages (from 1, where
          *     the format has pages) and its content blocks.
@@ -1155,6 +1202,8 @@ export interface components {
             validation: ("valid" | "partially_valid" | "unverifiable") | null;
             /** Warnings */
             warnings: string[];
+            /** Runs */
+            runs: components["schemas"]["RunOut"][];
         };
         /**
          * TurnOut

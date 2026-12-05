@@ -78,6 +78,7 @@ function details(number: number): TurnDetails {
     sources: [],
     validation: 'valid',
     warnings: [],
+    runs: [],
   }
 }
 

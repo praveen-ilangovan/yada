@@ -290,6 +290,38 @@ class ModelUseOut(BaseModel):
     cached_input_tokens: int | None
 
 
+class ConfiguredModelOut(BaseModel):
+    """A model a run was configured with, as recorded when it began: ``profile``, the profile it was selected by
+    (``null`` for a curator the server's settings configured); ``display_name``, how it is shown; ``name``, the model
+    as its provider names it; its window and output limit."""
+
+    profile: str | None
+    display_name: str
+    provider: str | None
+    name: str
+    revision: str | None
+    context_window: int | None
+    max_output_tokens: int | None
+
+
+class RunOut(BaseModel):
+    """One run of the turn (its start, or a resume), as configured and as it went. ``attempt``, ``started_at``,
+    ``investigator`` and ``curator`` are ``null`` for the runs from before configurations were recorded (a legacy
+    turn's), told as one entry: unrecorded, never inferred. ``events``: the events it recorded (``0`` for an attempt
+    that failed before recording any). ``models``: the models that took part, from its events, which may differ from
+    those configured (a curator configured but never needed takes no part). ``curations`` and ``curation_failures``:
+    how often the curator curated, or failed to; neither means curation was not needed."""
+
+    attempt: int | None
+    started_at: datetime | None
+    investigator: ConfiguredModelOut | None
+    curator: ConfiguredModelOut | None
+    events: int
+    models: list[ModelUseOut]
+    curations: int
+    curation_failures: int
+
+
 class ReturnedOut(BaseModel):
     """The passages (FEUs) a search or listing returned for the first time in the turn, and how many documents they
     are of."""
@@ -395,6 +427,8 @@ class TurnDetailsOut(BaseModel):
     sources: list[SourceDetailOut]
     validation: Literal["valid", "partially_valid", "unverifiable"] | None
     warnings: list[str]
+    runs: list[RunOut]
+    """The turn's runs, in order: what each was configured with, and what took part (``models`` sums them)."""
 
 
 class ConversationOut(BaseModel):

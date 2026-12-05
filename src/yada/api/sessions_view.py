@@ -2,10 +2,11 @@
 endpoint that returns sessions."""
 
 from yada.agent.conversation import Activity, ConversationTurn, Source, Update
-from yada.agent.details import DocumentPresented, ModelUse, SourceDetail, Step, TurnDetails
+from yada.agent.details import ConfiguredModel, DocumentPresented, ModelUse, RunDetail, SourceDetail, Step, TurnDetails
 from yada.api.schemas import (
     ActivityOut,
     BlocksOut,
+    ConfiguredModelOut,
     ConversationOut,
     CurationOut,
     DocumentPresentedOut,
@@ -14,6 +15,7 @@ from yada.api.schemas import (
     PauseOut,
     ProgressOut,
     ReturnedOut,
+    RunOut,
     SectionPresentedOut,
     SessionOut,
     SourceDetailOut,
@@ -95,6 +97,32 @@ def details_out(details: TurnDetails) -> TurnDetailsOut:
         sources=[_source_detail(s) for s in details.sources],
         validation=details.validation.value if details.validation is not None else None,
         warnings=list(details.warnings),
+        runs=[_run(run) for run in details.runs],
+    )
+
+
+def _run(run: RunDetail) -> RunOut:
+    return RunOut(
+        attempt=run.attempt,
+        started_at=run.started_at,
+        investigator=_configured(run.investigator) if run.investigator is not None else None,
+        curator=_configured(run.curator) if run.curator is not None else None,
+        events=run.events,
+        models=[_model(m) for m in run.models],
+        curations=run.curations,
+        curation_failures=run.curation_failures,
+    )
+
+
+def _configured(model: ConfiguredModel) -> ConfiguredModelOut:
+    return ConfiguredModelOut(
+        profile=model.profile,
+        display_name=model.display_name,
+        provider=model.provider,
+        name=model.name,
+        revision=model.revision,
+        context_window=model.context_window,
+        max_output_tokens=model.max_output_tokens,
     )
 
 

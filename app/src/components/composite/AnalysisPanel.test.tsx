@@ -135,6 +135,7 @@ function details(more: Partial<TurnDetails> = {}): TurnDetails {
     ],
     validation: 'partially_valid',
     warnings: ['S9 does not refer to a passage that was presented.'],
+    runs: [],
     ...more,
   }
 }
