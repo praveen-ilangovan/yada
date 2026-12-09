@@ -186,9 +186,9 @@ describe('the question composer', () => {
 })
 
 describe('the models', () => {
-  it('offers every model as the investigator, each with its availability, and reports a choice', async () => {
+  it('offers every model as the investigator (shown as the Analyser), each with its availability, and reports a choice', async () => {
     const { onChooseModel, onCheckModels } = show()
-    const investigator = screen.getByRole('combobox', { name: 'Investigator' })
+    const investigator = screen.getByRole('combobox', { name: 'Analyser' })
 
     expect([...investigator.querySelectorAll('option')].map((o) => o.textContent)).toEqual([
       'Gemma 4 31B',
@@ -200,11 +200,10 @@ describe('the models', () => {
     expect(onCheckModels).toHaveBeenCalled() // checked again as the list is used
   })
 
-  it('keeps the curator under Advanced options, offering only the models that curate', async () => {
+  it('shows the curator beside the analyser, offering only the models that curate', async () => {
     const { onChooseModel } = show()
-    expect(screen.queryByRole('combobox', { name: 'Curator' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Advanced options' })).toBeNull()
 
-    await userEvent.click(screen.getByRole('button', { name: 'Advanced options' }))
     const curator = screen.getByRole('combobox', { name: 'Curator' })
 
     expect([...curator.querySelectorAll('option')].map((o) => o.value)).toEqual(['gemma4-31b'])
@@ -226,7 +225,6 @@ describe('the models', () => {
       curator: { profile: null, label: 'gemma4:31b' },
     }
     show({ turns: [paused], shown: { investigator: 'gemma4-31b', curator: null }, kept })
-    await userEvent.click(screen.getByRole('button', { name: 'Advanced options' }))
 
     const curator = screen.getByRole('combobox', { name: 'Curator' })
     expect(curator.querySelector('option:checked')?.textContent).toBe('gemma4:31b (as last run)')

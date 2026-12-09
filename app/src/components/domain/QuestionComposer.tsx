@@ -1,12 +1,14 @@
 // Where a person asks a session a question, stops its analysis, or resumes one, as the rules of an investigation allow
-// (@yada/core): a text box that grows with the question, then one action. While nothing runs: Ask (Enter; Shift+Enter
+// (@yada/core): a text box that starts at two lines and grows with the question up to 12rem, then scrolls (the
+// composer grows upwards, its controls staying at its foot); below it, the models on the left and one action on the
+// right, wrapping onto more lines where the view is narrow. While nothing runs: Ask (Enter; Shift+Enter
 // for a new line; never while composing with an input method). While the analysis is queued or running: Stop (the
 // draft can still be written). While it stops: that it is stopping. When a turn paused or was interrupted (why is in
 // the conversation): that it did not finish, and Resume; no new question until it is resumed and finished, as the API
 // requires. When a question never started: Resume asks it again, or a new one can be asked instead.
 //
-// The models (product decision of 2026-12-05): the investigator chosen beside the action, the curator under Advanced
-// options, each listing every model with its availability as last checked. A model shown as unavailable can still be
+// The models (product decision of 2026-12-05): the investigator (shown as the Analyser) and the curator, side by side,
+// each listing every model with its availability as last checked. A model shown as unavailable can still be
 // chosen, and never disables Ask or Resume: the attempt is made, and a failure is said below. A resume keeps the
 // models its turn last ran with unless one is chosen instead; a kept model that is not one to choose (say, a curator
 // the server's settings configured) is shown as kept. Given the session, its turns, the draft, the models, what is
@@ -25,11 +27,10 @@ import {
   type ShownModels,
   type Turn,
 } from '@yada/core'
-import { ArrowUp, ChevronRight, Play, Square } from 'lucide-react'
+import { ArrowUp, Play, Square } from 'lucide-react'
 import type { KeyboardEvent } from 'react'
 
 import { Button } from '@/components/ui/button'
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
 import { ProgressRing } from '@/components/ui/progress-ring'
 import { Textarea } from '@/components/ui/textarea'
 
@@ -95,7 +96,7 @@ export function QuestionComposer({
             : 'The last question did not start. Resume to ask it again, or ask another.'}
         </p>
       )}
-      <div className="flex flex-col gap-2 rounded-3xl border border-input bg-background px-4 py-3 focus-within:border-ring">
+      <div className="flex flex-col gap-4 rounded-3xl border border-input bg-background px-5 pt-4 pb-3 focus-within:border-ring">
         <Textarea
           aria-label="Question"
           placeholder={`Ask a question about ${session.collection_name}`}
@@ -104,60 +105,59 @@ export function QuestionComposer({
           onKeyDown={keyed}
           autoFocus={autoFocus}
           rows={1}
-          className="max-h-48 overflow-y-auto px-1"
+          className="max-h-48 min-h-[2lh] overflow-y-auto px-1"
         />
-        <Collapsible className="flex flex-col gap-2">
-        <div className="flex items-center justify-end gap-2">
-          <ModelSelect
-            role="investigator"
-            models={models}
-            value={shown.investigator}
-            kept={kept?.investigator.label}
-            onChoose={onChooseModel}
-            onCheck={onCheckModels}
-          />
-          <CollapsibleTrigger className="group mr-auto flex items-center gap-1 rounded-sm text-sm text-muted-foreground focus-visible:outline-1 focus-visible:outline-offset-4">
-            <ChevronRight
-              aria-hidden
-              className="size-4 transition-transform group-data-[state=open]:rotate-90 motion-reduce:transition-none"
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+          <div className="flex min-w-0 flex-wrap items-center gap-x-6 gap-y-3">
+            <ModelSelect
+              role="investigator"
+              models={models}
+              value={shown.investigator}
+              kept={kept?.investigator.label}
+              onChoose={onChooseModel}
+              onCheck={onCheckModels}
             />
-            Advanced options
-          </CollapsibleTrigger>
-          {state === 'resumable' && (
-            <Button size="sm" variant="secondary" onClick={onResume} disabled={pending !== null}>
-              <Play aria-hidden />
-              Resume analysis
-            </Button>
-          )}
-          {state === 'queued' || state === 'running' ? (
-            <Button size="sm" variant="secondary" onClick={onStop} disabled={pending !== null}>
-              <Square aria-hidden />
-              Stop analysis
-            </Button>
-          ) : state === 'stopping' ? (
-            <Button size="sm" variant="secondary" disabled>
-              <ProgressRing value={null} label="Stopping" className="size-4" />
-              Stopping…
-            </Button>
-          ) : (
-            (state === 'idle' || (state === 'resumable' && !unfinished)) && (
-              <Button size="icon-sm" className="rounded-full" onClick={() => onAsk(question)} disabled={!sendable} aria-label="Ask">
-                <ArrowUp aria-hidden />
+            <ModelSelect
+              role="curator"
+              models={models ? curators(models) : undefined}
+              value={shown.curator}
+              kept={kept?.curator.label}
+              onChoose={onChooseModel}
+              onCheck={onCheckModels}
+            />
+          </div>
+          <div className="ms-auto flex items-center gap-2">
+            {state === 'resumable' && (
+              <Button size="sm" variant="secondary" onClick={onResume} disabled={pending !== null}>
+                <Play aria-hidden />
+                Resume analysis
               </Button>
-            )
-          )}
+            )}
+            {state === 'queued' || state === 'running' ? (
+              <Button size="sm" variant="secondary" onClick={onStop} disabled={pending !== null}>
+                <Square aria-hidden />
+                Stop analysis
+              </Button>
+            ) : state === 'stopping' ? (
+              <Button size="sm" variant="secondary" disabled>
+                <ProgressRing value={null} label="Stopping" className="size-4" />
+                Stopping…
+              </Button>
+            ) : (
+              (state === 'idle' || (state === 'resumable' && !unfinished)) && (
+                <Button
+                  size="icon-sm"
+                  className="rounded-full"
+                  onClick={() => onAsk(question)}
+                  disabled={!sendable}
+                  aria-label="Ask"
+                >
+                  <ArrowUp aria-hidden />
+                </Button>
+              )
+            )}
+          </div>
         </div>
-        <CollapsibleContent>
-          <ModelSelect
-            role="curator"
-            models={models ? curators(models) : undefined}
-            value={shown.curator}
-            kept={kept?.curator.label}
-            onChoose={onChooseModel}
-            onCheck={onCheckModels}
-          />
-        </CollapsibleContent>
-        </Collapsible>
       </div>
       {error ? (
         <p role="alert" className="px-4 text-sm">
@@ -168,7 +168,8 @@ export function QuestionComposer({
   )
 }
 
-const ROLE_NAMES: Record<ModelRole, string> = { investigator: 'Investigator', curator: 'Curator' }
+// What each role is called where people see it: the investigator is the Analyser (the API and code keep their names).
+const ROLE_NAMES: Record<ModelRole, string> = { investigator: 'Analyser', curator: 'Curator' }
 
 /** A role's model, chosen from `models`: each named with its availability; the shown one kept when it is not among
  * them. */

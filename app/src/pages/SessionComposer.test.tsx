@@ -202,7 +202,7 @@ describe('the question composer in a session', () => {
     const state = served([ANSWERED])
     await renderApp('/sessions/s1')
     const person = user()
-    const investigator = await screen.findByRole('combobox', { name: 'Investigator' })
+    const investigator = await screen.findByRole('combobox', { name: 'Analyser' })
     await waitFor(() => expect(investigator).toHaveValue('gemma4-31b'))
 
     await person.selectOptions(investigator, 'qwen3.8-27b')
@@ -240,7 +240,7 @@ describe('the question composer in a session', () => {
   it('resumes with the models the turn last ran with, shown as such, unless one is chosen instead', async () => {
     const state = served([ANSWERED, PAUSED], investigation('succeeded', { turn: 2, started: true }), RECORDED)
     await renderApp('/sessions/s1')
-    const investigator = await screen.findByRole('combobox', { name: 'Investigator' })
+    const investigator = await screen.findByRole('combobox', { name: 'Analyser' })
     await waitFor(() => expect(investigator).toHaveValue('qwen3.8-27b')) // as last run, not the remembered Gemma
 
     await user().click(screen.getByRole('button', { name: 'Resume analysis' }))
@@ -253,7 +253,7 @@ describe('the question composer in a session', () => {
     const state = served([ANSWERED, PAUSED], investigation('succeeded', { turn: 2, started: true }), RECORDED)
     await renderApp('/sessions/s1')
     const person = user()
-    const investigator = await screen.findByRole('combobox', { name: 'Investigator' })
+    const investigator = await screen.findByRole('combobox', { name: 'Analyser' })
     await waitFor(() => expect(investigator).toHaveValue('qwen3.8-27b'))
 
     await person.selectOptions(investigator, 'gemma4-31b')
@@ -267,7 +267,7 @@ describe('the question composer in a session', () => {
   it('resumes a turn with no recorded models with the models remembered, both named', async () => {
     const state = served([ANSWERED, PAUSED], investigation('succeeded', { turn: 2, started: true }))
     await renderApp('/sessions/s1')
-    await waitFor(() => expect(screen.getByRole('combobox', { name: 'Investigator' })).toHaveValue('gemma4-31b'))
+    await waitFor(() => expect(screen.getByRole('combobox', { name: 'Analyser' })).toHaveValue('gemma4-31b'))
 
     await user().click(screen.getByRole('button', { name: 'Resume analysis' }))
 
