@@ -2,11 +2,15 @@
 // new session (New session's view); then the Library; then Recents: the sessions, most recently active first, each
 // opening its session, marked while it is being investigated, with Rename and Delete in its menu, scrolling on their
 // own and loading more as they are scrolled. Collapsed, it keeps a rail of icons (with tooltips), so every action
-// stays at hand, and Recents is hidden; on a narrow screen it slides over the view instead.
+// stays at hand, and Recents is hidden; on a narrow screen it slides over the view instead, as a drawer. Either way it
+// begins below the navbar (64px), which stays above it and usable. Closing or opening it and New session are in the
+// navbar (AppNavbar), except while it is collapsed beside the view: then they are at the top of its rail, and the
+// navbar shows the γ alone.
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router'
 import { LibraryBig, PanelLeft, SquarePen } from 'lucide-react'
 import { useEffect, type ReactNode } from 'react'
 
+import { Navbar } from '@/components/composite/Navbar'
 import { SessionItem } from '@/components/domain/SessionItem'
 import { Button } from '@/components/ui/button'
 import {
@@ -29,23 +33,24 @@ import { useSessions } from '@/hooks/useSessions'
 export function AppSidebar() {
   const pathname = useRouterState({ select: (state) => state.location.pathname })
   const inLibrary = pathname === '/' || pathname.startsWith('/collections')
-  const { setOpenMobile } = useSidebar()
-  const navigate = useNavigate()
+  const { setOpenMobile, isMobile, open } = useSidebar()
+  // Collapsed beside the view, its actions are on its rail; otherwise in the navbar.
+  const collapsed = !isMobile && !open
 
   // On a narrow screen the sidebar covers the view: going somewhere closes it, to show where.
   useEffect(() => setOpenMobile(false), [pathname, setOpenMobile])
 
   return (
-    <Sidebar collapsible="icon">
+    <Sidebar collapsible="icon" className="top-16 h-[calc(100svh-4rem)]">
       <nav aria-label="Application" className="flex min-h-0 flex-1 flex-col">
-        <SidebarHeader className="flex-row items-center justify-between group-data-[collapsible=icon]:flex-col">
-          <SidebarToggle />
-          <IconAction label="New session" onClick={() => void navigate({ to: '/sessions/new' })}>
-            <SquarePen aria-hidden />
-          </IconAction>
-        </SidebarHeader>
+        {collapsed && (
+          <SidebarHeader className="flex-row items-center justify-between group-data-[collapsible=icon]:flex-col">
+            <SidebarToggle />
+            <NewSessionAction />
+          </SidebarHeader>
+        )}
 
-        <SidebarGroup className="py-0">
+        <SidebarGroup className={collapsed ? 'py-0' : 'pb-0'}>
           <SidebarMenu>
             <SidebarMenuItem>
               <SidebarMenuButton asChild isActive={inLibrary} tooltip="Library">
@@ -116,13 +121,46 @@ function Recents({ pathname }: { pathname: string }) {
   )
 }
 
+/** The navbar: the wordmark on the left and the sidebar's actions together on the right, 16px from the right edge to
+ * their icons as the wordmark is 16px from the left: the viewport's edge on a narrow screen, the expanded sidebar's
+ * beside the view. Beside a collapsed sidebar, the γ alone (the actions are on its rail). */
+export function AppNavbar() {
+  const { isMobile, open } = useSidebar()
+  const collapsed = !isMobile && !open
+  return (
+    <Navbar
+      compact={collapsed}
+      className="pr-2 md:w-(--sidebar-width)"
+      end={
+        !collapsed && (
+          <div className="ms-auto flex items-center gap-2">
+            <SidebarToggle tooltip="bottom" />
+            <NewSessionAction tooltip="bottom" />
+          </div>
+        )
+      }
+    />
+  )
+}
+
+type TooltipSide = 'right' | 'bottom'
+
 /** Closes or opens the sidebar (also ⌘B or Ctrl+B), saying which it will do. */
-export function SidebarToggle({ className }: { className?: string }) {
+function SidebarToggle({ tooltip = 'right' }: { tooltip?: TooltipSide }) {
   const { open, openMobile, isMobile, toggleSidebar } = useSidebar()
   const expanded = isMobile ? openMobile : open
   return (
-    <IconAction label={expanded ? 'Close sidebar' : 'Open sidebar'} onClick={toggleSidebar} className={className}>
+    <IconAction label={expanded ? 'Close sidebar' : 'Open sidebar'} onClick={toggleSidebar} tooltip={tooltip}>
       <PanelLeft aria-hidden />
+    </IconAction>
+  )
+}
+
+function NewSessionAction({ tooltip = 'right' }: { tooltip?: TooltipSide }) {
+  const navigate = useNavigate()
+  return (
+    <IconAction label="New session" onClick={() => void navigate({ to: '/sessions/new' })} tooltip={tooltip}>
+      <SquarePen aria-hidden />
     </IconAction>
   )
 }
@@ -133,11 +171,12 @@ interface IconActionProps {
   onClick?: () => void
   /** Shown, and focusable (so its tooltip can be read), but doing nothing yet. */
   unavailable?: boolean
-  className?: string
+  /** Where its tooltip appears: beside it on the rail, below it in the navbar. */
+  tooltip?: TooltipSide
 }
 
 /** An icon button with its name as a tooltip (not on a narrow, touch screen, where nothing hovers). */
-function IconAction({ label, children, onClick, unavailable = false, className }: IconActionProps) {
+function IconAction({ label, children, onClick, unavailable = false, tooltip = 'right' }: IconActionProps) {
   const { isMobile } = useSidebar()
   return (
     <Tooltip open={isMobile ? false : undefined}>
@@ -149,12 +188,12 @@ function IconAction({ label, children, onClick, unavailable = false, className }
           aria-label={label}
           aria-disabled={unavailable || undefined}
           onClick={unavailable ? undefined : onClick}
-          className={className ? `size-8 aria-disabled:opacity-50 ${className}` : 'size-8 aria-disabled:opacity-50'}
+          className="size-8 aria-disabled:opacity-50"
         >
           {children}
         </Button>
       </TooltipTrigger>
-      <TooltipContent side="right">{label}</TooltipContent>
+      <TooltipContent side={tooltip}>{label}</TooltipContent>
     </Tooltip>
   )
 }

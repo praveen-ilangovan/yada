@@ -29,6 +29,10 @@ The working copy is a private Claude Design System artifact. The files in `syste
   Settings entry.
 - 2026-12-05: the visual enhancement phase began with colour. Emerald Noir is the initial dark palette
   ([colour-palettes.md](colour-palettes.md)); the working visual foundation, open to refinement.
+- 2026-12-09: the navbar spans the viewport above the sidebar, which begins below it on every screen (the mobile drawer
+  too, its backdrop dimming only the view). The wordmark is on the left and the sidebar's toggle and New session on
+  the right (within the expanded sidebar's width, or the viewport's on a narrow screen); a collapsed sidebar keeps
+  them on its rail and the navbar shows the γ alone. Content scrolling up fades beneath the navbar over 16px.
 
 ## For the visual design round
 

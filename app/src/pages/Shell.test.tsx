@@ -11,6 +11,7 @@ function emptyLibrary() {
 }
 
 const sidebar = () => screen.getByRole('navigation', { name: 'Application' })
+const navbar = () => screen.getByRole('banner')
 /** The sidebar's state, as shadcn/ui's Sidebar marks it: expanded or collapsed. */
 const sidebarState = () => document.querySelector('[data-slot="sidebar"]')?.getAttribute('data-state')
 
@@ -46,7 +47,7 @@ describe('the application shell', () => {
     const { router } = await renderApp('/collections')
 
     expect(within(sidebar()).queryByRole('button', { name: 'Settings' })).toBeNull()
-    await user.click(within(sidebar()).getByRole('button', { name: 'New session' }))
+    await user.click(within(navbar()).getByRole('button', { name: 'New session' }))
     await waitFor(() => expect(router.state.location.pathname).toBe('/sessions/new'))
     expect(within(sidebar()).queryAllByRole('listitem').map((item) => item.textContent)).toEqual(['Library'])
   })
@@ -66,14 +67,20 @@ describe('the application shell', () => {
     const user = userEvent.setup()
     await renderApp()
     expect(sidebarState()).toBe('expanded')
+    // Expanded, its actions are in the navbar, beside the wordmark.
+    expect(within(sidebar()).queryByRole('button', { name: 'New session' })).toBeNull()
 
-    await user.click(within(sidebar()).getByRole('button', { name: 'Close sidebar' }))
+    await user.click(within(navbar()).getByRole('button', { name: 'Close sidebar' }))
 
+    // Collapsed, they are on its rail, and the navbar shows the γ alone.
     expect(sidebarState()).toBe('collapsed')
+    expect(within(navbar()).getByRole('img', { name: 'γ' })).toBeInTheDocument()
+    expect(within(navbar()).queryByRole('button')).toBeNull()
     expect(within(sidebar()).getByRole('button', { name: 'New session' })).toBeInTheDocument()
     expect(within(sidebar()).getByRole('link', { name: 'Library' })).toBeInTheDocument()
     await user.click(within(sidebar()).getByRole('button', { name: 'Open sidebar' }))
     expect(sidebarState()).toBe('expanded')
+    expect(within(navbar()).getByRole('img', { name: 'γada' })).toBeInTheDocument()
   })
 
   it('collapses and expands with ⌘B or Ctrl+B', async () => {
@@ -87,14 +94,19 @@ describe('the application shell', () => {
     expect(sidebarState()).toBe('expanded')
   })
 
-  it('slides over the view on a narrow screen, from the navbar, and closes once it has led somewhere', async () => {
+  it('slides over the view on a narrow screen, below the navbar, which opens and closes it, and closes once it has led somewhere', async () => {
     restore = narrowScreen()
     emptyLibrary()
     const user = userEvent.setup()
     const { router } = await renderApp('/collections')
     expect(screen.queryByRole('navigation', { name: 'Application' })).not.toBeInTheDocument() // not beside the view
 
-    await user.click(within(screen.getByRole('banner')).getByRole('button', { name: 'Open sidebar' }))
+    await user.click(within(navbar()).getByRole('button', { name: 'Open sidebar' }))
+    // The navbar stays usable above it, its actions only there.
+    expect(within(sidebar()).queryByRole('button', { name: /sidebar|New session/ })).toBeNull()
+    await user.click(within(navbar()).getByRole('button', { name: 'Close sidebar' }))
+    await waitFor(() => expect(screen.queryByRole('navigation', { name: 'Application' })).not.toBeInTheDocument())
+    await user.click(within(navbar()).getByRole('button', { name: 'Open sidebar' }))
     await user.click(within(sidebar()).getByRole('link', { name: 'Library' }))
 
     expect(router.state.location.pathname).toBe('/')

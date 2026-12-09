@@ -38,7 +38,7 @@ The brand assets are copies of the locked assets in [`docs/design/brand/`](../do
 
 | Here | Source |
 |---|---|
-| `src/assets/brand/yada-wordmark-black.svg` (its shape only: painted with `--color-wordmark`) | `docs/design/brand/svg/` |
+| `src/assets/brand/yada-wordmark-black.svg`, `src/assets/brand/yada-symbol-black.svg` (their shapes only: painted with `--color-wordmark`) | `docs/design/brand/svg/` |
 | `public/favicon.svg` | `docs/design/brand/icon/favicon.svg` |
 | `public/favicon.ico` | `docs/design/brand/icon/favicon-light.ico` |
 | `public/apple-touch-icon.png` | `docs/design/brand/icon/png/yada-icon-light-180.png` |

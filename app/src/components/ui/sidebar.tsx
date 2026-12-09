@@ -180,13 +180,30 @@ function Sidebar({
   }
 
   if (isMobile) {
+    // yada: the drawer is placed by `className`, as the desktop sidebar is (e.g. below a navbar), and is not modal, so
+    // what it leaves uncovered stays usable: pressing there (e.g. the navbar's toggle) does not close it on its own.
+    // Its backdrop sits below that navbar's layer (z-40), dimming only the view.
     return (
-      <Sheet open={openMobile} onOpenChange={setOpenMobile} {...props}>
+      <Sheet open={openMobile} onOpenChange={setOpenMobile} modal={false} {...props}>
+        <div
+          aria-hidden
+          data-slot="sidebar-backdrop"
+          className={cn(
+            "fixed inset-0 z-30 bg-foreground/20 backdrop-blur-sm transition-opacity duration-300",
+            openMobile ? "opacity-100" : "pointer-events-none opacity-0"
+          )}
+        />
         <SheetContent
           data-sidebar="sidebar"
           data-slot="sidebar"
           data-mobile="true"
-          className="w-(--sidebar-width) bg-sidebar p-0 text-sidebar-foreground [&>button]:hidden"
+          onInteractOutside={(event) => {
+            if (event.target instanceof Element && event.target.closest("header")) event.preventDefault()
+          }}
+          className={cn(
+            "w-(--sidebar-width) bg-sidebar p-0 text-sidebar-foreground [&>button]:hidden",
+            className
+          )}
           style={
             {
               "--sidebar-width": SIDEBAR_WIDTH_MOBILE,
