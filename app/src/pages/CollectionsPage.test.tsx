@@ -8,7 +8,7 @@ import { scrollToEnd } from '@/test/intersection'
 import { renderApp } from '@/test/render'
 
 function collection(id: string): Collection {
-  return { id, name: `Collection ${id}`, created_at: '2026-12-02T10:00:00Z', document_count: 0 }
+  return { id, name: `Collection ${id}`, created_at: '2026-12-02T10:00:00Z', document_count: 0, is_default: false }
 }
 
 /** A library of `count` collections and no documents, served by the fake API. */

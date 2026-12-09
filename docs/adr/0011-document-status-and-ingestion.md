@@ -70,6 +70,12 @@ active" are not the same thing.
   rule). An upload creates its document and its one job together, as before. No schema change or extra
   infrastructure is needed.
 
+### Joining the default collection (amended 2026-12-10)
+
+An ingestion that succeeds adds its document to the library's default collection the first time it does (ADR 0009,
+"The default collection"), just before `IngestionSucceeded` is recorded, so a document shown as ready is already in
+it. A failed ingestion adds nothing.
+
 ## Consequences
 
 - One rule, so a filtered list and the statuses it shows cannot disagree in how they are worked out.

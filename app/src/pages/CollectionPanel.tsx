@@ -1,7 +1,7 @@
 // One collection, opened from its card in the Library or All Collections, in the shell's right-hand panel (RightPanel):
 // beside the view, which narrows to make room, or over it on a narrower screen. Its header stays: the name and how many
 // documents it holds, then Rename (the name becomes its field in place), Delete (after confirming; its documents are
-// kept) and Close. Below, its documents in the shared list, scrolling on their own and loaded as they are scrolled:
+// kept; never the default collection) and Close. Below, its documents in the shared list, scrolling on their own and loaded as they are scrolled:
 // each opens in the shared preview, and can be taken out of the collection (the document itself is kept). A click on
 // another collection switches the panel to it; Escape or Close closes it, and focus goes back to the collection's card.
 // With `startAnalysis` (New session), a Start analysis action leads its body: enabled only for a collection a session
@@ -94,9 +94,12 @@ export function CollectionPanel({ collection, onClose, onReturnFocus, startAnaly
               <IconAction label="Rename collection" onClick={() => setRenamingId(collection.id)}>
                 <Pencil aria-hidden />
               </IconAction>
-              <IconAction label="Delete collection" onClick={() => void deleteCollection(collection)}>
-                <Trash2 aria-hidden />
-              </IconAction>
+              {/* The default collection is never deleted (the API refuses it too). */}
+              {!collection.is_default && (
+                <IconAction label="Delete collection" onClick={() => void deleteCollection(collection)}>
+                  <Trash2 aria-hidden />
+                </IconAction>
+              )}
             </div>
           </>
         ))

@@ -24,6 +24,7 @@ from yada.ingestion_events import (
     IngestionSucceeded,
 )
 from yada.progress import Progress, ProgressEvent, no_progress
+from yada.repositories.collection_repository import CollectionRepository
 from yada.repositories.document_event_repository import DocumentEventRepository
 from yada.services.document_service import DocumentService, create_document_service
 from yada.services.embedding_service import EmbeddingService, create_embedding_service
@@ -61,17 +62,21 @@ class IngestionService:
         units: UnitService,
         embeddings: EmbeddingService,
         events: DocumentEventRepository,
+        collections: CollectionRepository,
     ) -> None:
         self._documents = documents
         self._units = units
         self._embeddings = embeddings
         self._events = events
+        self._collections = collections
 
     def ingest(self, document_id: DocumentId, progress: Progress = no_progress) -> DocumentEmbeddings:
         """Run the steps of document ``document_id``'s ingestion that are not stored yet, and return its embeddings.
 
         Records ``IngestionStarted``, every progress event (also passed to ``progress``), and then
-        ``IngestionSucceeded`` or ``IngestionFailed``. Raises ``DocumentNotFoundError`` (nothing is recorded),
+        ``IngestionSucceeded`` or ``IngestionFailed``. A document that succeeds, and so is ready, is added to the
+        default collection the first time it is (``CollectionRepository.admit_to_default``: never again, so one taken
+        out of it stays out whatever is run later). Raises ``DocumentNotFoundError`` (nothing is recorded),
         ``IngestionError`` (a step failed; its cause is ``NoTextToEmbedError`` for a document without text), or
         whatever interrupted the run, after recording it as failed.
         """
@@ -101,6 +106,7 @@ class IngestionService:
         except BaseException as error:  # a bug, or the run was interrupted: recorded, and not handled here
             self._events.append(document_id, IngestionFailed(step, type(error).__name__, str(error) or "interrupted"))
             raise
+        self._collections.admit_to_default(document_id)
         self._events.append(document_id, IngestionSucceeded(len(embedded.units)))
         return embedded
 
@@ -131,4 +137,5 @@ def create_ingestion_service(settings: Settings) -> IngestionService:
         create_unit_service(settings),
         create_embedding_service(settings),
         DocumentEventRepository(engine),
+        CollectionRepository(engine),
     )

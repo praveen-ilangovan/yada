@@ -109,6 +109,11 @@ class Document(SQLModel, table=True):
 
     created_at: datetime = Field(default_factory=lambda: datetime.now(UTC), sa_type=UTCDateTime)
 
+    default_admitted_at: datetime | None = Field(default=None, sa_type=UTCDateTime)
+    """When the document was added to the default collection on first becoming ready (its ingestion succeeding for the
+    first time). Set once and never cleared: a document taken out of the default collection afterwards is not added
+    back by a later ingestion, a retry or a restart. ``None`` until it first becomes ready."""
+
 
 class BlockType(StrEnum):
     """What a block is."""
@@ -286,15 +291,28 @@ class Collection(SQLModel, table=True):
     __tablename__ = "collections"
     __table_args__ = (
         CheckConstraint("length(trim(name)) > 0", name="name_not_blank"),
-        # Pages of collections are newest first (created_at, then id, descending): read backwards, this gives that
-        # order.
-        Index("ix_collections_created_at_id", "created_at", "id"),
+        # Pages of collections are the default collection first, then newest first (created_at, then id,
+        # descending): read backwards, this gives that order.
+        Index("ix_collections_is_default_created_at_id", "is_default", "created_at", "id"),
+        # At most one default collection; the migration that introduced it creates it, so every library has one.
+        Index(
+            "ux_collections_default",
+            "is_default",
+            unique=True,
+            sqlite_where=text("is_default"),
+            postgresql_where=text("is_default"),
+        ),
     )
 
     id: YadaId = Field(default_factory=new_id, primary_key=True, sa_type=String(21))
 
     name: str = Field(sa_type=Text)
     """A label for people; not unique (collections are identified by ID, like documents)."""
+
+    is_default: bool = Field(default=False)
+    """Whether this is the library's default collection: every document is added to it when it first becomes ready
+    (``Document.default_admitted_at``). It can be renamed and its documents removed, but not deleted. Identified by
+    this designation, never by its name."""
 
     created_at: datetime = Field(default_factory=lambda: datetime.now(UTC), sa_type=UTCDateTime)
 

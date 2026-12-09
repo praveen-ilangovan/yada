@@ -24,11 +24,20 @@ export const invalidate = {
     ])
   },
 
-  /** The processing refresh answered (ADR 0012): any document's status may have changed, wherever it is listed. */
-  async processingAnswered(queryClient: QueryClient): Promise<void> {
+  /** The processing refresh answered (ADR 0012): any document's status may have changed, wherever it is listed. With
+   * `ingesting` (something is processing, or just was), a document may also have become ready and so joined the
+   * default collection (ADR 0009): the lists of collections (their counts, which can be analysed) and the documents'
+   * memberships are read again too. */
+  async processingAnswered(queryClient: QueryClient, ingesting = false): Promise<void> {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: queryKeys.documents.lists }),
       queryClient.invalidateQueries(queryFilters.everyCollectionsDocuments),
+      ...(ingesting
+        ? [
+            queryClient.invalidateQueries({ queryKey: queryKeys.collections.lists }),
+            queryClient.invalidateQueries(queryFilters.everyDocumentsCollections),
+          ]
+        : []),
     ])
   },
 

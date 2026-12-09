@@ -142,3 +142,19 @@ sidebar described in ADR 0012. The application has no Settings view, and its sid
 5. **Settings is revisited when there is a genuine product requirement.** What ADR 0013 deferred until Settings exist
    (generating session titles, S8, and how changed settings reach the worker) stays deferred.
 
+## 2026-12-10: Every library has a default collection
+
+**Status: locked.** Decided by Praveen (with Harvey and Donna) to simplify the first-time experience: no collection
+has to be created before a first analysis.
+
+1. **One default collection per library**, initially named "All docs": a real, persisted collection, identified by a
+   stored designation, never by its name. It can be renamed and emptied, not deleted.
+2. **Documents join it automatically** when they first become ready, in the backend (the CLI, the API and the web
+   application alike), once: a document taken out of it is never added back by restarts, retries or reprocessing.
+   Only ready documents belong to collections, as before; its other memberships are untouched.
+3. **It is a working collection**, not a view of every document: sessions and retrieval treat it like any other.
+4. **Existing libraries** get it by migration, holding every document ready then; their collections are kept.
+5. **The first-time experience:** an empty library (no documents, only the empty default collection) still shows the
+   welcome, with upload first; New session's welcome says documents are added to the default collection.
+
+Implementation: ADR 0009 ("The default collection") and ADR 0011 (joining it on ingestion).

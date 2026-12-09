@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { CollectionItem } from './CollectionItem'
 
 function collection(count: number): Collection {
-  return { id: 'c1', name: 'Treaties', created_at: '2026-12-02T10:00:00Z', document_count: count }
+  return { id: 'c1', name: 'Treaties', created_at: '2026-12-02T10:00:00Z', document_count: count, is_default: false }
 }
 
 function documents(names: string[]): Document[] {

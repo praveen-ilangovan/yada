@@ -44,6 +44,7 @@ from yada.repositories.document_event_repository import DocumentEventRepository
 from yada.repositories.session_repository import SessionRepository
 from yada.run_configuration import ResolvedModels, resolve_resume
 from yada.services.collection_service import create_collection_service
+from yada.services.ingestion_service import create_ingestion_service
 from yada.services.session_service import SessionService
 from yada.settings import Settings
 
@@ -466,16 +467,17 @@ def test_creating_a_collection_refuses_a_blank_name_and_documents_not_ready(clie
     assert not_ready.status_code == 409
     assert "2 document(s) cannot be in a collection" in not_ready.json()["detail"]
     assert "missing: no such document" in not_ready.json()["detail"]
-    assert client.get("/api/v1/collections").json()["total"] == 0
+    assert client.get("/api/v1/collections").json()["total"] == 1  # the default collection alone
 
 
-def test_collections_are_paged_newest_first(client: TestClient) -> None:
+def test_collections_are_paged_the_default_first_then_newest_first(client: TestClient) -> None:
     names = [collection(client, f"col{index}")["name"] for index in range(3)]
 
-    first = client.get("/api/v1/collections?limit=2").json()
+    first = client.get("/api/v1/collections?limit=3").json()
 
-    assert ([c["name"] for c in first["items"]], first["total"]) == (["col2", "col1"], 3)
-    assert [c["name"] for c in client.get("/api/v1/collections?offset=2").json()["items"]] == names[:1]
+    assert ([c["name"] for c in first["items"]], first["total"]) == (["All docs", "col2", "col1"], 4)
+    assert [c["is_default"] for c in first["items"]] == [True, False, False]
+    assert [c["name"] for c in client.get("/api/v1/collections?offset=3").json()["items"]] == names[:1]
     assert client.get("/api/v1/collections?limit=201").status_code == 422
 
 
@@ -707,16 +709,17 @@ def test_only_collections_with_documents_are_eligible_filtered_before_pagination
     reading = collection(client, "Reading list", [notes, report])
     collection(client, "Empty list")
 
-    assert listed(client, "collections?eligible=true") == (["Reading list", "Market Research"], 2)
-    assert listed(client, "collections?eligible=true&limit=1") == (["Reading list"], 2)  # the total: eligible only
-    assert listed(client, "collections?eligible=true&offset=1") == (["Market Research"], 2)
+    # The default collection holds both documents (they joined it as they became ready): it is eligible, and first.
+    assert listed(client, "collections?eligible=true") == (["All docs", "Reading list", "Market Research"], 3)
+    assert listed(client, "collections?eligible=true&limit=1") == (["All docs"], 3)  # the total: eligible only
+    assert listed(client, "collections?eligible=true&offset=2") == (["Market Research"], 3)
     assert listed(client, "collections?eligible=true&name=research") == (["Market Research"], 1)
-    assert listed(client, "collections")[1] == 4  # without it: every collection, as before
-    assert listed(client, "collections?eligible=false")[1] == 4
+    assert listed(client, "collections")[1] == 5  # without it: every collection, as before
+    assert listed(client, "collections?eligible=false")[1] == 5
 
     for document_id in (notes, report):  # emptied: no longer eligible
         client.delete(f"/api/v1/collections/{reading['id']}/documents/{document_id}")
-    assert listed(client, "collections?eligible=true") == (["Market Research"], 1)
+    assert listed(client, "collections?eligible=true") == (["All docs", "Market Research"], 2)
 
 
 def test_an_empty_collection_refused_to_a_session_is_a_conflict() -> None:
@@ -753,17 +756,13 @@ def test_a_documents_collections_are_paged_newest_first_with_their_counts(client
     first = client.get(f"/api/v1/documents/{shared}/collections?limit=1").json()
     rest = client.get(f"/api/v1/documents/{shared}/collections?offset=1").json()
 
-    assert [(c["id"], c["document_count"]) for c in first["items"] + rest["items"]] == [
-        (legal["id"], 1),
-        (research["id"], 2),
-    ]
-    assert (first["total"], first["limit"], rest["offset"]) == (2, 1, 1)
-    assert client.get(f"/api/v1/documents/{empty_handed}/collections").json() == {
-        "items": [],
-        "total": 0,
-        "offset": 0,
-        "limit": 50,
-    }
+    # The default collection first (every ready document joined it), then newest first.
+    default = first["items"][0]
+    assert (default["name"], default["is_default"], default["document_count"]) == ("All docs", True, 3)
+    assert [(c["id"], c["document_count"]) for c in rest["items"]] == [(legal["id"], 1), (research["id"], 2)]
+    assert (first["total"], first["limit"], rest["offset"]) == (3, 1, 1)
+    alone = client.get(f"/api/v1/documents/{empty_handed}/collections").json()
+    assert ([c["id"] for c in alone["items"]], alone["total"]) == ([default["id"]], 1)
     assert client.get("/api/v1/documents/nope/collections").status_code == 404
     assert client.get(f"/api/v1/documents/{shared}/collections?limit=0").status_code == 422
 
@@ -775,10 +774,11 @@ def test_a_documents_collections_follow_its_memberships(client: TestClient, work
     def ids() -> list[str]:
         return [c["id"] for c in client.get(f"/api/v1/documents/{document_id}/collections").json()["items"]]
 
+    default = ids()  # the default collection, which it joined as it became ready
     client.post(f"/api/v1/collections/{research['id']}/documents", json={"document_ids": [document_id]})
-    assert ids() == [research["id"]]
+    assert ids() == [*default, research["id"]]
     client.delete(f"/api/v1/collections/{research['id']}/documents/{document_id}")
-    assert ids() == []
+    assert ids() == default
 
 
 # --- sessions --------------------------------------------------------------------------------------------------------
@@ -1456,3 +1456,96 @@ def test_pdf_block_locations_give_their_regions_or_none_for_blocks_stored_before
         ("body", None, None, None),
     ]
     assert located["blocks"][0]["regions"][0][0] == 0  # on page 0, as [page, x0, y0, x1, y1]
+
+
+# --- the default collection ------------------------------------------------------------------------------------------
+
+
+def default_collection(client: TestClient) -> dict[str, Any]:
+    """The library's default collection: the first of every page of collections."""
+    first: dict[str, Any] = client.get("/api/v1/collections?limit=1").json()["items"][0]
+    assert first["is_default"]
+    return first
+
+
+def default_members(client: TestClient) -> list[str]:
+    default = default_collection(client)
+    page = client.get(f"/api/v1/collections/{default['id']}/documents").json()
+    return sorted(document["id"] for document in page["items"])
+
+
+def test_a_fresh_library_has_one_default_collection_named_all_docs_and_empty(client: TestClient) -> None:
+    page = client.get("/api/v1/collections").json()
+
+    assert [(c["name"], c["is_default"], c["document_count"]) for c in page["items"]] == [("All docs", True, 0)]
+
+
+def test_documents_join_the_default_collection_as_they_become_ready(client: TestClient, worker: Worker) -> None:
+    first, second = upload(client, "a.md")["id"], upload(client, "b.md")["id"]
+    assert default_members(client) == []  # not ready yet: not in it
+
+    worker.run_next()
+    worker.run_next()
+
+    assert default_members(client) == sorted([first, second])
+    assert default_collection(client)["document_count"] == 2
+
+
+def test_a_failed_document_joins_the_default_collection_once_a_retry_succeeds(
+    client: TestClient, worker: Worker, embedder: FakeEmbedder
+) -> None:
+    document_id = upload(client)["id"]
+    embedder.fail = True
+    worker.run_next()
+    assert status(client, document_id)["status"] == "failed"
+    assert default_members(client) == []  # only ready documents belong to collections
+
+    embedder.fail = False
+    client.post(f"/api/v1/documents/{document_id}/ingestion")
+    worker.run_next()
+
+    assert default_members(client) == [document_id]
+
+
+def test_a_document_taken_out_of_the_default_collection_stays_out(
+    client: TestClient, worker: Worker, settings: Settings
+) -> None:
+    document_id = ready(client, worker)
+    other = collection(client, "Research", [document_id])
+    default = default_collection(client)
+
+    removed = client.delete(f"/api/v1/collections/{default['id']}/documents/{document_id}")
+    assert removed.status_code == 204
+    assert default_members(client) == []
+
+    # Reprocessing it (its ingestion run again), or a restart (new services, a new client), never adds it back.
+    create_ingestion_service(settings).ingest(DocumentId(document_id))
+    with TestClient(create_app()) as restarted:
+        assert default_members(restarted) == []
+    other_members = client.get(f"/api/v1/collections/{other['id']}/documents").json()["items"]
+    assert [d["id"] for d in other_members] == [document_id]  # its other collections are kept
+    # It can still be added back by hand, like any ready document.
+    client.post(f"/api/v1/collections/{default['id']}/documents", json={"document_ids": [document_id]})
+    assert default_members(client) == [document_id]
+
+
+def test_the_default_collection_can_be_renamed_but_not_deleted(client: TestClient) -> None:
+    default = default_collection(client)
+
+    renamed = client.patch(f"/api/v1/collections/{default['id']}", json={"name": "Everything"})
+    deleted = client.delete(f"/api/v1/collections/{default['id']}")
+
+    assert renamed.status_code == 200 and renamed.json()["name"] == "Everything"
+    assert default_collection(client)["id"] == default["id"]  # still the default: by designation, not by name
+    assert deleted.status_code == 409 and "default collection" in deleted.json()["detail"]
+    assert client.get(f"/api/v1/collections/{default['id']}").status_code == 200
+
+
+def test_a_first_analysis_starts_from_the_default_collection_after_one_upload(
+    client: TestClient, worker: Worker
+) -> None:
+    ready(client, worker)
+
+    session = create_session(client, default_collection(client)["id"])
+
+    assert session["collection_name"] == "All docs"

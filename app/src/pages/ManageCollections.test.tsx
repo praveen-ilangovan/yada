@@ -31,6 +31,7 @@ function library(documents: Document[], count: number, members: Record<string, s
       name: `Collection ${i}`,
       created_at: '2026-12-02T10:00:00Z',
       document_count: Object.values(state.members).filter((ids) => ids.has(`c${i}`)).length,
+      is_default: false,
     }))
   answer(async (request, url) => {
     const path = url.pathname

@@ -1,6 +1,7 @@
 """Database operations for collections and their documents."""
 
 from collections.abc import Sequence
+from datetime import UTC, datetime
 
 from sqlalchemy import ColumnElement, Engine, delete, exists, func, true
 from sqlalchemy.exc import IntegrityError
@@ -24,6 +25,10 @@ class CollectionInUseError(YadaException):
     """The collection cannot be deleted: agent sessions investigate it."""
 
 
+class DefaultCollectionError(YadaException):
+    """The collection cannot be deleted: it is the library's default collection."""
+
+
 class MissingReferenceError(YadaException):
     """A membership could not be saved: its collection, or some of its documents, no longer exist (e.g. deleted
     after they were checked)."""
@@ -34,8 +39,9 @@ class MissingReferenceError(YadaException):
         self.missing_documents = missing_documents
 
 
-NEWEST_FIRST = (col(Collection.created_at).desc(), col(Collection.id).desc())
-"""The order of collection pages: newest first, by ID (descending) among those created at the same instant."""
+NEWEST_FIRST = (col(Collection.is_default).desc(), col(Collection.created_at).desc(), col(Collection.id).desc())
+"""The order of collection pages: the default collection first, then newest first, by ID (descending) among those
+created at the same instant."""
 
 LATEST_ADDED_FIRST = (col(CollectionDocument.added_at).desc(), col(CollectionDocument.document_id).desc())
 """The order of a collection's document pages: the most recently added first, by document ID among ties."""
@@ -186,9 +192,11 @@ class CollectionRepository:
             return list(session.exec(query).all())
 
     def list_collections(self) -> list[tuple[Collection, int]]:
-        """Every collection, oldest first, with how many documents it has."""
+        """Every collection, the default first and then oldest first, with how many documents it has."""
         with self._session() as session:
-            query = _with_counts().order_by(col(Collection.created_at), col(Collection.id))
+            query = _with_counts().order_by(
+                col(Collection.is_default).desc(), col(Collection.created_at), col(Collection.id)
+            )
             return [(collection, number) for collection, number in session.exec(query)]
 
     def document_ids(self, collection_id: CollectionId) -> list[DocumentId]:
@@ -242,14 +250,39 @@ class CollectionRepository:
                 )
             )
 
+    def admit_to_default(self, document_id: DocumentId) -> bool:
+        """Add document ``document_id`` to the default collection, once: the first time it is asked for this document,
+        which is then marked as admitted (``Document.default_admitted_at``). Later calls change nothing, so a document
+        taken out of the default collection is never added back; one already in it stays as it is. Returns whether it
+        was admitted now. Raises ``DocumentNotFoundError``. In one transaction: the mark and the membership together.
+        """
+        with self._session() as session, session.begin():
+            document = session.get(Document, document_id)
+            if document is None:
+                raise DocumentNotFoundError(f"no document has ID {document_id!r}")
+            if document.default_admitted_at is not None:
+                return False
+            default = session.exec(select(Collection.id).where(col(Collection.is_default))).first()
+            if default is not None and session.get(CollectionDocument, (default, document_id)) is None:
+                session.add(CollectionDocument(collection_id=CollectionId(default), document_id=document_id))
+            document.default_admitted_at = datetime.now(UTC)
+            session.add(document)
+            return True
+
     def delete(self, collection_id: CollectionId) -> None:
         """Delete collection ``collection_id`` and its memberships; its documents stay. Raises
-        ``CollectionNotFoundError``, or ``CollectionInUseError`` while sessions investigate it."""
+        ``CollectionNotFoundError``, ``DefaultCollectionError`` for the default collection, or
+        ``CollectionInUseError`` while sessions investigate it."""
         try:
             with self._session() as session, session.begin():
                 collection = session.get(Collection, collection_id)
                 if collection is None:
                     raise CollectionNotFoundError(f"no collection has ID {collection_id!r}")
+                if collection.is_default:
+                    raise DefaultCollectionError(
+                        f"collection {collection_id!r} is the library's default collection: it can be renamed and "
+                        "emptied, not deleted"
+                    )
                 session.delete(collection)
         except IntegrityError as error:
             raise CollectionInUseError(

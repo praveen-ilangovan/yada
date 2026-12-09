@@ -12,7 +12,7 @@
 // processing: upload and retry invalidate `queryKeys.processing`.
 import { listDocuments } from '@yada/core'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 
 import { client } from '@/client'
 
@@ -35,9 +35,12 @@ export function useProcessingRefresh(): void {
 
   // Every answer refreshes the lists of documents (invalidate.processingAnswered): while something is processing,
   // the last one (nothing is processing any more), and the first, since the lists may have been read before a
-  // document finished and this answer after.
+  // document finished and this answer after. While something is processing, and on the answer after, the collections
+  // too: a document that became ready joined the default collection.
+  const wasProcessing = useRef(false)
   useEffect(() => {
     if (processing === undefined) return
-    void invalidate.processingAnswered(queryClient)
+    void invalidate.processingAnswered(queryClient, processing || wasProcessing.current)
+    wasProcessing.current = processing
   }, [processing, dataUpdatedAt, queryClient])
 }

@@ -11,7 +11,7 @@ describe('collections', () => {
   it('lists a page of collections by offset and limit', async () => {
     const seen: Request[] = []
     const body = {
-      items: [{ id: 'c1', name: 'Research', created_at: 'now', document_count: 3 }],
+      items: [{ id: 'c1', name: 'Research', created_at: 'now', document_count: 3, is_default: false }],
       total: 1,
       offset: 0,
       limit: 20,
@@ -73,7 +73,7 @@ describe('collections', () => {
 
   it('creates a collection by name, and reports the API\'s reason when it refuses', async () => {
     const seen: Request[] = []
-    const created = { id: 'c1', name: 'Research', created_at: 'now', document_count: 0 }
+    const created = { id: 'c1', name: 'Research', created_at: 'now', document_count: 0, is_default: false }
     const respond = (status: number, body: unknown) => async (input: RequestInfo | URL) => {
       seen.push(input as Request)
       return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
@@ -93,7 +93,7 @@ describe('collections', () => {
 
 describe('canAnalyse', () => {
   it('is true only for a collection with documents, as the API requires', () => {
-    const collection = (count: number) => ({ id: 'c1', name: 'Research', created_at: 'now', document_count: count })
+    const collection = (count: number) => ({ id: 'c1', name: 'Research', created_at: 'now', document_count: count, is_default: false })
     expect([0, 1, 7].map((count) => canAnalyse(collection(count)))).toEqual([false, true, true])
   })
 })

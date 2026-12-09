@@ -25,6 +25,7 @@ function library(documents: Document[], members: Record<string, string[]>) {
     name: state.names[id],
     created_at: '2026-12-02T10:00:00Z',
     document_count: state.members[id].length,
+    is_default: false,
   })
   answer(async (request, url) => {
     const path = url.pathname

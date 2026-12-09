@@ -2166,6 +2166,10 @@
           "document_count": {
             "type": "integer",
             "title": "Document Count"
+          },
+          "is_default": {
+            "type": "boolean",
+            "title": "Is Default"
           }
         },
         "type": "object",
@@ -2173,7 +2177,8 @@
           "id",
           "name",
           "created_at",
-          "document_count"
+          "document_count",
+          "is_default"
         ],
         "title": "CollectionOut",
         "description": "A collection: a named set of documents, the scope of an investigation. Names need not be unique."
@@ -2208,7 +2213,7 @@
           "limit"
         ],
         "title": "CollectionPage",
-        "description": "A page of collections, newest first."
+        "description": "A page of collections, the default collection first, then newest first."
       },
       "CollectionRename": {
         "properties": {

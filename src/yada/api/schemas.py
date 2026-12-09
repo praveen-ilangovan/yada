@@ -77,10 +77,13 @@ class CollectionOut(BaseModel):
     name: str
     created_at: datetime
     document_count: int
+    is_default: bool
+    """Whether this is the library's default collection: every document joins it when it first becomes ready; it can
+    be renamed and emptied, not deleted."""
 
 
 class CollectionPage(Paginated[CollectionOut]):
-    """A page of collections, newest first."""
+    """A page of collections, the default collection first, then newest first."""
 
 
 class CollectionCreate(BaseModel):

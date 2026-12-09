@@ -321,9 +321,12 @@ def remove(collection_id: CollectionIdArgument, document_ids: DocumentIds) -> No
 
 @collection_app.command("list")
 def list_collections() -> None:
-    """List the collections: ID, number of documents and name."""
+    """List the collections: ID, number of documents and name, the default collection first (marked)."""
     for summary in create_collection_service(_load_settings()).list_collections():
-        typer.echo(f"{summary.collection.id}  {summary.document_count:>4} document(s)  {summary.collection.name}")
+        default = "  (default)" if summary.collection.is_default else ""
+        typer.echo(
+            f"{summary.collection.id}  {summary.document_count:>4} document(s)  {summary.collection.name}{default}"
+        )
 
 
 @collection_app.command()

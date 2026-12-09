@@ -605,10 +605,12 @@ export interface components {
             created_at: string;
             /** Document Count */
             document_count: number;
+            /** Is Default */
+            is_default: boolean;
         };
         /**
          * CollectionPage
-         * @description A page of collections, newest first.
+         * @description A page of collections, the default collection first, then newest first.
          */
         CollectionPage: {
             /** Items */

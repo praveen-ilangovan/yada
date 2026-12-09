@@ -152,25 +152,32 @@ def test_stored_embeddings_are_shown_without_the_embedding_provider(
     assert embedded.stderr == "Error: Ollama is not reachable\n"
 
 
+def own_collections() -> str:
+    """The collection list, without the default collection's line (the first, marked as the default)."""
+    lines = runner.invoke(app, ["collection", "list"]).stdout.splitlines(keepends=True)
+    assert lines[0].rstrip().endswith("(default)")
+    return "".join(lines[1:])
+
+
 def test_collections_are_created_listed_shown_changed_and_deleted(configured: Engine, tmp_path: Path) -> None:
     first, second = ingest(tmp_path, name="a.md"), ingest(tmp_path, name="b.md")
 
     created = runner.invoke(app, ["collection", "create", "Research", first])
     collection_id = created.stdout.strip()
     added = runner.invoke(app, ["collection", "add", collection_id, second, first])
-    listed = runner.invoke(app, ["collection", "list"])
+    listed = own_collections()
     shown = runner.invoke(app, ["collection", "show", collection_id])
     removed = runner.invoke(app, ["collection", "remove", collection_id, first])
     deleted = runner.invoke(app, ["collection", "delete", collection_id])
 
     assert created.exit_code == 0 and len(collection_id) == 21
     assert added.stdout == f"added 1 document(s); already in it: {first}\n"
-    assert listed.stdout == f"{collection_id}     2 document(s)  Research\n"
+    assert listed == f"{collection_id}     2 document(s)  Research\n"
     assert shown.stdout.splitlines()[0] == f"{collection_id}  Research  (2 document(s))"
     assert [line.split()[0] for line in shown.stdout.splitlines()[1:]] == [first, second]
     assert removed.stdout == "removed 1 document(s)\n"
     assert deleted.exit_code == 0
-    assert runner.invoke(app, ["collection", "list"]).stdout == ""
+    assert own_collections() == ""
     assert DocumentRepository(configured).get(first)  # documents outlive their collections
 
 
@@ -182,7 +189,7 @@ def test_a_collection_is_renamed_keeping_its_id(configured: Engine) -> None:
     missing = runner.invoke(app, ["collection", "rename", "nope", "Papers"])
 
     assert renamed.stdout == f"renamed collection {collection_id} to Papers\n"
-    assert runner.invoke(app, ["collection", "list"]).stdout == f"{collection_id}     0 document(s)  Papers\n"
+    assert own_collections() == f"{collection_id}     0 document(s)  Papers\n"
     assert (blank.exit_code, blank.stderr) == (1, "Error: a collection needs a name\n")
     assert (missing.exit_code, missing.stderr) == (1, "Error: no collection has ID 'nope'\n")
     short = runner.invoke(app, ["collection", "rename", collection_id, "ab"])
@@ -196,7 +203,7 @@ def test_a_collection_may_be_created_empty(configured: Engine) -> None:
     created = runner.invoke(app, ["collection", "create", "Empty"])
 
     assert created.exit_code == 0
-    assert runner.invoke(app, ["collection", "list"]).stdout == f"{created.stdout.strip()}     0 document(s)  Empty\n"
+    assert own_collections() == f"{created.stdout.strip()}     0 document(s)  Empty\n"
 
 
 def test_documents_not_yet_available_are_reported_and_nothing_is_created(configured: Engine, tmp_path: Path) -> None:
@@ -206,7 +213,7 @@ def test_documents_not_yet_available_are_reported_and_nothing_is_created(configu
 
     assert result.exit_code == 1
     assert result.stderr == "Error: 1 document(s) cannot be in a collection: missing: no such document\n"
-    assert runner.invoke(app, ["collection", "list"]).stdout == ""
+    assert own_collections() == ""
 
 
 def test_ingest_shows_its_progress_on_stderr_and_only_the_id_on_stdout(configured: Engine, tmp_path: Path) -> None:
@@ -338,3 +345,13 @@ def test_find_matches_by_stem_or_fuzzily_and_reindex_rebuilds_the_index(configur
     assert "matching terms: austerlits: austerlits, austerlitz" in fuzzy.stdout and fuzzy.stdout.startswith("1 unit(s)")
     assert rebuilt.exit_code == 0 and rebuilt.stdout == "lexical index rebuilt: 1 unit(s)\n"
     assert runner.invoke(app, ["find", collection_id, "Austerlitz"]).stdout.startswith("1 unit(s)")
+
+
+def test_the_default_collection_is_listed_first_and_cannot_be_deleted(configured: Engine) -> None:
+    default_id = runner.invoke(app, ["collection", "list"]).stdout.split()[0]
+
+    deleted = runner.invoke(app, ["collection", "delete", default_id])
+
+    assert deleted.exit_code == 1
+    assert "is the library's default collection" in deleted.stderr
+    assert runner.invoke(app, ["collection", "list"]).stdout.startswith(f"{default_id}     0 document(s)  All docs")

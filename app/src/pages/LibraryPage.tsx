@@ -42,8 +42,8 @@ import { cn } from 'cn'
 //
 // New session (`/sessions/new`) is the same workspace in another mode (`newSession`): the navbar says New session;
 // above the collections, what to do next to start an analysis, derived from what the library holds (never shown
-// before it is read): select a collection when one can be analysed; otherwise create one (its field already open)
-// when there are none, or add documents to one, saying why none can be analysed yet. Its collection panel leads with
+// before it is read): select a collection when one can be analysed; otherwise add documents to one, saying why none
+// can be analysed yet (documents join the default collection by themselves as they become ready). Its collection panel leads with
 // Start analysis, which creates the session and opens it; selecting a collection never does. The empty library's
 // welcome invites the first analysis.
 export function LibraryPage({ newSession = false }: { newSession?: boolean }) {
@@ -151,7 +151,9 @@ export function LibraryPage({ newSession = false }: { newSession?: boolean }) {
     loadError === null &&
     collections.loadError === null &&
     total === 0 &&
-    collections.total === 0
+    // The default collection alone (empty, with no documents) is still an empty library.
+    collections.items.every((collection) => collection.is_default) &&
+    collections.total === collections.items.length
   // Where the view is, in the navbar's context, whatever it shows.
   const context = (
     <NavbarContext>
@@ -166,7 +168,7 @@ export function LibraryPage({ newSession = false }: { newSession?: boolean }) {
           <WelcomeView
             onUpload={uploadDocument}
             title="Start your first analysis"
-            description="Add documents to your Library and group them into a collection to begin."
+            description="Add documents to get started. They'll automatically be added to your default collection."
           />
         ) : (
           <WelcomeView onUpload={uploadDocument} />
@@ -174,7 +176,6 @@ export function LibraryPage({ newSession = false }: { newSession?: boolean }) {
       </>
     )
   }
-  const createFirst = newSession && collections.total === 0
   // Until both first pages are read (or one fails), nothing is shown: neither the welcome nor the library appears
   // only to be replaced a moment later.
   const loading =
@@ -217,21 +218,17 @@ export function LibraryPage({ newSession = false }: { newSession?: boolean }) {
       {newSession && analysable.items !== null && (
         <Guidance
           analysable={analysable.total}
-          collections={collections.total}
           documents={searching ? null : { ready: ready.total, processing: processing.total, failed: failed.total }}
         />
       )}
 
       <LibrarySection
-        // New session with no collection yet: its field is open, ready for the first one.
-        key={createFirst ? 'first collection' : 'collections'}
         title="Collections"
         count={collections.total}
         actions={[
           {
             label: 'New collection',
             icon: Plus,
-            defaultOpen: createFirst,
             panel: (close) => (
               <CollectionNameForm onSubmit={(text) => createCollection.mutateAsync(text)} onDone={close} />
             ),
@@ -354,35 +351,31 @@ const READY: ProcessingStatus[] = ['ready']
  * (not while searching, which narrows them). */
 function Guidance({
   analysable,
-  collections,
   documents,
 }: {
   analysable: number
-  collections: number
   documents: { ready: number; processing: number; failed: number } | null
 }) {
   if (analysable > 0) return <p className="text-muted-foreground">Select a collection to start your analysis.</p>
-  const [title, why] =
-    collections === 0
-      ? ['Create a collection to start your analysis.', 'Group the documents you want to analyse into a collection.']
-      : ['Add documents to a collection to start your analysis.', whyNoneAnalysable(documents)]
+  const why = whyNoneAnalysable(documents)
   return (
     <div className="flex flex-col gap-1">
-      <p className="text-lg font-medium">{title}</p>
+      <p className="text-lg font-medium">Add documents to a collection to start your analysis.</p>
       {why && <p className="text-muted-foreground">{why}</p>}
     </div>
   )
 }
 
-/** Why no collection can be analysed yet, when collections exist: they are all empty, for this reason. */
+/** Why no collection can be analysed yet, when collections exist: they are all empty, for this reason. Documents join
+ * the default collection by themselves as they become ready. */
 function whyNoneAnalysable(documents: { ready: number; processing: number; failed: number } | null): string | null {
   if (documents === null) return null
-  if (documents.ready > 0) return 'Your collections are empty: add ready documents to one with Manage collections.'
   if (documents.processing > 0) {
-    return 'Your collections are empty, and your documents are still being processed: once ready, they can be added.'
+    return 'Your documents are still being processed: they join your default collection as soon as they are ready.'
   }
+  if (documents.ready > 0) return 'Your collections are empty: add ready documents to one with Manage collections.'
   if (documents.failed > 0) {
-    return 'Your collections are empty, and your documents could not be processed: retry them, or add others.'
+    return 'Your documents could not be processed: retry them, or add others.'
   }
-  return 'Your collections are empty: add documents to the Library, then add them to a collection.'
+  return 'Add documents to the Library: they join your default collection as soon as they are ready.'
 }

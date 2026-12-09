@@ -11,7 +11,12 @@ function document(id: string, processing: Processing = { status: 'ready' }): Doc
 }
 
 function collection(id: string, count: number): Collection {
-  return { id, name: `Collection ${id}`, created_at: '2026-12-02T10:00:00Z', document_count: count }
+  return { id, name: `Collection ${id}`, created_at: '2026-12-02T10:00:00Z', document_count: count, is_default: false }
+}
+
+/** The library's default collection, which every document joins as it becomes ready. */
+function allDocs(count: number): Collection {
+  return { id: 'all', name: 'All docs', created_at: '2026-12-01T10:00:00Z', document_count: count, is_default: true }
 }
 
 /**
@@ -88,28 +93,44 @@ describe('New session', () => {
     expect(start).toHaveAccessibleDescription(/no documents yet/)
   })
 
-  it('guides to creating a collection when there are documents but none, its field open', async () => {
-    library([document('notes')], [])
-    await renderApp('/sessions/new')
+  it('starts the first analysis from the default collection, which cannot be deleted', async () => {
+    library([document('notes')], [allDocs(1)])
+    const user = userEvent.setup()
+    const { router } = await renderApp('/sessions/new')
 
-    expect(await screen.findByText('Create a collection to start your analysis.')).toBeInTheDocument()
-    expect(screen.getByText('Group the documents you want to analyse into a collection.')).toBeInTheDocument()
-    expect(within(screen.getByRole('region', { name: 'Collections' })).getByRole('textbox')).toBeInTheDocument()
+    await user.click(await screen.findByRole('button', { name: 'All docs' }))
+    const panel = within(await screen.findByRole('dialog'))
+    expect(panel.getByRole('button', { name: 'Rename collection' })).toBeInTheDocument()
+    expect(panel.queryByRole('button', { name: 'Delete collection' })).not.toBeInTheDocument()
+    await user.click(panel.getByRole('button', { name: 'Start analysis' }))
+
+    await waitFor(() => expect(router.state.location.pathname).toBe('/sessions/s-new'))
+    expect(await created()[0].clone().json()).toEqual({ collection_id: 'all' })
   })
 
-  it('guides to adding documents when every collection is empty, saying why', async () => {
-    library([document('draft', { status: 'running', progress: null })], [collection('c1', 0)])
+  it('says documents join the default collection once ready, while they are processed', async () => {
+    library([document('draft', { status: 'running', progress: null })], [allDocs(0)])
     await renderApp('/sessions/new')
 
     expect(await screen.findByText('Add documents to a collection to start your analysis.')).toBeInTheDocument()
-    expect(screen.getByText(/documents are still being processed/)).toBeInTheDocument()
+    expect(screen.getByText(/join your default collection as soon as they are ready/)).toBeInTheDocument()
   })
 
-  it('invites the first analysis in an empty library', async () => {
-    library([], [])
+  it('guides to adding documents when every collection is empty, saying why', async () => {
+    library([document('notes')], [allDocs(0), collection('c1', 0)]) // its document taken out of the default
+    await renderApp('/sessions/new')
+
+    expect(await screen.findByText('Add documents to a collection to start your analysis.')).toBeInTheDocument()
+    expect(screen.getByText(/add ready documents to one with Manage collections/)).toBeInTheDocument()
+  })
+
+  it('invites the first analysis in an empty library, its empty default collection notwithstanding', async () => {
+    library([], [allDocs(0)])
     await renderApp('/sessions/new')
 
     expect(await screen.findByRole('heading', { name: 'Start your first analysis' })).toBeInTheDocument()
-    expect(screen.getByText('Add documents to your Library and group them into a collection to begin.')).toBeInTheDocument()
+    expect(
+      screen.getByText("Add documents to get started. They'll automatically be added to your default collection."),
+    ).toBeInTheDocument()
   })
 })

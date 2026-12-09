@@ -13,7 +13,7 @@ function document(id: string, processing: Processing = { status: 'ready' }): Doc
 }
 
 function collection(id: string, documentCount: number): Collection {
-  return { id, name: `Collection ${id}`, created_at: '2026-12-02T10:00:00Z', document_count: documentCount }
+  return { id, name: `Collection ${id}`, created_at: '2026-12-02T10:00:00Z', document_count: documentCount, is_default: false }
 }
 
 /** A library the fake API serves: its documents and collections, read again on every request. */
@@ -454,7 +454,7 @@ function answerCreations(state: { documents: Document[]; collections: Collection
   answer(async (request, url) => {
     if (request.method === 'POST' && url.pathname === '/api/v1/collections') {
       const { name } = (await request.json()) as { name: string }
-      const created = { id: 'new', name, created_at: '2026-12-02T11:00:00Z', document_count: 0 }
+      const created = { id: 'new', name, created_at: '2026-12-02T11:00:00Z', document_count: 0, is_default: false }
       state.collections = [created, ...state.collections]
       return json(created, 201)
     }

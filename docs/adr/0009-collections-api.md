@@ -107,6 +107,27 @@ collection's documents.
   filter. No schema change, index or dependency. A stored, normalised key or a search index would be the next step
   if libraries grow far larger.
 
+### The default collection (amended 2026-12-10)
+
+Every library has exactly one default collection ([product decisions](../product-decisions.md), 2026-12-10). It is
+an ordinary, persisted collection with ordinary memberships; nothing in retrieval or sessions treats it specially.
+
+- **Designation, not name:** `collections.is_default`, with a partial unique index (`ux_collections_default`) so at
+  most one row is the default. The migration that introduced it creates it (named "All docs"), so a fresh library and
+  every migrated one have exactly one. It can be renamed; deleting it is refused (`DefaultCollectionError`, 409, in
+  the CLI too). `CollectionOut.is_default` says which it is.
+- **Ordering:** every page of collections lists it first, then newest first (`NEWEST_FIRST`, index
+  `ix_collections_is_default_created_at_id`); the CLI's list puts it first, marked "(default)".
+- **Automatic membership:** a document is added to it when it first becomes ready, by the ingestion itself
+  (`IngestionService.ingest` on success, so the worker and `yada ingest` alike), through
+  `CollectionRepository.admit_to_default`: in one transaction, the membership and `documents.default_admitted_at`.
+  The mark is set once and never cleared, so admission is idempotent and a document taken out of the default
+  collection is never added back by a retry, a re-ingestion or a restart. Only ready documents are admitted (a failed
+  ingestion admits nothing; a later successful retry does). Its other memberships are untouched.
+- **Migration of an existing library:** the default collection is created and holds every document ready then
+  (parsed and embedded, the stored-data rule of ADR 0011), each marked as admitted; existing collections, whatever
+  their names, keep their memberships and are never made the default.
+
 ## Deferred considerations
 
 These existing limitations are recorded, not addressed. They are to be revisited with a concrete product need.

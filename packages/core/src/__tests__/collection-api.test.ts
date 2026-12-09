@@ -10,7 +10,7 @@ import {
   renameCollection,
 } from '../api/collections.ts'
 
-const RESEARCH = { id: 'c/1', name: 'Research', created_at: 'now', document_count: 2 }
+const RESEARCH = { id: 'c/1', name: 'Research', created_at: 'now', document_count: 2, is_default: false }
 const EMPTY_PAGE = { items: [], total: 0, offset: 0, limit: 50 }
 
 /** A client whose requests are recorded (with their bodies) and answered with `status` and `body`. */

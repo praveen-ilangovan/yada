@@ -102,7 +102,11 @@ def test_a_document_may_be_in_many_collections(library: Library) -> None:
     assert [c.id for c in library.collections.collections_of(shared)] == [research.id, legal.id]
     assert [c.id for c in library.collections.collections_of(other)] == [legal.id]
     summaries = library.collections.list_collections()
-    assert [(s.collection.name, s.document_count) for s in summaries] == [("Research", 1), ("Legal", 2)]
+    assert [(s.collection.name, s.document_count) for s in summaries] == [
+        ("All docs", 0),
+        ("Research", 1),
+        ("Legal", 2),
+    ]
 
 
 def test_only_ingested_parsed_and_embedded_documents_can_join_and_every_problem_is_reported(library: Library) -> None:
@@ -116,7 +120,7 @@ def test_only_ingested_parsed_and_embedded_documents_can_join_and_every_problem_
         stored: "not ready: its ingestion has not finished, or it failed and can be retried",
         parsed: f"not embedded: run `yada embed {parsed}`",
     }
-    assert library.collections.list_collections() == []  # nothing was created
+    assert [s.collection.name for s in library.collections.list_collections()] == ["All docs"]  # nothing was created
 
 
 def test_a_collection_needs_a_name_but_may_be_empty(library: Library) -> None:
@@ -226,23 +230,27 @@ def test_renaming_keeps_the_collection_its_documents_and_sessions(library: Libra
     assert library.collections.get(collection.id).name == "Papers"
 
 
-def test_a_page_of_collections_is_newest_first_with_counts_and_ties_by_id(library: Library, engine: Engine) -> None:
+def test_a_page_of_collections_is_the_default_first_then_newest_first_with_counts_and_ties_by_id(
+    library: Library, engine: Engine
+) -> None:
+    default = library.collections.list_collections()[0].collection
     empty = library.collections.create("Empty", [])
     full = library.collections.create("Full", [library.available(), library.available()])
     newest = library.collections.create("Newest", [library.available()])
 
-    page = library.collections.page_collections(PageRequest(0, 2))
+    page = library.collections.page_collections(PageRequest(0, 3))
     assert ([s.collection.id for s in page.items], [s.document_count for s in page.items]) == (
-        [newest.id, full.id],
-        [1, 2],
+        [default.id, newest.id, full.id],
+        [0, 1, 2],
     )
-    assert (page.total, library.collections.page_collections(PageRequest(2, 2)).items[0].document_count) == (3, 0)
-    # The CLI's list keeps its order: oldest first.
-    assert [s.collection.name for s in library.collections.list_collections()] == ["Empty", "Full", "Newest"]
+    assert (page.total, library.collections.page_collections(PageRequest(3, 2)).items[0].document_count) == (4, 0)
+    # The CLI's list keeps its order: the default, then oldest first.
+    names = [s.collection.name for s in library.collections.list_collections()]
+    assert names == ["All docs", "Empty", "Full", "Newest"]
 
     set_times(engine, "collections", "created_at", "2026-12-01 12:00:00.000000")
     ids = [s.collection.id for s in library.collections.page_collections(PageRequest()).items]
-    assert ids == sorted([empty.id, full.id, newest.id], reverse=True)
+    assert ids == [default.id, *sorted([empty.id, full.id, newest.id], reverse=True)]
 
 
 def test_a_page_of_a_collections_documents_is_the_most_recently_added_first(library: Library, engine: Engine) -> None:
@@ -276,7 +284,10 @@ def test_a_document_deleted_after_the_check_is_reported_as_unavailable(
     with pytest.raises(DocumentsNotAvailableError):
         library.collections.create("Other", [gone])
     assert library.collections.documents(collection.id) == []
-    assert [s.collection.name for s in library.collections.list_collections()] == ["Research"]  # nothing created
+    assert [s.collection.name for s in library.collections.list_collections()] == [
+        "All docs",
+        "Research",
+    ]  # nothing new
 
 
 def test_a_collection_deleted_after_the_check_is_reported_as_not_found(library: Library, engine: Engine) -> None:

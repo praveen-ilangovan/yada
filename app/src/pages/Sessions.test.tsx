@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { answer, json, pageFor, requests } from '@/test/api'
 import { renderApp } from '@/test/render'
 
-const RESEARCH: Collection = { id: 'c1', name: 'Research', created_at: 'then', document_count: 2 }
+const RESEARCH: Collection = { id: 'c1', name: 'Research', created_at: 'then', document_count: 2, is_default: false }
 
 function session(id: string, title: string, investigation: Investigation | null = null): Session {
   return {

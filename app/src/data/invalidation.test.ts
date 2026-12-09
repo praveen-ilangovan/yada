@@ -43,10 +43,15 @@ describe('invalidation policies', () => {
   })
 
   it("after a processing answer: every list of documents, a collection's too, but not the refresh itself", async () => {
-    expect(await affected(invalidate.processingAnswered)).toEqual({
+    expect(await affected((client) => invalidate.processingAnswered(client))).toEqual({
       invalidated: ['documents', 'failedDocuments', 'c1 documents', 'c1 documents searched', 'c2 documents'],
       dropped: [],
     })
+  })
+
+  it('after a processing answer while ingesting: the collections and memberships too (the default collection grows)', async () => {
+    const { invalidated } = await affected((client) => invalidate.processingAnswered(client, true))
+    expect(invalidated).toEqual(expect.arrayContaining(['collections', 'searchedCollections', 'd2 collections']))
   })
 
   it("after a deletion: every document list, everything about collections and every document's memberships; its own are dropped", async () => {
