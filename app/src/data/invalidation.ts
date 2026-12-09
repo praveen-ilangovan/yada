@@ -63,6 +63,16 @@ export const invalidate = {
     ])
   },
 
+  /** Collection `id` was deleted (its documents are kept): it leaves the lists of collections, what was read of it is
+   * dropped, and every document's memberships may have changed. */
+  async collectionDeleted(queryClient: QueryClient, id: string): Promise<void> {
+    queryClient.removeQueries({ queryKey: queryKeys.collections.one(id) }) // with its documents and preview
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: queryKeys.collections.lists }),
+      queryClient.invalidateQueries(queryFilters.everyDocumentsCollections),
+    ])
+  },
+
   /** A model was chosen and remembered: the API returns the selection as it now is, which replaces it. */
   modelsChosen(queryClient: QueryClient, preferences: ModelPreferences): void {
     queryClient.setQueryData(queryKeys.models.preferences, preferences)

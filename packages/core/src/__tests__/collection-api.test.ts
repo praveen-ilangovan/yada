@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { ApiError, createYadaClient } from '../api/client.ts'
 import {
   addDocumentsToCollection,
+  deleteCollection,
   getCollection,
   listCollectionDocuments,
   listDocumentCollections,
@@ -45,6 +46,17 @@ describe('a collection', () => {
     const refused = recording(422, { detail: "a collection name needs at least 3 characters; 'ab' has 2" })
     await expect(renameCollection(refused.client, 'c1', 'ab')).rejects.toThrow(
       new ApiError(422, "a collection name needs at least 3 characters; 'ab' has 2"),
+    )
+  })
+
+  it('is deleted, and fails with the API reason while sessions belong to it', async () => {
+    const deleted = recording(204, null)
+    await deleteCollection(deleted.client, 'c1')
+    expect([deleted.seen[0].method, deleted.seen[0].url.pathname]).toEqual(['DELETE', '/api/v1/collections/c1'])
+
+    const refused = recording(409, { detail: 'the collection has investigation sessions' })
+    await expect(deleteCollection(refused.client, 'c1')).rejects.toThrow(
+      new ApiError(409, 'the collection has investigation sessions'),
     )
   })
 

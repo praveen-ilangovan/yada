@@ -10,6 +10,7 @@ export {
 export {
   addDocumentsToCollection,
   createCollection,
+  deleteCollection,
   getCollection,
   listCollectionDocuments,
   listCollections,

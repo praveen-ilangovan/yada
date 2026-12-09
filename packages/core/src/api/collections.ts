@@ -56,6 +56,17 @@ export async function renameCollection(client: YadaClient, id: string, name: str
 }
 
 /**
+ * Delete collection `id`; its documents are kept, and leave only this collection. Refused (409, with the API's reason)
+ * while investigation sessions belong to it; 404 when it does not exist.
+ */
+export async function deleteCollection(client: YadaClient, id: string): Promise<void> {
+  const { error, response } = await client.DELETE('/api/v1/collections/{collection_id}', {
+    params: { path: { collection_id: id } },
+  })
+  if (!response.ok) throw apiError(response, error)
+}
+
+/**
  * A page of collection `id`'s documents, the most recently added first, with their processing status, and how many
  * there are; with `name`, only those whose file name contains it. Fails with 404 when the collection does not exist.
  */

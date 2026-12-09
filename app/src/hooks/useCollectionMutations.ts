@@ -1,6 +1,12 @@
 // What can be done to collections and their memberships: one mutation per action, each calling @yada/core and then
 // its invalidation policy (data/invalidation.ts). Membership rules are the API's (only ready documents can join).
-import { addDocumentsToCollection, createCollection, removeDocumentFromCollection, renameCollection } from '@yada/core'
+import {
+  addDocumentsToCollection,
+  createCollection,
+  deleteCollection,
+  removeDocumentFromCollection,
+  renameCollection,
+} from '@yada/core'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 
 import { client } from '@/client'
@@ -21,6 +27,15 @@ export function useRenameCollection() {
   return useMutation({
     mutationFn: ({ id, name }: { id: string; name: string }) => renameCollection(client, id, name),
     onSuccess: (_collection, { id }) => invalidate.collectionRenamed(queryClient, id),
+  })
+}
+
+/** Delete a collection; its documents are kept. Refused while sessions belong to it (the API's reason). */
+export function useDeleteCollection() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => deleteCollection(client, id),
+    onSuccess: (_result, id) => invalidate.collectionDeleted(queryClient, id),
   })
 }
 
