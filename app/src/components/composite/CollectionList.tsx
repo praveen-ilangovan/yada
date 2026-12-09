@@ -13,6 +13,8 @@ interface Props {
   previews?: ReadonlyMap<string, Document[]>
   /** Called when a collection is opened (CollectionItem). */
   onOpen?: (collection: Collection) => void
+  /** The ID of the collection open (e.g. in its panel), marked as such. */
+  selectedId?: string | null
   /**
    * Show only two collections for each column: two in one column, four in two, and so on up to twelve in six (CSS
    * hides the rest, so nothing is read again as the width changes).
@@ -63,6 +65,7 @@ export function CollectionList({
   collections,
   previews,
   onOpen,
+  selectedId = null,
   preview = false,
   viewAll,
   hasMore = false,
@@ -84,7 +87,12 @@ export function CollectionList({
         {shown.map((collection, index) => (
           // A preview holds two collections for each column there is: the rest are hidden until there are more.
           <li key={collection.id} className={cn('min-w-0', preview && HIDDEN_BEYOND_TWO_EACH[index])}>
-            <CollectionItem collection={collection} preview={previews?.get(collection.id)} onOpen={onOpen} />
+            <CollectionItem
+              collection={collection}
+              preview={previews?.get(collection.id)}
+              onOpen={onOpen}
+              selected={collection.id === selectedId}
+            />
           </li>
         ))}
       </ul>

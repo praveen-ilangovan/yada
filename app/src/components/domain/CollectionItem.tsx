@@ -1,10 +1,14 @@
-// One collection, as a quiet container that previews what it holds: its name and how many documents it holds, then
+// One collection, as a quiet container that previews what it holds: its name and how many documents it holds
+// ("Treaties (12)", as the Library's headings show their counts), then
 // the first few of them (each with its file type), and how many more there are; an empty collection says so in one
 // line. Its height follows its contents. It is given the collection, its preview (the documents, once read) and what
 // opening it does; it fetches nothing and knows nothing of lists or routes.
-import { documentCountLabel, extensionLabel, type Collection, type Document } from '@yada/core'
+import { extensionLabel, type Collection, type Document } from '@yada/core'
 
+import { COLLECTION_OPENER } from '@/components/domain/collectionPanelTargets'
 import { FileTypeBadge } from '@/components/ui/file-type-badge'
+import { HeadingCount } from '@/components/ui/heading-count'
+import { cn } from 'cn'
 
 interface Props {
   collection: Collection
@@ -14,9 +18,11 @@ interface Props {
   previewSize?: number
   /** Called when the collection is opened (it is clicked); it is not clickable without it. */
   onOpen?: (collection: Collection) => void
+  /** Whether it is the one open (e.g. in the collection panel): its surface is raised a step further. */
+  selected?: boolean
 }
 
-export function CollectionItem({ collection, preview, previewSize = 4, onOpen }: Props) {
+export function CollectionItem({ collection, preview, previewSize = 4, onOpen, selected = false }: Props) {
   const count = collection.document_count
   const shown = preview?.slice(0, previewSize)
   // Until the preview is read, as many empty lines as it will show, so the container does not grow when it arrives.
@@ -25,24 +31,40 @@ export function CollectionItem({ collection, preview, previewSize = 4, onOpen }:
 
   return (
     // A quiet surface (the card colour, mostly transparent) with no boundary; hover and keyboard focus raise it.
-    <div className="relative flex flex-col gap-3 rounded-xl bg-card/40 p-4 transition-colors hover:bg-card/60 has-focus-visible:bg-card/60">
-      <div className="flex items-baseline justify-between gap-3">
+    // The one open is raised further, with a faint accent edge.
+    <div
+      className={cn(
+        'relative flex flex-col gap-3 rounded-xl bg-card/40 p-4 transition-colors',
+        'hover:bg-card/60 has-focus-visible:bg-card/60',
+        selected && 'bg-card/70 ring-1 ring-primary/40 ring-inset hover:bg-card/70',
+      )}
+    >
+      {/* The name and its count; a long name gives way (truncates), never the count. The count is beside the name,
+          not in it, so the name alone names what opens it. */}
+      <div className="flex min-w-0 items-baseline font-medium">
         {onOpen ? (
           // The name opens the collection, and its ::after covers the container, so all of it is clickable.
           <button
             type="button"
+            title={collection.name}
+            aria-current={selected || undefined}
+            {...{ [COLLECTION_OPENER]: collection.id }}
             onClick={(event) => {
               event.currentTarget.focus() // (Safari does not focus a clicked button) so focus can come back to it
               onOpen(collection)
             }}
-            className="min-w-0 text-left font-medium wrap-anywhere outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-2 focus-visible:after:ring-ring/60"
+            className="min-w-0 truncate text-left outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-2 focus-visible:after:ring-ring/60"
           >
             {collection.name}
           </button>
         ) : (
-          <p className="min-w-0 font-medium wrap-anywhere">{collection.name}</p>
+          <span title={collection.name} className="min-w-0 truncate">
+            {collection.name}
+          </span>
         )}
-        <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{documentCountLabel(count)}</span>
+        <span className="shrink-0 whitespace-pre tabular-nums">
+          <HeadingCount count={count} />
+        </span>
       </div>
       {count === 0 ? (
         <p className="text-xs text-muted-foreground">No documents yet</p>

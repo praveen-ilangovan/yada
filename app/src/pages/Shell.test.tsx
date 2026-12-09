@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
@@ -39,6 +39,19 @@ describe('the application shell', () => {
     expect(library.getAttribute('aria-current')).toBe(current ? 'page' : null)
     expect(within(sidebar()).getByText('Recents')).toBeInTheDocument()
     expect(within(screen.getByRole('banner')).getByRole('img', { name: 'γada' })).toBeInTheDocument() // the wordmark
+  })
+
+  it('shows where the view is in the navbar, beside its own controls', async () => {
+    emptyLibrary()
+    const { router } = await renderApp('/')
+
+    const trail = () => within(within(navbar()).getByRole('navigation', { name: 'Breadcrumb' }))
+    expect(trail().getByText('Library')).toBeInTheDocument()
+    await act(() => router.navigate({ to: '/sessions/new' }))
+    expect(await within(navbar()).findByRole('heading', { level: 1, name: 'New session' })).toBeInTheDocument()
+    await act(() => router.navigate({ to: '/collections' }))
+    expect(await trail().findByRole('heading', { level: 1, name: 'Collections' })).toBeInTheDocument()
+    expect(trail().getByRole('link', { name: 'Library' })).toBeInTheDocument()
   })
 
   it('leads to New session, offers no Settings, and shows no sessions when there are none', async () => {

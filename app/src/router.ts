@@ -1,9 +1,8 @@
 // The app's routes (TanStack Router, code-based and type-safe; SPA only, ADR 0012). The root route renders the shell
 // every view shares (pages/Shell.tsx); views are its children: the Library at `/`, All Collections at `/collections`,
-// a collection at `/collections/$collectionId`, New session at `/sessions/new` and a session at `/sessions/$sessionId`.
+// New session at `/sessions/new` and a session at `/sessions/$sessionId`.
 import { createRootRoute, createRoute, createRouter, type RouterHistory } from '@tanstack/react-router'
 
-import { CollectionPage } from '@/pages/CollectionPage'
 import { CollectionsPage } from '@/pages/CollectionsPage'
 import { LibraryPage } from '@/pages/LibraryPage'
 import { NewSessionPage } from '@/pages/NewSessionPage'
@@ -38,13 +37,6 @@ const collectionsRoute = createRoute({
   validateSearch,
 })
 
-const collectionRoute = createRoute({
-  getParentRoute: () => rootRoute,
-  path: '/collections/$collectionId',
-  component: CollectionPage,
-  validateSearch,
-})
-
 const newSessionRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/sessions/new',
@@ -60,7 +52,6 @@ const sessionRoute = createRoute({
 const routeTree = rootRoute.addChildren([
   libraryRoute,
   collectionsRoute,
-  collectionRoute,
   newSessionRoute,
   sessionRoute,
 ])

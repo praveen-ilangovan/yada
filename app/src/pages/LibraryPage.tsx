@@ -1,5 +1,5 @@
 import type { Document, ProcessingStatus } from '@yada/core'
-import { Link, useNavigate } from '@tanstack/react-router'
+import { Link } from '@tanstack/react-router'
 import { Plus, Search } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
@@ -7,6 +7,8 @@ import { CollectionList } from '@/components/composite/CollectionList'
 import { DocumentGroup } from '@/components/composite/DocumentGroup'
 import { DocumentList } from '@/components/composite/DocumentList'
 import { LibrarySection } from '@/components/composite/LibrarySection'
+import { NavbarContext } from '@/components/composite/NavbarContext'
+import { focusCollectionOpener } from '@/components/domain/collectionPanelTargets'
 import { CollectionNameForm } from '@/components/domain/CollectionNameForm'
 import { DocumentUploader } from '@/components/domain/DocumentUploader'
 import { Button } from '@/components/ui/button'
@@ -22,19 +24,20 @@ import { useDocuments } from '@/hooks/useDocuments'
 import { usePreview } from '@/hooks/usePreview'
 import { useUrlSearch } from '@/hooks/useUrlSearch'
 import { ManageCollections } from '@/pages/ManageCollections'
+import { Breadcrumb } from '@/pages/Breadcrumb'
+import { CollectionPanel } from '@/pages/CollectionPanel'
 import { WelcomeView } from '@/pages/WelcomeView'
 import { cn } from 'cn'
 
-// The Library (`/`): a preview of the collections (two for each column, with View all leading to /collections), then the
-// documents, each section with its actions beside the heading revealing their panels in place: New collection; Add
-// document (each closes once it has created), then Search. The documents are in groups by status: Processing and
+// The Library (`/`): a preview of the collections (two for each column, with View all leading to /collections), each
+// opening in its panel (CollectionPanel); then the documents, each section with its actions beside the heading revealing
+// their panels in place: New collection; Add document (each closes once it has created), then Search. The documents are in groups by status: Processing and
 // Failed (each only when it has documents, collapsed until expanded), then the ready ones, loaded as the list is
 // scrolled. A search (`?q=`, by name, any status) keeps the groups, and expands those with matches. It reads them
 // (useDocuments, one list per group; useCollections), and connects the components to what can be done to them (the
 // mutation hooks, whose invalidation policies keep every list current: deleting a document updates the collections'
 // counts). An empty library is welcomed instead.
 export function LibraryPage() {
-  const navigate = useNavigate()
   const { q, searching, name, field: searchText } = useUrlSearch()
 
   const processing = useDocuments({ status: PROCESSING, name })
@@ -64,6 +67,11 @@ export function LibraryPage() {
   // do); otherwise only the person expands or collapses it. While searching, both are expanded whenever they have matches
   // (each new search expands them again); the person may still collapse them, and clearing the search restores how
   // they were before it. A search hiding Processing is not Processing disappearing.
+  // The collection open in its panel, by ID: shown as the list has it, so it follows renames and closes if it goes.
+  const [opened, setOpened] = useState<string | null>(null)
+  // The last one opened: where focus returns as the panel closes (by then, none is open).
+  const lastOpened = useRef<string | null>(null)
+  const openedCollection = collections.items?.find((collection) => collection.id === opened)
   const [processingOpen, setProcessingOpen] = useState(false)
   const [failedOpen, setFailedOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState({ q, processing: true, failed: true })
@@ -131,18 +139,44 @@ export function LibraryPage() {
     collections.loadError === null &&
     total === 0 &&
     collections.total === 0
-  if (emptyLibrary) return <WelcomeView onUpload={uploadDocument} />
+  // Where the view is, in the navbar's context, whatever it shows.
+  const context = (
+    <NavbarContext>
+      <Breadcrumb>Library</Breadcrumb>
+    </NavbarContext>
+  )
+  if (emptyLibrary) {
+    return (
+      <>
+        {context}
+        <WelcomeView onUpload={uploadDocument} />
+      </>
+    )
+  }
   // Until both first pages are read (or one fails), nothing is shown: neither the welcome nor the library appears
   // only to be replaced a moment later.
   const loading =
     (!documentsRead && loadError === null) || (collections.items === null && collections.loadError === null)
-  if (loading) return <PageLoading />
+  if (loading) {
+    return (
+      <>
+        {context}
+        <PageLoading />
+      </>
+    )
+  }
 
   return (
     // The sections are 48px apart, set by this stack (the screen-reader title is positioned out of it): 24px on
     // either side of the 1px rule between them.
     <Page className="gap-6">
-      {/* The view's title, for assistive technology: the wordmark is in the navbar. */}
+      {context}
+      <CollectionPanel
+        collection={openedCollection ?? null}
+        onClose={() => setOpened(null)}
+        onReturnFocus={() => focusCollectionOpener(lastOpened.current)}
+      />
+      {/* The view's title, for assistive technology: the navbar shows where the view is. */}
       <h1 className="sr-only">Library</h1>
 
       <LibrarySection
@@ -169,7 +203,11 @@ export function LibraryPage() {
           <CollectionList
             collections={collections.items}
             previews={collectionPreviews}
-            onOpen={(collection) => void navigate({ to: '/collections/$collectionId', params: { collectionId: collection.id } })}
+            onOpen={(collection) => {
+              lastOpened.current = collection.id
+              setOpened(collection.id)
+            }}
+            selectedId={opened}
             preview
             viewAll={
               <Button asChild variant="link" className="h-auto px-0">

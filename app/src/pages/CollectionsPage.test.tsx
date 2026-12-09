@@ -25,6 +25,12 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
+/** The collections listed (the view's own section, not its breadcrumb). */
+const wall = () => within(screen.getByRole('region', { name: 'Collections' }))
+
+/** Reveal the search, from the icon beside the heading. */
+const openSearch = (user: ReturnType<typeof userEvent.setup>) => user.click(screen.getByRole('button', { name: 'Search' }))
+
 describe('CollectionsPage', () => {
   it('drops a search still waiting when the view is left', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
@@ -33,6 +39,7 @@ describe('CollectionsPage', () => {
     const { router } = await renderApp('/collections')
     await screen.findByText('Collection 0')
 
+    await openSearch(user)
     await user.type(screen.getByRole('searchbox', { name: 'Search collections' }), 'Coll')
     await act(() => router.navigate({ to: '/' })) // before the pause is over
     await act(() => vi.advanceTimersByTimeAsync(1000))
@@ -47,14 +54,15 @@ describe('CollectionsPage', () => {
     await renderApp('/collections')
 
     await screen.findByText('Collection 0')
-    expect(screen.getByRole('heading', { level: 1, name: 'Collections (60)' })).toBeInTheDocument() // all of them
-    expect(within(screen.getByRole('main')).getAllByRole('listitem')).toHaveLength(50)
-    expect(within(screen.getByRole('main')).getAllByRole('listitem')[2]).not.toHaveClass('@max-wall-2:hidden') // not a preview
+    expect(screen.getByRole('heading', { level: 1, name: 'Collections' })).toBeInTheDocument() // in the navbar
+    expect(screen.getByText('60 collections')).toBeInTheDocument() // all of them
+    expect(wall().getAllByRole('listitem')).toHaveLength(50)
+    expect(wall().getAllByRole('listitem')[2]).not.toHaveClass('@max-wall-2:hidden') // not a preview
 
     act(() => scrollToEnd())
 
     expect(await screen.findByText('Collection 59')).toBeInTheDocument()
-    expect(within(screen.getByRole('main')).getAllByRole('listitem')).toHaveLength(60)
+    expect(wall().getAllByRole('listitem')).toHaveLength(60)
     expect(requests.some((r) => new URL(r.url).searchParams.get('offset') === '50')).toBe(true)
   })
 
@@ -87,12 +95,15 @@ describe('CollectionsPage', () => {
     const { router } = await renderApp('/collections')
     await screen.findByText('Collection 0')
 
+    expect(screen.queryByRole('searchbox')).not.toBeInTheDocument() // until it is asked for
+    await openSearch(user)
+    expect(screen.getByRole('searchbox', { name: 'Search collections' })).toHaveFocus()
     await user.type(screen.getByRole('searchbox', { name: 'Search collections' }), 'TION 5')
 
     expect(await screen.findByText('Collection 59')).toBeInTheDocument()
     expect(screen.queryByText('Collection 0')).not.toBeInTheDocument()
-    expect(within(screen.getByRole('main')).getAllByRole('listitem')).toHaveLength(11) // 5, and 50 … 59
-    expect(screen.getByRole('heading', { level: 1, name: 'Collections (11)' })).toBeInTheDocument() // the matches
+    expect(wall().getAllByRole('listitem')).toHaveLength(11) // 5, and 50 … 59
+    expect(screen.getByText('11 matching “TION 5”')).toBeInTheDocument() // the matches
     expect(router.state.location.search).toEqual({ q: 'TION 5' })
     await user.type(screen.getByRole('searchbox', { name: 'Search collections' }), 'x')
     expect(await screen.findByText('No collections match “TION 5x”.')).toBeInTheDocument()
@@ -128,12 +139,14 @@ describe('CollectionsPage', () => {
     expect(await screen.findByText('No collections yet.')).toBeInTheDocument()
   })
 
-  it('leads back to the Library', async () => {
+  it('leads back to the Library by its breadcrumb', async () => {
     library(1)
     const user = userEvent.setup()
     const { router } = await renderApp('/collections')
 
-    await user.click(await screen.findByRole('link', { name: 'Back to the Library' }))
+    const trail = within(await screen.findByRole('navigation', { name: 'Breadcrumb' }))
+    expect(trail.getByRole('heading', { level: 1, name: 'Collections' }).closest('li')).toHaveAttribute('aria-current', 'page')
+    await user.click(trail.getByRole('link', { name: 'Library' }))
 
     expect(router.state.location.pathname).toBe('/')
   })

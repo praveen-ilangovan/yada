@@ -9,6 +9,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { Collapsible, CollapsibleContent } from '@/components/ui/collapsible'
 import { HeadingCount } from '@/components/ui/heading-count'
+import { cn } from 'cn'
 
 export interface SectionAction {
   /** What the action is called, e.g. "New collection". */
@@ -29,6 +30,11 @@ interface Props {
   /** How many things the section holds (the API's total, or the search's matches), shown beside the title. */
   count?: number
   actions: SectionAction[]
+  /** Its heading for assistive technology only, where the view's own heading already says what it holds (e.g. a
+   * collection's documents): its actions then stand alone on the right, closer to the contents. */
+  titleHidden?: boolean
+  /** With `titleHidden`: what stands on the left of its actions instead (e.g. how many things it holds). */
+  summary?: ReactNode
   children: ReactNode
 }
 
@@ -45,7 +51,14 @@ const FOCUSABLE = [
   .map((selector) => `${selector}:not([hidden])`)
   .join(', ')
 
-export function LibrarySection({ title, count, actions, children }: Props) {
+export function LibrarySection({
+  title,
+  count,
+  actions,
+  titleHidden = false,
+  summary,
+  children,
+}: Props) {
   const [open, setOpen] = useState<boolean[]>(() => actions.map((action) => action.defaultOpen ?? false))
   // Where focus goes after a panel opens (into it) or closes (back to its action). A new object each time, so every
   // opening and closing moves focus, applied once the render that shows it has been committed.
@@ -72,14 +85,19 @@ export function LibrarySection({ title, count, actions, children }: Props) {
     // 24px between the heading and the contents, set by this stack; each panel brings its own 24px inside its reveal,
     // so it opens and closes smoothly.
     // The section is named by its title alone; the count is part of the heading only.
-    <section ref={section} aria-labelledby={`${id}-title`} className="flex flex-col gap-6">
+    <section
+      ref={section}
+      aria-labelledby={`${id}-title`}
+      className={cn('flex flex-col', titleHidden ? 'gap-2' : 'gap-6')}
+    >
       <div>
         <div className="flex items-center justify-between gap-4">
-          <h2 className="min-w-0 text-2xl font-bold wrap-anywhere">
+          <h2 className={titleHidden ? 'sr-only' : 'min-w-0 text-2xl font-bold wrap-anywhere'}>
             <span id={`${id}-title`}>{title}</span>
             {count !== undefined && <HeadingCount count={count} />}
           </h2>
-          <div className="flex items-center gap-1">
+          {titleHidden && summary}
+          <div className="ml-auto flex items-center gap-1">
             {actions.map(({ label, icon: Icon, iconOnlyWhenNarrow }, index) => (
               <Button
                 key={label}
@@ -106,7 +124,7 @@ export function LibrarySection({ title, count, actions, children }: Props) {
                 change(index, false)
               }}
             >
-              <div className="pt-6">{panel(() => change(index, false))}</div>
+              <div className={titleHidden ? 'pt-2' : 'pt-6'}>{panel(() => change(index, false))}</div>
             </CollapsibleContent>
           </Collapsible>
         ))}

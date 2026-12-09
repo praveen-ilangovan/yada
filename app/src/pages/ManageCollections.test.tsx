@@ -248,7 +248,7 @@ describe('Manage collections', () => {
     expect(screen.getByRole('dialog', { name: 'Collections of notes.md' })).toBeInTheDocument() // still open
     expect(choice(popover, 'Collection 1')).toHaveTextContent('1 document')
     const preview = screen.getByRole('region', { name: 'Collections' })
-    expect(within(preview).getByText('Collection 1').closest('li')).toHaveTextContent('1 document') // the Library's too
+    expect(within(preview).getByText('Collection 1').closest('li')).toHaveTextContent('Collection 1 (1)') // the Library's too
   })
 
   it('takes the document out of a collection it is in', async () => {
@@ -263,7 +263,7 @@ describe('Manage collections', () => {
     await waitFor(() => expect(choice(popover, 'Collection 0')).toHaveAttribute('aria-pressed', 'false'))
     expect(choice(popover, 'Collection 0')).toHaveTextContent('0 documents')
     const preview = screen.getByRole('region', { name: 'Collections' })
-    expect(within(preview).getByText('Collection 0').closest('li')).toHaveTextContent('0 documents')
+    expect(within(preview).getByText('Collection 0').closest('li')).toHaveTextContent('Collection 0 (0)')
   })
 
   it('says why a change was refused, and leaves the membership as it was', async () => {

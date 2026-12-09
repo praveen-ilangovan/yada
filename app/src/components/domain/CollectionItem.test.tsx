@@ -25,7 +25,7 @@ describe('CollectionItem', () => {
   it('says an empty collection has no documents, in one line', () => {
     render(<CollectionItem collection={collection(0)} />)
 
-    expect(screen.getByText('0 documents')).toBeInTheDocument()
+    expect(screen.getByText('(0)')).toBeInTheDocument()
     expect(screen.getByText('No documents yet')).toBeInTheDocument()
     expect(items()).toHaveLength(0)
   })

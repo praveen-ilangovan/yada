@@ -404,13 +404,15 @@ describe('LibraryPage', () => {
     const user = userEvent.setup()
     vi.spyOn(window, 'confirm').mockReturnValue(true)
     await renderApp()
-    await screen.findByText('1 document')
+    // The collection's own count, beside its name (not the section's).
+    const block = async () => within((await screen.findByRole('button', { name: 'Collection c1' })).closest('li')!)
+    await (await block()).findByText('(1)')
     answerDeletes(state)
 
     const card = screen.getByText('notes.md').closest('li')!
     await user.click(within(card).getByRole('button', { name: 'Delete' }))
 
-    expect(await screen.findByText('0 documents')).toBeInTheDocument()
+    expect(await (await block()).findByText('(0)')).toBeInTheDocument()
   })
 })
 

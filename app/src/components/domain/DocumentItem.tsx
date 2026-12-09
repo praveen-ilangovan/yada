@@ -12,13 +12,14 @@ import {
   type Document,
 } from '@yada/core'
 import { cn } from 'cn'
-import { CircleAlert, Clock } from 'lucide-react'
+import { CircleAlert, Clock, FileXCorner } from 'lucide-react'
 import type { ReactNode } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { FileTypeBadge } from '@/components/ui/file-type-badge'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { ProgressRing } from '@/components/ui/progress-ring'
+import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 
 interface Props {
   document: Document
@@ -106,9 +107,22 @@ export function DocumentItem({ document, onRetry, onDelete, onOpen, manageCollec
             </Button>
           )}
           {onRemoveFromCollection && (
-            <Button type="button" variant="outline" size="xs" onClick={() => onRemoveFromCollection(document)}>
-              Remove from collection
-            </Button>
+            // "Remove", with what it removes from (the collection, not the Library) in its name and tooltip.
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="xs"
+                  aria-label="Remove from collection"
+                  onClick={() => onRemoveFromCollection(document)}
+                >
+                  <FileXCorner aria-hidden />
+                  Remove
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom">Remove from collection</TooltipContent>
+            </Tooltip>
           )}
           {remove && (
             <Button type="button" variant="outline" size="xs" onClick={() => onDelete(document)}>
