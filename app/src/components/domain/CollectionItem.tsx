@@ -41,7 +41,7 @@ export function CollectionItem({ collection, preview, previewSize = 4, onOpen, s
     >
       {/* The name and its count; a long name gives way (truncates), never the count. The count is beside the name,
           not in it, so the name alone names what opens it. */}
-      <div className="flex min-w-0 items-baseline font-medium">
+      <div className="flex min-w-0 items-baseline font-display font-semibold">
         {onOpen ? (
           // The name opens the collection, and its ::after covers the container, so all of it is clickable.
           <button
@@ -75,7 +75,7 @@ export function CollectionItem({ collection, preview, previewSize = 4, onOpen, s
               ? shown.map((document) => (
                   <li key={document.id} className="flex min-w-0 items-center gap-2 text-sm text-foreground/80">
                     <FileTypeBadge label={extensionLabel(document)} />
-                    <span className="truncate">{document.name}</span>
+                    <span className="truncate font-mono">{document.name}</span>
                   </li>
                 ))
               : Array.from({ length: lines }, (_, index) => <li key={index} aria-hidden className="h-5" />)}

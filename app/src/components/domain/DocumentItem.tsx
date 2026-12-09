@@ -63,12 +63,12 @@ export function DocumentItem({ document, onRetry, onDelete, onOpen, manageCollec
               event.currentTarget.focus() // (Safari does not focus a clicked button) so focus can come back to it
               onOpen(document)
             }}
-            className="block max-w-full truncate text-left text-sm outline-none after:absolute after:inset-0 after:rounded-md focus-visible:after:ring-2 focus-visible:after:ring-ring/60"
+            className="block max-w-full truncate text-left font-mono text-sm outline-none after:absolute after:inset-0 after:rounded-md focus-visible:after:ring-2 focus-visible:after:ring-ring/60"
           >
             {document.name}
           </button>
         ) : (
-          <p title={document.name} className="truncate text-sm">
+          <p title={document.name} className="truncate font-mono text-sm">
             {document.name}
           </p>
         )}

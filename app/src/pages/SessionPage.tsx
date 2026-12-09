@@ -45,7 +45,7 @@ export function SessionPage() {
   if (error instanceof ApiError && error.status === 404) {
     return (
       <Page className="gap-2">
-        <h1 className="text-2xl font-bold">Session not found</h1>
+        <h1 className="font-display text-2xl font-bold">Session not found</h1>
         <p>It may have been deleted.</p>
       </Page>
     )
@@ -66,7 +66,7 @@ export function SessionPage() {
       {/* In the navbar's context, so both stay in view as the conversation scrolls: the title on the left; the
           collection it investigates on the right, secondary to it. Each gives way (truncates) when the row is short. */}
       <NavbarContext>
-        <h1 className="min-w-0 flex-1 truncate text-sm font-medium" title={session.title}>
+        <h1 className="min-w-0 flex-1 truncate font-display text-xl font-semibold" title={session.title}>
           {session.title}
         </h1>
         <p className="flex min-w-0 max-w-[40%] items-center gap-2 text-sm text-muted-foreground">

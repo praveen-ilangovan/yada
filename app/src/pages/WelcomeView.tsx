@@ -24,7 +24,7 @@ export function WelcomeView({
         <div className="flex flex-col items-center gap-4">
           <BrandSymbol className="h-12 opacity-80" />
           <div className="flex flex-col gap-2">
-            <h1 className="text-3xl font-semibold text-balance">{title}</h1>
+            <h1 className="font-display text-3xl font-semibold text-balance">{title}</h1>
             <p className="text-balance text-muted-foreground">{description}</p>
           </div>
         </div>

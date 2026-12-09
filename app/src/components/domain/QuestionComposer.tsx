@@ -105,7 +105,7 @@ export function QuestionComposer({
           onKeyDown={keyed}
           autoFocus={autoFocus}
           rows={1}
-          className="max-h-48 min-h-[2lh] overflow-y-auto px-1"
+          className="max-h-48 min-h-[2lh] overflow-y-auto px-1 font-reading"
         />
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
           <div className="flex min-w-0 flex-wrap items-center gap-x-6 gap-y-3">
@@ -197,7 +197,7 @@ function ModelSelect({
         value={value ?? ''}
         onFocus={onCheck}
         onChange={(event) => event.target.value && onChoose(role, event.target.value)}
-        className="max-w-56 rounded-md border border-input bg-background px-1.5 py-1 text-sm text-foreground"
+        className="max-w-56 rounded-md border border-input bg-background px-1.5 py-1 font-mono text-sm text-foreground"
       >
         {missing && (
           <option value={value ?? ''}>

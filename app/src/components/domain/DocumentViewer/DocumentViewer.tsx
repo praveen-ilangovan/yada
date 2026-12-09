@@ -55,7 +55,7 @@ export function DocumentViewer({ source, format, name, headerAction, focus }: Do
     <section aria-label={name} className="flex h-full min-h-0 flex-col">
       <header className="flex shrink-0 items-start gap-2 border-b border-border py-2 pr-2 pl-4">
         <div className="min-w-0 flex-1 self-center">
-          <h2 className="font-medium wrap-anywhere">{name}</h2>
+          <h2 className="font-mono wrap-anywhere">{name}</h2>
           {focus && <p className="text-sm text-muted-foreground wrap-anywhere">{focus.caption}</p>}
           {focus?.notes?.map((note) => (
             <p key={note} className="text-sm">

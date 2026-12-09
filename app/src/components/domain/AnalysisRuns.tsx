@@ -4,7 +4,7 @@
 // before configurations were recorded (a legacy analysis's) are one entry whose configuration is said to be
 // unrecorded, never inferred. Given the runs; it fetches nothing.
 import type { AnalysisRun, ConfiguredModel, ModelUse } from '@yada/core'
-import type { ReactNode } from 'react'
+import { Fragment, type ReactNode } from 'react'
 
 import { count, counted, dateTime } from '@/components/domain/analysisFormat'
 
@@ -78,18 +78,39 @@ function Run({ run }: { run: AnalysisRun }) {
 
 /** A configured model: how it is shown, then the model its provider names, its revision and window. */
 function Configured({ role, model }: { role: string; model: ConfiguredModel }) {
-  const facts = [
-    model.provider && model.name !== model.display_name ? `${model.provider} · ${model.name}` : model.provider,
-    model.revision && `revision ${model.revision}`,
+  // Identifiers (the provider, the model's name, its revision) in the Technical typeface; the words around them not.
+  const facts: ReactNode[] = [
+    model.provider &&
+      (model.name !== model.display_name ? (
+        <span className="font-mono">
+          {model.provider} · {model.name}
+        </span>
+      ) : (
+        <span className="font-mono">{model.provider}</span>
+      )),
+    model.revision && (
+      <>
+        revision <span className="font-mono">{model.revision}</span>
+      </>
+    ),
     model.context_window !== null && `${count(model.context_window)}-token window`,
     role === 'Curator' && model.profile === null && "configured by the server's settings",
   ].filter(Boolean)
   return (
     <>
       <p>
-        {role}: {model.display_name}
+        {role}: <span className="font-mono">{model.display_name}</span>
       </p>
-      {facts.length > 0 && <p className="text-muted-foreground">{facts.join(' · ')}</p>}
+      {facts.length > 0 && (
+        <p className="text-muted-foreground">
+          {facts.map((fact, index) => (
+            <Fragment key={index}>
+              {index > 0 && ' · '}
+              {fact}
+            </Fragment>
+          ))}
+        </p>
+      )}
     </>
   )
 }
@@ -99,7 +120,7 @@ function TookPart({ model }: { model: ModelUse }) {
   const analysing = model.role === 'analysing'
   return (
     <p>
-      {analysing ? 'Analysing' : 'Curating'}: {model.name}{' '}
+      {analysing ? 'Analysing' : 'Curating'}: <span className="font-mono">{model.name}</span>{' '}
       <span className="text-muted-foreground">
         ({analysing ? counted(model.count, 'model call') : counted(model.count, 'curation')})
       </span>

@@ -47,7 +47,7 @@ function DocumentCoverage({ document }: { document: PresentedDocument }) {
   if (document.blocks === null) {
     return (
       <div>
-        <p className="font-medium wrap-anywhere">{name}</p>
+        <p className={document.document_name === null ? 'font-medium wrap-anywhere' : 'font-mono wrap-anywhere'}>{name}</p>
         <p className="text-muted-foreground">Cannot be measured now: it has been deleted or processed again since.</p>
       </div>
     )
@@ -62,7 +62,9 @@ function DocumentCoverage({ document }: { document: PresentedDocument }) {
           className="mt-0.5 size-4 shrink-0 transition-transform group-data-[state=open]:rotate-90 motion-reduce:transition-none"
         />
         <span className="flex min-w-0 flex-col">
-          <span className="font-medium wrap-anywhere">{name}</span>
+          <span className={document.document_name === null ? 'font-medium wrap-anywhere' : 'font-mono wrap-anywhere'}>
+            {name}
+          </span>
           <BlockCounts blocks={document.blocks} />
         </span>
       </CollapsibleTrigger>

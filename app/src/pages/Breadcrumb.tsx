@@ -23,7 +23,7 @@ export function Breadcrumb({ steps = [], children, heading = false }: Props) {
   const Current = heading ? 'h1' : 'div'
   return (
     <nav aria-label="Breadcrumb" className="min-w-0 flex-1">
-      <ol className="flex min-w-0 items-center gap-x-1.5 text-sm text-muted-foreground">
+      <ol className="flex min-w-0 items-center gap-x-1.5 font-display text-xl font-semibold text-muted-foreground">
         {steps.map((step) => (
           <li key={step.label} className="flex shrink-0 items-center gap-x-1.5">
             <Link
@@ -38,7 +38,7 @@ export function Breadcrumb({ steps = [], children, heading = false }: Props) {
           </li>
         ))}
         <li aria-current="page" className="flex min-w-0 flex-1 items-center">
-          <Current className={cn('min-w-0 flex-1 font-medium text-foreground', heading && 'truncate')}>{children}</Current>
+          <Current className={cn('min-w-0 flex-1 text-foreground', heading && 'truncate')}>{children}</Current>
         </li>
       </ol>
     </nav>

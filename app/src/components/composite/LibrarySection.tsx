@@ -92,7 +92,7 @@ export function LibrarySection({
     >
       <div>
         <div className="flex items-center justify-between gap-4">
-          <h2 className={titleHidden ? 'sr-only' : 'min-w-0 text-2xl font-bold wrap-anywhere'}>
+          <h2 className={titleHidden ? 'sr-only' : 'min-w-0 font-display text-2xl font-bold wrap-anywhere'}>
             <span id={`${id}-title`}>{title}</span>
             {count !== undefined && <HeadingCount count={count} />}
           </h2>

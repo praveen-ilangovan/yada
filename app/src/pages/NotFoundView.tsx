@@ -7,7 +7,7 @@ export function NotFoundView() {
   return (
     <Page className="items-start gap-2">
       <BackLink to="/">Back to the Library</BackLink>
-      <h1 className="text-2xl font-bold">Page not found</h1>
+      <h1 className="font-display text-2xl font-bold">Page not found</h1>
     </Page>
   )
 }

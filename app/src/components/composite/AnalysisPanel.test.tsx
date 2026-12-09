@@ -321,7 +321,9 @@ describe('the analysis panel', () => {
     ])
     expect(within(runs).getByText(/Not recorded: this run began before configurations were recorded/)).toBeInTheDocument()
     // What took part is still told, from its events; that curation was not needed is not claimed without a curator.
-    expect(within(runs).getByText('Analysing: gemma4:31b')).toBeInTheDocument()
+    expect(
+      within(runs).getByText((_, element) => element?.tagName === 'P' && /^Analysing: gemma4:31b\b/.test(element.textContent ?? '')),
+    ).toBeInTheDocument()
     expect(within(runs).getByText('None recorded')).toBeInTheDocument()
   })
 

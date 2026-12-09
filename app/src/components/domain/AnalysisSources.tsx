@@ -56,7 +56,7 @@ export function AnalysisSources({ details, onOpenSource }: Props) {
               const name = group.documentName ?? 'No longer stored'
               return (
                 <li key={group.documentId ?? 'unavailable'} className="flex flex-col gap-1">
-                  <p className={group.documentId === null ? 'text-muted-foreground' : 'font-medium wrap-anywhere'}>{name}</p>
+                  <p className={group.documentId === null ? 'text-muted-foreground' : 'font-mono wrap-anywhere'}>{name}</p>
                   {group.documentId === null && (
                     <p className="text-muted-foreground">
                       Resolved when the answer was given; their documents have since been deleted.

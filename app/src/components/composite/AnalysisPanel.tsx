@@ -44,7 +44,7 @@ export function AnalysisPanel({ turn, details, error, onClose, onReturnFocus, on
       header={
         turn && (
           <div className="flex min-w-0 flex-col gap-1.5">
-            <h2 className="font-semibold text-foreground">Analysis of question {turn.number}</h2>
+            <h2 className="font-display font-bold text-foreground">Analysis of question {turn.number}</h2>
             <p className="truncate text-sm text-muted-foreground">{turn.question}</p>
           </div>
         )
@@ -110,7 +110,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   const id = `analysis-${title.toLowerCase().replaceAll(' ', '-')}`
   return (
     <section aria-labelledby={id} className="flex flex-col gap-4">
-      <h3 id={id} className="font-semibold">
+      <h3 id={id} className="font-display font-bold">
         {title}
       </h3>
       {children}

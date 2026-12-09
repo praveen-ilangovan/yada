@@ -65,7 +65,7 @@ export function TurnView({ turn, investigating, selected, onOpenDetails }: Props
         )}
       >
         {turn.answer && (
-          <div className="wrap-break-word">
+          <div className="font-reading wrap-break-word">
             <MarkdownContent>{turn.answer}</MarkdownContent>
           </div>
         )}

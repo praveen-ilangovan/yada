@@ -59,7 +59,7 @@ export function AppSidebar() {
               <SidebarMenuButton asChild isActive={inLibrary} tooltip="Library">
                 <Link to="/" aria-current={inLibrary ? 'page' : undefined}>
                   <LibraryBig aria-hidden />
-                  <span>Library</span>
+                  <span className="font-display font-semibold">Library</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>

@@ -91,9 +91,16 @@ function ModelLine({ model }: { model: ModelUse }) {
   return (
     <>
       <p>
-        {model.provider ? `${model.provider} · ` : ''}
-        {model.name}
-        {model.revision && <span className="text-muted-foreground"> (revision {model.revision})</span>}
+        <span className="font-mono">
+          {model.provider ? `${model.provider} · ` : ''}
+          {model.name}
+        </span>
+        {model.revision && (
+          <span className="text-muted-foreground">
+            {' '}
+            (revision <span className="font-mono">{model.revision}</span>)
+          </span>
+        )}
       </p>
       <p className="text-muted-foreground">
         {analysing ? 'Analysing' : 'Curating the context'}:{' '}

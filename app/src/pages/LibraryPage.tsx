@@ -329,7 +329,7 @@ export function LibraryPage({ newSession = false }: { newSession?: boolean }) {
             <div className="flex flex-col gap-4">
               {/* Named only beside another group: on its own, the documents need no heading of their own. */}
               {(processing.total > 0 || failed.total > 0) && (
-                <h3 className="text-base font-semibold">
+                <h3 className="font-display text-base font-bold">
                   Ready
                   <HeadingCount count={ready.total} />
                 </h3>

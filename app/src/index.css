@@ -41,10 +41,20 @@
   --color-sidebar-border: var(--color-border);
   --color-sidebar-ring: var(--color-ring);
 
-  /* Typography: the families; the type scale is Tailwind's (--text-*), overridable here, plus a smaller step for
-     labels stamped on icons. */
-  --font-sans: system-ui, sans-serif;
-  --font-mono: ui-monospace, monospace;
+  /* Typography: a family for each role (docs/design/typography.md), the type scale Tailwind's (--text-*), overridable
+     here, plus a smaller step for labels stamped on icons. Each face is self-hosted (below) and falls back to a
+     metric-matched local face, then the system's.
+     - Display (`font-display`): application headings, titles and navigation, in Jura (ADR 0005's "ada").
+     - Interface (`font-interface`, also `font-sans`, the body's): controls, labels, names, helper text, counts and
+       dates, in IBM Plex Sans.
+     - Reading (`font-reading`): questions, the composer and rendered Markdown, on the system stack for now.
+     - Technical (`font-mono`): code, filenames, model and tool identifiers, revisions, file-type badges, in IBM Plex
+       Mono. */
+  --font-display: 'Jura', 'Jura Fallback', system-ui, sans-serif;
+  --font-interface: 'IBM Plex Sans', 'IBM Plex Sans Fallback', system-ui, sans-serif;
+  --font-reading: system-ui, sans-serif;
+  --font-sans: var(--font-interface);
+  --font-mono: 'IBM Plex Mono', 'IBM Plex Mono Fallback', ui-monospace, monospace;
   --text-2xs: 0.5625rem;
   --text-2xs--line-height: 1;
 
@@ -99,6 +109,106 @@
 /* Devices without hover (touch): controls that appear on hover are shown all the time. */
 @custom-variant hover-none (@media (hover: none));
 
+/* Jura, served with the app (no network). `swap` shows the heading at once in the fallback, then in Jura; the
+   fallback is a local Arial sized to Jura's width and vertical metrics (computed from both fonts at weights 500–600),
+   so the swap barely moves the text. Where Arial is missing, the system stack follows. */
+@font-face {
+  font-family: 'Jura';
+  src: url('./assets/fonts/jura/Jura-Variable.woff2') format('woff2');
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Jura Fallback';
+  src: local('Arial'), local('ArialMT');
+  size-adjust: 112%;
+  ascent-override: 86%;
+  descent-override: 19.5%;
+  line-gap-override: 0%;
+}
+
+/* IBM Plex Sans, served with the app the same way: the unmodified variable font (weights 100–700, widths 75–100).
+   Its fallback is a local Arial sized to Plex Sans at weights 400–500. */
+@font-face {
+  font-family: 'IBM Plex Sans';
+  src: url('./assets/fonts/ibm-plex-sans/IBMPlexSans-Variable.woff2') format('woff2');
+  font-weight: 100 700;
+  font-stretch: 75% 100%;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans Fallback';
+  src: local('Arial'), local('ArialMT');
+  size-adjust: 101%;
+  ascent-override: 101.5%;
+  descent-override: 27%;
+  line-gap-override: 0%;
+}
+
+/* IBM Plex Mono, served with the app the same way: six static styles, each fetched only when the page uses it. Its
+   fallback is a local Courier New, which has the same advance (0.6em), with Plex's vertical metrics. */
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('./assets/fonts/ibm-plex-mono/IBMPlexMono-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('./assets/fonts/ibm-plex-mono/IBMPlexMono-Italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('./assets/fonts/ibm-plex-mono/IBMPlexMono-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('./assets/fonts/ibm-plex-mono/IBMPlexMono-SemiBold.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('./assets/fonts/ibm-plex-mono/IBMPlexMono-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('./assets/fonts/ibm-plex-mono/IBMPlexMono-BoldItalic.woff2') format('woff2');
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono Fallback';
+  src: local('Courier New'), local('CourierNewPSMT');
+  size-adjust: 100%;
+  ascent-override: 102.5%;
+  descent-override: 27.5%;
+  line-gap-override: 0%;
+}
+
 @layer base {
   :root {
     color-scheme: dark;
@@ -109,6 +219,6 @@
   }
 
   body {
-    @apply bg-background font-sans text-foreground;
+    @apply bg-background font-interface text-foreground;
   }
 }
