@@ -37,7 +37,7 @@ describe('LibraryPage', () => {
     await renderApp()
 
     expect(screen.getByRole('main')).toHaveAttribute('aria-busy', 'true')
-    expect(screen.queryByText('Welcome to YADA')).not.toBeInTheDocument()
+    expect(screen.queryByText("Discover what's in your documents.")).not.toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Documents' })).not.toBeInTheDocument()
   })
 
@@ -46,7 +46,7 @@ describe('LibraryPage', () => {
 
     await renderApp()
 
-    expect(await screen.findByRole('heading', { name: 'Welcome to YADA' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: "Discover what's in your documents." })).toBeInTheDocument()
   })
 
   it('shows the library when it has documents', async () => {
@@ -55,7 +55,7 @@ describe('LibraryPage', () => {
     await renderApp()
 
     expect(await screen.findByText('notes.md')).toBeInTheDocument()
-    expect(screen.queryByText('Welcome to YADA')).not.toBeInTheDocument()
+    expect(screen.queryByText("Discover what's in your documents.")).not.toBeInTheDocument()
   })
 
   it('shows the library, not the welcome, when it has collections but no documents', async () => {
@@ -64,7 +64,7 @@ describe('LibraryPage', () => {
     await renderApp()
 
     expect(await screen.findByText('Collection c1')).toBeInTheDocument()
-    expect(screen.queryByText('Welcome to YADA')).not.toBeInTheDocument()
+    expect(screen.queryByText("Discover what's in your documents.")).not.toBeInTheDocument()
   })
 
   it('shows the collections above the documents, each with its action beside its heading', async () => {
@@ -344,18 +344,18 @@ describe('LibraryPage', () => {
     await renderApp()
 
     expect(await screen.findByText(/Cannot reach the YADA API: down for maintenance/)).toBeInTheDocument()
-    expect(screen.queryByText('Welcome to YADA')).not.toBeInTheDocument()
+    expect(screen.queryByText("Discover what's in your documents.")).not.toBeInTheDocument()
   })
 
   it('shows a document uploaded from the welcome in the library', async () => {
     const state = library({ documents: [], collections: [] })
     const user = userEvent.setup()
     const { container } = await renderApp()
-    await screen.findByText('Welcome to YADA')
+    await screen.findByText("Discover what's in your documents.")
     const served = answerUploads(state)
 
+    // Chosen (or dropped), it is uploaded at once: there is nothing to confirm.
     await user.upload(container.querySelector<HTMLInputElement>('input[type="file"]')!, new File(['#'], 'new.md'))
-    await user.click(screen.getByRole('button', { name: 'Upload' }))
 
     expect(await screen.findByText('new.md')).toBeInTheDocument() // Processing is expanded after the upload
     expect(screen.getByRole('button', { name: 'Processing (1)' })).toHaveAttribute('aria-expanded', 'true')

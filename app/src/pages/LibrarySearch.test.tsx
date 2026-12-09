@@ -195,7 +195,7 @@ describe('Library search', () => {
     await renderApp('/?q=zebra')
 
     expect(await screen.findByText('No documents match “zebra”.')).toBeInTheDocument()
-    expect(screen.queryByText('Welcome to YADA')).not.toBeInTheDocument()
+    expect(screen.queryByText("Discover what's in your documents.")).not.toBeInTheDocument()
   })
 
   it('starts each search from the first page, and loads more matches as their end is reached', async () => {

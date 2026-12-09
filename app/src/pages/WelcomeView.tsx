@@ -1,12 +1,12 @@
-// The empty library: a welcome and a way to add the first document, centred in the space below the navbar. It is
-// given the upload (onUpload), and its words where the view has its own (New session's); it reuses DocumentUploader
-// unchanged, fetches nothing and decides nothing about when it is shown.
-import { SUPPORTED_FORMAT_NAMES } from '@yada/core'
-
-import { DocumentUploader } from '@/components/domain/DocumentUploader'
+// The empty library: a welcome and a way to add the first documents, centred in the space below the navbar, a little
+// above its true middle (where the eye places the centre), as one compact group: the γ, the title and what YADA does,
+// and a drop zone (DocumentDropzone) with the formats it takes. It is given the upload (onUpload), and its words where
+// the view has its own (New session's); it fetches nothing and decides nothing about when it is shown.
+import { DocumentDropzone } from '@/components/domain/DocumentDropzone'
+import { BrandSymbol } from '@/components/ui/wordmark'
 
 interface Props {
-  /** Uploads the file; resolves once its document is created, rejects with the reason it was not. */
+  /** Uploads one file; resolves once its document is created, rejects with the reason it was not. */
   onUpload: (file: File) => Promise<unknown>
   title?: string
   description?: string
@@ -14,20 +14,24 @@ interface Props {
 
 export function WelcomeView({
   onUpload,
-  title = 'Welcome to YADA',
-  description = 'Add your first document to get started.',
+  title = "Discover what's in your documents.",
+  description = 'Add your documents, ask questions and explore the evidence within.',
 }: Props) {
   return (
-    <main className="flex flex-1 items-center justify-center px-4 py-16">
-      <div className="w-full max-w-120">
-        <div className="text-center">
-          <h1 className="text-3xl font-semibold">{title}</h1>
-          <p className="mt-3 text-muted-foreground">{description}</p>
+    // The bottom padding is larger than the top: the group sits about a tenth of the height above the middle.
+    <main className="flex flex-1 items-center justify-center px-4 pt-8 pb-[20svh]">
+      <div className="flex w-full max-w-2xl flex-col items-center gap-10 text-center">
+        <div className="flex flex-col items-center gap-4">
+          <BrandSymbol className="h-12 opacity-80" />
+          <div className="flex flex-col gap-2">
+            <h1 className="text-3xl font-semibold text-balance">{title}</h1>
+            <p className="text-balance text-muted-foreground">{description}</p>
+          </div>
         </div>
-        <div className="mt-10">
-          <DocumentUploader onUpload={onUpload} />
+        {/* Narrower than the words above it, as a target in their middle. */}
+        <div className="w-full max-w-120">
+          <DocumentDropzone onUpload={onUpload} />
         </div>
-        <p className="mt-4 text-center text-sm text-muted-foreground">{SUPPORTED_FORMAT_NAMES.join(' · ')}</p>
       </div>
     </main>
   )
