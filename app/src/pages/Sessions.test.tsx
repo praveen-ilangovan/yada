@@ -170,33 +170,6 @@ describe('Recents', () => {
   })
 })
 
-describe('New session', () => {
-  it('offers the collections with documents; choosing one creates the session and opens it', async () => {
-    served([])
-    const user = userEvent.setup()
-    const { router } = await renderApp('/sessions/new')
-
-    const card = await screen.findByRole('button', { name: 'Research' })
-    const asked = requests.find((r) => new URL(r.url).pathname === '/api/v1/collections')!
-    expect(new URL(asked.url).searchParams.get('eligible')).toBe('true')
-    await user.click(card)
-
-    await waitFor(() => expect(router.state.location.pathname).toBe('/sessions/s-new'))
-    expect(await screen.findByRole('heading', { name: 'Session 1', level: 1 })).toBeInTheDocument()
-    await waitFor(() => expect(recents().map((link) => link.textContent)).toEqual(['Session 1'])) // in Recents
-    const created = requests.find((r) => r.method === 'POST')!
-    expect(await created.clone().json()).toEqual({ collection_id: 'c1' })
-  })
-
-  it('leads to the Library when no collection has documents', async () => {
-    served([], [])
-    await renderApp('/sessions/new')
-
-    expect(await screen.findByText(/No collection has documents yet/)).toBeInTheDocument()
-    expect(within(screen.getByRole('main')).getByRole('link', { name: 'Library' })).toHaveAttribute('href', '/')
-  })
-})
-
 describe('a session', () => {
   it('shows its conversation below its heading', async () => {
     const state = served([session('s1', 'Privacy law')])

@@ -1,5 +1,5 @@
 import type { Document, ProcessingStatus } from '@yada/core'
-import { Link } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { Plus, Search } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
@@ -19,9 +19,11 @@ import type { ListState } from '@/data/pages'
 import { useCreateCollection } from '@/hooks/useCollectionMutations'
 import { PREVIEW_SIZE, useCollectionPreviews } from '@/hooks/useCollectionPreviews'
 import { useCollections } from '@/hooks/useCollections'
+import { useEligibleCollections } from '@/hooks/useEligibleCollections'
 import { useDeleteDocument, useRetryIngestion, useUploadDocument } from '@/hooks/useDocumentMutations'
 import { useDocuments } from '@/hooks/useDocuments'
 import { usePreview } from '@/hooks/usePreview'
+import { useCreateSession } from '@/hooks/useSessionMutations'
 import { useUrlSearch } from '@/hooks/useUrlSearch'
 import { ManageCollections } from '@/pages/ManageCollections'
 import { Breadcrumb } from '@/pages/Breadcrumb'
@@ -37,8 +39,16 @@ import { cn } from 'cn'
 // (useDocuments, one list per group; useCollections), and connects the components to what can be done to them (the
 // mutation hooks, whose invalidation policies keep every list current: deleting a document updates the collections'
 // counts). An empty library is welcomed instead.
-export function LibraryPage() {
+//
+// New session (`/sessions/new`) is the same workspace in another mode (`newSession`): the navbar says New session;
+// above the collections, what to do next to start an analysis, derived from what the library holds (never shown
+// before it is read): select a collection when one can be analysed; otherwise create one (its field already open)
+// when there are none, or add documents to one, saying why none can be analysed yet. Its collection panel leads with
+// Start analysis, which creates the session and opens it; selecting a collection never does. The empty library's
+// welcome invites the first analysis.
+export function LibraryPage({ newSession = false }: { newSession?: boolean }) {
   const { q, searching, name, field: searchText } = useUrlSearch()
+  const navigate = useNavigate()
 
   const processing = useDocuments({ status: PROCESSING, name })
   const failed = useDocuments({ status: FAILED, name })
@@ -58,6 +68,9 @@ export function LibraryPage() {
   const remove = useDeleteDocument()
   const createCollection = useCreateCollection()
   const preview = usePreview()
+  // New session: how many collections can be analysed (all of them, not a page), and creating the session.
+  const analysable = useEligibleCollections()
+  const createSession = useCreateSession()
 
   // The Processing group is collapsed on entering the Library and expands after an upload or a retry, to show what
   // has started; otherwise only the person expands or collapses it (the processing refresh never does). Once nothing
@@ -142,17 +155,26 @@ export function LibraryPage() {
   // Where the view is, in the navbar's context, whatever it shows.
   const context = (
     <NavbarContext>
-      <Breadcrumb>Library</Breadcrumb>
+      <Breadcrumb heading={newSession}>{newSession ? 'New session' : 'Library'}</Breadcrumb>
     </NavbarContext>
   )
   if (emptyLibrary) {
     return (
       <>
         {context}
-        <WelcomeView onUpload={uploadDocument} />
+        {newSession ? (
+          <WelcomeView
+            onUpload={uploadDocument}
+            title="Start your first analysis"
+            description="Add documents to your Library and group them into a collection to begin."
+          />
+        ) : (
+          <WelcomeView onUpload={uploadDocument} />
+        )}
       </>
     )
   }
+  const createFirst = newSession && collections.total === 0
   // Until both first pages are read (or one fails), nothing is shown: neither the welcome nor the library appears
   // only to be replaced a moment later.
   const loading =
@@ -175,17 +197,41 @@ export function LibraryPage() {
         collection={openedCollection ?? null}
         onClose={() => setOpened(null)}
         onReturnFocus={() => focusCollectionOpener(lastOpened.current)}
+        startAnalysis={
+          newSession
+            ? {
+                onStart: (collection) =>
+                  createSession.mutate(collection.id, {
+                    onSuccess: (session) =>
+                      void navigate({ to: '/sessions/$sessionId', params: { sessionId: session.id } }),
+                  }),
+                pending: createSession.isPending,
+                error: createSession.error,
+              }
+            : undefined
+        }
       />
-      {/* The view's title, for assistive technology: the navbar shows where the view is. */}
-      <h1 className="sr-only">Library</h1>
+      {/* The view's title, for assistive technology: the navbar shows where the view is (New session's is its
+          heading there). */}
+      {!newSession && <h1 className="sr-only">Library</h1>}
+      {newSession && analysable.items !== null && (
+        <Guidance
+          analysable={analysable.total}
+          collections={collections.total}
+          documents={searching ? null : { ready: ready.total, processing: processing.total, failed: failed.total }}
+        />
+      )}
 
       <LibrarySection
+        // New session with no collection yet: its field is open, ready for the first one.
+        key={createFirst ? 'first collection' : 'collections'}
         title="Collections"
         count={collections.total}
         actions={[
           {
             label: 'New collection',
             icon: Plus,
+            defaultOpen: createFirst,
             panel: (close) => (
               <CollectionNameForm onSubmit={(text) => createCollection.mutateAsync(text)} onDone={close} />
             ),
@@ -303,3 +349,40 @@ export function LibraryPage() {
 const PROCESSING: ProcessingStatus[] = ['queued', 'running']
 const FAILED: ProcessingStatus[] = ['failed']
 const READY: ProcessingStatus[] = ['ready']
+
+/** What to do next to start an analysis (New session), from what the library holds: `documents` by status, when known
+ * (not while searching, which narrows them). */
+function Guidance({
+  analysable,
+  collections,
+  documents,
+}: {
+  analysable: number
+  collections: number
+  documents: { ready: number; processing: number; failed: number } | null
+}) {
+  if (analysable > 0) return <p className="text-muted-foreground">Select a collection to start your analysis.</p>
+  const [title, why] =
+    collections === 0
+      ? ['Create a collection to start your analysis.', 'Group the documents you want to analyse into a collection.']
+      : ['Add documents to a collection to start your analysis.', whyNoneAnalysable(documents)]
+  return (
+    <div className="flex flex-col gap-1">
+      <p className="text-lg font-medium">{title}</p>
+      {why && <p className="text-muted-foreground">{why}</p>}
+    </div>
+  )
+}
+
+/** Why no collection can be analysed yet, when collections exist: they are all empty, for this reason. */
+function whyNoneAnalysable(documents: { ready: number; processing: number; failed: number } | null): string | null {
+  if (documents === null) return null
+  if (documents.ready > 0) return 'Your collections are empty: add ready documents to one with Manage collections.'
+  if (documents.processing > 0) {
+    return 'Your collections are empty, and your documents are still being processed: once ready, they can be added.'
+  }
+  if (documents.failed > 0) {
+    return 'Your collections are empty, and your documents could not be processed: retry them, or add others.'
+  }
+  return 'Your collections are empty: add documents to the Library, then add them to a collection.'
+}

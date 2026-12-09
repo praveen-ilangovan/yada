@@ -4,10 +4,12 @@
 // kept) and Close. Below, its documents in the shared list, scrolling on their own and loaded as they are scrolled:
 // each opens in the shared preview, and can be taken out of the collection (the document itself is kept). A click on
 // another collection switches the panel to it; Escape or Close closes it, and focus goes back to the collection's card.
-// The shared mutations' invalidation policies keep every view current: the cards' counts and previews, the documents'
+// With `startAnalysis` (New session), a Start analysis action leads its body: enabled only for a collection a session
+// can analyse (with documents), saying why not otherwise; the session is created only when it is chosen. The shared
+// mutations' invalidation policies keep every view current: the cards' counts and previews, the documents'
 // memberships.
-import { errorMessage, type Collection } from '@yada/core'
-import { Check, Pencil, Trash2 } from 'lucide-react'
+import { canAnalyse, errorMessage, type Collection } from '@yada/core'
+import { Check, Pencil, Play, Trash2 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 
 import { DocumentList } from '@/components/composite/DocumentList'
@@ -28,9 +30,12 @@ interface Props {
   onClose: () => void
   /** Focus is to return (to the collection's card): called as it closes. */
   onReturnFocus: () => void
+  /** Starting an analysis of the collection (New session): what doing so does, whether it is under way, and why it
+   * failed, if it did. */
+  startAnalysis?: { onStart: (collection: Collection) => void; pending: boolean; error: unknown }
 }
 
-export function CollectionPanel({ collection, onClose, onReturnFocus }: Props) {
+export function CollectionPanel({ collection, onClose, onReturnFocus, startAnalysis }: Props) {
   // The collection whose name is being edited, and the one a deletion failed for (with why): another one shown starts
   // afresh.
   const [renamingId, setRenamingId] = useState<string | null>(null)
@@ -99,6 +104,7 @@ export function CollectionPanel({ collection, onClose, onReturnFocus }: Props) {
     >
       {collection && (
         <div className="flex flex-col gap-3">
+          {startAnalysis && <StartAnalysis collection={collection} {...startAnalysis} />}
           {error?.id === collection.id && (
             <p role="alert" className="text-sm">
               {error.message}
@@ -109,6 +115,45 @@ export function CollectionPanel({ collection, onClose, onReturnFocus }: Props) {
         </div>
       )}
     </RightPanel>
+  )
+}
+
+/** Start analysis, for a collection a session can analyse; otherwise disabled, with why. */
+function StartAnalysis({
+  collection,
+  onStart,
+  pending,
+  error,
+}: {
+  collection: Collection
+  onStart: (collection: Collection) => void
+  pending: boolean
+  error: unknown
+}) {
+  const analysable = canAnalyse(collection)
+  return (
+    <div className="flex flex-col gap-2 pb-2">
+      <Button
+        type="button"
+        className="w-full"
+        disabled={!analysable || pending}
+        aria-describedby={analysable ? undefined : `${collection.id}-why`}
+        onClick={() => onStart(collection)}
+      >
+        <Play aria-hidden />
+        {pending ? 'Starting…' : 'Start analysis'}
+      </Button>
+      {!analysable && (
+        <p id={`${collection.id}-why`} className="text-sm text-muted-foreground">
+          This collection has no documents yet. Add ready documents to it with Manage collections in the document list.
+        </p>
+      )}
+      {error ? (
+        <p role="alert" className="text-sm">
+          Cannot start the analysis: {errorMessage(error)}
+        </p>
+      ) : null}
+    </div>
   )
 }
 

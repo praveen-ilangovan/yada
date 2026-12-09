@@ -37,10 +37,12 @@ const collectionsRoute = createRoute({
   validateSearch,
 })
 
+// New session is the Library's workspace in its New session mode, with the same search.
 const newSessionRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/sessions/new',
   component: NewSessionPage,
+  validateSearch,
 })
 
 const sessionRoute = createRoute({

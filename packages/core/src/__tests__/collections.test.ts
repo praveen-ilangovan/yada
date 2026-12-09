@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createCollection, listCollections } from '../api/collections.ts'
 import { createYadaClient } from '../api/client.ts'
-import { collectionNameLength, collectionNameState, documentCountLabel } from '../domain/collections.ts'
+import { canAnalyse, collectionNameLength, collectionNameState, documentCountLabel } from '../domain/collections.ts'
 
 describe('collections', () => {
   it('counts documents in words, singular for one', () => {
@@ -91,3 +91,9 @@ describe('collections', () => {
   })
 })
 
+describe('canAnalyse', () => {
+  it('is true only for a collection with documents, as the API requires', () => {
+    const collection = (count: number) => ({ id: 'c1', name: 'Research', created_at: 'now', document_count: count })
+    expect([0, 1, 7].map((count) => canAnalyse(collection(count)))).toEqual([false, true, true])
+  })
+})

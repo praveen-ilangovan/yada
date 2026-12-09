@@ -8,6 +8,14 @@ export function documentCountLabel(count: number): string {
   return `${count} ${count === 1 ? 'document' : 'documents'}`
 }
 
+/**
+ * Whether a session can analyse the collection: it has documents (they are all ready, as only ready documents join a
+ * collection). The API's rule (ADR 0013): creating a session for any other is refused.
+ */
+export function canAnalyse(collection: Collection): boolean {
+  return collection.document_count > 0
+}
+
 /** A collection's name, without surrounding whitespace, has 3 to 100 characters: the API's rule (ADR 0009). */
 export const COLLECTION_NAME_MIN = 3
 export const COLLECTION_NAME_MAX = 100
