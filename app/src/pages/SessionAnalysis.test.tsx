@@ -187,7 +187,7 @@ describe('a turn’s analysis panel', () => {
     expect(question(1)).not.toHaveAttribute('aria-current')
   })
 
-  it('closes with a click outside it, or its close button', async () => {
+  it('stays open beside the conversation on a click in it, and closes with its close button', async () => {
     served([turn(1)])
     await renderApp('/sessions/s1')
     const person = user()
@@ -195,9 +195,8 @@ describe('a turn’s analysis panel', () => {
     await person.click(await screen.findByText('Answer 1.'))
     await screen.findByRole('dialog')
     await person.click(screen.getByRole('heading', { name: 'Privacy law', level: 1 }))
-    await waitFor(() => expect(panel()).toBeNull())
+    expect(panel()).not.toBeNull() // beside the conversation, which stays in use
 
-    await person.click(screen.getByText('Answer 1.'))
     await person.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Close' }))
     await waitFor(() => expect(panel()).toBeNull())
   })

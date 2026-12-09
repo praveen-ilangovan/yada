@@ -1,10 +1,10 @@
-// A session (`/sessions/$sessionId`): its title, with the collection it investigates on the same row, then its
+// A session (`/sessions/$sessionId`): its title, with the collection it investigates, in the navbar's context; then its
 // conversation, followed while it is being analysed, and the analysis panel: one turn's analysis in detail, opened
 // from that turn, for any turn but the one being analysed now. The panel and the analysis are independent: opening,
 // closing or switching it leaves the analysis running and its activity updating inline, and the analysis ending
 // leaves the panel as it is. Below the conversation, floating at the bottom of the view, the question composer: asking,
-// stopping and resuming. It never dismisses the panel, and on wide screens (xl) it narrows to the space left of an
-// open panel; on narrower ones the panel covers it. The view follows the conversation's end while the reader is there,
+// stopping and resuming. It never dismisses the panel; beside an open panel (from xl up) it narrows with the view, and
+// on narrower screens the panel slides over it. The view follows the conversation's end while the reader is there,
 // and goes to it on asking. It reads the session (useSession), its conversation (useConversation) and the turn's
 // details (useTurnDetails), and acts through the session mutations; renaming and deleting are in Recents. A
 // conversation recorded by an earlier version of YADA cannot be shown (409): the session is, and says so, with no
@@ -19,12 +19,12 @@ import {
   shownModels,
   type ModelRole,
 } from '@yada/core'
-import { cn } from 'cn'
 import { useParams } from '@tanstack/react-router'
 import { useRef, useState } from 'react'
 
 import { AnalysisPanel } from '@/components/composite/AnalysisPanel'
 import { Conversation } from '@/components/composite/Conversation'
+import { NavbarContext } from '@/components/composite/NavbarContext'
 import { detailsButtonId, KEEPS_PANEL_OPEN } from '@/components/domain/analysisPanelTargets'
 import { QuestionComposer } from '@/components/domain/QuestionComposer'
 import { FileStackIcon } from '@/components/ui/file-stack-icon'
@@ -62,16 +62,21 @@ export function SessionPage() {
   return (
     // As tall as the view at least, so the composer is at its bottom however short the conversation; no padding
     // below, so the composer rests where it floats.
-    <Page className="flex-1 gap-12 pb-0">
-      {/* The title on the left; the collection it investigates on the right of the same row, secondary to it. */}
-      <div className="flex items-center justify-between gap-6">
-        <h1 className="min-w-0 text-2xl font-bold wrap-anywhere">{session.title}</h1>
-        <p className="flex min-w-0 shrink-0 items-center gap-2 text-sm text-muted-foreground">
-          <FileStackIcon className="size-5 shrink-0" />
+    <Page className="flex-1 pb-0">
+      {/* In the navbar's context, so both stay in view as the conversation scrolls: the title on the left; the
+          collection it investigates on the right, secondary to it. Each gives way (truncates) when the row is short. */}
+      <NavbarContext>
+        <h1 className="min-w-0 flex-1 truncate text-sm font-medium" title={session.title}>
+          {session.title}
+        </h1>
+        <p className="flex min-w-0 max-w-[40%] items-center gap-2 text-sm text-muted-foreground">
+          <FileStackIcon className="size-4 shrink-0" />
           <span className="sr-only">Collection: </span>
-          <span className="max-w-60 truncate">{session.collection_name}</span>
+          <span className="truncate" title={session.collection_name}>
+            {session.collection_name}
+          </span>
         </p>
-      </div>
+      </NavbarContext>
       <SessionConversation key={sessionId} sessionId={sessionId} />
     </Page>
   )
@@ -137,11 +142,8 @@ function SessionConversation({ sessionId }: { sessionId: string }) {
           onOpenSource={preview.openSource}
         />
         {/* Floating at the bottom of the view, below the conversation (at the end, it rests there, so it never covers
-            it); on wide screens, left of an open panel, which keeps the full height. */}
-        <div
-          {...{ [KEEPS_PANEL_OPEN]: '' }}
-          className={cn('sticky bottom-0 z-10 -mx-4 mt-auto bg-background md:-mx-12', shown && 'xl:pr-(--container-lg)')}
-        >
+            it); as wide as the view, which narrows beside an open panel. */}
+        <div {...{ [KEEPS_PANEL_OPEN]: '' }} className="sticky bottom-0 z-10 -mx-4 mt-auto bg-background md:-mx-12">
           <div className="px-4 pt-2 pb-4 md:px-12 md:pb-6">
             <QuestionComposer
               session={conversation.session}

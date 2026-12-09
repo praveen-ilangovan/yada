@@ -421,17 +421,37 @@ describe('the analysis panel', () => {
   it.each([
     ['Escape', async (user: ReturnType<typeof userEvent.setup>) => user.keyboard('{Escape}')],
     ['its close button', async (user: ReturnType<typeof userEvent.setup>) => user.click(screen.getByRole('button', { name: 'Close' }))],
-    ['a click outside it', async (user: ReturnType<typeof userEvent.setup>) => user.click(screen.getByText('The conversation'))],
   ])('closes with %s', async (_, dismiss) => {
     const { onClose } = show()
     await dismiss(userEvent.setup())
     expect(onClose).toHaveBeenCalledOnce()
   })
 
+  it('stays open beside the conversation on a click in it (the conversation stays in use)', async () => {
+    const { onClose } = show()
+    await userEvent.setup().click(screen.getByText('The conversation'))
+    expect(onClose).not.toHaveBeenCalled()
+  })
+
+  it('closes with a click outside it where it slides over the conversation (a narrower screen)', async () => {
+    const wide = window.matchMedia
+    vi.stubGlobal('matchMedia', (query: string) => ({ ...wide(query), matches: true }))
+    try {
+      const { onClose } = show()
+      await userEvent.setup().click(screen.getByText('The conversation'))
+      expect(onClose).toHaveBeenCalledOnce()
+    } finally {
+      vi.stubGlobal('matchMedia', wide)
+    }
+  })
+
   it('stays open on a click on what opens a turn’s details (which switches it instead)', async () => {
+    const wide = window.matchMedia
+    vi.stubGlobal('matchMedia', (query: string) => ({ ...wide(query), matches: true })) // over the conversation
     const { onClose } = show()
     await userEvent.setup().click(screen.getByRole('button', { name: 'Another answer' }))
     expect(onClose).not.toHaveBeenCalled()
+    vi.stubGlobal('matchMedia', wide)
   })
 
   it('moves focus into itself as it opens', () => {

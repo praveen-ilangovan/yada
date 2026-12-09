@@ -8,7 +8,8 @@
 // navbar shows the γ alone.
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router'
 import { LibraryBig, PanelLeft, SquarePen } from 'lucide-react'
-import { useEffect, type ReactNode } from 'react'
+import { cn } from 'cn'
+import { useEffect, type ReactNode, type Ref } from 'react'
 
 import { Navbar } from '@/components/composite/Navbar'
 import { SessionItem } from '@/components/domain/SessionItem'
@@ -121,22 +122,27 @@ function Recents({ pathname }: { pathname: string }) {
   )
 }
 
-/** The navbar: the wordmark on the left and the sidebar's actions together on the right, 16px from the right edge to
- * their icons as the wordmark is 16px from the left: the viewport's edge on a narrow screen, the expanded sidebar's
- * beside the view. Beside a collapsed sidebar, the γ alone (the actions are on its rail). */
-export function AppNavbar() {
+/** The navbar: its application region as wide as the sidebar beside the view (expanded or collapsed, following it as
+ * it opens and closes), with the wordmark and the sidebar's actions, or, beside a collapsed sidebar, the γ alone (the
+ * actions are on its rail); then the view's context (`contextRef`). On a narrow screen, the wordmark, the context and
+ * the actions at the right edge. */
+export function AppNavbar({ contextRef }: { contextRef?: Ref<HTMLDivElement> }) {
   const { isMobile, open } = useSidebar()
   const collapsed = !isMobile && !open
   return (
     <Navbar
       compact={collapsed}
-      className="pr-2 md:w-(--sidebar-width)"
-      end={
+      contextRef={contextRef}
+      appClassName={cn(
+        'transition-[width] duration-200 ease-linear',
+        collapsed ? 'md:w-(--sidebar-width-icon)' : 'md:w-(--sidebar-width)',
+      )}
+      actions={
         !collapsed && (
-          <div className="ms-auto flex items-center gap-2">
+          <>
             <SidebarToggle tooltip="bottom" />
             <NewSessionAction tooltip="bottom" />
-          </div>
+          </>
         )
       }
     />
