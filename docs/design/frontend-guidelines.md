@@ -18,15 +18,36 @@ ProgressRing knows nothing about document ingestion, and DocumentItem knows noth
 |---|---|---|---|---|
 | **UI primitives** | `components/ui/` | Generic building blocks, with no knowledge of YADA | Button, Collapsible, Popover, Sidebar, SearchField, ProgressRing, FileIcon, Wordmark | Design tokens only |
 | **Domain components** | `components/domain/` | One of YADA's things or actions, independent of any page | DocumentItem, DocumentUploader, CollectionNameForm, CollectionPicker | Primitives, `@yada/core` domain types and logic |
-| **Composite components** | `components/composite/` | Several domain components arranged together | DocumentList, DocumentGroup, CollectionList, LibrarySection, Navbar | Domain components and primitives |
-| **Pages** | `pages/` | Application views: they compose components, hold the application's state and connect it to the API | LibraryPage, CollectionsPage, CollectionPage, ManageCollections, WelcomeView, Shell, AppSidebar | Everything above, and the hooks (`hooks/`) |
+| **Composite components** | `components/composite/` | Several domain components arranged together | DocumentList, DocumentGroup, CollectionList, LibrarySection, Navbar, RightPanel, AnalysisPanel | Domain components and primitives |
+| **Pages** | `pages/` | Application views: they compose components, hold the application's state and connect it to the API | LibraryPage, CollectionsPage, CollectionPanel, ManageCollections, WelcomeView, Shell, AppSidebar | Everything above, and the hooks (`hooks/`) |
 
 - UI primitives include the shadcn/ui components, which we own and edit. Their files use shadcn's kebab-case names
   (`progress-ring.tsx`); the other levels use the component's name (`DocumentItem.tsx`).
 - FileIcon is a primitive: a generic file with a stamped label. DocumentItem is what gives it a document's extension.
 - `App.tsx` provides the query cache (`DataProvider`) around the router. The router's root route renders `Shell` (the
-  application's sidebar, `pages/AppSidebar.tsx`; the navbar; the processing refresh and the shared preview), and each
-  view inside it, beside the sidebar.
+  three-panel layout below; the processing refresh and the shared preview), and each view inside it, in the centre.
+
+## The application shell
+
+The shell (`pages/Shell.tsx`) owns the layout every view shares (decided 2026-12-09):
+
+- **The navbar** spans the viewport, above everything. Its application region holds the wordmark and the sidebar's
+  controls; its contextual region, aligned with the view's own gutter, is filled by the view (`NavbarContext`, a
+  portal into the shell's slot): where the view is (`Breadcrumb`, its parent steps navigable) and what belongs with
+  it. A view does not repeat a title or breadcrumb the navbar shows.
+- **Three panels** below it: the left panel for navigation (`AppSidebar`: New session, the Library, Recents), the
+  centre panel for the primary workspace (the view), and the right panel for contextual inspection and management
+  (`RightPanel`: a collection's `CollectionPanel`, a turn's `AnalysisPanel`), closed until the view opens it. The
+  view says what the right panel shows and when; the shell says where. Collection management and investigation
+  analysis stay separate components; they share only `RightPanel`.
+- **On desktop the panels take part in the layout:** the left panel from `md` (768px), the right panel from `xl`
+  (1280px), where there is room for three columns. The centre panel takes the width left and narrows as either side
+  opens; nothing covers it.
+- **On narrower screens the panels are overlay drawers**, sliding over the view below the navbar with a backdrop
+  over the workspace (`useIsMobile`, `usePanelOverlays` in `hooks/use-mobile.ts`).
+- **Content responds to its container's width**, not the window's: layouts that depend on width use container
+  queries (the collections' wall, its columns at least 18rem), so they follow the centre panel as the side panels
+  open and close.
 
 ## Principles
 
@@ -39,8 +60,9 @@ ProgressRing knows nothing about document ingestion, and DocumentItem knows noth
   callbacks. The hooks read through the query cache (`app/src/data/`: the client, the query keys, the processing
   refresh; ADR 0012), never keeping their own copy of what the API holds.
 - **Views are routes.** A view is a page rendered by a route (`app/src/router.ts`), inside the shell every view
-  shares (`pages/Shell.tsx`: the sidebar, the navbar, the processing refresh, the shared preview). A view does not
-  render the sidebar, the navbar or the preview itself: it opens a document with `usePreview()`.
+  shares (`pages/Shell.tsx`: the panels, the navbar, the processing refresh, the shared preview). A view does not
+  render the sidebar, the navbar, the right panel's frame or the preview itself: it supplies its navbar context
+  (`NavbarContext`) and its right panel's contents (`RightPanel`), and opens a document with `usePreview()`.
 - **One mutation per action, one policy per change.** Every action goes through its mutation hook
   (`useDocumentMutations`, `useCollectionMutations`), whichever view starts it; what it makes stale is decided once,
   in `app/src/data/invalidation.ts`. A view never refreshes another view's data by hand. Domain logic that is not about presentation, such as statuses, labels and rules, belongs in

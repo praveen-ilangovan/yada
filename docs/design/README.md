@@ -39,6 +39,27 @@ The working copy is a private Claude Design System artifact. The files in `syste
   (a CSS grid with measured row spans; native CSS masonry is not yet available). Documents are one compact,
   borderless list with small file-type badges, the same on the Library and a collection's page. To revisit with a
   larger, more representative library.
+- 2026-12-09: a shared three-panel application shell, with a contextual navbar
+  ([frontend guidelines](frontend-guidelines.md#the-application-shell)):
+  - **The shell owns the layout:** the navbar across the viewport; below it the left panel (navigation: the Library,
+    New session, Recents), the centre panel (the view: the primary workspace) and the right panel (contextual
+    inspection and management: a collection, a turn's analysis), closed until the view opens it.
+  - **The navbar is the shell's, its context the view's:** the application region keeps the wordmark and the sidebar's
+    controls; the contextual region, aligned with the view's gutter, shows where the view is (a breadcrumb or its
+    title, the parent steps navigable) and what belongs with it (a session's collection). Page titles, breadcrumbs and
+    back links it represents were removed from the views.
+  - **Desktop panels take part in the layout:** the left panel beside the view from `md`, the right panel from `xl`;
+    the view narrows to make room and nothing is covered. Beside the view, the right panel stays open while the view
+    is used and closes with Close or Escape.
+  - **Narrow screens use overlay drawers:** below those widths each panel slides over the view below the navbar, its
+    backdrop dimming the workspace (the left panel included), and closes on a click outside too.
+  - **Content adapts to its container's width, not the window's:** the collections' wall and the conversation follow
+    the centre panel as either side opens or closes; the Library's preview of collections shows two for each column
+    the centre panel has room for.
+  - **Collections are managed in the right panel, not on a page of their own:** clicking a collection opens it there
+    (its documents, Remove from collection, Rename, Delete), another one switches it. The collection page
+    (`/collections/$collectionId`) was removed; its earlier experiments (expanding in place, a floating dialog,
+    column-stable masonry) were superseded and not kept.
 
 ## For the visual design round
 

@@ -78,6 +78,10 @@ was processing: a document processing elsewhere, or behind a filter, was not fol
   view on a narrow screen), and beside it the navbar, then the view (the route's outlet). It also runs the processing refresh (one for the whole app, whatever the view) and hosts the
   shared document preview (`PreviewHost`; views open it with `usePreview().open(document)`), so both outlast
   navigation.
+- *Amended 2026-12-09:* the shell is now three panels with a contextual navbar, and a collection is opened in its
+  right panel from the Library or All Collections; the collection route (`/collections/$collectionId`) and its
+  `useCollection` hook were removed, and the sidebar has no Settings entry (see `docs/design/README.md` and
+  `docs/design/frontend-guidelines.md`). The bullets below are as decided on 2026-12-02.
 - **Views are the root's children:** the Library at `/`, All Collections at `/collections` (every collection,
   where the Library previews two rows), and a collection at `/collections/$collectionId` (its name, rename, and its
   documents, searchable, each of which can be taken out of it; an unknown ID says the collection was not found). Further routes come with the views that need them; a path that is not a view
