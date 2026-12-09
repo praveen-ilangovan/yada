@@ -1,11 +1,12 @@
-// The application's sidebar (shadcn/ui's Sidebar), beside every view. At the top, closing or opening it, and starting a
-// new session (New session's view); then the Library; then Recents: the sessions, most recently active first, each
-// opening its session, marked while it is being investigated, with Rename and Delete in its menu, scrolling on their
-// own and loading more as they are scrolled. Collapsed, it keeps a rail of icons (with tooltips), so every action
-// stays at hand, and Recents is hidden; on a narrow screen it slides over the view instead, as a drawer. Either way it
-// begins below the navbar (64px), which stays above it and usable. Closing or opening it and New session are in the
-// navbar (AppNavbar), except while it is collapsed beside the view: then they are at the top of its rail, and the
-// navbar shows the γ alone.
+// The application's sidebar (shadcn/ui's Sidebar), beside every view, in three regions. The primary navigation, which
+// never scrolls: closing or opening it and starting a new session (New session's view) when they are here, then the
+// Library. Recents: the sessions, most recently active first, each opening its session, marked while it is being
+// investigated, with Rename and Delete in its menu; not there until there is a session, as tall as its sessions up to
+// the room left, then scrolling on its own under its heading and loading more as it is scrolled. And a footer region at
+// the foot, empty for now. Collapsed, it keeps a rail of icons (with tooltips), so every action stays at hand, and
+// Recents is hidden; on a narrow screen it slides over the view instead, as a drawer. Either way it begins below the
+// navbar (64px), which stays above it and usable. Closing or opening it and New session are in the navbar (AppNavbar),
+// except while it is collapsed beside the view: then they are at the top of its rail, and the navbar shows the γ alone.
 import { Link, useNavigate, useRouterState } from '@tanstack/react-router'
 import { LibraryBig, PanelLeft, SquarePen } from 'lucide-react'
 import { cn } from 'cn'
@@ -17,6 +18,7 @@ import { Button } from '@/components/ui/button'
 import {
   Sidebar,
   SidebarContent,
+  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
@@ -64,22 +66,22 @@ export function AppSidebar() {
           </SidebarMenu>
         </SidebarGroup>
 
-        {/* Recents scrolls on its own, below the Library; hidden on the collapsed rail. */}
-        <SidebarContent>
-          <SidebarGroup className="group-data-[collapsible=icon]:hidden">
-            <SidebarGroupLabel>Recents</SidebarGroupLabel>
-            <SidebarGroupContent>
-              <Recents pathname={pathname} />
-            </SidebarGroupContent>
-          </SidebarGroup>
+        {/* Below the Library, which never scrolls: Recents, as tall as its sessions up to the room left above the
+            footer, then its list scrolls on its own under its heading; the space it leaves stays empty. Hidden on the
+            collapsed rail. */}
+        <SidebarContent className="overflow-hidden">
+          <Recents pathname={pathname} />
         </SidebarContent>
       </nav>
+      {/* The footer: its own region at the foot, in the navbar's colour, never scrolled and never reached by Recents.
+          Empty for now. */}
+      <SidebarFooter className="min-h-12 shrink-0 bg-background" />
     </Sidebar>
   )
 }
 
-/** The sessions, most recently active first, loading more as the list is scrolled. Deleting the session shown leads to
- * New session. */
+/** Recents: the sessions, most recently active first, loading more as the list is scrolled; not there at all until
+ * there is a session. Deleting the session shown leads to New session. */
 function Recents({ pathname }: { pathname: string }) {
   const navigate = useNavigate()
   const { items: sessions, hasMore, loadingMore, loadMore, loadError } = useSessions()
@@ -87,38 +89,47 @@ function Recents({ pathname }: { pathname: string }) {
   const remove = useDeleteSession()
   const sentinel = useLoadMore(hasMore && !loadingMore, sessions?.length ?? 0, loadMore)
 
-  if (loadError) return <p className="px-2 text-xs text-muted-foreground">Cannot read the sessions: {loadError}</p>
-  if (!sessions) return null
+  if (!loadError && (!sessions || sessions.length === 0)) return null
   return (
-    <>
-      <SidebarMenu>
-        {sessions.map((session) => {
-          const current = pathname === `/sessions/${session.id}`
-          return (
-            <SessionItem
-              key={session.id}
-              session={session}
-              current={current}
-              link={(content) => (
-                <Link
-                  to="/sessions/$sessionId"
-                  params={{ sessionId: session.id }}
-                  aria-current={current ? 'page' : undefined}
-                >
-                  {content}
-                </Link>
-              )}
-              onRename={(title) => rename.mutateAsync({ id: session.id, title })}
-              onDelete={async () => {
-                await remove.mutateAsync(session.id)
-                if (current) void navigate({ to: '/sessions/new' })
-              }}
-            />
-          )
-        })}
-      </SidebarMenu>
-      {hasMore && <div ref={sentinel} aria-hidden className="h-px" />}
-    </>
+    // The heading stays; the list below it scrolls on its own once the sidebar has no more room for it.
+    <SidebarGroup className="min-h-0 group-data-[collapsible=icon]:hidden">
+      <SidebarGroupLabel className="shrink-0">Recents</SidebarGroupLabel>
+      <SidebarGroupContent className="min-h-0 overflow-y-auto">
+        {loadError ? (
+          <p className="px-2 text-xs text-muted-foreground">Cannot read the sessions: {loadError}</p>
+        ) : (
+          <>
+            <SidebarMenu>
+              {sessions?.map((session) => {
+                const current = pathname === `/sessions/${session.id}`
+                return (
+                  <SessionItem
+                    key={session.id}
+                    session={session}
+                    current={current}
+                    link={(content) => (
+                      <Link
+                        to="/sessions/$sessionId"
+                        params={{ sessionId: session.id }}
+                        aria-current={current ? 'page' : undefined}
+                      >
+                        {content}
+                      </Link>
+                    )}
+                    onRename={(title) => rename.mutateAsync({ id: session.id, title })}
+                    onDelete={async () => {
+                      await remove.mutateAsync(session.id)
+                      if (current) void navigate({ to: '/sessions/new' })
+                    }}
+                  />
+                )
+              })}
+            </SidebarMenu>
+            {hasMore && <div ref={sentinel} aria-hidden className="h-px" />}
+          </>
+        )}
+      </SidebarGroupContent>
+    </SidebarGroup>
   )
 }
 

@@ -37,7 +37,7 @@ describe('the application shell', () => {
 
     const library = within(sidebar()).getByRole('link', { name: 'Library' })
     expect(library.getAttribute('aria-current')).toBe(current ? 'page' : null)
-    expect(within(sidebar()).getByText('Recents')).toBeInTheDocument()
+    expect(within(sidebar()).queryByText('Recents')).not.toBeInTheDocument() // no sessions yet: no Recents at all
     expect(within(screen.getByRole('banner')).getByRole('img', { name: 'γada' })).toBeInTheDocument() // the wordmark
   })
 

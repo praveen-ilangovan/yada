@@ -84,6 +84,18 @@ const recents = () => within(sidebar()).queryAllByRole('link').filter((link) => 
 afterEach(() => vi.restoreAllMocks())
 
 describe('Recents', () => {
+  it.each([
+    [0, false],
+    [1, true],
+  ])('with %i session(s), is there: %s', async (count, shown) => {
+    served(count ? [session('s1', 'Session 1')] : [])
+    await renderApp('/sessions/s1')
+    await screen.findByRole('navigation', { name: 'Application' })
+
+    if (shown) expect(await within(sidebar()).findByText('Recents')).toBeInTheDocument()
+    else await waitFor(() => expect(within(sidebar()).queryByText('Recents')).not.toBeInTheDocument())
+  })
+
   it('lists the sessions most recently active first, each opening its session, the one shown marked current', async () => {
     served([session('s2', 'Privacy law'), session('s1', 'Session 1', RUNNING)])
     const user = userEvent.setup()
