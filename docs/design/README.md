@@ -33,6 +33,12 @@ The working copy is a private Claude Design System artifact. The files in `syste
   too, its backdrop dimming only the view). The wordmark is on the left and the sidebar's toggle and New session on
   the right (within the expanded sidebar's width, or the viewport's on a narrow screen); a collapsed sidebar keeps
   them on its rail and the navbar shows the γ alone. Content scrolling up fades beneath the navbar over 16px.
+- 2026-12-09: the Library's presentation, after a short visual research round (Linear, Raycast, Granola, Arc, Notion,
+  NotebookLM). Collections are quiet, borderless containers previewing up to four documents (with "and N more", and a
+  one-line empty state), in a masonry wall across the full width: columns of at least 18rem, up to six, in list order
+  (a CSS grid with measured row spans; native CSS masonry is not yet available). Documents are one compact,
+  borderless list with small file-type badges, the same on the Library and a collection's page. To revisit with a
+  larger, more representative library.
 
 ## For the visual design round
 

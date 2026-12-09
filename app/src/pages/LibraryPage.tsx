@@ -15,6 +15,7 @@ import { Page, PageLoading } from '@/components/ui/page'
 import { SearchField } from '@/components/ui/search-field'
 import type { ListState } from '@/data/pages'
 import { useCreateCollection } from '@/hooks/useCollectionMutations'
+import { PREVIEW_SIZE, useCollectionPreviews } from '@/hooks/useCollectionPreviews'
 import { useCollections } from '@/hooks/useCollections'
 import { useDeleteDocument, useRetryIngestion, useUploadDocument } from '@/hooks/useDocumentMutations'
 import { useDocuments } from '@/hooks/useDocuments'
@@ -24,7 +25,7 @@ import { ManageCollections } from '@/pages/ManageCollections'
 import { WelcomeView } from '@/pages/WelcomeView'
 import { cn } from 'cn'
 
-// The Library (`/`): a preview of the collections (two rows, with View all leading to /collections), then the
+// The Library (`/`): a preview of the collections (two for each column, with View all leading to /collections), then the
 // documents, each section with its actions beside the heading revealing their panels in place: New collection; Add
 // document (each closes once it has created), then Search. The documents are in groups by status: Processing and
 // Failed (each only when it has documents, collapsed until expanded), then the ready ones, loaded as the list is
@@ -47,6 +48,8 @@ export function LibraryPage() {
   // matches.
   const updating = searchText.pending || groups.some((group) => group.outdated)
   const collections = useCollections()
+  // The collections the preview can show (PREVIEW_SIZE at most), each previewing its first documents.
+  const collectionPreviews = useCollectionPreviews(collections.items?.slice(0, PREVIEW_SIZE) ?? [])
   const upload = useUploadDocument()
   const retry = useRetryIngestion()
   const remove = useDeleteDocument()
@@ -165,6 +168,7 @@ export function LibraryPage() {
         ) : (
           <CollectionList
             collections={collections.items}
+            previews={collectionPreviews}
             onOpen={(collection) => void navigate({ to: '/collections/$collectionId', params: { collectionId: collection.id } })}
             preview
             viewAll={

@@ -1,39 +1,66 @@
-// One collection, shown as a fanned bundle of files on a card: its icon, full name and how many documents it holds.
-// It is given the collection, and what opening it does; it fetches nothing and knows nothing of lists or routes.
-import { documentCountLabel, type Collection } from '@yada/core'
+// One collection, as a quiet container that previews what it holds: its name and how many documents it holds, then
+// the first few of them (each with its file type), and how many more there are; an empty collection says so in one
+// line. Its height follows its contents. It is given the collection, its preview (the documents, once read) and what
+// opening it does; it fetches nothing and knows nothing of lists or routes.
+import { documentCountLabel, extensionLabel, type Collection, type Document } from '@yada/core'
 
-import { FileStackIcon } from '@/components/ui/file-stack-icon'
+import { FileTypeBadge } from '@/components/ui/file-type-badge'
 
 interface Props {
   collection: Collection
-  /** Called when the collection is opened (the card is clicked); the card is not clickable without it. */
+  /** Its first documents, once read (up to `previewSize` are shown); until then, their room is kept. */
+  preview?: Document[]
+  /** How many documents its preview shows at most. */
+  previewSize?: number
+  /** Called when the collection is opened (it is clicked); it is not clickable without it. */
   onOpen?: (collection: Collection) => void
 }
 
-export function CollectionItem({ collection, onOpen }: Props) {
+export function CollectionItem({ collection, preview, previewSize = 4, onOpen }: Props) {
+  const count = collection.document_count
+  const shown = preview?.slice(0, previewSize)
+  // Until the preview is read, as many empty lines as it will show, so the container does not grow when it arrives.
+  const lines = shown?.length ?? Math.min(count, previewSize)
+  const more = count - lines
+
   return (
-    // DocumentItem's card: the same boundary, padding (which reserves its actions' band), icon size and type.
-    <div className="relative flex items-center gap-3 rounded-xl border border-input bg-card px-4 py-8">
-      <FileStackIcon />
-      <div className="min-w-0 flex-1">
+    // A quiet surface (the card colour, mostly transparent) with no boundary; hover and keyboard focus raise it.
+    <div className="relative flex flex-col gap-3 rounded-xl bg-card/40 p-4 transition-colors hover:bg-card/60 has-focus-visible:bg-card/60">
+      <div className="flex items-baseline justify-between gap-3">
         {onOpen ? (
-          // As DocumentItem's: the name opens the collection, and its ::after covers the card, so all of it is
-          // clickable.
+          // The name opens the collection, and its ::after covers the container, so all of it is clickable.
           <button
             type="button"
             onClick={(event) => {
               event.currentTarget.focus() // (Safari does not focus a clicked button) so focus can come back to it
               onOpen(collection)
             }}
-            className="block text-left wrap-anywhere outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-3 focus-visible:after:ring-ring/50"
+            className="min-w-0 text-left font-medium wrap-anywhere outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-2 focus-visible:after:ring-ring/60"
           >
             {collection.name}
           </button>
         ) : (
-          <p className="wrap-anywhere">{collection.name}</p>
+          <p className="min-w-0 font-medium wrap-anywhere">{collection.name}</p>
         )}
-        <p className="mt-0.5 text-xs text-muted-foreground">{documentCountLabel(collection.document_count)}</p>
+        <span className="shrink-0 text-xs text-muted-foreground tabular-nums">{documentCountLabel(count)}</span>
       </div>
+      {count === 0 ? (
+        <p className="text-xs text-muted-foreground">No documents yet</p>
+      ) : (
+        <div className="flex flex-col gap-2">
+          <ul className="flex flex-col gap-1.5">
+            {shown
+              ? shown.map((document) => (
+                  <li key={document.id} className="flex min-w-0 items-center gap-2 text-sm text-foreground/80">
+                    <FileTypeBadge label={extensionLabel(document)} />
+                    <span className="truncate">{document.name}</span>
+                  </li>
+                ))
+              : Array.from({ length: lines }, (_, index) => <li key={index} aria-hidden className="h-5" />)}
+          </ul>
+          {more > 0 && <p className="text-xs text-muted-foreground">and {more} more</p>}
+        </div>
+      )}
     </div>
   )
 }

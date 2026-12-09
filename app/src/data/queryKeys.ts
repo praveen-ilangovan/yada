@@ -24,6 +24,8 @@ export const queryKeys = {
     /** Collection `id`, and (under it) its documents. */
     one: (id: string) => ['collections', id] as const,
     documents: (id: string, filters: NameFilter = {}) => ['collections', id, 'documents', filters] as const,
+    /** Collection `id`'s first documents, previewing it: under its documents, so whatever reaches them reaches it. */
+    preview: (id: string) => ['collections', id, 'documents', 'preview'] as const,
   },
   sessions: {
     /** Every list of sessions (Recents). */

@@ -1,12 +1,13 @@
-// All Collections (`/collections`): every collection in the Library's grid, loaded as the list is scrolled, with a
+// All Collections (`/collections`): every collection in the Library's layout, each previewing its first documents, loaded as the list is scrolled, with a
 // search by name (`?q=`) and the way back to the Library. It reads them (useCollections: the same list the Library's
-// preview shows, or the matching ones while searching).
+// preview shows, or the matching ones while searching; useCollectionPreviews).
 import { useNavigate } from '@tanstack/react-router'
 
 import { CollectionList } from '@/components/composite/CollectionList'
 import { HeadingCount } from '@/components/ui/heading-count'
 import { Page } from '@/components/ui/page'
 import { SearchField } from '@/components/ui/search-field'
+import { useCollectionPreviews } from '@/hooks/useCollectionPreviews'
 import { useCollections } from '@/hooks/useCollections'
 import { useUrlSearch } from '@/hooks/useUrlSearch'
 import { BackLink } from '@/pages/BackLink'
@@ -16,6 +17,7 @@ export function CollectionsPage() {
   const navigate = useNavigate()
   const { q, searching, name, field: searchText } = useUrlSearch()
   const { items: collections, total, hasMore, loadingMore, loadMore, loadError, outdated } = useCollections({ name })
+  const previews = useCollectionPreviews(collections ?? [])
   // Until a new search is applied and read, the collections shown are dimmed.
   const updating = searchText.pending || outdated
 
@@ -47,6 +49,7 @@ export function CollectionsPage() {
             : (
             <CollectionList
               collections={collections}
+              previews={previews}
               onOpen={(collection) =>
                 void navigate({ to: '/collections/$collectionId', params: { collectionId: collection.id } })
               }

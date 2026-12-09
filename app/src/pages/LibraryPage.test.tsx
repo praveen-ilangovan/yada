@@ -279,8 +279,8 @@ describe('LibraryPage', () => {
     expect(within(screen.getByRole('main')).getAllByRole('listitem')).toHaveLength(60)
   })
 
-  it('previews two rows of collections, however many columns, and leads to all of them when more exist', async () => {
-    const ids = Array.from({ length: 10 }, (_, i) => `${i + 1}`)
+  it('previews two collections for each column, however many columns, and leads to all of them when more exist', async () => {
+    const ids = Array.from({ length: 14 }, (_, i) => `${i + 1}`)
     library({ documents: [document('notes')], collections: ids.map((id) => collection(id, 0)) })
     const user = userEvent.setup()
     const { router } = await renderApp()
@@ -288,21 +288,25 @@ describe('LibraryPage', () => {
 
     const items = within(screen.getByRole('region', { name: 'Collections' })).getAllByRole('listitem')
     expect(items.map((item) => item.querySelector('button')?.textContent)).toEqual(
-      ids.slice(0, 8).map((id) => `Collection ${id}`), // two rows of four columns at most
+      ids.slice(0, 12).map((id) => `Collection ${id}`), // two for each of six columns at most
     )
-    // Two rows of fewer columns hold fewer: the rest are hidden there (container queries).
+    // Fewer columns hold fewer: the rest are hidden there (container queries).
     expect(items.map((item) => [...item.classList].find((name) => name.endsWith(':hidden')) ?? '')).toEqual([
       '',
       '',
-      '@max-cards-2:hidden',
-      '@max-cards-2:hidden',
-      '@max-cards-3:hidden',
-      '@max-cards-3:hidden',
-      '@max-cards-4:hidden',
-      '@max-cards-4:hidden',
+      '@max-wall-2:hidden',
+      '@max-wall-2:hidden',
+      '@max-wall-3:hidden',
+      '@max-wall-3:hidden',
+      '@max-wall-4:hidden',
+      '@max-wall-4:hidden',
+      '@max-wall-5:hidden',
+      '@max-wall-5:hidden',
+      '@max-wall-6:hidden',
+      '@max-wall-6:hidden',
     ])
     const viewAll = screen.getByRole('link', { name: 'View all' })
-    expect(viewAll.parentElement?.className).not.toMatch(/:hidden/) // more than eight: shown at every width
+    expect(viewAll.parentElement?.className).not.toMatch(/:hidden/) // more than twelve: shown at every width
 
     await user.click(viewAll)
 
@@ -312,13 +316,17 @@ describe('LibraryPage', () => {
 
   it.each([
     [2, null],
-    [3, '@cards-2:hidden'],
-    [4, '@cards-2:hidden'],
-    [5, '@cards-3:hidden'],
-    [6, '@cards-3:hidden'],
-    [7, '@cards-4:hidden'],
-    [8, '@cards-4:hidden'],
-  ])('with %i collections, offers View all only where two rows cannot show them all (%s)', async (count, hidden) => {
+    [3, '@wall-2:hidden'],
+    [4, '@wall-2:hidden'],
+    [5, '@wall-3:hidden'],
+    [6, '@wall-3:hidden'],
+    [7, '@wall-4:hidden'],
+    [8, '@wall-4:hidden'],
+    [9, '@wall-5:hidden'],
+    [10, '@wall-5:hidden'],
+    [11, '@wall-6:hidden'],
+    [12, '@wall-6:hidden'],
+  ])('with %i collections, offers View all only where the preview cannot show them all (%s)', async (count, hidden) => {
     const collections = Array.from({ length: count }, (_, i) => collection(`${i + 1}`, 0))
     library({ documents: [document('notes')], collections })
 

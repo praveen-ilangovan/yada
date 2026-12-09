@@ -49,7 +49,7 @@ describe('CollectionsPage', () => {
     await screen.findByText('Collection 0')
     expect(screen.getByRole('heading', { level: 1, name: 'Collections (60)' })).toBeInTheDocument() // all of them
     expect(within(screen.getByRole('main')).getAllByRole('listitem')).toHaveLength(50)
-    expect(within(screen.getByRole('main')).getAllByRole('listitem')[2]).not.toHaveClass('@max-cards-2:hidden') // not a preview
+    expect(within(screen.getByRole('main')).getAllByRole('listitem')[2]).not.toHaveClass('@max-wall-2:hidden') // not a preview
 
     act(() => scrollToEnd())
 

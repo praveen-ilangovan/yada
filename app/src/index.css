@@ -60,15 +60,14 @@
 
   --shadow-xs: 0 1px 2px 0 color-mix(in srgb, var(--color-foreground) 5%, transparent);
 
-  /* Card grids (documents, collections): cards keep one width, 458px (two to the old 60rem page), and a grid gains a
-     column whenever its width fits another; below two cards' room it has one column, as wide as it is. The columns are
-     the grid's own (container queries), not the window's. */
-  --container-cards-2: 36rem;
-  --container-cards-3: 87.375rem;
-  --container-cards-4: 116.75rem;
-  --grid-template-columns-cards-2: repeat(2, minmax(0, 28.625rem));
-  --grid-template-columns-cards-3: repeat(3, minmax(0, 28.625rem));
-  --grid-template-columns-cards-4: repeat(4, minmax(0, 28.625rem));
+  /* The collections' wall (CollectionList): columns at least 18rem wide sharing the whole width, 0.75rem apart, from
+     one up to six; a wall gains a column whenever its width fits another. The widths are the wall's own (container
+     queries), not the window's: n columns need n × 18rem + (n − 1) × 0.75rem. */
+  --container-wall-2: 36.75rem;
+  --container-wall-3: 55.5rem;
+  --container-wall-4: 74.25rem;
+  --container-wall-5: 93rem;
+  --container-wall-6: 111.75rem;
 
   /* Motion: an inline reveal opens and closes by its height (Radix Collapsible measures it), briefly. */
   --animate-reveal-open: reveal-open 200ms ease-out;
