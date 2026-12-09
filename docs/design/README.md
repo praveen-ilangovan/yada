@@ -61,6 +61,20 @@ The working copy is a private Claude Design System artifact. The files in `syste
     (`/collections/$collectionId`) was removed; its earlier experiments (expanding in place, a floating dialog,
     column-stable masonry) were superseded and not kept.
 
+- 2026-12-09: the session composer: the question box starts at two lines and grows to 12rem, then scrolls (the
+  composer grows upwards, its controls staying at its foot); both model selectors, the investigator shown as the
+  Analyser and the curator, sit at its bottom left, the action at its bottom right (no Advanced options).
+- 2026-12-10: the first-time experience. Every library has a default collection, "All docs", which documents join as
+  they first become ready ([product decisions](../product-decisions.md); ADR 0009), so no collection has to be made
+  before a first analysis. An empty library (no documents, only the empty default collection) shows a welcome: the γ,
+  "Discover what's in your documents." and a drop zone (`DocumentDropzone`: the whole area opens the file picker, or
+  takes dropped files, each uploaded at once), centred a little above the middle; New session's welcome invites the
+  first analysis with its own words. New session is the Library workspace in its own mode: its collection panel leads
+  with Start analysis.
+- 2026-12-10: the sidebar's three regions: the primary navigation (never scrolled); Recents, not there until there is
+  a session, growing to the room left, then its list scrolling under its heading; and a footer at the foot, in the
+  navbar's colour, empty for now.
+
 ## For the visual design round
 
 - Evidence highlighting (2026-12-04, status corrected 2026-12-05). The evidence viewer highlights a source's blocks
