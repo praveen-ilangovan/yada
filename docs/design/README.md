@@ -93,6 +93,12 @@ The working copy is a private Claude Design System artifact. The files in `syste
   desktop and phone, its name giving way to the title (at most 40% of the row); it opens the collection in the right
   panel, read-only, without leaving the session. The composer's placeholder is "Ask a question…", the same for every
   collection.
+- 2026-12-10: the model selectors and the phone layout. The selectors are YADA's own `Select` (Radix, in
+  `components/ui/select.tsx`): the provider, then the model in Technical type ("Ollama · gemma4-31b"), the provider
+  named from the profile's configured provider (`providerName` in `@yada/core`: `openai_responses` is shown as OpenAI
+  whatever its URL), an unavailable model's reason beneath it in the list. On a phone each selector is two lines (the
+  role and provider, then the model), the composer's actions stay on one row as 44px round buttons (Ask, Resume,
+  Stop), and the navbar has two rows: the wordmark and actions, then the view's context (`--navbar-height`).
 
 ## For the visual design round
 

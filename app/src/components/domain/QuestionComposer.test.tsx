@@ -186,28 +186,30 @@ describe('the question composer', () => {
 })
 
 describe('the models', () => {
-  it('offers every model as the investigator (shown as the Analyser), each with its availability, and reports a choice', async () => {
+  it('offers every model as the investigator (shown as the Analyser), named by provider, with its availability, and reports a choice', async () => {
     const { onChooseModel, onCheckModels } = show()
+    const user = userEvent.setup()
     const investigator = screen.getByRole('combobox', { name: 'Analyser' })
+    expect(investigator).toHaveTextContent('Ollama · Gemma 4 31B')
 
-    expect([...investigator.querySelectorAll('option')].map((o) => o.textContent)).toEqual([
-      'Gemma 4 31B',
-      'GPT-6 Luna (unavailable: no API key is configured)',
-    ])
-    expect(investigator).toHaveValue('gemma4-31b')
-    await userEvent.selectOptions(investigator, 'gpt-6-luna')
-    expect(onChooseModel).toHaveBeenCalledWith('investigator', 'gpt-6-luna')
+    await user.click(investigator)
     expect(onCheckModels).toHaveBeenCalled() // checked again as the list is used
+    expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual([
+      'Ollama · Gemma 4 31B',
+      'OpenAI · GPT-6 LunaUnavailable: no API key is configured',
+    ])
+    await user.click(screen.getByRole('option', { name: /GPT-6 Luna/ }))
+    expect(onChooseModel).toHaveBeenCalledWith('investigator', 'gpt-6-luna')
   })
 
   it('shows the curator beside the analyser, offering only the models that curate', async () => {
-    const { onChooseModel } = show()
+    const { onChooseModel } = show({ shown: { investigator: 'gemma4-31b', curator: null } })
+    const user = userEvent.setup()
     expect(screen.queryByRole('button', { name: 'Advanced options' })).toBeNull()
 
-    const curator = screen.getByRole('combobox', { name: 'Curator' })
-
-    expect([...curator.querySelectorAll('option')].map((o) => o.value)).toEqual(['gemma4-31b'])
-    fireEvent.change(curator, { target: { value: 'gemma4-31b' } })
+    await user.click(screen.getByRole('combobox', { name: 'Curator' }))
+    expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual(['Ollama · Gemma 4 31B'])
+    await user.click(screen.getByRole('option', { name: /Gemma 4 31B/ }))
     expect(onChooseModel).toHaveBeenCalledWith('curator', 'gemma4-31b')
   })
 
@@ -226,8 +228,7 @@ describe('the models', () => {
     }
     show({ turns: [paused], shown: { investigator: 'gemma4-31b', curator: null }, kept })
 
-    const curator = screen.getByRole('combobox', { name: 'Curator' })
-    expect(curator.querySelector('option:checked')?.textContent).toBe('gemma4:31b (as last run)')
+    expect(screen.getByRole('combobox', { name: 'Curator' })).toHaveTextContent('gemma4:31b (as last run)')
     expect(screen.getByRole('button', { name: 'Resume analysis' })).toBeEnabled()
   })
 })

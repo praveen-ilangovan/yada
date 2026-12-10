@@ -34,7 +34,9 @@ The shell (`pages/Shell.tsx`) owns the layout every view shares (decided 2026-12
 - **The navbar** spans the viewport, above everything. Its application region holds the wordmark and the sidebar's
   controls; its contextual region, aligned with the view's own gutter, is filled by the view (`NavbarContext`, a
   portal into the shell's slot): where the view is (`Breadcrumb`, its parent steps navigable) and what belongs with
-  it. A view does not repeat a title or breadcrumb the navbar shows.
+  it. A view does not repeat a title or breadcrumb the navbar shows. Below `md` its regions take a row each (the
+  wordmark and actions, then the context); its height is `--navbar-height` (`index.css`), where the sidebar and the
+  right panel begin, never a fixed `top-16`.
 - **Three panels** below it: the left panel for navigation (`AppSidebar`: New session, the Library, Recents, then a
   footer region; only Recents' list scrolls), the
   centre panel for the primary workspace (the view), and the right panel for contextual inspection and management

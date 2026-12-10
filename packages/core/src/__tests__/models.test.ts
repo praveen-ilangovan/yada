@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   askSelection,
   keptModels,
+  providerName,
   resumeSubstitution,
   shownModels,
   type ModelPreferences,
@@ -126,5 +127,14 @@ describe('the models shown, asked with and resumed with', () => {
       .toEqual({ investigator: 'x' })
     expect(resumeSubstitution(null, shownModels(null, REMEMBERED, {}), {})).toEqual(REMEMBERED)
     expect(resumeSubstitution(null, { investigator: 'x', curator: null }, {})).toBeNull()
+  })
+})
+
+describe('a model\'s provider, as people see it', () => {
+  it('is named from the provider its profile configures, and shown as configured when YADA does not know it', () => {
+    expect(providerName('ollama')).toBe('Ollama')
+    expect(providerName('openai_responses')).toBe('OpenAI')
+    expect(providerName('openai_compatible')).toBe('OpenAI-compatible')
+    expect(providerName('vertex')).toBe('vertex')
   })
 })

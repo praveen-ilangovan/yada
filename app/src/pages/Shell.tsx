@@ -36,7 +36,7 @@ export function Shell() {
                   a panel is open in it. */}
               <aside
                 ref={setRightSlot}
-                className="sticky top-16 h-[calc(100svh-4rem)] w-lg shrink-0 border-l border-border empty:hidden"
+                className="sticky top-(--navbar-height) h-[calc(100svh-var(--navbar-height))] w-lg shrink-0 border-l border-border empty:hidden"
               />
             </div>
           </SidebarProvider>

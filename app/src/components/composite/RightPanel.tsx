@@ -101,7 +101,7 @@ function Overlaid({ open, onClose, label, header, children, onReturnFocus, keepO
         side="right"
         showCloseButton={false}
         aria-describedby={undefined}
-        className="top-16 h-[calc(100svh-4rem)] w-full gap-0 outline-none sm:max-w-lg"
+        className="top-(--navbar-height) h-[calc(100svh-var(--navbar-height))] w-full gap-0 outline-none sm:max-w-lg"
         onOpenAutoFocus={(event) => {
           event.preventDefault()
           content.current?.focus()

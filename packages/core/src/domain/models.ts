@@ -26,6 +26,21 @@ export function curators(models: readonly Model[]): Model[] {
   return models.filter((model) => model.curator !== null)
 }
 
+/** How each provider a profile can configure is named where people see it. */
+const PROVIDER_NAMES: Record<string, string> = {
+  ollama: 'Ollama',
+  openai_responses: 'OpenAI',
+  // Any service with OpenAI's Chat Completions API (OpenAI, OpenRouter, vLLM, …): the profile says which by its URL,
+  // which the API does not report, so it is named for the API it speaks.
+  openai_compatible: 'OpenAI-compatible',
+}
+
+/** The name of the provider a model's profile configures ("Ollama", "OpenAI"): read from its configuration, never from
+ * the model's name. One YADA does not know is shown as configured. */
+export function providerName(provider: string): string {
+  return PROVIDER_NAMES[provider] ?? provider
+}
+
 /** The two roles a person chooses a model for. */
 export type ModelRole = 'investigator' | 'curator'
 

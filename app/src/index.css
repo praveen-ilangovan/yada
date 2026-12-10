@@ -132,6 +132,11 @@
 @layer base {
   :root {
     color-scheme: dark;
+    /* The navbar's height: one row of 4rem; on a narrow screen two, the brand's (4rem) and the context's (2.75rem). */
+    --navbar-height: 4rem;
+    @media (width < 48rem) {
+      --navbar-height: 6.75rem;
+    }
   }
 
   * {

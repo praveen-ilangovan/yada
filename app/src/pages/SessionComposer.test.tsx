@@ -182,6 +182,12 @@ afterEach(() => {
 
 const user = () => userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
 
+/** Chooses a role's model as a person does: opens its list and picks the model by name. */
+async function choose(person: ReturnType<typeof user>, role: 'Analyser' | 'Curator', name: RegExp) {
+  await person.click(screen.getByRole('combobox', { name: role }))
+  await person.click(await screen.findByRole('option', { name }))
+}
+
 describe('the question composer in a session', () => {
   it('asks a question, clears the draft, goes to the end, then offers to stop the analysis it started', async () => {
     served([ANSWERED])
@@ -203,9 +209,9 @@ describe('the question composer in a session', () => {
     await renderApp('/sessions/s1')
     const person = user()
     const investigator = await screen.findByRole('combobox', { name: 'Analyser' })
-    await waitFor(() => expect(investigator).toHaveValue('gemma4-31b'))
+    await waitFor(() => expect(investigator).toHaveTextContent('Gemma 4 31B'))
 
-    await person.selectOptions(investigator, 'qwen3.8-27b')
+    await choose(person, 'Analyser', /Qwen 3.8 27B/)
     await waitFor(() => expect(state.preferences.investigator).toBe('qwen3.8-27b')) // remembered as chosen
     await person.type(box(), 'And then?{Enter}')
 
@@ -241,7 +247,7 @@ describe('the question composer in a session', () => {
     const state = served([ANSWERED, PAUSED], investigation('succeeded', { turn: 2, started: true }), RECORDED)
     await renderApp('/sessions/s1')
     const investigator = await screen.findByRole('combobox', { name: 'Analyser' })
-    await waitFor(() => expect(investigator).toHaveValue('qwen3.8-27b')) // as last run, not the remembered Gemma
+    await waitFor(() => expect(investigator).toHaveTextContent('Qwen 3.8 27B')) // as last run, not the remembered Gemma
 
     await user().click(screen.getByRole('button', { name: 'Resume analysis' }))
 
@@ -254,9 +260,9 @@ describe('the question composer in a session', () => {
     await renderApp('/sessions/s1')
     const person = user()
     const investigator = await screen.findByRole('combobox', { name: 'Analyser' })
-    await waitFor(() => expect(investigator).toHaveValue('qwen3.8-27b'))
+    await waitFor(() => expect(investigator).toHaveTextContent('Qwen 3.8 27B'))
 
-    await person.selectOptions(investigator, 'gemma4-31b')
+    await choose(person, 'Analyser', /Gemma 4 31B/)
     await person.click(screen.getByRole('button', { name: 'Resume analysis' }))
 
     await screen.findByRole('button', { name: 'Stop analysis' })
@@ -267,7 +273,7 @@ describe('the question composer in a session', () => {
   it('resumes a turn with no recorded models with the models remembered, both named', async () => {
     const state = served([ANSWERED, PAUSED], investigation('succeeded', { turn: 2, started: true }))
     await renderApp('/sessions/s1')
-    await waitFor(() => expect(screen.getByRole('combobox', { name: 'Analyser' })).toHaveValue('gemma4-31b'))
+    await waitFor(() => expect(screen.getByRole('combobox', { name: 'Analyser' })).toHaveTextContent('Gemma 4 31B'))
 
     await user().click(screen.getByRole('button', { name: 'Resume analysis' }))
 
