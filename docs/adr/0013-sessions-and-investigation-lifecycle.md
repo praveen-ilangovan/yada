@@ -4,6 +4,8 @@
 **Status:** accepted. Agreed by Praveen (with Harvey and Donna) and Mike, question by question (Q1–Q14) and step by
 step (S1–S7); implemented on `design/baseline` for the backend. Title generation (S8) is deferred until Settings exist
 (below). Amended 2026-12-04: the transparency principle, and a turn's analysis details (B2–B6), agreed the same way.
+Amended 2026-12-10: structured, curated activity, sources and model provenance (below), after a read-only audit
+([analysis-details-contract-audit.md](../analysis-details-contract-audit.md)).
 The TypeScript core is in place; the Sessions UI is in progress.
 
 ## Context
@@ -95,7 +97,8 @@ without changing how the agent records or resumes a turn.
 - Each turn's question, state (`finished`, `paused` with why, `interrupted`), answer, citations as the answer gives
   them, the sources they resolve to (the evidence's ID, a block's or an FEU's, with its document, pages and section,
   for the app to group by document), validation and activity. Activity is told in words from the events: queries and the names of documents and sections, never the
-  model's reasoning, raw arguments or tool results, and no extra model calls.
+  model's reasoning, raw arguments or tool results, and no extra model calls. Since 2026-12-10 the same facts are
+  also given structured (below); the words stay, and are all there is for a step this version does not describe.
 - A source whose document was deleted is kept, marked unavailable. A log this version cannot read (recorded before
   keys had entities) is refused as a whole (409) and kept as it is: there are no legacy decoders.
 
@@ -173,6 +176,57 @@ read.
 - **Not shown**, as in the conversation: the model's reasoning, its notes, raw tool arguments and results, model error
   text, and each call's budget.
 
+### Structured, curated facts (amended 2026-12-10)
+
+Structured information stays structured until it reaches the presentation layer: the app no longer reconstructs what
+the API flattened into words. The amendment widens **how** activity is given, not **what**: it communicates meaningful
+facts of the analysis, chosen and named by the API, never a tool's arguments or results passed through. Everything is
+derived on request from the log and the content it names as stored now; no event is rewritten and nothing is migrated.
+
+- **Activity.** Each tool call this version describes gives, beside its words, a `structured` object (on the
+  conversation's activity, progress updates and the details' steps alike, from one derivation):
+  - `action`: what it did, from a fixed vocabulary (`search_passages`, `read_section`, `list_sections`…), and the
+    tool's name as recorded;
+  - its input, curated: a search's `query`, a read's `page`, as given. No other argument, and never a note's text;
+  - `targets`: what it acted on, one per argument that names something by key (`scope`, `document`, `section`,
+    `start`): the key, whether it is a key of the session (`resolved`), the entity it names by kind and identity (from
+    the log), and, while that is stored, its document's identity, name and recorded type, its pages and its section
+    path. A key that names nothing is `resolved: false`, and an entity no longer stored `available: false` with its
+    identity kept: never a placeholder worded as a name ("a section");
+  - `newly_presented`: the blocks of each document it presented more fully than before (the log's `Shown` entries),
+    in full and in part; `null` when it recorded none, which is not to say it returned nothing. No result count is
+    given that the log does not record (totals, "more follow" and hit lists are in the tool's result text only);
+  - the step's `started_at` (the event that began it) beside `at` (the one that finished it).
+
+  Steps that are not tool calls give their facts apart too: a model change its `model` and `revision` and the
+  `previous_model` and `previous_revision` (a change of revision alone is told by the names being the same), and a
+  pause its `outcome`. A client words them from these; where it has no fact to word, it shows the API's words as they
+  are, never reading facts back out of them.
+
+  A tool this version does not describe (one an earlier version recorded under another name), and every step that is
+  not a tool call, has `structured: null`: its words are all there is. An earlier version's argument (`read_section`'s
+  `ref`) is not read: the step is structured without that target, never decoded.
+- **Section paths.** A source and an activity target give `section_path`: its sections, outermost first, each by block
+  and stored heading (`null` when not known, never a placeholder heading); `[]` before any heading; `null` when
+  unavailable. A block passage's path is every section around it, as an FEU's is. The joined `section` string is kept
+  for earlier clients; a heading may contain " > ".
+- **Document types.** Sources, targets and the documents presented give the document's recorded type
+  (`document_file_type`), while it is stored; a deleted document's is `null` (its name and type went with it).
+- **Model provenance.** Five things are kept apart: the integration **protocol** (`provider`: `ollama`,
+  `openai_compatible`, `openai_responses`), **who provides** the model (`provider_name`, configured on a profile,
+  purely presentation and optional), the profile's **display name**, the model's **identifier** (`name`) and its
+  **revision**. `provider_name` is recorded with each run's snapshot and is not part of the configuration two runs are
+  compared on. Curation events record the protocol their curator ran over (`provider`) and the revision its server
+  served when curating began (`revision`: for Ollama, the model's digest, found as an analysing model's is; `null` when
+  the server cannot tell, and curating goes ahead), and a curator's snapshot the protocol and how its profile shows
+  it. A model that served a turn is shown (`display_name`, `provider_name`) only as
+  the snapshot of the run whose events recorded it shows it, and the turn's sum only where its runs agree.
+  Historical records keep what they recorded: a curator's protocol before curation events recorded it is `null`, and
+  no provider is ever inferred from a model's name, an endpoint URL or the configuration now. The hard-coded "Ollama"
+  of a curator's run details is removed. Where people see a model, the protocol is never presented as who provides it:
+  without a configured `provider_name`, the app names the protocol as the API it is ("Ollama API", "OpenAI Responses
+  API", "OpenAI-compatible API").
+
 ### API (`/api/v1/sessions`)
 
 | Method | Endpoint | Purpose |
@@ -219,7 +273,12 @@ an explicit event when a run resumes (a meaningful step of the analysis's lifecy
 - **A hung worker** keeps its lock and its job: the session stays busy until the process is stopped. Nothing runs
   twice, and nothing recovers by itself.
 - **Stopping waits for work in progress**: at most one model call (up to the provider's timeout) or one tool call.
-- **Historical sessions** recorded before keys had entities cannot be read (409); they are kept, never rewritten.
+- **Historical sessions** recorded before keys had entities cannot be read (409); they are kept, never rewritten. A
+  separate compatibility limitation, outside the 2026-12-10 amendment ([known issues](../known-issues.md)).
+- **Structured activity** (2026-12-10) gives only what the log records: the full results of a search or read, and the
+  content a re-read returned again, are not recorded, and are not given. A curator's revision is recorded from
+  2026-12-10; curation events before it, and a curation whose server could not tell it, have none. A curator's
+  configured revision cannot be pinned (its profile table has no `revision`), so its runs' configuration shows none.
 - **Missing document storage** no longer affects a conversation or its progress (2026-12-04): sections are named from
   their stored headings ([ADR 0014](0014-structural-metadata-is-stored.md)). A turn's details mark the cited text that
   cannot be read; a heading not known is `null`.
