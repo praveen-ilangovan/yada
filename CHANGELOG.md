@@ -1,5 +1,34 @@
 # Changelog
 
+## v0.2.0 (experimental)
+
+The web application, in development, and the analysis it shows. Besides the command line, YADA can now be used in a
+browser on the same library: documents and collections, sessions that analyse a collection, and the evidence behind
+each answer. It is still experimental: research-grade, with known limitations (`docs/agent-limitations.md`) and no
+compatibility guarantees. The API is `/api/v1`.
+
+- **The web application** (`app/`, with its API client in `packages/core/`; `make app`):
+  - a Library of documents and collections, with uploads by browsing or dropping files, processing status and retry;
+    every library has a default collection that documents join as they become ready;
+  - sessions: a question per turn with the analyser and curator chosen for it, follow-ups, stop and resume;
+  - the analysis as it runs (each step, the current phase and the elapsed time) and, for each answer, its details:
+    an overview, the runs and the models that took part, the activity, what was presented, and the sources with
+    their citation validation;
+  - an evidence viewer that highlights a cited source in its PDF, DOCX or Markdown document;
+  - a design system: tokens, the Graphite palette, and typography in four roles with self-hosted fonts
+    (`docs/design/`).
+- **The API** (FastAPI): documents, collections and sessions, paged and searchable by name; questions and resumes
+  as jobs for a worker (`yada worker`), followed from a cursor, with each running job's current phase.
+- **Sessions:** each run records the configuration it was built with; a resume keeps the recorded models or the
+  ones a person substitutes; a turn's analysis in detail, derived from its log.
+- **Documents:** the original's hash and size and what produced each parse are recorded; a document's own metadata,
+  page count, block regions on the page and section headings are stored.
+- **The CLI:** `yada ask` on an interactive terminal follows the analysis live and renders the answer, its Overview
+  and its sources in the web app's terms; redirected output is unchanged.
+- **Models:** a profile may declare its curator configuration and names who provides it.
+- **Known issue:** a PDF heading that begins with an emoji the layout model takes for an image can be lost, its text
+  attributed to the section before it (`docs/known-issues.md`).
+
 ## v0.1.0 (experimental)
 
 The first public release of YADA, an investigation agent that answers questions about documents with cited

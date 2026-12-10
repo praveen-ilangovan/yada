@@ -8,9 +8,9 @@ YADA is an experimental investigation agent that explores this distinction. Rath
 
 As the name suggests, YADA is not an attempt to reinvent document analysis. It is an engineering exploration of building such a system from scratch, understanding the challenges involved and investigating how much can be achieved with language models running locally on a personal computer.
 
-**Current release: v0.1.0**
+**Current release: v0.2.0**
 
-YADA is currently a developer-oriented command-line application. It supports fully local execution and hosted language models through APIs. Expect rough edges, breaking changes and limitations. It is an experimental project, not production software.
+YADA is currently a developer-oriented command-line application, with a web application in development. It supports fully local execution and hosted language models through APIs. Expect rough edges, breaking changes and limitations. It is an experimental project, not production software.
 
 ## What YADA Does
 
