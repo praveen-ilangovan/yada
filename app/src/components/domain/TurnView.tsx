@@ -20,6 +20,8 @@ interface Props {
   turn: Turn
   /** Whether it is the turn being analysed now: its activity shows inline, and it has no details to open yet. */
   investigating: boolean
+  /** While it is being investigated: when this run began (its job's start, a resume's own); `null` until known. */
+  runStartedAt?: string | null
   /** Whether its details are the ones the analysis panel is showing. */
   selected: boolean
   /** Whether the analysis panel is showing any turn's details (the answer then takes the full width). */
@@ -38,13 +40,13 @@ const CITATION_WARNING: Record<'partially_valid' | 'unverifiable', string> = {
   unverifiable: 'The citations could not be verified.',
 }
 
-export function TurnView({ turn, investigating, selected, detailsShowing, onOpenDetails }: Props) {
+export function TurnView({ turn, investigating, runStartedAt = null, selected, detailsShowing, onOpenDetails }: Props) {
   const label = `Question ${turn.number}`
   if (investigating) {
     return (
       <article aria-label={label} className="flex flex-col gap-6">
         <QuestionBubble question={turn.question} />
-        <ActivitySection activity={turn.activity} />
+        <ActivitySection activity={turn.activity} runStartedAt={runStartedAt} />
       </article>
     )
   }

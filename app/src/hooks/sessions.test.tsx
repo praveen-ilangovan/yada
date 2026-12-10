@@ -26,6 +26,7 @@ function investigation(status: Investigation['status'], more: Partial<Investigat
     unstarted_question: status === 'queued' ? 'What does it protect?' : null,
     error: null,
     submitted_at: SUBMITTED,
+    started_at: null,
     finished_at: null,
     stop_requested_at: null,
     ...more,

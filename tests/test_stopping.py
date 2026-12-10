@@ -191,6 +191,7 @@ def test_a_queued_question_stopped_is_cancelled_never_run_and_resuming_asks_it(
         library.clock.now,
     )
     assert stopped.unstarted_question == "What does it protect?"  # kept, never in a turn
+    assert stopped.started_at is None  # it never ran: no run to time
     assert not worker(library, service, tmp_path).run_next()  # never claimed
     assert service.history(session.id).turns == ()
     with pytest.raises(NothingToStopError):
@@ -219,6 +220,7 @@ def test_a_running_investigation_stops_between_tool_calls_and_resumes_where_it_s
 
     stopped = latest(library, session.id)
     assert (stopped.status, stopped.stop_requested_at is not None) == (JobStatus.SUCCEEDED, True)  # the work ran
+    assert stopped.started_at is not None  # when its run began, as its job recorded it
     conversation = service.conversation(session.id)
     (turn,) = conversation.turns
     assert (turn.state, turn.outcome, turn.reason) == (TurnState.PAUSED, Outcome.STOPPED, PAUSED[Outcome.STOPPED])
@@ -227,8 +229,9 @@ def test_a_running_investigation_stops_between_tool_calls_and_resumes_where_it_s
     assert (paused.kind, paused.outcome) == ("paused", Outcome.STOPPED)
 
     resumed = accept.resume(session.id)
-    assert (resumed.operation, resumed.stop_requested_at) == (RESUME, None)  # a new job: no stop request
+    assert (resumed.operation, resumed.stop_requested_at, resumed.started_at) == (RESUME, None, None)  # queued: not yet
     worker(library, service, tmp_path).run_next()
+    assert latest(library, session.id).started_at is not None  # the resume's own run, timed from its own start
 
     (resumed_turn,) = service.history(session.id).turns
     assert (resumed_turn.state, resumed_turn.outcome) == (TurnState.FINISHED, Outcome.ANSWERED)

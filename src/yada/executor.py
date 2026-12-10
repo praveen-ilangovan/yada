@@ -193,6 +193,8 @@ class Investigation:
     """The investigator its request named (a question's selection, a resume's substitution), if any."""
     curator: str | None = None
     """The curator its request named, if any."""
+    started_at: datetime | None = None
+    """When its job began running (``None`` while queued, or if it never ran): this run's start, a resume's included."""
 
     @property
     def unstarted_question(self) -> str | None:
@@ -216,6 +218,7 @@ def _investigation(job: Job, last_turn: int | None) -> Investigation:
         job.stop_requested_at,
         _named(job.input, "investigator"),
         _named(job.input, "curator"),
+        job.started_at,
     )
 
 

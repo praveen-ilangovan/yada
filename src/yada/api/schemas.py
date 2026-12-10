@@ -130,6 +130,8 @@ class InvestigationOut(BaseModel):
     unstarted_question: str | None
     error: str | None
     submitted_at: datetime
+    started_at: datetime | None
+    """When its job began running: this run's start (a resume's own); ``null`` while queued or if it never ran."""
     finished_at: datetime | None
     stop_requested_at: datetime | None
     investigator: str | None = None

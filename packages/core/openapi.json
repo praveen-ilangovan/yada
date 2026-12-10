@@ -2808,6 +2808,18 @@
             "format": "date-time",
             "title": "Submitted At"
           },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
           "finished_at": {
             "anyOf": [
               {
@@ -2866,6 +2878,7 @@
           "unstarted_question",
           "error",
           "submitted_at",
+          "started_at",
           "finished_at",
           "stop_requested_at"
         ],

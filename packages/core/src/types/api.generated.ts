@@ -833,6 +833,8 @@ export interface components {
              * Format: date-time
              */
             submitted_at: string;
+            /** Started At */
+            started_at: string | null;
             /** Finished At */
             finished_at: string | null;
             /** Stop Requested At */

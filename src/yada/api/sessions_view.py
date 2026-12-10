@@ -61,6 +61,7 @@ def investigation_out(investigation: Investigation) -> InvestigationOut:
         unstarted_question=investigation.unstarted_question,
         error=investigation.error,
         submitted_at=investigation.submitted_at,
+        started_at=investigation.started_at,
         finished_at=investigation.finished_at,
         stop_requested_at=investigation.stop_requested_at,
         investigator=investigation.investigator,
