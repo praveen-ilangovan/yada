@@ -2,6 +2,7 @@
 // which edits the title in place; Delete, after confirming). It is given the session, the link that opens it, and what
 // renaming and deleting do; it fetches nothing and knows nothing of routes or of the list around it.
 import { errorMessage, investigationState, isActive, type InvestigationState, type Session } from '@yada/core'
+import { cn } from 'cn'
 import { Ellipsis, Pencil, Trash2 } from 'lucide-react'
 import { useState, type ReactElement, type ReactNode } from 'react'
 
@@ -61,10 +62,14 @@ export function SessionItem({ session, current, link, onRename, onDelete }: Prop
 
   return (
     <SidebarMenuItem>
-      <SidebarMenuButton asChild isActive={current}>
+      {/* Its title on one line, cut short if it must be; the current session's whole, wrapping: where a title cut short
+          in the navbar is read in full (the sidebar is a drawer a tap opens on a phone). */}
+      <SidebarMenuButton asChild isActive={current} className={cn(current && 'h-auto min-h-8')}>
         {link(
           <>
-            <span className="min-w-0 flex-1 truncate type-entity-name-sm">{session.title}</span>
+            <div className={cn('min-w-0 flex-1 type-entity-name-sm', current ? 'wrap-anywhere' : 'truncate')}>
+              {session.title}
+            </div>
             {busy && <ProgressRing value={null} label={busy} className="size-4 shrink-0" />}
           </>,
         )}

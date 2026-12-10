@@ -90,6 +90,9 @@ for.
 - **A protocol is not a provider.** Where a model is named (`ModelLabel`), who provides it is shown only from a
   configured provider name; otherwise the protocol is named as the API it is. A profile's display name and the
   model's identifier are told apart.
+- **A name cut short is whole a tap away.** Where space is tight (a navbar, a card, a list row) a name may be cut
+  short; it is then whole, wrapping, where that thing opens or is current (a panel's heading, the viewer's header, the
+  sidebar's current session), never only in a tooltip or an editing field. Detail panels let names wrap.
 - **Design tokens only.** Every visual value comes from the tokens in `app/src/index.css`, through Tailwind
   utilities. No hardcoded colours or arbitrary measurements in components.
 - **Tooltips supplement; they never explain.** A tooltip names an icon-only control (the sidebar's actions, a

@@ -118,6 +118,10 @@ The working copy is a private Claude Design System artifact. The files in `syste
 - 2026-12-10: conversation turns closer: 2rem between turns (was 4rem), beyond the answer's action row, whose space is
   kept while its action is hidden (no layout shift on hover); a question stays nearer its answer than the previous
   answer. Paragraph spacing and the answer's typography unchanged.
+- 2026-12-10: whole names without hover. A name cut short where space is tight has a place, a tap away, where it is
+  whole: a collection's in its panel's heading (which wraps; the navbar pill and the cards open it), a session's in
+  the sidebar (the current session's title wraps; the sidebar is a drawer on a phone), a document's in the viewer's
+  header (which wraps; a row opens it). No tooltip or control was added for it.
 
 ## For the visual design round
 

@@ -86,13 +86,13 @@ export function CollectionPanel({ collection, onClose, onReturnFocus, startAnaly
           </div>
         ) : (
           <>
+            {/* The whole name, wrapping as it needs (the panel is where a name cut short elsewhere is read in full),
+                its count after it. */}
             <h2 className="flex min-w-0 flex-1 items-baseline gap-2 type-entity-name">
               <CollectionIcon />
-              <span className="flex min-w-0 items-baseline">
-                <span title={collection.name} className="min-w-0 truncate">
-                  {collection.name}
-                </span>
-                <span className="shrink-0 whitespace-pre type-numeric">
+              <span className="min-w-0 wrap-anywhere">
+                {collection.name}
+                <span className="whitespace-pre type-numeric">
                   <HeadingCount count={collection.document_count} description={documentCountLabel(collection.document_count)} />
                 </span>
               </span>
