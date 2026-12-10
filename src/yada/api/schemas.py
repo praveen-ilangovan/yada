@@ -349,7 +349,9 @@ class CurationOut(BaseModel):
 class StepOut(BaseModel):
     """One step of the turn, at ``position`` in the session's log, recorded ``at``: ``tool``, ``condensed`` and
     ``retried`` as the conversation tells them (``text``), ``condensing_failed`` (the context was shortened instead),
-    ``paused`` (``text``: why), or ``model`` (the analysing model changed to ``model``)."""
+    ``paused`` (``text``: why), or ``model`` (the analysing model changed to ``model``). ``tool`` and ``model`` are
+    identifiers that ``text`` contains, given apart so a client can set them as identifiers: ``tool`` only when the text
+    names the tool (one this version does not know), ``model`` on a ``model`` step."""
 
     position: int
     at: datetime
@@ -359,6 +361,7 @@ class StepOut(BaseModel):
     returned: ReturnedOut | None
     curation: CurationOut | None
     model: str | None
+    tool: str | None
 
 
 class BlocksOut(BaseModel):

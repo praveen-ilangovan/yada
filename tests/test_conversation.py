@@ -169,6 +169,8 @@ def test_what_the_investigation_did_is_told_in_words_with_queries_and_names_only
         "A response could not be used: the model was asked again.",
     ]
     assert turn.activity[0] == Activity(2, "tool", turn.activity[0].text)  # completed by event 2 (positions from 0)
+    # Only the step whose text names its tool gives the name apart; the others tell what the tool did instead.
+    assert [a.tool for a in turn.activity if a.tool] == ["search_passages"]
     assert [a.failed for a in turn.activity][-4:] == [False, True, True, False]
     assert SECRET not in repr(turn)
 

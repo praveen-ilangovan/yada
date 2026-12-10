@@ -1,6 +1,7 @@
 // What a turn's analysis did, step by step, in order: each step's time (its date too, the first time and whenever the
 // day changes), its words (the conversation's), whether it failed, what a search or listing newly returned, and a
-// curation's sizes (estimated tokens). Pauses, curations that failed and changes of model are steps too. Given the
+// curation's sizes (estimated tokens). Pauses, curations that failed and changes of model are steps too. An identifier
+// the words contain (a tool's name, a model's: given apart by the API) is set in the Technical typeface. Given the
 // steps; it fetches nothing.
 import type { AnalysisStep } from '@yada/core'
 
@@ -20,7 +21,7 @@ export function AnalysisActivity({ steps }: Props) {
             <time dateTime={step.at}>{timeSince(step.at, steps[index - 1]?.at)}</time>
           </span>
           <span>
-            {step.text}
+            <Words text={step.text} identifier={step.tool ?? step.model} />
             {step.failed && <span className="text-muted-foreground"> Failed.</span>}
           </span>
           {step.returned && <span className="text-muted-foreground">{returned(step.returned)}</span>}
@@ -42,5 +43,18 @@ function curation(sizes: NonNullable<AnalysisStep['curation']>): string {
     `Drew on ${count(sizes.drawn_from)} of ${counted(sizes.available, 'earlier entry', 'earlier entries')}, ${condensed}: ` +
     `about ${count(sizes.history_tokens)} tokens, from about ${count(sizes.context_tokens)} needed before curating, ` +
     `with room for ${count(sizes.budget_tokens)}. Took ${sizes.seconds.toFixed(1)} s.`
+  )
+}
+
+/** The words, with the identifier they contain (its first occurrence) in the Technical typeface. */
+function Words({ text, identifier }: { text: string; identifier: string | null }) {
+  const at = identifier ? text.indexOf(identifier) : -1
+  if (!identifier || at < 0) return text
+  return (
+    <>
+      {text.slice(0, at)}
+      <span className="font-mono">{identifier}</span>
+      {text.slice(at + identifier.length)}
+    </>
   )
 }

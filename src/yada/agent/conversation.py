@@ -87,6 +87,9 @@ class Activity:
     text: str
     failed: bool = False
     """A tool call that failed (it got something wrong, and was told so)."""
+    tool: str | None = None
+    """The tool's name, when ``text`` names it (a tool this version does not know, told by the name it was recorded
+    under); otherwise none: the text tells what the tool did instead."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -250,7 +253,8 @@ def _activity(
         elif position < since:
             continue
         elif isinstance(event, ToolFinished) and (call := started.get(event.call_id)) is not None:
-            activity.append(Activity(position, "tool", _told(call, event.failed, refs, describe), event.failed))
+            text, tool = _told(call, event.failed, refs, describe)
+            activity.append(Activity(position, "tool", text, event.failed, tool))
         elif isinstance(event, Curated):
             activity.append(Activity(position, "condensed", "Condensed its earlier analysis to fit the context."))
         elif isinstance(event, Retrying | ModelFailed):
@@ -258,10 +262,11 @@ def _activity(
     return tuple(activity)
 
 
-def _told(call: ToolCall, failed: bool, refs: References, describe: Describe) -> str:
+def _told(call: ToolCall, failed: bool, refs: References, describe: Describe) -> tuple[str, str | None]:
     """A tool call in words: what it did, with its query and the names of what it looked at, nothing else. A tool this
     version does not know is told by the name it was recorded under (one an earlier version had), never by its
-    arguments; one the model made up (refused: ``failed``) only as a tool it does not have."""
+    arguments, and that name is returned beside the words; one the model made up (refused: ``failed``) only as a tool
+    it does not have."""
     arguments = call.arguments
 
     def named(argument: str, otherwise: str) -> str:
@@ -285,37 +290,37 @@ def _told(call: ToolCall, failed: bool, refs: References, describe: Describe) ->
 
     name = call.name
     if name == SEARCH:
-        return f"Searched the collection for {query()}{within()}."
+        return f"Searched the collection for {query()}{within()}.", None
     if name == SEARCH_SECTIONS:
-        return f"Searched section titles for {query()}{within()}."
+        return f"Searched section titles for {query()}{within()}.", None
     if name == LIST_DOCUMENTS:
-        return "Listed the collection's documents."
+        return "Listed the collection's documents.", None
     if name == DOCUMENT_INFO:
-        return f"Looked up {named('document', 'a document')}."
+        return f"Looked up {named('document', 'a document')}.", None
     if name == LIST_SECTIONS:
-        return f"Looked at the sections of {named('scope', 'a document')}."
+        return f"Looked at the sections of {named('scope', 'a document')}.", None
     if name in (LIST_FEUS, LIST_BLOCKS):
-        return f"Looked through {named('scope', 'a document')}."
+        return f"Looked through {named('scope', 'a document')}.", None
     if name == NAVIGATE:
-        return f"Moved through {named('start', 'a document')}."
+        return f"Moved through {named('start', 'a document')}.", None
     if name == READ:
-        return f"Read {named('section', 'a section')}."
+        return f"Read {named('section', 'a section')}.", None
     if name == READ_DOCUMENT:
-        return f"Read {named('start', 'a document')}."
+        return f"Read {named('start', 'a document')}.", None
     if name == READ_PAGE:
         page = arguments.get("page")
         where = named("document", "a document")
-        return f"Read page {page} of {where}." if isinstance(page, int) else f"Read a page of {where}."
+        return (f"Read page {page} of {where}." if isinstance(page, int) else f"Read a page of {where}."), None
     if name == CREATE_NOTE:
-        return "Made a note."
+        return "Made a note.", None
     if name == UPDATE_NOTE:
-        return "Updated a note."
+        return "Updated a note.", None
     if name == DELETE_NOTE:
-        return "Deleted a note."
+        return "Deleted a note.", None
     if name in (LIST_NOTES, SEARCH_NOTES, READ_NOTE):
-        return "Reviewed its notes."
+        return "Reviewed its notes.", None
     if name == COVERAGE:
-        return "Checked how much it has read."
+        return "Checked how much it has read.", None
     if name in EVENT_TOOLS:
-        return "Looked back at its analysis."
-    return "Tried a tool it does not have." if failed else f"Used {name}."
+        return "Looked back at its analysis.", None
+    return ("Tried a tool it does not have.", None) if failed else (f"Used {name}.", name)

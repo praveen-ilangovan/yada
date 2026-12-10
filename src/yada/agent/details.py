@@ -146,6 +146,8 @@ class Step:
     returned: Returned | None = None
     curation: Curation | None = None
     model: str | None = None
+    tool: str | None = None
+    """For a ``tool`` step whose text names the tool (one this version does not know): its name."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -438,7 +440,18 @@ def _steps(
                 event.budget,
                 event.select_seconds + event.condense_seconds,
             )
-        steps.append(Step(activity.position, at, activity.kind, activity.text, activity.failed, returned, curation))
+        steps.append(
+            Step(
+                activity.position,
+                at,
+                activity.kind,
+                activity.text,
+                activity.failed,
+                returned,
+                curation,
+                tool=activity.tool,
+            )
+        )
     model: tuple[str, str, str] | None = None
     for offset, event in enumerate(events):
         position, at = first + offset, times[offset]

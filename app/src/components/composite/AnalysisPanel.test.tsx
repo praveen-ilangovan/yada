@@ -132,6 +132,7 @@ function details(more: Partial<TurnDetails> = {}): TurnDetails {
         returned: { passages: 8, documents: 2 },
         curation: null,
         model: null,
+        tool: null,
       },
       {
         position: 5,
@@ -142,6 +143,7 @@ function details(more: Partial<TurnDetails> = {}): TurnDetails {
         returned: null,
         curation: null,
         model: null,
+        tool: null,
       },
       {
         position: 7,
@@ -160,6 +162,7 @@ function details(more: Partial<TurnDetails> = {}): TurnDetails {
           seconds: 4.25,
         },
         model: null,
+        tool: null,
       },
       {
         position: 9,
@@ -170,6 +173,18 @@ function details(more: Partial<TurnDetails> = {}): TurnDetails {
         returned: null,
         curation: null,
         model: 'gpt-oss-20b',
+        tool: null,
+      },
+      {
+        position: 11,
+        at: '2026-12-03T10:02:30Z',
+        kind: 'tool',
+        text: 'Used search_passages.',
+        failed: false,
+        returned: null,
+        curation: null,
+        model: null,
+        tool: 'search_passages',
       },
     ],
     presented: [ACT, { document_id: 'gone', document_name: null, blocks: null, sections: [] }],
@@ -321,6 +336,7 @@ describe('the analysis panel', () => {
     ])
     expect(within(runs).getByText(/Not recorded: this run began before configurations were recorded/)).toBeInTheDocument()
     // What took part is still told, from its events; that curation was not needed is not claimed without a curator.
+    // The model's name is set apart (in the Technical typeface), within its line.
     expect(
       within(runs).getByText((_, element) => element?.tagName === 'P' && /^Analysing: gemma4:31b\b/.test(element.textContent ?? '')),
     ).toBeInTheDocument()
@@ -331,13 +347,17 @@ describe('the analysis panel', () => {
     show()
     const steps = within(section('Activity')).getAllByRole('listitem')
 
-    expect(steps).toHaveLength(4)
+    expect(steps).toHaveLength(5)
     expect(steps[0]).toHaveTextContent('Searched the collection for “privacy”.')
     expect(steps[0]).toHaveTextContent('Returned 8 new passages from 2 documents.')
     expect(steps[1]).toHaveTextContent('Read page 40 of act.pdf. Failed.')
     expect(steps[2]).toHaveTextContent('Drew on 12 of 30 earlier entries, condensed 2 times')
     expect(steps[2]).toHaveTextContent('Took 4.3 s.')
     expect(steps[3]).toHaveTextContent('Continued with gpt-oss-20b.')
+    expect(steps[4]).toHaveTextContent('Used search_passages.')
+    // The identifiers the words contain (the API gives them apart) are set apart from the words around them.
+    expect(within(steps[3]).getByText('gpt-oss-20b')).toHaveClass('font-mono')
+    expect(within(steps[4]).getByText('search_passages')).toHaveClass('font-mono')
     expect(within(steps[0]).getByRole('time')).toHaveAttribute('datetime', '2026-12-03T10:00:05Z')
   })
 

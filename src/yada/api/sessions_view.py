@@ -171,6 +171,7 @@ def _step(step: Step) -> StepOut:
         if curation
         else None,
         model=step.model,
+        tool=step.tool,
     )
 
 
