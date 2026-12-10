@@ -194,7 +194,7 @@
   letter-spacing: normal;
 }
 
-/* Panel titles, panel sections, the Library's groups. */
+/* Panel titles (but a collection's, which is its name), panel sections, the Library's groups. */
 @utility type-title {
   font-family: var(--font-display);
   font-size: var(--text-base);
@@ -204,7 +204,8 @@
   letter-spacing: normal;
 }
 
-/* A collection's name on its card. */
+/* A collection's name heading its card or its panel, and the field that names or renames it (16px, so iOS does not
+   zoom into it). */
 @utility type-entity-name {
   font-family: var(--font-display);
   font-size: var(--text-base);
@@ -212,9 +213,44 @@
   font-weight: 600;
   font-style: normal;
   letter-spacing: normal;
+  /* An instruction in the field ("Enter a name…") is Interface, not a name. */
+  &::placeholder {
+    font-family: var(--font-interface);
+    font-weight: 400;
+  }
 }
 
-/* The sidebar's navigation: the Library item, session names in Recents. */
+/* A collection's or a session's name in a list or beside a title: session names in Recents, collections in the Manage
+   collections popover, the session's collection in the navbar. */
+@utility type-entity-name-sm {
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  font-weight: 600;
+  font-style: normal;
+  letter-spacing: normal;
+}
+
+/* The field that renames a session in Recents: its name's style, at 16px on phones (so iOS does not zoom into it),
+   14px from md. */
+@utility type-entity-field {
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+  line-height: var(--text-base--line-height);
+  font-weight: 600;
+  font-style: normal;
+  letter-spacing: normal;
+  @variant md {
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+  }
+  &::placeholder {
+    font-family: var(--font-interface);
+    font-weight: 400;
+  }
+}
+
+/* The sidebar's navigation: the Library item. */
 @utility type-nav-item {
   font-family: var(--font-display);
   font-size: var(--text-sm);

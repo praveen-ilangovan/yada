@@ -82,6 +82,7 @@ export function SessionTitleField({ title, onSubmit, onDone, onCancel }: Props) 
         onBlur={() => {
           if (error === null) void submit()
         }}
+        typography="type-entity-field"
         className="h-8"
       />
       {error && (

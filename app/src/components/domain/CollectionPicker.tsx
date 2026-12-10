@@ -5,6 +5,7 @@ import { documentCountLabel, type Collection } from '@yada/core'
 import { Check, LoaderCircle } from 'lucide-react'
 import { Fragment } from 'react'
 
+import { HeadingCount } from '@/components/ui/heading-count'
 import { SearchField } from '@/components/ui/search-field'
 import { useLoadMore } from '@/hooks/useLoadMore'
 import { cn } from 'cn'
@@ -107,9 +108,12 @@ export function CollectionPicker({
                     className="flex w-full items-center gap-3 rounded-md px-2 py-2 text-left outline-none hover:bg-muted focus-visible:bg-muted aria-disabled:opacity-60"
                   >
                     <span className="min-w-0 flex-1">
-                      <span className="block wrap-anywhere">{collection.name}</span>{' '}
-                      <span className="block type-meta text-muted-foreground">
-                        {documentCountLabel(collection.document_count)}
+                      <span className="block type-entity-name-sm wrap-anywhere">
+                        {collection.name}
+                        <HeadingCount
+                          count={collection.document_count}
+                          description={documentCountLabel(collection.document_count)}
+                        />
                       </span>
                     </span>
                     {busy ? (

@@ -136,10 +136,10 @@ describe('Manage collections', () => {
         .map((item) => item.querySelector('button'))
         .filter((button) => button !== null)
     expect(rows().slice(0, 4).map((b) => [b.textContent, b.getAttribute('aria-pressed')])).toEqual([
-      ['Collection 3 1 document', 'true'],
-      ['Collection 65 1 document', 'true'],
-      ['Collection 0 0 documents', 'false'], // then the others, in their order
-      ['Collection 1 0 documents', 'false'],
+      ['Collection 3 (1), 1 document', 'true'],
+      ['Collection 65 (1), 1 document', 'true'],
+      ['Collection 0 (0), 0 documents', 'false'], // then the others, in their order
+      ['Collection 1 (0), 0 documents', 'false'],
     ])
     act(() => scrollToEnd())
     await within(popover).findByRole('button', { name: /^Collection 69\b/ })
@@ -190,7 +190,7 @@ describe('Manage collections', () => {
     await waitFor(() => expect(within(popover).queryByRole('button', { name: /^Collection 12\b/ })).not.toBeInTheDocument())
     const rows = within(popover)
       .getAllByRole('listitem')
-      .map((item) => item.querySelector('button')?.textContent?.replace(/ \d+ documents?$/, ''))
+      .map((item) => item.querySelector('button')?.textContent?.replace(/ \(\d+\), \d+ documents?$/, ''))
     expect(rows).toEqual(['Collection 65', 'Collection 6', ...[0, 1, 2, 3, 4, 6, 7, 8, 9].map((i) => `Collection 6${i}`)])
   })
 
@@ -247,7 +247,7 @@ describe('Manage collections', () => {
 
     await waitFor(() => expect(choice(popover, 'Collection 1')).toHaveAttribute('aria-pressed', 'true'))
     expect(screen.getByRole('dialog', { name: 'Collections of notes.md' })).toBeInTheDocument() // still open
-    expect(choice(popover, 'Collection 1')).toHaveTextContent('1 document')
+    expect(choice(popover, 'Collection 1')).toHaveTextContent('Collection 1 (1)')
     const preview = screen.getByRole('region', { name: 'Collections' })
     expect(within(preview).getByText('Collection 1').closest('li')).toHaveTextContent('Collection 1 (1)') // the Library's too
   })
@@ -262,7 +262,7 @@ describe('Manage collections', () => {
     await user.click(choice(popover, 'Collection 0'))
 
     await waitFor(() => expect(choice(popover, 'Collection 0')).toHaveAttribute('aria-pressed', 'false'))
-    expect(choice(popover, 'Collection 0')).toHaveTextContent('0 documents')
+    expect(choice(popover, 'Collection 0')).toHaveTextContent('Collection 0 (0)')
     const preview = screen.getByRole('region', { name: 'Collections' })
     expect(within(preview).getByText('Collection 0').closest('li')).toHaveTextContent('Collection 0 (0)')
   })

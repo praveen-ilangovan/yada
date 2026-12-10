@@ -69,7 +69,7 @@ export function SessionPage() {
         <h1 className="min-w-0 flex-1 truncate type-title-nav" title={session.title}>
           {session.title}
         </h1>
-        <p className="flex min-w-0 max-w-[40%] items-center gap-2 type-ui text-muted-foreground">
+        <p className="flex min-w-0 max-w-[40%] items-center gap-2 type-entity-name-sm text-muted-foreground">
           <FileStackIcon className="size-4 shrink-0" />
           <span className="sr-only">Collection: </span>
           <span className="truncate" title={session.collection_name}>

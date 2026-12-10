@@ -3,7 +3,7 @@
 // the first few of them (each with its file type), and how many more there are; an empty collection says so in one
 // line. Its height follows its contents. It is given the collection, its preview (the documents, once read) and what
 // opening it does; it fetches nothing and knows nothing of lists or routes.
-import { extensionLabel, type Collection, type Document } from '@yada/core'
+import { documentCountLabel, extensionLabel, type Collection, type Document } from '@yada/core'
 
 import { COLLECTION_OPENER } from '@/components/domain/collectionPanelTargets'
 import { FileTypeBadge } from '@/components/ui/file-type-badge'
@@ -63,7 +63,7 @@ export function CollectionItem({ collection, preview, previewSize = 4, onOpen, s
           </span>
         )}
         <span className="shrink-0 whitespace-pre type-numeric">
-          <HeadingCount count={count} />
+          <HeadingCount count={count} description={documentCountLabel(count)} />
         </span>
       </div>
       {count === 0 ? (

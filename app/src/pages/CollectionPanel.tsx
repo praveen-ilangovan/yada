@@ -8,7 +8,7 @@
 // can analyse (with documents), saying why not otherwise; the session is created only when it is chosen. The shared
 // mutations' invalidation policies keep every view current: the cards' counts and previews, the documents'
 // memberships.
-import { canAnalyse, errorMessage, type Collection } from '@yada/core'
+import { canAnalyse, documentCountLabel, errorMessage, type Collection } from '@yada/core'
 import { Check, Pencil, Play, Trash2 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 
@@ -82,12 +82,12 @@ export function CollectionPanel({ collection, onClose, onReturnFocus, startAnaly
           </div>
         ) : (
           <>
-            <h2 className="flex min-w-0 flex-1 items-baseline type-title">
+            <h2 className="flex min-w-0 flex-1 items-baseline type-entity-name">
               <span title={collection.name} className="min-w-0 truncate">
                 {collection.name}
               </span>
               <span className="shrink-0 whitespace-pre type-numeric">
-                <HeadingCount count={collection.document_count} />
+                <HeadingCount count={collection.document_count} description={documentCountLabel(collection.document_count)} />
               </span>
             </h2>
             <div className="flex shrink-0 items-center gap-1">

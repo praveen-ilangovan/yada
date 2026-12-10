@@ -86,9 +86,11 @@ The catalogue keeps the values the app had before they were gathered (the audit,
 | `type-hero` | Display | 30 / 36 | 600 | | the welcome heading |
 | `type-title-lg` | Display | 24 / 32 | 700 | | page and Library section titles, not-found headings |
 | `type-title-nav` | Display | 20 / 28 | 600 | | the navbar's title and breadcrumb |
-| `type-title` | Display | 16 / 24 | 700 | | panel titles and sections, the Library's groups |
-| `type-entity-name` | Display | 16 / 24 | 600 | | a collection's name on its card |
-| `type-nav-item` | Display | 14 / 20 | 600 | | the sidebar's Library item and session names |
+| `type-title` | Display | 16 / 24 | 700 | | panel titles (but a collection's) and sections, the Library's groups |
+| `type-entity-name` | Display | 16 / 24 | 600 | | a collection's name heading its card or panel, and the field that names or renames it |
+| `type-entity-name-sm` | Display | 14 / 20 | 600 | | a name in a list or beside a title: sessions in Recents, collections in the Manage collections popover, the session's collection in the navbar |
+| `type-entity-field` | Display | 16 / 24; 14 / 20 from md | 600 | | the field that renames a session (16px on phones, so iOS does not zoom) |
+| `type-nav-item` | Display | 14 / 20 | 600 | | the sidebar's Library item |
 | `type-lead` | Interface | 18 / 28 | 500 | | a lead sentence (New session's guidance) |
 | `type-body` | Interface | 16 / 24 | 400 | | default text (the body), questions, descriptions |
 | `type-ui` | Interface | 14 / 20 | 400 | | panels, menus, pickers, descriptions, labels, notes |
@@ -116,6 +118,21 @@ shows its title today), `type-title-sheet` (Interface 16/24 at 600; for screen r
 
 Two adjustments to the audit's proposal keep Stage 1 exact: the meta styles do not include tabular figures (they are
 added with `type-numeric` where they were), and `type-count` sets the weight only.
+
+### Entity consistency (Stage 2A, 2026-12-10)
+
+- **Collection names are Jura everywhere:** cards and the collection panel's title at 16/600 (one weight for the name
+  heading its surface; the panel's title was 700), the Manage collections popover and the session's collection in the
+  navbar at 14/600, and the fields that create or rename a collection in the name's own style. In the popover a
+  collection's document count sits beside its name, as in the cards: "All docs (13)". An instruction in a name's
+  field (its placeholder) is Interface. A collection's count is described to assistive technology in words ("All docs,
+  13 documents"); the bare "(13)" is hidden from it.
+- **Session names are Jura everywhere:** 20/600 in the navbar, 14/600 in Recents, and the rename field in Recents'
+  style (16px on phones). `Input` takes its typography as a semantic style (`typography`), `type-field` by default.
+- **Filenames are IBM Plex Mono** wherever they are text of their own: lists, previews, the collection panel, the
+  viewer's header, the upload field, Sources and Documents presented. Where a filename is inside a sentence the API
+  writes (an activity step: "Read page 3 of act.pdf."), or inside a message the app builds or a native dialog, it
+  stays in the sentence's face (see the audit).
 
 ### Enforcement
 

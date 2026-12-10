@@ -64,7 +64,7 @@ export function SessionItem({ session, current, link, onRename, onDelete }: Prop
       <SidebarMenuButton asChild isActive={current}>
         {link(
           <>
-            <span className="min-w-0 flex-1 truncate type-nav-item">{session.title}</span>
+            <span className="min-w-0 flex-1 truncate type-entity-name-sm">{session.title}</span>
             {busy && <ProgressRing value={null} label={busy} className="size-4 shrink-0" />}
           </>,
         )}
