@@ -76,6 +76,10 @@ The working copy is a private Claude Design System artifact. The files in `syste
   takes dropped files, each uploaded at once), centred a little above the middle; New session's welcome invites the
   first analysis with its own words. New session is the Library workspace in its own mode: its collection panel leads
   with Start analysis.
+- 2026-12-10: one uploader. The Library's Add document panel reveals the same drop zone as the welcome
+  (`DocumentDropzone`), in place of the file field and Upload button it had: browse or drop, several files at once, each
+  uploaded at once. The panel closes once every file is added; if any is not, it stays open and says which and why. The
+  drop zone fills the panel's width, as it does the welcome's column.
 - 2026-12-10: the sidebar's three regions: the primary navigation (never scrolled); Recents, not there until there is
   a session, growing to the room left, then its list scrolling under its heading; and a footer at the foot, in the
   navbar's colour, empty for now.

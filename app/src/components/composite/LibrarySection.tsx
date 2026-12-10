@@ -38,8 +38,8 @@ interface Props {
   children: ReactNode
 }
 
-/** What can take focus, for moving it into a panel that has just opened: never a hidden element (the uploader's file
- * input is hidden, behind its button). */
+/** What can take focus, for moving it into a panel that has just opened: never a hidden element (the drop zone's file
+ * input is hidden, behind it). */
 const FOCUSABLE = [
   'button:not([disabled])',
   'input:not([type="hidden"])',

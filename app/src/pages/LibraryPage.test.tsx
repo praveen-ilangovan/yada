@@ -140,7 +140,6 @@ describe('LibraryPage', () => {
 
     await user.click(screen.getByRole('button', { name: 'Add document' }))
     await user.upload(container.querySelector<HTMLInputElement>('input[type="file"]')!, new File(['#'], 'new.md'))
-    await user.click(screen.getByRole('button', { name: 'Upload' }))
 
     const group = await screen.findByRole('button', { name: 'Processing (1)' })
     expect(group).toHaveAttribute('aria-expanded', 'true')
@@ -176,7 +175,6 @@ describe('LibraryPage', () => {
     answerUploads(state)
     await user.click(screen.getByRole('button', { name: 'Add document' }))
     await user.upload(container.querySelector<HTMLInputElement>('input[type="file"]')!, new File(['#'], 'new.md'))
-    await user.click(screen.getByRole('button', { name: 'Upload' }))
     expect(await screen.findByRole('button', { name: 'Processing (1)' })).toHaveAttribute('aria-expanded', 'true')
 
     library({ documents: [document('new'), document('notes')], collections: [] }) // it is ready
@@ -233,7 +231,6 @@ describe('LibraryPage', () => {
 
     await user.click(screen.getByRole('button', { name: 'Add document' }))
     await user.upload(container.querySelector<HTMLInputElement>('input[type="file"]')!, new File(['#'], 'new.md'))
-    await user.click(screen.getByRole('button', { name: 'Upload' }))
 
     expect(await screen.findByRole('button', { name: 'Failed (1)' })).toHaveAttribute('aria-expanded', 'true')
   })
@@ -372,11 +369,10 @@ describe('LibraryPage', () => {
       return json({ detail: 'the API went away' }, 503) // every read after the upload fails
     })
 
-    await user.click(screen.getByRole('button', { name: 'Add document' })) // the uploader is revealed in place
+    await user.click(screen.getByRole('button', { name: 'Add document' })) // the drop zone is revealed in place
     await user.upload(container.querySelector<HTMLInputElement>('input[type="file"]')!, new File(['#'], 'new.md'))
-    await user.click(screen.getByRole('button', { name: 'Upload' }))
 
-    // Done: the uploader closes (a refused upload keeps it open, with the reason), though the list cannot be read again.
+    // Done: the drop zone's panel closes (a refused upload keeps it open, with the reason), though the list cannot be read again.
     const action = screen.getByRole('button', { name: 'Add document' })
     await waitFor(() => expect(action).toHaveAttribute('aria-expanded', 'false'))
     expect(screen.queryByText('new.md')).not.toBeInTheDocument()

@@ -10,7 +10,7 @@ import { LibrarySection } from '@/components/composite/LibrarySection'
 import { NavbarContext } from '@/components/composite/NavbarContext'
 import { focusCollectionOpener } from '@/components/domain/collectionPanelTargets'
 import { CollectionNameForm } from '@/components/domain/CollectionNameForm'
-import { DocumentUploader } from '@/components/domain/DocumentUploader'
+import { DocumentDropzone } from '@/components/domain/DocumentDropzone'
 import { Button } from '@/components/ui/button'
 import { HeadingCount } from '@/components/ui/heading-count'
 import { Page, PageLoading } from '@/components/ui/page'
@@ -270,7 +270,7 @@ export function LibraryPage({ newSession = false }: { newSession?: boolean }) {
           {
             label: 'Add document',
             icon: Plus,
-            panel: (close) => <DocumentUploader onUpload={uploadDocument} onUploaded={close} />,
+            panel: (close) => <DocumentDropzone onUpload={uploadDocument} onUploaded={close} />,
           },
           {
             // Open when the Library opens with a search; closing it clears the search.

@@ -17,7 +17,7 @@ ProgressRing knows nothing about document ingestion, and DocumentItem knows noth
 | Level | Folder (`app/src/`) | What it is | Examples | May know about |
 |---|---|---|---|---|
 | **UI primitives** | `components/ui/` | Generic building blocks, with no knowledge of YADA | Button, Collapsible, Popover, Sidebar, SearchField, ProgressRing, FileTypeBadge, Wordmark | Design tokens only |
-| **Domain components** | `components/domain/` | One of YADA's things or actions, independent of any page | DocumentItem, DocumentUploader, CollectionNameForm, CollectionPicker | Primitives, `@yada/core` domain types and logic |
+| **Domain components** | `components/domain/` | One of YADA's things or actions, independent of any page | DocumentItem, DocumentDropzone, CollectionNameForm, CollectionPicker | Primitives, `@yada/core` domain types and logic |
 | **Composite components** | `components/composite/` | Several domain components arranged together | DocumentList, DocumentGroup, CollectionList, LibrarySection, Navbar, RightPanel, AnalysisPanel | Domain components and primitives |
 | **Pages** | `pages/` | Application views: they compose components, hold the application's state and connect it to the API | LibraryPage, CollectionsPage, CollectionPanel, ManageCollections, WelcomeView, Shell, AppSidebar | Everything above, and the hooks (`hooks/`) |
 
