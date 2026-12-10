@@ -76,6 +76,16 @@ The working copy is a private Claude Design System artifact. The files in `syste
   takes dropped files, each uploaded at once), centred a little above the middle; New session's welcome invites the
   first analysis with its own words. New session is the Library workspace in its own mode: its collection panel leads
   with Start analysis.
+- 2026-12-10: the CLI as a second interface to the same analysis (`src/yada/cli_ask.py`). On an interactive
+  terminal, `yada ask` follows the web app's hierarchy: the question, then the steps as `SessionService.progress` tells
+  them (the web app's sentences, from the same log), each a permanent line; beneath them, live, the current phase
+  (`phase_of`, the signal a job records) with a spinner, and the step count with the run's elapsed time; then how the
+  run ended. The turn follows on stdout: the answer rendered from its Markdown, the Overview, the sources by document
+  and section (each section's whole path, wrapped: a terminal cannot reveal what it hides), and how to follow up or
+  continue. Emphasis is bold and dim only: no hues, no boxes. A stream that is not an interactive terminal keeps its
+  plain lines, byte for byte. The phrasing (phase, outcome, pause, validation and protocol words) is mirrored from
+  `@yada/core` and `AnalysisSources`; `tests/test_cli_presentation.py` reads the TypeScript tables and fails when the
+  two differ. Rich renders it (declared directly; it already came with Typer).
 - 2026-12-10: one uploader. The Library's Add document panel reveals the same drop zone as the welcome
   (`DocumentDropzone`), in place of the file field and Upload button it had: browse or drop, several files at once, each
   uploaded at once. The panel closes once every file is added; if any is not, it stays open and says which and why. The

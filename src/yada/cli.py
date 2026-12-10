@@ -21,6 +21,7 @@ from typing import Annotated, NoReturn
 import typer
 from pydantic import ValidationError
 
+from yada import cli_ask
 from yada.agent.events import (
     Corrected,
     Curated,
@@ -484,33 +485,67 @@ def ask(
         configured_profile(settings)  # before anything is created: there is no default model
     except YadaException as error:
         _fail(str(error))
-    progress = None if quiet else _AskProgress()
+    # Each stream is drawn for what it is: live and rendered on an interactive terminal (cli_ask), else the plain
+    # lines scripts read, unchanged.
+    errors, answers = cli_ask.console(stderr=True), cli_ask.console(stderr=False)
+    live = not quiet and cli_ask.interactive(errors)
+    progress: _AskProgress | cli_ask.LiveProgress | None = None
     started = False  # whether an investigation began: an error after that leaves it to resume
     try:
-        service = create_session_service(settings)
-        if collection_id is not None:
-            session_id = service.create(CollectionId(collection_id)).id
-        assert session_id is not None
-        if progress is not None:
-            progress.start(service.history(SessionId(session_id)))
-        observer = progress if progress is not None else no_notices
-        started = True
-        if question is None:
-            run = service.resume(SessionId(session_id), observer)
-        else:
-            run = service.ask(SessionId(session_id), question, observer)
-    except KeyboardInterrupt:
-        typer.echo(f"\nInterrupted. Resume with: yada ask -s {session_id}", err=True)
-        raise typer.Exit(code=130) from None
-    except (UnfinishedTurnError, NothingToResumeError) as error:
-        hint = (
-            f"yada ask -s {session_id}" if isinstance(error, UnfinishedTurnError) else f'yada ask -s {session_id} "..."'
-        )
-        _fail(f"{error} ({hint})")
-    except YadaException as error:
-        resumable = started and not isinstance(error, SessionBusyError | InvalidQuestionError)
-        _fail(f"{error}" + (f"; resume the analysis with: yada ask -s {session_id}" if resumable else ""))
-    _show_turn(run, usage=not quiet)
+        try:
+            service = create_session_service(settings)
+            if collection_id is not None:
+                session_id = service.create(CollectionId(collection_id)).id
+            assert session_id is not None
+            if live:
+                progress = cli_ask.LiveProgress(errors, service, SessionId(session_id))
+                progress.start()
+            elif not quiet:
+                progress = _AskProgress()
+                progress.start(service.history(SessionId(session_id)))
+            observer = progress if progress is not None else no_notices
+            started = True
+            if question is None:
+                run = service.resume(SessionId(session_id), observer)
+            else:
+                run = service.ask(SessionId(session_id), question, observer)
+        except KeyboardInterrupt:
+            _close(progress, "Interrupted")
+            typer.echo(f"\nInterrupted. Resume with: yada ask -s {session_id}", err=True)
+            raise typer.Exit(code=130) from None
+        except (UnfinishedTurnError, NothingToResumeError) as error:
+            hint = (
+                f"yada ask -s {session_id}"
+                if isinstance(error, UnfinishedTurnError)
+                else f'yada ask -s {session_id} "..."'
+            )
+            _fail(f"{error} ({hint})")
+        except YadaException as error:
+            resumable = started and not isinstance(error, SessionBusyError | InvalidQuestionError)
+            _close(progress, "Interrupted" if resumable else None)
+            _fail(f"{error}" + (f"; resume the analysis with: yada ask -s {session_id}" if resumable else ""))
+    finally:
+        _close(progress)  # whatever happened, the live lines are never left drawn
+    details = None
+    if cli_ask.interactive(answers):
+        try:
+            details = service.details(SessionId(run.session_id), run.turn)
+        except YadaException:
+            details = None  # told plainly instead
+    if live:
+        errors.print()  # the live progress, then a line apart, what follows
+    if details is None:
+        _show_turn(run, usage=not quiet)
+        return
+    cli_ask.render_turn(answers, run, details, overview=not quiet)
+    if not quiet and not live:
+        _show_usage(run)  # a plain stderr keeps its lines: the tokens of the question and of the session
+
+
+def _close(progress: "_AskProgress | cli_ask.LiveProgress | None", ending: str | None = None) -> None:
+    """End live progress, if it is drawn, saying how the run ended."""
+    if isinstance(progress, cli_ask.LiveProgress):
+        progress.close(ending)
 
 
 class _AskProgress:
