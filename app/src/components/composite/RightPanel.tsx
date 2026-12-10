@@ -78,7 +78,10 @@ function Beside({ open, onClose, label, header, children, onReturnFocus, onEscap
         {label}
       </span>
       <Header header={header} close={<CloseButton onClick={onClose} />} />
-      <div className="min-h-0 flex-1 overflow-y-auto p-4">{children}</div>
+      {/* Its own scroller, apart from the view's: positioned, so what is placed absolutely in it (text for assistive
+          technology) stays inside it, never lengthening the page; and its scrolling, at either end, never carries on
+          into the page's. */}
+      <div className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain p-4">{children}</div>
     </section>
   )
   return slot ? createPortal(content, slot) : content
