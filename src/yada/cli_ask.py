@@ -19,8 +19,10 @@ Only the phrasing is this module's, and it mirrors the web app's, word for word:
 app's ``AnalysisSources`` validation texts and ``analysisFormat`` (``clock``, ``duration``, ``pageRange``,
 ``counted``). Change one, change the other (``tests/test_cli_presentation.py`` pins these words).
 
-Emphasis is typographic only: bold and dim, no hues, no boxes. ``NO_COLOR`` is honoured (it removes colour, of which
-there is none); where the terminal's encoding has no ✓ or spinner, ASCII stands in.
+Emphasis is typographic: bold, dim, blank lines, and a subtle rule beneath the turn's two headings; no boxes. Colour
+is functional only, from the terminal's own palette: green for citations that all resolve, amber for warnings (some
+do not, a pause), red for errors. ``NO_COLOR`` removes it (Rich honours it); ``TERM=dumb`` is never drawn on here.
+Where the terminal's encoding has no ✓ or spinner, ASCII stands in.
 """
 
 import re
@@ -31,9 +33,11 @@ from typing import Any, ClassVar
 
 from rich import box
 from rich.console import Console, ConsoleOptions, Group, RenderableType, RenderResult
+from rich.constrain import Constrain
 from rich.live import Live
-from rich.markdown import CodeBlock, Heading, Markdown, MarkdownElement, TableElement
+from rich.markdown import CodeBlock, Heading, ListElement, Markdown, MarkdownElement, TableElement
 from rich.padding import Padding
+from rich.rule import Rule
 from rich.spinner import Spinner
 from rich.table import Table
 from rich.text import Text
@@ -52,6 +56,11 @@ THEME = Theme(
     {
         "muted": "dim",
         "strong": "bold",
+        "rule": "dim",
+        "success": "green",
+        "warning": "yellow",
+        "warning.strong": "bold yellow",
+        "error": "red",
         "markdown.h1": "bold",
         "markdown.h2": "bold",
         "markdown.h3": "bold",
@@ -73,12 +82,18 @@ THEME = Theme(
         "markdown.table.border": "dim",
     }
 )
-"""Bold and dim, nothing else: the terminal's own colours throughout."""
+"""Bold and dim; colour only where it means something (success, warning, error), from the terminal's palette."""
 
 
 def console(*, stderr: bool) -> Console:
     """A console on stdout or stderr, drawn as this module draws."""
     return Console(stderr=stderr, theme=THEME, highlight=False, emoji=False)
+
+
+def error(terminal: Console, message: str) -> None:
+    """An error, a line apart, ``Error:`` in red (the words are ``_fail``'s, as on a plain stderr)."""
+    terminal.print()
+    terminal.print(Text.assemble(("Error:", "error"), f" {message}"))
 
 
 def interactive(terminal: Console) -> bool:
@@ -262,6 +277,7 @@ class LiveProgress:
         if last is not None and last.state is not TurnState.FINISHED:
             self._earlier = tuple((step.text, step.failed) for step in last.activity)
         summary = conversation.summary
+        self._terminal.print()  # a line apart from the command
         self._terminal.print(
             Text.assemble(("Session ", "muted"), summary.session.id, (" · ", "muted"), summary.collection_name)
         )
@@ -293,6 +309,7 @@ class LiveProgress:
             self._live = None
         if ending is not None:
             elapsed = clock(self._clock() - self._started)
+            self._terminal.print()  # how it ended, a line apart from the steps
             self._terminal.print(Text(f"{ending} · {counted(self._steps, 'step')} · {elapsed}", style="muted"))
 
     # --- drawing ------------------------------------------------------------------------------------------------------
@@ -331,7 +348,7 @@ class LiveProgress:
         self._steps += 1
         line = Text(text)
         if failed:
-            line.append(" (it failed)", style="muted")
+            line.append(" (it failed)", style="error")
         self._terminal.print(_indent(line, (0, 0, 0, 2)))
 
     def _now_lines(self) -> RenderResult:
@@ -378,6 +395,28 @@ class _Table(TableElement):
             yield table
 
 
+class _List(ListElement):
+    """A list whose top-level items are a line apart, its nested lists compact."""
+
+    top: bool = False
+
+    @classmethod
+    def create(cls, markdown: Markdown, token: Any) -> "_List":
+        element = cls(token.type, int(token.attrs.get("start", 1)))
+        element.top = token.level == 0  # a list inside an item, or a quote, is not at the top
+        return element
+
+    def __rich_console__(self, console: Console, options: ConsoleOptions) -> RenderResult:
+        number = 1 if self.list_start is None else self.list_start
+        for index, item in enumerate(self.items):
+            if index and self.top:
+                yield Text("")
+            if self.list_type == "bullet_list_open":
+                yield from item.render_bullet(console, options)
+            else:
+                yield from item.render_number(console, options, number + index, number + len(self.items))
+
+
 class _Code(CodeBlock):
     """A code block as it was written, indented, in the terminal's own colours (no highlighting, no background)."""
 
@@ -393,6 +432,8 @@ class Answer(Markdown):
         **Markdown.elements,
         "heading_open": _Heading,
         "table_open": _Table,
+        "bullet_list_open": _List,
+        "ordered_list_open": _List,
         "fence": _Code,
         "code_block": _Code,
     }
@@ -458,18 +499,31 @@ def _render_turn(terminal: Console, run: SessionTurn, details: TurnDetails, *, o
         print_(Answer(run.result.answer or ""))
     else:
         why = pause_label(details.outcome, details.reason)
-        print_(Text(analysis_outcome(details.state, details.outcome) + (f": {why}." if why else "."), style="strong"))
+        outcome = analysis_outcome(details.state, details.outcome) + (f": {why}." if why else ".")
+        print_(Text(outcome, style="warning.strong"))
     if overview:
-        print_()
+        print_("\n")  # each part of the turn two lines apart from the one before
         print_(_overview(details, run.session_usage))
     if details.validation is not None or details.sources:
-        print_()
+        print_("\n")
         print_(_sources(details, ascii_only=not terminal.encoding.lower().startswith("utf")))
-    print_()
+    print_("\n")
     session = run.session_id
     print_(Text.assemble(("Session ", "muted"), session))
     command = f'yada ask -s {session} "..."' if finished else f"yada ask -s {session}"
     print_(Text.assemble(("Follow up: " if finished else "Continue: ", "muted"), command))
+
+
+RULE_WIDTH = 72
+"""How far a heading's rule reaches, at most: a subtle line beneath it, not across a wide terminal."""
+
+
+def _heading(title: str, note: str | None = None) -> Group:
+    """One of the turn's parts' headings: bold, with a note beside it (muted), and a subtle rule beneath."""
+    text = Text(title, style="strong")
+    if note:
+        text.append(f" · {note}", style="muted")
+    return Group(text, Constrain(Rule(characters="─", style="rule"), RULE_WIDTH))
 
 
 def _indent(renderable: RenderableType, pad: tuple[int, int, int, int]) -> Padding:
@@ -477,7 +531,7 @@ def _indent(renderable: RenderableType, pad: tuple[int, int, int, int]) -> Paddi
     return Padding(renderable, pad, expand=False)
 
 
-def _terms(rows: Sequence[tuple[str, RenderableType]], indent: int = 2) -> Padding:
+def _terms(rows: Sequence[tuple[str, RenderableType]], indent: int = 0) -> Padding:
     """Terms and their values, side by side; a value too long for its line wraps beneath itself."""
     grid = Table.grid(padding=(0, 2))
     grid.add_column(style="muted", no_wrap=True)
@@ -516,16 +570,16 @@ def _overview(details: TurnDetails, session_usage: TokenUsage) -> Group:
         rows.append(("Pauses", "\n".join(f"{label} · {n} times" if n > 1 else label for label, n in groups.items())))
     cited = len({d.source.document_id for d in details.sources if d.source.available})
     rows.append(("Documents", f"{len(details.presented):,} with content presented, {cited:,} cited"))
-    parts: list[RenderableType] = [Text("Overview", style="strong"), _terms(rows)]
+    parts: list[RenderableType] = [_heading("Overview"), _terms(rows)]
     for model in details.models:
         parts += [Text(""), _model(model)]
     if not details.models:
-        parts += [Text(""), _indent(Text("No models recorded", style="muted"), (0, 0, 0, 2))]
-    parts += [Text(""), _indent(Text("Tokens for this session", style="muted"), (0, 0, 0, 2))]
+        parts += [Text(""), Text("No models recorded", style="muted")]
+    parts += [Text(""), Text("Tokens for this session", style="strong")]
     session_rows: list[tuple[str, RenderableType]] = [("Analyser", _tokens(session_usage.investigator))]
     if _reported(session_usage.curator):
         session_rows.append(("Curator", _tokens(session_usage.curator)))
-    parts.append(_terms(session_rows, indent=4))
+    parts.append(_terms(session_rows, indent=2))
     return Group(*parts)
 
 
@@ -535,7 +589,7 @@ def _model(model: ModelUse) -> Group:
     and its tokens. What was not recorded is not shown, never inferred."""
     analysing = model.role == "analysing"
     served = served_by(model.provider, model.provider_name)
-    name = Text.assemble(((served + " · ") if served else "", "muted"), model.display_name or model.name)
+    name = Text.assemble(((served + " · ") if served else "", "muted"), (model.display_name or model.name, "strong"))
     did = counted(model.count, "model call") if analysing else counted(model.count, "curation")
     rows: list[tuple[str, RenderableType]] = [("Role", f"{'Analyser' if analysing else 'Curator'} · {did}")]
     if model.display_name is not None and model.display_name != model.name:
@@ -543,7 +597,7 @@ def _model(model: ModelUse) -> Group:
     if model.revision:
         rows.append(("Revision", model.revision))
     rows.append(("Tokens", _tokens(model.usage)))
-    return Group(_indent(name, (0, 0, 0, 2)), _terms(rows, indent=4))
+    return Group(name, _terms(rows, indent=2))
 
 
 def _reported(usage: Usage) -> bool:
@@ -565,71 +619,73 @@ def _tokens(usage: Usage) -> Text:
 
 
 def _sources(details: TurnDetails, *, ascii_only: bool) -> Group:
-    """Sources and validation (``AnalysisSources``): how the citations check out, with the warnings; then the sources
-    by document and section, each section's whole path (its heading last, set apart), wrapped where it is long; each
-    citation by key and pages, and whether it was presented for an earlier question; then any no longer stored."""
-    parts: list[RenderableType] = [
-        Text.assemble(("Sources and validation", "strong"), (f" · {counted(len(details.sources), 'source')}", "muted"))
-    ]
+    """Sources and validation (``AnalysisSources``): how the citations check out (in colour: green, amber or red), with
+    the warnings; then the sources by document, and in each by section, a line apart: the section's heading first,
+    its whole path beneath it, muted and wrapped where it is long; then its citations, each by key and pages, and
+    whether it was presented for an earlier question. Then any whose documents are no longer stored."""
+    parts: list[RenderableType] = [_heading("Sources and validation", counted(len(details.sources), "source"))]
     tick, warn, none = ("+", "!", "-") if ascii_only else ("✓", "⚠", "⊖")
     if details.validation is not None:
-        mark = {Validation.VALID: tick, Validation.PARTIALLY_VALID: warn, Validation.UNVERIFIABLE: none}
-        parts.append(_hanging(f"{mark[details.validation]} ", Text(VALIDATION[details.validation]), indent=2))
+        mark, style = {
+            Validation.VALID: (tick, "success"),
+            Validation.PARTIALLY_VALID: (warn, "warning"),
+            Validation.UNVERIFIABLE: (none, "error"),
+        }[details.validation]
+        parts.append(_hanging(f"{mark} ", Text(VALIDATION[details.validation]), style=style))
         for warning in details.warnings:
-            parts.append(_hanging(f"{warn} ", Text(warning, style="muted"), indent=2))
-        parts.append(_indent(Text(VALIDATION_NOTE, style="muted"), (0, 0, 0, 2)))
+            parts.append(_hanging(f"{warn} ", Text(warning), style="warning"))
+        parts.append(Text(VALIDATION_NOTE, style="muted"))
     else:
-        parts.append(_indent(Text("There is no answer, so no citations to check.", style="muted"), (0, 0, 0, 2)))
+        parts.append(Text("There is no answer, so no citations to check.", style="muted"))
     for first, sections in sources_by_document(details.sources):
         source = first.source
         badge = f"{source.document_file_type.upper()}  " if source.document_file_type else ""
-        parts += [
-            Text(""),
-            _indent(Text.assemble((badge, "muted"), (source.document_name or "", "strong")), (0, 0, 0, 2)),
-        ]
+        parts += [Text(""), Text.assemble((badge, "muted"), (source.document_name or "", "strong"))]
         for section in sections:
             *ancestors, heading = section.headings or ("",)
-            path = Text()
+            lines: list[RenderableType] = [Text(heading) if section.headings else Text("No section", style="muted")]
             if ancestors:
-                path.append(PATH_SEPARATOR.join(ancestors) + PATH_SEPARATOR, style="muted")
-            if section.headings:
-                path.append(heading)
-            else:
-                path.append("No section", style="muted")
-            parts.append(_indent(path, (0, 0, 0, 4)))
-            parts.append(_indent(_citations(section.sources), (0, 0, 0, 6)))
+                lines.append(Text(PATH_SEPARATOR.join(ancestors), style="muted"))
+            lines.append(_citations(section.sources))
+            parts += [Text(""), _indent(Group(*lines), (0, 0, 0, 2))]
     unavailable = [d.source.key for d in details.sources if not d.source.available or d.source.document_id is None]
     if unavailable:
         parts += [
             Text(""),
-            _indent(Text("No longer stored", style="strong"), (0, 0, 0, 2)),
+            Text("No longer stored", style="strong"),
             _indent(
-                Text("Resolved when the answer was given; their documents have since been deleted.", style="muted"),
-                (0, 0, 0, 4),
+                Group(
+                    Text("Resolved when the answer was given; their documents have since been deleted.", style="muted"),
+                    Text(CITATION_GAP.join(unavailable)),
+                ),
+                (0, 0, 0, 2),
             ),
-            _indent(Text("   ".join(unavailable)), (0, 0, 0, 4)),
         ]
     return Group(*parts)
+
+
+CITATION_GAP = "    "
+"""Between a section's citations."""
 
 
 def _citations(sources: Sequence[SourceDetail]) -> Text:
     line = Text()
     for index, detail in enumerate(sources):
         if index:
-            line.append("   ")
+            line.append(CITATION_GAP)
         line.append(detail.source.key)
         pages = page_range(detail.source.pages)
         if pages:
-            line.append(f" {pages}", style="muted")
+            line.append(f" · {pages}", style="muted")
         if detail.presented_in_turn is False:
             line.append(" · from an earlier question", style="muted")
     return line
 
 
-def _hanging(mark: str, text: Text, *, indent: int) -> Table:
-    """``mark`` then ``text``, wrapped beneath itself, not beneath the mark."""
+def _hanging(mark: str, text: Text, *, style: str) -> Table:
+    """``mark`` then ``text``, both in ``style`` (a functional colour), the text wrapped beneath itself."""
     grid = Table.grid(padding=(0, 0))
-    grid.add_column(no_wrap=True)
-    grid.add_column(overflow="fold")
-    grid.add_row(" " * indent + mark, text)
+    grid.add_column(no_wrap=True, style=style)
+    grid.add_column(overflow="fold", style=style)
+    grid.add_row(mark, text)
     return grid

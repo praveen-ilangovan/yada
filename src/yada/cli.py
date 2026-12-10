@@ -20,6 +20,7 @@ from typing import Annotated, NoReturn
 
 import typer
 from pydantic import ValidationError
+from rich.console import Console
 
 from yada import cli_ask
 from yada.agent.events import (
@@ -489,6 +490,7 @@ def ask(
     # lines scripts read, unchanged.
     errors, answers = cli_ask.console(stderr=True), cli_ask.console(stderr=False)
     live = not quiet and cli_ask.interactive(errors)
+    fail = partial(_fail_on, errors) if cli_ask.interactive(errors) else _fail
     progress: _AskProgress | cli_ask.LiveProgress | None = None
     started = False  # whether an investigation began: an error after that leaves it to resume
     try:
@@ -519,11 +521,11 @@ def ask(
                 if isinstance(error, UnfinishedTurnError)
                 else f'yada ask -s {session_id} "..."'
             )
-            _fail(f"{error} ({hint})")
+            fail(f"{error} ({hint})")
         except YadaException as error:
             resumable = started and not isinstance(error, SessionBusyError | InvalidQuestionError)
             _close(progress, "Interrupted" if resumable else None)
-            _fail(f"{error}" + (f"; resume the analysis with: yada ask -s {session_id}" if resumable else ""))
+            fail(f"{error}" + (f"; resume the analysis with: yada ask -s {session_id}" if resumable else ""))
     finally:
         _close(progress)  # whatever happened, the live lines are never left drawn
     details = None
@@ -532,14 +534,22 @@ def ask(
             details = service.details(SessionId(run.session_id), run.turn)
         except YadaException:
             details = None  # told plainly instead
-    if live:
-        errors.print()  # the live progress, then a line apart, what follows
     if details is None:
+        if live:
+            errors.print()  # the live progress, then a line apart, what follows
         _show_turn(run, usage=not quiet)
         return
+    # The turn two lines apart from the progress, or one from the command when there was none.
+    (errors if live else answers).print("\n" if live else "")
     cli_ask.render_turn(answers, run, details, overview=not quiet)
     if not quiet and not live:
         _show_usage(run)  # a plain stderr keeps its lines: the tokens of the question and of the session
+
+
+def _fail_on(terminal: Console, message: str) -> NoReturn:
+    """``_fail`` on an interactive stderr: the error a line apart, marked in red."""
+    cli_ask.error(terminal, message)
+    raise typer.Exit(code=1)
 
 
 def _close(progress: "_AskProgress | cli_ask.LiveProgress | None", ending: str | None = None) -> None:

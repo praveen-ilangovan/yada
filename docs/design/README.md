@@ -82,8 +82,11 @@ The working copy is a private Claude Design System artifact. The files in `syste
   (`phase_of`, the signal a job records) with a spinner, and the step count with the run's elapsed time; then how the
   run ended. The turn follows on stdout: the answer rendered from its Markdown, the Overview, the sources by document
   and section (each section's whole path, wrapped: a terminal cannot reveal what it hides), and how to follow up or
-  continue. Emphasis is bold and dim only: no hues, no boxes. A stream that is not an interactive terminal keeps its
-  plain lines, byte for byte. The phrasing (phase, outcome, pause, validation and protocol words) is mirrored from
+  continue. Emphasis is typographic: bold, dim, blank lines (top-level list items a line apart, the turn's parts two),
+  and a subtle rule beneath Overview and Sources and validation; no boxes. Each source's section heading comes first,
+  its whole path muted beneath it. Colour is functional only, from the terminal's palette: green when every citation
+  resolves, amber for warnings and pauses, red for errors; `NO_COLOR` removes it. A stream that is not an interactive
+  terminal keeps its plain lines, byte for byte. The phrasing (phase, outcome, pause, validation and protocol words) is mirrored from
   `@yada/core` and `AnalysisSources`; `tests/test_cli_presentation.py` reads the TypeScript tables and fails when the
   two differ. Rich renders it (declared directly; it already came with Typer).
 - 2026-12-10: one uploader. The Library's Add document panel reveals the same drop zone as the welcome

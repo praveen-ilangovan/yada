@@ -174,13 +174,15 @@ def test_steps_are_printed_once_each_as_they_complete_and_the_run_says_how_it_en
     )
 
     assert shown.splitlines() == [
+        "",  # a line apart from the command
         "Session s1 · JDs",
         "Compare them.",
         "",
         "Analysing",
         "  Searched the collection for “Yareta”.",
         "  Read a section. (it failed)",
-        "Answered · 2 steps · 01:24",
+        "",
+        "Answered · 2 steps · 01:24",  # a line apart from the steps
     ]
 
 
@@ -192,9 +194,10 @@ def test_a_resumed_turn_shows_its_earlier_steps_and_a_pause_says_so() -> None:
         TurnPaused(Outcome.STEP_LIMIT),
     )
 
-    assert shown.splitlines()[3:] == [
+    assert shown.splitlines()[4:] == [
         "Analysing · resumed",
         "  Listed the collection's documents.",
+        "",
         "Paused · 1 step · 00:00",
     ]
 
@@ -353,7 +356,7 @@ def test_the_answer_is_rendered_from_its_markdown_as_written() -> None:
 
     assert "Only Brahma AI is covered [S1]." in shown  # emphasis as type, citations as given
     assert "\nResponsibilities\n" in shown  # a heading at the left, no box
-    assert " • Delivery:" in shown and "    • code review [S1]" in shown  # nested lists
+    assert " • Delivery:\n    • code review [S1]\n\n • People" in shown  # top-level items apart, nested ones compact
     assert re.search(r"Area\s+Brahma AI\n─+\nDelivery\s+Yes", shown)  # a rule beneath the header, no box
     assert "\n    plan := ship()\n" in shown  # code as written, indented
     assert "the guide (https://example.com/guide)" in shown  # a link's address in words
@@ -364,28 +367,30 @@ def test_the_overview_names_models_as_the_web_app_does_and_infers_nothing() -> N
     shown = text(lambda terminal: cli_ask.render_turn(terminal, turn(), details(), overview=True))
     overview = shown[shown.index("Overview") : shown.index("Sources and validation")]
 
+    assert overview.splitlines()[:2] == ["Overview", "─" * cli_ask.RULE_WIDTH]  # a subtle rule beneath
     for line in (
-        "  Outcome      Answered",
-        "  Elapsed      4 min 2 s",
-        "  Model calls  6",
-        "  Tool calls   5 · 1 failed",
-        "  Ollama · gemma4-31b",  # provider first, then the profile's display name
-        "    Role      Analyser · 6 model calls",
-        "    Model     gemma4:31b",  # the identifier, apart from the display name
-        "    Revision  17ba34c06c80" + "1" * 52,  # whole: it can be copied
-        "    Tokens    52,512 input · 2,145 output · 39,577 cached input",
-        "  Tokens for this session",
-        "    Analyser  60,000 input · 3,000 output · 40,000 cached input",
+        "Outcome      Answered",
+        "Elapsed      4 min 2 s",
+        "Model calls  6",
+        "Tool calls   5 · 1 failed",
+        "Ollama · gemma4-31b",  # provider first, then the profile's display name
+        "  Role      Analyser · 6 model calls",
+        "  Model     gemma4:31b",  # the identifier, apart from the display name
+        "  Revision  17ba34c06c80" + "1" * 52,  # whole: it can be copied
+        "  Tokens    52,512 input · 2,145 output · 39,577 cached input",
+        "Tokens for this session",
+        "  Analyser  60,000 input · 3,000 output · 40,000 cached input",
     ):
         assert line in overview.splitlines(), line
+    assert "(https://example.com/guide).\n\n\nOverview" in shown  # two lines apart from the answer
 
     bare = ModelUse("analysing", None, "gemma4:31b", None, 1, Usage(None, None))
     shown = text(lambda terminal: terminal.print(cli_ask._model(bare)))
-    assert shown.splitlines() == ["  gemma4:31b", "    Role    Analyser · 1 model call", "    Tokens  Not reported"]
+    assert shown.splitlines() == ["gemma4:31b", "  Role    Analyser · 1 model call", "  Tokens  Not reported"]
     protocol = ModelUse("curating", "ollama", "gemma4:31b", None, 2, Usage(None, None), "gemma4:31b")
     assert text(lambda terminal: terminal.print(cli_ask._model(protocol))).splitlines()[:2] == [
-        "  Ollama API · gemma4:31b",
-        "    Role    Curator · 2 curations",
+        "Ollama API · gemma4:31b",
+        "  Role    Curator · 2 curations",
     ]
 
 
@@ -393,27 +398,33 @@ def test_sources_are_grouped_by_document_and_section_with_whole_paths_wrapped() 
     shown = text(lambda terminal: cli_ask.render_turn(terminal, turn(), details(), overview=False), width=60)
     sources = shown[shown.index("Sources and validation") :].splitlines()
 
-    assert sources[:4] == [
+    assert sources[:5] == [
         "Sources and validation · 4 sources",
-        "  ✓ All citations resolved",
-        "  Citation validation confirms that referenced evidence was",
-        "  presented to the model, not that the answer is correct.",
+        "─" * 60,  # the rule, at most the terminal's width
+        "✓ All citations resolved",
+        "Citation validation confirms that referenced evidence was",
+        "presented to the model, not that the answer is correct.",
     ]
-    assert sources[5:12] == [
-        "  PDF  brahma.pdf",
-        f"    Lead Engineer for Agentic AI {ARROW} Key Responsibilities {ARROW} 4.",  # the whole path, wrapped
-        "    Vendor, Cost & Operational Governance",
-        "      S1 p. 2   S3 p. 3 · from an earlier question",  # a section's citations together, in citation order
-        f"    Lead Engineer for Agentic AI {ARROW} Key Responsibilities",
-        f"      S2 p. 1{DASH}2",
+    assert sources[5:17] == [
         "",
+        "PDF  brahma.pdf",
+        "",
+        "  4. Vendor, Cost & Operational Governance",  # the section's heading first
+        f"  Lead Engineer for Agentic AI {ARROW} Key Responsibilities",  # its whole path beneath it
+        "  S1 · p. 2    S3 · p. 3 · from an earlier question",  # its citations together, in citation order
+        "",
+        "  Key Responsibilities",
+        "  Lead Engineer for Agentic AI",
+        f"  S2 · p. 1{DASH}2",
+        "",
+        "No longer stored",
     ]
-    assert sources[12:15] == [
-        "  No longer stored",
-        "    Resolved when the answer was given; their documents have",
-        "    since been deleted.",
+    assert sources[17:20] == [
+        "  Resolved when the answer was given; their documents have",
+        "  since been deleted.",
+        "  S4",
     ]
-    assert sources[-2:] == ["Session s1", 'Follow up: yada ask -s s1 "..."']
+    assert sources[-4:] == ["", "", "Session s1", 'Follow up: yada ask -s s1 "..."']
     assert "…" not in shown
 
 
@@ -430,6 +441,28 @@ def test_the_rendered_turn_has_no_trailing_padding_and_keeps_its_styles_closed()
     assert cli_ask.trimmed("  a  b   \x1b[2m   \x1b[0m\n\n    c ") == "  a  b\x1b[2m\x1b[0m\n\n    c"
 
 
+def test_colour_only_where_it_means_something_and_never_with_no_color(monkeypatch: pytest.MonkeyPatch) -> None:
+    def coloured(validation: Validation, warnings: tuple[str, ...] = ()) -> str:
+        out = io.StringIO()
+        terminal = Console(file=out, width=100, force_terminal=True, color_system="standard", theme=cli_ask.THEME)
+        cli_ask.render_turn(terminal, turn(), details(validation=validation, warnings=warnings), overview=True)
+        return out.getvalue()
+
+    green, amber, red = "\x1b[32m", "\x1b[33m", "\x1b[31m"
+    valid = coloured(Validation.VALID)
+    assert green + "✓" in valid and not re.search(r"\x1b\[(3[013-9]|9\d)m", valid)  # green, and no other colour
+    partial = coloured(Validation.PARTIALLY_VALID, ("S9 was never shown in this session",))
+    assert partial.count(amber + "⚠") == 2 and green not in partial
+    assert red + "⊖" in coloured(Validation.UNVERIFIABLE)
+
+    monkeypatch.setenv("NO_COLOR", "1")
+    out = io.StringIO()
+    terminal = Console(file=out, width=100, force_terminal=True, theme=cli_ask.THEME)
+    cli_ask.render_turn(terminal, turn(), details(validation=Validation.UNVERIFIABLE), overview=True)
+    assert not re.search(r"\x1b\[(3\d|9\d)m", out.getvalue())  # NO_COLOR: no colour at all, emphasis kept
+    assert "\x1b[1m" in out.getvalue()
+
+
 def test_a_paused_turn_says_why_and_how_to_continue() -> None:
     paused = details(
         state=TurnState.PAUSED,
@@ -442,7 +475,11 @@ def test_a_paused_turn_says_why_and_how_to_continue() -> None:
     shown = text(lambda terminal: cli_ask.render_turn(terminal, turn(finished=False), paused, overview=True))
 
     assert shown.splitlines()[0] == "Paused: Step limit reached."
-    assert "  Why          Step limit reached" in shown.splitlines()
+    out = io.StringIO()
+    terminal = Console(file=out, width=100, force_terminal=True, color_system="standard", theme=cli_ask.THEME)
+    cli_ask.render_turn(terminal, turn(finished=False), paused, overview=False)
+    assert out.getvalue().startswith("\x1b[1;33mPaused: Step limit reached.")  # amber: a warning
+    assert "Why          Step limit reached" in shown.splitlines()
     assert "Sources and validation" not in shown
     assert shown.splitlines()[-2:] == ["Session s1", "Continue: yada ask -s s1"]
 
@@ -465,8 +502,9 @@ def test_on_an_interactive_terminal_the_progress_is_live_and_the_turn_rendered(
     result = ask_interactively(ask_cli, monkeypatch, stdout=True, stderr=True)
 
     assert result.exit_code == 0, result.stderr
-    assert result.stderr.splitlines()[1:4] == ["What does the act protect?", "", "Analysing"]
-    assert re.match(r"Answered · 1 step · \d\d:\d\d", result.stderr.splitlines()[-2])
+    assert result.stderr.splitlines()[2:5] == ["What does the act protect?", "", "Analysing"]
+    assert re.match(r"Answered · 1 step · \d\d:\d\d", result.stderr.splitlines()[-3])
+    assert result.stderr.endswith("\n\n\n")  # the turn two lines apart from the progress
     assert "Tokens for this question" not in result.stderr  # in the Overview instead
     assert "Overview" in result.stdout and "Follow up: yada ask -s" in result.stdout
 
