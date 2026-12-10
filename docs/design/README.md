@@ -136,6 +136,11 @@ The working copy is a private Claude Design System artifact. The files in `syste
   in all three formats: Markdown by their stored lines (T6.2), DOCX in a marked copy of the document, and PDF by their
   stored regions (T6.5). It works, but it is visually insufficient. Establish one highlighting style for Markdown, DOCX
   and PDF.
+  Seen again in the final review (2026-12-10): in PDF, the dark fill over black text makes the highlighted words hard
+  to read.
+- Delete confirmations (2026-12-10, final review). Deleting a document, a collection or a session asks with the
+  browser's own confirm, which Graphite does not style (and which blocks browser automation). A confirmation in the
+  app's own dialog would match the rest.
 
 ## Pending UI improvements
 
@@ -146,3 +151,9 @@ The working copy is a private Claude Design System artifact. The files in `syste
 - Error messages (noted 2026-12-01, recorded 2026-12-05). Failures are shown as the API's message, or the browser's
   network error, as they come (`errorMessage` in `@yada/core`). Two improvements are pending: friendly failure
   messages, and a clearer message when the API cannot be reached.
+- Document rows in a narrow window with a pointer (2026-12-10, final review). Below about 360px with a mouse, a
+  document row keeps its date beside the name, so the name is cut very short (a touch screen moves the date below it).
+  The full name is in the viewer a click away.
+- The composer's Stopping state (2026-12-10, final review). In the compact composer, Stopping keeps its words
+  ("Stopping…") beside its ring, and the selectors give way to it; it fits, but an icon-only treatment, as Ask, Resume
+  and Stop have, would match them.
