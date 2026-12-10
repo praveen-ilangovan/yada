@@ -125,6 +125,10 @@ The working copy is a private Claude Design System artifact. The files in `syste
 - 2026-12-10: the shipped model profiles name who provides them (`provider_name`: Ollama for the Ollama profiles,
   OpenAI for the OpenAI ones), so the selectors read "Ollama · gemma4-31b" again, a provider, not a protocol. Custom
   profiles name theirs only if they set it; historical records are not changed.
+- 2026-12-10: the composer follows its own width, not the viewport's (a container): narrower than 42rem (a phone, or
+  beside an open analysis or collection panel) it takes the compact treatment (two-line selectors, the action as its
+  44px icon, its name kept for assistive technology); wider, its selectors shrink before anything overflows. Ask,
+  Resume, Stop and Stopping fit at every width.
 
 ## For the visual design round
 
