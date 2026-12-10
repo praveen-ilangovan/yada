@@ -22,7 +22,7 @@
   --color-card-foreground: var(--color-foreground);
   --color-muted: #424242; /* the selected surface: selection, hover and code fills */
   --color-muted-foreground: #b0b0b0; /* secondary text */
-  --color-faint-foreground: #909090; /* muted text: placeholders */
+  --color-faint-foreground: #a3a3a3; /* placeholders: 4.5:1 on the composer, 5.2:1 on the main ground */
   --color-primary: var(--color-foreground); /* primary actions and links: neutral, no accent hue */
   --color-primary-foreground: #202020;
   --color-secondary: var(--color-muted);
@@ -32,11 +32,12 @@
   --color-destructive: var(--color-foreground);
   --color-destructive-foreground: var(--color-background);
   --color-border: #484848;
-  --color-input: var(--color-border);
-  --color-ring: var(--color-muted-foreground); /* focus: secondary text, 6:1 on the main ground */
+  --color-input: #858585; /* a control's boundary (fields, the composer, selects): 3:1 or more on every ground */
+  --color-ring: var(--color-foreground); /* focus: 3.3:1 or more on every surface even at half strength */
   --color-navbar: #363636;
   --color-user-message: #c8c8c8;
   --color-user-message-foreground: #202020;
+  --color-overlay: color-mix(in srgb, #000 50%, transparent); /* behind dialogs and sheets: darkens what it covers */
   --color-wordmark: var(--color-foreground);
   /* The application's sidebar (shadcn/ui's Sidebar): a ground a shade below the page's, its items highlighted as
      the rest of the app's are. */
@@ -44,7 +45,8 @@
   --color-sidebar-foreground: var(--color-foreground);
   --color-sidebar-primary: var(--color-primary);  /* the selected item's text */
   --color-sidebar-primary-foreground: var(--color-primary-foreground);
-  --color-sidebar-accent: var(--color-muted);
+  --color-sidebar-accent: #303030; /* a hovered item: a step above the sidebar, below the selected one */
+  --color-sidebar-selected: var(--color-muted); /* the selected item */
   --color-sidebar-accent-foreground: var(--color-foreground);
   --color-sidebar-border: var(--color-border);
   --color-sidebar-ring: var(--color-ring);
@@ -118,7 +120,10 @@
   --color-navbar: var(--color-background);
   --color-user-message: var(--color-muted);
   --color-user-message-foreground: var(--color-foreground);
+  --color-input: var(--color-border);
+  --color-overlay: color-mix(in srgb, var(--color-foreground) 20%, transparent);
   --color-sidebar: #273338;
+  --color-sidebar-accent: var(--color-muted);
 }
 
 @custom-variant hover-none (@media (hover: none));
@@ -130,7 +135,7 @@
   }
 
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border outline-ring;
   }
 
   body {

@@ -92,7 +92,7 @@ function Overlaid({ open, onClose, label, header, children, onReturnFocus, keepO
       <div
         aria-hidden
         className={cn(
-          'fixed inset-0 z-30 bg-foreground/20 backdrop-blur-sm transition-opacity duration-300',
+          'fixed inset-0 z-30 bg-overlay backdrop-blur-sm transition-opacity duration-300',
           open ? 'opacity-100' : 'pointer-events-none opacity-0',
         )}
       />

@@ -75,7 +75,7 @@ export function AppSidebar() {
       </nav>
       {/* The footer: its own region at the foot, in the navbar's colour, never scrolled and never reached by Recents.
           Empty for now. */}
-      <SidebarFooter className="min-h-12 shrink-0 bg-background" />
+      <SidebarFooter className="min-h-12 shrink-0 bg-navbar" />
     </Sidebar>
   )
 }

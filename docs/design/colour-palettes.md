@@ -14,16 +14,24 @@ actions, links and the selected item use primary text.
 | Navbar | `#363636` | `navbar` | the navbar: solid, with a soft shadow cast downwards (`shadow-navbar`), no rule |
 | Cards and composer | `#3A3A3A` | `card` | collection cards at rest, the composer |
 | Selected surface | `#424242` | `muted` | selected and hovered cards, hover fills, code backgrounds |
-| Borders | `#484848` | `border`, `input` | dividers and field outlines |
-| Primary text | `#E8E6E1` | `foreground`, `primary` | text, icons, primary actions and links, the selected item |
-| Secondary text | `#B0B0B0` | `muted-foreground`, `ring` | metadata, counts, dates; focus rings |
-| Muted text | `#909090` | `faint-foreground` | placeholders |
+| Borders | `#484848` | `border` | dividers and the edges of dialogs, popovers and menus (decorative) |
+| Control boundary | `#858585` | `input` | fields, the composer, selects: what can be typed in or chosen |
+| Primary text | `#E8E6E1` | `foreground`, `primary`, `ring` | text, icons, primary actions and links, the selected item; focus |
+| Secondary text | `#B0B0B0` | `muted-foreground` | metadata, counts, dates |
+| Placeholder text | `#A3A3A3` | `faint-foreground` | placeholders (the trial's `#909090` was below 4.5:1) |
 | User message | `#C8C8C8` | `user-message` | the question bubble |
 | User message text | `#202020` | `user-message-foreground`, `primary-foreground` | its text; text on a primary action |
+| Overlay | black at 50% | `overlay` | behind dialogs, sheets and the phone's sidebar and panel: it darkens what it covers |
+| Sidebar hover | `#303030` | `sidebar-accent` | a hovered sidebar item |
+| Sidebar selection | `#424242` | `sidebar-selected` | the selected sidebar item (hover keeps it) |
 
-- **Contrast** (WCAG): primary text 8.1–12.1:1 on every surface; secondary text 4.6–7.0:1; the question's text 9.7:1
-  on its bubble. Muted text (3.2–4.7:1) and borders (1.1–1.4:1) are below what text and control boundaries need;
-  the next refinement addresses them.
+- **Contrast** (WCAG, measured 2026-12-10): primary text 8.1–12.1:1 on every surface; secondary text 4.6–7.0:1;
+  placeholders 4.5:1 on the composer, 5.2:1 on the main ground; the question's text 9.7:1 on its bubble; control
+  boundaries 3.1–4.1:1 against every ground (decorative borders stay at 1.1–1.4:1); sidebar hover 1.15:1 and
+  selection 1.51:1 against the sidebar.
+- **Focus:** the ring is primary text: 8.1–12.1:1 at full strength, 3.3–4.2:1 where a component draws it at half
+  strength; the default outline is full strength (it was half). Every interactive component was checked by keyboard
+  on the Library, collections, a session with its analysis panel, and the viewer.
 - **Selected answer:** 60% of the selected surface, so its code blocks stay distinct.
 - **Emerald Noir stays available for comparison:** `document.documentElement.dataset.palette = 'emerald-noir'` maps its
   values onto today's roles (as closely as the components allow); `main` at `0a02ddb` has it exactly.
