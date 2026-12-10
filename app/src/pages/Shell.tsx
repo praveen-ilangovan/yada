@@ -8,7 +8,6 @@
 import { Outlet } from '@tanstack/react-router'
 import { useState } from 'react'
 
-import { NavbarFade } from '@/components/composite/Navbar'
 import { NavbarSlot } from '@/components/composite/navbar-slot'
 import { RightPanelSlot } from '@/components/composite/right-panel-slot'
 import { SidebarProvider } from '@/components/ui/sidebar'
@@ -31,7 +30,6 @@ export function Shell() {
             <div className="flex flex-1">
               <AppSidebar />
               <div className="flex min-w-0 flex-1 flex-col">
-                <NavbarFade />
                 <Outlet />
               </div>
               {/* Below the navbar, as tall as the rest of the viewport, staying as the view scrolls; only there while

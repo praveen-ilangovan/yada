@@ -96,7 +96,7 @@ export function QuestionComposer({
             : 'The last question did not start. Resume to ask it again, or ask another.'}
         </p>
       )}
-      <div className="flex flex-col gap-4 rounded-3xl border border-input bg-background px-5 pt-4 pb-3 focus-within:border-ring">
+      <div className="flex flex-col gap-4 rounded-3xl border border-input bg-card px-5 pt-4 pb-3 focus-within:border-ring">
         <Textarea
           aria-label="Question"
           placeholder={`Ask a question about ${session.collection_name}`}

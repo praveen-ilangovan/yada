@@ -30,13 +30,13 @@ export function CollectionItem({ collection, preview, previewSize = 4, onOpen, s
   const more = count - lines
 
   return (
-    // A quiet surface (the card colour, mostly transparent) with no boundary; hover and keyboard focus raise it.
-    // The one open is raised further, with a faint accent edge.
+    // A quiet surface (the card colour) with no boundary; hover and keyboard focus raise it to the selected surface.
+    // The one open stays raised, with a faint edge.
     <div
       className={cn(
-        'relative flex flex-col gap-3 rounded-xl bg-card/40 p-4 transition-colors',
-        'hover:bg-card/60 has-focus-visible:bg-card/60',
-        selected && 'bg-card/70 ring-1 ring-primary/40 ring-inset hover:bg-card/70',
+        'relative flex flex-col gap-3 rounded-xl bg-card p-4 transition-colors',
+        'hover:bg-muted has-focus-visible:bg-muted',
+        selected && 'bg-muted ring-1 ring-primary/40 ring-inset hover:bg-muted',
       )}
     >
       {/* The name and its count; a long name gives way (truncates), never the count. The count is beside the name,

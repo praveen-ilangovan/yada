@@ -11,32 +11,38 @@
   --color-*: initial;
   --shadow-*: initial;
 
-  /* Colours: monochrome grounds from the brand identity (ADR 0005), the rest derived from them. Names follow
-     shadcn/ui's, so its components work unchanged. */
-  /* Emerald Noir, the initial dark palette (2026-12-05; docs/design/colour-palettes.md). */
-  --color-background: #092328;
-  --color-foreground: #dcd7c9;
-  --color-card: #12544f;
+  /* Colours. Names follow shadcn/ui's, so its components work unchanged; a few roles of YADA's own (navbar, user
+     message, faint text) are added.
+     Graphite, the baseline palette (2026-12-10; docs/design/colour-palettes.md): neutral charcoal grounds, slightly
+     warm text, no chromatic tint. Emerald Noir, the palette it replaces, stays below under
+     [data-palette='emerald-noir'], for comparison. */
+  --color-background: #303030; /* the main ground */
+  --color-foreground: #e8e6e1; /* primary text */
+  --color-card: #3a3a3a; /* cards and the composer */
   --color-card-foreground: var(--color-foreground);
-  --color-muted: color-mix(in srgb, var(--color-foreground) 6%, var(--color-background));
-  --color-muted-foreground: #9cb080;
-  --color-primary: #8bbb92;
-  --color-primary-foreground: var(--color-background);
+  --color-muted: #424242; /* the selected surface: selection, hover and code fills */
+  --color-muted-foreground: #b0b0b0; /* secondary text */
+  --color-faint-foreground: #909090; /* muted text: placeholders */
+  --color-primary: var(--color-foreground); /* primary actions and links: neutral, no accent hue */
+  --color-primary-foreground: #202020;
   --color-secondary: var(--color-muted);
   --color-secondary-foreground: var(--color-foreground);
   --color-accent: var(--color-muted);
   --color-accent-foreground: var(--color-foreground);
   --color-destructive: var(--color-foreground);
   --color-destructive-foreground: var(--color-background);
-  --color-border: color-mix(in srgb, var(--color-foreground) 20%, var(--color-background));
+  --color-border: #484848;
   --color-input: var(--color-border);
-  --color-ring: var(--color-primary);
+  --color-ring: var(--color-muted-foreground); /* focus: secondary text, 6:1 on the main ground */
+  --color-navbar: #363636;
+  --color-user-message: #c8c8c8;
+  --color-user-message-foreground: #202020;
   --color-wordmark: var(--color-foreground);
   /* The application's sidebar (shadcn/ui's Sidebar): a ground a shade below the page's, its items highlighted as
      the rest of the app's are. */
-  --color-sidebar: #273338;
+  --color-sidebar: #262626;
   --color-sidebar-foreground: var(--color-foreground);
-  --color-sidebar-primary: var(--color-primary);  /* the selected item */
+  --color-sidebar-primary: var(--color-primary);  /* the selected item's text */
   --color-sidebar-primary-foreground: var(--color-primary-foreground);
   --color-sidebar-accent: var(--color-muted);
   --color-sidebar-accent-foreground: var(--color-foreground);
@@ -55,6 +61,8 @@
   --radius-xl: calc(var(--radius) + 4px);
 
   --shadow-xs: 0 1px 2px 0 color-mix(in srgb, var(--color-foreground) 5%, transparent);
+  /* The navbar's, cast downwards onto what scrolls beneath it: a dark shadow, as light ones do not read on a dark ground. */
+  --shadow-navbar: 0 2px 8px 0 color-mix(in srgb, #000 40%, transparent);
 
   /* The collections' wall (CollectionList): columns at least 18rem wide sharing the whole width, 0.75rem apart, from
      one up to six; a wall gains a column whenever its width fits another. The widths are the wall's own (container
@@ -93,6 +101,26 @@
 }
 
 /* Devices without hover (touch): controls that appear on hover are shown all the time. */
+/* Emerald Noir (2026-12-05), kept for comparison with Graphite: set
+   `document.documentElement.dataset.palette = 'emerald-noir'`. Its roles map onto today's components as closely as
+   they can (cards at their former 40% of the card colour); main (0a02ddb) keeps it exactly. */
+:root[data-palette='emerald-noir'] {
+  --color-background: #092328;
+  --color-foreground: #dcd7c9;
+  --color-card: color-mix(in srgb, #12544f 40%, #092328);
+  --color-muted: color-mix(in srgb, var(--color-foreground) 6%, var(--color-background));
+  --color-muted-foreground: #9cb080;
+  --color-faint-foreground: var(--color-muted-foreground);
+  --color-primary: #8bbb92;
+  --color-primary-foreground: var(--color-background);
+  --color-border: color-mix(in srgb, var(--color-foreground) 20%, var(--color-background));
+  --color-ring: var(--color-primary);
+  --color-navbar: var(--color-background);
+  --color-user-message: var(--color-muted);
+  --color-user-message-foreground: var(--color-foreground);
+  --color-sidebar: #273338;
+}
+
 @custom-variant hover-none (@media (hover: none));
 
 

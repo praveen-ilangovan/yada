@@ -1,6 +1,34 @@
 # Colour palettes
 
-## Approved: Emerald Noir (2026-12-05)
+## Graphite baseline (2026-12-10)
+
+A neutral charcoal palette, replacing Emerald Noir's pervasive green tint: the identity comes mainly from the
+typography ([typography.md](typography.md)), and colour gives a comfortable, understated place to read and investigate.
+Its values are the working baseline, approved for further refinement, not a final palette. No accent colour: primary
+actions, links and the selected item use primary text.
+
+| Role | Hex | Token | Used by |
+|---|---|---|---|
+| Main background | `#303030` | `background` | the page |
+| Sidebar | `#262626` | `sidebar` | the sidebar |
+| Navbar | `#363636` | `navbar` | the navbar: solid, with a soft shadow cast downwards (`shadow-navbar`), no rule |
+| Cards and composer | `#3A3A3A` | `card` | collection cards at rest, the composer |
+| Selected surface | `#424242` | `muted` | selected and hovered cards, hover fills, code backgrounds |
+| Borders | `#484848` | `border`, `input` | dividers and field outlines |
+| Primary text | `#E8E6E1` | `foreground`, `primary` | text, icons, primary actions and links, the selected item |
+| Secondary text | `#B0B0B0` | `muted-foreground`, `ring` | metadata, counts, dates; focus rings |
+| Muted text | `#909090` | `faint-foreground` | placeholders |
+| User message | `#C8C8C8` | `user-message` | the question bubble |
+| User message text | `#202020` | `user-message-foreground`, `primary-foreground` | its text; text on a primary action |
+
+- **Contrast** (WCAG): primary text 8.1–12.1:1 on every surface; secondary text 4.6–7.0:1; the question's text 9.7:1
+  on its bubble. Muted text (3.2–4.7:1) and borders (1.1–1.4:1) are below what text and control boundaries need;
+  the next refinement addresses them.
+- **Selected answer:** 60% of the selected surface, so its code blocks stay distinct.
+- **Emerald Noir stays available for comparison:** `document.documentElement.dataset.palette = 'emerald-noir'` maps its
+  values onto today's roles (as closely as the components allow); `main` at `0a02ddb` has it exactly.
+
+## Approved: Emerald Noir (2026-12-05), superseded by Graphite
 
 YADA's initial dark palette, approved by Praveen (with Harvey and Donna) at the start of the visual enhancement phase,
 after three experiments on the working application. It is the working visual foundation, not an irreversible

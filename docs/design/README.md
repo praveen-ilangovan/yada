@@ -9,7 +9,7 @@ This folder holds the YADA application's design baseline, recorded on 2026-11-30
 - [`brand/`](brand/README.md): the locked γada brand identity (ADR 0005) and its reusable assets: the wordmark and the γ symbol as outlined SVG and PNG, for light and dark grounds.
 - [`backend-review-phases-1-2.md`](backend-review-phases-1-2.md): what the backend provides for Phases 1 and 2, and what it lacks.
 - [`frontend-guidelines.md`](frontend-guidelines.md): how the web app is built from components (primitives, domain components, composites and pages), and the principles they follow.
-- [`colour-palettes.md`](colour-palettes.md): the approved palette, Emerald Noir (2026-12-05), its three experiments, and the six candidate palettes explored on 2026-12-01.
+- [`colour-palettes.md`](colour-palettes.md): the Graphite baseline (2026-12-10), Emerald Noir before it (2026-12-05) and its three experiments, and the six candidate palettes explored on 2026-12-01.
 - [`typography.md`](typography.md): the approved typography (2026-12-10): four roles, their typefaces (Jura, IBM Plex
   Sans, Source Serif 4, IBM Plex Mono), where each applies, and how the self-hosted fonts load.
 - [`deferred-observations.md`](deferred-observations.md): visual observations from reviews, set aside until the
@@ -36,7 +36,8 @@ The working copy is a private Claude Design System artifact. The files in `syste
 - 2026-12-09: the navbar spans the viewport above the sidebar, which begins below it on every screen (the mobile drawer
   too, its backdrop dimming only the view). The wordmark is on the left and the sidebar's toggle and New session on
   the right (within the expanded sidebar's width, or the viewport's on a narrow screen); a collapsed sidebar keeps
-  them on its rail and the navbar shows the γ alone. Content scrolling up fades beneath the navbar over 16px.
+  them on its rail and the navbar shows the γ alone. Content scrolling up fades beneath the navbar over 16px (until
+  2026-12-10: the navbar is now solid, with a soft shadow).
 - 2026-12-09: the Library's presentation, after a short visual research round (Linear, Raycast, Granola, Arc, Notion,
   NotebookLM). Collections are quiet, borderless containers previewing up to four documents (with "and N more", and a
   one-line empty state), in a masonry wall across the full width: columns of at least 18rem, up to six, in list order
@@ -78,6 +79,8 @@ The working copy is a private Claude Design System artifact. The files in `syste
 - 2026-12-10: the sidebar's three regions: the primary navigation (never scrolled); Recents, not there until there is
   a session, growing to the room left, then its list scrolling under its heading; and a footer at the foot, in the
   navbar's colour, empty for now.
+- 2026-12-10: Graphite replaces Emerald Noir ([colour-palettes.md](colour-palettes.md)): neutral charcoal grounds,
+  slightly warm text, no accent; a solid navbar with a soft shadow in place of its fade.
 - 2026-12-10: typography ([`typography.md`](typography.md)), after an audit (2026-12-09) and three experiments. Four
   roles, each a family token: Display in Jura (titles, headings, the navbar's title at 20px, sidebar navigation),
   Interface in IBM Plex Sans (the body's), Reading in Source Serif 4 (answers and Markdown documents; questions are

@@ -167,7 +167,7 @@ export function CollectionNameForm({
             if (feedback?.kind === 'success') setFeedback(null)
           }}
           onKeyDown={onKeyDown}
-          className="min-h-9 min-w-0 flex-1 resize-none overflow-hidden rounded-md bg-transparent py-1.5 pl-3 type-entity-name wrap-anywhere outline-none placeholder:text-muted-foreground"
+          className="min-h-9 min-w-0 flex-1 resize-none overflow-hidden rounded-md bg-transparent py-1.5 pl-3 type-entity-name wrap-anywhere outline-none placeholder:text-faint-foreground"
         />
       </ActionField>
       {(feedback || showCounter) && (
