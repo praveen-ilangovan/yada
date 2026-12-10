@@ -22,7 +22,7 @@ async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 
 def create_app() -> FastAPI:
-    app = FastAPI(title="YADA", version="0.1.0", lifespan=_lifespan)
+    app = FastAPI(title="YADA", version="0.2.0", lifespan=_lifespan)
     app.include_router(documents.router, prefix="/api/v1")
     app.include_router(collections.router, prefix="/api/v1")
     app.include_router(sessions.router, prefix="/api/v1")

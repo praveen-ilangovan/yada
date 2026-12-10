@@ -12,6 +12,7 @@
 // the DOCX's marked copy), as stored when the document was parsed, which are highlighted; blocks that are not found,
 // or that the view cannot highlight (a DOCX's footnotes, headers and footers), are said to be, never guessed.
 import {
+  ApiError,
   documentFileUrl,
   errorMessage,
   getBlockLocations,
@@ -26,6 +27,7 @@ import { useMemo, useState, type ReactNode } from 'react'
 import { client } from '@/client'
 import { sourceCaption } from '@/components/domain/analysisFormat'
 import { DocumentViewer, type ViewerFocus } from '@/components/domain/DocumentViewer/DocumentViewer'
+import { ViewerDocument, type WhyNotFound } from '@/components/domain/DocumentViewer/viewerFailure'
 import { ViewerError, ViewerLoading } from '@/components/domain/DocumentViewer/ViewerStatus'
 import { Dialog, DialogCloseButton, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { queryKeys } from '@/data/queryKeys'
@@ -71,7 +73,22 @@ export function EvidencePreview({ source, onClose }: { source: Source; onClose: 
         <Viewed document={document} focus={focus} />
       ) : (
         <div className="flex items-start gap-2 border-b border-border py-2 pr-2 pl-4">
-          <div className="min-w-0 flex-1">{error ? <ViewerError message={errorMessage(error)} /> : <ViewerLoading />}</div>
+          <div className="min-w-0 flex-1">
+            {error ? (
+              // Its document cannot be read: gone (404), or another failure, as it is.
+              <ViewerDocument.Provider value={{ name: source.document_name }}>
+                <ViewerError
+                  failure={
+                    error instanceof ApiError && error.status === 404
+                      ? { kind: 'document-deleted' }
+                      : { kind: 'failed', message: errorMessage(error) }
+                  }
+                />
+              </ViewerDocument.Provider>
+            ) : (
+              <ViewerLoading />
+            )}
+          </div>
           <DialogCloseButton />
         </div>
       )}
@@ -118,6 +135,15 @@ function evidencePlace(
 }
 
 function Viewed({ document, focus }: { document: Document; focus?: ViewerFocus }) {
+  // When its file is not found: asked whether the document is still there (its original file is missing) or gone.
+  const whyNotFound = useMemo<WhyNotFound>(
+    () => () =>
+      getDocument(client, document.id).then(
+        () => 'file-missing' as const,
+        (error: unknown) => (error instanceof ApiError && error.status === 404 ? ('document-deleted' as const) : null),
+      ),
+    [document.id],
+  )
   return (
     <DocumentViewer
       source={documentFileUrl(document.id)}
@@ -125,6 +151,7 @@ function Viewed({ document, focus }: { document: Document; focus?: ViewerFocus }
       name={document.name}
       focus={focus}
       headerAction={<DialogCloseButton />}
+      whyNotFound={whyNotFound}
     />
   )
 }

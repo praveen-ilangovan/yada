@@ -5,6 +5,7 @@
 // opening it does; it fetches nothing and knows nothing of lists or routes.
 import { documentCountLabel, extensionLabel, type Collection, type Document } from '@yada/core'
 
+import { CollectionIcon } from '@/components/domain/CollectionIcon'
 import { COLLECTION_OPENER } from '@/components/domain/collectionPanelTargets'
 import { FileTypeBadge } from '@/components/ui/file-type-badge'
 import { HeadingCount } from '@/components/ui/heading-count'
@@ -30,41 +31,44 @@ export function CollectionItem({ collection, preview, previewSize = 4, onOpen, s
   const more = count - lines
 
   return (
-    // A quiet surface (the card colour, mostly transparent) with no boundary; hover and keyboard focus raise it.
-    // The one open is raised further, with a faint accent edge.
+    // A quiet surface (the card colour) with no boundary; hover and keyboard focus raise it to the selected surface.
+    // The one open stays raised, with a faint edge.
     <div
       className={cn(
-        'relative flex flex-col gap-3 rounded-xl bg-card/40 p-4 transition-colors',
-        'hover:bg-card/60 has-focus-visible:bg-card/60',
-        selected && 'bg-card/70 ring-1 ring-primary/40 ring-inset hover:bg-card/70',
+        'relative flex flex-col gap-3 rounded-xl bg-card p-4 transition-colors',
+        'hover:bg-muted has-focus-visible:bg-muted',
+        selected && 'bg-muted ring-1 ring-primary/40 ring-inset hover:bg-muted',
       )}
     >
-      {/* The name and its count; a long name gives way (truncates), never the count. The count is beside the name,
+      {/* The collection's mark, its name and its count; a long name gives way (truncates), never the count. The count is beside the name,
           not in it, so the name alone names what opens it. */}
-      <div className="flex min-w-0 items-baseline type-entity-name">
-        {onOpen ? (
-          // The name opens the collection, and its ::after covers the container, so all of it is clickable.
-          <button
-            type="button"
-            title={collection.name}
-            aria-current={selected || undefined}
-            {...{ [COLLECTION_OPENER]: collection.id }}
-            onClick={(event) => {
-              event.currentTarget.focus() // (Safari does not focus a clicked button) so focus can come back to it
-              onOpen(collection)
-            }}
-            className="min-w-0 truncate text-left outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-2 focus-visible:after:ring-ring/60"
-          >
-            {collection.name}
-          </button>
-        ) : (
-          <span title={collection.name} className="min-w-0 truncate">
-            {collection.name}
+      <div className="flex min-w-0 items-baseline gap-2 type-entity-name">
+        <CollectionIcon />
+        <div className="flex min-w-0 items-baseline">
+          {onOpen ? (
+            // The name opens the collection, and its ::after covers the container, so all of it is clickable.
+            <button
+              type="button"
+              title={collection.name}
+              aria-current={selected || undefined}
+              {...{ [COLLECTION_OPENER]: collection.id }}
+              onClick={(event) => {
+                event.currentTarget.focus() // (Safari does not focus a clicked button) so focus can come back to it
+                onOpen(collection)
+              }}
+              className="min-w-0 truncate text-left outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-2 focus-visible:after:ring-ring/60"
+            >
+              {collection.name}
+            </button>
+          ) : (
+            <span title={collection.name} className="min-w-0 truncate">
+              {collection.name}
+            </span>
+          )}
+          <span className="shrink-0 whitespace-pre type-numeric">
+            <HeadingCount count={count} description={documentCountLabel(count)} />
           </span>
-        )}
-        <span className="shrink-0 whitespace-pre type-numeric">
-          <HeadingCount count={count} description={documentCountLabel(count)} />
-        </span>
+        </div>
       </div>
       {count === 0 ? (
         <p className="type-meta text-muted-foreground">No documents yet</p>

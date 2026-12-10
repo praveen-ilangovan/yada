@@ -47,6 +47,7 @@ export {
 export * from './domain/collections.ts'
 export * from './domain/documents.ts'
 export * from './domain/models.ts'
+export * from './domain/analysis.ts'
 export * from './domain/sessions.ts'
 export * from './pagination.ts'
 export type { components, paths } from './types/api.generated.ts'

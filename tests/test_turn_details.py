@@ -14,7 +14,7 @@ from sqlalchemy import Engine, create_engine
 from test_agent import DOC, MODEL, FakeToolbox, ScriptedLlm, answers, call, says
 from test_sessions import Library
 
-from yada.agent.conversation import PAUSED
+from yada.agent.conversation import PAUSED, NewlyPresented
 from yada.agent.details import (
     ANALYSING,
     CURATING,
@@ -44,12 +44,12 @@ from yada.agent.harness import Agent, AgentLimits
 from yada.agent.history import Turn, TurnState, references
 from yada.agent.refs import Entity, Ref, RefChanges, RefKind
 from yada.agent.retrieved import Retrieved
-from yada.agent.toolbox import Described, ToolError
+from yada.agent.toolbox import Described, PathSection, ToolError
 from yada.api.sessions_view import details_out
 from yada.ids import BlockId, DocumentId, UnitId, YadaId
 from yada.investigation import Extent, Shown, create_investigation_memory
-from yada.llm import LlmError, LlmModel, Message, Role, StopReason, ToolCall, Usage
-from yada.model_profile import load_model_profile
+from yada.llm import NO_USAGE, LlmError, LlmModel, Message, Role, StopReason, ToolCall, Usage
+from yada.model_profile import ModelProfile, load_model_profile
 from yada.models import Block, BlockType, Document, FileType, SourceType
 from yada.repositories.collection_repository import CollectionRepository
 from yada.repositories.session_repository import SessionRepository
@@ -238,6 +238,28 @@ def test_the_activity_is_the_conversations_timed_with_what_can_be_counted_and_th
     assert read.activity[-1].returned is None  # a read returns no FEUs
 
 
+def test_a_model_change_and_a_pause_give_their_facts_apart_from_their_words() -> None:
+    read = analysed()
+    pause, change = read.activity[1], read.activity[5]
+
+    assert (pause.kind, pause.outcome) == ("paused", Outcome.STEP_LIMIT)
+    assert (change.model, change.previous_model, change.revision, change.previous_revision) == (
+        "stronger",
+        MODEL.name,
+        OTHER.revision,
+        MODEL.revision,
+    )
+
+
+def test_a_curators_revision_is_as_its_curation_events_recorded_it() -> None:
+    curated = Curated(4, "h", (), 900, 0, 800, 800, 5000, 9, (), "gemma4:31b", 1, 1.0, 0.0, NO_USAGE, "ollama", "ab12")
+    turn = Turn(1, (TurnStarted("Q?", "Papers", RefChanges()), curated))
+
+    read = details([turn], 0, TIMES[:2], references([turn]), create_investigation_memory(Settings()), FakeEvidence())
+
+    assert [(use.provider, use.revision) for use in read.models] == [("ollama", "ab12")]
+
+
 def test_another_revision_of_the_same_model_is_a_change_too() -> None:
     revised = replace(MODEL, revision="2" * 64)
     events = (TurnStarted("Q?", "Papers", RefChanges()), responded(MODEL), responded(revised))
@@ -354,6 +376,7 @@ def test_details_of_a_log_this_version_cannot_read_are_refused(library: Library)
 GEMMA = load_model_profile("gemma4-31b", PROJECT_ROOT / "config" / "models")
 QWEN = load_model_profile("qwen3.8-27b", PROJECT_ROOT / "config" / "models")
 assert GEMMA.curator is not None
+GEMMA_CURATOR = GEMMA.curator
 STARTED = RunConfiguration.of(ResolvedModels(GEMMA, "gemma4-31b", GEMMA.curator, "gemma4-31b"))
 RESUMED = RunConfiguration.of(ResolvedModels(QWEN, "qwen3.8-27b", GEMMA.curator, "gemma4-31b"))
 FIRST = 6  # the analysed turn's first event, after the earlier turn's 6
@@ -375,7 +398,7 @@ def test_each_run_shows_its_configuration_apart_from_the_models_that_took_part()
 
     assert (first.attempt, first.events, second.attempt, second.events) == (1, 5, 2, 8)
     assert first.investigator == ConfiguredModel(
-        "gemma4-31b", "gemma4-31b", "ollama", "gemma4:31b", None, 262_144, 16_384
+        "gemma4-31b", "gemma4-31b", "ollama", "gemma4:31b", None, 262_144, 16_384, "Ollama"
     )
     assert first.curator == ConfiguredModel("gemma4-31b", "gemma4-31b", "ollama", "gemma4:31b", None, 262_144, 24_000)
     # configured with a curator, but none was needed: it took no part
@@ -465,3 +488,169 @@ def test_a_sessions_details_show_every_attempt_as_recorded(library: Library, tmp
     assert all(r.curator is not None and r.curator.profile == "gemma4-31b" for r in runs)
     assert runs[1].models == ()
     assert sum(r.events for r in runs) == len(SessionRepository(library.engine).events(session.id))  # every event, once
+
+
+# --- structured activity, sources and provenance (ADR 0013, amended 2026-12-10) ------------------------------------
+
+
+class NamedEvidence(FakeEvidence):
+    """``FakeEvidence``, describing as the real toolbox does: each entity with its document's name and recorded type,
+    and where it is (its section path), structured."""
+
+    def describe(self, ref: Ref) -> Described:
+        described = super().describe(ref)
+        path = None if ref.kind is RefKind.DOCUMENT else (PathSection(BlockId("s1"), "Results"),)
+        return replace(described, document_name="paper.pdf", document_file_type="pdf", section_path=path)
+
+
+def test_a_tool_call_is_told_as_curated_facts_beside_its_words() -> None:
+    read = analysed(NamedEvidence())
+    search, read_step = read.activity[0], read.activity[-1]
+
+    assert search.started_at == TIMES[2] and search.at == TIMES[3]  # begun, then finished
+    assert search.told is not None
+    assert (search.told.action, search.told.recorded_tool, search.told.query) == (
+        "search_passages",
+        "search_collection",
+        "privacy",
+    )
+    assert search.told.targets == ()  # the whole collection: no scope given
+    assert search.told.newly_presented == (NewlyPresented(DOC, 0, 1),)  # as the log's Shown entries record it
+    assert read_step.told is not None and read_step.told.action == "read_section"
+    (target,) = read_step.told.targets
+    assert (target.role, target.key, target.resolved, target.kind, target.available) == (
+        "section",
+        "H1",
+        True,
+        RefKind.SECTION,
+        True,
+    )
+    # A section read names its document, by identity, name and recorded type, and its path, as stored now.
+    assert (target.document_id, target.document_name, target.document_file_type) == (DOC, "paper.pdf", "pdf")
+    assert target.section_path == (PathSection(BlockId("s1"), "Results"),)
+    assert read_step.text == "Read Results."  # the words stay, for those who read them
+
+
+def test_what_cannot_be_told_is_said_so_never_worded_as_a_name_or_counted() -> None:
+    calls = [
+        ToolCall("u", "read_section", {"section": "H9"}),  # a key the model made up
+        ToolCall("g", "read_section", {"section": "H1"}),  # its document deleted since
+        ToolCall("o", "search_passages", {"query": "x"}),  # an earlier version's tool
+        ToolCall("l", "read_section", {"ref": "H1"}),  # an earlier version's argument
+        ToolCall("r", "read_section", {"section": "H1"}),  # a re-read: nothing newly presented
+    ]
+    events: list[TurnEvent] = [TurnStarted("Q?", "Papers", keys(("H1", RefKind.SECTION, "s1")))]
+    for made in calls:
+        events += [ToolStarted(made), ToolFinished(made.id, "a result", made.id == "u", RefChanges())]
+    turn = Turn(1, tuple(events))
+    times = [T0 + timedelta(seconds=i) for i in range(len(events))]
+    memory = create_investigation_memory(Settings())
+
+    made_up, gone, earlier, legacy, reread = details(
+        [turn], 0, times, references([turn]), memory, NamedEvidence(gone=frozenset({"H1"}))
+    ).activity[:5]
+
+    assert made_up.told is not None and made_up.told.targets[0].resolved is False
+    assert made_up.told.targets[0].document_name is None and made_up.failed
+    assert gone.told is not None
+    (target,) = gone.told.targets
+    assert (target.resolved, target.available, target.id, target.document_name) == (True, False, "s1", None)
+    assert earlier.told is not None and earlier.told.action is None  # undescribed: its words are all there is
+    assert earlier.text == "Used search_passages."
+    assert legacy.told is not None and legacy.told.targets == ()  # the argument is not read: nothing invented
+    assert reread.told is not None and reread.told.newly_presented is None  # not recorded, never "0 returned"
+
+
+def test_the_details_api_gives_the_curated_facts_and_the_documents_recorded_type() -> None:
+    shown = details_out(analysed(NamedEvidence())).model_dump(mode="json")
+
+    search, read_step = shown["activity"][0], shown["activity"][-1]
+    assert search["started_at"] == TIMES[2].isoformat().replace("+00:00", "Z")
+    assert search["structured"] == {
+        "action": "search_passages",
+        "tool": "search_collection",
+        "query": "privacy",
+        "page": None,
+        "targets": [],
+        "newly_presented": [{"document_id": DOC, "blocks_in_full": 0, "blocks_in_part": 1}],
+    }
+    assert read_step["structured"]["targets"][0]["section_path"] == [{"block_id": "s1", "heading": "Results"}]
+    assert shown["activity"][1]["structured"] is None  # a pause: not a tool call
+    assert shown["presented"][0]["document_file_type"] == "pdf"
+    assert shown["sources"][0]["section_path"] == [{"block_id": "s1", "heading": "Results"}]
+
+
+ON_OLLAMA = replace(MODEL, provider="ollama")
+
+
+def scripted_profile(provider_name: str | None, display_name: str = "Scripted") -> ModelProfile:
+    """A profile whose model is ``ON_OLLAMA``, shown as ``display_name`` and provided by ``provider_name``."""
+    update = {"name": MODEL.name, "provider_name": provider_name, "display_name": display_name, "curator": None}
+    return GEMMA.model_copy(update=update)
+
+
+def served(*runs: RunConfiguration, other: LlmModel | None = None) -> TurnDetails:
+    """A turn of two responses of ``ON_OLLAMA`` (the second ``other``'s, if given), a run beginning at each."""
+    events = (TurnStarted("Q?", "Papers", RefChanges()), responded(ON_OLLAMA), responded(other or ON_OLLAMA))
+    turn = Turn(1, events)
+    recorded = [RecordedRun(i + 1, T0, i + 1, c.investigator, c.curator) for i, c in enumerate(runs)]
+    memory = create_investigation_memory(Settings())
+    return details([turn], 0, TIMES[:3], references([turn]), memory, FakeEvidence(), recorded)
+
+
+def test_a_model_is_shown_as_the_snapshot_of_the_run_it_served_shows_it_and_never_otherwise() -> None:
+    acme = RunConfiguration.of(ResolvedModels(scripted_profile("Acme"), "scripted", GEMMA_CURATOR, "gemma4-31b"))
+
+    read = served(acme, RESUMED, other=replace(ON_OLLAMA, name="stronger"))
+    unrecorded, first, second = read.runs
+
+    (scripted,) = first.models
+    assert (scripted.name, scripted.display_name, scripted.provider_name) == (MODEL.name, "Scripted", "Acme")
+    assert first.investigator is not None and first.investigator.provider_name == "Acme"
+    # The second run was configured with another model than the one its events record: nothing is attributed.
+    assert [(use.name, use.display_name) for use in second.models] == [("stronger", None)]
+    assert unrecorded.models == ()  # (the question alone, before the first run)
+    assert read.models[0].display_name == "Scripted"
+
+
+def test_runs_that_show_one_model_differently_leave_the_turns_sum_unshown() -> None:
+    acme = RunConfiguration.of(ResolvedModels(scripted_profile("Acme"), "scripted", GEMMA_CURATOR, "gemma4-31b"))
+    other = RunConfiguration.of(ResolvedModels(scripted_profile(None), "scripted", GEMMA_CURATOR, "gemma4-31b"))
+
+    read = served(acme, other)
+
+    assert [use.provider_name for run_ in read.runs for use in run_.models] == ["Acme", None]
+    (summed,) = read.models
+    assert (summed.count, summed.display_name, summed.provider_name) == (2, "Scripted", None)
+
+
+def test_a_curators_protocol_is_as_recorded_never_assumed() -> None:
+    recorded = Curated(4, "h", (), 900, 0, 800, 800, 5000, 9, (), "gemma4:31b", 1, 1.0, 0.0, Usage(1, 1), "ollama")
+    events = (TurnStarted("Q?", "Papers", RefChanges()), recorded)
+    turn = Turn(1, events)
+    earlier_snapshot = {k: v for k, v in STARTED.curator.items() if k != "provider"}  # recorded before it was
+
+    read = details(
+        [turn],
+        0,
+        TIMES[:2],
+        references([turn]),
+        create_investigation_memory(Settings()),
+        FakeEvidence(),
+        [RecordedRun(1, T0, 0, STARTED.investigator, earlier_snapshot)],
+    )
+
+    assert [(use.role, use.provider) for use in read.models] == [(CURATING, "ollama")]  # from the event
+    assert read.runs[0].curator is not None and read.runs[0].curator.provider is None  # not in that snapshot
+    now = with_runs(run(1, FIRST, STARTED)).runs[0].curator
+    assert now is not None and now.provider == "ollama"  # recorded in the snapshot now
+    assert analysed().models[1].provider is None  # a curation recorded before its protocol was
+
+
+def test_a_protocol_this_version_does_not_know_passes_through_and_names_no_provider() -> None:
+    vertex = replace(MODEL, provider="vertex")
+    turn = Turn(1, (TurnStarted("Q?", "Papers", RefChanges()), responded(vertex)))
+
+    read = details([turn], 0, TIMES[:2], references([turn]), create_investigation_memory(Settings()), FakeEvidence())
+
+    assert [(use.provider, use.provider_name, use.display_name) for use in read.models] == [("vertex", None, None)]

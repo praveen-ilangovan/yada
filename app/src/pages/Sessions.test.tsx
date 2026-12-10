@@ -30,6 +30,8 @@ const RUNNING: Investigation = {
   unstarted_question: null,
   error: null,
   submitted_at: 'now',
+  started_at: null,
+  phase: null,
   finished_at: null,
   stop_requested_at: null,
 }

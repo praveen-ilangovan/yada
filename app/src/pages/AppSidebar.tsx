@@ -44,7 +44,7 @@ export function AppSidebar() {
   useEffect(() => setOpenMobile(false), [pathname, setOpenMobile])
 
   return (
-    <Sidebar collapsible="icon" className="top-16 h-[calc(100svh-4rem)]">
+    <Sidebar collapsible="icon" className="top-(--navbar-height) h-[calc(100svh-var(--navbar-height))]">
       <nav aria-label="Application" className="flex min-h-0 flex-1 flex-col">
         {collapsed && (
           <SidebarHeader className="flex-row items-center justify-between group-data-[collapsible=icon]:flex-col">
@@ -75,7 +75,7 @@ export function AppSidebar() {
       </nav>
       {/* The footer: its own region at the foot, in the navbar's colour, never scrolled and never reached by Recents.
           Empty for now. */}
-      <SidebarFooter className="min-h-12 shrink-0 bg-background" />
+      <SidebarFooter className="min-h-12 shrink-0 bg-navbar" />
     </Sidebar>
   )
 }

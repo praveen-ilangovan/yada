@@ -1,4 +1,5 @@
-// A session's conversation: its turns in order, as wide as the page allows, generously spaced, with no dividers; and,
+// A session's conversation: its turns in order, as wide as the page allows, with no dividers, a turn's answer apart from
+// the next question by more than a question is from its answer (2rem between turns, beyond the answer's actions); and,
 // after them, a question asked that has no turn yet (waiting, starting, or one that did not start, saying why). Given
 // the conversation and which turn's details are showing; it reports which turn's details are asked for, never for the
 // turn being analysed now. It fetches nothing.
@@ -18,12 +19,14 @@ interface Props {
 export function Conversation({ conversation, selectedTurn, onOpenDetails }: Props) {
   const investigation = conversation.session.investigation
   return (
-    <div className="flex w-full flex-col gap-16">
+    <div className="flex w-full flex-col gap-8">
       {conversation.turns.map((turn) => (
         <TurnView
           key={turn.number}
           turn={turn}
           investigating={isInvestigating(turn, investigation)}
+          runStartedAt={isInvestigating(turn, investigation) ? (investigation?.started_at ?? null) : null}
+          phase={isInvestigating(turn, investigation) ? (investigation?.phase ?? null) : null}
           selected={turn.number === selectedTurn}
           detailsShowing={selectedTurn !== null}
           onOpenDetails={() => onOpenDetails(turn.number)}

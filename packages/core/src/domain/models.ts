@@ -26,6 +26,33 @@ export function curators(models: readonly Model[]): Model[] {
   return models.filter((model) => model.curator !== null)
 }
 
+/** How each integration protocol a profile can configure is named where people see it: as the API YADA speaks to the
+ * model with, never as who provides it (an Ollama API can be anyone's server; an OpenAI-compatible one, any service). */
+const PROTOCOL_NAMES: Record<string, string> = {
+  ollama: 'Ollama API',
+  openai_responses: 'OpenAI Responses API',
+  openai_compatible: 'OpenAI-compatible API',
+}
+
+/** The name of an integration protocol ("Ollama API"); one YADA does not know, as recorded. */
+export function protocolName(protocol: string): string {
+  return PROTOCOL_NAMES[protocol] ?? protocol
+}
+
+/**
+ * What a model is said to be served by: the provider its profile names (`provider_name`), when configured, as who
+ * provides it (`kind: 'provider'`); otherwise only the protocol YADA speaks to it with (`kind: 'protocol'`, named as
+ * an API), never presented as who provides it; nothing when neither is recorded. Never read from the model's name or
+ * its endpoint (ADR 0013, amended 2026-12-10).
+ */
+export function servedBy(
+  protocol: string | null,
+  configured: string | null | undefined,
+): { name: string; kind: 'provider' | 'protocol' } | null {
+  if (configured) return { name: configured, kind: 'provider' }
+  return protocol !== null ? { name: protocolName(protocol), kind: 'protocol' } : null
+}
+
 /** The two roles a person chooses a model for. */
 export type ModelRole = 'investigator' | 'curator'
 

@@ -26,7 +26,7 @@ function DropdownMenuContent({
         sideOffset={sideOffset}
         collisionPadding={collisionPadding}
         className={cn(
-          'z-50 min-w-36 rounded-lg border border-input bg-background p-1 text-foreground shadow-md outline-none',
+          'z-50 min-w-36 rounded-lg border border-border bg-background p-1 text-foreground shadow-md outline-none',
           className,
         )}
         {...props}

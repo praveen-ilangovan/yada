@@ -51,3 +51,12 @@ export function pageRange(pages: readonly number[] | null): string | null {
 export function sourceCaption(source: { key: string; pages: readonly number[]; section: string | null }): string {
   return [`[${source.key}]`, pageRange(source.pages), source.section].filter(Boolean).join(' · ')
 }
+
+/** `seconds` as a running clock: "00:38", "12:04", "1:02:09". */
+export function clock(seconds: number): string {
+  const s = Math.max(0, Math.floor(seconds))
+  const two = (n: number) => String(n).padStart(2, '0')
+  const hours = Math.floor(s / 3600)
+  const rest = `${two(Math.floor((s % 3600) / 60))}:${two(s % 60)}`
+  return hours > 0 ? `${hours}:${rest}` : rest
+}

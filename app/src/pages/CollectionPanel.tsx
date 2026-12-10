@@ -7,13 +7,15 @@
 // With `startAnalysis` (New session), a Start analysis action leads its body: enabled only for a collection a session
 // can analyse (with documents), saying why not otherwise; the session is created only when it is chosen. The shared
 // mutations' invalidation policies keep every view current: the cards' counts and previews, the documents'
-// memberships.
+// memberships. `readOnly` (a session's collection, opened from its pill) makes it for inspection only: the name, the
+// count and the documents, each opening in the preview, with no Rename, Delete or Remove (hidden, not disabled).
 import { canAnalyse, documentCountLabel, errorMessage, type Collection } from '@yada/core'
 import { Check, Pencil, Play, Trash2 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 
 import { DocumentList } from '@/components/composite/DocumentList'
 import { RightPanel } from '@/components/composite/RightPanel'
+import { CollectionIcon } from '@/components/domain/CollectionIcon'
 import { CollectionNameForm } from '@/components/domain/CollectionNameForm'
 import { COLLECTION_OPENER } from '@/components/domain/collectionPanelTargets'
 import { Button } from '@/components/ui/button'
@@ -33,16 +35,18 @@ interface Props {
   /** Starting an analysis of the collection (New session): what doing so does, whether it is under way, and why it
    * failed, if it did. */
   startAnalysis?: { onStart: (collection: Collection) => void; pending: boolean; error: unknown }
+  /** Inspection only: no action that changes the collection or what it holds. */
+  readOnly?: boolean
 }
 
-export function CollectionPanel({ collection, onClose, onReturnFocus, startAnalysis }: Props) {
+export function CollectionPanel({ collection, onClose, onReturnFocus, startAnalysis, readOnly = false }: Props) {
   // The collection whose name is being edited, and the one a deletion failed for (with why): another one shown starts
   // afresh.
   const [renamingId, setRenamingId] = useState<string | null>(null)
   const [error, setError] = useState<{ id: string; message: string } | null>(null)
   const rename = useRenameCollection()
   const remove = useDeleteCollection()
-  const renaming = collection !== null && renamingId === collection.id
+  const renaming = !readOnly && collection !== null && renamingId === collection.id
 
   const deleteCollection = async (shown: Collection) => {
     const confirmed = window.confirm(`Delete the collection “${shown.name}”? Its documents are kept in the Library.`)
@@ -82,25 +86,30 @@ export function CollectionPanel({ collection, onClose, onReturnFocus, startAnaly
           </div>
         ) : (
           <>
-            <h2 className="flex min-w-0 flex-1 items-baseline type-entity-name">
-              <span title={collection.name} className="min-w-0 truncate">
+            {/* The whole name, wrapping as it needs (the panel is where a name cut short elsewhere is read in full),
+                its count after it. */}
+            <h2 className="flex min-w-0 flex-1 items-baseline gap-2 type-entity-name">
+              <CollectionIcon />
+              <span className="min-w-0 wrap-anywhere">
                 {collection.name}
-              </span>
-              <span className="shrink-0 whitespace-pre type-numeric">
-                <HeadingCount count={collection.document_count} description={documentCountLabel(collection.document_count)} />
+                <span className="whitespace-pre type-numeric">
+                  <HeadingCount count={collection.document_count} description={documentCountLabel(collection.document_count)} />
+                </span>
               </span>
             </h2>
-            <div className="flex shrink-0 items-center gap-1">
-              <IconAction label="Rename collection" onClick={() => setRenamingId(collection.id)}>
-                <Pencil aria-hidden />
-              </IconAction>
-              {/* The default collection is never deleted (the API refuses it too). */}
-              {!collection.is_default && (
-                <IconAction label="Delete collection" onClick={() => void deleteCollection(collection)}>
-                  <Trash2 aria-hidden />
+            {!readOnly && (
+              <div className="flex shrink-0 items-center gap-1">
+                <IconAction label="Rename collection" onClick={() => setRenamingId(collection.id)}>
+                  <Pencil aria-hidden />
                 </IconAction>
-              )}
-            </div>
+                {/* The default collection is never deleted (the API refuses it too). */}
+                {!collection.is_default && (
+                  <IconAction label="Delete collection" onClick={() => void deleteCollection(collection)}>
+                    <Trash2 aria-hidden />
+                  </IconAction>
+                )}
+              </div>
+            )}
           </>
         ))
       }
@@ -114,7 +123,7 @@ export function CollectionPanel({ collection, onClose, onReturnFocus, startAnaly
             </p>
           )}
           {/* A collection shown afresh reads its own documents. */}
-          <CollectionDocuments key={collection.id} collection={collection} />
+          <CollectionDocuments key={collection.id} collection={collection} readOnly={readOnly} />
         </div>
       )}
     </RightPanel>
@@ -160,8 +169,8 @@ function StartAnalysis({
   )
 }
 
-/** The collection's documents, in the shared list, each able to be taken out of it. */
-function CollectionDocuments({ collection }: { collection: Collection }) {
+/** The collection's documents, in the shared list, each able to be taken out of it unless `readOnly`. */
+function CollectionDocuments({ collection, readOnly }: { collection: Collection; readOnly: boolean }) {
   const members = useCollectionDocuments(collection.id)
   const removeFrom = useRemoveFromCollection()
   const preview = usePreview()
@@ -175,7 +184,9 @@ function CollectionDocuments({ collection }: { collection: Collection }) {
     <DocumentList
       documents={members.items}
       onOpen={preview.open}
-      onRemoveFromCollection={(documentId) => removeFrom.mutateAsync({ collectionId: collection.id, documentId })}
+      onRemoveFromCollection={
+        readOnly ? undefined : (documentId) => removeFrom.mutateAsync({ collectionId: collection.id, documentId })
+      }
       hasMore={members.hasMore}
       loadingMore={members.loadingMore}
       onLoadMore={members.loadMore}

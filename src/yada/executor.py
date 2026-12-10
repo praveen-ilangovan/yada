@@ -193,6 +193,13 @@ class Investigation:
     """The investigator its request named (a question's selection, a resume's substitution), if any."""
     curator: str | None = None
     """The curator its request named, if any."""
+    started_at: datetime | None = None
+    """When its job began running (``None`` while queued, or if it never ran): this run's start, a resume's included."""
+    phase: str | None = None
+    """While it runs, what it is doing now, as its run recorded it (``model``, ``curating``, ``tool``); ``None`` between
+    phases, when not recorded, and once it is no longer running."""
+    phase_started_at: datetime | None = None
+    phase_detail: dict[str, Any] | None = None
 
     @property
     def unstarted_question(self) -> str | None:
@@ -216,6 +223,12 @@ def _investigation(job: Job, last_turn: int | None) -> Investigation:
         job.stop_requested_at,
         _named(job.input, "investigator"),
         _named(job.input, "curator"),
+        job.started_at,
+        *(
+            (job.phase, job.phase_started_at, job.phase_detail)
+            if job.status is JobStatus.RUNNING
+            else (None, None, None)
+        ),
     )
 
 
@@ -460,6 +473,7 @@ class Executor:
                 record_activity=False,
                 stop_requested=self._stop_requested(job),
                 selection=job_selection(job.input),
+                job_id=job.id,  # its phase recorded as it runs
             )
         elif (job.operation, job.resource_type) == (RESUME, SESSION):
             self.sessions.resume(
@@ -468,6 +482,7 @@ class Executor:
                 stop_requested=self._stop_requested(job),
                 substitution=job_substitution(job.input),
                 recorded=bool(job.input.get("recorded")),  # a job queued before runs were recorded: the settings'
+                job_id=job.id,
             )
         else:
             raise UnknownOperationError(f"no operation {job.operation!r} on a {job.resource_type!r}")

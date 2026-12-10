@@ -16,6 +16,8 @@ function investigation(more: Partial<Investigation> = {}): Investigation {
     unstarted_question: null,
     error: null,
     submitted_at: 'then',
+    started_at: null,
+    phase: null,
     finished_at: 'now',
     stop_requested_at: null,
     ...more,
@@ -34,6 +36,8 @@ function source(key: string, document: string | null, pages: number[] = []): Sou
     unit_id: null,
     pages,
     section: null,
+    document_file_type: 'pdf',
+    section_path: [],
   }
 }
 
@@ -49,7 +53,7 @@ function turn(number: number, more: Partial<Turn> = {}): Turn {
     sources: [],
     validation: 'valid',
     warnings: [],
-    activity: [{ position: 2, kind: 'tool', text: 'Searched the collection for “why”.', failed: false }],
+    activity: [{ position: 2, kind: 'tool', text: 'Searched the collection for “why”.', failed: false, structured: null }],
     ...more,
   }
 }

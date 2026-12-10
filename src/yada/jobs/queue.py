@@ -51,6 +51,10 @@ def new_job(request: JobRequest) -> Job:
     )
 
 
+NO_PHASE: dict[str, Any] = {"phase": None, "phase_started_at": None, "phase_detail": None}
+"""A job's phase cleared: in the same update that takes it out of ``running``."""
+
+
 class JobQueue:
     """Submits, claims and finishes jobs. Each operation is one transaction; returned jobs are detached."""
 
@@ -111,6 +115,7 @@ class JobQueue:
             jobs = list(session.exec(select(Job).where(Job.status == JobStatus.RUNNING)).all())
             for job in jobs:
                 job.status, job.error, job.finished_at = JobStatus.FAILED, error, _now()
+                job.phase, job.phase_started_at, job.phase_detail = None, None, None
         return jobs
 
     def get(self, job_id: str) -> Job:
@@ -161,7 +166,7 @@ class JobQueue:
         statement = (
             update(Job)
             .where(and_(col(Job.id) == job_id, col(Job.status) == JobStatus.RUNNING))
-            .values(status=status, error=error, finished_at=_now())
+            .values(status=status, error=error, finished_at=_now(), **NO_PHASE)
         )
         with self._session() as session, session.begin():
             if not session.connection().execute(statement).rowcount:

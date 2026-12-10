@@ -543,3 +543,14 @@ class Job(SQLModel, table=True):
 
     stop_requested_at: datetime | None = Field(default=None, sa_type=UTCDateTime)
     """When it was asked to stop: a queued job is cancelled then; a running one stops where its operation can."""
+
+    phase: str | None = Field(default=None, sa_type=String(16))
+    """While it runs, what it is doing now, as its operation records it (an investigation: ``model``, ``curating``
+    or ``tool``); ``None`` between phases, when not recorded, and once it is no longer running (cleared with its
+    status)."""
+
+    phase_started_at: datetime | None = Field(default=None, sa_type=UTCDateTime)
+
+    phase_detail: dict[str, Any] | None = Field(default=None, sa_type=JSON)
+    """What the phase concerns, curated by its operation (for a tool: its action, and a search's query or a read's
+    page), never raw arguments."""

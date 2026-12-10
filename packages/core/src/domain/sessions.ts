@@ -25,6 +25,10 @@ export type ResumeModels = Schemas['ResumeModelsOut']
 export type PresentedDocument = Schemas['DocumentPresentedOut']
 export type PresentedBlocks = Schemas['BlocksOut']
 export type SourceDetail = Schemas['SourceDetailOut']
+export type SectionRef = Schemas['SectionRefOut']
+export type StepTarget = Schemas['ActionTargetOut']
+export type StructuredActivity = Schemas['StructuredActivityOut']
+export type InvestigationPhase = Schemas['PhaseOut']
 
 /** A session's title, without surrounding whitespace, has 3 to 100 characters: the rule for names, as for
  * collections. */

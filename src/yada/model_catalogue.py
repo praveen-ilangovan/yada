@@ -49,6 +49,9 @@ class CatalogueModel:
     """The profile's name: what a selection names."""
     display_name: str
     provider: str
+    """The integration protocol (``ModelProfile.provider``)."""
+    provider_name: str | None
+    """Who provides the model, as configured (``ModelProfile.provider_name``); ``None``: not configured."""
     investigator: Availability
     curator: Availability | None
     """As the curator, for a profile with a curator table; ``None``: it does not curate."""
@@ -117,6 +120,7 @@ class ModelCatalogue:
                 name,
                 _display(name, profile),
                 profile.provider.value,
+                profile.provider_name.strip() if profile.provider_name else None,
                 investigator(profile),
                 ollama(profile.curator.name, str(profile.curator.url).rstrip("/"), None) if profile.curator else None,
             )

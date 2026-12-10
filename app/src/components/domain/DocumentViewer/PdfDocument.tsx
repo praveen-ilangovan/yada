@@ -6,7 +6,6 @@
 // blocks are on their pages, as stored), they are drawn over the pages as they are rendered (`pdfRegions`: redrawn on
 // every rendering, so they follow scrolling and scale), blended so the page shows through, and the view goes to the
 // first. A place without regions is shown by its page alone.
-import { errorMessage } from '@yada/core'
 import 'pdfjs-dist/legacy/web/pdf_viewer.css'
 
 import { ChevronLeft, ChevronRight } from 'lucide-react'
@@ -16,9 +15,10 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 
 import type { RendererProps } from './DocumentViewer'
-import { EVIDENCE_HIGHLIGHT } from './evidenceHighlight'
+import { PAGE_EVIDENCE_HIGHLIGHT } from './evidenceHighlight'
 import { destination, drawRegions, firstRegion, viewportBox, type Region } from './pdfRegions'
 import { loadPdfjs, PDFJS_ASSETS } from './pdfjs'
+import { viewerFailure, type ViewerFailure } from './viewerFailure'
 import { ViewerError, ViewerLoading } from './ViewerStatus'
 
 type PDFViewer = import('pdfjs-dist/legacy/web/pdf_viewer.mjs').PDFViewer
@@ -33,7 +33,7 @@ function drawOn(view: PDFPageView, regions: readonly Region[] | undefined): void
   drawRegions(view.div, on.map((region) => viewportBox(region, page.view, view.viewport)))
 }
 
-type State = { status: 'loading' } | { status: 'ready'; pages: number } | { status: 'error'; message: string }
+type State = { status: 'loading' } | { status: 'ready'; pages: number } | { status: 'error'; failure: ViewerFailure }
 
 export default function PdfDocument({ source, focus }: RendererProps) {
   const firstPage = focus?.pages[0]
@@ -95,7 +95,7 @@ export default function PdfDocument({ source, focus }: RendererProps) {
       document_.current = pdf
       setState({ status: 'ready', pages: pdf.numPages })
     })().catch((error: unknown) => {
-      if (!closed) setState({ status: 'error', message: pdfFailure(error) })
+      if (!closed) setState({ status: 'error', failure: viewerFailure(error) })
     })
 
     return () => {
@@ -136,12 +136,12 @@ export default function PdfDocument({ source, focus }: RendererProps) {
     <div className="flex h-full min-h-0 flex-col">
       {state.status === 'ready' && <PageNavigation page={page} pages={state.pages} onGoTo={goTo} />}
       {state.status === 'loading' && <ViewerLoading />}
-      {state.status === 'error' && <ViewerError message={state.message} />}
+      {state.status === 'error' && <ViewerError failure={state.failure} />}
       <div className="relative min-h-0 flex-1">
         {/* PDF.js requires its container to be absolutely positioned; it scrolls both ways as the pages need. */}
         <div
           ref={container}
-          className={cn('absolute inset-0 overflow-auto', EVIDENCE_HIGHLIGHT, '[&_[data-evidence]]:mix-blend-multiply')}
+          className={cn('absolute inset-0 overflow-auto', PAGE_EVIDENCE_HIGHLIGHT)}
         >
           <div ref={pagesElement} className="pdfViewer" />
         </div>
@@ -202,12 +202,4 @@ function PageNavigation({ page, pages, onGoTo }: { page: number; pages: number; 
       </Button>
     </nav>
   )
-}
-
-/** Why the PDF cannot be shown. PDF.js reports a failed request by its status alone (not the server's reason). */
-function pdfFailure(error: unknown): string {
-  const status = (error as { status?: unknown } | null)?.status
-  if (status === 404) return 'its original file is missing, or the document no longer exists'
-  if (typeof status === 'number') return `the file could not be read (${status})`
-  return errorMessage(error)
 }

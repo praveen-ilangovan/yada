@@ -13,7 +13,16 @@ from yada.database import read_transaction
 from yada.exceptions import YadaException
 from yada.ids import CollectionId, SessionId
 from yada.jobs.queue import ACTIVE
-from yada.models import AgentSession, Collection, Job, SessionEvent, SessionNumbers, SessionRun, TitleSource
+from yada.models import (
+    AgentSession,
+    Collection,
+    Job,
+    JobStatus,
+    SessionEvent,
+    SessionNumbers,
+    SessionRun,
+    TitleSource,
+)
 from yada.pagination import Page, PageRequest
 
 SESSION = "session"
@@ -300,6 +309,38 @@ class SessionRepository:
                 )
             )
         return position
+
+    def record_phase(
+        self,
+        session_id: SessionId,
+        owner: str,
+        job_id: str,
+        phase: str | None,
+        detail: dict[str, Any] | None,
+        now: datetime,
+    ) -> bool:
+        """Record what running job ``job_id`` (a run of session ``session_id``) is doing now (``phase``, since ``now``,
+        with ``detail``), or nothing (``None``). Only while the job is still running and ``owner`` still holds the
+        session's lease: a run that lost either (stopped by a worker restart, or its lease taken) records nothing, and
+        ``False`` is returned. The session's log is not touched."""
+        holds_lease = exists().where(
+            and_(
+                col(AgentSession.id) == session_id,
+                col(AgentSession.lease_owner) == owner,
+                col(AgentSession.lease_expires_at) >= now,
+            )
+        )
+        statement = (
+            update(Job)
+            .where(and_(col(Job.id) == job_id, col(Job.status) == JobStatus.RUNNING, holds_lease))
+            .values(
+                phase=phase,
+                phase_started_at=now if phase is not None else None,
+                phase_detail=detail if phase is not None else None,
+            )
+        )
+        with self._session() as session, session.begin():
+            return bool(session.connection().execute(statement).rowcount)
 
     def record_run(
         self,

@@ -43,6 +43,30 @@ describe('DocumentDropzone', () => {
     expect(within(alert).getByText('a.md')).toHaveClass('type-identifier')
   })
 
+  it('hands over to onUploaded once every file is added: e.g. to close the panel it is in', async () => {
+    const onUploaded = vi.fn()
+    const { container } = render(<DocumentDropzone onUpload={vi.fn().mockResolvedValue(undefined)} onUploaded={onUploaded} />)
+
+    await userEvent.upload(input(container), [new File(['#'], 'a.md'), new File(['%'], 'b.pdf')])
+
+    await waitFor(() => expect(onUploaded).toHaveBeenCalledOnce())
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('stays, saying why, when any file was not added', async () => {
+    const onUploaded = vi.fn()
+    const onUpload = vi.fn().mockResolvedValue(undefined)
+    render(<DocumentDropzone onUpload={onUpload} onUploaded={onUploaded} />)
+
+    fireEvent.drop(screen.getByRole('button', { name: /Drop your documents here/ }), {
+      dataTransfer: { files: [new File(['#'], 'notes.md'), new File(['x'], 'photo.png')] },
+    })
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/photo\.png/)
+    expect(onUpload).toHaveBeenCalledOnce()
+    expect(onUploaded).not.toHaveBeenCalled()
+  })
+
   it('opens the file picker from anywhere in it, by click or from the keyboard', async () => {
     const { container } = render(<DocumentDropzone onUpload={vi.fn()} />)
     const picker = vi.spyOn(input(container), 'click')

@@ -4,11 +4,14 @@
 // space it is given; where that is, is the caller's business. It may be given a place in the document to show
 // (`focus`): what it is in a line under the name, and the renderer taken to it (a PDF to its first page; Markdown to
 // its lines, DOCX to its paragraphs and PDF to its regions, highlighted), with any notes on it (that some of its blocks cannot be found,
-// or cannot be highlighted here) under the caption: nothing is guessed in their place.
+// or cannot be highlighted here) under the caption: nothing is guessed in their place. When it cannot be shown, it says
+// so by its name, in the same words for every format; why its file was not found is the caller's to tell
+// (`whyNotFound`), since the viewer reads nothing but the file.
 import type { FileType } from '@yada/core'
 import { lazy, Suspense, type ReactNode } from 'react'
 
 import type { MarkedRange } from './evidenceHighlight'
+import { ViewerDocument, type WhyNotFound } from './viewerFailure'
 import { ViewerLoading } from './ViewerStatus'
 
 export interface DocumentViewerProps {
@@ -20,6 +23,8 @@ export interface DocumentViewerProps {
   headerAction?: ReactNode
   /** A place in the document to show, if any. */
   focus?: ViewerFocus
+  /** When its file is not found: whether its document is still there (its original file missing) or gone. */
+  whyNotFound?: WhyNotFound
 }
 
 /** A place in a document: what it is, in a line ("[S6] · p. 642 · Chapter XII"), its pages (from 1; none where the
@@ -49,7 +54,7 @@ const RENDERERS = {
   md: lazy(() => import('./MarkdownDocument')),
 } satisfies Record<FileType, unknown>
 
-export function DocumentViewer({ source, format, name, headerAction, focus }: DocumentViewerProps) {
+export function DocumentViewer({ source, format, name, headerAction, focus, whyNotFound }: DocumentViewerProps) {
   const Renderer = RENDERERS[format]
   return (
     <section aria-label={name} className="flex h-full min-h-0 flex-col">
@@ -68,7 +73,9 @@ export function DocumentViewer({ source, format, name, headerAction, focus }: Do
       <div className="min-h-0 flex-1">
         <Suspense fallback={<ViewerLoading />}>
           {/* A new key for each document: the renderer starts afresh, and nothing of the previous one is kept. */}
-          <Renderer key={source} source={source} focus={focus} />
+          <ViewerDocument.Provider value={{ name, whyNotFound }}>
+            <Renderer key={source} source={source} focus={focus} />
+          </ViewerDocument.Provider>
         </Suspense>
       </div>
     </section>

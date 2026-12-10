@@ -78,7 +78,10 @@ function Beside({ open, onClose, label, header, children, onReturnFocus, onEscap
         {label}
       </span>
       <Header header={header} close={<CloseButton onClick={onClose} />} />
-      <div className="min-h-0 flex-1 overflow-y-auto p-4">{children}</div>
+      {/* Its own scroller, apart from the view's: positioned, so what is placed absolutely in it (text for assistive
+          technology) stays inside it, never lengthening the page; and its scrolling, at either end, never carries on
+          into the page's. */}
+      <div className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain p-4">{children}</div>
     </section>
   )
   return slot ? createPortal(content, slot) : content
@@ -92,7 +95,7 @@ function Overlaid({ open, onClose, label, header, children, onReturnFocus, keepO
       <div
         aria-hidden
         className={cn(
-          'fixed inset-0 z-30 bg-foreground/20 backdrop-blur-sm transition-opacity duration-300',
+          'fixed inset-0 z-30 bg-overlay backdrop-blur-sm transition-opacity duration-300',
           open ? 'opacity-100' : 'pointer-events-none opacity-0',
         )}
       />
@@ -101,7 +104,7 @@ function Overlaid({ open, onClose, label, header, children, onReturnFocus, keepO
         side="right"
         showCloseButton={false}
         aria-describedby={undefined}
-        className="top-16 h-[calc(100svh-4rem)] w-full gap-0 outline-none sm:max-w-lg"
+        className="top-(--navbar-height) h-[calc(100svh-var(--navbar-height))] w-full gap-0 outline-none sm:max-w-lg"
         onOpenAutoFocus={(event) => {
           event.preventDefault()
           content.current?.focus()

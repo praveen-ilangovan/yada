@@ -13,6 +13,41 @@ Accepted when the Library view was approved; to be revisited with a concrete nee
   loaded pages that fails does not expand it.
 - Documents uploaded from outside the tab while its polling is idle appear when the tab regains focus, or on reload.
 
+## Sessions: logs recorded before keys had entities (compatibility, 2026-12-10)
+
+A session whose log was recorded before citation keys recorded their entities (before about 2026-11-28) cannot be read
+by this version: its conversation, progress and details answer `409` ([ADR 0013](adr/0013-sessions-and-investigation-lifecycle.md),
+"Reading a conversation"). Such logs are kept as they are, never rewritten or decoded. In the library the
+2026-12-10 audit read, 113 of 128 sessions are of this kind
+([analysis-details-contract-audit.md](analysis-details-contract-audit.md)). Outside the structured-activity work of
+2026-12-10; any fix is a separate decision.
+
+## Ingestion: a PDF heading with an emoji the layout model calls an image is lost (2026-12-10)
+
+In the stage 1 interview-preparation PDF (document `wt8fbl55f5u1v9xah0evn`, a Google Docs export), the heading
+"🚀 Welcome & Mission" never became a section, so the paragraph under it is attributed to "📅 Meeting Details" (seen
+as citation S1 of Session 1, question 1: the highlight is right, the section path is not).
+
+- **Root cause, PDF reconciliation** (`providers/parsers/pdf/reconciliation/tagging.py`, rule 3). In this export each
+  heading is the last line of the native block before it, so it is separated only by splitting that block line by
+  line. The layout model classed the 🚀 emoji as an `image` region; the heading line then had spans in two region sets
+  (the emoji in the image, the words outside it), was judged "mixed", and the block was kept whole: the heading stayed
+  body text at the end of the Meeting Details list.
+- **Heading recovery did not rescue it** (`sections/discovery.py`): the PDF's outline lists the heading, but outline
+  recovery requires one font family per line, and the emoji's font (Type3) differs from the words' (GoogleSans).
+- **Reach**: the only such heading in this library (1 of 21 outline entries across its 4 PDFs). Any PDF whose heading
+  line carries an emoji or icon classed as an image is at risk, Google Docs exports especially.
+- **Remediation options** (not implemented): let reconciliation ignore visual regions when deciding a text line's
+  region (the root cause; a departure from the research rules, so a rules-version bump and a corpus check); let outline
+  recovery ignore emoji and symbol fonts (a safety net, for PDFs with outlines); or, first, only record the
+  "unsplittable" and "unmatched" cases so affected documents are visible.
+- **Existing citations and re-ingestion**: any fix applies only to documents parsed again. There is no re-parse
+  command and block IDs are new on each parse, so it means re-ingesting (new blocks, units and embeddings), after which
+  existing citations to the old blocks and units (S1 and H2 here) no longer resolve.
+
+The investigation: [pdf-section-attribution-2026-12-10.md](pdf-section-attribution-2026-12-10.md). To be fixed in a
+dedicated ingestion workstream, with regression fixtures.
+
 ## Resolved
 
 Conversations failing when a cited document's source was missing from storage

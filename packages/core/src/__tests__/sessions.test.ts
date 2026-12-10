@@ -32,6 +32,8 @@ function investigation(overrides: Partial<Investigation> = {}): Investigation {
     unstarted_question: null,
     error: null,
     submitted_at: 'then',
+    started_at: null,
+    phase: null,
     finished_at: 'now',
     stop_requested_at: null,
     ...overrides,
@@ -126,6 +128,8 @@ function source(key: string, document: string | null): Source {
     unit_id: null,
     pages: [],
     section: null,
+    document_file_type: document === null ? null : 'pdf',
+    section_path: document === null ? null : [],
   }
 }
 
@@ -244,6 +248,8 @@ describe('reads that arrive late', () => {
     operation: 'resume',
     status: 'queued',
     submitted_at: '2026-12-03T10:01:00.000000Z',
+    started_at: null,
+    phase: null,
   })
 
   it('never take an investigation back: a later job, a later stage, or a stop asked since wins', () => {

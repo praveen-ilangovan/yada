@@ -29,7 +29,7 @@ function PopoverContent({
         collisionPadding={collisionPadding}
         // Within the viewport whatever the trigger's place: as wide as it allows, up to 20rem.
         className={cn(
-          'z-50 w-80 max-w-[var(--radix-popover-content-available-width)] rounded-xl border border-input bg-background p-3 shadow-md outline-none',
+          'z-50 w-80 max-w-[var(--radix-popover-content-available-width)] rounded-xl border border-border bg-background p-3 shadow-md outline-none',
           className,
         )}
         {...props}

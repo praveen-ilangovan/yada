@@ -26,6 +26,8 @@ function investigation(status: Investigation['status'], more: Partial<Investigat
     unstarted_question: status === 'queued' ? 'What does it protect?' : null,
     error: null,
     submitted_at: SUBMITTED,
+    started_at: null,
+    phase: null,
     finished_at: null,
     stop_requested_at: null,
     ...more,
@@ -55,7 +57,7 @@ const ANSWERED: Turn = {
   sources: [],
   validation: 'valid',
   warnings: [],
-  activity: [{ position: 2, kind: 'tool', text: 'Listed the collection’s documents.', failed: false }],
+  activity: [{ position: 2, kind: 'tool', text: 'Listed the collection’s documents.', failed: false, structured: null }],
 }
 
 const update = (position: number, kind: Update['kind'], more: Partial<Update> = {}): Update => ({

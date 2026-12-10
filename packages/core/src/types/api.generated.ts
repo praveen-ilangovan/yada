@@ -478,9 +478,46 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         /**
+         * ActionTargetOut
+         * @description What a step acted on, named by its argument ``role``: the ``key`` the model gave (``null`` when it gave none
+         *     that is text) and, when that is a key of the session (``resolved``), the entity it names (``kind``, ``entity``,
+         *     ``id``), from the log. While that is stored (``available``), also its document (identity, name, recorded type),
+         *     pages (from 1) and section path, as stored now; once deleted (``available`` false), only what the key recorded.
+         *     Unresolved or unavailable is said so, never worded as a name.
+         */
+        ActionTargetOut: {
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "scope" | "document" | "section" | "start";
+            /** Key */
+            key: string | null;
+            /** Resolved */
+            resolved: boolean;
+            /** Kind */
+            kind: ("document" | "section" | "passage") | null;
+            /** Entity */
+            entity: ("document" | "block" | "unit") | null;
+            /** Id */
+            id: string | null;
+            /** Available */
+            available: boolean | null;
+            /** Document Id */
+            document_id: string | null;
+            /** Document Name */
+            document_name: string | null;
+            document_file_type: components["schemas"]["FileType"] | null;
+            /** Section Path */
+            section_path: components["schemas"]["SectionRefOut"][] | null;
+            /** Pages */
+            pages: number[];
+        };
+        /**
          * ActivityOut
          * @description One thing an investigation did, in words (never its reasoning, the model's responses, or a tool's raw
-         *     arguments or results). ``position`` is the event in the session's log that completed it.
+         *     arguments or results). ``position`` is the event in the session's log that completed it. ``structured``: its
+         *     curated facts, for a tool call this version describes; ``null`` otherwise (``text`` is then all there is).
          */
         ActivityOut: {
             /** Position */
@@ -494,6 +531,7 @@ export interface components {
             text: string;
             /** Failed */
             failed: boolean;
+            structured: components["schemas"]["StructuredActivityOut"] | null;
         };
         /**
          * AddedDocuments
@@ -651,6 +689,8 @@ export interface components {
             context_window: number | null;
             /** Max Output Tokens */
             max_output_tokens: number | null;
+            /** Provider Name */
+            provider_name: string | null;
         };
         /**
          * ConversationOut
@@ -733,6 +773,7 @@ export interface components {
             document_id: string;
             /** Document Name */
             document_name: string | null;
+            document_file_type: components["schemas"]["FileType"] | null;
             blocks: components["schemas"]["BlocksOut"] | null;
             /** Sections */
             sections: components["schemas"]["SectionPresentedOut"][];
@@ -792,6 +833,9 @@ export interface components {
              * Format: date-time
              */
             submitted_at: string;
+            /** Started At */
+            started_at: string | null;
+            phase: components["schemas"]["PhaseOut"] | null;
             /** Finished At */
             finished_at: string | null;
             /** Stop Requested At */
@@ -812,6 +856,8 @@ export interface components {
             display_name: string;
             /** Provider */
             provider: string;
+            /** Provider Name */
+            provider_name: string | null;
             investigator: components["schemas"]["AvailabilityOut"];
             curator: components["schemas"]["AvailabilityOut"] | null;
         };
@@ -862,6 +908,23 @@ export interface components {
             output_tokens: number | null;
             /** Cached Input Tokens */
             cached_input_tokens: number | null;
+            /** Display Name */
+            display_name: string | null;
+            /** Provider Name */
+            provider_name: string | null;
+        };
+        /**
+         * NewlyPresentedOut
+         * @description Content of one document a step presented to the model more fully than before in the session or turn, as the log
+         *     recorded it, in blocks: in full, and in part. Content presented before is not recorded again.
+         */
+        NewlyPresentedOut: {
+            /** Document Id */
+            document_id: string;
+            /** Blocks In Full */
+            blocks_in_full: number;
+            /** Blocks In Part */
+            blocks_in_part: number;
         };
         /**
          * PauseOut
@@ -880,6 +943,31 @@ export interface components {
             outcome: string;
             /** Reason */
             reason: string;
+        };
+        /**
+         * PhaseOut
+         * @description What a running investigation is doing now, as its run recorded it, and since when: ``model`` (waiting for the
+         *     analysing model's response), ``curating`` (the context curator at work) or ``tool`` (a tool call: its ``action``
+         *     from the activity's vocabulary, ``null`` for one this version does not describe, and a search's ``query`` or a
+         *     read's ``page``). Never inferred: no phase is given when none is recorded.
+         */
+        PhaseOut: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "model" | "curating" | "tool";
+            /**
+             * Since
+             * Format: date-time
+             */
+            since: string;
+            /** Action */
+            action: ("search_passages" | "search_section_titles" | "list_documents" | "look_up_document" | "list_sections" | "look_through" | "navigate" | "read_section" | "read_document" | "read_page" | "create_note" | "update_note" | "delete_note" | "review_notes" | "check_coverage" | "review_analysis") | null;
+            /** Query */
+            query: string | null;
+            /** Page */
+            page: number | null;
         };
         /** Processing */
         Processing: {
@@ -1003,6 +1091,16 @@ export interface components {
             blocks: components["schemas"]["BlocksOut"];
         };
         /**
+         * SectionRefOut
+         * @description A section on a path: its block, and its stored heading (``null`` when it is not known).
+         */
+        SectionRefOut: {
+            /** Block Id */
+            block_id: string;
+            /** Heading */
+            heading: string | null;
+        };
+        /**
          * SessionCreate
          * @description A new session: the collection it investigates (one with documents), fixed for good.
          */
@@ -1089,6 +1187,9 @@ export interface components {
             pages: number[];
             /** Section */
             section: string | null;
+            document_file_type: components["schemas"]["FileType"] | null;
+            /** Section Path */
+            section_path: components["schemas"]["SectionRefOut"][] | null;
             /** Presented In Turn */
             presented_in_turn: boolean | null;
         };
@@ -1122,6 +1223,9 @@ export interface components {
             pages: number[];
             /** Section */
             section: string | null;
+            document_file_type: components["schemas"]["FileType"] | null;
+            /** Section Path */
+            section_path: components["schemas"]["SectionRefOut"][] | null;
         };
         /**
          * Stage
@@ -1160,6 +1264,41 @@ export interface components {
             model: string | null;
             /** Tool */
             tool: string | null;
+            /** Started At */
+            started_at: string | null;
+            /** Revision */
+            revision: string | null;
+            /** Previous Model */
+            previous_model: string | null;
+            /** Previous Revision */
+            previous_revision: string | null;
+            /** Outcome */
+            outcome: string | null;
+            structured: components["schemas"]["StructuredActivityOut"] | null;
+        };
+        /**
+         * StructuredActivityOut
+         * @description A tool call's curated facts (ADR 0013, amended): its ``action``, from a fixed vocabulary; the tool's name as
+         *     recorded; its input (a search's ``query``, a read's ``page``, as given); what it acted on (``targets``); and what
+         *     the log recorded of its outcome (``newly_presented``: ``null`` when nothing was recorded, which is not to say
+         *     nothing was returned). Never the model's reasoning, other raw arguments, or a tool's results.
+         */
+        StructuredActivityOut: {
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "search_passages" | "search_section_titles" | "list_documents" | "look_up_document" | "list_sections" | "look_through" | "navigate" | "read_section" | "read_document" | "read_page" | "create_note" | "update_note" | "delete_note" | "review_notes" | "check_coverage" | "review_analysis";
+            /** Tool */
+            tool: string;
+            /** Query */
+            query: string | null;
+            /** Page */
+            page: number | null;
+            /** Targets */
+            targets: components["schemas"]["ActionTargetOut"][];
+            /** Newly Presented */
+            newly_presented: components["schemas"]["NewlyPresentedOut"][] | null;
         };
         /**
          * TurnDetailsOut

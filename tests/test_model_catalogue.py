@@ -191,6 +191,7 @@ def test_the_api_lists_the_models_and_their_availability(client: TestClient) -> 
         "id": "gemma4-31b",
         "display_name": "gemma4-31b",
         "provider": "ollama",
+        "provider_name": "Ollama",  # as the shipped profile names it, apart from the protocol
         "investigator": {"model": "gemma4:31b", "available": True, "reason": None},
         "curator": {"model": "gemma4:31b", "available": True, "reason": None},
     }
@@ -206,3 +207,12 @@ def test_the_api_remembers_a_choice_and_refuses_one_that_is_not_a_model(client: 
     assert chosen.status_code == 200 and chosen.json() == {"investigator": "qwen3.8-27b", "curator": "gemma4-31b"}
     assert refused.status_code == 422 and "cannot curate" in refused.json()["detail"]
     assert client.get("/api/v1/preferences/models").json() == chosen.json()
+
+
+def test_a_model_names_who_provides_it_only_when_its_profile_does(engine: Engine, directory: Path) -> None:
+    write(directory, "named", 'provider_name = "Home lab"\n' + ollama("n:1b"))
+    write(directory, "plain", ollama("p:1b"))
+
+    listed = {m.id: (m.provider, m.provider_name) for m in catalogue(engine, directory, Servers({})).models()}
+
+    assert listed == {"named": ("ollama", "Home lab"), "plain": ("ollama", None)}  # the protocol is always apart

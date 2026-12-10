@@ -9,9 +9,11 @@ measures; none of it measures how good the answer is.
 - **pauses**: each time a run of the turn paused, and why. An interruption that was resumed since is not recorded:
   only a turn interrupted now says so (its state);
 - **models**: each model that served the turn, by identity and role, as recorded: ``analysing`` (its responses, by
-  provider, name and revision) and ``curating`` (the context curator, by name; its curations), with the tokens its
-  provider reported. A response that could not be used records neither its model nor its tokens: it is counted
-  apart (``unusable_responses``);
+  protocol, name and revision) and ``curating`` (the context curator, by name, and by protocol once curation events
+  record it; its curations), with the tokens its provider reported. How a model is shown (its profile's display name
+  and provider name) is attributed only from the snapshot of the run that recorded it, never from configuration now
+  or from its name; the turn's sum keeps it only where every run that used the model agrees. A response that could
+  not be used records neither its model nor its tokens: it is counted apart (``unusable_responses``);
 - **activity**: what the conversation tells, each step with when it was recorded and what can be counted of it (the
   passages a search or listing returned for the first time in the turn; a curation's sizes), and the pauses, the
   curations that failed, and each change of the analysing model;
@@ -31,7 +33,7 @@ Content that cannot be read now (its document deleted, or its stored source miss
 """
 
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
 from typing import Any, Protocol
 
@@ -40,7 +42,7 @@ from yada.agent.conversation import (
     Activity,
     Source,
     conversation_turn,
-    document_name,
+    document_identity,
 )
 from yada.agent.events import (
     Curated,
@@ -84,8 +86,10 @@ class Evidence(Protocol):
 @dataclass(frozen=True, slots=True)
 class ModelUse:
     """One model that served the turn, in one role: ``analysing`` (``count``: the responses it gave) or ``curating``
-    (``count``: the curations it made, each of which may take several model calls, not counted). The curator is
-    recorded by name alone (``provider`` and ``revision`` ``None``)."""
+    (``count``: the curations it made, each of which may take several model calls, not counted). ``provider`` and
+    ``revision`` are as its events recorded them (``None`` for a curator's before curation events recorded them).
+    ``display_name`` and ``provider_name``: how its run's snapshot shows it (``None`` when no recorded run
+    substantiates it)."""
 
     role: str
     provider: str | None
@@ -94,6 +98,8 @@ class ModelUse:
     count: int
     usage: Usage
     """The tokens its provider reported, summed over the calls that reported them (``None`` when none did)."""
+    display_name: str | None = None
+    provider_name: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -148,6 +154,16 @@ class Step:
     model: str | None = None
     tool: str | None = None
     """For a ``tool`` step whose text names the tool (one this version does not know): its name."""
+    started_at: datetime | None = None
+    """For a tool call: when the event that began it was recorded (``at`` is when it finished)."""
+    revision: str | None = None
+    """For a ``model`` step: the new model's revision; ``previous_model`` and ``previous_revision``, the one before."""
+    previous_model: str | None = None
+    previous_revision: str | None = None
+    outcome: Outcome | None = None
+    """For a ``paused`` step: why it paused, as recorded."""
+    told: Activity | None = None
+    """For a step the conversation tells: its curated facts (action, input, targets, outcome)."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -171,6 +187,8 @@ class DocumentPresented:
     name: str | None
     tally: Tally | None
     sections: tuple[SectionPresented, ...]
+    file_type: str | None = None
+    """Its recorded type, while it is stored."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -201,10 +219,13 @@ class ConfiguredModel:
     profile: str | None
     display_name: str
     provider: str | None
+    """The integration protocol, as the snapshot records it (``None`` for a curator snapshot recorded before it did)."""
     name: str
     revision: str | None
     context_window: int | None
     max_output_tokens: int | None
+    provider_name: str | None = None
+    """Who provides it, as its profile named it when the run began; ``None``: not configured, or not recorded."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -285,7 +306,7 @@ def details(
             for i, event in enumerate(turn.events)
             if isinstance(event, TurnPaused)
         ),
-        _models(turn.events),
+        _summed(found := _runs(turn.events, first, runs)),
         sum(isinstance(event, ModelFailed) for event in turn.events),
         sum(isinstance(event, ToolFinished) for event in turn.events),
         sum(isinstance(event, ToolFinished) and event.failed for event in turn.events),
@@ -294,7 +315,7 @@ def details(
         tuple(_source(source, shown) for source in read.sources),
         read.validation,
         read.warnings,
-        _runs(turn.events, first, runs),
+        found,
     )
 
 
@@ -316,16 +337,50 @@ def _runs(events: Sequence[TurnEvent], first: int, recorded: Sequence[RecordedRu
 
 
 def _run(run: RecordedRun | None, events: Sequence[TurnEvent]) -> RunDetail:
+    investigator = configured_investigator(run.investigator) if run else None
+    curator = configured_curator(run.curator) if run else None
     return RunDetail(
         run.attempt if run else None,
         run.started_at if run else None,
-        configured_investigator(run.investigator) if run else None,
-        configured_curator(run.curator) if run else None,
+        investigator,
+        curator,
         len(events),
-        _models(events),
+        tuple(_attributed(use, investigator, curator) for use in _models(events)),
         sum(isinstance(event, Curated) for event in events),
         sum(isinstance(event, CurationFailed) for event in events),
     )
+
+
+def _attributed(use: ModelUse, investigator: ConfiguredModel | None, curator: ConfiguredModel | None) -> ModelUse:
+    """``use``, shown as the run's snapshot shows the model it was configured with in that role, when the model the
+    events recorded is that model (the same name, and the same protocol where both are recorded)."""
+    configured = investigator if use.role == ANALYSING else curator
+    if configured is None or configured.name != use.name:
+        return use
+    if use.provider is not None and configured.provider is not None and use.provider != configured.provider:
+        return use
+    return replace(use, display_name=configured.display_name, provider_name=configured.provider_name)
+
+
+def _summed(runs: Sequence[RunDetail]) -> tuple[ModelUse, ...]:
+    """The runs' models, summed by identity (role, protocol, name, revision), in order of first use: each shown as its
+    runs show it only where they all agree (a use no run substantiates shows nothing)."""
+    summed: dict[tuple[str, str | None, str, str | None], ModelUse] = {}
+    for run in runs:
+        for use in run.models:
+            key = (use.role, use.provider, use.name, use.revision)
+            seen = summed.get(key)
+            if seen is None:
+                summed[key] = use
+                continue
+            summed[key] = replace(
+                seen,
+                count=seen.count + use.count,
+                usage=seen.usage + use.usage,
+                display_name=seen.display_name if seen.display_name == use.display_name else None,
+                provider_name=seen.provider_name if seen.provider_name == use.provider_name else None,
+            )
+    return tuple(summed.values())
 
 
 def configured_investigator(snapshot: Mapping[str, Any]) -> ConfiguredModel:
@@ -340,22 +395,25 @@ def configured_investigator(snapshot: Mapping[str, Any]) -> ConfiguredModel:
         configuration.get("revision"),
         configuration.get("context_window"),
         configuration.get("max_output_tokens"),
+        configuration.get("provider_name"),
     )
 
 
 def configured_curator(snapshot: Mapping[str, Any]) -> ConfiguredModel:
-    """The curator a run's snapshot records."""
+    """The curator a run's snapshot records: its protocol and how its profile shows it only as the snapshot recorded
+    them (``None`` for a snapshot recorded before it did; never assumed)."""
     configuration = snapshot.get("configuration") or {}
     profile = snapshot.get("profile")
     name = str(configuration.get("name", ""))
     return ConfiguredModel(
         profile,
-        profile or name,
-        "ollama",  # the only curator there is
+        snapshot.get("display_name") or profile or name,
+        snapshot.get("provider"),
         name,
         None,
         configuration.get("context_window"),
         configuration.get("max_output_tokens"),
+        snapshot.get("provider_name"),
     )
 
 
@@ -411,7 +469,7 @@ def _models(events: Sequence[TurnEvent]) -> tuple[ModelUse, ...]:
         if isinstance(event, ModelResponded):
             key = (ANALYSING, event.model.provider, event.model.name, event.model.revision)
         elif isinstance(event, Curated | CurationFailed):
-            key = (CURATING, None, event.model, None)
+            key = (CURATING, event.provider, event.model, event.revision)
         else:
             continue
         count, usage = used.get(key, (0, NO_USAGE))
@@ -440,6 +498,7 @@ def _steps(
                 event.budget,
                 event.select_seconds + event.condense_seconds,
             )
+        began = activity.started
         steps.append(
             Step(
                 activity.position,
@@ -450,6 +509,8 @@ def _steps(
                 returned,
                 curation,
                 tool=activity.tool,
+                started_at=times[began - first] if began is not None and 0 <= began - first < len(times) else None,
+                told=activity,
             )
         )
     model: tuple[str, str, str] | None = None
@@ -460,22 +521,35 @@ def _steps(
             if model is not None and now != model:
                 name = event.model.name
                 text = f"Continued with another revision of {name}." if name == model[1] else f"Continued with {name}."
-                steps.append(Step(position, at, "model", text, model=name))
+                steps.append(
+                    Step(
+                        position,
+                        at,
+                        "model",
+                        text,
+                        model=name,
+                        revision=event.model.revision,
+                        previous_model=model[1],
+                        previous_revision=model[2],
+                    )
+                )
             model = now
         elif isinstance(event, CurationFailed):
             text = "Its earlier analysis could not be condensed: it was shortened to fit the context instead."
             steps.append(Step(position, at, "condensing_failed", text))
         elif isinstance(event, TurnPaused):
-            steps.append(Step(position, at, "paused", PAUSED.get(event.outcome, event.outcome.value)))
+            steps.append(
+                Step(position, at, "paused", PAUSED.get(event.outcome, event.outcome.value), outcome=event.outcome)
+            )
     return tuple(sorted(steps, key=lambda step: step.position))
 
 
 def _presented(document_id: DocumentId, shown: Mapping[BlockId, Extent], evidence: Evidence) -> DocumentPresented:
-    name = document_name(document_id, evidence.describe)
+    name, file_type = document_identity(document_id, evidence.describe)
     try:
         coverage = evidence.presented(document_id, shown)
     except ToolError:
-        return DocumentPresented(document_id, name, None, ())
+        return DocumentPresented(document_id, name, None, (), file_type)
     sections = tuple(
         SectionPresented(
             section_title(section.section),  # the block in hand: its stored heading, never the source (ADR 0014)
@@ -484,7 +558,7 @@ def _presented(document_id: DocumentId, shown: Mapping[BlockId, Extent], evidenc
         )
         for section in coverage.sections
     )
-    return DocumentPresented(document_id, name, coverage.tally, sections)
+    return DocumentPresented(document_id, name, coverage.tally, sections, file_type)
 
 
 def _source(source: Source, shown: Mapping[DocumentId, Mapping[BlockId, Extent]]) -> SourceDetail:

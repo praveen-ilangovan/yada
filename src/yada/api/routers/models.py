@@ -19,6 +19,7 @@ def list_models(services: ServicesDep) -> list[ModelOut]:
             id=model.id,
             display_name=model.display_name,
             provider=model.provider,
+            provider_name=model.provider_name,
             investigator=_availability(model.investigator),
             curator=_availability(model.curator) if model.curator is not None else None,
         )

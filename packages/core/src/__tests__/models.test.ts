@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import {
   askSelection,
   keptModels,
+  protocolName,
+  servedBy,
   resumeSubstitution,
   shownModels,
   type ModelPreferences,
@@ -19,6 +21,7 @@ function configured(profile: string | null, display_name: string): ConfiguredMod
     revision: null,
     context_window: 262_144,
     max_output_tokens: 16_384,
+    provider_name: null,
   }
 }
 
@@ -33,6 +36,8 @@ function investigation(overrides: Partial<Investigation> = {}): Investigation {
     unstarted_question: null,
     error: null,
     submitted_at: 'then',
+    started_at: null,
+    phase: null,
     finished_at: 'now',
     stop_requested_at: null,
     ...overrides,
@@ -126,5 +131,20 @@ describe('the models shown, asked with and resumed with', () => {
       .toEqual({ investigator: 'x' })
     expect(resumeSubstitution(null, shownModels(null, REMEMBERED, {}), {})).toEqual(REMEMBERED)
     expect(resumeSubstitution(null, { investigator: 'x', curator: null }, {})).toBeNull()
+  })
+})
+
+describe('what a model is served by, as people see it', () => {
+  it('is who provides it only when its profile names one; otherwise the protocol, named as an API', () => {
+    expect(servedBy('openai_compatible', 'OpenRouter')).toEqual({ name: 'OpenRouter', kind: 'provider' })
+    expect(servedBy('openai_compatible', null)).toEqual({ name: 'OpenAI-compatible API', kind: 'protocol' })
+    expect(servedBy(null, null)).toBeNull() // a curator's protocol, before it was recorded
+  })
+
+  it('names each protocol as the API it is, and one YADA does not know as recorded', () => {
+    expect(protocolName('ollama')).toBe('Ollama API')
+    expect(protocolName('openai_responses')).toBe('OpenAI Responses API')
+    expect(protocolName('openai_compatible')).toBe('OpenAI-compatible API')
+    expect(protocolName('vertex')).toBe('vertex')
   })
 })

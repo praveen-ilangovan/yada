@@ -8,9 +8,9 @@ YADA is an experimental investigation agent that explores this distinction. Rath
 
 As the name suggests, YADA is not an attempt to reinvent document analysis. It is an engineering exploration of building such a system from scratch, understanding the challenges involved and investigating how much can be achieved with language models running locally on a personal computer.
 
-**Current release: v0.1.0**
+**Current release: v0.2.0**
 
-YADA is currently a developer-oriented command-line application. It supports fully local execution and hosted language models through APIs. Expect rough edges, breaking changes and limitations. It is an experimental project, not production software.
+YADA is currently a developer-oriented command-line application, with a web application in development. It supports fully local execution and hosted language models through APIs. Expect rough edges, breaking changes and limitations. It is an experimental project, not production software.
 
 ## What YADA Does
 
@@ -317,6 +317,8 @@ uv run yada ask -c <collection-id> "How does FastAPI declare a request body?"
 ```
 
 YADA displays investigation progress on stderr. The final answer, sources, citation validation status and session ID are written to stdout.
+
+Each stream is presented for what it is. On an interactive terminal, progress is live: each completed step stays as a line, beneath them the current phase and the run's elapsed time update in place, and the answer is rendered from its Markdown with the analysis's Overview and its sources grouped by document and section, in the same terms as the web app. Redirected to a file or a pipe (or with `TERM=dumb`), a stream receives the same plain lines as before, so scripts are unaffected. `--quiet` shows no progress.
 
 ### Ask a Follow-up Question
 
