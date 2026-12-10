@@ -90,7 +90,7 @@ export function DocumentDropzone({ onUpload }: Props) {
           <Upload aria-hidden className="size-8 text-muted-foreground" strokeWidth={1.5} />
         )}
         <div className="flex flex-col items-center gap-1">
-          <p className="type-body-strong">{uploading ? 'Uploading…' : 'Drop your documents here'}</p>
+          <p className="type-lead">{uploading ? 'Uploading…' : 'Drop your documents here'}</p>
           <p className="type-ui text-muted-foreground">
             or <span className="text-primary">browse files</span>
           </p>

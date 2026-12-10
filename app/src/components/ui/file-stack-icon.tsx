@@ -1,6 +1,6 @@
 // A small fanned bundle of files: three sheets, the rear tilted anticlockwise, the middle clockwise and the front
-// upright. Each sheet is FileIcon's page outline (lucide's file: rounded corners and a folded corner) at a smaller
-// size, drawn with the same stroke, so the two icons read as one family. The number of sheets is fixed; it does not
+// upright. Each sheet is lucide's file outline (rounded corners and a folded corner) at a smaller size, drawn
+// with the same stroke, so it reads as one family with lucide's file icons. The number of sheets is fixed; it does not
 // count anything.
 //
 // Lines hidden behind a sheet are cut away with a mask (not covered by a fill), so the icon is correct on any surface.
@@ -11,9 +11,9 @@ interface Props {
   className?: string
 }
 
-// The sheets, in the 24-unit box FileIcon uses: one page shape (a little smaller than FileIcon's, so the fan fits the
-// same box), the rear and middle sheets fanned about a point at the front sheet's lower centre, and the front sheet
-// set lower so the tops of the sheets behind it show. The bundle ends where FileIcon's page does (y = 22).
+// The sheets, in lucide's 24-unit box: one page shape (a little smaller than lucide's file, so the fan fits the same
+// box), the rear and middle sheets fanned about a point at the front sheet's lower centre, and the front sheet
+// set lower so the tops of the sheets behind it show. The bundle ends where lucide's file does (y = 22).
 const WIDTH = 12.5
 const HEIGHT = 16.5
 const FOLD = 5

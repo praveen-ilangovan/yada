@@ -86,12 +86,12 @@ The catalogue keeps the values the app had before they were gathered (the audit,
 | `type-hero` | Display | 30 / 36 | 600 | | the welcome heading |
 | `type-title-lg` | Display | 24 / 32 | 700 | | page and Library section titles, not-found headings |
 | `type-title-nav` | Display | 20 / 28 | 600 | | the navbar's title and breadcrumb |
-| `type-title` | Display | 16 / 24 | 700 | | panel titles (but a collection's) and sections, the Library's groups |
+| `type-title` | Display | 16 / 24 | 700 | | panel titles (but a collection's) and sections, the Library's groups; dialog and sheet titles |
 | `type-entity-name` | Display | 16 / 24 | 600 | | a collection's name heading its card or panel, and the field that names or renames it |
 | `type-entity-name-sm` | Display | 14 / 20 | 600 | | a name in a list or beside a title: sessions in Recents, collections in the Manage collections popover, the session's collection in the navbar |
 | `type-entity-field` | Display | 16 / 24; 14 / 20 from md | 600 | | the field that renames a session (16px on phones, so iOS does not zoom) |
 | `type-nav-item` | Display | 14 / 20 | 600 | | the sidebar's Library item |
-| `type-lead` | Interface | 18 / 28 | 500 | | a lead sentence (New session's guidance) |
+| `type-lead` | Interface | 18 / 28 | 500 | | a lead sentence (New session's and the Library's guidance), the drop zone's title |
 | `type-body` | Interface | 16 / 24 | 400 | | default text (the body), questions, descriptions |
 | `type-ui` | Interface | 14 / 20 | 400 | | panels, menus, pickers, descriptions, labels, notes; every status and feedback line (errors, loading, a session's status, a field's feedback, empty states) |
 | `type-ui-strong` | Interface | 14 / 20 | 500 | | buttons, action status, panel sub-headings |
@@ -111,10 +111,6 @@ Every style also sets `font-style: normal` and, but for `type-stamp`, `letter-sp
 | `type-identifier` | the Technical family | a model, tool, revision or filename inside other text, at that text's size and weight |
 | `type-count` | weight 400, tabular figures | a count beside a title, in the title's family and size |
 | `type-numeric` | tabular figures | numbers that are compared or aligned: counts, dates and times, durations, page numbers, tokens |
-
-**Temporary styles** keep a treatment Stage 2 is to merge: `type-title-dialog` (Jura 18, line height 1, 700; no dialog
-shows its title today), `type-title-sheet` (Interface 16/24 at 600; for screen readers), `type-body-strong` (16/24 at
-500; the drop zone's title) and `type-stamp-interface` (Interface 9/9 at 600; the unused `FileIcon`).
 
 Two adjustments to the audit's proposal keep Stage 1 exact: the meta styles do not include tabular figures (they are
 added with `type-numeric` where they were), and `type-count` sets the weight only.
@@ -147,6 +143,16 @@ added with `type-numeric` where they were), and `type-count` sets the weight onl
   durations, page numbers, token, model-call and tool-call counts (the analysis panel's overview, runs, activity,
   sources and documents presented), a field's character counter.
 - **Upload errors** set each filename apart as an identifier; the app has the name on its own, so nothing is parsed.
+
+### Temporary styles merged (Stage 2C, 2026-12-10)
+
+- **Dialog and sheet titles are `type-title`** (Jura 16/24 at 700): the dialog's was Jura 18 at line height 1 (no
+  dialog shows its title today), the sheet's Interface 16/24 at 600 (read by screen readers only).
+- **The drop zone's title is a lead** (`type-lead`, Interface 18/28 at 500); it was 16/24 at 500.
+- **`FileIcon` is removed**, unused since the Library's redesign, with its stamp style. The file-type badge
+  (`type-stamp`) is the one stamp for a file's type.
+- The catalogue has no temporary styles left: `type-title-dialog`, `type-title-sheet`, `type-body-strong` and
+  `type-stamp-interface` are gone.
 
 ### Enforcement
 

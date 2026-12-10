@@ -194,7 +194,7 @@
   letter-spacing: normal;
 }
 
-/* Panel titles (but a collection's, which is its name), panel sections, the Library's groups. */
+/* Panel titles (but a collection's, which is its name), panel sections, the Library's groups; dialog and sheet titles. */
 @utility type-title {
   font-family: var(--font-display);
   font-size: var(--text-base);
@@ -260,29 +260,9 @@
   letter-spacing: normal;
 }
 
-/* Temporary: a dialog's title (not shown on screen today; Stage 2 aligns it with type-title). */
-@utility type-title-dialog {
-  font-family: var(--font-display);
-  font-size: var(--text-lg);
-  line-height: 1;
-  font-weight: 700;
-  font-style: normal;
-  letter-spacing: normal;
-}
-
 /* Interface (IBM Plex Sans) */
 
-/* Temporary: a sheet's title (for screen readers today; Stage 2 aligns it with type-title). */
-@utility type-title-sheet {
-  font-family: var(--font-interface);
-  font-size: var(--text-base);
-  line-height: var(--text-base--line-height);
-  font-weight: 600;
-  font-style: normal;
-  letter-spacing: normal;
-}
-
-/* A lead sentence: New session's guidance. */
+/* A lead sentence: New session's and the Library's guidance, the drop zone's title. */
 @utility type-lead {
   font-family: var(--font-interface);
   font-size: var(--text-lg);
@@ -298,16 +278,6 @@
   font-size: var(--text-base);
   line-height: var(--text-base--line-height);
   font-weight: 400;
-  font-style: normal;
-  letter-spacing: normal;
-}
-
-/* Temporary: the drop zone's title, the one 16px medium text (Stage 2 decides between type-body and a title). */
-@utility type-body-strong {
-  font-family: var(--font-interface);
-  font-size: var(--text-base);
-  line-height: var(--text-base--line-height);
-  font-weight: 500;
   font-style: normal;
   letter-spacing: normal;
 }
@@ -440,16 +410,6 @@
   font-weight: 600;
   font-style: normal;
   letter-spacing: 0.05em;
-}
-
-/* Temporary: the label FileIcon stamps (the component is unused; Stage 2 removes it). */
-@utility type-stamp-interface {
-  font-family: var(--font-interface);
-  font-size: var(--text-2xs);
-  line-height: var(--text-2xs--line-height);
-  font-weight: 600;
-  font-style: normal;
-  letter-spacing: normal;
 }
 
 /* ── Inline modifiers ────────────────────────────────────────────────────────────────────────────────────────────

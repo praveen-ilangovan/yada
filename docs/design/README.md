@@ -12,6 +12,8 @@ This folder holds the YADA application's design baseline, recorded on 2026-11-30
 - [`colour-palettes.md`](colour-palettes.md): the approved palette, Emerald Noir (2026-12-05), its three experiments, and the six candidate palettes explored on 2026-12-01.
 - [`typography.md`](typography.md): the approved typography (2026-12-10): four roles, their typefaces (Jura, IBM Plex
   Sans, Source Serif 4, IBM Plex Mono), where each applies, and how the self-hosted fonts load.
+- [`deferred-observations.md`](deferred-observations.md): visual observations from reviews, set aside until the
+  typography programme is complete.
 
 ## The live design system
 

@@ -1,5 +1,5 @@
-// A file's type as a small badge (such as "PDF"), set in the monospace face: the compact counterpart of FileIcon, for
-// rows and previews. Decorative: whatever names the file says what it is.
+// A file's type as a small badge (such as "PDF"), set in the monospace face, for rows and previews.
+// Decorative: whatever names the file says what it is.
 import { cn } from 'cn'
 
 export function FileTypeBadge({ label, className }: { label: string; className?: string }) {

@@ -91,7 +91,7 @@ function DialogTitle({ className, ...props }: React.ComponentProps<typeof Dialog
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
-      className={cn('type-title-dialog', className)}
+      className={cn('type-title', className)}
       {...props}
     />
   )

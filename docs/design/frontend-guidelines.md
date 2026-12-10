@@ -9,21 +9,21 @@ Build each meaningful piece of the interface as its own component, with one clea
 receives the data and callbacks it needs through props, so that it can be composed and reused wherever it is
 needed. Reusability should follow from good boundaries; it is not a reason to build for uses we don't have.
 
-A component knows nothing about the components that use it. For example, FileIcon knows nothing about DocumentItem,
+A component knows nothing about the components that use it. For example, FileTypeBadge knows nothing about DocumentItem,
 ProgressRing knows nothing about document ingestion, and DocumentItem knows nothing about DocumentList.
 
 ## Four levels
 
 | Level | Folder (`app/src/`) | What it is | Examples | May know about |
 |---|---|---|---|---|
-| **UI primitives** | `components/ui/` | Generic building blocks, with no knowledge of YADA | Button, Collapsible, Popover, Sidebar, SearchField, ProgressRing, FileIcon, Wordmark | Design tokens only |
+| **UI primitives** | `components/ui/` | Generic building blocks, with no knowledge of YADA | Button, Collapsible, Popover, Sidebar, SearchField, ProgressRing, FileTypeBadge, Wordmark | Design tokens only |
 | **Domain components** | `components/domain/` | One of YADA's things or actions, independent of any page | DocumentItem, DocumentUploader, CollectionNameForm, CollectionPicker | Primitives, `@yada/core` domain types and logic |
 | **Composite components** | `components/composite/` | Several domain components arranged together | DocumentList, DocumentGroup, CollectionList, LibrarySection, Navbar, RightPanel, AnalysisPanel | Domain components and primitives |
 | **Pages** | `pages/` | Application views: they compose components, hold the application's state and connect it to the API | LibraryPage, CollectionsPage, CollectionPanel, ManageCollections, WelcomeView, Shell, AppSidebar | Everything above, and the hooks (`hooks/`) |
 
 - UI primitives include the shadcn/ui components, which we own and edit. Their files use shadcn's kebab-case names
   (`progress-ring.tsx`); the other levels use the component's name (`DocumentItem.tsx`).
-- FileIcon is a primitive: a generic file with a stamped label. DocumentItem is what gives it a document's extension.
+- FileTypeBadge is a primitive: a generic badge with a short label. DocumentItem is what gives it a document's type.
 - `App.tsx` provides the query cache (`DataProvider`) around the router. The router's root route renders `Shell` (the
   three-panel layout below; the processing refresh and the shared preview), and each view inside it, in the centre.
 
