@@ -82,11 +82,11 @@ export function CollectionPanel({ collection, onClose, onReturnFocus, startAnaly
           </div>
         ) : (
           <>
-            <h2 className="flex min-w-0 flex-1 items-baseline font-display font-bold">
+            <h2 className="flex min-w-0 flex-1 items-baseline type-title">
               <span title={collection.name} className="min-w-0 truncate">
                 {collection.name}
               </span>
-              <span className="shrink-0 whitespace-pre tabular-nums">
+              <span className="shrink-0 whitespace-pre type-numeric">
                 <HeadingCount count={collection.document_count} />
               </span>
             </h2>
@@ -109,7 +109,7 @@ export function CollectionPanel({ collection, onClose, onReturnFocus, startAnaly
         <div className="flex flex-col gap-3">
           {startAnalysis && <StartAnalysis collection={collection} {...startAnalysis} />}
           {error?.id === collection.id && (
-            <p role="alert" className="text-sm">
+            <p role="alert" className="type-ui">
               {error.message}
             </p>
           )}
@@ -147,12 +147,12 @@ function StartAnalysis({
         {pending ? 'Starting…' : 'Start analysis'}
       </Button>
       {!analysable && (
-        <p id={`${collection.id}-why`} className="text-sm text-muted-foreground">
+        <p id={`${collection.id}-why`} className="type-ui text-muted-foreground">
           This collection has no documents yet. Add ready documents to it with Manage collections in the document list.
         </p>
       )}
       {error ? (
-        <p role="alert" className="text-sm">
+        <p role="alert" className="type-ui">
           Cannot start the analysis: {errorMessage(error)}
         </p>
       ) : null}
@@ -167,9 +167,9 @@ function CollectionDocuments({ collection }: { collection: Collection }) {
   const preview = usePreview()
 
   if (members.loadError) return <p role="alert">Cannot read its documents: {members.loadError}</p>
-  if (members.items === null) return <p className="text-sm text-muted-foreground">Loading…</p>
+  if (members.items === null) return <p className="type-ui text-muted-foreground">Loading…</p>
   if (members.items.length === 0) {
-    return <p className="text-sm text-muted-foreground">No documents in this collection yet.</p>
+    return <p className="type-ui text-muted-foreground">No documents in this collection yet.</p>
   }
   return (
     <DocumentList

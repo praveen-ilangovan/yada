@@ -12,12 +12,12 @@ interface Props {
 }
 
 export function AnalysisActivity({ steps }: Props) {
-  if (steps.length === 0) return <p className="text-sm text-muted-foreground">No steps were recorded.</p>
+  if (steps.length === 0) return <p className="type-ui text-muted-foreground">No steps were recorded.</p>
   return (
-    <ol className="flex flex-col gap-3 border-l border-border pl-4 text-sm">
+    <ol className="flex flex-col gap-3 border-l border-border pl-4 type-ui">
       {steps.map((step, index) => (
         <li key={`${step.kind}/${step.position}`} className="flex flex-col gap-0.5">
-          <span className="text-muted-foreground tabular-nums">
+          <span className="text-muted-foreground type-numeric">
             <time dateTime={step.at}>{timeSince(step.at, steps[index - 1]?.at)}</time>
           </span>
           <span>
@@ -53,7 +53,7 @@ function Words({ text, identifier }: { text: string; identifier: string | null }
   return (
     <>
       {text.slice(0, at)}
-      <span className="font-mono">{identifier}</span>
+      <span className="type-identifier">{identifier}</span>
       {text.slice(at + identifier.length)}
     </>
   )

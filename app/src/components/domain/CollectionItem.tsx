@@ -41,7 +41,7 @@ export function CollectionItem({ collection, preview, previewSize = 4, onOpen, s
     >
       {/* The name and its count; a long name gives way (truncates), never the count. The count is beside the name,
           not in it, so the name alone names what opens it. */}
-      <div className="flex min-w-0 items-baseline font-display font-semibold">
+      <div className="flex min-w-0 items-baseline type-entity-name">
         {onOpen ? (
           // The name opens the collection, and its ::after covers the container, so all of it is clickable.
           <button
@@ -62,25 +62,25 @@ export function CollectionItem({ collection, preview, previewSize = 4, onOpen, s
             {collection.name}
           </span>
         )}
-        <span className="shrink-0 whitespace-pre tabular-nums">
+        <span className="shrink-0 whitespace-pre type-numeric">
           <HeadingCount count={count} />
         </span>
       </div>
       {count === 0 ? (
-        <p className="text-xs text-muted-foreground">No documents yet</p>
+        <p className="type-meta text-muted-foreground">No documents yet</p>
       ) : (
         <div className="flex flex-col gap-2">
           <ul className="flex flex-col gap-1.5">
             {shown
               ? shown.map((document) => (
-                  <li key={document.id} className="flex min-w-0 items-center gap-2 text-sm text-foreground/80">
+                  <li key={document.id} className="flex min-w-0 items-center gap-2 type-ui text-foreground/80">
                     <FileTypeBadge label={extensionLabel(document)} />
-                    <span className="truncate font-mono">{document.name}</span>
+                    <span className="truncate type-technical">{document.name}</span>
                   </li>
                 ))
               : Array.from({ length: lines }, (_, index) => <li key={index} aria-hidden className="h-5" />)}
           </ul>
-          {more > 0 && <p className="text-xs text-muted-foreground">and {more} more</p>}
+          {more > 0 && <p className="type-meta text-muted-foreground">and {more} more</p>}
         </div>
       )}
     </div>

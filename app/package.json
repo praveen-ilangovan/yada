@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "lint": "oxlint",
+    "lint": "oxlint && node scripts/check-typography.mjs",
     "preview": "vite preview",
     "test": "vitest run --passWithNoTests"
   },

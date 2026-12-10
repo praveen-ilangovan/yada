@@ -20,7 +20,7 @@ const UNKNOWN_HEADING = '(heading unavailable)'
 
 export function PresentedDocuments({ documents }: Props) {
   return (
-    <div className="flex flex-col gap-3 text-sm">
+    <div className="flex flex-col gap-3 type-ui">
       <p className="text-muted-foreground">
         Counted in content blocks (paragraphs, list items, tables and the like) presented to the model during this
         analysis. Presented does not mean the model relied on it.
@@ -47,7 +47,7 @@ function DocumentCoverage({ document }: { document: PresentedDocument }) {
   if (document.blocks === null) {
     return (
       <div>
-        <p className={document.document_name === null ? 'font-medium wrap-anywhere' : 'font-mono wrap-anywhere'}>{name}</p>
+        <p className={document.document_name === null ? 'type-ui-strong wrap-anywhere' : 'type-identifier wrap-anywhere'}>{name}</p>
         <p className="text-muted-foreground">Cannot be measured now: it has been deleted or processed again since.</p>
       </div>
     )
@@ -62,7 +62,7 @@ function DocumentCoverage({ document }: { document: PresentedDocument }) {
           className="mt-0.5 size-4 shrink-0 transition-transform group-data-[state=open]:rotate-90 motion-reduce:transition-none"
         />
         <span className="flex min-w-0 flex-col">
-          <span className={document.document_name === null ? 'font-medium wrap-anywhere' : 'font-mono wrap-anywhere'}>
+          <span className={document.document_name === null ? 'type-ui-strong wrap-anywhere' : 'type-identifier wrap-anywhere'}>
             {name}
           </span>
           <BlockCounts blocks={document.blocks} />

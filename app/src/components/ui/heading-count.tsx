@@ -5,7 +5,7 @@ export function HeadingCount({ count }: { count: number }) {
   return (
     <>
       {' '}
-      <span className="font-normal text-muted-foreground">({count})</span>
+      <span className="type-count text-muted-foreground">({count})</span>
     </>
   )
 }

@@ -356,8 +356,8 @@ describe('the analysis panel', () => {
     expect(steps[3]).toHaveTextContent('Continued with gpt-oss-20b.')
     expect(steps[4]).toHaveTextContent('Used search_passages.')
     // The identifiers the words contain (the API gives them apart) are set apart from the words around them.
-    expect(within(steps[3]).getByText('gpt-oss-20b')).toHaveClass('font-mono')
-    expect(within(steps[4]).getByText('search_passages')).toHaveClass('font-mono')
+    expect(within(steps[3]).getByText('gpt-oss-20b')).toHaveClass('type-identifier')
+    expect(within(steps[4]).getByText('search_passages')).toHaveClass('type-identifier')
     expect(within(steps[0]).getByRole('time')).toHaveAttribute('datetime', '2026-12-03T10:00:05Z')
   })
 

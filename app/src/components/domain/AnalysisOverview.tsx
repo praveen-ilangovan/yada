@@ -22,7 +22,7 @@ function outcome(details: TurnDetails): string {
 export function AnalysisOverview({ details }: Props) {
   const cited = new Set(details.sources.filter((source) => source.available).map((source) => source.document_id)).size
   return (
-    <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-3 text-sm">
+    <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-3 type-ui">
       <Item term="Outcome">
         <p>{outcome(details)}</p>
         {details.state !== 'finished' && details.reason && <p className="text-muted-foreground">{details.reason}</p>}
@@ -91,14 +91,14 @@ function ModelLine({ model }: { model: ModelUse }) {
   return (
     <>
       <p>
-        <span className="font-mono">
+        <span className="type-identifier">
           {model.provider ? `${model.provider} · ` : ''}
           {model.name}
         </span>
         {model.revision && (
           <span className="text-muted-foreground">
             {' '}
-            (revision <span className="font-mono">{model.revision}</span>)
+            (revision <span className="type-identifier">{model.revision}</span>)
           </span>
         )}
       </p>

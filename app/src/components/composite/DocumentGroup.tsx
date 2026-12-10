@@ -20,7 +20,7 @@ export function DocumentGroup({ title, count, children, open, onOpenChange }: Pr
     <Collapsible open={open} onOpenChange={onOpenChange}>
       <h3>
         {/* Keyboard focus is a thin outline around the heading, not a ring. */}
-        <CollapsibleTrigger className="group flex items-center gap-1.5 rounded-sm font-display text-base font-bold focus-visible:outline-1 focus-visible:outline-offset-4">
+        <CollapsibleTrigger className="group flex items-center gap-1.5 rounded-sm type-title focus-visible:outline-1 focus-visible:outline-offset-4">
           <ChevronRight
             aria-hidden
             className="size-4 transition-transform group-data-[state=open]:rotate-90 motion-reduce:transition-none"

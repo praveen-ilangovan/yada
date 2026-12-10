@@ -64,7 +64,7 @@ export function SessionItem({ session, current, link, onRename, onDelete }: Prop
       <SidebarMenuButton asChild isActive={current}>
         {link(
           <>
-            <span className="min-w-0 flex-1 truncate font-display font-semibold">{session.title}</span>
+            <span className="min-w-0 flex-1 truncate type-nav-item">{session.title}</span>
             {busy && <ProgressRing value={null} label={busy} className="size-4 shrink-0" />}
           </>,
         )}
@@ -88,7 +88,7 @@ export function SessionItem({ session, current, link, onRename, onDelete }: Prop
         </DropdownMenuContent>
       </DropdownMenu>
       {error && (
-        <p role="alert" className="px-2 pt-1 pb-2 text-xs">
+        <p role="alert" className="px-2 pt-1 pb-2 type-meta">
           {error}
         </p>
       )}

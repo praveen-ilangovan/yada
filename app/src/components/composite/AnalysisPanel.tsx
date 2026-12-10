@@ -44,8 +44,8 @@ export function AnalysisPanel({ turn, details, error, onClose, onReturnFocus, on
       header={
         turn && (
           <div className="flex min-w-0 flex-col gap-1.5">
-            <h2 className="font-display font-bold text-foreground">Analysis of question {turn.number}</h2>
-            <p className="truncate text-sm text-muted-foreground">{turn.question}</p>
+            <h2 className="type-title text-foreground">Analysis of question {turn.number}</h2>
+            <p className="truncate type-ui text-muted-foreground">{turn.question}</p>
           </div>
         )
       }
@@ -71,7 +71,7 @@ function Body({
           <AnalysisOverview details={details} />
         </Section>
         <Section title="Runs">
-          <p className="text-sm text-muted-foreground">
+          <p className="type-ui text-muted-foreground">
             Each time the analysis started or resumed: the models it was configured with, and those that took part.
           </p>
           <AnalysisRuns runs={details.runs} />
@@ -83,7 +83,7 @@ function Body({
           <div className="flex flex-col gap-6">
             <AnalysisSources details={details} onOpenSource={onOpenSource} />
             <div className="flex flex-col gap-2">
-              <h4 className="text-sm font-medium">Documents presented</h4>
+              <h4 className="type-ui-strong">Documents presented</h4>
               <PresentedDocuments documents={details.presented} />
             </div>
           </div>
@@ -93,13 +93,13 @@ function Body({
   }
   if (error) {
     return (
-      <p role="alert" className="text-sm">
+      <p role="alert" className="type-ui">
         Cannot read this analysis: {errorMessage(error)}
       </p>
     )
   }
   return (
-    <p className="flex items-center gap-2 text-sm text-muted-foreground">
+    <p className="flex items-center gap-2 type-ui text-muted-foreground">
       <ProgressRing value={null} label="Reading the analysis" className="size-4" />
       Reading the analysis…
     </p>
@@ -110,7 +110,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   const id = `analysis-${title.toLowerCase().replaceAll(' ', '-')}`
   return (
     <section aria-labelledby={id} className="flex flex-col gap-4">
-      <h3 id={id} className="font-display font-bold">
+      <h3 id={id} className="type-title">
         {title}
       </h3>
       {children}

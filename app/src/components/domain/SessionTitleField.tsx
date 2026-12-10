@@ -85,7 +85,7 @@ export function SessionTitleField({ title, onSubmit, onDone, onCancel }: Props) 
         className="h-8"
       />
       {error && (
-        <p id={`${ids}-error`} role="alert" className="mt-1 px-1 text-xs">
+        <p id={`${ids}-error`} role="alert" className="mt-1 px-1 type-meta">
           {error}
         </p>
       )}

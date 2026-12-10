@@ -1,5 +1,7 @@
 // Markdown, rendered by react-markdown with GitHub-flavoured Markdown (tables, task lists, strikethrough), styled from
-// the design tokens: the same everywhere it is shown (a Markdown document, an answer). Raw HTML is shown as text, never
+// the design tokens: the same everywhere it is shown (a Markdown document, an answer). Its typography is the caller's
+// container's (`type-reading`, which styles the headings, table headers, code and image placeholders within it); this
+// map gives the elements their spacing, borders and behaviour only. Raw HTML is shown as text, never
 // run. Images are not loaded: an image's address would point at the web or at files YADA does not have, so its
 // description is shown in its place. A link opens only if followed, in a new tab. It knows nothing of where the text
 // came from. Given ranges of source lines (`highlightLines`), it marks the outermost elements that lie wholly within
@@ -53,12 +55,12 @@ function markLines(ranges: readonly (readonly number[])[]) {
 
 /** The elements Markdown produces, styled from the design tokens (the base styles reset them). */
 const COMPONENTS: Components = {
-  h1: (props) => <h1 className="mt-8 mb-4 text-3xl font-bold first:mt-0" {...strip(props)} />,
-  h2: (props) => <h2 className="mt-8 mb-3 text-2xl font-bold first:mt-0" {...strip(props)} />,
-  h3: (props) => <h3 className="mt-6 mb-2 text-xl font-semibold first:mt-0" {...strip(props)} />,
-  h4: (props) => <h4 className="mt-6 mb-2 text-lg font-semibold first:mt-0" {...strip(props)} />,
-  h5: (props) => <h5 className="mt-4 mb-2 font-semibold first:mt-0" {...strip(props)} />,
-  h6: (props) => <h6 className="mt-4 mb-2 font-semibold text-muted-foreground first:mt-0" {...strip(props)} />,
+  h1: (props) => <h1 className="mt-8 mb-4 first:mt-0" {...strip(props)} />,
+  h2: (props) => <h2 className="mt-8 mb-3 first:mt-0" {...strip(props)} />,
+  h3: (props) => <h3 className="mt-6 mb-2 first:mt-0" {...strip(props)} />,
+  h4: (props) => <h4 className="mt-6 mb-2 first:mt-0" {...strip(props)} />,
+  h5: (props) => <h5 className="mt-4 mb-2 first:mt-0" {...strip(props)} />,
+  h6: (props) => <h6 className="mt-4 mb-2 text-muted-foreground first:mt-0" {...strip(props)} />,
   p: (props) => <p className="my-3" {...strip(props)} />,
   ul: (props) => <ul className="my-3 list-disc pl-6" {...strip(props)} />,
   ol: (props) => <ol className="my-3 list-decimal pl-6" {...strip(props)} />,
@@ -71,10 +73,10 @@ const COMPONENTS: Components = {
     <a className="underline underline-offset-4" target="_blank" rel="noopener noreferrer nofollow" {...props} />
   ),
   // Inline code; a block's code sits in a `pre`, which styles it.
-  code: (props) => <code className="rounded-sm bg-muted px-1 py-0.5 font-mono text-sm" {...strip(props)} />,
+  code: (props) => <code className="rounded-sm bg-muted px-1 py-0.5" {...strip(props)} />,
   pre: (props) => (
     <pre
-      className="my-4 overflow-x-auto rounded-md bg-muted p-4 font-mono text-sm *:bg-transparent *:p-0"
+      className="my-4 overflow-x-auto rounded-md bg-muted p-4 *:bg-transparent *:p-0"
       {...strip(props)}
     />
   ),
@@ -83,10 +85,10 @@ const COMPONENTS: Components = {
       <table className="border-collapse" {...strip(props)} />
     </div>
   ),
-  th: (props) => <th className="border border-border px-3 py-1.5 text-left font-semibold" {...strip(props)} />,
+  th: (props) => <th className="border border-border px-3 py-1.5 text-left" {...strip(props)} />,
   td: (props) => <td className="border border-border px-3 py-1.5" {...strip(props)} />,
   img: ({ alt, src }) => (
-    <span className="rounded-sm border border-dashed border-border px-1.5 py-0.5 text-sm text-muted-foreground">
+    <span data-markdown-image className="rounded-sm border border-dashed border-border px-1.5 py-0.5 text-muted-foreground">
       Image: {alt || src || 'without a description'}
     </span>
   ),

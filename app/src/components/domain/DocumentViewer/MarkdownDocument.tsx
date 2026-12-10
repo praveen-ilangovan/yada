@@ -46,7 +46,7 @@ export default function MarkdownDocument({ source, focus }: RendererProps) {
     <div className="h-full overflow-auto">
       <article
         ref={article}
-        className={cn('mx-auto max-w-3xl px-6 py-6 font-reading wrap-break-word', EVIDENCE_HIGHLIGHT)}
+        className={cn('mx-auto max-w-3xl px-6 py-6 type-reading wrap-break-word', EVIDENCE_HIGHLIGHT)}
       >
         <MarkdownContent highlightLines={lines}>{state.text}</MarkdownContent>
       </article>

@@ -7,7 +7,7 @@ export function FileTypeBadge({ label, className }: { label: string; className?:
     <span
       aria-hidden
       className={cn(
-        'inline-flex h-4.5 min-w-9 shrink-0 items-center justify-center rounded-sm border border-border px-1 font-mono text-2xs font-semibold tracking-wider text-muted-foreground',
+        'inline-flex h-4.5 min-w-9 shrink-0 items-center justify-center rounded-sm border border-border px-1 type-stamp text-muted-foreground',
         className,
       )}
     >

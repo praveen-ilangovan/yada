@@ -65,7 +65,7 @@ export function TurnView({ turn, investigating, selected, onOpenDetails }: Props
         )}
       >
         {turn.answer && (
-          <div className="font-reading wrap-break-word">
+          <div className="type-reading wrap-break-word">
             <MarkdownContent>{turn.answer}</MarkdownContent>
           </div>
         )}
@@ -75,7 +75,7 @@ export function TurnView({ turn, investigating, selected, onOpenDetails }: Props
             <button
               type="button"
               onClick={onOpenDetails}
-              className="rounded-sm text-left text-sm text-muted-foreground underline-offset-4 hover:underline focus-visible:outline-1 focus-visible:outline-offset-4"
+              className="rounded-sm text-left type-ui text-muted-foreground underline-offset-4 hover:underline focus-visible:outline-1 focus-visible:outline-offset-4"
             >
               {CITATION_WARNING[warning]}
             </button>

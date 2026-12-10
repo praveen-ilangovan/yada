@@ -63,19 +63,19 @@ export function DocumentItem({ document, onRetry, onDelete, onOpen, manageCollec
               event.currentTarget.focus() // (Safari does not focus a clicked button) so focus can come back to it
               onOpen(document)
             }}
-            className="block max-w-full truncate text-left font-mono text-sm outline-none after:absolute after:inset-0 after:rounded-md focus-visible:after:ring-2 focus-visible:after:ring-ring/60"
+            className="block max-w-full truncate text-left type-technical outline-none after:absolute after:inset-0 after:rounded-md focus-visible:after:ring-2 focus-visible:after:ring-ring/60"
           >
             {document.name}
           </button>
         ) : (
-          <p title={document.name} className="truncate font-mono text-sm">
+          <p title={document.name} className="truncate type-technical">
             {document.name}
           </p>
         )}
       </div>
       <p
         className={cn(
-          'col-start-3 row-start-1 flex items-center gap-1.5 justify-self-end text-xs text-muted-foreground tabular-nums',
+          'col-start-3 row-start-1 flex items-center gap-1.5 justify-self-end type-meta text-muted-foreground type-numeric',
           'hover-none:col-start-2 hover-none:row-start-2 hover-none:mt-0.5 hover-none:justify-self-start',
           hasActions && 'group-hover:invisible group-has-focus-visible:invisible group-has-data-[state=open]:invisible',
         )}

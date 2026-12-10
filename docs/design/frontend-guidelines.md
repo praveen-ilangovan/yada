@@ -52,11 +52,13 @@ The shell (`pages/Shell.tsx`) owns the layout every view shares (decided 2026-12
 
 ## Typography
 
-Text takes one of four roles, each through its own family utility: `font-display` (titles, headings, navigation),
-Interface (the body's family, so nothing needs to name it), `font-reading` (answers and rendered
-Markdown) and `font-mono` (code, filenames, identifiers). A component chooses a role, never a typeface; the typefaces
-are the tokens' (`index.css`), and [`typography.md`](typography.md) says which text takes which role. Where an
-identifier sits inside a sentence, only the identifier takes `font-mono`.
+A component declares what its text is with one semantic style (`type-hero`, `type-title`, `type-ui`, `type-meta`,
+`type-reading`, `type-technical`, …) and, where it sits inside other text, an inline modifier (`type-identifier`,
+`type-count`, `type-numeric`). It never sets a family, size, weight, style, line height or letter spacing itself:
+those belong to `src/typography.css`, the single source of truth, and `make app-check` rejects them anywhere else.
+Layout, colour and text flow stay in the component. Equivalent text takes the same style; a new style is added only
+for a new kind of text, never for one component. [`typography.md`](typography.md) lists the styles and what each is
+for.
 
 ## Principles
 

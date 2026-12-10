@@ -23,9 +23,9 @@ const VALIDATION: Record<'valid' | 'partially_valid' | 'unverifiable', string> =
 export function AnalysisSources({ details, onOpenSource }: Props) {
   const groups = sourcesByDocument(details.sources)
   return (
-    <div className="flex flex-col gap-6 text-sm">
+    <div className="flex flex-col gap-6 type-ui">
       <div className="flex flex-col gap-2">
-        <h4 className="font-medium">Citations</h4>
+        <h4 className="type-ui-strong">Citations</h4>
         {details.validation ? (
           <>
             <p>{VALIDATION[details.validation]}</p>
@@ -46,7 +46,7 @@ export function AnalysisSources({ details, onOpenSource }: Props) {
       </div>
       {groups.length > 0 && (
         <div className="flex flex-col gap-2">
-          <h4 className="font-medium">Sources</h4>
+          <h4 className="type-ui-strong">Sources</h4>
           <p className="text-muted-foreground">
             The citations that resolved when the answer was given, each to a passage presented in this session.
             Citations that did not resolve are not sources: the warnings name them.
@@ -56,7 +56,7 @@ export function AnalysisSources({ details, onOpenSource }: Props) {
               const name = group.documentName ?? 'No longer stored'
               return (
                 <li key={group.documentId ?? 'unavailable'} className="flex flex-col gap-1">
-                  <p className={group.documentId === null ? 'text-muted-foreground' : 'font-mono wrap-anywhere'}>{name}</p>
+                  <p className={group.documentId === null ? 'text-muted-foreground' : 'type-identifier wrap-anywhere'}>{name}</p>
                   {group.documentId === null && (
                     <p className="text-muted-foreground">
                       Resolved when the answer was given; their documents have since been deleted.

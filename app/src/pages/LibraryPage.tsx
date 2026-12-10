@@ -329,7 +329,7 @@ export function LibraryPage({ newSession = false }: { newSession?: boolean }) {
             <div className="flex flex-col gap-4">
               {/* Named only beside another group: on its own, the documents need no heading of their own. */}
               {(processing.total > 0 || failed.total > 0) && (
-                <h3 className="font-display text-base font-bold">
+                <h3 className="type-title">
                   Ready
                   <HeadingCount count={ready.total} />
                 </h3>
@@ -360,7 +360,7 @@ function Guidance({
   const why = whyNoneAnalysable(documents)
   return (
     <div className="flex flex-col gap-1">
-      <p className="text-lg font-medium">Add documents to a collection to start your analysis.</p>
+      <p className="type-lead">Add documents to a collection to start your analysis.</p>
       {why && <p className="text-muted-foreground">{why}</p>}
     </div>
   )

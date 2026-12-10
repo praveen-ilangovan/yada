@@ -174,7 +174,7 @@ export function CollectionNameForm({
         <div className="mt-2 flex items-start gap-4">
           {feedback && <FieldFeedback feedback={feedback} className="mt-0 flex-1" />}
           {showCounter && (
-            <p id={`${ids}-counter`} aria-live="polite" className="ml-auto text-xs whitespace-nowrap text-muted-foreground">
+            <p id={`${ids}-counter`} aria-live="polite" className="ml-auto type-meta whitespace-nowrap text-muted-foreground">
               {length}/{COLLECTION_NAME_MAX}
               {length === COLLECTION_NAME_MAX && ' · limit reached'}
               {length > COLLECTION_NAME_MAX && ` · ${length - COLLECTION_NAME_MAX} over the limit`}

@@ -78,7 +78,7 @@ export function DocumentList({
       </ul>
       {hasMore && <div ref={sentinel} aria-hidden className="h-px" />}
       {loadingMore && (
-        <p role="status" className="mt-3 text-sm text-muted-foreground">
+        <p role="status" className="mt-3 type-ui text-muted-foreground">
           Loading more…
         </p>
       )}

@@ -19,7 +19,7 @@ function stepsLabel(count: number): string {
 export function ActivitySection({ activity }: Props) {
   return (
     <Collapsible defaultOpen>
-      <div className="flex items-center gap-2 text-sm text-muted-foreground">
+      <div className="flex items-center gap-2 type-ui text-muted-foreground">
         <CollapsibleTrigger className="group flex items-center gap-1.5 rounded-sm focus-visible:outline-1 focus-visible:outline-offset-4">
           <ChevronRight
             aria-hidden
@@ -34,7 +34,7 @@ export function ActivitySection({ activity }: Props) {
       </div>
       <CollapsibleContent>
         {activity.length > 0 ? (
-          <ol className="mt-3 flex flex-col gap-1.5 border-l border-border pl-4 text-sm text-muted-foreground">
+          <ol className="mt-3 flex flex-col gap-1.5 border-l border-border pl-4 type-ui text-muted-foreground">
             {activity.map((step) => (
               <li key={step.position}>
                 {step.text}
@@ -43,7 +43,7 @@ export function ActivitySection({ activity }: Props) {
             ))}
           </ol>
         ) : (
-          <p className="mt-3 pl-5.5 text-sm text-muted-foreground">Nothing yet.</p>
+          <p className="mt-3 pl-5.5 type-ui text-muted-foreground">Nothing yet.</p>
         )}
       </CollapsibleContent>
     </Collapsible>

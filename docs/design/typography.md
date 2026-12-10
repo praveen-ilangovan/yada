@@ -8,14 +8,15 @@ application (2026-12-09 and 2026-12-10), and a fourth for Reading (2026-12-10). 
 an irreversible decision; the type scale itself is not yet revised. The brand identity (ADR 0005) and its outlined
 wordmark are unchanged.
 
-| Role | Token (utility) | Typeface | Used for |
+| Role | Family token | Typeface | Used for |
 |---|---|---|---|
-| Display | `--font-display` (`font-display`) | Jura | application headings, titles and navigation |
-| Interface | `--font-interface` (`font-interface`; `font-sans`, the body's) | IBM Plex Sans | controls and general interface text |
-| Reading | `--font-reading` (`font-reading`) | Source Serif 4 | generated answers and rendered Markdown |
-| Technical | `--font-mono` (`font-mono`) | IBM Plex Mono | code, filenames, identifiers, file-type badges |
+| Display | `--font-display` | Jura | application headings, titles and navigation |
+| Interface | `--font-interface` (also `--font-sans`) | IBM Plex Sans | controls and general interface text |
+| Reading | `--font-reading` | Source Serif 4 | generated answers and rendered Markdown |
+| Technical | `--font-mono` | IBM Plex Mono | code, filenames, identifiers, file-type badges |
 
-The tokens are in `app/src/index.css`. A component takes a role through its utility; it never names a typeface.
+The tokens are in `app/src/typography.css`, with the semantic styles that use them (below). A component takes a
+style; it never names a family or a typeface.
 
 ### Display: Jura
 
@@ -65,6 +66,79 @@ Only the identifier is set in monospace, never the prose around it ("Used `searc
 an identifier sits inside a sentence the API writes, the API gives it apart (an activity step's `tool` or `model`), and
 the app sets that string where it occurs in the sentence; it does not depend on the sentence's wording. Filenames are
 regular weight; the badge keeps its 600; code takes the weight and style of the text around it.
+
+## Semantic styles and central ownership (Stage 1, 2026-12-10)
+
+`app/src/typography.css` is the single source of truth for the app's typography: the family tokens, the font files
+and the semantic styles. Components declare what their text is with one style (`type-*`, a Tailwind v4 custom
+utility, so it takes variants like any class) and, where it sits inside other text, an inline modifier. They never
+set a family, size, weight, style, line height, letter spacing, case or numeric feature; layout, colour and text flow
+(truncation, wrapping, balance, alignment, decoration, list markers) stay with them. Markdown's typography (its
+headings, table headers, code and image placeholders) is part of `type-reading`, so answers and Markdown documents
+share it. The body's text is `type-body`.
+
+The catalogue keeps the values the app had before they were gathered (the audit,
+[`typography-audit.md`](typography-audit.md)); Stage 2 merges what differs by accident. Sizes are Tailwind's scale (12/16, 14/20, 16/24, 18/28, 20/28, 24/32,
+30/36), plus `--text-2xs` (9/9).
+
+| Style | Family | Size / line height | Weight | Other | For |
+|---|---|---|---|---|---|
+| `type-hero` | Display | 30 / 36 | 600 | | the welcome heading |
+| `type-title-lg` | Display | 24 / 32 | 700 | | page and Library section titles, not-found headings |
+| `type-title-nav` | Display | 20 / 28 | 600 | | the navbar's title and breadcrumb |
+| `type-title` | Display | 16 / 24 | 700 | | panel titles and sections, the Library's groups |
+| `type-entity-name` | Display | 16 / 24 | 600 | | a collection's name on its card |
+| `type-nav-item` | Display | 14 / 20 | 600 | | the sidebar's Library item and session names |
+| `type-lead` | Interface | 18 / 28 | 500 | | a lead sentence (New session's guidance) |
+| `type-body` | Interface | 16 / 24 | 400 | | default text (the body), questions, descriptions |
+| `type-ui` | Interface | 14 / 20 | 400 | | panels, menus, pickers, descriptions, labels, notes |
+| `type-ui-strong` | Interface | 14 / 20 | 500 | | buttons, action status, panel sub-headings |
+| `type-meta` | Interface | 12 / 16 | 400 | | dates, counters, help, compact errors, tooltips |
+| `type-meta-strong` | Interface | 12 / 16 | 500 | | the sidebar's group labels, a row's actions |
+| `type-field` | Interface | 16 / 24; 14 / 20 from md | 400 | its file button 14/20 at 500 | text fields (16px on phones, so iOS does not zoom) |
+| `type-reading` | Reading | 16 / 24 | 400 | Markdown within it: h1 30/36·700, h2 24/32·700, h3 20/28·600, h4 18/28·600, h5, h6 and th 600; code and pre Technical 14/20 | answers, Markdown documents |
+| `type-technical` | Technical | 14 / 20 | 400 | | filenames in lists and previews, model selects |
+| `type-stamp` | Technical | 9 / 9 | 600 | letter spacing 0.05em | file-type badges |
+
+Every style also sets `font-style: normal` and, but for `type-stamp`, `letter-spacing: normal`.
+
+**Inline modifiers** change one property of the text they sit in and inherit the rest, by design:
+
+| Modifier | Sets | For |
+|---|---|---|
+| `type-identifier` | the Technical family | a model, tool, revision or filename inside other text, at that text's size and weight |
+| `type-count` | weight 400 | a count beside a title, in the title's family and size |
+| `type-numeric` | tabular figures | numbers that align: counts, dates, times, page numbers |
+
+**Temporary styles** keep a treatment Stage 2 is to merge: `type-title-dialog` (Jura 18, line height 1, 700; no dialog
+shows its title today), `type-title-sheet` (Interface 16/24 at 600; for screen readers), `type-body-strong` (16/24 at
+500; the drop zone's title) and `type-stamp-interface` (Interface 9/9 at 600; the unused `FileIcon`).
+
+Two adjustments to the audit's proposal keep Stage 1 exact: the meta styles do not include tabular figures (they are
+added with `type-numeric` where they were), and `type-count` sets the weight only.
+
+### Enforcement
+
+`app/scripts/check-typography.mjs`, run by the app's `lint` script (so by `make app-check`), with its own tests
+(`check-typography.test.mjs`). It fails on, in any non-test source file under `app/src`:
+
+- a Tailwind typography utility in any string (class lists, `cn()` and `cva()` arguments, template literals): size,
+  weight, family, line height, letter spacing, style, case and numeric features, with or without variants
+  (`md:text-sm`, `data-[active=true]:font-medium`, `!font-bold`) and in arbitrary forms (`text-[15px]`, `text-sm/6`,
+  `leading-[1.3]`, `font-[550]`, `[font-feature-settings:"tnum"]`);
+- a typography property in an inline style (`fontSize`, `lineHeight`, …);
+- in any stylesheet but `typography.css`, a typography declaration, an `@font-face` or a typography utility applied.
+
+It allows colour (`text-muted-foreground`, `text-[#…]`), alignment, text flow, decoration, list markers and the
+`type-*` styles. An exception is a comment `typography-exception: <reason>` on the line or the one above; the check
+lists every exception it accepts. There are none today.
+
+### Outside the system
+
+- **Native UI** (`window.confirm`, a select's open list, the file picker, validation messages) is drawn by the system.
+- **PDF and DOCX documents** keep their own typography: pdf.js draws pages to canvases with its own text layer
+  (`pdf_viewer.css`, imported as is), and docx-preview applies the document's styles.
+- **The wordmark and the γ** are outlined SVG.
 
 ## Fonts, loading and licences
 

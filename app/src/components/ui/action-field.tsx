@@ -31,7 +31,7 @@ export function ActionField({ children, actions, busy = false }: ActionFieldProp
 /** In place of the actions while the field works: a spinner and what it is doing ("Uploading…"). */
 export function ActionFieldStatus({ children }: { children: ReactNode }) {
   return (
-    <span role="status" className="flex h-9 items-center gap-2 px-4 text-sm font-medium">
+    <span role="status" className="flex h-9 items-center gap-2 px-4 type-ui-strong">
       <LoaderCircle aria-hidden className="size-4 animate-spin motion-reduce:animate-none" />
       {children}
     </span>

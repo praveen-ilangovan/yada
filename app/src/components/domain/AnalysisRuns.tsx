@@ -13,14 +13,14 @@ interface Props {
 }
 
 export function AnalysisRuns({ runs }: Props) {
-  if (runs.length === 0) return <p className="text-sm text-muted-foreground">None recorded</p>
+  if (runs.length === 0) return <p className="type-ui text-muted-foreground">None recorded</p>
   return (
     <ol aria-label="Runs" className="flex flex-col gap-6">
       {runs.map((run, i) => (
         <li key={run.attempt ?? 'unrecorded'} className="flex flex-col gap-3">
-          <h4 className="text-sm font-medium">
+          <h4 className="type-ui-strong">
             {heading(run, i)}
-            {run.started_at && <span className="font-normal text-muted-foreground"> · {dateTime(run.started_at)}</span>}
+            {run.started_at && <span className="type-count text-muted-foreground"> · {dateTime(run.started_at)}</span>}
           </h4>
           <Run run={run} />
         </li>
@@ -37,7 +37,7 @@ function heading(run: AnalysisRun, index: number): string {
 
 function Run({ run }: { run: AnalysisRun }) {
   return (
-    <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
+    <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 type-ui">
       <Item term="Configured">
         {run.investigator === null ? (
           <p className="text-muted-foreground">Not recorded: this run began before configurations were recorded.</p>
@@ -82,15 +82,15 @@ function Configured({ role, model }: { role: string; model: ConfiguredModel }) {
   const facts: ReactNode[] = [
     model.provider &&
       (model.name !== model.display_name ? (
-        <span className="font-mono">
+        <span className="type-identifier">
           {model.provider} · {model.name}
         </span>
       ) : (
-        <span className="font-mono">{model.provider}</span>
+        <span className="type-identifier">{model.provider}</span>
       )),
     model.revision && (
       <>
-        revision <span className="font-mono">{model.revision}</span>
+        revision <span className="type-identifier">{model.revision}</span>
       </>
     ),
     model.context_window !== null && `${count(model.context_window)}-token window`,
@@ -99,7 +99,7 @@ function Configured({ role, model }: { role: string; model: ConfiguredModel }) {
   return (
     <>
       <p>
-        {role}: <span className="font-mono">{model.display_name}</span>
+        {role}: <span className="type-identifier">{model.display_name}</span>
       </p>
       {facts.length > 0 && (
         <p className="text-muted-foreground">
@@ -120,7 +120,7 @@ function TookPart({ model }: { model: ModelUse }) {
   const analysing = model.role === 'analysing'
   return (
     <p>
-      {analysing ? 'Analysing' : 'Curating'}: <span className="font-mono">{model.name}</span>{' '}
+      {analysing ? 'Analysing' : 'Curating'}: <span className="type-identifier">{model.name}</span>{' '}
       <span className="text-muted-foreground">
         ({analysing ? counted(model.count, 'model call') : counted(model.count, 'curation')})
       </span>

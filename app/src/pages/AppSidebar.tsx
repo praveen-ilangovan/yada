@@ -59,7 +59,7 @@ export function AppSidebar() {
               <SidebarMenuButton asChild isActive={inLibrary} tooltip="Library">
                 <Link to="/" aria-current={inLibrary ? 'page' : undefined}>
                   <LibraryBig aria-hidden />
-                  <span className="font-display font-semibold">Library</span>
+                  <span className="type-nav-item">Library</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -96,7 +96,7 @@ function Recents({ pathname }: { pathname: string }) {
       <SidebarGroupLabel className="shrink-0">Recents</SidebarGroupLabel>
       <SidebarGroupContent className="min-h-0 overflow-y-auto">
         {loadError ? (
-          <p className="px-2 text-xs text-muted-foreground">Cannot read the sessions: {loadError}</p>
+          <p className="px-2 type-meta text-muted-foreground">Cannot read the sessions: {loadError}</p>
         ) : (
           <>
             <SidebarMenu>

@@ -90,7 +90,7 @@ export function QuestionComposer({
   return (
     <div className="flex flex-col gap-2">
       {state === 'resumable' && (
-        <p className="px-4 text-sm text-muted-foreground">
+        <p className="px-4 type-ui text-muted-foreground">
           {unfinished
             ? 'The last analysis did not finish. Resume it to continue; another question can be asked once it has.'
             : 'The last question did not start. Resume to ask it again, or ask another.'}
@@ -160,7 +160,7 @@ export function QuestionComposer({
         </div>
       </div>
       {error ? (
-        <p role="alert" className="px-4 text-sm">
+        <p role="alert" className="px-4 type-ui">
           {errorMessage(error)}
         </p>
       ) : null}
@@ -191,13 +191,13 @@ function ModelSelect({
   const listed = models ?? []
   const missing = value === null || !listed.some((model) => model.id === value)
   return (
-    <label className="flex items-center gap-1.5 text-sm text-muted-foreground">
+    <label className="flex items-center gap-1.5 type-ui text-muted-foreground">
       {ROLE_NAMES[role]}
       <select
         value={value ?? ''}
         onFocus={onCheck}
         onChange={(event) => event.target.value && onChoose(role, event.target.value)}
-        className="max-w-56 rounded-md border border-input bg-background px-1.5 py-1 font-mono text-sm text-foreground"
+        className="max-w-56 rounded-md border border-input bg-background px-1.5 py-1 type-technical text-foreground"
       >
         {missing && (
           <option value={value ?? ''}>

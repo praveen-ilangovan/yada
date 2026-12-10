@@ -50,7 +50,7 @@ export function CollectionsPage() {
         titleHidden
         summary={
           collections !== null && (
-            <p className="text-sm text-muted-foreground tabular-nums">
+            <p className="type-ui text-muted-foreground type-numeric">
               {searching ? `${total} matching “${q}”` : `${total} ${total === 1 ? 'collection' : 'collections'}`}
             </p>
           )
