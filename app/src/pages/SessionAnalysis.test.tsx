@@ -20,6 +20,7 @@ function investigation(status: Investigation['status'], turn = 3): Investigation
     error: null,
     submitted_at: '2026-12-03T10:00:00Z',
     started_at: null,
+    phase: null,
     finished_at: status === 'succeeded' ? '2026-12-03T10:09:00Z' : null,
     stop_requested_at: null,
   }

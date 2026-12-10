@@ -79,6 +79,16 @@ without changing how the agent records or resumes a turn.
   snapshot or index was added.
 - Polling, about once a second while the investigation is active, as for ingestion (ADR 0012). No SSE or
   WebSockets.
+- **How long, and doing what (2026-12-10).** The latest investigation gives `started_at` (its job's start: this run's,
+  a resume's own), from which the app counts the run's elapsed time, and `phase`: what the run is doing now (`model`,
+  `curating`, or `tool` with its action and a search's query or a read's page), and since when. The phase is
+  transient execution metadata on the job (`jobs.phase`, `phase_started_at`, `phase_detail`), never in the session's
+  log, so replay and resume are unchanged. The run sets it as the harness begins a model call (`ModelCalling`), a
+  curation (`Curating`, a notice, not an event) or a tool call (`ToolStarted`), and clears it as each ends; each write
+  applies only while the job is `running` and the run holds the session's lease (a run that lost either writes
+  nothing). It is cleared in the same update that takes the job out of `running` (succeeded, failed, failed as
+  interrupted). With no phase recorded, none is shown: nothing is inferred. Never raw tool arguments or the model's
+  reasoning.
 
 ### Stopping (`POST /sessions/{id}/stop`)
 

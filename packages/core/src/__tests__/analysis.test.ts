@@ -4,6 +4,7 @@ import {
   modelCalls,
   pathHeadings,
   pauseLabel,
+  phaseLabel,
   pausesByReason,
   shortRevision,
   stepParts,
@@ -175,5 +176,19 @@ describe('why an analysis paused', () => {
       ['Step limit reached', ['t1', 't3']],
       ['Stopped on request', ['t2']],
     ])
+  })
+})
+
+describe('what a running analysis is doing now', () => {
+  const phase = (kind: 'model' | 'curating' | 'tool', more: object = {}) => ({ kind, since: 'now', action: null, query: null, page: null, ...more })
+
+  it('is worded from the phase its run recorded, and nothing when none is', () => {
+    expect(phaseLabel(phase('model'))).toBe('Waiting for the analyser…')
+    expect(phaseLabel(phase('curating'))).toBe('Curating the context…')
+    expect(phaseLabel(phase('tool', { action: 'search_passages', query: 'Construct' }))).toBe('Searching passages “Construct”…')
+    expect(phaseLabel(phase('tool', { action: 'read_page', page: 4 }))).toBe('Reading page 4…')
+    expect(phaseLabel(phase('tool', { action: 'read_section' }))).toBe('Reading a section…')
+    expect(phaseLabel(phase('tool'))).toBe('Running a tool…') // a tool this version does not describe
+    expect(phaseLabel(null)).toBeNull()
   })
 })

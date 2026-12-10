@@ -27,6 +27,7 @@ function investigation(status: Investigation['status'], more: Partial<Investigat
     error: null,
     submitted_at: SUBMITTED,
     started_at: null,
+    phase: null,
     finished_at: null,
     stop_requested_at: null,
     ...more,

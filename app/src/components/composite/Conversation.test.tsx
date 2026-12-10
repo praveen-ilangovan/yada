@@ -17,6 +17,7 @@ function investigation(more: Partial<Investigation> = {}): Investigation {
     error: null,
     submitted_at: 'then',
     started_at: null,
+    phase: null,
     finished_at: 'now',
     stop_requested_at: null,
     ...more,

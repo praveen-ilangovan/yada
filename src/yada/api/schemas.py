@@ -111,6 +111,39 @@ class AddedDocuments(BaseModel):
     added: list[str]
 
 
+ActionType = Literal[
+    "search_passages",
+    "search_section_titles",
+    "list_documents",
+    "look_up_document",
+    "list_sections",
+    "look_through",
+    "navigate",
+    "read_section",
+    "read_document",
+    "read_page",
+    "create_note",
+    "update_note",
+    "delete_note",
+    "review_notes",
+    "check_coverage",
+    "review_analysis",
+]
+
+
+class PhaseOut(BaseModel):
+    """What a running investigation is doing now, as its run recorded it, and since when: ``model`` (waiting for the
+    analysing model's response), ``curating`` (the context curator at work) or ``tool`` (a tool call: its ``action``
+    from the activity's vocabulary, ``null`` for one this version does not describe, and a search's ``query`` or a
+    read's ``page``). Never inferred: no phase is given when none is recorded."""
+
+    kind: Literal["model", "curating", "tool"]
+    since: datetime
+    action: ActionType | None
+    query: str | None
+    page: int | None
+
+
 class InvestigationOut(BaseModel):
     """A session's latest question or resume. ``status`` is whether that work ran (``queued``, ``running``,
     ``succeeded``, ``failed``, or ``cancelled``: stopped before it started), never how its turn ended: a turn that
@@ -132,6 +165,8 @@ class InvestigationOut(BaseModel):
     submitted_at: datetime
     started_at: datetime | None
     """When its job began running: this run's start (a resume's own); ``null`` while queued or if it never ran."""
+    phase: PhaseOut | None
+    """While it runs, what it is doing now; ``null`` between phases, when not recorded, and once it no longer runs."""
     finished_at: datetime | None
     stop_requested_at: datetime | None
     investigator: str | None = None
@@ -231,26 +266,6 @@ class SectionRefOut(BaseModel):
 
     block_id: str
     heading: str | None
-
-
-ActionType = Literal[
-    "search_passages",
-    "search_section_titles",
-    "list_documents",
-    "look_up_document",
-    "list_sections",
-    "look_through",
-    "navigate",
-    "read_section",
-    "read_document",
-    "read_page",
-    "create_note",
-    "update_note",
-    "delete_note",
-    "review_notes",
-    "check_coverage",
-    "review_analysis",
-]
 
 
 class ActionTargetOut(BaseModel):

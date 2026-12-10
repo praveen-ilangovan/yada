@@ -2820,6 +2820,16 @@
             ],
             "title": "Started At"
           },
+          "phase": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PhaseOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "finished_at": {
             "anyOf": [
               {
@@ -2879,6 +2889,7 @@
           "error",
           "submitted_at",
           "started_at",
+          "phase",
           "finished_at",
           "stop_requested_at"
         ],
@@ -3163,6 +3174,85 @@
         ],
         "title": "PauseOut",
         "description": "A run of the turn paused: at ``position`` in the session's log, recorded ``at``, and why (``outcome``, and\n``reason`` in words, as the turn's)."
+      },
+      "PhaseOut": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "model",
+              "curating",
+              "tool"
+            ],
+            "title": "Kind"
+          },
+          "since": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Since"
+          },
+          "action": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "search_passages",
+                  "search_section_titles",
+                  "list_documents",
+                  "look_up_document",
+                  "list_sections",
+                  "look_through",
+                  "navigate",
+                  "read_section",
+                  "read_document",
+                  "read_page",
+                  "create_note",
+                  "update_note",
+                  "delete_note",
+                  "review_notes",
+                  "check_coverage",
+                  "review_analysis"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Action"
+          },
+          "query": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Query"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "since",
+          "action",
+          "query",
+          "page"
+        ],
+        "title": "PhaseOut",
+        "description": "What a running investigation is doing now, as its run recorded it, and since when: ``model`` (waiting for the\nanalysing model's response), ``curating`` (the context curator at work) or ``tool`` (a tool call: its ``action``\nfrom the activity's vocabulary, ``null`` for one this version does not describe, and a search's ``query`` or a\nread's ``page``). Never inferred: no phase is given when none is recorded."
       },
       "Processing": {
         "properties": {

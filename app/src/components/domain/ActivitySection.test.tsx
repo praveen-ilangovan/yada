@@ -30,6 +30,28 @@ describe('a run being analysed', () => {
   })
 })
 
+describe('what the run is doing now', () => {
+  const phase = (kind: 'model' | 'curating' | 'tool', more: object = {}) => ({ kind, since: '2026-12-10T10:00:00Z', action: null, query: null, page: null, ...more })
+
+  it('is said beneath the steps, as its job records it', () => {
+    const { rerender } = render(<ActivitySection activity={[step(1, 'Listed the collection’s documents.')]} phase={phase('model')} />)
+    const list = screen.getByRole('list')
+
+    expect(list.lastElementChild).toBe(screen.getByRole('status')) // beneath the completed steps
+    expect(list).toHaveTextContent('Listed the collection’s documents.' + 'Waiting for the analyser…')
+    rerender(<ActivitySection activity={[step(1, 'x')]} phase={phase('tool', { action: 'search_passages', query: 'Construct' })} />)
+    expect(screen.getByRole('status')).toHaveTextContent('Searching passages “Construct”…')
+    rerender(<ActivitySection activity={[step(1, 'x')]} phase={phase('curating')} />)
+    expect(screen.getByRole('status')).toHaveTextContent('Curating the context…')
+  })
+
+  it('is not said when no phase is recorded: nothing is inferred', () => {
+    render(<ActivitySection activity={[step(1, 'x')]} phase={null} />)
+
+    expect(screen.queryByRole('status')).toBeNull()
+  })
+})
+
 describe('a running clock', () => {
   it('reads as minutes and seconds, and hours once there are any', () => {
     expect(clock(38)).toBe('00:38')

@@ -1,7 +1,7 @@
 // A turn's analysis details, as people read them: its steps as actions, from the API's structured facts; its sources'
 // section paths; its models' revisions and calls. Only what the API records: nothing is inferred or read back out of
 // its words, which are kept for the steps it gives no facts for (a tool this version does not describe).
-import type { AnalysisStep, ModelUse, SectionRef, StepTarget, TurnDetails } from './sessions.ts'
+import type { AnalysisStep, InvestigationPhase, ModelUse, SectionRef, StepTarget, TurnDetails } from './sessions.ts'
 
 /** What a step's action was, for its icon: one of a few kinds. */
 export type StepAction =
@@ -185,4 +185,35 @@ export function pausesByReason<P extends { outcome: string; reason: string; at: 
     else groups.set(label, { label, pauses: [pause] })
   }
   return [...groups.values()]
+}
+
+/** What a running analysis is doing now, in words, from the phase its run recorded: never inferred (no phase, no
+ * words). A tool by its action, with a search's query or a read's page; one this version does not describe, as a tool. */
+const DOING: Record<string, string> = {
+  search_passages: 'Searching passages',
+  search_section_titles: 'Searching section titles',
+  list_documents: 'Listing documents',
+  look_up_document: 'Looking up a document',
+  list_sections: 'Listing sections',
+  look_through: 'Looking through a document',
+  navigate: 'Moving through a document',
+  read_section: 'Reading a section',
+  read_document: 'Reading a document',
+  read_page: 'Reading a page',
+  create_note: 'Making a note',
+  update_note: 'Updating a note',
+  delete_note: 'Deleting a note',
+  review_notes: 'Reviewing its notes',
+  check_coverage: 'Checking how much it has read',
+  review_analysis: 'Looking back at its analysis',
+}
+
+export function phaseLabel(phase: InvestigationPhase | null | undefined): string | null {
+  if (!phase) return null
+  if (phase.kind === 'model') return 'Waiting for the analyser…'
+  if (phase.kind === 'curating') return 'Curating the context…'
+  const doing = (phase.action !== null ? DOING[phase.action] : undefined) ?? 'Running a tool'
+  if (phase.query !== null) return `${doing} “${phase.query}”…`
+  if (phase.page !== null && phase.action === 'read_page') return `Reading page ${phase.page}…`
+  return `${doing}…`
 }

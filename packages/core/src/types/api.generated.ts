@@ -835,6 +835,7 @@ export interface components {
             submitted_at: string;
             /** Started At */
             started_at: string | null;
+            phase: components["schemas"]["PhaseOut"] | null;
             /** Finished At */
             finished_at: string | null;
             /** Stop Requested At */
@@ -942,6 +943,31 @@ export interface components {
             outcome: string;
             /** Reason */
             reason: string;
+        };
+        /**
+         * PhaseOut
+         * @description What a running investigation is doing now, as its run recorded it, and since when: ``model`` (waiting for the
+         *     analysing model's response), ``curating`` (the context curator at work) or ``tool`` (a tool call: its ``action``
+         *     from the activity's vocabulary, ``null`` for one this version does not describe, and a search's ``query`` or a
+         *     read's ``page``). Never inferred: no phase is given when none is recorded.
+         */
+        PhaseOut: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "model" | "curating" | "tool";
+            /**
+             * Since
+             * Format: date-time
+             */
+            since: string;
+            /** Action */
+            action: ("search_passages" | "search_section_titles" | "list_documents" | "look_up_document" | "list_sections" | "look_through" | "navigate" | "read_section" | "read_document" | "read_page" | "create_note" | "update_note" | "delete_note" | "review_notes" | "check_coverage" | "review_analysis") | null;
+            /** Query */
+            query: string | null;
+            /** Page */
+            page: number | null;
         };
         /** Processing */
         Processing: {

@@ -129,6 +129,10 @@ The working copy is a private Claude Design System artifact. The files in `syste
   beside an open analysis or collection panel) it takes the compact treatment (two-line selectors, the action as its
   44px icon, its name kept for assistive technology); wider, its selectors shrink before anything overflows. Ask,
   Resume, Stop and Stopping fit at every width.
+- 2026-12-10: live feedback while an analysis runs. Its heading counts the run's elapsed time ("Analysing · 2 steps ·
+  00:38", from the run's recorded start, visible when collapsed), and beneath the completed steps a line says what the
+  run is doing now, as its job records it: "Waiting for the analyser…", "Curating the context…", or the tool at work
+  ("Searching passages “Construct”…"). Nothing is said when no phase is recorded. "Nothing yet." is gone.
 
 ## For the visual design round
 

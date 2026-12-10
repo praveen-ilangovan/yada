@@ -33,6 +33,7 @@ function investigation(overrides: Partial<Investigation> = {}): Investigation {
     error: null,
     submitted_at: 'then',
     started_at: null,
+    phase: null,
     finished_at: 'now',
     stop_requested_at: null,
     ...overrides,
@@ -248,6 +249,7 @@ describe('reads that arrive late', () => {
     status: 'queued',
     submitted_at: '2026-12-03T10:01:00.000000Z',
     started_at: null,
+    phase: null,
   })
 
   it('never take an investigation back: a later job, a later stage, or a stop asked since wins', () => {

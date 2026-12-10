@@ -17,6 +17,7 @@ from yada.api.schemas import (
     ModelUseOut,
     NewlyPresentedOut,
     PauseOut,
+    PhaseOut,
     ProgressOut,
     ResumeModelsOut,
     ReturnedOut,
@@ -50,6 +51,20 @@ def session_out(summary: SessionSummary, investigation: Investigation | None) ->
     )
 
 
+def _phase(investigation: Investigation) -> PhaseOut | None:
+    if investigation.phase not in ("model", "curating", "tool") or investigation.phase_started_at is None:
+        return None
+    detail = investigation.phase_detail or {}
+    query, page = detail.get("query"), detail.get("page")
+    return PhaseOut(
+        kind=investigation.phase,
+        since=investigation.phase_started_at,
+        action=detail.get("action"),
+        query=query if isinstance(query, str) else None,
+        page=page if isinstance(page, int) else None,
+    )
+
+
 def investigation_out(investigation: Investigation) -> InvestigationOut:
     return InvestigationOut(
         id=investigation.id,
@@ -62,6 +77,7 @@ def investigation_out(investigation: Investigation) -> InvestigationOut:
         error=investigation.error,
         submitted_at=investigation.submitted_at,
         started_at=investigation.started_at,
+        phase=_phase(investigation),
         finished_at=investigation.finished_at,
         stop_requested_at=investigation.stop_requested_at,
         investigator=investigation.investigator,

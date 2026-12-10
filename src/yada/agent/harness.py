@@ -164,6 +164,12 @@ class ModelCalling:
 
 
 @dataclass(frozen=True, slots=True)
+class Curating:
+    """The harness is asking the context curator for a view of the turn's history (not recorded: nothing happened
+    yet; how it ends is, as ``Curated`` or ``CurationFailed``)."""
+
+
+@dataclass(frozen=True, slots=True)
 class Resuming:
     """A run continues a turn that had started (not recorded: it changes nothing)."""
 
@@ -172,7 +178,7 @@ class Resuming:
     """Recorded tool results, which are reused."""
 
 
-AgentNotice = TurnEvent | ModelCalling | Resuming
+AgentNotice = TurnEvent | ModelCalling | Curating | Resuming
 Observer = Callable[[AgentNotice], None]
 
 
@@ -437,6 +443,7 @@ class _Run:
         if curator is None:  # an agent made without one (in tests): curating fails, as it would
             self.agent._record(self.log, CurationFailed(NO_CURATOR, needed, len(log.events), "", 0, 0.0, 0.0))
             return None
+        self.agent._observer(Curating())
         revision = curator.revision()  # recorded with the outcome, as an analysing model's is with its response
         covers = turn_messages(events[1:], self.events_before + 2, self.stored())  # all of this turn's messages
         others = self.assemble(events, prompt, self.history(events, CuratedView(covers, ""))).tokens  # all but it

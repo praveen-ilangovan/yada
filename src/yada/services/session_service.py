@@ -33,6 +33,7 @@ lease expires, and another run may take it (to resume the investigation). A run 
 written only while its writer holds the unexpired lease, checked in the same transaction.
 """
 
+import logging
 import threading
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
@@ -40,7 +41,7 @@ from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from yada.agent import create_agent, toolboxes
-from yada.agent.conversation import ConversationTurn, Describe, Update, conversation, updates
+from yada.agent.conversation import ACTIONS, QUERIES, ConversationTurn, Describe, Update, conversation, updates
 from yada.agent.details import (
     ConfiguredModel,
     Evidence,
@@ -50,8 +51,29 @@ from yada.agent.details import (
     configured_investigator,
     details,
 )
-from yada.agent.events import ToolFinished, TurnEvent, TurnStarted
-from yada.agent.harness import Agent, Observer, TurnResult, never, no_notices, pending_budget
+from yada.agent.events import (
+    Curated,
+    CurationFailed,
+    ModelFailed,
+    ModelResponded,
+    ToolFinished,
+    ToolStarted,
+    TurnEvent,
+    TurnFinished,
+    TurnPaused,
+    TurnStarted,
+)
+from yada.agent.harness import (
+    Agent,
+    AgentNotice,
+    Curating,
+    ModelCalling,
+    Observer,
+    TurnResult,
+    never,
+    no_notices,
+    pending_budget,
+)
 from yada.agent.history import (
     TokenUsage,
     Turn,
@@ -82,6 +104,8 @@ from yada.run_configuration import (
     resolve_settings,
 )
 from yada.settings import Settings
+
+logger = logging.getLogger(__name__)
 
 LEASE = timedelta(seconds=30)
 """How long a session's lease lasts unless renewed: how soon a killed run's session can be resumed."""
@@ -271,6 +295,7 @@ class SessionService:
         record_activity: bool = True,
         stop_requested: Callable[[], bool] = never,
         selection: ModelSelection | None = None,
+        job_id: str | None = None,
     ) -> SessionTurn:
         """Investigate ``question`` as session ``session_id``'s next turn, with the models ``selection`` names
         (``None``: those the settings configure). Once the run is accepted (its checks passed), the session is active,
@@ -279,11 +304,12 @@ class SessionService:
 
         Raises ``SessionNotFoundError``, ``CollectionNotEligibleError`` (its collection has no documents any more),
         ``SessionBusyError``, ``InvalidQuestionError``, ``UnfinishedTurnError``, or the agent's errors (the turn is
-        then left to ``resume``).
+        then left to ``resume``). Run as job ``job_id`` (the worker's), the job's current phase is recorded as it runs
+        (``_PhaseRecorder``).
         """
         if not question.strip():
             raise InvalidQuestionError("the question is blank")
-        return self._run(session_id, question.strip(), observer, record_activity, stop_requested, selection)
+        return self._run(session_id, question.strip(), observer, record_activity, stop_requested, selection, job_id)
 
     def resume(
         self,
@@ -293,6 +319,7 @@ class SessionService:
         stop_requested: Callable[[], bool] = never,
         substitution: ModelSubstitution | None = None,
         recorded: bool = False,
+        job_id: str | None = None,
     ) -> SessionTurn:
         """Continue session ``session_id``'s unfinished turn where it stopped. Activity and stopping as for ``ask``.
         With ``recorded`` (the app's resumes), the models are those the turn last ran with, each role named in
@@ -302,7 +329,7 @@ class SessionService:
         ``NothingToResumeError``, or the agent's errors (the turn is then left to resume again).
         """
         how = Resume(substitution or ModelSubstitution()) if recorded else None
-        return self._run(session_id, None, observer, record_activity, stop_requested, how)
+        return self._run(session_id, None, observer, record_activity, stop_requested, how, job_id)
 
     def history(self, session_id: SessionId) -> SessionHistory:
         """Session ``session_id`` as its log tells it. Raises ``SessionNotFoundError``."""
@@ -433,6 +460,7 @@ class SessionService:
         record_activity: bool,
         stop_requested: Callable[[], bool],
         selection: "ModelSelection | Resume | None",
+        job_id: str | None = None,
     ) -> SessionTurn:
         session = self._sessions.get(session_id)
         self._check_eligible(session.collection_id)  # it may have been emptied since: its history stays readable
@@ -440,6 +468,8 @@ class SessionService:
         now = self._clock()
         self._sessions.acquire(session.id, owner, now, now + self._lease)
         keeper = _LeaseKeeper(self, session.id, owner)
+        if job_id is not None:
+            observer = _PhaseRecorder(observer, self._sessions, session.id, owner, job_id, self._clock)
         try:
             all_turns = turns(self._sessions.events(session.id))
             last = all_turns[-1] if all_turns else None
@@ -481,6 +511,62 @@ class SessionService:
         finally:
             keeper.stop()
             self._sessions.release(session.id, owner)
+
+
+class _PhaseRecorder:
+    """An ``Observer`` that, besides passing every notice on, records the run's job's current phase (``record_phase``,
+    guarded by the job's status and the run's lease): a model call (``ModelCalling``) until its response is recorded,
+    a curation (``Curating``) until its outcome is, a tool call (``ToolStarted``) until its result is, with the tool's
+    action and a search's query or a read's page (as the activity tells them, never its other arguments). Between them,
+    and once the turn pauses or finishes, nothing. Only what the harness says it is doing is recorded: never inferred.
+    A phase that cannot be recorded (the database unavailable) is logged and the run goes on."""
+
+    def __init__(
+        self,
+        observer: Observer,
+        sessions: SessionRepository,
+        session_id: SessionId,
+        owner: str,
+        job_id: str,
+        clock: Callable[[], datetime],
+    ) -> None:
+        self._observer, self._sessions, self._session_id = observer, sessions, session_id
+        self._owner, self._job_id, self._clock = owner, job_id, clock
+
+    def __call__(self, notice: AgentNotice) -> None:
+        self._observer(notice)
+        phase = _phase(notice)
+        if phase is not _UNCHANGED:
+            kind, detail = phase
+            try:
+                self._sessions.record_phase(self._session_id, self._owner, self._job_id, kind, detail, self._clock())
+            except Exception:  # transient metadata: never worth failing the run for
+                logger.warning("job %s: its phase could not be recorded", self._job_id, exc_info=True)
+
+
+_UNCHANGED: Any = object()
+_ENDS = (ModelResponded, ModelFailed, ToolFinished, Curated, CurationFailed, TurnPaused, TurnFinished)
+
+
+def _phase(notice: AgentNotice) -> "tuple[str | None, dict[str, Any] | None] | Any":
+    """The phase ``notice`` begins (``kind``, ``detail``), ``(None, None)`` for one it ends, or ``_UNCHANGED``."""
+    if isinstance(notice, ModelCalling):
+        return "model", None
+    if isinstance(notice, Curating):
+        return "curating", None
+    if isinstance(notice, ToolStarted):
+        call = notice.call
+        query = call.arguments.get("query") if call.name in QUERIES else None
+        page = call.arguments.get("page")
+        detail: dict[str, Any] = {"action": ACTIONS.get(call.name)}
+        if isinstance(query, str) and query.strip():
+            detail["query"] = query.strip()
+        if isinstance(page, int) and not isinstance(page, bool):
+            detail["page"] = page
+        return "tool", detail
+    if isinstance(notice, _ENDS):
+        return None, None
+    return _UNCHANGED
 
 
 class _LeaseKeeper:
