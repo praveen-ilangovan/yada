@@ -55,6 +55,10 @@ DEFAULT_OLLAMA_URL = "http://localhost:11434"
 """Ollama's own address: where a curator is served when its table names no ``url``."""
 
 
+CURATOR_PROVIDER = "ollama"
+"""The protocol every curator is run over (``CuratorProfile``: an Ollama model; ``OllamaCurator``)."""
+
+
 class CuratorProfile(BaseModel):
     """How a profile's model is run as the context curator (``yada.agent.curation.OllamaCurator``): an Ollama model,
     every value stated in the profile's ``curator`` table, none taken from the profile's other fields."""
@@ -120,7 +124,12 @@ class ModelProfile(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     provider: LlmProvider
-    """Which provider runs the model."""
+    """How YADA talks to the model: the integration protocol (Ollama's API, an OpenAI-compatible API, OpenAI's
+    Responses API), not who provides it."""
+
+    provider_name: str | None = None
+    """Who provides the model, as the application shows it (e.g. ``OpenRouter``), purely presentation and independent of
+    ``provider``; when omitted, the application names the protocol instead."""
 
     display_name: str | None = None
     """How the application shows the model, purely presentation; the profile's name (its file's) when omitted."""
@@ -186,6 +195,8 @@ class ModelProfile(BaseModel):
             raise ValueError("revision must not be empty; omit it to accept any revision")
         if self.display_name is not None and not self.display_name.strip():
             raise ValueError("display_name must not be empty; omit it to show the profile's name")
+        if self.provider_name is not None and not self.provider_name.strip():
+            raise ValueError("provider_name must not be empty; omit it to show the protocol's name")
         if self.reasoning_field is not None and not self.reasoning_field.strip():
             raise ValueError("reasoning_field must not be empty; omit it not to send reasoning back")
         if self.max_output_tokens >= self.context_window:

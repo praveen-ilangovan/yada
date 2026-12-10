@@ -437,6 +437,7 @@ class _Run:
         if curator is None:  # an agent made without one (in tests): curating fails, as it would
             self.agent._record(self.log, CurationFailed(NO_CURATOR, needed, len(log.events), "", 0, 0.0, 0.0))
             return None
+        revision = curator.revision()  # recorded with the outcome, as an analysing model's is with its response
         covers = turn_messages(events[1:], self.events_before + 2, self.stored())  # all of this turn's messages
         others = self.assemble(events, prompt, self.history(events, CuratedView(covers, ""))).tokens  # all but it
         calibration = self.calibration
@@ -474,6 +475,8 @@ class _Run:
                     round(outcome.select_seconds, 1),
                     round(outcome.condense_seconds, 1),
                     outcome.usage,
+                    curator.provider,
+                    revision,
                 )
                 self.agent._record(self.log, curated)
                 numbered = _numbered([*(turn.events for turn in self.earlier), self.log.events()])
@@ -490,6 +493,8 @@ class _Run:
                 round(outcome.select_seconds, 1) if outcome is not None else 0.0,
                 round(outcome.condense_seconds, 1) if outcome is not None else 0.0,
                 outcome.usage if outcome is not None else NO_USAGE,
+                curator.provider,
+                revision,
             )
         else:
             failed = CurationFailed(
@@ -501,6 +506,8 @@ class _Run:
                 round(outcome.select_seconds, 1),
                 round(outcome.condense_seconds, 1),
                 outcome.usage,
+                curator.provider,
+                revision,
             )
         self.agent._record(self.log, failed)
         return None

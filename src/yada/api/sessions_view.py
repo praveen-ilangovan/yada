@@ -1,9 +1,12 @@
 """Sessions as the API shows them: each with its collection's name, and a session's conversation. Shared by every
 endpoint that returns sessions."""
 
-from yada.agent.conversation import Activity, ConversationTurn, Source, Update
+from yada.agent.conversation import Activity, ConversationTurn, Source, Target, Update
 from yada.agent.details import ConfiguredModel, DocumentPresented, ModelUse, RunDetail, SourceDetail, Step, TurnDetails
+from yada.agent.refs import RefKind
+from yada.agent.toolbox import PathSection
 from yada.api.schemas import (
+    ActionTargetOut,
     ActivityOut,
     BlocksOut,
     ConfiguredModelOut,
@@ -12,16 +15,19 @@ from yada.api.schemas import (
     DocumentPresentedOut,
     InvestigationOut,
     ModelUseOut,
+    NewlyPresentedOut,
     PauseOut,
     ProgressOut,
     ResumeModelsOut,
     ReturnedOut,
     RunOut,
     SectionPresentedOut,
+    SectionRefOut,
     SessionOut,
     SourceDetailOut,
     SourceOut,
     StepOut,
+    StructuredActivityOut,
     TurnDetailsOut,
     TurnOut,
     UpdateOut,
@@ -134,6 +140,7 @@ def _configured(model: ConfiguredModel) -> ConfiguredModelOut:
         revision=model.revision,
         context_window=model.context_window,
         max_output_tokens=model.max_output_tokens,
+        provider_name=model.provider_name,
     )
 
 
@@ -147,6 +154,8 @@ def _model(use: ModelUse) -> ModelUseOut:
         input_tokens=use.usage.input_tokens,
         output_tokens=use.usage.output_tokens,
         cached_input_tokens=use.usage.cached_input_tokens,
+        display_name=use.display_name,
+        provider_name=use.provider_name,
     )
 
 
@@ -172,6 +181,12 @@ def _step(step: Step) -> StepOut:
         else None,
         model=step.model,
         tool=step.tool,
+        started_at=step.started_at,
+        revision=step.revision,
+        previous_model=step.previous_model,
+        previous_revision=step.previous_revision,
+        outcome=step.outcome.value if step.outcome is not None else None,
+        structured=_structured(step.told) if step.told is not None else None,
     )
 
 
@@ -188,6 +203,7 @@ def _presented(document: DocumentPresented) -> DocumentPresentedOut:
     return DocumentPresentedOut(
         document_id=document.document_id,
         document_name=document.name,
+        document_file_type=document.file_type,
         blocks=_blocks(document.tally) if document.tally is not None else None,
         sections=[
             SectionPresentedOut(
@@ -245,8 +261,62 @@ def _source(source: Source) -> SourceOut:
         unit_id=source.unit_id,
         pages=list(source.pages),
         section=source.section,
+        document_file_type=source.document_file_type,
+        section_path=_path(source.section_path),
     )
 
 
 def _activity(activity: Activity) -> ActivityOut:
-    return ActivityOut(position=activity.position, kind=activity.kind, text=activity.text, failed=activity.failed)
+    return ActivityOut(
+        position=activity.position,
+        kind=activity.kind,
+        text=activity.text,
+        failed=activity.failed,
+        structured=_structured(activity),
+    )
+
+
+def _structured(activity: Activity) -> StructuredActivityOut | None:
+    if activity.action is None or activity.recorded_tool is None:
+        return None
+    return StructuredActivityOut(
+        action=activity.action,
+        tool=activity.recorded_tool,
+        query=activity.query,
+        page=activity.page,
+        targets=[_target(target) for target in activity.targets],
+        newly_presented=[
+            NewlyPresentedOut(
+                document_id=p.document_id, blocks_in_full=p.blocks_in_full, blocks_in_part=p.blocks_in_part
+            )
+            for p in activity.newly_presented
+        ]
+        if activity.newly_presented is not None
+        else None,
+    )
+
+
+KINDS = {RefKind.DOCUMENT: "document", RefKind.SECTION: "section", RefKind.PASSAGE: "passage"}
+
+
+def _target(target: Target) -> ActionTargetOut:
+    return ActionTargetOut(
+        role=target.role,
+        key=target.key,
+        resolved=target.resolved,
+        kind=KINDS[target.kind] if target.kind is not None else None,
+        entity=target.entity.value if target.entity is not None else None,
+        id=target.id,
+        available=target.available,
+        document_id=target.document_id,
+        document_name=target.document_name,
+        document_file_type=target.document_file_type,
+        section_path=_path(target.section_path),
+        pages=list(target.pages),
+    )
+
+
+def _path(path: tuple[PathSection, ...] | None) -> list[SectionRefOut] | None:
+    if path is None:
+        return None
+    return [SectionRefOut(block_id=section.block_id, heading=section.heading) for section in path]

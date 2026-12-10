@@ -12,6 +12,7 @@ from sqlalchemy import create_engine, event
 from test_agent import FakeToolbox, ScriptedLlm, answers, call, says
 from test_sessions import LEASE, Library
 
+from yada.agent.events import Curated, CurationFailed, from_json, to_json
 from yada.agent.harness import Agent, AgentLimits, Observer
 from yada.ids import CollectionId, SessionId
 from yada.llm import LlmError
@@ -20,11 +21,15 @@ from yada.repositories.collection_repository import CollectionRepository
 from yada.repositories.session_repository import SessionRepository
 from yada.run_configuration import (
     CURATOR_SAMPLING,
+    ModelSelection,
     ResolvedModels,
     RunConfiguration,
     curator_snapshot,
+    execution_configuration,
     investigator_snapshot,
+    resolve_selection,
     resolve_settings,
+    resolve_snapshot,
     settings_configuration,
 )
 from yada.services.session_service import SessionService
@@ -156,6 +161,7 @@ def test_the_command_lines_runs_record_its_profile_and_its_settings_curator() ->
     assert configuration.curator == {
         "source": "settings",
         "profile": None,
+        "provider": "ollama",  # the protocol every curator is run over, recorded
         "configuration": {
             "name": "gemma4:31b",
             "url": "http://localhost:11434/",
@@ -186,5 +192,64 @@ def test_a_snapshot_keeps_no_credentials_from_a_url() -> None:
     assert curator_snapshot(gemma.curator, "gemma4-31b") == {
         "source": "profile",
         "profile": "gemma4-31b",
+        "provider": "ollama",
         "configuration": gemma.curator.model_dump(mode="json"),
     }
+
+
+def test_who_provides_a_model_is_configured_apart_from_the_protocol_and_never_changes_how_it_runs() -> None:
+    gemma = load_model_profile("gemma4-31b", PROJECT_ROOT / "config" / "models")
+    named = gemma.model_copy(update={"provider_name": "Acme Labs"})
+
+    with pytest.raises(ValueError, match="provider_name must not be empty"):
+        ModelProfile.model_validate({**gemma.model_dump(), "provider_name": " "})
+    snapshot = investigator_snapshot("gemma4-31b", named)
+    assert snapshot["configuration"]["provider_name"] == "Acme Labs"  # recorded with the run
+    assert snapshot["configuration"]["provider"] == "ollama"  # the protocol, apart
+    # Presentation only: two runs that differ in it alone are configured alike.
+    assert execution_configuration(snapshot) == execution_configuration(investigator_snapshot("gemma4-31b", gemma))
+
+
+def test_a_curator_chosen_by_its_profile_records_how_that_profile_shows_it(tmp_path: Path) -> None:
+    gemma = load_model_profile("gemma4-31b", PROJECT_ROOT / "config" / "models")
+    shown = (PROJECT_ROOT / "config" / "models" / "gemma4-31b.toml").read_text()
+    (tmp_path / "shown.toml").write_text('display_name = "Gemma"\nprovider_name = "Home lab"\n' + shown)
+    settings = Settings(_env_file=None, llm_profiles_dir=tmp_path)
+
+    models = resolve_selection(ModelSelection("shown", "shown"), settings)
+    curator = RunConfiguration.of(models).curator
+
+    assert (curator["provider"], curator["display_name"], curator["provider_name"]) == ("ollama", "Gemma", "Home lab")
+    assert gemma.curator is not None
+    # A run resumed from that snapshot records the same.
+    assert RunConfiguration.of(resolve_snapshot(RunConfiguration.of(models).investigator, curator)).curator == curator
+
+
+def test_a_curation_event_records_its_protocol_and_one_recorded_before_reads_as_unrecorded() -> None:
+    curated = Curated(
+        4, "h", ("E1",), 900, 0, 800, 800, 5000, 9, (), "gemma4:31b", 1, 1.0, 0.0, provider="ollama", revision="ab12"
+    )
+    failed = CurationFailed("too long", 5000, 9, "gemma4:31b", 1, 1.0, 0.0, provider="ollama", revision="ab12")
+
+    assert from_json(to_json(curated)) == curated and from_json(to_json(failed)) == failed
+    earlier = {k: v for k, v in to_json(curated).items() if k not in ("provider", "revision")}
+    assert (from_json(earlier).provider, from_json(earlier).revision) == (None, None)  # type: ignore[union-attr]
+
+
+def test_a_curator_tells_the_revision_its_server_has_as_an_analysing_model_does_and_nothing_when_it_cannot() -> None:
+    from yada.agent.curation import OllamaCurator
+    from yada.providers.ollama import OllamaUnreachableError
+
+    digest = "ab12" * 16
+
+    def served(method: str, path: str, body: Any) -> Any:
+        if path == "/api/tags":
+            return {"models": [{"name": "gemma4:31b", "digest": f"sha256:{digest}"}]}
+        return {"capabilities": ["completion"], "model_info": {}}
+
+    def unreachable(method: str, path: str, body: Any) -> Any:
+        raise OllamaUnreachableError("no server")
+
+    assert OllamaCurator(served, "gemma4:31b", {}).revision() == digest
+    assert OllamaCurator(served, "other:1b", {}).revision() is None  # not in its store: not told
+    assert OllamaCurator(unreachable, "gemma4:31b", {}).revision() is None  # curation goes ahead regardless

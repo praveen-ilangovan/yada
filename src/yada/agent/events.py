@@ -204,6 +204,12 @@ class Curated:
     condense_seconds: float
     usage: Usage = NO_USAGE
     """The tokens the curator's model calls used, selecting and condensing, as reported."""
+    provider: str | None = None
+    """The protocol the curator's ``model`` was run over (``Curator.provider``); ``None``: not recorded (before
+    2026-12-10)."""
+    revision: str | None = None
+    """The revision of ``model`` its provider served when curating began (``Curator.revision``); ``None``: not
+    recorded (before 2026-12-10), or the provider could not tell."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -219,6 +225,10 @@ class CurationFailed:
     condense_seconds: float
     usage: Usage = NO_USAGE
     """The tokens the curator's model calls used before it failed, as reported (unknown when it raised an error)."""
+    provider: str | None = None
+    """The protocol the curator's ``model`` was run over; ``None``: not recorded (before 2026-12-10), or no curator."""
+    revision: str | None = None
+    """The revision of ``model`` its provider served when curating began; ``None``: not recorded, or not told."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -356,6 +366,8 @@ def to_json(event: TurnEvent) -> dict[str, Any]:
                 "select_seconds": event.select_seconds,
                 "condense_seconds": event.condense_seconds,
                 "usage": _usage(event.usage),
+                "provider": event.provider,
+                "revision": event.revision,
             }
         case CurationFailed():
             return {
@@ -368,6 +380,8 @@ def to_json(event: TurnEvent) -> dict[str, Any]:
                 "select_seconds": event.select_seconds,
                 "condense_seconds": event.condense_seconds,
                 "usage": _usage(event.usage),
+                "provider": event.provider,
+                "revision": event.revision,
             }
         case TurnPaused(outcome):
             return {"type": "turn_paused", "outcome": outcome.value}
@@ -448,6 +462,8 @@ def from_json(data: dict[str, Any]) -> TurnEvent:
                 data["select_seconds"],
                 data["condense_seconds"],
                 _read_usage(data.get("usage")),  # not recorded before 2026-11-28
+                data.get("provider"),  # not recorded before 2026-12-10
+                data.get("revision"),
             )
         if kind == "curation_failed":
             return CurationFailed(
@@ -459,6 +475,8 @@ def from_json(data: dict[str, Any]) -> TurnEvent:
                 data["select_seconds"],
                 data["condense_seconds"],
                 _read_usage(data.get("usage")),  # not recorded before 2026-11-28
+                data.get("provider"),  # not recorded before 2026-12-10
+                data.get("revision"),
             )
         if kind == "turn_paused":
             return TurnPaused(Outcome(data["outcome"]))

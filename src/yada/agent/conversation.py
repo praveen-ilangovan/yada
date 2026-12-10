@@ -5,7 +5,11 @@ citations it resolved, each described from the content it names (its document, b
 how its citations validate; and its activity: what the investigation did, in words, from the events that recorded it.
 
 What the investigation did is told, not shown: a search's query and the names of the documents and sections it looked
-at, never its reasoning, the model's responses, a tool's raw arguments or its results. The vocabulary is a first one.
+at, never its reasoning, the model's responses, a tool's raw arguments or its results. Each step is told twice: in
+words (``text``), and as curated facts kept structured for those who show them (ADR 0013, amended 2026-12-10): its
+action, from a fixed vocabulary; its input (a search's query, a page); the documents and sections it acted on, by
+identity, with their names and paths as stored now; and what the log recorded of its outcome (that it failed, the
+content it newly presented). A tool this version does not describe has no action: its words are all there is.
 
 While a turn runs, it is followed by its updates (``updates``): each thing it did, in the same words, and its question
 and end, each at the position of the event that recorded it, so a reader that asks from a position gets each once.
@@ -16,7 +20,7 @@ recorded (its kind and ID); one whose document only left the collection still re
 """
 
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from yada.agent.eventlog import EVENT_TOOLS
 from yada.agent.events import (
@@ -55,9 +59,11 @@ from yada.agent.toolbox import (
     SEARCH_SECTIONS,
     UPDATE_NOTE,
     Described,
+    PathSection,
     ToolError,
 )
 from yada.ids import BlockId, DocumentId, UnitId
+from yada.investigation import Extent, Shown
 from yada.llm import ToolCall
 
 Describe = Callable[[Ref], Described]
@@ -76,9 +82,72 @@ PAUSED: Mapping[Outcome, str] = {
 INTERRUPTED = "It stopped before it finished (the process running it ended, or an error stopped it)."
 
 
+ACTIONS: Mapping[str, str] = {
+    SEARCH: "search_passages",
+    SEARCH_SECTIONS: "search_section_titles",
+    LIST_DOCUMENTS: "list_documents",
+    DOCUMENT_INFO: "look_up_document",
+    LIST_SECTIONS: "list_sections",
+    LIST_FEUS: "look_through",
+    LIST_BLOCKS: "look_through",
+    NAVIGATE: "navigate",
+    READ: "read_section",
+    READ_DOCUMENT: "read_document",
+    READ_PAGE: "read_page",
+    CREATE_NOTE: "create_note",
+    UPDATE_NOTE: "update_note",
+    DELETE_NOTE: "delete_note",
+    LIST_NOTES: "review_notes",
+    SEARCH_NOTES: "review_notes",
+    READ_NOTE: "review_notes",
+    COVERAGE: "check_coverage",
+    **{name: "review_analysis" for name in EVENT_TOOLS},
+}
+"""What each tool this version describes did, as an action of the activity's vocabulary (several tools may do one)."""
+
+TARGETS = ("scope", "document", "section", "start")
+"""The arguments that name what a tool acted on, by key."""
+
+QUERIES = (SEARCH, SEARCH_SECTIONS)
+"""The tools whose query is an input worth telling (a search of the collection's content)."""
+
+
+@dataclass(frozen=True, slots=True)
+class Target:
+    """What a step acted on, as named by its argument ``role`` (``scope``, ``document``, ``section`` or ``start``): the
+    key the model gave (``None`` when it gave none that is text) and, when it is a key of the session (``resolved``),
+    the entity it names, by kind and identity, from the log. When that is still stored (``available``), also its
+    document's identity, name and recorded type, its pages (from 1) and its section path, as stored now; once deleted,
+    only what the key recorded."""
+
+    role: str
+    key: str | None
+    resolved: bool
+    kind: RefKind | None = None
+    entity: Entity | None = None
+    id: str | None = None
+    available: bool | None = None
+    document_id: DocumentId | None = None
+    document_name: str | None = None
+    document_file_type: str | None = None
+    section_path: tuple[PathSection, ...] | None = None
+    pages: tuple[int, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class NewlyPresented:
+    """Content of one document a step presented to the model more fully than before in the session or turn (the log's
+    ``Shown`` entries: only blocks whose extent rose), counted in blocks: presented in full, and in part."""
+
+    document_id: DocumentId
+    blocks_in_full: int
+    blocks_in_part: int
+
+
 @dataclass(frozen=True, slots=True)
 class Activity:
-    """One thing the investigation did, in words: ``position`` is the event that completed it (in the session's log)."""
+    """One thing the investigation did, in words: ``position`` is the event that completed it (in the session's log);
+    a tool call's ``started``, the event that began it."""
 
     position: int
     kind: str
@@ -90,6 +159,20 @@ class Activity:
     tool: str | None = None
     """The tool's name, when ``text`` names it (a tool this version does not know, told by the name it was recorded
     under); otherwise none: the text tells what the tool did instead."""
+    started: int | None = None
+    action: str | None = None
+    """What it did, from the activity's vocabulary (``ACTIONS``): ``None`` for a tool this version does not describe,
+    and for what is not a tool call."""
+    recorded_tool: str | None = None
+    """The tool's name as recorded, for a tool call."""
+    query: str | None = None
+    """A search's query, as given."""
+    page: int | None = None
+    """The page a read asked for, as given (from 1)."""
+    targets: tuple[Target, ...] = ()
+    newly_presented: tuple[NewlyPresented, ...] | None = None
+    """What the log recorded it presented more fully than before; ``None`` when it recorded none (which is not to say
+    it returned nothing: content presented before is not recorded again)."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -109,7 +192,13 @@ class Source:
     pages: tuple[int, ...] = ()
     """The source pages, numbered from 1, where the document's format has pages."""
     section: str | None = None
-    """Where in the document: its section path (headings, outermost first, joined by ``>``), if it has one."""
+    """Where in the document: its section path (headings, outermost first, joined by ``>``), if it has one. Kept for
+    earlier clients; ``section_path`` is the same, structured."""
+    document_file_type: str | None = None
+    """Its document's recorded type (``pdf``, ``docx``, ``md``), while it is stored."""
+    section_path: tuple[PathSection, ...] | None = None
+    """Its sections, outermost first, each by block and stored heading (``None`` when not known); ``()`` before any
+    heading; ``None`` when unavailable."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -215,7 +304,7 @@ def _source(ref: Ref, describe: Describe) -> Source:
         described = describe(ref)
     except ToolError:
         return Source(ref.key, ref.entity, ref.id, available=False)
-    name = document_name(described.document_id, describe)
+    name, file_type = document_identity(described.document_id, describe)
     prefix = f"{name} > " if name is not None else ""
     section = described.label[len(prefix) :] if prefix and described.label.startswith(prefix) else None
     return Source(
@@ -229,14 +318,18 @@ def _source(ref: Ref, describe: Describe) -> Source:
         unit_id=described.unit_id,
         pages=tuple(page + 1 for page in described.pages),
         section=section or None,
+        document_file_type=file_type,
+        section_path=described.section_path,
     )
 
 
-def document_name(document_id: DocumentId, describe: Describe) -> str | None:
+def document_identity(document_id: DocumentId, describe: Describe) -> tuple[str | None, str | None]:
+    """Document ``document_id``'s name and recorded file type; both ``None`` once it is no longer stored."""
     try:
-        return describe(Ref("", RefKind.DOCUMENT, Entity.DOCUMENT, document_id)).label
+        described = describe(Ref("", RefKind.DOCUMENT, Entity.DOCUMENT, document_id))
     except ToolError:
-        return None
+        return None, None
+    return described.label, described.document_file_type
 
 
 def _activity(
@@ -245,21 +338,82 @@ def _activity(
     """What the turn's investigation did, completed: a tool call once its result is recorded; only what completed at
     position ``since`` or after."""
     started: dict[str, ToolCall] = {}
+    began: dict[str, int] = {}
     activity = []
     for offset, event in enumerate(events):
         position = first + offset
         if isinstance(event, ToolStarted):
             started[event.call.id] = event.call
+            began[event.call.id] = position
         elif position < since:
             continue
         elif isinstance(event, ToolFinished) and (call := started.get(event.call_id)) is not None:
             text, tool = _told(call, event.failed, refs, describe)
-            activity.append(Activity(position, "tool", text, event.failed, tool))
+            told = Activity(position, "tool", text, event.failed, tool, began[event.call_id])
+            activity.append(_structured(told, call, event, refs, describe))
         elif isinstance(event, Curated):
             activity.append(Activity(position, "condensed", "Condensed its earlier analysis to fit the context."))
         elif isinstance(event, Retrying | ModelFailed):
             activity.append(Activity(position, "retried", "A response could not be used: the model was asked again."))
     return tuple(activity)
+
+
+def _structured(
+    told: Activity, call: ToolCall, finished: ToolFinished, refs: References, describe: Describe
+) -> Activity:
+    """``told`` with its curated facts: its action, input and targets from the call as recorded, and what the log
+    recorded of its outcome. A tool this version does not describe keeps its words alone."""
+    action = ACTIONS.get(call.name)
+    if action is None:
+        return replace(told, recorded_tool=call.name)
+    arguments = call.arguments
+    query = arguments.get("query") if call.name in QUERIES else None
+    page = arguments.get("page")
+    return replace(
+        told,
+        action=action,
+        recorded_tool=call.name,
+        query=query.strip() if isinstance(query, str) and query.strip() else None,
+        page=page if isinstance(page, int) and not isinstance(page, bool) else None,
+        targets=tuple(_target(role, arguments[role], refs, describe) for role in TARGETS if role in arguments),
+        newly_presented=_newly_presented(finished),
+    )
+
+
+def _target(role: str, value: object, refs: References, describe: Describe) -> Target:
+    """What argument ``role`` named: the entity its key names, described as stored now; never a placeholder."""
+    key = value.strip().strip("[]") if isinstance(value, str) else None
+    ref = refs.get(key) if key else None
+    if ref is None:
+        return Target(role, key, False)
+    try:
+        described = describe(ref)
+    except ToolError:
+        return Target(role, key, True, ref.kind, ref.entity, ref.id, False)
+    return Target(
+        role,
+        key,
+        True,
+        ref.kind,
+        ref.entity,
+        ref.id,
+        True,
+        described.document_id,
+        described.document_name,
+        described.document_file_type,
+        described.section_path,
+        tuple(page + 1 for page in described.pages),
+    )
+
+
+def _newly_presented(finished: ToolFinished) -> tuple[NewlyPresented, ...] | None:
+    """The blocks ``finished`` recorded it presented more fully than before (``Shown``), by document, in order."""
+    counts: dict[DocumentId, list[int]] = {}
+    for entry in finished.notes:
+        if isinstance(entry, Shown):
+            tally = counts.setdefault(entry.document_id, [0, 0])
+            tally[0 if entry.extent is Extent.COMPLETE else 1] += len(entry.block_ids)
+    return tuple(NewlyPresented(document, full, part) for document, (full, part) in counts.items()) or None
 
 
 def _told(call: ToolCall, failed: bool, refs: References, describe: Describe) -> tuple[str, str | None]:

@@ -128,8 +128,11 @@ class ToolError(YadaException):
 @dataclass(frozen=True, slots=True)
 class Described:
     """A key with what is known about the entity it names, resolved from the entity itself (never stored with the
-    key): its document, label (a document's name, a section's heading, a passage's place), blocks, FEU, source pages
-    (0-based, where the format has pages) and, for a passage, its section."""
+    key): its document, label (a document's name, a section's heading, a passage's place: the words the model is
+    shown), blocks, FEU, source pages (0-based, where the format has pages) and, for a passage, its section. The same,
+    kept structured for those who show it: its document's name and recorded type, and where it is in the document
+    (``section_path``: its sections, outermost first; a section's ends with itself; ``()`` before any heading;
+    ``None`` for a document)."""
 
     key: str
     kind: RefKind
@@ -139,6 +142,17 @@ class Described:
     unit_id: UnitId | None = None
     pages: tuple[int, ...] = ()
     section_id: BlockId | None = None
+    document_name: str | None = None
+    document_file_type: str | None = None
+    section_path: "tuple[PathSection, ...] | None" = None
+
+
+@dataclass(frozen=True, slots=True)
+class PathSection:
+    """A section on a path: its block, and its stored heading (``None`` when it is not known, ADR 0014)."""
+
+    block_id: BlockId
+    heading: str | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -1768,18 +1782,45 @@ class CollectionToolbox:
             raise ToolError(f"document {document_id!r} is not stored as it was when shown") from error
 
     def _describe_document(self, key: str, document: Document) -> Described:
-        return Described(key, RefKind.DOCUMENT, document.id, Path(document.location).name)
+        name = Path(document.location).name
+        return Described(
+            key, RefKind.DOCUMENT, document.id, name, document_name=name, document_file_type=document.file_type.value
+        )
+
+    def _path(self, block_id: BlockId) -> tuple[PathSection, ...]:
+        """The sections containing block ``block_id``, outermost first."""
+        return tuple(
+            PathSection(a.id, section_title(a))
+            for a in self._navigation.ancestors(block_id)
+            if a.type is BlockType.SECTION
+        )
+
+    def _document_identity(self, document_id: DocumentId) -> tuple[str, str]:
+        """Document ``document_id``'s name and recorded file type."""
+        document = self._navigation.document(document_id)
+        return Path(document.location).name, document.file_type.value
 
     def _describe_section(self, key: str, section: Block) -> Described:
         label = self._heading(section)
-        return Described(key, RefKind.SECTION, section.document_id, label, (section.id,), pages=_block_pages(section))
+        name, file_type = self._document_identity(section.document_id)
+        return Described(
+            key,
+            RefKind.SECTION,
+            section.document_id,
+            label,
+            (section.id,),
+            pages=_block_pages(section),
+            section_path=(*self._path(section.id), PathSection(section.id, section_title(section))),
+            document_name=name,
+            document_file_type=file_type,
+        )
 
     def _describe_block(self, key: str, block: Block) -> Described:
         """A block as a passage, labelled with its document and enclosing section."""
         enclosing = next(
             (a for a in reversed(self._navigation.ancestors(block.id)) if a.type is BlockType.SECTION), None
         )
-        document = Path(self._navigation.document(block.document_id).location).name
+        document, file_type = self._document_identity(block.document_id)
         label = " > ".join(p for p in (document, self._heading(enclosing) if enclosing else "") if p)
         return Described(
             key,
@@ -1789,12 +1830,15 @@ class CollectionToolbox:
             (block.id,),
             pages=_block_pages(block),
             section_id=enclosing.id if enclosing is not None else None,
+            section_path=self._path(block.id),
+            document_name=document,
+            document_file_type=file_type,
         )
 
     def _describe_unit(self, key: str, unit: EmbeddingUnit) -> Described:
         """An FEU as a passage, labelled with its document and section path."""
         location = self._navigation.locate_unit(unit)
-        document = Path(self._navigation.document(unit.document_id).location).name
+        document, file_type = self._document_identity(unit.document_id)
         label = " > ".join([document, *(self._heading(section) for section in location.sections)])
         return Described(
             key,
@@ -1805,6 +1849,9 @@ class CollectionToolbox:
             unit.id,
             unit.pages,
             location.scope.id if location.scope is not None else None,
+            section_path=tuple(PathSection(section.id, section_title(section)) for section in location.sections),
+            document_name=document,
+            document_file_type=file_type,
         )
 
     def _document_ref(self, document: Document, refs: References) -> Described:

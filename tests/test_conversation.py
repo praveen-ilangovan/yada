@@ -13,7 +13,7 @@ from sqlalchemy import Engine
 from test_agent import DOC, FakeToolbox, ScriptedLlm, answers, call, says
 from test_sessions import Library
 
-from yada.agent.conversation import INTERRUPTED, PAUSED, Activity, conversation
+from yada.agent.conversation import INTERRUPTED, PAUSED, conversation
 from yada.agent.events import Outcome, Retrying, ToolFinished, ToolStarted, TurnEvent, TurnStarted
 from yada.agent.final import Validation
 from yada.agent.harness import AgentLimits
@@ -168,7 +168,8 @@ def test_what_the_investigation_did_is_told_in_words_with_queries_and_names_only
         "Tried a tool it does not have.",
         "A response could not be used: the model was asked again.",
     ]
-    assert turn.activity[0] == Activity(2, "tool", turn.activity[0].text)  # completed by event 2 (positions from 0)
+    # Completed by event 2, begun by event 1 (positions from 0).
+    assert (turn.activity[0].position, turn.activity[0].kind, turn.activity[0].started) == (2, "tool", 1)
     # Only the step whose text names its tool gives the name apart; the others tell what the tool did instead.
     assert [a.tool for a in turn.activity if a.tool] == ["search_passages"]
     assert [a.failed for a in turn.activity][-4:] == [False, True, True, False]

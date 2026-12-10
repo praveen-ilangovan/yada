@@ -20,7 +20,14 @@ from urllib.parse import urlsplit, urlunsplit
 from pydantic import ValidationError
 
 from yada.exceptions import YadaException
-from yada.model_profile import CuratorProfile, ModelProfile, ModelProfileError, configured_profile, load_model_profile
+from yada.model_profile import (
+    CURATOR_PROVIDER,
+    CuratorProfile,
+    ModelProfile,
+    ModelProfileError,
+    configured_profile,
+    load_model_profile,
+)
 from yada.settings import Settings
 
 CURATOR_SAMPLING: dict[str, Any] = {"temperature": 0.6, "top_p": 0.95, "top_k": 20, "seed": 0}
@@ -52,6 +59,17 @@ class ResolvedModels:
     curator_profile: str | None
     """The profile the curator's table is from; ``None`` for the settings' curator (``YADA_CURATOR_*``)."""
 
+    curator_shown: "CuratorShown | None" = None
+    """How the curator's profile shows its model (``None``: the settings' curator, or a snapshot recorded before)."""
+
+
+@dataclass(frozen=True, slots=True)
+class CuratorShown:
+    """How a curator's profile shows its model: purely presentation, recorded with the curator's snapshot."""
+
+    display_name: str | None
+    provider_name: str | None
+
 
 @dataclass(frozen=True, slots=True)
 class RunConfiguration:
@@ -65,18 +83,16 @@ class RunConfiguration:
         """The snapshots of ``models``, exactly what the run is built with."""
         return cls(
             investigator_snapshot(models.investigator_profile, models.investigator),
-            curator_snapshot(models.curator, models.curator_profile),
+            curator_snapshot(models.curator, models.curator_profile, models.curator_shown),
         )
 
 
 def resolve_selection(selection: ModelSelection, settings: Settings) -> ResolvedModels:
     """The profiles ``selection`` names (in ``llm_profiles_dir``), read now. Raises ``SelectionError`` when one is
     missing or invalid, or when the curator's profile declares no curator table."""
+    curator, shown = _curator(selection.curator, settings)
     return ResolvedModels(
-        _investigator(selection.investigator, settings),
-        selection.investigator,
-        _curator(selection.curator, settings),
-        selection.curator,
+        _investigator(selection.investigator, settings), selection.investigator, curator, selection.curator, shown
     )
 
 
@@ -101,6 +117,9 @@ def resolve_snapshot(investigator: dict[str, Any], curator: dict[str, Any]) -> R
             str(investigator["profile"]),
             CuratorProfile.model_validate(curator["configuration"]),
             curator.get("profile"),
+            CuratorShown(curator.get("display_name"), curator.get("provider_name"))
+            if "display_name" in curator or "provider_name" in curator
+            else None,
         )
     except (KeyError, TypeError, ValidationError) as error:
         raise SelectionError(
@@ -134,7 +153,8 @@ def resolve_resume(recorded: Recorded | None, substitution: ModelSubstitution, s
             investigator_profile=substitution.investigator,
         )
     if substitution.curator is not None:
-        models = replace(models, curator=_curator(substitution.curator, settings), curator_profile=substitution.curator)
+        curator, shown = _curator(substitution.curator, settings)
+        models = replace(models, curator=curator, curator_profile=substitution.curator, curator_shown=shown)
     return models
 
 
@@ -160,14 +180,15 @@ def _investigator(name: str, settings: Settings) -> ModelProfile:
         raise SelectionError(str(error)) from error
 
 
-def _curator(name: str, settings: Settings) -> CuratorProfile:
+def _curator(name: str, settings: Settings) -> tuple[CuratorProfile, CuratorShown]:
+    """Profile ``name``'s curator table, and how the profile shows its model."""
     try:
         curating = load_model_profile(name, settings.llm_profiles_dir)
     except ModelProfileError as error:
         raise SelectionError(str(error)) from error
     if curating.curator is None:
         raise SelectionError(f"model profile {name!r} cannot curate: it declares no curator table")
-    return curating.curator
+    return curating.curator, CuratorShown(curating.display_name, curating.provider_name)
 
 
 def resolve_settings(settings: Settings) -> ResolvedModels:
@@ -200,20 +221,28 @@ def investigator_snapshot(selected: str, profile: ModelProfile) -> dict[str, Any
 
 def execution_configuration(investigator: Mapping[str, Any]) -> dict[str, Any]:
     """What an investigator snapshot (``investigator_snapshot``) runs the model with: its configuration, without how
-    it is shown (``display_name``) or which profile it was selected by. Two runs with the same are configured alike,
-    whatever their profiles are called."""
+    it is shown (``display_name``, ``provider_name``) or which profile it was selected by. Two runs with the same are
+    configured alike, whatever their profiles are called."""
     configuration = dict(investigator.get("configuration") or {})
     configuration.pop("display_name", None)
+    configuration.pop("provider_name", None)
     return configuration
 
 
-def curator_snapshot(curator: CuratorProfile, profile: str | None) -> dict[str, Any]:
-    """The curator ``curator``, from profile ``profile`` (``None``: from settings), without any credentials."""
-    return {
+def curator_snapshot(curator: CuratorProfile, profile: str | None, shown: CuratorShown | None = None) -> dict[str, Any]:
+    """The curator ``curator``, from profile ``profile`` (``None``: from settings), without any credentials; with the
+    protocol it is run over (``provider``: the curator implementation's, ``CURATOR_PROVIDER``) and how its profile shows
+    it (``shown``), when known."""
+    snapshot: dict[str, Any] = {
         "source": "settings" if profile is None else "profile",
         "profile": profile,
+        "provider": CURATOR_PROVIDER,
         "configuration": _without_credentials(curator.model_dump(mode="json")),
     }
+    if shown is not None:
+        snapshot["display_name"] = shown.display_name
+        snapshot["provider_name"] = shown.provider_name
+    return snapshot
 
 
 def settings_configuration(settings: Settings) -> RunConfiguration:

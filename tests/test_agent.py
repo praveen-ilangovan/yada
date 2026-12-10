@@ -1536,6 +1536,10 @@ class FakeCurator:
     a model would; condenses to the next of ``condensed``. Records what it was given."""
 
     model = "fake-curator"
+    provider = "fake-protocol"
+
+    def revision(self) -> str | None:
+        return "fake-revision"
 
     def __init__(
         self,

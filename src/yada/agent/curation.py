@@ -32,7 +32,8 @@ from typing import Any, Protocol
 
 from yada.agent.eventlog import EventLog, specs, unknown_tool
 from yada.llm import NO_USAGE, ToolSpec, Usage
-from yada.providers.ollama import Transport
+from yada.model_profile import CURATOR_PROVIDER, DEFAULT_OLLAMA_URL
+from yada.providers.ollama import OllamaClient, OllamaError, Transport
 
 SELECT_SYSTEM_PROMPT = """## Role and responsibility
 
@@ -152,9 +153,15 @@ class Condensed:
 
 
 class Curator(Protocol):
-    """The model calls of curating."""
+    """The model calls of curating: on ``model``, over the integration protocol ``provider``."""
 
     model: str
+    provider: str
+
+    def revision(self) -> str | None:
+        """The revision of ``model`` the provider serves now, as it identifies it; ``None`` when it cannot tell (the
+        curation goes ahead: only its record lacks the revision)."""
+        ...
 
     def select(self, task: str, tools: EventLog, max_steps: int) -> Selection:
         """The references the curator submits, exploring the log with ``tools`` in at most ``max_steps`` calls."""
@@ -258,10 +265,19 @@ class OllamaCurator:
     """A ``Curator`` on a model served by Ollama, thinking on: the selection a loop of tool calls over the log, ended by
     ``submit_selection``; a reply without a tool call ends it unsubmitted."""
 
+    provider = CURATOR_PROVIDER
+
     def __init__(self, transport: Transport, model: str, options: Mapping[str, Any]) -> None:
         self.send = transport
         self.model = model
         self.options = dict(options)
+
+    def revision(self) -> str | None:
+        """The digest of ``model`` the server has now, found as the analysing model's is (``OllamaClient.model``)."""
+        try:
+            return OllamaClient(DEFAULT_OLLAMA_URL, "curator", 0, self.send).model(self.model, None).digest
+        except OllamaError:
+            return None
 
     def select(self, task: str, tools: EventLog, max_steps: int) -> Selection:
         first = tools.events[0].key if tools.events else "-"

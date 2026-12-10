@@ -1895,6 +1895,159 @@
   },
   "components": {
     "schemas": {
+      "ActionTargetOut": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "scope",
+              "document",
+              "section",
+              "start"
+            ],
+            "title": "Role"
+          },
+          "key": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Key"
+          },
+          "resolved": {
+            "type": "boolean",
+            "title": "Resolved"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "document",
+                  "section",
+                  "passage"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kind"
+          },
+          "entity": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "document",
+                  "block",
+                  "unit"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entity"
+          },
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "available": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Available"
+          },
+          "document_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Id"
+          },
+          "document_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Name"
+          },
+          "document_file_type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FileType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "section_path": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/SectionRefOut"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Section Path"
+          },
+          "pages": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Pages"
+          }
+        },
+        "type": "object",
+        "required": [
+          "role",
+          "key",
+          "resolved",
+          "kind",
+          "entity",
+          "id",
+          "available",
+          "document_id",
+          "document_name",
+          "document_file_type",
+          "section_path",
+          "pages"
+        ],
+        "title": "ActionTargetOut",
+        "description": "What a step acted on, named by its argument ``role``: the ``key`` the model gave (``null`` when it gave none\nthat is text) and, when that is a key of the session (``resolved``), the entity it names (``kind``, ``entity``,\n``id``), from the log. While that is stored (``available``), also its document (identity, name, recorded type),\npages (from 1) and section path, as stored now; once deleted (``available`` false), only what the key recorded.\nUnresolved or unavailable is said so, never worded as a name."
+      },
       "ActivityOut": {
         "properties": {
           "position": {
@@ -1917,6 +2070,16 @@
           "failed": {
             "type": "boolean",
             "title": "Failed"
+          },
+          "structured": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StructuredActivityOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -1924,10 +2087,11 @@
           "position",
           "kind",
           "text",
-          "failed"
+          "failed",
+          "structured"
         ],
         "title": "ActivityOut",
-        "description": "One thing an investigation did, in words (never its reasoning, the model's responses, or a tool's raw\narguments or results). ``position`` is the event in the session's log that completed it."
+        "description": "One thing an investigation did, in words (never its reasoning, the model's responses, or a tool's raw\narguments or results). ``position`` is the event in the session's log that completed it. ``structured``: its\ncurated facts, for a tool call this version describes; ``null`` otherwise (``text`` is then all there is)."
       },
       "AddedDocuments": {
         "properties": {
@@ -2293,6 +2457,17 @@
               }
             ],
             "title": "Max Output Tokens"
+          },
+          "provider_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider Name"
           }
         },
         "type": "object",
@@ -2303,7 +2478,8 @@
           "name",
           "revision",
           "context_window",
-          "max_output_tokens"
+          "max_output_tokens",
+          "provider_name"
         ],
         "title": "ConfiguredModelOut",
         "description": "A model a run was configured with, as recorded when it began: ``profile``, the profile it was selected by\n(``null`` for a curator the server's settings configured); ``display_name``, how it is shown; ``name``, the model\nas its provider names it; its window and output limit."
@@ -2486,6 +2662,16 @@
             ],
             "title": "Document Name"
           },
+          "document_file_type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FileType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "blocks": {
             "anyOf": [
               {
@@ -2508,6 +2694,7 @@
         "required": [
           "document_id",
           "document_name",
+          "document_file_type",
           "blocks",
           "sections"
         ],
@@ -2699,6 +2886,17 @@
             "type": "string",
             "title": "Provider"
           },
+          "provider_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider Name"
+          },
           "investigator": {
             "$ref": "#/components/schemas/AvailabilityOut"
           },
@@ -2718,6 +2916,7 @@
           "id",
           "display_name",
           "provider",
+          "provider_name",
           "investigator",
           "curator"
         ],
@@ -2858,6 +3057,28 @@
               }
             ],
             "title": "Cached Input Tokens"
+          },
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          },
+          "provider_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider Name"
           }
         },
         "type": "object",
@@ -2869,10 +3090,36 @@
           "count",
           "input_tokens",
           "output_tokens",
-          "cached_input_tokens"
+          "cached_input_tokens",
+          "display_name",
+          "provider_name"
         ],
         "title": "ModelUseOut",
         "description": "A model that served the turn, in one role: ``analysing`` (``count``: the responses it gave; identified by\nprovider, name and revision) or ``curating`` (the context curator, recorded by ``name`` alone; ``count``: the\ncurations it made, each of which may take several model calls). Tokens are as its provider reported them, summed\nover the calls that reported them: ``null`` when none did."
+      },
+      "NewlyPresentedOut": {
+        "properties": {
+          "document_id": {
+            "type": "string",
+            "title": "Document Id"
+          },
+          "blocks_in_full": {
+            "type": "integer",
+            "title": "Blocks In Full"
+          },
+          "blocks_in_part": {
+            "type": "integer",
+            "title": "Blocks In Part"
+          }
+        },
+        "type": "object",
+        "required": [
+          "document_id",
+          "blocks_in_full",
+          "blocks_in_part"
+        ],
+        "title": "NewlyPresentedOut",
+        "description": "Content of one document a step presented to the model more fully than before in the session or turn, as the log\nrecorded it, in blocks: in full, and in part. Content presented before is not recorded again."
       },
       "PauseOut": {
         "properties": {
@@ -3224,6 +3471,32 @@
         "title": "SectionPresentedOut",
         "description": "A top-level section: its heading (``null`` when it cannot be told), its first and last pages (from 1, where\nthe format has pages) and its content blocks."
       },
+      "SectionRefOut": {
+        "properties": {
+          "block_id": {
+            "type": "string",
+            "title": "Block Id"
+          },
+          "heading": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Heading"
+          }
+        },
+        "type": "object",
+        "required": [
+          "block_id",
+          "heading"
+        ],
+        "title": "SectionRefOut",
+        "description": "A section on a path: its block, and its stored heading (``null`` when it is not known)."
+      },
       "SessionCreate": {
         "properties": {
           "collection_id": {
@@ -3416,6 +3689,30 @@
             ],
             "title": "Section"
           },
+          "document_file_type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FileType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "section_path": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/SectionRefOut"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Section Path"
+          },
           "presented_in_turn": {
             "anyOf": [
               {
@@ -3440,6 +3737,8 @@
           "unit_id",
           "pages",
           "section",
+          "document_file_type",
+          "section_path",
           "presented_in_turn"
         ],
         "title": "SourceDetailOut",
@@ -3524,6 +3823,30 @@
               }
             ],
             "title": "Section"
+          },
+          "document_file_type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FileType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "section_path": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/SectionRefOut"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Section Path"
           }
         },
         "type": "object",
@@ -3537,7 +3860,9 @@
           "block_ids",
           "unit_id",
           "pages",
-          "section"
+          "section",
+          "document_file_type",
+          "section_path"
         ],
         "title": "SourceOut",
         "description": "A citation the answer resolved: its key (``S#``), the evidence (a block's or an FEU's ID: ``entity`` and\n``id``), and where it is. ``available`` is false when the evidence is no longer stored (its document was deleted):\nthen only ``key``, ``entity`` and ``id`` are known. ``pages`` are numbered from 1, where the format has pages."
@@ -3630,6 +3955,72 @@
               }
             ],
             "title": "Tool"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "revision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revision"
+          },
+          "previous_model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Model"
+          },
+          "previous_revision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previous Revision"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outcome"
+          },
+          "structured": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StructuredActivityOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -3642,10 +4033,100 @@
           "returned",
           "curation",
           "model",
-          "tool"
+          "tool",
+          "started_at",
+          "revision",
+          "previous_model",
+          "previous_revision",
+          "outcome",
+          "structured"
         ],
         "title": "StepOut",
         "description": "One step of the turn, at ``position`` in the session's log, recorded ``at``: ``tool``, ``condensed`` and\n``retried`` as the conversation tells them (``text``), ``condensing_failed`` (the context was shortened instead),\n``paused`` (``text``: why), or ``model`` (the analysing model changed to ``model``). ``tool`` and ``model`` are\nidentifiers that ``text`` contains, given apart so a client can set them as identifiers: ``tool`` only when the text\nnames the tool (one this version does not know), ``model`` on a ``model`` step."
+      },
+      "StructuredActivityOut": {
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "search_passages",
+              "search_section_titles",
+              "list_documents",
+              "look_up_document",
+              "list_sections",
+              "look_through",
+              "navigate",
+              "read_section",
+              "read_document",
+              "read_page",
+              "create_note",
+              "update_note",
+              "delete_note",
+              "review_notes",
+              "check_coverage",
+              "review_analysis"
+            ],
+            "title": "Action"
+          },
+          "tool": {
+            "type": "string",
+            "title": "Tool"
+          },
+          "query": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Query"
+          },
+          "page": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Page"
+          },
+          "targets": {
+            "items": {
+              "$ref": "#/components/schemas/ActionTargetOut"
+            },
+            "type": "array",
+            "title": "Targets"
+          },
+          "newly_presented": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/NewlyPresentedOut"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Newly Presented"
+          }
+        },
+        "type": "object",
+        "required": [
+          "action",
+          "tool",
+          "query",
+          "page",
+          "targets",
+          "newly_presented"
+        ],
+        "title": "StructuredActivityOut",
+        "description": "A tool call's curated facts (ADR 0013, amended): its ``action``, from a fixed vocabulary; the tool's name as\nrecorded; its input (a search's ``query``, a read's ``page``, as given); what it acted on (``targets``); and what\nthe log recorded of its outcome (``newly_presented``: ``null`` when nothing was recorded, which is not to say\nnothing was returned). Never the model's reasoning, other raw arguments, or a tool's results."
       },
       "TurnDetailsOut": {
         "properties": {

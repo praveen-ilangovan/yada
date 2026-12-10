@@ -976,6 +976,8 @@ def test_a_sessions_conversation_describes_its_sources_and_keeps_them_once_their
         "document_name": None,
         "block_ids": [],
         "section": None,
+        "document_file_type": None,  # its type and path went with it
+        "section_path": None,
     }
     assert client.get("/api/v1/sessions/nope/conversation").status_code == 404
 

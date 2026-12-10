@@ -195,6 +195,9 @@ class ModelOut(BaseModel):
     id: str
     display_name: str
     provider: str
+    """The integration protocol: ``ollama``, ``openai_compatible`` or ``openai_responses``; not who provides it."""
+    provider_name: str | None
+    """Who provides the model, as its profile names it (purely presentation); ``null``: not configured."""
     investigator: AvailabilityOut
     curator: AvailabilityOut | None
     """As the curator, for a profile that can curate; ``null``: it cannot."""
@@ -221,14 +224,87 @@ class SessionRename(BaseModel):
     title: str
 
 
+class SectionRefOut(BaseModel):
+    """A section on a path: its block, and its stored heading (``null`` when it is not known)."""
+
+    block_id: str
+    heading: str | None
+
+
+ActionType = Literal[
+    "search_passages",
+    "search_section_titles",
+    "list_documents",
+    "look_up_document",
+    "list_sections",
+    "look_through",
+    "navigate",
+    "read_section",
+    "read_document",
+    "read_page",
+    "create_note",
+    "update_note",
+    "delete_note",
+    "review_notes",
+    "check_coverage",
+    "review_analysis",
+]
+
+
+class ActionTargetOut(BaseModel):
+    """What a step acted on, named by its argument ``role``: the ``key`` the model gave (``null`` when it gave none
+    that is text) and, when that is a key of the session (``resolved``), the entity it names (``kind``, ``entity``,
+    ``id``), from the log. While that is stored (``available``), also its document (identity, name, recorded type),
+    pages (from 1) and section path, as stored now; once deleted (``available`` false), only what the key recorded.
+    Unresolved or unavailable is said so, never worded as a name."""
+
+    role: Literal["scope", "document", "section", "start"]
+    key: str | None
+    resolved: bool
+    kind: Literal["document", "section", "passage"] | None
+    entity: Literal["document", "block", "unit"] | None
+    id: str | None
+    available: bool | None
+    document_id: str | None
+    document_name: str | None
+    document_file_type: FileType | None
+    section_path: "list[SectionRefOut] | None"
+    pages: list[int]
+
+
+class NewlyPresentedOut(BaseModel):
+    """Content of one document a step presented to the model more fully than before in the session or turn, as the log
+    recorded it, in blocks: in full, and in part. Content presented before is not recorded again."""
+
+    document_id: str
+    blocks_in_full: int
+    blocks_in_part: int
+
+
+class StructuredActivityOut(BaseModel):
+    """A tool call's curated facts (ADR 0013, amended): its ``action``, from a fixed vocabulary; the tool's name as
+    recorded; its input (a search's ``query``, a read's ``page``, as given); what it acted on (``targets``); and what
+    the log recorded of its outcome (``newly_presented``: ``null`` when nothing was recorded, which is not to say
+    nothing was returned). Never the model's reasoning, other raw arguments, or a tool's results."""
+
+    action: ActionType
+    tool: str
+    query: str | None
+    page: int | None
+    targets: list[ActionTargetOut]
+    newly_presented: list[NewlyPresentedOut] | None
+
+
 class ActivityOut(BaseModel):
     """One thing an investigation did, in words (never its reasoning, the model's responses, or a tool's raw
-    arguments or results). ``position`` is the event in the session's log that completed it."""
+    arguments or results). ``position`` is the event in the session's log that completed it. ``structured``: its
+    curated facts, for a tool call this version describes; ``null`` otherwise (``text`` is then all there is)."""
 
     position: int
     kind: Literal["tool", "condensed", "retried"]
     text: str
     failed: bool
+    structured: StructuredActivityOut | None
 
 
 class SourceOut(BaseModel):
@@ -246,6 +322,12 @@ class SourceOut(BaseModel):
     unit_id: str | None
     pages: list[int]
     section: str | None
+    """Its section path's headings joined by " > " (kept for earlier clients; ``section_path`` is the same,
+    structured)."""
+    document_file_type: FileType | None
+    """Its document's recorded type, while it is stored."""
+    section_path: list[SectionRefOut] | None
+    """Its sections, outermost first; ``[]`` before any heading; ``null`` when unavailable."""
 
 
 class TurnOut(BaseModel):
@@ -284,12 +366,19 @@ class ModelUseOut(BaseModel):
 
     role: Literal["analysing", "curating"]
     provider: str | None
+    """The integration protocol, as its events recorded it (``null`` for a curator's before they did)."""
     name: str
+    """The model's identifier, as its provider names it."""
     revision: str | None
     count: int
     input_tokens: int | None
     output_tokens: int | None
     cached_input_tokens: int | None
+    display_name: str | None
+    """How its profile showed it, from the snapshot of the runs it served (``null`` when none substantiates it, or
+    they disagree)."""
+    provider_name: str | None
+    """Who provides it, as its profile named it, by the same rule."""
 
 
 class ConfiguredModelOut(BaseModel):
@@ -300,10 +389,13 @@ class ConfiguredModelOut(BaseModel):
     profile: str | None
     display_name: str
     provider: str | None
+    """The integration protocol, as recorded (``null`` for a curator snapshot recorded before it did)."""
     name: str
     revision: str | None
     context_window: int | None
     max_output_tokens: int | None
+    provider_name: str | None
+    """Who provides it, as its profile named it when the run began; ``null``: not configured, or not recorded."""
 
 
 class RunOut(BaseModel):
@@ -362,6 +454,17 @@ class StepOut(BaseModel):
     curation: CurationOut | None
     model: str | None
     tool: str | None
+    started_at: datetime | None
+    """For a tool call: when the event that began it was recorded (``at``: when it finished)."""
+    revision: str | None
+    """For a ``model`` step: the new model's revision, as recorded."""
+    previous_model: str | None
+    """For a ``model`` step: the model before the change (the same as ``model`` when only its revision changed)."""
+    previous_revision: str | None
+    outcome: str | None
+    """For a ``paused`` step: why it paused (the turn's ``outcome`` values), as recorded."""
+    structured: StructuredActivityOut | None
+    """As the conversation's activity: a tool call's curated facts; ``null`` otherwise."""
 
 
 class BlocksOut(BaseModel):
@@ -390,6 +493,8 @@ class DocumentPresentedOut(BaseModel):
 
     document_id: str
     document_name: str | None
+    document_file_type: FileType | None
+    """Its recorded type, while it is stored."""
     blocks: BlocksOut | None
     sections: list[SectionPresentedOut]
 

@@ -1737,3 +1737,42 @@ def test_the_notebook_says_notes_outlast_results_left_out_of_the_conversation(to
     create = next(spec for spec in tools.toolbox.specs() if spec.name == "create_note")
 
     assert "also when older tool results are left out of the conversation" in create.description
+
+
+def test_what_a_key_names_keeps_its_place_structured_beside_the_words_the_model_is_shown(
+    engine: Engine, tools: Tools
+) -> None:
+    tools.call("list_sections", scope="D1")  # H1 BERT, H2 Results, H3 SQuAD, H4 Limits
+    tools.call("navigate_document", start="H3", to="children")  # S1: SQuAD's paragraph
+
+    def headings(described: Described) -> list[str | None]:
+        return [section.heading for section in described.section_path or ()]
+
+    document, squad, passage = tools.described("D1"), tools.described("H3"), tools.described("S1")
+
+    assert (document.document_name, document.document_file_type, document.section_path) == ("bert.md", "md", None)
+    assert headings(squad) == ["BERT", "Results", "SQuAD"]  # a section's path ends with itself
+    assert squad.section_path is not None and squad.section_path[-1].block_id == squad.block_ids[0]
+    assert (squad.document_name, squad.document_file_type) == ("bert.md", "md")
+    # A block passage's path is every section around it, not only the innermost; its words for the model are as before.
+    assert headings(passage) == ["BERT", "Results", "SQuAD"]
+    assert passage.label == "bert.md > SQuAD"
+    assert [section.block_id for section in passage.section_path or ()] == [s.block_id for s in squad.section_path]
+
+    with engine.begin() as connection:  # a heading that is not stored is unknown, never a placeholder heading
+        connection.execute(sql("update blocks set heading = null where heading = 'SQuAD'"))
+    assert headings(tools.described("S1")) == ["BERT", "Results", None]
+
+
+def test_a_heading_that_contains_the_path_separator_stays_one_heading(tools: Tools) -> None:
+    gt = tools.setup.document("gt.md", "Before any heading.\n\n# Input > Output\n\n## Costs\n\nThe text of it.\n")
+    tools.setup.collections.add_documents(CollectionId(tools.collection), [gt])
+    tools.call("list_documents")  # D3
+    tools.call("list_sections", scope="D3")
+    keyed = tools.call("navigate_document", start="D3", to="children").splitlines()
+    first = next(line for line in keyed if "body" in line).split("]")[0].strip("[")
+    tools.call("navigate_document", start="H2", to="children")
+
+    costs = next(key for key in ("H1", "H2", "H3", "H4", "H5", "H6") if tools.described(key).label == "Costs")
+    assert [section.heading for section in tools.described(costs).section_path or ()] == ["Input > Output", "Costs"]
+    assert tools.described(first).section_path == ()  # before any heading
