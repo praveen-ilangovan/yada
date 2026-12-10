@@ -41,7 +41,7 @@ from yada.llm import ToolCall
 from yada.models import JobStatus
 from yada.repositories.session_repository import SessionRepository
 from yada.run_configuration import ModelSelection
-from yada.services.session_service import _phase
+from yada.services.session_service import phase_of
 
 SELECTED = ModelSelection("gemma4-31b", "gemma4-31b")
 
@@ -130,13 +130,13 @@ def test_each_notice_begins_or_ends_a_phase_with_only_curated_facts_of_a_tool() 
     note = ToolCall("c2", "create_note", {"text": "the model's own words", "passage": "S1"})
     page = ToolCall("c3", "read_page", {"document": "D1", "page": 4})
 
-    assert _phase(ModelCalling(1, 100, 0)) == ("model", None)
-    assert _phase(Curating()) == ("curating", None)
-    assert _phase(ToolStarted(search)) == ("tool", {"action": "search_passages", "query": "privacy"})
-    assert _phase(ToolStarted(note)) == ("tool", {"action": "create_note"})  # never a note's text
-    assert _phase(ToolStarted(page)) == ("tool", {"action": "read_page", "page": 4})
+    assert phase_of(ModelCalling(1, 100, 0)) == ("model", None)
+    assert phase_of(Curating()) == ("curating", None)
+    assert phase_of(ToolStarted(search)) == ("tool", {"action": "search_passages", "query": "privacy"})
+    assert phase_of(ToolStarted(note)) == ("tool", {"action": "create_note"})  # never a note's text
+    assert phase_of(ToolStarted(page)) == ("tool", {"action": "read_page", "page": 4})
     for ends in (ToolFinished("c1", "r", False, RefChanges()), TurnFinished("A.", (), (), None, ())):
-        assert _phase(ends) == (None, None)
+        assert phase_of(ends) == (None, None)
 
 
 def test_the_harness_says_when_it_asks_the_curator_and_records_nothing_for_it() -> None:

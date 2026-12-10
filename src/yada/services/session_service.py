@@ -535,8 +535,8 @@ class _PhaseRecorder:
 
     def __call__(self, notice: AgentNotice) -> None:
         self._observer(notice)
-        phase = _phase(notice)
-        if phase is not _UNCHANGED:
+        phase = phase_of(notice)
+        if phase is not UNCHANGED:
             kind, detail = phase
             try:
                 self._sessions.record_phase(self._session_id, self._owner, self._job_id, kind, detail, self._clock())
@@ -544,12 +544,14 @@ class _PhaseRecorder:
                 logger.warning("job %s: its phase could not be recorded", self._job_id, exc_info=True)
 
 
-_UNCHANGED: Any = object()
+UNCHANGED: Any = object()
+"""What ``phase_of`` returns for a notice that neither begins nor ends a phase."""
 _ENDS = (ModelResponded, ModelFailed, ToolFinished, Curated, CurationFailed, TurnPaused, TurnFinished)
 
 
-def _phase(notice: AgentNotice) -> "tuple[str | None, dict[str, Any] | None] | Any":
-    """The phase ``notice`` begins (``kind``, ``detail``), ``(None, None)`` for one it ends, or ``_UNCHANGED``."""
+def phase_of(notice: AgentNotice) -> "tuple[str | None, dict[str, Any] | None] | Any":
+    """The phase ``notice`` begins (``kind``, ``detail``), ``(None, None)`` for one it ends, or ``UNCHANGED``: what the
+    harness says it is doing, as a job records it (``_PhaseRecorder``) and the CLI shows it as it goes."""
     if isinstance(notice, ModelCalling):
         return "model", None
     if isinstance(notice, Curating):
@@ -566,7 +568,7 @@ def _phase(notice: AgentNotice) -> "tuple[str | None, dict[str, Any] | None] | A
         return "tool", detail
     if isinstance(notice, _ENDS):
         return None, None
-    return _UNCHANGED
+    return UNCHANGED
 
 
 class _LeaseKeeper:
