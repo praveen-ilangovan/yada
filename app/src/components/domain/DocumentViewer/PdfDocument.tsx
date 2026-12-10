@@ -15,7 +15,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 
 import type { RendererProps } from './DocumentViewer'
-import { EVIDENCE_HIGHLIGHT } from './evidenceHighlight'
+import { PAGE_EVIDENCE_HIGHLIGHT } from './evidenceHighlight'
 import { destination, drawRegions, firstRegion, viewportBox, type Region } from './pdfRegions'
 import { loadPdfjs, PDFJS_ASSETS } from './pdfjs'
 import { viewerFailure, type ViewerFailure } from './viewerFailure'
@@ -141,7 +141,7 @@ export default function PdfDocument({ source, focus }: RendererProps) {
         {/* PDF.js requires its container to be absolutely positioned; it scrolls both ways as the pages need. */}
         <div
           ref={container}
-          className={cn('absolute inset-0 overflow-auto', EVIDENCE_HIGHLIGHT, '[&_[data-evidence]]:mix-blend-multiply')}
+          className={cn('absolute inset-0 overflow-auto', PAGE_EVIDENCE_HIGHLIGHT)}
         >
           <div ref={pagesElement} className="pdfViewer" />
         </div>

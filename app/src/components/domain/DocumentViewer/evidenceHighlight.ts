@@ -6,6 +6,12 @@
 export const EVIDENCE_HIGHLIGHT =
   '[&_[data-evidence]]:rounded-sm [&_[data-evidence]]:bg-muted [&_[data-evidence]]:outline-2 [&_[data-evidence]]:outline-offset-4 [&_[data-evidence]]:outline-foreground'
 
+/** The same marks on a document's own page (a PDF, printed dark on light): a pale yellow wash multiplied onto the page,
+ * so the text under it keeps its own darkness and stays legible, and a thin amber outline; functional colours
+ * (`evidence`), not the palette's. The marks are the recorded regions, unchanged. */
+export const PAGE_EVIDENCE_HIGHLIGHT =
+  '[&_[data-evidence]]:rounded-xs [&_[data-evidence]]:bg-evidence [&_[data-evidence]]:mix-blend-multiply [&_[data-evidence]]:outline-1 [&_[data-evidence]]:outline-offset-1 [&_[data-evidence]]:outline-evidence-outline'
+
 /** A block's paragraphs in a DOCX's marked copy (as the evidence viewer is given them). */
 export interface MarkedRange {
   type: string
