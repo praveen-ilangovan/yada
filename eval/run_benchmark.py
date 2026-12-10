@@ -477,10 +477,10 @@ def agent_settings() -> dict[str, Any]:
 
 
 def paused(process: dict[str, Any]) -> bool:
-    return process["exit_code"] == 0 and process["stdout"].startswith("The investigation paused")
+    return process["exit_code"] == 0 and process["stdout"].startswith("The analysis paused")
 
 
-RESUMABLE_ERROR = "; resume the investigation with: yada ask -s "
+RESUMABLE_ERROR = "; resume the analysis with: yada ask -s "
 """How ``yada ask`` ends an error the investigation can be resumed from (its log intact: e.g. the model timing out)."""
 
 

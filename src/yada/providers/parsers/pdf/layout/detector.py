@@ -57,8 +57,10 @@ class PdfLayoutDetector:
         self._zoom = zoom
         self._limits = limits or PdfLimits()
 
-    def detect(self, stream: BinaryIO, progress: Progress = no_progress) -> PdfLayout:
-        """Every page's regions; reports ``ANALYSE_LAYOUT`` to ``progress`` page by page."""
+    def detect(self, stream: BinaryIO, progress: Progress = no_progress, sha256: str | None = None) -> PdfLayout:
+        """Every page's regions; reports ``ANALYSE_LAYOUT`` to ``progress`` page by page. ``sha256``: the PDF bytes'
+        SHA-256 (hex), when the caller has computed it from exactly the bytes ``stream`` gives (``PdfParser`` hashes
+        once for the extraction and the layout); otherwise computed here."""
         data = read_pdf(stream, self._limits)
         pages = []
         with open_pdf(data, self._limits) as (document, _warnings):
@@ -69,7 +71,7 @@ class PdfLayoutDetector:
                 progress(ProgressEvent(Stage.ANALYSE_LAYOUT, number + 1, total))
         progress(ProgressEvent(Stage.ANALYSE_LAYOUT, total, total, finished=True))
         return PdfLayout(
-            sha256=hashlib.sha256(data).hexdigest(),
+            sha256=sha256 or hashlib.sha256(data).hexdigest(),
             model=self._model.info,
             zoom=self._zoom,
             renderer=f"PyMuPDF {pymupdf.VersionBind}",

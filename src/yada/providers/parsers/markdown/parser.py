@@ -2,7 +2,9 @@
 
 GFM is markdown-it's ``gfm-like`` preset (CommonMark, tables, strikethrough,
 autolinks, raw HTML) plus task lists and footnotes. Front matter is a leading
-``---``-fenced YAML mapping, loaded safely (plain data only, no Python objects).
+``---``-fenced YAML mapping, loaded safely (plain data only, no Python objects) and
+best-effort (ADR 0015): front matter that is not valid YAML, or not a mapping, is not
+metadata (``{}``), and never makes parsing fail. Either way it is not content.
 """
 
 from typing import Any, BinaryIO, ClassVar
@@ -15,9 +17,15 @@ from mdit_py_plugins.front_matter import front_matter_plugin
 from mdit_py_plugins.tasklists import tasklists_plugin
 
 from yada.models import BlockType
-from yada.parsers import ParsedDocument, ParseError
+from yada.parsers import ParsedDocument, ParseError, library_versions
 from yada.progress import Progress, no_progress
 from yada.providers.parsers.markdown.blocks import extract_blocks
+
+RULES_VERSION = "0.1"
+"""The version of the rules this parser maps Markdown to blocks and locations by (``blocks``), recorded with every
+document it parses (ADR 0016); bumped whenever what it writes changes."""
+
+_LIBRARIES = ("markdown-it-py", "mdit-py-plugins", "PyYAML")
 
 
 class MarkdownParser:
@@ -41,16 +49,17 @@ class MarkdownParser:
         metadata: dict[str, Any] = {}
         if tokens and tokens[0].type == "front_matter":
             metadata = _load_front_matter(tokens.pop(0).content)
-        return ParsedDocument(metadata=metadata, blocks=extract_blocks(SyntaxTreeNode(tokens), text))
+        provenance = {"parser": "markdown", "rules": RULES_VERSION, "libraries": library_versions(*_LIBRARIES)}
+        return ParsedDocument(
+            metadata=metadata, blocks=extract_blocks(SyntaxTreeNode(tokens), text), provenance=provenance
+        )
 
 
 def _load_front_matter(source: str) -> dict[str, Any]:
+    """The front matter's YAML mapping, its values as YAML loads them (a date is a ``date``), or ``{}`` if it is not
+    one or cannot be loaded."""
     try:
         data = yaml.safe_load(source)
-    except yaml.YAMLError as error:
-        raise ParseError(f"invalid YAML front matter: {error}") from error
-    if data is None:
+    except Exception:  # best-effort (ADR 0015): YAML errors, and e.g. RecursionError on very deep nesting
         return {}
-    if not isinstance(data, dict):
-        raise ParseError(f"front matter must be a YAML mapping, got {type(data).__name__}")
-    return data
+    return data if isinstance(data, dict) else {}

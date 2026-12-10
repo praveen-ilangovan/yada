@@ -1,0 +1,14 @@
+{
+  "about": "The blocks the Markdown parser finds in document.md (byte-order mark, front matter, CRLF line endings), in document order: each block's type, the source lines that show it as evidence (1-based, inclusive; a section's heading alone), and the whole text of what the app renders for those lines, whitespace aside. The backend checks the parser against it (tests/test_markdown_evidence.py), the app the renderer (app/src/components/ui/markdown.test.tsx): the two must agree on line numbering and on where each block begins and ends.",
+  "blocks": [
+    { "type": "section", "lines": [5, 5], "text": "The act" },
+    { "type": "body", "lines": [7, 8], "text": "It protects privacy and limits how data is used." },
+    { "type": "section", "lines": [10, 10], "text": "Rights" },
+    { "type": "body", "lines": [12, 14], "text": "To be informed To object (in writing)" },
+    { "type": "body", "lines": [16, 17], "text": "A quoted provision on two lines." },
+    { "type": "code", "lines": [19, 22], "text": "def lawful(basis): return basis is not None" },
+    { "type": "table", "lines": [24, 26], "text": "Right Article Access 15" },
+    { "type": "image", "lines": [28, 28], "text": "Image: A flow of personal data" },
+    { "type": "body", "lines": [30, 30], "text": "Closing paragraph." }
+  ]
+}

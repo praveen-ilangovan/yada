@@ -68,8 +68,8 @@ def without_ccache_warning() -> Iterator[None]:
 
 
 def model_directory(settings: Settings) -> Path:
-    """Where the pinned model lives: ``<data_dir>/models/PP-DocLayoutV3/<revision>``."""
-    return settings.data_dir / "models" / MODEL_NAME / REVISION
+    """Where the pinned model lives: ``<models_dir>/PP-DocLayoutV3/<revision>``."""
+    return settings.models_dir / MODEL_NAME / REVISION
 
 
 def download_model(directory: Path) -> Path:

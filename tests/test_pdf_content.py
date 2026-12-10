@@ -21,6 +21,7 @@ from yada.providers.storage.local import LocalDocumentStorage
 from yada.repositories.block_repository import BlockRepository
 from yada.repositories.document_repository import DocumentRepository
 from yada.services.document_service import DocumentService
+from yada.services.navigation_service import NavigationService, PagesNotAvailableError
 
 
 def two_pages() -> bytes:
@@ -158,3 +159,36 @@ def test_get_content_of_a_pdf_section_is_its_heading_and_body_text(engine: Engin
         ("text/plain", "Overview"),
         ("text/plain", "Body text."),  # the footer is furniture: not in the tree, so not in the content
     ]
+
+
+def test_a_pdfs_page_count_is_stored_and_bounds_its_pages_blank_trailing_ones_included(
+    engine: Engine, tmp_path: Path
+) -> None:
+    document = pymupdf.open()
+    page = document.new_page(width=600, height=800)
+    page.insert_text((72, 72), "Overview", fontsize=16)
+    page.insert_text((72, 110), "Body text.", fontsize=10)
+    document.new_page(width=600, height=800).draw_rect(pymupdf.Rect(50, 50, 550, 750))  # a border: no content
+    document.new_page(width=600, height=800)  # a trailing blank page
+    source = tmp_path / "report.pdf"
+    source.write_bytes(document.tobytes())
+    regions = [
+        DetectedRegion(17, "paragraph_title", 0.9, (120, 100, 800, 160)),
+        DetectedRegion(22, "text", 0.9, (120, 196, 800, 240)),
+    ]
+    documents = DocumentService(
+        DocumentRepository(engine),
+        BlockRepository(engine),
+        LocalDocumentStorage(tmp_path / "documents"),
+        lambda file_type: PdfParser(FixedModel(regions)),
+    )
+    document_id = documents.ingest(str(source), SourceType.FILE)
+    documents.parse(document_id)
+    navigation = NavigationService(documents, BlockRepository(engine))
+
+    assert documents.get_document(document_id).page_count == 3  # not 1: the last page with a block
+    assert [b.type for b in navigation.blocks_on_page(document_id, 0)] == [BlockType.SECTION, BlockType.BODY]
+    assert navigation.blocks_on_page(document_id, 1) == []  # no content: a page all the same
+    assert navigation.blocks_on_page(document_id, 2) == []  # blank, and last
+    with pytest.raises(PagesNotAvailableError, match="pages 0 to 2, not 3"):
+        navigation.blocks_on_page(document_id, 3)

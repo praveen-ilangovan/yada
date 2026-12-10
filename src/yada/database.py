@@ -4,13 +4,15 @@ Models are SQLModel classes; their tables are created and changed only by Alembi
 migrations (``src/yada/migrations``), never by ``SQLModel.metadata.create_all``.
 """
 
+from collections.abc import Iterator
+from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 from sqlalchemy import DateTime, Engine, TypeDecorator, event
 from sqlalchemy.engine import make_url
-from sqlmodel import create_engine
+from sqlmodel import Session, create_engine
 
 from yada.settings import Settings
 
@@ -47,22 +49,51 @@ class UTCDateTime(TypeDecorator[datetime]):
 def create_db_engine(settings: Settings) -> Engine:
     """An engine for ``settings.database_url``. Nothing is connected until the engine is used.
 
-    For SQLite, the database's directory is created if needed, and every connection
-    turns on foreign keys, which SQLite otherwise ignores. PostgreSQL needs neither.
+    For SQLite, the database's directory is created if needed, and every connection turns on foreign keys, which
+    SQLite otherwise ignores, write-ahead logging (WAL), so readers (the API) and the writer (the worker or the CLI)
+    do not block each other, and a busy timeout, so a writer waits for another instead of failing at once.
+    PostgreSQL needs none of these.
     """
     url = make_url(settings.database_url)
     engine = create_engine(url)
     if url.get_backend_name() == "sqlite":
         if url.database:  # validated by Settings: an absolute file path
             Path(url.database).parent.mkdir(parents=True, exist_ok=True)
-        event.listen(engine, "connect", _enable_sqlite_foreign_keys)
+        event.listen(engine, "connect", _configure_sqlite)
     return engine
 
 
-def _enable_sqlite_foreign_keys(dbapi_connection: Any, _record: Any) -> None:
+SQLITE_BUSY_TIMEOUT_MS = 30_000
+"""How long a SQLite connection waits for another's write to finish before "database is locked"."""
+
+
+def _configure_sqlite(dbapi_connection: Any, _record: Any) -> None:
     cursor = dbapi_connection.cursor()
     cursor.execute("PRAGMA foreign_keys = ON")
+    cursor.execute(f"PRAGMA busy_timeout = {SQLITE_BUSY_TIMEOUT_MS}")
+    cursor.execute("PRAGMA journal_mode = WAL")  # stored in the database file; repeating it is harmless
     cursor.close()
+
+
+@contextmanager
+def read_transaction(engine: Engine) -> Iterator[Session]:
+    """A session whose reads all see the same state of the database, e.g. a page and its total count; it writes
+    nothing.
+
+    Python's SQLite driver starts no transaction for reads, so each SELECT would otherwise see the latest commit: a
+    write between two reads would show in one and not the other. Here an explicit BEGIN holds one snapshot until the
+    session ends. On another database (PostgreSQL), the transaction is REPEATABLE READ, for the same reason.
+    Instances read here remain readable afterwards.
+    """
+    with engine.connect() as connection:
+        if connection.dialect.name == "sqlite":
+            connection.exec_driver_sql("BEGIN")
+        else:
+            connection = connection.execution_options(isolation_level="REPEATABLE READ")
+        with Session(bind=connection) as session:
+            yield session
+        # Leaving the connection rolls the read transaction back; the session is closed without expiring its
+        # instances, so they keep their loaded values.
 
 
 SQL_MANAGED_TABLES = ("units_fts",)

@@ -1,13 +1,17 @@
 """Parser selection and Markdown block extraction."""
 
+import importlib.metadata
 import io
+import pyexpat
+from datetime import date
 from pathlib import Path
 from typing import Any
 
 import pytest
+from docx_samples import docx
 
 from yada.models import BlockType, FileType
-from yada.parsers import ParsedBlock, ParseError, create_parser, retrievable_block_types
+from yada.parsers import ParsedBlock, ParseError, create_parser, library_versions, retrievable_block_types
 from yada.providers.parsers.docx import DocxParser
 from yada.providers.parsers.markdown import MarkdownParser
 from yada.providers.parsers.pdf import PdfParser
@@ -106,21 +110,41 @@ def test_markdown_without_front_matter_has_empty_metadata() -> None:
     assert MarkdownParser().parse(io.BytesIO(b"# Just a heading\n")).metadata == {}
 
 
+def test_markdown_front_matter_is_given_as_yaml_loads_it() -> None:
+    parsed = MarkdownParser().parse(io.BytesIO(b"---\ntitle: Notes\ndate: 2024-01-05\ntags: [a, b]\n---\nText\n"))
+
+    assert parsed.metadata == {"title": "Notes", "date": date(2024, 1, 5), "tags": ["a", "b"]}  # kept as JSON later
+
+
 @pytest.mark.parametrize(
     "source",
-    [b"---\ntitle: [unclosed\n---\nText\n", b"---\n- a\n- b\n---\nText\n", b"# Caf\xe9\n"],
-    ids=["invalid-yaml", "front-matter-not-a-mapping", "not-utf8"],
+    [
+        b"---\ntitle: [unclosed\n---\nText\n",
+        b"---\n- a\n- b\n---\nText\n",
+        b"---\n" + b"[" * 5000 + b"]" * 5000 + b"\n---\nText\n",
+    ],
+    ids=["invalid-yaml", "front-matter-not-a-mapping", "nested-too-deep"],
 )
-def test_malformed_markdown_is_a_parse_error(source: bytes) -> None:
+def test_front_matter_that_is_not_metadata_is_left_out_and_the_document_still_parses(source: bytes) -> None:
+    parsed = MarkdownParser().parse(io.BytesIO(source))
+
+    assert parsed.metadata == {}
+    text_line = source.split(b"\n").index(b"Text") + 1  # the front matter is not content, whatever it holds
+    assert [(block.type, block.source_location["start_line"]) for block in parsed.blocks] == [
+        (BlockType.BODY, text_line)
+    ]
+
+
+def test_markdown_that_is_not_utf8_is_a_parse_error() -> None:
     with pytest.raises(ParseError):
-        MarkdownParser().parse(io.BytesIO(source))
+        MarkdownParser().parse(io.BytesIO(b"# Caf\xe9\n"))
 
 
 def test_parser_is_selected_by_file_type(tmp_path: Path) -> None:
     assert isinstance(create_parser(FileType.MD), MarkdownParser)
     assert isinstance(create_parser(FileType.DOCX), DocxParser)
     with pytest.raises(LayoutUnavailableError, match="is not in"):  # PDF: the layout model is loaded first
-        create_parser(FileType.PDF, Settings(_env_file=None, data_dir=tmp_path))
+        create_parser(FileType.PDF, Settings(_env_file=None, models_dir=tmp_path))
 
 
 @pytest.mark.parametrize(
@@ -149,3 +173,21 @@ def test_each_parser_declares_its_retrievable_block_types(
     monkeypatch.setattr(parser, "__init__", no_instances)  # e.g. a PDF parser needs the layout model
 
     assert retrievable_block_types(file_type) == expected
+
+
+def test_each_parser_records_what_produced_its_result() -> None:
+    markdown = MarkdownParser().parse(io.BytesIO(b"# Notes\n"))
+    document = DocxParser().parse(docx())
+
+    assert markdown.provenance == {
+        "parser": "markdown",
+        "rules": "0.1",
+        "libraries": {
+            name: importlib.metadata.version(name) for name in ("markdown-it-py", "mdit-py-plugins", "PyYAML")
+        },
+    }
+    assert document.provenance == {"parser": "docx", "rules": "0.1", "libraries": {"expat": pyexpat.EXPAT_VERSION}}
+
+
+def test_a_library_version_that_cannot_be_looked_up_is_left_out() -> None:
+    assert library_versions("PyYAML", "no-such-distribution") == {"PyYAML": importlib.metadata.version("PyYAML")}

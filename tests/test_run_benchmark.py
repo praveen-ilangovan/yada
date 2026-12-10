@@ -80,17 +80,17 @@ def test_the_model_and_question_count_are_said_before_running() -> None:
 
 # --- resuming: paused and interrupted investigations, within the resume limit ----------------------------------
 
-R4_TIMEOUT = (  # the overnight run's Qwen3.8 R4 (2026-11-29), as ``yada ask`` reported it
+R4_TIMEOUT = (  # the overnight run's Qwen3.8 R4 (2026-11-29), as ``yada ask`` reported it (in today's wording)
     "Session luq4jj9as1vi6zcj59c38 (collection ngrua15baq41maets5nuc)\n"
-    "Investigating: Does Russell's treatment of induction sit comfortably with his account of a priori knowledge?\n"
+    "Analysing: Does Russell's treatment of induction sit comfortably with his account of a priori knowledge?\n"
     "  ✓ read_section [H4] ON OUR KNOWLEDGE OF GENERAL PRINCIPLES ([D2] russell-problems-of-philosophy.pdf), part 1\n"
-    "Error: Ollama at http://localhost:11434 did not answer within 600 seconds; resume the investigation with: "
+    "Error: Ollama at http://localhost:11434 did not answer within 600 seconds; resume the analysis with: "
     "yada ask -s luq4jj9as1vi6zcj59c38\n"
 )
 ANSWERED = {"exit_code": 0, "stdout": "Russell's treatment ...", "stderr": "Session luq4jj9as1vi6zcj59c38 (...)\n"}
 PAUSED = {
     "exit_code": 0,
-    "stdout": "The investigation paused: it reached the step limit.",
+    "stdout": "The analysis paused: it reached the step limit.",
     "stderr": "Session s1 (c)\n",
 }
 TIMED_OUT = {"exit_code": 1, "stdout": "", "stderr": R4_TIMEOUT}

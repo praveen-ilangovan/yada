@@ -112,7 +112,7 @@ from yada.agent.events import (
 )
 from yada.agent.history import TokenUsage, Turn, curated_shown, shown_again, token_usage
 from yada.agent.prompt import Prompt, assemble
-from yada.agent.refs import RefChanges, References, RefKind
+from yada.agent.refs import Ref, RefChanges, References, RefKind
 from yada.agent.retrieved import Retrieved, TurnRetrieval
 from yada.agent.toolbox import Described, Toolbox, ToolError
 from yada.exceptions import YadaException
@@ -174,6 +174,11 @@ class Resuming:
 
 AgentNotice = TurnEvent | ModelCalling | Resuming
 Observer = Callable[[AgentNotice], None]
+
+
+def never() -> bool:
+    """No stop is ever requested: the default for runs nothing can stop."""
+    return False
 
 
 def no_notices(notice: AgentNotice) -> None:
@@ -239,14 +244,23 @@ class Agent:
         question: str | None = None,
         notes: InvestigationMemory | None = None,
         earlier: Sequence[Turn] = (),
+        stop_requested: Callable[[], bool] = never,
+        rebudget: bool = False,
     ) -> TurnResult:
         """Start the turn in ``log`` with ``question``, or (``question`` ``None``) continue it where it stopped.
+
+        ``stop_requested`` is asked before each model call and each tool call (and again after the context for a model
+        call is prepared, which may have asked the curator): once it says so, the turn pauses (``Outcome.STOPPED``)
+        before starting anything more. Work already started is finished and recorded first, and a final answer already
+        given finishes the turn; resuming continues from there, as from any pause.
 
         ``refs`` holds the session's keys from before this turn; this turn's recorded keys are replayed
         into it. ``notes`` is the session's investigation memory from before this turn (a new, empty one when
         ``None``); this turn's recorded changes are replayed into it. ``earlier`` are the session's earlier turns in
         full: the model is given every one of them whole, as far as the context allows (``context``), and the event
-        tools reach all of them (this turn follows the last). Raises
+        tools reach all of them (this turn follows the last). ``rebudget``: the budget recorded for the turn's next
+        call (``pending_budget``) was recorded under another investigator configuration, so it is asked for again and
+        recorded, not reused. Raises
         ``ValueError`` (a question for a started turn, or none for a new one), ``LlmError`` or errors of
         the tools' services; the log keeps everything recorded so far.
         """
@@ -273,7 +287,7 @@ class Agent:
             started = events[0]
             if isinstance(started, TurnStarted) and not any(isinstance(e, TurnFinished) for e in events):
                 self._observer(Resuming(started.question, sum(isinstance(e, ToolFinished) for e in events)))
-        return _Run(self, log, refs, notes, retrieved, earlier).go()
+        return _Run(self, log, refs, notes, retrieved, earlier, stop_requested, rebudget).go()
 
     def _record(self, log: TurnLog, event: TurnEvent) -> None:
         log.append(event)
@@ -291,8 +305,12 @@ class _Run:
         notes: InvestigationMemory,
         retrieved: TurnRetrieval,
         earlier: Sequence[Turn] = (),
+        stop_requested: Callable[[], bool] = never,
+        rebudget: bool = False,
     ) -> None:
         self.agent, self.log, self.refs, self.notes = agent, log, refs, notes
+        self.stop_requested = stop_requested
+        self.rebudget = rebudget  # the recorded budget of the run's first call is not reused
         self.retrieved = retrieved
         self.earlier = tuple(earlier)
         self.events_before = sum(len(turn.events) for turn in self.earlier)  # events are numbered across the session
@@ -343,6 +361,8 @@ class _Run:
         """Run ``calls``, recording each before and after: a call started but not finished is run again."""
         started = {e.call.id for e in events if isinstance(e, ToolStarted)}
         for call in calls:
+            if self.stop_requested():  # the calls left are made when the turn is resumed
+                return Outcome.STOPPED
             if call.id not in started:
                 self.agent._record(self.log, ToolStarted(call))
             if call.name in EVENT_TOOLS:
@@ -513,12 +533,14 @@ class _Run:
         self.agent._record(self.log, finished)
 
     def call_budget(self) -> CallBudget:
-        """The budget of the turn's next model call: as recorded (``CallBudgeted``, by an earlier run too), or asked of
-        the budget policy once and recorded. Steps are counted across the turn."""
+        """The budget of the turn's next model call: as recorded (``CallBudgeted``, by an earlier run too; the latest
+        for its step), or asked of the budget policy once and recorded. A run told to (``rebudget``) asks again for its
+        first call rather than reuse what another configuration recorded. Steps are counted across the turn."""
         events = self.log.events()
         step = sum(isinstance(e, ModelResponded) for e in events) + 1
-        recorded = next((e for e in events if isinstance(e, CallBudgeted) and e.step == step), None)
-        if recorded is not None:
+        recorded = _budgeted(events, step)
+        rebudget, self.rebudget = self.rebudget, False
+        if recorded is not None and not rebudget:
             return CallBudget(recorded.prompt_tokens, recorded.output_tokens)
         if self.bounds is None:
             self.bounds = self.agent._llm.model()
@@ -563,6 +585,8 @@ class _Run:
         """The model's next step, or the outcome that pauses the turn."""
         if self.steps >= self.agent._limits.max_steps:
             return Outcome.STEP_LIMIT
+        if self.stop_requested():
+            return Outcome.STOPPED
         started = events[0]
         assert isinstance(started, TurnStarted)
         budget = self.call_budget()
@@ -572,6 +596,8 @@ class _Run:
         context = self.fitted(events, prompt, budget.prompt_tokens)
         if context is None:
             return Outcome.CONTEXT_LIMIT
+        if self.stop_requested():  # asked while the context was prepared (the curator may have been asked)
+            return Outcome.STOPPED
         self.steps += 1
         self.agent._observer(ModelCalling(self.steps, context.tokens, context.elided))
         try:
@@ -629,14 +655,7 @@ class _Run:
     def unresolved(self, key: str) -> str | None:
         """Why citation ``key`` does not resolve, or ``None`` when it does: it names an FEU or a block shown in the
         session, which can be resolved."""
-        ref = self.refs.get(key)
-        if ref is None or ref.kind is not RefKind.PASSAGE:
-            return f"{key} was never shown in this session"
-        try:
-            self.agent._toolbox.describe(ref)
-        except ToolError as error:
-            return f"{key} could not be resolved: {error}"
-        return None
+        return unresolved(key, self.refs, self.agent._toolbox.describe)
 
     def result(self, outcome: Outcome, events: Sequence[TurnEvent]) -> TurnResult:
         finished = next((e for e in events if isinstance(e, TurnFinished)), None)
@@ -645,13 +664,9 @@ class _Run:
         validation: final.Validation | None = None
         warnings: tuple[str, ...] = ()
         if finished is not None:
-            if finished.sources is None or finished.validation is None:  # a log from before validation statuses
-                checked = final.check(finished.citations, self.unresolved, shown=self.shown())
-                keys, validation = checked.sources, checked.validation
-                warnings = tuple(dict.fromkeys((*finished.warnings, *checked.warnings)))
-            else:
-                keys, validation, warnings = finished.sources, finished.validation, finished.warnings
-            refs = (self.refs.get(key) for key in keys)
+            checked = answer_citations(finished, self.refs, self.agent._toolbox.describe)
+            validation, warnings = checked.validation, checked.warnings
+            refs = (self.refs.get(key) for key in checked.sources)
             sources = tuple(self.agent._toolbox.describe(ref) for ref in refs if ref is not None)
         return TurnResult(
             outcome,
@@ -666,6 +681,33 @@ class _Run:
             token_usage(events),
             response.model if response is not None else None,
         )
+
+
+def unresolved(key: str, refs: References, describe: Callable[[Ref], Described]) -> str | None:
+    """Why citation ``key`` does not resolve, or ``None`` when it does: it names an FEU or a block shown in the session
+    (``refs``), which can still be resolved (``describe``)."""
+    ref = refs.get(key)
+    if ref is None or ref.kind is not RefKind.PASSAGE:
+        return f"{key} was never shown in this session"
+    try:
+        describe(ref)
+    except ToolError as error:
+        return f"{key} could not be resolved: {error}"
+    return None
+
+
+def answer_citations(finished: TurnFinished, refs: References, describe: Callable[[Ref], Described]) -> final.Checked:
+    """A final answer's resolved citations (``S#`` keys, in order of first citation), their validation and the
+    warnings, as recorded when the answer was given; for a log from before validation statuses, checked now against
+    the session's keys (``refs``)."""
+    if finished.sources is not None and finished.validation is not None:
+        return final.Checked(finished.sources, finished.validation, finished.warnings)
+    checked = final.check(
+        finished.citations, lambda key: unresolved(key, refs, describe), shown=refs.keys(RefKind.PASSAGE)
+    )
+    return final.Checked(
+        checked.sources, checked.validation, tuple(dict.fromkeys((*finished.warnings, *checked.warnings)))
+    )
 
 
 def _numbered(turns: Sequence[Sequence[TurnEvent]]) -> dict[str, TurnEvent]:
@@ -705,10 +747,23 @@ def _retried(events: Sequence[TurnEvent], at: int) -> bool:
     return False
 
 
+def pending_budget(events: Sequence[TurnEvent]) -> int | None:
+    """Where in a turn's ``events`` the budget of its next model call was recorded (the latest for that step), if
+    one was and the call was not answered: an earlier run budgeted it, then ended before its response."""
+    step = sum(isinstance(e, ModelResponded) for e in events) + 1
+    found = [i for i, e in enumerate(events) if isinstance(e, CallBudgeted) and e.step == step]
+    return found[-1] if found else None
+
+
+def _budgeted(events: Sequence[TurnEvent], step: int) -> CallBudgeted | None:
+    """The budget recorded for ``step``: the latest, should it have been asked for again (``rebudget``)."""
+    return next((e for e in reversed(events) if isinstance(e, CallBudgeted) and e.step == step), None)
+
+
 def _output_limit(events: Sequence[TurnEvent], at: int) -> int | None:
     """The output limit of the call whose response is at ``at``: its recorded budget, else what it generated."""
     step = sum(isinstance(e, ModelResponded) for e in events[: at + 1])
-    budgeted = next((e for e in events if isinstance(e, CallBudgeted) and e.step == step), None)
+    budgeted = _budgeted(events[: at + 1], step)
     if budgeted is not None:
         return budgeted.output_tokens
     response = events[at]

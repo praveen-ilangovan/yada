@@ -55,6 +55,7 @@ def test_block_tree_round_trips(engine: Engine) -> None:
         "duplicate-sibling-position",
         "duplicate-top-level-position",
         "negative-position",
+        "heading-on-a-block-not-a-section",
     ],
 )
 def test_database_rejects_invalid_structure(engine: Engine, case: str) -> None:
@@ -72,10 +73,25 @@ def test_database_rejects_invalid_structure(engine: Engine, case: str) -> None:
         "duplicate-sibling-position": block(document_id, 0, section.id),
         "duplicate-top-level-position": block(document_id, 0),
         "negative-position": block(document_id, -1),
+        "heading-on-a-block-not-a-section": block(document_id, 1, section.id, heading="Not a section"),
     }[case]
 
     with pytest.raises(IntegrityError):
         repository.create_all([invalid])
+
+
+def test_a_section_keeps_its_heading_which_may_be_empty_or_unknown(engine: Engine) -> None:
+    repository = BlockRepository(engine)
+    document_id = add_document(engine)
+    titled = block(document_id, 0, type=BlockType.SECTION, heading="Results\nand  discussion")
+    empty = block(document_id, 1, type=BlockType.SECTION, heading="")
+    unknown = block(document_id, 2, type=BlockType.SECTION)
+
+    repository.create_all([titled, empty, unknown, block(document_id, 0, titled.id)])
+
+    assert repository.get(titled.id).heading == "Results\nand  discussion"  # as projected: kept as it is
+    assert repository.get(empty.id).heading == ""
+    assert repository.get(unknown.id).heading is None
 
 
 def test_failed_create_all_saves_nothing(engine: Engine) -> None:

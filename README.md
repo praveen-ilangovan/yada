@@ -130,7 +130,7 @@ ollama pull qwen3-embedding:0.6b
 
 PDF ingestion requires PP-DocLayoutV3, a locally running layout detection model of approximately 132 MB.
 
-YADA uses a pinned revision of the model and does not download it implicitly. Fetch it once:
+YADA uses a pinned revision of the model and does not download it implicitly. Fetch it once (into `YADA_MODELS_DIR`):
 
 ```bash
 uv run python -c "from yada.settings import Settings; from yada.providers.parsers.pdf.layout import download_model, model_directory; print(download_model(model_directory(Settings())))"
@@ -150,6 +150,50 @@ make check
 
 The checks use Ruff and strict mypy. The `layout` extra is required for the complete checks.
 
+Database changes are Alembic migrations (`src/yada/migrations/`), applied with `uv run alembic upgrade head`. On
+SQLite, a migration that changes a table rebuilds it (copy, drop, rename), so the migrations run with foreign keys not
+enforced (dropping the old table would otherwise delete the rows that refer to it) and in one transaction. Once they
+have run, every foreign key is checked: a violation fails the migration and rolls all of it back. Enforcement is turned
+on again either way. Other databases alter tables in place and are migrated as usual.
+
+### The Application (In Development)
+
+The YADA web application is at an early stage. Its Library holds the documents and collections: you upload a PDF,
+DOCX or Markdown file and follow its ingestion (retrying or deleting it), group documents in collections, search
+documents and collections by name, and preview any document. Ingestion runs in a background worker, so it continues
+when the browser is closed. The architecture is recorded in
+[ADR 0006](docs/adr/0006-application-architecture.md).
+
+The API also runs investigations: sessions of a collection, where questions are asked and resumed through the worker,
+followed while they run, stopped on request, and read back as conversations with their sources
+([ADR 0013](docs/adr/0013-sessions-and-investigation-lifecycle.md)). The app's Sessions views come next; generating
+session titles waits for the app's Settings.
+
+| Part | Where | What it is |
+|---|---|---|
+| API | [`src/yada/api/`](src/yada/api/) | FastAPI over the services, at <http://127.0.0.1:8174/api/v1> |
+| Worker | `yada worker` | Runs background jobs (ingestion, and investigations' questions and resumes) one at a time |
+| Web app | [`app/`](app/README.md) | React, TypeScript and Vite, at <http://localhost:5174/> |
+| Core | [`packages/core/`](packages/core/README.md) | `@yada/core`: the API client and domain logic, without React |
+
+It needs Node.js (developed with 22.20) and pnpm, which Corepack provides at the version pinned in the root
+`package.json`, as well as the setup above (`make install`, and Ollama for embeddings):
+
+```bash
+corepack enable
+make app
+```
+
+`make app` installs the workspace's locked dependencies, migrates the database, and starts the API, the worker and
+the web app; Ctrl-C stops all three. The ports are fixed: if 8174 or 5174 is already in use, everything stops with
+an error rather than moving to another port. If the worker exits on its own, the API and web app keep running and
+uploads and questions wait until `make app` is restarted. The CLI does not need any of them: `yada ingest` and `yada
+ask` still run synchronously, and what they make appears in the app. A question asked in the CLI is not coordinated
+with those queued through the API (ADR 0013).
+
+`make app-check` runs the frontend's lint, type checks, tests and build; `make app-types` regenerates `@yada/core`'s
+API types after the API changes.
+
 ## Configuration
 
 YADA settings can be supplied as environment variables prefixed with `YADA_` or through a `.env` file in the repository root. The `.env` file is excluded from Git.
@@ -160,7 +204,8 @@ All available settings are documented in [settings.py](src/yada/settings.py).
 |---|---|
 | `YADA_LLM_PROFILE` | Required to ask questions. A shipped profile name or a path to a custom TOML profile. There is no default investigator. |
 | `YADA_LLM_API_KEY` | API key for a hosted model provider. Keep it in the environment or `.env`, never in a model profile. |
-| `YADA_DATA_DIR` | Location of the database, documents and layout model. Defaults to `~/.local/share/yada`. |
+| `YADA_DATA_DIR` | Location of the database and documents. Defaults to `~/.local/share/yada`. |
+| `YADA_MODELS_DIR` | Location of the layout model. Defaults to `~/.local/share/yada/models`, and does not follow `YADA_DATA_DIR`. |
 | `YADA_CURATOR_MODEL` | Local Ollama model used for context curation. Defaults to `gemma4:31b`. |
 
 ### Model Profiles
@@ -307,6 +352,7 @@ Lexical search also supports `--phrase` and `--any`.
 |---|---|
 | `yada collection list` | List collections |
 | `yada collection show` | Inspect a collection |
+| `yada collection rename` | Rename a collection |
 | `yada collection add` | Add documents |
 | `yada collection remove` | Remove documents |
 | `yada collection delete` | Delete a collection |
@@ -524,6 +570,7 @@ YADA provides a foundation for exploring these questions. It does not claim to h
 | [Tool Reviews](docs/tool-review/) | Detailed reviews of the investigation tools |
 | [Product Decisions](docs/product-decisions.md) | Recorded product and design decisions |
 | [Known Limitations](docs/agent-limitations.md) | Open, resolved and deferred limitations |
+| [Known Issues](docs/known-issues.md) | Application problems known and not yet fixed |
 | [Model Profiles](config/models/README.md) | Model configuration and operating bounds |
 | [Evaluation Corpora](eval/corpus/) | Document sources, provenance and licences |
 | [Benchmark](eval/corpus/benchmark/) | Questions, evaluation methodology and results |

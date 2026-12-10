@@ -33,7 +33,13 @@ from yada.providers.parsers.pdf.canonical.models import (
     VisualPlacement,
 )
 from yada.providers.parsers.pdf.models import Box, PdfBlock, PdfSource
-from yada.providers.parsers.pdf.reconciliation import UNCLASSIFIED, FinalBlock, ReconciledLayout, SourcePart
+from yada.providers.parsers.pdf.reconciliation import (
+    UNCLASSIFIED,
+    FinalBlock,
+    ReconciledLayout,
+    SourcePart,
+    TaggedBlock,
+)
 from yada.providers.parsers.pdf.reconciliation.association import rounded
 from yada.providers.parsers.pdf.sections import OUTLINE_RECOVERY, PdfSections, Section
 
@@ -63,6 +69,9 @@ BLOCK_TYPES: dict[str, BlockType] = {
     "chart": BlockType.CHART,
 }
 """The canonical type of each content final type (PP-DocLayoutV3's labels and ``unclassified``)."""
+
+_BOXED = frozenset({BlockType.TABLE, BlockType.IMAGE, BlockType.CHART})
+"""Blocks shown by their own box, not their text parts' (a caption grouped with an image is inside its box)."""
 
 
 def build_document_tree(source: PdfSource, reconciled: ReconciledLayout, sections: PdfSections) -> PdfDocumentTree:
@@ -107,12 +116,14 @@ def build_document_tree(source: PdfSource, reconciled: ReconciledLayout, section
         elif not pieces:
             without_text.append(final.id)
         for parts in pieces:
-            items.append(CanonicalNode(block_type, final.type, final.id, parts[0].page, _union(parts), parts))
+            node = CanonicalNode(block_type, final.type, final.id, parts[0].page, _union(parts), parts)
+            node.extent = _extent(final)
+            items.append(node)
     items.sort(key=_order)
 
     placed: list[tuple[CanonicalNode, str | None, int | None]] = []
     for final, block_type in visuals:
-        node = CanonicalNode(block_type, final.type, final.id, final.page, final.bbox, ())
+        node = CanonicalNode(block_type, final.type, final.id, final.page, final.bbox, (), extent=_extent(final))
         before, after_page = _place(items, node)
         placed.append((node, before, after_page))
 
@@ -167,9 +178,22 @@ def _parsed(node: CanonicalNode, versions: dict[str, Any]) -> ParsedBlock:
         "start_page": min(pages),
         "end_page": max(pages),
         "fragments": [[part.page, part.page_block, part.start, part.end] for part in node.parts],
+        "regions": _regions(node),
         **versions,
     }
     return ParsedBlock(node.type, location, children)
+
+
+def _regions(node: CanonicalNode) -> list[list[float]]:
+    """Where the block is on its pages, as ``[page, x0, y0, x1, y1]``, the boxes the tree already has (ADR 0014): a
+    table's, image's or chart's extent (``CanonicalNode.extent``: its layout region, or a composite's regions and text,
+    its caption included); any other block's one box per text part (``CanonicalPart.bbox``, in the order of
+    ``fragments``; a section's are its heading's)."""
+    if node.type in _BOXED and node.extent is not None:
+        return [[node.page, *node.extent]]
+    if not node.parts:
+        return [[node.page, *node.bbox]]
+    return [[part.page, *part.bbox] for part in node.parts]
 
 
 # ---- slices, cuts and boxes ----
@@ -242,6 +266,14 @@ def _slice(block: PdfBlock, start: int, end: int) -> CanonicalPart:
             boxes.append(line.bbox)
         position = line_end + 1  # the single space joining lines
     return CanonicalPart(block.block, block.page, block.page_block, start, end, _box(boxes))
+
+
+def _extent(final: FinalBlock) -> Box:
+    """Where ``final`` is on its page, as reconciliation has it: a tagged block's layout region (rounded as tagging
+    rounds every box), or else its box (a composite's covers its regions and text)."""
+    if isinstance(final, TaggedBlock) and final.region is not None:
+        return rounded(final.region.bbox)
+    return final.bbox
 
 
 def _union(parts: Iterable[CanonicalPart]) -> Box:

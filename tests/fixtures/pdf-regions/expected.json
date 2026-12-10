@@ -1,0 +1,95 @@
+{
+ "about": "The first region the parser stores on each page of rotated-and-cropped.pdf (pages turned 0, 90, 180 and 270 degrees, their text written to read upright as shown; a CropBox 60 points off the top and 100 off the bottom), and where a viewer shows it at scale 1, in CSS pixels from the page's top left, worked out by hand from the rotation (clockwise) and the CropBox. The backend checks the parser's regions against it (tests/test_pdf_regions.py), the app PDF.js's conversion (app/src/components/domain/DocumentViewer/pdfRegions.test.ts).",
+ "pages": [
+  {
+   "page": 0,
+   "rotation": 0,
+   "type": "body",
+   "region": [
+    0,
+    150.0,
+    187.1,
+    299.42,
+    203.59
+   ],
+   "shown": {
+    "left": 150.0,
+    "top": 187.1,
+    "width": 149.42,
+    "height": 16.49
+   }
+  },
+  {
+   "page": 1,
+   "rotation": 90,
+   "type": "body",
+   "region": [
+    1,
+    187.1,
+    489.87,
+    203.59,
+    700.0
+   ],
+   "shown": {
+    "left": 100.0,
+    "top": 187.1,
+    "width": 210.13,
+    "height": 16.49
+   }
+  },
+  {
+   "page": 2,
+   "rotation": 180,
+   "type": "body",
+   "region": [
+    2,
+    233.2,
+    596.41,
+    450.0,
+    612.9
+   ],
+   "shown": {
+    "left": 150.0,
+    "top": 187.1,
+    "width": 216.8,
+    "height": 16.49
+   }
+  },
+  {
+   "page": 3,
+   "rotation": 270,
+   "type": "body",
+   "region": [
+    3,
+    396.41,
+    100.0,
+    412.9,
+    316.8
+   ],
+   "shown": {
+    "left": 100.0,
+    "top": 187.1,
+    "width": 216.8,
+    "height": 16.49
+   }
+  },
+  {
+   "page": 4,
+   "rotation": 0,
+   "type": "body",
+   "region": [
+    4,
+    100.0,
+    127.1,
+    256.1,
+    143.59
+   ],
+   "shown": {
+    "left": 100.0,
+    "top": 127.1,
+    "width": 156.1,
+    "height": 16.49
+   }
+  }
+ ]
+}

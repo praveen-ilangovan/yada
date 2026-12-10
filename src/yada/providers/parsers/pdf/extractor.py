@@ -62,7 +62,10 @@ class PdfSourceExtractor:
     def __init__(self, limits: PdfLimits | None = None) -> None:
         self._limits = limits or PdfLimits()
 
-    def extract(self, stream: BinaryIO) -> PdfSource:
+    def extract(self, stream: BinaryIO, sha256: str | None = None) -> PdfSource:
+        """The PDF's source. ``sha256``: its bytes' SHA-256 (hex), when the caller has computed it from exactly the
+        bytes ``stream`` gives (``PdfParser`` hashes once for the extraction and the layout); otherwise computed
+        here."""
         data = read_pdf(stream, self._limits)
         with open_pdf(data, self._limits) as (document, warnings):
             pages, blocks = _pages_and_blocks(document)
@@ -70,7 +73,7 @@ class PdfSourceExtractor:
             metadata = {key: str(value) for key, value in (document.metadata or {}).items() if value}
             repaired = bool(document.is_repaired)
         return PdfSource(
-            sha256=hashlib.sha256(data).hexdigest(),
+            sha256=sha256 or hashlib.sha256(data).hexdigest(),
             pymupdf_version=PYMUPDF_VERSION,
             metadata=metadata,
             pages=pages,

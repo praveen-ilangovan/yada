@@ -1,8 +1,12 @@
 """DocumentService ingestion and parsing, with real local storage and a migrated database."""
 
+import hashlib
+import importlib.metadata
 import io
 import os
+import platform
 from collections import defaultdict
+from collections.abc import Iterator, Sequence
 from pathlib import Path
 from typing import Any, BinaryIO
 
@@ -170,6 +174,132 @@ def test_parse_stores_docx_blocks(service: DocumentService, engine: Engine, tmp_
     assert {block.type.value for block in stored} == {
         "section", "body", "image", "chart", "table", "contents", "furniture"
     }  # fmt: skip
+
+
+def test_parse_stores_each_section_with_its_heading_as_projected(service: DocumentService, tmp_path: Path) -> None:
+    document_id = ingest_markdown(
+        service, tmp_path, b"# Guide  *one*\n\nIntro.\n\n## Setup\n\n- a\n\n#\n\nUnder an empty heading.\n"
+    )
+
+    stored = service.parse(document_id)
+
+    assert [(b.type.value, b.heading) for b in stored if b.type is BlockType.SECTION] == [
+        ("section", "Guide *one*"),  # the heading's projected text, as an FEU holds it
+        ("section", "Setup"),
+        ("section", ""),  # an empty heading: known to be empty, not unknown
+    ]
+    assert all(b.heading is None for b in stored if b.type is not BlockType.SECTION)
+
+
+def test_parse_stores_docx_section_headings(service: DocumentService, tmp_path: Path) -> None:
+    source = tmp_path / "report.docx"
+    source.write_bytes(docx().getvalue())
+
+    stored = service.parse(service.ingest(str(source), SourceType.FILE))
+
+    assert [b.heading for b in stored if b.type is BlockType.SECTION] == ["Intro", "Detail", "Chapter two"]
+
+
+def test_a_heading_that_cannot_be_read_back_fails_the_parse_and_stores_nothing(
+    repository: DocumentRepository, engine: Engine, storage: LocalDocumentStorage, tmp_path: Path
+) -> None:
+    class Unreadable:
+        def read(self, stream: BinaryIO, blocks: Sequence[Block]) -> Iterator[Content]:
+            raise ContentUnavailableError("the heading is not where the parser said")
+
+    service = DocumentService(repository, BlockRepository(engine), storage, readers=lambda _: Unreadable())
+    document_id = ingest_markdown(service, tmp_path, NOTES)
+
+    with pytest.raises(ContentUnavailableError):
+        service.parse(document_id)
+
+    assert not service.is_parsed(document_id)
+    assert service.get_document(document_id).source_metadata is None  # stored with the blocks, or not at all
+    assert service.get_document(document_id).parse_provenance is None
+
+
+def test_parse_stores_the_documents_own_metadata_as_json(service: DocumentService, tmp_path: Path) -> None:
+    document_id = ingest_markdown(service, tmp_path, b"---\ntitle: Notes\ndate: 2024-01-05\n1: a\n'1': b\n---\nText.\n")
+    assert service.get_document(document_id).source_metadata is None  # not parsed yet: not recorded
+
+    service.parse(document_id)
+
+    # a YAML date as ISO 8601; 1 and '1' are both written "1": ambiguous, so neither is kept
+    assert service.get_document(document_id).source_metadata == {"title": "Notes", "date": "2024-01-05"}
+
+
+@pytest.mark.parametrize(
+    "source",
+    [b"# Notes\n\nText.\n", b"---\ntitle: [unclosed\n---\nText.\n"],
+    ids=["no-front-matter", "invalid-front-matter"],
+)
+def test_a_parsed_document_without_metadata_that_can_be_kept_stores_none_and_is_parsed(
+    service: DocumentService, tmp_path: Path, source: bytes
+) -> None:
+    document_id = ingest_markdown(service, tmp_path, source)
+
+    stored = service.parse(document_id)
+
+    assert stored and service.get_document(document_id).source_metadata == {}  # parsed: none, unlike None
+
+
+def test_docx_document_properties_are_stored(service: DocumentService, tmp_path: Path) -> None:
+    rels = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/custom-properties"
+    custom = (
+        '<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/custom-properties"'
+        ' xmlns:vt="http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes">'
+        '<property fmtid="{D5CDD505-2E9C-101B-9397-08002B2CF9AE}" pid="2" name="Client"><vt:lpwstr>Acme</vt:lpwstr>'
+        "</property></Properties>"
+    )
+    source = tmp_path / "report.docx"
+    source.write_bytes(
+        docx(
+            package_relationships=f'<Relationship Id="rId9" Type="{rels}" Target="docProps/custom.xml"/>',
+            parts={"docProps/custom.xml": custom},
+        ).getvalue()
+    )
+    document_id = service.ingest(str(source), SourceType.FILE)
+
+    service.parse(document_id)
+
+    assert service.get_document(document_id).source_metadata == {"custom": {"Client": {"vt:lpwstr": "Acme"}}}
+
+
+def test_storing_records_the_originals_sha256_and_size(service: DocumentService, tmp_path: Path) -> None:
+    content = b"# Notes\n\nText.\n"
+    document_id = ingest_markdown(service, tmp_path, content)
+    uploaded = service.store(io.BytesIO(b"prefix" + content), "upload.md")  # as an upload is, from a stream
+
+    stored = service.get_document(document_id)
+    assert (stored.sha256, stored.byte_size) == (hashlib.sha256(content).hexdigest(), len(content))
+    assert (uploaded.sha256, uploaded.byte_size) == (hashlib.sha256(b"prefix" + content).hexdigest(), 6 + len(content))
+
+
+def test_parse_records_what_produced_the_blocks(service: DocumentService, tmp_path: Path) -> None:
+    document_id = ingest_markdown(service, tmp_path, NOTES)
+    assert service.get_document(document_id).parse_provenance is None  # not parsed yet: not recorded
+
+    service.parse(document_id)
+
+    provenance = service.get_document(document_id).parse_provenance
+    assert provenance == {
+        "yada": importlib.metadata.version("yada"),
+        "python": platform.python_version(),
+        **MarkdownParser().parse(io.BytesIO(b"")).provenance,
+    }
+
+
+def test_formats_without_intrinsic_pages_store_no_page_count(service: DocumentService, tmp_path: Path) -> None:
+    markdown = ingest_markdown(service, tmp_path, NOTES)
+    source = tmp_path / "report.docx"
+    source.write_bytes(docx().getvalue())
+    document = service.ingest(str(source), SourceType.FILE)
+
+    service.parse(markdown)
+    service.parse(document)
+
+    assert service.get_document(markdown).page_count is None
+    assert service.get_document(document).page_count is None
 
 
 def test_parse_uses_the_stored_copy(service: DocumentService, engine: Engine, tmp_path: Path) -> None:

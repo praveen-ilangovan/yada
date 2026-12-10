@@ -1,0 +1,104 @@
+# Design
+
+This folder holds the YADA application's design baseline, recorded on 2026-11-30, before any application code was written. We will refine the visual identity, typography, components and interaction design step by step as the application is built.
+
+## Contents
+
+- [`system/README.md`](system/README.md): the γada design system brief. It covers the product, the four phases, the identity brief agreed so far, the interface vocabulary and the open questions.
+- [`system/design-system.json`](system/design-system.json): the design system's index file.
+- [`brand/`](brand/README.md): the locked γada brand identity (ADR 0005) and its reusable assets: the wordmark and the γ symbol as outlined SVG and PNG, for light and dark grounds.
+- [`backend-review-phases-1-2.md`](backend-review-phases-1-2.md): what the backend provides for Phases 1 and 2, and what it lacks.
+- [`frontend-guidelines.md`](frontend-guidelines.md): how the web app is built from components (primitives, domain components, composites and pages), and the principles they follow.
+- [`colour-palettes.md`](colour-palettes.md): the approved palette, Emerald Noir (2026-12-05), its three experiments, and the six candidate palettes explored on 2026-12-01.
+- [`typography.md`](typography.md): the approved typography (2026-12-10): four roles, their typefaces (Jura, IBM Plex
+  Sans, Source Serif 4, IBM Plex Mono), where each applies, and how the self-hosted fonts load.
+- [`deferred-observations.md`](deferred-observations.md): visual observations from reviews, set aside until the
+  typography programme is complete.
+
+## The live design system
+
+The working copy is a private Claude Design System artifact. The files in `system/` mirror its `project/` folder (`project/README.md` → `system/README.md`). When the design system changes, copy its changed files here and commit them, so the repository keeps every iteration.
+
+## Baseline status
+
+- Decided: γ as the standalone symbol and γada as the basis for the wordmark. The identity should be minimalistic, futuristic and sophisticated, and avoid the conventional AI chatbot aesthetic. A magnifying glass is to be explored.
+- Not decided: palette, typefaces, wordmark treatment, components and platform. The system has no tokens, components, assets or cover yet.
+
+## Since the baseline
+
+- 2026-11-30: the brand identity was locked ([ADR 0005](../adr/0005-brand-identity.md)). The identity is purely typographic: γ in Noto Serif Display 300, ada in Jura 400, monochrome. The magnifying-glass motif was dropped. Palette, interface typefaces, components and platform are still open.
+- Application implementation has not started.
+- 2026-12-05: no Settings for now ([product decisions](../product-decisions.md)). The brief's third experience,
+  Settings, is superseded: models are chosen in the composer, credentials stay in `.env`, and the sidebar has no
+  Settings entry.
+- 2026-12-05: the visual enhancement phase began with colour. Emerald Noir is the initial dark palette
+  ([colour-palettes.md](colour-palettes.md)); the working visual foundation, open to refinement.
+- 2026-12-09: the navbar spans the viewport above the sidebar, which begins below it on every screen (the mobile drawer
+  too, its backdrop dimming only the view). The wordmark is on the left and the sidebar's toggle and New session on
+  the right (within the expanded sidebar's width, or the viewport's on a narrow screen); a collapsed sidebar keeps
+  them on its rail and the navbar shows the γ alone. Content scrolling up fades beneath the navbar over 16px.
+- 2026-12-09: the Library's presentation, after a short visual research round (Linear, Raycast, Granola, Arc, Notion,
+  NotebookLM). Collections are quiet, borderless containers previewing up to four documents (with "and N more", and a
+  one-line empty state), in a masonry wall across the full width: columns of at least 18rem, up to six, in list order
+  (a CSS grid with measured row spans; native CSS masonry is not yet available). Documents are one compact,
+  borderless list with small file-type badges, the same on the Library and a collection's page. To revisit with a
+  larger, more representative library.
+- 2026-12-09: a shared three-panel application shell, with a contextual navbar
+  ([frontend guidelines](frontend-guidelines.md#the-application-shell)):
+  - **The shell owns the layout:** the navbar across the viewport; below it the left panel (navigation: the Library,
+    New session, Recents), the centre panel (the view: the primary workspace) and the right panel (contextual
+    inspection and management: a collection, a turn's analysis), closed until the view opens it.
+  - **The navbar is the shell's, its context the view's:** the application region keeps the wordmark and the sidebar's
+    controls; the contextual region, aligned with the view's gutter, shows where the view is (a breadcrumb or its
+    title, the parent steps navigable) and what belongs with it (a session's collection). Page titles, breadcrumbs and
+    back links it represents were removed from the views.
+  - **Desktop panels take part in the layout:** the left panel beside the view from `md`, the right panel from `xl`;
+    the view narrows to make room and nothing is covered. Beside the view, the right panel stays open while the view
+    is used and closes with Close or Escape.
+  - **Narrow screens use overlay drawers:** below those widths each panel slides over the view below the navbar, its
+    backdrop dimming the workspace (the left panel included), and closes on a click outside too.
+  - **Content adapts to its container's width, not the window's:** the collections' wall and the conversation follow
+    the centre panel as either side opens or closes; the Library's preview of collections shows two for each column
+    the centre panel has room for.
+  - **Collections are managed in the right panel, not on a page of their own:** clicking a collection opens it there
+    (its documents, Remove from collection, Rename, Delete), another one switches it. The collection page
+    (`/collections/$collectionId`) was removed; its earlier experiments (expanding in place, a floating dialog,
+    column-stable masonry) were superseded and not kept.
+
+- 2026-12-09: the session composer: the question box starts at two lines and grows to 12rem, then scrolls (the
+  composer grows upwards, its controls staying at its foot); both model selectors, the investigator shown as the
+  Analyser and the curator, sit at its bottom left, the action at its bottom right (no Advanced options).
+- 2026-12-10: the first-time experience. Every library has a default collection, "All docs", which documents join as
+  they first become ready ([product decisions](../product-decisions.md); ADR 0009), so no collection has to be made
+  before a first analysis. An empty library (no documents, only the empty default collection) shows a welcome: the γ,
+  "Discover what's in your documents." and a drop zone (`DocumentDropzone`: the whole area opens the file picker, or
+  takes dropped files, each uploaded at once), centred a little above the middle; New session's welcome invites the
+  first analysis with its own words. New session is the Library workspace in its own mode: its collection panel leads
+  with Start analysis.
+- 2026-12-10: the sidebar's three regions: the primary navigation (never scrolled); Recents, not there until there is
+  a session, growing to the room left, then its list scrolling under its heading; and a footer at the foot, in the
+  navbar's colour, empty for now.
+- 2026-12-10: typography ([`typography.md`](typography.md)), after an audit (2026-12-09) and three experiments. Four
+  roles, each a family token: Display in Jura (titles, headings, the navbar's title at 20px, sidebar navigation),
+  Interface in IBM Plex Sans (the body's), Reading in Source Serif 4 (answers and Markdown documents; questions are
+  Interface) and
+  Technical in IBM Plex Mono (code, filenames, identifiers, badges; one token, `--font-mono`). The fonts are
+  self-hosted and unmodified, under the OFL; sizes are unchanged except the navbar's title. An activity step now gives
+  the tool it names apart (`tool`), so the app can set it as an identifier.
+
+## For the visual design round
+
+- Evidence highlighting (2026-12-04, status corrected 2026-12-05). The evidence viewer highlights a source's blocks
+  in all three formats: Markdown by their stored lines (T6.2), DOCX in a marked copy of the document, and PDF by their
+  stored regions (T6.5). It works, but it is visually insufficient. Establish one highlighting style for Markdown, DOCX
+  and PDF.
+
+## Pending UI improvements
+
+- Why an attempt failed (2026-12-05). The analysis panel lists each run of a turn; one that failed before its first
+  step shows "Nothing recorded" with no reason. The reason (for example, a model that did not answer within its
+  timeout) is kept on the analysis job, not in the turn's log or its runs, so the panel cannot show it. Seen in the
+  model-selection check (step 9), where three attempts failed this way.
+- Error messages (noted 2026-12-01, recorded 2026-12-05). Failures are shown as the API's message, or the browser's
+  network error, as they come (`errorMessage` in `@yada/core`). Two improvements are pending: friendly failure
+  messages, and a clearer message when the API cannot be reached.

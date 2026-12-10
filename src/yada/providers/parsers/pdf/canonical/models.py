@@ -37,6 +37,10 @@ class CanonicalNode:
     parts: tuple[CanonicalPart, ...]  # empty for a text-less visual block
     section: Section | None = None  # the E+ section, for a section node
     children: list["CanonicalNode"] = field(default_factory=list)
+    extent: Box | None = None
+    """Where the final block it comes from is on its page, as reconciliation has it, kept for showing a table, image or
+    chart (its regions): a composite's box (its regions and text, its caption included), or a tagged block's layout
+    region's (a text-less visual's box is its region's); ``None`` for a section. ``bbox`` places and orders blocks."""
 
     @property
     def key(self) -> tuple[int, int] | None:

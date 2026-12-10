@@ -1,0 +1,445 @@
+/* γada's typography, in one place: the single source of truth for every piece of text in the app
+   (docs/design/typography.md). Components declare what their text is, with one semantic style (`type-*`) and, where
+   it sits inside other text, an inline modifier; they never set a family, size, weight, style, line height or letter
+   spacing themselves (scripts/check-typography.mjs checks it). Layout, colour and text flow (truncation, wrapping,
+   balance, alignment, decoration) stay with the components.
+
+   Four roles, each a family token: Display (Jura), Interface (IBM Plex Sans, the body's), Reading (Source Serif 4)
+   and Technical (IBM Plex Mono). Sizes and line heights are Tailwind's scale (--text-*), plus one smaller step for
+   labels stamped on badges. */
+
+@theme {
+  /* The families of the four roles, used by the styles below (never by components directly). Each face is
+     self-hosted (below) and falls back to a metric-matched local face, then the system's. `--font-sans` is the
+     Interface family under Tailwind's default name; `--font-mono` is also what the browser's own code elements use.
+     The type scale is Tailwind's (--text-*), plus a smaller step for labels stamped on badges. */
+  --font-display: 'Jura', 'Jura Fallback', system-ui, sans-serif;
+  --font-interface: 'IBM Plex Sans', 'IBM Plex Sans Fallback', system-ui, sans-serif;
+  --font-reading: 'Source Serif 4', 'Source Serif 4 Fallback', Georgia, serif;
+  --font-sans: var(--font-interface);
+  --font-mono: 'IBM Plex Mono', 'IBM Plex Mono Fallback', ui-monospace, monospace;
+  --text-2xs: 0.5625rem;
+  --text-2xs--line-height: 1;
+}
+
+/* Jura, served with the app (no network). `swap` shows the heading at once in the fallback, then in Jura; the
+   fallback is a local Arial sized to Jura's width and vertical metrics (computed from both fonts at weights 500–600),
+   so the swap barely moves the text. Where Arial is missing, the system stack follows. */
+@font-face {
+  font-family: 'Jura';
+  src: url('./assets/fonts/jura/Jura-Variable.woff2') format('woff2');
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Jura Fallback';
+  src: local('Arial'), local('ArialMT');
+  size-adjust: 112%;
+  ascent-override: 86%;
+  descent-override: 19.5%;
+  line-gap-override: 0%;
+}
+
+/* IBM Plex Sans, served with the app the same way: the unmodified variable font (weights 100–700, widths 75–100).
+   Its fallback is a local Arial sized to Plex Sans at weights 400–500. */
+@font-face {
+  font-family: 'IBM Plex Sans';
+  src: url('./assets/fonts/ibm-plex-sans/IBMPlexSans-Variable.woff2') format('woff2');
+  font-weight: 100 700;
+  font-stretch: 75% 100%;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IBM Plex Sans Fallback';
+  src: local('Arial'), local('ArialMT');
+  size-adjust: 101%;
+  ascent-override: 101.5%;
+  descent-override: 27%;
+  line-gap-override: 0%;
+}
+
+/* Source Serif 4, served with the app the same way: the unmodified variable fonts, upright and italic (weights
+   200–900, optical sizes 8–60, chosen from the font size), so its bold and italic are its own. Its fallback is a local
+   Georgia sized to Source Serif's width and vertical metrics at 16px. */
+@font-face {
+  font-family: 'Source Serif 4';
+  src: url('./assets/fonts/source-serif-4/SourceSerif4-Variable.woff2') format('woff2');
+  font-weight: 200 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Source Serif 4';
+  src: url('./assets/fonts/source-serif-4/SourceSerif4-Italic-Variable.woff2') format('woff2');
+  font-weight: 200 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Source Serif 4 Fallback';
+  src: local('Georgia');
+  size-adjust: 106.5%;
+  ascent-override: 97%;
+  descent-override: 31.5%;
+  line-gap-override: 0%;
+}
+
+/* IBM Plex Mono, served with the app the same way: six static styles, each fetched only when the page uses it. Its
+   fallback is a local Courier New, which has the same advance (0.6em), with Plex's vertical metrics. */
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('./assets/fonts/ibm-plex-mono/IBMPlexMono-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('./assets/fonts/ibm-plex-mono/IBMPlexMono-Italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('./assets/fonts/ibm-plex-mono/IBMPlexMono-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('./assets/fonts/ibm-plex-mono/IBMPlexMono-SemiBold.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('./assets/fonts/ibm-plex-mono/IBMPlexMono-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('./assets/fonts/ibm-plex-mono/IBMPlexMono-BoldItalic.woff2') format('woff2');
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono Fallback';
+  src: local('Courier New'), local('CourierNewPSMT');
+  size-adjust: 100%;
+  ascent-override: 102.5%;
+  descent-override: 27.5%;
+  line-gap-override: 0%;
+}
+
+/* The body's text: everything not given another style. */
+@layer base {
+  body {
+    @apply type-body;
+  }
+}
+
+/* ── Semantic styles ─────────────────────────────────────────────────────────────────────────────────────────────
+   Each is a complete treatment: family, size, line height, weight, style and letter spacing. Values are the ones the
+   app had before they were gathered here (Stage 1); styles marked "temporary" keep a treatment that Stage 2 is to
+   merge into another. */
+
+/* Display (Jura) */
+
+/* The welcome heading. */
+@utility type-hero {
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  line-height: var(--text-3xl--line-height);
+  font-weight: 600;
+  font-style: normal;
+  letter-spacing: normal;
+}
+
+/* Page and Library section titles; not-found headings. */
+@utility type-title-lg {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  line-height: var(--text-2xl--line-height);
+  font-weight: 700;
+  font-style: normal;
+  letter-spacing: normal;
+}
+
+/* The navbar's contextual title: the breadcrumb, a session's title. */
+@utility type-title-nav {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  line-height: var(--text-xl--line-height);
+  font-weight: 600;
+  font-style: normal;
+  letter-spacing: normal;
+}
+
+/* Panel titles (but a collection's, which is its name), panel sections, the Library's groups; dialog and sheet titles. */
+@utility type-title {
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+  line-height: var(--text-base--line-height);
+  font-weight: 700;
+  font-style: normal;
+  letter-spacing: normal;
+}
+
+/* A collection's name heading its card or its panel, and the field that names or renames it (16px, so iOS does not
+   zoom into it). */
+@utility type-entity-name {
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+  line-height: var(--text-base--line-height);
+  font-weight: 600;
+  font-style: normal;
+  letter-spacing: normal;
+  /* An instruction in the field ("Enter a name…") is Interface, not a name. */
+  &::placeholder {
+    font-family: var(--font-interface);
+    font-weight: 400;
+  }
+}
+
+/* A collection's or a session's name in a list or beside a title: session names in Recents, collections in the Manage
+   collections popover, the session's collection in the navbar. */
+@utility type-entity-name-sm {
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  font-weight: 600;
+  font-style: normal;
+  letter-spacing: normal;
+}
+
+/* The field that renames a session in Recents: its name's style, at 16px on phones (so iOS does not zoom into it),
+   14px from md. */
+@utility type-entity-field {
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+  line-height: var(--text-base--line-height);
+  font-weight: 600;
+  font-style: normal;
+  letter-spacing: normal;
+  @variant md {
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+  }
+  &::placeholder {
+    font-family: var(--font-interface);
+    font-weight: 400;
+  }
+}
+
+/* The sidebar's navigation: the Library item. */
+@utility type-nav-item {
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  font-weight: 600;
+  font-style: normal;
+  letter-spacing: normal;
+}
+
+/* Interface (IBM Plex Sans) */
+
+/* A lead sentence: New session's and the Library's guidance, the drop zone's title. */
+@utility type-lead {
+  font-family: var(--font-interface);
+  font-size: var(--text-lg);
+  line-height: var(--text-lg--line-height);
+  font-weight: 500;
+  font-style: normal;
+  letter-spacing: normal;
+}
+
+/* Default text: questions, descriptions, status in a view. */
+@utility type-body {
+  font-family: var(--font-interface);
+  font-size: var(--text-base);
+  line-height: var(--text-base--line-height);
+  font-weight: 400;
+  font-style: normal;
+  letter-spacing: normal;
+}
+
+/* Interface text in panels, menus, pickers and the composer; descriptions, labels, text buttons, notes. Also every
+   status and feedback line, wherever it is: errors, loading, a session's status, a field's feedback, empty states
+   (in compact places, a card or the sidebar, type-meta). */
+@utility type-ui {
+  font-family: var(--font-interface);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  font-weight: 400;
+  font-style: normal;
+  letter-spacing: normal;
+}
+
+/* Actions and their status (buttons, "Saving…"); panel sub-headings. */
+@utility type-ui-strong {
+  font-family: var(--font-interface);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  font-weight: 500;
+  font-style: normal;
+  letter-spacing: normal;
+}
+
+/* Metadata and help: dates, "and 9 more", a field's counter, the formats a drop zone takes, tooltips; status and
+   errors in compact places (a collection card, a sidebar row). */
+@utility type-meta {
+  font-family: var(--font-interface);
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+  font-weight: 400;
+  font-style: normal;
+  letter-spacing: normal;
+}
+
+/* Small labels and actions: the sidebar's group labels, a row's actions. */
+@utility type-meta-strong {
+  font-family: var(--font-interface);
+  font-size: var(--text-xs);
+  line-height: var(--text-xs--line-height);
+  font-weight: 500;
+  font-style: normal;
+  letter-spacing: normal;
+}
+
+/* A general text field (search, the question being asked, a document to upload, a page number): the body's text, at
+   16px on every screen, so the question typed reads as it will be shown, and iOS never zooms into a field. Its
+   placeholder is the same, in the muted colour. Fields that edit a name take the name's style instead. */
+@utility type-field {
+  font-family: var(--font-interface);
+  font-size: var(--text-base);
+  line-height: var(--text-base--line-height);
+  font-weight: 400;
+  font-style: normal;
+  letter-spacing: normal;
+  &::file-selector-button {
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+    font-weight: 500;
+  }
+}
+
+/* Reading (Source Serif 4) */
+
+/* Text read at length: a generated answer, a Markdown document, at 16/26. Its Markdown elements are styled here too,
+   so the two cannot drift apart: headings from h1 22/30 down to h6 16/24 italic, tables 14/22, and code (Technical)
+   14/22. */
+@utility type-reading {
+  font-family: var(--font-reading);
+  font-size: var(--text-base);
+  line-height: 1.625rem; /* 26px: a serif read at length needs more than Tailwind's 24 */
+  font-weight: 400;
+  font-style: normal;
+  letter-spacing: normal;
+  & h1 {
+    font-size: 1.375rem; /* 22/30: Markdown's headings stay below the page's titles */
+    line-height: 1.875rem;
+    font-weight: 700;
+  }
+  & h2 {
+    font-size: var(--text-xl);
+    line-height: var(--text-xl--line-height);
+    font-weight: 600;
+  }
+  & h3 {
+    font-size: var(--text-lg);
+    line-height: 1.625rem;
+    font-weight: 600;
+  }
+  & h4 {
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    font-weight: 600;
+  }
+  & h5,
+  & h6 {
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    font-weight: 500;
+  }
+  & h6 {
+    font-style: italic; /* what sets it apart from h5 */
+  }
+  & table {
+    font-size: var(--text-sm);
+    line-height: 1.375rem;
+    font-weight: 400;
+  }
+  & th {
+    font-weight: 600;
+  }
+  & pre,
+  & code {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+    line-height: 1.375rem;
+  }
+  & [data-markdown-image] {
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+  }
+}
+
+/* Technical (IBM Plex Mono) */
+
+/* Technical text on its own: filenames in lists and previews, the model selects. */
+@utility type-technical {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+  font-weight: 400;
+  font-style: normal;
+  letter-spacing: normal;
+}
+
+/* A label stamped on a badge: a file's type. */
+@utility type-stamp {
+  font-family: var(--font-mono);
+  font-size: var(--text-2xs);
+  line-height: var(--text-2xs--line-height);
+  font-weight: 600;
+  font-style: normal;
+  letter-spacing: 0.05em;
+}
+
+/* ── Inline modifiers ────────────────────────────────────────────────────────────────────────────────────────────
+   Each changes one property of the text it sits in, by design, and inherits the rest. */
+
+/* An identifier inside other text (a model, tool, revision or filename), at that text's size and weight. */
+@utility type-identifier {
+  font-family: var(--font-mono);
+}
+
+/* A count beside a title, in the title's family and size, at regular weight, in tabular figures. */
+@utility type-count {
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Numbers that are compared or aligned (counts, dates and times, durations, page numbers, tokens): tabular figures. */
+@utility type-numeric {
+  font-variant-numeric: tabular-nums;
+}

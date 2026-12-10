@@ -15,6 +15,7 @@ from sqlalchemy import Engine, create_engine, event
 from test_agent import FakeToolbox, ScriptedLlm, answers, call, note, says
 from test_retrieval import PRIVACY, Setup
 
+from yada.agent.details import Evidence
 from yada.agent.events import Outcome, ToolFinished, ToolStarted, TurnEvent, TurnFinished, TurnPaused, TurnStarted
 from yada.agent.final import Validation
 from yada.agent.harness import Agent, AgentLimits, Observer
@@ -24,6 +25,7 @@ from yada.ids import CollectionId, SessionId
 from yada.llm import LlmError, Role, ToolCall, Usage
 from yada.repositories.collection_repository import CollectionInUseError, CollectionNotFoundError, CollectionRepository
 from yada.repositories.session_repository import SessionBusyError, SessionNotFoundError, SessionRepository
+from yada.run_configuration import ResolvedModels
 from yada.services.session_service import (
     InvalidQuestionError,
     NothingToResumeError,
@@ -60,12 +62,13 @@ class Library:
         lease: timedelta = LEASE,
         renew_every: timedelta = timedelta(seconds=10),
         real_time: bool = False,
+        evidence: Evidence | None = None,
     ) -> SessionService:
         """A service on a new engine (nothing shared with earlier services but the database)."""
         engine = create_engine(self.engine.url)
         event.listen(engine, "connect", lambda connection, _: connection.execute("PRAGMA foreign_keys = ON"))
 
-        def agents(collection_id: CollectionId, observer: Observer) -> Agent:
+        def agents(collection_id: CollectionId, observer: Observer, models: ResolvedModels | None = None) -> Agent:
             return Agent(llm, toolbox, limits or AgentLimits(), observer)
 
         return SessionService(
@@ -75,6 +78,8 @@ class Library:
             lease,
             renew_every,
             clock=(lambda: datetime.now(UTC)) if real_time else self.clock,
+            describers=lambda _collection_id: toolbox.describe,
+            evidence=(lambda _collection_id: evidence) if evidence is not None else None,
         )
 
 

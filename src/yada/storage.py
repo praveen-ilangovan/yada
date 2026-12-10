@@ -5,6 +5,7 @@ chooses it; it is not necessarily a document ID. Callers depend only on
 ``DocumentStorage`` and never on a particular provider.
 """
 
+from pathlib import Path
 from typing import BinaryIO, Protocol
 
 from yada.exceptions import YadaException
@@ -40,6 +41,15 @@ class DocumentStorage(Protocol):
 
     def get(self, storage_id: str) -> BinaryIO:
         """A readable binary stream of the object stored under ``storage_id``. The caller closes it."""
+        ...
+
+    def delete(self, storage_id: str) -> None:
+        """Remove the object stored under ``storage_id``; nothing if there is none."""
+        ...
+
+    def path(self, storage_id: str) -> Path:
+        """Where the object stored under ``storage_id`` can be read in place, as a local file: e.g. to serve ranges
+        of its bytes. Raises ``StorageObjectNotFoundError``, or ``StorageError`` if it cannot be read."""
         ...
 
 

@@ -1,0 +1,12 @@
+{
+  "name": "yada-workspace",
+  "private": true,
+  "description": "YADA's TypeScript workspace: the web app (app/) and its shared packages (packages/*).",
+  "scripts": {
+    "generate:types": "pnpm --filter @yada/core generate:types",
+    "test": "pnpm -r test",
+    "lint": "pnpm -r lint",
+    "build": "pnpm --filter yada-app build"
+  },
+  "packageManager": "pnpm@11.29.0"
+}

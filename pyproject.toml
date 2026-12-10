@@ -8,15 +8,19 @@ license-files = ["LICENSE"]
 requires-python = ">=3.12.12"
 dependencies = [
     "alembic>=1.20.1",
+    "fastapi>=0.165.0",
     "linkify-it-py>=2.2.0",
     "markdown-it-py>=4.3.0",
     "mdit-py-plugins>=0.7.0",
     "nanoid>=2.0.0",
+    "numpy>=2.3.5",
     "pydantic-settings>=2.16.3",
     "pymupdf>=2.1",
+    "python-multipart>=0.0.34",
     "pyyaml>=6.0.2",
     "sqlmodel>=0.0.50",
     "typer>=0.29.1",
+    "uvicorn>=0.55.0",
 ]
 
 [project.scripts]
@@ -45,6 +49,7 @@ dev = [
     "ruff>=0.17.5",
     "types-nanoid>=2.0.0.20260508",
     "types-pyyaml>=6.0.12.20261113",
+    "httpx>=0.28.1",
 ]
 
 [tool.pytest.ini_options]
@@ -78,6 +83,7 @@ module = [
     "test_pdf_layout",
     "test_pdf_canonical",
     "test_pdf_content",
+    "test_pdf_regions",
     "test_progress",
 ]
 disallow_untyped_calls = false

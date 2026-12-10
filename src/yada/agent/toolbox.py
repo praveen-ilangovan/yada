@@ -84,7 +84,7 @@ the model; anything else (the embedding model unavailable, storage failing) is r
 """
 
 import re
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Protocol
@@ -100,13 +100,21 @@ from yada.lexical import LexicalMode, LexicalOrder, LexicalSearchError
 from yada.llm import ToolCall, ToolSpec
 from yada.models import Block, BlockType, Document
 from yada.projection import PROJECTED
+from yada.repositories.block_repository import BlockNotFoundError
 from yada.repositories.collection_repository import CollectionRepository
+from yada.repositories.document_repository import DocumentNotFoundError
 from yada.repositories.unit_repository import UnitsNotFoundError
-from yada.services.coverage_service import CoverageService, SectionCoverage, State, Tally
+from yada.services.coverage_service import Coverage, CoverageService, SectionCoverage, State, Tally
 from yada.services.document_service import DocumentService
 from yada.services.embedding_service import EmbeddingService
 from yada.services.lexical_service import LexicalSearchService
-from yada.services.navigation_service import NavigationService, OutlineSection, PagesNotAvailableError
+from yada.services.navigation_service import (
+    UNKNOWN_HEADING,
+    NavigationService,
+    OutlineSection,
+    PagesNotAvailableError,
+    section_title,
+)
 from yada.services.reading_service import BlockContent, ContentPage, ReadingService, ReadMode
 from yada.services.retrieval_service import InvalidSearchError, NothingToSearchError, RetrievalService
 from yada.services.unit_service import UnitService
@@ -1053,12 +1061,8 @@ class CollectionToolbox:
         document = self._ref(_text(arguments, "document"), refs, (RefKind.DOCUMENT,))
         self._check_member(document.document_id)
         found = self._navigation.document(document.document_id)
-        blocks = list(self._documents.walk(document.document_id))
-        counts: dict[BlockType, int] = {}
-        for block in blocks:
-            counts[block.type] = counts.get(block.type, 0) + 1
-        ends = [end for b in blocks if isinstance(end := b.source_location.get("end_page"), int)]
-        pages = f"{max(ends) + 1} page(s)" if ends else "no source pages"
+        counts = self._navigation.type_counts(document.document_id)
+        pages = f"{found.page_count} page(s)" if found.page_count is not None else "no source pages"
         by_type = ", ".join(f"{counts[t]} {t.value}" for t in BlockType if counts.get(t))
         try:
             stored = self._units.get(document.document_id)
@@ -1075,7 +1079,7 @@ class CollectionToolbox:
             [
                 f"{DOCUMENT_INFO} [{document.key}] {document.label}",
                 f"file type {found.file_type.value}; source {found.source_type.value}; added {added}",
-                f"{pages}; {len(blocks)} block(s): {by_type or 'none'}",
+                f"{pages}; {sum(counts.values())} block(s): {by_type or 'none'}",
                 feus,
                 f"lexical search: {lexical}; semantic search: {semantic}",
                 f"collections: {', '.join(names) or 'none'}",
@@ -1169,7 +1173,9 @@ class CollectionToolbox:
         else:
             entries = self._entries(scope.document_id)
         wanted = _normal(query)
-        matches = [entry for entry in entries if wanted in _normal(entry.section.heading)]
+        matches = [  # a heading not known cannot match
+            entry for entry in entries if entry.section.heading is not None and wanted in _normal(entry.section.heading)
+        ]
         offset = (part - 1) * limit
         shown = matches[offset : offset + limit]
         span = f" ({offset + 1}-{offset + len(shown)})" if shown else ""
@@ -1390,15 +1396,6 @@ class CollectionToolbox:
         path = [self._section_ref(a, refs) for a in ancestors]
         return ["(in " + " > ".join(f"[{p.key}] {p.label}" for p in path) + ")"]
 
-    def _page_count(self, document_id: DocumentId) -> int | None:
-        """How many source pages the document has (by its blocks' locations), or ``None`` if it records none."""
-        last = [
-            end
-            for block in self._documents.walk(document_id)
-            if isinstance(end := block.source_location.get("end_page"), int)
-        ]
-        return max(last) + 1 if last else None
-
     def _list_blocks(self, arguments: dict[str, Any], refs: References, notes: InvestigationMemory) -> str:
         scope = self._ref(_text(arguments, "scope"), refs, (RefKind.DOCUMENT, RefKind.SECTION))
         self._check_member(scope.document_id)
@@ -1479,7 +1476,7 @@ class CollectionToolbox:
         try:
             return self._navigation.blocks_on_page(document.document_id, page - 1)
         except PagesNotAvailableError as error:
-            pages = self._page_count(document.document_id)
+            pages = self._navigation.document(document.document_id).page_count
             if pages is None:
                 raise ToolError(f"{document.key} has no source pages") from error
             raise ToolError(f"{document.key} has pages 1 to {pages}, not {page}") from error
@@ -1736,23 +1733,39 @@ class CollectionToolbox:
         end = next((i for i in range(start + 1, len(entries)) if entries[i].depth <= depth), len(entries))
         return entries[start:end]
 
-    def _heading(self, section: Block) -> str:
-        found = next((e for e in self._entries(section.document_id) if e.section.block.id == section.id), None)
-        text = " ".join((found.section.heading if found is not None else "").split()) or "(untitled)"
-        return text
+    @staticmethod
+    def _heading(section: Block) -> str:
+        """The section's stored heading as its label (ADR 0014): never read from the source."""
+        return section_title(section) or UNKNOWN_HEADING
 
     def describe(self, ref: Ref) -> Described:
-        if ref.entity is Entity.DOCUMENT:
-            return self._describe_document(ref.key, self._navigation.document(DocumentId(ref.id)))
-        if ref.entity is Entity.UNIT:
-            unit = self._units.get_many([UnitId(ref.id)]).get(UnitId(ref.id))
-            if unit is None:
-                raise ToolError(f"{ref.key} names an FEU that is no longer stored")
-            return self._describe_unit(ref.key, unit)
-        block = self._navigation.get_block(BlockId(ref.id))
-        if ref.kind is RefKind.SECTION:
-            return self._describe_section(ref.key, block)
-        return self._describe_block(ref.key, block)
+        """What ``ref`` names. Raises ``ToolError`` if it is no longer stored (its document was deleted)."""
+        try:
+            if ref.entity is Entity.DOCUMENT:
+                return self._describe_document(ref.key, self._navigation.document(DocumentId(ref.id)))
+            if ref.entity is Entity.UNIT:
+                unit = self._units.get_many([UnitId(ref.id)]).get(UnitId(ref.id))
+                if unit is None:
+                    raise ToolError(f"{ref.key} names an FEU that is no longer stored")
+                return self._describe_unit(ref.key, unit)
+            block = self._navigation.get_block(BlockId(ref.id))
+            if ref.kind is RefKind.SECTION:
+                return self._describe_section(ref.key, block)
+            return self._describe_block(ref.key, block)
+        except (DocumentNotFoundError, BlockNotFoundError) as error:
+            raise ToolError(f"{ref.key} names content that is no longer stored (its document was deleted)") from error
+
+    def presented(self, document_id: DocumentId, shown: Mapping[BlockId, Extent]) -> Coverage:
+        """How much of document ``document_id`` the blocks ``shown`` cover (``CoverageService``). Raises ``ToolError``
+        when the document is no longer stored, or the blocks are not its blocks now (it was processed again since
+        they were shown)."""
+        try:
+            blocks = self._navigation.get_blocks(list(shown))
+            if any(block.document_id != document_id for block in blocks):
+                raise ToolError(f"blocks shown of document {document_id!r} are not its blocks")
+            return self._coverage.coverage(document_id, shown)
+        except (DocumentNotFoundError, BlockNotFoundError) as error:
+            raise ToolError(f"document {document_id!r} is not stored as it was when shown") from error
 
     def _describe_document(self, key: str, document: Document) -> Described:
         return Described(key, RefKind.DOCUMENT, document.id, Path(document.location).name)

@@ -1,0 +1,141 @@
+"""Ingestion: making a stored document ready — parsing it, generating its units and embedding them — and recording
+what happened in the document's event log (ADR 0006).
+
+``ingest`` is the one path for every caller: ``yada ingest`` runs it in its own process, and the worker runs it
+for a document uploaded through the API. It does not know which. It runs the steps whose results are not stored
+yet, in order, so a document whose ingestion stopped partway continues from the stored data; each step stores its
+results all together or not at all. Every progress event is appended to the log and passed to the caller's
+``progress``.
+
+The stored blocks, units and embeddings say which steps are complete; the log says what the runs did. A document's
+processing status is defined once, in ``yada.processing_status``.
+"""
+
+from yada.database import create_db_engine
+from yada.embeddings import DocumentEmbeddings
+from yada.exceptions import YadaException
+from yada.ids import DocumentId
+from yada.ingestion_events import (
+    IngestionEvent,
+    IngestionFailed,
+    IngestionProgressed,
+    IngestionStarted,
+    IngestionStep,
+    IngestionSucceeded,
+)
+from yada.progress import Progress, ProgressEvent, no_progress
+from yada.repositories.collection_repository import CollectionRepository
+from yada.repositories.document_event_repository import DocumentEventRepository
+from yada.services.document_service import DocumentService, create_document_service
+from yada.services.embedding_service import EmbeddingService, create_embedding_service
+from yada.services.unit_service import UnitService, create_unit_service
+from yada.settings import Settings
+
+
+class NoTextToEmbedError(YadaException):
+    """The document was parsed but has no text to embed, so it cannot be in a collection."""
+
+
+class IngestionError(YadaException):
+    """A step of ingesting a document failed. ``cause`` is the step's error; the steps before it are stored."""
+
+    def __init__(self, document_id: DocumentId, step: IngestionStep, cause: YadaException) -> None:
+        super().__init__(f"{_FAILED[step]}: {cause}")
+        self.document_id = document_id
+        self.step = step
+        self.cause = cause
+
+
+_FAILED = {
+    IngestionStep.PARSE: "parsing failed",
+    IngestionStep.UNITS: "generating units failed",
+    IngestionStep.EMBED: "embedding failed",
+}
+
+
+class IngestionService:
+    """Ingests stored documents and reports what their ingestions did."""
+
+    def __init__(
+        self,
+        documents: DocumentService,
+        units: UnitService,
+        embeddings: EmbeddingService,
+        events: DocumentEventRepository,
+        collections: CollectionRepository,
+    ) -> None:
+        self._documents = documents
+        self._units = units
+        self._embeddings = embeddings
+        self._events = events
+        self._collections = collections
+
+    def ingest(self, document_id: DocumentId, progress: Progress = no_progress) -> DocumentEmbeddings:
+        """Run the steps of document ``document_id``'s ingestion that are not stored yet, and return its embeddings.
+
+        Records ``IngestionStarted``, every progress event (also passed to ``progress``), and then
+        ``IngestionSucceeded`` or ``IngestionFailed``. A document that succeeds, and so is ready, is added to the
+        default collection the first time it is (``CollectionRepository.admit_to_default``: never again, so one taken
+        out of it stays out whatever is run later). Raises ``DocumentNotFoundError`` (nothing is recorded),
+        ``IngestionError`` (a step failed; its cause is ``NoTextToEmbedError`` for a document without text), or
+        whatever interrupted the run, after recording it as failed.
+        """
+        self._documents.get_document(document_id)
+        steps = self._remaining(document_id)
+        self._events.append(document_id, IngestionStarted(steps))
+
+        def report(event: ProgressEvent) -> None:
+            self._events.append(document_id, IngestionProgressed(event))
+            progress(event)
+
+        step = steps[0]
+        try:
+            if IngestionStep.PARSE in steps:
+                step = IngestionStep.PARSE
+                self._documents.parse(document_id, report)
+            if IngestionStep.UNITS in steps:
+                step = IngestionStep.UNITS
+                self._units.generate(document_id, report)
+            step = IngestionStep.EMBED
+            embedded = self._embeddings.embed_document(document_id, report)
+            if not embedded.units:
+                raise NoTextToEmbedError("the document has no text to embed, so it cannot be in a collection")
+        except YadaException as error:
+            self._events.append(document_id, IngestionFailed(step, type(error).__name__, str(error)))
+            raise IngestionError(document_id, step, error) from error
+        except BaseException as error:  # a bug, or the run was interrupted: recorded, and not handled here
+            self._events.append(document_id, IngestionFailed(step, type(error).__name__, str(error) or "interrupted"))
+            raise
+        self._collections.admit_to_default(document_id)
+        self._events.append(document_id, IngestionSucceeded(len(embedded.units)))
+        return embedded
+
+    def last_events(self, document_ids: list[DocumentId]) -> dict[DocumentId, IngestionEvent]:
+        """The latest event of each of ``document_ids``' logs (those without one are left out), in one query. It
+        gives a status its details (a running ingestion's progress, a failure's reason); the status itself is
+        ``yada.processing_status``'s."""
+        return self._events.last(document_ids)
+
+    def events(self, document_id: DocumentId) -> list[IngestionEvent]:
+        """Document ``document_id``'s event log, in order."""
+        return self._events.events(document_id)
+
+    def _remaining(self, document_id: DocumentId) -> tuple[IngestionStep, ...]:
+        # Embedding always runs: vectors already stored under the configured spec are reused, not recomputed.
+        if not self._documents.is_parsed(document_id):
+            return (IngestionStep.PARSE, IngestionStep.UNITS, IngestionStep.EMBED)
+        if not self._units.exists(document_id):
+            return (IngestionStep.UNITS, IngestionStep.EMBED)
+        return (IngestionStep.EMBED,)
+
+
+def create_ingestion_service(settings: Settings) -> IngestionService:
+    """An ``IngestionService`` over the configured database, storage and embedding provider."""
+    engine = create_db_engine(settings)
+    return IngestionService(
+        create_document_service(settings),
+        create_unit_service(settings),
+        create_embedding_service(settings),
+        DocumentEventRepository(engine),
+        CollectionRepository(engine),
+    )

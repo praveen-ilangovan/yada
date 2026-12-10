@@ -1,6 +1,8 @@
 """The canonical PDF tree on hand-built pages: recovered headings, visual placement, types, the parser."""
 
+import hashlib
 import io
+from typing import Any
 
 import pymupdf
 import pytest
@@ -15,9 +17,9 @@ from yada.providers.parsers.pdf.canonical import (
     tree_failures,
     walk,
 )
-from yada.providers.parsers.pdf.extractor import MUPDF_VERSION, PYMUPDF_VERSION
+from yada.providers.parsers.pdf.extractor import MUPDF_VERSION, PYMUPDF_VERSION, PdfSourceExtractor
 from yada.providers.parsers.pdf.layout import DetectedRegion, LayoutModelInfo, LayoutPage, LayoutRegion, PdfLayout
-from yada.providers.parsers.pdf.layout.detector import Image
+from yada.providers.parsers.pdf.layout.detector import Image, PdfLayoutDetector
 from yada.providers.parsers.pdf.models import (
     Box,
     PdfBlock,
@@ -180,10 +182,95 @@ def test_the_parser_runs_the_whole_pipeline() -> None:
 
     parsed = PdfParser(FixedModel(regions)).parse(io.BytesIO(document.tobytes()))
 
-    assert parsed.metadata == {}
+    assert parsed.metadata == {"format": "PDF 1.7"}  # PyMuPDF's: no document information, but its format
     (section,) = parsed.blocks
     # "Overview": characters [0, 8) of the first PyMuPDF block on page 0
     versions = {"pymupdf": PYMUPDF_VERSION, "mupdf": MUPDF_VERSION}
-    location = {"start_page": 0, "end_page": 0, "fragments": [[0, 0, 0, 8]], **versions}
+    # ... on the page where PyMuPDF found it (its box, points from the top left)
+    boxes = [[0, 72.0, 54.8, 138.67, 76.78]]
+    location = {"start_page": 0, "end_page": 0, "fragments": [[0, 0, 0, 8]], "regions": boxes, **versions}
     assert (section.type, section.source_location) == (BlockType.SECTION, location)
     assert [child.type for child in section.children] == [BlockType.BODY]  # the footer is left out
+
+
+def test_the_parser_counts_every_page_blank_and_content_free_ones_too() -> None:
+    document = pymupdf.open()
+    page = document.new_page(width=600, height=800)
+    page.insert_text((72, 72), "Overview", fontsize=16)
+    page.insert_text((72, 110), "Body text.", fontsize=10)
+    document.new_page(width=600, height=800).draw_rect(pymupdf.Rect(50, 50, 550, 750))  # a border: no content
+    document.new_page(width=600, height=800)  # a trailing blank page
+    regions = [
+        DetectedRegion(17, "paragraph_title", 0.9, (120, 100, 800, 160)),
+        DetectedRegion(22, "text", 0.9, (120, 196, 800, 240)),
+    ]
+
+    parsed = PdfParser(FixedModel(regions)).parse(io.BytesIO(document.tobytes()))
+
+    assert parsed.pages == 3  # the PDF's own count: no block is on pages 2 and 3
+    assert max(block.source_location["end_page"] for block in parsed.blocks) == 0
+
+
+def test_the_parser_gives_the_document_information_as_pymupdf_reads_it() -> None:
+    document = pymupdf.open()
+    document.new_page(width=600, height=800)
+    document.set_metadata({"title": "Report", "author": "A. Author", "creationDate": "D:20240105100000+02'00'"})
+    info = document.xref_get_key(-1, "Info")[1]
+    document.xref_set_key(int(info.split()[0]), "Department", "(Legal)")  # a custom entry, which PyMuPDF does not read
+    data = document.tobytes(encryption=pymupdf.PDF_ENCRYPT_AES_256, owner_pw="owner")  # opens without a password
+
+    parsed = PdfParser(FixedModel([])).parse(io.BytesIO(data))
+
+    # PyMuPDF's names (creationDate, not CreationDate), its format and encryption, values as written; empty ones and
+    # custom entries are not read
+    assert parsed.metadata == {
+        "format": "PDF 1.7",
+        "title": "Report",
+        "author": "A. Author",
+        "creationDate": "D:20240105100000+02'00'",
+        "encryption": "Standard V5 R6 256-bit AES",
+    }
+
+
+def test_the_parser_records_its_rules_extraction_and_layout_model() -> None:
+    document = pymupdf.open()
+    document.new_page(width=600, height=800)
+
+    parsed = PdfParser(FixedModel([])).parse(io.BytesIO(document.tobytes()))
+
+    assert parsed.provenance == {
+        "parser": "pdf",
+        "rules": "0.1",
+        "libraries": {"pymupdf": PYMUPDF_VERSION, "mupdf": MUPDF_VERSION},
+        "layout_model": {"name": "stand-in", "revision": "r1", "settings": {}, "runtime": {}},  # LayoutModelInfo
+    }
+
+
+def test_the_parser_hashes_the_pdf_once_for_the_extraction_and_the_layout(monkeypatch: pytest.MonkeyPatch) -> None:
+    document = pymupdf.open()
+    document.new_page(width=600, height=800).insert_text((72, 72), "Overview", fontsize=16)
+    data = document.tobytes()
+    hashed: list[int] = []
+    sha256 = hashlib.sha256
+
+    def counted(content: bytes = b"") -> Any:
+        hashed.append(len(content))
+        return sha256(content)
+
+    monkeypatch.setattr(hashlib, "sha256", counted)
+    parsed = PdfParser(FixedModel([DetectedRegion(17, "paragraph_title", 0.9, (120, 100, 800, 160))])).parse(
+        io.BytesIO(data)
+    )
+
+    assert hashed == [len(data)]  # once, not once each
+    assert parsed.blocks  # the extraction and the layout were paired (tag_blocks compares their hashes)
+
+
+def test_the_extractor_and_detector_called_alone_hash_what_they_read() -> None:
+    document = pymupdf.open()
+    document.new_page(width=600, height=800)
+    data = document.tobytes()
+    expected = hashlib.sha256(data).hexdigest()
+
+    assert PdfSourceExtractor().extract(io.BytesIO(data)).sha256 == expected
+    assert PdfLayoutDetector(FixedModel([])).detect(io.BytesIO(data)).sha256 == expected

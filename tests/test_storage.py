@@ -126,3 +126,21 @@ def test_provider_is_selected_from_settings(tmp_path: Path, monkeypatch: pytest.
 def test_storage_errors_are_yada_exceptions() -> None:
     for error in (StorageError, InvalidStorageIdError, StorageIdExistsError, StorageObjectNotFoundError):
         assert issubclass(error, YadaException)
+
+
+def test_a_stored_object_is_readable_in_place_at_its_path(storage: LocalDocumentStorage) -> None:
+    storage.store(io.BytesIO(b"original bytes"), "doc1")
+
+    path = storage.path("doc1")
+
+    assert path.read_bytes() == b"original bytes"
+    with pytest.raises(StorageObjectNotFoundError):
+        storage.path("absent")
+    with pytest.raises(InvalidStorageIdError):
+        storage.path("../escape")
+    path.chmod(0)
+    try:
+        with pytest.raises(StorageError, match="permission denied"):
+            storage.path("doc1")
+    finally:
+        path.chmod(0o600)

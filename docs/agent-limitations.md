@@ -44,6 +44,9 @@ are `list_events`, `read_event` and `search_events`. Result keys are `E#` (ADR 0
 | AL-23 | A passage or block can be a fragment too small to stand as evidence | Retrieval and corpus | Open |
 | AL-24 | Words set apart in a sentence become blocks of their own, leaving gaps | Retrieval and corpus | Open |
 | AL-21 | A citation group containing a range is dropped whole, without a warning | Completion and failures | Resolved |
+| AL-25 | Square-bracket citations inside a parenthetical clause are not extracted | Completion and failures | Open |
+| AL-26 | A local model's call can go unanswered within the timeout at a large context | Providers and records | Open |
+| AL-27 | Content already read in a turn is read again after its context is curated | Investigation behaviour | Open |
 
 ## Order of work (agreed 2026-11-27)
 
@@ -295,6 +298,25 @@ AL-14) and targeted tests; a full benchmark rerun once every limitation is addre
   17 gain their ranges (Sol's N1 4 → 99 keys, Astra's N1 4 → 48, Qwen3.6's C8 0 → 3); none has a malformed member.
   The recorded results are unchanged.
 
+### AL-25: Square-bracket citations inside a parenthetical clause are not extracted
+
+- **Current behaviour:** `final.citations` reads the first bracket pair that holds no other bracket of its own kind
+  (`_GROUP`). When an answer writes square-bracket citations inside a parenthetical clause on one line, the round group
+  is matched first and takes the square brackets in with it, so the square group is never read on its own. The group's
+  members are then split at commas and semicolons:
+  - `(… the inductive principle [S1, S26])`: the members `'… the inductive principle [S1'` and `'S26]'` are reported as
+    malformed, and neither key is extracted;
+  - `(see the principle [S1])`: the only member doesn't start with a key, so the group isn't treated as a citation.
+    The key is neither extracted nor reported.
+- **Problem:** what the answer cites at that point is missing from its citations and sources. With a comma, validation
+  falls to `partially_valid` and the record carries misleading warnings, although the keys are well formed. Without
+  one, the citation is lost silently, and validation can still say `valid`.
+- **Evidence:** regression check of 2026-12-05 (`eval/corpus/benchmark/results/regression-20261205-gemma4-31b/`):
+  Gemma 4's R4 wrote `(which is empirical and probabilistic because it relies on experience and the inductive principle
+  [S1, S26])` and was recorded `partially_valid` with two warnings. Both keys are cited elsewhere in that answer, so no
+  source was lost there. Both forms reproduce with `final.citations` directly. Not seen in the evaluation of 2026-11-29:
+  its answers were replayed under AL-21, and none had a malformed member.
+
 ## Investigation behaviour
 
 ### AL-09: How deep an investigation goes is entirely up to the model
@@ -356,6 +378,20 @@ AL-14) and targeted tests; a full benchmark rerun once every limitation is addre
   "Austerlitz". Qwen3.6 spent about 30 calls over three step-limit pauses looking for a deathbed scene "with Pierre,
   Natasha and the moon at the window" that does not exist as it remembered it ("moon window dying", "night moon shining
   window room Pierre"...). Earlier: gpt-oss:20b re-ran the same searches on W3 at 12K (AL-01).
+### AL-27: Content already read in a turn is read again after its context is curated
+
+- **Current behaviour:** after the turn's history was curated to fit a smaller model's prompt budget, the model read
+  again, from its first part, a section the turn had already read part by part.
+- **Problem:** steps of a limited allowance go on content the turn already presented, and fewer remain for what it has
+  not.
+- **Evidence:** model-selection check of 2026-12-05 (step 9, scratch library, a turn asking for Chapter II of *On
+  Liberty* and Books 4 and 5 of the *Meditations* in full). Gemma 4 read parts 1 to 7 of the chapter and paused at its
+  step limit. The turn was resumed with gpt-oss:20b (a 32,768-token window); Gemma 4 curated its history twice, and
+  gpt-oss:20b then spent 7 of its 8 steps reading parts 1 to 7 again (the same passages, S16 to S49) before reading
+  part 8. The other runs of that turn continued from where the previous one stopped (Qwen3.8 read parts 11 to 16; GPT-6
+  Luna read the *Meditations*, which no run had read). Seen once. AL-10 (context that compaction discards) and AL-17
+  (repeated searches) do not cover a repeated read.
+
 ## Retrieval and corpus
 
 ### AL-18: Semantic search can rank a key passage below unrelated ones
@@ -484,3 +520,18 @@ character is lost. **Deferred: a text normalisation improvement**, not source ch
   model version is not recorded, so a later run may silently use a different model.
 - **Evidence:** gpt-6.2's refusal of reasoning effort `none` appeared only at the first chat. Run-006 responses named
   `gpt-6.2-astra` and `gpt-6.2-sol` with no dated snapshot, where gpt-4.1's named `gpt-4.1-2025-04-14`.
+
+### AL-26: A local model's call can go unanswered within the timeout at a large context
+
+- **Current behaviour:** an investigator's call to Ollama that is not answered within its profile's timeout fails the
+  run, and the turn is interrupted; a resume makes the same call again. The shipped local profiles set no investigator
+  timeout, so it is the default of 600 seconds (the 3,600 seconds in Gemma 4's profile are its curator's).
+- **Problem:** a turn whose context had grown could not continue on either local model it was tried with; it continued
+  only on a hosted one.
+- **Evidence:** model-selection check of 2026-12-05 (step 9, scratch library, the M4 Max with 64 GB). In one turn,
+  Qwen3.8's calls with 37,774 to 47,767 input tokens were each answered in under about a minute. Its next call, after a
+  24,000-character section read, was not answered within 600 seconds twice (18:19 to 18:29 and 18:29 to 18:39), and
+  Gemma 4 31B's call at the same step was not either (18:40 to 18:50): "Ollama at http://localhost:11434 did not answer
+  within 600 seconds" each time. The size of the call that went unanswered is not recorded. GPT-6 Luna answered the
+  same step in seconds (44,732 input tokens by its own count). Qwen3.8's first call of that run, the first after the
+  switch to it, was answered about four minutes after the run began. The cause is not established.

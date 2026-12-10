@@ -9,6 +9,8 @@ Expected failures (``YadaException`` and invalid configuration) are reported as
 one-line messages; anything else is a bug and shows a traceback.
 """
 
+import logging
+import signal
 import sys
 from collections.abc import Sequence
 from contextlib import nullcontext
@@ -35,9 +37,14 @@ from yada.agent.events import (
 from yada.agent.harness import AgentNotice, Resuming, no_notices
 from yada.agent.history import TokenUsage
 from yada.cli_progress import ProgressDisplay
+from yada.database import create_db_engine
 from yada.embeddings import DocumentEmbeddings
 from yada.exceptions import YadaException
+from yada.executor import Executor
 from yada.ids import CollectionId, DocumentId, SessionId, SpecId
+from yada.ingestion_events import IngestionStep
+from yada.jobs.queue import JobQueue
+from yada.jobs.worker import Worker, WorkerAlreadyRunningError
 from yada.lexical import LexicalMode, LexicalOrder
 from yada.llm import StopReason, Usage
 from yada.model_profile import configured_profile
@@ -47,6 +54,7 @@ from yada.repositories.session_repository import SessionBusyError
 from yada.services.collection_service import create_collection_service
 from yada.services.document_service import create_document_service
 from yada.services.embedding_service import create_embedding_service
+from yada.services.ingestion_service import IngestionError, NoTextToEmbedError, create_ingestion_service
 from yada.services.lexical_service import create_lexical_search_service
 from yada.services.retrieval_service import create_retrieval_service
 from yada.services.session_service import (
@@ -111,26 +119,55 @@ def ingest(
         except YadaException as error:
             _fail(str(error), display)
         try:
-            service.parse(document_id, progress)
+            create_ingestion_service(settings).ingest(DocumentId(document_id), progress)
+        except IngestionError as error:
+            _fail(_ingestion_failure(error), display)
         except YadaException as error:
-            _fail(f"document {document_id} was stored but not parsed: {error}", display)
-        try:
-            create_unit_service(settings).generate(document_id, progress)
-        except YadaException as error:
-            message = f"document {document_id} was parsed but its units were not generated: {error}; then run "
-            _fail(f"{message}`yada units {document_id}` and `yada embed {document_id}`", display)
-        try:
-            embedded = create_embedding_service(settings).embed_document(document_id, progress)
-        except YadaException as error:
-            message = (
-                f"document {document_id} was parsed but not embedded: {error}; then run `yada embed {document_id}`"
-            )
-            _fail(message, display)
-    if not embedded.units:
-        _fail(f"document {document_id} was parsed but has no text to embed, so it cannot be in a collection", display)
+            _fail(f"document {document_id} was stored but not ingested: {error}", display)
     if display is not None:
         display.ready("Document ready!", document_id, stdout_follows=sys.stdout.isatty())
     typer.echo(document_id)
+
+
+def _ingestion_failure(error: IngestionError) -> str:
+    """What ``yada ingest`` says when a step fails: what is stored, and how to continue."""
+    document_id, cause = error.document_id, error.cause
+    if isinstance(cause, NoTextToEmbedError):
+        return f"document {document_id} was parsed but has no text to embed, so it cannot be in a collection"
+    match error.step:
+        case IngestionStep.PARSE:
+            return f"document {document_id} was stored but not parsed: {cause}"
+        case IngestionStep.UNITS:
+            message = f"document {document_id} was parsed but its units were not generated: {cause}; then run "
+            return f"{message}`yada units {document_id}` and `yada embed {document_id}`"
+        case IngestionStep.EMBED:
+            return f"document {document_id} was parsed but not embedded: {cause}; then run `yada embed {document_id}`"
+
+
+@app.command()
+def worker(
+    poll: Annotated[float, typer.Option(help="Seconds between looks at an empty queue.", min=0.1)] = 1.0,
+) -> None:
+    """Run background jobs (documents uploaded through the API) one at a time, until stopped (Ctrl-C).
+
+    Only one worker can run: a second one exits at once. Jobs a previous worker left running are marked failed
+    (they were interrupted); they can be retried from the app. Its log goes to stderr.
+    """
+    settings = _load_settings()
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s worker %(levelname)s %(message)s", stream=sys.stderr)
+
+    def stop(signum: int, frame: object) -> None:
+        raise KeyboardInterrupt  # so the running job is recorded as stopped
+
+    signal.signal(signal.SIGTERM, stop)
+    runner = Worker(JobQueue(create_db_engine(settings)), Executor(settings), settings.data_dir / "worker.lock", poll)
+    try:
+        runner.run()
+    except WorkerAlreadyRunningError as error:
+        _fail(str(error))
+    except KeyboardInterrupt:
+        typer.echo("worker stopped", err=True)
+        raise typer.Exit(code=130) from None
 
 
 @app.command()
@@ -233,15 +270,30 @@ CollectionIdArgument = Annotated[str, typer.Argument(help="ID of the collection.
 @collection_app.command()
 def create(
     name: Annotated[str, typer.Argument(help="Name of the collection.", show_default=False)],
-    document_ids: DocumentIds,
+    document_ids: Annotated[
+        list[str] | None, typer.Argument(help="IDs of the documents (none: an empty collection).", show_default=False)
+    ] = None,
 ) -> None:
-    """Create a collection of ingested documents and print its collection ID."""
+    """Create a collection of ingested documents (or an empty one) and print its collection ID."""
     service = create_collection_service(_load_settings())
     try:
-        collection = service.create(name, [DocumentId(d) for d in document_ids])
+        collection = service.create(name, [DocumentId(d) for d in document_ids or []])
     except YadaException as error:
         _fail(str(error))
     typer.echo(collection.id)
+
+
+@collection_app.command()
+def rename(
+    collection_id: CollectionIdArgument,
+    name: Annotated[str, typer.Argument(help="The collection's new name.", show_default=False)],
+) -> None:
+    """Rename a collection (its ID, documents and sessions are unchanged)."""
+    try:
+        collection = create_collection_service(_load_settings()).rename(CollectionId(collection_id), name)
+    except YadaException as error:
+        _fail(str(error))
+    typer.echo(f"renamed collection {collection.id} to {collection.name}")
 
 
 @collection_app.command()
@@ -269,9 +321,12 @@ def remove(collection_id: CollectionIdArgument, document_ids: DocumentIds) -> No
 
 @collection_app.command("list")
 def list_collections() -> None:
-    """List the collections: ID, number of documents and name."""
+    """List the collections: ID, number of documents and name, the default collection first (marked)."""
     for summary in create_collection_service(_load_settings()).list_collections():
-        typer.echo(f"{summary.collection.id}  {summary.document_count:>4} document(s)  {summary.collection.name}")
+        default = "  (default)" if summary.collection.is_default else ""
+        typer.echo(
+            f"{summary.collection.id}  {summary.document_count:>4} document(s)  {summary.collection.name}{default}"
+        )
 
 
 @collection_app.command()
@@ -403,9 +458,7 @@ def ask(
     ] = None,
     collection_id: Annotated[
         str | None,
-        typer.Option(
-            "--collection", "-c", help="Start a new session investigating this collection.", show_default=False
-        ),
+        typer.Option("--collection", "-c", help="Start a new session analysing this collection.", show_default=False),
     ] = None,
     session_id: Annotated[
         str | None, typer.Option("--session", "-s", help="Continue this session.", show_default=False)
@@ -417,10 +470,10 @@ def ask(
     \b
     yada ask -c <collection> "question"   start a new session
     yada ask -s <session> "question"      ask a follow-up in a session
-    yada ask -s <session>                 resume the session's unfinished investigation
+    yada ask -s <session>                 resume the session's unfinished analysis
 
     Progress goes to stderr; the answer, its sources and its citations' validation to stdout. A stopped
-    investigation resumes.
+    analysis resumes.
     """
     if (collection_id is None) == (session_id is None):
         raise typer.BadParameter("give exactly one of --collection/-c or --session/-s.")
@@ -456,7 +509,7 @@ def ask(
         _fail(f"{error} ({hint})")
     except YadaException as error:
         resumable = started and not isinstance(error, SessionBusyError | InvalidQuestionError)
-        _fail(f"{error}" + (f"; resume the investigation with: yada ask -s {session_id}" if resumable else ""))
+        _fail(f"{error}" + (f"; resume the analysis with: yada ask -s {session_id}" if resumable else ""))
     _show_turn(run, usage=not quiet)
 
 
@@ -474,7 +527,7 @@ class _AskProgress:
     def __call__(self, notice: AgentNotice) -> None:
         # Said as the run goes: a refused question or a session in use never gets here.
         if isinstance(notice, TurnStarted):
-            typer.echo(f"Investigating: {notice.question}", err=True)
+            typer.echo(f"Analysing: {notice.question}", err=True)
         elif isinstance(notice, Resuming):
             kept = f"{notice.tool_results} tool result(s) kept"
             typer.echo(f"Resuming turn {self._turn}: {notice.question} ({kept})", err=True)
@@ -525,8 +578,9 @@ def _show_turn(run: SessionTurn, usage: bool = True) -> None:
             Outcome.TRUNCATED: "a response reached the output limit (the model profile's max_output_tokens)",
             Outcome.UNSUBMITTED: "asked to submit its answer, the model did not",
             Outcome.MODEL_FAILED: "the model's response could not be used, also when asked once more",
+            Outcome.STOPPED: "it was stopped on request",
         }
-        typer.echo(f"The investigation paused: {reasons[result.outcome]}.")
+        typer.echo(f"The analysis paused: {reasons[result.outcome]}.")
         if usage:
             _show_usage(run)
         typer.echo(f"\nSession {run.session_id}  (continue: yada ask -s {run.session_id})")

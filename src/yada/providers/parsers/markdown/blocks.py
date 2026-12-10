@@ -26,7 +26,7 @@ from typing import Any
 
 from markdown_it.tree import SyntaxTreeNode
 
-from yada.models import BlockType
+from yada.models import Block, BlockType
 from yada.parsers import ParsedBlock
 
 _CHART_LANGUAGES = {"vega", "vega-lite", "chart", "chartjs"}
@@ -145,3 +145,12 @@ def _extend_sections(block: ParsedBlock) -> None:
     if block.type is BlockType.SECTION and block.children:
         ends = [child.source_location.get("end_line", 0) for child in block.children]
         block.source_location["end_line"] = max([block.source_location.get("end_line", 0), *ends])
+
+
+def evidence_lines(block: Block) -> tuple[int, int] | None:
+    """The source lines that show ``block`` as evidence (1-based, inclusive): a section's heading alone (its range runs
+    on to its last block), any other block's whole range; ``None`` when its location has no lines."""
+    location = block.source_location
+    first = location.get("start_line")
+    last = location.get("heading_end_line" if block.type is BlockType.SECTION else "end_line")
+    return (first, last) if isinstance(first, int) and isinstance(last, int) else None

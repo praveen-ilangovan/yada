@@ -78,6 +78,12 @@ class BlockRepository:
         with self._session() as session:
             return list(session.exec(select(Block).where(Block.document_id == document_id)))
 
+    def sections(self, document_id: DocumentId) -> list[Block]:
+        """Document ``document_id``'s section blocks, with their headings, in one query, in no particular order."""
+        with self._session() as session:
+            query = select(Block).where(Block.document_id == document_id, Block.type == BlockType.SECTION)
+            return list(session.exec(query))
+
     def type_counts(self, document_ids: Sequence[DocumentId]) -> dict[DocumentId, dict[BlockType, int]]:
         """How many blocks of each type each of ``document_ids`` has, counted in one query per ``IN_CHUNK`` of them (a
         document without blocks is left out)."""
@@ -97,6 +103,14 @@ class BlockRepository:
         """Whether any block belongs to document ``document_id``."""
         with self._session() as session:
             return session.exec(select(Block.id).where(Block.document_id == document_id).limit(1)).first() is not None
+
+    def parsed_among(self, document_ids: Sequence[DocumentId]) -> set[DocumentId]:
+        """Which of ``document_ids`` have blocks (were parsed), in one query."""
+        if not document_ids:
+            return set()
+        query = select(Block.document_id).where(col(Block.document_id).in_(document_ids)).distinct()
+        with self._session() as session:
+            return {DocumentId(document_id) for document_id in session.exec(query).all()}
 
     def document_ids(self) -> list[DocumentId]:
         """The documents that have blocks (were parsed), in no particular order."""

@@ -5,19 +5,21 @@ Embeddings come from the retrieval tests' keyword-counting fake, so which passag
 """
 
 import json
+from collections.abc import Iterator, Sequence
 from pathlib import Path
 from typing import Any, BinaryIO, ClassVar
 
 import pytest
 from docx_samples import docx, p
 from sqlalchemy import Engine
+from sqlalchemy import text as sql
 from test_pdf_canonical import FixedModel
 from test_pdf_content import study_pdf
 from test_retrieval import Setup
 
 from yada.agent.refs import Entity, Ref, References, RefKind
 from yada.agent.retrieved import TurnRetrieval
-from yada.agent.toolbox import CONTENT_COVERAGE, CollectionToolbox, Described, ToolLimits
+from yada.agent.toolbox import CONTENT_COVERAGE, CollectionToolbox, Described, ToolError, ToolLimits
 from yada.content import Content
 from yada.embeddings import EmbeddingModelUnavailableError
 from yada.ids import CollectionId
@@ -26,6 +28,7 @@ from yada.llm import ToolCall
 from yada.models import Block, BlockType, SourceType
 from yada.parsers import ParsedBlock, ParsedDocument
 from yada.progress import Progress, no_progress
+from yada.projection import PageRange
 from yada.providers.memory.journal import JournalMemory
 from yada.providers.parsers.pdf import PdfParser
 from yada.providers.parsers.pdf.layout import DetectedRegion
@@ -66,7 +69,20 @@ class Paged:
                 ParsedBlock(BlockType.IMAGE, at(3, 3)),
             ],
         )
-        return ParsedDocument({}, [ParsedBlock(BlockType.BODY, at(0, 0)), section])
+        return ParsedDocument({}, [ParsedBlock(BlockType.BODY, at(0, 0)), section], pages=4)
+
+
+class Headings:
+    """Stands in for a format's content reader and projector: every section's heading reads ``Results``."""
+
+    def read(self, stream: BinaryIO, blocks: Sequence[Block]) -> Iterator[Content]:
+        return iter([Content(block.id, "text/plain", "Results") for block in blocks])
+
+    def project(self, block: Block, content: Content) -> str:
+        return str(content.data)
+
+    def pages(self, block: Block, content: Content) -> tuple[PageRange, ...]:
+        return ()
 
 
 STUDY_REGIONS = [  # where the fixed layout model finds a title and a text on every page (image pixels, at zoom 2)
@@ -99,7 +115,15 @@ class Tools:
             source = tmp_path / "paper.pdf"
             source.write_bytes(b"%PDF")
             self.paper = documents.ingest(str(source), SourceType.FILE)
-            documents.parse(self.paper)
+            # Its locations are not in a real source: parsed with stand-ins that read every section's heading.
+            DocumentService(
+                DocumentRepository(engine),
+                BlockRepository(engine),
+                LocalDocumentStorage(tmp_path / "docs"),
+                lambda _: Paged(),
+                lambda _: Headings(),
+                lambda _: Headings(),
+            ).parse(self.paper)
             CollectionRepository(engine).add_documents(self.collection, [self.paper])
         if pdf:  # study.pdf, parsed by the PDF parser with a fixed layout model, put in the collection directly
             documents = DocumentService(
@@ -426,6 +450,27 @@ def test_search_sections_finds_headings_containing_the_text_in_a_document_or_sec
     )
 
 
+def test_a_section_whose_heading_is_not_known_is_named_so_and_never_found_by_its_title(
+    engine: Engine, tools: Tools
+) -> None:
+    with engine.begin() as connection:  # parsed before headings were stored, and its source not readable since
+        connection.execute(
+            sql("update blocks set heading = null where document_id = :d and heading = 'SQuAD'"), {"d": tools.bert}
+        )
+
+    listed = tools.call("list_sections", scope="D1").splitlines()
+
+    assert listed[1:] == [
+        "1. [H1] BERT",
+        "  2. [H2] Results",
+        "    3. [H3] (heading unavailable)",  # not "(untitled)": that is an empty heading
+        "  4. [H4] Limits",
+    ]
+    assert tools.call("search_sections", query="squad", scope="D1").startswith(
+        'search_sections "squad" in [D1] bert.md: 0 section(s) in all'
+    )
+
+
 def test_search_sections_searches_the_whole_collection_in_parts(tools: Tools) -> None:
     first = tools.call("search_sections", query="i", limit=2)  # BERT has none; Limits, then Privacy Act
     second = tools.call("search_sections", query="i", limit=2, part=2)
@@ -538,7 +583,6 @@ def test_read_document_starts_at_a_source_page(engine: Engine, tmp_path: Path, m
         return [Content(b.id, None if b.type is BlockType.IMAGE else "text/plain", b.type.value) for b in blocks]
 
     monkeypatch.setattr(tools.reading._documents, "get_contents", contents)
-    monkeypatch.setattr(tools.navigation, "outline", lambda document_id: ())  # its heading has no text
 
     from_page_3 = tools.call("read_document", start="D3", page=3, mode="source").splitlines()
     from_page_4 = tools.call("read_document", start="D3", page=4, before=1, mode="source").splitlines()
@@ -701,6 +745,20 @@ def test_documents_that_left_the_collection_are_out_of_scope(tools: Tools) -> No
     assert tools.call("read_section", section="H1") == "error: that document is no longer in the collection"
     assert tools.call("list_sections", scope="D1") == "error: that document is no longer in the collection"
     assert "bert" not in tools.semantic(query="bert").lower().split("search_collection")[1].split("\n", 1)[1]
+
+
+def test_keys_of_a_deleted_document_no_longer_resolve(tools: Tools) -> None:
+    tools.call("list_sections", scope="D1")
+    tools.semantic(query="bert")
+    passage = next(key for key in tools.refs.keys(RefKind.PASSAGE) if tools.described(key).document_id == tools.bert)
+    tools.setup.documents.delete(tools.bert)
+
+    for key in ("D1", "H1", passage):  # a citation of any of them is unresolvable, not a crash
+        with pytest.raises(ToolError, match="no longer stored"):
+            tools.described(key)
+    assert tools.call("read_section", section="H1").startswith("error: ")
+    assert tools.call("read_document", start="D1").startswith("error: ")
+    assert tools.toolbox.collection() == "Research (1 document(s))"
 
 
 def test_the_same_tool_call_gives_the_same_passages_and_keys_and_says_none_is_new(tools: Tools) -> None:
@@ -1451,7 +1509,6 @@ def paper_texts(tools: Tools, monkeypatch: pytest.MonkeyPatch, texts: dict[Block
         return [Content(b.id, None if t is None else "text/plain", t) for b, t in zip(blocks, found, strict=True)]
 
     monkeypatch.setattr(tools.reading._documents, "get_contents", contents)
-    monkeypatch.setattr(tools.navigation, "outline", lambda document_id: ())  # its heading has no text
 
 
 def test_a_page_is_read_by_its_number_exactly_its_blocks_with_paths_and_indentation(
@@ -1549,6 +1606,18 @@ def test_an_empty_page_is_reported_as_such(engine: Engine, tmp_path: Path, monke
     assert tools.call("read_page", document="D3", page=2, part=2) == (
         "error: read part 1 first (or the read has no part 2)"
     )
+
+
+def test_pages_are_the_stored_page_count_a_trailing_blank_page_too(engine: Engine, tmp_path: Path) -> None:
+    tools = Tools(engine, tmp_path, paged=True)  # paper.pdf: blocks on pages 1 to 4
+    with engine.begin() as connection:  # its PDF has a fifth page, blank: no block is on it
+        connection.execute(sql("update documents set page_count = 5 where id = :d"), {"d": tools.paper})
+
+    assert tools.call("read_document_info", document="D3").splitlines()[2].startswith("5 page(s);")
+    assert tools.call("read_page", document="D3", page=5) == (
+        "read_page [D3] paper.pdf page 5, part 1; no more\n(nothing on this page)"
+    )
+    assert tools.call("read_page", document="D3", page=6) == "error: D3 has pages 1 to 5, not 6"
 
 
 @pytest.mark.parametrize(

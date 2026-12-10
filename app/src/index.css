@@ -1,0 +1,111 @@
+/* γada's design values, in one place (ADR 0007). Components use them only through the utilities generated from
+   these tokens (bg-background, text-muted-foreground, rounded-md, p-4, …): change a value here, and every
+   component follows. One theme; the values are provisional until the visual design is decided. */
+
+@import 'tailwindcss';
+/* Typography: families, the faces and the semantic text styles, in one file (docs/design/typography.md). */
+@import './typography.css';
+
+/* Tailwind's default palette and shadows are cleared, so only the tokens below exist as colours and shadows. */
+@theme {
+  --color-*: initial;
+  --shadow-*: initial;
+
+  /* Colours: monochrome grounds from the brand identity (ADR 0005), the rest derived from them. Names follow
+     shadcn/ui's, so its components work unchanged. */
+  /* Emerald Noir, the initial dark palette (2026-12-05; docs/design/colour-palettes.md). */
+  --color-background: #092328;
+  --color-foreground: #dcd7c9;
+  --color-card: #12544f;
+  --color-card-foreground: var(--color-foreground);
+  --color-muted: color-mix(in srgb, var(--color-foreground) 6%, var(--color-background));
+  --color-muted-foreground: #9cb080;
+  --color-primary: #8bbb92;
+  --color-primary-foreground: var(--color-background);
+  --color-secondary: var(--color-muted);
+  --color-secondary-foreground: var(--color-foreground);
+  --color-accent: var(--color-muted);
+  --color-accent-foreground: var(--color-foreground);
+  --color-destructive: var(--color-foreground);
+  --color-destructive-foreground: var(--color-background);
+  --color-border: color-mix(in srgb, var(--color-foreground) 20%, var(--color-background));
+  --color-input: var(--color-border);
+  --color-ring: var(--color-primary);
+  --color-wordmark: var(--color-foreground);
+  /* The application's sidebar (shadcn/ui's Sidebar): a ground a shade below the page's, its items highlighted as
+     the rest of the app's are. */
+  --color-sidebar: #273338;
+  --color-sidebar-foreground: var(--color-foreground);
+  --color-sidebar-primary: var(--color-primary);  /* the selected item */
+  --color-sidebar-primary-foreground: var(--color-primary-foreground);
+  --color-sidebar-accent: var(--color-muted);
+  --color-sidebar-accent-foreground: var(--color-foreground);
+  --color-sidebar-border: var(--color-border);
+  --color-sidebar-ring: var(--color-ring);
+
+
+  /* Spacing: every spacing utility (p-4, gap-2, h-9, …) is a multiple of this unit. */
+  --spacing: 0.25rem;
+
+  /* Radii, from one base. */
+  --radius: 0.375rem;
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: var(--radius);
+  --radius-lg: calc(var(--radius) + 2px);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --shadow-xs: 0 1px 2px 0 color-mix(in srgb, var(--color-foreground) 5%, transparent);
+
+  /* The collections' wall (CollectionList): columns at least 18rem wide sharing the whole width, 0.75rem apart, from
+     one up to six; a wall gains a column whenever its width fits another. The widths are the wall's own (container
+     queries), not the window's: n columns need n × 18rem + (n − 1) × 0.75rem. */
+  --container-wall-2: 36.75rem;
+  --container-wall-3: 55.5rem;
+  --container-wall-4: 74.25rem;
+  --container-wall-5: 93rem;
+  --container-wall-6: 111.75rem;
+
+  /* Motion: an inline reveal opens and closes by its height (Radix Collapsible measures it), briefly. */
+  --animate-reveal-open: reveal-open 200ms ease-out;
+  --animate-reveal-close: reveal-close 150ms ease-in;
+
+  @keyframes reveal-open {
+    from {
+      height: 0;
+      opacity: 0;
+    }
+    to {
+      height: var(--radix-collapsible-content-height);
+      opacity: 1;
+    }
+  }
+
+  @keyframes reveal-close {
+    from {
+      height: var(--radix-collapsible-content-height);
+      opacity: 1;
+    }
+    to {
+      height: 0;
+      opacity: 0;
+    }
+  }
+}
+
+/* Devices without hover (touch): controls that appear on hover are shown all the time. */
+@custom-variant hover-none (@media (hover: none));
+
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+}

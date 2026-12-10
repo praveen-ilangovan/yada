@@ -1,0 +1,4041 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "YADA",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/v1/documents": {
+      "post": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "Upload a document and queue its ingestion",
+        "description": "Store the file, create its document and queue its ingestion (one transaction for the document and the job).\nEvery upload is a new document. PDF, DOCX and Markdown (``.md``) are accepted.",
+        "operationId": "upload_document_api_v1_documents_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_document_api_v1_documents_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentOut"
+                }
+              }
+            }
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unsupported Media Type"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "A page of the documents, newest first, with their processing status",
+        "description": "``total`` counts the matching documents: with ``status`` and ``name`` together, those that match both.\nStatuses are filtered and shown by the one rule (ADR 0011); details are worked out for the page's documents\nonly, in a fixed number of queries.",
+        "operationId": "list_documents_api_v1_documents_get",
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProcessingStatus"
+                  }
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only the documents with one of these statuses (repeat it for several, e.g. queued and running). All documents when it is not given.",
+              "title": "Status"
+            },
+            "description": "Only the documents with one of these statuses (repeat it for several, e.g. queued and running). All documents when it is not given."
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only the items whose name contains this text, ignoring case (e.g. `financ` finds `Quarterly Financial Reports`); a document's name is its file's name. Every item when it is not given or blank. The order is the list's own.",
+              "title": "Name"
+            },
+            "description": "Only the items whose name contains this text, ignoring case (e.g. `financ` finds `Quarterly Financial Reports`); a document's name is its file's name. Every item when it is not given or blank. The order is the list's own."
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "How many matching items to skip.",
+              "default": 0,
+              "title": "Offset"
+            },
+            "description": "How many matching items to skip."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "description": "How many items to return, at most 200.",
+              "default": 50,
+              "title": "Limit"
+            },
+            "description": "How many items to return, at most 200."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentPage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/documents/{document_id}": {
+      "get": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "A document and its processing status",
+        "operationId": "get_document_api_v1_documents__document_id__get",
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "Delete a document",
+        "description": "Delete a document with everything stored of it, and remove it from its collections (which may be left\nempty). A queued ingestion is cancelled; a running one prevents deletion (409).",
+        "operationId": "delete_document_api_v1_documents__document_id__delete",
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/documents/{document_id}/collections": {
+      "get": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "A page of the collections a document is in, newest first, with their numbers of documents",
+        "description": "The collections the document belongs to, paged as every list is (ADR 0008), in the order of\n``GET /collections``. 404 when the document is unknown.",
+        "operationId": "list_document_collections_api_v1_documents__document_id__collections_get",
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Document Id"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "How many matching items to skip.",
+              "default": 0,
+              "title": "Offset"
+            },
+            "description": "How many matching items to skip."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "description": "How many items to return, at most 200.",
+              "default": 50,
+              "title": "Limit"
+            },
+            "description": "How many items to return, at most 200."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionPage"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/documents/{document_id}/file": {
+      "get": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "A document's original file",
+        "description": "The bytes as uploaded, whatever the document's ingestion state, shown inline. Byte ranges are supported\n(``Range: bytes=\u2026`` gives ``206 Partial Content``), so a viewer can read a large PDF a part at a time. 404 when\nthe document is unknown or its file is missing. With ``view=marked``, a DOCX's marked copy instead: the original\nis unchanged.",
+        "operationId": "document_file_api_v1_documents__document_id__file_get",
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Document Id"
+            }
+          },
+          {
+            "name": "view",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "const": "marked",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "``marked``: for a DOCX, a copy with every paragraph of its main part marked by a bookmark named after its raw index, made now and kept nowhere, for a viewer to find blocks' paragraphs (``X-Yada-Paragraph-Marker`` gives the names' beginning); 422 for other formats.",
+              "title": "View"
+            },
+            "description": "``marked``: for a DOCX, a copy with every paragraph of its main part marked by a bookmark named after its raw index, made now and kept nowhere, for a viewer to find blocks' paragraphs (``X-Yada-Paragraph-Marker`` gives the names' beginning); 422 for other formats."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The original file, unchanged",
+            "content": {
+              "application/pdf": {},
+              "application/vnd.openxmlformats-officedocument.wordprocessingml.document": {},
+              "text/markdown; charset=utf-8": {}
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/documents/{document_id}/locations": {
+      "get": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "Where blocks of a document are in its source",
+        "description": "Each block's location as stored when the document was parsed (read in one query; nothing is read from the\nsource file), for a viewer to show the blocks as evidence: for Markdown, the source lines that show each; for\nDOCX, the paragraphs of the marked copy; for PDF, the regions on its pages. Blocks that are not the document's\nare listed as ``missing``. 404 when the document is unknown.",
+        "operationId": "block_locations_api_v1_documents__document_id__locations_get",
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Document Id"
+            }
+          },
+          {
+            "name": "block",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "A block's ID; repeat it for several.",
+              "title": "Block"
+            },
+            "description": "A block's ID; repeat it for several."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BlockLocationsOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/documents/{document_id}/ingestion": {
+      "post": {
+        "tags": [
+          "documents"
+        ],
+        "summary": "Request a document's ingestion (idempotent)",
+        "description": "A failed document's ingestion restarts from the beginning: what earlier runs stored is cleared and a new run\nis queued (202). A queued or running document is left as it is (202), and so is a ready one (200). The document,\nits ID, its source file and its event log are kept (ADR 0011).",
+        "operationId": "request_ingestion_api_v1_documents__document_id__ingestion_post",
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "The document's ingestion is queued or running",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "200": {
+            "description": "The document is ready: nothing was done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/collections": {
+      "get": {
+        "tags": [
+          "collections"
+        ],
+        "summary": "A page of the collections, newest first, with their numbers of documents",
+        "operationId": "list_collections_api_v1_collections_get",
+        "parameters": [
+          {
+            "name": "name",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only the items whose name contains this text, ignoring case (e.g. `financ` finds `Quarterly Financial Reports`); a document's name is its file's name. Every item when it is not given or blank. The order is the list's own.",
+              "title": "Name"
+            },
+            "description": "Only the items whose name contains this text, ignoring case (e.g. `financ` finds `Quarterly Financial Reports`); a document's name is its file's name. Every item when it is not given or blank. The order is the list's own."
+          },
+          {
+            "name": "eligible",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Only the collections a session can investigate: those with at least one document. Applied before pagination: the total counts only those.",
+              "default": false,
+              "title": "Eligible"
+            },
+            "description": "Only the collections a session can investigate: those with at least one document. Applied before pagination: the total counts only those."
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "How many matching items to skip.",
+              "default": 0,
+              "title": "Offset"
+            },
+            "description": "How many matching items to skip."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "description": "How many items to return, at most 200.",
+              "default": 50,
+              "title": "Limit"
+            },
+            "description": "How many items to return, at most 200."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionPage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "collections"
+        ],
+        "summary": "Create a collection, optionally with documents",
+        "description": "The name must not be blank (422). Every document given must be ready to search; otherwise nothing is created\nand each problem is reported (409). Collections may be empty.",
+        "operationId": "create_collection_api_v1_collections_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CollectionCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionOut"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/v1/collections/{collection_id}": {
+      "get": {
+        "tags": [
+          "collections"
+        ],
+        "summary": "A collection",
+        "operationId": "get_collection_api_v1_collections__collection_id__get",
+        "parameters": [
+          {
+            "name": "collection_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Collection Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "collections"
+        ],
+        "summary": "Rename a collection",
+        "description": "It keeps its ID, documents and sessions. The name must not be blank (422).",
+        "operationId": "rename_collection_api_v1_collections__collection_id__patch",
+        "parameters": [
+          {
+            "name": "collection_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Collection Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CollectionRename"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CollectionOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "collections"
+        ],
+        "summary": "Delete a collection",
+        "description": "Its documents are kept. Refused (409) while investigation sessions belong to it.",
+        "operationId": "delete_collection_api_v1_collections__collection_id__delete",
+        "parameters": [
+          {
+            "name": "collection_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Collection Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/collections/{collection_id}/documents": {
+      "get": {
+        "tags": [
+          "collections"
+        ],
+        "summary": "A page of a collection's documents, the most recently added first",
+        "description": "Each with its processing status, as ``GET /documents`` gives it.",
+        "operationId": "list_collection_documents_api_v1_collections__collection_id__documents_get",
+        "parameters": [
+          {
+            "name": "collection_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Collection Id"
+            }
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Only the items whose name contains this text, ignoring case (e.g. `financ` finds `Quarterly Financial Reports`); a document's name is its file's name. Every item when it is not given or blank. The order is the list's own.",
+              "title": "Name"
+            },
+            "description": "Only the items whose name contains this text, ignoring case (e.g. `financ` finds `Quarterly Financial Reports`); a document's name is its file's name. Every item when it is not given or blank. The order is the list's own."
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "How many matching items to skip.",
+              "default": 0,
+              "title": "Offset"
+            },
+            "description": "How many matching items to skip."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "description": "How many items to return, at most 200.",
+              "default": 50,
+              "title": "Limit"
+            },
+            "description": "How many items to return, at most 200."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentPage"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "collections"
+        ],
+        "summary": "Add documents to a collection",
+        "description": "Those already in it are left as they are. Every document must be ready to search; otherwise nothing is added\nand each problem is reported (409).",
+        "operationId": "add_documents_api_v1_collections__collection_id__documents_post",
+        "parameters": [
+          {
+            "name": "collection_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Collection Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DocumentIds"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AddedDocuments"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/collections/{collection_id}/documents/{document_id}": {
+      "delete": {
+        "tags": [
+          "collections"
+        ],
+        "summary": "Remove a document from a collection",
+        "description": "The document itself is kept; the collection may be left empty. 404 if it is not in the collection.",
+        "operationId": "remove_document_api_v1_collections__collection_id__documents__document_id__delete",
+        "parameters": [
+          {
+            "name": "collection_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Collection Id"
+            }
+          },
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sessions": {
+      "post": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "Create a session investigating a collection",
+        "description": "The collection must exist (404) and have documents (409). The session is titled ``Session N``, from its number\n(given in creation order, never reused).",
+        "operationId": "create_session_api_v1_sessions_post",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SessionCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "A page of the sessions, most recently active first",
+        "operationId": "list_sessions_api_v1_sessions_get",
+        "parameters": [
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "How many matching items to skip.",
+              "default": 0,
+              "title": "Offset"
+            },
+            "description": "How many matching items to skip."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "description": "How many items to return, at most 200.",
+              "default": 50,
+              "title": "Limit"
+            },
+            "description": "How many items to return, at most 200."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionPage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{session_id}": {
+      "get": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "A session",
+        "operationId": "get_session_api_v1_sessions__session_id__get",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "Rename a session",
+        "description": "The title is trimmed and must have 3 to 100 characters (422); titles may repeat. Renaming is not activity, and a\ntitle given here is never replaced automatically.",
+        "operationId": "rename_session_api_v1_sessions__session_id__patch",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SessionRename"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "Delete a session and its history",
+        "description": "Its questions, answers and investigation are deleted for good; its collection and documents are kept. Refused\n(409) while it is being investigated: a question or resume of it queued or running.",
+        "operationId": "delete_session_api_v1_sessions__session_id__delete",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{session_id}/conversation": {
+      "get": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "A session's conversation: its questions, answers, sources and activity",
+        "description": "Derived from the session's log. Each answer's sources are described from the content they cite; a source whose\ndocument was deleted is kept, marked unavailable. A session recorded by an earlier version of YADA, which this one\ncannot read, is refused (409); its history is kept.",
+        "operationId": "get_conversation_api_v1_sessions__session_id__conversation_get",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{session_id}/turns/{number}/details": {
+      "get": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "One turn's analysis in detail: timing, models, activity, what was presented, and sources",
+        "description": "Derived on request from the session's log and the content it names as stored now: nothing of it is stored. A\nturn still being analysed is read as far as it is recorded. Content that cannot be read now (a deleted document,\na missing source file) is marked so where it is used; the rest is returned. Refused (404) for an unknown session\nor turn, and (409) as the conversation is, for a session recorded by an earlier version of YADA.",
+        "operationId": "get_turn_details_api_v1_sessions__session_id__turns__number__details_get",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "title": "Number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TurnDetailsOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{session_id}/progress": {
+      "get": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "Follow a session's investigation: what its log recorded from a cursor on",
+        "description": "Start from the conversation's ``cursor``; ask again with the ``cursor`` returned, while ``investigation`` is\n``queued`` or ``running``. Each update comes once, in order, at its position in the log; with nothing new,\n``updates`` is empty. Once the investigation is no longer queued or running, its updates are all in, and the\nconversation has the answer. Refused (422) for a cursor past the end of the log, and (409) as the conversation\nis, for a session recorded by an earlier version of YADA.",
+        "operationId": "get_progress_api_v1_sessions__session_id__progress_get",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "title": "Cursor"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProgressOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{session_id}/turns": {
+      "post": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "Ask the session a question: queued as its next turn",
+        "description": "The question (not blank: 422) is queued for the worker, as the session's next turn, with the models its\n``investigator`` and ``curator`` profiles name (both required), and the session is active. Refused (422) when a\nprofile named is missing or invalid, or the curator's profile declares no curator; (409) while the session is\nalready being investigated, while its latest turn is unfinished (resume it), when its collection has no documents,\nor when its history cannot be read. ``investigation`` follows the question: its status, and whether its turn\nbegan.",
+        "operationId": "ask_api_v1_sessions__session_id__turns_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuestionIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "description": "The model configuration has a known error: nothing was queued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{session_id}/resume": {
+      "post": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "Resume the session: continue its unfinished turn, or ask again a question that never began",
+        "description": "Queued for the worker: the unfinished turn continues where it stopped, with the models it last ran with; with\nnone, the latest question whose turn never began (it failed or was stopped first) is asked again, with the models\nit was asked with. Either way, an ``investigator`` or ``curator`` given replaces that model (each profile checked:\n422 with the reason). A turn recorded before runs were, or a question asked without a selection, keeps no model\nto replace from: both are needed (422 otherwise). Refused (409) when there is nothing to resume, and as a question\nis (409).",
+        "operationId": "resume_api_v1_sessions__session_id__resume_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/ResumeIn"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Body"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "503": {
+            "description": "The model configuration has a known error: nothing was queued",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/sessions/{session_id}/stop": {
+      "post": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "Stop the session's investigation: a queued one is cancelled, a running one stops at its next step",
+        "description": "A queued question or resume is cancelled (``cancelled``: it never runs). A running one stops before its next\nmodel call or tool call: what it has started is finished and recorded first, and a final answer already given\nstill finishes the turn; then its turn pauses as ``stopped``, and its status is ``succeeded``. Until then it is\n``running`` with ``stop_requested_at`` set. Asking again changes nothing. Resume takes it up again. Refused (409)\nwhen nothing is queued or running.",
+        "operationId": "stop_api_v1_sessions__session_id__stop_post",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Session Id"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionOut"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/models": {
+      "get": {
+        "tags": [
+          "models"
+        ],
+        "summary": "The models to choose from: each model profile, and its availability",
+        "description": "Every model profile, in alphabetical order of display name: each can investigate, and one with a curator\nconfiguration can curate too. Availability is checked now, lightly: an Ollama model's server lists it; a hosted\nmodel has an API key configured. Nothing is monitored, and no model is called.",
+        "operationId": "list_models_api_v1_models_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ModelOut"
+                  },
+                  "type": "array",
+                  "title": "Response List Models Api V1 Models Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/preferences/models": {
+      "get": {
+        "tags": [
+          "models"
+        ],
+        "summary": "The investigator and the curator selected",
+        "description": "Those last chosen, each still a model to choose from; otherwise the first of each list.",
+        "operationId": "get_model_preferences_api_v1_preferences_models_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelPreferencesOut"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "models"
+        ],
+        "summary": "Remember the investigator, the curator or both, as chosen",
+        "description": "Kept at once, for every conversation and after a restart; the one not given is kept. Refused (422) for a\nprofile that is not a model to choose from, or a curator whose profile cannot curate.",
+        "operationId": "set_model_preferences_api_v1_preferences_models_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelPreferencesIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelPreferencesOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ActivityOut": {
+        "properties": {
+          "position": {
+            "type": "integer",
+            "title": "Position"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "tool",
+              "condensed",
+              "retried"
+            ],
+            "title": "Kind"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "failed": {
+            "type": "boolean",
+            "title": "Failed"
+          }
+        },
+        "type": "object",
+        "required": [
+          "position",
+          "kind",
+          "text",
+          "failed"
+        ],
+        "title": "ActivityOut",
+        "description": "One thing an investigation did, in words (never its reasoning, the model's responses, or a tool's raw\narguments or results). ``position`` is the event in the session's log that completed it."
+      },
+      "AddedDocuments": {
+        "properties": {
+          "added": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Added"
+          }
+        },
+        "type": "object",
+        "required": [
+          "added"
+        ],
+        "title": "AddedDocuments",
+        "description": "The documents that were added: those given that were not in the collection already."
+      },
+      "AvailabilityOut": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "available": {
+            "type": "boolean",
+            "title": "Available"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "model",
+          "available",
+          "reason"
+        ],
+        "title": "AvailabilityOut",
+        "description": "Whether a model can be used, as far as a lightweight check tells (an Ollama server listing it; a hosted model's\nAPI key configured), and if not, why. It informs a choice; it never prevents an attempt."
+      },
+      "BlockLocationOut": {
+        "properties": {
+          "block_id": {
+            "type": "string",
+            "title": "Block Id"
+          },
+          "type": {
+            "$ref": "#/components/schemas/BlockType"
+          },
+          "lines": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lines"
+          },
+          "paragraphs": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paragraphs"
+          },
+          "regions": {
+            "anyOf": [
+              {
+                "items": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Regions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "block_id",
+          "type",
+          "lines",
+          "paragraphs",
+          "regions"
+        ],
+        "title": "BlockLocationOut",
+        "description": "Where one block is in its document's source, as stored when it was parsed, for a viewer to show it as evidence.\n``lines``: for a Markdown document, the first and last of the source lines that show the block (1-based, inclusive;\na section's heading alone). ``paragraphs``: for a DOCX, the first and last raw paragraphs of its main part that\nshow it (a section's heading paragraph alone), as the marked copy numbers them (``GET \u2026/file?view=marked``);\n``null`` for furniture (footnotes, endnotes, headers, footers), which is not marked. ``regions``: for a PDF, where\nthe block is on its pages, as ``[page, x0, y0, x1, y1]`` each (ADR 0014: points in the page's unrotated space, from\nthe top left of its CropBox; pages from 0); ``null`` for a block stored before regions were. ``null`` where they do\nnot apply."
+      },
+      "BlockLocationsOut": {
+        "properties": {
+          "blocks": {
+            "items": {
+              "$ref": "#/components/schemas/BlockLocationOut"
+            },
+            "type": "array",
+            "title": "Blocks"
+          },
+          "missing": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing"
+          }
+        },
+        "type": "object",
+        "required": [
+          "blocks",
+          "missing"
+        ],
+        "title": "BlockLocationsOut",
+        "description": "The locations of the blocks asked for that are the document's (in the order asked), and those that are not\n(``missing``: unknown, another document's, or gone since it was processed again)."
+      },
+      "BlockType": {
+        "type": "string",
+        "enum": [
+          "section",
+          "body",
+          "table",
+          "image",
+          "chart",
+          "code",
+          "furniture",
+          "contents"
+        ],
+        "title": "BlockType",
+        "description": "What a block is."
+      },
+      "BlocksOut": {
+        "properties": {
+          "presented_in_full": {
+            "type": "integer",
+            "title": "Presented In Full"
+          },
+          "presented_in_part": {
+            "type": "integer",
+            "title": "Presented In Part"
+          },
+          "not_presented": {
+            "type": "integer",
+            "title": "Not Presented"
+          },
+          "unavailable": {
+            "type": "integer",
+            "title": "Unavailable"
+          }
+        },
+        "type": "object",
+        "required": [
+          "presented_in_full",
+          "presented_in_part",
+          "not_presented",
+          "unavailable"
+        ],
+        "title": "BlocksOut",
+        "description": "Content blocks (every block but section headings) by how much of each was presented to the model during the\nturn: in full, in part, not at all; ``unavailable``: content YADA cannot retrieve from the format, never presented\nand no part of what could be. Blocks are counted, not words; presented is not read, understood or used."
+      },
+      "Body_upload_document_api_v1_documents_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_upload_document_api_v1_documents_post"
+      },
+      "CollectionCreate": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "document_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Document Ids",
+            "default": []
+          }
+        },
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "CollectionCreate",
+        "description": "A new collection: its name, and optionally its first documents (each must be ready)."
+      },
+      "CollectionOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "document_count": {
+            "type": "integer",
+            "title": "Document Count"
+          },
+          "is_default": {
+            "type": "boolean",
+            "title": "Is Default"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "created_at",
+          "document_count",
+          "is_default"
+        ],
+        "title": "CollectionOut",
+        "description": "A collection: a named set of documents, the scope of an investigation. Names need not be unique."
+      },
+      "CollectionPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CollectionOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "offset",
+          "limit"
+        ],
+        "title": "CollectionPage",
+        "description": "A page of collections, the default collection first, then newest first."
+      },
+      "CollectionRename": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "CollectionRename",
+        "description": "A collection's new name."
+      },
+      "ConfiguredModelOut": {
+        "properties": {
+          "profile": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Profile"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name"
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "revision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revision"
+          },
+          "context_window": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Context Window"
+          },
+          "max_output_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Output Tokens"
+          }
+        },
+        "type": "object",
+        "required": [
+          "profile",
+          "display_name",
+          "provider",
+          "name",
+          "revision",
+          "context_window",
+          "max_output_tokens"
+        ],
+        "title": "ConfiguredModelOut",
+        "description": "A model a run was configured with, as recorded when it began: ``profile``, the profile it was selected by\n(``null`` for a curator the server's settings configured); ``display_name``, how it is shown; ``name``, the model\nas its provider names it; its window and output limit."
+      },
+      "ConversationOut": {
+        "properties": {
+          "session": {
+            "$ref": "#/components/schemas/SessionOut"
+          },
+          "turns": {
+            "items": {
+              "$ref": "#/components/schemas/TurnOut"
+            },
+            "type": "array",
+            "title": "Turns"
+          },
+          "cursor": {
+            "type": "integer",
+            "title": "Cursor"
+          },
+          "resume_models": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResumeModelsOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "session",
+          "turns",
+          "cursor"
+        ],
+        "title": "ConversationOut",
+        "description": "A session as a person reads it: the session, and its turns in order, derived from its log. ``cursor``: how many\nevents of the log they were derived from; follow the session from it (``/progress``)."
+      },
+      "CurationOut": {
+        "properties": {
+          "drawn_from": {
+            "type": "integer",
+            "title": "Drawn From"
+          },
+          "available": {
+            "type": "integer",
+            "title": "Available"
+          },
+          "condensed": {
+            "type": "integer",
+            "title": "Condensed"
+          },
+          "history_tokens": {
+            "type": "integer",
+            "title": "History Tokens"
+          },
+          "context_tokens": {
+            "type": "integer",
+            "title": "Context Tokens"
+          },
+          "budget_tokens": {
+            "type": "integer",
+            "title": "Budget Tokens"
+          },
+          "seconds": {
+            "type": "number",
+            "title": "Seconds"
+          }
+        },
+        "type": "object",
+        "required": [
+          "drawn_from",
+          "available",
+          "condensed",
+          "history_tokens",
+          "context_tokens",
+          "budget_tokens",
+          "seconds"
+        ],
+        "title": "CurationOut",
+        "description": "A curated history's sizes, as recorded (tokens are estimates): the log entries it was ``drawn_from`` of those\n``available``, how many times it was ``condensed`` to fit (0: kept as it was), its size, the context the call\nneeded before curating, the room it had, and how long curating took."
+      },
+      "DocumentIds": {
+        "properties": {
+          "document_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Document Ids"
+          }
+        },
+        "type": "object",
+        "required": [
+          "document_ids"
+        ],
+        "title": "DocumentIds",
+        "description": "Documents to add to a collection (each must be ready); those already in it are left as they are."
+      },
+      "DocumentOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "file_type": {
+            "$ref": "#/components/schemas/FileType"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "processing": {
+            "$ref": "#/components/schemas/Processing"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "file_type",
+          "created_at",
+          "processing"
+        ],
+        "title": "DocumentOut"
+      },
+      "DocumentPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DocumentOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "offset",
+          "limit"
+        ],
+        "title": "DocumentPage",
+        "description": "A page of documents, newest first."
+      },
+      "DocumentPresentedOut": {
+        "properties": {
+          "document_id": {
+            "type": "string",
+            "title": "Document Id"
+          },
+          "document_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Name"
+          },
+          "blocks": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BlocksOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/SectionPresentedOut"
+            },
+            "type": "array",
+            "title": "Sections"
+          }
+        },
+        "type": "object",
+        "required": [
+          "document_id",
+          "document_name",
+          "blocks",
+          "sections"
+        ],
+        "title": "DocumentPresentedOut",
+        "description": "A document whose content was presented to the model during the turn, and how much, as stored now: ``blocks``\nis ``null`` (and ``sections`` empty) when it cannot be measured (deleted, or processed again since)."
+      },
+      "ErrorOut": {
+        "properties": {
+          "detail": {
+            "type": "string",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "required": [
+          "detail"
+        ],
+        "title": "ErrorOut"
+      },
+      "FileType": {
+        "type": "string",
+        "enum": [
+          "pdf",
+          "docx",
+          "md"
+        ],
+        "title": "FileType",
+        "description": "The document formats YADA accepts."
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "InvestigationOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "operation": {
+            "type": "string",
+            "enum": [
+              "ask",
+              "resume"
+            ],
+            "title": "Operation"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "succeeded",
+              "failed",
+              "cancelled"
+            ],
+            "title": "Status"
+          },
+          "turn": {
+            "type": "integer",
+            "title": "Turn"
+          },
+          "question": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Question"
+          },
+          "started": {
+            "type": "boolean",
+            "title": "Started"
+          },
+          "unstarted_question": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unstarted Question"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "submitted_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Submitted At"
+          },
+          "finished_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Finished At"
+          },
+          "stop_requested_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stop Requested At"
+          },
+          "investigator": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Investigator"
+          },
+          "curator": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Curator"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "operation",
+          "status",
+          "turn",
+          "question",
+          "started",
+          "unstarted_question",
+          "error",
+          "submitted_at",
+          "finished_at",
+          "stop_requested_at"
+        ],
+        "title": "InvestigationOut",
+        "description": "A session's latest question or resume. ``status`` is whether that work ran (``queued``, ``running``,\n``succeeded``, ``failed``, or ``cancelled``: stopped before it started), never how its turn ended: a turn that\npaused at a limit, or was stopped, was investigated, its status ``succeeded`` (the turn's ``state`` and ``outcome``\nsay it paused). ``started``: its turn is in the conversation. ``unstarted_question``: a question asked whose turn\nhas not begun: queued, or ended (``error``, or cancelled) before it began, then resuming the session asks it again.\n``stop_requested_at``: when someone asked it to stop; while it is still ``running``, it is stopping. ``id`` is its\njob's: two reads with the same ``id`` are of the same question or resume (order them by ``status``), and of two\n``id``s, the one ``submitted_at`` later is the more recent."
+      },
+      "ModelOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name"
+          },
+          "provider": {
+            "type": "string",
+            "title": "Provider"
+          },
+          "investigator": {
+            "$ref": "#/components/schemas/AvailabilityOut"
+          },
+          "curator": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AvailabilityOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "display_name",
+          "provider",
+          "investigator",
+          "curator"
+        ],
+        "title": "ModelOut",
+        "description": "A model profile as a person chooses it: ``id`` is what a selection names."
+      },
+      "ModelPreferencesIn": {
+        "properties": {
+          "investigator": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Investigator"
+          },
+          "curator": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Curator"
+          }
+        },
+        "type": "object",
+        "title": "ModelPreferencesIn",
+        "description": "The investigator, the curator or both just chosen, to remember."
+      },
+      "ModelPreferencesOut": {
+        "properties": {
+          "investigator": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Investigator"
+          },
+          "curator": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Curator"
+          }
+        },
+        "type": "object",
+        "required": [
+          "investigator",
+          "curator"
+        ],
+        "title": "ModelPreferencesOut",
+        "description": "The investigator and the curator selected: those last chosen, or the first of each list (``null``: none)."
+      },
+      "ModelUseOut": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "analysing",
+              "curating"
+            ],
+            "title": "Role"
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "revision": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revision"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "input_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Input Tokens"
+          },
+          "output_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Output Tokens"
+          },
+          "cached_input_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cached Input Tokens"
+          }
+        },
+        "type": "object",
+        "required": [
+          "role",
+          "provider",
+          "name",
+          "revision",
+          "count",
+          "input_tokens",
+          "output_tokens",
+          "cached_input_tokens"
+        ],
+        "title": "ModelUseOut",
+        "description": "A model that served the turn, in one role: ``analysing`` (``count``: the responses it gave; identified by\nprovider, name and revision) or ``curating`` (the context curator, recorded by ``name`` alone; ``count``: the\ncurations it made, each of which may take several model calls). Tokens are as its provider reported them, summed\nover the calls that reported them: ``null`` when none did."
+      },
+      "PauseOut": {
+        "properties": {
+          "position": {
+            "type": "integer",
+            "title": "Position"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "At"
+          },
+          "outcome": {
+            "type": "string",
+            "title": "Outcome"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "position",
+          "at",
+          "outcome",
+          "reason"
+        ],
+        "title": "PauseOut",
+        "description": "A run of the turn paused: at ``position`` in the session's log, recorded ``at``, and why (``outcome``, and\n``reason`` in words, as the turn's)."
+      },
+      "Processing": {
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/ProcessingStatus"
+          },
+          "progress": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Progress"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          }
+        },
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "Processing"
+      },
+      "ProcessingStatus": {
+        "type": "string",
+        "enum": [
+          "queued",
+          "running",
+          "ready",
+          "failed"
+        ],
+        "title": "ProcessingStatus",
+        "description": "Where a document's processing is: ``queued`` and ``running`` while its ingestion job is active, then\n``ready`` (every step stored) or ``failed`` (it can be retried)."
+      },
+      "Progress": {
+        "properties": {
+          "stage": {
+            "$ref": "#/components/schemas/Stage"
+          },
+          "done": {
+            "type": "integer",
+            "title": "Done"
+          },
+          "total": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total"
+          },
+          "finished": {
+            "type": "boolean",
+            "title": "Finished"
+          }
+        },
+        "type": "object",
+        "required": [
+          "stage",
+          "done",
+          "total",
+          "finished"
+        ],
+        "title": "Progress",
+        "description": "The latest progress of a running ingestion: its current stage, and how far it is when that is counted."
+      },
+      "ProgressOut": {
+        "properties": {
+          "cursor": {
+            "type": "integer",
+            "title": "Cursor"
+          },
+          "investigation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InvestigationOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "updates": {
+            "items": {
+              "$ref": "#/components/schemas/UpdateOut"
+            },
+            "type": "array",
+            "title": "Updates"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cursor",
+          "investigation",
+          "updates"
+        ],
+        "title": "ProgressOut",
+        "description": "What the session's log recorded from the cursor asked with, each update once, in order; ``cursor``: where to\nask from next. ``investigation``: the latest question or resume, read before the log, so once it is no longer\nqueued or running, ``updates`` hold all it recorded."
+      },
+      "QuestionIn": {
+        "properties": {
+          "question": {
+            "type": "string",
+            "title": "Question"
+          },
+          "investigator": {
+            "type": "string",
+            "title": "Investigator"
+          },
+          "curator": {
+            "type": "string",
+            "title": "Curator"
+          }
+        },
+        "type": "object",
+        "required": [
+          "question",
+          "investigator",
+          "curator"
+        ],
+        "title": "QuestionIn",
+        "description": "A question for the session's next turn (not blank once trimmed), with the models to investigate it with: the\n``investigator`` and ``curator`` model profiles."
+      },
+      "ResumeIn": {
+        "properties": {
+          "investigator": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Investigator"
+          },
+          "curator": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Curator"
+          }
+        },
+        "type": "object",
+        "title": "ResumeIn",
+        "description": "What to resume with, instead of what the turn last ran with: an investigator, a curator, or both (model profile\nnames). A turn recorded before runs were, or a question asked without a selection, has none to keep: it needs\nboth."
+      },
+      "ResumeModelsOut": {
+        "properties": {
+          "investigator": {
+            "$ref": "#/components/schemas/ConfiguredModelOut"
+          },
+          "curator": {
+            "$ref": "#/components/schemas/ConfiguredModelOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "investigator",
+          "curator"
+        ],
+        "title": "ResumeModelsOut",
+        "description": "The investigator and the curator an unfinished turn last ran with, as recorded."
+      },
+      "ReturnedOut": {
+        "properties": {
+          "passages": {
+            "type": "integer",
+            "title": "Passages"
+          },
+          "documents": {
+            "type": "integer",
+            "title": "Documents"
+          }
+        },
+        "type": "object",
+        "required": [
+          "passages",
+          "documents"
+        ],
+        "title": "ReturnedOut",
+        "description": "The passages (FEUs) a search or listing returned for the first time in the turn, and how many documents they\nare of."
+      },
+      "RunOut": {
+        "properties": {
+          "attempt": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Attempt"
+          },
+          "started_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Started At"
+          },
+          "investigator": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConfiguredModelOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "curator": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConfiguredModelOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "events": {
+            "type": "integer",
+            "title": "Events"
+          },
+          "models": {
+            "items": {
+              "$ref": "#/components/schemas/ModelUseOut"
+            },
+            "type": "array",
+            "title": "Models"
+          },
+          "curations": {
+            "type": "integer",
+            "title": "Curations"
+          },
+          "curation_failures": {
+            "type": "integer",
+            "title": "Curation Failures"
+          }
+        },
+        "type": "object",
+        "required": [
+          "attempt",
+          "started_at",
+          "investigator",
+          "curator",
+          "events",
+          "models",
+          "curations",
+          "curation_failures"
+        ],
+        "title": "RunOut",
+        "description": "One run of the turn (its start, or a resume), as configured and as it went. ``attempt``, ``started_at``,\n``investigator`` and ``curator`` are ``null`` for the runs from before configurations were recorded (a legacy\nturn's), told as one entry: unrecorded, never inferred. ``events``: the events it recorded (``0`` for an attempt\nthat failed before recording any). ``models``: the models that took part, from its events, which may differ from\nthose configured (a curator configured but never needed takes no part). ``curations`` and ``curation_failures``:\nhow often the curator curated, or failed to; neither means curation was not needed."
+      },
+      "SectionPresentedOut": {
+        "properties": {
+          "heading": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Heading"
+          },
+          "pages": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "integer"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pages"
+          },
+          "blocks": {
+            "$ref": "#/components/schemas/BlocksOut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "heading",
+          "pages",
+          "blocks"
+        ],
+        "title": "SectionPresentedOut",
+        "description": "A top-level section: its heading (``null`` when it cannot be told), its first and last pages (from 1, where\nthe format has pages) and its content blocks."
+      },
+      "SessionCreate": {
+        "properties": {
+          "collection_id": {
+            "type": "string",
+            "title": "Collection Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "collection_id"
+        ],
+        "title": "SessionCreate",
+        "description": "A new session: the collection it investigates (one with documents), fixed for good."
+      },
+      "SessionOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "collection_id": {
+            "type": "string",
+            "title": "Collection Id"
+          },
+          "collection_name": {
+            "type": "string",
+            "title": "Collection Name"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "last_active_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Last Active At"
+          },
+          "investigation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InvestigationOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "title",
+          "collection_id",
+          "collection_name",
+          "created_at",
+          "last_active_at",
+          "investigation"
+        ],
+        "title": "SessionOut",
+        "description": "A session: the investigation of one collection (fixed), a conversation of questions. Its title is ``Session N``\nuntil renamed (titles need not be unique); sessions are listed by when they were last active: created, or a\nquestion or a resume of it accepted. ``investigation``: its latest question or resume (none before the first)."
+      },
+      "SessionPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SessionOut"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "total": {
+            "type": "integer",
+            "title": "Total"
+          },
+          "offset": {
+            "type": "integer",
+            "title": "Offset"
+          },
+          "limit": {
+            "type": "integer",
+            "title": "Limit"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "total",
+          "offset",
+          "limit"
+        ],
+        "title": "SessionPage",
+        "description": "A page of sessions, most recently active first."
+      },
+      "SessionRename": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title"
+        ],
+        "title": "SessionRename",
+        "description": "A session's new title: 3 to 100 characters once trimmed. A title given here is never replaced\nautomatically."
+      },
+      "SourceDetailOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "entity": {
+            "type": "string",
+            "enum": [
+              "block",
+              "unit"
+            ],
+            "title": "Entity"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "available": {
+            "type": "boolean",
+            "title": "Available"
+          },
+          "document_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Id"
+          },
+          "document_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Name"
+          },
+          "block_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Block Ids"
+          },
+          "unit_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Id"
+          },
+          "pages": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Pages"
+          },
+          "section": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Section"
+          },
+          "presented_in_turn": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Presented In Turn"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "entity",
+          "id",
+          "available",
+          "document_id",
+          "document_name",
+          "block_ids",
+          "unit_id",
+          "pages",
+          "section",
+          "presented_in_turn"
+        ],
+        "title": "SourceDetailOut",
+        "description": "A source, as the conversation's, with whether any of it was presented during this turn (``presented_in_turn``:\nelse in an earlier turn; ``null`` when the source is no longer stored)."
+      },
+      "SourceOut": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "entity": {
+            "type": "string",
+            "enum": [
+              "block",
+              "unit"
+            ],
+            "title": "Entity"
+          },
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "available": {
+            "type": "boolean",
+            "title": "Available"
+          },
+          "document_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Id"
+          },
+          "document_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Name"
+          },
+          "block_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Block Ids"
+          },
+          "unit_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Id"
+          },
+          "pages": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Pages"
+          },
+          "section": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Section"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "entity",
+          "id",
+          "available",
+          "document_id",
+          "document_name",
+          "block_ids",
+          "unit_id",
+          "pages",
+          "section"
+        ],
+        "title": "SourceOut",
+        "description": "A citation the answer resolved: its key (``S#``), the evidence (a block's or an FEU's ID: ``entity`` and\n``id``), and where it is. ``available`` is false when the evidence is no longer stored (its document was deleted):\nthen only ``key``, ``entity`` and ``id`` are known. ``pages`` are numbered from 1, where the format has pages."
+      },
+      "Stage": {
+        "type": "string",
+        "enum": [
+          "store",
+          "load_parser",
+          "extract_text",
+          "analyse_layout",
+          "parse",
+          "build_units",
+          "embed",
+          "persist",
+          "reuse"
+        ],
+        "title": "Stage",
+        "description": "The stages of making a document ready: ingesting, parsing and embedding it."
+      },
+      "StepOut": {
+        "properties": {
+          "position": {
+            "type": "integer",
+            "title": "Position"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "At"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "tool",
+              "condensed",
+              "retried",
+              "condensing_failed",
+              "paused",
+              "model"
+            ],
+            "title": "Kind"
+          },
+          "text": {
+            "type": "string",
+            "title": "Text"
+          },
+          "failed": {
+            "type": "boolean",
+            "title": "Failed"
+          },
+          "returned": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReturnedOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "curation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CurationOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "model": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model"
+          },
+          "tool": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tool"
+          }
+        },
+        "type": "object",
+        "required": [
+          "position",
+          "at",
+          "kind",
+          "text",
+          "failed",
+          "returned",
+          "curation",
+          "model",
+          "tool"
+        ],
+        "title": "StepOut",
+        "description": "One step of the turn, at ``position`` in the session's log, recorded ``at``: ``tool``, ``condensed`` and\n``retried`` as the conversation tells them (``text``), ``condensing_failed`` (the context was shortened instead),\n``paused`` (``text``: why), or ``model`` (the analysing model changed to ``model``). ``tool`` and ``model`` are\nidentifiers that ``text`` contains, given apart so a client can set them as identifiers: ``tool`` only when the text\nnames the tool (one this version does not know), ``model`` on a ``model`` step."
+      },
+      "TurnDetailsOut": {
+        "properties": {
+          "number": {
+            "type": "integer",
+            "title": "Number"
+          },
+          "question": {
+            "type": "string",
+            "title": "Question"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "finished",
+              "paused",
+              "interrupted"
+            ],
+            "title": "State"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outcome"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Started At"
+          },
+          "last_activity_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Last Activity At"
+          },
+          "elapsed_seconds": {
+            "type": "number",
+            "title": "Elapsed Seconds"
+          },
+          "pauses": {
+            "items": {
+              "$ref": "#/components/schemas/PauseOut"
+            },
+            "type": "array",
+            "title": "Pauses"
+          },
+          "models": {
+            "items": {
+              "$ref": "#/components/schemas/ModelUseOut"
+            },
+            "type": "array",
+            "title": "Models"
+          },
+          "unusable_responses": {
+            "type": "integer",
+            "title": "Unusable Responses"
+          },
+          "tool_calls": {
+            "type": "integer",
+            "title": "Tool Calls"
+          },
+          "failed_tool_calls": {
+            "type": "integer",
+            "title": "Failed Tool Calls"
+          },
+          "activity": {
+            "items": {
+              "$ref": "#/components/schemas/StepOut"
+            },
+            "type": "array",
+            "title": "Activity"
+          },
+          "presented": {
+            "items": {
+              "$ref": "#/components/schemas/DocumentPresentedOut"
+            },
+            "type": "array",
+            "title": "Presented"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/SourceDetailOut"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "validation": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "valid",
+                  "partially_valid",
+                  "unverifiable"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Validation"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          },
+          "runs": {
+            "items": {
+              "$ref": "#/components/schemas/RunOut"
+            },
+            "type": "array",
+            "title": "Runs"
+          }
+        },
+        "type": "object",
+        "required": [
+          "number",
+          "question",
+          "state",
+          "outcome",
+          "reason",
+          "started_at",
+          "last_activity_at",
+          "elapsed_seconds",
+          "pauses",
+          "models",
+          "unusable_responses",
+          "tool_calls",
+          "failed_tool_calls",
+          "activity",
+          "presented",
+          "sources",
+          "validation",
+          "warnings",
+          "runs"
+        ],
+        "title": "TurnDetailsOut",
+        "description": "One turn's analysis in detail, derived on request from the session's log and the content it names as stored\nnow; nothing of it is stored. It says what is recorded, and what it measures: none of it measures how good the\nanswer is.\n\n``started_at`` and ``last_activity_at``: when its first and last events were recorded; ``elapsed_seconds``: the\nwall-clock time between them, including any time it waited between runs (working time is not recorded). ``pauses``:\neach time a run paused; an interruption resumed since is not recorded. ``models``: each model that served it;\n``unusable_responses``: responses that could not be used (their model and tokens are not recorded). ``presented``:\nthe documents whose content was presented to the model during the turn (all its runs), in the order first\npresented; content earlier turns carried into its history whole is not counted. ``sources``, ``validation`` and\n``warnings``: as the conversation's."
+      },
+      "TurnOut": {
+        "properties": {
+          "number": {
+            "type": "integer",
+            "title": "Number"
+          },
+          "question": {
+            "type": "string",
+            "title": "Question"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "finished",
+              "paused",
+              "interrupted"
+            ],
+            "title": "State"
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outcome"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "answer": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer"
+          },
+          "citations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Citations"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/SourceOut"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "validation": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "valid",
+                  "partially_valid",
+                  "unverifiable"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Validation"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Warnings"
+          },
+          "activity": {
+            "items": {
+              "$ref": "#/components/schemas/ActivityOut"
+            },
+            "type": "array",
+            "title": "Activity"
+          }
+        },
+        "type": "object",
+        "required": [
+          "number",
+          "question",
+          "state",
+          "outcome",
+          "reason",
+          "answer",
+          "citations",
+          "sources",
+          "validation",
+          "warnings",
+          "activity"
+        ],
+        "title": "TurnOut",
+        "description": "One question and what came of it. ``state``: ``finished`` (answered), ``paused`` (``outcome`` says why; it can\nbe resumed) or ``interrupted`` (it stopped otherwise; it can be resumed). ``reason`` says, in words, why it did not\nfinish. ``citations`` are as the answer cites them (keys and ranges); ``sources`` are those that resolved."
+      },
+      "UpdateOut": {
+        "properties": {
+          "position": {
+            "type": "integer",
+            "title": "Position"
+          },
+          "turn": {
+            "type": "integer",
+            "title": "Turn"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "started",
+              "activity",
+              "paused",
+              "finished"
+            ],
+            "title": "Kind"
+          },
+          "question": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Question"
+          },
+          "activity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ActivityOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outcome"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          }
+        },
+        "type": "object",
+        "required": [
+          "position",
+          "turn",
+          "kind",
+          "question",
+          "activity",
+          "outcome",
+          "reason"
+        ],
+        "title": "UpdateOut",
+        "description": "Something the investigation recorded, at ``position`` in the session's log, in turn ``turn``: ``started`` (its\n``question``), ``activity`` (what it did, as the conversation tells it), ``paused`` (``outcome`` and ``reason``, as\nthe turn's) or ``finished`` (``outcome``: ``answered``; the answer is the conversation's)."
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}
