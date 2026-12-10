@@ -91,8 +91,10 @@ export function LibrarySection({
       className={cn('flex flex-col', titleHidden ? 'gap-2' : 'gap-6')}
     >
       <div>
-        <div className="flex items-center justify-between gap-4">
-          <h2 className={titleHidden ? 'sr-only' : 'min-w-0 type-title-lg wrap-anywhere'}>
+        {/* The title keeps its words whole: where the row is too narrow for it and its actions, the actions take a row
+            of their own below it (a word longer than the whole row still breaks, rather than overflow). */}
+        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+          <h2 className={titleHidden ? 'sr-only' : 'max-w-full type-title-lg wrap-break-word'}>
             <span id={`${id}-title`}>{title}</span>
             {count !== undefined && <HeadingCount count={count} />}
           </h2>
