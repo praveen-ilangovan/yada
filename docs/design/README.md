@@ -133,6 +133,14 @@ The working copy is a private Claude Design System artifact. The files in `syste
   00:38", from the run's recorded start, visible when collapsed), and beneath the completed steps a line says what the
   run is doing now, as its job records it: "Waiting for the analyser…", "Curating the context…", or the tool at work
   ("Searching passages “Construct”…"). Nothing is said when no phase is recorded. "Nothing yet." is gone.
+- 2026-12-10 (acceptance): PDF evidence is a pale yellow wash multiplied onto the page, so the words under it keep
+  their printed darkness, with a 1px amber outline: functional colours (`evidence`, `evidence-outline`), independent of
+  Graphite ([colour-palettes.md](colour-palettes.md)). The marks are the recorded regions, unchanged.
+- 2026-12-10 (acceptance): the docked analysis panel scrolls on its own. Its scroll area contains what is placed
+  absolutely in it and its own overscroll, so scrolling it never moves the conversation or the composer, which stays
+  anchored at the foot of the conversation. The phone's sheet is unchanged.
+- 2026-12-10 (acceptance): live feedback, the elapsed time and the current phase (above), approved as shown; the phase
+  is the job's transient metadata (ADR 0013, "How long, and doing what").
 
 ## For the visual design round
 
@@ -140,8 +148,9 @@ The working copy is a private Claude Design System artifact. The files in `syste
   in all three formats: Markdown by their stored lines (T6.2), DOCX in a marked copy of the document, and PDF by their
   stored regions (T6.5). It works, but it is visually insufficient. Establish one highlighting style for Markdown, DOCX
   and PDF.
-  Seen again in the final review (2026-12-10): in PDF, the dark fill over black text makes the highlighted words hard
-  to read.
+  Seen again in the final review (2026-12-10): in PDF, the dark fill over black text made the highlighted words hard
+  to read. PDF since resolved (2026-12-10, acceptance): a pale yellow wash with a thin amber outline (below). Markdown
+  and DOCX keep the provisional mark; one style across the three remains for this round.
 - Delete confirmations (2026-12-10, final review). Deleting a document, a collection or a session asks with the
   browser's own confirm, which Graphite does not style (and which blocks browser automation). A confirmation in the
   app's own dialog would match the rest.

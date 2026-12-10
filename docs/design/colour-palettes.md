@@ -33,6 +33,10 @@ actions, links and the selected item use primary text.
   strength; the default outline is full strength (it was half). Every interactive component was checked by keyboard
   on the Library, collections, a session with its analysis panel, and the viewer.
 - **Selected answer:** 60% of the selected surface, so its code blocks stay distinct.
+- **Functional colours, outside the palette** (2026-12-10): evidence marked on a document's own page (a PDF, printed
+  dark on light) is a pale yellow wash (`evidence`, `#FDE68A`, multiplied onto the page, so text keeps its printed
+  darkness) with a 1px amber outline (`evidence-outline`, `#D97706`). They mean "this is the cited evidence", on the
+  document's colours, not the app's: a palette change does not touch them.
 - **Emerald Noir stays available for comparison:** `document.documentElement.dataset.palette = 'emerald-noir'` maps its
   values onto today's roles (as closely as the components allow); `main` at `0a02ddb` has it exactly.
 

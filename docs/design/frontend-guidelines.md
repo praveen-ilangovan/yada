@@ -94,7 +94,10 @@ for.
   short; it is then whole, wrapping, where that thing opens or is current (a panel's heading, the viewer's header, the
   sidebar's current session), never only in a tooltip or an editing field. Detail panels let names wrap.
 - **Design tokens only.** Every visual value comes from the tokens in `app/src/index.css`, through Tailwind
-  utilities. No hardcoded colours or arbitrary measurements in components.
+  utilities. No hardcoded colours or arbitrary measurements in components. Functional colours (the PDF evidence mark,
+  `evidence`) are tokens too, kept apart from the palette's roles.
+- **A panel scrolls on its own.** A docked panel's scroll area is a positioned container with contained overscroll,
+  so nothing in it lengthens the page and scrolling it never moves the view beside it.
 - **Tooltips supplement; they never explain.** A tooltip names an icon-only control (the sidebar's actions, a
   panel's header actions, the collapsed rail's links) or shows the whole of a name that may be truncated (a
   document, a collection, a session title). A control with a visible text label has no tooltip: if the label is
