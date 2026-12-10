@@ -50,6 +50,14 @@ The shell (`pages/Shell.tsx`) owns the layout every view shares (decided 2026-12
   queries (the collections' wall, its columns at least 18rem), so they follow the centre panel as the side panels
   open and close.
 
+## Typography
+
+Text takes one of four roles, each through its own family utility: `font-display` (titles, headings, navigation),
+Interface (the body's family, so nothing needs to name it), `font-reading` (questions, the composer, rendered
+Markdown) and `font-mono` (code, filenames, identifiers). A component chooses a role, never a typeface; the typefaces
+are the tokens' (`index.css`), and [`typography.md`](typography.md) says which text takes which role. Where an
+identifier sits inside a sentence, only the identifier takes `font-mono`.
+
 ## Principles
 
 - **Composition over duplication.** Build from existing components instead of copying their markup.

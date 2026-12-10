@@ -84,4 +84,6 @@ The fonts used on 2026-11-30 had these SHA-256 hashes:
 
 ## Licences
 
-Both typefaces are under the SIL Open Font License 1.1. Artwork made with them, including outlined logos, is not itself subject to the licence. The font files are not stored in this repository.
+Both typefaces are under the SIL Open Font License 1.1. Artwork made with them, including outlined logos, is not itself subject to the licence. The brand's font files are not stored here: the wordmark and the γ are outlines, and regenerating them needs the two fonts recorded above.
+
+Jura is also the application's Display typeface ([typography](../typography.md)), so the app ships its own copy, self-hosted with its licence in `app/src/assets/fonts/jura/` (the same Google Fonts file as above, compressed to WOFF2). The app does not use Noto Serif Display: the γ in the app is the outlined symbol.

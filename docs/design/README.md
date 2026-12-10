@@ -10,6 +10,8 @@ This folder holds the YADA application's design baseline, recorded on 2026-11-30
 - [`backend-review-phases-1-2.md`](backend-review-phases-1-2.md): what the backend provides for Phases 1 and 2, and what it lacks.
 - [`frontend-guidelines.md`](frontend-guidelines.md): how the web app is built from components (primitives, domain components, composites and pages), and the principles they follow.
 - [`colour-palettes.md`](colour-palettes.md): the approved palette, Emerald Noir (2026-12-05), its three experiments, and the six candidate palettes explored on 2026-12-01.
+- [`typography.md`](typography.md): the approved typography (2026-12-10): four roles, their typefaces (Jura, IBM Plex
+  Sans, the system stack, IBM Plex Mono), where each applies, and how the self-hosted fonts load.
 
 ## The live design system
 
@@ -74,6 +76,12 @@ The working copy is a private Claude Design System artifact. The files in `syste
 - 2026-12-10: the sidebar's three regions: the primary navigation (never scrolled); Recents, not there until there is
   a session, growing to the room left, then its list scrolling under its heading; and a footer at the foot, in the
   navbar's colour, empty for now.
+- 2026-12-10: typography ([`typography.md`](typography.md)), after an audit (2026-12-09) and three experiments. Four
+  roles, each a family token: Display in Jura (titles, headings, the navbar's title at 20px, sidebar navigation),
+  Interface in IBM Plex Sans (the body's), Reading on the system stack for now (questions, the composer, Markdown) and
+  Technical in IBM Plex Mono (code, filenames, identifiers, badges; one token, `--font-mono`). The fonts are
+  self-hosted and unmodified, under the OFL; sizes are unchanged except the navbar's title. An activity step now gives
+  the tool it names apart (`tool`), so the app can set it as an identifier.
 
 ## For the visual design round
 
