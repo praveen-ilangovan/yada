@@ -126,6 +126,8 @@ function source(key: string, document: string | null): Source {
     unit_id: null,
     pages: [],
     section: null,
+    document_file_type: document === null ? null : 'pdf',
+    section_path: document === null ? null : [],
   }
 }
 

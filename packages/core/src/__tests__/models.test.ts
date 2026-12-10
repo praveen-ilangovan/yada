@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import {
   askSelection,
   keptModels,
-  providerName,
+  protocolName,
+  servedBy,
   resumeSubstitution,
   shownModels,
   type ModelPreferences,
@@ -20,6 +21,7 @@ function configured(profile: string | null, display_name: string): ConfiguredMod
     revision: null,
     context_window: 262_144,
     max_output_tokens: 16_384,
+    provider_name: null,
   }
 }
 
@@ -130,11 +132,17 @@ describe('the models shown, asked with and resumed with', () => {
   })
 })
 
-describe('a model\'s provider, as people see it', () => {
-  it('is named from the provider its profile configures, and shown as configured when YADA does not know it', () => {
-    expect(providerName('ollama')).toBe('Ollama')
-    expect(providerName('openai_responses')).toBe('OpenAI')
-    expect(providerName('openai_compatible')).toBe('OpenAI-compatible')
-    expect(providerName('vertex')).toBe('vertex')
+describe('what a model is served by, as people see it', () => {
+  it('is who provides it only when its profile names one; otherwise the protocol, named as an API', () => {
+    expect(servedBy('openai_compatible', 'OpenRouter')).toEqual({ name: 'OpenRouter', kind: 'provider' })
+    expect(servedBy('openai_compatible', null)).toEqual({ name: 'OpenAI-compatible API', kind: 'protocol' })
+    expect(servedBy(null, null)).toBeNull() // a curator's protocol, before it was recorded
+  })
+
+  it('names each protocol as the API it is, and one YADA does not know as recorded', () => {
+    expect(protocolName('ollama')).toBe('Ollama API')
+    expect(protocolName('openai_responses')).toBe('OpenAI Responses API')
+    expect(protocolName('openai_compatible')).toBe('OpenAI-compatible API')
+    expect(protocolName('vertex')).toBe('vertex')
   })
 })

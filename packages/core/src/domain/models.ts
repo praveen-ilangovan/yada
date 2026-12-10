@@ -26,19 +26,31 @@ export function curators(models: readonly Model[]): Model[] {
   return models.filter((model) => model.curator !== null)
 }
 
-/** How each provider a profile can configure is named where people see it. */
-const PROVIDER_NAMES: Record<string, string> = {
-  ollama: 'Ollama',
-  openai_responses: 'OpenAI',
-  // Any service with OpenAI's Chat Completions API (OpenAI, OpenRouter, vLLM, …): the profile says which by its URL,
-  // which the API does not report, so it is named for the API it speaks.
-  openai_compatible: 'OpenAI-compatible',
+/** How each integration protocol a profile can configure is named where people see it: as the API YADA speaks to the
+ * model with, never as who provides it (an Ollama API can be anyone's server; an OpenAI-compatible one, any service). */
+const PROTOCOL_NAMES: Record<string, string> = {
+  ollama: 'Ollama API',
+  openai_responses: 'OpenAI Responses API',
+  openai_compatible: 'OpenAI-compatible API',
 }
 
-/** The name of the provider a model's profile configures ("Ollama", "OpenAI"): read from its configuration, never from
- * the model's name. One YADA does not know is shown as configured. */
-export function providerName(provider: string): string {
-  return PROVIDER_NAMES[provider] ?? provider
+/** The name of an integration protocol ("Ollama API"); one YADA does not know, as recorded. */
+export function protocolName(protocol: string): string {
+  return PROTOCOL_NAMES[protocol] ?? protocol
+}
+
+/**
+ * What a model is said to be served by: the provider its profile names (`provider_name`), when configured, as who
+ * provides it (`kind: 'provider'`); otherwise only the protocol YADA speaks to it with (`kind: 'protocol'`, named as
+ * an API), never presented as who provides it; nothing when neither is recorded. Never read from the model's name or
+ * its endpoint (ADR 0013, amended 2026-12-10).
+ */
+export function servedBy(
+  protocol: string | null,
+  configured: string | null | undefined,
+): { name: string; kind: 'provider' | 'protocol' } | null {
+  if (configured) return { name: configured, kind: 'provider' }
+  return protocol !== null ? { name: protocolName(protocol), kind: 'protocol' } : null
 }
 
 /** The two roles a person chooses a model for. */

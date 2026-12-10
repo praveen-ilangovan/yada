@@ -8,6 +8,7 @@ const GEMMA: Model = {
   id: 'gemma4-31b',
   display_name: 'Gemma 4 31B',
   provider: 'ollama',
+  provider_name: null,
   investigator: AVAILABLE,
   curator: AVAILABLE,
 }
@@ -15,6 +16,7 @@ const LUNA: Model = {
   id: 'gpt-6-luna',
   display_name: 'GPT-6 Luna',
   provider: 'openai_responses',
+  provider_name: null,
   investigator: { model: 'gpt-6-luna', available: false, reason: 'no API key is configured (YADA_LLM_API_KEY)' },
   curator: null,
 }
