@@ -1,7 +1,18 @@
-import { ApiError, type AnalysisRun, type ConfiguredModel, type PresentedDocument, type SourceDetail, type TurnDetails } from '@yada/core'
+import {
+  ApiError,
+  type AnalysisRun,
+  type ConfiguredModel,
+  type PresentedDocument,
+  type SourceDetail,
+  type StepTarget,
+  type StructuredActivity,
+  type TurnDetails,
+} from '@yada/core'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+
+import { TooltipProvider } from '@/components/ui/tooltip'
 
 import { AnalysisPanel } from './AnalysisPanel'
 
@@ -17,6 +28,8 @@ function source(key: string, more: Partial<SourceDetail> = {}): SourceDetail {
     unit_id: null,
     pages: [4],
     section: 'Part 2',
+    document_file_type: 'pdf',
+    section_path: [{ block_id: 'part-2', heading: 'Part 2' }],
     presented_in_turn: true,
     ...more,
   }
@@ -32,12 +45,32 @@ const blocks = (full: number, part: number, not: number, unavailable = 0) => ({
 const ACT: PresentedDocument = {
   document_id: 'act',
   document_name: 'act.pdf',
+  document_file_type: 'pdf',
   blocks: blocks(42, 17, 310, 3),
   sections: [
     { heading: 'Part 1', pages: [1, 3], blocks: blocks(0, 0, 40) },
     { heading: null, pages: [4, 9], blocks: blocks(42, 2, 10, 3) },
     { heading: 'Part 3', pages: [10, 12], blocks: blocks(0, 15, 260) },
   ],
+}
+
+function facts(more: Partial<StructuredActivity> = {}): StructuredActivity {
+  return { action: 'read_section', tool: 'read_section', query: null, page: null, targets: [], newly_presented: null, ...more }
+}
+
+const actTarget: StepTarget = {
+  role: 'document',
+  key: 'D1',
+  resolved: true,
+  kind: 'document',
+  entity: 'document',
+  id: 'act',
+  available: true,
+  document_id: 'act',
+  document_name: 'act.pdf',
+  document_file_type: 'pdf',
+  section_path: null,
+  pages: [],
 }
 
 function configured(more: Partial<ConfiguredModel> = {}): ConfiguredModel {
@@ -49,6 +82,7 @@ function configured(more: Partial<ConfiguredModel> = {}): ConfiguredModel {
     revision: null,
     context_window: 262_144,
     max_output_tokens: 24_000,
+    provider_name: null,
     ...more,
   }
 }
@@ -62,6 +96,8 @@ const took = (role: 'analysing' | 'curating', name: string, count: number) => ({
   input_tokens: null,
   output_tokens: null,
   cached_input_tokens: null,
+  display_name: null,
+  provider_name: null,
 })
 
 const STARTED: AnalysisRun = {
@@ -107,6 +143,8 @@ function details(more: Partial<TurnDetails> = {}): TurnDetails {
         input_tokens: 48210,
         output_tokens: 3120,
         cached_input_tokens: null,
+        display_name: null,
+        provider_name: null,
       },
       {
         role: 'curating',
@@ -117,6 +155,8 @@ function details(more: Partial<TurnDetails> = {}): TurnDetails {
         input_tokens: null,
         output_tokens: null,
         cached_input_tokens: null,
+        display_name: null,
+        provider_name: null,
       },
     ],
     unusable_responses: 1,
@@ -133,6 +173,12 @@ function details(more: Partial<TurnDetails> = {}): TurnDetails {
         curation: null,
         model: null,
         tool: null,
+        started_at: '2026-12-03T10:00:04Z',
+        structured: facts({ action: 'search_passages', tool: 'search_collection', query: 'privacy' }),
+        revision: null,
+        previous_model: null,
+        previous_revision: null,
+        outcome: null,
       },
       {
         position: 5,
@@ -144,6 +190,12 @@ function details(more: Partial<TurnDetails> = {}): TurnDetails {
         curation: null,
         model: null,
         tool: null,
+        started_at: null,
+        structured: facts({ action: 'read_page', tool: 'read_page', page: 40, targets: [actTarget] }),
+        revision: null,
+        previous_model: null,
+        previous_revision: null,
+        outcome: null,
       },
       {
         position: 7,
@@ -163,6 +215,12 @@ function details(more: Partial<TurnDetails> = {}): TurnDetails {
         },
         model: null,
         tool: null,
+        started_at: null,
+        structured: null,
+        revision: null,
+        previous_model: null,
+        previous_revision: null,
+        outcome: null,
       },
       {
         position: 9,
@@ -174,6 +232,12 @@ function details(more: Partial<TurnDetails> = {}): TurnDetails {
         curation: null,
         model: 'gpt-oss-20b',
         tool: null,
+        started_at: null,
+        structured: null,
+        revision: null,
+        previous_model: 'gpt-oss-120b',
+        previous_revision: null,
+        outcome: null,
       },
       {
         position: 11,
@@ -185,13 +249,28 @@ function details(more: Partial<TurnDetails> = {}): TurnDetails {
         curation: null,
         model: null,
         tool: 'search_passages',
+        started_at: null,
+        structured: null,
+        revision: null,
+        previous_model: null,
+        previous_revision: null,
+        outcome: null,
       },
     ],
-    presented: [ACT, { document_id: 'gone', document_name: null, blocks: null, sections: [] }],
+    presented: [ACT, { document_id: 'gone', document_name: null, document_file_type: null, blocks: null, sections: [] }],
     sources: [
-      source('S4', { available: false, document_id: null, document_name: null, pages: [], section: null, presented_in_turn: null }),
+      source('S4', {
+        available: false,
+        document_id: null,
+        document_name: null,
+        pages: [],
+        section: null,
+        document_file_type: null,
+        section_path: null,
+        presented_in_turn: null,
+      }),
       source('S1'),
-      source('S3', { presented_in_turn: false, pages: [7, 8], section: null }),
+      source('S3', { presented_in_turn: false, pages: [7, 8], section: null, section_path: [] }),
       source('S2', { document_id: 'notes', document_name: 'notes.md', pages: [] }),
     ],
     validation: 'partially_valid',
@@ -204,7 +283,7 @@ function details(more: Partial<TurnDetails> = {}): TurnDetails {
 function show(props: Partial<Parameters<typeof AnalysisPanel>[0]> = {}) {
   const callbacks = { onClose: vi.fn(), onReturnFocus: vi.fn(), onOpenSource: vi.fn() }
   render(
-    <>
+    <TooltipProvider>
       <p>The conversation</p>
       <button type="button" data-details-opener="">
         Another answer
@@ -216,51 +295,91 @@ function show(props: Partial<Parameters<typeof AnalysisPanel>[0]> = {}) {
         {...callbacks}
         {...props}
       />
-    </>,
+    </TooltipProvider>,
   )
   return callbacks
 }
 
-const section = (name: string) => screen.getByRole('region', { name })
+const section = (name: string) => screen.getByRole('region', { name: new RegExp(`^${name}`) })
+
+/** Opens a section the panel starts with closed. */
+async function open(name: string) {
+  await userEvent.setup().click(within(section(name)).getByRole('button', { name: new RegExp(`^${name}`) }))
+  return section(name)
+}
 
 describe('the analysis panel', () => {
-  it('is a dialog named for its turn, with an overview, its runs, the activity, and the sources and validation', () => {
-    show()
+  it('is a dialog named for its turn, evidence first: overview, sources, documents presented, activity, runs', () => {
+    show({ details: details({ runs: [STARTED] }) })
 
     const panel = screen.getByRole('dialog', { name: 'Analysis of question 2' })
     expect(within(panel).getByText('What does the act protect?')).toBeInTheDocument()
     expect(within(panel).getAllByRole('heading', { level: 3 }).map((h) => h.textContent)).toEqual([
       'Overview',
-      'Runs',
-      'Activity',
-      'Sources and validation',
+      'Sources and validation (4), 4 sources',
+      'Documents presented (2), 2 documents',
+      'Activity (5), 5 steps',
+      'Runs (1), 1 run',
     ])
   })
 
-  it('gives the overview: how it ended, its time (waiting included), models by role, tool calls and documents', () => {
+  it('opens the overview and the sources at first, the rest on request, each on its own', async () => {
+    show()
+    const expanded = () =>
+      within(screen.getByRole('dialog'))
+        .getAllByRole('heading', { level: 3 })
+        .map((h) => within(h).getByRole('button').getAttribute('aria-expanded'))
+
+    expect(expanded()).toEqual(['true', 'true', 'false', 'false', 'false'])
+    await open('Activity')
+    expect(expanded()).toEqual(['true', 'true', 'false', 'true', 'false'])
+    await userEvent.setup().click(within(section('Overview')).getByRole('button', { name: 'Overview' }))
+    expect(expanded()).toEqual(['false', 'true', 'false', 'true', 'false'])
+  })
+
+  it('sums up how it ended, its time, its model calls and tool calls, then the rest beneath', () => {
     show()
     const overview = section('Overview')
+    const figure = (term: string) => within(overview).getByText(term, { selector: 'dt' }).parentElement
 
-    expect(within(overview).getByText('Answered')).toBeInTheDocument()
-    expect(within(overview).getByText('4 min 12 s')).toBeInTheDocument()
+    expect(figure('Outcome')).toHaveTextContent('Answered')
+    expect(figure('Elapsed')).toHaveTextContent('4 min 12 s')
+    // The analyser's calls; a curator's curations, and responses that could not be used, are counted apart.
+    expect(figure('Model calls')).toHaveTextContent('12' + '3 curations' + '1 unusable response')
+    expect(figure('Tool calls')).toHaveTextContent('9' + '2 failed')
     expect(within(overview).getByText(/including any time it waited/)).toBeInTheDocument()
     expect(within(overview).getByText('None')).toBeInTheDocument() // no pauses
-    expect(within(overview).getByText('Analysing: 12 model calls')).toBeInTheDocument()
-    expect(within(overview).getByText('Tokens: 48,210 in, 3,120 out, not reported cached in')).toBeInTheDocument()
-    // A curator's curations are never called model calls.
-    expect(within(overview).getByText('Curating the context: 3 curations')).toBeInTheDocument()
-    expect(within(overview).getByText(/A curation can make several model calls/)).toBeInTheDocument()
-    expect(within(overview).getByText('Tokens not reported')).toBeInTheDocument()
-    expect(within(overview).getByText(/1 response could not be used/)).toBeInTheDocument()
-    expect(within(overview).getByText('9, 2 failed')).toBeInTheDocument()
     expect(within(overview).getByText('2 with content presented, 2 cited')).toBeInTheDocument()
   })
 
+  it('names each model as the composer does, by role, with its tokens apart and its revision shortened', async () => {
+    const revision = '17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97'
+    show({ details: details({ models: details().models.map((m, i) => (i === 0 ? { ...m, revision } : m)) }) })
+    const models = within(screen.getByRole('list', { name: 'Models' })).getAllByRole('listitem')
+
+    expect(models[0]).toHaveTextContent('openai · gpt-oss-120b')
+    expect(models[0]).toHaveTextContent('Analyser · 12 model calls')
+    expect(models[0]).toHaveTextContent('Revision 17ba34c0…')
+    const tokens = within(models[0])
+    expect(tokens.getByText('Input tokens').nextSibling).toHaveTextContent('48,210')
+    expect(tokens.getByText('Output tokens').nextSibling).toHaveTextContent('3,120')
+    expect(tokens.getByText('Cached input tokens').nextSibling).toHaveTextContent('Not reported')
+    // A curator's curations are never called model calls.
+    expect(models[1]).toHaveTextContent('curator-small' + 'Curator · 3 curations')
+    expect(models[1]).toHaveTextContent('Tokens not reported')
+    expect(screen.getByText(/A curation can make several model calls/)).toBeInTheDocument()
+    expect(screen.getByText(/1 response could not be used/)).toBeInTheDocument()
+
+    const user = userEvent.setup() // (with a clipboard of its own)
+    await user.click(within(models[0]).getByRole('button', { name: 'Copy revision' }))
+    expect(await navigator.clipboard.readText()).toBe(revision)
+  })
+
   it.each([
-    [{ state: 'paused' as const, outcome: 'stopped', reason: 'It was stopped on request.' }, 'Stopped'],
-    [{ state: 'paused' as const, outcome: 'step_limit', reason: 'It reached its step limit.' }, 'Paused'],
-    [{ state: 'interrupted' as const, outcome: null, reason: 'It stopped before it finished.' }, 'Interrupted'],
-  ])('says how a turn that did not answer ended, and why (%o)', (ended, word) => {
+    [{ state: 'paused' as const, outcome: 'stopped', reason: 'It was stopped on request.' }, 'Stopped', 'Stopped on request'],
+    [{ state: 'paused' as const, outcome: 'step_limit', reason: 'It reached its step limit.' }, 'Paused', 'Step limit reached'],
+    [{ state: 'interrupted' as const, outcome: null, reason: 'It stopped before it finished.' }, 'Interrupted', 'It stopped before it finished.'],
+  ])('says how a turn that did not answer ended, and why, in a few words (%o)', (ended, word, why) => {
     show({
       details: details({
         ...ended,
@@ -273,29 +392,45 @@ describe('the analysis panel', () => {
     const overview = section('Overview')
 
     expect(within(overview).getByText(word)).toBeInTheDocument()
-    expect(within(overview).getAllByText(ended.reason).length).toBeGreaterThan(0)
+    expect(within(overview).getByText('Why').nextSibling).toHaveTextContent(why)
     expect(within(section('Sources and validation')).getByText(/no answer, so no citations to check/)).toBeInTheDocument()
   })
 
-  it('lists the runs in the order they began, each one configured apart from what took part', () => {
-    show({ details: details({ runs: [STARTED, RESUMED] }) })
-    const runs = within(section('Runs')).getAllByRole('listitem').filter((item) => item.parentElement?.tagName === 'OL')
+  it('says model calls were not recorded, never that there were none, when no model was recorded', () => {
+    show({ details: details({ models: [], unusable_responses: 0 }) })
+    const figure = within(section('Overview')).getByText('Model calls', { selector: 'dt' }).parentElement
 
-    expect(runs.map((run) => within(run).getByRole('heading', { level: 4 }).textContent?.split(' · ')[0])).toEqual([
-      'Started',
-      'Resumed',
+    expect(figure).toHaveTextContent('Model calls' + '—' + 'Not recorded')
+  })
+
+  it('shows each run’s essentials at once, and its configuration and what took part on request', async () => {
+    show({ details: details({ runs: [STARTED, RESUMED] }) })
+    const runs = await open('Runs')
+    const items = () => within(runs).getAllByRole('listitem').filter((item) => item.parentElement?.tagName === 'OL')
+
+    expect(items().map((run) => within(run).getByRole('heading', { level: 4 }).textContent?.split(' · ').slice(0, 2).join(' · '))).toEqual([
+      'Run 1 · Started',
+      'Run 2 · Resumed',
     ])
-    // Configured: as recorded when the run began.
-    expect(runs[0]).toHaveTextContent('Investigator: Gemma 4 31B')
-    expect(runs[0]).toHaveTextContent('ollama · gemma4:31b · 262,144-token window')
-    expect(runs[0]).toHaveTextContent('Curator: gemma4-31b')
-    expect(runs[1]).toHaveTextContent('Investigator: Luna')
-    expect(runs[1]).toHaveTextContent(/Curator: gemma4:31b.*configured by the server's settings/)
+    expect(items()[0]).toHaveTextContent('AnalyserOllama API · Gemma 4 31B' + 'CuratorOllama API · gemma4-31b' + 'CurationPerformed 2 times')
+    expect(items()[1]).toHaveTextContent('AnalyserOpenAI Responses API · Luna')
+    expect(items()[0]).not.toHaveTextContent('Took part') // until it is opened
+    expect(runs).not.toHaveTextContent(/Investigator/) // "Analyser" throughout
+
+    await userEvent.setup().click(within(items()[0]).getByRole('button'))
+    await userEvent.setup().click(within(items()[1]).getByRole('button'))
+    // Configured: as recorded when the run began, in full.
+    // The protocol, apart from who provides it (none configured here: the label names the protocol).
+    expect(items()[0]).toHaveTextContent(
+      'Modelgemma4:31b' + 'Protocolollama' + 'Profilegemma4-31b' + 'Context window262,144 tokens' + 'Output limit24,000 tokens',
+    )
+    expect(items()[1]).toHaveTextContent("ProfileConfigured by the server's settings")
     // Took part: from the run's own events; a curator configured but not needed takes no part.
-    expect(runs[0]).toHaveTextContent('Analysing: gemma4:31b (4 model calls)')
-    expect(runs[0]).toHaveTextContent('Curating: gemma4:31b (2 curations)')
-    expect(runs[1]).toHaveTextContent('Analysing: luna (3 model calls)')
-    expect(runs[1]).not.toHaveTextContent('Curating:')
+    expect(items()[0]).toHaveTextContent('Analyser: Ollama API · gemma4:31b (4 model calls)')
+    expect(items()[0]).toHaveTextContent('Curator: Ollama API · gemma4:31b (2 curations)')
+    expect(items()[0]).toHaveTextContent('14 events recorded')
+    expect(items()[1]).toHaveTextContent('Analyser: OpenAI Responses API · luna (3 model calls)')
+    expect(items()[1]).not.toHaveTextContent('Curator: Ollama API · gemma4:31b (')
   })
 
   it.each([
@@ -303,62 +438,67 @@ describe('the analysis panel', () => {
     [{ curations: 0, curation_failures: 1 }, 'Failed 1 time'],
     [{ curations: 1, curation_failures: 2 }, 'Performed 1 time; failed 2 times'],
     [{ curations: 0, curation_failures: 0 }, 'Not needed'],
-  ])('says whether curation was performed, failed or not needed (%o)', (curation, said) => {
+  ])('says whether curation was performed, failed or not needed (%o)', async (curation, said) => {
     show({ details: details({ runs: [{ ...STARTED, ...curation }] }) })
 
-    expect(within(section('Runs')).getByText(said)).toBeInTheDocument()
+    expect(within(await open('Runs')).getByText(said)).toBeInTheDocument()
   })
 
-  it('says an attempt that ended before its first step recorded nothing, and claims nothing of its curation', () => {
+  it('says an attempt that ended before its first step recorded nothing, and claims nothing of its curation', async () => {
     const nothing = { ...STARTED, events: 0, models: [], curations: 0 }
     show({ details: details({ runs: [nothing, { ...RESUMED, attempt: 2 }] }) })
-    const runs = section('Runs')
+    const runs = await open('Runs')
+    await userEvent.setup().click(within(runs).getAllByRole('heading', { level: 4 })[0].querySelector('button') as HTMLElement)
 
     expect(within(runs).getByText('Nothing recorded: it ended before its first step.')).toBeInTheDocument()
     expect(within(runs).getAllByText('Not needed')).toHaveLength(1) // the second run's only
   })
 
-  it('tells runs from before configurations were recorded as unrecorded, never inferred', () => {
-    const legacy: AnalysisRun = {
-      ...STARTED,
-      attempt: null,
-      started_at: null,
-      investigator: null,
-      curator: null,
-    }
+  it('tells runs from before configurations were recorded as unrecorded, never inferred', async () => {
+    const legacy: AnalysisRun = { ...STARTED, attempt: null, started_at: null, investigator: null, curator: null }
     const unrecorded = { ...legacy, models: [took('analysing', 'gemma4:31b', 4)], curations: 0 }
     show({ details: details({ runs: [unrecorded, { ...RESUMED, attempt: 1 }] }) })
-    const runs = section('Runs')
+    const runs = await open('Runs')
+    const first = within(runs).getAllByRole('heading', { level: 4 })[0]
 
-    expect(within(runs).getAllByRole('heading', { level: 4 }).map((h) => h.textContent?.split(' · ')[0])).toEqual([
-      'Before configurations were recorded',
-      'Resumed',
-    ])
+    expect(first).toHaveTextContent('Before configurations were recorded')
+    const essentials = first.parentElement as HTMLElement
+    expect(essentials).toHaveTextContent('AnalyserNot recorded' + 'CuratorNot recorded' + 'CurationNone recorded')
+    await userEvent.setup().click(within(first).getByRole('button'))
     expect(within(runs).getByText(/Not recorded: this run began before configurations were recorded/)).toBeInTheDocument()
     // What took part is still told, from its events; that curation was not needed is not claimed without a curator.
-    // The model's name is set apart (in the Technical typeface), within its line.
-    expect(
-      within(runs).getByText((_, element) => element?.tagName === 'P' && /^Analysing: gemma4:31b\b/.test(element.textContent ?? '')),
-    ).toBeInTheDocument()
-    expect(within(runs).getByText('None recorded')).toBeInTheDocument()
+    expect(essentials).toHaveTextContent('Analyser: Ollama API · gemma4:31b (4 model calls)')
   })
 
-  it('lists the activity in order, with what failed, what searches returned, curation sizes and model changes', () => {
+  it('lays out the activity as a timeline: action, input, target and result, as recorded', async () => {
     show()
-    const steps = within(section('Activity')).getAllByRole('listitem')
+    const activity = await open('Activity')
+    const steps = within(activity)
+      .getAllByRole('listitem')
+      .filter((item) => item.querySelector('time') === null)
 
     expect(steps).toHaveLength(5)
-    expect(steps[0]).toHaveTextContent('Searched the collection for “privacy”.')
-    expect(steps[0]).toHaveTextContent('Returned 8 new passages from 2 documents.')
-    expect(steps[1]).toHaveTextContent('Read page 40 of act.pdf. Failed.')
+    expect(steps[0]).toHaveTextContent('Searched passages' + '“privacy”' + '8 new passages from 2 documents')
+    expect(steps[1]).toHaveTextContent('Read a page' + 'Page 40' + 'act.pdf' + 'Failed')
+    expect(steps[2]).toHaveTextContent('Condensed its earlier analysis')
     expect(steps[2]).toHaveTextContent('Drew on 12 of 30 earlier entries, condensed 2 times')
     expect(steps[2]).toHaveTextContent('Took 4.3 s.')
-    expect(steps[3]).toHaveTextContent('Continued with gpt-oss-20b.')
-    expect(steps[4]).toHaveTextContent('Used search_passages.')
-    // The identifiers the words contain (the API gives them apart) are set apart from the words around them.
+    expect(steps[3]).toHaveTextContent('Continued with gpt-oss-20b')
+    expect(steps[4]).toHaveTextContent('Used search_passages')
+    // The identifiers the API gives apart are set apart from the words around them.
     expect(within(steps[3]).getByText('gpt-oss-20b')).toHaveClass('type-identifier')
     expect(within(steps[4]).getByText('search_passages')).toHaveClass('type-identifier')
-    expect(within(steps[0]).getByRole('time')).toHaveAttribute('datetime', '2026-12-03T10:00:05Z')
+    expect(within(activity).getAllByRole('time')[0]).toHaveAttribute('datetime', '2026-12-03T10:00:05Z')
+  })
+
+  it('shows steps recorded in the same second under one time, still in their recorded order', async () => {
+    const same = details().activity.slice(0, 2).map((step) => ({ ...step, at: '2026-12-03T10:00:05Z' }))
+    show({ details: details({ activity: same }) })
+    const activity = await open('Activity')
+
+    expect(within(activity).getAllByRole('time')).toHaveLength(1)
+    const steps = within(activity).getAllByRole('listitem').filter((item) => item.querySelector('time') === null)
+    expect(steps.map((step) => step.textContent?.slice(0, 12))).toEqual(['Searched pas', 'Read a pageP'])
   })
 
   it('says how the citations check out without claiming correctness, with the warnings', () => {
@@ -367,67 +507,177 @@ describe('the analysis panel', () => {
 
     expect(within(sources).getByText('Some citations do not refer to a passage that was presented.')).toBeInTheDocument()
     expect(within(sources).getByText('S9 does not refer to a passage that was presented.')).toBeInTheDocument()
-    expect(within(sources).getByText(/does not establish whether the answer is correct/)).toBeInTheDocument()
+    expect(within(sources).getByText(/confirms that referenced evidence was presented to the model, not that the answer is correct/)).toBeInTheDocument()
   })
 
-  it('groups the resolved sources by document, in citation order, telling apart those presented earlier and those gone', () => {
+  it('says simply that all citations resolved, when they did', () => {
+    show({ details: details({ validation: 'valid', warnings: [] }) })
+
+    expect(within(section('Sources and validation')).getByText('All citations resolved')).toBeInTheDocument()
+  })
+
+  it('groups pauses with the same reason, in a few words, keeping every time', () => {
+    const pause = (position: number, outcome: string, at: string) => ({ position, outcome, reason: 'The API’s words.', at })
+    show({
+      details: details({
+        pauses: [
+          pause(3, 'step_limit', '2026-12-03T10:01:00Z'),
+          pause(5, 'stopped', '2026-12-03T10:02:00Z'),
+          pause(7, 'step_limit', '2026-12-03T10:03:00Z'),
+        ],
+      }),
+    })
+    const pauses = within(section('Overview')).getByText('Pauses').nextSibling as HTMLElement
+
+    const groups = within(pauses).getAllByRole('listitem')
+    expect(groups.map((group) => group.firstChild?.textContent)).toEqual(['Step limit reached · 2 times', 'Stopped on request'])
+    expect(within(groups[0]).getAllByRole('time').map((time) => time.getAttribute('datetime'))).toEqual([
+      '2026-12-03T10:01:00Z',
+      '2026-12-03T10:03:00Z',
+    ])
+  })
+
+  it('groups the resolved sources by document and section, in citation order, telling apart those presented earlier and those gone', () => {
     show()
     const sources = screen.getByRole('list', { name: 'Sources' })
     const listed = (name: string) =>
       within(within(sources).getByRole('list', { name })).getAllByRole('listitem').map((item) => item.textContent)
 
-    expect(listed('Sources from act.pdf')).toEqual([
-      '[S1] · p. 4 · Part 2',
-      '[S3] · p. 7–8 · presented for an earlier question',
-    ])
-    expect(listed('Sources from notes.md')).toEqual(['[S2] · Part 2'])
-    expect(listed('Sources from No longer stored')).toEqual(['[S4]']) // last, by key only
+    const act = within(within(sources).getByRole('list', { name: 'Sources from act.pdf' }))
+    const cited = (name: string) => act.getByRole('list', { name }).textContent
+    expect(cited('Citations in Part 2')).toBe('S1 p. 4, Part 2')
+    expect(cited('Citations in no section')).toBe('S3 p. 7–8 · from an earlier question')
+    expect(listed('Sources from notes.md')).toEqual(['Part 2S2, Part 2', 'S2, Part 2'])
+    expect(listed('Sources no longer stored')).toEqual(['S4']) // last, by key only
     expect(within(sources).getByText(/their documents have since been deleted/)).toBeInTheDocument()
     // Citations that did not resolve are never sources: the warnings name them.
-    expect(screen.getByText(/Citations that did not resolve are not sources/)).toBeInTheDocument()
+    expect(screen.getByText(/Those that did not are not sources/)).toBeInTheDocument()
     expect(within(screen.getByRole('list', { name: 'Warnings' })).getByText(/S9/)).toBeInTheDocument()
     expect(within(sources).queryByText(/S9/)).toBeNull()
   })
 
-  it('opens a source from its reference, unless its document is no longer stored', async () => {
+  it('shows a section’s most specific heading, and its full path on request', async () => {
+    const path = [
+      { block_id: 'b1', heading: 'Book I' },
+      { block_id: 'b2', heading: 'Chapter 2 > Part 1' }, // a heading may contain the separator: it stays whole
+      { block_id: 'b3', heading: 'Of thought' },
+    ]
+    show({ details: details({ sources: [source('S1', { section_path: path }), source('S5', { section_path: path })] }) })
+    const sources = within(screen.getByRole('list', { name: 'Sources' }))
+
+    expect(sources.getByText('Of thought')).toBeInTheDocument()
+    expect(sources.queryByText(/Book I/)).toBeNull() // the ancestors only on request, and once for the section
+    await userEvent.setup().click(sources.getByRole('button', { name: 'Show the full section path' }))
+    expect(sources.getByText(/Book I › Chapter 2 > Part 1 › Of thought/)).toBeInTheDocument()
+    expect(sources.getByRole('button', { name: 'Hide the full section path' })).toHaveAttribute('aria-expanded', 'true')
+  })
+
+  it('opens a source from its citation, unless its document is no longer stored', async () => {
     const { onOpenSource, onClose } = show()
     const sources = within(screen.getByRole('list', { name: 'Sources' }))
 
-    await userEvent.setup().click(sources.getByRole('button', { name: /\[S1\]/ }))
+    await userEvent.setup().click(sources.getByRole('button', { name: /^S1\b/ }))
 
     expect(onOpenSource).toHaveBeenCalledWith(expect.objectContaining({ key: 'S1' }))
     expect(onClose).not.toHaveBeenCalled()
     expect(sources.getAllByRole('button')).toHaveLength(3) // S4's document is gone: no button
   })
 
-  it('counts what was presented of each document, four counts kept apart, and its sections on request', async () => {
+  it('shows what was presented of each document as a bar with its four exact counts, and its sections on request', async () => {
     show()
     const user = userEvent.setup()
-    const sources = section('Sources and validation')
+    const presented = await open('Documents presented')
 
-    const act = within(sources).getByRole('button', { name: /act\.pdf.*In full/ })
-    expect(act).toHaveTextContent('In full 42 · In part 17 · Not presented 310 · Unavailable 3')
+    const act = within(presented).getByRole('button', { name: /act\.pdf/ })
+    expect(act).toHaveAccessibleName(/act\.pdf\s*In full 42\s*In part 17\s*Not presented 310\s*Unavailable 3/)
     expect(act).toHaveAttribute('aria-expanded', 'false')
-    expect(within(sources).getByText(/Cannot be measured now/)).toBeInTheDocument() // the deleted one
-    expect(within(sources).queryByText(/%/)).toBeNull() // never one combined figure
+    expect(within(presented).getByRole('list', { name: 'Key' })).toHaveTextContent('In fullIn partNot presentedUnavailable')
+    expect(within(presented).getByText(/Cannot be measured now/)).toBeInTheDocument() // the deleted one
+    expect(within(presented).queryByText(/%/)).toBeNull() // never one combined figure
+    expect(within(presented).getByText(/does not mean the model read or relied on it/)).toBeInTheDocument()
 
     await user.click(act)
     const listed = () =>
-      within(within(sources).getByRole('list', { name: 'Sections of act.pdf' }))
+      within(within(presented).getByRole('list', { name: 'Sections of act.pdf' }))
         .getAllByRole('listitem')
         .map((item) => item.firstChild?.textContent)
     expect(listed()).toEqual(['(heading unavailable) · p. 4–9', 'Part 3 · p. 10–12']) // only those with content presented
 
-    await user.click(within(sources).getByRole('button', { name: 'Show all 3 sections' }))
+    await user.click(within(presented).getByRole('button', { name: 'Show all 3 sections' }))
     expect(listed()).toEqual(['Part 1 · p. 1–3', '(heading unavailable) · p. 4–9', 'Part 3 · p. 10–12'])
-    await user.click(within(sources).getByRole('button', { name: 'Show only sections with content presented' }))
+    await user.click(within(presented).getByRole('button', { name: 'Show only sections with content presented' }))
     expect(listed()).toHaveLength(2)
   })
 
-  it('says when no document content was presented', () => {
+  it('shows a model as its profile did, by who provides it, with its identifier apart, and the protocol otherwise', () => {
+    const [analysing, curating] = details().models
+    show({
+      details: details({
+        models: [
+          { ...analysing, provider: 'openai_compatible', name: 'qwen/qwen3', display_name: 'Qwen 3', provider_name: 'OpenRouter' },
+          { ...curating, provider: null }, // a curator's protocol, before curation events recorded it
+        ],
+      }),
+    })
+    const models = within(screen.getByRole('list', { name: 'Models' })).getAllByRole('listitem')
+
+    expect(models[0]).toHaveTextContent('OpenRouter · Qwen 3' + 'Model qwen/qwen3')
+    expect(within(models[0]).getByText(/OpenRouter/)).toHaveAttribute('data-served-by', 'provider')
+    expect(models[1]).toHaveTextContent(/^curator-small/) // no provider claimed
+  })
+
+  it('never presents a protocol as who provides a model: without a provider name, it names the API', () => {
+    show()
+    const [analysing] = within(screen.getByRole('list', { name: 'Models' })).getAllByRole('listitem')
+
+    expect(analysing).toHaveTextContent(/^openai · gpt-oss-120b/) // a protocol this version does not know, as recorded
+    expect(within(analysing).getByText(/openai/)).toHaveAttribute('data-served-by', 'protocol')
+  })
+
+  it('names what a step acted on from the API’s facts, saying why when it cannot be named', async () => {
+    const section = (more: Partial<StepTarget>): StepTarget => ({
+      ...actTarget,
+      role: 'section',
+      kind: 'section',
+      section_path: [{ block_id: 's', heading: 'Part 2' }],
+      ...more,
+    })
+    const read = (key: number, ...targets: StepTarget[]) => ({
+      ...details().activity[0],
+      position: key,
+      returned: null,
+      structured: facts({ targets }),
+    })
+    show({
+      details: details({
+        activity: [
+          read(1, section({})),
+          read(2, section({ resolved: false, available: null, document_name: null })),
+          read(3, section({ available: false, document_name: null })),
+          read(4, section({ section_path: [{ block_id: 's', heading: null }] })),
+        ],
+      }),
+    })
+    const steps = within(await open('Activity'))
+      .getAllByRole('listitem')
+      .filter((item) => item.querySelector('time') === null)
+
+    expect(steps[0]).toHaveTextContent('Read a section' + 'Part 2' + 'act.pdf') // the section, then its document
+    expect(steps[1]).toHaveTextContent('Not a key of this session')
+    expect(steps[2]).toHaveTextContent('No longer stored')
+    expect(steps[3]).toHaveTextContent('Heading not known' + 'act.pdf')
+  })
+
+  it('badges each document with its recorded type, never its name’s extension', () => {
+    show({ details: details({ sources: [source('S1', { document_name: 'scan.pdf', document_file_type: 'md' })] }) })
+
+    expect(within(screen.getByRole('list', { name: 'Sources' })).getByText('MD')).toBeInTheDocument()
+  })
+
+  it('says when no document content was presented', async () => {
     show({ details: details({ presented: [] }) })
 
-    expect(within(section('Sources and validation')).getByText('No document content was presented.')).toBeInTheDocument()
+    expect(within(await open('Documents presented')).getByText('No document content was presented.')).toBeInTheDocument()
   })
 
   it('says it is reading the details', () => {

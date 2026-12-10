@@ -128,6 +128,29 @@
 
 @custom-variant hover-none (@media (hover: none));
 
+/* How much of a document was presented to the model (BlockCoverage), in fills told apart by their pattern as well as
+   their tone, so no category depends on colour alone: in full, solid; in part, hatched; not presented, a flat dark
+   fill; unavailable, dotted. */
+@utility coverage-full {
+  background-color: var(--color-foreground);
+}
+@utility coverage-part {
+  background-color: var(--color-muted);
+  background-image: repeating-linear-gradient(
+    135deg,
+    var(--color-foreground) 0 1.5px,
+    transparent 1.5px 4px
+  );
+}
+@utility coverage-none {
+  background-color: var(--color-muted);
+}
+@utility coverage-unavailable {
+  background-color: var(--color-background);
+  background-image: radial-gradient(var(--color-muted-foreground) 0.75px, transparent 1px);
+  background-size: 3px 3px;
+}
+
 
 @layer base {
   :root {

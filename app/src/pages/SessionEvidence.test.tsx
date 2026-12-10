@@ -30,6 +30,8 @@ const S1: Source = {
   unit_id: null,
   pages: [],
   section: 'Part 2',
+  document_file_type: 'pdf',
+  section_path: [],
 }
 
 const TURN: Turn = {
@@ -127,7 +129,7 @@ describe('the evidence viewer in a session', () => {
     const user = userEvent.setup()
     await user.click(await screen.findByText(/It protects privacy/))
     const panel = await screen.findByRole('dialog', { name: 'Analysis of question 1' })
-    const reference = await within(panel).findByRole('button', { name: /\[S1\]/ })
+    const reference = await within(panel).findByRole('button', { name: /^S1\b/ })
 
     await user.click(reference)
 
@@ -154,7 +156,7 @@ describe('the evidence viewer on a Markdown source', () => {
     const user = userEvent.setup()
     await user.click(await screen.findByText(/It protects privacy/))
     const panel = await screen.findByRole('dialog', { name: 'Analysis of question 1' })
-    await user.click(await within(panel).findByRole('button', { name: /\[S1\]/ }))
+    await user.click(await within(panel).findByRole('button', { name: /^S1\b/ }))
     return screen.findByRole('dialog', { name: 'act.md' })
   }
   const highlighted = (viewer: HTMLElement) => [...viewer.querySelectorAll('[data-evidence]')].map((e) => e.textContent)
@@ -201,7 +203,7 @@ describe('the evidence viewer on a DOCX source', () => {
     const user = userEvent.setup()
     await user.click(await screen.findByText(/It protects privacy/))
     const panel = await screen.findByRole('dialog', { name: 'Analysis of question 1' })
-    await user.click(await within(panel).findByRole('button', { name: /\[S1\]/ }))
+    await user.click(await within(panel).findByRole('button', { name: /^S1\b/ }))
 
     const viewer = await screen.findByRole('dialog', { name: 'act.md' })
     expect(await within(viewer).findByText(/Some of its blocks cannot be highlighted in this view/)).toBeInTheDocument()
@@ -216,7 +218,7 @@ describe('the evidence viewer on a PDF source', () => {
     const user = userEvent.setup()
     await user.click(await screen.findByText(/It protects privacy/))
     const panel = await screen.findByRole('dialog', { name: 'Analysis of question 1' })
-    await user.click(await within(panel).findByRole('button', { name: /\[S1\]/ }))
+    await user.click(await within(panel).findByRole('button', { name: /^S1\b/ }))
     return screen.findByRole('dialog', { name: 'act.md' })
   }
 

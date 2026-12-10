@@ -91,6 +91,7 @@ const GEMMA: Model = {
   id: 'gemma4-31b',
   display_name: 'Gemma 4 31B',
   provider: 'ollama',
+  provider_name: null,
   investigator: { model: 'gemma4:31b', available: true, reason: null },
   curator: { model: 'gemma4:31b', available: true, reason: null },
 }
@@ -98,12 +99,22 @@ const QWEN: Model = {
   id: 'qwen3.8-27b',
   display_name: 'Qwen 3.8 27B',
   provider: 'ollama',
+  provider_name: null,
   investigator: { model: 'qwen3.8:27b', available: true, reason: null },
   curator: null,
 }
 
 function configured(profile: string, name: string): ConfiguredModel {
-  return { profile, display_name: profile, provider: 'ollama', name, revision: null, context_window: 262_144, max_output_tokens: 16_384 }
+  return {
+    profile,
+    display_name: profile,
+    provider: 'ollama',
+    name,
+    revision: null,
+    context_window: 262_144,
+    max_output_tokens: 16_384,
+    provider_name: null,
+  }
 }
 
 /** The models the paused turn last ran with: Qwen investigating, Gemma curating. */

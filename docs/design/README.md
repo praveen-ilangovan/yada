@@ -94,11 +94,27 @@ The working copy is a private Claude Design System artifact. The files in `syste
   panel, read-only, without leaving the session. The composer's placeholder is "Ask a question…", the same for every
   collection.
 - 2026-12-10: the model selectors and the phone layout. The selectors are YADA's own `Select` (Radix, in
-  `components/ui/select.tsx`): the provider, then the model in Technical type ("Ollama · gemma4-31b"), the provider
-  named from the profile's configured provider (`providerName` in `@yada/core`: `openai_responses` is shown as OpenAI
-  whatever its URL), an unavailable model's reason beneath it in the list. On a phone each selector is two lines (the
+  `components/ui/select.tsx`): what serves the model, then the model in Technical type, an unavailable model's reason
+  beneath it in the list (what serves it is named as below, from 2026-12-10). On a phone each selector is two lines (the
   role and provider, then the model), the composer's actions stay on one row as 44px round buttons (Ask, Resume,
   Stop), and the navbar has two rows: the wordmark and actions, then the view's context (`--navbar-height`).
+- 2026-12-10: the analysis panel, redesigned: evidence first, how it ran second, in five sections that open and close
+  on their own (Overview and Sources and validation open; Documents presented, Activity and Runs closed, their
+  headings counting what they hold). The overview leads with four figures (outcome, elapsed, model calls, tool calls),
+  pauses grouped by reason in a few words with every time kept, and each model with its revision (a long hash
+  shortened, copied whole with `CopyButton`) and its tokens as separate figures. Sources group their citations by
+  document and section: the file-type badge and filename, the most specific heading (its full path on request, a
+  button, so touch reaches it), and each citation a chip that opens the evidence. Documents presented show coverage as
+  a segmented bar (`SegmentedBar`, `BlockCoverage`): in full solid, in part hatched, not presented flat, unavailable
+  dotted (`coverage-*` fills, Graphite tokens only), with the exact counts beside it and a key; never one figure.
+  Activity is a timeline: time, then each step's action, input, what it acted on and what came of it. Runs show their
+  analyser, curator and curation at once, and their full configuration (protocol apart) and what took part on request.
+  "Analyser" throughout. All of it is read from the API's structured facts (ADR 0013, amended 2026-12-10), never
+  parsed from its words.
+- 2026-12-10: what serves a model, wherever one is named (`ModelLabel`, `servedBy` in `@yada/core`): the provider its
+  profile names (`provider_name`), when configured; otherwise the protocol, named as the API it is ("Ollama API ·
+  gemma4-31b"), never as who provides it; nothing when neither is recorded. A model shown by its profile's display name
+  shows its identifier apart.
 
 ## For the visual design round
 

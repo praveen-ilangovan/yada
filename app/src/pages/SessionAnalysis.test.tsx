@@ -44,7 +44,7 @@ function session(latest: Investigation | null): Session {
   }
 }
 
-const step = (position: number, text: string): Activity => ({ position, kind: 'tool', text, failed: false })
+const step = (position: number, text: string): Activity => ({ position, kind: 'tool', text, failed: false, structured: null })
 
 function turn(number: number, more: Partial<Turn> = {}): Turn {
   return {

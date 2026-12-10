@@ -83,6 +83,13 @@ for.
   (`useDocumentMutations`, `useCollectionMutations`), whichever view starts it; what it makes stale is decided once,
   in `app/src/data/invalidation.ts`. A view never refreshes another view's data by hand. Domain logic that is not about presentation, such as statuses, labels and rules, belongs in
   `@yada/core`.
+- **Structured data stays structured.** The app reads what the API records as data (an action, a target, a section
+  path, a document's type, a model's provenance) from its structured fields; it never parses a description the API
+  gives in words, nor splits a joined string, to recover them. Where the API gives no fact, the app shows its words as
+  they are, uninterpreted.
+- **A protocol is not a provider.** Where a model is named (`ModelLabel`), who provides it is shown only from a
+  configured provider name; otherwise the protocol is named as the API it is. A profile's display name and the
+  model's identifier are told apart.
 - **Design tokens only.** Every visual value comes from the tokens in `app/src/index.css`, through Tailwind
   utilities. No hardcoded colours or arbitrary measurements in components.
 - **Tooltips supplement; they never explain.** A tooltip names an icon-only control (the sidebar's actions, a

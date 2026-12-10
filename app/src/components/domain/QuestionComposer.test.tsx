@@ -54,6 +54,7 @@ const GEMMA: Model = {
   id: 'gemma4-31b',
   display_name: 'Gemma 4 31B',
   provider: 'ollama',
+  provider_name: null,
   investigator: { model: 'gemma4:31b', available: true, reason: null },
   curator: { model: 'gemma4:31b', available: true, reason: null },
 }
@@ -61,6 +62,7 @@ const LUNA: Model = {
   id: 'gpt-6-luna',
   display_name: 'GPT-6 Luna',
   provider: 'openai_responses',
+  provider_name: null,
   investigator: { model: 'gpt-6-luna', available: false, reason: 'no API key is configured' },
   curator: null,
 }
@@ -190,13 +192,13 @@ describe('the models', () => {
     const { onChooseModel, onCheckModels } = show()
     const user = userEvent.setup()
     const investigator = screen.getByRole('combobox', { name: 'Analyser' })
-    expect(investigator).toHaveTextContent('Ollama · Gemma 4 31B')
+    expect(investigator).toHaveTextContent('Ollama API · Gemma 4 31B')
 
     await user.click(investigator)
     expect(onCheckModels).toHaveBeenCalled() // checked again as the list is used
     expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual([
-      'Ollama · Gemma 4 31B',
-      'OpenAI · GPT-6 LunaUnavailable: no API key is configured',
+      'Ollama API · Gemma 4 31B',
+      'OpenAI Responses API · GPT-6 LunaUnavailable: no API key is configured',
     ])
     await user.click(screen.getByRole('option', { name: /GPT-6 Luna/ }))
     expect(onChooseModel).toHaveBeenCalledWith('investigator', 'gpt-6-luna')
@@ -208,7 +210,7 @@ describe('the models', () => {
     expect(screen.queryByRole('button', { name: 'Advanced options' })).toBeNull()
 
     await user.click(screen.getByRole('combobox', { name: 'Curator' }))
-    expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual(['Ollama · Gemma 4 31B'])
+    expect(screen.getAllByRole('option').map((option) => option.textContent)).toEqual(['Ollama API · Gemma 4 31B'])
     await user.click(screen.getByRole('option', { name: /Gemma 4 31B/ }))
     expect(onChooseModel).toHaveBeenCalledWith('curator', 'gemma4-31b')
   })

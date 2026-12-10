@@ -19,7 +19,7 @@ import {
   curators,
   errorMessage,
   investigationState,
-  providerName,
+  servedBy,
   unfinishedTurn,
   type KeptModels,
   type Model,
@@ -32,6 +32,7 @@ import {
 import { ArrowUp, Play, Square } from 'lucide-react'
 import { useId, type KeyboardEvent } from 'react'
 
+import { ModelLabel } from '@/components/domain/ModelLabel'
 import { Button } from '@/components/ui/button'
 import { ProgressRing } from '@/components/ui/progress-ring'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -213,7 +214,7 @@ function ModelSelect({
         >
           <span aria-hidden className="block truncate type-meta text-muted-foreground md:hidden">
             {ROLE_NAMES[role]}
-            {chosen && ` · ${providerName(chosen.provider)}`}
+            {chosen && ` · ${servedBy(chosen.provider, chosen.provider_name)?.name ?? ''}`}
           </span>
           {/* On a phone the indicator sits beside the model's line, so the line above has the control's whole width. */}
           <span className="block truncate max-md:pe-4">
@@ -242,15 +243,7 @@ function ModelSelect({
 
 /** A model as people see it: its provider (Interface), then the model itself (an identifier, Technical). */
 function ModelName({ model }: { model: Model }) {
-  return (
-    <span className="whitespace-nowrap">
-      <span data-provider className="type-ui text-muted-foreground">
-        {providerName(model.provider)}
-        {' · '}
-      </span>
-      <span className="type-technical">{model.display_name}</span>
-    </span>
-  )
+  return <ModelLabel provider={model.provider} providerName={model.provider_name} name={model.display_name} nowrap />
 }
 
 function availability(of: ModelAvailability | null): string {

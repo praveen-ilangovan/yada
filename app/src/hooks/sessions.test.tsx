@@ -55,7 +55,7 @@ const ANSWERED: Turn = {
   sources: [],
   validation: 'valid',
   warnings: [],
-  activity: [{ position: 2, kind: 'tool', text: 'Listed the collection’s documents.', failed: false }],
+  activity: [{ position: 2, kind: 'tool', text: 'Listed the collection’s documents.', failed: false, structured: null }],
 }
 
 const update = (position: number, kind: Update['kind'], more: Partial<Update> = {}): Update => ({
