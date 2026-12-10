@@ -398,7 +398,7 @@ def test_each_run_shows_its_configuration_apart_from_the_models_that_took_part()
 
     assert (first.attempt, first.events, second.attempt, second.events) == (1, 5, 2, 8)
     assert first.investigator == ConfiguredModel(
-        "gemma4-31b", "gemma4-31b", "ollama", "gemma4:31b", None, 262_144, 16_384
+        "gemma4-31b", "gemma4-31b", "ollama", "gemma4:31b", None, 262_144, 16_384, "Ollama"
     )
     assert first.curator == ConfiguredModel("gemma4-31b", "gemma4-31b", "ollama", "gemma4:31b", None, 262_144, 24_000)
     # configured with a curator, but none was needed: it took no part

@@ -213,6 +213,7 @@ def test_who_provides_a_model_is_configured_apart_from_the_protocol_and_never_ch
 def test_a_curator_chosen_by_its_profile_records_how_that_profile_shows_it(tmp_path: Path) -> None:
     gemma = load_model_profile("gemma4-31b", PROJECT_ROOT / "config" / "models")
     shown = (PROJECT_ROOT / "config" / "models" / "gemma4-31b.toml").read_text()
+    shown = shown.replace('provider_name = "Ollama"\n', "")  # named here instead
     (tmp_path / "shown.toml").write_text('display_name = "Gemma"\nprovider_name = "Home lab"\n' + shown)
     settings = Settings(_env_file=None, llm_profiles_dir=tmp_path)
 

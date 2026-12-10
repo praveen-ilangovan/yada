@@ -122,6 +122,9 @@ The working copy is a private Claude Design System artifact. The files in `syste
   whole: a collection's in its panel's heading (which wraps; the navbar pill and the cards open it), a session's in
   the sidebar (the current session's title wraps; the sidebar is a drawer on a phone), a document's in the viewer's
   header (which wraps; a row opens it). No tooltip or control was added for it.
+- 2026-12-10: the shipped model profiles name who provides them (`provider_name`: Ollama for the Ollama profiles,
+  OpenAI for the OpenAI ones), so the selectors read "Ollama · gemma4-31b" again, a provider, not a protocol. Custom
+  profiles name theirs only if they set it; historical records are not changed.
 
 ## For the visual design round
 

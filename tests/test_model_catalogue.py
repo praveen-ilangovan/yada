@@ -191,7 +191,7 @@ def test_the_api_lists_the_models_and_their_availability(client: TestClient) -> 
         "id": "gemma4-31b",
         "display_name": "gemma4-31b",
         "provider": "ollama",
-        "provider_name": None,  # not configured: the protocol is all there is
+        "provider_name": "Ollama",  # as the shipped profile names it, apart from the protocol
         "investigator": {"model": "gemma4:31b", "available": True, "reason": None},
         "curator": {"model": "gemma4:31b", "available": True, "reason": None},
     }

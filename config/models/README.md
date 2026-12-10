@@ -7,7 +7,9 @@ one by name (the file name without `.toml`; `gpt-oss-20b` by default) or by path
 
 | Field | Meaning |
 |---|---|
-| `provider` | `ollama`, `openai_compatible` or `openai_responses` |
+| `provider` | The integration protocol: `ollama`, `openai_compatible` or `openai_responses` (how YADA talks to the model, not who provides it) |
+| `provider_name` | Optional: who provides the model, as people see it (`Ollama`, `OpenAI`, `OpenRouter`…); presentation only, recorded with each run. Set it only when the provider is known; without it, the app names the protocol (ADR 0013) |
+| `display_name` | Optional: how the app shows the model; the profile's name when omitted |
 | `name` | The model as the provider names it |
 | `context_window` | The most tokens one call may hold, prompt and response together (for Ollama, the window the model is loaded with, so its memory) |
 | `max_output_tokens` | The most tokens one response may have, reasoning included; less than `context_window` |
