@@ -5,7 +5,7 @@
 // others still go. The upload itself is `onUpload`'s; it lists nothing and does not follow ingestion.
 import { errorMessage, isSupportedFile, SUPPORTED_EXTENSIONS, SUPPORTED_FORMAT_NAMES } from '@yada/core'
 import { Upload } from 'lucide-react'
-import { useRef, useState, type DragEvent } from 'react'
+import { Fragment, useRef, useState, type DragEvent } from 'react'
 
 import { FieldFeedback, type Feedback } from '@/components/ui/action-field'
 import { ProgressRing } from '@/components/ui/progress-ring'
@@ -27,19 +27,20 @@ export function DocumentDropzone({ onUpload }: Props) {
     const refused = files.filter((file) => !isSupportedFile(file.name))
     setFeedback(null)
     setUploading(true)
-    const problems: string[] = refused.map(
-      (file) => `${file.name}: choose a PDF, DOCX or Markdown file (${SUPPORTED_EXTENSIONS.join(', ')}).`,
-    )
+    const problems: Problem[] = refused.map((file) => ({
+      name: file.name,
+      reason: `choose a PDF, DOCX or Markdown file (${SUPPORTED_EXTENSIONS.join(', ')}).`,
+    }))
     for (const file of files.filter((candidate) => isSupportedFile(candidate.name))) {
       try {
         await onUpload(file)
       } catch (failure) {
-        problems.push(`${file.name}: ${errorMessage(failure)}`)
+        problems.push({ name: file.name, reason: errorMessage(failure) })
       }
     }
     setUploading(false)
     if (input.current) input.current.value = ''
-    if (problems.length > 0) setFeedback({ kind: 'error', message: problems.join(' ') })
+    if (problems.length > 0) setFeedback({ kind: 'error', message: <Problems problems={problems} /> })
   }
 
   const dropped = (event: DragEvent<HTMLDivElement>) => {
@@ -99,4 +100,20 @@ export function DocumentDropzone({ onUpload }: Props) {
       {feedback && <FieldFeedback feedback={feedback} />}
     </div>
   )
+}
+
+/** A file that was not added, and why. */
+interface Problem {
+  name: string
+  reason: string
+}
+
+/** Each file that was not added, by name (an identifier), and why: one after another. */
+function Problems({ problems }: { problems: Problem[] }) {
+  return problems.map(({ name, reason }, index) => (
+    <Fragment key={index}>
+      {index > 0 && ' '}
+      <span className="type-identifier">{name}</span>: {reason}
+    </Fragment>
+  ))
 }

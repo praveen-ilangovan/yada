@@ -118,7 +118,9 @@ export function DocumentUploader({ onUpload, onUploaded }: Props) {
             Choose a file from your computer…
           </button>
         ) : (
-          <span className="min-w-0 flex-1 pl-3 type-identifier wrap-anywhere">{file.name}</span>
+          <span className="min-w-0 flex-1 pl-3 type-field wrap-anywhere">
+            <span className="type-identifier">{file.name}</span>
+          </span>
         )}
       </ActionField>
       {feedback && <FieldFeedback feedback={feedback} />}

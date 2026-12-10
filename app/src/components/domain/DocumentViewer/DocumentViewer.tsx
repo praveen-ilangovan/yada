@@ -54,7 +54,7 @@ export function DocumentViewer({ source, format, name, headerAction, focus }: Do
   return (
     <section aria-label={name} className="flex h-full min-h-0 flex-col">
       <header className="flex shrink-0 items-start gap-2 border-b border-border py-2 pr-2 pl-4">
-        <div className="min-w-0 flex-1 self-center">
+        <div className="min-w-0 flex-1 self-center type-body">
           <h2 className="type-identifier wrap-anywhere">{name}</h2>
           {focus && <p className="type-ui text-muted-foreground wrap-anywhere">{focus.caption}</p>}
           {focus?.notes?.map((note) => (

@@ -59,7 +59,7 @@ export function SearchField({ label, placeholder, value, onChange, busy = false 
         placeholder={placeholder}
         onChange={(event) => onChange(event.target.value)}
         // The browser's own clear button is replaced by ours.
-        className="min-h-9 min-w-0 flex-1 bg-transparent outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:appearance-none"
+        className="min-h-9 min-w-0 flex-1 bg-transparent type-field outline-none placeholder:text-muted-foreground [&::-webkit-search-cancel-button]:appearance-none"
       />
     </ActionField>
   )

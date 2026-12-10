@@ -23,7 +23,7 @@ const VALIDATION: Record<'valid' | 'partially_valid' | 'unverifiable', string> =
 export function AnalysisSources({ details, onOpenSource }: Props) {
   const groups = sourcesByDocument(details.sources)
   return (
-    <div className="flex flex-col gap-6 type-ui">
+    <div className="flex flex-col gap-6 type-ui type-numeric">
       <div className="flex flex-col gap-2">
         <h4 className="type-ui-strong">Citations</h4>
         {details.validation ? (

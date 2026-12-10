@@ -37,7 +37,7 @@ function heading(run: AnalysisRun, index: number): string {
 
 function Run({ run }: { run: AnalysisRun }) {
   return (
-    <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 type-ui">
+    <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 type-ui type-numeric">
       <Item term="Configured">
         {run.investigator === null ? (
           <p className="text-muted-foreground">Not recorded: this run began before configurations were recorded.</p>

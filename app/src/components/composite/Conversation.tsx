@@ -43,15 +43,15 @@ function Unstarted({ investigation }: { investigation: Investigation }) {
     case 'running':
       return <Waiting label="Starting…" />
     case 'cancelled':
-      return <p>Stopped before it started.</p>
+      return <p className="type-ui">Stopped before it started.</p>
     default:
-      return <p>It did not start{investigation.error ? `: ${investigation.error}` : '.'}</p>
+      return <p className="type-ui">It did not start{investigation.error ? `: ${investigation.error}` : '.'}</p>
   }
 }
 
 function Waiting({ label }: { label: string }) {
   return (
-    <p className="flex items-center gap-2">
+    <p className="flex items-center gap-2 type-ui">
       <ProgressRing value={null} label={label} className="size-4" />
       {label}
     </p>

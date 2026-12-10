@@ -93,11 +93,11 @@ The catalogue keeps the values the app had before they were gathered (the audit,
 | `type-nav-item` | Display | 14 / 20 | 600 | | the sidebar's Library item |
 | `type-lead` | Interface | 18 / 28 | 500 | | a lead sentence (New session's guidance) |
 | `type-body` | Interface | 16 / 24 | 400 | | default text (the body), questions, descriptions |
-| `type-ui` | Interface | 14 / 20 | 400 | | panels, menus, pickers, descriptions, labels, notes |
+| `type-ui` | Interface | 14 / 20 | 400 | | panels, menus, pickers, descriptions, labels, notes; every status and feedback line (errors, loading, a session's status, a field's feedback, empty states) |
 | `type-ui-strong` | Interface | 14 / 20 | 500 | | buttons, action status, panel sub-headings |
-| `type-meta` | Interface | 12 / 16 | 400 | | dates, counters, help, compact errors, tooltips |
+| `type-meta` | Interface | 12 / 16 | 400 | | dates, a field's counter, helper text, tooltips; status and errors in compact places (a card, a sidebar row, a list row's details) |
 | `type-meta-strong` | Interface | 12 / 16 | 500 | | the sidebar's group labels, a row's actions |
-| `type-field` | Interface | 16 / 24; 14 / 20 from md | 400 | its file button 14/20 at 500 | text fields (16px on phones, so iOS does not zoom) |
+| `type-field` | Interface | 16 / 24 | 400 | its file button 14/20 at 500 | general text fields: search, the question being asked, upload, page number (16px everywhere: the question typed reads as it is shown, and iOS never zooms) |
 | `type-reading` | Reading | 16 / 24 | 400 | Markdown within it: h1 30/36·700, h2 24/32·700, h3 20/28·600, h4 18/28·600, h5, h6 and th 600; code and pre Technical 14/20 | answers, Markdown documents |
 | `type-technical` | Technical | 14 / 20 | 400 | | filenames in lists and previews, model selects |
 | `type-stamp` | Technical | 9 / 9 | 600 | letter spacing 0.05em | file-type badges |
@@ -109,8 +109,8 @@ Every style also sets `font-style: normal` and, but for `type-stamp`, `letter-sp
 | Modifier | Sets | For |
 |---|---|---|
 | `type-identifier` | the Technical family | a model, tool, revision or filename inside other text, at that text's size and weight |
-| `type-count` | weight 400 | a count beside a title, in the title's family and size |
-| `type-numeric` | tabular figures | numbers that align: counts, dates, times, page numbers |
+| `type-count` | weight 400, tabular figures | a count beside a title, in the title's family and size |
+| `type-numeric` | tabular figures | numbers that are compared or aligned: counts, dates and times, durations, page numbers, tokens |
 
 **Temporary styles** keep a treatment Stage 2 is to merge: `type-title-dialog` (Jura 18, line height 1, 700; no dialog
 shows its title today), `type-title-sheet` (Interface 16/24 at 600; for screen readers), `type-body-strong` (16/24 at
@@ -133,6 +133,20 @@ added with `type-numeric` where they were), and `type-count` sets the weight onl
   viewer's header, the upload field, Sources and Documents presented. Where a filename is inside a sentence the API
   writes (an activity step: "Read page 3 of act.pdf."), or inside a message the app builds or a native dialog, it
   stays in the sentence's face (see the audit).
+
+### Interface consistency (Stage 2B, 2026-12-10)
+
+- **Fields:** one general treatment, `type-field`, Interface 16/24 on every screen: search, the composer's question
+  (now the size of the question as shown in its bubble), the upload field and the PDF page number. Fields that edit
+  a name keep the name's style. Placeholders are Interface.
+- **Status and feedback** take `type-ui` wherever they are, set on the element itself, never inherited from a
+  container: errors, "Loading…", a session's status ("It was stopped on request."), a field's feedback, empty
+  states, the viewer's messages. Compact places (a collection card, a sidebar row, a list row's details) take
+  `type-meta`. New session's guidance is a lead (`type-lead`) in both its states, its explanation `type-ui`.
+- **Numbers that are compared or aligned** are tabular: counts beside titles, collection counts, dates and times,
+  durations, page numbers, token, model-call and tool-call counts (the analysis panel's overview, runs, activity,
+  sources and documents presented), a field's character counter.
+- **Upload errors** set each filename apart as an identifier; the app has the name on its own, so nothing is parsed.
 
 ### Enforcement
 

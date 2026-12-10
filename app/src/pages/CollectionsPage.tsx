@@ -80,11 +80,11 @@ export function CollectionsPage() {
           aria-busy={updating}
           className={cn('transition-opacity motion-reduce:transition-none', updating && 'opacity-50')}
         >
-          {loadError && <p role="alert">Cannot read the collections: {loadError}</p>}
+          {loadError && <p role="alert" className="type-ui">Cannot read the collections: {loadError}</p>}
           {collections === null ? (
-            !loadError && <p>Loading…</p>
+            !loadError && <p className="type-ui">Loading…</p>
           ) : collections.length === 0 && searching ? (
-            <p>No collections match “{q}”.</p>
+            <p className="type-ui">No collections match “{q}”.</p>
           ) : (
             <CollectionList
               collections={collections}

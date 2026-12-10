@@ -236,12 +236,12 @@ export function LibraryPage({ newSession = false }: { newSession?: boolean }) {
         ]}
       >
         {collections.loadError && (
-          <p role="alert" className="my-2">
+          <p role="alert" className="my-2 type-ui">
             Cannot read the collections: {collections.loadError}
           </p>
         )}
         {collections.items === null ? (
-          !collections.loadError && <p>Loading…</p>
+          !collections.loadError && <p className="type-ui">Loading…</p>
         ) : (
           <CollectionList
             collections={collections.items}
@@ -298,11 +298,11 @@ export function LibraryPage({ newSession = false }: { newSession?: boolean }) {
           className={cn('flex flex-col gap-8 transition-opacity motion-reduce:transition-none', updating && 'opacity-50')}
         >
           {loadError && (
-            <p role="alert">
+            <p role="alert" className="type-ui">
               Cannot reach the YADA API: {loadError}
             </p>
           )}
-          {documentsRead && total === 0 && (searching ? <p>No documents match “{q}”.</p> : <p>No documents yet.</p>)}
+          {documentsRead && total === 0 && (searching ? <p className="type-ui">No documents match “{q}”.</p> : <p className="type-ui">No documents yet.</p>)}
           {processing.total > 0 && (
             <DocumentGroup
               title="Processing"
@@ -356,12 +356,12 @@ function Guidance({
   analysable: number
   documents: { ready: number; processing: number; failed: number } | null
 }) {
-  if (analysable > 0) return <p className="text-muted-foreground">Select a collection to start your analysis.</p>
+  if (analysable > 0) return <p className="type-lead text-muted-foreground">Select a collection to start your analysis.</p>
   const why = whyNoneAnalysable(documents)
   return (
     <div className="flex flex-col gap-1">
       <p className="type-lead">Add documents to a collection to start your analysis.</p>
-      {why && <p className="text-muted-foreground">{why}</p>}
+      {why && <p className="type-ui text-muted-foreground">{why}</p>}
     </div>
   )
 }

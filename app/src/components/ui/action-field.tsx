@@ -40,13 +40,14 @@ export function ActionFieldStatus({ children }: { children: ReactNode }) {
 
 export interface Feedback {
   kind: 'success' | 'error'
-  message: string
+  /** Words; a filename in them may be set apart (as an identifier). */
+  message: ReactNode
 }
 
 /** What happened, beneath the field: errors are announced as alerts, the rest as status. */
 export function FieldFeedback({ feedback, className }: { feedback: Feedback; className?: string }) {
   return (
-    <p role={feedback.kind === 'error' ? 'alert' : 'status'} className={cn('mt-2', className)}>
+    <p role={feedback.kind === 'error' ? 'alert' : 'status'} className={cn('mt-2 type-ui', className)}>
       {feedback.message}
     </p>
   )

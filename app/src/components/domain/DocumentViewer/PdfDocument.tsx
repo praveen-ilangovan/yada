@@ -187,7 +187,7 @@ function PageNavigation({ page, pages, onGoTo }: { page: number; pages: number; 
           if (event.key === 'Escape') setTyped(null)
         }}
         onBlur={apply}
-        className="h-8 w-16 rounded-md border border-input bg-background px-2 text-right type-ui type-numeric outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="h-8 w-16 rounded-md border border-input bg-background px-2 text-right type-field type-numeric outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
       />
       <span className="type-ui text-muted-foreground type-numeric">of {pages}</span>
       <Button

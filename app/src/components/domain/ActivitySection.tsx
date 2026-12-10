@@ -34,7 +34,7 @@ export function ActivitySection({ activity }: Props) {
       </div>
       <CollapsibleContent>
         {activity.length > 0 ? (
-          <ol className="mt-3 flex flex-col gap-1.5 border-l border-border pl-4 type-ui text-muted-foreground">
+          <ol className="mt-3 flex flex-col gap-1.5 border-l border-border pl-4 type-ui text-muted-foreground type-numeric">
             {activity.map((step) => (
               <li key={step.position}>
                 {step.text}

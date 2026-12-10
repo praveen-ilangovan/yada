@@ -312,7 +312,9 @@
   letter-spacing: normal;
 }
 
-/* Interface text in panels, menus, pickers and the composer; descriptions, labels, text buttons, notes. */
+/* Interface text in panels, menus, pickers and the composer; descriptions, labels, text buttons, notes. Also every
+   status and feedback line, wherever it is: errors, loading, a session's status, a field's feedback, empty states
+   (in compact places, a card or the sidebar, type-meta). */
 @utility type-ui {
   font-family: var(--font-interface);
   font-size: var(--text-sm);
@@ -332,7 +334,8 @@
   letter-spacing: normal;
 }
 
-/* Metadata and help: dates, "and 9 more", counters, compact errors, tooltips. */
+/* Metadata and help: dates, "and 9 more", a field's counter, the formats a drop zone takes, tooltips; status and
+   errors in compact places (a collection card, a sidebar row). */
 @utility type-meta {
   font-family: var(--font-interface);
   font-size: var(--text-xs);
@@ -352,7 +355,9 @@
   letter-spacing: normal;
 }
 
-/* A text field: 16px on phones (so iOS does not zoom into it), 14px from md. */
+/* A general text field (search, the question being asked, a document to upload, a page number): the body's text, at
+   16px on every screen, so the question typed reads as it will be shown, and iOS never zooms into a field. Its
+   placeholder is the same, in the muted colour. Fields that edit a name take the name's style instead. */
 @utility type-field {
   font-family: var(--font-interface);
   font-size: var(--text-base);
@@ -364,10 +369,6 @@
     font-size: var(--text-sm);
     line-height: var(--text-sm--line-height);
     font-weight: 500;
-  }
-  @variant md {
-    font-size: var(--text-sm);
-    line-height: var(--text-sm--line-height);
   }
 }
 
@@ -459,12 +460,13 @@
   font-family: var(--font-mono);
 }
 
-/* A count beside a title, in the title's family and size, at regular weight. */
+/* A count beside a title, in the title's family and size, at regular weight, in tabular figures. */
 @utility type-count {
   font-weight: 400;
+  font-variant-numeric: tabular-nums;
 }
 
-/* Numbers that align: tabular figures. */
+/* Numbers that are compared or aligned (counts, dates and times, durations, page numbers, tokens): tabular figures. */
 @utility type-numeric {
   font-variant-numeric: tabular-nums;
 }

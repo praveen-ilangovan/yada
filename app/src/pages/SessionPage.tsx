@@ -46,14 +46,14 @@ export function SessionPage() {
     return (
       <Page className="gap-2">
         <h1 className="type-title-lg">Session not found</h1>
-        <p>It may have been deleted.</p>
+        <p className="type-ui">It may have been deleted.</p>
       </Page>
     )
   }
   if (session === undefined) {
     return error ? (
       <Page>
-        <p role="alert">Cannot read the session: {errorMessage(error)}</p>
+        <p role="alert" className="type-ui">Cannot read the session: {errorMessage(error)}</p>
       </Page>
     ) : (
       <PageLoading />
@@ -214,14 +214,14 @@ function SessionConversation({ sessionId }: { sessionId: string }) {
   }
   if (error instanceof ApiError && error.status === 409) {
     return (
-      <p className="text-muted-foreground">
+      <p className="type-ui text-muted-foreground">
         This session was recorded by an earlier version of YADA, and its conversation cannot be shown. It is kept as it
         was.
       </p>
     )
   }
   if (error) {
-    return <p role="alert">Cannot read the conversation: {errorMessage(error)}</p>
+    return <p role="alert" className="type-ui">Cannot read the conversation: {errorMessage(error)}</p>
   }
   return null
 }

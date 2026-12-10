@@ -20,7 +20,7 @@ const UNKNOWN_HEADING = '(heading unavailable)'
 
 export function PresentedDocuments({ documents }: Props) {
   return (
-    <div className="flex flex-col gap-3 type-ui">
+    <div className="flex flex-col gap-3 type-ui type-numeric">
       <p className="text-muted-foreground">
         Counted in content blocks (paragraphs, list items, tables and the like) presented to the model during this
         analysis. Presented does not mean the model relied on it.

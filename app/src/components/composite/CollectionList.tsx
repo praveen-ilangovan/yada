@@ -75,7 +75,7 @@ export function CollectionList({
   const sentinel = useLoadMore(hasMore && !loadingMore, collections.length, onLoadMore)
   const grid = useMasonry<HTMLUListElement>(GAP, collections.length)
 
-  if (collections.length === 0) return <p>No collections yet.</p>
+  if (collections.length === 0) return <p className="type-ui">No collections yet.</p>
 
   const shown = preview ? collections.slice(0, PREVIEW_SIZE) : collections
   return (

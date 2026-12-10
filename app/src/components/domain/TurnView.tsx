@@ -69,7 +69,7 @@ export function TurnView({ turn, investigating, selected, onOpenDetails }: Props
             <MarkdownContent>{turn.answer}</MarkdownContent>
           </div>
         )}
-        {turn.state !== 'finished' && turn.reason && <p className="text-muted-foreground">{turn.reason}</p>}
+        {turn.state !== 'finished' && turn.reason && <p className="type-ui text-muted-foreground">{turn.reason}</p>}
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           {warning && (
             <button

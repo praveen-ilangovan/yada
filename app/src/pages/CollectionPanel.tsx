@@ -166,7 +166,7 @@ function CollectionDocuments({ collection }: { collection: Collection }) {
   const removeFrom = useRemoveFromCollection()
   const preview = usePreview()
 
-  if (members.loadError) return <p role="alert">Cannot read its documents: {members.loadError}</p>
+  if (members.loadError) return <p role="alert" className="type-ui">Cannot read its documents: {members.loadError}</p>
   if (members.items === null) return <p className="type-ui text-muted-foreground">Loading…</p>
   if (members.items.length === 0) {
     return <p className="type-ui text-muted-foreground">No documents in this collection yet.</p>

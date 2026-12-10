@@ -25,7 +25,7 @@ export function WelcomeView({
           <BrandSymbol className="h-12 opacity-80" />
           <div className="flex flex-col gap-2">
             <h1 className="type-hero text-balance">{title}</h1>
-            <p className="text-balance text-muted-foreground">{description}</p>
+            <p className="type-body text-balance text-muted-foreground">{description}</p>
           </div>
         </div>
         {/* Narrower than the words above it, as a target in their middle. */}

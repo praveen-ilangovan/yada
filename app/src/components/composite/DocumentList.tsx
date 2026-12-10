@@ -49,7 +49,7 @@ export function DocumentList({
   return (
     <div>
       {error && (
-        <p role="alert" className="my-2">
+        <p role="alert" className="my-2 type-ui">
           {error}
         </p>
       )}

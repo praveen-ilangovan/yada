@@ -14,7 +14,7 @@ interface Props {
 export function AnalysisActivity({ steps }: Props) {
   if (steps.length === 0) return <p className="type-ui text-muted-foreground">No steps were recorded.</p>
   return (
-    <ol className="flex flex-col gap-3 border-l border-border pl-4 type-ui">
+    <ol className="flex flex-col gap-3 border-l border-border pl-4 type-ui type-numeric">
       {steps.map((step, index) => (
         <li key={`${step.kind}/${step.position}`} className="flex flex-col gap-0.5">
           <span className="text-muted-foreground type-numeric">

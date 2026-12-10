@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -28,7 +28,7 @@ describe('DocumentDropzone', () => {
 
     await waitFor(() => expect(onUpload).toHaveBeenCalledOnce())
     expect((onUpload.mock.calls[0][0] as File).name).toBe('notes.md')
-    expect(await screen.findByText(/photo\.png: choose a PDF, DOCX or Markdown file/)).toBeInTheDocument()
+    expect(await screen.findByRole('alert')).toHaveTextContent(/photo\.png: choose a PDF, DOCX or Markdown file/)
   })
 
   it('says why an upload failed', async () => {
@@ -37,7 +37,10 @@ describe('DocumentDropzone', () => {
 
     await userEvent.upload(input(container), new File(['#'], 'a.md'))
 
-    expect(await screen.findByText('a.md: the disk is full')).toBeInTheDocument()
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent('a.md: the disk is full')
+    // The filename is set apart from the words around it, as an identifier.
+    expect(within(alert).getByText('a.md')).toHaveClass('type-identifier')
   })
 
   it('opens the file picker from anywhere in it, by click or from the keyboard', async () => {
