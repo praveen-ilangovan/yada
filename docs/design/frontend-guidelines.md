@@ -40,7 +40,10 @@ The shell (`pages/Shell.tsx`) owns the layout every view shares (decided 2026-12
   centre panel for the primary workspace (the view), and the right panel for contextual inspection and management
   (`RightPanel`: a collection's `CollectionPanel`, a turn's `AnalysisPanel`), closed until the view opens it. The
   view says what the right panel shows and when; the shell says where. Collection management and investigation
-  analysis stay separate components; they share only `RightPanel`.
+  analysis stay separate components; they share only `RightPanel`. A session opens its collection from the
+  navbar's pill (`CollectionPill`) in the same `CollectionPanel`, read-only (`readOnly`): its name, count and
+  documents, each opening in the preview, with no action that changes it (hidden, not disabled); it and the turn's
+  analysis replace each other.
 - **On desktop the panels take part in the layout:** the left panel from `md` (768px), the right panel from `xl`
   (1280px), where there is room for three columns. The centre panel takes the width left and narrows as either side
   opens; nothing covers it.

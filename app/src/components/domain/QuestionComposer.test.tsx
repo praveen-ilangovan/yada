@@ -107,7 +107,7 @@ describe('the question composer', () => {
     const { onAsk } = show()
     const user = userEvent.setup()
 
-    expect(box()).toHaveAttribute('placeholder', 'Ask a question about Research')
+    expect(box()).toHaveAttribute('placeholder', 'Ask a question…') // the same for every collection
     expect(screen.getByRole('button', { name: 'Ask' })).toBeDisabled()
     await user.type(box(), '   {Enter}')
     expect(onAsk).not.toHaveBeenCalled()

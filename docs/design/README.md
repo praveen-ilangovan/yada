@@ -88,6 +88,11 @@ The working copy is a private Claude Design System artifact. The files in `syste
   Technical in IBM Plex Mono (code, filenames, identifiers, badges; one token, `--font-mono`). The fonts are
   self-hosted and unmodified, under the OFL; sizes are unchanged except the navbar's title. An activity step now gives
   the tool it names apart (`tool`), so the app can set it as an identifier.
+- 2026-12-10: collection identity. One mark for a collection everywhere (`CollectionIcon`: cards, the panel's heading,
+  the picker, the navbar). A session's collection is an outlined pill in its navbar (`CollectionPill`), the same on
+  desktop and phone, its name giving way to the title (at most 40% of the row); it opens the collection in the right
+  panel, read-only, without leaving the session. The composer's placeholder is "Ask a question…", the same for every
+  collection.
 
 ## For the visual design round
 

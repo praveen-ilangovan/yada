@@ -1,6 +1,6 @@
 // The analysis panel in a session, as the app runs it: opened from a turn, switched, dismissed, focus returned, and
 // independent of an analysis running meanwhile (whose activity keeps updating inline).
-import type { Activity, Investigation, Session, SessionProgress, Turn, TurnDetails, Update } from '@yada/core'
+import type { Activity, Document, Investigation, Session, SessionProgress, Turn, TurnDetails, Update } from '@yada/core'
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -22,6 +22,14 @@ function investigation(status: Investigation['status'], turn = 3): Investigation
     finished_at: status === 'succeeded' ? '2026-12-03T10:09:00Z' : null,
     stop_requested_at: null,
   }
+}
+
+const NOTES: Document = {
+  id: 'notes',
+  name: 'notes.md',
+  file_type: 'md',
+  created_at: '2026-12-02T10:00:00Z',
+  processing: { status: 'ready' },
 }
 
 function session(latest: Investigation | null): Session {
@@ -102,6 +110,10 @@ function served(turns: Turn[], latest: Investigation | null = null) {
       }
       return json(progress)
     }
+    if (path === '/api/v1/collections/c1') {
+      return json({ id: 'c1', name: 'Research', created_at: '2026-12-02T10:00:00Z', document_count: 1, is_default: false })
+    }
+    if (path === '/api/v1/collections/c1/documents') return json(page([NOTES]))
     const asked = path.match(/^\/api\/v1\/sessions\/s1\/turns\/(\d+)\/details$/)
     if (asked) return json(details(Number(asked[1])))
     return undefined
@@ -268,5 +280,47 @@ describe('the analysis panel while another turn is being analysed', () => {
     // Now that it has ended, its own details can be opened.
     await person.click(detailsButton(3))
     expect(await screen.findByRole('dialog', { name: 'Analysis of question 3' })).toBeInTheDocument()
+  })
+})
+
+describe('the session’s collection', () => {
+  it('is for inspection only: its name, count and documents, each opening in the preview, and nothing that changes it', async () => {
+    served([turn(1), STOPPED])
+    await renderApp('/sessions/s1')
+    const person = user()
+    await person.click(await screen.findByRole('button', { name: 'Collection: Research' }))
+
+    const shown = await screen.findByRole('dialog', { name: 'Collection Research' })
+    expect(shown).toHaveTextContent('Research (1)')
+    const opener = await within(shown).findByRole('button', { name: 'notes.md' })
+    // Its actions are Close and its documents' openers: no Rename, Delete, Remove, or Manage collections.
+    expect(within(shown).getAllByRole('button').map((button) => button.getAttribute('aria-label') ?? button.textContent))
+      .toEqual(['Close', 'notes.md'])
+
+    await person.click(opener)
+    expect(await screen.findByRole('dialog', { name: 'notes.md' })).toBeInTheDocument()
+  })
+
+
+  it('opens from its pill in the navbar, in place of a turn’s details, and closes again, the session staying', async () => {
+    served([turn(1), STOPPED])
+    await renderApp('/sessions/s1')
+    const person = user()
+    const pill = await screen.findByRole('button', { name: 'Collection: Research' })
+    expect(pill).toHaveAttribute('aria-expanded', 'false')
+
+    await person.click(detailsButton(1))
+    await screen.findByRole('dialog', { name: 'Analysis of question 1' })
+    await person.click(pill)
+
+    expect(await screen.findByRole('dialog', { name: 'Collection Research' })).toBeInTheDocument()
+    expect(screen.queryByRole('dialog', { name: 'Analysis of question 1' })).toBeNull() // one panel at a time
+    expect(pill).toHaveAttribute('aria-expanded', 'true')
+    expect(question(1)).toBeInTheDocument() // still the session
+
+    await person.keyboard('{Escape}')
+    await waitFor(() => expect(panel()).toBeNull())
+    expect(pill).toHaveFocus()
+    expect(pill).toHaveAttribute('aria-expanded', 'false')
   })
 })

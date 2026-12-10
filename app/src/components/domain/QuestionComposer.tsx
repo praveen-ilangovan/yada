@@ -99,7 +99,7 @@ export function QuestionComposer({
       <div className="flex flex-col gap-4 rounded-3xl border border-input bg-card px-5 pt-4 pb-3 focus-within:border-ring">
         <Textarea
           aria-label="Question"
-          placeholder={`Ask a question about ${session.collection_name}`}
+          placeholder="Ask a question…"
           value={draft}
           onChange={(event) => onDraftChange(event.target.value)}
           onKeyDown={keyed}

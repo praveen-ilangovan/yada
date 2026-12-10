@@ -25,22 +25,27 @@ import { useRef, useState } from 'react'
 import { AnalysisPanel } from '@/components/composite/AnalysisPanel'
 import { Conversation } from '@/components/composite/Conversation'
 import { NavbarContext } from '@/components/composite/NavbarContext'
+import { CollectionPill } from '@/components/domain/CollectionPill'
 import { detailsButtonId, KEEPS_PANEL_OPEN } from '@/components/domain/analysisPanelTargets'
 import { QuestionComposer } from '@/components/domain/QuestionComposer'
-import { FileStackIcon } from '@/components/ui/file-stack-icon'
 import { Page, PageLoading } from '@/components/ui/page'
+import { CollectionPanel } from '@/pages/CollectionPanel'
 import { useConversation } from '@/hooks/useConversation'
 import { useDraft } from '@/hooks/useDraft'
 import { usePreview } from '@/hooks/usePreview'
 import { useFollowEnd } from '@/hooks/useFollowEnd'
 import { useChooseModel, useModelPreferences, useModels } from '@/hooks/useModels'
 import { useAskQuestion, useResumeSession, useStopSession } from '@/hooks/useSessionMutations'
+import { useCollection } from '@/hooks/useCollections'
 import { useSession } from '@/hooks/useSessions'
 import { useTurnDetails } from '@/hooks/useTurnDetails'
 
 export function SessionPage() {
   const { sessionId } = useParams({ from: '/sessions/$sessionId' })
   const { data: session, error } = useSession(sessionId)
+  // The session's collection, opened in the right panel from the navbar's pill (the analysis details close for it).
+  const [collectionOpen, setCollectionOpen] = useState(false)
+  const pill = useRef<HTMLButtonElement>(null)
 
   if (error instanceof ApiError && error.status === 404) {
     return (
@@ -64,27 +69,73 @@ export function SessionPage() {
     // below, so the composer rests where it floats.
     <Page className="flex-1 pb-0">
       {/* In the navbar's context, so both stay in view as the conversation scrolls: the title on the left; the
-          collection it investigates on the right, secondary to it. Each gives way (truncates) when the row is short. */}
+          collection it investigates on the right, secondary to it: its pill, which opens it in the right panel. Each
+          gives way (truncates) when the row is short. */}
       <NavbarContext>
         <h1 className="min-w-0 flex-1 truncate type-title-nav" title={session.title}>
           {session.title}
         </h1>
-        <p className="flex min-w-0 max-w-[40%] items-center gap-2 type-entity-name-sm text-muted-foreground">
-          <FileStackIcon className="size-4 shrink-0" />
-          <span className="sr-only">Collection: </span>
-          <span className="truncate" title={session.collection_name}>
-            {session.collection_name}
-          </span>
-        </p>
+        <CollectionPill
+          ref={pill}
+          id={session.collection_id}
+          name={session.collection_name}
+          open={collectionOpen}
+          onToggle={() => setCollectionOpen((open) => !open)}
+        />
       </NavbarContext>
-      <SessionConversation key={sessionId} sessionId={sessionId} />
+      <SessionCollection
+        id={session.collection_id}
+        open={collectionOpen}
+        onClose={() => setCollectionOpen(false)}
+        onReturnFocus={() => pill.current?.focus()}
+      />
+      <SessionConversation
+        key={sessionId}
+        sessionId={sessionId}
+        collectionOpen={collectionOpen}
+        onCloseCollection={() => setCollectionOpen(false)}
+      />
     </Page>
   )
 }
 
-function SessionConversation({ sessionId }: { sessionId: string }) {
+/** The session's collection in the right panel, once it is read; closed otherwise. */
+function SessionCollection({
+  id,
+  open,
+  onClose,
+  onReturnFocus,
+}: {
+  id: string
+  open: boolean
+  onClose: () => void
+  onReturnFocus: () => void
+}) {
+  const { data: collection } = useCollection(id)
+  return (
+    <CollectionPanel
+      collection={open ? (collection ?? null) : null}
+      onClose={onClose}
+      onReturnFocus={onReturnFocus}
+      readOnly
+    />
+  )
+}
+
+function SessionConversation({
+  sessionId,
+  collectionOpen,
+  onCloseCollection,
+}: {
+  sessionId: string
+  /** Whether the session's collection is open in the right panel: a turn's details close for it, and close it. */
+  collectionOpen: boolean
+  onCloseCollection: () => void
+}) {
   const { data: conversation, error } = useConversation(sessionId)
   const [selected, setSelected] = useState<number | null>(null)
+  // The right panel shows one thing: the collection, opened, closes a turn's details.
+  if (collectionOpen && selected !== null) setSelected(null)
   // Where focus returns as the panel closes (asked once it has closed, when no turn is selected any more): what had
   // focus when it was last opened (a turn's details button or warning), or else that turn's details button.
   const opener = useRef<{ turn: number; focused: HTMLElement | null } | null>(null)
@@ -125,6 +176,7 @@ function SessionConversation({ sessionId }: { sessionId: string }) {
           onOpenDetails={(turn) => {
             const focused = globalThis.document.activeElement
             opener.current = { turn, focused: focused instanceof HTMLButtonElement ? focused : null }
+            onCloseCollection()
             setSelected(turn)
           }}
         />
