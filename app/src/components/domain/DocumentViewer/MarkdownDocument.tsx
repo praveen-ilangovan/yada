@@ -2,7 +2,6 @@
 // Markdown; raw HTML shown as text; images described, not loaded; links opened in a new tab). Given a place in it
 // (`focus.lines`: the source lines that show its blocks, as stored when it was parsed), the elements written there are
 // outlined, and the first is scrolled into view.
-import { errorMessage } from '@yada/core'
 import { cn } from 'cn'
 import { useEffect, useRef, useState } from 'react'
 
@@ -11,9 +10,10 @@ import { MarkdownContent } from '@/components/ui/markdown'
 import type { RendererProps } from './DocumentViewer'
 import { EVIDENCE_HIGHLIGHT } from './evidenceHighlight'
 import { fetchFile } from './fetchFile'
+import { viewerFailure, type ViewerFailure } from './viewerFailure'
 import { ViewerError, ViewerLoading } from './ViewerStatus'
 
-type State = { status: 'loading' } | { status: 'ready'; text: string } | { status: 'error'; message: string }
+type State = { status: 'loading' } | { status: 'ready'; text: string } | { status: 'error'; failure: ViewerFailure }
 
 export default function MarkdownDocument({ source, focus }: RendererProps) {
   const [state, setState] = useState<State>({ status: 'loading' })
@@ -28,7 +28,7 @@ export default function MarkdownDocument({ source, focus }: RendererProps) {
         if (!controller.signal.aborted) setState({ status: 'ready', text })
       })
       .catch((error: unknown) => {
-        if (!controller.signal.aborted) setState({ status: 'error', message: errorMessage(error) })
+        if (!controller.signal.aborted) setState({ status: 'error', failure: viewerFailure(error) })
       })
     return () => controller.abort()
   }, [source])
@@ -41,7 +41,7 @@ export default function MarkdownDocument({ source, focus }: RendererProps) {
   }, [state, lines])
 
   if (state.status === 'loading') return <ViewerLoading />
-  if (state.status === 'error') return <ViewerError message={state.message} />
+  if (state.status === 'error') return <ViewerError failure={state.failure} />
   return (
     <div className="h-full overflow-auto">
       <article

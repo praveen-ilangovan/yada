@@ -4,16 +4,16 @@
 // evidence viewer), it renders the document's marked copy instead (`?view=marked`: every paragraph marked by the
 // parser's numbering; the original is unchanged), and marks the paragraphs that show the place's blocks
 // (`markParagraphs`), scrolling the first into view.
-import { errorMessage } from '@yada/core'
 import { cn } from 'cn'
 import { useEffect, useRef, useState } from 'react'
 
 import type { RendererProps } from './DocumentViewer'
 import { EVIDENCE_HIGHLIGHT, markParagraphs } from './evidenceHighlight'
 import { fetchFile } from './fetchFile'
+import { viewerFailure, type ViewerFailure } from './viewerFailure'
 import { ViewerError, ViewerLoading } from './ViewerStatus'
 
-type State = { status: 'loading' } | { status: 'ready'; marker: string } | { status: 'error'; message: string }
+type State = { status: 'loading' } | { status: 'ready'; marker: string } | { status: 'error'; failure: ViewerFailure }
 
 export default function DocxDocument({ source, focus }: RendererProps) {
   const marked = focus !== undefined // opened on a place in it: its marked copy
@@ -47,7 +47,7 @@ export default function DocxDocument({ source, focus }: RendererProps) {
       })
       if (!controller.signal.aborted) setState({ status: 'ready', marker })
     })().catch((error: unknown) => {
-      if (!controller.signal.aborted) setState({ status: 'error', message: errorMessage(error) })
+      if (!controller.signal.aborted) setState({ status: 'error', failure: viewerFailure(error) })
     })
 
     return () => {
@@ -66,7 +66,7 @@ export default function DocxDocument({ source, focus }: RendererProps) {
   return (
     <div className="relative h-full min-h-0">
       {state.status === 'loading' && <ViewerLoading />}
-      {state.status === 'error' && <ViewerError message={state.message} />}
+      {state.status === 'error' && <ViewerError failure={state.failure} />}
       <div ref={styles} />
       {/* The rendered pages keep the document's own size and scroll both ways as needed. */}
       <div
