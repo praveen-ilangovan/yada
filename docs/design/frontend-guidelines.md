@@ -83,6 +83,13 @@ for.
   `@yada/core`.
 - **Design tokens only.** Every visual value comes from the tokens in `app/src/index.css`, through Tailwind
   utilities. No hardcoded colours or arbitrary measurements in components.
+- **Tooltips supplement; they never explain.** A tooltip names an icon-only control (the sidebar's actions, a
+  panel's header actions, the collapsed rail's links) or shows the whole of a name that may be truncated (a
+  document, a collection, a session title). A control with a visible text label has no tooltip: if the label is
+  ambiguous, the label is what needs changing, so raise it for review instead of explaining it on hover. A
+  control's accessible name comes from its visible text or its `aria-label`, never from the tooltip, so it stays
+  named where nothing hovers. Nothing essential is only in a tooltip: touch screens have no hover, so whatever a
+  tooltip shows must also be visible somewhere a tap reaches.
 - **No premature abstraction.** No options or configuration for needs we don't have yet. Don't extract every div,
   label or piece of text into its own component: a component should be meaningful on its own.
 

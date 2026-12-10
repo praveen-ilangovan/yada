@@ -19,7 +19,6 @@ import { Button } from '@/components/ui/button'
 import { FileTypeBadge } from '@/components/ui/file-type-badge'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { ProgressRing } from '@/components/ui/progress-ring'
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 
 interface Props {
   document: Document
@@ -107,22 +106,17 @@ export function DocumentItem({ document, onRetry, onDelete, onOpen, manageCollec
             </Button>
           )}
           {onRemoveFromCollection && (
-            // "Remove", with what it removes from (the collection, not the Library) in its name and tooltip.
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="xs"
-                  aria-label="Remove from collection"
-                  onClick={() => onRemoveFromCollection(document)}
-                >
-                  <FileXCorner aria-hidden />
-                  Remove
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="bottom">Remove from collection</TooltipContent>
-            </Tooltip>
+            // "Remove", with what it removes from (the collection, not the Library) in its accessible name.
+            <Button
+              type="button"
+              variant="outline"
+              size="xs"
+              aria-label="Remove from collection"
+              onClick={() => onRemoveFromCollection(document)}
+            >
+              <FileXCorner aria-hidden />
+              Remove
+            </Button>
           )}
           {remove && (
             <Button type="button" variant="outline" size="xs" onClick={() => onDelete(document)}>
