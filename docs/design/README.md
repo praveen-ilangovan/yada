@@ -115,6 +115,9 @@ The working copy is a private Claude Design System artifact. The files in `syste
   profile names (`provider_name`), when configured; otherwise the protocol, named as the API it is ("Ollama API ·
   gemma4-31b"), never as who provides it; nothing when neither is recorded. A model shown by its profile's display name
   shows its identifier apart.
+- 2026-12-10: conversation turns closer: 2rem between turns (was 4rem), beyond the answer's action row, whose space is
+  kept while its action is hidden (no layout shift on hover); a question stays nearer its answer than the previous
+  answer. Paragraph spacing and the answer's typography unchanged.
 
 ## For the visual design round
 
