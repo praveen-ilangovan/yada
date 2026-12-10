@@ -1,17 +1,18 @@
 # Typography
 
-## Approved: four roles, three typefaces (2026-12-10)
+## Approved: four roles, four typefaces (2026-12-10)
 
 YADA's text is set in four roles, each with its own family token, so each can change on its own. Approved by Praveen
 (with Harvey and Donna) after an audit of the application's typography and three experiments on the working
-application (2026-12-09 and 2026-12-10). It is the working foundation, not an irreversible decision; the type scale
-itself is not yet revised. The brand identity (ADR 0005) and its outlined wordmark are unchanged.
+application (2026-12-09 and 2026-12-10), and a fourth for Reading (2026-12-10). It is the working foundation, not
+an irreversible decision; the type scale itself is not yet revised. The brand identity (ADR 0005) and its outlined
+wordmark are unchanged.
 
 | Role | Token (utility) | Typeface | Used for |
 |---|---|---|---|
 | Display | `--font-display` (`font-display`) | Jura | application headings, titles and navigation |
 | Interface | `--font-interface` (`font-interface`; `font-sans`, the body's) | IBM Plex Sans | controls and general interface text |
-| Reading | `--font-reading` (`font-reading`) | the system stack (unchanged) | questions, the composer, rendered Markdown |
+| Reading | `--font-reading` (`font-reading`) | Source Serif 4 | generated answers and rendered Markdown |
 | Technical | `--font-mono` (`font-mono`) | IBM Plex Mono | code, filenames, identifiers, file-type badges |
 
 The tokens are in `app/src/index.css`. A component takes a role through its utility; it never names a typeface.
@@ -38,12 +39,17 @@ The body's family, so it reaches everything that is not given another role: butt
 labels and selects, helper text, counts and dates, status, sidebar group headings and general text. Sizes, weights
 and line heights are unchanged; the interface uses 400, 500 and 600.
 
-### Reading: the system stack, for now
+### Reading: Source Serif 4
 
-Questions (the bubble), the composer's question box and rendered Markdown (answers, and Markdown documents in the
-viewer) take `font-reading`, so they stay in the system font while the Interface changes. Markdown's own typography
-is unchanged. Reading is the next role to be evaluated, for sustained reading comfort; the conversation's reading width
-is a separate, open question.
+A serif for sustained reading and an editorial character, kept to what is read at length: generated answers
+(paragraphs, every heading level, lists, quotations, tables, emphasis and strong text, inline citation markers) and
+Markdown documents in the viewer. Inline code and code blocks within them stay Technical. Bold, semibold and italic
+are the font's own (its variable upright and italic files cover weights 200–900), never synthesised; its optical size
+follows the font size. Sizes, weights, line heights and Markdown's hierarchy are unchanged.
+
+Questions are not Reading: the question bubble and the composer's question box are Interface (IBM Plex Sans), so a
+question and its answer read as two voices. What surrounds an answer (Analysis details, status messages, the
+composer's labels) stays Interface. PDF and DOCX documents keep their own typography.
 
 ### Technical: IBM Plex Mono
 
@@ -71,15 +77,16 @@ the fonts to WOFF2).
 | Jura | `Jura-Variable.woff2` (weights 300–700), 79 KB | `ofl/jura`, commit `4e4afd57a6` |
 | IBM Plex Sans | `IBMPlexSans-Variable.woff2` (weights 100–700, widths 75–100), 230 KB | `ofl/ibmplexsans`, commit `0b58fb3700` |
 | IBM Plex Mono | six static styles (400, 400 italic, 500, 600, 700, 700 italic), about 40 KB each | `ofl/ibmplexmono`, commit `431022a4ee` |
+| Source Serif 4 | `SourceSerif4-Variable.woff2` and `SourceSerif4-Italic-Variable.woff2` (weights 200–900, optical sizes 8–60), 428 and 346 KB | `ofl/sourceserif4`, commit `b1748ccf96` |
 
-- **Licences:** all three are under the SIL Open Font License 1.1; each folder holds its `OFL.txt` and a `README.md`
+- **Licences:** all four are under the SIL Open Font License 1.1; each folder holds its `OFL.txt` and a `README.md`
   with its source, upstream commit and checksums.
 - **Unmodified:** the fonts are only compressed, never subset, instanced or renamed. IBM Plex keeps the Reserved Font
   Name "Plex", which a modified font may not use, so Plex Sans ships whole rather than reduced to the weights in use.
 - **Loading:** `font-display: swap`, so text shows at once in a fallback, then in its face. Each face has a local
   fallback sized to its metrics (`size-adjust`, `ascent-override`, `descent-override`): Arial for Jura and Plex Sans,
-  Courier New for Plex Mono (the same 0.6em advance). Where the fallback is missing, the system stack follows. Static
-  styles are fetched only when the page uses them.
+  Georgia for Source Serif 4, Courier New for Plex Mono (the same 0.6em advance). Where the fallback is missing, the
+  system stack follows. Static styles, and Source Serif 4's italic, are fetched only when the page uses them.
 
 ## Observations
 
@@ -88,6 +95,11 @@ the fonts to WOFF2).
   session title on a phone is where it shows most.
 - An open native select lists its options in the system's own menu font.
 - At 16px, Jura's "!!" reads close to "ll".
+- Answers run about 170 characters a line on a wide screen with the panels closed (about 75 with the analysis panel
+  open); the serif makes the long measure more noticeable. The reading width is still open.
+- Models write straight quotes, which read as typewriter marks in the serif; a citation range ("[S1–S4]") can break
+  after its dash; Markdown's h5 matches strong body text and h6 differs only in colour. All for the hierarchy and
+  readability round.
 
 ## The audit (2026-12-09), in brief
 

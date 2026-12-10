@@ -47,12 +47,12 @@
      - Display (`font-display`): application headings, titles and navigation, in Jura (ADR 0005's "ada").
      - Interface (`font-interface`, also `font-sans`, the body's): controls, labels, names, helper text, counts and
        dates, in IBM Plex Sans.
-     - Reading (`font-reading`): questions, the composer and rendered Markdown, on the system stack for now.
+     - Reading (`font-reading`): generated answers and rendered Markdown, in Source Serif 4 (experimentally).
      - Technical (`font-mono`): code, filenames, model and tool identifiers, revisions, file-type badges, in IBM Plex
        Mono. */
   --font-display: 'Jura', 'Jura Fallback', system-ui, sans-serif;
   --font-interface: 'IBM Plex Sans', 'IBM Plex Sans Fallback', system-ui, sans-serif;
-  --font-reading: system-ui, sans-serif;
+  --font-reading: 'Source Serif 4', 'Source Serif 4 Fallback', Georgia, serif;
   --font-sans: var(--font-interface);
   --font-mono: 'IBM Plex Mono', 'IBM Plex Mono Fallback', ui-monospace, monospace;
   --text-2xs: 0.5625rem;
@@ -146,6 +146,34 @@
   size-adjust: 101%;
   ascent-override: 101.5%;
   descent-override: 27%;
+  line-gap-override: 0%;
+}
+
+/* Source Serif 4, served with the app the same way: the unmodified variable fonts, upright and italic (weights
+   200–900, optical sizes 8–60, chosen from the font size), so its bold and italic are its own. Its fallback is a local
+   Georgia sized to Source Serif's width and vertical metrics at 16px. */
+@font-face {
+  font-family: 'Source Serif 4';
+  src: url('./assets/fonts/source-serif-4/SourceSerif4-Variable.woff2') format('woff2');
+  font-weight: 200 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Source Serif 4';
+  src: url('./assets/fonts/source-serif-4/SourceSerif4-Italic-Variable.woff2') format('woff2');
+  font-weight: 200 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Source Serif 4 Fallback';
+  src: local('Georgia');
+  size-adjust: 106.5%;
+  ascent-override: 97%;
+  descent-override: 31.5%;
   line-gap-override: 0%;
 }
 

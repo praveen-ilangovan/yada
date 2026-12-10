@@ -105,7 +105,7 @@ export function QuestionComposer({
           onKeyDown={keyed}
           autoFocus={autoFocus}
           rows={1}
-          className="max-h-48 min-h-[2lh] overflow-y-auto px-1 font-reading"
+          className="max-h-48 min-h-[2lh] overflow-y-auto px-1"
         />
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
           <div className="flex min-w-0 flex-wrap items-center gap-x-6 gap-y-3">
