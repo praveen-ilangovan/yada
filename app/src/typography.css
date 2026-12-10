@@ -344,37 +344,50 @@
 
 /* Reading (Source Serif 4) */
 
-/* Text read at length: a generated answer, a Markdown document. Its Markdown elements are styled here too, so the
-   two cannot drift apart; code within them is Technical. */
+/* Text read at length: a generated answer, a Markdown document, at 16/26. Its Markdown elements are styled here too,
+   so the two cannot drift apart: headings from h1 22/30 down to h6 16/24 italic, tables 14/22, and code (Technical)
+   14/22. */
 @utility type-reading {
   font-family: var(--font-reading);
   font-size: var(--text-base);
-  line-height: var(--text-base--line-height);
+  line-height: 1.625rem; /* 26px: a serif read at length needs more than Tailwind's 24 */
   font-weight: 400;
   font-style: normal;
   letter-spacing: normal;
   & h1 {
-    font-size: var(--text-3xl);
-    line-height: var(--text-3xl--line-height);
+    font-size: 1.375rem; /* 22/30: Markdown's headings stay below the page's titles */
+    line-height: 1.875rem;
     font-weight: 700;
   }
   & h2 {
-    font-size: var(--text-2xl);
-    line-height: var(--text-2xl--line-height);
-    font-weight: 700;
-  }
-  & h3 {
     font-size: var(--text-xl);
     line-height: var(--text-xl--line-height);
     font-weight: 600;
   }
-  & h4 {
+  & h3 {
     font-size: var(--text-lg);
-    line-height: var(--text-lg--line-height);
+    line-height: 1.625rem;
+    font-weight: 600;
+  }
+  & h4 {
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
     font-weight: 600;
   }
   & h5,
-  & h6,
+  & h6 {
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+    font-weight: 500;
+  }
+  & h6 {
+    font-style: italic; /* what sets it apart from h5 */
+  }
+  & table {
+    font-size: var(--text-sm);
+    line-height: 1.375rem;
+    font-weight: 400;
+  }
   & th {
     font-weight: 600;
   }
@@ -382,7 +395,7 @@
   & code {
     font-family: var(--font-mono);
     font-size: var(--text-sm);
-    line-height: var(--text-sm--line-height);
+    line-height: 1.375rem;
   }
   & [data-markdown-image] {
     font-size: var(--text-sm);

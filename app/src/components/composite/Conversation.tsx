@@ -25,6 +25,7 @@ export function Conversation({ conversation, selectedTurn, onOpenDetails }: Prop
           turn={turn}
           investigating={isInvestigating(turn, investigation)}
           selected={turn.number === selectedTurn}
+          detailsShowing={selectedTurn !== null}
           onOpenDetails={() => onOpenDetails(turn.number)}
         />
       ))}

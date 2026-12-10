@@ -38,3 +38,21 @@ describe('Markdown marked by source lines', () => {
     expect(marked(container)).toHaveLength(0)
   })
 })
+
+describe('Markdown kept together', () => {
+  const RANGE = /S\d+\s*[-–]\s*S?\d+/
+
+  it('keeps each match on one line, outside code, and leaves the text as written', () => {
+    const text = 'Fell [S1–S4] and [S5, S9]; also S3-5.\n\n`S1-S2` and\n\n```\nS6-S7\n```'
+    const { container } = render(<MarkdownContent keepTogether={RANGE}>{text}</MarkdownContent>)
+
+    const kept = [...container.querySelectorAll('.whitespace-nowrap')].map((element) => element.textContent)
+    expect(kept).toEqual(['S1–S4', 'S3-5']) // not inside inline code or a code block
+    expect(container.querySelector('p')?.textContent).toBe('Fell [S1–S4] and [S5, S9]; also S3-5.')
+  })
+
+  it('keeps nothing together without a pattern', () => {
+    const { container } = render(<MarkdownContent>{'Fell [S1–S4].'}</MarkdownContent>)
+    expect(container.querySelector('.whitespace-nowrap')).toBeNull()
+  })
+})

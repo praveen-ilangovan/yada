@@ -10,5 +10,5 @@ surfaces and broader layout come after it.
 |---|---|---|---|
 | 1 | On a phone, the navbar is not separated enough from the content scrolling beneath it. | Surfaces | |
 | 2 | Replace the navbar's gradient with a solid background and a subtle drop shadow. | Surfaces, colour | Under consideration; would also address 1. |
-| 3 | On desktop with the analysis panel closed, the answer's reading width may be too wide (about 170 characters a line; about 75 with the panel open). | Layout, reading | Overlaps typography Stage 3 (reading width), where it is discussed first. |
+| 3 | On desktop with the analysis panel closed, the answer's reading width may be too wide (about 170 characters a line; about 75 with the panel open). | Layout, reading | Resolved by typography Stage 3: at most 80% of the conversation's width while the panel is closed ([typography.md](typography.md)). |
 | 4 | Full model revision hashes add visual noise in the analysis panel. | Content, analysis panel | |

@@ -22,9 +22,14 @@ interface Props {
   investigating: boolean
   /** Whether its details are the ones the analysis panel is showing. */
   selected: boolean
+  /** Whether the analysis panel is showing any turn's details (the answer then takes the full width). */
+  detailsShowing: boolean
   /** Asks for its details; not called while it is being analysed. */
   onOpenDetails: () => void
 }
+
+/** A range of citation keys ("S1–S4", "S3-5"), kept on one line so it never breaks after its dash. */
+const CITATION_RANGE = /S\d+\s*[-\u2010\u2011\u2013\u2014\u2212]\s*S?\d+/
 
 /** What an answer's citations failing to resolve means, said quietly: that they could not be checked, never that the
  * answer is wrong (or, when they do resolve, right). */
@@ -33,7 +38,7 @@ const CITATION_WARNING: Record<'partially_valid' | 'unverifiable', string> = {
   unverifiable: 'The citations could not be verified.',
 }
 
-export function TurnView({ turn, investigating, selected, onOpenDetails }: Props) {
+export function TurnView({ turn, investigating, selected, detailsShowing, onOpenDetails }: Props) {
   const label = `Question ${turn.number}`
   if (investigating) {
     return (
@@ -65,8 +70,10 @@ export function TurnView({ turn, investigating, selected, onOpenDetails }: Props
         )}
       >
         {turn.answer && (
-          <div className="type-reading wrap-break-word">
-            <MarkdownContent>{turn.answer}</MarkdownContent>
+          // Its width: from md, at most 80% of the conversation's while no analysis details show, all of it while they
+          // do; all of it on a phone. Tables and code blocks keep within it and scroll (MarkdownContent).
+          <div className={cn('type-reading wrap-break-word', !detailsShowing && 'md:max-w-[80%]')}>
+            <MarkdownContent keepTogether={CITATION_RANGE}>{turn.answer}</MarkdownContent>
           </div>
         )}
         {turn.state !== 'finished' && turn.reason && <p className="type-ui text-muted-foreground">{turn.reason}</p>}

@@ -94,6 +94,15 @@ describe('a conversation', () => {
     expect(within(first).getByRole('button', { name: 'Analysis details for question 1' })).toBeInTheDocument()
   })
 
+  it('keeps each citation range in an answer on one line, lets grouped citations wrap, and changes none of its text', () => {
+    const answer = 'It fell [S1–S4], then [S5, S9]; see S3-5, (S6 — S7) and [S11–S12]. `S1-S2` is code.'
+    show([turn(1, { answer })])
+
+    const kept = [...question(1).querySelectorAll('.type-reading .whitespace-nowrap')].map((element) => element.textContent)
+    expect(kept).toEqual(['S1–S4', 'S3-5', 'S6 — S7', 'S11–S12']) // every dash; a group is not one unit; code is left
+    expect(within(question(1)).getByText(/^It fell/).textContent).toBe(answer.replace(/`/g, '')) // the model's text
+  })
+
   it('asks for a turn’s details from a click on its answer, or on its details button', async () => {
     const onOpenDetails = show([turn(1), turn(2)])
     const user = userEvent.setup()

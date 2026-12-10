@@ -15,12 +15,17 @@ interface Props {
   children: string
   /** Ranges of source lines (1-based, first and last inclusive) whose elements are marked. */
   highlightLines?: readonly (readonly number[])[]
+  /** Text that must not break across lines (outside code): each match is kept on one line. */
+  keepTogether?: RegExp
 }
 
-export function MarkdownContent({ children, highlightLines }: Props) {
+export function MarkdownContent({ children, highlightLines, keepTogether }: Props) {
   const rehypePlugins = useMemo(
-    () => (highlightLines && highlightLines.length > 0 ? [markLines(highlightLines)] : []),
-    [highlightLines],
+    () => [
+      ...(highlightLines && highlightLines.length > 0 ? [markLines(highlightLines)] : []),
+      ...(keepTogether ? [unbroken(keepTogether)] : []),
+    ],
+    [highlightLines, keepTogether],
   )
   return (
     <Markdown remarkPlugins={[remarkGfm]} rehypePlugins={rehypePlugins} components={COMPONENTS}>
@@ -32,6 +37,8 @@ export function MarkdownContent({ children, highlightLines }: Props) {
 /** The parts of the HTML tree (hast) marking reads and writes. */
 interface Node {
   type: string
+  tagName?: string
+  value?: string
   properties?: Record<string, unknown>
   position?: { start: { line: number }; end: { line: number } }
   children?: Node[]
@@ -51,6 +58,37 @@ function markLines(ranges: readonly (readonly number[])[]) {
     }
   }
   return () => mark
+}
+
+/** A rehype plugin wrapping each match of `pattern` in text outside code in a span that does not break. */
+function unbroken(pattern: RegExp) {
+  const global = new RegExp(pattern.source, pattern.flags.includes('g') ? pattern.flags : `${pattern.flags}g`)
+  const split = (value: string): Node[] => {
+    const parts: Node[] = []
+    let last = 0
+    for (const match of value.matchAll(global)) {
+      const start = match.index
+      if (start > last) parts.push({ type: 'text', value: value.slice(last, start) })
+      parts.push({
+        type: 'element',
+        tagName: 'span',
+        properties: { className: ['whitespace-nowrap'] },
+        children: [{ type: 'text', value: match[0] }],
+      })
+      last = start + match[0].length
+    }
+    if (last < value.length) parts.push({ type: 'text', value: value.slice(last) })
+    return parts
+  }
+  const visit = (node: Node): void => {
+    if (node.tagName === 'code' || node.tagName === 'pre') return
+    node.children = node.children?.flatMap((child) => {
+      if (child.type === 'text') return split(child.value ?? '')
+      visit(child)
+      return [child]
+    })
+  }
+  return () => visit
 }
 
 /** The elements Markdown produces, styled from the design tokens (the base styles reset them). */

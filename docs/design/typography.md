@@ -5,7 +5,7 @@
 YADA's text is set in four roles, each with its own family token, so each can change on its own. Approved by Praveen
 (with Harvey and Donna) after an audit of the application's typography and three experiments on the working
 application (2026-12-09 and 2026-12-10), and a fourth for Reading (2026-12-10). It is the working foundation, not
-an irreversible decision; the type scale itself is not yet revised. The brand identity (ADR 0005) and its outlined
+an irreversible decision. The programme closed with Stage 3 (hierarchy and readability, 2026-12-10). The brand identity (ADR 0005) and its outlined
 wordmark are unchanged.
 
 | Role | Family token | Typeface | Used for |
@@ -46,7 +46,7 @@ A serif for sustained reading and an editorial character, kept to what is read a
 (paragraphs, every heading level, lists, quotations, tables, emphasis and strong text, inline citation markers) and
 Markdown documents in the viewer. Inline code and code blocks within them stay Technical. Bold, semibold and italic
 are the font's own (its variable upright and italic files cover weights 200–900), never synthesised; its optical size
-follows the font size. Sizes, weights, line heights and Markdown's hierarchy are unchanged.
+follows the font size. Its scale and the answer's width are Stage 3's (below).
 
 Questions are not Reading: the question bubble and the composer's question box are Interface (IBM Plex Sans), so a
 question and its answer read as two voices. What surrounds an answer (Analysis details, status messages, the
@@ -98,7 +98,7 @@ The catalogue keeps the values the app had before they were gathered (the audit,
 | `type-meta` | Interface | 12 / 16 | 400 | | dates, a field's counter, helper text, tooltips; status and errors in compact places (a card, a sidebar row, a list row's details) |
 | `type-meta-strong` | Interface | 12 / 16 | 500 | | the sidebar's group labels, a row's actions |
 | `type-field` | Interface | 16 / 24 | 400 | its file button 14/20 at 500 | general text fields: search, the question being asked, upload, page number (16px everywhere: the question typed reads as it is shown, and iOS never zooms) |
-| `type-reading` | Reading | 16 / 24 | 400 | Markdown within it: h1 30/36·700, h2 24/32·700, h3 20/28·600, h4 18/28·600, h5, h6 and th 600; code and pre Technical 14/20 | answers, Markdown documents |
+| `type-reading` | Reading | 16 / 26 | 400 | Markdown within it: h1 22/30·700, h2 20/28·600, h3 18/26·600, h4 16/24·600, h5 16/24·500, h6 16/24·500 italic; tables 14/22·400 (headers 600); code and pre Technical 14/22 | answers, Markdown documents |
 | `type-technical` | Technical | 14 / 20 | 400 | | filenames in lists and previews, model selects |
 | `type-stamp` | Technical | 9 / 9 | 600 | letter spacing 0.05em | file-type badges |
 
@@ -154,6 +154,36 @@ added with `type-numeric` where they were), and `type-count` sets the weight onl
 - The catalogue has no temporary styles left: `type-title-dialog`, `type-title-sheet`, `type-body-strong` and
   `type-stamp-interface` are gone.
 
+### Hierarchy and readability (Stage 3, 2026-12-10)
+
+- **Reading's scale** (Source Serif 4), for answers and Markdown documents alike:
+
+  | Element | Size / line height | Weight |
+  |---|---|---|
+  | Body (paragraphs, lists, quotations) | 16 / 26 | 400 |
+  | h1 | 22 / 30 | 700 |
+  | h2 | 20 / 28 | 600 |
+  | h3 | 18 / 26 | 600 |
+  | h4 | 16 / 24 | 600 |
+  | h5 | 16 / 24 | 500 |
+  | h6 | 16 / 24 | 500 italic |
+  | Table content | 14 / 22 | 400 (header cells 600) |
+  | Code, inline and in blocks (IBM Plex Mono) | 14 / 22 | 400 |
+
+  Markdown's headings now stay below the page's own titles (h1 was 30/36, as large as the welcome heading). The
+  Display, Interface and Technical styles are unchanged; the audit's proposed scale was not adopted wholesale.
+- **The answer's width** (`TurnView`): from `md`, at most 80% of the conversation's width, left-aligned, while no
+  analysis details show; all of it while they do; all of it on a phone. Tables and code blocks keep within the answer
+  and scroll horizontally. The question bubble, its alignment and the full-width composer are unchanged. Markdown
+  documents in the viewer are not limited.
+- **Citation ranges stay on one line:** in an answer, each range of keys ("S1–S4", "S3-5", with a hyphen or an en or
+  em dash) is kept unbroken (`MarkdownContent`'s `keepTogether`, given the pattern by `TurnView`); a group ("[S5,
+  S9]") wraps naturally after its comma. Only the rendering changes: the model's text is shown as written, and code
+  is left alone.
+- **Decided against:** no curly-quote transformation (models' straight quotes are shown as written) and no change to
+  the model's instructions. Jura's punctuation is accepted as it is: at 14–16px its "!!" sits tight and comes close
+  to "ll", at 20px it reads clearly.
+
 ### Enforcement
 
 `app/scripts/check-typography.mjs`, run by the app's `lint` script (so by `make app-check`), with its own tests
@@ -174,7 +204,9 @@ lists every exception it accepts. There are none today.
 
 - **Native UI** (`window.confirm`, a select's open list, the file picker, validation messages) is drawn by the system.
 - **PDF and DOCX documents** keep their own typography: pdf.js draws pages to canvases with its own text layer
-  (`pdf_viewer.css`, imported as is), and docx-preview applies the document's styles.
+  (`pdf_viewer.css`, imported as is), and docx-preview applies the document's styles. A DOCX does not inherit the
+  app's faces (verified 2026-12-10): docx-preview sets the font the document names (`Calibri` in a test document) on
+  its text, and where that font is not installed the browser falls back to its default, a serif, not to Plex Sans.
 - **The wordmark and the γ** are outlined SVG.
 
 ## Fonts, loading and licences
@@ -205,12 +237,9 @@ the fonts to WOFF2).
   titles, session names and filenames truncate a little sooner (the full text stays in their tooltip). The navbar's
   session title on a phone is where it shows most.
 - An open native select lists its options in the system's own menu font.
-- At 16px, Jura's "!!" reads close to "ll".
-- Answers run about 170 characters a line on a wide screen with the panels closed (about 75 with the analysis panel
-  open); the serif makes the long measure more noticeable. The reading width is still open.
-- Models write straight quotes, which read as typewriter marks in the serif; a citation range ("[S1–S4]") can break
-  after its dash; Markdown's h5 matches strong body text and h6 differs only in colour. All for the hierarchy and
-  readability round.
+- At 14–16px, Jura's "!!" reads close to "ll" (accepted, Stage 3).
+- Models write straight quotes, which read as typewriter marks in the serif (kept as written, Stage 3).
+- At 16px, h4 (600) and h5 (500) differ by weight alone; the space above them does the rest.
 
 ## The audit (2026-12-09), in brief
 
@@ -218,5 +247,5 @@ Before: one sans family (`system-ui`) and one monospace (`ui-monospace`), no web
 extra step (`--text-2xs`), and typography written into each component. The audit found page titles in four different
 treatments, Markdown headings in answers larger than any page title, bold and semibold both used for titles, headings
 at the same level in two sizes, a question typed at 14px and shown at 16px, and no reading width. A semantic type scale
-(display, interface, reading and technical steps, with weights 400, 500 and 600) was proposed; it is not introduced
-yet: sizes are unchanged so far.
+(display, interface, reading and technical steps, with weights 400, 500 and 600) was proposed. It was not adopted
+wholesale: the visual experiments' decisions took precedence, and Stage 3 revised Reading's scale only.
