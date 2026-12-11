@@ -1,0 +1,212 @@
+{
+ "run": "run-003",
+ "extractions_reused_from": "run-002",
+ "finished_at": "2026-12-11T13:03:04+00:00",
+ "yada_commit": "201fb3e5da8650414075d9e7cb90347575030188",
+ "yada_src_modified": false,
+ "parse_provenance": {
+  "exp01/md": {
+   "parser": "markdown",
+   "rules": "0.1",
+   "libraries": {
+    "markdown-it-py": "4.3.0",
+    "mdit-py-plugins": "0.7.0",
+    "PyYAML": "6.0.2"
+   }
+  },
+  "exp01/docx": {
+   "parser": "docx",
+   "rules": "0.1",
+   "libraries": {
+    "expat": "expat_2.7.3"
+   }
+  },
+  "exp01/pdf": {
+   "parser": "pdf",
+   "rules": "0.1",
+   "libraries": {
+    "pymupdf": "2.1",
+    "mupdf": "1.28.6"
+   },
+   "layout_model": {
+    "name": "PP-DocLayoutV3",
+    "revision": "241f8bdfc77a7c7bee915a5057aaee58c235a8d3",
+    "settings": {
+     "threshold": 0.3,
+     "layout_nms": true,
+     "layout_unclip_ratio": [
+      1.0,
+      1.0
+     ],
+     "layout_merge_bboxes_mode": {
+      "0": "union",
+      "1": "union",
+      "2": "union",
+      "3": "large",
+      "4": "union",
+      "5": "large",
+      "6": "large",
+      "7": "union",
+      "8": "union",
+      "9": "union",
+      "10": "union",
+      "11": "union",
+      "12": "union",
+      "13": "union",
+      "14": "union",
+      "15": "large",
+      "16": "union",
+      "17": "large",
+      "18": "union",
+      "19": "union",
+      "20": "union",
+      "21": "union",
+      "22": "union",
+      "23": "union",
+      "24": "union"
+     }
+    },
+    "runtime": {
+     "paddlepaddle": "3.3.1",
+     "paddleocr": "3.7.0",
+     "paddlex": "3.7.2"
+    }
+   }
+  },
+  "exp02/bert": {
+   "parser": "pdf",
+   "rules": "0.1",
+   "libraries": {
+    "pymupdf": "2.1",
+    "mupdf": "1.28.6"
+   },
+   "layout_model": {
+    "name": "PP-DocLayoutV3",
+    "revision": "241f8bdfc77a7c7bee915a5057aaee58c235a8d3",
+    "settings": {
+     "threshold": 0.3,
+     "layout_nms": true,
+     "layout_unclip_ratio": [
+      1.0,
+      1.0
+     ],
+     "layout_merge_bboxes_mode": {
+      "0": "union",
+      "1": "union",
+      "2": "union",
+      "3": "large",
+      "4": "union",
+      "5": "large",
+      "6": "large",
+      "7": "union",
+      "8": "union",
+      "9": "union",
+      "10": "union",
+      "11": "union",
+      "12": "union",
+      "13": "union",
+      "14": "union",
+      "15": "large",
+      "16": "union",
+      "17": "large",
+      "18": "union",
+      "19": "union",
+      "20": "union",
+      "21": "union",
+      "22": "union",
+      "23": "union",
+      "24": "union"
+     }
+    },
+    "runtime": {
+     "paddlepaddle": "3.3.1",
+     "paddleocr": "3.7.0",
+     "paddlex": "3.7.2"
+    }
+   }
+  },
+  "exp02/wellbeing": {
+   "parser": "pdf",
+   "rules": "0.1",
+   "libraries": {
+    "pymupdf": "2.1",
+    "mupdf": "1.28.6"
+   },
+   "layout_model": {
+    "name": "PP-DocLayoutV3",
+    "revision": "241f8bdfc77a7c7bee915a5057aaee58c235a8d3",
+    "settings": {
+     "threshold": 0.3,
+     "layout_nms": true,
+     "layout_unclip_ratio": [
+      1.0,
+      1.0
+     ],
+     "layout_merge_bboxes_mode": {
+      "0": "union",
+      "1": "union",
+      "2": "union",
+      "3": "large",
+      "4": "union",
+      "5": "large",
+      "6": "large",
+      "7": "union",
+      "8": "union",
+      "9": "union",
+      "10": "union",
+      "11": "union",
+      "12": "union",
+      "13": "union",
+      "14": "union",
+      "15": "large",
+      "16": "union",
+      "17": "large",
+      "18": "union",
+      "19": "union",
+      "20": "union",
+      "21": "union",
+      "22": "union",
+      "23": "union",
+      "24": "union"
+     }
+    },
+    "runtime": {
+     "paddlepaddle": "3.3.1",
+     "paddleocr": "3.7.0",
+     "paddlex": "3.7.2"
+    }
+   }
+  },
+  "exp02/concrete": {
+   "parser": "docx",
+   "rules": "0.1",
+   "libraries": {
+    "expat": "expat_2.7.3"
+   }
+  },
+  "exp02/privacy-act": {
+   "parser": "docx",
+   "rules": "0.1",
+   "libraries": {
+    "expat": "expat_2.7.3"
+   }
+  },
+  "exp02/github-guide": {
+   "parser": "markdown",
+   "rules": "0.1",
+   "libraries": {
+    "markdown-it-py": "4.3.0",
+    "mdit-py-plugins": "0.7.0",
+    "PyYAML": "6.0.2"
+   }
+  }
+ },
+ "ground_truth_levels": {
+  "exp01": "constructed",
+  "pdf": "reference: transcribed (numbers verified against the text layer; structure read from the page image by one transcriber)",
+  "docx": "reference: converted deterministically from the document's XML",
+  "md": "reference: verbatim source lines"
+ },
+ "script_sha256": "ead2c80c473e3c2b10d652936d362f239edb2ef64aea4f44427abc44d120e36d",
+ "exp02_freeze_sha256": "2154337226f2a7d152827988d61df426fdc9523071ff017d1dd8a97c9ca11e5d"
+}

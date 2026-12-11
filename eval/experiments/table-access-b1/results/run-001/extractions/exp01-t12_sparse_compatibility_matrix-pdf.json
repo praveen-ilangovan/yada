@@ -1,0 +1,86 @@
+{
+ "provenance": {
+  "parser": "pdf",
+  "rules": "0.1",
+  "libraries": {
+   "pymupdf": "2.1",
+   "mupdf": "1.28.6"
+  },
+  "layout_model": {
+   "name": "PP-DocLayoutV3",
+   "revision": "241f8bdfc77a7c7bee915a5057aaee58c235a8d3",
+   "settings": {
+    "threshold": 0.3,
+    "layout_nms": true,
+    "layout_unclip_ratio": [
+     1.0,
+     1.0
+    ],
+    "layout_merge_bboxes_mode": {
+     "0": "union",
+     "1": "union",
+     "2": "union",
+     "3": "large",
+     "4": "union",
+     "5": "large",
+     "6": "large",
+     "7": "union",
+     "8": "union",
+     "9": "union",
+     "10": "union",
+     "11": "union",
+     "12": "union",
+     "13": "union",
+     "14": "union",
+     "15": "large",
+     "16": "union",
+     "17": "large",
+     "18": "union",
+     "19": "union",
+     "20": "union",
+     "21": "union",
+     "22": "union",
+     "23": "union",
+     "24": "union"
+    }
+   },
+   "runtime": {
+    "paddlepaddle": "3.3.1",
+    "paddleocr": "3.7.0",
+    "paddlex": "3.7.2"
+   }
+  }
+ },
+ "blocks": [
+  {
+   "index": 0,
+   "type": "section",
+   "depth": 0,
+   "pages": [
+    0,
+    0
+   ],
+   "content": "Compatibility"
+  },
+  {
+   "index": 1,
+   "type": "body",
+   "depth": 1,
+   "pages": [
+    0,
+    0
+   ],
+   "content": "Before upgrading controller firmware, check that every connector module on site is supported."
+  },
+  {
+   "index": 2,
+   "type": "table",
+   "depth": 1,
+   "pages": [
+    0,
+    0
+   ],
+   "content": "Table 12. Connector module compatibility with controller firmware\nConnector module Controller firmware version\n4.0 4.1 4.2 5.0 5.1 5.2 6.0 6.1\nCM-A Partial No Yes\nCM-B Yes No Yes Partial No\nCM-C Yes Yes Yes Yes Yes Yes Yes Yes\nCM-D Yes Yes No\nCM-E No Yes Partial Yes\nCM-F Yes No Yes Yes\nCM-G Yes No Yes No No Yes\nCM-H No No No Partial Yes Yes Yes\nCM-I Yes Yes Partial No Yes Yes\nCM-J Partial Yes Yes Partial"
+  }
+ ]
+}
