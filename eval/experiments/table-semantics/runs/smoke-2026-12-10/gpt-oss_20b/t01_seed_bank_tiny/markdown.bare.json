@@ -1,0 +1,20 @@
+{
+ "model": "gpt-oss:20b",
+ "table": "t01_seed_bank_tiny",
+ "representation": "markdown.bare",
+ "options": {
+  "temperature": 0,
+  "seed": 0,
+  "num_ctx": 32768,
+  "num_predict": 4096,
+  "think": "low"
+ },
+ "prompt": "You will be given one table taken from a document. Write a description of it for a reader who cannot see the table and needs to understand it well enough to answer questions about it.\n\nCover, as far as the input allows:\n1. What the table is about and what it is for (subject, place, period, source).\n2. What one row represents and what each column (or column group) represents, with units.\n3. How it is organised: header levels, merged cells, row groups, subtotals and totals, and what they mean.\n4. The notable facts, with exact figures from the table: largest and smallest values, trends, comparisons, totals.\n5. What any notes, symbols, blank cells or special values (such as dashes, \"n/a\", or values with \"<\" or \">\" signs) mean.\n\nRules:\n- State only what the input supports. If something a reader would expect (for example the unit or the period) is not given, say that it is not stated rather than guessing.\n- Quote figures exactly as they appear; if you calculate something (a sum, a difference), say that it is calculated.\n- Do not describe the formatting of the input itself (markup, XML, JSON), only the table it contains.\n- Write plain prose, 150 to 400 words.\n\nINPUT:\n| Crop group | Accessions | Share of total (%) | Last regeneration |\n| --- | ---: | ---: | ---: |\n| Cereals | 3,976 | 30.9 | 2013 |\n| Legumes | 3,022 | 23.5 | 2018 |\n| Brassicas | 2,637 | 20.5 | 2014 |\n| Root crops | 3,225 | 25.1 | 2022 |\n| **Total** | 12,860 | 100.0 |  |\n\n",
+ "images": 0,
+ "description": "The table presents a snapshot of the number of plant accessions held for four major crop groups in a plant genetic resource collection. It is intended to give an overview of the relative representation of each crop group within the total collection and to indicate the most recent year in which each group was regenerated.\n\n**Rows and columns**  \nEach row (except the final “Total” row) represents one crop group: Cereals, Legumes, Brassicas, and Root crops. The columns are:\n\n1. **Crop group** – the name of the crop category.  \n2. **Accessions** – the count of distinct plant accessions recorded for that group. The numbers are shown with commas as thousand separators.  \n3. **Share of total (%)** – the percentage that the group’s accessions represent of the overall collection, expressed as a decimal percentage.  \n4. **Last regeneration** – the calendar year in which the most recent regeneration of that crop group’s accessions took place.\n\nThe **Total** row aggregates the accessions across all groups (12,860) and confirms that the share of total is 100 %. The “Last regeneration” column for the total row is left blank because it does not apply to a combined figure.\n\n**Organisation**  \nThe table has a single header row with four column titles. No sub‑headings or merged cells appear. The data are presented in a simple vertical list, with the total row at the bottom. There are no subtotals or intermediate groupings beyond the overall total.\n\n**Notable facts**  \n- The largest number of accessions is for Cereals (3,976), which also holds the highest share of the collection at 30.9 %.  \n- Root crops have the second‑largest count (3,225) but a slightly lower share (25.1 %).  \n- Legumes have the smallest share (23.5 %) with 3,022 accessions.  \n- Brassicas have 2,637 accessions, representing 20.5 % of the total.  \n- The most recent regeneration among the groups is for Root crops in 2022, while the earliest listed regeneration is for Cereals in 2013.\n\n**Notes on special values**  \nAll cells contain explicit numeric values; there are no dashes, “n/a”, or inequality signs. The blank cell in the “Last regeneration” column of the total row simply indicates that the value is not applicable. No other symbols or annotations are present.",
+ "thinking_chars": 23,
+ "prompt_tokens": 457,
+ "output_tokens": 524,
+ "done_reason": "stop",
+ "seconds": 10.3
+}

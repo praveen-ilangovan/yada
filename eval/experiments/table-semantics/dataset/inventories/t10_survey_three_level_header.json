@@ -1,0 +1,418 @@
+{
+ "schema_version": "1",
+ "table_id": "t10_survey_three_level_header",
+ "title": "Library survey (three-level header, row-spanning stub, total row)",
+ "subject": "Library users' agreement with two statements, by age band and housing tenure, as percentages of each group, with group sizes.",
+ "caption": "Table 10. Library user survey: agreement with two statements, by age band and tenure, autumn 2026",
+ "caption_position": "above",
+ "header_paths": [
+  [
+   "Age band"
+  ],
+  [
+   "Tenure"
+  ],
+  [
+   "Respondents (n)"
+  ],
+  [
+   "Share of respondents (%)",
+   "Q1. Opening hours meet my needs",
+   "Agree"
+  ],
+  [
+   "Share of respondents (%)",
+   "Q1. Opening hours meet my needs",
+   "Neutral"
+  ],
+  [
+   "Share of respondents (%)",
+   "Q1. Opening hours meet my needs",
+   "Disagree"
+  ],
+  [
+   "Share of respondents (%)",
+   "Q2. I would use a weekend mobile library",
+   "Agree"
+  ],
+  [
+   "Share of respondents (%)",
+   "Q2. I would use a weekend mobile library",
+   "Neutral"
+  ],
+  [
+   "Share of respondents (%)",
+   "Q2. I would use a weekend mobile library",
+   "Disagree"
+  ]
+ ],
+ "columns": [
+  {
+   "name": "Age band",
+   "kind": "category",
+   "unit": null,
+   "role": "stub"
+  },
+  {
+   "name": "Tenure",
+   "kind": "category",
+   "unit": null,
+   "role": "stub"
+  },
+  {
+   "name": "Respondents (n)",
+   "kind": "number",
+   "unit": "count",
+   "role": "attribute"
+  },
+  {
+   "name": "Q1 Agree",
+   "kind": "number",
+   "unit": "%",
+   "role": "measure"
+  },
+  {
+   "name": "Q1 Neutral",
+   "kind": "number",
+   "unit": "%",
+   "role": "measure"
+  },
+  {
+   "name": "Q1 Disagree",
+   "kind": "number",
+   "unit": "%",
+   "role": "measure"
+  },
+  {
+   "name": "Q2 Agree",
+   "kind": "number",
+   "unit": "%",
+   "role": "measure"
+  },
+  {
+   "name": "Q2 Neutral",
+   "kind": "number",
+   "unit": "%",
+   "role": "measure"
+  },
+  {
+   "name": "Q2 Disagree",
+   "kind": "number",
+   "unit": "%",
+   "role": "measure"
+  }
+ ],
+ "data_rows": 6,
+ "footnotes": [
+  {
+   "marker": "",
+   "text": "Percentages are of the respondents in each group who answered the question; each question's three percentages sum to 100."
+  }
+ ],
+ "context": {
+  "heading": "Survey findings",
+  "before": [
+   "The library service surveyed 1 in 10 registered users in October 2026."
+  ],
+  "after": [
+   "The weekend mobile library would start in spring 2027 if funded."
+  ]
+ },
+ "stresses": [
+  "three_level_header",
+  "row_span_in_stub",
+  "column_span_in_total_row",
+  "percent_rows_sum_to_100",
+  "group_sizes"
+ ],
+ "markdown_losses": [
+  "Three header levels collapse into one row ('Share of respondents (%) Q1. ... Agree').",
+  "Each age band appears only on its first tenure row; the second row's age band cell is empty.",
+  "'All respondents' spanning two stub columns appears in the first column only."
+ ],
+ "facts": [
+  {
+   "id": "t10_survey_three_level_header#subject",
+   "category": "subject",
+   "statement": "Library users' agreement with two statements, by age band and housing tenure, as percentages of each group, with group sizes.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "derived",
+   "requires": [
+    "cells",
+    "column_headers"
+   ]
+  },
+  {
+   "id": "t10_survey_three_level_header#entities",
+   "category": "entity",
+   "statement": "Each row describes one of the respondent groups (age band by tenure).",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "cells",
+    "column_headers"
+   ]
+  },
+  {
+   "id": "t10_survey_three_level_header#shape",
+   "category": "shape",
+   "statement": "The table has 6 data rows (plus 1 group, subtotal or total rows) and 9 columns.",
+   "importance": "detail",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "all_rows"
+   ],
+   "check": {
+    "type": "numbers",
+    "values": [
+     6
+    ],
+    "rel_tol": 0.0
+   }
+  },
+  {
+   "id": "t10_survey_three_level_header#measures",
+   "category": "measure",
+   "statement": "Measures: Q1 Agree, Q1 Neutral, Q1 Disagree, Q2 Agree, Q2 Neutral, Q2 Disagree; units: %.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "column_headers"
+   ]
+  },
+  {
+   "id": "t10_survey_three_level_header#dimensions",
+   "category": "dimension",
+   "statement": "Rows are identified by: Age band, Tenure.",
+   "importance": "detail",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "column_headers",
+    "row_structure"
+   ]
+  },
+  {
+   "id": "t10_survey_three_level_header#header_hierarchy",
+   "category": "header_hierarchy",
+   "statement": "The column header has 3 levels: 'Share of respondents (%)' spans Q1. Opening hours meet my needs, Q2. I would use a weekend mobile library; 'Q1. Opening hours meet my needs' spans Agree, Neutral, Disagree; 'Q2. I would use a weekend mobile library' spans Agree, Neutral, Disagree.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "header_hierarchy"
+   ]
+  },
+  {
+   "id": "t10_survey_three_level_header#caption",
+   "category": "caption",
+   "statement": "The caption reads: Table 10. Library user survey: agreement with two statements, by age band and tenure, autumn 2026",
+   "importance": "detail",
+   "polarity": "present",
+   "source": "caption",
+   "requires": [
+    "caption"
+   ]
+  },
+  {
+   "id": "t10_survey_three_level_header#header_levels",
+   "category": "header_hierarchy",
+   "statement": "The columns have three header levels: share of respondents (%), then the question (Q1 opening hours, Q2 weekend mobile library), then the response (agree, neutral, disagree).",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "header_hierarchy"
+   ],
+   "check": {
+    "type": "terms",
+    "all_of": [
+     [
+      "Q1",
+      "opening hours"
+     ],
+     [
+      "Q2",
+      "mobile library"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "t10_survey_three_level_header#stub",
+   "category": "merge",
+   "statement": "Rows are age band by tenure: each age band spans an owner row and a renter row.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "cells",
+    "spans"
+   ],
+   "check": {
+    "type": "terms",
+    "all_of": [
+     [
+      "owner"
+     ],
+     [
+      "renter"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "t10_survey_three_level_header#n_total",
+   "category": "total",
+   "statement": "1,020 people responded in all.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "cells",
+    "row_structure"
+   ],
+   "check": {
+    "type": "numbers",
+    "values": [
+     1020
+    ],
+    "rel_tol": 0.0
+   }
+  },
+  {
+   "id": "t10_survey_three_level_header#overall",
+   "category": "total",
+   "statement": "Overall, 54% agree that opening hours meet their needs and 58% would use a weekend mobile library.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "cells",
+    "header_hierarchy",
+    "row_structure"
+   ],
+   "check": {
+    "type": "numbers",
+    "values": [
+     54,
+     58
+    ],
+    "rel_tol": 0.0
+   }
+  },
+  {
+   "id": "t10_survey_three_level_header#age_gradient",
+   "category": "trend",
+   "statement": "Agreement with Q1 rises with age, while support for a weekend mobile library (Q2) falls with age.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "cells",
+    "header_hierarchy",
+    "spans",
+    "all_rows"
+   ],
+   "check": {
+    "type": "terms",
+    "all_of": [
+     [
+      "older",
+      "age",
+      "55"
+     ],
+     [
+      "younger",
+      "18"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "t10_survey_three_level_header#best_q1",
+   "category": "extreme",
+   "statement": "Owners aged 55 and over agree most with Q1 (74%).",
+   "importance": "detail",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "cells",
+    "header_hierarchy",
+    "spans"
+   ],
+   "check": {
+    "type": "numbers",
+    "values": [
+     74
+    ],
+    "rel_tol": 0.0
+   }
+  },
+  {
+   "id": "t10_survey_three_level_header#best_q2",
+   "category": "extreme",
+   "statement": "Renters aged 18 to 34 are keenest on Q2 (82%).",
+   "importance": "detail",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "cells",
+    "header_hierarchy",
+    "spans"
+   ],
+   "check": {
+    "type": "numbers",
+    "values": [
+     82
+    ],
+    "rel_tol": 0.0
+   }
+  },
+  {
+   "id": "t10_survey_three_level_header#sum_100",
+   "category": "footnote",
+   "statement": "Each question's three percentages sum to 100 within a row.",
+   "importance": "detail",
+   "polarity": "present",
+   "source": "footnotes",
+   "requires": [
+    "footnotes"
+   ]
+  },
+  {
+   "id": "t10_survey_three_level_header#sample",
+   "category": "context",
+   "statement": "The survey covered 1 in 10 registered users in October 2026.",
+   "importance": "detail",
+   "polarity": "present",
+   "source": "context",
+   "requires": [
+    "context"
+   ],
+   "check": {
+    "type": "terms",
+    "all_of": [
+     [
+      "1 in 10",
+      "one in ten",
+      "10%"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "t10_survey_three_level_header#no_non_users",
+   "category": "absent",
+   "statement": "The table gives no views of people who are not library users, and no breakdown by sex, ethnicity or branch.",
+   "importance": "core",
+   "polarity": "absent",
+   "source": "table",
+   "requires": []
+  }
+ ]
+}

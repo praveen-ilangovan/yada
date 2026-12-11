@@ -1,0 +1,33 @@
+Caption (above the table): Table 8. Fleet maintenance work orders, January to June 2026
+Notes under the table:
+  Downtime runs from the vehicle's withdrawal from service to its return.
+
+Table:
+Data rows: 260; other rows: 1 (groups, subtotals, totals).
+
+- Work order: 260 distinct values; most common: WO-26-0001 (1), WO-26-0002 (1), WO-26-0003 (1), WO-26-0004 (1), WO-26-0005 (1), WO-26-0006 (1)
+- Date: 141 distinct values; most common: 2026-03-24 (5), 2026-06-04 (5), 2026-06-11 (5), 2026-01-24 (4), 2026-04-04 (4), 2026-06-08 (4)
+- Vehicle: 48 distinct values; most common: V-105 (12), V-132 (10), V-134 (10), V-112 (8), V-115 (8), V-127 (8)
+- Depot: 3 distinct values; most common: North (92), East (90), South (78)
+- Category: 6 distinct values; most common: Servicing (82), Tyres (76), Brakes (41), Electrical (31), Bodywork (16), Hydraulics (14)
+- Labour (h): numeric, 260 values, min 0.5, max 10.8, mean 2.92, sum 758.4
+- Parts cost (£): numeric, 260 values, min 60, max 4237, mean 759.36, sum 197433
+- Downtime (h): numeric, 260 values, min 2, max 72, mean 11.00, sum 2860
+
+First 5 data rows (and any group, subtotal or total rows):
+
+<table>
+<thead>
+<tr><th scope="col">Work order</th><th scope="col">Date</th><th scope="col">Vehicle</th><th scope="col">Depot</th><th scope="col">Category</th><th scope="col">Labour (h)</th><th scope="col">Parts cost (£)</th><th scope="col">Downtime (h)</th></tr>
+</thead>
+<tbody>
+<tr><th scope="row">WO-26-0001</th><td>2026-01-05</td><td>V-132</td><td>East</td><td>Tyres</td><td>2.3</td><td>416</td><td>4</td></tr>
+<tr><th scope="row">WO-26-0002</th><td>2026-01-06</td><td>V-109</td><td>North</td><td>Tyres</td><td>1.2</td><td>186</td><td>10</td></tr>
+<tr><th scope="row">WO-26-0003</th><td>2026-01-07</td><td>V-125</td><td>South</td><td>Tyres</td><td>1.9</td><td>203</td><td>6</td></tr>
+<tr><th scope="row">WO-26-0004</th><td>2026-01-08</td><td>V-125</td><td>North</td><td>Tyres</td><td>1.5</td><td>323</td><td>3</td></tr>
+<tr><th scope="row">WO-26-0005</th><td>2026-01-09</td><td>V-119</td><td>South</td><td>Servicing</td><td>4.9</td><td>81</td><td>6</td></tr>
+<tr class="omitted"><td colspan="8">[255 rows omitted]</td></tr>
+<tr class="total"><th scope="row">Total</th><td></td><td></td><td></td><td></td><td>758.4</td><td>197,433</td><td>2,860</td></tr>
+</tbody>
+</table>
+[260 data rows in all]

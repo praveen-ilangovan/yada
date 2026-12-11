@@ -1,0 +1,410 @@
+{
+ "seed": 20261210,
+ "tables": [
+  {
+   "id": "t01_seed_bank_tiny",
+   "title": "Seed bank accessions (tiny, simple)",
+   "header_rows": 1,
+   "body_rows": 5,
+   "data_rows": 4,
+   "columns": 4,
+   "caption": "Table 1. Seed accessions held at the Halden Ridge Seed Bank, by crop group, 31 March 2026",
+   "caption_position": "above",
+   "footnotes": 0,
+   "repeat_header": false,
+   "landscape": false,
+   "stresses": [
+    "tiny",
+    "simple_header",
+    "total_row",
+    "empty_cell_not_applicable",
+    "numeric_and_categorical"
+   ],
+   "markdown_losses": [],
+   "facts": 8,
+   "pdf_pages": 1,
+   "pdf_table_pages": [
+    1
+   ],
+   "yada_table_blocks": {
+    "md": 1,
+    "docx": 1,
+    "pdf": 1
+   }
+  },
+  {
+   "id": "t02_water_quality_units_notes",
+   "title": "River water quality (units, footnotes, empty cells, caption below)",
+   "header_rows": 1,
+   "body_rows": 14,
+   "data_rows": 14,
+   "columns": 7,
+   "caption": "Table 2. Spring water-quality readings at river monitoring stations, by catchment, April 2026",
+   "caption_position": "below",
+   "footnotes": 3,
+   "repeat_header": false,
+   "landscape": false,
+   "stresses": [
+    "medium",
+    "units_in_headers",
+    "footnote_markers_on_cells",
+    "empty_cells_explained_by_note",
+    "caption_below",
+    "source_line",
+    "censored_value"
+   ],
+   "markdown_losses": [],
+   "facts": 8,
+   "pdf_pages": 1,
+   "pdf_table_pages": [
+    1
+   ],
+   "yada_table_blocks": {
+    "md": 1,
+    "docx": 1,
+    "pdf": 1
+   }
+  },
+  {
+   "id": "t03_hierarchical_quarters",
+   "title": "Heat pump installations (two-level column header)",
+   "header_rows": 2,
+   "body_rows": 6,
+   "data_rows": 6,
+   "columns": 10,
+   "caption": "Table 3. Heat pumps installed by region and quarter, 2025 and 2026 (number of installations)",
+   "caption_position": "above",
+   "footnotes": 1,
+   "repeat_header": false,
+   "landscape": false,
+   "stresses": [
+    "hierarchical_header",
+    "column_spans_in_header",
+    "row_span_in_header",
+    "units_only_in_caption",
+    "footnote_marker_on_header_cell",
+    "derived_column"
+   ],
+   "markdown_losses": [
+    "The year headers spanning four quarter columns are flattened into '2025 Q1' ... '2026 Q4' leaf headers; the row-spanning 'Region' and 'Change' headers become single header cells."
+   ],
+   "facts": 9,
+   "pdf_pages": 1,
+   "pdf_table_pages": [
+    1
+   ],
+   "yada_table_blocks": {
+    "md": 1,
+    "docx": 1,
+    "pdf": 1
+   }
+  },
+  {
+   "id": "t04_budget_groups_subtotals",
+   "title": "Council budget (row groups, subtotals, grand total)",
+   "header_rows": 1,
+   "body_rows": 23,
+   "data_rows": 14,
+   "columns": 5,
+   "caption": "Table 4. Net revenue budget by department and programme, 2025/26 and 2026/27 (£ thousand)",
+   "caption_position": "above",
+   "footnotes": 1,
+   "repeat_header": false,
+   "landscape": false,
+   "stresses": [
+    "row_group_headers",
+    "subtotals",
+    "grand_total",
+    "units_in_headers_and_caption",
+    "negative_values",
+    "footnote_marker_on_row_label"
+   ],
+   "markdown_losses": [
+    "Department group rows that span the whole table become a row with the label in the first cell and empty cells after it."
+   ],
+   "facts": 10,
+   "pdf_pages": 1,
+   "pdf_table_pages": [
+    1
+   ],
+   "yada_table_blocks": {
+    "md": 1,
+    "docx": 1,
+    "pdf": 1
+   }
+  },
+  {
+   "id": "t05_timetable_merged_nocaption",
+   "title": "Shuttle timetable (merged body cells, no caption)",
+   "header_rows": 2,
+   "body_rows": 6,
+   "data_rows": 6,
+   "columns": 8,
+   "caption": null,
+   "caption_position": "none",
+   "footnotes": 0,
+   "repeat_header": false,
+   "landscape": false,
+   "stresses": [
+    "no_caption",
+    "body_column_span",
+    "body_row_span_full_height",
+    "hierarchical_header",
+    "columns_are_entities",
+    "time_values"
+   ],
+   "markdown_losses": [
+    "The Sunday cell spanning all six stops appears only in the first row (the other rows' Sunday cells are empty).",
+    "College Road's Saturday cell spanning both Saturday journeys appears only under the first Saturday column.",
+    "Day-type headers spanning several journeys are flattened into 'Monday to Friday 06:40' etc."
+   ],
+   "facts": 9,
+   "pdf_pages": 1,
+   "pdf_table_pages": [
+    1
+   ],
+   "yada_table_blocks": {
+    "md": 1,
+    "docx": 1,
+    "pdf": 1
+   }
+  },
+  {
+   "id": "t06_risk_register_freetext",
+   "title": "Project risk register (free-text cells, non-'Table N' label)",
+   "header_rows": 1,
+   "body_rows": 7,
+   "data_rows": 7,
+   "columns": 7,
+   "caption": "Exhibit C: Risk register for the depot relocation project, as at 1 November 2026",
+   "caption_position": "above",
+   "footnotes": 1,
+   "repeat_header": false,
+   "landscape": false,
+   "stresses": [
+    "free_text_cells",
+    "non_table_caption_label",
+    "scale_defined_in_note",
+    "composite_cell_values"
+   ],
+   "markdown_losses": [],
+   "facts": 7,
+   "pdf_pages": 1,
+   "pdf_table_pages": [
+    1
+   ],
+   "yada_table_blocks": {
+    "md": 1,
+    "docx": 1,
+    "pdf": 1
+   }
+  },
+  {
+   "id": "t07_wide_monthly_pm25",
+   "title": "Air quality, monthly (wide: 17 columns, landscape)",
+   "header_rows": 2,
+   "body_rows": 10,
+   "data_rows": 10,
+   "columns": 17,
+   "caption": "Table 7. Fine particulate matter (PM2.5) at urban monitoring sensors: monthly means, 2025",
+   "caption_position": "above",
+   "footnotes": 1,
+   "repeat_header": false,
+   "landscape": true,
+   "stresses": [
+    "wide",
+    "hierarchical_header",
+    "landscape_page",
+    "seasonal_pattern",
+    "missing_value_with_note",
+    "summary_columns"
+   ],
+   "markdown_losses": [
+    "The group headers 'Monthly mean (µg/m³)' and 'Annual summary (µg/m³)' are folded into each leaf header."
+   ],
+   "facts": 8,
+   "pdf_pages": 1,
+   "pdf_table_pages": [
+    1
+   ],
+   "yada_table_blocks": {
+    "md": 1,
+    "docx": 1,
+    "pdf": 1
+   }
+  },
+  {
+   "id": "t08_large_maintenance_repeated_header",
+   "title": "Fleet maintenance log (large: 260 rows, multi-page, header repeated)",
+   "header_rows": 1,
+   "body_rows": 261,
+   "data_rows": 260,
+   "columns": 8,
+   "caption": "Table 8. Fleet maintenance work orders, January to June 2026",
+   "caption_position": "above",
+   "footnotes": 1,
+   "repeat_header": true,
+   "landscape": false,
+   "stresses": [
+    "large",
+    "multi_page",
+    "repeated_header",
+    "total_row_at_end_only",
+    "dates",
+    "aggregation_needed"
+   ],
+   "markdown_losses": [],
+   "facts": 10,
+   "pdf_pages": 6,
+   "pdf_table_pages": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "yada_table_blocks": {
+    "md": 1,
+    "docx": 1,
+    "pdf": 6
+   }
+  },
+  {
+   "id": "t09_large_assay_no_repeated_header",
+   "title": "Groundwater assays (large: 180 rows, multi-page, header not repeated)",
+   "header_rows": 1,
+   "body_rows": 180,
+   "data_rows": 180,
+   "columns": 7,
+   "caption": "Table 9. Laboratory assay results for groundwater samples, batches B01 to B12",
+   "caption_position": "below",
+   "footnotes": 2,
+   "repeat_header": false,
+   "landscape": false,
+   "stresses": [
+    "large",
+    "multi_page",
+    "header_not_repeated",
+    "units_in_a_column",
+    "censored_values",
+    "flags_explained_in_notes",
+    "caption_below",
+    "long_format_data"
+   ],
+   "markdown_losses": [],
+   "facts": 8,
+   "pdf_pages": 4,
+   "pdf_table_pages": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "yada_table_blocks": {
+    "md": 1,
+    "docx": 1,
+    "pdf": 4
+   }
+  },
+  {
+   "id": "t10_survey_three_level_header",
+   "title": "Library survey (three-level header, row-spanning stub, total row)",
+   "header_rows": 3,
+   "body_rows": 7,
+   "data_rows": 6,
+   "columns": 9,
+   "caption": "Table 10. Library user survey: agreement with two statements, by age band and tenure, autumn 2026",
+   "caption_position": "above",
+   "footnotes": 1,
+   "repeat_header": false,
+   "landscape": false,
+   "stresses": [
+    "three_level_header",
+    "row_span_in_stub",
+    "column_span_in_total_row",
+    "percent_rows_sum_to_100",
+    "group_sizes"
+   ],
+   "markdown_losses": [
+    "Three header levels collapse into one row ('Share of respondents (%) Q1. ... Agree').",
+    "Each age band appears only on its first tenure row; the second row's age band cell is empty.",
+    "'All respondents' spanning two stub columns appears in the first column only."
+   ],
+   "facts": 10,
+   "pdf_pages": 1,
+   "pdf_table_pages": [
+    1
+   ],
+   "yada_table_blocks": {
+    "md": 1,
+    "docx": 1,
+    "pdf": 1
+   }
+  },
+  {
+   "id": "t11_energy_time_series",
+   "title": "Electricity generation by source (years across columns, trends)",
+   "header_rows": 1,
+   "body_rows": 7,
+   "data_rows": 6,
+   "columns": 9,
+   "caption": "Table 11. Electricity generation by source, Corrin Bay grid area, 2018 to 2025 (GWh)",
+   "caption_position": "above",
+   "footnotes": 2,
+   "repeat_header": false,
+   "landscape": false,
+   "stresses": [
+    "years_across_columns",
+    "trends",
+    "crossover",
+    "zero_vs_dash",
+    "total_row",
+    "units_only_in_caption"
+   ],
+   "markdown_losses": [],
+   "facts": 10,
+   "pdf_pages": 1,
+   "pdf_table_pages": [
+    1
+   ],
+   "yada_table_blocks": {
+    "md": 1,
+    "docx": 1,
+    "pdf": 1
+   }
+  },
+  {
+   "id": "t12_sparse_compatibility_matrix",
+   "title": "Compatibility matrix (sparse, blank cells meaningful)",
+   "header_rows": 2,
+   "body_rows": 10,
+   "data_rows": 10,
+   "columns": 9,
+   "caption": "Table 12. Connector module compatibility with controller firmware",
+   "caption_position": "above",
+   "footnotes": 1,
+   "repeat_header": false,
+   "landscape": false,
+   "stresses": [
+    "sparse_matrix",
+    "blank_cells_meaningful",
+    "categorical_values",
+    "hierarchical_header"
+   ],
+   "markdown_losses": [
+    "The 'Controller firmware version' header spanning eight columns is folded into each version header."
+   ],
+   "facts": 8,
+   "pdf_pages": 1,
+   "pdf_table_pages": [
+    1
+   ],
+   "yada_table_blocks": {
+    "md": 1,
+    "docx": 1,
+    "pdf": 1
+   }
+  }
+ ]
+}

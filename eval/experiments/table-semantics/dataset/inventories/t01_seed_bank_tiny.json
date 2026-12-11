@@ -1,0 +1,320 @@
+{
+ "schema_version": "1",
+ "table_id": "t01_seed_bank_tiny",
+ "title": "Seed bank accessions (tiny, simple)",
+ "subject": "How many seed accessions a seed bank holds in each crop group, each group's share, and when each group was last regenerated.",
+ "caption": "Table 1. Seed accessions held at the Halden Ridge Seed Bank, by crop group, 31 March 2026",
+ "caption_position": "above",
+ "header_paths": [
+  [
+   "Crop group"
+  ],
+  [
+   "Accessions"
+  ],
+  [
+   "Share of total (%)"
+  ],
+  [
+   "Last regeneration"
+  ]
+ ],
+ "columns": [
+  {
+   "name": "Crop group",
+   "kind": "category",
+   "unit": null,
+   "role": "stub"
+  },
+  {
+   "name": "Accessions",
+   "kind": "number",
+   "unit": "accessions (count)",
+   "role": "measure"
+  },
+  {
+   "name": "Share of total (%)",
+   "kind": "number",
+   "unit": "%",
+   "role": "measure"
+  },
+  {
+   "name": "Last regeneration",
+   "kind": "number",
+   "unit": "year",
+   "role": "attribute"
+  }
+ ],
+ "data_rows": 4,
+ "footnotes": [],
+ "context": {
+  "heading": "Collection holdings",
+  "before": [
+   "The Halden Ridge Seed Bank conserves seed of the crops grown in its region. An accession is a distinct seed sample, kept under its own number.",
+   "Regeneration means growing an accession out and harvesting fresh seed when its viability falls."
+  ],
+  "after": [
+   "Root crops are also held as clonal material in two field genebanks; that material is not counted in Table 1."
+  ]
+ },
+ "stresses": [
+  "tiny",
+  "simple_header",
+  "total_row",
+  "empty_cell_not_applicable",
+  "numeric_and_categorical"
+ ],
+ "markdown_losses": [],
+ "facts": [
+  {
+   "id": "t01_seed_bank_tiny#subject",
+   "category": "subject",
+   "statement": "How many seed accessions a seed bank holds in each crop group, each group's share, and when each group was last regenerated.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "derived",
+   "requires": [
+    "cells",
+    "column_headers"
+   ]
+  },
+  {
+   "id": "t01_seed_bank_tiny#entities",
+   "category": "entity",
+   "statement": "Each row describes one of the crop groups held by the Halden Ridge Seed Bank.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "cells",
+    "column_headers"
+   ]
+  },
+  {
+   "id": "t01_seed_bank_tiny#shape",
+   "category": "shape",
+   "statement": "The table has 4 data rows (plus 1 group, subtotal or total rows) and 4 columns.",
+   "importance": "detail",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "all_rows"
+   ],
+   "check": {
+    "type": "numbers",
+    "values": [
+     4
+    ],
+    "rel_tol": 0.0
+   }
+  },
+  {
+   "id": "t01_seed_bank_tiny#measures",
+   "category": "measure",
+   "statement": "Measures: Accessions, Share of total (%); units: %, accessions (count).",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "column_headers"
+   ]
+  },
+  {
+   "id": "t01_seed_bank_tiny#dimensions",
+   "category": "dimension",
+   "statement": "Rows are identified by: Crop group.",
+   "importance": "detail",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "column_headers"
+   ]
+  },
+  {
+   "id": "t01_seed_bank_tiny#caption",
+   "category": "caption",
+   "statement": "The caption reads: Table 1. Seed accessions held at the Halden Ridge Seed Bank, by crop group, 31 March 2026",
+   "importance": "detail",
+   "polarity": "present",
+   "source": "caption",
+   "requires": [
+    "caption"
+   ]
+  },
+  {
+   "id": "t01_seed_bank_tiny#largest_group",
+   "category": "extreme",
+   "statement": "Cereals is the largest crop group, with 3,976 accessions (30.9% of the total).",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "cells",
+    "column_headers"
+   ],
+   "check": {
+    "type": "all",
+    "checks": [
+     {
+      "type": "terms",
+      "all_of": [
+       [
+        "Cereals"
+       ]
+      ]
+     },
+     {
+      "type": "numbers",
+      "values": [
+       3976
+      ],
+      "rel_tol": 0.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "t01_seed_bank_tiny#smallest_group",
+   "category": "extreme",
+   "statement": "Brassicas is the smallest group, with 2,637 accessions.",
+   "importance": "detail",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "cells",
+    "column_headers"
+   ],
+   "check": {
+    "type": "all",
+    "checks": [
+     {
+      "type": "terms",
+      "all_of": [
+       [
+        "Brassicas"
+       ]
+      ]
+     },
+     {
+      "type": "numbers",
+      "values": [
+       2637
+      ],
+      "rel_tol": 0.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "t01_seed_bank_tiny#total",
+   "category": "total",
+   "statement": "The bank holds 12,860 accessions in total; the Total row is the sum of the four groups and their shares add up to 100%.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "cells",
+    "row_structure"
+   ],
+   "check": {
+    "type": "numbers",
+    "values": [
+     12860
+    ],
+    "rel_tol": 0.0
+   }
+  },
+  {
+   "id": "t01_seed_bank_tiny#oldest_regeneration",
+   "category": "extreme",
+   "statement": "Cereals were regenerated longest ago, in 2013.",
+   "importance": "detail",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "cells",
+    "column_headers"
+   ],
+   "check": {
+    "type": "all",
+    "checks": [
+     {
+      "type": "terms",
+      "all_of": [
+       [
+        "Cereals"
+       ]
+      ]
+     },
+     {
+      "type": "numbers",
+      "values": [
+       2013
+      ],
+      "rel_tol": 0.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "t01_seed_bank_tiny#total_year_blank",
+   "category": "empty_cells",
+   "statement": "The Total row has no regeneration year: the column does not apply to a total.",
+   "importance": "detail",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "cells",
+    "row_structure"
+   ]
+  },
+  {
+   "id": "t01_seed_bank_tiny#accession_meaning",
+   "category": "definition",
+   "statement": "An accession is a distinct seed sample kept under its own number.",
+   "importance": "detail",
+   "polarity": "present",
+   "source": "context",
+   "requires": [
+    "context"
+   ],
+   "check": {
+    "type": "terms",
+    "all_of": [
+     [
+      "sample"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "t01_seed_bank_tiny#clonal_excluded",
+   "category": "scope",
+   "statement": "Clonal root-crop material held in field genebanks is not counted in the table.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "context",
+   "requires": [
+    "context"
+   ],
+   "check": {
+    "type": "terms",
+    "all_of": [
+     [
+      "clonal",
+      "field genebank"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "t01_seed_bank_tiny#no_species",
+   "category": "absent",
+   "statement": "The table gives no counts of species or varieties, and nothing about seed viability rates.",
+   "importance": "core",
+   "polarity": "absent",
+   "source": "table",
+   "requires": []
+  }
+ ]
+}

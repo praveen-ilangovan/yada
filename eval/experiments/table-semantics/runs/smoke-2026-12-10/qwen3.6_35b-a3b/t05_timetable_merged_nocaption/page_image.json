@@ -1,0 +1,20 @@
+{
+ "model": "qwen3.6:35b-a3b",
+ "table": "t05_timetable_merged_nocaption",
+ "representation": "page_image",
+ "options": {
+  "temperature": 0,
+  "seed": 0,
+  "num_ctx": 32768,
+  "num_predict": 4096,
+  "think": "false"
+ },
+ "prompt": "You will be given one table taken from a document as an image of the page(s) it is printed on. Write a description of it for a reader who cannot see the table and needs to understand it well enough to answer questions about it.\n\nCover, as far as the input allows:\n1. What the table is about and what it is for (subject, place, period, source).\n2. What one row represents and what each column (or column group) represents, with units.\n3. How it is organised: header levels, merged cells, row groups, subtotals and totals, and what they mean.\n4. The notable facts, with exact figures from the table: largest and smallest values, trends, comparisons, totals.\n5. What any notes, symbols, blank cells or special values (such as dashes, \"n/a\", or values with \"<\" or \">\" signs) mean.\n\nRules:\n- State only what the input supports. If something a reader would expect (for example the unit or the period) is not given, say that it is not stated rather than guessing.\n- Quote figures exactly as they appear; if you calculate something (a sum, a difference), say that it is calculated.\n- Do not describe the formatting of the input itself (markup, XML, JSON), only the table it contains.\n- Write plain prose, 150 to 400 words.\n\nPAGE IMAGES:\n(the table is in the attached page image(s))\n",
+ "images": 1,
+ "description": "The document displays a timetable for the \"Line 4 shuttle\" during the winter season, valid from January 5 to March 29, 2026. The schedule details departure times from six stops along the route: Harbour Gate, Market Square, Infirmary, College Road, Westfield Park, and Airport Terminal.\n\nThe table is organized into columns representing specific days of the week: Monday to Friday, Saturday, and Sunday. Under \"Monday to Friday,\" there are four distinct departure times listed for each stop: 06:40, 07:40, 12:10, and 17:25. The \"Saturday\" column lists two specific times: 08:15 and 14:15. The \"Sunday\" section is distinct; it does not list specific departure times but instead indicates a \"Replacement bus every 30 minutes, 09:00 to 18:00.\"\n\nNotable facts regarding the schedule include the timing of the first and last services. On weekdays, the earliest departure from Harbour Gate is at 06:40, while the latest is at 17:25. On Saturdays, the shuttle operates between 08:15 and 14:15. The Sunday service runs for nine hours (09:00 to 18:00).\n\nA significant operational detail is found in the \"College Road\" row under the Saturday column. It states \"Does not call (road closure),\" indicating that the shuttle does not stop at this location on Saturdays. For all other stops and days, specific times are provided. The document notes that on public holidays, the Sunday service runs. All times use the 24-hour clock format.",
+ "thinking_chars": 0,
+ "prompt_tokens": 1445,
+ "output_tokens": 371,
+ "done_reason": "stop",
+ "seconds": 6.4
+}

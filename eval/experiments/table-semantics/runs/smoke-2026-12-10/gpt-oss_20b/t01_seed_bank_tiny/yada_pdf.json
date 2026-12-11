@@ -1,0 +1,20 @@
+{
+ "model": "gpt-oss:20b",
+ "table": "t01_seed_bank_tiny",
+ "representation": "yada_pdf",
+ "options": {
+  "temperature": 0,
+  "seed": 0,
+  "num_ctx": 32768,
+  "num_predict": 4096,
+  "think": "low"
+ },
+ "prompt": "You will be given one table taken from a document. Write a description of it for a reader who cannot see the table and needs to understand it well enough to answer questions about it.\n\nCover, as far as the input allows:\n1. What the table is about and what it is for (subject, place, period, source).\n2. What one row represents and what each column (or column group) represents, with units.\n3. How it is organised: header levels, merged cells, row groups, subtotals and totals, and what they mean.\n4. The notable facts, with exact figures from the table: largest and smallest values, trends, comparisons, totals.\n5. What any notes, symbols, blank cells or special values (such as dashes, \"n/a\", or values with \"<\" or \">\" signs) mean.\n\nRules:\n- State only what the input supports. If something a reader would expect (for example the unit or the period) is not given, say that it is not stated rather than guessing.\n- Quote figures exactly as they appear; if you calculate something (a sum, a difference), say that it is calculated.\n- Do not describe the formatting of the input itself (markup, XML, JSON), only the table it contains.\n- Write plain prose, 150 to 400 words.\n\nINPUT:\n--- TABLE block 1 of 1 (pages 1-1) ---\nTable 1. Seed accessions held at the Halden Ridge Seed Bank, by crop group, 31 March 2026\nCrop group Accessions Share of total (%) Last regeneration\nCereals 3,976 30.9 2013\nLegumes 3,022 23.5 2018\nBrassicas 2,637 20.5 2014\nRoot crops 3,225 25.1 2022\nTotal 12,860 100.0\n",
+ "images": 0,
+ "description": "**Table 1 – Seed accessions held at the Halden Ridge Seed Bank (as of 31 March 2026)**  \n\nThe table lists the number of seed accessions stored in the Halden Ridge Seed Bank, grouped by crop type. It is intended to give an overview of the bank’s holdings and the relative importance of each crop group within the total collection. The data are drawn from the bank’s inventory records as of 31 March 2026.\n\n**Rows and columns**  \nEach row represents a crop group: Cereals, Legumes, Brassicas, Root crops, and a final row for the overall total. The columns are:\n\n1. **Crop group** – the name of the crop category.  \n2. **Accessions** – the count of distinct seed accessions held for that group (unit: number of accessions).  \n3. **Share of total (%)** – the percentage that the group’s accessions represent of the overall collection (unit: percent).  \n4. **Last regeneration** – the year in which the last regeneration of that group’s seeds took place (unit: calendar year).\n\n**Organisation**  \nThe table has a single header row with the four column titles. There are no merged cells or sub‑totals; the only subtotal is the final “Total” row, which sums the accessions across all crop groups and confirms that the share of total is 100 %. The “Last regeneration” column lists a single year for each crop group, indicating the most recent regeneration event.\n\n**Notable facts**  \n- The largest group is **Cereals** with **3,976** accessions, making up **30.9 %** of the total.  \n- The smallest group is **Brassicas** with **2,637** accessions, representing **20.5 %**.  \n- The overall collection totals **12,860** accessions.  \n- The most recent regeneration among the groups occurred in **2022** for Root crops; the earliest was **2013** for Cereals.  \n- The share of total percentages add up to exactly **100.0 %**, confirming consistency.\n\n**Notes on special values**  \nAll cells contain numeric values or years; there are no dashes, “n/a”, or inequality signs. Blank cells are not present. The percentages are expressed with one decimal place. No additional footnotes or symbols appear in the table.",
+ "thinking_chars": 26,
+ "prompt_tokens": 463,
+ "output_tokens": 515,
+ "done_reason": "stop",
+ "seconds": 9.8
+}

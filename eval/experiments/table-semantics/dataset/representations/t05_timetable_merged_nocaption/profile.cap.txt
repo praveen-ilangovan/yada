@@ -1,0 +1,30 @@
+Caption: (the table has no caption)
+
+Table:
+Data rows: 6; other rows: 0 (groups, subtotals, totals).
+
+- Stop: 6 distinct values; most common: Airport Terminal (1), College Road (1), Harbour Gate (1), Infirmary (1), Market Square (1), Westfield Park (1)
+- Monday to Friday / 06:40: 6 distinct values; most common: 06:40 (1), 06:48 (1), 06:54 (1), 06:59 (1), 07:02 (1), 07:11 (1)
+- Monday to Friday / 07:40: 6 distinct values; most common: 07:40 (1), 07:48 (1), 07:54 (1), 07:59 (1), 08:02 (1), 08:11 (1)
+- Monday to Friday / 12:10: 6 distinct values; most common: 12:10 (1), 12:18 (1), 12:24 (1), 12:29 (1), 12:32 (1), 12:41 (1)
+- Monday to Friday / 17:25: 6 distinct values; most common: 17:25 (1), 17:33 (1), 17:39 (1), 17:44 (1), 17:47 (1), 17:56 (1)
+- Saturday / 08:15: 6 distinct values; most common: 08:15 (1), 08:23 (1), 08:29 (1), 08:37 (1), 08:46 (1), Does not call (road closure) (1)
+- Saturday / 14:15: 5 distinct values; most common: 14:15 (1), 14:23 (1), 14:29 (1), 14:37 (1), 14:46 (1)
+- Sunday / All day: 1 distinct values; most common: Replacement bus every 30 minutes, 09:00 to 18:00 (1)
+
+First 5 data rows (and any group, subtotal or total rows):
+
+<table>
+<thead>
+<tr><th rowspan="2" scope="col">Stop</th><th colspan="4" scope="colgroup">Monday to Friday</th><th colspan="2" scope="colgroup">Saturday</th><th scope="col">Sunday</th></tr>
+<tr><th scope="col">06:40</th><th scope="col">07:40</th><th scope="col">12:10</th><th scope="col">17:25</th><th scope="col">08:15</th><th scope="col">14:15</th><th scope="col">All day</th></tr>
+</thead>
+<tbody>
+<tr><th scope="row">Harbour Gate</th><td>06:40</td><td>07:40</td><td>12:10</td><td>17:25</td><td>08:15</td><td>14:15</td><td rowspan="6">Replacement bus every 30 minutes, 09:00 to 18:00</td></tr>
+<tr><th scope="row">Market Square</th><td>06:48</td><td>07:48</td><td>12:18</td><td>17:33</td><td>08:23</td><td>14:23</td></tr>
+<tr><th scope="row">Infirmary</th><td>06:54</td><td>07:54</td><td>12:24</td><td>17:39</td><td>08:29</td><td>14:29</td></tr>
+<tr><th scope="row">College Road</th><td>06:59</td><td>07:59</td><td>12:29</td><td>17:44</td><td colspan="2">Does not call (road closure)</td></tr>
+<tr><th scope="row">Westfield Park</th><td>07:02</td><td>08:02</td><td>12:32</td><td>17:47</td><td>08:37</td><td>14:37</td></tr>
+</tbody>
+</table>
+[6 data rows in all]

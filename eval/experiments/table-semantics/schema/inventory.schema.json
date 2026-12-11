@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "yada/eval/experiments/table-semantics/inventory.schema.json",
+  "title": "Ground-truth semantic inventory of one table (Experiment 01)",
+  "type": "object",
+  "required": ["schema_version", "table_id", "title", "subject", "caption", "header_paths", "columns", "data_rows",
+               "footnotes", "context", "stresses", "markdown_losses", "facts"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": "1"},
+    "table_id": {"type": "string", "pattern": "^t[0-9]{2}_[a-z0-9_]+$"},
+    "title": {"type": "string"},
+    "subject": {"type": "string", "description": "What the table is about and for, in one sentence."},
+    "caption": {"type": ["string", "null"], "description": "The rendered caption, or null when the table has none."},
+    "caption_position": {"enum": ["above", "below", "none"]},
+    "header_paths": {"type": "array", "items": {"type": "array", "items": {"type": "string"}},
+                     "description": "Each leaf column's header path, top level first."},
+    "columns": {"type": "array", "items": {
+      "type": "object", "required": ["name", "kind", "unit", "role"], "additionalProperties": false,
+      "properties": {
+        "name": {"type": "string"},
+        "kind": {"enum": ["number", "category", "text", "empty", "label", "date"]},
+        "unit": {"type": ["string", "null"]},
+        "role": {"enum": ["stub", "dimension", "measure", "attribute"]}
+      }}},
+    "data_rows": {"type": "integer", "minimum": 1},
+    "footnotes": {"type": "array", "items": {
+      "type": "object", "required": ["marker", "text"], "additionalProperties": false,
+      "properties": {"marker": {"type": "string"}, "text": {"type": "string"}}}},
+    "context": {"type": "object", "required": ["heading", "before", "after"], "additionalProperties": false,
+                "properties": {"heading": {"type": "string"},
+                               "before": {"type": "array", "items": {"type": "string"}},
+                               "after": {"type": "array", "items": {"type": "string"}}}},
+    "stresses": {"type": "array", "items": {"type": "string"}},
+    "markdown_losses": {"type": "array", "items": {"type": "string"}},
+    "facts": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/fact"}}
+  },
+  "$defs": {
+    "element": {"enum": ["cells", "column_headers", "header_hierarchy", "spans", "row_structure", "caption",
+                         "footnotes", "context", "all_rows"]},
+    "fact": {
+      "type": "object",
+      "required": ["id", "category", "statement", "importance", "polarity", "source", "requires"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "pattern": "^t[0-9]{2}_[a-z0-9_]+#[a-z0-9_]+$"},
+        "category": {"type": "string", "description": "subject, entity, shape, measure, dimension, unit, header_hierarchy, merge, structure, total, derived_total, extreme, trend, comparison, aggregate, count, footnote, caption, context, context_join, empty_cells, definition, scope, derived, absent"},
+        "statement": {"type": "string", "description": "The fact as a description should convey it (for 'absent': what the table does NOT contain)."},
+        "importance": {"enum": ["core", "detail"], "description": "core: a good description must convey it; detail: credit if present."},
+        "polarity": {"enum": ["present", "absent"], "description": "absent: claiming the opposite is a hallucination."},
+        "source": {"enum": ["table", "caption", "footnotes", "context", "derived"], "description": "Where in the document the information lives."},
+        "requires": {"type": "array", "items": {"$ref": "#/$defs/element"}, "uniqueItems": true,
+                     "description": "The information elements an input must carry for the fact to be recoverable."},
+        "check": {"$ref": "#/$defs/check"}
+      }
+    },
+    "check": {
+      "description": "Optional deterministic check of a description's text (score.py). A pass is evidence, not proof; the judge decides.",
+      "oneOf": [
+        {"type": "object", "required": ["type", "values", "rel_tol"], "additionalProperties": false,
+         "properties": {"type": {"const": "numbers"}, "values": {"type": "array", "items": {"type": "number"}},
+                        "rel_tol": {"type": "number", "minimum": 0}}},
+        {"type": "object", "required": ["type", "all_of"], "additionalProperties": false,
+         "properties": {"type": {"const": "terms"},
+                        "all_of": {"type": "array", "items": {"type": "array", "items": {"type": "string"}}}}},
+        {"type": "object", "required": ["type", "checks"], "additionalProperties": false,
+         "properties": {"type": {"const": "all"}, "checks": {"type": "array", "items": {"$ref": "#/$defs/check"}}}}
+      ]
+    }
+  }
+}

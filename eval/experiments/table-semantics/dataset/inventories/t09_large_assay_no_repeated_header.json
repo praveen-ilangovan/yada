@@ -1,0 +1,367 @@
+{
+ "schema_version": "1",
+ "table_id": "t09_large_assay_no_repeated_header",
+ "title": "Groundwater assays (large: 180 rows, multi-page, header not repeated)",
+ "subject": "Laboratory results for 180 groundwater samples in twelve batches, five analytes each, with units and quality flags.",
+ "caption": "Table 9. Laboratory assay results for groundwater samples, batches B01 to B12",
+ "caption_position": "below",
+ "header_paths": [
+  [
+   "Sample"
+  ],
+  [
+   "Batch"
+  ],
+  [
+   "Assay date"
+  ],
+  [
+   "Analyte"
+  ],
+  [
+   "Result"
+  ],
+  [
+   "Unit"
+  ],
+  [
+   "Flag"
+  ]
+ ],
+ "columns": [
+  {
+   "name": "Sample",
+   "kind": "category",
+   "unit": null,
+   "role": "stub"
+  },
+  {
+   "name": "Batch",
+   "kind": "category",
+   "unit": null,
+   "role": "dimension"
+  },
+  {
+   "name": "Assay date",
+   "kind": "date",
+   "unit": "ISO date",
+   "role": "dimension"
+  },
+  {
+   "name": "Analyte",
+   "kind": "category",
+   "unit": null,
+   "role": "dimension"
+  },
+  {
+   "name": "Result",
+   "kind": "number",
+   "unit": "see Unit column",
+   "role": "measure"
+  },
+  {
+   "name": "Unit",
+   "kind": "category",
+   "unit": null,
+   "role": "attribute"
+  },
+  {
+   "name": "Flag",
+   "kind": "category",
+   "unit": null,
+   "role": "attribute"
+  }
+ ],
+ "data_rows": 180,
+ "footnotes": [
+  {
+   "marker": "LOQ",
+   "text": "Below the limit of quantification; the value shown is the limit."
+  },
+  {
+   "marker": "H",
+   "text": "Above the action level (lead 10 µg/L; cadmium 5 µg/L; copper 2.0 mg/L). Zinc and nitrate have no action level."
+  }
+ ],
+ "context": {
+  "heading": "Groundwater monitoring results",
+  "before": [
+   "Samples were taken from the monitoring boreholes around the former landfill and analysed by an accredited laboratory."
+  ],
+  "after": [
+   "Boreholes with H flags will be resampled in the next quarter."
+  ]
+ },
+ "stresses": [
+  "large",
+  "multi_page",
+  "header_not_repeated",
+  "units_in_a_column",
+  "censored_values",
+  "flags_explained_in_notes",
+  "caption_below",
+  "long_format_data"
+ ],
+ "markdown_losses": [],
+ "facts": [
+  {
+   "id": "t09_large_assay_no_repeated_header#subject",
+   "category": "subject",
+   "statement": "Laboratory results for 180 groundwater samples in twelve batches, five analytes each, with units and quality flags.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "derived",
+   "requires": [
+    "cells",
+    "column_headers"
+   ]
+  },
+  {
+   "id": "t09_large_assay_no_repeated_header#entities",
+   "category": "entity",
+   "statement": "Each row describes one of the groundwater samples (one analyte result per row).",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "cells",
+    "column_headers"
+   ]
+  },
+  {
+   "id": "t09_large_assay_no_repeated_header#shape",
+   "category": "shape",
+   "statement": "The table has 180 data rows and 7 columns.",
+   "importance": "detail",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "all_rows"
+   ],
+   "check": {
+    "type": "numbers",
+    "values": [
+     180
+    ],
+    "rel_tol": 0.0
+   }
+  },
+  {
+   "id": "t09_large_assay_no_repeated_header#measures",
+   "category": "measure",
+   "statement": "Measures: Result; units: see Unit column.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "column_headers"
+   ]
+  },
+  {
+   "id": "t09_large_assay_no_repeated_header#dimensions",
+   "category": "dimension",
+   "statement": "Rows are identified by: Sample, Batch, Assay date, Analyte.",
+   "importance": "detail",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "column_headers"
+   ]
+  },
+  {
+   "id": "t09_large_assay_no_repeated_header#caption",
+   "category": "caption",
+   "statement": "The caption reads: Table 9. Laboratory assay results for groundwater samples, batches B01 to B12",
+   "importance": "detail",
+   "polarity": "present",
+   "source": "caption",
+   "requires": [
+    "caption"
+   ]
+  },
+  {
+   "id": "t09_large_assay_no_repeated_header#long_format",
+   "category": "structure",
+   "statement": "The data are in long format: each row is one analyte result for one sample, so each sample number has one analyte and the unit is given per row in the Unit column.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "cells",
+    "column_headers"
+   ],
+   "check": {
+    "type": "terms",
+    "all_of": [
+     [
+      "unit"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "t09_large_assay_no_repeated_header#size",
+   "category": "shape",
+   "statement": "There are 180 results in 12 batches (B01 to B12) of 15, covering five analytes: lead, cadmium, zinc, copper and nitrate (36 results each).",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "cells",
+    "all_rows"
+   ],
+   "check": {
+    "type": "all",
+    "checks": [
+     {
+      "type": "numbers",
+      "values": [
+       180
+      ],
+      "rel_tol": 0.0
+     },
+     {
+      "type": "terms",
+      "all_of": [
+       [
+        "Lead"
+       ],
+       [
+        "Cadmium"
+       ],
+       [
+        "Zinc"
+       ],
+       [
+        "Copper"
+       ],
+       [
+        "Nitrate"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "t09_large_assay_no_repeated_header#h_flags",
+   "category": "aggregate",
+   "statement": "25 results are flagged H (above the action level): Cadmium 5, Copper 8, Lead 12.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "cells",
+    "footnotes",
+    "all_rows"
+   ],
+   "check": {
+    "type": "numbers",
+    "values": [
+     25
+    ],
+    "rel_tol": 0.0
+   }
+  },
+  {
+   "id": "t09_large_assay_no_repeated_header#loq",
+   "category": "aggregate",
+   "statement": "7 results are below the limit of quantification, shown as '<limit'.",
+   "importance": "detail",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "cells",
+    "footnotes",
+    "all_rows"
+   ],
+   "check": {
+    "type": "numbers",
+    "values": [
+     7
+    ],
+    "rel_tol": 0.0
+   }
+  },
+  {
+   "id": "t09_large_assay_no_repeated_header#max_lead",
+   "category": "extreme",
+   "statement": "The highest lead result is 17.66 µg/L in sample S-0001 (batch B01).",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "cells",
+    "all_rows"
+   ],
+   "check": {
+    "type": "all",
+    "checks": [
+     {
+      "type": "numbers",
+      "values": [
+       17.66
+      ],
+      "rel_tol": 0.0
+     },
+     {
+      "type": "terms",
+      "all_of": [
+       [
+        "S-0001"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "t09_large_assay_no_repeated_header#action_levels",
+   "category": "footnote",
+   "statement": "Action levels exist for lead (10 µg/L), cadmium (5 µg/L) and copper (2.0 mg/L), but not for zinc or nitrate.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "footnotes",
+   "requires": [
+    "footnotes"
+   ],
+   "check": {
+    "type": "numbers",
+    "values": [
+     10,
+     5,
+     2.0
+    ],
+    "rel_tol": 0.0
+   }
+  },
+  {
+   "id": "t09_large_assay_no_repeated_header#landfill",
+   "category": "context",
+   "statement": "The samples come from monitoring boreholes around a former landfill.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "context",
+   "requires": [
+    "context"
+   ],
+   "check": {
+    "type": "terms",
+    "all_of": [
+     [
+      "landfill"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "t09_large_assay_no_repeated_header#no_locations",
+   "category": "absent",
+   "statement": "The table gives no borehole locations or depths, and no results for analytes other than the five listed.",
+   "importance": "core",
+   "polarity": "absent",
+   "source": "table",
+   "requires": []
+  }
+ ]
+}

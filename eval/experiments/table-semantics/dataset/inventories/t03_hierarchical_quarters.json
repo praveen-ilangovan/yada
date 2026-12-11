@@ -1,0 +1,431 @@
+{
+ "schema_version": "1",
+ "table_id": "t03_hierarchical_quarters",
+ "title": "Heat pump installations (two-level column header)",
+ "subject": "Quarterly heat pump installations in six regions for 2025 and 2026, and each region's change between the two years.",
+ "caption": "Table 3. Heat pumps installed by region and quarter, 2025 and 2026 (number of installations)",
+ "caption_position": "above",
+ "header_paths": [
+  [
+   "Region"
+  ],
+  [
+   "2025",
+   "Q1"
+  ],
+  [
+   "2025",
+   "Q2"
+  ],
+  [
+   "2025",
+   "Q3"
+  ],
+  [
+   "2025",
+   "Q4"
+  ],
+  [
+   "2026",
+   "Q1"
+  ],
+  [
+   "2026",
+   "Q2"
+  ],
+  [
+   "2026",
+   "Q3"
+  ],
+  [
+   "2026",
+   "Q4"
+  ],
+  [
+   "Change, 2025 to 2026 (%)"
+  ]
+ ],
+ "columns": [
+  {
+   "name": "Region",
+   "kind": "category",
+   "unit": null,
+   "role": "stub"
+  },
+  {
+   "name": "2025 Q1",
+   "kind": "number",
+   "unit": "heat pumps installed (count)",
+   "role": "measure"
+  },
+  {
+   "name": "2025 Q2",
+   "kind": "number",
+   "unit": "heat pumps installed (count)",
+   "role": "measure"
+  },
+  {
+   "name": "2025 Q3",
+   "kind": "number",
+   "unit": "heat pumps installed (count)",
+   "role": "measure"
+  },
+  {
+   "name": "2025 Q4",
+   "kind": "number",
+   "unit": "heat pumps installed (count)",
+   "role": "measure"
+  },
+  {
+   "name": "2026 Q1",
+   "kind": "number",
+   "unit": "heat pumps installed (count)",
+   "role": "measure"
+  },
+  {
+   "name": "2026 Q2",
+   "kind": "number",
+   "unit": "heat pumps installed (count)",
+   "role": "measure"
+  },
+  {
+   "name": "2026 Q3",
+   "kind": "number",
+   "unit": "heat pumps installed (count)",
+   "role": "measure"
+  },
+  {
+   "name": "2026 Q4",
+   "kind": "number",
+   "unit": "heat pumps installed (count)",
+   "role": "measure"
+  },
+  {
+   "name": "Change, 2025 to 2026 (%)",
+   "kind": "number",
+   "unit": "%",
+   "role": "measure"
+  }
+ ],
+ "data_rows": 6,
+ "footnotes": [
+  {
+   "marker": "p",
+   "text": "Provisional: Q4 2026 figures will be revised when late returns arrive."
+  }
+ ],
+ "context": {
+  "heading": "Installations by region",
+  "before": [
+   "Installers report every heat pump they commission to the regional energy agency each quarter."
+  ],
+  "after": [
+   "The grant scheme that supported domestic installations closed at the end of June 2026."
+  ]
+ },
+ "stresses": [
+  "hierarchical_header",
+  "column_spans_in_header",
+  "row_span_in_header",
+  "units_only_in_caption",
+  "footnote_marker_on_header_cell",
+  "derived_column"
+ ],
+ "markdown_losses": [
+  "The year headers spanning four quarter columns are flattened into '2025 Q1' ... '2026 Q4' leaf headers; the row-spanning 'Region' and 'Change' headers become single header cells."
+ ],
+ "facts": [
+  {
+   "id": "t03_hierarchical_quarters#subject",
+   "category": "subject",
+   "statement": "Quarterly heat pump installations in six regions for 2025 and 2026, and each region's change between the two years.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "derived",
+   "requires": [
+    "cells",
+    "column_headers"
+   ]
+  },
+  {
+   "id": "t03_hierarchical_quarters#entities",
+   "category": "entity",
+   "statement": "Each row describes one of the regions.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "cells",
+    "column_headers"
+   ]
+  },
+  {
+   "id": "t03_hierarchical_quarters#shape",
+   "category": "shape",
+   "statement": "The table has 6 data rows and 10 columns.",
+   "importance": "detail",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "all_rows"
+   ],
+   "check": {
+    "type": "numbers",
+    "values": [
+     6
+    ],
+    "rel_tol": 0.0
+   }
+  },
+  {
+   "id": "t03_hierarchical_quarters#measures",
+   "category": "measure",
+   "statement": "Measures: 2025 Q1, 2025 Q2, 2025 Q3, 2025 Q4, 2026 Q1, 2026 Q2, 2026 Q3, 2026 Q4 ...; units: %, heat pumps installed (count).",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "column_headers"
+   ]
+  },
+  {
+   "id": "t03_hierarchical_quarters#dimensions",
+   "category": "dimension",
+   "statement": "Rows are identified by: Region.",
+   "importance": "detail",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "column_headers"
+   ]
+  },
+  {
+   "id": "t03_hierarchical_quarters#header_hierarchy",
+   "category": "header_hierarchy",
+   "statement": "The column header has 2 levels: '2025' spans Q1, Q2, Q3, Q4; '2026' spans Q1, Q2, Q3, Q4.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "header_hierarchy"
+   ]
+  },
+  {
+   "id": "t03_hierarchical_quarters#caption",
+   "category": "caption",
+   "statement": "The caption reads: Table 3. Heat pumps installed by region and quarter, 2025 and 2026 (number of installations)",
+   "importance": "detail",
+   "polarity": "present",
+   "source": "caption",
+   "requires": [
+    "caption"
+   ]
+  },
+  {
+   "id": "t03_hierarchical_quarters#units_from_caption",
+   "category": "unit",
+   "statement": "The figures are numbers of heat pumps installed (counts); this unit is stated only in the caption.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "caption",
+   "requires": [
+    "caption"
+   ],
+   "check": {
+    "type": "terms",
+    "all_of": [
+     [
+      "heat pump"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "t03_hierarchical_quarters#q4_peak",
+   "category": "trend",
+   "statement": "Installations rise through the year: Q4 is the highest quarter in every region in both years and Q1 the lowest.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "cells",
+    "header_hierarchy",
+    "all_rows"
+   ],
+   "check": {
+    "type": "terms",
+    "all_of": [
+     [
+      "Q4"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "t03_hierarchical_quarters#top_region_2026",
+   "category": "extreme",
+   "statement": "Central Plain installed the most heat pumps in 2026 (3,425).",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "cells",
+    "header_hierarchy",
+    "all_rows"
+   ],
+   "check": {
+    "type": "all",
+    "checks": [
+     {
+      "type": "terms",
+      "all_of": [
+       [
+        "Central Plain"
+       ]
+      ]
+     },
+     {
+      "type": "numbers",
+      "values": [
+       3425
+      ],
+      "rel_tol": 0.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "t03_hierarchical_quarters#fastest_growth",
+   "category": "extreme",
+   "statement": "North Coast grew fastest, by 47.9% from 2025 to 2026.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "cells",
+    "column_headers"
+   ],
+   "check": {
+    "type": "all",
+    "checks": [
+     {
+      "type": "terms",
+      "all_of": [
+       [
+        "North Coast"
+       ]
+      ]
+     },
+     {
+      "type": "numbers",
+      "values": [
+       47.9
+      ],
+      "rel_tol": 0.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "t03_hierarchical_quarters#declines",
+   "category": "comparison",
+   "statement": "Capital District is the only region whose installations fell (-11.1%).",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "cells",
+    "column_headers"
+   ],
+   "check": {
+    "type": "all",
+    "checks": [
+     {
+      "type": "terms",
+      "all_of": [
+       [
+        "Capital District"
+       ]
+      ]
+     },
+     {
+      "type": "numbers",
+      "values": [
+       11.1
+      ],
+      "rel_tol": 0.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "t03_hierarchical_quarters#no_total_row",
+   "category": "derived_total",
+   "statement": "The table has no total row; summed across regions, installations went from 11,788 in 2025 to 13,674 in 2026.",
+   "importance": "detail",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "cells",
+    "header_hierarchy",
+    "all_rows"
+   ],
+   "check": {
+    "type": "numbers",
+    "values": [
+     11788,
+     13674
+    ],
+    "rel_tol": 0.02
+   }
+  },
+  {
+   "id": "t03_hierarchical_quarters#q4_provisional",
+   "category": "footnote",
+   "statement": "Q4 2026 figures are provisional and will be revised (note p).",
+   "importance": "core",
+   "polarity": "present",
+   "source": "footnotes",
+   "requires": [
+    "header_hierarchy",
+    "footnotes"
+   ],
+   "check": {
+    "type": "terms",
+    "all_of": [
+     [
+      "provisional"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "t03_hierarchical_quarters#grant_closed",
+   "category": "context",
+   "statement": "The domestic installation grant scheme closed at the end of June 2026.",
+   "importance": "detail",
+   "polarity": "present",
+   "source": "context",
+   "requires": [
+    "context"
+   ],
+   "check": {
+    "type": "terms",
+    "all_of": [
+     [
+      "grant"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "t03_hierarchical_quarters#no_types",
+   "category": "absent",
+   "statement": "The table does not break installations down by heat pump type, building type or cost, and gives no figures before 2025.",
+   "importance": "core",
+   "polarity": "absent",
+   "source": "table",
+   "requires": []
+  }
+ ]
+}

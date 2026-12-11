@@ -1,0 +1,362 @@
+{
+ "schema_version": "1",
+ "table_id": "t12_sparse_compatibility_matrix",
+ "title": "Compatibility matrix (sparse, blank cells meaningful)",
+ "subject": "Whether each of ten connector modules works with each of eight controller firmware versions, where tested.",
+ "caption": "Table 12. Connector module compatibility with controller firmware",
+ "caption_position": "above",
+ "header_paths": [
+  [
+   "Connector module"
+  ],
+  [
+   "Controller firmware version",
+   "4.0"
+  ],
+  [
+   "Controller firmware version",
+   "4.1"
+  ],
+  [
+   "Controller firmware version",
+   "4.2"
+  ],
+  [
+   "Controller firmware version",
+   "5.0"
+  ],
+  [
+   "Controller firmware version",
+   "5.1"
+  ],
+  [
+   "Controller firmware version",
+   "5.2"
+  ],
+  [
+   "Controller firmware version",
+   "6.0"
+  ],
+  [
+   "Controller firmware version",
+   "6.1"
+  ]
+ ],
+ "columns": [
+  {
+   "name": "Connector module",
+   "kind": "category",
+   "unit": null,
+   "role": "stub"
+  },
+  {
+   "name": "4.0",
+   "kind": "category",
+   "unit": null,
+   "role": "measure"
+  },
+  {
+   "name": "4.1",
+   "kind": "category",
+   "unit": null,
+   "role": "measure"
+  },
+  {
+   "name": "4.2",
+   "kind": "category",
+   "unit": null,
+   "role": "measure"
+  },
+  {
+   "name": "5.0",
+   "kind": "category",
+   "unit": null,
+   "role": "measure"
+  },
+  {
+   "name": "5.1",
+   "kind": "category",
+   "unit": null,
+   "role": "measure"
+  },
+  {
+   "name": "5.2",
+   "kind": "category",
+   "unit": null,
+   "role": "measure"
+  },
+  {
+   "name": "6.0",
+   "kind": "category",
+   "unit": null,
+   "role": "measure"
+  },
+  {
+   "name": "6.1",
+   "kind": "category",
+   "unit": null,
+   "role": "measure"
+  }
+ ],
+ "data_rows": 10,
+ "footnotes": [
+  {
+   "marker": "",
+   "text": "Yes: all functions work. Partial: works with reduced functions. No: does not work. Blank: combination not tested."
+  }
+ ],
+ "context": {
+  "heading": "Compatibility",
+  "before": [
+   "Before upgrading controller firmware, check that every connector module on site is supported."
+  ],
+  "after": [
+   "Firmware 6.1 was released in October 2026; testing is continuing."
+  ]
+ },
+ "stresses": [
+  "sparse_matrix",
+  "blank_cells_meaningful",
+  "categorical_values",
+  "hierarchical_header"
+ ],
+ "markdown_losses": [
+  "The 'Controller firmware version' header spanning eight columns is folded into each version header."
+ ],
+ "facts": [
+  {
+   "id": "t12_sparse_compatibility_matrix#subject",
+   "category": "subject",
+   "statement": "Whether each of ten connector modules works with each of eight controller firmware versions, where tested.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "derived",
+   "requires": [
+    "cells",
+    "column_headers"
+   ]
+  },
+  {
+   "id": "t12_sparse_compatibility_matrix#entities",
+   "category": "entity",
+   "statement": "Each row describes one of the connector modules (rows) by firmware versions (columns).",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "cells",
+    "column_headers"
+   ]
+  },
+  {
+   "id": "t12_sparse_compatibility_matrix#shape",
+   "category": "shape",
+   "statement": "The table has 10 data rows and 9 columns.",
+   "importance": "detail",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "all_rows"
+   ],
+   "check": {
+    "type": "numbers",
+    "values": [
+     10
+    ],
+    "rel_tol": 0.0
+   }
+  },
+  {
+   "id": "t12_sparse_compatibility_matrix#measures",
+   "category": "measure",
+   "statement": "Measures: 4.0, 4.1, 4.2, 5.0, 5.1, 5.2, 6.0, 6.1; units: none stated.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "column_headers"
+   ]
+  },
+  {
+   "id": "t12_sparse_compatibility_matrix#dimensions",
+   "category": "dimension",
+   "statement": "Rows are identified by: Connector module.",
+   "importance": "detail",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "column_headers"
+   ]
+  },
+  {
+   "id": "t12_sparse_compatibility_matrix#header_hierarchy",
+   "category": "header_hierarchy",
+   "statement": "The column header has 2 levels: 'Controller firmware version' spans 4.0, 4.1, 4.2, 5.0, 5.1, 5.2, 6.0, 6.1.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "header_hierarchy"
+   ]
+  },
+  {
+   "id": "t12_sparse_compatibility_matrix#caption",
+   "category": "caption",
+   "statement": "The caption reads: Table 12. Connector module compatibility with controller firmware",
+   "importance": "detail",
+   "polarity": "present",
+   "source": "caption",
+   "requires": [
+    "caption"
+   ]
+  },
+  {
+   "id": "t12_sparse_compatibility_matrix#blank_meaning",
+   "category": "empty_cells",
+   "statement": "A blank cell means the combination has not been tested, not that it is incompatible.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "footnotes",
+   "requires": [
+    "footnotes"
+   ],
+   "check": {
+    "type": "terms",
+    "all_of": [
+     [
+      "not tested",
+      "untested"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "t12_sparse_compatibility_matrix#testing_falls",
+   "category": "trend",
+   "statement": "Newer firmware is less tested: 9 of 10 modules are untested on 6.1, against 0 on 4.0.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "cells",
+    "column_headers",
+    "footnotes",
+    "all_rows"
+   ],
+   "check": {
+    "type": "terms",
+    "all_of": [
+     [
+      "6.1"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "t12_sparse_compatibility_matrix#cm_c",
+   "category": "extreme",
+   "statement": "CM-C is the only module tested on every firmware version and works fully on all of them.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "cells",
+    "all_rows"
+   ],
+   "check": {
+    "type": "terms",
+    "all_of": [
+     [
+      "CM-C"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "t12_sparse_compatibility_matrix#cm_h",
+   "category": "trend",
+   "statement": "CM-H does not work on firmware 4.x, works partially on 5.0 and fully from 5.1.",
+   "importance": "detail",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "cells",
+    "column_headers"
+   ],
+   "check": {
+    "type": "terms",
+    "all_of": [
+     [
+      "CM-H"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "t12_sparse_compatibility_matrix#no_count",
+   "category": "count",
+   "statement": "13 combinations are marked No.",
+   "importance": "detail",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "cells",
+    "all_rows"
+   ],
+   "check": {
+    "type": "numbers",
+    "values": [
+     13
+    ],
+    "rel_tol": 0.0
+   }
+  },
+  {
+   "id": "t12_sparse_compatibility_matrix#tested_61",
+   "category": "count",
+   "statement": "Only 1 modules have been tested on firmware 6.1 (CM-C).",
+   "importance": "detail",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "cells",
+    "all_rows"
+   ],
+   "check": {
+    "type": "numbers",
+    "values": [
+     1
+    ],
+    "rel_tol": 0.0
+   }
+  },
+  {
+   "id": "t12_sparse_compatibility_matrix#release",
+   "category": "context",
+   "statement": "Firmware 6.1 was released in October 2026 and testing continues.",
+   "importance": "detail",
+   "polarity": "present",
+   "source": "context",
+   "requires": [
+    "context"
+   ],
+   "check": {
+    "type": "terms",
+    "all_of": [
+     [
+      "October"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "t12_sparse_compatibility_matrix#no_hardware_rev",
+   "category": "absent",
+   "statement": "The matrix gives no hardware revisions, release dates for older firmware, or reasons for incompatibility.",
+   "importance": "core",
+   "polarity": "absent",
+   "source": "table",
+   "requires": []
+  }
+ ]
+}

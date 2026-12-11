@@ -1,0 +1,373 @@
+{
+ "schema_version": "1",
+ "table_id": "t04_budget_groups_subtotals",
+ "title": "Council budget (row groups, subtotals, grand total)",
+ "subject": "A council's net revenue budget for 2025/26 and 2026/27, by department and programme, with the change between the years.",
+ "caption": "Table 4. Net revenue budget by department and programme, 2025/26 and 2026/27 (£ thousand)",
+ "caption_position": "above",
+ "header_paths": [
+  [
+   "Department and programme"
+  ],
+  [
+   "2025/26 (£ thousand)"
+  ],
+  [
+   "2026/27 (£ thousand)"
+  ],
+  [
+   "Change (£ thousand)"
+  ],
+  [
+   "Change (%)"
+  ]
+ ],
+ "columns": [
+  {
+   "name": "Department and programme",
+   "kind": "category",
+   "unit": null,
+   "role": "stub"
+  },
+  {
+   "name": "2025/26 (£ thousand)",
+   "kind": "number",
+   "unit": "£ thousand",
+   "role": "measure"
+  },
+  {
+   "name": "2026/27 (£ thousand)",
+   "kind": "number",
+   "unit": "£ thousand",
+   "role": "measure"
+  },
+  {
+   "name": "Change (£ thousand)",
+   "kind": "number",
+   "unit": "£ thousand",
+   "role": "measure"
+  },
+  {
+   "name": "Change (%)",
+   "kind": "number",
+   "unit": "%",
+   "role": "measure"
+  }
+ ],
+ "data_rows": 14,
+ "footnotes": [
+  {
+   "marker": "a",
+   "text": "The mobile library service is suspended from October 2026; the 2026/27 figure covers six months."
+  }
+ ],
+ "context": {
+  "heading": "Revenue budget",
+  "before": [
+   "Budgets are shown net of income from fees and charges. The council sets its budget each February for the financial year beginning in April."
+  ],
+  "after": [
+   "Capital spending, such as new buildings, is planned separately in the capital programme."
+  ]
+ },
+ "stresses": [
+  "row_group_headers",
+  "subtotals",
+  "grand_total",
+  "units_in_headers_and_caption",
+  "negative_values",
+  "footnote_marker_on_row_label"
+ ],
+ "markdown_losses": [
+  "Department group rows that span the whole table become a row with the label in the first cell and empty cells after it."
+ ],
+ "facts": [
+  {
+   "id": "t04_budget_groups_subtotals#subject",
+   "category": "subject",
+   "statement": "A council's net revenue budget for 2025/26 and 2026/27, by department and programme, with the change between the years.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "derived",
+   "requires": [
+    "cells",
+    "column_headers"
+   ]
+  },
+  {
+   "id": "t04_budget_groups_subtotals#entities",
+   "category": "entity",
+   "statement": "Each row describes one of the council programmes, grouped by department.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "cells",
+    "column_headers"
+   ]
+  },
+  {
+   "id": "t04_budget_groups_subtotals#shape",
+   "category": "shape",
+   "statement": "The table has 14 data rows (plus 9 group, subtotal or total rows) and 5 columns.",
+   "importance": "detail",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "all_rows"
+   ],
+   "check": {
+    "type": "numbers",
+    "values": [
+     14
+    ],
+    "rel_tol": 0.0
+   }
+  },
+  {
+   "id": "t04_budget_groups_subtotals#measures",
+   "category": "measure",
+   "statement": "Measures: 2025/26 (£ thousand), 2026/27 (£ thousand), Change (£ thousand), Change (%); units: %, £ thousand.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "column_headers"
+   ]
+  },
+  {
+   "id": "t04_budget_groups_subtotals#dimensions",
+   "category": "dimension",
+   "statement": "Rows are identified by: Department and programme.",
+   "importance": "detail",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "column_headers"
+   ]
+  },
+  {
+   "id": "t04_budget_groups_subtotals#caption",
+   "category": "caption",
+   "statement": "The caption reads: Table 4. Net revenue budget by department and programme, 2025/26 and 2026/27 (£ thousand)",
+   "importance": "detail",
+   "polarity": "present",
+   "source": "caption",
+   "requires": [
+    "caption"
+   ]
+  },
+  {
+   "id": "t04_budget_groups_subtotals#grouping",
+   "category": "structure",
+   "statement": "Programmes are grouped under four departments (Parks and Open Spaces, Libraries, Waste Services, Housing Support), each followed by a subtotal row.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "cells",
+    "row_structure"
+   ],
+   "check": {
+    "type": "terms",
+    "all_of": [
+     [
+      "Parks"
+     ],
+     [
+      "Libraries"
+     ],
+     [
+      "Waste"
+     ],
+     [
+      "Housing"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "t04_budget_groups_subtotals#totals_consistent",
+   "category": "total",
+   "statement": "Each subtotal is the sum of its department's programmes, and the final row is the total of all departments.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "cells",
+    "row_structure",
+    "all_rows"
+   ],
+   "check": {
+    "type": "terms",
+    "all_of": [
+     [
+      "subtotal"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "t04_budget_groups_subtotals#grand_total",
+   "category": "total",
+   "statement": "The total budget goes from £28,270 thousand in 2025/26 to £26,320 thousand in 2026/27, a change of -6.9%.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "cells",
+    "column_headers",
+    "row_structure"
+   ],
+   "check": {
+    "type": "numbers",
+    "values": [
+     28270,
+     26320
+    ],
+    "rel_tol": 0.0
+   }
+  },
+  {
+   "id": "t04_budget_groups_subtotals#largest_department",
+   "category": "extreme",
+   "statement": "Housing Support has the largest 2026/27 budget (£9,750 thousand).",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "cells",
+    "column_headers",
+    "row_structure"
+   ],
+   "check": {
+    "type": "all",
+    "checks": [
+     {
+      "type": "terms",
+      "all_of": [
+       [
+        "Housing"
+       ]
+      ]
+     },
+     {
+      "type": "numbers",
+      "values": [
+       9750
+      ],
+      "rel_tol": 0.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "t04_budget_groups_subtotals#largest_cut",
+   "category": "extreme",
+   "statement": "Mobile library has the largest percentage cut (-50.1%).",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "cells",
+    "column_headers"
+   ],
+   "check": {
+    "type": "terms",
+    "all_of": [
+     [
+      "Mobile library"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "t04_budget_groups_subtotals#largest_rise",
+   "category": "extreme",
+   "statement": "Temporary accommodation has the largest percentage increase (+27.2%).",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "cells",
+    "column_headers"
+   ],
+   "check": {
+    "type": "terms",
+    "all_of": [
+     [
+      "Temporary accommodation"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "t04_budget_groups_subtotals#mobile_note",
+   "category": "footnote",
+   "statement": "The mobile library service is suspended from October 2026, so its 2026/27 figure covers six months (note a).",
+   "importance": "core",
+   "polarity": "present",
+   "source": "footnotes",
+   "requires": [
+    "footnotes"
+   ],
+   "check": {
+    "type": "terms",
+    "all_of": [
+     [
+      "suspend"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "t04_budget_groups_subtotals#net_of_income",
+   "category": "context",
+   "statement": "Budgets are net of income from fees and charges.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "context",
+   "requires": [
+    "context"
+   ],
+   "check": {
+    "type": "terms",
+    "all_of": [
+     [
+      "net"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "t04_budget_groups_subtotals#units",
+   "category": "unit",
+   "statement": "All money figures are in thousands of pounds (£ thousand).",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "column_headers"
+   ],
+   "check": {
+    "type": "terms",
+    "all_of": [
+     [
+      "thousand",
+      "£000",
+      "£k"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "t04_budget_groups_subtotals#no_capital",
+   "category": "absent",
+   "statement": "The table covers revenue budgets only: no capital spending, actual outturn or staffing figures.",
+   "importance": "core",
+   "polarity": "absent",
+   "source": "table",
+   "requires": []
+  }
+ ]
+}

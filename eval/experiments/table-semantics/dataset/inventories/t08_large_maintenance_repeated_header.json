@@ -1,0 +1,385 @@
+{
+ "schema_version": "1",
+ "table_id": "t08_large_maintenance_repeated_header",
+ "title": "Fleet maintenance log (large: 260 rows, multi-page, header repeated)",
+ "subject": "Every fleet maintenance work order from January to June 2026, with its date, vehicle, depot, category, labour hours, parts cost and downtime.",
+ "caption": "Table 8. Fleet maintenance work orders, January to June 2026",
+ "caption_position": "above",
+ "header_paths": [
+  [
+   "Work order"
+  ],
+  [
+   "Date"
+  ],
+  [
+   "Vehicle"
+  ],
+  [
+   "Depot"
+  ],
+  [
+   "Category"
+  ],
+  [
+   "Labour (h)"
+  ],
+  [
+   "Parts cost (£)"
+  ],
+  [
+   "Downtime (h)"
+  ]
+ ],
+ "columns": [
+  {
+   "name": "Work order",
+   "kind": "category",
+   "unit": null,
+   "role": "stub"
+  },
+  {
+   "name": "Date",
+   "kind": "date",
+   "unit": "ISO date",
+   "role": "dimension"
+  },
+  {
+   "name": "Vehicle",
+   "kind": "category",
+   "unit": null,
+   "role": "dimension"
+  },
+  {
+   "name": "Depot",
+   "kind": "category",
+   "unit": null,
+   "role": "dimension"
+  },
+  {
+   "name": "Category",
+   "kind": "category",
+   "unit": null,
+   "role": "dimension"
+  },
+  {
+   "name": "Labour (h)",
+   "kind": "number",
+   "unit": "hours",
+   "role": "measure"
+  },
+  {
+   "name": "Parts cost (£)",
+   "kind": "number",
+   "unit": "£",
+   "role": "measure"
+  },
+  {
+   "name": "Downtime (h)",
+   "kind": "number",
+   "unit": "hours",
+   "role": "measure"
+  }
+ ],
+ "data_rows": 260,
+ "footnotes": [
+  {
+   "marker": "",
+   "text": "Downtime runs from the vehicle's withdrawal from service to its return."
+  }
+ ],
+ "context": {
+  "heading": "Maintenance activity",
+  "before": [
+   "Every repair or service on a council vehicle is logged as a work order by the depot that carries it out."
+  ],
+  "after": [
+   "The fleet has 48 vehicles."
+  ]
+ },
+ "stresses": [
+  "large",
+  "multi_page",
+  "repeated_header",
+  "total_row_at_end_only",
+  "dates",
+  "aggregation_needed"
+ ],
+ "markdown_losses": [],
+ "facts": [
+  {
+   "id": "t08_large_maintenance_repeated_header#subject",
+   "category": "subject",
+   "statement": "Every fleet maintenance work order from January to June 2026, with its date, vehicle, depot, category, labour hours, parts cost and downtime.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "derived",
+   "requires": [
+    "cells",
+    "column_headers"
+   ]
+  },
+  {
+   "id": "t08_large_maintenance_repeated_header#entities",
+   "category": "entity",
+   "statement": "Each row describes one of the maintenance work orders.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "cells",
+    "column_headers"
+   ]
+  },
+  {
+   "id": "t08_large_maintenance_repeated_header#shape",
+   "category": "shape",
+   "statement": "The table has 260 data rows (plus 1 group, subtotal or total rows) and 8 columns.",
+   "importance": "detail",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "all_rows"
+   ],
+   "check": {
+    "type": "numbers",
+    "values": [
+     260
+    ],
+    "rel_tol": 0.0
+   }
+  },
+  {
+   "id": "t08_large_maintenance_repeated_header#measures",
+   "category": "measure",
+   "statement": "Measures: Labour (h), Parts cost (£), Downtime (h); units: hours, £.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "column_headers"
+   ]
+  },
+  {
+   "id": "t08_large_maintenance_repeated_header#dimensions",
+   "category": "dimension",
+   "statement": "Rows are identified by: Work order, Date, Vehicle, Depot, Category.",
+   "importance": "detail",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "column_headers"
+   ]
+  },
+  {
+   "id": "t08_large_maintenance_repeated_header#caption",
+   "category": "caption",
+   "statement": "The caption reads: Table 8. Fleet maintenance work orders, January to June 2026",
+   "importance": "detail",
+   "polarity": "present",
+   "source": "caption",
+   "requires": [
+    "caption"
+   ]
+  },
+  {
+   "id": "t08_large_maintenance_repeated_header#row_count",
+   "category": "shape",
+   "statement": "The log lists 260 work orders, followed by a single Total row.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "all_rows"
+   ],
+   "check": {
+    "type": "numbers",
+    "values": [
+     260
+    ],
+    "rel_tol": 0.0
+   }
+  },
+  {
+   "id": "t08_large_maintenance_repeated_header#date_range",
+   "category": "scope",
+   "statement": "Work orders run from 2026-01-05 to 2026-06-29.",
+   "importance": "detail",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "cells",
+    "all_rows"
+   ],
+   "check": {
+    "type": "terms",
+    "all_of": [
+     [
+      "January",
+      "2026-01-05",
+      "Jan"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "t08_large_maintenance_repeated_header#totals",
+   "category": "total",
+   "statement": "The Total row gives 758.4 labour hours, £197,433 in parts and 2,860 hours of downtime.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "cells",
+    "row_structure"
+   ],
+   "check": {
+    "type": "numbers",
+    "values": [
+     197433
+    ],
+    "rel_tol": 0.0
+   }
+  },
+  {
+   "id": "t08_large_maintenance_repeated_header#top_category",
+   "category": "aggregate",
+   "statement": "Servicing is the most frequent category (82 work orders).",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "cells",
+    "all_rows"
+   ],
+   "check": {
+    "type": "terms",
+    "all_of": [
+     [
+      "Servicing"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "t08_large_maintenance_repeated_header#cost_category",
+   "category": "aggregate",
+   "statement": "Tyres accounts for the most parts cost (£41,121).",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "cells",
+    "all_rows"
+   ],
+   "check": {
+    "type": "terms",
+    "all_of": [
+     [
+      "Tyres"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "t08_large_maintenance_repeated_header#downtime_depot",
+   "category": "aggregate",
+   "statement": "South depot has the most downtime (980 hours).",
+   "importance": "detail",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "cells",
+    "all_rows"
+   ],
+   "check": {
+    "type": "terms",
+    "all_of": [
+     [
+      "South"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "t08_large_maintenance_repeated_header#costliest_order",
+   "category": "extreme",
+   "statement": "The costliest single work order is WO-26-0120 (Hydraulics, vehicle V-102), with £4,237 of parts.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "cells",
+    "all_rows"
+   ],
+   "check": {
+    "type": "all",
+    "checks": [
+     {
+      "type": "terms",
+      "all_of": [
+       [
+        "WO-26-0120"
+       ]
+      ]
+     },
+     {
+      "type": "numbers",
+      "values": [
+       4237
+      ],
+      "rel_tol": 0.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "t08_large_maintenance_repeated_header#busiest_vehicle",
+   "category": "aggregate",
+   "statement": "Vehicle V-105 has the most work orders (12).",
+   "importance": "detail",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "cells",
+    "all_rows"
+   ],
+   "check": {
+    "type": "terms",
+    "all_of": [
+     [
+      "V-105"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "t08_large_maintenance_repeated_header#downtime_def",
+   "category": "footnote",
+   "statement": "Downtime runs from withdrawal from service to return.",
+   "importance": "detail",
+   "polarity": "present",
+   "source": "footnotes",
+   "requires": [
+    "footnotes"
+   ],
+   "check": {
+    "type": "terms",
+    "all_of": [
+     [
+      "withdraw"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "t08_large_maintenance_repeated_header#no_mileage",
+   "category": "absent",
+   "statement": "The log has no mileage, driver, supplier or fault-description information, and nothing after June 2026.",
+   "importance": "core",
+   "polarity": "absent",
+   "source": "table",
+   "requires": []
+  }
+ ]
+}

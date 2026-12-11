@@ -1,0 +1,396 @@
+{
+ "schema_version": "1",
+ "table_id": "t11_energy_time_series",
+ "title": "Electricity generation by source (years across columns, trends)",
+ "subject": "Annual electricity generation in a grid area from six sources, 2018 to 2025, with yearly totals.",
+ "caption": "Table 11. Electricity generation by source, Corrin Bay grid area, 2018 to 2025 (GWh)",
+ "caption_position": "above",
+ "header_paths": [
+  [
+   "Source"
+  ],
+  [
+   "2018"
+  ],
+  [
+   "2019"
+  ],
+  [
+   "2020"
+  ],
+  [
+   "2021"
+  ],
+  [
+   "2022"
+  ],
+  [
+   "2023"
+  ],
+  [
+   "2024"
+  ],
+  [
+   "2025"
+  ]
+ ],
+ "columns": [
+  {
+   "name": "Source",
+   "kind": "category",
+   "unit": null,
+   "role": "stub"
+  },
+  {
+   "name": "2018",
+   "kind": "number",
+   "unit": "GWh",
+   "role": "measure"
+  },
+  {
+   "name": "2019",
+   "kind": "number",
+   "unit": "GWh",
+   "role": "measure"
+  },
+  {
+   "name": "2020",
+   "kind": "number",
+   "unit": "GWh",
+   "role": "measure"
+  },
+  {
+   "name": "2021",
+   "kind": "number",
+   "unit": "GWh",
+   "role": "measure"
+  },
+  {
+   "name": "2022",
+   "kind": "number",
+   "unit": "GWh",
+   "role": "measure"
+  },
+  {
+   "name": "2023",
+   "kind": "number",
+   "unit": "GWh",
+   "role": "measure"
+  },
+  {
+   "name": "2024",
+   "kind": "number",
+   "unit": "GWh",
+   "role": "measure"
+  },
+  {
+   "name": "2025",
+   "kind": "number",
+   "unit": "GWh",
+   "role": "measure"
+  }
+ ],
+ "data_rows": 6,
+ "footnotes": [
+  {
+   "marker": "p",
+   "text": "Provisional."
+  },
+  {
+   "marker": "b",
+   "text": "The last coal plant closed in March 2024: 0 means it generated nothing in 2024 while still registered; '-' means no coal capacity existed."
+  }
+ ],
+ "context": {
+  "heading": "Generation mix",
+  "before": [
+   "The Corrin Bay grid area publishes generation statistics each spring."
+  ],
+  "after": [
+   "Imports over the interconnector are not included."
+  ]
+ },
+ "stresses": [
+  "years_across_columns",
+  "trends",
+  "crossover",
+  "zero_vs_dash",
+  "total_row",
+  "units_only_in_caption"
+ ],
+ "markdown_losses": [],
+ "facts": [
+  {
+   "id": "t11_energy_time_series#subject",
+   "category": "subject",
+   "statement": "Annual electricity generation in a grid area from six sources, 2018 to 2025, with yearly totals.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "derived",
+   "requires": [
+    "cells",
+    "column_headers"
+   ]
+  },
+  {
+   "id": "t11_energy_time_series#entities",
+   "category": "entity",
+   "statement": "Each row describes one of the generation sources.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "cells",
+    "column_headers"
+   ]
+  },
+  {
+   "id": "t11_energy_time_series#shape",
+   "category": "shape",
+   "statement": "The table has 6 data rows (plus 1 group, subtotal or total rows) and 9 columns.",
+   "importance": "detail",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "all_rows"
+   ],
+   "check": {
+    "type": "numbers",
+    "values": [
+     6
+    ],
+    "rel_tol": 0.0
+   }
+  },
+  {
+   "id": "t11_energy_time_series#measures",
+   "category": "measure",
+   "statement": "Measures: 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025; units: GWh.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "column_headers"
+   ]
+  },
+  {
+   "id": "t11_energy_time_series#dimensions",
+   "category": "dimension",
+   "statement": "Rows are identified by: Source.",
+   "importance": "detail",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "column_headers"
+   ]
+  },
+  {
+   "id": "t11_energy_time_series#caption",
+   "category": "caption",
+   "statement": "The caption reads: Table 11. Electricity generation by source, Corrin Bay grid area, 2018 to 2025 (GWh)",
+   "importance": "detail",
+   "polarity": "present",
+   "source": "caption",
+   "requires": [
+    "caption"
+   ]
+  },
+  {
+   "id": "t11_energy_time_series#units",
+   "category": "unit",
+   "statement": "Figures are gigawatt-hours (GWh) of generation; the unit is given only in the caption.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "caption",
+   "requires": [
+    "caption"
+   ],
+   "check": {
+    "type": "terms",
+    "all_of": [
+     [
+      "GWh",
+      "gigawatt"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "t11_energy_time_series#years_axis",
+   "category": "structure",
+   "statement": "Years run across the columns (2018 to 2025) and sources down the rows, with a total for each year in the last row.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "column_headers",
+    "row_structure"
+   ],
+   "check": {
+    "type": "terms",
+    "all_of": [
+     [
+      "2018"
+     ],
+     [
+      "2025"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "t11_energy_time_series#growth",
+   "category": "trend",
+   "statement": "Wind and solar grow steadily: wind from 1,888 to 5,212 GWh and solar from 313 to 2,480 GWh.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "cells",
+    "all_rows"
+   ],
+   "check": {
+    "type": "terms",
+    "all_of": [
+     [
+      "wind"
+     ],
+     [
+      "solar"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "t11_energy_time_series#decline",
+   "category": "trend",
+   "statement": "Natural gas declines and coal falls to zero by 2024.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "cells",
+    "all_rows"
+   ],
+   "check": {
+    "type": "terms",
+    "all_of": [
+     [
+      "gas"
+     ],
+     [
+      "coal"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "t11_energy_time_series#crossover",
+   "category": "comparison",
+   "statement": "Wind first generates more than natural gas in 2023.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "cells",
+    "column_headers",
+    "all_rows"
+   ],
+   "check": {
+    "type": "numbers",
+    "values": [
+     2023
+    ],
+    "rel_tol": 0.0
+   }
+  },
+  {
+   "id": "t11_energy_time_series#renewable_share",
+   "category": "derived",
+   "statement": "The renewable share (wind, solar, hydro, bioenergy) rises from about 31% in 2018 to about 73% in 2025.",
+   "importance": "detail",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "cells",
+    "row_structure",
+    "all_rows"
+   ],
+   "check": {
+    "type": "numbers",
+    "values": [
+     73
+    ],
+    "rel_tol": 0.05
+   }
+  },
+  {
+   "id": "t11_energy_time_series#zero_vs_dash",
+   "category": "footnote",
+   "statement": "For coal, 0 in 2024 means the plant generated nothing while registered, and '-' in 2025 means no capacity existed (note b).",
+   "importance": "core",
+   "polarity": "present",
+   "source": "footnotes",
+   "requires": [
+    "cells",
+    "footnotes"
+   ],
+   "check": {
+    "type": "terms",
+    "all_of": [
+     [
+      "closed",
+      "capacity"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "t11_energy_time_series#provisional",
+   "category": "footnote",
+   "statement": "2025 figures are provisional.",
+   "importance": "detail",
+   "polarity": "present",
+   "source": "footnotes",
+   "requires": [
+    "footnotes"
+   ],
+   "check": {
+    "type": "terms",
+    "all_of": [
+     [
+      "provisional"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "t11_energy_time_series#no_imports",
+   "category": "context",
+   "statement": "Imports over the interconnector are not included.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "context",
+   "requires": [
+    "context"
+   ],
+   "check": {
+    "type": "terms",
+    "all_of": [
+     [
+      "import"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "t11_energy_time_series#no_capacity",
+   "category": "absent",
+   "statement": "The table gives generation only: no installed capacity, prices or emissions.",
+   "importance": "core",
+   "polarity": "absent",
+   "source": "table",
+   "requires": []
+  }
+ ]
+}

@@ -1,0 +1,352 @@
+[
+ {
+  "id": "yada_md",
+  "carries": {
+   "cells": "yes",
+   "column_headers": "yes",
+   "header_hierarchy": "partial",
+   "spans": "partial",
+   "row_structure": "partial",
+   "caption": "no",
+   "footnotes": "no",
+   "context": "no",
+   "all_rows": "yes"
+  },
+  "note": "MD parser + content reader: the TABLE block's content as the agent receives it.",
+  "yada_blocks": 1,
+  "file": "yada_md.md",
+  "chars": 1343,
+  "est_tokens": 336
+ },
+ {
+  "id": "yada_docx",
+  "carries": {
+   "cells": "yes",
+   "column_headers": "yes",
+   "header_hierarchy": "yes",
+   "spans": "yes",
+   "row_structure": "partial",
+   "caption": "no",
+   "footnotes": "partial",
+   "context": "no",
+   "all_rows": "yes"
+  },
+  "note": "DOCX parser + content reader: the TABLE block's content as the agent receives it.",
+  "yada_blocks": 1,
+  "file": "yada_docx.xml",
+  "chars": 13370,
+  "est_tokens": 3342
+ },
+ {
+  "id": "yada_pdf",
+  "carries": {
+   "cells": "yes",
+   "column_headers": "partial",
+   "header_hierarchy": "no",
+   "spans": "no",
+   "row_structure": "partial",
+   "caption": "partial",
+   "footnotes": "no",
+   "context": "no",
+   "all_rows": "yes"
+  },
+  "note": "PDF parser + content reader: flat text of every TABLE block found (one block per page).",
+  "yada_blocks": 1,
+  "file": "yada_pdf.txt",
+  "chars": 1287,
+  "est_tokens": 322
+ },
+ {
+  "id": "plain_rows",
+  "carries": {
+   "cells": "yes",
+   "column_headers": "yes",
+   "header_hierarchy": "partial",
+   "spans": "partial",
+   "row_structure": "partial",
+   "caption": "no",
+   "footnotes": "no",
+   "context": "no",
+   "all_rows": "yes"
+  },
+  "note": "Tab-separated cell text, header rows first; spans and row roles unmarked.",
+  "file": "plain_rows.txt",
+  "chars": 1169,
+  "est_tokens": 292
+ },
+ {
+  "id": "markdown.bare",
+  "carries": {
+   "cells": "yes",
+   "column_headers": "yes",
+   "header_hierarchy": "partial",
+   "spans": "partial",
+   "row_structure": "partial",
+   "caption": "no",
+   "footnotes": "no",
+   "context": "no",
+   "all_rows": "yes"
+  },
+  "note": "GFM pipe grid: header levels flattened into one row, spans written once.",
+  "file": "markdown.bare.md",
+  "chars": 1343,
+  "est_tokens": 336
+ },
+ {
+  "id": "html.bare",
+  "carries": {
+   "cells": "yes",
+   "column_headers": "yes",
+   "header_hierarchy": "yes",
+   "spans": "yes",
+   "row_structure": "yes",
+   "all_rows": "yes"
+  },
+  "note": "HTML grid with thead/tbody, th scope, colspan/rowspan and row-role classes.",
+  "file": "html.bare.html",
+  "chars": 1916,
+  "est_tokens": 479
+ },
+ {
+  "id": "cell_json.bare",
+  "carries": {
+   "cells": "yes",
+   "column_headers": "yes",
+   "header_hierarchy": "yes",
+   "spans": "yes",
+   "row_structure": "yes",
+   "all_rows": "yes"
+  },
+  "note": "Cell-level JSON: each cell with header path, row path, spans, kind and parsed value.",
+  "file": "cell_json.bare.txt",
+  "chars": 8477,
+  "est_tokens": 2119
+ },
+ {
+  "id": "records.bare",
+  "carries": {
+   "cells": "yes",
+   "column_headers": "yes",
+   "header_hierarchy": "yes",
+   "spans": "partial",
+   "row_structure": "yes",
+   "all_rows": "yes"
+  },
+  "note": "One line per row: full header path = value; spanned values repeated into each covered row (the span itself is not marked).",
+  "file": "records.bare.txt",
+  "chars": 1574,
+  "est_tokens": 394
+ },
+ {
+  "id": "markdown.cap",
+  "carries": {
+   "cells": "yes",
+   "column_headers": "yes",
+   "header_hierarchy": "partial",
+   "spans": "partial",
+   "row_structure": "partial",
+   "caption": "yes",
+   "footnotes": "yes",
+   "context": "no",
+   "all_rows": "yes"
+  },
+  "note": "GFM pipe grid: header levels flattened into one row, spans written once.",
+  "file": "markdown.cap.md",
+  "chars": 1638,
+  "est_tokens": 410
+ },
+ {
+  "id": "html.cap",
+  "carries": {
+   "cells": "yes",
+   "column_headers": "yes",
+   "header_hierarchy": "yes",
+   "spans": "yes",
+   "row_structure": "yes",
+   "all_rows": "yes",
+   "caption": "yes",
+   "footnotes": "yes"
+  },
+  "note": "HTML grid with thead/tbody, th scope, colspan/rowspan and row-role classes.",
+  "file": "html.cap.html",
+  "chars": 2211,
+  "est_tokens": 553
+ },
+ {
+  "id": "cell_json.cap",
+  "carries": {
+   "cells": "yes",
+   "column_headers": "yes",
+   "header_hierarchy": "yes",
+   "spans": "yes",
+   "row_structure": "yes",
+   "all_rows": "yes",
+   "caption": "yes",
+   "footnotes": "yes"
+  },
+  "note": "Cell-level JSON: each cell with header path, row path, spans, kind and parsed value.",
+  "file": "cell_json.cap.txt",
+  "chars": 8772,
+  "est_tokens": 2193
+ },
+ {
+  "id": "records.cap",
+  "carries": {
+   "cells": "yes",
+   "column_headers": "yes",
+   "header_hierarchy": "yes",
+   "spans": "partial",
+   "row_structure": "yes",
+   "all_rows": "yes",
+   "caption": "yes",
+   "footnotes": "yes"
+  },
+  "note": "One line per row: full header path = value; spanned values repeated into each covered row (the span itself is not marked).",
+  "file": "records.cap.txt",
+  "chars": 1869,
+  "est_tokens": 467
+ },
+ {
+  "id": "markdown.ctx",
+  "carries": {
+   "cells": "yes",
+   "column_headers": "yes",
+   "header_hierarchy": "partial",
+   "spans": "partial",
+   "row_structure": "partial",
+   "caption": "yes",
+   "footnotes": "yes",
+   "context": "yes",
+   "all_rows": "yes"
+  },
+  "note": "GFM pipe grid: header levels flattened into one row, spans written once.",
+  "file": "markdown.ctx.md",
+  "chars": 1852,
+  "est_tokens": 463
+ },
+ {
+  "id": "html.ctx",
+  "carries": {
+   "cells": "yes",
+   "column_headers": "yes",
+   "header_hierarchy": "yes",
+   "spans": "yes",
+   "row_structure": "yes",
+   "all_rows": "yes",
+   "caption": "yes",
+   "footnotes": "yes",
+   "context": "yes"
+  },
+  "note": "HTML grid with thead/tbody, th scope, colspan/rowspan and row-role classes.",
+  "file": "html.ctx.html",
+  "chars": 2425,
+  "est_tokens": 606
+ },
+ {
+  "id": "cell_json.ctx",
+  "carries": {
+   "cells": "yes",
+   "column_headers": "yes",
+   "header_hierarchy": "yes",
+   "spans": "yes",
+   "row_structure": "yes",
+   "all_rows": "yes",
+   "caption": "yes",
+   "footnotes": "yes",
+   "context": "yes"
+  },
+  "note": "Cell-level JSON: each cell with header path, row path, spans, kind and parsed value.",
+  "file": "cell_json.ctx.txt",
+  "chars": 8986,
+  "est_tokens": 2246
+ },
+ {
+  "id": "records.ctx",
+  "carries": {
+   "cells": "yes",
+   "column_headers": "yes",
+   "header_hierarchy": "yes",
+   "spans": "partial",
+   "row_structure": "yes",
+   "all_rows": "yes",
+   "caption": "yes",
+   "footnotes": "yes",
+   "context": "yes"
+  },
+  "note": "One line per row: full header path = value; spanned values repeated into each covered row (the span itself is not marked).",
+  "file": "records.ctx.txt",
+  "chars": 2083,
+  "est_tokens": 521
+ },
+ {
+  "id": "html.cap.head_tail",
+  "carries": {
+   "cells": "yes",
+   "column_headers": "yes",
+   "header_hierarchy": "yes",
+   "spans": "yes",
+   "row_structure": "yes",
+   "all_rows": "yes",
+   "caption": "yes",
+   "footnotes": "yes"
+  },
+  "note": "First 20 and last 5 data rows plus group/total rows, with the row count.",
+  "same_as": "html.cap",
+  "file": "html.cap.head_tail.html",
+  "chars": 2232,
+  "est_tokens": 558
+ },
+ {
+  "id": "html.cap.sample",
+  "carries": {
+   "cells": "yes",
+   "column_headers": "yes",
+   "header_hierarchy": "yes",
+   "spans": "yes",
+   "row_structure": "yes",
+   "all_rows": "yes",
+   "caption": "yes",
+   "footnotes": "yes"
+  },
+  "note": "30 evenly spaced data rows plus group/total rows, with the row count.",
+  "same_as": "html.cap",
+  "file": "html.cap.sample.html",
+  "chars": 2232,
+  "est_tokens": 558
+ },
+ {
+  "id": "profile.cap",
+  "carries": {
+   "cells": "partial",
+   "column_headers": "yes",
+   "header_hierarchy": "yes",
+   "spans": "yes",
+   "row_structure": "yes",
+   "all_rows": "partial",
+   "caption": "yes",
+   "footnotes": "yes"
+  },
+  "note": "Column profiles over all rows (type, range, mean, sum, top values) plus the first rows.",
+  "file": "profile.cap.txt",
+  "chars": 3324,
+  "est_tokens": 831
+ },
+ {
+  "id": "page_image",
+  "files": [
+   "page_image.p1.png"
+  ],
+  "carries": {
+   "cells": "yes",
+   "column_headers": "yes",
+   "header_hierarchy": "yes",
+   "spans": "yes",
+   "row_structure": "yes",
+   "caption": "partial",
+   "footnotes": "partial",
+   "context": "partial",
+   "all_rows": "yes"
+  },
+  "note": "PDF page(s) the table is on, rendered at 110 dpi, for vision models; caption, notes and context only as far as they are on those pages."
+ }
+]

@@ -1,0 +1,492 @@
+{
+ "schema_version": "1",
+ "table_id": "t07_wide_monthly_pm25",
+ "title": "Air quality, monthly (wide: 17 columns, landscape)",
+ "subject": "Monthly mean PM2.5 concentrations in 2025 at ten urban sensors, with each sensor's annual mean, maximum and minimum month.",
+ "caption": "Table 7. Fine particulate matter (PM2.5) at urban monitoring sensors: monthly means, 2025",
+ "caption_position": "above",
+ "header_paths": [
+  [
+   "Sensor"
+  ],
+  [
+   "Site"
+  ],
+  [
+   "Monthly mean (µg/m³)",
+   "Jan"
+  ],
+  [
+   "Monthly mean (µg/m³)",
+   "Feb"
+  ],
+  [
+   "Monthly mean (µg/m³)",
+   "Mar"
+  ],
+  [
+   "Monthly mean (µg/m³)",
+   "Apr"
+  ],
+  [
+   "Monthly mean (µg/m³)",
+   "May"
+  ],
+  [
+   "Monthly mean (µg/m³)",
+   "Jun"
+  ],
+  [
+   "Monthly mean (µg/m³)",
+   "Jul"
+  ],
+  [
+   "Monthly mean (µg/m³)",
+   "Aug"
+  ],
+  [
+   "Monthly mean (µg/m³)",
+   "Sep"
+  ],
+  [
+   "Monthly mean (µg/m³)",
+   "Oct"
+  ],
+  [
+   "Monthly mean (µg/m³)",
+   "Nov"
+  ],
+  [
+   "Monthly mean (µg/m³)",
+   "Dec"
+  ],
+  [
+   "Annual summary (µg/m³)",
+   "Mean"
+  ],
+  [
+   "Annual summary (µg/m³)",
+   "Max"
+  ],
+  [
+   "Annual summary (µg/m³)",
+   "Min"
+  ]
+ ],
+ "columns": [
+  {
+   "name": "Sensor",
+   "kind": "category",
+   "unit": null,
+   "role": "stub"
+  },
+  {
+   "name": "Site",
+   "kind": "category",
+   "unit": null,
+   "role": "dimension"
+  },
+  {
+   "name": "Jan",
+   "kind": "number",
+   "unit": "µg/m³",
+   "role": "measure"
+  },
+  {
+   "name": "Feb",
+   "kind": "number",
+   "unit": "µg/m³",
+   "role": "measure"
+  },
+  {
+   "name": "Mar",
+   "kind": "number",
+   "unit": "µg/m³",
+   "role": "measure"
+  },
+  {
+   "name": "Apr",
+   "kind": "number",
+   "unit": "µg/m³",
+   "role": "measure"
+  },
+  {
+   "name": "May",
+   "kind": "number",
+   "unit": "µg/m³",
+   "role": "measure"
+  },
+  {
+   "name": "Jun",
+   "kind": "number",
+   "unit": "µg/m³",
+   "role": "measure"
+  },
+  {
+   "name": "Jul",
+   "kind": "number",
+   "unit": "µg/m³",
+   "role": "measure"
+  },
+  {
+   "name": "Aug",
+   "kind": "number",
+   "unit": "µg/m³",
+   "role": "measure"
+  },
+  {
+   "name": "Sep",
+   "kind": "number",
+   "unit": "µg/m³",
+   "role": "measure"
+  },
+  {
+   "name": "Oct",
+   "kind": "number",
+   "unit": "µg/m³",
+   "role": "measure"
+  },
+  {
+   "name": "Nov",
+   "kind": "number",
+   "unit": "µg/m³",
+   "role": "measure"
+  },
+  {
+   "name": "Dec",
+   "kind": "number",
+   "unit": "µg/m³",
+   "role": "measure"
+  },
+  {
+   "name": "Mean",
+   "kind": "number",
+   "unit": "µg/m³",
+   "role": "measure"
+  },
+  {
+   "name": "Max",
+   "kind": "number",
+   "unit": "µg/m³",
+   "role": "measure"
+  },
+  {
+   "name": "Min",
+   "kind": "number",
+   "unit": "µg/m³",
+   "role": "measure"
+  }
+ ],
+ "data_rows": 10,
+ "footnotes": [
+  {
+   "marker": "a",
+   "text": "Sensor offline for calibration in August; its annual figures use the other eleven months."
+  }
+ ],
+ "context": {
+  "heading": "Air quality monitoring",
+  "before": [
+   "The council's network of low-cost sensors reports particulate concentrations every hour."
+  ],
+  "after": [
+   "The council uses an annual guideline level of 10 µg/m³ for PM2.5."
+  ]
+ },
+ "stresses": [
+  "wide",
+  "hierarchical_header",
+  "landscape_page",
+  "seasonal_pattern",
+  "missing_value_with_note",
+  "summary_columns"
+ ],
+ "markdown_losses": [
+  "The group headers 'Monthly mean (µg/m³)' and 'Annual summary (µg/m³)' are folded into each leaf header."
+ ],
+ "facts": [
+  {
+   "id": "t07_wide_monthly_pm25#subject",
+   "category": "subject",
+   "statement": "Monthly mean PM2.5 concentrations in 2025 at ten urban sensors, with each sensor's annual mean, maximum and minimum month.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "derived",
+   "requires": [
+    "cells",
+    "column_headers"
+   ]
+  },
+  {
+   "id": "t07_wide_monthly_pm25#entities",
+   "category": "entity",
+   "statement": "Each row describes one of the air quality sensors and their sites.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "cells",
+    "column_headers"
+   ]
+  },
+  {
+   "id": "t07_wide_monthly_pm25#shape",
+   "category": "shape",
+   "statement": "The table has 10 data rows and 17 columns.",
+   "importance": "detail",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "all_rows"
+   ],
+   "check": {
+    "type": "numbers",
+    "values": [
+     10
+    ],
+    "rel_tol": 0.0
+   }
+  },
+  {
+   "id": "t07_wide_monthly_pm25#measures",
+   "category": "measure",
+   "statement": "Measures: Jan, Feb, Mar, Apr, May, Jun, Jul, Aug ...; units: µg/m³.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "column_headers"
+   ]
+  },
+  {
+   "id": "t07_wide_monthly_pm25#dimensions",
+   "category": "dimension",
+   "statement": "Rows are identified by: Sensor, Site.",
+   "importance": "detail",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "column_headers"
+   ]
+  },
+  {
+   "id": "t07_wide_monthly_pm25#header_hierarchy",
+   "category": "header_hierarchy",
+   "statement": "The column header has 2 levels: 'Monthly mean (µg/m³)' spans Jan, Feb, Mar, Apr, May, Jun, Jul, Aug, Sep, Oct, Nov, Dec; 'Annual summary (µg/m³)' spans Mean, Max, Min.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "header_hierarchy"
+   ]
+  },
+  {
+   "id": "t07_wide_monthly_pm25#caption",
+   "category": "caption",
+   "statement": "The caption reads: Table 7. Fine particulate matter (PM2.5) at urban monitoring sensors: monthly means, 2025",
+   "importance": "detail",
+   "polarity": "present",
+   "source": "caption",
+   "requires": [
+    "caption"
+   ]
+  },
+  {
+   "id": "t07_wide_monthly_pm25#seasonal",
+   "category": "trend",
+   "statement": "Concentrations follow a seasonal pattern at every sensor: highest in winter (December to February) and lowest in summer (June to August).",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "cells",
+    "header_hierarchy",
+    "all_rows"
+   ],
+   "check": {
+    "type": "all",
+    "checks": [
+     {
+      "type": "terms",
+      "all_of": [
+       [
+        "winter",
+        "December",
+        "January"
+       ]
+      ]
+     },
+     {
+      "type": "terms",
+      "all_of": [
+       [
+        "summer",
+        "July",
+        "June"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "t07_wide_monthly_pm25#highest_site",
+   "category": "extreme",
+   "statement": "AQ-08 (Industrial estate) has the highest annual mean, 13.6 µg/m³.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "cells",
+    "column_headers"
+   ],
+   "check": {
+    "type": "all",
+    "checks": [
+     {
+      "type": "terms",
+      "all_of": [
+       [
+        "AQ-08",
+        "Industrial estate"
+       ]
+      ]
+     },
+     {
+      "type": "numbers",
+      "values": [
+       13.6
+      ],
+      "rel_tol": 0.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "t07_wide_monthly_pm25#lowest_site",
+   "category": "extreme",
+   "statement": "AQ-09 (Town hall) has the lowest annual mean, 7.6 µg/m³.",
+   "importance": "detail",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "cells",
+    "column_headers"
+   ],
+   "check": {
+    "type": "terms",
+    "all_of": [
+     [
+      "AQ-09",
+      "Town hall"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "t07_wide_monthly_pm25#summary_columns",
+   "category": "header_hierarchy",
+   "statement": "The last three columns summarise each sensor's year (annual mean, highest and lowest monthly mean); the first twelve are monthly means.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "header_hierarchy"
+   ],
+   "check": {
+    "type": "terms",
+    "all_of": [
+     [
+      "annual"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "t07_wide_monthly_pm25#units",
+   "category": "unit",
+   "statement": "Concentrations are in micrograms per cubic metre (µg/m³).",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "column_headers"
+   ],
+   "check": {
+    "type": "terms",
+    "all_of": [
+     [
+      "µg/m³",
+      "µg/m3",
+      "micrograms",
+      "ug/m3"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "t07_wide_monthly_pm25#aq06_gap",
+   "category": "footnote",
+   "statement": "AQ-06 has no August value because it was offline for calibration; its annual figures use eleven months (note a).",
+   "importance": "core",
+   "polarity": "present",
+   "source": "footnotes",
+   "requires": [
+    "cells",
+    "footnotes"
+   ],
+   "check": {
+    "type": "all",
+    "checks": [
+     {
+      "type": "terms",
+      "all_of": [
+       [
+        "AQ-06"
+       ]
+      ]
+     },
+     {
+      "type": "terms",
+      "all_of": [
+       [
+        "August",
+        "Aug"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "t07_wide_monthly_pm25#above_guideline",
+   "category": "context_join",
+   "statement": "6 of the 10 sensors have an annual mean above the 10 µg/m³ guideline level.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "context",
+   "requires": [
+    "cells",
+    "context",
+    "all_rows"
+   ],
+   "check": {
+    "type": "numbers",
+    "values": [
+     6,
+     10
+    ],
+    "rel_tol": 0.0
+   }
+  },
+  {
+   "id": "t07_wide_monthly_pm25#no_other_pollutants",
+   "category": "absent",
+   "statement": "The table gives no other pollutants (such as PM10 or nitrogen dioxide) and no hourly or daily values.",
+   "importance": "core",
+   "polarity": "absent",
+   "source": "table",
+   "requires": []
+  }
+ ]
+}

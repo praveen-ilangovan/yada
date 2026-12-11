@@ -1,0 +1,406 @@
+{
+ "schema_version": "1",
+ "table_id": "t02_water_quality_units_notes",
+ "title": "River water quality (units, footnotes, empty cells, caption below)",
+ "subject": "Spring water-quality readings (pH, dissolved oxygen, turbidity, nitrate, temperature) at fourteen river monitoring stations in three catchments.",
+ "caption": "Table 2. Spring water-quality readings at river monitoring stations, by catchment, April 2026",
+ "caption_position": "below",
+ "header_paths": [
+  [
+   "Station"
+  ],
+  [
+   "Catchment"
+  ],
+  [
+   "pH"
+  ],
+  [
+   "Dissolved oxygen (mg/L)"
+  ],
+  [
+   "Turbidity (NTU)"
+  ],
+  [
+   "Nitrate (mg/L as N)"
+  ],
+  [
+   "Water temperature (°C)"
+  ]
+ ],
+ "columns": [
+  {
+   "name": "Station",
+   "kind": "category",
+   "unit": null,
+   "role": "stub"
+  },
+  {
+   "name": "Catchment",
+   "kind": "category",
+   "unit": null,
+   "role": "dimension"
+  },
+  {
+   "name": "pH",
+   "kind": "number",
+   "unit": "pH units",
+   "role": "measure"
+  },
+  {
+   "name": "Dissolved oxygen (mg/L)",
+   "kind": "number",
+   "unit": "mg/L",
+   "role": "measure"
+  },
+  {
+   "name": "Turbidity (NTU)",
+   "kind": "number",
+   "unit": "NTU",
+   "role": "measure"
+  },
+  {
+   "name": "Nitrate (mg/L as N)",
+   "kind": "number",
+   "unit": "mg/L as N",
+   "role": "measure"
+  },
+  {
+   "name": "Water temperature (°C)",
+   "kind": "number",
+   "unit": "°C",
+   "role": "measure"
+  }
+ ],
+ "data_rows": 14,
+ "footnotes": [
+  {
+   "marker": "a",
+   "text": "Station closed for bank repairs during the sampling window; not sampled."
+  },
+  {
+   "marker": "b",
+   "text": "Reading exceeded the turbidity probe's range (400 NTU); the true value is higher."
+  },
+  {
+   "marker": "",
+   "text": "Source: Riverwatch spring sampling round (synthetic data for this experiment)."
+  }
+ ],
+ "context": {
+  "heading": "Spring sampling round",
+  "before": [
+   "Each spring the Riverwatch programme samples every monitoring station once, within a two-week window.",
+   "The programme treats dissolved oxygen below 6.0 mg/L as a concern for fish."
+  ],
+  "after": [
+   "Results from the summer round will be published in September."
+  ]
+ },
+ "stresses": [
+  "medium",
+  "units_in_headers",
+  "footnote_markers_on_cells",
+  "empty_cells_explained_by_note",
+  "caption_below",
+  "source_line",
+  "censored_value"
+ ],
+ "markdown_losses": [],
+ "facts": [
+  {
+   "id": "t02_water_quality_units_notes#subject",
+   "category": "subject",
+   "statement": "Spring water-quality readings (pH, dissolved oxygen, turbidity, nitrate, temperature) at fourteen river monitoring stations in three catchments.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "derived",
+   "requires": [
+    "cells",
+    "column_headers"
+   ]
+  },
+  {
+   "id": "t02_water_quality_units_notes#entities",
+   "category": "entity",
+   "statement": "Each row describes one of the river monitoring stations.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "cells",
+    "column_headers"
+   ]
+  },
+  {
+   "id": "t02_water_quality_units_notes#shape",
+   "category": "shape",
+   "statement": "The table has 14 data rows and 7 columns.",
+   "importance": "detail",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "all_rows"
+   ],
+   "check": {
+    "type": "numbers",
+    "values": [
+     14
+    ],
+    "rel_tol": 0.0
+   }
+  },
+  {
+   "id": "t02_water_quality_units_notes#measures",
+   "category": "measure",
+   "statement": "Measures: pH, Dissolved oxygen (mg/L), Turbidity (NTU), Nitrate (mg/L as N), Water temperature (°C); units: NTU, mg/L, mg/L as N, pH units, °C.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "column_headers"
+   ]
+  },
+  {
+   "id": "t02_water_quality_units_notes#dimensions",
+   "category": "dimension",
+   "statement": "Rows are identified by: Station, Catchment.",
+   "importance": "detail",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "column_headers"
+   ]
+  },
+  {
+   "id": "t02_water_quality_units_notes#caption",
+   "category": "caption",
+   "statement": "The caption reads: Table 2. Spring water-quality readings at river monitoring stations, by catchment, April 2026",
+   "importance": "detail",
+   "polarity": "present",
+   "source": "caption",
+   "requires": [
+    "caption"
+   ]
+  },
+  {
+   "id": "t02_water_quality_units_notes#max_nitrate",
+   "category": "extreme",
+   "statement": "WQ-08 has the highest nitrate, 8.2 mg/L as N.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "cells",
+    "column_headers"
+   ],
+   "check": {
+    "type": "all",
+    "checks": [
+     {
+      "type": "terms",
+      "all_of": [
+       [
+        "WQ-08"
+       ]
+      ]
+     },
+     {
+      "type": "numbers",
+      "values": [
+       8.2
+      ],
+      "rel_tol": 0.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "t02_water_quality_units_notes#min_do",
+   "category": "extreme",
+   "statement": "WQ-11 has the lowest dissolved oxygen, 5.3 mg/L.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "cells",
+    "column_headers"
+   ],
+   "check": {
+    "type": "all",
+    "checks": [
+     {
+      "type": "terms",
+      "all_of": [
+       [
+        "WQ-11"
+       ]
+      ]
+     },
+     {
+      "type": "numbers",
+      "values": [
+       5.3
+      ],
+      "rel_tol": 0.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "t02_water_quality_units_notes#catchment_nitrate",
+   "category": "comparison",
+   "statement": "Calder Fen has the highest mean nitrate of the three catchments (6.2 mg/L as N across its sampled stations).",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "cells",
+    "column_headers",
+    "all_rows"
+   ],
+   "check": {
+    "type": "terms",
+    "all_of": [
+     [
+      "Calder Fen"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "t02_water_quality_units_notes#wq07_not_sampled",
+   "category": "footnote",
+   "statement": "WQ-07 has no readings because the station was closed for bank repairs and not sampled (note a).",
+   "importance": "core",
+   "polarity": "present",
+   "source": "footnotes",
+   "requires": [
+    "cells",
+    "footnotes"
+   ],
+   "check": {
+    "type": "all",
+    "checks": [
+     {
+      "type": "terms",
+      "all_of": [
+       [
+        "WQ-07"
+       ]
+      ]
+     },
+     {
+      "type": "terms",
+      "all_of": [
+       [
+        "repair",
+        "closed"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "t02_water_quality_units_notes#wq11_capped",
+   "category": "footnote",
+   "statement": "WQ-11's turbidity is shown as >400 because the reading exceeded the probe's 400 NTU range; the true value is higher (note b).",
+   "importance": "core",
+   "polarity": "present",
+   "source": "footnotes",
+   "requires": [
+    "cells",
+    "footnotes"
+   ],
+   "check": {
+    "type": "all",
+    "checks": [
+     {
+      "type": "terms",
+      "all_of": [
+       [
+        "WQ-11"
+       ]
+      ]
+     },
+     {
+      "type": "numbers",
+      "values": [
+       400
+      ],
+      "rel_tol": 0.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "t02_water_quality_units_notes#low_do_concern",
+   "category": "context_join",
+   "statement": "7 stations (WQ-03, WQ-05, WQ-09, WQ-10, WQ-11, WQ-12, WQ-14) are below the programme's 6.0 mg/L dissolved-oxygen concern level.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "context",
+   "requires": [
+    "cells",
+    "column_headers",
+    "context",
+    "all_rows"
+   ],
+   "check": {
+    "type": "terms",
+    "all_of": [
+     [
+      "WQ-03"
+     ],
+     [
+      "WQ-05"
+     ],
+     [
+      "WQ-09"
+     ],
+     [
+      "WQ-10"
+     ],
+     [
+      "WQ-11"
+     ],
+     [
+      "WQ-12"
+     ],
+     [
+      "WQ-14"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "t02_water_quality_units_notes#synthetic_source",
+   "category": "footnote",
+   "statement": "The source line says the data come from the Riverwatch spring sampling round.",
+   "importance": "detail",
+   "polarity": "present",
+   "source": "footnotes",
+   "requires": [
+    "footnotes"
+   ],
+   "check": {
+    "type": "terms",
+    "all_of": [
+     [
+      "Riverwatch"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "t02_water_quality_units_notes#no_limits",
+   "category": "absent",
+   "statement": "The table states no regulatory limits for nitrate, turbidity or pH, and has no readings from other seasons.",
+   "importance": "core",
+   "polarity": "absent",
+   "source": "table",
+   "requires": []
+  }
+ ]
+}

@@ -1,0 +1,388 @@
+{
+ "schema_version": "1",
+ "table_id": "t05_timetable_merged_nocaption",
+ "title": "Shuttle timetable (merged body cells, no caption)",
+ "subject": "Departure times of the Line 4 shuttle at each of its six stops, for four weekday and two Saturday journeys, and the Sunday replacement service.",
+ "caption": null,
+ "caption_position": "none",
+ "header_paths": [
+  [
+   "Stop"
+  ],
+  [
+   "Monday to Friday",
+   "06:40"
+  ],
+  [
+   "Monday to Friday",
+   "07:40"
+  ],
+  [
+   "Monday to Friday",
+   "12:10"
+  ],
+  [
+   "Monday to Friday",
+   "17:25"
+  ],
+  [
+   "Saturday",
+   "08:15"
+  ],
+  [
+   "Saturday",
+   "14:15"
+  ],
+  [
+   "Sunday",
+   "All day"
+  ]
+ ],
+ "columns": [
+  {
+   "name": "Stop",
+   "kind": "category",
+   "unit": null,
+   "role": "stub"
+  },
+  {
+   "name": "Monday to Friday 06:40",
+   "kind": "date",
+   "unit": "time (24-hour)",
+   "role": "measure"
+  },
+  {
+   "name": "Monday to Friday 07:40",
+   "kind": "date",
+   "unit": "time (24-hour)",
+   "role": "measure"
+  },
+  {
+   "name": "Monday to Friday 12:10",
+   "kind": "date",
+   "unit": "time (24-hour)",
+   "role": "measure"
+  },
+  {
+   "name": "Monday to Friday 17:25",
+   "kind": "date",
+   "unit": "time (24-hour)",
+   "role": "measure"
+  },
+  {
+   "name": "Saturday 08:15",
+   "kind": "date",
+   "unit": "time (24-hour)",
+   "role": "measure"
+  },
+  {
+   "name": "Saturday 14:15",
+   "kind": "date",
+   "unit": "time (24-hour)",
+   "role": "measure"
+  },
+  {
+   "name": "Sunday All day",
+   "kind": "text",
+   "unit": null,
+   "role": "attribute"
+  }
+ ],
+ "data_rows": 6,
+ "footnotes": [],
+ "context": {
+  "heading": "Line 4 shuttle: winter timetable",
+  "before": [
+   "The timetable below shows when the Line 4 shuttle leaves each stop, from Harbour Gate to the Airport Terminal. Times use the 24-hour clock.",
+   "It applies from 5 January to 29 March 2026."
+  ],
+  "after": [
+   "On public holidays the Sunday service runs."
+  ]
+ },
+ "stresses": [
+  "no_caption",
+  "body_column_span",
+  "body_row_span_full_height",
+  "hierarchical_header",
+  "columns_are_entities",
+  "time_values"
+ ],
+ "markdown_losses": [
+  "The Sunday cell spanning all six stops appears only in the first row (the other rows' Sunday cells are empty).",
+  "College Road's Saturday cell spanning both Saturday journeys appears only under the first Saturday column.",
+  "Day-type headers spanning several journeys are flattened into 'Monday to Friday 06:40' etc."
+ ],
+ "facts": [
+  {
+   "id": "t05_timetable_merged_nocaption#subject",
+   "category": "subject",
+   "statement": "Departure times of the Line 4 shuttle at each of its six stops, for four weekday and two Saturday journeys, and the Sunday replacement service.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "derived",
+   "requires": [
+    "cells",
+    "column_headers"
+   ]
+  },
+  {
+   "id": "t05_timetable_merged_nocaption#entities",
+   "category": "entity",
+   "statement": "Each row describes one of the stops on Line 4 (rows) and journeys (columns).",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "cells",
+    "column_headers"
+   ]
+  },
+  {
+   "id": "t05_timetable_merged_nocaption#shape",
+   "category": "shape",
+   "statement": "The table has 6 data rows and 8 columns.",
+   "importance": "detail",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "all_rows"
+   ],
+   "check": {
+    "type": "numbers",
+    "values": [
+     6
+    ],
+    "rel_tol": 0.0
+   }
+  },
+  {
+   "id": "t05_timetable_merged_nocaption#measures",
+   "category": "measure",
+   "statement": "Measures: Monday to Friday 06:40, Monday to Friday 07:40, Monday to Friday 12:10, Monday to Friday 17:25, Saturday 08:15, Saturday 14:15; units: time (24-hour).",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "column_headers"
+   ]
+  },
+  {
+   "id": "t05_timetable_merged_nocaption#dimensions",
+   "category": "dimension",
+   "statement": "Rows are identified by: Stop.",
+   "importance": "detail",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "column_headers"
+   ]
+  },
+  {
+   "id": "t05_timetable_merged_nocaption#header_hierarchy",
+   "category": "header_hierarchy",
+   "statement": "The column header has 2 levels: 'Monday to Friday' spans 06:40, 07:40, 12:10, 17:25; 'Saturday' spans 08:15, 14:15.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "header_hierarchy"
+   ]
+  },
+  {
+   "id": "t05_timetable_merged_nocaption#orientation",
+   "category": "structure",
+   "statement": "Rows are stops in route order and each column is one journey: reading down a column follows one shuttle from Harbour Gate to Airport Terminal.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "cells",
+    "header_hierarchy"
+   ],
+   "check": {
+    "type": "terms",
+    "all_of": [
+     [
+      "journey",
+      "trip",
+      "departure"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "t05_timetable_merged_nocaption#journey_time",
+   "category": "derived",
+   "statement": "The whole route takes 31 minutes from Harbour Gate to Airport Terminal.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "cells"
+   ],
+   "check": {
+    "type": "numbers",
+    "values": [
+     31
+    ],
+    "rel_tol": 0.0
+   }
+  },
+  {
+   "id": "t05_timetable_merged_nocaption#first_last",
+   "category": "extreme",
+   "statement": "The first weekday departure is 06:40 from Harbour Gate and the last weekday departure reaches Airport Terminal at 17:56.",
+   "importance": "detail",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "cells",
+    "header_hierarchy"
+   ],
+   "check": {
+    "type": "terms",
+    "all_of": [
+     [
+      "06:40"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "t05_timetable_merged_nocaption#day_types",
+   "category": "header_hierarchy",
+   "statement": "Journeys are grouped by day type: four on Monday to Friday, two on Saturday, and none on Sunday.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "header_hierarchy"
+   ],
+   "check": {
+    "type": "terms",
+    "all_of": [
+     [
+      "Saturday"
+     ],
+     [
+      "Sunday"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "t05_timetable_merged_nocaption#sunday_bus",
+   "category": "merge",
+   "statement": "On Sundays a replacement bus runs every 30 minutes from 09:00 to 18:00, for every stop (one cell spanning the whole Sunday column).",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "spans"
+   ],
+   "check": {
+    "type": "all",
+    "checks": [
+     {
+      "type": "terms",
+      "all_of": [
+       [
+        "replacement bus"
+       ]
+      ]
+     },
+     {
+      "type": "numbers",
+      "values": [
+       30
+      ],
+      "rel_tol": 0.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "t05_timetable_merged_nocaption#college_saturday",
+   "category": "merge",
+   "statement": "On Saturdays the shuttle does not call at College Road because of a road closure (one cell spanning both Saturday journeys).",
+   "importance": "core",
+   "polarity": "present",
+   "source": "table",
+   "requires": [
+    "header_hierarchy",
+    "spans"
+   ],
+   "check": {
+    "type": "all",
+    "checks": [
+     {
+      "type": "terms",
+      "all_of": [
+       [
+        "College Road"
+       ]
+      ]
+     },
+     {
+      "type": "terms",
+      "all_of": [
+       [
+        "road closure",
+        "does not call"
+       ]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "t05_timetable_merged_nocaption#validity",
+   "category": "context",
+   "statement": "The timetable applies from 5 January to 29 March 2026.",
+   "importance": "core",
+   "polarity": "present",
+   "source": "context",
+   "requires": [
+    "context"
+   ],
+   "check": {
+    "type": "terms",
+    "all_of": [
+     [
+      "5 January",
+      "January"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "t05_timetable_merged_nocaption#holidays",
+   "category": "context",
+   "statement": "On public holidays the Sunday service runs.",
+   "importance": "detail",
+   "polarity": "present",
+   "source": "context",
+   "requires": [
+    "context"
+   ],
+   "check": {
+    "type": "terms",
+    "all_of": [
+     [
+      "holiday"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "t05_timetable_merged_nocaption#no_fares",
+   "category": "absent",
+   "statement": "The table gives no fares, journey frequencies outside these departures, or accessibility information.",
+   "importance": "core",
+   "polarity": "absent",
+   "source": "table",
+   "requires": []
+  }
+ ]
+}

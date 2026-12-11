@@ -1,0 +1,20 @@
+{
+ "model": "qwen3.6:35b-a3b",
+ "table": "t01_seed_bank_tiny",
+ "representation": "page_image",
+ "options": {
+  "temperature": 0,
+  "seed": 0,
+  "num_ctx": 32768,
+  "num_predict": 4096,
+  "think": "false"
+ },
+ "prompt": "You will be given one table taken from a document as an image of the page(s) it is printed on. Write a description of it for a reader who cannot see the table and needs to understand it well enough to answer questions about it.\n\nCover, as far as the input allows:\n1. What the table is about and what it is for (subject, place, period, source).\n2. What one row represents and what each column (or column group) represents, with units.\n3. How it is organised: header levels, merged cells, row groups, subtotals and totals, and what they mean.\n4. The notable facts, with exact figures from the table: largest and smallest values, trends, comparisons, totals.\n5. What any notes, symbols, blank cells or special values (such as dashes, \"n/a\", or values with \"<\" or \">\" signs) mean.\n\nRules:\n- State only what the input supports. If something a reader would expect (for example the unit or the period) is not given, say that it is not stated rather than guessing.\n- Quote figures exactly as they appear; if you calculate something (a sum, a difference), say that it is calculated.\n- Do not describe the formatting of the input itself (markup, XML, JSON), only the table it contains.\n- Write plain prose, 150 to 400 words.\n\nPAGE IMAGES:\n(the table is in the attached page image(s))\n",
+ "images": 1,
+ "description": "The provided text describes \"Collection holdings\" at the Halden Ridge Seed Bank, which conserves seeds of crops grown in its region. The document includes a table titled \"Table 1. Seed accessions held at the Halden Ridge Seed Bank, by crop group, 31 March 2026.\" This table lists different crop groups along with their respective number of accessions, share of total percentage, and last regeneration year.\n\nEach row in the table represents a specific crop group: Cereals, Legumes, Brassicas, Root crops, and Total. The columns provide detailed information about each crop group:\n- **Crop group**: Identifies the type of crop (e.g., Cereals).\n- **Accessions**: Indicates the number of distinct seed samples for that crop group.\n- **Share of total (%)**: Shows the proportion of the total accessions represented by that crop group.\n- **Last regeneration**: Specifies the year when fresh seeds were harvested for that crop group due to declining viability.\n\nThe table is organized with headers at the top indicating the categories (Crop group, Accessions, Share of total (%), Last regeneration). There are no merged cells or subtotals within the main body of the table except for the \"Total\" row at the bottom, which sums up all accessions and provides an overall share of 100%.\n\nNotable facts from the table include:\n- The largest number of accessions is for Root crops (3,225), while the smallest is for Brassicas (2,637).\n- Cereals have the highest share of total at 30.9%, whereas Brassicas have the lowest at 20.5%.\n- The last regeneration years vary among crop groups: Cereals (2013), Legumes (2018), Brassicas (2014), and Root crops (2022).\n\nA note below the table clarifies that root crops are also held as clonal material in two field genebanks, but this material is not counted in Table 1. This additional information highlights that the data presented focuses solely on seed accessions rather than all forms of genetic conservation for root crops. \n\nIn summary, the table offers a snapshot of the Halden Ridge Seed Bank's holdings as of March 31, 2026, detailing the distribution and maintenance status of various crop groups' seed accessions.",
+ "thinking_chars": 0,
+ "prompt_tokens": 1445,
+ "output_tokens": 509,
+ "done_reason": "stop",
+ "seconds": 21.7
+}
