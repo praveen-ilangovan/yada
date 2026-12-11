@@ -1,0 +1,574 @@
+# Research journal: knowledge description
+
+Chronological and append-only (convention in [`README.md`](README.md)). Participants: Harvey and Donna (the reviewers,
+who set the research direction and make the decisions) and Mike (the coordinating agent, who investigates, builds and
+reports). Times are UTC, as the records give them.
+
+**Entries J-001 to J-012 were reconstructed on 2026-12-11** from the contemporaneous records each one cites: the
+reviewers' written briefs (dated and timed in the session transcript), files in the repository, and experiment outputs.
+Nothing in them is added from memory: where a record is missing, the entry says so. Entries from J-013 on are written
+at the time.
+
+---
+
+## J-001 · 2026-11-28 · Tables first appear in YADA's evidence model
+
+- Kind: decision (context)
+- Record: reconstructed 2026-12-11
+- Sources: reviewers' brief "Architectural decision: FEU as the canonical unit of evidence", 2026-11-28 10:16
+
+The decision that FEUs (fundamental embedding units) are the canonical unit of evidence for every investigator tool
+added that this "should also remain consistent when we introduce image and table embeddings in the future". This is
+the earliest record of tables being expected to become searchable. At the time, tables were not in FEUs at all (J-002).
+
+## J-002 · 2026-12-10 · The table discoverability problem
+
+- Kind: question, observation
+- Record: reconstructed 2026-12-11
+- Sources: brief "Workstream B — Table extraction investigation", 2026-12-10 09:32; `docs/table-extraction-findings.md`
+  (2026-12-10, read-only investigation)
+
+The brief asked for a read-only investigation of table extraction across PDF, DOCX and Markdown, and stated the
+eventual objective: "a format-independent canonical table representation that supports both semantic discovery and
+deterministic investigation tools", without designing it yet.
+
+What the investigation found (each with code or report evidence in the findings document):
+- A table is stored as a typed block with a location; no cell, header, span or caption is stored, and content is
+  re-read from the source.
+- **Table text is in neither search**: only section and body blocks become FEUs, so tables are never embedded or
+  lexically indexed (7 Markdown, 168 DOCX and 198 PDF table blocks left out in the corpus).
+- What the agent reads back depends on the format: Markdown pipe source, raw DOCX XML (up to 900 KB), flat PDF text.
+- PDF loses rows, columns, header levels, spans and empty cells; captions are mixed into the table text or detached;
+  notes may be dropped; a continued table is one unlinked block per page.
+- Twelve open questions were recorded for designing a canonical representation.
+
+## J-003 · 2026-12-10 · Experiment 01 prepared: what does a model need to describe a table?
+
+- Kind: question, experiment
+- Record: reconstructed 2026-12-11
+- Sources: brief "Workstream B — Table semantic understanding", 2026-12-10 10:38;
+  `eval/experiments/table-semantics/README.md`, `PLAN.md`, `dataset/`, `runs/smoke-2026-12-10/`
+
+The research question as briefed: **"What information does a model require to generate an accurate, semantically rich
+description of a table?"** The brief referred to "the detailed experimental specification we established earlier";
+that specification is not in the available record, and the experiment's README notes that "no earlier written
+specification exists, so the brief is the specification".
+
+Prepared: a deterministic synthetic dataset (seed 20261210) of 12 logical tables rendered as Markdown, DOCX and PDF,
+chosen to stress structure (hierarchical headers, spans, totals, notes, missing captions, wide and multi-page tables);
+ground-truth inventories (181 facts); 20–21 candidate inputs per table, including YADA's real extraction of each
+document; a local runner and a deterministic scorer; a plan with a model shortlist and a pilot matrix.
+
+A local smoke test (10 descriptions, `gpt-oss:20b` and `qwen3.6:35b-a3b`) checked the plumbing: deterministic check
+pass rates 0.57–1.00; one model reproduced the table instead of describing it; a page image led to a misread merged
+cell; changing one prompt example moved one score from 0.86 to 0.57.
+
+**Interpretation at the time (implicit in the brief and the objective in J-002):** a good description would make a
+table semantically discoverable. It was not yet stated as a hypothesis to test (see J-008).
+
+## J-004 · 2026-12-10 · Methodology review: the evaluation measured a summariser
+
+- Kind: observation, hypothesis
+- Record: reconstructed 2026-12-11
+- Sources: brief "YADA — Table Semantic Understanding" (methodology review), 2026-12-10 22:17; the review page
+  published for the reviewers that evening (private, not linked here)
+
+The review found the dataset sound but the evaluation misaligned with discoverability: it scored a 150–400 word
+description by recall of an inventory in which 41 of 181 facts were derived (extremes, trends, comparisons) and only 6
+were values read from cells. It proposed measuring five dimensions apart (extraction fidelity, structural
+understanding, semantic understanding, factual preservation, unsupported interpretation) and a discovery-first
+evaluation, with hypotheses H1–H6 (index at the end).
+
+Status: the discovery-first framing was narrowed the same evening (J-005) and later placed downstream of description
+(J-010). The five dimensions reappear in the two tracks (J-012).
+
+## J-005 · 2026-12-10 · Scope narrowed: generate a faithful description, then stop
+
+- Kind: decision, question
+- Record: reconstructed 2026-12-11
+- Sources: brief "Table Semantic Understanding: Scope Definition", 2026-12-10 22:44;
+  `eval/experiments/table-semantics/PLAN-phase1.md` (2026-12-10)
+
+Objective: "how to generate a faithful, semantically rich textual description of a table that is suitable for
+embedding and subsequent semantic discovery", not answering questions or summarising findings. Three components were
+separated: structural and contextual metadata (with provenance: observed, derived, inferred, unavailable), the
+semantic description, and the original table as authoritative evidence. Primary question: what information should a
+model be given to generate the best description? Retrieval, discovery ranking, canonical storage and tools were put
+out of scope.
+
+The Phase 1 plan proposed a first run: 4 tables (T02, T03, T05, T09), 9 inputs, one local model
+(`qwen3.6:35b-a3b`), a rubric of semantic targets, a cross-family judge with human calibration. Not run.
+
+## J-006 · 2026-12-10 · Literature review: nobody has tested this task
+
+- Kind: observation
+- Record: reconstructed 2026-12-11
+- Sources: brief "Table Semantic Understanding: Literature Review", 2026-12-10 22:51;
+  `eval/experiments/table-semantics/research/reports/Table semantic description literature.md` and its six notes
+
+The research gap: no published study, benchmark, metric or vendor pipeline found generates and evaluates a
+description of **what knowledge a table makes available**, as opposed to its findings or answers. Table-to-text
+benchmarks (ToTTo, QTSumm, LogicNLG and others) reward findings; format studies measure QA and fact verification.
+
+Closest prior work: AutoDDG (dataset descriptions grounded in a profile computed over all rows; human faithfulness
+about 9.0/10 against 7.59 for an LLM alone). Transferable findings, all from QA: formats without spans lose hierarchy;
+format effects depend on the model; pre-resolved structure helps; whole large tables fail where schema plus statistics
+do better. Industry keeps structure separately but has no consensus on what to embed; the one controlled comparison
+(TARGET) found description-only indexing retrieved worse than embedding the table itself.
+
+The review recommended keeping most of the Phase 1 plan and adding a deterministic triplet baseline, image and model
+records, claim decomposition in judging, and a Run 3 built on profiles. Not yet applied.
+
+> Annotation 2026-12-11 (reviewers, J-013): the heading overstates the finding. It should read "a research gap within
+> the reviewed literature": the review found no study of this task among the sources it covered, which is not a claim
+> that no such work exists.
+
+## J-007 · 2026-12-11 · Experiment 02 designed: do descriptions help discovery?
+
+- Kind: question, hypothesis, experiment, decision
+- Record: reconstructed 2026-12-11
+- Sources: briefs 2026-12-11 10:54, 11:06, 11:24, 11:48; `eval/experiments/table-retrieval/PROPOSAL.md`, `NOTES.md`,
+  `queries.json`, `FREEZE.json`, `descriptions/`
+
+Objective (10:54): "whether semantic descriptions of tables provide meaningful benefits for knowledge discovery
+compared with indexing raw table content", with descriptions written by hand rather than generated automatically.
+
+Design, as approved:
+- 15 real tables from 5 openly licensed corpus documents, with deliberate near-miss groups; raw content as Markdown
+  (8 PDF tables transcribed by hand, all 234 numbers verified against the text layer).
+- Conditions: A raw table; B description; C description and raw table as one item; D both as two items resolving to
+  one table (reported per item and per table).
+- Descriptions written by an independent agent that saw the tables, their context and a rubric, never the queries;
+  then revised by the same agent to apply the reviewers' decisions.
+- **Principle stated (11:24): "a knowledge description may enrich the semantic expression of the knowledge contained
+  within a table, but must not expand its factual scope."**
+- 42 queries in six types, gold tables verified against the tables, unavailable queries verified against the whole
+  source documents; all 765 units of the five documents as competing passages; YADA's own semantic search and both
+  lexical modes, isolated per condition.
+- Methodological considerations recorded before the run (11:48): descriptions combine rephrasing, terminology and
+  context, so their effects cannot be separated; "not stated" sentences may add associations; legitimate references to
+  related concepts may affect discrimination.
+- Hypotheses 1–6 in the proposal (index at the end). Inputs frozen and hashed before the run.
+
+> Annotation 2026-12-11 (reviewers, J-013): the brief of 10:54 asked to "Manually author" the descriptions; as built,
+> the reference descriptions were generated by an independent model-based agent and then reviewed and approved by the
+> reviewers. They are model-generated, reviewed references, not human-written descriptions.
+
+## J-008 · 2026-12-11 · Experiment 02 results (run-001)
+
+- Kind: experiment, observation
+- Record: reconstructed 2026-12-11 (from the run's outputs, written the same morning)
+- Sources: `eval/experiments/table-retrieval/results/run-001/` (`run.json`, `results.json`, `tables.md`, `FINDINGS.md`)
+
+Configuration: YADA `201fb3e`, `qwen3-embedding:0.6b` (digest `f2d9809d46a6…`), Ollama 0.34.3, `num_ctx` 2,048,
+`truncate: false`. No item truncated (largest 941 tokens); stored vectors reproduced exactly.
+
+Measured (35 answerable queries):
+- Semantic MRR: A 0.67, B 0.62, C 0.67, D 0.73. B gained on conceptual queries and lost on derived and fact queries; D
+  best, with two chances per table (+68% table tokens, +2.4% index tokens).
+- Lexical `any` MRR: A 0.54, B 0.77, C 0.79, D 0.77; conceptual queries 0.37 → 0.90. Lexical `all` rarely matched
+  natural-language queries (0.12–0.25).
+- Near misses: gold above every near miss in 9 of 12 queries (A), 11 of 12 (B, C). One failure in every condition
+  where the source uses the query's phrase for both tables.
+- Unavailable queries: a topically close table ranked first in 4 of 7 in every condition; scores overlap with
+  answerable queries.
+- DOCX captions are already indexed as passages and ranked above their own tables.
+
+Interpretation recorded with the results: descriptions help mainly by supplying the words questions use; they
+complement the raw table rather than replace it (consistent with TARGET, J-006); C and D trade off; a small run, so
+differences of one or two queries are within noise.
+
+## J-009 · 2026-12-11 · Description is a standalone capability; discovery and investigation are its consumers
+
+- Kind: understanding
+- Record: reconstructed 2026-12-11
+- Sources: brief 2026-12-11 12:32
+
+The reviewers' evolved understanding:
+- **Knowledge description** is a standalone capability: given an artefact, describe the knowledge it contains,
+  independent of ingestion, collections, embeddings, search and the investigator. A family of descriptors is envisaged
+  (table, image, chart, code, diagram), starting with tables and without a premature generic framework.
+- Three responsibilities: **description** (what knowledge does this artefact contain?), **discovery** (where can I
+  find relevant knowledge?), **investigation** (what can I establish from it?). A descriptor is query-independent;
+  search, the investigator and people are downstream consumers. Experiment 02 is evidence for one downstream use.
+- A table knowledge description has three dimensions: structural understanding, semantic understanding and semantic
+  enrichment (faithful to the source), with structural facts obtained deterministically where practical.
+- **Extraction is purpose-driven**: extraction for description (feeding the description model) differs from
+  extraction for investigation (faithful, programmatic access for tools: cell identities, spans, headers, original
+  values, provenance, perhaps a pandas view). Neither should impose its representation on the other prematurely.
+- Two research tracks: A (table descriptor) and B (tabular knowledge access), independent of each other.
+
+This revises the framing of J-004 (discovery-first) and J-005 (description "suitable for embedding"): discovery is now
+a downstream use, not the descriptor's purpose.
+
+## J-010 · 2026-12-11 · Alignment review: tensions raised
+
+- Kind: observation
+- Record: reconstructed 2026-12-11
+- Sources: Mike's response to the brief of 12:32 (session transcript)
+
+Points raised against the evolved understanding:
+1. Standalone cannot mean context-free: several tables were only intelligible through their context, and selecting
+   that context is a document-structure task.
+2. Deterministic structural facts and independence from the canonical representation are in tension: both need grid
+   recovery; two extraction pipelines should be avoided.
+3. A structured output (structural facts, description, enrichment terms) would let consumers choose what to use and
+   make the contributions separable, which Experiment 02 could not do.
+4. Discrimination cannot be the descriptor's job if it sees one table; it can only follow from describing scope fully.
+5. The line between description and findings needed a sharper rule, and differs by artefact.
+6. The frozen retrieval benchmark is small and its queries were written with the tables at hand: a check, not a target.
+7. Overlooked: layout tables, logical multi-page tables, description versioning, cost at ingestion scale.
+
+## J-011 · 2026-12-11 · Alignment decisions and foundational principles
+
+- Kind: decision
+- Record: reconstructed 2026-12-11
+- Sources: brief 2026-12-11 12:39
+
+Decisions:
+1. **Context:** the descriptor accepts an artefact and optional context; context selection and bundle assembly belong
+   to the caller (ingestion, a person or another application). "Context-aware does not mean context-dependent."
+2. **Output:** structured, with a first-class natural-language description; conceptually it holds structural facts,
+   the semantic description, terminological enrichment, provenance, uncertainties and limitations, and generation and
+   reproducibility metadata. Not an approved schema.
+3. **Scope and discrimination:** describe one artefact's scope faithfully and completely; discrimination is an external
+   evaluation property, to see whether faithful, complete descriptions naturally distinguish similar artefacts.
+4. **Description versus findings:** "Describe the knowledge that is represented. Do not perform an investigation to
+   establish new knowledge from that representation." Direction or magnitude that the table itself represents may be
+   described; derived trends, findings, comparisons and conclusions may not. The boundary may differ by artefact.
+5. **Shared extraction:** share reliable grid recovery; no duplicate implementations; Track A need not consume Track B's
+   canonical representation; it starts on controlled inputs and existing extraction.
+6. **Retrieval evaluation:** the Experiment 02 benchmark stays frozen, a downstream evaluation and never a tuning
+   target; the reviewed descriptions are reference material, not gold; a held-out query set later.
+7. **Assigned for the tracks:** layout versus knowledge-bearing tables, logical multi-page tables, description provenance
+   and versioning, efficiency at ingestion scale, original values in computational views, canonical storage and content
+   retention.
+
+Foundational principles:
+- **Statelessness:** every description request is independent of previous requests, other artefacts, collections and
+  objectives; it uses only the supplied artefact, context and generation configuration.
+- **Input-dependent richness:** description quality follows input quality; more relevant, accurate context should allow
+  richer descriptions.
+- **Descriptive richness:** maximise the meaningful, faithful information conveyed, not brevity; richness from
+  understanding and coverage, not verbosity or unsupported inference.
+
+This journal was established at the same time.
+
+## J-012 · 2026-12-11 · Track plans drafted for review
+
+- Kind: decision (proposed)
+- Record: contemporaneous
+- Sources: `TRACK-A-table-descriptor.md`, `TRACK-B-tabular-access.md`, `README.md`
+
+Track A and Track B research plans and the map of shared assets drafted for joint review. Nothing executed.
+
+## J-013 · 2026-12-11 · Review of the research documents; corrections, refinements and authorisation
+
+- Kind: decision
+- Record: contemporaneous
+- Sources: reviewers' brief of 2026-12-11 (review of J-001 to J-012, `README.md` and the two track plans)
+
+The reviewers approved the research direction, the organisation, the journal convention and the separation of
+responsibilities, with these refinements:
+
+- **Journal corrections**, recorded as annotations to J-006 (a research gap within the reviewed literature, not a
+  universal novelty claim) and J-007 (reference descriptions were model-generated by an independent agent and then
+  reviewed, not written by people). The original text is kept.
+- **Track A:**
+  - Distinguish **input fidelity** (what of the artefact's knowledge reaches the descriptor), **description fidelity**
+    (how faithfully the descriptor represents what it was given) and **end-to-end coverage** (how much of the artefact's
+    knowledge ends up in the description). Missing information in an input is not a descriptor failure.
+  - Coverage per token is an efficiency measure only; coverage and faithfulness are evaluated independently of
+    efficiency; brevity is not rewarded at the expense of coverage.
+  - Uncertainty is acknowledged where it materially affects understanding; exhaustive lists of what the artefact does not
+    contain are not encouraged.
+  - A1 may use one model, but its best representation is not assumed to generalise; A4 keeps a few promising, distinct
+    representations to study model–representation interactions.
+- **Track B:**
+  - Distinguish the verification levels of synthetic ground truth and real-document reference tables; record which
+    structural features and values were actually verified (verified numbers are not verified structure).
+  - Do not assume layout or form tables carry no knowledge: investigate label–value relationships and other information
+    worth preserving and describing.
+
+**Authorised, in parallel:** Track A, the detailed A1 design (inputs, structured output, prompt, rubric, judge,
+calibration, resources), for review before any model evaluation; Track B, B1, the deterministic fidelity audit against
+the available ground truth, with detailed results and limitations by format and structural feature. Not authorised:
+production changes, model downloads or installations, architectural commitments.
+
+## J-014 · 2026-12-11 · B1: what today's extraction keeps of a table
+
+- Kind: finding
+- Record: contemporaneous
+- Sources: `eval/experiments/table-access-b1/FINDINGS.md`; `results/run-003` (re-measured over `run-002`'s extractions);
+  `results/run-001/SUPERSEDED.md`
+
+B1 ran YADA's production parsers and content readers, read-only, over Experiment 01's 36 synthetic documents and
+Experiment 02's 5 source documents (15 reference tables), and measured what the content an agent receives keeps of each
+table.
+
+- **No body cell is lost in any format; organisation is what varies.** Markdown and DOCX return the source (pipe text;
+  `w:tbl` XML with spans and superscript markers): their structure is there to parse. PDF returns flat lines: columns,
+  spans and header levels are gone, and on the real tables row boundaries too (12% of real rows on a line of their own;
+  BERT's tables run row groups onto single lines; the wellbeing tables wrap cells over many lines).
+- **Notes are the most fragile element.** In PDF, 11 of 14 synthetic notes and 2 of 4 real ones are in no block at all,
+  though every one is in the text layer. In MD and DOCX notes and captions are separate body blocks.
+- **Multi-page:** T09 (header not repeated) lost its caption and both notes and absorbed the preceding paragraph; WA1's
+  last row continues as a separate fragment on the next page.
+- **DOCX XML** keeps everything but costs 19–27 times the tokens of Markdown, and its markers fuse with cell text
+  ("Q4p") when read as plain text.
+
+Interpretation (for review): grid recovery (I1) is parsing for MD and DOCX and recovery for PDF; note linkage needs
+explicit handling in every format.
+
+Method note: the audit script was corrected twice before interpretation, each time to remove a measurement artefact
+found while checking outliers (DOCX captions in XML runs; unrelated blocks matched; flattened reference headers;
+over-broad notation; a row check that passed run-together rows). The superseded run is kept. Structural features of the
+reference tables were not measured (J-013): the references flatten them.
+
+> Annotation 2026-12-11 (reviewers, J-016): "No body cell is lost" overstates what was measured. The cell measure is a
+> normalised substring test: it shows that cell text is present and discoverable, not that each cell occurrence, its
+> multiplicity or its identity is preserved. Supported: most body cell text remains discoverable in the extracted
+> content; complete cell-level preservation has not been established. `FINDINGS.md` now carries this qualification.
+
+## J-015 · 2026-12-11 · A1 designed in detail
+
+- Kind: plan
+- Record: contemporaneous
+- Sources: `eval/experiments/table-descriptor-a1/DESIGN.md`; `rubric/T02.json`, `T03.json`, `T05.json`, `T09.json`
+
+The detailed A1 design was drafted for review: 9 inputs and 4 deterministic baselines on T02, T03, T05 and T09; an
+experimental structured output with a first-class description; the prompt `describe-v3`; rubrics relabelling each
+inventory fact as structural, semantic, investigation or absence, with added targets marked for review; input fidelity
+computed before any model runs (using B1's measurements); a cross-family judge with target verdicts and claim
+decomposition; calibration by the reviewers on 12 descriptions, planted errors and agreement thresholds; a stability
+check; estimated at about 1.5 hours of local generation, about 1 hour and $4–7 of judging, and about 2 hours of human
+calibration. Noted: A1's ground-truth context block restores what B1 shows PDF extraction loses, so A1 measures the
+table body's representation with complete context. Nothing run.
+
+> Annotation 2026-12-11 (J-016): superseded in part by the reviewed design (`DESIGN.md`, version 2): rubrics revised
+> to version 2, calibration sample reconciled to 17 items, and judging estimated at about 215 calls and about $10 (about
+> $16 with reasoning tokens), not about 105 calls and $4–7.
+
+## J-016 · 2026-12-11 · Review of B1 and the A1 design; A1 infrastructure built
+
+- Kind: decision
+- Record: contemporaneous
+- Sources: reviewers' brief of 2026-12-11 (review of B1's findings and tables, the A1 design and its four draft
+  rubrics); `eval/experiments/table-descriptor-a1/DESIGN.md` (version 2; draft 1 in `history/`);
+  `eval/experiments/table-access-b1/FINDINGS.md`
+
+The reviewers approved the overall direction, with refinements:
+
+- **B1:** the cell measure establishes textual presence, not preservation of each cell occurrence, multiplicity or
+  identity. Supported conclusion: most body cell text remains discoverable; complete cell-level preservation has not
+  been established. Measured results and limitations kept (annotation to J-014; `FINDINGS.md` qualified, its first
+  report kept in `history/`).
+- **A1 inputs:** the four tables, nine inputs, four baselines and 150 dpi rendering approved. Recorded: full-page images
+  may expose context and layout that table-only text does not, despite the shared context block; A1 compares practical
+  representations and does not establish information equivalence.
+- **Descriptor output:** evaluate the prose description, the structured fields and the complete record separately; the
+  prose is never credited with what only the fields contain, and must be useful on its own.
+- **Prompt:** the prose stands alone; describe the logical table as far as the input supports it, never inventing
+  physical structure; keep supplied structural facts apart from supported interpretations.
+- **Rubrics:** distinct, atomic targets grouped by dimension, with no implicit duplicate weighting; physical structure
+  distinct from semantic organisation (a flattened header may keep year-quarter relationships without header rows or
+  merged cells), reflected in the input-fidelity elements; the boundary between descriptive computation (counting rows,
+  columns, categories or observations to describe extent, coverage or organisation) and investigative computation
+  (trends, rankings, exceedances, comparisons, findings), decided by what is established; enrichment reviewed for
+  unsupported domain assumptions (an action level is not regulatory unless the input says so).
+- **Judge and calibration:** verify whether the judge can see the images, and if not, state the limits of
+  image-grounding judgements; Harvey is the human reviewer and Donna an independent AI reviewer, with verdicts kept
+  separately; reconcile the calibration sample with the judge call count.
+
+**Authorised and done:** the isolated A1 infrastructure: input preparation, 150 dpi rendering, baselines, structured
+output handling, input-fidelity assessment, revised rubrics, generation and judge prompts, runners and scoring. Not
+authorised: model evaluations (pending review of the final prompts, rubrics, input-fidelity matrix, calibration procedure
+and resource estimates), production changes, model downloads, changes to frozen datasets.
+
+What was found while building:
+- **The judge cannot see the images:** YADA's hosted provider sends text only and nothing records whether
+  `gpt-6.2-sol` accepts images; no probe was run. Image arms are judged against the pages' text layer, with "not in
+  input" labels reported as not assessable, and legibility left to Harvey.
+- **I4 is not a neutral control:** Experiment 01's cell JSON carries the generator's unit, kind and role per column
+  (T03's caption-only unit among them). Recorded as an information difference, not changed.
+- **Rubrics v2:** 55 atomic targets (physical, logical, semantic, uncertainty), every draft-1 id mapped; one boundary
+  case left for review (T09's count of results below the limit of quantification, classed as investigation).
+- **Judging separately doubles the description calls:** 215 judge calls, about $10 (about $16 with reasoning tokens);
+  17 calibration items (13 prose, 4 fields).
+
+Checks: Experiment 01's 335 checksums and the retrieval experiment's 38 frozen files unchanged. Nothing run.
+
+## J-017 · 2026-12-11 · Incremental validation 001: one descriptor output, before the A1 experiment
+
+- Kind: observation
+- Record: contemporaneous
+- Sources: reviewers' brief of 2026-12-11 (validate the descriptor incrementally); `eval/experiments/table-descriptor-a1/runs/validation-001/`
+  (`REVIEW.md`, `T02/I2/r0.json`, `assessment-mike.md`)
+
+**Not part of the formal A1 experiment.** Before scaling, the reviewers asked to see what the revised prompt and
+structured output actually produce. One description was generated: T02, Markdown (I2) with the agreed context block,
+`qwen3.6:35b-a3b` (digest a7eb95c5…), prompt `describe-v3`, temperature 0, seed 0, thinking off, Ollama 0.34.3;
+1,351 tokens in, 1,611 out, 32.5 s (12.2 s model load); valid against the schema. The exact input, prompt, settings,
+raw output and parsed record are kept. No other arm, no stability run, no automated judge call and no capability test.
+
+Review arrangement: Mike and Donna assess the output independently; Harvey reviews both assessments.
+
+Mike's assessment (`assessment-mike.md`, written before seeing Donna's): the prose is close to what is envisaged
+(standalone, accurate, both notes right, no investigation); the structured fields are weaker. Most field meanings
+were never given to the model (column `role` filled with descriptions), `physical_layout` describes the Markdown
+format, `interpretations` holds stated facts, and both uncertainties are immaterial. Suggested before scaling: give the
+model the field definitions and re-run this item.
+
+## J-018 · 2026-12-11 · Incremental validation 002: does the output contract influence description quality?
+
+- Kind: observation
+- Record: contemporaneous
+- Sources: reviewers' brief of 2026-12-11 (after Donna's and Mike's independent assessments of validation 001);
+  `eval/experiments/table-descriptor-a1/runs/validation-002/` (`REVIEW.md`, `PROMPT-DIFFS.md`, `V2/`, `V3/`)
+
+**Not the formal A1 experiment.** Donna's and Mike's assessments of V1 (J-017) were substantially aligned: promising
+structural and semantic understanding, faithful enrichment, the describe-not-investigate boundary kept; but questions
+about the output contract (field definitions not communicated, repetition across fields, fields inviting unnecessary
+interpretations and uncertainties, enrichment in the fields but not the prose).
+
+**Question:** before comparing representations or adding tables, does the output contract itself influence description
+quality?
+
+**Conditions** (T02; identical Markdown input and context block; `qwen3.6:35b-a3b`; temperature 0, seed 0, `num_ctx`
+131,072, `num_predict` 8,192, thinking off; one generation each):
+- **V1:** the existing output (validation 001), prompt `describe-v3`, structured output. Preserved unchanged.
+- **V2:** V1's prompt plus a definition of every field (`describe-v3-fields`): kind versus role, stated facts versus
+  interpretations, physical layout of the table rather than its serialisation, empty lists allowed, the prose useful on
+  its own including expansions, each fact in its own field. Same schema and constraint.
+- **V3:** V1's prompt with every instruction about the structured output removed and no output constraint
+  (`describe-v3-prose`); the substantive instructions kept, with the two rules that named fields reworded without
+  them. No word limit or headings.
+The filled context and table text are byte-identical in all three; the template differences are in `PROMPT-DIFFS.md`.
+`describe.py` gained `--prompt-version` and `--prose` options (defaults unchanged).
+
+**Observations (factual; the reviewers' assessments follow separately):**
+
+| | Tokens in | Tokens out | Latency (generating) | Description words | Issues |
+|---|---|---|---|---|---|
+| V1 | 1,351 | 1,611 | 20.3 s (+12.2 s load) | 155 | none |
+| V2 | 2,062 | 1,517 | 18.6 s (+13.2 s load) | 157 | none (schema valid) |
+| V3 | 1,217 | 708 | 9.0 s | 416 | none |
+
+V3 organised its prose under headings and bullets that follow the prompt's own list, and puts expansions (NTU,
+mg/L as N) in the description itself; V1 and V2 keep them only in `enrichment`. Mike's assessment is written and held
+separately (`assessment-mike.md`) until Donna's is complete; Harvey reviews both.
+
+## J-019 · 2026-12-11 · Decision: the model only describes; validation 003 on T05
+
+- Kind: decision; observation
+- Record: contemporaneous
+- Sources: reviewers' brief of 2026-12-11; `eval/experiments/table-descriptor-a1/runs/validation-003/T05/I2/`
+
+**Decision (reviewers):** the model's sole responsibility is to describe the knowledge in the supplied artefact.
+Structured responses, deterministic metadata and provenance are runtime concerns.
+
+**Validation 003 (not the formal A1 experiment):** one description of T05 (timetable), Markdown (I2) with its context
+block, prompt `describe-v3-prose` (V3), no output constraint, `qwen3.6:35b-a3b`, temperature 0, seed 0, `num_ctx`
+131,072, `num_predict` 8,192, thinking off. 983 tokens in, 763 out, 12.1 s (2.3 s model load). Stopped normally.
+Nothing else run. For joint review.
+
+## J-020 · 2026-12-11 · Descriptor scope, realistic inputs, and the validation-011 baseline
+
+- Kind: decision; observation
+- Record: contemporaneous
+- Sources: reviewers' briefs of 2026-12-11 (after J-019); `eval/experiments/table-descriptor-a1/runs/validation-004/` to
+  `validation-011/`; `prompts/describe-v4.md`
+
+All of this is incremental validation, not the formal A1 experiment. One generation per run, `qwen3.6:35b-a3b`
+(digest a7eb95c5…), temperature 0, seed 0, `num_ctx` 131,072, `num_predict` 8,192, thinking off, Ollama 0.34.3.
+
+**Decisions (reviewers):**
+- **Scope of any knowledge descriptor** (table, image, chart, diagram, code): a faithful textual description of what the
+  content is about and what knowledge it contains, for knowledge discovery, not investigation; no analysis, evaluation
+  or derived findings. Context is for understanding the content, not for describing the surrounding document.
+  Deterministic metadata, provenance and response structure are runtime responsibilities.
+- **Prompt `describe-v4`:** the simplified prompt reflecting that scope (three rules; no structured output). Kept
+  unchanged from validation 004 on.
+- **Inputs must be what YADA can assemble during ingestion:** only the table representation, metadata and context
+  obtainable programmatically; no hand-selected paragraphs, reconstructed tables or evaluation-specific hints; what is
+  unavailable stays unavailable.
+- **Input assembly (approved in validation 007 and 010):** document file name and type; title, author and subject from
+  the document's own metadata where present; the section hierarchy; the containing section's blocks in YADA's canonical
+  order, with body blocks and nested headings as text, other tables and other blocks as placeholders without contents,
+  and the target at its own position between explicit markers. Captions are left as the parser provides them; no
+  caption is identified or associated by hand.
+- **Representations:** PDF, the table block's regions rendered from the original PDF at 150 dpi; DOCX, HTML converted
+  from the block's `w:tbl` XML (gridSpan as colspan, vMerge as rowspan, tblHeader rows as header cells); Markdown, the
+  block content as YADA returns it.
+- **Validation 011 is the baseline** for the model comparison. Next: Gemma 4 31B (`gemma4:31b`, installed) on the
+  identical inputs and instructions. Not started.
+
+**Runs:**
+- 004: `describe-v4` on T05 (Markdown). 005: the same on T05 as HTML with spans.
+- 006: the 15 real tables of Experiment 02 with hand-curated inputs (reviewed transcriptions, hand-selected paragraphs);
+  superseded as unrealistic by the reviewers' review, kept.
+- 007: BT1's input as ingestion could assemble it (YADA's flat PDF text, caption inside the table block, section
+  context); 008: the same with the table region rendered as an image.
+- 009: all 15 with realistic inputs and the section's body blocks as context.
+- 010: CB8 reassembled in canonical block order, after 009 showed that the section rule gave CB8 every caption of
+  Appendix B (B-1 to B-10) with nothing marking which was its own; in block order the caption "Table B-8 …" is the body
+  block immediately before the table.
+- 011: all 15 with the approved assembly; 15 generations, 638–1,562 tokens in, 388–941 out, 5–25 s each, all stopped
+  normally. `REVIEW.md` holds only the original tables and descriptions; exact prompts, images and records in
+  `inputs/<ID>/`.
+
+**Findings while building:**
+- YADA's table blocks carry their page regions (`source_location.regions`), so the table image can be cropped from the
+  original PDF without searching.
+- In Ollama 0.34.3 an image is placed where a literal `[img]` appears in the message text; otherwise it goes to the
+  front of the message (verified from the source: the model's renderer is `qwen3.5`, which honours `[img]`, and the
+  server substitutes the image at that point). Validation 011 places each image with `[img]` at the target's
+  position; validations 008 and 009 had no placeholder, so their images preceded all the text.
+- DOCX "No merged cells" in Experiment 02's notes covered only horizontal merges: the concrete tables carry vertical
+  merges (`vMerge`), which the HTML now preserves (e.g. a slump value spanning all nine rows).
+
+**Remaining limitations:**
+- Image placement is verified from source, not by a model probe; it assumes the installed build matches the v0.34.3
+  source. A literal `[img]` or `[img-` in a document's own text would be misread; none occurs in these inputs, but
+  ingestion would need to escape it.
+- Metadata is read from top-level keys only, so DOCX core properties (nested, e.g. `dc:creator`) are never used; the
+  Word documents show only their file names.
+- WA1: its section starts at the table, so it has no preceding text, and its continuation on the next page is a
+  separate table block, shown only as a placeholder; the end of its last question is unavailable.
+- PDF captions are in the image only where YADA's layout region includes them; footnote texts are not linked to
+  their markers.
+- Placeholders reveal that other tables exist and where, not their contents (11 in the concrete appendix).
+- PDF section context depends on YADA's heading detection; tables are chosen for the evaluation by matching the
+  reference cells (selection only; nothing of the reference enters the input).
+- One generation per table at temperature 0: no measure of variance; no automated evaluation was run.
+
+Checks: Experiment 02's frozen inputs and source documents, Experiment 01's checksums, and production code unchanged.
+
+> Annotation 2026-12-11 (Mike, at commit): before the first commit of this work the experiment scripts were brought
+> to the repository's lint and format rules (`make check`), with the reviewers' approval: formatting, long strings
+> split into adjacent literals, docstrings rewrapped, intentional Unicode characters marked `noqa`, and a few
+> equivalent rewrites. Behaviour was checked unchanged: every deterministic output was regenerated byte-identical and
+> every runner was run dry. Consequence: B1's `run.json` files record the SHA-256 of `b1.py` as it ran; the committed
+> `b1.py` is the restyled version, so its hash differs.
+
+---
+
+## Hypothesis index
+
+Updated in place as an index; the entries above are the record.
+
+| Id | Hypothesis | Stated | Status |
+|---|---|---|---|
+| E01-Q | What information a model needs to describe a table accurately and richly (research question, not a hypothesis) | J-003 | Open; reshaped by J-005 and J-009 |
+| R-H1 | Structure-preserving extraction is a precondition: PDF text loses structure that readers then cannot recover | J-004 | First half supported: PDF text loses columns, spans, header levels, most notes and, on real tables, row boundaries (J-014). Whether readers can recover it is Track A's (input contrasts) |
+| R-H2 | A deterministic, source-only table card is about as discoverable as an LLM description | J-004 | Superseded by J-009 (discovery is downstream); its deterministic-baseline idea lives on in Track A |
+| R-H3 | LLM descriptions add derived or unsupported claims at a measurable rate | J-004 | Open (Track A faithfulness) |
+| R-H4 | Caption, notes and context carry much of what makes a table discoverable | J-004 | Open (Track A context run) |
+| R-H5 | Only bounded representations scale towards 1,000 × 100 | J-004 | Open (Track A size run) |
+| R-H6 | Page images recover structure PDF text loses, with misreadings | J-004 | Open (Track A input contrasts) |
+| X2-H1 | Descriptions help most on semantic-equivalent and conceptual queries | J-007 | Supported (preliminary) for conceptual queries in both methods; for semantic equivalents, lexically (B, C) and semantically only in C, not B (J-008) |
+| X2-H2 | Raw content does at least as well on explicit and fact queries, and better lexically | J-007 | Semantically yes; lexically not supported: descriptions helped lexical fact queries too (J-008) |
+| X2-H3 | C keeps A's strengths and adds B's, unless dilution | J-007 | Partly: C matched A semantically and was best lexically (J-008) |
+| X2-H4 | D does at least as well as C at table level | J-007 | Supported (preliminary) semantically, with two chances per table (J-008) |
+| X2-H5 | Near misses are told apart by captions in A and stated scope in B | J-007 | Partly: B and C fixed two cases A missed; one failure in all (J-008) |
+| X2-H6 | B may raise false positives on unavailable queries | J-007 | Not observed: top scores barely changed; close tables ranked first in every condition (J-008) |
