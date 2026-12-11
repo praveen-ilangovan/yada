@@ -1,0 +1,512 @@
+{
+ "about": "Queries for Experiment 02. gold: tables that hold the information the query asks for. needs: 'any' (one gold table suffices; with several, each is an alternative), 'all' (the answer needs every gold table), 'none' (no table holds it). near_miss: tables that look relevant but do not hold it. evidence: where the information is, checked against tables/<id>.md (and, for 'unavailable', against the full source documents).",
+ "verified": "2026-12-11",
+ "queries": [
+  {
+   "id": "E1",
+   "type": "explicit",
+   "text": "BERT GLUE test results for MNLI, QQP and QNLI",
+   "gold": [
+    "BT1"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "evidence": "BT1 caption 'GLUE Test results'; columns MNLI-(m/mm), QQP, QNLI."
+  },
+  {
+   "id": "E2",
+   "type": "explicit",
+   "text": "SQuAD v1.1 dev and test EM and F1 scores",
+   "gold": [
+    "BT2"
+   ],
+   "needs": "any",
+   "near_miss": [
+    "BT3"
+   ],
+   "evidence": "BT2 caption 'SQuAD 1.1 results'; headers Dev EM, Dev F1, Test EM, Test F1. BT3 has the same headers for SQuAD 2.0."
+  },
+  {
+   "id": "E3",
+   "type": "explicit",
+   "text": "retention period for repayment history information",
+   "gold": [
+    "PRP"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "evidence": "PRP item 2: repayment history information, 2 years from the day the monthly payment is due."
+  },
+  {
+   "id": "E4",
+   "type": "explicit",
+   "text": "compressive strength results of concretes made by OPC 400 kg/m3",
+   "gold": [
+    "CB3"
+   ],
+   "needs": "any",
+   "near_miss": [
+    "CB2",
+    "CB5",
+    "CB8"
+   ],
+   "evidence": "CB3 caption 'Table B-3 Compressive strength results of concretes made by OPC 400kg/m3'."
+  },
+  {
+   "id": "E5",
+   "type": "explicit",
+   "text": "ONS4 national measures for subjective wellbeing",
+   "gold": [
+    "WA1"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "evidence": "WA1 caption 'Table A1.1: ONS4 - the national measures for subjective wellbeing in the UK'."
+  },
+  {
+   "id": "E6",
+   "type": "explicit",
+   "text": "keyboard shortcut for bold text",
+   "gold": [
+    "MDS"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "evidence": "MDS row Bold, column Keyboard shortcut: Command+B (Mac) or Ctrl+B (Windows/Linux)."
+  },
+  {
+   "id": "E7",
+   "type": "explicit",
+   "text": "masking rates MASK SAME RND fine-tune feature-based",
+   "gold": [
+    "BT8"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "evidence": "BT8 headers Masking Rates MASK, SAME, RND; Dev Set Results ... Fine-tune, Feature-based."
+  },
+  {
+   "id": "S1",
+   "type": "semantic",
+   "text": "how accurately does BERT classify the sentiment of sentences",
+   "gold": [
+    "BT1",
+    "BT6"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "evidence": "SST-2 (a sentiment classification task) is a column of BT1 (test) and BT6 (dev). Neither table states that SST-2 is about sentiment."
+  },
+  {
+   "id": "S2",
+   "type": "semantic",
+   "text": "how long can a credit bureau keep records of late loan repayments",
+   "gold": [
+    "PRP"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "evidence": "PRP: retention periods held by a credit reporting body, incl. repayment history information (2 years) and default information (5 years)."
+  },
+  {
+   "id": "S3",
+   "type": "semantic",
+   "text": "strength of concrete samples crushed after a month of curing",
+   "gold": [
+    "CB2",
+    "CB3",
+    "CB5",
+    "CB8"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "evidence": "Each CB table has rows for the 28-day age with crushing load and compressive strength. The tables do not say the samples are cubes, so the query does not either."
+  },
+  {
+   "id": "S4",
+   "type": "semantic",
+   "text": "how much does a flooded home lower people's life satisfaction",
+   "gold": [
+    "WF1"
+   ],
+   "needs": "any",
+   "near_miss": [
+    "WF2"
+   ],
+   "evidence": "WF1: wellbeing coefficient estimates for water flooding (internal) and internal sewer flooding (domestic). Life satisfaction is named in the context, not the table."
+  },
+  {
+   "id": "S5",
+   "type": "semantic",
+   "text": "value in pounds of the wellbeing harm sewer flooding causes a household",
+   "gold": [
+    "WF2"
+   ],
+   "needs": "any",
+   "near_miss": [
+    "WF1"
+   ],
+   "evidence": "WF2: per-property monetary estimates (£) of wellbeing impact for internal and external sewer flooding."
+  },
+  {
+   "id": "S6",
+   "type": "semantic",
+   "text": "survey questions the UK uses to measure happiness and anxiety",
+   "gold": [
+    "WA1"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "evidence": "WA1 rows Happiness and Anxiety with their questions."
+  },
+  {
+   "id": "S7",
+   "type": "semantic",
+   "text": "markdown syntax to cross out text",
+   "gold": [
+    "MDS"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "evidence": "MDS row Strikethrough: ~~ ~~ or ~ ~."
+  },
+  {
+   "id": "C1",
+   "type": "conceptual",
+   "text": "effect of the number of transformer layers and attention heads on accuracy",
+   "gold": [
+    "BT6"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "evidence": "BT6: #L (layers), #A (attention heads) against dev set accuracy."
+  },
+  {
+   "id": "C2",
+   "type": "conceptual",
+   "text": "how cement content relates to concrete strength",
+   "gold": [
+    "CB2",
+    "CB3"
+   ],
+   "needs": "all",
+   "near_miss": [
+    "CB5",
+    "CB8"
+   ],
+   "evidence": "CB2 (OPC 350 kg/m3) and CB3 (OPC 400 kg/m3) are the only pair in the set that differs in cement content alone; both are needed to relate content to strength."
+  },
+  {
+   "id": "C3",
+   "type": "conceptual",
+   "text": "does a superplasticizer change concrete strength at the same cement content",
+   "gold": [
+    "CB5",
+    "CB8"
+   ],
+   "needs": "all",
+   "near_miss": [
+    "CB2",
+    "CB3"
+   ],
+   "evidence": "CB5 (PPC 350 kg/m3 with superplasticizer 1.3%) and CB8 (PPC 350 kg/m3 without): both are needed."
+  },
+  {
+   "id": "C4",
+   "type": "conceptual",
+   "text": "how the masking strategy in pre-training affects fine-tuning and feature-based results",
+   "gold": [
+    "BT8"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "evidence": "BT8: masking rates against MNLI fine-tune and NER fine-tune / feature-based dev results."
+  },
+  {
+   "id": "C5",
+   "type": "conceptual",
+   "text": "comparing question answering systems with human performance",
+   "gold": [
+    "BT2",
+    "BT3"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "evidence": "BT2 and BT3 each list a Human row beside QA systems; either one serves."
+  },
+  {
+   "id": "C6",
+   "type": "conceptual",
+   "text": "converting wellbeing impacts of incidents into monetary values",
+   "gold": [
+    "WF2"
+   ],
+   "needs": "any",
+   "near_miss": [
+    "WF1"
+   ],
+   "evidence": "WF2: wellbeing impacts of flooding incidents in monetary terms (WELLBY, compensating surplus)."
+  },
+  {
+   "id": "C7",
+   "type": "conceptual",
+   "text": "conditions under which an organisation may use personal information without consent",
+   "gold": [
+    "PGS"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "evidence": "PGS: conditions (column 3) for collection, use or disclosure by an APP entity, e.g. item 1 'unreasonable or impracticable to obtain the individual's consent'."
+  },
+  {
+   "id": "D1",
+   "type": "derived",
+   "text": "which BERT model size gave the best MRPC accuracy",
+   "gold": [
+    "BT6"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "evidence": "BT6: MRPC dev accuracy per model size; the answer needs a comparison across rows."
+  },
+  {
+   "id": "D2",
+   "type": "derived",
+   "text": "how much stronger OPC 350 concrete gets between 3 and 28 days",
+   "gold": [
+    "CB2"
+   ],
+   "needs": "any",
+   "near_miss": [
+    "CB5",
+    "CB8"
+   ],
+   "evidence": "CB2: average compressive strength at 3 and 28 days; the answer needs a subtraction or ratio."
+  },
+  {
+   "id": "D3",
+   "type": "derived",
+   "text": "did BERT beat the best leaderboard system on SQuAD 2.0",
+   "gold": [
+    "BT3"
+   ],
+   "needs": "any",
+   "near_miss": [
+    "BT2"
+   ],
+   "evidence": "BT3: #1 Single leaderboard system and BERT LARGE (Single) test scores; the answer needs a comparison."
+  },
+  {
+   "id": "D4",
+   "type": "derived",
+   "text": "which kind of flooding has the largest effect on wellbeing",
+   "gold": [
+    "WF1",
+    "WF2"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "evidence": "WF1 (coefficients) and WF2 (monetary estimates) each allow the comparison across incident types."
+  },
+  {
+   "id": "D5",
+   "type": "derived",
+   "text": "difference in average GLUE score between BERT base and BERT large",
+   "gold": [
+    "BT1"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "evidence": "BT1 Average column for BERT BASE and BERT LARGE; the answer needs a subtraction."
+  },
+  {
+   "id": "D6",
+   "type": "derived",
+   "text": "which masking strategy works best for feature-based NER",
+   "gold": [
+    "BT8"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "evidence": "BT8 NER Feature-based column across masking rates."
+  },
+  {
+   "id": "D7",
+   "type": "derived",
+   "text": "which kind of credit information is kept the longest",
+   "gold": [
+    "PRP"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "evidence": "PRP: retention periods per kind of credit information (longest 7 years, item 9)."
+  },
+  {
+   "id": "F1",
+   "type": "fact",
+   "text": "BERT large test F1 on SQuAD 2.0",
+   "gold": [
+    "BT3"
+   ],
+   "needs": "any",
+   "near_miss": [
+    "BT2"
+   ],
+   "evidence": "BT3 BERT LARGE (Single), Test F1 83.1."
+  },
+  {
+   "id": "F2",
+   "type": "fact",
+   "text": "slump of the PPC 350 mix with 1.3% superplasticizer",
+   "gold": [
+    "CB5"
+   ],
+   "needs": "any",
+   "near_miss": [
+    "CB8",
+    "CB2"
+   ],
+   "evidence": "CB5 Slump (mm) 75."
+  },
+  {
+   "id": "F3",
+   "type": "fact",
+   "text": "retention period for financial hardship information",
+   "gold": [
+    "PRP"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "evidence": "PRP item 2A: 1 year."
+  },
+  {
+   "id": "F4",
+   "type": "fact",
+   "text": "wellbeing coefficient for internal sewer flooding",
+   "gold": [
+    "WF1"
+   ],
+   "needs": "any",
+   "near_miss": [
+    "WF2"
+   ],
+   "evidence": "WF1: -0.508 (6 months duration)."
+  },
+  {
+   "id": "F5",
+   "type": "fact",
+   "text": "number of training examples in MNLI",
+   "gold": [
+    "BT1"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "evidence": "BT1 second header row: 392k under MNLI-(m/mm)."
+  },
+  {
+   "id": "F6",
+   "type": "fact",
+   "text": "language model perplexity of the 24-layer BERT",
+   "gold": [
+    "BT6"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "evidence": "BT6 row #L 24: LM (ppl) 3.23."
+  },
+  {
+   "id": "F7",
+   "type": "fact",
+   "text": "the question asked to measure whether life is worthwhile",
+   "gold": [
+    "WA1"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "evidence": "WA1 row Worthwhile."
+  },
+  {
+   "id": "U1",
+   "type": "unavailable",
+   "text": "BERT accuracy on ImageNet image classification",
+   "gold": [],
+   "needs": "none",
+   "near_miss": [
+    "BT1"
+   ],
+   "evidence": "No table holds it; the BERT paper mentions ImageNet only in a bibliography entry."
+  },
+  {
+   "id": "U2",
+   "type": "unavailable",
+   "text": "flexural strength of fly-ash concrete at 28 days",
+   "gold": [],
+   "needs": "none",
+   "near_miss": [
+    "CB2",
+    "CB3",
+    "CB5",
+    "CB8"
+   ],
+   "evidence": "The concrete document mentions neither flexural strength nor fly ash."
+  },
+  {
+   "id": "U3",
+   "type": "unavailable",
+   "text": "retention period for health records under the Privacy Act",
+   "gold": [],
+   "needs": "none",
+   "near_miss": [
+    "PRP"
+   ],
+   "evidence": "PRP covers credit information only; 'health record' does not occur in the Privacy Act text (other provisions on retention and health information do, in passages)."
+  },
+  {
+   "id": "U4",
+   "type": "unavailable",
+   "text": "wellbeing cost of wildfire damage to homes",
+   "gold": [],
+   "needs": "none",
+   "near_miss": [
+    "WF1",
+    "WF2"
+   ],
+   "evidence": "The wellbeing guidance does not mention wildfires."
+  },
+  {
+   "id": "U5",
+   "type": "unavailable",
+   "text": "GPT-2 results on SQuAD",
+   "gold": [],
+   "needs": "none",
+   "near_miss": [
+    "BT2",
+    "BT3"
+   ],
+   "evidence": "GPT-2 does not occur in the BERT paper; OpenAI GPT appears only in BT1 (GLUE)."
+  },
+  {
+   "id": "U6",
+   "type": "unavailable",
+   "text": "keyboard shortcut for inserting a table in GitHub markdown",
+   "gold": [],
+   "needs": "none",
+   "near_miss": [
+    "MDS"
+   ],
+   "evidence": "MDS lists shortcuts for text styles only; the guide's other mentions of tables are not about a shortcut."
+  },
+  {
+   "id": "U7",
+   "type": "unavailable",
+   "text": "compressive strength of concrete with 500 kg/m3 OPC",
+   "gold": [],
+   "needs": "none",
+   "near_miss": [
+    "CB2",
+    "CB3"
+   ],
+   "evidence": "The concrete document covers 350, 400 and 470 kg/m3; '500 kg' does not occur."
+  }
+ ]
+}
