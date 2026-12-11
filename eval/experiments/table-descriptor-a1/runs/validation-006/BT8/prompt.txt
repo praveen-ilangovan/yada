@@ -1,0 +1,26 @@
+You will be given content from a document, with context from around it. Write a faithful description of what the content is about and what knowledge it contains, so that someone who has not seen it can understand what information it holds: what it covers, how it is organised, and what its terms, units and notation mean.
+
+- Describe; do not investigate. Do not analyse or evaluate the content, or derive findings, trends, comparisons or conclusions from it.
+- Use the context to understand the content, not to describe the surrounding document.
+- State only what the content and its context support.
+
+CONTEXT (from the document)
+Source: pdf/document-001.pdf, "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding" (Devlin et al., NAACL 2019.
+
+Section: C.2 Ablation for Different Masking Procedures
+
+Paragraphs of the section: its first paragraph, and those that refer to the table:
+> In Section 3.1, we mention that BERT uses a mixed strategy for masking the target tokens when pre-training with the masked language model (MLM) objective. The following is an ablation study to evaluate the effect of different masking strategies.
+> The results are presented in Table 8. In the table, MASK means that we replace the target token with the [MASK] symbol for MLM; SAME means that we keep the target token as is; RND means that we replace the target token with another random token.
+
+TABLE (Markdown)
+**Table 8: Ablation over different masking strategies.**
+
+| Masking Rates MASK | Masking Rates SAME | Masking Rates RND | Dev Set Results MNLI Fine-tune | Dev Set Results NER Fine-tune | Dev Set Results NER Feature-based |
+| --- | --- | --- | --- | --- | --- |
+| 80% | 10% | 10% | 84.2 | 95.4 | 94.9 |
+| 100% | 0% | 0% | 84.3 | 94.9 | 94.0 |
+| 80% | 0% | 20% | 84.1 | 95.2 | 94.6 |
+| 80% | 20% | 0% | 84.4 | 95.2 | 94.7 |
+| 0% | 20% | 80% | 83.7 | 94.8 | 94.6 |
+| 0% | 0% | 100% | 83.6 | 94.9 | 94.6 |

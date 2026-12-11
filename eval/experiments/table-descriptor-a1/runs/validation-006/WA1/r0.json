@@ -1,0 +1,24 @@
+{
+ "id": "WA1",
+ "representation": "Markdown",
+ "prompt_version": "describe-v4",
+ "prompt_sha256": "497081591edac84e0fa6f2077684f2572f7a2ac9e69fb0723fff5920e5c38e9e",
+ "model": "qwen3.6:35b-a3b",
+ "model_digest": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+ "ollama_version": "0.34.3",
+ "options": {
+  "temperature": 0.0,
+  "seed": 0,
+  "num_ctx": 131072,
+  "num_predict": 8192
+ },
+ "think": false,
+ "prompt": "You will be given content from a document, with context from around it. Write a faithful description of what the content is about and what knowledge it contains, so that someone who has not seen it can understand what information it holds: what it covers, how it is organised, and what its terms, units and notation mean.\n\n- Describe; do not investigate. Do not analyse or evaluate the content, or derive findings, trends, comparisons or conclusions from it.\n- Use the context to understand the content, not to describe the surrounding document.\n- State only what the content and its context support.\n\nCONTEXT (from the document)\nSource: pdf/document-006.pdf, \"Wellbeing guidance for appraisal: supplementary Green Book guidance\" (HM Treasury, July 2021.\n\nSection: Annex 1 - Measuring wellbeing > Measuring adult wellbeing\n\nText of the annex:\n> This Annex provides an overview of the different approaches that can be used to measure wellbeing. The different approaches used together can provide a fuller picture of wellbeing at the individual, community and national level than when used in isolation.75\n> Subjective measures - the ONS4 national measures Subjective wellbeing is referred to as “personal wellbeing” by the ONS. It is about people evaluating their own lives. The ONS regularly asks individuals how they evaluate their own lives by asking them how satisfied they are with their life overall, whether their lives have meaning and purpose, and about their emotions during a particular period. Table A1.1 shows the specific questions asked by the ONS (the so-called ONS4) to assess subjective wellbeing.\n\nText after the table:\n> Source: ONS. Personal wellbeing frequently asked questions.\n\nTABLE (Markdown)\n**Table A1.1: ONS4 - the national measures for subjective wellbeing in the UK**\n\n| Next I would like to ask you four questions about your feelings on aspects of your life There are no right or wrong answers. For each of these questions I'd like you to give an answer on a scale of 0 to 10, where 0 is \"not at all\" and 10 is \"completely\". |  |\n| --- | --- |\n| Measure | Question |\n| Life satisfaction | Overall, how satisfied are you with your life nowadays? |\n| Worthwhile | Overall, to what extent do you feel that the things that you do in your life are worthwhile? |\n| Happiness | Overall, how happy did you feel yesterday? |\n| Anxiety | On a scale where 0 is \"not at all anxious\" and 10 is \"completely anxious\", overall how anxious did you feel yesterday? |\n\nSource: ONS. Personal wellbeing frequently asked questions.\n",
+ "description": "The provided text outlines methods for measuring adult wellbeing, specifically focusing on subjective measures as defined by the Office for National Statistics (ONS). It explains that combining different measurement approaches offers a more comprehensive understanding of wellbeing at individual, community, and national levels than using any single approach in isolation.\n\nThe content details the ONS’s concept of \"personal wellbeing,\" which involves individuals evaluating their own lives. This evaluation covers three main areas: overall life satisfaction, the sense of meaning and purpose in one's life, and emotional states during a specific period.\n\nTo operationalize these concepts, the text presents **Table A1.1**, titled \"ONS4 - the national measures for subjective wellbeing in the UK.\" This table lists four specific questions used to assess subjective wellbeing. For each question, respondents are asked to provide an answer on a scale of 0 to 10, where 0 represents \"not at all\" and 10 represents \"completely.\" The four measures and their corresponding questions are:\n\n1.  **Life satisfaction**: \"Overall, how satisfied are you with your life nowadays?\"\n2.  **Worthwhile**: \"Overall, to what extent do you feel that the things that you do in your life are worthwhile?\"\n3.  **Happiness**: \"Overall, how happy did you feel yesterday?\"\n4.  **Anxiety**: \"On a scale where 0 is 'not at all anxious' and 10 is 'completely anxious', overall how anxious did you feel yesterday?\"\n\nThe source for these measures is cited as the ONS publication \"Personal wellbeing frequently asked questions.\"",
+ "tokens_in": 583,
+ "tokens_out": 330,
+ "done_reason": "stop",
+ "seconds": 4.1,
+ "load_seconds": 0.0,
+ "timestamp": "2026-12-11T16:11:40+00:00"
+}

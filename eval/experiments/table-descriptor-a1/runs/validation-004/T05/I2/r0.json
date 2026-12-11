@@ -1,0 +1,33 @@
+{
+ "prompt_version": "describe-v4",
+ "structured_output": false,
+ "prompt_sha256": "3c68f17ebf6a0f616aff3a6d88cef0998141479112175fb29fa8d4299dec85c5",
+ "schema_sha256": null,
+ "model": "qwen3.6:35b-a3b",
+ "options": {
+  "temperature": 0.0,
+  "seed": 0,
+  "num_ctx": 131072,
+  "num_predict": 8192
+ },
+ "think": false,
+ "model_digest": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+ "ollama_version": "0.34.3",
+ "table": "T05",
+ "arm": "I2",
+ "rep": 0,
+ "context_sha256": "8e3ac657894189beaad8b2bdd06bd6ac2ce2cb0d3651e3fa0f06963e602bfed5",
+ "prompt": "You will be given content from a document, with context from around it. Write a faithful description of what the content is about and what knowledge it contains, so that someone who has not seen it can understand what information it holds: what it covers, how it is organised, and what its terms, units and notation mean.\n\n- Describe; do not investigate. Do not analyse or evaluate the content, or derive findings, trends, comparisons or conclusions from it.\n- Use the context to understand the content, not to describe the surrounding document.\n- State only what the content and its context support.\n\nCONTEXT (from the document)\nSection heading: Line 4 shuttle: winter timetable\n\nText before the table:\nThe timetable below shows when the Line 4 shuttle leaves each stop, from Harbour Gate to the Airport Terminal. Times use the 24-hour clock.\n\nIt applies from 5 January to 29 March 2026.\n\nText after the table:\nOn public holidays the Sunday service runs.\n\nCaption: (the table has no caption)\n\nTABLE (Markdown)\n| Stop | Monday to Friday 06:40 | Monday to Friday 07:40 | Monday to Friday 12:10 | Monday to Friday 17:25 | Saturday 08:15 | Saturday 14:15 | Sunday All day |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n| Harbour Gate | 06:40 | 07:40 | 12:10 | 17:25 | 08:15 | 14:15 | Replacement bus every 30 minutes, 09:00 to 18:00 |\n| Market Square | 06:48 | 07:48 | 12:18 | 17:33 | 08:23 | 14:23 |  |\n| Infirmary | 06:54 | 07:54 | 12:24 | 17:39 | 08:29 | 14:29 |  |\n| College Road | 06:59 | 07:59 | 12:29 | 17:44 | Does not call (road closure) |  |  |\n| Westfield Park | 07:02 | 08:02 | 12:32 | 17:47 | 08:37 | 14:37 |  |\n| Airport Terminal | 07:11 | 08:11 | 12:41 | 17:56 | 08:46 | 14:46 |  |\n\n",
+ "images": [],
+ "raw": "The content provides the winter timetable for the Line 4 shuttle service, covering the period from 5 January to 29 March 2026. It details departure times for specific stops along the route from Harbour Gate to the Airport Terminal. Times are presented in the 24-hour clock format.\n\nThe information is organized into a table with rows representing individual stops and columns representing specific scheduled departures on weekdays (Monday to Friday) and Saturdays. The stops listed, in order from first to last, are:\n*   Harbour Gate\n*   Market Square\n*   Infirmary\n*   College Road\n*   Westfield Park\n*   Airport Terminal\n\nThe table includes columns for five specific weekday departures (06:40, 07:40, 12:10, and 17:25) and two Saturday departures (08:15 and 14:15). For each stop, the corresponding departure time is listed in the relevant column.\n\nNotably, the entry for College Road under the Saturday 08:15 column indicates \"Does not call (road closure),\" meaning the shuttle does not stop there at that time.\n\nThe final column, labeled \"Sunday All day,\" provides different information than the specific departure times in other columns. For Harbour Gate, it specifies a \"Replacement bus every 30 minutes, 09:00 to 18:00.\" The cells for all other stops under this Sunday column are empty.\n\nAdditional text clarifies that on public holidays, the Sunday service applies.",
+ "record": {
+  "description": "The content provides the winter timetable for the Line 4 shuttle service, covering the period from 5 January to 29 March 2026. It details departure times for specific stops along the route from Harbour Gate to the Airport Terminal. Times are presented in the 24-hour clock format.\n\nThe information is organized into a table with rows representing individual stops and columns representing specific scheduled departures on weekdays (Monday to Friday) and Saturdays. The stops listed, in order from first to last, are:\n*   Harbour Gate\n*   Market Square\n*   Infirmary\n*   College Road\n*   Westfield Park\n*   Airport Terminal\n\nThe table includes columns for five specific weekday departures (06:40, 07:40, 12:10, and 17:25) and two Saturday departures (08:15 and 14:15). For each stop, the corresponding departure time is listed in the relevant column.\n\nNotably, the entry for College Road under the Saturday 08:15 column indicates \"Does not call (road closure),\" meaning the shuttle does not stop there at that time.\n\nThe final column, labeled \"Sunday All day,\" provides different information than the specific departure times in other columns. For Harbour Gate, it specifies a \"Replacement bus every 30 minutes, 09:00 to 18:00.\" The cells for all other stops under this Sunday column are empty.\n\nAdditional text clarifies that on public holidays, the Sunday service applies."
+ },
+ "schema_problems": [],
+ "tokens_in": 632,
+ "tokens_out": 332,
+ "done_reason": "stop",
+ "seconds": 6.4,
+ "load_seconds": 2.1,
+ "timestamp": "2026-12-11T15:25:24+00:00"
+}

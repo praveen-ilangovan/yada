@@ -1,0 +1,33 @@
+{
+ "id": "CB8",
+ "document": "document-006.docx",
+ "format": "docx",
+ "table_block": 28,
+ "section_blocks": [
+  9,
+  33
+ ],
+ "regions": null,
+ "images": [],
+ "prompt_chars": 3508,
+ "prompt_version": "describe-v4",
+ "prompt_sha256": "3a56c46fb1af9fc4ec4681b8b0d08c8cfa741253237464c4ad998db518417ce7",
+ "image_placement": null,
+ "model": "qwen3.6:35b-a3b",
+ "model_digest": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+ "ollama_version": "0.34.3",
+ "options": {
+  "temperature": 0.0,
+  "seed": 0,
+  "num_ctx": 131072,
+  "num_predict": 8192
+ },
+ "think": false,
+ "prompt": "You will be given content from a document, with context from around it. Write a faithful description of what the content is about and what knowledge it contains, so that someone who has not seen it can understand what information it holds: what it covers, how it is organised, and what its terms, units and notation mean.\n\n- Describe; do not investigate. Do not analyse or evaluate the content, or derive findings, trends, comparisons or conclusions from it.\n- Use the context to understand the content, not to describe the surrounding document.\n- State only what the content and its context support.\n\nCONTEXT (from the document)\nDocument: document-006.docx (DOCX)\nSection: APPENDIX B\n\nSECTION CONTENT, IN DOCUMENT ORDER (the content to describe is marked TARGET)\nCONCRETE INGRIDIENTS PROPORTION AND COMPRESSION TEST RESULT\nTable B-1 Sample format required Data’s and steps in proportioning ingredients by using xls ACI method of mix design\n[Table: contents not included]\n[Table: contents not included]\n[Table: contents not included]\nTable B-2 Compressive strength results of concretes made by OPC 350kg/m3\n[Table: contents not included]\nTable B-3 Compressive strength results of concretes made by OPC 400kg/m3\n[Table: contents not included]\nTable B-4 Compressive strength results of concretes made by OPC 470kg/m3\n[Table: contents not included]\nTable B-5 Compressive strength results concretes made by PPC 350kg/m3 with Superplasticizer 1.3%\n[Table: contents not included]\nTable B-6 Compressive strength results of concretes made by PPC 400kg/m3 with Superplasticizer 1.3%\n[Table: contents not included]\nTable B-7 Compressive strength results of concretes made by PPC 470kg/m3 with Superplasticizer 1.3%\n[Table: contents not included]\nTable B-8 Compressive strength results of concretes made by PPC 350 kg/m3 without superplasticizer\n[TARGET TABLE: begin]\n<table>\n<tr><td>S. No.</td><td>Ages of Concrete</td><td>Slump (mm)</td><td>Weight (g)</td><td>Unit Weight average kg/m3</td><td>Crushing Load (KN)</td><td>Correctio n load in KN</td><td>Correction Crushing Load (KN)</td><td>Compressive Strength (N/mm2)</td><td>Average Compressive Strength (N/mm2)</td></tr>\n<tr><td>1</td><td rowspan=\"3\">3 days</td><td rowspan=\"9\">65</td><td>8302</td><td rowspan=\"3\">2460</td><td>311.74</td><td>7.97</td><td>319.7</td><td>14.2</td><td rowspan=\"3\">15.3</td></tr>\n<tr><td>2</td><td>8300</td><td>353.28</td><td>7.97</td><td>361.3</td><td>16.1</td></tr>\n<tr><td>3</td><td>8350</td><td>341.33</td><td>7.97</td><td>349.3</td><td>15.5</td></tr>\n<tr><td>1</td><td rowspan=\"3\">7 days</td><td>8358</td><td rowspan=\"3\">2476</td><td>493.97</td><td>15.82</td><td>509.8</td><td>22.7</td><td rowspan=\"3\">22.7</td></tr>\n<tr><td>2</td><td>8285</td><td>485.42</td><td>15.82</td><td>501.2</td><td>22.3</td></tr>\n<tr><td>3</td><td>8280</td><td>507.47</td><td>15.82</td><td>523.3</td><td>23.3</td></tr>\n<tr><td>1</td><td rowspan=\"3\">28 days</td><td>8436</td><td rowspan=\"3\">2500</td><td>618.02</td><td>18.47</td><td>636.5</td><td>28.3</td><td rowspan=\"3\">27.7</td></tr>\n<tr><td>2</td><td>8287</td><td>586.03</td><td>18.47</td><td>604.5</td><td>26.9</td></tr>\n<tr><td>3</td><td>8366</td><td>609.96</td><td>18.47</td><td>628.4</td><td>27.9</td></tr>\n</table>\n[TARGET TABLE: end]\nTable B-9 Compressive strength results of concretes made by PPC 400 kg/m3 without superplasticizer\n[Table: contents not included]\nTable B-10 Compressive strength results of concretes made by PPC 470 kg/m3 without superplasticizer\n[Table: contents not included]\n",
+ "description": "The content is part of Appendix B in a document concerning concrete ingredients, proportions, and compression test results. It lists ten tables (B-1 through B-10) related to the mix design and compressive strength testing of concrete samples. While Tables B-1 through B-7 and B-9 through B-10 are referenced by title but their contents are not provided, Table B-8 is fully displayed.\n\nTable B-8 presents the \"Compressive strength results of concretes made by PPC 350 kg/m3 without superplasticizer.\" The table organizes data by sample serial number (S. No.) and the age of the concrete at testing (3 days, 7 days, and 28 days). For each age, three individual samples are listed.\n\nThe columns in Table B-8 contain the following specific data points and units:\n*   **S. No.:** The serial number of the sample (1, 2, or 3 for each age group).\n*   **Ages of Concrete:** The curing duration before testing, specified as 3 days, 7 days, or 28 days.\n*   **Slump (mm):** A measure of concrete consistency in millimeters; the value is listed as 65 mm for all samples in this table.\n*   **Weight (g):** The weight of the individual sample in grams.\n*   **Unit Weight average kg/m3:** The average unit weight of the concrete in kilograms per cubic meter. This value varies by age group: 2460 for 3 days, 2476 for 7 days, and 2500 for 28 days.\n*   **Crushing Load (KN):** The initial load applied during testing in kilonewtons.\n*   **Correction load in KN:** A correction factor applied to the crushing load in kilonewtons.\n*   **Correction Crushing Load (KN):** The adjusted load after applying the correction, measured in kilonewtons.\n*   **Compressive Strength (N/mm2):** The calculated compressive strength for each individual sample in Newtons per square millimeter.\n*   **Average Compressive Strength (N/mm2):** The average compressive strength for the three samples within each age group, also in Newtons per square millimeter.\n\nThe table shows that as the age of the concrete increases from 3 to 28 days, the individual and average compressive strengths increase. For example, the average compressive strength rises from 15.3 N/mm² at 3 days to 27.7 N/mm² at 28 days.",
+ "tokens_in": 1325,
+ "tokens_out": 556,
+ "done_reason": "stop",
+ "seconds": 7.2,
+ "timestamp": "2026-12-11T17:20:37+00:00"
+}

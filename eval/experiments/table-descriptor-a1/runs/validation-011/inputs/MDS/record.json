@@ -1,0 +1,33 @@
+{
+ "id": "MDS",
+ "document": "document-005.md",
+ "format": "md",
+ "table_block": 8,
+ "section_blocks": [
+  6,
+  9
+ ],
+ "regions": null,
+ "images": [],
+ "prompt_chars": 2183,
+ "prompt_version": "describe-v4",
+ "prompt_sha256": "72bc95c4821898f60c2747696abba6c8f98ebc91a32569b64b32f47b9a536f23",
+ "image_placement": null,
+ "model": "qwen3.6:35b-a3b",
+ "model_digest": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+ "ollama_version": "0.34.3",
+ "options": {
+  "temperature": 0.0,
+  "seed": 0,
+  "num_ctx": 131072,
+  "num_predict": 8192
+ },
+ "think": false,
+ "prompt": "You will be given content from a document, with context from around it. Write a faithful description of what the content is about and what knowledge it contains, so that someone who has not seen it can understand what information it holds: what it covers, how it is organised, and what its terms, units and notation mean.\n\n- Describe; do not investigate. Do not analyse or evaluate the content, or derive findings, trends, comparisons or conclusions from it.\n- Use the context to understand the content, not to describe the surrounding document.\n- State only what the content and its context support.\n\nCONTEXT (from the document)\nDocument: document-005.md (Markdown)\nTitle: Basic writing and formatting syntax\nSection: ## Styling text\n\nSECTION CONTENT, IN DOCUMENT ORDER (the content to describe is marked TARGET)\nYou can indicate emphasis with bold, italic, strikethrough, subscript, or superscript text in comment fields and `.md` files.\n[TARGET TABLE: begin]\n| Style | Syntax | Keyboard shortcut | Example | Output |\n| --- | --- | --- | --- | --- |\n| Bold | `** **` or `__ __`| <kbd>Command</kbd>+<kbd>B</kbd> (Mac) or <kbd>Ctrl</kbd>+<kbd>B</kbd> (Windows/Linux) | `**This is bold text**` | **This is bold text** |\n| Italic | `* *` or `_ _`     | <kbd>Command</kbd>+<kbd>I</kbd> (Mac) or <kbd>Ctrl</kbd>+<kbd>I</kbd> (Windows/Linux) | `_This text is italicized_` | _This text is italicized_ |\n| Strikethrough | `~~ ~~` or `~ ~` | None | `~~This was mistaken text~~` | ~~This was mistaken text~~ |\n| Bold and nested italic | `** **` and `_ _` | None | `**This text is _extremely_ important**` | **This text is _extremely_ important** |\n| All bold and italic | `*** ***` | None | `***All this text is important***` | ***All this text is important*** | <!-- markdownlint-disable-line emphasis-style -->\n| Subscript | `<sub> </sub>` | None | `This is a <sub>subscript</sub> text` | This is a <sub>subscript</sub> text |\n| Superscript | `<sup> </sup>` | None | `This is a <sup>superscript</sup> text` | This is a <sup>superscript</sup> text |\n| Underline | `<ins> </ins>` | None | `This is an <ins>underlined</ins> text` | This is an <ins>underlined</ins> text |\n\n[TARGET TABLE: end]\n",
+ "description": "The content provides a reference guide for applying text styling within comment fields and `.md` files. It details how to achieve specific visual effects using Markdown syntax, keyboard shortcuts, and HTML tags.\n\nThe information is organized into a table with five columns:\n1.  **Style**: The name of the text formatting effect (e.g., Bold, Italic, Strikethrough).\n2.  **Syntax**: The characters or tags used to apply the style in Markdown or HTML.\n3.  **Keyboard shortcut**: The specific key combinations for Mac and Windows/Linux systems that trigger the style in an editor.\n4.  **Example**: A code snippet demonstrating the syntax.\n5.  **Output**: The rendered visual result of the example.\n\nThe table covers the following specific styles:\n*   **Bold**: Achieved using double asterisks (`**`) or double underscores (`__`). Keyboard shortcuts are Command+B (Mac) or Ctrl+B (Windows/Linux).\n*   **Italic**: Achieved using single asterisks (`*`) or single underscores (`_`). Keyboard shortcuts are Command+I (Mac) or Ctrl+I (Windows/Linux).\n*   **Strikethrough**: Achieved using double tildes (`~~`) or single tildes (`~`). No keyboard shortcut is listed.\n*   **Bold and nested italic**: Combining bold and italic styles within the same text block. No keyboard shortcut is listed.\n*   **All bold and italic**: Applying both bold and italic formatting simultaneously using triple asterisks (`***`). No keyboard shortcut is listed.\n*   **Subscript**: Using HTML `<sub>` tags. No keyboard shortcut is listed.\n*   **Superscript**: Using HTML `<sup>` tags. No keyboard shortcut is listed.\n*   **Underline**: Using HTML `<ins>` tags. No keyboard shortcut is listed.",
+ "tokens_in": 638,
+ "tokens_out": 388,
+ "done_reason": "stop",
+ "seconds": 5.0,
+ "timestamp": "2026-12-11T17:21:02+00:00"
+}

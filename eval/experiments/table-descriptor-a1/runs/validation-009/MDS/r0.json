@@ -1,0 +1,32 @@
+{
+ "id": "MDS",
+ "document": "document-005.md",
+ "format": "md",
+ "table_block": 8,
+ "table_block_pages": [
+  null,
+  null
+ ],
+ "regions": null,
+ "reference_cells_found_in_block": 1.0,
+ "prompt_version": "describe-v4",
+ "prompt_sha256": "f39011b598684f292ff9371896eafff7f888f205d68c953e740567c2290d2032",
+ "images": [],
+ "model": "qwen3.6:35b-a3b",
+ "model_digest": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+ "ollama_version": "0.34.3",
+ "options": {
+  "temperature": 0.0,
+  "seed": 0,
+  "num_ctx": 131072,
+  "num_predict": 8192
+ },
+ "think": false,
+ "prompt": "You will be given content from a document, with context from around it. Write a faithful description of what the content is about and what knowledge it contains, so that someone who has not seen it can understand what information it holds: what it covers, how it is organised, and what its terms, units and notation mean.\n\n- Describe; do not investigate. Do not analyse or evaluate the content, or derive findings, trends, comparisons or conclusions from it.\n- Use the context to understand the content, not to describe the surrounding document.\n- State only what the content and its context support.\n\nCONTEXT (from the document)\nDocument: document-005.md (Markdown)\nTitle: Basic writing and formatting syntax\nSection: ## Styling text\n\nText of the section before the table:\n> You can indicate emphasis with bold, italic, strikethrough, subscript, or superscript text in comment fields and `.md` files.\n\nText of the section after the table:\n(none)\n\nTABLE (Markdown)\n| Style | Syntax | Keyboard shortcut | Example | Output |\n| --- | --- | --- | --- | --- |\n| Bold | `** **` or `__ __`| <kbd>Command</kbd>+<kbd>B</kbd> (Mac) or <kbd>Ctrl</kbd>+<kbd>B</kbd> (Windows/Linux) | `**This is bold text**` | **This is bold text** |\n| Italic | `* *` or `_ _`     | <kbd>Command</kbd>+<kbd>I</kbd> (Mac) or <kbd>Ctrl</kbd>+<kbd>I</kbd> (Windows/Linux) | `_This text is italicized_` | _This text is italicized_ |\n| Strikethrough | `~~ ~~` or `~ ~` | None | `~~This was mistaken text~~` | ~~This was mistaken text~~ |\n| Bold and nested italic | `** **` and `_ _` | None | `**This text is _extremely_ important**` | **This text is _extremely_ important** |\n| All bold and italic | `*** ***` | None | `***All this text is important***` | ***All this text is important*** | <!-- markdownlint-disable-line emphasis-style -->\n| Subscript | `<sub> </sub>` | None | `This is a <sub>subscript</sub> text` | This is a <sub>subscript</sub> text |\n| Superscript | `<sup> </sup>` | None | `This is a <sup>superscript</sup> text` | This is a <sup>superscript</sup> text |\n| Underline | `<ins> </ins>` | None | `This is an <ins>underlined</ins> text` | This is an <ins>underlined</ins> text |\n\n",
+ "description": "The content provides a reference guide for applying text styling in comment fields and `.md` files. It lists eight specific formatting styles: Bold, Italic, Strikethrough, Bold and nested italic, All bold and italic, Subscript, Superscript, and Underline.\n\nFor each style, the content presents a table row containing five columns of information:\n1.  **Style**: The name of the text formatting effect.\n2.  **Syntax**: The Markdown characters used to apply the style (e.g., `**` for bold, `<sub>` for subscript).\n3.  **Keyboard shortcut**: The key combination required to trigger the style on Mac or Windows/Linux systems, where applicable. \"None\" is listed for styles without shortcuts.\n4.  **Example**: A code snippet demonstrating the syntax in use.\n5.  **Output**: The visual rendering of the example text after the syntax is applied.\n\nThe notation uses Markdown syntax within backticks to denote code or raw text, and HTML-like tags (e.g., `<sub>`, `<sup>`) for specific formatting types that rely on HTML elements. Keyboard shortcuts are specified using standard modifier keys (`Command` for Mac, `Ctrl` for Windows/Linux) combined with letter keys (`B`, `I`).",
+ "tokens_in": 636,
+ "tokens_out": 266,
+ "done_reason": "stop",
+ "seconds": 3.7,
+ "timestamp": "2026-12-11T16:36:31+00:00"
+}

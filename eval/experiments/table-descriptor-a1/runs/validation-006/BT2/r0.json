@@ -1,0 +1,24 @@
+{
+ "id": "BT2",
+ "representation": "Markdown",
+ "prompt_version": "describe-v4",
+ "prompt_sha256": "16741169ed34951f51ab69469b7b2f4479172923cce084532c9dccaa83812985",
+ "model": "qwen3.6:35b-a3b",
+ "model_digest": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+ "ollama_version": "0.34.3",
+ "options": {
+  "temperature": 0.0,
+  "seed": 0,
+  "num_ctx": 131072,
+  "num_predict": 8192
+ },
+ "think": false,
+ "prompt": "You will be given content from a document, with context from around it. Write a faithful description of what the content is about and what knowledge it contains, so that someone who has not seen it can understand what information it holds: what it covers, how it is organised, and what its terms, units and notation mean.\n\n- Describe; do not investigate. Do not analyse or evaluate the content, or derive findings, trends, comparisons or conclusions from it.\n- Use the context to understand the content, not to describe the surrounding document.\n- State only what the content and its context support.\n\nCONTEXT (from the document)\nSource: pdf/document-001.pdf, \"BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding\" (Devlin et al., NAACL 2019.\n\nSection: 4.2 SQuAD v1.1\n\nParagraphs of the section: its first paragraph, and those that refer to the table:\n> The Stanford Question Answering Dataset (SQuAD v1.1) is a collection of 100k crowd- sourced question/answer pairs (Rajpurkar et al., 2016). Given a question and a passage from\n> Table 2 shows top leaderboard entries as well as results from top published systems (Seo et al., 2017; Clark and Gardner, 2018; Peters et al., 2018a; Hu et al., 2018). The top results from the SQuAD leaderboard do not have up-to-date public system descriptions available,11 and are allowed to use any public data when training their systems. We therefore use modest data augmentation in our system by ﬁrst ﬁne-tuning on TriviaQA (Joshi et al., 2017) befor ﬁne-tuning on SQuAD.\n\nTABLE (Markdown)\n**Table 2: SQuAD 1.1 results. The BERT ensemble is 7x systems which use different pre-training checkpoints and fine-tuning seeds.**\n\n| System | Dev EM | Dev F1 | Test EM | Test F1 |\n| --- | --- | --- | --- | --- |\n| Top Leaderboard Systems (Dec 10th, 2018) |  |  |  |  |\n| Human | - | - | 82.3 | 91.2 |\n| #1 Ensemble - nlnet | - | - | 86.0 | 91.7 |\n| #2 Ensemble - QANet | - | - | 84.5 | 90.5 |\n| Published |  |  |  |  |\n| BiDAF+ELMo (Single) | - | 85.6 | - | 85.8 |\n| R.M. Reader (Ensemble) | 81.2 | 87.9 | 82.3 | 88.5 |\n| Ours |  |  |  |  |\n| BERT BASE (Single) | 80.8 | 88.5 | - | - |\n| BERT LARGE (Single) | 84.1 | 90.9 | - | - |\n| BERT LARGE (Ensemble) | 85.8 | 91.8 | - | - |\n| BERT LARGE (Sgl.+TriviaQA) | 84.2 | 91.1 | 85.1 | 91.8 |\n| BERT LARGE (Ens.+TriviaQA) | 86.2 | 92.2 | 87.4 | 93.2 |\n",
+ "description": "The content presents performance results for the Stanford Question Answering Dataset version 1.1 (SQuAD v1.1), a dataset comprising 100,000 crowd-sourced question and answer pairs derived from Wikipedia passages. The text introduces Table 2, which compares the BERT model against top leaderboard entries and other published systems.\n\nThe table is organized into two main categories: \"Top Leaderboard Systems\" (as of December 10th, 2018) and \"Published\" systems. It lists specific models or approaches in rows and provides their performance metrics in columns labeled \"Dev EM,\" \"Dev F1,\" \"Test EM,\" and \"Test F1.\"\n\nThe metrics used are Exact Match (EM) and F1 score, evaluated on both development (Dev) and test sets. The table includes results for human performance, top ensemble systems from the SQuAD leaderboard (such as nlnet and QANet), and previously published systems like BiDAF+ELMo and R.M. Reader.\n\nThe content details the performance of various BERT configurations:\n*   **BERT BASE (Single)** and **BERT LARGE (Single)**: Reported only on the Dev set.\n*   **BERT LARGE (Ensemble)**: An ensemble of 7 systems using different pre-training checkpoints and fine-tuning seeds, reported only on the Dev set.\n*   **BERT LARGE (Sgl.+TriviaQA)** and **BERT LARGE (Ens.+TriviaQA)**: These configurations involve fine-tuning on TriviaQA before SQuAD to perform modest data augmentation. The \"Sgl.\" variant refers to a single system, while \"Ens.\" refers to an ensemble. Both are reported on the Dev set and the Test set.\n\nThe text notes that top leaderboard results do not have up-to-date public system descriptions available and are permitted to use any public data for training. In contrast, the BERT results utilize modest data augmentation via TriviaQA pre-fine-tuning. The table caption clarifies that the BERT ensemble consists of 7 systems utilizing different pre-training checkpoints and fine-tuning seeds.",
+ "tokens_in": 816,
+ "tokens_out": 439,
+ "done_reason": "stop",
+ "seconds": 5.7,
+ "load_seconds": 0.0,
+ "timestamp": "2026-12-11T16:11:03+00:00"
+}

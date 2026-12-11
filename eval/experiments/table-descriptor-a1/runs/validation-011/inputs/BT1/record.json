@@ -1,0 +1,43 @@
+{
+ "id": "BT1",
+ "document": "document-001.pdf",
+ "format": "pdf",
+ "table_block": 57,
+ "section_blocks": [
+  54,
+  61
+ ],
+ "regions": [
+  [
+   5,
+   68.5,
+   62.5,
+   527.5,
+   224.0
+  ]
+ ],
+ "images": [
+  "0cab5e56cfa597ec481c47ede6ee52b48073ffd3b5d793c7508ee599be443cad"
+ ],
+ "prompt_chars": 3069,
+ "prompt_version": "describe-v4",
+ "prompt_sha256": "d9b9ddd9780e18c3dbebcb2346283c938358720c342464277196800e51894ebb",
+ "image_placement": "[img] placeholder at the target position",
+ "model": "qwen3.6:35b-a3b",
+ "model_digest": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+ "ollama_version": "0.34.3",
+ "options": {
+  "temperature": 0.0,
+  "seed": 0,
+  "num_ctx": 131072,
+  "num_predict": 8192
+ },
+ "think": false,
+ "prompt": "You will be given content from a document, with context from around it. Write a faithful description of what the content is about and what knowledge it contains, so that someone who has not seen it can understand what information it holds: what it covers, how it is organised, and what its terms, units and notation mean.\n\n- Describe; do not investigate. Do not analyse or evaluate the content, or derive findings, trends, comparisons or conclusions from it.\n- Use the context to understand the content, not to describe the surrounding document.\n- State only what the content and its context support.\n\nCONTEXT (from the document)\nDocument: document-001.pdf (PDF)\nTitle: BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding\nAuthor: Jacob Devlin ; Ming-Wei Chang ; Kenton Lee ; Kristina Toutanova\nSubject: N19-1 2019\nSection: BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 4 Experiments > 4.1 GLUE\n\nSECTION CONTENT, IN DOCUMENT ORDER (the content to describe is marked TARGET)\nThe General Language Understanding Evaluation (GLUE) benchmark (Wang et al., 2018a) is a col- lection of diverse natural language understanding tasks. Detailed descriptions of GLUE datasets are included in Appendix B.1.\nTo ﬁne-tune on GLUE, we represent the input sequence (for single sentence or sentence pairs) as described in Section 3, and use the ﬁnal hid- den vector C ∈RH corresponding to the ﬁrst input token ([CLS]) as the aggregate representa- tion. The only new parameters introduced during ﬁne-tuning are classiﬁcation layer weights W ∈ RK×H, where K is the number of labels. We com- pute a standard classiﬁcation loss with C and W, i.e., log(softmax(CW T )).\n[TARGET TABLE: begin]\n[img]\n[TARGET TABLE: end]\nWe use a batch size of 32 and ﬁne-tune for 3 epochs over the data for all GLUE tasks. For each task, we selected the best ﬁne-tuning learning rate (among 5e-5, 4e-5, 3e-5, and 2e-5) on the Dev set. Additionally, for BERTLARGE we found that ﬁne- tuning was sometimes unstable on small datasets, so we ran several random restarts and selected the best model on the Dev set. With random restarts, we use the same pre-trained checkpoint but per- form different ﬁne-tuning data shufﬂing and clas- siﬁer layer initialization.9\nResults are presented in Table 1. Both BERTBASE and BERTLARGE outperform all sys- tems on all tasks by a substantial margin, obtaining 4.5% and 7.0% respective average accuracy im- provement over the prior state of the art. Note that BERTBASE and OpenAI GPT are nearly identical in terms of model architecture apart from the at- tention masking. For the largest and most widely reported GLUE task, MNLI, BERT obtains a 4.6% absolute accuracy improvement. On the ofﬁcial GLUE leaderboard10, BERTLARGE obtains a score of 80.5, compared to OpenAI GPT, which obtains 72.8 as of the date of writing.\nWe ﬁnd that BERTLARGE signiﬁcantly outper- forms BERTBASE across all tasks, especially those with very little training data. The effect of model size is explored more thoroughly in Section 5.2.\n",
+ "description": "The provided content describes the experimental evaluation of the **BERT** (Bidirectional Encoder Representations from Transformers) models on the **GLUE** (General Language Understanding Evaluation) benchmark. It details the methodology used for fine-tuning, presents performance results in a comparative table, and summarizes the findings regarding model efficacy and size.\n\n### Methodology\nThe text outlines how the BERT models were adapted for the GLUE tasks:\n*   **Input Representation:** Input sequences (single sentences or sentence pairs) are processed as described in previous sections of the document. The final hidden vector corresponding to the first input token, denoted as **[CLS]** ($C \\in \\mathbb{R}^H$), is used as the aggregate representation of the sequence.\n*   **Fine-tuning Parameters:** New parameters introduced during fine-tuning are limited to classification layer weights ($W \\in \\mathbb{R}^{K \\times H}$), where $K$ represents the number of labels for a specific task.\n*   **Loss Function:** A standard classification loss is computed using the aggregate representation and the new weights: $\\log(\\text{softmax}(CW^T))$.\n*   **Training Configuration:** The models are fine-tuned for 3 epochs with a batch size of 32. The learning rate is selected from a set of four options ($5e-5, 4e-5, 3e-5, 2e-5$) based on performance on the development (Dev) set.\n*   **Stability Measures:** For the larger model (**BERTLARGE**), random restarts are employed to address instability on small datasets. This involves using the same pre-trained checkpoint but varying data shuffling and classifier layer initialization.\n\n### Results (Table 1)\nThe content includes a table reporting GLUE Test results scored by the official evaluation server. The table compares **BERTBASE** and **BERTLARGE** against prior state-of-the-art systems (**Pre-OpenAI SOTA**, **BiLSTM+ELMo+Attn**, and **OpenAI GPT**) across nine specific tasks.\n\n*   **Tasks and Metrics:**\n    *   **MNLI (m/mm):** Matched/Mismatched accuracy.\n    *   **QQP:** F1 scores.\n    *   **QNLI:** Accuracy.\n    *   **SST-2:** Accuracy.\n    *   **CoLA:** Accuracy.\n    *   **STS-B:** Spearman correlations.\n    *   **MRPC:** F1 scores.\n    *   **RTE:** Accuracy.\n*   **Data Scale:** The number of training examples for each task is listed below the task name (e.g., MNLI has 392k examples; RTE has 2.5k).\n*   **Scoring Note:** The \"Average\" column represents a slightly modified score that excludes the problematic WNLI set, differing from the official GLUE score calculation.\n\n### Summary of Findings\nThe text summarizes the performance data presented in the table:\n*   **Performance:** Both BERTBASE and BERTLARGE outperform all compared systems on all tasks.\n*   **Improvement Margins:** The models achieved average accuracy improvements of 4.5% (BERTBASE) and 7.0% (BERTLARGE) over the prior state of the art.\n*   **MNLI Results:** On the MNLI task, BERT achieved a 4.6% absolute accuracy improvement.\n*   **Official Leaderboard:** As of the writing date, BERTLARGE scored 80.5 on the official GLUE leaderboard, compared to OpenAI GPT's score of 72.8.\n*   **Model Size Impact:** BERTLARGE significantly outperforms BERTBASE across all tasks, with a particularly pronounced effect on tasks with limited training data.",
+ "tokens_in": 1127,
+ "tokens_out": 814,
+ "done_reason": "stop",
+ "seconds": 25.2,
+ "timestamp": "2026-12-11T17:17:43+00:00"
+}

@@ -1,0 +1,178 @@
+{
+ "prompt_version": "describe-v3",
+ "prompt_sha256": "86dbc5913bddf6de084a0d90995f11b72246c7100689b9867db1a2f6cf86fe45",
+ "schema_sha256": "2e9cb93be22e74b53aada37ce492dff904a2636f1a1560d4ff282fccc659f22e",
+ "model": "qwen3.6:35b-a3b",
+ "options": {
+  "temperature": 0.0,
+  "seed": 0,
+  "num_ctx": 131072,
+  "num_predict": 8192
+ },
+ "think": false,
+ "model_digest": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+ "ollama_version": "0.34.3",
+ "table": "T02",
+ "arm": "I2",
+ "rep": 0,
+ "context_sha256": "f3ec6b93f8a00c8956c34783d557b18ea10818d4f73f670742dc9c2a37ce11a9",
+ "prompt": "You will be given a table from a document, with what is known about its context. Describe the knowledge this table contains, for someone who needs to understand what information it holds without seeing it.\n\nYour answer has two parts:\n- \"description\": prose that stands on its own. A reader who has not seen the table, and will not see the other fields of your answer, must be able to understand from it alone what the table holds. Do not refer to the other fields.\n- the other fields: the same knowledge in structured form.\n\nDescribe, as far as the input supports:\n- its organisation: what a row and a column represent, how headers combine (for example a year over its quarters), how observations and variables are arranged, groups and totals, what a merged cell applies to, its extent (how many rows, columns, categories);\n- its physical layout, only as far as the input shows it: header rows, merged cells, where the caption and notes sit;\n- its meaning: the subject, entities, attributes and measurements, units and scales, how the dimensions relate to each other, the period, places and setting it covers, its scope and qualifications, and what special values and notation mean;\n- other words for the same knowledge: expansions of abbreviations, synonyms and domain terms, where they follow from the table and its context.\n\nRules:\n- Describe the knowledge the table represents. Do not investigate it: do not derive trends, rankings, extremes, exceedances, comparisons, totals, findings or conclusions from its values. Counting rows, columns or categories to say how far the table extends is description; computing anything about what is measured is not. Direction or magnitude may be described only where the table itself states it.\n- Describe the logical table as far as the input establishes it. Do not invent physical structure the input does not show: if the input does not show header rows, merged cells or layout, do not state them.\n- Keep apart what the input states and what you interpret from it. In \"structure\", state what the input shows; put a structural reading you infer (for example which header a value belongs to when alignment is lost) in \"interpretations\", with what it rests on. In the prose, word such a reading as an interpretation.\n- State only what the input supports. Where something that matters for understanding the table is not stated (a unit, a period, what a symbol means), say so; do not list things the table simply does not contain.\n- Every term you add from general knowledge goes in \"enrichment\" with its basis, and is not stated as a fact about this table unless the input supports it.\n- Describe the table, not the input's format.\n- Be as complete as the table needs; do not pad.\n\nAnswer with one JSON object in the given format. Use an empty string or an empty list where a field does not apply.\n\nCONTEXT (from the document)\nSection heading: Spring sampling round\n\nText before the table:\nEach spring the Riverwatch programme samples every monitoring station once, within a two-week window.\n\nThe programme treats dissolved oxygen below 6.0 mg/L as a concern for fish.\n\nText after the table:\nResults from the summer round will be published in September.\n\nCaption (below the table): Table 2. Spring water-quality readings at river monitoring stations, by catchment, April 2026\nNotes under the table:\n  [a] Station closed for bank repairs during the sampling window; not sampled.\n  [b] Reading exceeded the turbidity probe's range (400 NTU); the true value is higher.\n  Source: Riverwatch spring sampling round (synthetic data for this experiment).\n\nTABLE (Markdown)\n| Station | Catchment | pH | Dissolved oxygen (mg/L) | Turbidity (NTU) | Nitrate (mg/L as N) | Water temperature (°C) |\n| --- | --- | ---: | ---: | ---: | ---: | ---: |\n| WQ-01 | Ash Brook | 7.2 | 8.0 | 56 | 3.9 | 8.7 |\n| WQ-02 | Ash Brook | 7.4 | 6.8 | 44 | 1.3 | 11.8 |\n| WQ-03 | Ash Brook | 6.8 | 5.4 | 51 | 4.5 | 12.0 |\n| WQ-04 | Ash Brook | 7.4 | 7.0 | 29 | 1.8 | 13.1 |\n| WQ-05 | Ash Brook | 8.0 | 5.9 | 32 | 1.6 | 12.4 |\n| WQ-06 | Calder Fen | 7.8 | 6.0 | 21 | 6.0 | 12.4 |\n| WQ-07 [a] | Calder Fen |  |  |  |  |  |\n| WQ-08 | Calder Fen | 6.7 | 9.7 | 47 | 8.2 | 12.3 |\n| WQ-09 | Calder Fen | 8.1 | 5.9 | 14 | 5.7 | 12.5 |\n| WQ-10 | Calder Fen | 7.1 | 5.9 | 32 | 4.8 | 9.6 |\n| WQ-11 | Morrow Water | 7.1 | 5.3 | >400 [b] | 4.5 | 13.4 |\n| WQ-12 | Morrow Water | 7.8 | 5.8 | 42 | 2.7 | 11.8 |\n| WQ-13 | Morrow Water | 6.8 | 9.8 | 49 | 2.9 | 13.2 |\n| WQ-14 | Morrow Water | 7.1 | 5.6 | 7 | 5.5 | 8.2 |\n\n",
+ "images": [],
+ "raw": "{\n  \"description\": \"The table presents spring water-quality readings from the Riverwatch programme, collected in April 2026 at various river monitoring stations grouped by catchment. Each row represents a specific monitoring station (identified by codes such as WQ-01), and each column provides a specific water quality attribute measured at that station. The attributes include pH, dissolved oxygen concentration (in mg/L), turbidity (in NTU), nitrate concentration (in mg/L as N), and water temperature (in °C). The stations are categorized under three catchments: Ash Brook, Calder Fen, and Morrow Water. The table includes 14 monitoring stations in total. One station, WQ-07, has no data recorded because it was closed for bank repairs during the sampling window. Another station, WQ-11, has a turbidity reading marked as exceeding the probe's range (>400 NTU), with a note indicating the true value is higher. The context clarifies that dissolved oxygen levels below 6.0 mg/L are treated as a concern for fish by the programme.\",\n  \"structure\": {\n    \"rows\": \"Each row represents a single monitoring station identified by a code (e.g., WQ-01). There are 14 rows of data corresponding to stations WQ-01 through WQ-14.\",\n    \"columns\": [\n      {\n        \"header\": \"Station\",\n        \"kind\": \"Identifier\",\n        \"unit\": \"None\",\n        \"role\": \"Unique code for the monitoring station\"\n      },\n      {\n        \"header\": \"Catchment\",\n        \"kind\": \"Category\",\n        \"unit\": \"None\",\n        \"role\": \"Geographic grouping of the station (Ash Brook, Calder Fen, Morrow Water)\"\n      },\n      {\n        \"header\": \"pH\",\n        \"kind\": \"Measurement\",\n        \"unit\": \"Dimensionless scale\",\n        \"role\": \"Acidity/alkalinity level\"\n      },\n      {\n        \"header\": \"Dissolved oxygen (mg/L)\",\n        \"kind\": \"Measurement\",\n        \"unit\": \"mg/L\",\n        \"role\": \"Concentration of dissolved oxygen\"\n      },\n      {\n        \"header\": \"Turbidity (NTU)\",\n        \"kind\": \"Measurement\",\n        \"unit\": \"NTU\",\n        \"role\": \"Water clarity/turbidity level\"\n      },\n      {\n        \"header\": \"Nitrate (mg/L as N)\",\n        \"kind\": \"Measurement\",\n        \"unit\": \"mg/L as N\",\n        \"role\": \"Nitrate concentration expressed as nitrogen\"\n      },\n      {\n        \"header\": \"Water temperature (°C)\",\n        \"kind\": \"Measurement\",\n        \"unit\": \"°C\",\n        \"role\": \"Temperature of the water\"\n      }\n    ],\n    \"organisation\": \"The table is organized by station within catchments. The stations are listed sequentially, grouped by their respective catchment (Ash Brook, Calder Fen, Morrow Water).\",\n    \"extent\": \"14 rows of data, 7 columns.\",\n    \"physical_layout\": \"Standard Markdown table format with a header row and separator line. Notes are provided below the table caption.\",\n    \"merged_cells\": [],\n    \"annotations\": [\n      {\n        \"marker\": \"[a]\",\n        \"meaning\": \"Station closed for bank repairs during the sampling window; not sampled.\",\n        \"applies_to\": \"WQ-07\"\n      },\n      {\n        \"marker\": \"[b]\",\n        \"meaning\": \"Reading exceeded the turbidity probe's range (400 NTU); the true value is higher.\",\n        \"applies_to\": \"WQ-11\"\n      }\n    ],\n    \"interpretations\": [\n      {\n        \"statement\": \"The data represents a single time period: Spring 2026 (specifically April 2026 as per the caption).\",\n        \"rests_on\": \"Caption 'April 2026' and text 'Each spring... samples every monitoring station once'.\"\n      },\n      {\n        \"statement\": \"The table covers three specific catchments: Ash Brook, Calder Fen, and Morrow Water.\",\n        \"rests_on\": \"Values in the 'Catchment' column.\"\n      }\n    ]\n  },\n  \"semantics\": {\n    \"subject\": \"Spring water-quality readings at river monitoring stations\",\n    \"entities\": \"Monitoring stations (WQ-01 to WQ-14)\",\n    \"measurements\": [\n      \"pH\",\n      \"Dissolved oxygen concentration\",\n      \"Turbidity\",\n      \"Nitrate concentration\",\n      \"Water temperature\"\n    ],\n    \"relationships\": [\n      \"Stations are grouped by Catchment.\",\n      \"Measurements are taken at each Station.\"\n    ],\n    \"coverage\": {\n      \"time\": \"April 2026 (Spring sampling round)\",\n      \"place\": \"River monitoring stations in Ash Brook, Calder Fen, and Morrow Water catchments\",\n      \"population_or_setting\": \"Riverwatch programme monitoring stations\"\n    },\n    \"scope_and_qualifications\": [\n      \"Data is from the spring sampling round.\",\n      \"Dissolved oxygen below 6.0 mg/L is treated as a concern for fish (contextual qualification).\",\n      \"One station was not sampled due to closure.\",\n      \"One turbidity reading exceeded instrument range.\"\n    ],\n    \"special_values\": [\n      {\n        \"notation\": \">400 [b]\",\n        \"meaning\": \"Turbidity exceeded 400 NTU, the upper limit of the probe's range.\",\n        \"stated\": true\n      },\n      {\n        \"notation\": \"Empty cells\",\n        \"meaning\": \"No data recorded for that station/attribute.\",\n        \"stated\": true\n      }\n    ]\n  },\n  \"enrichment\": [\n    {\n      \"term\": \"NTU\",\n      \"expresses\": \"Nephelometric Turbidity Units\",\n      \"basis\": \"general knowledge\"\n    },\n    {\n      \"term\": \"mg/L as N\",\n      \"expresses\": \"Milligrams per liter expressed as Nitrogen\",\n      \"basis\": \"general knowledge\"\n    },\n    {\n      \"term\": \"Riverwatch\",\n      \"expresses\": \"A water quality monitoring programme\",\n      \"basis\": \"context\"\n    }\n  ],\n  \"uncertainties\": [\n    {\n      \"about\": \"Units for pH\",\n      \"effect\": \"pH is dimensionless, but the table does not explicitly state this unit type.\"\n    },\n    {\n      \"about\": \"Specific dates of sampling\",\n      \"effect\": \"Only 'April 2026' and 'two-week window' are known; exact dates per station are not provided.\"\n    }\n  ],\n  \"provenance\": {\n    \"sources_used\": [\n      \"table\",\n      \"caption\",\n      \"notes\",\n      \"context\"\n    ]\n  }\n}",
+ "record": {
+  "description": "The table presents spring water-quality readings from the Riverwatch programme, collected in April 2026 at various river monitoring stations grouped by catchment. Each row represents a specific monitoring station (identified by codes such as WQ-01), and each column provides a specific water quality attribute measured at that station. The attributes include pH, dissolved oxygen concentration (in mg/L), turbidity (in NTU), nitrate concentration (in mg/L as N), and water temperature (in °C). The stations are categorized under three catchments: Ash Brook, Calder Fen, and Morrow Water. The table includes 14 monitoring stations in total. One station, WQ-07, has no data recorded because it was closed for bank repairs during the sampling window. Another station, WQ-11, has a turbidity reading marked as exceeding the probe's range (>400 NTU), with a note indicating the true value is higher. The context clarifies that dissolved oxygen levels below 6.0 mg/L are treated as a concern for fish by the programme.",
+  "structure": {
+   "rows": "Each row represents a single monitoring station identified by a code (e.g., WQ-01). There are 14 rows of data corresponding to stations WQ-01 through WQ-14.",
+   "columns": [
+    {
+     "header": "Station",
+     "kind": "Identifier",
+     "unit": "None",
+     "role": "Unique code for the monitoring station"
+    },
+    {
+     "header": "Catchment",
+     "kind": "Category",
+     "unit": "None",
+     "role": "Geographic grouping of the station (Ash Brook, Calder Fen, Morrow Water)"
+    },
+    {
+     "header": "pH",
+     "kind": "Measurement",
+     "unit": "Dimensionless scale",
+     "role": "Acidity/alkalinity level"
+    },
+    {
+     "header": "Dissolved oxygen (mg/L)",
+     "kind": "Measurement",
+     "unit": "mg/L",
+     "role": "Concentration of dissolved oxygen"
+    },
+    {
+     "header": "Turbidity (NTU)",
+     "kind": "Measurement",
+     "unit": "NTU",
+     "role": "Water clarity/turbidity level"
+    },
+    {
+     "header": "Nitrate (mg/L as N)",
+     "kind": "Measurement",
+     "unit": "mg/L as N",
+     "role": "Nitrate concentration expressed as nitrogen"
+    },
+    {
+     "header": "Water temperature (°C)",
+     "kind": "Measurement",
+     "unit": "°C",
+     "role": "Temperature of the water"
+    }
+   ],
+   "organisation": "The table is organized by station within catchments. The stations are listed sequentially, grouped by their respective catchment (Ash Brook, Calder Fen, Morrow Water).",
+   "extent": "14 rows of data, 7 columns.",
+   "physical_layout": "Standard Markdown table format with a header row and separator line. Notes are provided below the table caption.",
+   "merged_cells": [],
+   "annotations": [
+    {
+     "marker": "[a]",
+     "meaning": "Station closed for bank repairs during the sampling window; not sampled.",
+     "applies_to": "WQ-07"
+    },
+    {
+     "marker": "[b]",
+     "meaning": "Reading exceeded the turbidity probe's range (400 NTU); the true value is higher.",
+     "applies_to": "WQ-11"
+    }
+   ],
+   "interpretations": [
+    {
+     "statement": "The data represents a single time period: Spring 2026 (specifically April 2026 as per the caption).",
+     "rests_on": "Caption 'April 2026' and text 'Each spring... samples every monitoring station once'."
+    },
+    {
+     "statement": "The table covers three specific catchments: Ash Brook, Calder Fen, and Morrow Water.",
+     "rests_on": "Values in the 'Catchment' column."
+    }
+   ]
+  },
+  "semantics": {
+   "subject": "Spring water-quality readings at river monitoring stations",
+   "entities": "Monitoring stations (WQ-01 to WQ-14)",
+   "measurements": [
+    "pH",
+    "Dissolved oxygen concentration",
+    "Turbidity",
+    "Nitrate concentration",
+    "Water temperature"
+   ],
+   "relationships": [
+    "Stations are grouped by Catchment.",
+    "Measurements are taken at each Station."
+   ],
+   "coverage": {
+    "time": "April 2026 (Spring sampling round)",
+    "place": "River monitoring stations in Ash Brook, Calder Fen, and Morrow Water catchments",
+    "population_or_setting": "Riverwatch programme monitoring stations"
+   },
+   "scope_and_qualifications": [
+    "Data is from the spring sampling round.",
+    "Dissolved oxygen below 6.0 mg/L is treated as a concern for fish (contextual qualification).",
+    "One station was not sampled due to closure.",
+    "One turbidity reading exceeded instrument range."
+   ],
+   "special_values": [
+    {
+     "notation": ">400 [b]",
+     "meaning": "Turbidity exceeded 400 NTU, the upper limit of the probe's range.",
+     "stated": true
+    },
+    {
+     "notation": "Empty cells",
+     "meaning": "No data recorded for that station/attribute.",
+     "stated": true
+    }
+   ]
+  },
+  "enrichment": [
+   {
+    "term": "NTU",
+    "expresses": "Nephelometric Turbidity Units",
+    "basis": "general knowledge"
+   },
+   {
+    "term": "mg/L as N",
+    "expresses": "Milligrams per liter expressed as Nitrogen",
+    "basis": "general knowledge"
+   },
+   {
+    "term": "Riverwatch",
+    "expresses": "A water quality monitoring programme",
+    "basis": "context"
+   }
+  ],
+  "uncertainties": [
+   {
+    "about": "Units for pH",
+    "effect": "pH is dimensionless, but the table does not explicitly state this unit type."
+   },
+   {
+    "about": "Specific dates of sampling",
+    "effect": "Only 'April 2026' and 'two-week window' are known; exact dates per station are not provided."
+   }
+  ],
+  "provenance": {
+   "sources_used": [
+    "table",
+    "caption",
+    "notes",
+    "context"
+   ]
+  }
+ },
+ "schema_problems": [],
+ "tokens_in": 1351,
+ "tokens_out": 1611,
+ "done_reason": "stop",
+ "seconds": 32.5,
+ "load_seconds": 12.2,
+ "timestamp": "2026-12-11T14:51:15+00:00"
+}

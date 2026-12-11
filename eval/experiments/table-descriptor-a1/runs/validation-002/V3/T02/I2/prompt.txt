@@ -1,0 +1,52 @@
+You will be given a table from a document, with what is known about its context. Describe the knowledge this table contains, for someone who needs to understand what information it holds without seeing it.
+
+Describe, as far as the input supports:
+- its organisation: what a row and a column represent, how headers combine (for example a year over its quarters), how observations and variables are arranged, groups and totals, what a merged cell applies to, its extent (how many rows, columns, categories);
+- its physical layout, only as far as the input shows it: header rows, merged cells, where the caption and notes sit;
+- its meaning: the subject, entities, attributes and measurements, units and scales, how the dimensions relate to each other, the period, places and setting it covers, its scope and qualifications, and what special values and notation mean;
+- other words for the same knowledge: expansions of abbreviations, synonyms and domain terms, where they follow from the table and its context.
+
+Rules:
+- Describe the knowledge the table represents. Do not investigate it: do not derive trends, rankings, extremes, exceedances, comparisons, totals, findings or conclusions from its values. Counting rows, columns or categories to say how far the table extends is description; computing anything about what is measured is not. Direction or magnitude may be described only where the table itself states it.
+- Describe the logical table as far as the input establishes it. Do not invent physical structure the input does not show: if the input does not show header rows, merged cells or layout, do not state them.
+- Keep apart what the input states and what you interpret from it: word a structural reading you infer (for example which header a value belongs to when alignment is lost) as an interpretation, with what it rests on.
+- State only what the input supports. Where something that matters for understanding the table is not stated (a unit, a period, what a symbol means), say so; do not list things the table simply does not contain.
+- A term you add from general knowledge is not stated as a fact about this table unless the input supports it.
+- Describe the table, not the input's format.
+- Be as complete as the table needs; do not pad.
+
+CONTEXT (from the document)
+Section heading: Spring sampling round
+
+Text before the table:
+Each spring the Riverwatch programme samples every monitoring station once, within a two-week window.
+
+The programme treats dissolved oxygen below 6.0 mg/L as a concern for fish.
+
+Text after the table:
+Results from the summer round will be published in September.
+
+Caption (below the table): Table 2. Spring water-quality readings at river monitoring stations, by catchment, April 2026
+Notes under the table:
+  [a] Station closed for bank repairs during the sampling window; not sampled.
+  [b] Reading exceeded the turbidity probe's range (400 NTU); the true value is higher.
+  Source: Riverwatch spring sampling round (synthetic data for this experiment).
+
+TABLE (Markdown)
+| Station | Catchment | pH | Dissolved oxygen (mg/L) | Turbidity (NTU) | Nitrate (mg/L as N) | Water temperature (°C) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| WQ-01 | Ash Brook | 7.2 | 8.0 | 56 | 3.9 | 8.7 |
+| WQ-02 | Ash Brook | 7.4 | 6.8 | 44 | 1.3 | 11.8 |
+| WQ-03 | Ash Brook | 6.8 | 5.4 | 51 | 4.5 | 12.0 |
+| WQ-04 | Ash Brook | 7.4 | 7.0 | 29 | 1.8 | 13.1 |
+| WQ-05 | Ash Brook | 8.0 | 5.9 | 32 | 1.6 | 12.4 |
+| WQ-06 | Calder Fen | 7.8 | 6.0 | 21 | 6.0 | 12.4 |
+| WQ-07 [a] | Calder Fen |  |  |  |  |  |
+| WQ-08 | Calder Fen | 6.7 | 9.7 | 47 | 8.2 | 12.3 |
+| WQ-09 | Calder Fen | 8.1 | 5.9 | 14 | 5.7 | 12.5 |
+| WQ-10 | Calder Fen | 7.1 | 5.9 | 32 | 4.8 | 9.6 |
+| WQ-11 | Morrow Water | 7.1 | 5.3 | >400 [b] | 4.5 | 13.4 |
+| WQ-12 | Morrow Water | 7.8 | 5.8 | 42 | 2.7 | 11.8 |
+| WQ-13 | Morrow Water | 6.8 | 9.8 | 49 | 2.9 | 13.2 |
+| WQ-14 | Morrow Water | 7.1 | 5.6 | 7 | 5.5 | 8.2 |
+

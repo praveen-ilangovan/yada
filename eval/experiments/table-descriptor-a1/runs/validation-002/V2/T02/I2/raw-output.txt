@@ -1,0 +1,148 @@
+{
+  "description": "Table 2 presents spring water-quality readings from the Riverwatch programme, collected at various river monitoring stations in April 2026. The data is organized by station identifier and grouped by catchment area (Ash Brook, Calder Fen, and Morrow Water). For each station, the table records six specific water quality parameters: pH, dissolved oxygen concentration (mg/L), turbidity (NTU), nitrate concentration (mg/L as N), and water temperature (°C). The context indicates that the Riverwatch programme samples every monitoring station once during a two-week window in spring. A specific concern threshold for fish is noted as dissolved oxygen below 6.0 mg/L. Special notations are used for certain observations: note [a] indicates that station WQ-07 was closed for bank repairs and therefore not sampled, resulting in empty cells for its measurements. Note [b] indicates that the turbidity reading at station WQ-11 exceeded the probe's range of 400 NTU, with the true value being higher. The data is synthetic, created for experimental purposes.",
+  "structure": {
+    "rows": "Each row represents a single monitoring station identified by a code (e.g., WQ-01).",
+    "columns": [
+      {
+        "header": "Station",
+        "kind": "identifier",
+        "unit": "",
+        "role": "identifier"
+      },
+      {
+        "header": "Catchment",
+        "kind": "category",
+        "unit": "",
+        "role": "dimension"
+      },
+      {
+        "header": "pH",
+        "kind": "number",
+        "unit": "",
+        "role": "measure"
+      },
+      {
+        "header": "Dissolved oxygen (mg/L)",
+        "kind": "number",
+        "unit": "mg/L",
+        "role": "measure"
+      },
+      {
+        "header": "Turbidity (NTU)",
+        "kind": "text/number",
+        "unit": "NTU",
+        "role": "measure"
+      },
+      {
+        "header": "Nitrate (mg/L as N)",
+        "kind": "number",
+        "unit": "mg/L as N",
+        "role": "measure"
+      },
+      {
+        "header": "Water temperature (°C)",
+        "kind": "number",
+        "unit": "°C",
+        "role": "measure"
+      }
+    ],
+    "organisation": "The table is in long form, with each row representing a unique station. Columns represent distinct water quality attributes. Rows are grouped by Catchment (Ash Brook, Calder Fen, Morrow Water), though not explicitly sorted or separated by headers within the grid.",
+    "extent": "14 rows of data (stations WQ-01 to WQ-14) and 7 columns.",
+    "physical_layout": "The table has one header row. A caption is located below the table. Notes are located under the caption.",
+    "merged_cells": [],
+    "annotations": [
+      {
+        "marker": "[a]",
+        "meaning": "Station closed for bank repairs during the sampling window; not sampled.",
+        "applies_to": "Row WQ-07"
+      },
+      {
+        "marker": "[b]",
+        "meaning": "Reading exceeded the turbidity probe's range (400 NTU); the true value is higher.",
+        "applies_to": "Turbidity cell in row WQ-11"
+      }
+    ],
+    "interpretations": [
+      {
+        "statement": "The table covers the period of April 2026 based on the caption.",
+        "rests_on": "Caption text 'April 2026'."
+      },
+      {
+        "statement": "The data is synthetic.",
+        "rests_on": "Source note 'synthetic data for this experiment'."
+      }
+    ]
+  },
+  "semantics": {
+    "subject": "Spring water-quality readings at river monitoring stations by catchment",
+    "entities": "River monitoring stations (WQ-01 through WQ-14)",
+    "measurements": [
+      "pH (unitless scale)",
+      "Dissolved oxygen (mg/L)",
+      "Turbidity (NTU)",
+      "Nitrate concentration (mg/L as N)",
+      "Water temperature (°C)"
+    ],
+    "relationships": [
+      "Each station is associated with a specific catchment.",
+      "Each station has recorded values for pH, dissolved oxygen, turbidity, nitrate, and water temperature, except where noted as unsampled."
+    ],
+    "coverage": {
+      "time": "April 2026",
+      "place": "Rivers within Ash Brook, Calder Fen, and Morrow Water catchments",
+      "population_or_setting": "River monitoring stations sampled by the Riverwatch programme"
+    },
+    "scope_and_qualifications": [
+      "Data is from the spring sampling round.",
+      "Station WQ-07 was not sampled due to bank repairs.",
+      "Turbidity at WQ-11 exceeded measurement range."
+    ],
+    "special_values": [
+      {
+        "notation": "[a]",
+        "meaning": "Not sampled",
+        "stated": true
+      },
+      {
+        "notation": "[b]",
+        "meaning": "Exceeded probe range (>400 NTU)",
+        "stated": true
+      },
+      {
+        "notation": ">400",
+        "meaning": "Value greater than 400",
+        "stated": true
+      }
+    ]
+  },
+  "enrichment": [
+    {
+      "term": "NTU",
+      "expresses": "Nephelometric Turbidity Unit",
+      "basis": "general knowledge"
+    },
+    {
+      "term": "mg/L as N",
+      "expresses": "milligrams per liter of Nitrogen",
+      "basis": "general knowledge"
+    }
+  ],
+  "uncertainties": [
+    {
+      "about": "The exact dates within April 2026 when sampling occurred.",
+      "effect": "Precision of temporal context."
+    },
+    {
+      "about": "The specific geographic locations of the catchments beyond their names.",
+      "effect": "Geographic specificity."
+    }
+  ],
+  "provenance": {
+    "sources_used": [
+      "caption",
+      "notes",
+      "table",
+      "context"
+    ]
+  }
+}

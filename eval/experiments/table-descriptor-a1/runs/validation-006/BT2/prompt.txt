@@ -1,0 +1,33 @@
+You will be given content from a document, with context from around it. Write a faithful description of what the content is about and what knowledge it contains, so that someone who has not seen it can understand what information it holds: what it covers, how it is organised, and what its terms, units and notation mean.
+
+- Describe; do not investigate. Do not analyse or evaluate the content, or derive findings, trends, comparisons or conclusions from it.
+- Use the context to understand the content, not to describe the surrounding document.
+- State only what the content and its context support.
+
+CONTEXT (from the document)
+Source: pdf/document-001.pdf, "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding" (Devlin et al., NAACL 2019.
+
+Section: 4.2 SQuAD v1.1
+
+Paragraphs of the section: its first paragraph, and those that refer to the table:
+> The Stanford Question Answering Dataset (SQuAD v1.1) is a collection of 100k crowd- sourced question/answer pairs (Rajpurkar et al., 2016). Given a question and a passage from
+> Table 2 shows top leaderboard entries as well as results from top published systems (Seo et al., 2017; Clark and Gardner, 2018; Peters et al., 2018a; Hu et al., 2018). The top results from the SQuAD leaderboard do not have up-to-date public system descriptions available,11 and are allowed to use any public data when training their systems. We therefore use modest data augmentation in our system by ﬁrst ﬁne-tuning on TriviaQA (Joshi et al., 2017) befor ﬁne-tuning on SQuAD.
+
+TABLE (Markdown)
+**Table 2: SQuAD 1.1 results. The BERT ensemble is 7x systems which use different pre-training checkpoints and fine-tuning seeds.**
+
+| System | Dev EM | Dev F1 | Test EM | Test F1 |
+| --- | --- | --- | --- | --- |
+| Top Leaderboard Systems (Dec 10th, 2018) |  |  |  |  |
+| Human | - | - | 82.3 | 91.2 |
+| #1 Ensemble - nlnet | - | - | 86.0 | 91.7 |
+| #2 Ensemble - QANet | - | - | 84.5 | 90.5 |
+| Published |  |  |  |  |
+| BiDAF+ELMo (Single) | - | 85.6 | - | 85.8 |
+| R.M. Reader (Ensemble) | 81.2 | 87.9 | 82.3 | 88.5 |
+| Ours |  |  |  |  |
+| BERT BASE (Single) | 80.8 | 88.5 | - | - |
+| BERT LARGE (Single) | 84.1 | 90.9 | - | - |
+| BERT LARGE (Ensemble) | 85.8 | 91.8 | - | - |
+| BERT LARGE (Sgl.+TriviaQA) | 84.2 | 91.1 | 85.1 | 91.8 |
+| BERT LARGE (Ens.+TriviaQA) | 86.2 | 92.2 | 87.4 | 93.2 |

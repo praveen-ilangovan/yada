@@ -1,0 +1,29 @@
+You will be given content from a document, with context from around it. Write a faithful description of what the content is about and what knowledge it contains, so that someone who has not seen it can understand what information it holds: what it covers, how it is organised, and what its terms, units and notation mean.
+
+- Describe; do not investigate. Do not analyse or evaluate the content, or derive findings, trends, comparisons or conclusions from it.
+- Use the context to understand the content, not to describe the surrounding document.
+- State only what the content and its context support.
+
+CONTEXT (from the document)
+Source: pdf/document-001.pdf, "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding" (Devlin et al., NAACL 2019.
+
+Section: 4.3 SQuAD v2.0
+
+Paragraphs of the section: its first paragraph, and those that refer to the table:
+> The SQuAD 2.0 task extends the SQuAD 1.1 problem deﬁnition by allowing for the possibility that no short answer exists in the provided para- graph, making the problem more realistic.
+> The results compared to prior leaderboard en- tries and top published work (Sun et al., 2018; Wang et al., 2018b) are shown in Table 3, exclud- ing systems that use BERT as one of their com- ponents. We observe a +5.1 F1 improvement over the previous best system.
+
+TABLE (Markdown)
+**Table 3: SQuAD 2.0 results. We exclude entries that use BERT as one of their components.**
+
+| System | Dev EM | Dev F1 | Test EM | Test F1 |
+| --- | --- | --- | --- | --- |
+| Top Leaderboard Systems (Dec 10th, 2018) |  |  |  |  |
+| Human | 86.3 | 89.0 | 86.9 | 89.5 |
+| #1 Single - MIR-MRC (F-Net) | - | - | 74.8 | 78.0 |
+| #2 Single - nlnet | - | - | 74.2 | 77.1 |
+| Published |  |  |  |  |
+| unet (Ensemble) | - | - | 71.4 | 74.9 |
+| SLQA+ (Single) | - |  | 71.4 | 74.4 |
+| Ours |  |  |  |  |
+| BERT LARGE (Single) | 78.7 | 81.9 | 80.0 | 83.1 |

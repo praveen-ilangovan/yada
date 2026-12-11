@@ -1,0 +1,42 @@
+{
+ "id": "BT8",
+ "document": "document-001.pdf",
+ "format": "pdf",
+ "table_block": 235,
+ "table_block_pages": [
+  15,
+  15
+ ],
+ "regions": [
+  [
+   15,
+   305.5,
+   181.5,
+   527.5,
+   316.0
+  ]
+ ],
+ "reference_cells_found_in_block": 0.857,
+ "prompt_version": "describe-v4",
+ "prompt_sha256": "6511c0ebb434b52068817d54e66cd1ea4fc7366fc3ee609bba9c13fb642f76a7",
+ "images": [
+  "57eba3750b2b39765d9656f33028300817af57230115edc649869873edaaa215"
+ ],
+ "model": "qwen3.6:35b-a3b",
+ "model_digest": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+ "ollama_version": "0.34.3",
+ "options": {
+  "temperature": 0.0,
+  "seed": 0,
+  "num_ctx": 131072,
+  "num_predict": 8192
+ },
+ "think": false,
+ "prompt": "You will be given content from a document, with context from around it. Write a faithful description of what the content is about and what knowledge it contains, so that someone who has not seen it can understand what information it holds: what it covers, how it is organised, and what its terms, units and notation mean.\n\n- Describe; do not investigate. Do not analyse or evaluate the content, or derive findings, trends, comparisons or conclusions from it.\n- Use the context to understand the content, not to describe the surrounding document.\n- State only what the content and its context support.\n\nCONTEXT (from the document)\nDocument: document-001.pdf (PDF)\nTitle: BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding\nAuthor: Jacob Devlin ; Ming-Wei Chang ; Kenton Lee ; Kristina Toutanova\nSubject: N19-1 2019\nSection: BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > C Additional Ablation Studies > C.2 Ablation for Different Masking Procedures\n\nText of the section before the table:\n> In Section 3.1, we mention that BERT uses a mixed strategy for masking the target tokens when pre-training with the masked language model (MLM) objective. The following is an ablation study to evaluate the effect of different masking strategies.\n> Note that the purpose of the masking strategies is to reduce the mismatch between pre-training\n> and ﬁne-tuning, as the [MASK] symbol never ap- pears during the ﬁne-tuning stage. We report the Dev results for both MNLI and NER. For NER, we report both ﬁne-tuning and feature-based ap- proaches, as we expect the mismatch will be am- pliﬁed for the feature-based approach as the model will not have the chance to adjust the representa- tions.\n\nText of the section after the table:\n> The results are presented in Table 8. In the table, MASK means that we replace the target token with the [MASK] symbol for MLM; SAME means that we keep the target token as is; RND means that we replace the target token with another random token.\n> The numbers in the left part of the table repre- sent the probabilities of the speciﬁc strategies used during MLM pre-training (BERT uses 80%, 10%, 10%). The right part of the paper represents the Dev set results. For the feature-based approach, we concatenate the last 4 layers of BERT as the features, which was shown to be the best approach in Section 5.3.\n> From the table it can be seen that ﬁne-tuning is surprisingly robust to different masking strategies. However, as expected, using only the MASK strat- egy was problematic when applying the feature- based approach to NER. Interestingly, using only the RND strategy performs much worse than our strategy as well.\n\nTABLE: shown in the attached image (the table region of the PDF page)\n",
+ "description": "Based on the provided document and context, here is a description of Table 8:\n\n**Overview**\nTable 8 presents an ablation study evaluating the performance impact of different masking strategies used during the Masked Language Model (MLM) pre-training phase of BERT. The table compares results across various combinations of masking probabilities against standard development set metrics for Natural Language Inference (MNLI) and Named Entity Recognition (NER).\n\n**Structure and Organization**\nThe table is divided into two main sections: \"Masking Rates\" on the left and \"Dev Set Results\" on the right.\n\n*   **Masking Rates:** This section lists three columns representing the probability distribution of specific masking strategies applied to target tokens during pre-training:\n    *   **MASK:** The percentage of times a target token is replaced with the `[MASK]` symbol.\n    *   **SAME:** The percentage of times the target token is kept as is (unchanged).\n    *   **RND:** The percentage of times the target token is replaced with a random token.\n\n*   **Dev Set Results:** This section displays performance scores for two tasks, categorized by evaluation method:\n    *   **MNLI:** Reported under \"Fine-tune.\"\n    *   **NER:** Reported under two sub-columns: \"Fine-tune\" and \"Feature-based.\" The context notes that the feature-based approach involves concatenating the last 4 layers of BERT as features.\n\n**Data Content**\nThe table contains seven rows of data, each representing a different configuration of masking probabilities (summing to 100%):\n\n1.  **80% MASK / 10% SAME / 10% RND:** This is the standard strategy used in BERT. It yields scores of 84.2 for MNLI, 95.4 for NER Fine-tune, and 94.9 for NER Feature-based.\n2.  **100% MASK / 0% SAME / 0% RND:** Using only the `[MASK]` strategy results in scores of 84.3 (MNLI), 94.9 (NER Fine-tune), and 94.0 (NER Feature-based).\n3.  **80% MASK / 0% SAME / 20% RND:** Results are 84.1 (MNLI), 95.2 (NER Fine-tune), and 94.6 (NER Feature-based).\n4.  **80% MASK / 20% SAME / 0% RND:** Results are 84.4 (MNLI), 95.2 (NER Fine-tune), and 94.7 (NER Feature-based).\n5.  **0% MASK / 20% SAME / 80% RND:** Results are 83.7 (MNLI), 94.8 (NER Fine-tune), and 94.6 (NER Feature-based).\n6.  **0% MASK / 0% SAME / 100% RND:** Using only the random token strategy results in scores of 83.6 (MNLI), 94.9 (NER Fine-tune), and 94.6 (NER Feature-based).\n\n**Notation and Units**\n*   **Percentages (%):** Used to denote the probability rates for masking strategies.\n*   **Numerical Scores:** The values in the \"Dev Set Results\" section are raw scores (likely accuracy or F1, though units are not explicitly defined in the table headers) representing model performance on the development sets.",
+ "tokens_in": 775,
+ "tokens_out": 768,
+ "done_reason": "stop",
+ "seconds": 9.2,
+ "timestamp": "2026-12-11T16:33:58+00:00"
+}

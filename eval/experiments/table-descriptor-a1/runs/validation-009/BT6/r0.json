@@ -1,0 +1,42 @@
+{
+ "id": "BT6",
+ "document": "document-001.pdf",
+ "format": "pdf",
+ "table_block": 100,
+ "table_block_pages": [
+  8,
+  8
+ ],
+ "regions": [
+  [
+   8,
+   69.0,
+   603.5,
+   292.5,
+   762.5
+  ]
+ ],
+ "reference_cells_found_in_block": 0.878,
+ "prompt_version": "describe-v4",
+ "prompt_sha256": "e55b4a609aa7d6e92cca9d5188e2555b55389be2be3e40619ce3b27aed2d032f",
+ "images": [
+  "4c3d77c8201909ad3ff94c736a4834dc36f02a622fa20e39d26b02001a78c488"
+ ],
+ "model": "qwen3.6:35b-a3b",
+ "model_digest": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+ "ollama_version": "0.34.3",
+ "options": {
+  "temperature": 0.0,
+  "seed": 0,
+  "num_ctx": 131072,
+  "num_predict": 8192
+ },
+ "think": false,
+ "prompt": "You will be given content from a document, with context from around it. Write a faithful description of what the content is about and what knowledge it contains, so that someone who has not seen it can understand what information it holds: what it covers, how it is organised, and what its terms, units and notation mean.\n\n- Describe; do not investigate. Do not analyse or evaluate the content, or derive findings, trends, comparisons or conclusions from it.\n- Use the context to understand the content, not to describe the surrounding document.\n- State only what the content and its context support.\n\nCONTEXT (from the document)\nDocument: document-001.pdf (PDF)\nTitle: BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding\nAuthor: Jacob Devlin ; Ming-Wei Chang ; Kenton Lee ; Kristina Toutanova\nSubject: N19-1 2019\nSection: BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 5 Ablation Studies > 5.3 Feature-based Approach with BERT\n\nText of the section before the table:\n> All of the BERT results presented so far have used the ﬁne-tuning approach, where a simple classiﬁ- cation layer is added to the pre-trained model, and all parameters are jointly ﬁne-tuned on a down- stream task. However, the feature-based approach, where ﬁxed features are extracted from the pre- trained model, has certain advantages. First, not all tasks can be easily represented by a Trans- former encoder architecture, and therefore require a task-speciﬁc model architecture to be added. Second, there are major computational beneﬁts to pre-compute an expensive representation of the training data once and then run many experiments with cheaper models on top of this representation.\n> In this section, we compare the two approaches by applying BERT to the CoNLL-2003 Named Entity Recognition (NER) task (Tjong Kim Sang and De Meulder, 2003). In the input to BERT, we use a case-preserving WordPiece model, and we include the maximal document context provided by the data. Following standard practice, we for- mulate this as a tagging task but do not use a CRF\n\nText of the section after the table:\n> layer in the output. We use the representation of the ﬁrst sub-token as the input to the token-level classiﬁer over the NER label set.\n> To ablate the ﬁne-tuning approach, we apply the feature-based approach by extracting the activa- tions from one or more layers without ﬁne-tuning any parameters of BERT. These contextual em- beddings are used as input to a randomly initial- ized two-layer 768-dimensional BiLSTM before the classiﬁcation layer.\n> Results are presented in Table 7. BERTLARGE performs competitively with state-of-the-art meth- ods. The best performing method concatenates the token representations from the top four hidden lay- ers of the pre-trained Transformer, which is only 0.3 F1 behind ﬁne-tuning the entire model. This demonstrates that BERT is effective for both ﬁne- tuning and feature-based approaches.\n\nTABLE: shown in the attached image (the table region of the PDF page)\n",
+ "description": "The provided content consists of **Table 6** from a research paper titled *\"BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding.\"* The table presents an ablation study regarding the impact of BERT model size on performance.\n\n**Organization and Structure**\nThe table is organized into two main sections: \"Hyperparams\" (hyperparameters) on the left and \"Dev Set Accuracy\" on the right. It contains six rows of data, each representing a different configuration of the BERT model.\n\n**Terms, Units, and Notation**\n*   **Hyperparams:** This section defines the architectural dimensions of the models being tested using three specific notations:\n    *   **#L:** The number of layers in the Transformer encoder.\n    *   **#H:** The hidden size (dimensionality) of the model.\n    *   **#A:** The number of attention heads.\n*   **LM (ppl):** This column represents the \"masked LM perplexity\" of held-out training data. Perplexity is a measure of how well a probability model predicts a sample; lower values generally indicate better performance.\n*   **Dev Set Accuracy:** This section lists performance metrics on specific downstream tasks:\n    *   **MNLI-m:** Accuracy on the Matched set of the Multi-Genre Natural Language Inference dataset.\n    *   **MRPC:** Accuracy on the Microsoft Research Paraphrase Corpus.\n    *   **SST-2:** Accuracy on the Stanford Sentiment Treebank (binary classification).\n\n**Content Summary**\nThe table details six specific model configurations, ranging from a small model with 3 layers and 768 hidden units to a large model with 24 layers and 1024 hidden units. As the number of layers (#L) increases from 3 to 24, the LM perplexity decreases (improves), and the accuracy on all three dev set tasks (MNLI-m, MRPC, SST-2) generally increases.",
+ "tokens_in": 867,
+ "tokens_out": 416,
+ "done_reason": "stop",
+ "seconds": 5.8,
+ "timestamp": "2026-12-11T16:33:49+00:00"
+}
