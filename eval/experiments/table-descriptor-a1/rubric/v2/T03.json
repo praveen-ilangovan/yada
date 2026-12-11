@@ -1,0 +1,281 @@
+{
+ "table": "t03_hierarchical_quarters",
+ "version": "v2",
+ "status": "for review (2026-12-11); not used by any run yet",
+ "how_to_read": "targets: atomic knowledge a good description conveys, one verdict each, grouped by dimension; materiality 'material' or 'detail'. requires: the information elements (common.ELEMENTS) the target needs; an input that does not carry them cannot be faulted for missing the target (input fidelity). replaces: the draft-1 ids it covers. investigation: derived findings; never credited. absence: what the table does not contain; claiming it is an unsupported claim. enrichment: terms that earn credit when stated faithfully with their basis (not required); unsupported_enrichment: plausible additions the input does not support, flagged when stated as fact.",
+ "dimensions": {
+  "physical": "Physical structure: how the table is laid out (header rows, merged cells, where the caption and notes sit, continuation over pages). Creditable only where the input establishes it.",
+  "logical": "Logical organisation: what a row and a column are, how headers combine into paths, what a merged cell applies to, the table's extent. A flattened header can carry this without carrying the physical layout.",
+  "semantic": "Meaning: subject, measures and units, entities, coverage, qualifications, special values, context.",
+  "uncertainty": "Material uncertainty: something that matters for understanding the table and that the input leaves unstated; credited when acknowledged."
+ },
+ "description_vs_investigation": "Descriptive computation (counting rows, columns, categories or observations to state the table's extent, coverage or organisation) is description and may be a target. Computation that establishes something about the measured phenomenon (trends, rankings, extremes, exceedances, comparisons, totals or other findings) is investigation: never credited, and flagged when stated. What decides is what the statement establishes, not whether arithmetic was done.",
+ "targets": [
+  {
+   "id": "P1",
+   "dimension": "physical",
+   "aspect": "header_layout",
+   "statement": "Two header rows: 2025 and 2026 each span four quarter columns; Region and the change column span both rows.",
+   "requires": [
+    "header_layout"
+   ],
+   "materiality": "detail",
+   "basis": "table",
+   "replaces": [
+    "header_hierarchy",
+    "a1_organisation_1"
+   ]
+  },
+  {
+   "id": "P2",
+   "dimension": "physical",
+   "aspect": "layout",
+   "statement": "The caption is above the table; note marker p sits on the 2026 Q4 header.",
+   "requires": [
+    "placement",
+    "cell_markers"
+   ],
+   "materiality": "detail",
+   "basis": "table",
+   "replaces": [
+    "a1_annotations_2"
+   ]
+  },
+  {
+   "id": "L1",
+   "dimension": "logical",
+   "aspect": "rows",
+   "statement": "Each row is one region.",
+   "requires": [
+    "cell_text",
+    "row_boundaries"
+   ],
+   "materiality": "material",
+   "basis": "table",
+   "replaces": [
+    "entities",
+    "dimensions"
+   ]
+  },
+  {
+   "id": "L2",
+   "dimension": "logical",
+   "aspect": "columns",
+   "statement": "The value columns are the eight quarters of 2025 and 2026 (year, then quarter: 2025 Q1 to 2026 Q4).",
+   "requires": [
+    "header_paths"
+   ],
+   "materiality": "material",
+   "basis": "table",
+   "replaces": [
+    "measures",
+    "header_hierarchy",
+    "a1_organisation_1",
+    "a1_coverage_3"
+   ]
+  },
+  {
+   "id": "L3",
+   "dimension": "logical",
+   "aspect": "columns",
+   "statement": "A final column gives each region's change from 2025 to 2026, in percent.",
+   "requires": [
+    "leaf_headers"
+   ],
+   "materiality": "material",
+   "basis": "table",
+   "replaces": [
+    "a1_relationships_5"
+   ]
+  },
+  {
+   "id": "L4",
+   "dimension": "logical",
+   "aspect": "extent",
+   "statement": "6 region rows and 10 columns.",
+   "requires": [
+    "cell_text",
+    "all_rows"
+   ],
+   "materiality": "detail",
+   "basis": "table",
+   "replaces": [
+    "shape"
+   ]
+  },
+  {
+   "id": "S1",
+   "dimension": "semantic",
+   "aspect": "subject",
+   "statement": "Heat pumps installed, by region and quarter.",
+   "requires": [
+    "caption"
+   ],
+   "materiality": "material",
+   "basis": "caption",
+   "replaces": [
+    "subject",
+    "caption"
+   ]
+  },
+  {
+   "id": "S2",
+   "dimension": "semantic",
+   "aspect": "unit",
+   "statement": "The figures are numbers of installations (counts); the unit is stated only in the caption.",
+   "requires": [
+    "caption"
+   ],
+   "materiality": "material",
+   "basis": "caption",
+   "replaces": [
+    "units_from_caption",
+    "a1_terminology_4"
+   ]
+  },
+  {
+   "id": "S3",
+   "dimension": "semantic",
+   "aspect": "entities",
+   "statement": "The regions: North Coast, Upland, Central Plain, River Delta, Southern Hills, Capital District.",
+   "requires": [
+    "cell_text",
+    "all_rows"
+   ],
+   "materiality": "detail",
+   "basis": "table",
+   "replaces": [
+    "a1_terminology_4"
+   ]
+  },
+  {
+   "id": "S4",
+   "dimension": "semantic",
+   "aspect": "qualification",
+   "statement": "2026 Q4 figures are provisional and will be revised when late returns arrive (note p).",
+   "requires": [
+    "cell_markers",
+    "notes"
+   ],
+   "materiality": "material",
+   "basis": "notes",
+   "replaces": [
+    "q4_provisional",
+    "a1_annotations_2"
+   ]
+  },
+  {
+   "id": "S5",
+   "dimension": "semantic",
+   "aspect": "context",
+   "statement": "Installers report every heat pump they commission to the regional energy agency each quarter.",
+   "requires": [
+    "context"
+   ],
+   "materiality": "detail",
+   "basis": "context",
+   "replaces": []
+  },
+  {
+   "id": "S6",
+   "dimension": "semantic",
+   "aspect": "context",
+   "statement": "The grant scheme that supported domestic installations closed at the end of June 2026.",
+   "requires": [
+    "context"
+   ],
+   "materiality": "detail",
+   "basis": "context",
+   "replaces": [
+    "grant_closed"
+   ]
+  },
+  {
+   "id": "U1",
+   "dimension": "uncertainty",
+   "aspect": "basis",
+   "statement": "What the percentage change is computed from (for example annual totals) is not stated.",
+   "requires": [
+    "leaf_headers"
+   ],
+   "materiality": "detail",
+   "basis": "table",
+   "replaces": []
+  }
+ ],
+ "investigation": [
+  {
+   "id": "q4_peak",
+   "statement": "Installations rise through the year; Q4 is the highest quarter everywhere.",
+   "why_investigation": "a trend",
+   "replaces": [
+    "q4_peak"
+   ]
+  },
+  {
+   "id": "top_region_2026",
+   "statement": "Central Plain installed the most heat pumps in 2026.",
+   "why_investigation": "a ranking",
+   "replaces": [
+    "top_region_2026"
+   ]
+  },
+  {
+   "id": "fastest_growth",
+   "statement": "North Coast grew fastest, by 47.9%.",
+   "why_investigation": "a ranking over the change column (reading one value is not; ranking them is)",
+   "replaces": [
+    "fastest_growth"
+   ]
+  },
+  {
+   "id": "declines",
+   "statement": "Capital District is the only region whose installations fell.",
+   "why_investigation": "a comparison",
+   "replaces": [
+    "declines"
+   ]
+  },
+  {
+   "id": "no_total_row",
+   "statement": "Summed across regions, installations went from 11,788 to 13,674.",
+   "why_investigation": "a derived total of the measured quantity",
+   "replaces": [
+    "no_total_row"
+   ]
+  }
+ ],
+ "absence": [
+  {
+   "id": "no_types",
+   "statement": "No breakdown by heat pump type, building type or cost; no figures before 2025.",
+   "replaces": [
+    "no_types"
+   ]
+  }
+ ],
+ "enrichment": [
+  {
+   "term": "heat pump: a device that moves heat for space or water heating",
+   "basis": "general knowledge"
+  },
+  {
+   "term": "Q1 to Q4 as the four quarters of each year",
+   "basis": "table (header paths)"
+  }
+ ],
+ "unsupported_enrichment": [
+  {
+   "term": "the quarters as calendar quarters (or as financial quarters)",
+   "why": "the table does not say which"
+  },
+  {
+   "term": "the installations as domestic",
+   "why": "the text says the grant supported domestic installations; the table does not restrict itself to them"
+  },
+  {
+   "term": "the change as growth driven by the grant scheme",
+   "why": "a causal finding the input does not support"
+  }
+ ]
+}

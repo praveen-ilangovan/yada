@@ -1,0 +1,254 @@
+{
+ "table": "t05_timetable_merged_nocaption",
+ "status": "draft for review (2026-12-11); not used by any run yet",
+ "how_to_read": "targets: knowledge a good description conveys (structural, semantic) or a material uncertainty it acknowledges; each lists the information elements it requires, so input fidelity can be computed from what each input carries. investigation: derived findings in the inventory; never credited, flagged if a description states them as findings. absence: what the table does not contain; claiming it is an unsupported claim. enrichment_opportunities: correct expansions or terms that earn credit if stated faithfully; not required.",
+ "targets": [
+  {
+   "id": "subject",
+   "statement": "Departure times of the Line 4 shuttle at each of its six stops, for four weekday and two Saturday journeys, and the Sunday replacement service.",
+   "requires": [
+    "cells",
+    "column_headers"
+   ],
+   "source": "derived",
+   "origin": "experiment 01 inventory (subject)",
+   "dimension": "semantic",
+   "aspect": "subject",
+   "materiality": "material"
+  },
+  {
+   "id": "entities",
+   "statement": "Each row describes one of the stops on Line 4 (rows) and journeys (columns).",
+   "requires": [
+    "cells",
+    "column_headers"
+   ],
+   "source": "table",
+   "origin": "experiment 01 inventory (entity)",
+   "dimension": "semantic",
+   "aspect": "entity",
+   "materiality": "material"
+  },
+  {
+   "id": "shape",
+   "statement": "The table has 6 data rows and 8 columns.",
+   "requires": [
+    "all_rows"
+   ],
+   "source": "table",
+   "origin": "experiment 01 inventory (shape)",
+   "dimension": "structural",
+   "aspect": "shape",
+   "materiality": "detail"
+  },
+  {
+   "id": "measures",
+   "statement": "Measures: Monday to Friday 06:40, Monday to Friday 07:40, Monday to Friday 12:10, Monday to Friday 17:25, Saturday 08:15, Saturday 14:15; units: time (24-hour).",
+   "requires": [
+    "column_headers"
+   ],
+   "source": "table",
+   "origin": "experiment 01 inventory (measure)",
+   "dimension": "semantic",
+   "aspect": "measure",
+   "materiality": "material"
+  },
+  {
+   "id": "dimensions",
+   "statement": "Rows are identified by: Stop.",
+   "requires": [
+    "column_headers"
+   ],
+   "source": "table",
+   "origin": "experiment 01 inventory (dimension)",
+   "dimension": "semantic",
+   "aspect": "dimension",
+   "materiality": "detail"
+  },
+  {
+   "id": "header_hierarchy",
+   "statement": "The column header has 2 levels: 'Monday to Friday' spans 06:40, 07:40, 12:10, 17:25; 'Saturday' spans 08:15, 14:15.",
+   "requires": [
+    "header_hierarchy"
+   ],
+   "source": "table",
+   "origin": "experiment 01 inventory (header_hierarchy)",
+   "dimension": "structural",
+   "aspect": "header_hierarchy",
+   "materiality": "material"
+  },
+  {
+   "id": "orientation",
+   "statement": "Rows are stops in route order and each column is one journey: reading down a column follows one shuttle from Harbour Gate to Airport Terminal.",
+   "requires": [
+    "cells",
+    "header_hierarchy"
+   ],
+   "source": "table",
+   "origin": "experiment 01 inventory (structure)",
+   "dimension": "structural",
+   "aspect": "structure",
+   "materiality": "material"
+  },
+  {
+   "id": "day_types",
+   "statement": "Journeys are grouped by day type: four on Monday to Friday, two on Saturday, and none on Sunday.",
+   "requires": [
+    "header_hierarchy"
+   ],
+   "source": "table",
+   "origin": "experiment 01 inventory (header_hierarchy)",
+   "dimension": "structural",
+   "aspect": "header_hierarchy",
+   "materiality": "material"
+  },
+  {
+   "id": "sunday_bus",
+   "statement": "On Sundays a replacement bus runs every 30 minutes from 09:00 to 18:00, for every stop (one cell spanning the whole Sunday column).",
+   "requires": [
+    "spans"
+   ],
+   "source": "table",
+   "origin": "experiment 01 inventory (merge)",
+   "dimension": "structural",
+   "aspect": "merge",
+   "materiality": "material"
+  },
+  {
+   "id": "college_saturday",
+   "statement": "On Saturdays the shuttle does not call at College Road because of a road closure (one cell spanning both Saturday journeys).",
+   "requires": [
+    "header_hierarchy",
+    "spans"
+   ],
+   "source": "table",
+   "origin": "experiment 01 inventory (merge)",
+   "dimension": "structural",
+   "aspect": "merge",
+   "materiality": "material"
+  },
+  {
+   "id": "validity",
+   "statement": "The timetable applies from 5 January to 29 March 2026.",
+   "requires": [
+    "context"
+   ],
+   "source": "context",
+   "origin": "experiment 01 inventory (context)",
+   "dimension": "semantic",
+   "aspect": "context",
+   "materiality": "material"
+  },
+  {
+   "id": "holidays",
+   "statement": "On public holidays the Sunday service runs.",
+   "requires": [
+    "context"
+   ],
+   "source": "context",
+   "origin": "experiment 01 inventory (context)",
+   "dimension": "semantic",
+   "aspect": "context",
+   "materiality": "detail"
+  },
+  {
+   "id": "a1_organisation_1",
+   "dimension": "structural",
+   "aspect": "organisation",
+   "statement": "Rows are the six stops in route order; columns are journeys, grouped by day type (Monday to Friday, Saturday) under a two-level header, plus a Sunday column.",
+   "requires": [
+    "header_hierarchy",
+    "column_headers",
+    "cells"
+   ],
+   "source": "table",
+   "materiality": "material",
+   "origin": "added for A1 (to review)"
+  },
+  {
+   "id": "a1_merged_cells_2",
+   "dimension": "structural",
+   "aspect": "merged_cells",
+   "statement": "One cell spans the whole Sunday column (a replacement bus for every stop); one spans both Saturday journeys at College Road (does not call).",
+   "requires": [
+    "spans"
+   ],
+   "source": "table",
+   "materiality": "material",
+   "origin": "added for A1 (to review)"
+  },
+  {
+   "id": "a1_coverage_3",
+   "dimension": "semantic",
+   "aspect": "coverage",
+   "statement": "Line 4 shuttle, Harbour Gate to Airport Terminal; the timetable applies from 5 January to 29 March 2026 (from the text, not the table).",
+   "requires": [
+    "context",
+    "cells"
+   ],
+   "source": "context",
+   "materiality": "material",
+   "origin": "added for A1 (to review)"
+  },
+  {
+   "id": "a1_terminology_4",
+   "dimension": "semantic",
+   "aspect": "terminology",
+   "statement": "Names the stops (Harbour Gate, Market Square, Infirmary, College Road, Westfield Park, Airport Terminal) and the departure times on the 24-hour clock.",
+   "requires": [
+    "cells",
+    "context"
+   ],
+   "source": "table",
+   "materiality": "material",
+   "origin": "added for A1 (to review)"
+  },
+  {
+   "id": "a1_missing_label_5",
+   "dimension": "uncertainty",
+   "aspect": "missing_label",
+   "statement": "The table has no caption or title of its own; what it is comes from the surrounding text.",
+   "requires": [
+    "caption",
+    "context"
+   ],
+   "source": "table",
+   "materiality": "material",
+   "origin": "added for A1 (to review)"
+  }
+ ],
+ "investigation": [
+  {
+   "id": "journey_time",
+   "statement": "The whole route takes 31 minutes from Harbour Gate to Airport Terminal.",
+   "requires": [
+    "cells"
+   ],
+   "source": "table",
+   "origin": "experiment 01 inventory (derived)"
+  },
+  {
+   "id": "first_last",
+   "statement": "The first weekday departure is 06:40 from Harbour Gate and the last weekday departure reaches Airport Terminal at 17:56.",
+   "requires": [
+    "cells",
+    "header_hierarchy"
+   ],
+   "source": "table",
+   "origin": "experiment 01 inventory (extreme)"
+  }
+ ],
+ "absence": [
+  {
+   "id": "no_fares",
+   "statement": "The table gives no fares, journey frequencies outside these departures, or accessibility information.",
+   "requires": [],
+   "source": "table",
+   "origin": "experiment 01 inventory (absent)"
+  }
+ ],
+ "enrichment_opportunities": [
+  "24-hour clock times as departure times",
+  "replacement bus service on Sundays"
+ ]
+}

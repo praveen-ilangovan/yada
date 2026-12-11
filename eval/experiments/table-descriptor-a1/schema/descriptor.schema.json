@@ -1,0 +1,111 @@
+{
+ "$comment": "A1's experimental descriptor record (not a production schema). Sent to Ollama as the structured-output format; the runner adds metadata outside it.",
+ "type": "object",
+ "additionalProperties": false,
+ "required": ["description", "structure", "semantics", "enrichment", "uncertainties", "provenance"],
+ "properties": {
+  "description": {"type": "string"},
+  "structure": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": ["rows", "columns", "organisation", "extent", "physical_layout", "merged_cells", "annotations", "interpretations"],
+   "properties": {
+    "rows": {"type": "string"},
+    "columns": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["header", "kind", "unit", "role"],
+      "properties": {"header": {"type": "string"}, "kind": {"type": "string"}, "unit": {"type": "string"}, "role": {"type": "string"}}
+     }
+    },
+    "organisation": {"type": "string"},
+    "extent": {"type": "string"},
+    "physical_layout": {"type": "string"},
+    "merged_cells": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "covers", "meaning"],
+      "properties": {"text": {"type": "string"}, "covers": {"type": "string"}, "meaning": {"type": "string"}}
+     }
+    },
+    "annotations": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["marker", "meaning", "applies_to"],
+      "properties": {"marker": {"type": "string"}, "meaning": {"type": "string"}, "applies_to": {"type": "string"}}
+     }
+    },
+    "interpretations": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["statement", "rests_on"],
+      "properties": {"statement": {"type": "string"}, "rests_on": {"type": "string"}}
+     }
+    }
+   }
+  },
+  "semantics": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": ["subject", "entities", "measurements", "relationships", "coverage", "scope_and_qualifications", "special_values"],
+   "properties": {
+    "subject": {"type": "string"},
+    "entities": {"type": "string"},
+    "measurements": {"type": "array", "items": {"type": "string"}},
+    "relationships": {"type": "array", "items": {"type": "string"}},
+    "coverage": {
+     "type": "object",
+     "additionalProperties": false,
+     "required": ["time", "place", "population_or_setting"],
+     "properties": {"time": {"type": "string"}, "place": {"type": "string"}, "population_or_setting": {"type": "string"}}
+    },
+    "scope_and_qualifications": {"type": "array", "items": {"type": "string"}},
+    "special_values": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["notation", "meaning", "stated"],
+      "properties": {"notation": {"type": "string"}, "meaning": {"type": "string"}, "stated": {"type": "boolean"}}
+     }
+    }
+   }
+  },
+  "enrichment": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["term", "expresses", "basis"],
+    "properties": {
+     "term": {"type": "string"},
+     "expresses": {"type": "string"},
+     "basis": {"type": "string", "enum": ["table", "caption", "notes", "context", "general knowledge"]}
+    }
+   }
+  },
+  "uncertainties": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["about", "effect"],
+    "properties": {"about": {"type": "string"}, "effect": {"type": "string"}}
+   }
+  },
+  "provenance": {
+   "type": "object",
+   "additionalProperties": false,
+   "required": ["sources_used"],
+   "properties": {"sources_used": {"type": "array", "items": {"type": "string", "enum": ["table", "caption", "notes", "context", "structure block"]}}}
+  }
+ }
+}

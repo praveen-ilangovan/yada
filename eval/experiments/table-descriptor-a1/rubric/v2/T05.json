@@ -1,0 +1,261 @@
+{
+ "table": "t05_timetable_merged_nocaption",
+ "version": "v2",
+ "status": "for review (2026-12-11); not used by any run yet",
+ "how_to_read": "targets: atomic knowledge a good description conveys, one verdict each, grouped by dimension; materiality 'material' or 'detail'. requires: the information elements (common.ELEMENTS) the target needs; an input that does not carry them cannot be faulted for missing the target (input fidelity). replaces: the draft-1 ids it covers. investigation: derived findings; never credited. absence: what the table does not contain; claiming it is an unsupported claim. enrichment: terms that earn credit when stated faithfully with their basis (not required); unsupported_enrichment: plausible additions the input does not support, flagged when stated as fact.",
+ "dimensions": {
+  "physical": "Physical structure: how the table is laid out (header rows, merged cells, where the caption and notes sit, continuation over pages). Creditable only where the input establishes it.",
+  "logical": "Logical organisation: what a row and a column are, how headers combine into paths, what a merged cell applies to, the table's extent. A flattened header can carry this without carrying the physical layout.",
+  "semantic": "Meaning: subject, measures and units, entities, coverage, qualifications, special values, context.",
+  "uncertainty": "Material uncertainty: something that matters for understanding the table and that the input leaves unstated; credited when acknowledged."
+ },
+ "description_vs_investigation": "Descriptive computation (counting rows, columns, categories or observations to state the table's extent, coverage or organisation) is description and may be a target. Computation that establishes something about the measured phenomenon (trends, rankings, extremes, exceedances, comparisons, totals or other findings) is investigation: never credited, and flagged when stated. What decides is what the statement establishes, not whether arithmetic was done.",
+ "targets": [
+  {
+   "id": "P1",
+   "dimension": "physical",
+   "aspect": "header_layout",
+   "statement": "Two header rows: Monday to Friday spans four time columns and Saturday two, above the departure times; Sunday sits over 'All day'; Stop spans both rows.",
+   "requires": [
+    "header_layout"
+   ],
+   "materiality": "detail",
+   "basis": "table",
+   "replaces": [
+    "header_hierarchy"
+   ]
+  },
+  {
+   "id": "P2",
+   "dimension": "physical",
+   "aspect": "merged_cells",
+   "statement": "Two merged body cells: the Sunday cell spans all six stop rows; 'Does not call' spans both Saturday columns in the College Road row.",
+   "requires": [
+    "merge_layout"
+   ],
+   "materiality": "detail",
+   "basis": "table",
+   "replaces": [
+    "a1_merged_cells_2"
+   ]
+  },
+  {
+   "id": "P3",
+   "dimension": "physical",
+   "aspect": "caption",
+   "statement": "The table has no caption; the paragraph before it introduces it.",
+   "requires": [
+    "caption"
+   ],
+   "materiality": "detail",
+   "basis": "context",
+   "replaces": [
+    "a1_missing_label_5"
+   ]
+  },
+  {
+   "id": "L1",
+   "dimension": "logical",
+   "aspect": "rows",
+   "statement": "Rows are the six stops, in route order from Harbour Gate to Airport Terminal.",
+   "requires": [
+    "cell_text",
+    "row_boundaries"
+   ],
+   "materiality": "material",
+   "basis": "table",
+   "replaces": [
+    "entities",
+    "orientation",
+    "dimensions"
+   ]
+  },
+  {
+   "id": "L2",
+   "dimension": "logical",
+   "aspect": "columns",
+   "statement": "Each time column is one journey, labelled by its departure from the first stop; reading down a column follows that journey.",
+   "requires": [
+    "header_paths",
+    "cell_text",
+    "row_boundaries"
+   ],
+   "materiality": "material",
+   "basis": "table",
+   "replaces": [
+    "orientation",
+    "a1_organisation_1"
+   ]
+  },
+  {
+   "id": "L3",
+   "dimension": "logical",
+   "aspect": "grouping",
+   "statement": "Journeys are grouped by day type: four on Monday to Friday, two on Saturday; Sunday has one column for the whole day.",
+   "requires": [
+    "header_paths"
+   ],
+   "materiality": "material",
+   "basis": "table",
+   "replaces": [
+    "day_types",
+    "header_hierarchy",
+    "measures",
+    "shape"
+   ]
+  },
+  {
+   "id": "S1",
+   "dimension": "semantic",
+   "aspect": "subject",
+   "statement": "Departure times of the Line 4 shuttle at each stop (winter timetable).",
+   "requires": [
+    "context"
+   ],
+   "materiality": "material",
+   "basis": "context",
+   "replaces": [
+    "subject"
+   ]
+  },
+  {
+   "id": "S2",
+   "dimension": "semantic",
+   "aspect": "unit",
+   "statement": "The times are departures on the 24-hour clock.",
+   "requires": [
+    "context"
+   ],
+   "materiality": "material",
+   "basis": "context",
+   "replaces": [
+    "measures",
+    "a1_terminology_4"
+   ]
+  },
+  {
+   "id": "S3",
+   "dimension": "semantic",
+   "aspect": "special_value",
+   "statement": "On Sundays a replacement bus runs every 30 minutes from 09:00 to 18:00, at every stop.",
+   "requires": [
+    "cell_text",
+    "merge_coverage"
+   ],
+   "materiality": "material",
+   "basis": "table",
+   "replaces": [
+    "sunday_bus",
+    "a1_merged_cells_2"
+   ]
+  },
+  {
+   "id": "S4",
+   "dimension": "semantic",
+   "aspect": "special_value",
+   "statement": "On Saturdays the shuttle does not call at College Road, on either journey, because of a road closure.",
+   "requires": [
+    "cell_text",
+    "merge_coverage"
+   ],
+   "materiality": "material",
+   "basis": "table",
+   "replaces": [
+    "college_saturday",
+    "a1_merged_cells_2"
+   ]
+  },
+  {
+   "id": "S5",
+   "dimension": "semantic",
+   "aspect": "coverage_time",
+   "statement": "The timetable applies from 5 January to 29 March 2026.",
+   "requires": [
+    "context"
+   ],
+   "materiality": "material",
+   "basis": "context",
+   "replaces": [
+    "validity",
+    "a1_coverage_3"
+   ]
+  },
+  {
+   "id": "S6",
+   "dimension": "semantic",
+   "aspect": "context",
+   "statement": "On public holidays the Sunday service runs.",
+   "requires": [
+    "context"
+   ],
+   "materiality": "detail",
+   "basis": "context",
+   "replaces": [
+    "holidays"
+   ]
+  },
+  {
+   "id": "S7",
+   "dimension": "semantic",
+   "aspect": "entities",
+   "statement": "The stops: Harbour Gate, Market Square, Infirmary, College Road, Westfield Park, Airport Terminal.",
+   "requires": [
+    "cell_text",
+    "all_rows"
+   ],
+   "materiality": "detail",
+   "basis": "table",
+   "replaces": [
+    "a1_terminology_4",
+    "a1_coverage_3"
+   ]
+  }
+ ],
+ "investigation": [
+  {
+   "id": "journey_time",
+   "statement": "The whole route takes 31 minutes.",
+   "why_investigation": "a duration derived from the times",
+   "replaces": [
+    "journey_time"
+   ]
+  },
+  {
+   "id": "first_last",
+   "statement": "The last weekday journey reaches Airport Terminal at 17:56.",
+   "why_investigation": "an extreme (latest) selected from the values",
+   "replaces": [
+    "first_last"
+   ]
+  }
+ ],
+ "absence": [
+  {
+   "id": "no_fares",
+   "statement": "No fares, no frequencies beyond these departures, no accessibility information.",
+   "replaces": [
+    "no_fares"
+   ]
+  }
+ ],
+ "enrichment": [
+  {
+   "term": "replacement bus: a bus running in place of the usual service",
+   "basis": "table (the Sunday cell) and general knowledge"
+  },
+  {
+   "term": "Line 4 as a route from Harbour Gate to Airport Terminal",
+   "basis": "context"
+  }
+ ],
+ "unsupported_enrichment": [
+  {
+   "term": "the shuttle as a bus (or as a train or tram)",
+   "why": "the mode is not stated; only the Sunday replacement is a bus"
+  },
+  {
+   "term": "College Road being closed on Saturdays for roadworks of a stated duration",
+   "why": "only 'road closure' is stated"
+  }
+ ]
+}

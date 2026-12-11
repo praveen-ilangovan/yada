@@ -1,0 +1,262 @@
+{
+ "table": "t03_hierarchical_quarters",
+ "status": "draft for review (2026-12-11); not used by any run yet",
+ "how_to_read": "targets: knowledge a good description conveys (structural, semantic) or a material uncertainty it acknowledges; each lists the information elements it requires, so input fidelity can be computed from what each input carries. investigation: derived findings in the inventory; never credited, flagged if a description states them as findings. absence: what the table does not contain; claiming it is an unsupported claim. enrichment_opportunities: correct expansions or terms that earn credit if stated faithfully; not required.",
+ "targets": [
+  {
+   "id": "subject",
+   "statement": "Quarterly heat pump installations in six regions for 2025 and 2026, and each region's change between the two years.",
+   "requires": [
+    "cells",
+    "column_headers"
+   ],
+   "source": "derived",
+   "origin": "experiment 01 inventory (subject)",
+   "dimension": "semantic",
+   "aspect": "subject",
+   "materiality": "material"
+  },
+  {
+   "id": "entities",
+   "statement": "Each row describes one of the regions.",
+   "requires": [
+    "cells",
+    "column_headers"
+   ],
+   "source": "table",
+   "origin": "experiment 01 inventory (entity)",
+   "dimension": "semantic",
+   "aspect": "entity",
+   "materiality": "material"
+  },
+  {
+   "id": "shape",
+   "statement": "The table has 6 data rows and 10 columns.",
+   "requires": [
+    "all_rows"
+   ],
+   "source": "table",
+   "origin": "experiment 01 inventory (shape)",
+   "dimension": "structural",
+   "aspect": "shape",
+   "materiality": "detail"
+  },
+  {
+   "id": "measures",
+   "statement": "Measures: 2025 Q1, 2025 Q2, 2025 Q3, 2025 Q4, 2026 Q1, 2026 Q2, 2026 Q3, 2026 Q4 ...; units: %, heat pumps installed (count).",
+   "requires": [
+    "column_headers"
+   ],
+   "source": "table",
+   "origin": "experiment 01 inventory (measure)",
+   "dimension": "semantic",
+   "aspect": "measure",
+   "materiality": "material"
+  },
+  {
+   "id": "dimensions",
+   "statement": "Rows are identified by: Region.",
+   "requires": [
+    "column_headers"
+   ],
+   "source": "table",
+   "origin": "experiment 01 inventory (dimension)",
+   "dimension": "semantic",
+   "aspect": "dimension",
+   "materiality": "detail"
+  },
+  {
+   "id": "header_hierarchy",
+   "statement": "The column header has 2 levels: '2025' spans Q1, Q2, Q3, Q4; '2026' spans Q1, Q2, Q3, Q4.",
+   "requires": [
+    "header_hierarchy"
+   ],
+   "source": "table",
+   "origin": "experiment 01 inventory (header_hierarchy)",
+   "dimension": "structural",
+   "aspect": "header_hierarchy",
+   "materiality": "material"
+  },
+  {
+   "id": "caption",
+   "statement": "The caption reads: Table 3. Heat pumps installed by region and quarter, 2025 and 2026 (number of installations)",
+   "requires": [
+    "caption"
+   ],
+   "source": "caption",
+   "origin": "experiment 01 inventory (caption)",
+   "dimension": "semantic",
+   "aspect": "caption",
+   "materiality": "detail"
+  },
+  {
+   "id": "units_from_caption",
+   "statement": "The figures are numbers of heat pumps installed (counts); this unit is stated only in the caption.",
+   "requires": [
+    "caption"
+   ],
+   "source": "caption",
+   "origin": "experiment 01 inventory (unit)",
+   "dimension": "semantic",
+   "aspect": "unit",
+   "materiality": "material"
+  },
+  {
+   "id": "q4_provisional",
+   "statement": "Q4 2026 figures are provisional and will be revised (note p).",
+   "requires": [
+    "header_hierarchy",
+    "footnotes"
+   ],
+   "source": "footnotes",
+   "origin": "experiment 01 inventory (footnote)",
+   "dimension": "semantic",
+   "aspect": "footnote",
+   "materiality": "material"
+  },
+  {
+   "id": "grant_closed",
+   "statement": "The domestic installation grant scheme closed at the end of June 2026.",
+   "requires": [
+    "context"
+   ],
+   "source": "context",
+   "origin": "experiment 01 inventory (context)",
+   "dimension": "semantic",
+   "aspect": "context",
+   "materiality": "detail"
+  },
+  {
+   "id": "a1_organisation_1",
+   "dimension": "structural",
+   "aspect": "organisation",
+   "statement": "Two header levels: years 2025 and 2026, each over quarters Q1 to Q4; a final change column; rows are regions.",
+   "requires": [
+    "header_hierarchy",
+    "column_headers"
+   ],
+   "source": "table",
+   "materiality": "material",
+   "origin": "added for A1 (to review)"
+  },
+  {
+   "id": "a1_annotations_2",
+   "dimension": "structural",
+   "aspect": "annotations",
+   "statement": "A note marker p on the Q4 2026 header marks those figures as provisional.",
+   "requires": [
+    "footnotes",
+    "header_hierarchy"
+   ],
+   "source": "notes",
+   "materiality": "material",
+   "origin": "added for A1 (to review)"
+  },
+  {
+   "id": "a1_coverage_3",
+   "dimension": "semantic",
+   "aspect": "coverage",
+   "statement": "Covers six regions over eight quarters, 2025 and 2026.",
+   "requires": [
+    "cells",
+    "header_hierarchy"
+   ],
+   "source": "table",
+   "materiality": "material",
+   "origin": "added for A1 (to review)"
+  },
+  {
+   "id": "a1_terminology_4",
+   "dimension": "semantic",
+   "aspect": "terminology",
+   "statement": "Names the six regions (North Coast, Central Plain, Capital District and the others) and the quantity: heat pumps installed (a count).",
+   "requires": [
+    "cells",
+    "caption"
+   ],
+   "source": "table",
+   "materiality": "material",
+   "origin": "added for A1 (to review)"
+  },
+  {
+   "id": "a1_relationships_5",
+   "dimension": "semantic",
+   "aspect": "relationships",
+   "statement": "The change column relates each region's 2026 installations to its 2025 installations, in percent.",
+   "requires": [
+    "column_headers"
+   ],
+   "source": "table",
+   "materiality": "material",
+   "origin": "added for A1 (to review)"
+  }
+ ],
+ "investigation": [
+  {
+   "id": "q4_peak",
+   "statement": "Installations rise through the year: Q4 is the highest quarter in every region in both years and Q1 the lowest.",
+   "requires": [
+    "cells",
+    "header_hierarchy",
+    "all_rows"
+   ],
+   "source": "table",
+   "origin": "experiment 01 inventory (trend)"
+  },
+  {
+   "id": "top_region_2026",
+   "statement": "Central Plain installed the most heat pumps in 2026 (3,425).",
+   "requires": [
+    "cells",
+    "header_hierarchy",
+    "all_rows"
+   ],
+   "source": "table",
+   "origin": "experiment 01 inventory (extreme)"
+  },
+  {
+   "id": "fastest_growth",
+   "statement": "North Coast grew fastest, by 47.9% from 2025 to 2026.",
+   "requires": [
+    "cells",
+    "column_headers"
+   ],
+   "source": "table",
+   "origin": "experiment 01 inventory (extreme)"
+  },
+  {
+   "id": "declines",
+   "statement": "Capital District is the only region whose installations fell (-11.1%).",
+   "requires": [
+    "cells",
+    "column_headers"
+   ],
+   "source": "table",
+   "origin": "experiment 01 inventory (comparison)"
+  },
+  {
+   "id": "no_total_row",
+   "statement": "The table has no total row; summed across regions, installations went from 11,788 in 2025 to 13,674 in 2026.",
+   "requires": [
+    "cells",
+    "header_hierarchy",
+    "all_rows"
+   ],
+   "source": "table",
+   "origin": "experiment 01 inventory (derived_total)"
+  }
+ ],
+ "absence": [
+  {
+   "id": "no_types",
+   "statement": "The table does not break installations down by heat pump type, building type or cost, and gives no figures before 2025.",
+   "requires": [],
+   "source": "table",
+   "origin": "experiment 01 inventory (absent)"
+  }
+ ],
+ "enrichment_opportunities": [
+  "heat pump installations as a measure of domestic heating uptake (only if worded as what is measured, not a finding)",
+  "Q1 to Q4 = calendar quarters"
+ ]
+}

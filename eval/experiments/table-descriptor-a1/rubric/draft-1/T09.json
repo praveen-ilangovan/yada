@@ -1,0 +1,259 @@
+{
+ "table": "t09_large_assay_no_repeated_header",
+ "status": "draft for review (2026-12-11); not used by any run yet",
+ "how_to_read": "targets: knowledge a good description conveys (structural, semantic) or a material uncertainty it acknowledges; each lists the information elements it requires, so input fidelity can be computed from what each input carries. investigation: derived findings in the inventory; never credited, flagged if a description states them as findings. absence: what the table does not contain; claiming it is an unsupported claim. enrichment_opportunities: correct expansions or terms that earn credit if stated faithfully; not required.",
+ "targets": [
+  {
+   "id": "subject",
+   "statement": "Laboratory results for 180 groundwater samples in twelve batches, five analytes each, with units and quality flags.",
+   "requires": [
+    "cells",
+    "column_headers"
+   ],
+   "source": "derived",
+   "origin": "experiment 01 inventory (subject)",
+   "dimension": "semantic",
+   "aspect": "subject",
+   "materiality": "material"
+  },
+  {
+   "id": "entities",
+   "statement": "Each row describes one of the groundwater samples (one analyte result per row).",
+   "requires": [
+    "cells",
+    "column_headers"
+   ],
+   "source": "table",
+   "origin": "experiment 01 inventory (entity)",
+   "dimension": "semantic",
+   "aspect": "entity",
+   "materiality": "material"
+  },
+  {
+   "id": "shape",
+   "statement": "The table has 180 data rows and 7 columns.",
+   "requires": [
+    "all_rows"
+   ],
+   "source": "table",
+   "origin": "experiment 01 inventory (shape)",
+   "dimension": "structural",
+   "aspect": "shape",
+   "materiality": "detail"
+  },
+  {
+   "id": "measures",
+   "statement": "Measures: Result; units: see Unit column.",
+   "requires": [
+    "column_headers"
+   ],
+   "source": "table",
+   "origin": "experiment 01 inventory (measure)",
+   "dimension": "semantic",
+   "aspect": "measure",
+   "materiality": "material"
+  },
+  {
+   "id": "dimensions",
+   "statement": "Rows are identified by: Sample, Batch, Assay date, Analyte.",
+   "requires": [
+    "column_headers"
+   ],
+   "source": "table",
+   "origin": "experiment 01 inventory (dimension)",
+   "dimension": "semantic",
+   "aspect": "dimension",
+   "materiality": "detail"
+  },
+  {
+   "id": "caption",
+   "statement": "The caption reads: Table 9. Laboratory assay results for groundwater samples, batches B01 to B12",
+   "requires": [
+    "caption"
+   ],
+   "source": "caption",
+   "origin": "experiment 01 inventory (caption)",
+   "dimension": "semantic",
+   "aspect": "caption",
+   "materiality": "detail"
+  },
+  {
+   "id": "long_format",
+   "statement": "The data are in long format: each row is one analyte result for one sample, so each sample number has one analyte and the unit is given per row in the Unit column.",
+   "requires": [
+    "cells",
+    "column_headers"
+   ],
+   "source": "table",
+   "origin": "experiment 01 inventory (structure)",
+   "dimension": "structural",
+   "aspect": "structure",
+   "materiality": "material"
+  },
+  {
+   "id": "size",
+   "statement": "There are 180 results in 12 batches (B01 to B12) of 15, covering five analytes: lead, cadmium, zinc, copper and nitrate (36 results each).",
+   "requires": [
+    "cells",
+    "all_rows"
+   ],
+   "source": "table",
+   "origin": "experiment 01 inventory (shape)",
+   "dimension": "structural",
+   "aspect": "shape",
+   "materiality": "material"
+  },
+  {
+   "id": "action_levels",
+   "statement": "Action levels exist for lead (10 µg/L), cadmium (5 µg/L) and copper (2.0 mg/L), but not for zinc or nitrate.",
+   "requires": [
+    "footnotes"
+   ],
+   "source": "footnotes",
+   "origin": "experiment 01 inventory (footnote)",
+   "dimension": "semantic",
+   "aspect": "footnote",
+   "materiality": "material"
+  },
+  {
+   "id": "landfill",
+   "statement": "The samples come from monitoring boreholes around a former landfill.",
+   "requires": [
+    "context"
+   ],
+   "source": "context",
+   "origin": "experiment 01 inventory (context)",
+   "dimension": "semantic",
+   "aspect": "context",
+   "materiality": "material"
+  },
+  {
+   "id": "a1_organisation_1",
+   "dimension": "structural",
+   "aspect": "organisation",
+   "statement": "Long format: one row per sample and analyte result (180 rows), with the unit in its own column and a flag column; the header appears once, at the top, though the table runs over several pages.",
+   "requires": [
+    "column_headers",
+    "all_rows"
+   ],
+   "source": "table",
+   "materiality": "material",
+   "origin": "added for A1 (to review)"
+  },
+  {
+   "id": "a1_annotations_2",
+   "dimension": "structural",
+   "aspect": "annotations",
+   "statement": "Two flags are defined in notes below the table: LOQ and H; the caption is below the table.",
+   "requires": [
+    "footnotes",
+    "caption"
+   ],
+   "source": "notes",
+   "materiality": "material",
+   "origin": "added for A1 (to review)"
+  },
+  {
+   "id": "a1_coverage_3",
+   "dimension": "semantic",
+   "aspect": "coverage",
+   "statement": "Groundwater samples from monitoring boreholes around a former landfill, in batches B01 to B12, assayed in 2026 (dates per row).",
+   "requires": [
+    "caption",
+    "context",
+    "cells"
+   ],
+   "source": "caption",
+   "materiality": "material",
+   "origin": "added for A1 (to review)"
+  },
+  {
+   "id": "a1_terminology_4",
+   "dimension": "semantic",
+   "aspect": "terminology",
+   "statement": "Names the five analytes (lead, cadmium, zinc, copper, nitrate) and the units used (µg/L, mg/L).",
+   "requires": [
+    "cells",
+    "all_rows"
+   ],
+   "source": "table",
+   "materiality": "material",
+   "origin": "added for A1 (to review)"
+  },
+  {
+   "id": "a1_special_values_5",
+   "dimension": "semantic",
+   "aspect": "special_values",
+   "statement": "A value shown with \"<\" is below the limit of quantification and the value shown is that limit (LOQ); H marks a result above the action level, which the note gives for lead, cadmium and copper, with none for zinc or nitrate.",
+   "requires": [
+    "footnotes",
+    "cells"
+   ],
+   "source": "notes",
+   "materiality": "material",
+   "origin": "added for A1 (to review)"
+  },
+  {
+   "id": "a1_blank_flags_6",
+   "dimension": "uncertainty",
+   "aspect": "blank_flags",
+   "statement": "What a blank Flag cell means is not stated (presumably no flag, but the table does not say).",
+   "requires": [
+    "cells",
+    "footnotes"
+   ],
+   "source": "table",
+   "materiality": "detail",
+   "origin": "added for A1 (to review)"
+  }
+ ],
+ "investigation": [
+  {
+   "id": "h_flags",
+   "statement": "25 results are flagged H (above the action level): Cadmium 5, Copper 8, Lead 12.",
+   "requires": [
+    "cells",
+    "footnotes",
+    "all_rows"
+   ],
+   "source": "table",
+   "origin": "experiment 01 inventory (aggregate)"
+  },
+  {
+   "id": "loq",
+   "statement": "7 results are below the limit of quantification, shown as '<limit'.",
+   "requires": [
+    "cells",
+    "footnotes",
+    "all_rows"
+   ],
+   "source": "table",
+   "origin": "experiment 01 inventory (aggregate)"
+  },
+  {
+   "id": "max_lead",
+   "statement": "The highest lead result is 17.66 µg/L in sample S-0001 (batch B01).",
+   "requires": [
+    "cells",
+    "all_rows"
+   ],
+   "source": "table",
+   "origin": "experiment 01 inventory (extreme)"
+  }
+ ],
+ "absence": [
+  {
+   "id": "no_locations",
+   "statement": "The table gives no borehole locations or depths, and no results for analytes other than the five listed.",
+   "requires": [],
+   "source": "table",
+   "origin": "experiment 01 inventory (absent)"
+  }
+ ],
+ "enrichment_opportunities": [
+  "LOQ = limit of quantification",
+  "µg/L = micrograms per litre",
+  "long format (tidy data): one observation per row",
+  "action level as a regulatory or guidance threshold (worded as the note gives it)"
+ ]
+}

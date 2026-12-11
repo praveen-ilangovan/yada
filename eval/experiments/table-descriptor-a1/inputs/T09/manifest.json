@@ -1,0 +1,291 @@
+{
+ "table": "t09_large_assay_no_repeated_header",
+ "short": "T09",
+ "dpi": 150,
+ "pdf_pages": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "files": {
+  "context.txt": {
+   "provenance": "ground truth: heading, caption or 'no caption', notes, paragraphs (identical in every arm)",
+   "sha256": "60045e3de972f81282703bfe7af3bb7009cc039855d1e0cb4bfed0f50841ec73",
+   "chars": 593,
+   "est_tokens": 148
+  },
+  "structure.txt": {
+   "provenance": "ground truth: structural facts only (counts, header rows and paths, row roles, merged cells)",
+   "sha256": "aeb26be04c2b203a4fc0c5e0a2663b04139b3c41cb9ce590879714c97bd78361",
+   "chars": 296,
+   "est_tokens": 74,
+   "label": "STRUCTURE OF THE TABLE (determined separately from the document; supplied facts)"
+  },
+  "I1.body.txt": {
+   "provenance": "observed: YADA's PDF extraction today; copied from Experiment 01 yada_pdf.txt (sha256 0593b5efe919)",
+   "sha256": "0593b5efe919a9f0108c924c1f9c365a8f936f581b5bb01b5feb20f298147d6c",
+   "chars": 7385,
+   "est_tokens": 1846,
+   "label": "TABLE (text extracted from the PDF)"
+  },
+  "I2.body.md": {
+   "provenance": "observed: YADA's Markdown extraction today; copied from Experiment 01 yada_md.md (sha256 6e7d99a11a18)",
+   "sha256": "6e7d99a11a18519a987056f07c8ddc65dbed799ddaa05253562c23f17cdba7bd",
+   "chars": 10201,
+   "est_tokens": 2550,
+   "label": "TABLE (Markdown)"
+  },
+  "I3.body.bare.html": {
+   "provenance": "ground truth (control): lossless HTML grid; copied from Experiment 01 html.bare.html (sha256 76d5dd0accb6)",
+   "sha256": "76d5dd0accb6f88992c34e4418a2d82cbe5084656647bb2d2f7f8893aee1350f",
+   "chars": 21522,
+   "est_tokens": 5380,
+   "label": "TABLE (HTML)"
+  },
+  "I4.body.bare.txt": {
+   "provenance": "ground truth (control): cell-level JSON; copied from Experiment 01 cell_json.bare.txt (sha256 f905838c280c)",
+   "sha256": "f905838c280c677568fa5d14b977f8d19535c90d1ec62a64c985c0b6eeebd445",
+   "chars": 175302,
+   "est_tokens": 43826,
+   "label": "TABLE (JSON, one entry per cell)"
+  },
+  "I5.body.xml": {
+   "provenance": "observed: YADA's DOCX extraction today; copied from Experiment 01 yada_docx.xml (sha256 6fb624e8f815)",
+   "sha256": "6fb624e8f8156c436ca1f931089bf65584aaa3c215cdb37b7a381486d72cfa50",
+   "chars": 251187,
+   "est_tokens": 62797,
+   "label": "TABLE (Word document XML)"
+  },
+  "page1.png": {
+   "provenance": "observed (rendered document): PDF page 1 at 150 dpi with PyMuPDF 2.1",
+   "sha256": "4f7293cf8bbd2b1903a19b3733beeb040684505ca89370ffff74e7f02228a687",
+   "pixels": [
+    1240,
+    1755
+   ],
+   "est_tokens": 2835
+  },
+  "page2.png": {
+   "provenance": "observed (rendered document): PDF page 2 at 150 dpi with PyMuPDF 2.1",
+   "sha256": "936ab999020e2a773e152d947bf849b3dd623bf7817bbd5a45faf6dc9fa52221",
+   "pixels": [
+    1240,
+    1755
+   ],
+   "est_tokens": 2835
+  },
+  "page3.png": {
+   "provenance": "observed (rendered document): PDF page 3 at 150 dpi with PyMuPDF 2.1",
+   "sha256": "948c701ae25a378a99aa67495c6c34cbc4db7360477501e4b488b2513ffb727f",
+   "pixels": [
+    1240,
+    1755
+   ],
+   "est_tokens": 2835
+  },
+  "page4.png": {
+   "provenance": "observed (rendered document): PDF page 4 at 150 dpi with PyMuPDF 2.1",
+   "sha256": "6c20448b9a89507d7988cee476cf1ff6cd0a8fdc750416b7d2f632eb9aa7b609",
+   "pixels": [
+    1240,
+    1755
+   ],
+   "est_tokens": 2835
+  },
+  "pages.text.txt": {
+   "provenance": "judge aid only, never shown to the descriptor: the PDF text layer of the rendered pages (what the image shows, not what the model could read)",
+   "sha256": "4c243dc677b50499d11c3798f170ebbc082f4a6f1388dd36144434f36bf08375",
+   "chars": 7676,
+   "est_tokens": 1919
+  },
+  "B1.txt": {
+   "provenance": "deterministic baseline (no model)",
+   "sha256": "707eab49231366323f46e5decc42817f45c18e1b6d19f22164d1143b37f7dc9b",
+   "chars": 77,
+   "est_tokens": 19
+  },
+  "B2.txt": {
+   "provenance": "deterministic baseline (no model)",
+   "sha256": "5ed0f6a9c9ccfa7e2730c414bdd057b8e2c5af6cf4ee983aa81c1c2ee704ce3b",
+   "chars": 141,
+   "est_tokens": 35
+  },
+  "B3.txt": {
+   "provenance": "deterministic baseline (no model)",
+   "sha256": "2a8e7f85486d1e5973e21f23b2858a69299c8e952af7469ceb7476fc17d8a1d7",
+   "chars": 327,
+   "est_tokens": 82
+  },
+  "B4.txt": {
+   "provenance": "deterministic baseline (no model)",
+   "sha256": "a1334ac8bde3eec08e54ca7b196c2e566f85a5cb1fb12285109ea230aebadf61",
+   "chars": 22206,
+   "est_tokens": 5552
+  }
+ },
+ "arms": {
+  "I1": {
+   "parts": [
+    {
+     "kind": "context",
+     "file": "context.txt"
+    },
+    {
+     "kind": "body",
+     "file": "I1.body.txt",
+     "label": "TABLE (text extracted from the PDF)"
+    }
+   ],
+   "est_tokens": 1994
+  },
+  "I2": {
+   "parts": [
+    {
+     "kind": "context",
+     "file": "context.txt"
+    },
+    {
+     "kind": "body",
+     "file": "I2.body.md",
+     "label": "TABLE (Markdown)"
+    }
+   ],
+   "est_tokens": 2698
+  },
+  "I3": {
+   "parts": [
+    {
+     "kind": "context",
+     "file": "context.txt"
+    },
+    {
+     "kind": "body",
+     "file": "I3.body.bare.html",
+     "label": "TABLE (HTML)"
+    }
+   ],
+   "est_tokens": 5528
+  },
+  "I4": {
+   "parts": [
+    {
+     "kind": "context",
+     "file": "context.txt"
+    },
+    {
+     "kind": "body",
+     "file": "I4.body.bare.txt",
+     "label": "TABLE (JSON, one entry per cell)"
+    }
+   ],
+   "est_tokens": 43974
+  },
+  "I5": {
+   "parts": [
+    {
+     "kind": "context",
+     "file": "context.txt"
+    },
+    {
+     "kind": "body",
+     "file": "I5.body.xml",
+     "label": "TABLE (Word document XML)"
+    }
+   ],
+   "est_tokens": 62945
+  },
+  "I6": {
+   "parts": [
+    {
+     "kind": "context",
+     "file": "context.txt"
+    },
+    {
+     "kind": "images",
+     "files": [
+      "page1.png",
+      "page2.png",
+      "page3.png",
+      "page4.png"
+     ],
+     "label": "TABLE: shown in the attached page image(s), in page order"
+    }
+   ],
+   "est_tokens": 11488
+  },
+  "I7": {
+   "parts": [
+    {
+     "kind": "context",
+     "file": "context.txt"
+    },
+    {
+     "kind": "images",
+     "files": [
+      "page1.png",
+      "page2.png",
+      "page3.png",
+      "page4.png"
+     ],
+     "label": "TABLE: shown in the attached page image(s), in page order"
+    },
+    {
+     "kind": "body",
+     "file": "I1.body.txt",
+     "label": "TEXT EXTRACTED FROM THE SAME TABLE'S PDF"
+    }
+   ],
+   "est_tokens": 13334
+  },
+  "I8": {
+   "parts": [
+    {
+     "kind": "context",
+     "file": "context.txt"
+    },
+    {
+     "kind": "images",
+     "files": [
+      "page1.png",
+      "page2.png",
+      "page3.png",
+      "page4.png"
+     ],
+     "label": "TABLE: shown in the attached page image(s), in page order"
+    },
+    {
+     "kind": "structure",
+     "file": "structure.txt",
+     "label": "STRUCTURE OF THE TABLE (determined separately from the document; supplied facts)"
+    }
+   ],
+   "est_tokens": 11562
+  },
+  "I9": {
+   "parts": [
+    {
+     "kind": "context",
+     "file": "context.txt"
+    },
+    {
+     "kind": "body",
+     "file": "I1.body.txt",
+     "label": "TABLE (text extracted from the PDF)"
+    },
+    {
+     "kind": "structure",
+     "file": "structure.txt",
+     "label": "STRUCTURE OF THE TABLE (determined separately from the document; supplied facts)"
+    }
+   ],
+   "est_tokens": 2068
+  }
+ },
+ "baselines": [
+  "B1.txt",
+  "B2.txt",
+  "B3.txt",
+  "B4.txt"
+ ]
+}

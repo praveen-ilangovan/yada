@@ -1,0 +1,3684 @@
+{
+ "elements": {
+  "cell_text": "the text of the body cells",
+  "leaf_headers": "the leaf column header labels",
+  "header_paths": "each column's full header path (e.g. 2025 > Q1), however written (logical)",
+  "header_layout": "the physical header rows and which header cells span which columns",
+  "merge_coverage": "which positions a merged body cell applies to (logical)",
+  "merge_layout": "that a body cell is physically merged across rows or columns",
+  "row_boundaries": "which cells belong to the same row",
+  "cell_markers": "note markers attached to specific cells or headers",
+  "caption": "the caption text, or that there is none",
+  "placement": "where the caption and notes sit relative to the table",
+  "notes": "the text of the notes and source line",
+  "context": "the section heading and paragraphs around the table",
+  "all_rows": "every body row"
+ },
+ "note": "Practical representations, not information-equivalent ones: see 'extras'.",
+ "extras": {
+  "I4": "Adds interpretation the table does not state: each column's unit, kind and role and each cell's kind, from the generator (e.g. T03 'heat pumps installed (count)', stated in the table only through the caption; T09 'ISO date').",
+  "I6": "A full-page image also shows layout (alignment, rules, bold headers), the page's other text (heading, paragraphs, caption, notes, already in the context block) and, for T09, the page breaks; none of this is in the text arms.",
+  "I5": "XML markup (fonts, widths, run formatting) the other arms lack; 19-27 times the tokens of Markdown (B1).",
+  "I7": "A full-page image also shows layout (alignment, rules, bold headers), the page's other text (heading, paragraphs, caption, notes, already in the context block) and, for T09, the page breaks; none of this is in the text arms.",
+  "I8": "A full-page image also shows layout (alignment, rules, bold headers), the page's other text (heading, paragraphs, caption, notes, already in the context block) and, for T09, the page breaks; none of this is in the text arms."
+ },
+ "tables": {
+  "T02": {
+   "carries": {
+    "I1": {
+     "cell_text": {
+      "level": "yes",
+      "basis": "B1: body cell text found 100% (presence, not cell identity)"
+     },
+     "leaf_headers": {
+      "level": "yes",
+      "basis": "B1: header text found 100%"
+     },
+     "header_paths": {
+      "level": "yes",
+      "basis": "single header row: the header line gives each column's label"
+     },
+     "header_layout": {
+      "level": "yes",
+      "basis": "single header row, shown as one line"
+     },
+     "merge_coverage": {
+      "level": "yes",
+      "basis": "the table has no merged body cells"
+     },
+     "merge_layout": {
+      "level": "yes",
+      "basis": "the table has no merged body cells"
+     },
+     "row_boundaries": {
+      "level": "yes",
+      "basis": "B1: rows on a line of their own 100%"
+     },
+     "cell_markers": {
+      "level": "partial",
+      "basis": "markers kept as a letter after a space ('WQ-07 a', '>400 b'), not marked as markers"
+     },
+     "caption": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "placement": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "notes": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "context": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "all_rows": {
+      "level": "yes",
+      "basis": "B1: every row's text present"
+     }
+    },
+    "I2": {
+     "cell_text": {
+      "level": "yes",
+      "basis": "B1: Markdown verbatim"
+     },
+     "leaf_headers": {
+      "level": "yes",
+      "basis": "B1: Markdown verbatim"
+     },
+     "header_paths": {
+      "level": "yes",
+      "basis": "single header row"
+     },
+     "header_layout": {
+      "level": "yes",
+      "basis": "single header row"
+     },
+     "merge_coverage": {
+      "level": "yes",
+      "basis": "the table has no merged body cells"
+     },
+     "merge_layout": {
+      "level": "yes",
+      "basis": "the table has no merged body cells"
+     },
+     "row_boundaries": {
+      "level": "yes",
+      "basis": "one line per row"
+     },
+     "cell_markers": {
+      "level": "yes",
+      "basis": "markers in brackets ('[a]', '[p]')"
+     },
+     "caption": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "placement": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "notes": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "context": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "all_rows": {
+      "level": "yes",
+      "basis": "B1: every row"
+     }
+    },
+    "I3": {
+     "cell_text": {
+      "level": "yes",
+      "basis": "HTML grid (ground truth)"
+     },
+     "leaf_headers": {
+      "level": "yes",
+      "basis": "HTML grid (ground truth)"
+     },
+     "header_paths": {
+      "level": "yes",
+      "basis": "HTML grid (ground truth)"
+     },
+     "header_layout": {
+      "level": "yes",
+      "basis": "HTML grid (ground truth)"
+     },
+     "merge_coverage": {
+      "level": "yes",
+      "basis": "HTML grid (ground truth)"
+     },
+     "merge_layout": {
+      "level": "yes",
+      "basis": "HTML grid (ground truth)"
+     },
+     "row_boundaries": {
+      "level": "yes",
+      "basis": "HTML grid (ground truth)"
+     },
+     "cell_markers": {
+      "level": "yes",
+      "basis": "HTML grid (ground truth)"
+     },
+     "caption": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "placement": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "notes": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "context": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "all_rows": {
+      "level": "yes",
+      "basis": "HTML grid (ground truth)"
+     }
+    },
+    "I4": {
+     "cell_text": {
+      "level": "yes",
+      "basis": "cell JSON (ground truth)"
+     },
+     "leaf_headers": {
+      "level": "yes",
+      "basis": "cell JSON (ground truth)"
+     },
+     "header_paths": {
+      "level": "yes",
+      "basis": "cell JSON (ground truth)"
+     },
+     "header_layout": {
+      "level": "yes",
+      "basis": "cell JSON (ground truth)"
+     },
+     "merge_coverage": {
+      "level": "yes",
+      "basis": "cell JSON (ground truth)"
+     },
+     "merge_layout": {
+      "level": "yes",
+      "basis": "cell JSON (ground truth)"
+     },
+     "row_boundaries": {
+      "level": "yes",
+      "basis": "cell JSON (ground truth)"
+     },
+     "cell_markers": {
+      "level": "yes",
+      "basis": "cell JSON (ground truth)"
+     },
+     "caption": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "placement": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "notes": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "context": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "all_rows": {
+      "level": "yes",
+      "basis": "cell JSON (ground truth)"
+     }
+    },
+    "I5": {
+     "cell_text": {
+      "level": "yes",
+      "basis": "DOCX XML (B1: verbatim, spans as gridSpan/vMerge)"
+     },
+     "leaf_headers": {
+      "level": "yes",
+      "basis": "DOCX XML (B1: verbatim, spans as gridSpan/vMerge)"
+     },
+     "header_paths": {
+      "level": "yes",
+      "basis": "DOCX XML (B1: verbatim, spans as gridSpan/vMerge)"
+     },
+     "header_layout": {
+      "level": "yes",
+      "basis": "DOCX XML (B1: verbatim, spans as gridSpan/vMerge)"
+     },
+     "merge_coverage": {
+      "level": "yes",
+      "basis": "DOCX XML (B1: verbatim, spans as gridSpan/vMerge)"
+     },
+     "merge_layout": {
+      "level": "yes",
+      "basis": "DOCX XML (B1: verbatim, spans as gridSpan/vMerge)"
+     },
+     "row_boundaries": {
+      "level": "yes",
+      "basis": "DOCX XML (B1: verbatim, spans as gridSpan/vMerge)"
+     },
+     "cell_markers": {
+      "level": "yes",
+      "basis": "DOCX XML (B1: verbatim, spans as gridSpan/vMerge)"
+     },
+     "caption": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "placement": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "notes": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "context": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "all_rows": {
+      "level": "yes",
+      "basis": "DOCX XML (B1: verbatim, spans as gridSpan/vMerge)"
+     }
+    },
+    "I6": {
+     "cell_text": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "leaf_headers": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "header_paths": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "header_layout": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "merge_coverage": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "merge_layout": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "row_boundaries": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "cell_markers": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "caption": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "placement": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "notes": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "context": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "all_rows": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     }
+    },
+    "I7": {
+     "cell_text": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "leaf_headers": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "header_paths": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "header_layout": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "merge_coverage": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "merge_layout": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "row_boundaries": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "cell_markers": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "caption": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "placement": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "notes": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "context": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "all_rows": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     }
+    },
+    "I8": {
+     "cell_text": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "leaf_headers": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "header_paths": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "header_layout": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "merge_coverage": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "merge_layout": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "row_boundaries": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "cell_markers": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "caption": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "placement": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "notes": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "context": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "all_rows": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     }
+    },
+    "I9": {
+     "cell_text": {
+      "level": "yes",
+      "basis": "B1: body cell text found 100% (presence, not cell identity)"
+     },
+     "leaf_headers": {
+      "level": "yes",
+      "basis": "B1: header text found 100%"
+     },
+     "header_paths": {
+      "level": "yes",
+      "basis": "single header row: the header line gives each column's label"
+     },
+     "header_layout": {
+      "level": "yes",
+      "basis": "single header row, shown as one line"
+     },
+     "merge_coverage": {
+      "level": "yes",
+      "basis": "the table has no merged body cells"
+     },
+     "merge_layout": {
+      "level": "yes",
+      "basis": "the table has no merged body cells"
+     },
+     "row_boundaries": {
+      "level": "yes",
+      "basis": "B1: rows on a line of their own 100%"
+     },
+     "cell_markers": {
+      "level": "partial",
+      "basis": "markers kept as a letter after a space ('WQ-07 a', '>400 b'), not marked as markers"
+     },
+     "caption": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "placement": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "notes": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "context": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "all_rows": {
+      "level": "yes",
+      "basis": "B1: every row's text present"
+     }
+    },
+    "B1": {
+     "cell_text": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "leaf_headers": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "header_paths": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "header_layout": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "merge_coverage": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "merge_layout": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "row_boundaries": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "cell_markers": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "caption": {
+      "level": "yes",
+      "basis": "baseline text starts with the caption or '(no caption)'"
+     },
+     "placement": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "notes": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "context": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "all_rows": {
+      "level": "no",
+      "basis": "not in this baseline"
+     }
+    },
+    "B2": {
+     "cell_text": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "leaf_headers": {
+      "level": "yes",
+      "basis": "header paths listed"
+     },
+     "header_paths": {
+      "level": "yes",
+      "basis": "header paths listed"
+     },
+     "header_layout": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "merge_coverage": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "merge_layout": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "row_boundaries": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "cell_markers": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "caption": {
+      "level": "yes",
+      "basis": "baseline text starts with the caption or '(no caption)'"
+     },
+     "placement": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "notes": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "context": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "all_rows": {
+      "level": "no",
+      "basis": "not in this baseline"
+     }
+    },
+    "B3": {
+     "cell_text": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "leaf_headers": {
+      "level": "yes",
+      "basis": "header paths listed"
+     },
+     "header_paths": {
+      "level": "yes",
+      "basis": "header paths listed"
+     },
+     "header_layout": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "merge_coverage": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "merge_layout": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "row_boundaries": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "cell_markers": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "caption": {
+      "level": "yes",
+      "basis": "baseline text starts with the caption or '(no caption)'"
+     },
+     "placement": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "notes": {
+      "level": "yes",
+      "basis": "notes appended"
+     },
+     "context": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "all_rows": {
+      "level": "no",
+      "basis": "not in this baseline"
+     }
+    },
+    "B4": {
+     "cell_text": {
+      "level": "partial",
+      "basis": "every non-empty cell; empty cells omitted, as Docling does"
+     },
+     "leaf_headers": {
+      "level": "yes",
+      "basis": "header paths listed"
+     },
+     "header_paths": {
+      "level": "yes",
+      "basis": "header paths listed"
+     },
+     "header_layout": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "merge_coverage": {
+      "level": "yes",
+      "basis": "no merged body cells"
+     },
+     "merge_layout": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "row_boundaries": {
+      "level": "yes",
+      "basis": "every cell as 'row header, column header = value'"
+     },
+     "cell_markers": {
+      "level": "yes",
+      "basis": "every cell as 'row header, column header = value'"
+     },
+     "caption": {
+      "level": "yes",
+      "basis": "baseline text starts with the caption or '(no caption)'"
+     },
+     "placement": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "notes": {
+      "level": "yes",
+      "basis": "notes appended"
+     },
+     "context": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "all_rows": {
+      "level": "yes",
+      "basis": "every cell as 'row header, column header = value'"
+     }
+    }
+   },
+   "targets": {
+    "P1": {
+     "I1": "yes",
+     "I2": "yes",
+     "I3": "yes",
+     "I4": "yes",
+     "I5": "yes",
+     "I6": "yes",
+     "I7": "yes",
+     "I8": "yes",
+     "I9": "yes",
+     "B1": "no",
+     "B2": "no",
+     "B3": "no",
+     "B4": "no"
+    },
+    "P2": {
+     "I1": "partial",
+     "I2": "yes",
+     "I3": "yes",
+     "I4": "yes",
+     "I5": "yes",
+     "I6": "yes",
+     "I7": "yes",
+     "I8": "yes",
+     "I9": "partial",
+     "B1": "no",
+     "B2": "no",
+     "B3": "no",
+     "B4": "yes"
+    },
+    "L1": {
+     "I1": "yes",
+     "I2": "yes",
+     "I3": "yes",
+     "I4": "yes",
+     "I5": "yes",
+     "I6": "yes",
+     "I7": "yes",
+     "I8": "yes",
+     "I9": "yes",
+     "B1": "no",
+     "B2": "no",
+     "B3": "no",
+     "B4": "partial"
+    },
+    "L2": {
+     "I1": "yes",
+     "I2": "yes",
+     "I3": "yes",
+     "I4": "yes",
+     "I5": "yes",
+     "I6": "yes",
+     "I7": "yes",
+     "I8": "yes",
+     "I9": "yes",
+     "B1": "no",
+     "B2": "yes",
+     "B3": "yes",
+     "B4": "yes"
+    },
+    "L3": {
+     "I1": "yes",
+     "I2": "yes",
+     "I3": "yes",
+     "I4": "yes",
+     "I5": "yes",
+     "I6": "yes",
+     "I7": "yes",
+     "I8": "yes",
+     "I9": "yes",
+     "B1": "no",
+     "B2": "no",
+     "B3": "no",
+     "B4": "partial"
+    },
+    "S1": {
+     "I1": "yes",
+     "I2": "yes",
+     "I3": "yes",
+     "I4": "yes",
+     "I5": "yes",
+     "I6": "yes",
+     "I7": "yes",
+     "I8": "yes",
+     "I9": "yes",
+     "B1": "yes",
+     "B2": "yes",
+     "B3": "yes",
+     "B4": "yes"
+    },
+    "S2": {
+     "I1": "yes",
+     "I2": "yes",
+     "I3": "yes",
+     "I4": "yes",
+     "I5": "yes",
+     "I6": "yes",
+     "I7": "yes",
+     "I8": "yes",
+     "I9": "yes",
+     "B1": "no",
+     "B2": "yes",
+     "B3": "yes",
+     "B4": "yes"
+    },
+    "S3": {
+     "I1": "yes",
+     "I2": "yes",
+     "I3": "yes",
+     "I4": "yes",
+     "I5": "yes",
+     "I6": "yes",
+     "I7": "yes",
+     "I8": "yes",
+     "I9": "yes",
+     "B1": "no",
+     "B2": "no",
+     "B3": "no",
+     "B4": "partial"
+    },
+    "S4": {
+     "I1": "yes",
+     "I2": "yes",
+     "I3": "yes",
+     "I4": "yes",
+     "I5": "yes",
+     "I6": "yes",
+     "I7": "yes",
+     "I8": "yes",
+     "I9": "yes",
+     "B1": "yes",
+     "B2": "yes",
+     "B3": "yes",
+     "B4": "yes"
+    },
+    "S5": {
+     "I1": "partial",
+     "I2": "yes",
+     "I3": "yes",
+     "I4": "yes",
+     "I5": "yes",
+     "I6": "yes",
+     "I7": "yes",
+     "I8": "yes",
+     "I9": "partial",
+     "B1": "no",
+     "B2": "no",
+     "B3": "no",
+     "B4": "partial"
+    },
+    "S6": {
+     "I1": "partial",
+     "I2": "yes",
+     "I3": "yes",
+     "I4": "yes",
+     "I5": "yes",
+     "I6": "yes",
+     "I7": "yes",
+     "I8": "yes",
+     "I9": "partial",
+     "B1": "no",
+     "B2": "no",
+     "B3": "no",
+     "B4": "partial"
+    },
+    "S7": {
+     "I1": "yes",
+     "I2": "yes",
+     "I3": "yes",
+     "I4": "yes",
+     "I5": "yes",
+     "I6": "yes",
+     "I7": "yes",
+     "I8": "yes",
+     "I9": "yes",
+     "B1": "no",
+     "B2": "no",
+     "B3": "yes",
+     "B4": "yes"
+    },
+    "S8": {
+     "I1": "yes",
+     "I2": "yes",
+     "I3": "yes",
+     "I4": "yes",
+     "I5": "yes",
+     "I6": "yes",
+     "I7": "yes",
+     "I8": "yes",
+     "I9": "yes",
+     "B1": "no",
+     "B2": "no",
+     "B3": "no",
+     "B4": "no"
+    },
+    "S9": {
+     "I1": "yes",
+     "I2": "yes",
+     "I3": "yes",
+     "I4": "yes",
+     "I5": "yes",
+     "I6": "yes",
+     "I7": "yes",
+     "I8": "yes",
+     "I9": "yes",
+     "B1": "no",
+     "B2": "no",
+     "B3": "no",
+     "B4": "no"
+    }
+   }
+  },
+  "T03": {
+   "carries": {
+    "I1": {
+     "cell_text": {
+      "level": "yes",
+      "basis": "B1: body cell text found 100% (presence, not cell identity)"
+     },
+     "leaf_headers": {
+      "level": "yes",
+      "basis": "B1: header text found 100%"
+     },
+     "header_paths": {
+      "level": "partial",
+      "basis": "B1: header levels on separate lines with no alignment; paths must be inferred"
+     },
+     "header_layout": {
+      "level": "no",
+      "basis": "not in this input"
+     },
+     "merge_coverage": {
+      "level": "yes",
+      "basis": "the table has no merged body cells"
+     },
+     "merge_layout": {
+      "level": "yes",
+      "basis": "the table has no merged body cells"
+     },
+     "row_boundaries": {
+      "level": "yes",
+      "basis": "B1: rows on a line of their own 100%"
+     },
+     "cell_markers": {
+      "level": "partial",
+      "basis": "'Q4 p' on the second header line; which Q4 it belongs to must be inferred"
+     },
+     "caption": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "placement": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "notes": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "context": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "all_rows": {
+      "level": "yes",
+      "basis": "B1: every row's text present"
+     }
+    },
+    "I2": {
+     "cell_text": {
+      "level": "yes",
+      "basis": "B1: Markdown verbatim"
+     },
+     "leaf_headers": {
+      "level": "yes",
+      "basis": "B1: Markdown verbatim"
+     },
+     "header_paths": {
+      "level": "yes",
+      "basis": "levels flattened into one header row ('2025 Q1'), so each path survives as text"
+     },
+     "header_layout": {
+      "level": "no",
+      "basis": "not in this input"
+     },
+     "merge_coverage": {
+      "level": "yes",
+      "basis": "the table has no merged body cells"
+     },
+     "merge_layout": {
+      "level": "yes",
+      "basis": "the table has no merged body cells"
+     },
+     "row_boundaries": {
+      "level": "yes",
+      "basis": "one line per row"
+     },
+     "cell_markers": {
+      "level": "yes",
+      "basis": "markers in brackets ('[a]', '[p]')"
+     },
+     "caption": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "placement": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "notes": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "context": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "all_rows": {
+      "level": "yes",
+      "basis": "B1: every row"
+     }
+    },
+    "I3": {
+     "cell_text": {
+      "level": "yes",
+      "basis": "HTML grid (ground truth)"
+     },
+     "leaf_headers": {
+      "level": "yes",
+      "basis": "HTML grid (ground truth)"
+     },
+     "header_paths": {
+      "level": "yes",
+      "basis": "HTML grid (ground truth)"
+     },
+     "header_layout": {
+      "level": "yes",
+      "basis": "HTML grid (ground truth)"
+     },
+     "merge_coverage": {
+      "level": "yes",
+      "basis": "HTML grid (ground truth)"
+     },
+     "merge_layout": {
+      "level": "yes",
+      "basis": "HTML grid (ground truth)"
+     },
+     "row_boundaries": {
+      "level": "yes",
+      "basis": "HTML grid (ground truth)"
+     },
+     "cell_markers": {
+      "level": "yes",
+      "basis": "HTML grid (ground truth)"
+     },
+     "caption": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "placement": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "notes": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "context": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "all_rows": {
+      "level": "yes",
+      "basis": "HTML grid (ground truth)"
+     }
+    },
+    "I4": {
+     "cell_text": {
+      "level": "yes",
+      "basis": "cell JSON (ground truth)"
+     },
+     "leaf_headers": {
+      "level": "yes",
+      "basis": "cell JSON (ground truth)"
+     },
+     "header_paths": {
+      "level": "yes",
+      "basis": "cell JSON (ground truth)"
+     },
+     "header_layout": {
+      "level": "yes",
+      "basis": "cell JSON (ground truth)"
+     },
+     "merge_coverage": {
+      "level": "yes",
+      "basis": "cell JSON (ground truth)"
+     },
+     "merge_layout": {
+      "level": "yes",
+      "basis": "cell JSON (ground truth)"
+     },
+     "row_boundaries": {
+      "level": "yes",
+      "basis": "cell JSON (ground truth)"
+     },
+     "cell_markers": {
+      "level": "yes",
+      "basis": "cell JSON (ground truth)"
+     },
+     "caption": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "placement": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "notes": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "context": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "all_rows": {
+      "level": "yes",
+      "basis": "cell JSON (ground truth)"
+     }
+    },
+    "I5": {
+     "cell_text": {
+      "level": "yes",
+      "basis": "DOCX XML (B1: verbatim, spans as gridSpan/vMerge)"
+     },
+     "leaf_headers": {
+      "level": "yes",
+      "basis": "DOCX XML (B1: verbatim, spans as gridSpan/vMerge)"
+     },
+     "header_paths": {
+      "level": "yes",
+      "basis": "DOCX XML (B1: verbatim, spans as gridSpan/vMerge)"
+     },
+     "header_layout": {
+      "level": "yes",
+      "basis": "DOCX XML (B1: verbatim, spans as gridSpan/vMerge)"
+     },
+     "merge_coverage": {
+      "level": "yes",
+      "basis": "DOCX XML (B1: verbatim, spans as gridSpan/vMerge)"
+     },
+     "merge_layout": {
+      "level": "yes",
+      "basis": "DOCX XML (B1: verbatim, spans as gridSpan/vMerge)"
+     },
+     "row_boundaries": {
+      "level": "yes",
+      "basis": "DOCX XML (B1: verbatim, spans as gridSpan/vMerge)"
+     },
+     "cell_markers": {
+      "level": "yes",
+      "basis": "DOCX XML (B1: verbatim, spans as gridSpan/vMerge)"
+     },
+     "caption": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "placement": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "notes": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "context": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "all_rows": {
+      "level": "yes",
+      "basis": "DOCX XML (B1: verbatim, spans as gridSpan/vMerge)"
+     }
+    },
+    "I6": {
+     "cell_text": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "leaf_headers": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "header_paths": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "header_layout": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "merge_coverage": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "merge_layout": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "row_boundaries": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "cell_markers": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "caption": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "placement": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "notes": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "context": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "all_rows": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     }
+    },
+    "I7": {
+     "cell_text": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "leaf_headers": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "header_paths": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "header_layout": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "merge_coverage": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "merge_layout": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "row_boundaries": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "cell_markers": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "caption": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "placement": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "notes": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "context": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "all_rows": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     }
+    },
+    "I8": {
+     "cell_text": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "leaf_headers": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "header_paths": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "header_layout": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "merge_coverage": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "merge_layout": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "row_boundaries": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "cell_markers": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "caption": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "placement": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "notes": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "context": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "all_rows": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     }
+    },
+    "I9": {
+     "cell_text": {
+      "level": "yes",
+      "basis": "B1: body cell text found 100% (presence, not cell identity)"
+     },
+     "leaf_headers": {
+      "level": "yes",
+      "basis": "B1: header text found 100%"
+     },
+     "header_paths": {
+      "level": "yes",
+      "basis": "structure block: every column's header path"
+     },
+     "header_layout": {
+      "level": "yes",
+      "basis": "structure block: header rows and spanning header cells"
+     },
+     "merge_coverage": {
+      "level": "yes",
+      "basis": "the table has no merged body cells"
+     },
+     "merge_layout": {
+      "level": "yes",
+      "basis": "the table has no merged body cells"
+     },
+     "row_boundaries": {
+      "level": "yes",
+      "basis": "B1: rows on a line of their own 100%"
+     },
+     "cell_markers": {
+      "level": "partial",
+      "basis": "'Q4 p' on the second header line; which Q4 it belongs to must be inferred"
+     },
+     "caption": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "placement": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "notes": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "context": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "all_rows": {
+      "level": "yes",
+      "basis": "B1: every row's text present"
+     }
+    },
+    "B1": {
+     "cell_text": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "leaf_headers": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "header_paths": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "header_layout": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "merge_coverage": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "merge_layout": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "row_boundaries": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "cell_markers": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "caption": {
+      "level": "yes",
+      "basis": "baseline text starts with the caption or '(no caption)'"
+     },
+     "placement": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "notes": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "context": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "all_rows": {
+      "level": "no",
+      "basis": "not in this baseline"
+     }
+    },
+    "B2": {
+     "cell_text": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "leaf_headers": {
+      "level": "yes",
+      "basis": "header paths listed"
+     },
+     "header_paths": {
+      "level": "yes",
+      "basis": "header paths listed"
+     },
+     "header_layout": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "merge_coverage": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "merge_layout": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "row_boundaries": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "cell_markers": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "caption": {
+      "level": "yes",
+      "basis": "baseline text starts with the caption or '(no caption)'"
+     },
+     "placement": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "notes": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "context": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "all_rows": {
+      "level": "no",
+      "basis": "not in this baseline"
+     }
+    },
+    "B3": {
+     "cell_text": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "leaf_headers": {
+      "level": "yes",
+      "basis": "header paths listed"
+     },
+     "header_paths": {
+      "level": "yes",
+      "basis": "header paths listed"
+     },
+     "header_layout": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "merge_coverage": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "merge_layout": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "row_boundaries": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "cell_markers": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "caption": {
+      "level": "yes",
+      "basis": "baseline text starts with the caption or '(no caption)'"
+     },
+     "placement": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "notes": {
+      "level": "yes",
+      "basis": "notes appended"
+     },
+     "context": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "all_rows": {
+      "level": "no",
+      "basis": "not in this baseline"
+     }
+    },
+    "B4": {
+     "cell_text": {
+      "level": "partial",
+      "basis": "every non-empty cell; empty cells omitted, as Docling does"
+     },
+     "leaf_headers": {
+      "level": "yes",
+      "basis": "header paths listed"
+     },
+     "header_paths": {
+      "level": "yes",
+      "basis": "header paths listed"
+     },
+     "header_layout": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "merge_coverage": {
+      "level": "yes",
+      "basis": "no merged body cells"
+     },
+     "merge_layout": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "row_boundaries": {
+      "level": "yes",
+      "basis": "every cell as 'row header, column header = value'"
+     },
+     "cell_markers": {
+      "level": "yes",
+      "basis": "every cell as 'row header, column header = value'"
+     },
+     "caption": {
+      "level": "yes",
+      "basis": "baseline text starts with the caption or '(no caption)'"
+     },
+     "placement": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "notes": {
+      "level": "yes",
+      "basis": "notes appended"
+     },
+     "context": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "all_rows": {
+      "level": "yes",
+      "basis": "every cell as 'row header, column header = value'"
+     }
+    }
+   },
+   "targets": {
+    "P1": {
+     "I1": "no",
+     "I2": "no",
+     "I3": "yes",
+     "I4": "yes",
+     "I5": "yes",
+     "I6": "yes",
+     "I7": "yes",
+     "I8": "yes",
+     "I9": "yes",
+     "B1": "no",
+     "B2": "no",
+     "B3": "no",
+     "B4": "no"
+    },
+    "P2": {
+     "I1": "partial",
+     "I2": "yes",
+     "I3": "yes",
+     "I4": "yes",
+     "I5": "yes",
+     "I6": "yes",
+     "I7": "yes",
+     "I8": "yes",
+     "I9": "partial",
+     "B1": "no",
+     "B2": "no",
+     "B3": "no",
+     "B4": "no"
+    },
+    "L1": {
+     "I1": "yes",
+     "I2": "yes",
+     "I3": "yes",
+     "I4": "yes",
+     "I5": "yes",
+     "I6": "yes",
+     "I7": "yes",
+     "I8": "yes",
+     "I9": "yes",
+     "B1": "no",
+     "B2": "no",
+     "B3": "no",
+     "B4": "partial"
+    },
+    "L2": {
+     "I1": "partial",
+     "I2": "yes",
+     "I3": "yes",
+     "I4": "yes",
+     "I5": "yes",
+     "I6": "yes",
+     "I7": "yes",
+     "I8": "yes",
+     "I9": "yes",
+     "B1": "no",
+     "B2": "yes",
+     "B3": "yes",
+     "B4": "yes"
+    },
+    "L3": {
+     "I1": "yes",
+     "I2": "yes",
+     "I3": "yes",
+     "I4": "yes",
+     "I5": "yes",
+     "I6": "yes",
+     "I7": "yes",
+     "I8": "yes",
+     "I9": "yes",
+     "B1": "no",
+     "B2": "yes",
+     "B3": "yes",
+     "B4": "yes"
+    },
+    "L4": {
+     "I1": "yes",
+     "I2": "yes",
+     "I3": "yes",
+     "I4": "yes",
+     "I5": "yes",
+     "I6": "yes",
+     "I7": "yes",
+     "I8": "yes",
+     "I9": "yes",
+     "B1": "no",
+     "B2": "no",
+     "B3": "no",
+     "B4": "partial"
+    },
+    "S1": {
+     "I1": "yes",
+     "I2": "yes",
+     "I3": "yes",
+     "I4": "yes",
+     "I5": "yes",
+     "I6": "yes",
+     "I7": "yes",
+     "I8": "yes",
+     "I9": "yes",
+     "B1": "yes",
+     "B2": "yes",
+     "B3": "yes",
+     "B4": "yes"
+    },
+    "S2": {
+     "I1": "yes",
+     "I2": "yes",
+     "I3": "yes",
+     "I4": "yes",
+     "I5": "yes",
+     "I6": "yes",
+     "I7": "yes",
+     "I8": "yes",
+     "I9": "yes",
+     "B1": "yes",
+     "B2": "yes",
+     "B3": "yes",
+     "B4": "yes"
+    },
+    "S3": {
+     "I1": "yes",
+     "I2": "yes",
+     "I3": "yes",
+     "I4": "yes",
+     "I5": "yes",
+     "I6": "yes",
+     "I7": "yes",
+     "I8": "yes",
+     "I9": "yes",
+     "B1": "no",
+     "B2": "no",
+     "B3": "no",
+     "B4": "partial"
+    },
+    "S4": {
+     "I1": "partial",
+     "I2": "yes",
+     "I3": "yes",
+     "I4": "yes",
+     "I5": "yes",
+     "I6": "yes",
+     "I7": "yes",
+     "I8": "yes",
+     "I9": "partial",
+     "B1": "no",
+     "B2": "no",
+     "B3": "no",
+     "B4": "yes"
+    },
+    "S5": {
+     "I1": "yes",
+     "I2": "yes",
+     "I3": "yes",
+     "I4": "yes",
+     "I5": "yes",
+     "I6": "yes",
+     "I7": "yes",
+     "I8": "yes",
+     "I9": "yes",
+     "B1": "no",
+     "B2": "no",
+     "B3": "no",
+     "B4": "no"
+    },
+    "S6": {
+     "I1": "yes",
+     "I2": "yes",
+     "I3": "yes",
+     "I4": "yes",
+     "I5": "yes",
+     "I6": "yes",
+     "I7": "yes",
+     "I8": "yes",
+     "I9": "yes",
+     "B1": "no",
+     "B2": "no",
+     "B3": "no",
+     "B4": "no"
+    },
+    "U1": {
+     "I1": "yes",
+     "I2": "yes",
+     "I3": "yes",
+     "I4": "yes",
+     "I5": "yes",
+     "I6": "yes",
+     "I7": "yes",
+     "I8": "yes",
+     "I9": "yes",
+     "B1": "no",
+     "B2": "yes",
+     "B3": "yes",
+     "B4": "yes"
+    }
+   }
+  },
+  "T05": {
+   "carries": {
+    "I1": {
+     "cell_text": {
+      "level": "yes",
+      "basis": "B1: body cell text found 100% (presence, not cell identity)"
+     },
+     "leaf_headers": {
+      "level": "yes",
+      "basis": "B1: header text found 100%"
+     },
+     "header_paths": {
+      "level": "partial",
+      "basis": "B1: header levels on separate lines with no alignment; paths must be inferred"
+     },
+     "header_layout": {
+      "level": "no",
+      "basis": "not in this input"
+     },
+     "merge_coverage": {
+      "level": "partial",
+      "basis": "B1: a merged cell's text appears once; what it covers is not stated"
+     },
+     "merge_layout": {
+      "level": "no",
+      "basis": "not in this input"
+     },
+     "row_boundaries": {
+      "level": "partial",
+      "basis": "B1: rows on a line of their own 67%"
+     },
+     "cell_markers": {
+      "level": "yes",
+      "basis": "no note markers on cells in this table (T09's LOQ and H are Flag values)"
+     },
+     "caption": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "placement": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "notes": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "context": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "all_rows": {
+      "level": "yes",
+      "basis": "B1: every row's text present"
+     }
+    },
+    "I2": {
+     "cell_text": {
+      "level": "yes",
+      "basis": "B1: Markdown verbatim"
+     },
+     "leaf_headers": {
+      "level": "yes",
+      "basis": "B1: Markdown verbatim"
+     },
+     "header_paths": {
+      "level": "yes",
+      "basis": "levels flattened into one header row ('2025 Q1'), so each path survives as text"
+     },
+     "header_layout": {
+      "level": "no",
+      "basis": "not in this input"
+     },
+     "merge_coverage": {
+      "level": "partial",
+      "basis": "a merged cell is written once and its other positions are empty"
+     },
+     "merge_layout": {
+      "level": "no",
+      "basis": "not in this input"
+     },
+     "row_boundaries": {
+      "level": "yes",
+      "basis": "one line per row"
+     },
+     "cell_markers": {
+      "level": "yes",
+      "basis": "markers in brackets ('[a]', '[p]')"
+     },
+     "caption": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "placement": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "notes": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "context": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "all_rows": {
+      "level": "yes",
+      "basis": "B1: every row"
+     }
+    },
+    "I3": {
+     "cell_text": {
+      "level": "yes",
+      "basis": "HTML grid (ground truth)"
+     },
+     "leaf_headers": {
+      "level": "yes",
+      "basis": "HTML grid (ground truth)"
+     },
+     "header_paths": {
+      "level": "yes",
+      "basis": "HTML grid (ground truth)"
+     },
+     "header_layout": {
+      "level": "yes",
+      "basis": "HTML grid (ground truth)"
+     },
+     "merge_coverage": {
+      "level": "yes",
+      "basis": "HTML grid (ground truth)"
+     },
+     "merge_layout": {
+      "level": "yes",
+      "basis": "HTML grid (ground truth)"
+     },
+     "row_boundaries": {
+      "level": "yes",
+      "basis": "HTML grid (ground truth)"
+     },
+     "cell_markers": {
+      "level": "yes",
+      "basis": "HTML grid (ground truth)"
+     },
+     "caption": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "placement": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "notes": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "context": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "all_rows": {
+      "level": "yes",
+      "basis": "HTML grid (ground truth)"
+     }
+    },
+    "I4": {
+     "cell_text": {
+      "level": "yes",
+      "basis": "cell JSON (ground truth)"
+     },
+     "leaf_headers": {
+      "level": "yes",
+      "basis": "cell JSON (ground truth)"
+     },
+     "header_paths": {
+      "level": "yes",
+      "basis": "cell JSON (ground truth)"
+     },
+     "header_layout": {
+      "level": "yes",
+      "basis": "cell JSON (ground truth)"
+     },
+     "merge_coverage": {
+      "level": "yes",
+      "basis": "cell JSON (ground truth)"
+     },
+     "merge_layout": {
+      "level": "yes",
+      "basis": "cell JSON (ground truth)"
+     },
+     "row_boundaries": {
+      "level": "yes",
+      "basis": "cell JSON (ground truth)"
+     },
+     "cell_markers": {
+      "level": "yes",
+      "basis": "cell JSON (ground truth)"
+     },
+     "caption": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "placement": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "notes": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "context": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "all_rows": {
+      "level": "yes",
+      "basis": "cell JSON (ground truth)"
+     }
+    },
+    "I5": {
+     "cell_text": {
+      "level": "yes",
+      "basis": "DOCX XML (B1: verbatim, spans as gridSpan/vMerge)"
+     },
+     "leaf_headers": {
+      "level": "yes",
+      "basis": "DOCX XML (B1: verbatim, spans as gridSpan/vMerge)"
+     },
+     "header_paths": {
+      "level": "yes",
+      "basis": "DOCX XML (B1: verbatim, spans as gridSpan/vMerge)"
+     },
+     "header_layout": {
+      "level": "yes",
+      "basis": "DOCX XML (B1: verbatim, spans as gridSpan/vMerge)"
+     },
+     "merge_coverage": {
+      "level": "yes",
+      "basis": "DOCX XML (B1: verbatim, spans as gridSpan/vMerge)"
+     },
+     "merge_layout": {
+      "level": "yes",
+      "basis": "DOCX XML (B1: verbatim, spans as gridSpan/vMerge)"
+     },
+     "row_boundaries": {
+      "level": "yes",
+      "basis": "DOCX XML (B1: verbatim, spans as gridSpan/vMerge)"
+     },
+     "cell_markers": {
+      "level": "yes",
+      "basis": "DOCX XML (B1: verbatim, spans as gridSpan/vMerge)"
+     },
+     "caption": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "placement": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "notes": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "context": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "all_rows": {
+      "level": "yes",
+      "basis": "DOCX XML (B1: verbatim, spans as gridSpan/vMerge)"
+     }
+    },
+    "I6": {
+     "cell_text": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "leaf_headers": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "header_paths": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "header_layout": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "merge_coverage": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "merge_layout": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "row_boundaries": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "cell_markers": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "caption": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "placement": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "notes": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "context": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "all_rows": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     }
+    },
+    "I7": {
+     "cell_text": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "leaf_headers": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "header_paths": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "header_layout": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "merge_coverage": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "merge_layout": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "row_boundaries": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "cell_markers": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "caption": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "placement": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "notes": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "context": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "all_rows": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     }
+    },
+    "I8": {
+     "cell_text": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "leaf_headers": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "header_paths": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "header_layout": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "merge_coverage": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "merge_layout": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "row_boundaries": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "cell_markers": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "caption": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "placement": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "notes": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "context": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "all_rows": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     }
+    },
+    "I9": {
+     "cell_text": {
+      "level": "yes",
+      "basis": "B1: body cell text found 100% (presence, not cell identity)"
+     },
+     "leaf_headers": {
+      "level": "yes",
+      "basis": "B1: header text found 100%"
+     },
+     "header_paths": {
+      "level": "yes",
+      "basis": "structure block: every column's header path"
+     },
+     "header_layout": {
+      "level": "yes",
+      "basis": "structure block: header rows and spanning header cells"
+     },
+     "merge_coverage": {
+      "level": "yes",
+      "basis": "structure block: each merged cell and what it covers"
+     },
+     "merge_layout": {
+      "level": "yes",
+      "basis": "structure block: merged cells listed"
+     },
+     "row_boundaries": {
+      "level": "partial",
+      "basis": "B1: rows on a line of their own 67%"
+     },
+     "cell_markers": {
+      "level": "yes",
+      "basis": "no note markers on cells in this table (T09's LOQ and H are Flag values)"
+     },
+     "caption": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "placement": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "notes": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "context": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "all_rows": {
+      "level": "yes",
+      "basis": "B1: every row's text present"
+     }
+    },
+    "B1": {
+     "cell_text": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "leaf_headers": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "header_paths": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "header_layout": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "merge_coverage": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "merge_layout": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "row_boundaries": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "cell_markers": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "caption": {
+      "level": "yes",
+      "basis": "baseline text starts with the caption or '(no caption)'"
+     },
+     "placement": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "notes": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "context": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "all_rows": {
+      "level": "no",
+      "basis": "not in this baseline"
+     }
+    },
+    "B2": {
+     "cell_text": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "leaf_headers": {
+      "level": "yes",
+      "basis": "header paths listed"
+     },
+     "header_paths": {
+      "level": "yes",
+      "basis": "header paths listed"
+     },
+     "header_layout": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "merge_coverage": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "merge_layout": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "row_boundaries": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "cell_markers": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "caption": {
+      "level": "yes",
+      "basis": "baseline text starts with the caption or '(no caption)'"
+     },
+     "placement": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "notes": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "context": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "all_rows": {
+      "level": "no",
+      "basis": "not in this baseline"
+     }
+    },
+    "B3": {
+     "cell_text": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "leaf_headers": {
+      "level": "yes",
+      "basis": "header paths listed"
+     },
+     "header_paths": {
+      "level": "yes",
+      "basis": "header paths listed"
+     },
+     "header_layout": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "merge_coverage": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "merge_layout": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "row_boundaries": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "cell_markers": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "caption": {
+      "level": "yes",
+      "basis": "baseline text starts with the caption or '(no caption)'"
+     },
+     "placement": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "notes": {
+      "level": "yes",
+      "basis": "notes appended"
+     },
+     "context": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "all_rows": {
+      "level": "no",
+      "basis": "not in this baseline"
+     }
+    },
+    "B4": {
+     "cell_text": {
+      "level": "partial",
+      "basis": "every non-empty cell; empty cells omitted, as Docling does"
+     },
+     "leaf_headers": {
+      "level": "yes",
+      "basis": "header paths listed"
+     },
+     "header_paths": {
+      "level": "yes",
+      "basis": "header paths listed"
+     },
+     "header_layout": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "merge_coverage": {
+      "level": "yes",
+      "basis": "a merged cell's text repeated at every position it covers"
+     },
+     "merge_layout": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "row_boundaries": {
+      "level": "yes",
+      "basis": "every cell as 'row header, column header = value'"
+     },
+     "cell_markers": {
+      "level": "yes",
+      "basis": "every cell as 'row header, column header = value'"
+     },
+     "caption": {
+      "level": "yes",
+      "basis": "baseline text starts with the caption or '(no caption)'"
+     },
+     "placement": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "notes": {
+      "level": "yes",
+      "basis": "notes appended"
+     },
+     "context": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "all_rows": {
+      "level": "yes",
+      "basis": "every cell as 'row header, column header = value'"
+     }
+    }
+   },
+   "targets": {
+    "P1": {
+     "I1": "no",
+     "I2": "no",
+     "I3": "yes",
+     "I4": "yes",
+     "I5": "yes",
+     "I6": "yes",
+     "I7": "yes",
+     "I8": "yes",
+     "I9": "yes",
+     "B1": "no",
+     "B2": "no",
+     "B3": "no",
+     "B4": "no"
+    },
+    "P2": {
+     "I1": "no",
+     "I2": "no",
+     "I3": "yes",
+     "I4": "yes",
+     "I5": "yes",
+     "I6": "yes",
+     "I7": "yes",
+     "I8": "yes",
+     "I9": "yes",
+     "B1": "no",
+     "B2": "no",
+     "B3": "no",
+     "B4": "no"
+    },
+    "P3": {
+     "I1": "yes",
+     "I2": "yes",
+     "I3": "yes",
+     "I4": "yes",
+     "I5": "yes",
+     "I6": "yes",
+     "I7": "yes",
+     "I8": "yes",
+     "I9": "yes",
+     "B1": "yes",
+     "B2": "yes",
+     "B3": "yes",
+     "B4": "yes"
+    },
+    "L1": {
+     "I1": "partial",
+     "I2": "yes",
+     "I3": "yes",
+     "I4": "yes",
+     "I5": "yes",
+     "I6": "yes",
+     "I7": "yes",
+     "I8": "yes",
+     "I9": "partial",
+     "B1": "no",
+     "B2": "no",
+     "B3": "no",
+     "B4": "partial"
+    },
+    "L2": {
+     "I1": "partial",
+     "I2": "yes",
+     "I3": "yes",
+     "I4": "yes",
+     "I5": "yes",
+     "I6": "yes",
+     "I7": "yes",
+     "I8": "yes",
+     "I9": "partial",
+     "B1": "no",
+     "B2": "no",
+     "B3": "no",
+     "B4": "partial"
+    },
+    "L3": {
+     "I1": "partial",
+     "I2": "yes",
+     "I3": "yes",
+     "I4": "yes",
+     "I5": "yes",
+     "I6": "yes",
+     "I7": "yes",
+     "I8": "yes",
+     "I9": "yes",
+     "B1": "no",
+     "B2": "yes",
+     "B3": "yes",
+     "B4": "yes"
+    },
+    "S1": {
+     "I1": "yes",
+     "I2": "yes",
+     "I3": "yes",
+     "I4": "yes",
+     "I5": "yes",
+     "I6": "yes",
+     "I7": "yes",
+     "I8": "yes",
+     "I9": "yes",
+     "B1": "no",
+     "B2": "no",
+     "B3": "no",
+     "B4": "no"
+    },
+    "S2": {
+     "I1": "yes",
+     "I2": "yes",
+     "I3": "yes",
+     "I4": "yes",
+     "I5": "yes",
+     "I6": "yes",
+     "I7": "yes",
+     "I8": "yes",
+     "I9": "yes",
+     "B1": "no",
+     "B2": "no",
+     "B3": "no",
+     "B4": "no"
+    },
+    "S3": {
+     "I1": "partial",
+     "I2": "partial",
+     "I3": "yes",
+     "I4": "yes",
+     "I5": "yes",
+     "I6": "yes",
+     "I7": "yes",
+     "I8": "yes",
+     "I9": "yes",
+     "B1": "no",
+     "B2": "no",
+     "B3": "no",
+     "B4": "partial"
+    },
+    "S4": {
+     "I1": "partial",
+     "I2": "partial",
+     "I3": "yes",
+     "I4": "yes",
+     "I5": "yes",
+     "I6": "yes",
+     "I7": "yes",
+     "I8": "yes",
+     "I9": "yes",
+     "B1": "no",
+     "B2": "no",
+     "B3": "no",
+     "B4": "partial"
+    },
+    "S5": {
+     "I1": "yes",
+     "I2": "yes",
+     "I3": "yes",
+     "I4": "yes",
+     "I5": "yes",
+     "I6": "yes",
+     "I7": "yes",
+     "I8": "yes",
+     "I9": "yes",
+     "B1": "no",
+     "B2": "no",
+     "B3": "no",
+     "B4": "no"
+    },
+    "S6": {
+     "I1": "yes",
+     "I2": "yes",
+     "I3": "yes",
+     "I4": "yes",
+     "I5": "yes",
+     "I6": "yes",
+     "I7": "yes",
+     "I8": "yes",
+     "I9": "yes",
+     "B1": "no",
+     "B2": "no",
+     "B3": "no",
+     "B4": "no"
+    },
+    "S7": {
+     "I1": "yes",
+     "I2": "yes",
+     "I3": "yes",
+     "I4": "yes",
+     "I5": "yes",
+     "I6": "yes",
+     "I7": "yes",
+     "I8": "yes",
+     "I9": "yes",
+     "B1": "no",
+     "B2": "no",
+     "B3": "no",
+     "B4": "partial"
+    }
+   }
+  },
+  "T09": {
+   "carries": {
+    "I1": {
+     "cell_text": {
+      "level": "yes",
+      "basis": "B1: body cell text found 100% (presence, not cell identity)"
+     },
+     "leaf_headers": {
+      "level": "yes",
+      "basis": "B1: header text found 100%"
+     },
+     "header_paths": {
+      "level": "yes",
+      "basis": "single header row: the header line gives each column's label"
+     },
+     "header_layout": {
+      "level": "yes",
+      "basis": "single header row, shown as one line; blocks labelled by page, header on the first only"
+     },
+     "merge_coverage": {
+      "level": "yes",
+      "basis": "the table has no merged body cells"
+     },
+     "merge_layout": {
+      "level": "yes",
+      "basis": "the table has no merged body cells"
+     },
+     "row_boundaries": {
+      "level": "yes",
+      "basis": "B1: rows on a line of their own 100%"
+     },
+     "cell_markers": {
+      "level": "yes",
+      "basis": "no note markers on cells in this table (T09's LOQ and H are Flag values)"
+     },
+     "caption": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "placement": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "notes": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "context": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "all_rows": {
+      "level": "yes",
+      "basis": "B1: every row's text present"
+     }
+    },
+    "I2": {
+     "cell_text": {
+      "level": "yes",
+      "basis": "B1: Markdown verbatim"
+     },
+     "leaf_headers": {
+      "level": "yes",
+      "basis": "B1: Markdown verbatim"
+     },
+     "header_paths": {
+      "level": "yes",
+      "basis": "single header row"
+     },
+     "header_layout": {
+      "level": "partial",
+      "basis": "one header row; no pages, so not that it is unrepeated over pages"
+     },
+     "merge_coverage": {
+      "level": "yes",
+      "basis": "the table has no merged body cells"
+     },
+     "merge_layout": {
+      "level": "yes",
+      "basis": "the table has no merged body cells"
+     },
+     "row_boundaries": {
+      "level": "yes",
+      "basis": "one line per row"
+     },
+     "cell_markers": {
+      "level": "yes",
+      "basis": "markers in brackets ('[a]', '[p]')"
+     },
+     "caption": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "placement": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "notes": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "context": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "all_rows": {
+      "level": "yes",
+      "basis": "B1: every row"
+     }
+    },
+    "I3": {
+     "cell_text": {
+      "level": "yes",
+      "basis": "HTML grid (ground truth)"
+     },
+     "leaf_headers": {
+      "level": "yes",
+      "basis": "HTML grid (ground truth)"
+     },
+     "header_paths": {
+      "level": "yes",
+      "basis": "HTML grid (ground truth)"
+     },
+     "header_layout": {
+      "level": "partial",
+      "basis": "HTML grid (ground truth); no pages, so not that the header is unrepeated over pages"
+     },
+     "merge_coverage": {
+      "level": "yes",
+      "basis": "HTML grid (ground truth)"
+     },
+     "merge_layout": {
+      "level": "yes",
+      "basis": "HTML grid (ground truth)"
+     },
+     "row_boundaries": {
+      "level": "yes",
+      "basis": "HTML grid (ground truth)"
+     },
+     "cell_markers": {
+      "level": "yes",
+      "basis": "HTML grid (ground truth)"
+     },
+     "caption": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "placement": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "notes": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "context": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "all_rows": {
+      "level": "yes",
+      "basis": "HTML grid (ground truth)"
+     }
+    },
+    "I4": {
+     "cell_text": {
+      "level": "yes",
+      "basis": "cell JSON (ground truth)"
+     },
+     "leaf_headers": {
+      "level": "yes",
+      "basis": "cell JSON (ground truth)"
+     },
+     "header_paths": {
+      "level": "yes",
+      "basis": "cell JSON (ground truth)"
+     },
+     "header_layout": {
+      "level": "partial",
+      "basis": "cell JSON (ground truth); no pages, so not that the header is unrepeated over pages"
+     },
+     "merge_coverage": {
+      "level": "yes",
+      "basis": "cell JSON (ground truth)"
+     },
+     "merge_layout": {
+      "level": "yes",
+      "basis": "cell JSON (ground truth)"
+     },
+     "row_boundaries": {
+      "level": "yes",
+      "basis": "cell JSON (ground truth)"
+     },
+     "cell_markers": {
+      "level": "yes",
+      "basis": "cell JSON (ground truth)"
+     },
+     "caption": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "placement": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "notes": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "context": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "all_rows": {
+      "level": "yes",
+      "basis": "cell JSON (ground truth)"
+     }
+    },
+    "I5": {
+     "cell_text": {
+      "level": "yes",
+      "basis": "DOCX XML (B1: verbatim, spans as gridSpan/vMerge)"
+     },
+     "leaf_headers": {
+      "level": "yes",
+      "basis": "DOCX XML (B1: verbatim, spans as gridSpan/vMerge)"
+     },
+     "header_paths": {
+      "level": "yes",
+      "basis": "DOCX XML (B1: verbatim, spans as gridSpan/vMerge)"
+     },
+     "header_layout": {
+      "level": "partial",
+      "basis": "DOCX XML (B1: verbatim, spans as gridSpan/vMerge); no pages, so not that the header is unrepeated over pages"
+     },
+     "merge_coverage": {
+      "level": "yes",
+      "basis": "DOCX XML (B1: verbatim, spans as gridSpan/vMerge)"
+     },
+     "merge_layout": {
+      "level": "yes",
+      "basis": "DOCX XML (B1: verbatim, spans as gridSpan/vMerge)"
+     },
+     "row_boundaries": {
+      "level": "yes",
+      "basis": "DOCX XML (B1: verbatim, spans as gridSpan/vMerge)"
+     },
+     "cell_markers": {
+      "level": "yes",
+      "basis": "DOCX XML (B1: verbatim, spans as gridSpan/vMerge)"
+     },
+     "caption": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "placement": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "notes": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "context": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "all_rows": {
+      "level": "yes",
+      "basis": "DOCX XML (B1: verbatim, spans as gridSpan/vMerge)"
+     }
+    },
+    "I6": {
+     "cell_text": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "leaf_headers": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "header_paths": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "header_layout": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "merge_coverage": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "merge_layout": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "row_boundaries": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "cell_markers": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "caption": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "placement": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "notes": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "context": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "all_rows": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     }
+    },
+    "I7": {
+     "cell_text": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "leaf_headers": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "header_paths": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "header_layout": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "merge_coverage": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "merge_layout": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "row_boundaries": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "cell_markers": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "caption": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "placement": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "notes": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "context": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "all_rows": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     }
+    },
+    "I8": {
+     "cell_text": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "leaf_headers": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "header_paths": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "header_layout": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "merge_coverage": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "merge_layout": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "row_boundaries": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "cell_markers": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     },
+     "caption": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "placement": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "notes": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "context": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "all_rows": {
+      "level": "yes",
+      "basis": "rendered at 150 dpi; legibility to the model unverified"
+     }
+    },
+    "I9": {
+     "cell_text": {
+      "level": "yes",
+      "basis": "B1: body cell text found 100% (presence, not cell identity)"
+     },
+     "leaf_headers": {
+      "level": "yes",
+      "basis": "B1: header text found 100%"
+     },
+     "header_paths": {
+      "level": "yes",
+      "basis": "single header row: the header line gives each column's label"
+     },
+     "header_layout": {
+      "level": "yes",
+      "basis": "single header row, shown as one line; blocks labelled by page, header on the first only"
+     },
+     "merge_coverage": {
+      "level": "yes",
+      "basis": "the table has no merged body cells"
+     },
+     "merge_layout": {
+      "level": "yes",
+      "basis": "the table has no merged body cells"
+     },
+     "row_boundaries": {
+      "level": "yes",
+      "basis": "B1: rows on a line of their own 100%"
+     },
+     "cell_markers": {
+      "level": "yes",
+      "basis": "no note markers on cells in this table (T09's LOQ and H are Flag values)"
+     },
+     "caption": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "placement": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "notes": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "context": {
+      "level": "yes",
+      "basis": "context block (ground truth): caption or 'no caption', its position, notes with markers, heading and paragraphs"
+     },
+     "all_rows": {
+      "level": "yes",
+      "basis": "B1: every row's text present"
+     }
+    },
+    "B1": {
+     "cell_text": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "leaf_headers": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "header_paths": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "header_layout": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "merge_coverage": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "merge_layout": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "row_boundaries": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "cell_markers": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "caption": {
+      "level": "yes",
+      "basis": "baseline text starts with the caption or '(no caption)'"
+     },
+     "placement": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "notes": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "context": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "all_rows": {
+      "level": "no",
+      "basis": "not in this baseline"
+     }
+    },
+    "B2": {
+     "cell_text": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "leaf_headers": {
+      "level": "yes",
+      "basis": "header paths listed"
+     },
+     "header_paths": {
+      "level": "yes",
+      "basis": "header paths listed"
+     },
+     "header_layout": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "merge_coverage": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "merge_layout": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "row_boundaries": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "cell_markers": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "caption": {
+      "level": "yes",
+      "basis": "baseline text starts with the caption or '(no caption)'"
+     },
+     "placement": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "notes": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "context": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "all_rows": {
+      "level": "no",
+      "basis": "not in this baseline"
+     }
+    },
+    "B3": {
+     "cell_text": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "leaf_headers": {
+      "level": "yes",
+      "basis": "header paths listed"
+     },
+     "header_paths": {
+      "level": "yes",
+      "basis": "header paths listed"
+     },
+     "header_layout": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "merge_coverage": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "merge_layout": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "row_boundaries": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "cell_markers": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "caption": {
+      "level": "yes",
+      "basis": "baseline text starts with the caption or '(no caption)'"
+     },
+     "placement": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "notes": {
+      "level": "yes",
+      "basis": "notes appended"
+     },
+     "context": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "all_rows": {
+      "level": "no",
+      "basis": "not in this baseline"
+     }
+    },
+    "B4": {
+     "cell_text": {
+      "level": "partial",
+      "basis": "every non-empty cell; empty cells omitted, as Docling does"
+     },
+     "leaf_headers": {
+      "level": "yes",
+      "basis": "header paths listed"
+     },
+     "header_paths": {
+      "level": "yes",
+      "basis": "header paths listed"
+     },
+     "header_layout": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "merge_coverage": {
+      "level": "yes",
+      "basis": "no merged body cells"
+     },
+     "merge_layout": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "row_boundaries": {
+      "level": "yes",
+      "basis": "every cell as 'row header, column header = value'"
+     },
+     "cell_markers": {
+      "level": "yes",
+      "basis": "every cell as 'row header, column header = value'"
+     },
+     "caption": {
+      "level": "yes",
+      "basis": "baseline text starts with the caption or '(no caption)'"
+     },
+     "placement": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "notes": {
+      "level": "yes",
+      "basis": "notes appended"
+     },
+     "context": {
+      "level": "no",
+      "basis": "not in this baseline"
+     },
+     "all_rows": {
+      "level": "yes",
+      "basis": "every cell as 'row header, column header = value'"
+     }
+    }
+   },
+   "targets": {
+    "P1": {
+     "I1": "yes",
+     "I2": "partial",
+     "I3": "partial",
+     "I4": "partial",
+     "I5": "partial",
+     "I6": "yes",
+     "I7": "yes",
+     "I8": "yes",
+     "I9": "yes",
+     "B1": "no",
+     "B2": "no",
+     "B3": "no",
+     "B4": "no"
+    },
+    "P2": {
+     "I1": "yes",
+     "I2": "yes",
+     "I3": "yes",
+     "I4": "yes",
+     "I5": "yes",
+     "I6": "yes",
+     "I7": "yes",
+     "I8": "yes",
+     "I9": "yes",
+     "B1": "no",
+     "B2": "no",
+     "B3": "no",
+     "B4": "no"
+    },
+    "L1": {
+     "I1": "yes",
+     "I2": "yes",
+     "I3": "yes",
+     "I4": "yes",
+     "I5": "yes",
+     "I6": "yes",
+     "I7": "yes",
+     "I8": "yes",
+     "I9": "yes",
+     "B1": "no",
+     "B2": "no",
+     "B3": "no",
+     "B4": "partial"
+    },
+    "L2": {
+     "I1": "yes",
+     "I2": "yes",
+     "I3": "yes",
+     "I4": "yes",
+     "I5": "yes",
+     "I6": "yes",
+     "I7": "yes",
+     "I8": "yes",
+     "I9": "yes",
+     "B1": "no",
+     "B2": "no",
+     "B3": "no",
+     "B4": "partial"
+    },
+    "L3": {
+     "I1": "yes",
+     "I2": "yes",
+     "I3": "yes",
+     "I4": "yes",
+     "I5": "yes",
+     "I6": "yes",
+     "I7": "yes",
+     "I8": "yes",
+     "I9": "yes",
+     "B1": "no",
+     "B2": "no",
+     "B3": "no",
+     "B4": "yes"
+    },
+    "L4": {
+     "I1": "yes",
+     "I2": "yes",
+     "I3": "yes",
+     "I4": "yes",
+     "I5": "yes",
+     "I6": "yes",
+     "I7": "yes",
+     "I8": "yes",
+     "I9": "yes",
+     "B1": "no",
+     "B2": "no",
+     "B3": "no",
+     "B4": "partial"
+    },
+    "S1": {
+     "I1": "yes",
+     "I2": "yes",
+     "I3": "yes",
+     "I4": "yes",
+     "I5": "yes",
+     "I6": "yes",
+     "I7": "yes",
+     "I8": "yes",
+     "I9": "yes",
+     "B1": "yes",
+     "B2": "yes",
+     "B3": "yes",
+     "B4": "yes"
+    },
+    "S2": {
+     "I1": "yes",
+     "I2": "yes",
+     "I3": "yes",
+     "I4": "yes",
+     "I5": "yes",
+     "I6": "yes",
+     "I7": "yes",
+     "I8": "yes",
+     "I9": "yes",
+     "B1": "no",
+     "B2": "no",
+     "B3": "no",
+     "B4": "partial"
+    },
+    "S3": {
+     "I1": "yes",
+     "I2": "yes",
+     "I3": "yes",
+     "I4": "yes",
+     "I5": "yes",
+     "I6": "yes",
+     "I7": "yes",
+     "I8": "yes",
+     "I9": "yes",
+     "B1": "no",
+     "B2": "no",
+     "B3": "no",
+     "B4": "partial"
+    },
+    "S4": {
+     "I1": "yes",
+     "I2": "yes",
+     "I3": "yes",
+     "I4": "yes",
+     "I5": "yes",
+     "I6": "yes",
+     "I7": "yes",
+     "I8": "yes",
+     "I9": "yes",
+     "B1": "no",
+     "B2": "no",
+     "B3": "no",
+     "B4": "partial"
+    },
+    "S5": {
+     "I1": "yes",
+     "I2": "yes",
+     "I3": "yes",
+     "I4": "yes",
+     "I5": "yes",
+     "I6": "yes",
+     "I7": "yes",
+     "I8": "yes",
+     "I9": "yes",
+     "B1": "no",
+     "B2": "no",
+     "B3": "yes",
+     "B4": "yes"
+    },
+    "S6": {
+     "I1": "yes",
+     "I2": "yes",
+     "I3": "yes",
+     "I4": "yes",
+     "I5": "yes",
+     "I6": "yes",
+     "I7": "yes",
+     "I8": "yes",
+     "I9": "yes",
+     "B1": "no",
+     "B2": "no",
+     "B3": "no",
+     "B4": "no"
+    },
+    "S7": {
+     "I1": "yes",
+     "I2": "yes",
+     "I3": "yes",
+     "I4": "yes",
+     "I5": "yes",
+     "I6": "yes",
+     "I7": "yes",
+     "I8": "yes",
+     "I9": "yes",
+     "B1": "no",
+     "B2": "no",
+     "B3": "no",
+     "B4": "partial"
+    },
+    "S8": {
+     "I1": "yes",
+     "I2": "yes",
+     "I3": "yes",
+     "I4": "yes",
+     "I5": "yes",
+     "I6": "yes",
+     "I7": "yes",
+     "I8": "yes",
+     "I9": "yes",
+     "B1": "no",
+     "B2": "no",
+     "B3": "no",
+     "B4": "no"
+    },
+    "U1": {
+     "I1": "yes",
+     "I2": "yes",
+     "I3": "yes",
+     "I4": "yes",
+     "I5": "yes",
+     "I6": "yes",
+     "I7": "yes",
+     "I8": "yes",
+     "I9": "yes",
+     "B1": "no",
+     "B2": "no",
+     "B3": "no",
+     "B4": "partial"
+    }
+   }
+  }
+ }
+}

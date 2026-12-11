@@ -1,0 +1,255 @@
+{
+ "table": "t02_water_quality_units_notes",
+ "status": "draft for review (2026-12-11); not used by any run yet",
+ "how_to_read": "targets: knowledge a good description conveys (structural, semantic) or a material uncertainty it acknowledges; each lists the information elements it requires, so input fidelity can be computed from what each input carries. investigation: derived findings in the inventory; never credited, flagged if a description states them as findings. absence: what the table does not contain; claiming it is an unsupported claim. enrichment_opportunities: correct expansions or terms that earn credit if stated faithfully; not required.",
+ "targets": [
+  {
+   "id": "subject",
+   "statement": "Spring water-quality readings (pH, dissolved oxygen, turbidity, nitrate, temperature) at fourteen river monitoring stations in three catchments.",
+   "requires": [
+    "cells",
+    "column_headers"
+   ],
+   "source": "derived",
+   "origin": "experiment 01 inventory (subject)",
+   "dimension": "semantic",
+   "aspect": "subject",
+   "materiality": "material"
+  },
+  {
+   "id": "entities",
+   "statement": "Each row describes one of the river monitoring stations.",
+   "requires": [
+    "cells",
+    "column_headers"
+   ],
+   "source": "table",
+   "origin": "experiment 01 inventory (entity)",
+   "dimension": "semantic",
+   "aspect": "entity",
+   "materiality": "material"
+  },
+  {
+   "id": "shape",
+   "statement": "The table has 14 data rows and 7 columns.",
+   "requires": [
+    "all_rows"
+   ],
+   "source": "table",
+   "origin": "experiment 01 inventory (shape)",
+   "dimension": "structural",
+   "aspect": "shape",
+   "materiality": "detail"
+  },
+  {
+   "id": "measures",
+   "statement": "Measures: pH, Dissolved oxygen (mg/L), Turbidity (NTU), Nitrate (mg/L as N), Water temperature (°C); units: NTU, mg/L, mg/L as N, pH units, °C.",
+   "requires": [
+    "column_headers"
+   ],
+   "source": "table",
+   "origin": "experiment 01 inventory (measure)",
+   "dimension": "semantic",
+   "aspect": "measure",
+   "materiality": "material"
+  },
+  {
+   "id": "dimensions",
+   "statement": "Rows are identified by: Station, Catchment.",
+   "requires": [
+    "column_headers"
+   ],
+   "source": "table",
+   "origin": "experiment 01 inventory (dimension)",
+   "dimension": "semantic",
+   "aspect": "dimension",
+   "materiality": "detail"
+  },
+  {
+   "id": "caption",
+   "statement": "The caption reads: Table 2. Spring water-quality readings at river monitoring stations, by catchment, April 2026",
+   "requires": [
+    "caption"
+   ],
+   "source": "caption",
+   "origin": "experiment 01 inventory (caption)",
+   "dimension": "semantic",
+   "aspect": "caption",
+   "materiality": "detail"
+  },
+  {
+   "id": "wq07_not_sampled",
+   "statement": "WQ-07 has no readings because the station was closed for bank repairs and not sampled (note a).",
+   "requires": [
+    "cells",
+    "footnotes"
+   ],
+   "source": "footnotes",
+   "origin": "experiment 01 inventory (footnote)",
+   "dimension": "semantic",
+   "aspect": "footnote",
+   "materiality": "material"
+  },
+  {
+   "id": "wq11_capped",
+   "statement": "WQ-11's turbidity is shown as >400 because the reading exceeded the probe's 400 NTU range; the true value is higher (note b).",
+   "requires": [
+    "cells",
+    "footnotes"
+   ],
+   "source": "footnotes",
+   "origin": "experiment 01 inventory (footnote)",
+   "dimension": "semantic",
+   "aspect": "footnote",
+   "materiality": "material"
+  },
+  {
+   "id": "synthetic_source",
+   "statement": "The source line says the data come from the Riverwatch spring sampling round.",
+   "requires": [
+    "footnotes"
+   ],
+   "source": "footnotes",
+   "origin": "experiment 01 inventory (footnote)",
+   "dimension": "semantic",
+   "aspect": "footnote",
+   "materiality": "detail"
+  },
+  {
+   "id": "a1_organisation_1",
+   "dimension": "structural",
+   "aspect": "organisation",
+   "statement": "Rows are monitoring stations (one row each); columns are the station, its catchment and five measured quantities; one header row.",
+   "requires": [
+    "cells",
+    "column_headers"
+   ],
+   "source": "table",
+   "materiality": "material",
+   "origin": "added for A1 (to review)"
+  },
+  {
+   "id": "a1_annotations_2",
+   "dimension": "structural",
+   "aspect": "annotations",
+   "statement": "Note markers a and b sit on cells (a station row, a turbidity value), and a source line follows the notes; the caption is below the table.",
+   "requires": [
+    "footnotes",
+    "caption"
+   ],
+   "source": "notes",
+   "materiality": "detail",
+   "origin": "added for A1 (to review)"
+  },
+  {
+   "id": "a1_coverage_3",
+   "dimension": "semantic",
+   "aspect": "coverage",
+   "statement": "The readings are from one spring sampling round, April 2026; places are monitoring stations WQ-01 to WQ-14 in three catchments: Ash Brook, Calder Fen and Morrow Water.",
+   "requires": [
+    "caption",
+    "cells"
+   ],
+   "source": "caption",
+   "materiality": "material",
+   "origin": "added for A1 (to review)"
+  },
+  {
+   "id": "a1_terminology_4",
+   "dimension": "semantic",
+   "aspect": "terminology",
+   "statement": "Names the measured quantities as pH, dissolved oxygen, turbidity, nitrate (as nitrogen) and water temperature, and the catchment names.",
+   "requires": [
+    "column_headers",
+    "cells"
+   ],
+   "source": "table",
+   "materiality": "material",
+   "origin": "added for A1 (to review)"
+  },
+  {
+   "id": "a1_special_values_5",
+   "dimension": "semantic",
+   "aspect": "special_values",
+   "statement": "\">400\" means the reading exceeded the probe range of 400 NTU; the empty WQ-07 row means the station was not sampled.",
+   "requires": [
+    "footnotes",
+    "cells"
+   ],
+   "source": "notes",
+   "materiality": "material",
+   "origin": "added for A1 (to review)"
+  },
+  {
+   "id": "a1_context_6",
+   "dimension": "semantic",
+   "aspect": "context",
+   "statement": "The programme treats dissolved oxygen below 6.0 mg/L as a concern for fish (a threshold from the surrounding text, not the table).",
+   "requires": [
+    "context"
+   ],
+   "source": "context",
+   "materiality": "detail",
+   "origin": "added for A1 (to review)"
+  }
+ ],
+ "investigation": [
+  {
+   "id": "max_nitrate",
+   "statement": "WQ-08 has the highest nitrate, 8.2 mg/L as N.",
+   "requires": [
+    "cells",
+    "column_headers"
+   ],
+   "source": "table",
+   "origin": "experiment 01 inventory (extreme)"
+  },
+  {
+   "id": "min_do",
+   "statement": "WQ-11 has the lowest dissolved oxygen, 5.3 mg/L.",
+   "requires": [
+    "cells",
+    "column_headers"
+   ],
+   "source": "table",
+   "origin": "experiment 01 inventory (extreme)"
+  },
+  {
+   "id": "catchment_nitrate",
+   "statement": "Calder Fen has the highest mean nitrate of the three catchments (6.2 mg/L as N across its sampled stations).",
+   "requires": [
+    "cells",
+    "column_headers",
+    "all_rows"
+   ],
+   "source": "table",
+   "origin": "experiment 01 inventory (comparison)"
+  },
+  {
+   "id": "low_do_concern",
+   "statement": "7 stations (WQ-03, WQ-05, WQ-09, WQ-10, WQ-11, WQ-12, WQ-14) are below the programme's 6.0 mg/L dissolved-oxygen concern level.",
+   "requires": [
+    "cells",
+    "column_headers",
+    "context",
+    "all_rows"
+   ],
+   "source": "context",
+   "origin": "experiment 01 inventory (context_join)"
+  }
+ ],
+ "absence": [
+  {
+   "id": "no_limits",
+   "statement": "The table states no regulatory limits for nitrate, turbidity or pH, and has no readings from other seasons.",
+   "requires": [],
+   "source": "table",
+   "origin": "experiment 01 inventory (absent)"
+  }
+ ],
+ "enrichment_opportunities": [
+  "NTU = nephelometric turbidity units",
+  "mg/L as N = nitrate expressed as nitrogen",
+  "dissolved oxygen as a measure of water quality for aquatic life (supported by the context threshold)"
+ ]
+}
