@@ -551,11 +551,302 @@ Checks: Experiment 02's frozen inputs and source documents, Experiment 01's chec
 > every runner was run dry. Consequence: B1's `run.json` files record the SHA-256 of `b1.py` as it ran; the committed
 > `b1.py` is the restyled version, so its hash differs.
 
+## J-021 · 2026-12-12 · Focus moves to table discoverability; table embedding representation (TER) principles
+
+- Kind: decision; understanding
+- Record: reconstructed 2026-12-14
+- Sources: reviewers' briefs of 2026-12-12 (session transcript);
+  `eval/experiments/table-semantics/research/reports/Table embedding representation.md` and its research notes
+
+- **Decision.** Descriptor work is paused at the validation-011 baseline (J-020). The reviewers moved the research to
+  table discoverability: how a table should be represented so that semantic and lexical search find it.
+- **Literature review.** A literature review on table embedding representation was written. It covers serialisation,
+  granularity, contextualisation, structure, segmentation and evaluation, and labels each finding by its evidence
+  strength.
+- **Principles the reviewers agreed:**
+  - express relationships explicitly;
+  - be independent of source and size;
+  - keep representation separate from segmentation;
+  - prefer meaning over token efficiency;
+  - be faithful, but not a factual index.
+
+## J-022 · 2026-12-12 · TER task 1: deterministic representations D and E
+
+- Kind: experiment
+- Record: reconstructed 2026-12-14
+- Sources: `eval/experiments/table-ter/` (`extract.py`, `generate.py`, `REVIEW.md`; isolated environment with
+  docling-core 2.108.0)
+
+- **D, header-bound records,** and **E, value statements,** are generated deterministically from a table's model in
+  docling-core's `TableData`.
+- **PGS (Privacy Act).** Read from YADA's canonical `w:tbl`. Header rows come from `w:tblHeader`.
+- **T03 and T05 (Experiment 01).** Read from the logical table JSON, because their DOCX renderings do not mark header
+  rows.
+- PDF and Markdown were not built.
+- **Review.** `REVIEW.md` presents what each representation loses, repeats or transforms, and recommends neither.
+
+## J-023 · 2026-12-12 · Discovery-001: D against E, three tables
+
+- Kind: experiment; observation
+- Record: reconstructed 2026-12-14
+- Sources: `table-ter/discovery-001/` (`PROPOSAL.md`, `DECISIONS.md`, `runs/run-001/RESULTS.md`, `OBSERVATIONS.md`)
+
+- **Setup.** Two libraries holding only PGS, T03 and T05, each embedded whole as one unit. T03's caption and footnote
+  were excluded as not associable in ingestion.
+- **Saturated.**
+  - Every question ranked its table first in both, 16 of 16.
+  - All 36 analyser sessions answered.
+- **Margins differed by table, in opposite directions.** With three tables, this is a pattern, not a finding.
+
+## J-024 · 2026-12-13 · Discovery-002 proposed and parked; a raw-table baseline first
+
+- Kind: decision
+- Record: reconstructed 2026-12-14
+- Sources: `table-ter/discovery-002/PROPOSAL.md` (proposal only, nothing run); `table-raw-baseline/PROPOSAL.md`
+
+- **Discovery-002** proposed a dataset expansion (15 tables, 65 draft questions). It was parked.
+- **Decision.** The reviewers asked first for a simpler baseline: table blocks embedded exactly as YADA's parser
+  returns them (Raw), against today's ingestion (Base).
+
+## J-025 · 2026-12-13 · Raw table baseline on BERT (PDF)
+
+- Kind: experiment; observation
+- Record: reconstructed 2026-12-14
+- Sources: `table-raw-baseline/runs/bert/run-001/` (`OBSERVATIONS.md`, `RESULTS.md`, `judgements.json`)
+
+- **Setup.** 8 table blocks and 30 frozen questions, 24 with a gold table. The analyser ran in both conditions (60
+  sessions), judged blind.
+- **Retrieval (Raw).**
+  - Semantic: gold table first for 14 of 24, top 5 for 24 of 24.
+  - Lexical `any`: first for 11.
+  - Base cannot retrieve tables.
+- **Answers.** Raw 24 correct, 6 partial; Base 29 correct, 1 wrong.
+  - Raw reached tables sooner and with fewer calls and tokens.
+  - Observed causes of the partial answers:
+    - the analyser stopped at a flat-text hit and misaligned columns;
+    - a misplaced section;
+    - invention.
+- **Interpretation.** Discoverability improved; answer quality did not, on this document.
+
+## J-026 · 2026-12-13 · Descriptor condition on BERT
+
+- Kind: experiment; observation
+- Record: reconstructed 2026-12-14
+- Sources: `table-raw-baseline/runs/bert/descriptor-001/DISCOVERABILITY.md`, `COMPARISON.md`
+
+- **Setup.** The validation-011 descriptions are embedded as units linked to their table blocks, two units each.
+- **Semantic.** First for 4 of 24 and top 5 for 16, against Raw's 14 and 24. A descriptor never ranked first where Raw
+  did not.
+- **Lexical `any`.** Complementary to Raw.
+- **Answers.** 30 analyser sessions are preserved. Judging was deferred, by decision.
+
+## J-027 · 2026-12-14 · Single-unit descriptors and the descriptor audit
+
+- Kind: experiment; observation
+- Record: reconstructed 2026-12-14
+- Sources: `runs/bert/descriptor-single-001/FINDINGS.md`; `audit/descriptors/REPORT.md`
+
+- **Whole descriptions as one unit:** first for 0 and top 5 for 17. Splitting was not the cause.
+- **Audit (observed).**
+  - Descriptors were 44% about their table.
+  - 6% of their text is values.
+  - Their embedding inputs are 1.7–5.2 times the raw units.
+  - The best two descriptors (T7, T8) did not outrank Raw.
+  - Off-table content had two sources: PDF section misplacement in the inputs, and the prompt's scope.
+  - The only gain over raw content was lexical (5 questions).
+- **Not established:** whether a descriptor confined to its table would match Raw semantically.
+
+## J-028 · 2026-12-14 · Section association of tables
+
+- Kind: observation; understanding
+- Record: reconstructed 2026-12-14
+- Sources: `table-raw-baseline/audit/sections/FINDINGS.md`, `trace.py`
+
+- **Placement.** BERT's T3, T4 and T6 sit under later sections in YADA's structure, and T5 under its parent chapter.
+  The cause is float placement in reading order: expected structural behaviour, with no evidence of a parser defect.
+- **Direct retrieval is unaffected.** The analyser's structural navigation carries the limitation, equally in every
+  condition.
+- **Recorded as a semantic navigation limitation,** not fixed.
+
+## J-029 · 2026-12-14 · DOCX stays XML in the baseline; what the XML units contain
+
+- Kind: decision; observation
+- Record: reconstructed 2026-12-14
+- Sources: reviewers' ruling of 2026-12-13 (session transcript); `table-raw-baseline/audit/docx/FINDINGS.md`,
+  `analysis.json`
+
+- **Ruling.** DOCX Raw stays the canonical `w:tbl` XML, and is not excluded for size.
+- **Investigation.**
+  - 22 DOCX blocks make 1,171 units of at most 2,048 characters.
+  - 88–99.7% of the characters are markup.
+  - Headers sit only in the first units.
+  - Captions are outside the block.
+- **The reviewers' position.** These limitations are reasons to evaluate the baseline, not to change it before
+  evaluation.
+
+## J-030 · 2026-12-14 · Cross-document Raw baseline: design, frozen inputs, expansion-001
+
+- Kind: experiment; observation
+- Record: reconstructed 2026-12-14
+- Sources: `table-raw-baseline/expansion/` (`PROPOSAL.md`, decisions X1–X8, `INPUTS.md`, `REVIEW.md`,
+  `CORRECTIONS.md`, `inputs.json`); `runs/expansion-001/` (`FINDINGS.md`, `RESULTS.md`)
+
+- **Corpora.**
+  - Corpus A: six real documents in one library (two each of PDF, DOCX, Markdown), 131 questions.
+  - Corpus B: Experiment 01's 12 tables in each format, 52 questions.
+  - 28 questions were written by a blind agent.
+- **Inputs.** Evidence labels were spot-checked and one corrected (D2-XR.2), then frozen (54 hashes).
+- **Raw results.**
+  - Semantic top 5: PDF 44 of 50, DOCX 25 of 43, Markdown 19 of 22.
+  - DOCX lexical: 1 of 43.
+  - All evidence in the top 5:
+    - Corpus A: PDF 44 of 49, DOCX 18 of 42, Markdown 19 of 22;
+    - Corpus B: Markdown 47 of 47, PDF 46 of 47, DOCX 28 of 47.
+- **Not a factor:** section misalignment and cross-document competition did not displace gold tables.
+- **Correction.** The "evidence (table units)" measure was redefined after the first pass. Denominators changed;
+  rankings did not.
+- **Recognition limitation.** Five Node.js HTML tables are parsed as body blocks.
+
+## J-031 · 2026-12-14 · End-to-end analyser evaluation approved, started and stopped
+
+- Kind: decision; observation
+- Record: reconstructed 2026-12-14
+- Sources: `runs/expansion-001/ANALYSER-STOPPED.md`, `analyser.json`, `analyser.log`;
+  `expansion/analyser_expansion.py`, `analyse_sessions.py`
+
+- **Plan.** 574 sessions (Base and Raw, every library), on the existing libraries and frozen inputs.
+- **Pilot (C-01, concrete DOCX).** Both conditions used all 24 steps without an answer.
+  - Base: 98 s.
+  - Raw: 1,076 s, about 1,000 s of it in YADA's context curator, which run-001 never triggered.
+  - An earlier report attributed the slowness to Ollama contention. That was wrong, and was corrected the same day.
+- **Stopped** at the reviewers' request to reassess scope.
+  - 15 sessions complete; one interrupted (Raw B-R07, empty folder).
+  - Index hashes unchanged.
+  - No answers judged.
+
+## J-032 · 2026-12-14 · D and E on all DOCX tables (docx-ter-001)
+
+- Kind: experiment; observation
+- Record: reconstructed 2026-12-14
+- Sources: `table-raw-baseline/docx-ter/` (`construct.py`, `construct.json`, `representations/`, `run_docx_ter.py`);
+  `runs/docx-ter-001/FINDINGS.md`, `RESULTS.md`
+
+- **Method recalled first.** D and E come from YADA's canonical DOCX blocks with docling-core, with no Docling
+  converter. They need header rows marked `w:tblHeader`.
+- **Coverage.** 10 of 34 DOCX tables qualify; tables that do not keep their Raw units.
+  - Corpus A Privacy subset (29 questions): combined top 5 rises from 24 to 27, lexical top 5 from 1 to 16, all
+    evidence (word match) from 18 to 23–24.
+  - Semantic first places fall from 18 to 16.
+- **Corrections.**
+  - T10's check was made whitespace-tolerant.
+  - A word match was added because the frozen substring match depends on the representation.
+
+## J-033 · 2026-12-14 · Why D and E need `w:tblHeader`
+
+- Kind: observation; understanding
+- Record: reconstructed 2026-12-14
+- Sources: read-only inspection (scripts in the session scratchpad, not kept); `table-semantics/render_docx.py`;
+  `table-ter/generate.py`
+
+- **Where the requirement comes from.** The experiment's constructibility rule. docling-core and the generator accept
+  tables without headers and degrade to positional labels; E's identifier choice degrades further.
+- **What `w:tblHeader` is.** Word's repeat-header-row option.
+- **The 24 rejected tables carry no header-specific marker:**
+  - concrete: uniform paragraph style; bold and shading inconsistent;
+  - synthetic: header rows shaded and bold, but so are group and total rows;
+  - `tblLook firstRow` is a one-row display default.
+- **Headers present but unmarked:** 9 concrete and 11 synthetic tables. **Genuinely headerless:** 4 (Privacy T7,
+  concrete T1–T3).
+
+## J-034 · 2026-12-14 · Docling's DOCX converter, standalone
+
+- Kind: experiment; observation
+- Record: reconstructed 2026-12-14
+- Sources: `eval/experiments/docling-docx/` (`convert.py`, `uv.lock`, `comparison.json`, `FINDINGS.md`)
+
+- **Setup.** docling 2.154.0 in an isolated environment, on the original files. Nothing from YADA was imported.
+- **Preserved exactly:** every table, every cell's text and position, every merge.
+- **Header rule.** Fixed: `column_header = (row_idx == 0)`, ignoring `w:tblHeader`.
+  - Correct for the 21 one-row headers.
+  - Wrong for 9 multi-level headers and 4 headerless tables.
+- **Incidental.** table-ter's reader drops `w:noBreakHyphen`.
+
+## J-035 · 2026-12-14 · Docling's Markdown and HTML exports as retrieval conditions
+
+- Kind: experiment; observation
+- Record: reconstructed 2026-12-14
+- Sources: `table-raw-baseline/docling-exports/`; `runs/docling-exports-001/FINDINGS.md`, `RESULTS.md`
+
+- **Setup.** All 34 DOCX tables, with the exports used as written and linked to their canonical blocks.
+- **Corpus A DOCX** (combined top 5 / all evidence, word match):
+  - Raw: 25 / 18;
+  - Markdown: 28 / 25;
+  - HTML: 32 / 26.
+- **Corpus B DOCX** (all evidence, strict): Raw 28, Markdown 45, HTML 46 of 47.
+- **HTML ranks best semantically.** Markdown is better lexically but loses semantic first places.
+- **On D and E's subset,** HTML matched or exceeded them.
+- **Headers.** Wrong header marking did not visibly reduce direct retrieval.
+- **Concrete:** 4 of 13 under either export.
+- **Correction.** The word match now also breaks at HTML cell ends.
+
+## J-036 · 2026-12-14 · Decisions: searchable table representations; deferred research; phase closed
+
+- Kind: decision
+- Record: contemporaneous
+- Sources: reviewers' brief of 2026-12-14; [`TABLE-DISCOVERABILITY.md`](TABLE-DISCOVERABILITY.md)
+
+- **Approved searchable representations** for semantic and lexical indexing:
+  - **Markdown:** the existing raw Markdown table syntax;
+  - **DOCX:** the HTML table representation generated by Docling;
+  - **PDF:** the table text retained by the existing PDF extraction pipeline.
+  - They do not replace or redefine canonical table blocks.
+- **Deferred:**
+  - generated semantic descriptors;
+  - D and E;
+  - header inference;
+  - caption enrichment;
+  - table-aware FEU construction;
+  - semantic relationships between tables and surrounding passages;
+  - a comprehensive end-to-end analyser evaluation.
+- **This phase of table discoverability research is complete.**
+  - The evidence, limitations, measurement corrections, open questions and artefacts are consolidated in
+    `TABLE-DISCOVERABILITY.md`.
+  - No further experiments were run, no production code was changed, and ingestion integration has not begun.
+
+
+> Annotation 2026-12-14 (Mike, at commit): before this work was committed, the experiment scripts in
+> `eval/experiments/table-raw-baseline/` and `eval/experiments/docling-docx/` were brought to the repository's lint and
+> format rules (`make check`), with the reviewers' approval.
+>
+> What changed:
+> - formatting;
+> - 90 long strings split into adjacent literals;
+> - docstrings and comments rewrapped;
+> - intentional Unicode and a few rules marked `noqa` on their lines;
+> - three trivially equivalent edits: an import order, an unused loop variable renamed, an unused local removed.
+>
+> Behaviour was checked unchanged. Every script's parsed code matches the original, apart from those three edits.
+> Every deterministic output was regenerated and is byte-identical, with three exceptions:
+> - `docx-ter/construct.json` differs only in its own script hash;
+> - `expansion/spotcheck.txt` and `runs/expansion-001/sessions.json` differ because their inputs changed after they
+>   were written (the D2-XR.2 label correction; more completed sessions). The original scripts give the same new
+>   outputs.
+>
+> What was kept:
+> - The as-run `construct.json` and `spotcheck.txt` (the spot-check as reviewed).
+> - `sessions.json` regenerated, covering all 15 completed sessions.
+>
+> Consequence: the SHA-256 values recorded for scripts no longer match the committed, restyled files. This applies to
+> `expansion/inputs.json` and the `script_sha256` fields in the `run.json` files and `construct.json`, which record the
+> scripts as they ran. `run_expansion.py`'s freeze check would therefore refuse a re-run until its inputs are
+> re-frozen.
+
 ---
 
 ## Hypothesis index
 
-Updated in place as an index; the entries above are the record.
+Updated in place as an index; the entries above are the record. Entries J-021 to J-036 stated no new indexed
+hypotheses; their open questions are listed in [`TABLE-DISCOVERABILITY.md`](TABLE-DISCOVERABILITY.md) §6.
 
 | Id | Hypothesis | Stated | Status |
 |---|---|---|---|
@@ -563,7 +854,7 @@ Updated in place as an index; the entries above are the record.
 | R-H1 | Structure-preserving extraction is a precondition: PDF text loses structure that readers then cannot recover | J-004 | First half supported: PDF text loses columns, spans, header levels, most notes and, on real tables, row boundaries (J-014). Whether readers can recover it is Track A's (input contrasts) |
 | R-H2 | A deterministic, source-only table card is about as discoverable as an LLM description | J-004 | Superseded by J-009 (discovery is downstream); its deterministic-baseline idea lives on in Track A |
 | R-H3 | LLM descriptions add derived or unsupported claims at a measurable rate | J-004 | Open (Track A faithfulness) |
-| R-H4 | Caption, notes and context carry much of what makes a table discoverable | J-004 | Open (Track A context run) |
+| R-H4 | Caption, notes and context carry much of what makes a table discoverable | J-004 | Open. Observed only: DOCX concrete captions (outside the table block) outrank their tables (J-030); not tested, caption enrichment deferred (J-036) |
 | R-H5 | Only bounded representations scale towards 1,000 × 100 | J-004 | Open (Track A size run) |
 | R-H6 | Page images recover structure PDF text loses, with misreadings | J-004 | Open (Track A input contrasts) |
 | X2-H1 | Descriptions help most on semantic-equivalent and conceptual queries | J-007 | Supported (preliminary) for conceptual queries in both methods; for semantic equivalents, lexically (B, C) and semantically only in C, not B (J-008) |

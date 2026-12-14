@@ -1,13 +1,16 @@
 # Knowledge description: research
 
-YADA's research into describing the knowledge an artefact contains, starting with tables. Status: **for joint review**
-(2026-12-11); nothing here is an approved design.
+YADA's research into describing the knowledge an artefact contains, starting with tables. Status: the research plans
+(Tracks A and B) remain drafts for joint review (2026-12-11). **Table discoverability, phase 1, is complete (2026-12-14):**
+its approved decisions (the searchable representation of a table per format) and consolidated evidence are in
+[`TABLE-DISCOVERABILITY.md`](TABLE-DISCOVERABILITY.md). Nothing else here is an approved design.
 
 | File | What it is |
 |---|---|
 | [`JOURNAL.md`](JOURNAL.md) | The research journal: questions, hypotheses, experiments, observations, understanding and decisions, in order |
 | [`TRACK-A-table-descriptor.md`](TRACK-A-table-descriptor.md) | Research plan, Track A: the standalone table descriptor |
 | [`TRACK-B-tabular-access.md`](TRACK-B-tabular-access.md) | Research plan, Track B: reliable tabular knowledge access for YADA's tools |
+| [`TABLE-DISCOVERABILITY.md`](TABLE-DISCOVERABILITY.md) | Decision record, table discoverability phase 1 (complete): approved searchable representations, evidence, limitations, corrections, open questions, deferred research, artefacts |
 | This file | Organisation, the journal convention, and the map of shared assets, dependencies and integration points |
 
 Experiments and their data stay where they are run (`eval/experiments/<name>/`); this folder records the reasoning and
