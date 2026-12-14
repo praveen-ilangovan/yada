@@ -1,0 +1,518 @@
+{
+  "session_id": "tpooqe3glvm85q8rhkzhq",
+  "question": "What batch size and number of epochs were used for fine-tuning on GLUE?",
+  "state": "finished",
+  "outcome": "answered",
+  "answer": "For fine-tuning on the GLUE benchmark, the paper states that they used a **batch size of 32** and fine-tuned for **3 epochs** over the data for all GLUE tasks [S1, S3]. \n\nAdditionally, in Appendix A.3 (Fine-tuning Procedure), it is noted that while most hyperparameters were kept similar to pre-training, the following ranges were explored for fine-tuning across different tasks:\n* **Batch size:** 16 or 32\n* **Number of epochs:** 2, 3, or 4\n\nThe specific values chosen for the reported GLUE results (batch size 32 and 3 epochs) are explicitly confirmed in Section 4.1 [S1].",
+  "citations": [
+    "S1",
+    "S3"
+  ],
+  "sources": [
+    {
+      "key": "S1",
+      "label": "document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 4 Experiments > 4.1 GLUE",
+      "document_id": "gmsxvw97l38ixtmu4vwpa",
+      "block_ids": [
+        "sy806bhfbey14h3cqpte9",
+        "x3t6xyndpusioesfida1j",
+        "qvwneyrgcut0rqk0k33j7"
+      ],
+      "pages": [
+        6
+      ],
+      "unit_id": "pljhe77ywo3fww2qkykx5"
+    },
+    {
+      "key": "S3",
+      "label": "document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 4 Experiments > 4.1 GLUE",
+      "document_id": "gmsxvw97l38ixtmu4vwpa",
+      "block_ids": [
+        "s10v9adtz4mobkwvaww6q"
+      ],
+      "pages": [
+        6
+      ],
+      "unit_id": "fghtusd37tidooumez2cl"
+    }
+  ],
+  "validation": "valid",
+  "warnings": [],
+  "tool_calls": [
+    {
+      "name": "search_collection",
+      "arguments": {
+        "query": "GLUE batch size epochs fine-tuning",
+        "method": "semantic",
+        "limit": 10
+      },
+      "failed": false,
+      "result": "search_collection \"GLUE batch size epochs fine-tuning\" (semantic): 69 FEU(s) in all; part 1: 10 returned (1-10), 10 not returned before in this turn; more follow\n\n[S1] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 4 Experiments > [H3] 4.1 GLUE · p.6 · score 0.67\nWe use a batch size of 32 and ﬁne-tune for 3 epochs over the data for all GLUE tasks. For each task, we selected the best ﬁne-tuning learning rate (among 5e-5, 4e-5, 3e-5, and 2e-5) on the Dev set. Additionally, for BERTLARGE we found that ﬁne- tuning was sometimes unstable on small datasets, so we ran several random restarts and selected the best model on the Dev set. With random restarts, we use the same pre-trained checkpoint but per- form different ﬁne-tuning data shufﬂing and clas- siﬁer layer initialization.9\n\nResults are presented in Table 1. Both BERTBASE and BERTLARGE outperform all sys- tems on all tasks by a substantial margin, obtaining 4.5% and 7.0% respective average accuracy im- provement over the prior state of the art. Note that BERTBASE and OpenAI GPT are nearly identical in terms of model architecture apart from the at- tention masking. For the largest and most widely reported GLUE task, MNLI, BERT obtains a 4.6% absolute accuracy improvement. On the ofﬁcial GLUE leaderboard10, BERTLARGE obtains a score of 80.5, compared to OpenAI GPT, which obtains 72.8 as of the date of writing.\n\nWe ﬁnd that BERTLARGE signiﬁcantly outper- forms BERTBASE across all tasks, especially those with very little training data. The effect of model size is explored more thoroughly in Section 5.2.\n\n[S2] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 4 Experiments > [H3] 4.1 GLUE · p.5 · score 0.67\n4.1 GLUE\n\nThe General Language Understanding Evaluation (GLUE) benchmark (Wang et al., 2018a) is a col- lection of diverse natural language understanding tasks. Detailed descriptions of GLUE datasets are included in Appendix B.1.\n\nTo ﬁne-tune on GLUE, we represent the input sequence (for single sentence or sentence pairs) as described in Section 3, and use the ﬁnal hid- den vector C ∈RH corresponding to the ﬁrst input token ([CLS]) as the aggregate representa- tion. The only new parameters introduced during ﬁne-tuning are classiﬁcation layer weights W ∈ RK×H, where K is the number of labels. We com- pute a standard classiﬁcation loss with C and W, i.e., log(softmax(CW T )).\n\n[S3] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 4 Experiments > [H3] 4.1 GLUE · p.6 · score 0.65\nThe provided content describes the experimental evaluation of the **BERT** (Bidirectional Encoder Representations from Transformers) models on the **GLUE** (General Language Understanding Evaluation) benchmark. It details the methodology used for fine-tuning, presents performance results in a comparative table, and summarizes the findings regarding model efficacy and size.\n\n### Methodology\nThe text outlines how the BERT models were adapted for the GLUE tasks:\n*   **Input Representation:** Input sequences (single sentences or sentence pairs) are processed as described in previous sections of the document. The final hidden vector corresponding to the first input token, denoted as **[CLS]** ($C \\in \\mathbb{R}^H$), is used as the aggregate representation of the sequence.\n*   **Fine-tuning Parameters:** New parameters introduced during fine-tuning are limited to classification layer weights ($W \\in \\mathbb{R}^{K \\times H}$), where $K$ represents the number of labels for a specific task.\n*   **Loss Function:** A standard classification loss is computed using the aggregate representation and the new weights: $\\log(\\text{softmax}(CW^T))$.\n*   **Training Configuration:** The models are fine-tuned for 3 epochs with a batch size of 32. The learning rate is selected from a set of four options ($5e-5, 4e-5, 3e-5, 2e-5$) based on performance on the development (Dev) set.\n*   **Stability Measures:** For the larger model (**BERTLARGE**), random restarts are employed to address instability on small datasets. This involves using the same pre-trained checkpoint but varying data shuffling and classifier layer initialization.\n\n### Results (Table 1)\nThe content includes a table reporting GLUE Test results scored by the official evaluation server. The table compares **BERTBASE** and **BERTLARGE** against prior state-of-the-art systems (**Pre-OpenAI SOTA**, **BiLSTM+ELMo+Attn**, and **OpenAI GPT**) across nine specific tasks.\n\n[S4] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H4] A Additional Details for BERT > [H5] A.3 Fine-tuning Procedure · p.13-14 · score 0.62\nA.3 Fine-tuning Procedure\n\nFor ﬁne-tuning, most model hyperparameters are the same as in pre-training, with the exception of the batch size, learning rate, and number of train- ing epochs. The dropout probability was always kept at 0.1. The optimal hyperparameter values are task-speciﬁc, but we found the following range of possible values to work well across all tasks:\n\n• Batch size: 16, 32\n\n• Learning rate (Adam): 5e-5, 3e-5, 2e-5\n\n• Number of epochs: 2, 3, 4\n\nWe also observed that large data sets (e.g., 100k+ labeled training examples) were far less sensitive to hyperparameter choice than small data sets. Fine-tuning is typically very fast, so it is rea- sonable to simply run an exhaustive search over the above parameters and choose the model that performs best on the development set.\n\n[S5] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H6] 5 Ablation Studies > [H7] 5.2 Effect of Model Size · p.8 · score 0.57\n5.2 Effect of Model Size\n\nIn this section, we explore the effect of model size on ﬁne-tuning task accuracy. We trained a number of BERT models with a differing number of layers, hidden units, and attention heads, while otherwise using the same hyperparameters and training pro- cedure as described previously.\n\nResults on selected GLUE tasks are shown in Table 6. In this table, we report the average Dev Set accuracy from 5 random restarts of ﬁne-tuning. We can see that larger models lead to a strict ac- curacy improvement across all four datasets, even for MRPC which only has 3,600 labeled train- ing examples, and is substantially different from the pre-training tasks. It is also perhaps surpris- ing that we are able to achieve such signiﬁcant improvements on top of models which are al- ready quite large relative to the existing literature. For example, the largest Transformer explored in Vaswani et al. (2017) is (L=6, H=1024, A=16) with 100M parameters for the encoder, and the largest Transformer we have found in the literature is (L=64, H=512, A=2) with 235M parameters (Al-Rfou et al., 2018). By contrast, BERTBASE contains 110M parameters and BERTLARGE con- tains 340M parameters.\n\nIt has long been known that increasing the model size will lead to continual improvements on large-scale tasks such as machine translation and language modeling, which is demonstrated by the LM perplexity of held-out training data shown in Table 6. However, we believe that this is the ﬁrst work to demonstrate convinc- ingly that scaling to extreme model sizes also leads to large improvements on very small scale tasks, provided that the model has been sufﬁ- ciently pre-trained. Peters et al. (2018b) presented\n\n[S6] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H4] A Additional Details for BERT > [H8] A.2 Pre-training Procedure · p.13 · score 0.54\nA.2 Pre-training Procedure\n\nTo generate each training input sequence, we sam- ple two spans of text from the corpus, which we refer to as “sentences” even though they are typ- ically much longer than single sentences (but can be shorter also). The ﬁrst sentence receives the A embedding and the second receives the B embed- ding. 50% of the time B is the actual next sentence that follows A and 50% of the time it is a random sentence, which is done for the “next sentence pre- diction” task. They are sampled such that the com- bined length is ≤512 tokens. The LM masking is applied after WordPiece tokenization with a uni- form masking rate of 15%, and no special consid- eration given to partial word pieces.\n\nWe train with batch size of 256 sequences (256 sequences * 512 tokens = 128,000 tokens/batch) for 1,000,000 steps, which is approximately 40\n\nepochs over the 3.3 billion word corpus. We use Adam with learning rate of 1e-4, β1 = 0.9, β2 = 0.999, L2 weight decay of 0.01, learning rate warmup over the ﬁrst 10,000 steps, and linear decay of the learning rate. We use a dropout prob- ability of 0.1 on all layers. We use a gelu acti- vation (Hendrycks and Gimpel, 2016) rather than the standard relu, following OpenAI GPT. The training loss is the sum of the mean masked LM likelihood and the mean next sentence prediction likelihood.\n\nTraining of BERTBASE was performed on 4 Cloud TPUs in Pod conﬁguration (16 TPU chips total).13 Training of BERTLARGE was performed on 16 Cloud TPUs (64 TPU chips total). Each pre- training took 4 days to complete.\n\nLonger sequences are disproportionately expen- sive because attention is quadratic to the sequence length. To speed up pretraing in our experiments, we pre-train the model with sequence length of 128 for 90% of the steps. Then, we train the rest 10% of the steps of sequence of 512 to learn the positional embeddings.\n\n[S7] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H6] 5 Ablation Studies > [H7] 5.2 Effect of Model Size · p.9 · score 0.52\nmixed results on the downstream task impact of increasing the pre-trained bi-LM size from two to four layers and Melamud et al. (2016) men- tioned in passing that increasing hidden dimen- sion size from 200 to 600 helped, but increasing further to 1,000 did not bring further improve- ments. Both of these prior works used a feature- based approach — we hypothesize that when the model is ﬁne-tuned directly on the downstream tasks and uses only a very small number of ran- domly initialized additional parameters, the task- speciﬁc models can beneﬁt from the larger, more expressive pre-trained representations even when downstream task data is very small.\n\n[S8] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding · p.1 · score 0.50\nBERT: Pre-training of Deep Bidirectional Transformers for Language Understanding\n\nJacob Devlin Ming-Wei Chang Kenton Lee Kristina Toutanova Google AI Language\n\n{jacobdevlin,mingweichang,kentonl,kristout}@google.com\n\n[S9] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H9] 2 Related Work > [H10] 2.2 Unsupervised Fine-tuning Approaches · p.2 · score 0.50\n2.2 Unsupervised Fine-tuning Approaches\n\nAs with the feature-based approaches, the ﬁrst works in this direction only pre-trained word em- bedding parameters from unlabeled text (Col- lobert and Weston, 2008).\n\nMore recently, sentence or document encoders which produce contextual token representations have been pre-trained from unlabeled text and ﬁne-tuned for a supervised downstream task (Dai and Le, 2015; Howard and Ruder, 2018; Radford et al., 2018). The advantage of these approaches is that few parameters need to be learned from scratch. At least partly due to this advantage, OpenAI GPT (Radford et al., 2018) achieved pre- viously state-of-the-art results on many sentence- level tasks from the GLUE benchmark (Wang et al., 2018a). Left-to-right language model-\n\n[S10] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H11] C Additional Ablation Studies > [H12] C.1 Effect of Number of Training Steps · p.16 · score 0.50\nC Additional Ablation Studies\n\nC.1 Effect of Number of Training Steps\n\nFigure 5 presents MNLI Dev accuracy after ﬁne- tuning from a checkpoint that has been pre-trained for k steps. This allows us to answer the following questions:\n\n1. Question: Does BERT really need such a large amount of pre-training (128,000 words/batch * 1,000,000 steps) to achieve high ﬁne-tuning accuracy?\n\nAnswer: Yes, BERTBASE achieves almost 1.0% additional accuracy on MNLI when trained on 1M steps compared to 500k steps.\n\n2. Question: Does MLM pre-training converge slower than LTR pre-training, since only 15% of words are predicted in each batch rather than every word? Answer: The MLM model does converge slightly slower than the LTR model. How- ever, in terms of absolute accuracy the MLM model begins to outperform the LTR model almost immediately.\n\n(more: search_collection with the same arguments and part 2)"
+    }
+  ],
+  "model_calls": 2,
+  "tokens": {
+    "model": {
+      "input": 16929,
+      "output": 540,
+      "cached": 12800
+    },
+    "curator": {
+      "input": null,
+      "output": null,
+      "cached": null
+    }
+  },
+  "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+  "events": [
+    {
+      "type": "turn_started",
+      "question": "What batch size and number of epochs were used for fine-tuning on GLUE?",
+      "documents": "All docs (1 document(s))",
+      "changes": {
+        "refs": [],
+        "cursors": []
+      }
+    },
+    {
+      "type": "call_budgeted",
+      "step": 1,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_j8lvg8cd",
+            "name": "search_collection",
+            "arguments": {
+              "query": "GLUE batch size epochs fine-tuning",
+              "method": "semantic",
+              "limit": 10
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "The user wants to know the batch size and number of epochs used for fine-tuning on the GLUE benchmark. I need to search the collection for documents containing information about GLUE fine-tuning, specifically looking for \"batch size\" and \"epochs\".\n\nLet's start by searching the collection for \"GLUE\" or \"glue\" to find relevant sections."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 6602,
+        "output": 134,
+        "cached": 6400
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_j8lvg8cd",
+        "name": "search_collection",
+        "arguments": {
+          "query": "GLUE batch size epochs fine-tuning",
+          "method": "semantic",
+          "limit": 10
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_j8lvg8cd",
+      "content": "search_collection \"GLUE batch size epochs fine-tuning\" (semantic): 69 FEU(s) in all; part 1: 10 returned (1-10), 10 not returned before in this turn; more follow\n\n[S1] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 4 Experiments > [H3] 4.1 GLUE · p.6 · score 0.67\nWe use a batch size of 32 and ﬁne-tune for 3 epochs over the data for all GLUE tasks. For each task, we selected the best ﬁne-tuning learning rate (among 5e-5, 4e-5, 3e-5, and 2e-5) on the Dev set. Additionally, for BERTLARGE we found that ﬁne- tuning was sometimes unstable on small datasets, so we ran several random restarts and selected the best model on the Dev set. With random restarts, we use the same pre-trained checkpoint but per- form different ﬁne-tuning data shufﬂing and clas- siﬁer layer initialization.9\n\nResults are presented in Table 1. Both BERTBASE and BERTLARGE outperform all sys- tems on all tasks by a substantial margin, obtaining 4.5% and 7.0% respective average accuracy im- provement over the prior state of the art. Note that BERTBASE and OpenAI GPT are nearly identical in terms of model architecture apart from the at- tention masking. For the largest and most widely reported GLUE task, MNLI, BERT obtains a 4.6% absolute accuracy improvement. On the ofﬁcial GLUE leaderboard10, BERTLARGE obtains a score of 80.5, compared to OpenAI GPT, which obtains 72.8 as of the date of writing.\n\nWe ﬁnd that BERTLARGE signiﬁcantly outper- forms BERTBASE across all tasks, especially those with very little training data. The effect of model size is explored more thoroughly in Section 5.2.\n\n[S2] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 4 Experiments > [H3] 4.1 GLUE · p.5 · score 0.67\n4.1 GLUE\n\nThe General Language Understanding Evaluation (GLUE) benchmark (Wang et al., 2018a) is a col- lection of diverse natural language understanding tasks. Detailed descriptions of GLUE datasets are included in Appendix B.1.\n\nTo ﬁne-tune on GLUE, we represent the input sequence (for single sentence or sentence pairs) as described in Section 3, and use the ﬁnal hid- den vector C ∈RH corresponding to the ﬁrst input token ([CLS]) as the aggregate representa- tion. The only new parameters introduced during ﬁne-tuning are classiﬁcation layer weights W ∈ RK×H, where K is the number of labels. We com- pute a standard classiﬁcation loss with C and W, i.e., log(softmax(CW T )).\n\n[S3] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 4 Experiments > [H3] 4.1 GLUE · p.6 · score 0.65\nThe provided content describes the experimental evaluation of the **BERT** (Bidirectional Encoder Representations from Transformers) models on the **GLUE** (General Language Understanding Evaluation) benchmark. It details the methodology used for fine-tuning, presents performance results in a comparative table, and summarizes the findings regarding model efficacy and size.\n\n### Methodology\nThe text outlines how the BERT models were adapted for the GLUE tasks:\n*   **Input Representation:** Input sequences (single sentences or sentence pairs) are processed as described in previous sections of the document. The final hidden vector corresponding to the first input token, denoted as **[CLS]** ($C \\in \\mathbb{R}^H$), is used as the aggregate representation of the sequence.\n*   **Fine-tuning Parameters:** New parameters introduced during fine-tuning are limited to classification layer weights ($W \\in \\mathbb{R}^{K \\times H}$), where $K$ represents the number of labels for a specific task.\n*   **Loss Function:** A standard classification loss is computed using the aggregate representation and the new weights: $\\log(\\text{softmax}(CW^T))$.\n*   **Training Configuration:** The models are fine-tuned for 3 epochs with a batch size of 32. The learning rate is selected from a set of four options ($5e-5, 4e-5, 3e-5, 2e-5$) based on performance on the development (Dev) set.\n*   **Stability Measures:** For the larger model (**BERTLARGE**), random restarts are employed to address instability on small datasets. This involves using the same pre-trained checkpoint but varying data shuffling and classifier layer initialization.\n\n### Results (Table 1)\nThe content includes a table reporting GLUE Test results scored by the official evaluation server. The table compares **BERTBASE** and **BERTLARGE** against prior state-of-the-art systems (**Pre-OpenAI SOTA**, **BiLSTM+ELMo+Attn**, and **OpenAI GPT**) across nine specific tasks.\n\n[S4] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H4] A Additional Details for BERT > [H5] A.3 Fine-tuning Procedure · p.13-14 · score 0.62\nA.3 Fine-tuning Procedure\n\nFor ﬁne-tuning, most model hyperparameters are the same as in pre-training, with the exception of the batch size, learning rate, and number of train- ing epochs. The dropout probability was always kept at 0.1. The optimal hyperparameter values are task-speciﬁc, but we found the following range of possible values to work well across all tasks:\n\n• Batch size: 16, 32\n\n• Learning rate (Adam): 5e-5, 3e-5, 2e-5\n\n• Number of epochs: 2, 3, 4\n\nWe also observed that large data sets (e.g., 100k+ labeled training examples) were far less sensitive to hyperparameter choice than small data sets. Fine-tuning is typically very fast, so it is rea- sonable to simply run an exhaustive search over the above parameters and choose the model that performs best on the development set.\n\n[S5] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H6] 5 Ablation Studies > [H7] 5.2 Effect of Model Size · p.8 · score 0.57\n5.2 Effect of Model Size\n\nIn this section, we explore the effect of model size on ﬁne-tuning task accuracy. We trained a number of BERT models with a differing number of layers, hidden units, and attention heads, while otherwise using the same hyperparameters and training pro- cedure as described previously.\n\nResults on selected GLUE tasks are shown in Table 6. In this table, we report the average Dev Set accuracy from 5 random restarts of ﬁne-tuning. We can see that larger models lead to a strict ac- curacy improvement across all four datasets, even for MRPC which only has 3,600 labeled train- ing examples, and is substantially different from the pre-training tasks. It is also perhaps surpris- ing that we are able to achieve such signiﬁcant improvements on top of models which are al- ready quite large relative to the existing literature. For example, the largest Transformer explored in Vaswani et al. (2017) is (L=6, H=1024, A=16) with 100M parameters for the encoder, and the largest Transformer we have found in the literature is (L=64, H=512, A=2) with 235M parameters (Al-Rfou et al., 2018). By contrast, BERTBASE contains 110M parameters and BERTLARGE con- tains 340M parameters.\n\nIt has long been known that increasing the model size will lead to continual improvements on large-scale tasks such as machine translation and language modeling, which is demonstrated by the LM perplexity of held-out training data shown in Table 6. However, we believe that this is the ﬁrst work to demonstrate convinc- ingly that scaling to extreme model sizes also leads to large improvements on very small scale tasks, provided that the model has been sufﬁ- ciently pre-trained. Peters et al. (2018b) presented\n\n[S6] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H4] A Additional Details for BERT > [H8] A.2 Pre-training Procedure · p.13 · score 0.54\nA.2 Pre-training Procedure\n\nTo generate each training input sequence, we sam- ple two spans of text from the corpus, which we refer to as “sentences” even though they are typ- ically much longer than single sentences (but can be shorter also). The ﬁrst sentence receives the A embedding and the second receives the B embed- ding. 50% of the time B is the actual next sentence that follows A and 50% of the time it is a random sentence, which is done for the “next sentence pre- diction” task. They are sampled such that the com- bined length is ≤512 tokens. The LM masking is applied after WordPiece tokenization with a uni- form masking rate of 15%, and no special consid- eration given to partial word pieces.\n\nWe train with batch size of 256 sequences (256 sequences * 512 tokens = 128,000 tokens/batch) for 1,000,000 steps, which is approximately 40\n\nepochs over the 3.3 billion word corpus. We use Adam with learning rate of 1e-4, β1 = 0.9, β2 = 0.999, L2 weight decay of 0.01, learning rate warmup over the ﬁrst 10,000 steps, and linear decay of the learning rate. We use a dropout prob- ability of 0.1 on all layers. We use a gelu acti- vation (Hendrycks and Gimpel, 2016) rather than the standard relu, following OpenAI GPT. The training loss is the sum of the mean masked LM likelihood and the mean next sentence prediction likelihood.\n\nTraining of BERTBASE was performed on 4 Cloud TPUs in Pod conﬁguration (16 TPU chips total).13 Training of BERTLARGE was performed on 16 Cloud TPUs (64 TPU chips total). Each pre- training took 4 days to complete.\n\nLonger sequences are disproportionately expen- sive because attention is quadratic to the sequence length. To speed up pretraing in our experiments, we pre-train the model with sequence length of 128 for 90% of the steps. Then, we train the rest 10% of the steps of sequence of 512 to learn the positional embeddings.\n\n[S7] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H6] 5 Ablation Studies > [H7] 5.2 Effect of Model Size · p.9 · score 0.52\nmixed results on the downstream task impact of increasing the pre-trained bi-LM size from two to four layers and Melamud et al. (2016) men- tioned in passing that increasing hidden dimen- sion size from 200 to 600 helped, but increasing further to 1,000 did not bring further improve- ments. Both of these prior works used a feature- based approach — we hypothesize that when the model is ﬁne-tuned directly on the downstream tasks and uses only a very small number of ran- domly initialized additional parameters, the task- speciﬁc models can beneﬁt from the larger, more expressive pre-trained representations even when downstream task data is very small.\n\n[S8] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding · p.1 · score 0.50\nBERT: Pre-training of Deep Bidirectional Transformers for Language Understanding\n\nJacob Devlin Ming-Wei Chang Kenton Lee Kristina Toutanova Google AI Language\n\n{jacobdevlin,mingweichang,kentonl,kristout}@google.com\n\n[S9] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H9] 2 Related Work > [H10] 2.2 Unsupervised Fine-tuning Approaches · p.2 · score 0.50\n2.2 Unsupervised Fine-tuning Approaches\n\nAs with the feature-based approaches, the ﬁrst works in this direction only pre-trained word em- bedding parameters from unlabeled text (Col- lobert and Weston, 2008).\n\nMore recently, sentence or document encoders which produce contextual token representations have been pre-trained from unlabeled text and ﬁne-tuned for a supervised downstream task (Dai and Le, 2015; Howard and Ruder, 2018; Radford et al., 2018). The advantage of these approaches is that few parameters need to be learned from scratch. At least partly due to this advantage, OpenAI GPT (Radford et al., 2018) achieved pre- viously state-of-the-art results on many sentence- level tasks from the GLUE benchmark (Wang et al., 2018a). Left-to-right language model-\n\n[S10] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H11] C Additional Ablation Studies > [H12] C.1 Effect of Number of Training Steps · p.16 · score 0.50\nC Additional Ablation Studies\n\nC.1 Effect of Number of Training Steps\n\nFigure 5 presents MNLI Dev accuracy after ﬁne- tuning from a checkpoint that has been pre-trained for k steps. This allows us to answer the following questions:\n\n1. Question: Does BERT really need such a large amount of pre-training (128,000 words/batch * 1,000,000 steps) to achieve high ﬁne-tuning accuracy?\n\nAnswer: Yes, BERTBASE achieves almost 1.0% additional accuracy on MNLI when trained on 1M steps compared to 500k steps.\n\n2. Question: Does MLM pre-training converge slower than LTR pre-training, since only 15% of words are predicted in each batch rather than every word? Answer: The MLM model does converge slightly slower than the LTR model. How- ever, in terms of absolute accuracy the MLM model begins to outperform the LTR model almost immediately.\n\n(more: search_collection with the same arguments and part 2)",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "D1",
+            "kind": "D",
+            "entity": "document",
+            "id": "gmsxvw97l38ixtmu4vwpa"
+          },
+          {
+            "key": "H1",
+            "kind": "H",
+            "entity": "block",
+            "id": "x7t8yxxuujaxkr122mqap"
+          },
+          {
+            "key": "H2",
+            "kind": "H",
+            "entity": "block",
+            "id": "ituz6leu4ynnmy7gjihoz"
+          },
+          {
+            "key": "H3",
+            "kind": "H",
+            "entity": "block",
+            "id": "c5tbko33hib8k0gjpxaj6"
+          },
+          {
+            "key": "S1",
+            "kind": "S",
+            "entity": "unit",
+            "id": "pljhe77ywo3fww2qkykx5"
+          },
+          {
+            "key": "S2",
+            "kind": "S",
+            "entity": "unit",
+            "id": "h7o5gftvq1jm2efjfgzyn"
+          },
+          {
+            "key": "S3",
+            "kind": "S",
+            "entity": "unit",
+            "id": "fghtusd37tidooumez2cl"
+          },
+          {
+            "key": "H4",
+            "kind": "H",
+            "entity": "block",
+            "id": "5dss8nb5j6rz32hohism6"
+          },
+          {
+            "key": "H5",
+            "kind": "H",
+            "entity": "block",
+            "id": "68aas8fjhbidwyz9uvowf"
+          },
+          {
+            "key": "S4",
+            "kind": "S",
+            "entity": "unit",
+            "id": "u5nh3axorp3csuqbavn2e"
+          },
+          {
+            "key": "H6",
+            "kind": "H",
+            "entity": "block",
+            "id": "i4fbsnxh1568fwy65hap6"
+          },
+          {
+            "key": "H7",
+            "kind": "H",
+            "entity": "block",
+            "id": "7fk4e6bb63s3os9rgxzqg"
+          },
+          {
+            "key": "S5",
+            "kind": "S",
+            "entity": "unit",
+            "id": "mdtats95a0e6tjyu0wbh8"
+          },
+          {
+            "key": "H8",
+            "kind": "H",
+            "entity": "block",
+            "id": "sw33wumbis9u1hj443612"
+          },
+          {
+            "key": "S6",
+            "kind": "S",
+            "entity": "unit",
+            "id": "m3rbjk01hctca5mq63kpy"
+          },
+          {
+            "key": "S7",
+            "kind": "S",
+            "entity": "unit",
+            "id": "kzx4vcjqgmyphtdwawfnq"
+          },
+          {
+            "key": "S8",
+            "kind": "S",
+            "entity": "unit",
+            "id": "yxjkvn9qzzaq7grtcg3kt"
+          },
+          {
+            "key": "H9",
+            "kind": "H",
+            "entity": "block",
+            "id": "5453shl4mmgqtcjgzpl4c"
+          },
+          {
+            "key": "H10",
+            "kind": "H",
+            "entity": "block",
+            "id": "44iuihlii9lm3s0q6w049"
+          },
+          {
+            "key": "S9",
+            "kind": "S",
+            "entity": "unit",
+            "id": "8oaandd9t7ynyb0v45ckr"
+          },
+          {
+            "key": "H11",
+            "kind": "H",
+            "entity": "block",
+            "id": "i0uiunuoxbn5garlesac7"
+          },
+          {
+            "key": "H12",
+            "kind": "H",
+            "entity": "block",
+            "id": "7ls4ifbrpg48kuudda1qf"
+          },
+          {
+            "key": "S10",
+            "kind": "S",
+            "entity": "unit",
+            "id": "vtw33th2ut66vdb04ywme"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "gmsxvw97l38ixtmu4vwpa",
+          "block_ids": [
+            "sy806bhfbey14h3cqpte9",
+            "x3t6xyndpusioesfida1j",
+            "qvwneyrgcut0rqk0k33j7"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "gmsxvw97l38ixtmu4vwpa",
+          "block_ids": [
+            "c5tbko33hib8k0gjpxaj6",
+            "lpgosz96qd7h1wjqj213p",
+            "xbafxg89c7tsstlavcczz"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "gmsxvw97l38ixtmu4vwpa",
+          "block_ids": [
+            "s10v9adtz4mobkwvaww6q"
+          ],
+          "extent": "partial"
+        },
+        {
+          "type": "shown",
+          "document_id": "gmsxvw97l38ixtmu4vwpa",
+          "block_ids": [
+            "68aas8fjhbidwyz9uvowf",
+            "45ugzbgyr7blil4cfnxp9",
+            "ty60gcsbr3xp4l8ylc53o",
+            "74ij54wqt6eunweu0ebwz",
+            "fsvv7iw16tci103cbc4wf",
+            "0afq18w4uzgn33kmey4ea"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "gmsxvw97l38ixtmu4vwpa",
+          "block_ids": [
+            "7fk4e6bb63s3os9rgxzqg",
+            "eek32tlza5am46eb0jfjg",
+            "6b4ux0pcmqkb50xf5iskl",
+            "6ap8iiko7lk2jk4tyn8ux"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "gmsxvw97l38ixtmu4vwpa",
+          "block_ids": [
+            "sw33wumbis9u1hj443612",
+            "inlguzvxx83b0atu0ivvo",
+            "nj9pc6zw8a2nvqzje0k1w",
+            "ibqbzhiuxfecu36ze76g7",
+            "hyu28vifnzr1jgkr9mzi2",
+            "rbnijymcvub1zdwd6t49w"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "gmsxvw97l38ixtmu4vwpa",
+          "block_ids": [
+            "7ode20jtli4qkvmvdwns1"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "gmsxvw97l38ixtmu4vwpa",
+          "block_ids": [
+            "x7t8yxxuujaxkr122mqap",
+            "e3estqjtljfrx04t0bspx",
+            "1fq1wg2dxaqfzxo3zk5dk"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "gmsxvw97l38ixtmu4vwpa",
+          "block_ids": [
+            "44iuihlii9lm3s0q6w049",
+            "deq70xajk4iek1qmcraza",
+            "weg3pb2aodi7ay3twaj4o"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "gmsxvw97l38ixtmu4vwpa",
+          "block_ids": [
+            "i0uiunuoxbn5garlesac7",
+            "7ls4ifbrpg48kuudda1qf",
+            "rmni0g9wl9fcs1nwiix4j",
+            "211dr2p6r677st3lkwtey",
+            "pi9mg6lkd99wzfysgrnip",
+            "cetct6v2f7r57wsr4psjz"
+          ],
+          "extent": "complete"
+        }
+      ],
+      "retrieved": [
+        {
+          "document_id": "gmsxvw97l38ixtmu4vwpa",
+          "unit_ids": [
+            "pljhe77ywo3fww2qkykx5"
+          ]
+        },
+        {
+          "document_id": "gmsxvw97l38ixtmu4vwpa",
+          "unit_ids": [
+            "h7o5gftvq1jm2efjfgzyn"
+          ]
+        },
+        {
+          "document_id": "gmsxvw97l38ixtmu4vwpa",
+          "unit_ids": [
+            "fghtusd37tidooumez2cl"
+          ]
+        },
+        {
+          "document_id": "gmsxvw97l38ixtmu4vwpa",
+          "unit_ids": [
+            "u5nh3axorp3csuqbavn2e"
+          ]
+        },
+        {
+          "document_id": "gmsxvw97l38ixtmu4vwpa",
+          "unit_ids": [
+            "mdtats95a0e6tjyu0wbh8"
+          ]
+        },
+        {
+          "document_id": "gmsxvw97l38ixtmu4vwpa",
+          "unit_ids": [
+            "m3rbjk01hctca5mq63kpy"
+          ]
+        },
+        {
+          "document_id": "gmsxvw97l38ixtmu4vwpa",
+          "unit_ids": [
+            "kzx4vcjqgmyphtdwawfnq"
+          ]
+        },
+        {
+          "document_id": "gmsxvw97l38ixtmu4vwpa",
+          "unit_ids": [
+            "yxjkvn9qzzaq7grtcg3kt"
+          ]
+        },
+        {
+          "document_id": "gmsxvw97l38ixtmu4vwpa",
+          "unit_ids": [
+            "8oaandd9t7ynyb0v45ckr"
+          ]
+        },
+        {
+          "document_id": "gmsxvw97l38ixtmu4vwpa",
+          "unit_ids": [
+            "vtw33th2ut66vdb04ywme"
+          ]
+        }
+      ],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 2,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "For fine-tuning on the GLUE benchmark, the paper states that they used a **batch size of 32** and fine-tuned for **3 epochs** over the data for all GLUE tasks [S1, S3]. \n\nAdditionally, in Appendix A.3 (Fine-tuning Procedure), it is noted that while most hyperparameters were kept similar to pre-training, the following ranges were explored for fine-tuning across different tasks:\n* **Batch size:** 16 or 32\n* **Number of epochs:** 2, 3, or 4\n\nThe specific values chosen for the reported GLUE results (batch size 32 and 3 epochs) are explicitly confirmed in Section 4.1 [S1].",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "reasoning": "The first search result already contains the answer I need. From [S1]:\n\"We use a batch size of 32 and ﬁne-tune for 3 epochs over the data for all GLUE tasks.\"\n\nAlso from [S4] (Appendix A.3 Fine-tuning Procedure):\n\"For fine-tuning, most model hyperparameters are the same as in pre-training, with the exception of the batch size, learning rate, and number of training epochs. ... Batch size: 16, 32 ... Number of epochs: 2, 3, 4\"\n\nBut section 4.1 GLUE specifically states they used a batch size of 32 and fine-tuned for 3 epochs over the data for *all* GLUE tasks.\n\nLet me double-check if there are any other specifics or variations mentioned for different GLUE tasks or models (BERT-Base vs BERT-Large). The text in [S1] says:\n\"We use a batch size of 32 and ﬁne-tune for 3 epochs over the data for all GLUE tasks.\"\n\nThis is clear and direct. I will formulate the answer based on this."
+      },
+      "stop": "end",
+      "usage": {
+        "input": 10327,
+        "output": 406,
+        "cached": 6400
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "turn_finished",
+      "answer": "For fine-tuning on the GLUE benchmark, the paper states that they used a **batch size of 32** and fine-tuned for **3 epochs** over the data for all GLUE tasks [S1, S3]. \n\nAdditionally, in Appendix A.3 (Fine-tuning Procedure), it is noted that while most hyperparameters were kept similar to pre-training, the following ranges were explored for fine-tuning across different tasks:\n* **Batch size:** 16 or 32\n* **Number of epochs:** 2, 3, or 4\n\nThe specific values chosen for the reported GLUE results (batch size 32 and 3 epochs) are explicitly confirmed in Section 4.1 [S1].",
+      "citations": [
+        "S1",
+        "S3"
+      ],
+      "sources": [
+        "S1",
+        "S3"
+      ],
+      "validation": "valid",
+      "warnings": []
+    }
+  ]
+}

@@ -1,0 +1,941 @@
+{
+  "session_id": "qkza8sq8rgcsy48s6yosf",
+  "question": "GPT-2 results on SQuAD",
+  "state": "finished",
+  "outcome": "answered",
+  "answer": "Based on my investigation of the documents in the collection, **there are no specific GPT-2 results on SQuAD** contained here.\n\nThe collection holds only one document — *BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding* [D1] — which focuses on BERT's performance rather than GPT-2's.\n\nWhat the document does mention regarding related models:\n\n**OpenAI GPT (GPT-1, not GPT-2)** is referenced as a point of comparison for SQuAD and other tasks:\n\n- The left-to-right model (\"LTR & No NSP\") is described as \"directly comparable to OpenAI GPT, but using our larger training dataset, our input representation, and our fine-tuning scheme\" [S2].\n- For GLUE (a different benchmark), BERTLARGE scores 80.5 on the official leaderboard compared to OpenAI GPT's 72.8 [S8].\n\n**BERT's SQuAD results** are provided in detail:\n- **SQuAD v1.1 Test F1: 93.2** (a 1.5 point absolute improvement over prior state-of-the-art) [S4, S3]\n- **SQuAD v2.0 Test F1: 83.1** (a 5.1 point absolute improvement) [S4]\n\nThe document explains that SQuAD v1.1 involves predicting answer text spans from Wikipedia passages given questions — a standard reading comprehension task [S3]. SQuAD v2.0 extends this by allowing cases where no answer exists in the passage [S1].\n\n**In summary:** This collection does not contain GPT-2's results on SQuAD. The only prior work mentioned is OpenAI's GPT (GPT-1), which served as a baseline comparison for BERT's design. If you need GPT-2-specific SQuAD scores, they are not present in this document.",
+  "citations": [
+    "S2",
+    "S8",
+    "S4",
+    "S3",
+    "S1"
+  ],
+  "sources": [
+    {
+      "key": "S2",
+      "label": "document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 5 Ablation Studies > 5.1 Effect of Pre-training Tasks",
+      "document_id": "qu6dakxo9igjnnvbtgszs",
+      "block_ids": [
+        "efwgq1xoi2nbky9gxzlsc",
+        "31qpiiw5tkyfsddb63co8",
+        "bxu2at6keah8szd7jnjv3",
+        "6czk1g3gq4dfvuzvvrpon",
+        "e5ejomz1aowcnaswfgtp5",
+        "ihxzcnemvk9ojs0vqqu79",
+        "1xf71hzdyik28ycomz2ev"
+      ],
+      "pages": [
+        8
+      ],
+      "unit_id": "bkyvkzbl139aqu9b8vglg"
+    },
+    {
+      "key": "S8",
+      "label": "document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 4 Experiments > 4.1 GLUE",
+      "document_id": "qu6dakxo9igjnnvbtgszs",
+      "block_ids": [
+        "9og3w8d432unkzisv2a5p",
+        "pwqak04a53vystabz01c0",
+        "l1de9shouzfj7na0df1tb"
+      ],
+      "pages": [
+        6
+      ],
+      "unit_id": "gfa5a5l3pphyh99ism7tc"
+    },
+    {
+      "key": "S4",
+      "label": "document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > Abstract",
+      "document_id": "qu6dakxo9igjnnvbtgszs",
+      "block_ids": [
+        "8ubo4nxfvtjnue2hfvxp9",
+        "sh2znaoqao0b6epuhdb5w",
+        "zq1sd2nyromxp3v310ba6"
+      ],
+      "pages": [
+        1
+      ],
+      "unit_id": "blb853795t7g20fv6q5eq"
+    },
+    {
+      "key": "S3",
+      "label": "document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 4 Experiments > 4.2 SQuAD v1.1",
+      "document_id": "qu6dakxo9igjnnvbtgszs",
+      "block_ids": [
+        "zl3ecvdxgyr5cwby7jkh8",
+        "a04jtck3t90iquv11par3",
+        "rlfbz5ei9zpohsz4zfegg",
+        "12len5fu217xkam5hs1uu",
+        "1res37vfviwvx4d3nzl6m",
+        "hr19e75nzc7d9zfn6idep"
+      ],
+      "pages": [
+        6
+      ],
+      "unit_id": "0l68b23rdyyefb9otw2lj"
+    },
+    {
+      "key": "S1",
+      "label": "document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 4 Experiments > 4.3 SQuAD v2.0",
+      "document_id": "qu6dakxo9igjnnvbtgszs",
+      "block_ids": [
+        "a5ci0f0h3xw96ozx65una",
+        "oigqk6kwcpymoogwye29e",
+        "0sgq92u0sf27cfjocdjtr"
+      ],
+      "pages": [
+        7
+      ],
+      "unit_id": "rpwo8bp9iri23jaudb0di"
+    }
+  ],
+  "validation": "valid",
+  "warnings": [],
+  "tool_calls": [
+    {
+      "name": "list_documents",
+      "arguments": {},
+      "failed": false,
+      "result": "list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n[D1] document-001.pdf (pdf)"
+    },
+    {
+      "name": "read_document_info",
+      "arguments": {
+        "document": "D1"
+      },
+      "failed": false,
+      "result": "read_document_info [D1] document-001.pdf\nfile type pdf; source file; added 2026-12-13\n16 page(s); 239 block(s): 33 section, 193 body, 8 table, 4 image, 1 chart\n53 FEU(s) of up to 512 tokens, from section and body blocks\nlexical search: available; semantic search: available\ncollections: All docs"
+    },
+    {
+      "name": "search_collection",
+      "arguments": {
+        "method": "lexical",
+        "query": "GPT-2 SQuAD"
+      },
+      "failed": false,
+      "result": "search_collection \"GPT-2 SQuAD\" (lexical, match all, relevance): 0 FEU(s) in all (no FEU contains all of: gpt 2 squad); part 1: 0 returned, 0 not returned before in this turn; no more"
+    },
+    {
+      "name": "search_collection",
+      "arguments": {
+        "method": "lexical",
+        "query": "SQuAD"
+      },
+      "failed": false,
+      "result": "search_collection \"SQuAD\" (lexical, match all, relevance): 5 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; no more\n\n[S1] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 4 Experiments > [H3] 4.3 SQuAD v2.0 · p.7 · score 3.87 · 4 occurrence(s)\n4.3 SQuAD v2.0\n\nThe SQuAD 2.0 task extends the SQuAD 1.1 problem deﬁnition by allowing for the possibility that no short answer exists in the provided para- graph, making the problem more realistic.\n\nWe use a simple approach to extend the SQuAD v1.1 BERT model for this task. We treat ques- tions that do not have an answer as having an an- swer span with start and end at the [CLS] to- ken. The probability space for the start and end answer span positions is extended to include the position of the [CLS] token. For prediction, we compare the score of the no-answer span: snull = S·C + E·C to the score of the best non-null span\n\n[S2] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H4] 5 Ablation Studies > [H5] 5.1 Effect of Pre-training Tasks · p.8 · score 3.31 · 4 occurrence(s)\n5.1 Effect of Pre-training Tasks\n\nWe demonstrate the importance of the deep bidi- rectionality of BERT by evaluating two pre- training objectives using exactly the same pre- training data, ﬁne-tuning scheme, and hyperpa- rameters as BERTBASE:\n\nNo NSP: A bidirectional model which is trained using the “masked LM” (MLM) but without the “next sentence prediction” (NSP) task.\n\nLTR & No NSP: A left-context-only model which is trained using a standard Left-to-Right (LTR) LM, rather than an MLM. The left-only constraint was also applied at ﬁne-tuning, because removing it introduced a pre-train/ﬁne-tune mismatch that degraded downstream performance. Additionally, this model was pre-trained without the NSP task. This is directly comparable to OpenAI GPT, but using our larger training dataset, our input repre- sentation, and our ﬁne-tuning scheme.\n\nWe ﬁrst examine the impact brought by the NSP task. In Table 5, we show that removing NSP hurts performance signiﬁcantly on QNLI, MNLI, and SQuAD 1.1. Next, we evaluate the impact of training bidirectional representations by com- paring “No NSP” to “LTR & No NSP”. The LTR model performs worse than the MLM model on all tasks, with large drops on MRPC and SQuAD.\n\nFor SQuAD it is intuitively clear that a LTR model will perform poorly at token predictions, since the token-level hidden states have no right- side context. In order to make a good faith at- tempt at strengthening the LTR system, we added a randomly initialized BiLSTM on top. This does signiﬁcantly improve results on SQuAD, but the\n\nresults are still far worse than those of the pre- trained bidirectional models. The BiLSTM hurts performance on the GLUE tasks.\n\n[S3] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 4 Experiments > [H6] 4.2 SQuAD v1.1 · p.6 · score 3.09 · 4 occurrence(s)\n4.2 SQuAD v1.1\n\nThe Stanford Question Answering Dataset (SQuAD v1.1) is a collection of 100k crowd- sourced question/answer pairs (Rajpurkar et al., 2016). Given a question and a passage from\n\nWikipedia containing the answer, the task is to predict the answer text span in the passage.\n\nAs shown in Figure 1, in the question answer- ing task, we represent the input question and pas- sage as a single packed sequence, with the ques- tion using the A embedding and the passage using the B embedding. We only introduce a start vec- tor S ∈RH and an end vector E ∈RH during ﬁne-tuning. The probability of word i being the start of the answer span is computed as a dot prod- uct between Ti and S followed by a softmax over all of the words in the paragraph: Pi = eS·Ti P\nj eS·Tj .\nThe analogous formula is used for the end of the answer span. The score of a candidate span from position i to position j is deﬁned as S·Ti + E·Tj, and the maximum scoring span where j ≥i is used as a prediction. The training objective is the sum of the log-likelihoods of the correct start and end positions. We ﬁne-tune for 3 epochs with a learning rate of 5e-5 and a batch size of 32.\n\nTable 2 shows top leaderboard entries as well as results from top published systems (Seo et al., 2017; Clark and Gardner, 2018; Peters et al., 2018a; Hu et al., 2018). The top results from the SQuAD leaderboard do not have up-to-date public system descriptions available,11 and are allowed to use any public data when training their systems. We therefore use modest data augmentation in our system by ﬁrst ﬁne-tuning on TriviaQA (Joshi et al., 2017) befor ﬁne-tuning on SQuAD.\n\nOur best performing system outperforms the top leaderboard system by +1.5 F1 in ensembling and +1.3 F1 as a single system. In fact, our single BERT model outperforms the top ensemble sys- tem in terms of F1 score. Without TriviaQA ﬁne-\n\n[S4] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H7] Abstract · p.1 · score 2.98 · 2 occurrence(s)\nAbstract\n\nWe introduce a new language representa- tion model called BERT, which stands for Bidirectional Encoder Representations from Transformers. Unlike recent language repre- sentation models (Peters et al., 2018a; Rad- ford et al., 2018), BERT is designed to pre- train deep bidirectional representations from unlabeled text by jointly conditioning on both left and right context in all layers. As a re- sult, the pre-trained BERT model can be ﬁne- tuned with just one additional output layer to create state-of-the-art models for a wide range of tasks, such as question answering and language inference, without substantial task- speciﬁc architecture modiﬁcations.\n\nBERT is conceptually simple and empirically powerful. It obtains new state-of-the-art re- sults on eleven natural language processing tasks, including pushing the GLUE score to 80.5% (7.7% point absolute improvement), MultiNLI accuracy to 86.7% (4.6% absolute improvement), SQuAD v1.1 question answer- ing Test F1 to 93.2 (1.5 point absolute im- provement) and SQuAD v2.0 Test F1 to 83.1 (5.1 point absolute improvement).\n\n[S5] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H8] References · p.11 · score 1.73 · 1 occurrence(s)\nTomas Mikolov, Ilya Sutskever, Kai Chen, Greg S Cor-\nrado, and Jeff Dean. 2013. Distributed representa- tions of words and phrases and their compositional- ity. In Advances in Neural Information Processing Systems 26, pages 3111–3119. Curran Associates, Inc.\n\nAndriy Mnih and Geoffrey E Hinton. 2009. A scal-\nable hierarchical distributed language model. In D. Koller, D. Schuurmans, Y. Bengio, and L. Bot- tou, editors, Advances in Neural Information Pro- cessing Systems 21, pages 1081–1088. Curran As- sociates, Inc.\n\nAnkur P Parikh, Oscar T¨ackstr¨om, Dipanjan Das, and\nJakob Uszkoreit. 2016. A decomposable attention model for natural language inference. In EMNLP.\n\nJeffrey Pennington, Richard Socher, and Christo-\npher D. Manning. 2014. Glove: Global vectors for word representation. In Empirical Methods in Nat- ural Language Processing (EMNLP), pages 1532– 1543.\n\nMatthew Peters, Waleed Ammar, Chandra Bhagavat-\nula, and Russell Power. 2017. Semi-supervised se- quence tagging with bidirectional language models. In ACL.\n\nMatthew Peters, Mark Neumann, Mohit Iyyer, Matt\nGardner, Christopher Clark, Kenton Lee, and Luke Zettlemoyer. 2018a. Deep contextualized word rep- resentations. In NAACL.\n\nMatthew Peters, Mark Neumann, Luke Zettlemoyer,\nand Wen-tau Yih. 2018b. Dissecting contextual word embeddings: Architecture and representation. In Proceedings of the 2018 Conference on Empiri- cal Methods in Natural Language Processing, pages 1499–1509.\n\nAlec Radford, Karthik Narasimhan, Tim Salimans, and\nIlya Sutskever. 2018. Improving language under- standing with unsupervised learning. Technical re- port, OpenAI.\n\nPranav Rajpurkar, Jian Zhang, Konstantin Lopyrev, and\nPercy Liang. 2016. Squad: 100,000+ questions for machine comprehension of text. In Proceedings of the 2016 Conference on Empirical Methods in Nat- ural Language Processing, pages 2383–2392.\n\nMinjoon Seo, Aniruddha Kembhavi, Ali Farhadi, and\nHannaneh Hajishirzi. 2017. Bidirectional attention ﬂow for machine comprehension. In ICLR."
+    },
+    {
+      "name": "search_collection",
+      "arguments": {
+        "method": "lexical",
+        "query": "GPT-2"
+      },
+      "failed": false,
+      "result": "search_collection \"GPT-2\" (lexical, match all, relevance): 5 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; no more\n\n[S6] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H9] A Additional Details for BERT > [H10] A.4 Comparison of BERT, ELMo ,and OpenAI GPT · p.14 · score 2.86 · 11 occurrence(s)\nA.4 Comparison of BERT, ELMo ,and OpenAI GPT\n\nHere we studies the differences in recent popular representation learning models including ELMo, OpenAI GPT and BERT. The comparisons be- tween the model architectures are shown visually in Figure 3. Note that in addition to the architec- ture differences, BERT and OpenAI GPT are ﬁne- tuning approaches, while ELMo is a feature-based approach.\n\nThe most comparable existing pre-training method to BERT is OpenAI GPT, which trains a left-to-right Transformer LM on a large text cor- pus. In fact, many of the design decisions in BERT were intentionally made to make it as close to GPT as possible so that the two methods could be minimally compared. The core argument of this work is that the bi-directionality and the two pre- training tasks presented in Section 3.1 account for the majority of the empirical improvements, but we do note that there are several other differences between how BERT and GPT were trained:\n\n• GPT is trained on the BooksCorpus (800M words); BERT is trained on the BooksCor- pus (800M words) and Wikipedia (2,500M words).\n\n• GPT uses a sentence separator ([SEP]) and classiﬁer token ([CLS]) which are only in- troduced at ﬁne-tuning time; BERT learns [SEP], [CLS] and sentence A/B embed- dings during pre-training.\n\n• GPT was trained for 1M steps with a batch size of 32,000 words; BERT was trained for 1M steps with a batch size of 128,000 words.\n\n• GPT used the same learning rate of 5e-5 for all ﬁne-tuning experiments; BERT chooses a task-speciﬁc ﬁne-tuning learning rate which performs the best on the development set.\n\nTo isolate the effect of these differences, we per- form ablation experiments in Section 5.1 which demonstrate that the majority of the improvements are in fact coming from the two pre-training tasks and the bidirectionality they enable.\n\n[S7] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H11] 2 Related Work > [H12] 2.2 Unsupervised Fine-tuning Approaches · p.2 · score 2.10 · 3 occurrence(s)\n2.2 Unsupervised Fine-tuning Approaches\n\nAs with the feature-based approaches, the ﬁrst works in this direction only pre-trained word em- bedding parameters from unlabeled text (Col- lobert and Weston, 2008).\n\nMore recently, sentence or document encoders which produce contextual token representations have been pre-trained from unlabeled text and ﬁne-tuned for a supervised downstream task (Dai and Le, 2015; Howard and Ruder, 2018; Radford et al., 2018). The advantage of these approaches is that few parameters need to be learned from scratch. At least partly due to this advantage, OpenAI GPT (Radford et al., 2018) achieved pre- viously state-of-the-art results on many sentence- level tasks from the GLUE benchmark (Wang et al., 2018a). Left-to-right language model-\n\n[S8] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 4 Experiments > [H13] 4.1 GLUE · p.6 · score 2.07 · 3 occurrence(s)\nWe use a batch size of 32 and ﬁne-tune for 3 epochs over the data for all GLUE tasks. For each task, we selected the best ﬁne-tuning learning rate (among 5e-5, 4e-5, 3e-5, and 2e-5) on the Dev set. Additionally, for BERTLARGE we found that ﬁne- tuning was sometimes unstable on small datasets, so we ran several random restarts and selected the best model on the Dev set. With random restarts, we use the same pre-trained checkpoint but per- form different ﬁne-tuning data shufﬂing and clas- siﬁer layer initialization.9\n\nResults are presented in Table 1. Both BERTBASE and BERTLARGE outperform all sys- tems on all tasks by a substantial margin, obtaining 4.5% and 7.0% respective average accuracy im- provement over the prior state of the art. Note that BERTBASE and OpenAI GPT are nearly identical in terms of model architecture apart from the at- tention masking. For the largest and most widely reported GLUE task, MNLI, BERT obtains a 4.6% absolute accuracy improvement. On the ofﬁcial GLUE leaderboard10, BERTLARGE obtains a score of 80.5, compared to OpenAI GPT, which obtains 72.8 as of the date of writing.\n\nWe ﬁnd that BERTLARGE signiﬁcantly outper- forms BERTBASE across all tasks, especially those with very little training data. The effect of model size is explored more thoroughly in Section 5.2.\n\n[S9] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H14] 3 BERT · p.3 · score 1.82 · 3 occurrence(s)\n3 BERT\n\nWe introduce BERT and its detailed implementa- tion in this section. There are two steps in our framework: pre-training and ﬁne-tuning. Dur- ing pre-training, the model is trained on unlabeled data over different pre-training tasks. For ﬁne- tuning, the BERT model is ﬁrst initialized with the pre-trained parameters, and all of the param- eters are ﬁne-tuned using labeled data from the downstream tasks. Each downstream task has sep- arate ﬁne-tuned models, even though they are ini- tialized with the same pre-trained parameters. The question-answering example in Figure 1 will serve as a running example for this section.\n\nA distinctive feature of BERT is its uniﬁed ar- chitecture across different tasks. There is mini-\n\nmal difference between the pre-trained architec- ture and the ﬁnal downstream architecture.\n\nModel Architecture BERT’s model architec- ture is a multi-layer bidirectional Transformer en- coder based on the original implementation de- scribed in Vaswani et al. (2017) and released in the tensor2tensor library.1 Because the use of Transformers has become common and our im- plementation is almost identical to the original, we will omit an exhaustive background descrip- tion of the model architecture and refer readers to Vaswani et al. (2017) as well as excellent guides such as “The Annotated Transformer.”2\n\nIn this work, we denote the number of layers (i.e., Transformer blocks) as L, the hidden size as H, and the number of self-attention heads as A.3\nWe primarily report results on two model sizes: BERTBASE (L=12, H=768, A=12, Total Param- eters=110M) and BERTLARGE (L=24, H=1024, A=16, Total Parameters=340M).\n\nBERTBASE was chosen to have the same model size as OpenAI GPT for comparison purposes. Critically, however, the BERT Transformer uses bidirectional self-attention, while the GPT Trans- former uses constrained self-attention where every token can only attend to context to its left.4\n\n[S10] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H9] A Additional Details for BERT > [H15] A.2 Pre-training Procedure · p.13 · score 1.25 · 2 occurrence(s)\nA.2 Pre-training Procedure\n\nTo generate each training input sequence, we sam- ple two spans of text from the corpus, which we refer to as “sentences” even though they are typ- ically much longer than single sentences (but can be shorter also). The ﬁrst sentence receives the A embedding and the second receives the B embed- ding. 50% of the time B is the actual next sentence that follows A and 50% of the time it is a random sentence, which is done for the “next sentence pre- diction” task. They are sampled such that the com- bined length is ≤512 tokens. The LM masking is applied after WordPiece tokenization with a uni- form masking rate of 15%, and no special consid- eration given to partial word pieces.\n\nWe train with batch size of 256 sequences (256 sequences * 512 tokens = 128,000 tokens/batch) for 1,000,000 steps, which is approximately 40\n\nepochs over the 3.3 billion word corpus. We use Adam with learning rate of 1e-4, β1 = 0.9, β2 = 0.999, L2 weight decay of 0.01, learning rate warmup over the ﬁrst 10,000 steps, and linear decay of the learning rate. We use a dropout prob- ability of 0.1 on all layers. We use a gelu acti- vation (Hendrycks and Gimpel, 2016) rather than the standard relu, following OpenAI GPT. The training loss is the sum of the mean masked LM likelihood and the mean next sentence prediction likelihood.\n\nTraining of BERTBASE was performed on 4 Cloud TPUs in Pod conﬁguration (16 TPU chips total).13 Training of BERTLARGE was performed on 16 Cloud TPUs (64 TPU chips total). Each pre- training took 4 days to complete.\n\nLonger sequences are disproportionately expen- sive because attention is quadratic to the sequence length. To speed up pretraing in our experiments, we pre-train the model with sequence length of 128 for 90% of the steps. Then, we train the rest 10% of the steps of sequence of 512 to learn the positional embeddings."
+    }
+  ],
+  "model_calls": 6,
+  "tokens": {
+    "model": {
+      "input": 49411,
+      "output": 1168,
+      "cached": 39343
+    },
+    "curator": {
+      "input": null,
+      "output": null,
+      "cached": null
+    }
+  },
+  "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+  "events": [
+    {
+      "type": "turn_started",
+      "question": "GPT-2 results on SQuAD",
+      "documents": "All docs (1 document(s))",
+      "changes": {
+        "refs": [],
+        "cursors": []
+      }
+    },
+    {
+      "type": "call_budgeted",
+      "step": 1,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_x3a7qb19",
+            "name": "list_documents",
+            "arguments": {}
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "The user is asking about \"GPT-2 results on SQuAD\". This seems like a question about machine learning benchmarks, specifically how the GPT-2 model performed on the SQuAD (Stanford Question Answering Dataset) benchmark.\n\nLet me first check what documents are in the collection to see if there's any relevant information about GPT-2 or SQuAD results."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 6594,
+        "output": 97,
+        "cached": 6131
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_x3a7qb19",
+        "name": "list_documents",
+        "arguments": {}
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_x3a7qb19",
+      "content": "list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n[D1] document-001.pdf (pdf)",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "D1",
+            "kind": "D",
+            "entity": "document",
+            "id": "qu6dakxo9igjnnvbtgszs"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 2,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_nivchoix",
+            "name": "read_document_info",
+            "arguments": {
+              "document": "D1"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "There is one document in the collection. Let me first get information about it to see what it contains."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 6747,
+        "output": 51,
+        "cached": 6131
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_nivchoix",
+        "name": "read_document_info",
+        "arguments": {
+          "document": "D1"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_nivchoix",
+      "content": "read_document_info [D1] document-001.pdf\nfile type pdf; source file; added 2026-12-13\n16 page(s); 239 block(s): 33 section, 193 body, 8 table, 4 image, 1 chart\n53 FEU(s) of up to 512 tokens, from section and body blocks\nlexical search: available; semantic search: available\ncollections: All docs",
+      "failed": false,
+      "changes": {
+        "refs": [],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 3,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_xx7vlwog",
+            "name": "search_collection",
+            "arguments": {
+              "method": "lexical",
+              "query": "GPT-2 SQuAD"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "It's a PDF document with 16 pages. Let me search for GPT-2 and SQuAD in this document to see if there's relevant information about GPT-2 results on SQuAD."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 6920,
+        "output": 90,
+        "cached": 6131
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_xx7vlwog",
+        "name": "search_collection",
+        "arguments": {
+          "method": "lexical",
+          "query": "GPT-2 SQuAD"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_xx7vlwog",
+      "content": "search_collection \"GPT-2 SQuAD\" (lexical, match all, relevance): 0 FEU(s) in all (no FEU contains all of: gpt 2 squad); part 1: 0 returned, 0 not returned before in this turn; no more",
+      "failed": false,
+      "changes": {
+        "refs": [],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 4,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_oiz5ncvb",
+            "name": "search_collection",
+            "arguments": {
+              "method": "lexical",
+              "query": "SQuAD"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "The search for \"GPT-2 SQuAD\" found no matches. Let me try searching for \"SQuAD\" alone and also for \"GPT-2\" separately to see what the document contains."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 7089,
+        "output": 86,
+        "cached": 6131
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_oiz5ncvb",
+        "name": "search_collection",
+        "arguments": {
+          "method": "lexical",
+          "query": "SQuAD"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_oiz5ncvb",
+      "content": "search_collection \"SQuAD\" (lexical, match all, relevance): 5 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; no more\n\n[S1] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 4 Experiments > [H3] 4.3 SQuAD v2.0 · p.7 · score 3.87 · 4 occurrence(s)\n4.3 SQuAD v2.0\n\nThe SQuAD 2.0 task extends the SQuAD 1.1 problem deﬁnition by allowing for the possibility that no short answer exists in the provided para- graph, making the problem more realistic.\n\nWe use a simple approach to extend the SQuAD v1.1 BERT model for this task. We treat ques- tions that do not have an answer as having an an- swer span with start and end at the [CLS] to- ken. The probability space for the start and end answer span positions is extended to include the position of the [CLS] token. For prediction, we compare the score of the no-answer span: snull = S·C + E·C to the score of the best non-null span\n\n[S2] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H4] 5 Ablation Studies > [H5] 5.1 Effect of Pre-training Tasks · p.8 · score 3.31 · 4 occurrence(s)\n5.1 Effect of Pre-training Tasks\n\nWe demonstrate the importance of the deep bidi- rectionality of BERT by evaluating two pre- training objectives using exactly the same pre- training data, ﬁne-tuning scheme, and hyperpa- rameters as BERTBASE:\n\nNo NSP: A bidirectional model which is trained using the “masked LM” (MLM) but without the “next sentence prediction” (NSP) task.\n\nLTR & No NSP: A left-context-only model which is trained using a standard Left-to-Right (LTR) LM, rather than an MLM. The left-only constraint was also applied at ﬁne-tuning, because removing it introduced a pre-train/ﬁne-tune mismatch that degraded downstream performance. Additionally, this model was pre-trained without the NSP task. This is directly comparable to OpenAI GPT, but using our larger training dataset, our input repre- sentation, and our ﬁne-tuning scheme.\n\nWe ﬁrst examine the impact brought by the NSP task. In Table 5, we show that removing NSP hurts performance signiﬁcantly on QNLI, MNLI, and SQuAD 1.1. Next, we evaluate the impact of training bidirectional representations by com- paring “No NSP” to “LTR & No NSP”. The LTR model performs worse than the MLM model on all tasks, with large drops on MRPC and SQuAD.\n\nFor SQuAD it is intuitively clear that a LTR model will perform poorly at token predictions, since the token-level hidden states have no right- side context. In order to make a good faith at- tempt at strengthening the LTR system, we added a randomly initialized BiLSTM on top. This does signiﬁcantly improve results on SQuAD, but the\n\nresults are still far worse than those of the pre- trained bidirectional models. The BiLSTM hurts performance on the GLUE tasks.\n\n[S3] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 4 Experiments > [H6] 4.2 SQuAD v1.1 · p.6 · score 3.09 · 4 occurrence(s)\n4.2 SQuAD v1.1\n\nThe Stanford Question Answering Dataset (SQuAD v1.1) is a collection of 100k crowd- sourced question/answer pairs (Rajpurkar et al., 2016). Given a question and a passage from\n\nWikipedia containing the answer, the task is to predict the answer text span in the passage.\n\nAs shown in Figure 1, in the question answer- ing task, we represent the input question and pas- sage as a single packed sequence, with the ques- tion using the A embedding and the passage using the B embedding. We only introduce a start vec- tor S ∈RH and an end vector E ∈RH during ﬁne-tuning. The probability of word i being the start of the answer span is computed as a dot prod- uct between Ti and S followed by a softmax over all of the words in the paragraph: Pi = eS·Ti P\nj eS·Tj .\nThe analogous formula is used for the end of the answer span. The score of a candidate span from position i to position j is deﬁned as S·Ti + E·Tj, and the maximum scoring span where j ≥i is used as a prediction. The training objective is the sum of the log-likelihoods of the correct start and end positions. We ﬁne-tune for 3 epochs with a learning rate of 5e-5 and a batch size of 32.\n\nTable 2 shows top leaderboard entries as well as results from top published systems (Seo et al., 2017; Clark and Gardner, 2018; Peters et al., 2018a; Hu et al., 2018). The top results from the SQuAD leaderboard do not have up-to-date public system descriptions available,11 and are allowed to use any public data when training their systems. We therefore use modest data augmentation in our system by ﬁrst ﬁne-tuning on TriviaQA (Joshi et al., 2017) befor ﬁne-tuning on SQuAD.\n\nOur best performing system outperforms the top leaderboard system by +1.5 F1 in ensembling and +1.3 F1 as a single system. In fact, our single BERT model outperforms the top ensemble sys- tem in terms of F1 score. Without TriviaQA ﬁne-\n\n[S4] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H7] Abstract · p.1 · score 2.98 · 2 occurrence(s)\nAbstract\n\nWe introduce a new language representa- tion model called BERT, which stands for Bidirectional Encoder Representations from Transformers. Unlike recent language repre- sentation models (Peters et al., 2018a; Rad- ford et al., 2018), BERT is designed to pre- train deep bidirectional representations from unlabeled text by jointly conditioning on both left and right context in all layers. As a re- sult, the pre-trained BERT model can be ﬁne- tuned with just one additional output layer to create state-of-the-art models for a wide range of tasks, such as question answering and language inference, without substantial task- speciﬁc architecture modiﬁcations.\n\nBERT is conceptually simple and empirically powerful. It obtains new state-of-the-art re- sults on eleven natural language processing tasks, including pushing the GLUE score to 80.5% (7.7% point absolute improvement), MultiNLI accuracy to 86.7% (4.6% absolute improvement), SQuAD v1.1 question answer- ing Test F1 to 93.2 (1.5 point absolute im- provement) and SQuAD v2.0 Test F1 to 83.1 (5.1 point absolute improvement).\n\n[S5] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H8] References · p.11 · score 1.73 · 1 occurrence(s)\nTomas Mikolov, Ilya Sutskever, Kai Chen, Greg S Cor-\nrado, and Jeff Dean. 2013. Distributed representa- tions of words and phrases and their compositional- ity. In Advances in Neural Information Processing Systems 26, pages 3111–3119. Curran Associates, Inc.\n\nAndriy Mnih and Geoffrey E Hinton. 2009. A scal-\nable hierarchical distributed language model. In D. Koller, D. Schuurmans, Y. Bengio, and L. Bot- tou, editors, Advances in Neural Information Pro- cessing Systems 21, pages 1081–1088. Curran As- sociates, Inc.\n\nAnkur P Parikh, Oscar T¨ackstr¨om, Dipanjan Das, and\nJakob Uszkoreit. 2016. A decomposable attention model for natural language inference. In EMNLP.\n\nJeffrey Pennington, Richard Socher, and Christo-\npher D. Manning. 2014. Glove: Global vectors for word representation. In Empirical Methods in Nat- ural Language Processing (EMNLP), pages 1532– 1543.\n\nMatthew Peters, Waleed Ammar, Chandra Bhagavat-\nula, and Russell Power. 2017. Semi-supervised se- quence tagging with bidirectional language models. In ACL.\n\nMatthew Peters, Mark Neumann, Mohit Iyyer, Matt\nGardner, Christopher Clark, Kenton Lee, and Luke Zettlemoyer. 2018a. Deep contextualized word rep- resentations. In NAACL.\n\nMatthew Peters, Mark Neumann, Luke Zettlemoyer,\nand Wen-tau Yih. 2018b. Dissecting contextual word embeddings: Architecture and representation. In Proceedings of the 2018 Conference on Empiri- cal Methods in Natural Language Processing, pages 1499–1509.\n\nAlec Radford, Karthik Narasimhan, Tim Salimans, and\nIlya Sutskever. 2018. Improving language under- standing with unsupervised learning. Technical re- port, OpenAI.\n\nPranav Rajpurkar, Jian Zhang, Konstantin Lopyrev, and\nPercy Liang. 2016. Squad: 100,000+ questions for machine comprehension of text. In Proceedings of the 2016 Conference on Empirical Methods in Nat- ural Language Processing, pages 2383–2392.\n\nMinjoon Seo, Aniruddha Kembhavi, Ali Farhadi, and\nHannaneh Hajishirzi. 2017. Bidirectional attention ﬂow for machine comprehension. In ICLR.",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "H1",
+            "kind": "H",
+            "entity": "block",
+            "id": "034zf4rtym4nasali83st"
+          },
+          {
+            "key": "H2",
+            "kind": "H",
+            "entity": "block",
+            "id": "z8a6vbne6e0aw42rjnnd8"
+          },
+          {
+            "key": "H3",
+            "kind": "H",
+            "entity": "block",
+            "id": "a5ci0f0h3xw96ozx65una"
+          },
+          {
+            "key": "S1",
+            "kind": "S",
+            "entity": "unit",
+            "id": "rpwo8bp9iri23jaudb0di"
+          },
+          {
+            "key": "H4",
+            "kind": "H",
+            "entity": "block",
+            "id": "szub2qvm8tdl1hk6nb1j3"
+          },
+          {
+            "key": "H5",
+            "kind": "H",
+            "entity": "block",
+            "id": "efwgq1xoi2nbky9gxzlsc"
+          },
+          {
+            "key": "S2",
+            "kind": "S",
+            "entity": "unit",
+            "id": "bkyvkzbl139aqu9b8vglg"
+          },
+          {
+            "key": "H6",
+            "kind": "H",
+            "entity": "block",
+            "id": "zl3ecvdxgyr5cwby7jkh8"
+          },
+          {
+            "key": "S3",
+            "kind": "S",
+            "entity": "unit",
+            "id": "0l68b23rdyyefb9otw2lj"
+          },
+          {
+            "key": "H7",
+            "kind": "H",
+            "entity": "block",
+            "id": "8ubo4nxfvtjnue2hfvxp9"
+          },
+          {
+            "key": "S4",
+            "kind": "S",
+            "entity": "unit",
+            "id": "blb853795t7g20fv6q5eq"
+          },
+          {
+            "key": "H8",
+            "kind": "H",
+            "entity": "block",
+            "id": "qt0stiixmhwo9uxot8hn3"
+          },
+          {
+            "key": "S5",
+            "kind": "S",
+            "entity": "unit",
+            "id": "b9oty68ou73rjnvkk5j96"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "a5ci0f0h3xw96ozx65una",
+            "oigqk6kwcpymoogwye29e",
+            "0sgq92u0sf27cfjocdjtr"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "efwgq1xoi2nbky9gxzlsc",
+            "31qpiiw5tkyfsddb63co8",
+            "bxu2at6keah8szd7jnjv3",
+            "6czk1g3gq4dfvuzvvrpon",
+            "e5ejomz1aowcnaswfgtp5",
+            "ihxzcnemvk9ojs0vqqu79",
+            "1xf71hzdyik28ycomz2ev"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "zl3ecvdxgyr5cwby7jkh8",
+            "a04jtck3t90iquv11par3",
+            "rlfbz5ei9zpohsz4zfegg",
+            "12len5fu217xkam5hs1uu",
+            "1res37vfviwvx4d3nzl6m",
+            "hr19e75nzc7d9zfn6idep"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "8ubo4nxfvtjnue2hfvxp9",
+            "sh2znaoqao0b6epuhdb5w",
+            "zq1sd2nyromxp3v310ba6"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "iyvewvw230l0ut2r32dgj",
+            "gz7dt17g43uz557uvsw4c",
+            "6q9vgjcz993mdwiapeztj",
+            "krsizgeu17yswzy3i7fz8",
+            "k9k5frp5vn8kdnah8enck",
+            "e66lbsrba2u5qk86ip0lc",
+            "sem54qn1jo80hqm93gl03",
+            "r09h4tqwuxc01sfhxyvrw",
+            "jhoqoghbl8kl8d7qnr86f",
+            "k80fofdusur8udj0qagq9"
+          ],
+          "extent": "complete"
+        }
+      ],
+      "retrieved": [
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "rpwo8bp9iri23jaudb0di"
+          ]
+        },
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "bkyvkzbl139aqu9b8vglg"
+          ]
+        },
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "0l68b23rdyyefb9otw2lj"
+          ]
+        },
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "blb853795t7g20fv6q5eq"
+          ]
+        },
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "b9oty68ou73rjnvkk5j96"
+          ]
+        }
+      ],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 5,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_424yt0xb",
+            "name": "search_collection",
+            "arguments": {
+              "method": "lexical",
+              "query": "GPT-2"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "The document is about BERT (Bidirectional Encoder Representations from Transformers), not GPT-2. The search for \"SQuAD\" found results that discuss BERT's performance on SQuAD, and there are mentions of \"OpenAI GPT\" in the context of comparing left-to-right vs bidirectional models.\n\nThe user is asking about \"GPT-2 results on SQuAD\", but this document seems to be about BERT. Let me search for \"GPT\" or \"GPT-2\" specifically to see what's mentioned."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 9712,
+        "output": 158,
+        "cached": 6131
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_424yt0xb",
+        "name": "search_collection",
+        "arguments": {
+          "method": "lexical",
+          "query": "GPT-2"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_424yt0xb",
+      "content": "search_collection \"GPT-2\" (lexical, match all, relevance): 5 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; no more\n\n[S6] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H9] A Additional Details for BERT > [H10] A.4 Comparison of BERT, ELMo ,and OpenAI GPT · p.14 · score 2.86 · 11 occurrence(s)\nA.4 Comparison of BERT, ELMo ,and OpenAI GPT\n\nHere we studies the differences in recent popular representation learning models including ELMo, OpenAI GPT and BERT. The comparisons be- tween the model architectures are shown visually in Figure 3. Note that in addition to the architec- ture differences, BERT and OpenAI GPT are ﬁne- tuning approaches, while ELMo is a feature-based approach.\n\nThe most comparable existing pre-training method to BERT is OpenAI GPT, which trains a left-to-right Transformer LM on a large text cor- pus. In fact, many of the design decisions in BERT were intentionally made to make it as close to GPT as possible so that the two methods could be minimally compared. The core argument of this work is that the bi-directionality and the two pre- training tasks presented in Section 3.1 account for the majority of the empirical improvements, but we do note that there are several other differences between how BERT and GPT were trained:\n\n• GPT is trained on the BooksCorpus (800M words); BERT is trained on the BooksCor- pus (800M words) and Wikipedia (2,500M words).\n\n• GPT uses a sentence separator ([SEP]) and classiﬁer token ([CLS]) which are only in- troduced at ﬁne-tuning time; BERT learns [SEP], [CLS] and sentence A/B embed- dings during pre-training.\n\n• GPT was trained for 1M steps with a batch size of 32,000 words; BERT was trained for 1M steps with a batch size of 128,000 words.\n\n• GPT used the same learning rate of 5e-5 for all ﬁne-tuning experiments; BERT chooses a task-speciﬁc ﬁne-tuning learning rate which performs the best on the development set.\n\nTo isolate the effect of these differences, we per- form ablation experiments in Section 5.1 which demonstrate that the majority of the improvements are in fact coming from the two pre-training tasks and the bidirectionality they enable.\n\n[S7] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H11] 2 Related Work > [H12] 2.2 Unsupervised Fine-tuning Approaches · p.2 · score 2.10 · 3 occurrence(s)\n2.2 Unsupervised Fine-tuning Approaches\n\nAs with the feature-based approaches, the ﬁrst works in this direction only pre-trained word em- bedding parameters from unlabeled text (Col- lobert and Weston, 2008).\n\nMore recently, sentence or document encoders which produce contextual token representations have been pre-trained from unlabeled text and ﬁne-tuned for a supervised downstream task (Dai and Le, 2015; Howard and Ruder, 2018; Radford et al., 2018). The advantage of these approaches is that few parameters need to be learned from scratch. At least partly due to this advantage, OpenAI GPT (Radford et al., 2018) achieved pre- viously state-of-the-art results on many sentence- level tasks from the GLUE benchmark (Wang et al., 2018a). Left-to-right language model-\n\n[S8] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 4 Experiments > [H13] 4.1 GLUE · p.6 · score 2.07 · 3 occurrence(s)\nWe use a batch size of 32 and ﬁne-tune for 3 epochs over the data for all GLUE tasks. For each task, we selected the best ﬁne-tuning learning rate (among 5e-5, 4e-5, 3e-5, and 2e-5) on the Dev set. Additionally, for BERTLARGE we found that ﬁne- tuning was sometimes unstable on small datasets, so we ran several random restarts and selected the best model on the Dev set. With random restarts, we use the same pre-trained checkpoint but per- form different ﬁne-tuning data shufﬂing and clas- siﬁer layer initialization.9\n\nResults are presented in Table 1. Both BERTBASE and BERTLARGE outperform all sys- tems on all tasks by a substantial margin, obtaining 4.5% and 7.0% respective average accuracy im- provement over the prior state of the art. Note that BERTBASE and OpenAI GPT are nearly identical in terms of model architecture apart from the at- tention masking. For the largest and most widely reported GLUE task, MNLI, BERT obtains a 4.6% absolute accuracy improvement. On the ofﬁcial GLUE leaderboard10, BERTLARGE obtains a score of 80.5, compared to OpenAI GPT, which obtains 72.8 as of the date of writing.\n\nWe ﬁnd that BERTLARGE signiﬁcantly outper- forms BERTBASE across all tasks, especially those with very little training data. The effect of model size is explored more thoroughly in Section 5.2.\n\n[S9] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H14] 3 BERT · p.3 · score 1.82 · 3 occurrence(s)\n3 BERT\n\nWe introduce BERT and its detailed implementa- tion in this section. There are two steps in our framework: pre-training and ﬁne-tuning. Dur- ing pre-training, the model is trained on unlabeled data over different pre-training tasks. For ﬁne- tuning, the BERT model is ﬁrst initialized with the pre-trained parameters, and all of the param- eters are ﬁne-tuned using labeled data from the downstream tasks. Each downstream task has sep- arate ﬁne-tuned models, even though they are ini- tialized with the same pre-trained parameters. The question-answering example in Figure 1 will serve as a running example for this section.\n\nA distinctive feature of BERT is its uniﬁed ar- chitecture across different tasks. There is mini-\n\nmal difference between the pre-trained architec- ture and the ﬁnal downstream architecture.\n\nModel Architecture BERT’s model architec- ture is a multi-layer bidirectional Transformer en- coder based on the original implementation de- scribed in Vaswani et al. (2017) and released in the tensor2tensor library.1 Because the use of Transformers has become common and our im- plementation is almost identical to the original, we will omit an exhaustive background descrip- tion of the model architecture and refer readers to Vaswani et al. (2017) as well as excellent guides such as “The Annotated Transformer.”2\n\nIn this work, we denote the number of layers (i.e., Transformer blocks) as L, the hidden size as H, and the number of self-attention heads as A.3\nWe primarily report results on two model sizes: BERTBASE (L=12, H=768, A=12, Total Param- eters=110M) and BERTLARGE (L=24, H=1024, A=16, Total Parameters=340M).\n\nBERTBASE was chosen to have the same model size as OpenAI GPT for comparison purposes. Critically, however, the BERT Transformer uses bidirectional self-attention, while the GPT Trans- former uses constrained self-attention where every token can only attend to context to its left.4\n\n[S10] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H9] A Additional Details for BERT > [H15] A.2 Pre-training Procedure · p.13 · score 1.25 · 2 occurrence(s)\nA.2 Pre-training Procedure\n\nTo generate each training input sequence, we sam- ple two spans of text from the corpus, which we refer to as “sentences” even though they are typ- ically much longer than single sentences (but can be shorter also). The ﬁrst sentence receives the A embedding and the second receives the B embed- ding. 50% of the time B is the actual next sentence that follows A and 50% of the time it is a random sentence, which is done for the “next sentence pre- diction” task. They are sampled such that the com- bined length is ≤512 tokens. The LM masking is applied after WordPiece tokenization with a uni- form masking rate of 15%, and no special consid- eration given to partial word pieces.\n\nWe train with batch size of 256 sequences (256 sequences * 512 tokens = 128,000 tokens/batch) for 1,000,000 steps, which is approximately 40\n\nepochs over the 3.3 billion word corpus. We use Adam with learning rate of 1e-4, β1 = 0.9, β2 = 0.999, L2 weight decay of 0.01, learning rate warmup over the ﬁrst 10,000 steps, and linear decay of the learning rate. We use a dropout prob- ability of 0.1 on all layers. We use a gelu acti- vation (Hendrycks and Gimpel, 2016) rather than the standard relu, following OpenAI GPT. The training loss is the sum of the mean masked LM likelihood and the mean next sentence prediction likelihood.\n\nTraining of BERTBASE was performed on 4 Cloud TPUs in Pod conﬁguration (16 TPU chips total).13 Training of BERTLARGE was performed on 16 Cloud TPUs (64 TPU chips total). Each pre- training took 4 days to complete.\n\nLonger sequences are disproportionately expen- sive because attention is quadratic to the sequence length. To speed up pretraing in our experiments, we pre-train the model with sequence length of 128 for 90% of the steps. Then, we train the rest 10% of the steps of sequence of 512 to learn the positional embeddings.",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "H9",
+            "kind": "H",
+            "entity": "block",
+            "id": "pb6speb8u8k40pi0fbfgz"
+          },
+          {
+            "key": "H10",
+            "kind": "H",
+            "entity": "block",
+            "id": "bpiowc1z2glp3iaody17d"
+          },
+          {
+            "key": "S6",
+            "kind": "S",
+            "entity": "unit",
+            "id": "dqmmnujvjojp1t8vpugyv"
+          },
+          {
+            "key": "H11",
+            "kind": "H",
+            "entity": "block",
+            "id": "rbtv8sfd58ruh41dn8gze"
+          },
+          {
+            "key": "H12",
+            "kind": "H",
+            "entity": "block",
+            "id": "ozz9um7g55zditehhz8ov"
+          },
+          {
+            "key": "S7",
+            "kind": "S",
+            "entity": "unit",
+            "id": "q5udjhvokffvqcys81hdr"
+          },
+          {
+            "key": "H13",
+            "kind": "H",
+            "entity": "block",
+            "id": "rcfc3rkchv0z7hb9r1c4r"
+          },
+          {
+            "key": "S8",
+            "kind": "S",
+            "entity": "unit",
+            "id": "gfa5a5l3pphyh99ism7tc"
+          },
+          {
+            "key": "H14",
+            "kind": "H",
+            "entity": "block",
+            "id": "mhx3z06p1ulohm9bxw5b0"
+          },
+          {
+            "key": "S9",
+            "kind": "S",
+            "entity": "unit",
+            "id": "1tz0d5yfpe7mr0iwd9lo8"
+          },
+          {
+            "key": "H15",
+            "kind": "H",
+            "entity": "block",
+            "id": "6gts4la9cu9x9tphatzij"
+          },
+          {
+            "key": "S10",
+            "kind": "S",
+            "entity": "unit",
+            "id": "5sbwyh3qj2aigs1fzy2qn"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "bpiowc1z2glp3iaody17d",
+            "rdsy3zsdx4zp1mz3m04hh",
+            "3r0ozizoruksul1wguoie",
+            "8i0rifvqaekvtm0xq1gct",
+            "u27q87q6010pdley05m0t",
+            "qz82z7xv321xod37xmdb0",
+            "w2rqgtjq219vsvisnbsfj",
+            "xsavtalz9p69di7prjd5j"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "ozz9um7g55zditehhz8ov",
+            "7dxq8h1gbdfhd7rl3wmad",
+            "b22jqehgv27ime42rv8o5"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "9og3w8d432unkzisv2a5p",
+            "pwqak04a53vystabz01c0",
+            "l1de9shouzfj7na0df1tb"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "mhx3z06p1ulohm9bxw5b0",
+            "i9ml97i8nxdwffmvki8b8",
+            "evjx4knk6omn00boz3xi6",
+            "lkejnb2ry7orgq6146dya",
+            "lywgjpaowlvjmhgczjuym",
+            "h63hmibi8z5oudlpgtz8e",
+            "7cyddkhq5r2qb9u1026r0"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "6gts4la9cu9x9tphatzij",
+            "lh1vxnc356ep72rlv43aa",
+            "93klv2rp7xweicmsaclwa",
+            "dphp7wglvihqmrocmb8vm",
+            "1tjj1ue47rwmumu1ybrgs",
+            "n1ds5wb7cttf9rw0dqp2u"
+          ],
+          "extent": "complete"
+        }
+      ],
+      "retrieved": [
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "dqmmnujvjojp1t8vpugyv"
+          ]
+        },
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "q5udjhvokffvqcys81hdr"
+          ]
+        },
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "gfa5a5l3pphyh99ism7tc"
+          ]
+        },
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "1tz0d5yfpe7mr0iwd9lo8"
+          ]
+        },
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "5sbwyh3qj2aigs1fzy2qn"
+          ]
+        }
+      ],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 6,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "Based on my investigation of the documents in the collection, **there are no specific GPT-2 results on SQuAD** contained here.\n\nThe collection holds only one document — *BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding* [D1] — which focuses on BERT's performance rather than GPT-2's.\n\nWhat the document does mention regarding related models:\n\n**OpenAI GPT (GPT-1, not GPT-2)** is referenced as a point of comparison for SQuAD and other tasks:\n\n- The left-to-right model (\"LTR & No NSP\") is described as \"directly comparable to OpenAI GPT, but using our larger training dataset, our input representation, and our fine-tuning scheme\" [S2].\n- For GLUE (a different benchmark), BERTLARGE scores 80.5 on the official leaderboard compared to OpenAI GPT's 72.8 [S8].\n\n**BERT's SQuAD results** are provided in detail:\n- **SQuAD v1.1 Test F1: 93.2** (a 1.5 point absolute improvement over prior state-of-the-art) [S4, S3]\n- **SQuAD v2.0 Test F1: 83.1** (a 5.1 point absolute improvement) [S4]\n\nThe document explains that SQuAD v1.1 involves predicting answer text spans from Wikipedia passages given questions — a standard reading comprehension task [S3]. SQuAD v2.0 extends this by allowing cases where no answer exists in the passage [S1].\n\n**In summary:** This collection does not contain GPT-2's results on SQuAD. The only prior work mentioned is OpenAI's GPT (GPT-1), which served as a baseline comparison for BERT's design. If you need GPT-2-specific SQuAD scores, they are not present in this document.",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "reasoning": "Based on my investigation, I found that this document is about BERT (Bidirectional Encoder Representations from Transformers), not GPT-2. The document mentions \"OpenAI GPT\" (which is GPT-1, not GPT-2) for comparison purposes in several places.\n\nThe document does not contain specific results or performance metrics for GPT-2 on SQuAD. It does mention OpenAI GPT's performance on GLUE tasks (72.8 score), but there's no explicit SQuAD result for GPT-2 in this document.\n\nSince the user is asking about \"GPT-2 results on SQuAD\" and my investigation shows that:\n1. The collection contains only one document about BERT\n2. The document mentions \"OpenAI GPT\" (GPT-1, published 2018) but not GPT-2 specifically\n3. There are no specific SQuAD results for GPT-2 in this document\n\nI need to inform the user that the collection doesn't contain information about GPT-2's results on SQuAD. However, I can share what the document does say about related topics like BERT's SQuAD performance and mentions of OpenAI GPT for context."
+      },
+      "stop": "end",
+      "usage": {
+        "input": 12349,
+        "output": 686,
+        "cached": 8688
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "turn_finished",
+      "answer": "Based on my investigation of the documents in the collection, **there are no specific GPT-2 results on SQuAD** contained here.\n\nThe collection holds only one document — *BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding* [D1] — which focuses on BERT's performance rather than GPT-2's.\n\nWhat the document does mention regarding related models:\n\n**OpenAI GPT (GPT-1, not GPT-2)** is referenced as a point of comparison for SQuAD and other tasks:\n\n- The left-to-right model (\"LTR & No NSP\") is described as \"directly comparable to OpenAI GPT, but using our larger training dataset, our input representation, and our fine-tuning scheme\" [S2].\n- For GLUE (a different benchmark), BERTLARGE scores 80.5 on the official leaderboard compared to OpenAI GPT's 72.8 [S8].\n\n**BERT's SQuAD results** are provided in detail:\n- **SQuAD v1.1 Test F1: 93.2** (a 1.5 point absolute improvement over prior state-of-the-art) [S4, S3]\n- **SQuAD v2.0 Test F1: 83.1** (a 5.1 point absolute improvement) [S4]\n\nThe document explains that SQuAD v1.1 involves predicting answer text spans from Wikipedia passages given questions — a standard reading comprehension task [S3]. SQuAD v2.0 extends this by allowing cases where no answer exists in the passage [S1].\n\n**In summary:** This collection does not contain GPT-2's results on SQuAD. The only prior work mentioned is OpenAI's GPT (GPT-1), which served as a baseline comparison for BERT's design. If you need GPT-2-specific SQuAD scores, they are not present in this document.",
+      "citations": [
+        "S2",
+        "S8",
+        "S4",
+        "S3",
+        "S1"
+      ],
+      "sources": [
+        "S2",
+        "S8",
+        "S4",
+        "S3",
+        "S1"
+      ],
+      "validation": "valid",
+      "warnings": []
+    }
+  ]
+}

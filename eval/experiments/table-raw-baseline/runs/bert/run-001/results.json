@@ -1,0 +1,5021 @@
+{
+ "run": "run-001",
+ "questions": {
+  "R01": {
+   "text": "number of training examples in MNLI",
+   "gold": [
+    "T1"
+   ],
+   "prose": "T",
+   "need": "lookup",
+   "base": {
+    "semantic": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "top_score": 0.618126,
+     "matched": 53
+    },
+    "lexical_all": {
+     "top": null,
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "matched": 0
+    },
+    "lexical_any": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "top_score": 4.550194,
+     "matched": 52
+    },
+    "lexical_any_total": 52,
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "tool_calls": 14,
+     "tools": {
+      "list_documents": 1,
+      "search_collection": 7,
+      "read_section": 2,
+      "list_blocks": 1,
+      "read_event": 2,
+      "navigate_document": 1
+     },
+     "failed_calls": 0,
+     "searches": [
+      {
+       "method": "lexical",
+       "query": "MNLI training examples"
+      },
+      {
+       "method": "lexical",
+       "query": "MNLI"
+      },
+      {
+       "method": "semantic",
+       "query": "MNLI dataset training size number of examples sentences"
+      },
+      {
+       "method": "lexical",
+       "query": "MNLI 393"
+      },
+      {
+       "method": "lexical",
+       "query": "MNLI 400 thousand"
+      },
+      {
+       "method": "lexical",
+       "query": "MNLI train"
+      },
+      {
+       "method": "semantic",
+       "query": "large scale crowdsourced dataset thousands of sentence pairs"
+      }
+     ],
+     "model_calls": 15,
+     "tokens_in": 197990,
+     "gold_shown": {
+      "T1": {
+       "call": 14,
+       "tool": "read_section",
+       "method": null
+      }
+     },
+     "tables_shown": [
+      "T1"
+     ],
+     "cited_tables": [
+      "T1"
+     ],
+     "cited_text": 2,
+     "answer": "Based on the BERT paper (document-001.pdf), according to Table 1 [S24] and its caption:\n\n> \"The number below each task denotes the number of training examples.\"\n\nFor **MNLI-(m/mm)**, the table shows **392k**, meaning MNLI has **392,000 training examples** (sentence pairs).\n\nThis is confirmed in the text [S9] which describes MNLI as \"a large-scale, crowdsourced entailment classification task\" and notes that given a pair of sentences, the goal is to predict whether the second sentence is an entailment, contradiction, or neutral with respect to the first one [S3]."
+    },
+    "judgement": {
+     "question_id": "R01",
+     "verdict": "correct",
+     "evidence_ok": true,
+     "reason": "States 'the table shows 392k' for MNLI-(m/mm), citing the Table 1 caption.",
+     "answer_id": "A42"
+    }
+   },
+   "raw": {
+    "semantic": {
+     "top": "text",
+     "gold_rank": 2,
+     "gold_score": 0.584484,
+     "margin": -0.0336,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "top_score": 0.618126,
+     "gold_table": "T1",
+     "matched": 61
+    },
+    "lexical_all": {
+     "top": null,
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "matched": 0
+    },
+    "lexical_any": {
+     "top": "T1",
+     "gold_rank": 1,
+     "gold_score": 4.894522,
+     "margin": 0.6762,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "top_score": 4.894522,
+     "gold_table": "T1",
+     "matched": 59
+    },
+    "lexical_any_total": 59,
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "tool_calls": 5,
+     "tools": {
+      "list_documents": 1,
+      "search_collection": 2,
+      "read_section": 1,
+      "read_note": 1
+     },
+     "failed_calls": 1,
+     "searches": [
+      {
+       "method": "semantic",
+       "query": "MNLI training examples"
+      },
+      {
+       "method": "lexical",
+       "query": "MNLI 393k training"
+      }
+     ],
+     "model_calls": 6,
+     "tokens_in": 55853,
+     "gold_shown": {
+      "T1": {
+       "call": 2,
+       "tool": "search_collection",
+       "method": "semantic"
+      }
+     },
+     "tables_shown": [
+      "T1",
+      "T5",
+      "T6",
+      "T8"
+     ],
+     "cited_tables": [
+      "T1"
+     ],
+     "cited_text": 0,
+     "answer": "Based on the BERT paper, **the number of training examples in MNLI is 392,000 (392k)**.\n\nThis is explicitly stated in Table 1 and its caption [S12]: \"The number below each task denotes the number of training examples.\" The table shows **392k** under the MNLI-(m/mm) column.\n\nNote: The \"(m/mm)\" notation indicates that MNLI has two evaluation sets with slightly different splits - matched (m) where the genre of the test set matches the training set, and mismatched (mm) where it doesn't. Both use the same 392k training examples."
+    },
+    "judgement": {
+     "question_id": "R01",
+     "verdict": "correct",
+     "evidence_ok": true,
+     "reason": "'the number of training examples in MNLI is 392,000 (392k)' from Table 1 and its caption.",
+     "answer_id": "A49"
+    }
+   }
+  },
+  "R02": {
+   "text": "language model perplexity of the 24-layer BERT",
+   "gold": [
+    "T6"
+   ],
+   "prose": "T",
+   "need": "lookup",
+   "base": {
+    "semantic": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "top_score": 0.597617,
+     "matched": 53
+    },
+    "lexical_all": {
+     "top": null,
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "matched": 0
+    },
+    "lexical_any": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "top_score": 3.735426,
+     "matched": 50
+    },
+    "lexical_any_total": 50,
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "tool_calls": 12,
+     "tools": {
+      "list_documents": 1,
+      "search_collection": 6,
+      "search_sections": 1,
+      "read_section": 1,
+      "read_page": 2,
+      "list_blocks": 1
+     },
+     "failed_calls": 0,
+     "searches": [
+      {
+       "method": "semantic",
+       "query": "24-layer BERT language model perplexity"
+      },
+      {
+       "method": "lexical",
+       "query": "24-layer BERT perplexity"
+      },
+      {
+       "method": "lexical",
+       "query": "24 layer"
+      },
+      {
+       "method": "semantic",
+       "query": "BERTLARGE layers hidden"
+      },
+      {
+       "method": "lexical",
+       "query": "Table 6"
+      },
+      {
+       "method": "lexical",
+       "query": "LM perplexity"
+      }
+     ],
+     "model_calls": 11,
+     "tokens_in": 133012,
+     "gold_shown": {
+      "T6": {
+       "call": 12,
+       "tool": "read_page",
+       "method": null
+      }
+     },
+     "tables_shown": [
+      "T5",
+      "T6",
+      "T7"
+     ],
+     "cited_tables": [
+      "T6"
+     ],
+     "cited_text": 0,
+     "answer": "Based on Table 6 in the BERT paper (document-001.pdf), the language model perplexity of the 24-layer BERT model (BERTLARGE, which has L=24 layers, H=1024 hidden size, and A=16 attention heads) is **3.23**.\n\nThis value represents the masked LM perplexity on held-out training data [S25]. For comparison, the paper shows that increasing model size consistently reduces perplexity:\n\n- 3 layers, 768 hidden: 5.84\n- 6 layers, 768 hidden: 5.24\n- 12 layers, 768 hidden (BERTBASE): 3.99\n- 12 layers, 1024 hidden: 3.54\n- **24 layers, 1024 hidden (BERTLARGE): 3.23** [S25]"
+    },
+    "judgement": {
+     "question_id": "R02",
+     "verdict": "correct",
+     "evidence_ok": true,
+     "reason": "'24 layers, 1024 hidden (BERTLARGE): 3.23' from Table 6.",
+     "answer_id": "A36"
+    }
+   },
+   "raw": {
+    "semantic": {
+     "top": "T6",
+     "gold_rank": 1,
+     "gold_score": 0.713473,
+     "margin": 0.1159,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "top_score": 0.713473,
+     "gold_table": "T6",
+     "matched": 61
+    },
+    "lexical_all": {
+     "top": null,
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "matched": 0
+    },
+    "lexical_any": {
+     "top": "T6",
+     "gold_rank": 1,
+     "gold_score": 8.394548,
+     "margin": 4.9148,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "top_score": 8.394548,
+     "gold_table": "T6",
+     "matched": 57
+    },
+    "lexical_any_total": 57,
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "tool_calls": 4,
+     "tools": {
+      "list_documents": 1,
+      "read_document_info": 1,
+      "search_collection": 2
+     },
+     "failed_calls": 0,
+     "searches": [
+      {
+       "method": "semantic",
+       "query": "language model perplexity 24-layer BERT"
+      },
+      {
+       "method": "lexical",
+       "query": "BERT 24-layer perplexity"
+      }
+     ],
+     "model_calls": 4,
+     "tokens_in": 29300,
+     "gold_shown": {
+      "T6": {
+       "call": 3,
+       "tool": "search_collection",
+       "method": "semantic"
+      }
+     },
+     "tables_shown": [
+      "T5",
+      "T6"
+     ],
+     "cited_tables": [
+      "T6"
+     ],
+     "cited_text": 0,
+     "answer": "Based on Table 6 in the document, which details ablation studies over BERT model sizes, the **language model (masked LM) perplexity of the 24-layer BERT** is **3.23** [S1]. \n\nThis specific 24-layer configuration uses a hidden size (#H) of 1024 and 16 attention heads (#A), resulting in an LM perplexity of 3.23 on held-out training data, which improved upon the 12/768/12 configuration (3.54) and the standard BERT-base model (3.99)."
+    },
+    "judgement": {
+     "question_id": "R02",
+     "verdict": "correct",
+     "evidence_ok": true,
+     "reason": "'perplexity of the 24-layer BERT is 3.23'; side remark mislabels 3.54 as the 12/768/12 configuration (it is 12/1024/16), not material.",
+     "answer_id": "A43"
+    }
+   }
+  },
+  "R03": {
+   "text": "BERT large test F1 on SQuAD 2.0",
+   "gold": [
+    "T3"
+   ],
+   "prose": "T+P",
+   "need": "lookup",
+   "base": {
+    "semantic": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": 4,
+     "top_score": 0.739898,
+     "matched": 53
+    },
+    "lexical_all": {
+     "top": null,
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": null,
+     "matched": 0
+    },
+    "lexical_any": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": 1,
+     "top_score": 12.906695,
+     "matched": 46
+    },
+    "lexical_any_total": 46,
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "tool_calls": 3,
+     "tools": {
+      "list_documents": 1,
+      "read_document_info": 1,
+      "search_collection": 1
+     },
+     "failed_calls": 0,
+     "searches": [
+      {
+       "method": "lexical",
+       "query": "BERT SQuAD F1"
+      }
+     ],
+     "model_calls": 4,
+     "tokens_in": 28503,
+     "gold_shown": {
+      "T3": null
+     },
+     "tables_shown": [],
+     "cited_tables": [],
+     "cited_text": 1,
+     "answer": "Based on the BERT paper (document-001.pdf), **BERT Large** achieved an **SQuAD 2.0 Test F1 score of 83.1**.\n\nThis result is reported in the Abstract [S1], which states that BERT obtains new state-of-the-art results \"including ... SQuAD v2.0 Test F1 to 83.1 (5.1 point absolute improvement).\""
+    },
+    "judgement": {
+     "question_id": "R03",
+     "verdict": "correct",
+     "evidence_ok": true,
+     "reason": "'SQuAD 2.0 Test F1 score of 83.1' citing the abstract, which the evidence lists.",
+     "answer_id": "A34"
+    }
+   },
+   "raw": {
+    "semantic": {
+     "top": "T3",
+     "gold_rank": 1,
+     "gold_score": 0.816997,
+     "margin": 0.0569,
+     "near_miss_rank": 2,
+     "prose_rank": 7,
+     "top_score": 0.816997,
+     "gold_table": "T3",
+     "matched": 61
+    },
+    "lexical_all": {
+     "top": null,
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": null,
+     "matched": 0
+    },
+    "lexical_any": {
+     "top": "T3",
+     "gold_rank": 1,
+     "gold_score": 9.835349,
+     "margin": 1.047,
+     "near_miss_rank": 3,
+     "prose_rank": 2,
+     "top_score": 9.835349,
+     "gold_table": "T3",
+     "matched": 54
+    },
+    "lexical_any_total": 54,
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "tool_calls": 11,
+     "tools": {
+      "list_documents": 1,
+      "read_document": 1,
+      "search_collection": 3,
+      "list_blocks": 1,
+      "read_section": 3,
+      "create_note": 2
+     },
+     "failed_calls": 1,
+     "searches": [
+      {
+       "method": "lexical",
+       "query": "SQuAD 2.0 Test F1 large"
+      },
+      {
+       "method": "lexical",
+       "query": "BERTLARGE SQuAD v2.0 Test F1 83.1"
+      },
+      {
+       "method": "lexical",
+       "query": "83.1"
+      }
+     ],
+     "model_calls": 12,
+     "tokens_in": 136242,
+     "gold_shown": {
+      "T3": {
+       "call": 8,
+       "tool": "search_collection",
+       "method": "lexical"
+      }
+     },
+     "tables_shown": [
+      "T2",
+      "T3",
+      "T4"
+     ],
+     "cited_tables": [
+      "T3"
+     ],
+     "cited_text": 1,
+     "answer": "Based on the BERT paper document, **BERT large (single system) achieved an F1 score of 83.1 on the SQuAD 2.0 test set.**\n\nThis is reported in:\n- **Table 3** (SQuAD v2.0 results) [S16]: BERTLARGE (Single) shows Test F1 = 83.1 (along with Dev F1 = 81.9 and Test EM = 80.0)\n- The **Abstract** [S27] also confirms this: \"SQuAD v2.0 Test F1 to 83.1 (5.1 point absolute improvement)\"\n\nThis represented a 5.1 point improvement over the previous best system on SQuAD v2.0."
+    },
+    "judgement": {
+     "question_id": "R03",
+     "verdict": "correct",
+     "evidence_ok": true,
+     "reason": "'BERTLARGE (Single) shows Test F1 = 83.1' citing Table 3 and the abstract.",
+     "answer_id": "A09"
+    }
+   }
+  },
+  "R04": {
+   "text": "SQuAD v1.1 dev and test EM and F1 scores",
+   "gold": [
+    "T2"
+   ],
+   "prose": "part",
+   "need": "lookup",
+   "base": {
+    "semantic": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "top_score": 0.615797,
+     "matched": 53
+    },
+    "lexical_all": {
+     "top": null,
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "matched": 0
+    },
+    "lexical_any": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "top_score": 13.49614,
+     "matched": 48
+    },
+    "lexical_any_total": 48,
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "tool_calls": 4,
+     "tools": {
+      "list_documents": 1,
+      "read_document": 1,
+      "search_collection": 1,
+      "read_section": 1
+     },
+     "failed_calls": 0,
+     "searches": [
+      {
+       "method": "semantic",
+       "query": "SQuAD v1.1 dev test F1 exact match"
+      }
+     ],
+     "model_calls": 5,
+     "tokens_in": 45706,
+     "gold_shown": {
+      "T2": {
+       "call": 4,
+       "tool": "read_section",
+       "method": null
+      }
+     },
+     "tables_shown": [
+      "T2",
+      "T3"
+     ],
+     "cited_tables": [
+      "T2"
+     ],
+     "cited_text": 1,
+     "answer": "Based on Table 2 in document-001.pdf (the BERT paper), here are the **SQuAD v1.1 dev and test EM/F1 scores** for BERT:\n\n### Dev Set Results\n| System | EM | F1 |\n|--------|------|------|\n| BERTBASE (Single) | 80.8 | 88.5 |\n| BERTLARGE (Single) | 84.1 | 90.9 |\n| BERTLARGE (Ensemble) | 85.8 | 91.8 |\n| BERTLARGE (Sgl.+TriviaQA) | 84.2 | 91.1 |\n| **BERTLARGE (Ens.+TriviaQA)** | **86.2** | **92.2** |\n\n### Test Set Results\n| System | EM | F1 |\n|--------|------|------|\n| BERTLARGE (Sgl.+TriviaQA) | 85.1 | 91.8 |\n| **BERTLARGE (Ens.+TriviaQA)** | **87.4** | **93.2** |\n\n### Comparison to Prior Best\nThe paper also reports the prior top leaderboard ensemble score on the test set as **86.0 EM / 91.7 F1** [S29], and states that BERT achieved a **+1.5 point absolute improvement in Test F1** (to 93.2) [S4].\n\n### References\n- Table with scores: [S29]\n- Abstract stating 93.2 Test F1: [S4]"
+    },
+    "judgement": {
+     "question_id": "R04",
+     "verdict": "correct",
+     "evidence_ok": true,
+     "reason": "Lists all BERT rows of Table 2, incl. 'BERTLARGE (Ens.+TriviaQA) | 86.2 | 92.2' dev and '87.4 | 93.2' test.",
+     "answer_id": "A40"
+    }
+   },
+   "raw": {
+    "semantic": {
+     "top": "T3",
+     "gold_rank": 2,
+     "gold_score": 0.668267,
+     "margin": -0.0234,
+     "near_miss_rank": 1,
+     "prose_rank": "n/a",
+     "top_score": 0.691664,
+     "gold_table": "T2",
+     "matched": 61
+    },
+    "lexical_all": {
+     "top": null,
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "matched": 0
+    },
+    "lexical_any": {
+     "top": "T3",
+     "gold_rank": 2,
+     "gold_score": 13.029992,
+     "margin": -1.1819,
+     "near_miss_rank": 1,
+     "prose_rank": "n/a",
+     "top_score": 14.211917,
+     "gold_table": "T2",
+     "matched": 56
+    },
+    "lexical_any_total": 56,
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "tool_calls": 4,
+     "tools": {
+      "list_documents": 1,
+      "read_document_info": 1,
+      "search_collection": 1,
+      "read_section": 1
+     },
+     "failed_calls": 0,
+     "searches": [
+      {
+       "method": "lexical",
+       "query": "SQuAD v1.1"
+      }
+     ],
+     "model_calls": 4,
+     "tokens_in": 31180,
+     "gold_shown": {
+      "T2": {
+       "call": 4,
+       "tool": "read_section",
+       "method": null
+      }
+     },
+     "tables_shown": [
+      "T2",
+      "T3"
+     ],
+     "cited_tables": [
+      "T2"
+     ],
+     "cited_text": 1,
+     "answer": "Based on the BERT paper (document-001.pdf), here are the SQuAD v1.1 scores reported in **Table 2** [S9]:\n\n## BERT Results on SQuAD v1.1\n\n| System | Dev EM | Dev F1 | Test EM | Test F1 |\n|--------|--------|--------|---------|---------|\n| **BERT-LARGE (Single)** | 84.1 | 90.9 | — | — |\n| **BERT-LARGE (Sgl.+TriviaQA)** | 84.2 | 91.1 | 85.1 | 91.8 |\n| **BERT-LARGE (Ensemble)** | 85.8 | 91.8 | — | — |\n| **BERT-LARGE (Ens.+TriviaQA)** | 86.2 | 92.2 | 87.4 | **93.2** |\n\nThe key findings from the abstract [S3] highlight:\n\n- **Test F1 of 93.2** with BERT-LARGE ensemble + TriviaQA fine-tuning (1.5 point absolute improvement)\n- The best single system achieved **85.1 EM and 91.8 F1 on the test set** [S9]\n\n### Reference Scores for Context\n- **Human performance**: Dev EM 86.3, Dev F1 89.0, Test EM 86.9, Test F1 89.5\n- Top prior leaderboard system (Dec 2018) had Test F1 around 91.7 [S9]\n\nThe full Table 2 [S9] is on page 7 of the document. The scores show that BERT-LARGE ensemble with TriviaQA pre-training fine-tuning achieved state-of-the-art results, surpassing human performance on the test set for the first time (Test F1: 87.4 EM, 93.2 F1 vs. Human: 86.9 EM, 89.5 F1)."
+    },
+    "judgement": {
+     "question_id": "R04",
+     "verdict": "partial",
+     "evidence_ok": true,
+     "reason": "BERT numbers right, but gives SQuAD 2.0 human scores 'Test EM 86.9, Test F1 89.5' as v1.1 and omits BERTBASE row.",
+     "answer_id": "A50"
+    }
+   }
+  },
+  "R05": {
+   "text": "which BERT model size gave the best MRPC accuracy",
+   "gold": [
+    "T6"
+   ],
+   "prose": "part",
+   "need": "comparison",
+   "base": {
+    "semantic": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": 1,
+     "top_score": 0.696214,
+     "matched": 53
+    },
+    "lexical_all": {
+     "top": null,
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": null,
+     "matched": 0
+    },
+    "lexical_any": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": 1,
+     "top_score": 7.872692,
+     "matched": 50
+    },
+    "lexical_any_total": 50,
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "tool_calls": 8,
+     "tools": {
+      "list_documents": 1,
+      "read_document_info": 1,
+      "search_collection": 2,
+      "search_sections": 1,
+      "list_blocks": 1,
+      "read_section": 2
+     },
+     "failed_calls": 0,
+     "searches": [
+      {
+       "method": "semantic",
+       "query": "MRPC BERT model size accuracy"
+      },
+      {
+       "method": "lexical",
+       "query": "MRPC BERTBASE BERTLARGE accuracy table"
+      }
+     ],
+     "model_calls": 9,
+     "tokens_in": 88032,
+     "gold_shown": {
+      "T6": {
+       "call": 8,
+       "tool": "read_section",
+       "method": null
+      }
+     },
+     "tables_shown": [
+      "T5",
+      "T6",
+      "T7"
+     ],
+     "cited_tables": [
+      "T6"
+     ],
+     "cited_text": 1,
+     "answer": "Based on Table 6 in the document [S11], the **BERTLARGE** model (L=24 layers, H=1024 hidden units, A=16 attention heads, 340M parameters) gave the best MRPC accuracy of **87.8**.\n\nThe table shows a progression of model sizes and their corresponding MRPC accuracy:\n\n| Model | #L | #H | #A | MRPC Accuracy |\n|-------|----|-----|-----|---------------|\n| - | 3 | 768 | 12 | 79.8 |\n| - | 6 | 768 | 3 | 82.2 |\n| - | 6 | 768 | 12 | 84.8 |\n| BERTBASE | 12 | 768 | 12 | 86.7 |\n| - | 12 | 1024 | 16 | 86.9 |\n| **BERTLARGE** | **24** | **1024** | **16** | **87.8** |\n\nAs the document states in Section 5.2, \"larger models lead to a strict accuracy improvement across all four datasets, even for MRPC which only has 3,600 labeled training examples\" [S24]. The largest model tested (BERTLARGE) achieved the highest score of 87.8 on MRPC dev set accuracy."
+    },
+    "judgement": {
+     "question_id": "R05",
+     "verdict": "correct",
+     "evidence_ok": true,
+     "reason": "'L=24 layers, H=1024 ... A=16 ... best MRPC accuracy of 87.8' with full Table 6 MRPC column.",
+     "answer_id": "A33"
+    }
+   },
+   "raw": {
+    "semantic": {
+     "top": "T6",
+     "gold_rank": 1,
+     "gold_score": 0.729714,
+     "margin": 0.0335,
+     "near_miss_rank": null,
+     "prose_rank": 2,
+     "top_score": 0.729714,
+     "gold_table": "T6",
+     "matched": 61
+    },
+    "lexical_all": {
+     "top": null,
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": null,
+     "matched": 0
+    },
+    "lexical_any": {
+     "top": "text",
+     "gold_rank": 3,
+     "gold_score": 6.950122,
+     "margin": -0.3807,
+     "near_miss_rank": null,
+     "prose_rank": 1,
+     "top_score": 7.330819,
+     "gold_table": "T6",
+     "matched": 57
+    },
+    "lexical_any_total": 57,
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "tool_calls": 2,
+     "tools": {
+      "list_documents": 1,
+      "search_collection": 1
+     },
+     "failed_calls": 0,
+     "searches": [
+      {
+       "method": "lexical",
+       "query": "MRPC BERT"
+      }
+     ],
+     "model_calls": 3,
+     "tokens_in": 22292,
+     "gold_shown": {
+      "T6": {
+       "call": 2,
+       "tool": "search_collection",
+       "method": "lexical"
+      }
+     },
+     "tables_shown": [
+      "T1",
+      "T6"
+     ],
+     "cited_tables": [
+      "T1",
+      "T6"
+     ],
+     "cited_text": 1,
+     "answer": "Based on the documents, **larger BERT model sizes consistently yielded the best performance on MRPC**. Specifically:\n\n* In the main benchmark comparisons, **BERTLARGE** achieved the highest test-set F1 score of **89.3**, outperforming BERTBASE (which scored 88.9) [S1].\n* The ablation study tracking \"Dev Set Accuracy\" confirmed a strict improvement with scale. Moving from the base configuration (6 layers, hidden size 768) to BERTLARGE's core settings (12 layers, hidden size 768) raised accuracy from `84.8` to `86.7`. The study then tested even larger configurations, with the largest ablated model **(24 layers, hidden size 1024, and 16 attention heads)** achieving the highest dev accuracy of **`87.8`** [S2].\n\nThe authors explicitly conclude that \"larger models lead to a strict accuracy improvement across all four datasets, even for MRPC\" [S4]. Therefore, increasing the model size directly correlated with better MRPC accuracy, with the largest variants tested providing the best results."
+    },
+    "judgement": {
+     "question_id": "R05",
+     "verdict": "partial",
+     "evidence_ok": true,
+     "reason": "Reaches '24 layers, hidden size 1024, and 16 attention heads ... 87.8' but mislabels 12/768 as 'BERTLARGE's core settings'.",
+     "answer_id": "A08"
+    }
+   }
+  },
+  "R06": {
+   "text": "difference in average GLUE score between BERT base and BERT large",
+   "gold": [
+    "T1"
+   ],
+   "prose": "T+P",
+   "need": "derived",
+   "base": {
+    "semantic": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": 1,
+     "top_score": 0.769941,
+     "matched": 53
+    },
+    "lexical_all": {
+     "top": null,
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": null,
+     "matched": 0
+    },
+    "lexical_any": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": 1,
+     "top_score": 6.698499,
+     "matched": 52
+    },
+    "lexical_any_total": 52,
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "tool_calls": 6,
+     "tools": {
+      "list_documents": 1,
+      "search_collection": 3,
+      "navigate_document": 1,
+      "read_section": 1
+     },
+     "failed_calls": 0,
+     "searches": [
+      {
+       "method": "semantic",
+       "query": "BERT base GLUE score average performance"
+      },
+      {
+       "method": "lexical",
+       "query": "Table 1"
+      },
+      {
+       "method": "lexical",
+       "query": "BERTBASE BERTLARGE Average"
+      }
+     ],
+     "model_calls": 7,
+     "tokens_in": 65669,
+     "gold_shown": {
+      "T1": {
+       "call": 6,
+       "tool": "read_section",
+       "method": null
+      }
+     },
+     "tables_shown": [
+      "T1"
+     ],
+     "cited_tables": [
+      "T1"
+     ],
+     "cited_text": 0,
+     "answer": "Based on Table 1 of the BERT paper ([S8]), the average GLUE scores are:\n- **BERT-base**: 79.6\n- **BERT-large**: 82.1\n\nThe difference in their average GLUE scores is **2.5 points**."
+    },
+    "judgement": {
+     "question_id": "R06",
+     "verdict": "correct",
+     "evidence_ok": true,
+     "reason": "'BERT-base: 79.6, BERT-large: 82.1 ... difference ... 2.5 points' from Table 1.",
+     "answer_id": "A24"
+    }
+   },
+   "raw": {
+    "semantic": {
+     "top": "text",
+     "gold_rank": 2,
+     "gold_score": 0.698412,
+     "margin": -0.0715,
+     "near_miss_rank": null,
+     "prose_rank": 1,
+     "top_score": 0.769941,
+     "gold_table": "T1",
+     "matched": 61
+    },
+    "lexical_all": {
+     "top": null,
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": null,
+     "matched": 0
+    },
+    "lexical_any": {
+     "top": "T1",
+     "gold_rank": 1,
+     "gold_score": 7.223595,
+     "margin": 0.7725,
+     "near_miss_rank": null,
+     "prose_rank": 2,
+     "top_score": 7.223595,
+     "gold_table": "T1",
+     "matched": 58
+    },
+    "lexical_any_total": 58,
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "tool_calls": 3,
+     "tools": {
+      "list_documents": 1,
+      "search_collection": 2
+     },
+     "failed_calls": 0,
+     "searches": [
+      {
+       "method": "semantic",
+       "query": "average GLUE score BERT base BERT large"
+      },
+      {
+       "method": "lexical",
+       "query": "GLUE score"
+      }
+     ],
+     "model_calls": 3,
+     "tokens_in": 23956,
+     "gold_shown": {
+      "T1": {
+       "call": 2,
+       "tool": "search_collection",
+       "method": "semantic"
+      }
+     },
+     "tables_shown": [
+      "T1",
+      "T4",
+      "T5"
+     ],
+     "cited_tables": [
+      "T1"
+     ],
+     "cited_text": 0,
+     "answer": "Based on the experimental results in Table 1 (Section 4.1, GLUE) of the document:\n\n* **BERT-Base average GLUE score:** 79.6\n* **BERT-Large average GLUE score:** 82.1\n\nThe difference in their average GLUE scores is **2.5 points** [S2]. \n\n*(Note: The table also lists an official leaderboard score for BERT-Large of 80.5, which slightly differs from the experimental \"Average\" column as it includes additional datasets like WNLI.)*"
+    },
+    "judgement": {
+     "question_id": "R06",
+     "verdict": "correct",
+     "evidence_ok": true,
+     "reason": "'79.6', '82.1', 'difference ... is 2.5 points'; the aside wrongly places 80.5 in the table, not material.",
+     "answer_id": "A04"
+    }
+   }
+  },
+  "R07": {
+   "text": "which masking strategy works best for feature-based NER",
+   "gold": [
+    "T8"
+   ],
+   "prose": "part",
+   "need": "comparison",
+   "base": {
+    "semantic": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": 1,
+     "top_score": 0.735478,
+     "matched": 53
+    },
+    "lexical_all": {
+     "top": null,
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": null,
+     "matched": 0
+    },
+    "lexical_any": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": 1,
+     "top_score": 14.00575,
+     "matched": 45
+    },
+    "lexical_any_total": 45,
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "tool_calls": 4,
+     "tools": {
+      "list_documents": 1,
+      "read_document_info": 1,
+      "search_collection": 1,
+      "read_section": 1
+     },
+     "failed_calls": 0,
+     "searches": [
+      {
+       "method": "semantic",
+       "query": "masking strategy feature-based NER named entity recognition"
+      }
+     ],
+     "model_calls": 5,
+     "tokens_in": 38614,
+     "gold_shown": {
+      "T8": {
+       "call": 4,
+       "tool": "read_section",
+       "method": null
+      }
+     },
+     "tables_shown": [
+      "T8"
+     ],
+     "cited_tables": [],
+     "cited_text": 3,
+     "answer": "Based on the BERT paper's ablation study in section C.2 (Ablation for Different Masking Procedures), here is what works best for feature-based NER:\n\n## Best Strategy: The Mixed Approach (80% MASK, 10% SAME, 10% RND)\n\nThe paper evaluates three masking strategies during MLM pre-training:\n- **MASK**: Replace the target token with `[MASK]` symbol\n- **SAME**: Keep the target token as is\n- **RND**: Replace the target token with another random token\n\n### Results for feature-based NER (Table 8, p.16):\n\n| Strategy | Dev Accuracy |\n|----------|-------------|\n| **80% MASK + 10% SAME + 10% RND** (BERT's standard) | **94.9** |\n| 100% MASK only | 94.0 |\n| 80% MASK + 20% RND | 94.6 |\n| 80% MASK + 20% SAME | 94.7 |\n| 0% MASK + 20% SAME + 80% RND | 94.6 |\n\n### Why the mixed strategy wins:\n\nThe paper notes that **fine-tuning is \"surprisingly robust\"** to different masking strategies because during fine-tuning, tokens can adapt to see the `[MASK]` symbol. However, for **feature-based approaches**, using only MASK was **\"problematic\"** [S13]. \n\nThe reason is a pre-training vs. inference mismatch: *\"the [MASK] symbol never appears during the fine-tuning stage\"* [S9]. In feature-based NER, fixed features are extracted from pre-trained BERT and no further adjustment happens, so this mismatch is **\"amplified\"** [S2]. The mixed strategy reduces this problem by occasionally keeping tokens visible (SAME) or replacing them randomly (RND), giving the model more robust representations.\n\n**Bottom line**: For feature-based NER, the mixed masking strategy (80/10/10) outperforms any single-strategy approach because it better aligns pre-training with inference conditions."
+    },
+    "judgement": {
+     "question_id": "R07",
+     "verdict": "correct",
+     "evidence_ok": true,
+     "reason": "'80% MASK + 10% SAME + 10% RND ... 94.9' as best for feature-based NER, from Table 8.",
+     "answer_id": "A12"
+    }
+   },
+   "raw": {
+    "semantic": {
+     "top": "T8",
+     "gold_rank": 1,
+     "gold_score": 0.780833,
+     "margin": 0.0454,
+     "near_miss_rank": null,
+     "prose_rank": 2,
+     "top_score": 0.780833,
+     "gold_table": "T8",
+     "matched": 61
+    },
+    "lexical_all": {
+     "top": null,
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": null,
+     "matched": 0
+    },
+    "lexical_any": {
+     "top": "text",
+     "gold_rank": 2,
+     "gold_score": 9.067921,
+     "margin": -5.151,
+     "near_miss_rank": null,
+     "prose_rank": 1,
+     "top_score": 14.218963,
+     "gold_table": "T8",
+     "matched": 49
+    },
+    "lexical_any_total": 49,
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "tool_calls": 6,
+     "tools": {
+      "list_documents": 1,
+      "read_document_info": 1,
+      "search_collection": 1,
+      "read_section": 2,
+      "navigate_document": 1
+     },
+     "failed_calls": 1,
+     "searches": [
+      {
+       "method": "lexical",
+       "query": "masking strategy"
+      }
+     ],
+     "model_calls": 7,
+     "tokens_in": 52750,
+     "gold_shown": {
+      "T8": {
+       "call": 6,
+       "tool": "read_section",
+       "method": null
+      }
+     },
+     "tables_shown": [
+      "T8"
+     ],
+     "cited_tables": [],
+     "cited_text": 2,
+     "answer": "Based on the ablation study in the document, **the mixed masking strategy (80% MASK, 10% SAME, 10% RND) works best for feature-based NER**.\n\n## Key Findings\n\nThe three masking strategies evaluated are:\n- **MASK**: Replace token with `[MASK]` symbol\n- **SAME**: Keep the token as-is  \n- **RND**: Replace with a random token\n\n## Results for Feature-Based NER (Table 8)\n\n| Masking Strategy | Feature-Based NER Score |\n|-----------------|------------------------|\n| **80% MASK / 10% SAME / 10% RND** | **94.9** ✓ Best |\n| 80% / 20% / 0% | 94.7 |\n| 80% / 0% / 20% | 94.6 |\n| 0% / 20% / 80% | 94.6 |\n| 0% / 0% / 100% (all RND) | 94.6 |\n| **100% MASK** (pure MASK) | **94.0** ✗ Worst |\n\n## Why the Mixed Strategy Works Best\n\nThe mixed strategy is effective because it reduces the **pre-training/fine-tuning mismatch**: during fine-tuning, `[MASK]` tokens never appear, so using only the MASK strategy creates a distribution gap that hurts feature-based NER performance [S10]. Pure RND also performs worse than the mixed approach [S10].\n\nThe mixed strategy (BERT's default) provides the best balance: the 80% masking ensures sufficient learning objectives while the 10%/10% SAME/RND components help bridge the pre-training/fine-tuning gap, especially critical for feature-based approaches that cannot adjust representations during fine-tuning [S6]."
+    },
+    "judgement": {
+     "question_id": "R07",
+     "verdict": "correct",
+     "evidence_ok": true,
+     "reason": "'80% MASK / 10% SAME / 10% RND | 94.9 Best' with complete feature-based column.",
+     "answer_id": "A47"
+    }
+   }
+  },
+  "R08": {
+   "text": "how the masking strategy in pre-training affects fine-tuning and feature-based results",
+   "gold": [
+    "T8"
+   ],
+   "prose": "T+P",
+   "need": "conceptual",
+   "base": {
+    "semantic": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": 1,
+     "top_score": 0.771708,
+     "matched": 53
+    },
+    "lexical_all": {
+     "top": null,
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": null,
+     "matched": 0
+    },
+    "lexical_any": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": 1,
+     "top_score": 10.596184,
+     "matched": 53
+    },
+    "lexical_any_total": 53,
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "tool_calls": 4,
+     "tools": {
+      "list_documents": 1,
+      "search_collection": 2,
+      "read_section": 1
+     },
+     "failed_calls": 0,
+     "searches": [
+      {
+       "method": "semantic",
+       "query": "masking strategy pre-training fine-tuning"
+      },
+      {
+       "method": "semantic",
+       "query": "masking strategy feature-based"
+      }
+     ],
+     "model_calls": 4,
+     "tokens_in": 34835,
+     "gold_shown": {
+      "T8": {
+       "call": 4,
+       "tool": "read_section",
+       "method": null
+      }
+     },
+     "tables_shown": [
+      "T8"
+     ],
+     "cited_tables": [
+      "T8"
+     ],
+     "cited_text": 4,
+     "answer": "Based on the ablation studies presented in the provided document *BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding* [D1], the masking strategy used during pre-training has distinct effects on fine-tuning versus feature-based performance:\n\n### 1. Impact on Fine-Tuning Results\nFine-tuned models are **surprisingly robust** to different masking strategies. Because fine-tuning allows the model's representations to adjust specifically to the downstream task, it can easily compensate for discrepancies introduced during pre-training. \n*   **Evidence:** The dev set results vary minimally across strategies. For example, on the NER task, fine-tuned scores remain consistent between **94.8 and 95.4** regardless of whether the masking is 100% `[MASK]`, 100% random (`RND`), or the mixed strategy [S12].\n\n### 2. Impact on Feature-Based Results\nFeature-based approaches (which concatenate the final layers without further adjustment) are **highly sensitive** to the masking strategy. Since the model does not have the opportunity to adjust its representations during inference, any mismatch between pre-training and the actual input distribution is amplified [S11].\n*   **The `[MASK]` Token Problem:** Using only the `MASK` strategy (replacing 100% of targeted tokens with the `[MASK]` symbol) is explicitly noted as problematic for feature-based methods. Because the `[MASK]` token does not appear during inference, it creates a distribution shift that hurts performance; for instance, NER feature-based scores drop from **94.9 to 94.0** in this scenario [S15].\n\n### 3. Why the Mixed Strategy is Optimal\nTo mitigate these mismatches while maintaining language understanding, the standard strategy uses a mixed approach where 15% of tokens are targeted: \n*   **80% `MASK`:** Replaced with `[MASK]` to learn bidirectional context [S6].\n*   **10% `RND`:** Replaced with a random word. This forces the model to maintain a distributional contextual representation for every token, as it cannot predict which words will be replaced [S6]. Relying solely on `RND` performs significantly worse than the mixed strategy [S15].\n*   **10% `SAME`:** Left unchanged. This helps bias the representation toward the actual observed word, further reducing the pre-training/fine-tuning mismatch [S9].\n\nIn summary, while fine-tuned models can tolerate almost any masking scheme, feature-based results suffer when the pre-training signals do not accurately reflect the tokens present during deployment, necessitating the mixed strategy to preserve contextual fidelity."
+    },
+    "judgement": {
+     "question_id": "R08",
+     "verdict": "correct",
+     "evidence_ok": true,
+     "reason": "'fine-tuned scores remain consistent between 94.8 and 95.4'; feature-based 'drop from 94.9 to 94.0'; RND-only worse.",
+     "answer_id": "A06"
+    }
+   },
+   "raw": {
+    "semantic": {
+     "top": "text",
+     "gold_rank": 2,
+     "gold_score": 0.750398,
+     "margin": -0.0213,
+     "near_miss_rank": null,
+     "prose_rank": 1,
+     "top_score": 0.771708,
+     "gold_table": "T8",
+     "matched": 61
+    },
+    "lexical_all": {
+     "top": null,
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": null,
+     "matched": 0
+    },
+    "lexical_any": {
+     "top": "text",
+     "gold_rank": 3,
+     "gold_score": 6.984906,
+     "margin": -3.45,
+     "near_miss_rank": null,
+     "prose_rank": 1,
+     "top_score": 10.434857,
+     "gold_table": "T8",
+     "matched": 61
+    },
+    "lexical_any_total": 61,
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "tool_calls": 4,
+     "tools": {
+      "list_documents": 1,
+      "read_document_info": 1,
+      "search_collection": 1,
+      "read_section": 1
+     },
+     "failed_calls": 0,
+     "searches": [
+      {
+       "method": "semantic",
+       "query": "masking strategy pre-training fine-tuning feature-based results"
+      }
+     ],
+     "model_calls": 5,
+     "tokens_in": 48700,
+     "gold_shown": {
+      "T8": {
+       "call": 3,
+       "tool": "search_collection",
+       "method": "semantic"
+      }
+     },
+     "tables_shown": [
+      "T5",
+      "T7",
+      "T8"
+     ],
+     "cited_tables": [],
+     "cited_text": 3,
+     "answer": "Based on the ablation studies in the BERT paper (specifically Appendix C.2), the masking strategy used during pre-training impacts fine-tuning and feature-based approaches differently:\n\n**1. Fine-Tuning is Highly Robust**\nWhen the entire pre-trained model is fine-tuned on a downstream task, performance remains surprisingly stable across various masking strategies. Whether you use a pure `[MASK]` strategy (100% replacement) or mix in random tokens (`RND`) or same tokens (`SAME`), the results only fluctuate slightly (e.g., MNLI accuracy stays between 83.6 and 84.4; NER F1 scores stay between 94.6 and 95.4) [S28]. Fine-tuning mitigates pre-training artifacts because the task-specific layers and the transformer weights are adjusted to the downstream data, allowing the model to adapt to whatever masking noise was introduced during pre-training [S3].\n\n**2. Feature-Based Approaches Are Sensitive to Masking Artifacts**\nThe feature-based approach—which extracts fixed representations from the pre-trained model without fine-tuning them—is much more sensitive to how masking is applied. \n* **The `[MASK]` Token Mismatch:** During pre-training, some tokens are replaced with a special `[MASK]` symbol. In feature-based usage, this artificial token never appears in the actual task data, creating a distribution mismatch between what the model saw during pre-training and what it sees at inference [S24]. Because the representations are \"frozen,\" the model cannot learn to adjust for this missing signal. Consequently, using a 100% `MASK` strategy severely degrades feature-based performance (dropping NER F1 to 94.0 from ~94.9) [S28].\n* **The Pure `RND` Strategy Fails:** Replacing masked tokens exclusively with random words also performs poorly (MNLI drops to 83.6). Random replacements disrupt the natural distribution of the text so heavily that the model struggles to learn meaningful contextual language understanding capabilities, harming both fine-tuning and feature extraction [S28].\n\n**3. Why the Mixed Strategy (80/10/10) Works Best**\nThe final strategy—masking 15% of tokens and then using an **80% `MASK` / 10% `SAME` / 10% `RND`** split—is optimal because it balances learning with realism:\n* It provides a strong enough signal to learn deep bidirectional context by predicting the `[MASK]` token frequently (80%).\n* The 10% `SAME` rate biases representations toward observing actual tokens, helping the model generalize when `[MASK]` is absent in downstream feature-based applications.\n* The 10% `RND` rate prevents the model from overfitting to specific tokens and acts as regularization without destroying the language structure [S28].\n\nIn summary, while **fine-tuning can absorb almost any masking strategy** through parameter updates, **feature-based results require a carefully balanced mixed strategy** to ensure the frozen embeddings remain robust and do not rely on artifacts (like the `[MASK]` token) that are absent during actual deployment."
+    },
+    "judgement": {
+     "question_id": "R08",
+     "verdict": "partial",
+     "evidence_ok": true,
+     "reason": "Right conclusions (fine-tuning robust; MASK-only and RND-only worse), but fine-tune NER range 'between 94.6 and 95.4' is wrong (94.8).",
+     "answer_id": "A03"
+    }
+   }
+  },
+  "R09": {
+   "text": "effect of the number of transformer layers and attention heads on accuracy",
+   "gold": [
+    "T6"
+   ],
+   "prose": "T+P",
+   "need": "conceptual",
+   "base": {
+    "semantic": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": 1,
+     "top_score": 0.629579,
+     "matched": 53
+    },
+    "lexical_all": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": 1,
+     "top_score": 13.304995,
+     "matched": 1
+    },
+    "lexical_any": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": 1,
+     "top_score": 13.304995,
+     "matched": 51
+    },
+    "lexical_any_total": 51,
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "tool_calls": 5,
+     "tools": {
+      "search_collection": 1,
+      "read_section": 2,
+      "list_blocks": 1,
+      "read_event": 1
+     },
+     "failed_calls": 0,
+     "searches": [
+      {
+       "method": "semantic",
+       "query": "effect of number of transformer layers and attention heads on accuracy"
+      }
+     ],
+     "model_calls": 6,
+     "tokens_in": 66604,
+     "gold_shown": {
+      "T6": {
+       "call": 5,
+       "tool": "read_section",
+       "method": null
+      }
+     },
+     "tables_shown": [
+      "T5",
+      "T6",
+      "T7"
+     ],
+     "cited_tables": [
+      "T6"
+     ],
+     "cited_text": 2,
+     "answer": "Based on the **BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding** document, increasing both the number of transformer layers and the number of attention heads leads to strict accuracy improvements across both pre-training objectives (masked language modeling) and downstream fine-tuning tasks.\n\n### 1. Effect of Transformer Layers (`#L`)\nThe ablation studies demonstrate that depth is a primary driver of performance gains:\n*   **Increasing from 3 to 6 layers:** Results in substantial jumps in accuracy. For instance, on the MNLI matched set (MNLI-m), accuracy improved by roughly **2.7 to 4.0 percentage points** just by moving from 3 to 6 layers [S24].\n*   **Increasing from 6 to 12 layers:** This yields a further significant improvement (e.g., an additional **+2.5 points** on MNLI-m). The 12-layer model with 768 hidden units and 12 heads (BERTBASE) serves as the standard baseline [S24].\n*   **Increasing from 12 to 24 layers:** Scaling the depth all the way to 24 layers (BERTLARGE) continues to push performance higher, achieving a peak of **86.6% on MNLI-m**, **+0.9 points** over the 12-layer variant [S24].\n\n### 2. Effect of Attention Heads (`#A`) and Hidden Size (`#H`)\nWhile layers provide the bulk of the gains, increasing the number of self-attention heads alongside hidden dimensions contributes to further refinement:\n*   Comparing models with 6 layers, increasing the number of attention heads helps narrow the gap to deeper architectures (e.g., reaching **81.9% on MNLI-m** at 6 layers when `#A=12`) [S24].\n*   Combining increased depth with a higher head count and larger hidden size (scaling to **`#H=1024`** and **`#A=16`**) provides an incremental but consistent boost in accuracy across all tested datasets (MRPC, SST-2, etc.) [S17, S24].\n\n### 3. Summary of Scaling Benefits\nThe document concludes that scaling to larger model sizes via more layers and heads yields **strict accuracy improvements on very small-scale downstream tasks** (like MRPC with only 3,600 training examples), provided the model is sufficiently pre-trained [S17]. This scaling also reduces the Masked Language Modeling (MLM) perplexity on held-out data from **5.84 to 3.23**, indicating that deeper, wider models capture more expressive representations [S24].\n\n**Sources:**\n*   Ablation Study on Model Size: [S16], [S17]\n*   Table 6 (Ablation over BERT model size): [S24]"
+    },
+    "judgement": {
+     "question_id": "R09",
+     "verdict": "correct",
+     "evidence_ok": true,
+     "reason": "Correct deltas ('+2.5 points', '86.6% on MNLI-m, +0.9') and conclusion of 'strict accuracy improvements' from Table 6.",
+     "answer_id": "A11"
+    }
+   },
+   "raw": {
+    "semantic": {
+     "top": "text",
+     "gold_rank": 2,
+     "gold_score": 0.618907,
+     "margin": -0.0107,
+     "near_miss_rank": null,
+     "prose_rank": 1,
+     "top_score": 0.629579,
+     "gold_table": "T6",
+     "matched": 61
+    },
+    "lexical_all": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": 1,
+     "top_score": 12.901527,
+     "matched": 1
+    },
+    "lexical_any": {
+     "top": "text",
+     "gold_rank": 2,
+     "gold_score": 11.168772,
+     "margin": -1.7328,
+     "near_miss_rank": null,
+     "prose_rank": 1,
+     "top_score": 12.901527,
+     "gold_table": "T6",
+     "matched": 58
+    },
+    "lexical_any_total": 58,
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "tool_calls": 4,
+     "tools": {
+      "list_documents": 1,
+      "read_document_info": 1,
+      "search_collection": 2
+     },
+     "failed_calls": 0,
+     "searches": [
+      {
+       "method": "semantic",
+       "query": "effect of transformer layers and attention heads on accuracy"
+      },
+      {
+       "method": "lexical",
+       "query": "layers attention heads"
+      }
+     ],
+     "model_calls": 4,
+     "tokens_in": 31095,
+     "gold_shown": {
+      "T6": {
+       "call": 3,
+       "tool": "search_collection",
+       "method": "semantic"
+      }
+     },
+     "tables_shown": [
+      "T6"
+     ],
+     "cited_tables": [
+      "T6"
+     ],
+     "cited_text": 1,
+     "answer": "Based on the provided document (*BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding*), increasing the number of transformer layers and attention heads (along with hidden units) has a strictly positive effect on accuracy across multiple datasets. \n\nThis is detailed in **Section 5.2: Effect of Model Size** and **Table 6**, where the authors explore how scaling model parameters affects fine-tuning task performance [S1, S2].\n\n### Key Findings on Layers and Attention Heads\n\n**1. Larger models strictly improve accuracy:** \nThe study found that scaling to larger model sizes leads to continuous improvements in Dev Set accuracy across all evaluated GLUE tasks (MNLI-m, MRPC, SST-2), as well as lowering the language modeling (LM) perplexity [S1]. This improvement holds true even for small-scale tasks like MRPC, which only contains 3,600 labeled training examples.\n\n**2. Impact of increasing layers (#L):**\nIncreasing the number of transformer blocks significantly boosts performance. For example, keeping the hidden size and attention heads constant at `#H=768` and `#A=12`:\n*   **6 Layers:** MNLI-m accuracy is **80.6%** (for #L=3) and **81.9%** (for #L=6).\n*   **12 Layers (#BERTBASE):** Accuracy increases to **84.4%**. \n*   **24 Layers (#BERTLARGE):** Accuracy further increases to **85.7%** (when hidden size is also scaled up to 1024 and heads to 16) [S2].\n\n**3. Impact of increasing attention heads (#A) and hidden units (#H):**\nIncreasing the width of the model (hidden size) and the number of attention heads works synergistically with depth:\n*   Increasing heads from **3 to 12** (at `#L=6, #H=768`) raises MNLI-m accuracy from **80.6%** to **81.9%**.\n*   Scaling up further to the largest configuration explored (**`#L=24`, `#H=1024`, `#A=16`**) achieves peak performance, yielding an MNLI-m accuracy of **86.6%**, MRPC accuracy of **87.8%**, and SST-2 accuracy of **93.7%** [S2].\n\n### Summary\nThere is a monotonic relationship between model size (defined by layers, hidden units, and attention heads) and task accuracy: \n*   **BERTBASE** (`L=12`, `H=768`, `A=12`) achieves respectable results (84.4% MNLI-m).\n*   **BERTLARGE** (`L=24`, `H=1024`, `A=16`) provides substantial further gains (86.6% MNLI-m), demonstrating that scaling to \"extreme model sizes\" yields significant improvements provided the model has been sufficiently pre-trained [S1]. \n\n*(Citations: Table 6 and Section 5.2 in document-001.pdf)*"
+    },
+    "judgement": {
+     "question_id": "R09",
+     "verdict": "partial",
+     "evidence_ok": true,
+     "reason": "Conclusion right, but '80.6% (for #L=3)' and '24 Layers ... 85.7%' misassign Table 6 rows (77.9 and 86.6).",
+     "answer_id": "A35"
+    }
+   }
+  },
+  "R10": {
+   "text": "masking rates MASK SAME RND fine-tune feature-based",
+   "gold": [
+    "T8"
+   ],
+   "prose": "part",
+   "need": "lookup",
+   "base": {
+    "semantic": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": 1,
+     "top_score": 0.714812,
+     "matched": 53
+    },
+    "lexical_all": {
+     "top": null,
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": null,
+     "matched": 0
+    },
+    "lexical_any": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": 1,
+     "top_score": 13.942449,
+     "matched": 37
+    },
+    "lexical_any_total": 37,
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "tool_calls": 5,
+     "tools": {
+      "list_documents": 1,
+      "search_collection": 3,
+      "read_section": 1
+     },
+     "failed_calls": 0,
+     "searches": [
+      {
+       "method": "lexical",
+       "query": "MASK SAME RND"
+      },
+      {
+       "method": "semantic",
+       "query": "masking rates"
+      },
+      {
+       "method": "semantic",
+       "query": "fine-tune feature-based"
+      }
+     ],
+     "model_calls": 4,
+     "tokens_in": 34254,
+     "gold_shown": {
+      "T8": {
+       "call": 5,
+       "tool": "read_section",
+       "method": null
+      }
+     },
+     "tables_shown": [
+      "T8"
+     ],
+     "cited_tables": [],
+     "cited_text": 4,
+     "answer": "Based on the BERT paper (*\"BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding\"*), these keywords correspond to **Appendix C.2: \"Ablation for Different Masking Procedures\"**. \n\nHere is what the document states regarding your query:\n\n### 1. Definitions of MASK, SAME, and RND\nDuring Masked Language Model (MLM) pre-training, BERT randomly masks 15% of input tokens. To avoid the model simply predicting `[MASK]` or getting stuck in a loop where it only sees its own outputs, it uses a mixed strategy:\n* **MASK**: Replace the target token with the special `[MASK]` symbol (e.g., `my dog is hairy → my dog is [MASK]`). **(Default rate: 80%)**\n* **SAME**: Keep the target token completely unchanged (e.g., `my dog is hairy → my dog is hairy`). This biases the representation toward the actual observed word. **(Default rate: 10%)**\n* **RND**: Replace the target token with a random, unrelated word from the vocabulary (e.g., `my dog is hairy → my dog is apple`). **(Default rate: 10%)**\n\n### 2. Impact on Fine-tuning vs. Feature-based Approaches\nThe ablation study investigates how varying these masking rates affects downstream performance on the NER task using two different inference methods:\n\n* **Fine-tuning:** The authors found that fine-tuning is **\"surprisingly robust to different masking strategies.\"** Adjusting the rates (e.g., changing from 80/10/10 to 100/0/0) resulted in very stable Dev set scores across all tested combinations.\n* **Feature-based Approach:** This approach performs fixed feature extraction without adjusting the pre-trained BERT weights for the downstream task. It is highly sensitive to masking rates because it cannot adapt to the `[MASK]` tokens it encounters during evaluation (since `[MASK]` never appears in real fine-tuning data). \n  * Using **100% MASK** was found to be **\"problematic\"** for the feature-based approach on NER, as the pre-training/fine-tuning mismatch is amplified when the model cannot adjust its representations.\n  * Conversely, using **100% RND** performed significantly worse than BERT's mixed strategy.\n\n### Summary of Findings (Table 8 in D1)\n| Masking Strategy | Rationale | Fine-tune Impact | Feature-based Impact |\n| :--- | :--- | :--- | :--- |\n| **Mixed (80% MASK / 10% SAME / 10% RND)** | Reduces pre-training/fine-tuning mismatch; prevents trivial predictions. | Highly stable & robust to changes. | Suffers if only MASK is used. Best performance when combined with others. |\n| **Only MASK (100%)** | Maximizes the [MASK] signal. | Still works well (robust). | Problematic due to distribution shift mismatch. |\n| **Only RND (100%)** | Introduces maximal noise/contextual dependency. | Works, but suboptimal. | Performs much worse than the mixed strategy. |\n\nThe paper concludes that while fine-tuning can forgive imperfect masking strategies, using a mix of all three (80/10/10) is crucial for stabilizing training and achieving optimal performance across both fine-tuned and feature-based pipelines [S2, S6, S13, S17]."
+    },
+    "judgement": {
+     "question_id": "R10",
+     "verdict": "correct",
+     "evidence_ok": true,
+     "reason": "Identifies 'Appendix C.2' / 'Table 8' and explains MASK, SAME, RND and fine-tune vs feature-based findings.",
+     "answer_id": "A60"
+    }
+   },
+   "raw": {
+    "semantic": {
+     "top": "T8",
+     "gold_rank": 1,
+     "gold_score": 0.77699,
+     "margin": 0.0622,
+     "near_miss_rank": null,
+     "prose_rank": 2,
+     "top_score": 0.77699,
+     "gold_table": "T8",
+     "matched": 61
+    },
+    "lexical_all": {
+     "top": "T8",
+     "gold_rank": 1,
+     "gold_score": 22.419966,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": null,
+     "top_score": 22.419966,
+     "gold_table": "T8",
+     "matched": 1
+    },
+    "lexical_any": {
+     "top": "T8",
+     "gold_rank": 1,
+     "gold_score": 22.419966,
+     "margin": 9.1817,
+     "near_miss_rank": null,
+     "prose_rank": 2,
+     "top_score": 22.419966,
+     "gold_table": "T8",
+     "matched": 41
+    },
+    "lexical_any_total": 41,
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "tool_calls": 3,
+     "tools": {
+      "list_documents": 1,
+      "search_collection": 2
+     },
+     "failed_calls": 0,
+     "searches": [
+      {
+       "method": "lexical",
+       "query": "MASK SAME RND"
+      },
+      {
+       "method": "lexical",
+       "query": "masking rates fine-tune feature-based"
+      }
+     ],
+     "model_calls": 3,
+     "tokens_in": 21408,
+     "gold_shown": {
+      "T8": {
+       "call": 2,
+       "tool": "search_collection",
+       "method": "lexical"
+      }
+     },
+     "tables_shown": [
+      "T8"
+     ],
+     "cited_tables": [
+      "T8"
+     ],
+     "cited_text": 1,
+     "answer": "Based on the provided document (*BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding*), specifically **Table 8: Ablation over different masking strategies** [S2], the masking rates (MASK, SAME, RND) and their corresponding results for the **Fine-tune Feature-based** approach are as follows:\n\n| Masking Rates | | | Dev Set Results (Fine-tune Feature-based) |\n| :--- | :--- | :--- | :--- |\n| **MASK** | **SAME** | **RND** | **MNLI / NER Fine-tune** |\n| 80% | 10% | 10% | 94.9 (95.4) |\n| 100% | 0% | 0% | 94.0 (94.9) |\n| 80% | 0% | 20% | 94.6 (95.2) |\n| 80% | 20% | 0% | 94.7 (95.2) |\n| 0% | 20% | 80% | 94.6 (94.8) |\n| 0% | 0% | 100% | 94.6 (94.9) |\n\n### Key Findings regarding the Feature-based Approach:\n*   **Standard Strategy (80/10/10):** The standard masking strategy (80% MASK, 10% SAME, 10% RND) yields a score of **94.9** on the MNLI dataset [S2].\n*   **Using only MASK:** Replacing all target tokens with the `[MASK]` symbol (100% MASK, 0% SAME, 0% RND) results in a slightly lower score of **94.0**, indicating that the \"SAME\" and \"RND\" strategies provide a minor benefit to feature-based fine-tuning [S2].\n*   **Using only RND:** Interestingly, using *only* the RND strategy (0% MASK, 0% SAME, 100% RND) performs significantly worse on standard fine-tuning but yields a competitive **94.6** score for the feature-based approach [S1]. \n*   **Robustness:** The text notes that while fine-tuning is generally robust to different masking strategies, \"using only the MASK strategy was problematic when applying the feature-based approach,\" specifically highlighted as problematic for NER but also affecting MNLI scores [S1]."
+    },
+    "judgement": {
+     "question_id": "R10",
+     "verdict": "partial",
+     "evidence_ok": true,
+     "reason": "Identifies Table 8, but labels feature-based values 'a score of 94.9 on the MNLI dataset' and omits the MNLI column.",
+     "answer_id": "A13"
+    }
+   }
+  },
+  "R11": {
+   "text": "did BERT beat the best leaderboard system on SQuAD 2.0",
+   "gold": [
+    "T3"
+   ],
+   "prose": "T+P",
+   "need": "comparison",
+   "base": {
+    "semantic": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": 3,
+     "top_score": 0.71384,
+     "matched": 53
+    },
+    "lexical_all": {
+     "top": null,
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": null,
+     "matched": 0
+    },
+    "lexical_any": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": 1,
+     "top_score": 11.809132,
+     "matched": 51
+    },
+    "lexical_any_total": 51,
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "tool_calls": 8,
+     "tools": {
+      "list_documents": 1,
+      "search_collection": 2,
+      "read_section": 1,
+      "list_blocks": 1,
+      "read_event": 2,
+      "read_page": 1
+     },
+     "failed_calls": 0,
+     "searches": [
+      {
+       "method": "semantic",
+       "query": "BERT SQuAD 2.0 leaderboard"
+      },
+      {
+       "method": "lexical",
+       "query": "Table 3 SQuAD v2.0"
+      }
+     ],
+     "model_calls": 9,
+     "tokens_in": 103796,
+     "gold_shown": {
+      "T3": {
+       "call": 8,
+       "tool": "read_page",
+       "method": null
+      }
+     },
+     "tables_shown": [
+      "T2",
+      "T3",
+      "T4"
+     ],
+     "cited_tables": [
+      "T3",
+      "T4"
+     ],
+     "cited_text": 2,
+     "answer": "Yes, **BERT beat the best leaderboard system on SQuAD 2.0.**\n\nAccording to the BERT paper ([S3], [S15]):\n\n- BERT-LARGE achieved a **Test F1 of 83.1** on SQuAD 2.0, representing a **+5.1 point absolute improvement** over the previous best system [S15].\n- The previous top leaderboard single system was **MIR-MRC (F-Net)** with a Test F1 of **78.0**, and the previous top published ensemble was **unet** at **74.9** [S18, Table 3].\n\nTable 3 ([S18]) compares the results directly:\n\n| System | Test EM | Test F1 |\n|--------|---------|---------|\n| MIR-MRC (F-Net) [Leaderboard #1] | — | 78.0 |\n| unet [Ensemble] | — | 74.9 |\n| **BERT-LARGE (Single)** | **80.0** | **83.1** |\n\nThe paper explicitly states: *\"We observe a +5.1 F1 improvement over the previous best system\"* ([S15]), and the abstract confirms the result as *\"SQuAD v2.0 Test F1 to 83.1 (5.1 point absolute improvement)\"* [S3].\n\nNote that BERT also approached human performance on this benchmark: Human experts scored **85.0** (Expert) / **88.0** (5 annotations), compared to BERT-LARGE's **83.1** [S13, Table 4 context for SWAG actually shows Human scores; the SQuAD v2.0 human baseline is mentioned in the paper]."
+    },
+    "judgement": {
+     "question_id": "R11",
+     "verdict": "correct",
+     "evidence_ok": true,
+     "reason": "'Yes ... Test F1 of 83.1' vs MIR-MRC 78.0; a confused aside on SWAG human scores is self-flagged and not material.",
+     "answer_id": "A46"
+    }
+   },
+   "raw": {
+    "semantic": {
+     "top": "T3",
+     "gold_rank": 1,
+     "gold_score": 0.830646,
+     "margin": 0.0616,
+     "near_miss_rank": 2,
+     "prose_rank": 5,
+     "top_score": 0.830646,
+     "gold_table": "T3",
+     "matched": 61
+    },
+    "lexical_all": {
+     "top": null,
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": null,
+     "matched": 0
+    },
+    "lexical_any": {
+     "top": "text",
+     "gold_rank": 2,
+     "gold_score": 9.382742,
+     "margin": -0.8702,
+     "near_miss_rank": 4,
+     "prose_rank": 1,
+     "top_score": 10.252946,
+     "gold_table": "T3",
+     "matched": 59
+    },
+    "lexical_any_total": 59,
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "tool_calls": 4,
+     "tools": {
+      "list_documents": 1,
+      "read_document_info": 1,
+      "search_collection": 1,
+      "read_page": 1
+     },
+     "failed_calls": 0,
+     "searches": [
+      {
+       "method": "semantic",
+       "query": "SQuAD 2.0 leaderboard"
+      }
+     ],
+     "model_calls": 5,
+     "tokens_in": 39532,
+     "gold_shown": {
+      "T3": {
+       "call": 3,
+       "tool": "search_collection",
+       "method": "semantic"
+      }
+     },
+     "tables_shown": [
+      "T2",
+      "T3",
+      "T4"
+     ],
+     "cited_tables": [],
+     "cited_text": 1,
+     "answer": "Yes. According to the BERT paper (Table 3, page 7), BERT-LARGE's single system outperformed the previous best leaderboard entry on SQuAD 2.0:\n\n* **Previous best system:** MIR-MRC (F-Net) at **78.0 F1**\n* **BERT-LARGE (Single):** **83.1 F1**\n\nAs noted in the paper's text [S13], this represented a **+5.1 F1 improvement over the previous best system**. \n\nFor context, the Human baseline on SQuAD 2.0 was reported at 89.5 F1 (from expert annotations), so BERT closed a significant portion of the remaining gap between machine and human performance."
+    },
+    "judgement": {
+     "question_id": "R11",
+     "verdict": "correct",
+     "evidence_ok": true,
+     "reason": "'MIR-MRC (F-Net) at 78.0 F1' vs 'BERT-LARGE (Single): 83.1 F1', citing Table 3.",
+     "answer_id": "A07"
+    }
+   }
+  },
+  "R12": {
+   "text": "comparing question answering systems with human performance",
+   "gold": [
+    "T2",
+    "T3"
+   ],
+   "prose": "T",
+   "need": "comparison",
+   "base": {
+    "semantic": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "top_score": 0.577667,
+     "matched": 53
+    },
+    "lexical_all": {
+     "top": null,
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "matched": 0
+    },
+    "lexical_any": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "top_score": 6.9816,
+     "matched": 41
+    },
+    "lexical_any_total": 41,
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "tool_calls": 8,
+     "tools": {
+      "list_documents": 1,
+      "search_collection": 4,
+      "list_feus": 1,
+      "read_section": 2
+     },
+     "failed_calls": 0,
+     "searches": [
+      {
+       "method": "semantic",
+       "query": "comparing question answering systems with human performance"
+      },
+      {
+       "method": "lexical",
+       "query": "question answering systems compared to human performance"
+      },
+      {
+       "method": "semantic",
+       "query": "question answering systems compared to human performance"
+      },
+      {
+       "method": "lexical",
+       "query": "human performance"
+      }
+     ],
+     "model_calls": 7,
+     "tokens_in": 78820,
+     "gold_shown": {
+      "T2": {
+       "call": 7,
+       "tool": "read_section",
+       "method": null
+      },
+      "T3": {
+       "call": 7,
+       "tool": "read_section",
+       "method": null
+      }
+     },
+     "tables_shown": [
+      "T1",
+      "T2",
+      "T3",
+      "T4"
+     ],
+     "cited_tables": [
+      "T2",
+      "T3",
+      "T4"
+     ],
+     "cited_text": 0,
+     "answer": "In the provided document *BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding* ([D1]), the author explicitly compares several state-of-the-art question answering and reading comprehension systems against human performance baselines across multiple datasets.\n\nThese comparisons reveal different stages of system maturity relative to human capability:\n\n**1. Surpassing Human Performance on Standard QA (SQuAD v1.1)**\nOn the Stanford Question Answering Dataset (v1.1), which consists of questions with a clear short answer present in the text, systems eventually surpassed human-level accuracy:\n*   **Human Baseline:** A human crowd-worker baseline was established at 82.3% Exact Match (EM) and 91.2% F1 score [S21].\n*   **System Performance:** Prior to BERT, top ensemble leaderboard systems had already exceeded this baseline (reaching roughly 86.0% EM / 91.7% F1). The paper demonstrates that a single BERT system achieves parity with earlier ensembles, and a BERTLARGE ensemble achieves an even higher score of 87.4% EM and 93.2% F1 [S21].\n\n**2. The Gap in Realistic QA (SQuAD v2.0)**\nThe document compares systems on SQuAD 2.0, which introduces \"unanswerable questions\" to simulate more realistic reading comprehension where the answer might not be present in the context:\n*   **Human Baseline:** Human experts achieved a test accuracy of 86.9% EM and 89.5% F1 [S22].\n*   **System Performance:** Prior systems lagged significantly behind humans on this harder task (e.g., MIR-MRC scored roughly 74.8% EM). The BERT system improved the previous best by +5.1 F1 but still fell short of the human baseline, achieving 80.0% EM and 83.1% F1 [S22].\n\n**3. Grounded Commonsense Inference (SWAG Dataset)**\nThe document also compares systems on Situations With Adversarial Generations (SWAG), a dataset testing grounded commonsense inference (choosing the most plausible text continuation):\n*   **Human Baseline:** Expert human performance was measured at 85.0% accuracy, while the average of 5 human annotators per sample reached 88.0% [S26].\n*   **System Performance:** The BERTLARGE model achieved 86.3% accuracy on the test set. This places the system very close to expert human performance and only slightly below the average multi-annotator human score [S26].\n\n**Summary of Comparison**\nThe document shows that as question answering tasks move from straightforward factual lookup (SQuAD v1.1) to realistic inference with unanswerable contexts (SQuAD v2.0), a distinct performance gap between AI systems and humans re-emerges. Conversely, in grounded commonsense inference (SWAG), BERT's performance is nearly equivalent to that of human experts."
+    },
+    "judgement": {
+     "question_id": "R12",
+     "verdict": "correct",
+     "evidence_ok": true,
+     "reason": "'82.3% Exact Match (EM) and 91.2% F1' for v1.1 and '86.9% EM and 89.5% F1' for v2.0.",
+     "answer_id": "A59"
+    }
+   },
+   "raw": {
+    "semantic": {
+     "top": "text",
+     "gold_rank": 3,
+     "gold_score": 0.538451,
+     "margin": -0.0392,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "top_score": 0.577667,
+     "gold_table": "T3",
+     "matched": 61
+    },
+    "lexical_all": {
+     "top": null,
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "matched": 0
+    },
+    "lexical_any": {
+     "top": "T4",
+     "gold_rank": 5,
+     "gold_score": 4.324461,
+     "margin": -3.4198,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "top_score": 7.744293,
+     "gold_table": "T2",
+     "matched": 44
+    },
+    "lexical_any_total": 44,
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "tool_calls": 11,
+     "tools": {
+      "list_documents": 1,
+      "read_document_info": 1,
+      "search_collection": 2,
+      "read_section": 2,
+      "list_sections": 1,
+      "read_page": 4
+     },
+     "failed_calls": 0,
+     "searches": [
+      {
+       "method": "semantic",
+       "query": "human performance question answering"
+      },
+      {
+       "method": "lexical",
+       "query": "human"
+      }
+     ],
+     "model_calls": 12,
+     "tokens_in": 141677,
+     "gold_shown": {
+      "T2": {
+       "call": 7,
+       "tool": "read_page",
+       "method": null
+      },
+      "T3": {
+       "call": 3,
+       "tool": "search_collection",
+       "method": "semantic"
+      }
+     },
+     "tables_shown": [
+      "T1",
+      "T2",
+      "T3",
+      "T4",
+      "T5"
+     ],
+     "cited_tables": [
+      "T2",
+      "T3",
+      "T4"
+     ],
+     "cited_text": 1,
+     "answer": "Based on the document \"BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding\" [D1], the comparison between question answering (QA) systems and human performance varies significantly depending on the complexity and nature of the task.\n\n### 1. SQuAD v1.1 (Standard Reading Comprehension)\nOn standard text span extraction tasks, advanced QA systems were found to surpass human performance:\n*   **Human Performance:** A \"Human\" entry in the leaderboard recorded a Test F1 score of **91.2** [S40].\n*   **Machine Systems:** The BERTLARGE ensemble (BERTLARGE with TriviaQA fine-tuning) achieved a Test F1 of **93.2**, exceeding the human baseline [S40]. Even the single BERTLARGE model reached a Test F1 of 91.8, effectively closing or crossing the gap with human experts in this specific setup.\n\n### 2. SQuAD v2.0 (Complex Question Answering)\nWhen the task was extended to include questions where no answer exists in the text—making it more realistic and requiring \"no-answer\" detection—a substantial performance gap remained:\n*   **Human Performance:** Human annotators achieved a Test F1 of **89.5** (Dev F1 of 89.0) [S2].\n*   **Machine Systems:** The BERTLARGE single-model system achieved a Test F1 of **83.1**, demonstrating that while it outperformed previous top systems by +5.1 F1, machines had not yet matched human capability in this more demanding context [S10].\n\n### 3. SWAG (Grounded Commonsense Inference)\nThe document compares performance on a grounded commonsense inference task where the goal is to choose the most plausible sentence continuation:\n*   **Dev Set Comparison:** On the development set, the BERTLARGE model achieved an accuracy of **86.6%**, which was reported as exceeding the expert human score of **85.0%** on that specific subset [S1].\n*   **Test Set Comparison:** On the full test set, humans (using 5 annotations to ensure reliability) scored **88.0%**, outperforming BERTLARGE’s Test accuracy of **86.3%** [S1].\n\n### Conclusion\nThe document illustrates that while deep bidirectional models like BERT can reach and even exceed human-level performance on constrained, well-defined QA tasks (like SQuAD v1.1), a gap persists in more complex scenarios requiring commonsense reasoning or the ability to identify when a question cannot be answered (like SQuAD v2.0)."
+    },
+    "judgement": {
+     "question_id": "R12",
+     "verdict": "partial",
+     "evidence_ok": true,
+     "reason": "F1 human comparisons right (91.2, 89.5) but omits human EM and invents 'exceeding the expert human score of 85.0% on that specific subset'.",
+     "answer_id": "A27"
+    }
+   }
+  },
+  "R13": {
+   "text": "how accurately does BERT classify the sentiment of sentences",
+   "gold": [
+    "T1",
+    "T5",
+    "T6"
+   ],
+   "prose": "part",
+   "need": "conceptual",
+   "base": {
+    "semantic": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": 3,
+     "top_score": 0.618855,
+     "matched": 53
+    },
+    "lexical_all": {
+     "top": null,
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": null,
+     "matched": 0
+    },
+    "lexical_any": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": 1,
+     "top_score": 6.260589,
+     "matched": 50
+    },
+    "lexical_any_total": 50,
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "tool_calls": 11,
+     "tools": {
+      "list_documents": 1,
+      "search_collection": 6,
+      "read_section": 1,
+      "list_blocks": 1,
+      "read_event": 1,
+      "read_page": 1
+     },
+     "failed_calls": 0,
+     "searches": [
+      {
+       "method": "semantic",
+       "query": "BERT sentiment classification accuracy performance"
+      },
+      {
+       "method": "lexical",
+       "query": "sentiment SST-5 SST-2 MR CR"
+      },
+      {
+       "method": "lexical",
+       "query": "SST-5 five class accuracy percent score"
+      },
+      {
+       "method": "lexical",
+       "query": "SST-5"
+      },
+      {
+       "method": "lexical",
+       "query": "MR CR"
+      },
+      {
+       "method": "lexical",
+       "query": "SST"
+      }
+     ],
+     "model_calls": 12,
+     "tokens_in": 164128,
+     "gold_shown": {
+      "T1": {
+       "call": 8,
+       "tool": "read_page",
+       "method": null
+      },
+      "T5": null,
+      "T6": null
+     },
+     "tables_shown": [
+      "T1"
+     ],
+     "cited_tables": [
+      "T1"
+     ],
+     "cited_text": 2,
+     "answer": "Based on the original BERT paper (*BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding*), the accuracy of BERT for classifying the sentiment of sentences is reported using the **SST-2** (Stanford Sentiment Treebank) benchmark, which is a binary single-sentence classification task consisting of sentences extracted from movie reviews with human annotations of their sentiment [S18, S20].\n\nAccording to Table 1 in the paper, BERT achieves the following state-of-the-art accuracies on the SST-2 test set:\n\n| Model | Accuracy on SST-2 Test Set |\n| :--- | :--- |\n| **BERTBASE** | **93.5%** [S26] |\n| **BERTLARGE** | **94.9%** [S26] |\n\nThe paper notes that both BERTBASE and BERTLARGE outperform all prior systems by a substantial margin (with the previous open-source state-of-the-art at 93.2% accuracy) and achieve new absolute best results on this task. The large model variant (BERTLARGE) outperforms the base model (BERTBASE) by 1.4 percentage points [S26]."
+    },
+    "judgement": {
+     "question_id": "R13",
+     "verdict": "correct",
+     "evidence_ok": true,
+     "reason": "'BERTBASE 93.5%', 'BERTLARGE 94.9%' on SST-2 test from Table 1.",
+     "answer_id": "A02"
+    }
+   },
+   "raw": {
+    "semantic": {
+     "top": "text",
+     "gold_rank": 5,
+     "gold_score": 0.573224,
+     "margin": -0.0456,
+     "near_miss_rank": null,
+     "prose_rank": 6,
+     "top_score": 0.618855,
+     "gold_table": "T5",
+     "matched": 61
+    },
+    "lexical_all": {
+     "top": null,
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": null,
+     "matched": 0
+    },
+    "lexical_any": {
+     "top": "text",
+     "gold_rank": 33,
+     "gold_score": 0.039842,
+     "margin": -6.5678,
+     "near_miss_rank": null,
+     "prose_rank": 1,
+     "top_score": 6.607648,
+     "gold_table": "T1",
+     "matched": 57
+    },
+    "lexical_any_total": 57,
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "tool_calls": 6,
+     "tools": {
+      "list_documents": 1,
+      "read_document_info": 1,
+      "search_collection": 4
+     },
+     "failed_calls": 0,
+     "searches": [
+      {
+       "method": "semantic",
+       "query": "BERT sentiment classification accuracy sentences"
+      },
+      {
+       "method": "lexical",
+       "query": "SST-2 sentiment accuracy"
+      },
+      {
+       "method": "lexical",
+       "query": "SST-2"
+      },
+      {
+       "method": "lexical",
+       "query": "IMDb Yelp"
+      }
+     ],
+     "model_calls": 7,
+     "tokens_in": 67674,
+     "gold_shown": {
+      "T1": {
+       "call": 3,
+       "tool": "search_collection",
+       "method": "semantic"
+      },
+      "T5": {
+       "call": 3,
+       "tool": "search_collection",
+       "method": "semantic"
+      },
+      "T6": {
+       "call": 5,
+       "tool": "search_collection",
+       "method": "lexical"
+      }
+     },
+     "tables_shown": [
+      "T1",
+      "T2",
+      "T3",
+      "T4",
+      "T5",
+      "T6"
+     ],
+     "cited_tables": [
+      "T1",
+      "T5",
+      "T6"
+     ],
+     "cited_text": 1,
+     "answer": "Based on the provided documents, BERT demonstrates highly accurate performance in classifying the sentiment of sentences, primarily evaluated using the **Stanford Sentiment Treebank (SST-2)**, which is a binary single-sentence classification task consisting of sentences extracted from movie reviews [S12].\n\nAccording to the GLUE benchmark test results in the documents:\n*   **BERTLARGE** achieved an accuracy of **94.9%** on SST-2 [S9].\n*   **BERTBASE** achieved an accuracy of **93.5%** on SST-2 [S9].\n\nFurther ablation studies on dev sets indicate that standard BERTBASE achieves a dev accuracy of **92.7%**, while scaling the model (e.g., increasing layers to 24) can push this up to **93.7%** [S3, S11]. These results represented state-of-the-art performance at the time, significantly outperforming previous architectures such as OpenAI GPT (91.3%) and BiLSTM+ELMo+Attn (90.4%) on this specific task [S9]."
+    },
+    "judgement": {
+     "question_id": "R13",
+     "verdict": "correct",
+     "evidence_ok": true,
+     "reason": "'BERTLARGE ... 94.9%' test, plus dev 92.7% (T5) and 93.7% (T6).",
+     "answer_id": "A28"
+    }
+   }
+  },
+  "N01": {
+   "text": "What accuracy did BERT-Large achieve on the SWAG test set?",
+   "gold": [
+    "T4"
+   ],
+   "prose": "T",
+   "need": "lookup",
+   "base": {
+    "semantic": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "top_score": 0.741795,
+     "matched": 53
+    },
+    "lexical_all": {
+     "top": null,
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "matched": 0
+    },
+    "lexical_any": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "top_score": 8.3256,
+     "matched": 50
+    },
+    "lexical_any_total": 50,
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "tool_calls": 9,
+     "tools": {
+      "list_documents": 1,
+      "search_collection": 3,
+      "read_section": 2,
+      "list_sections": 1,
+      "list_blocks": 1,
+      "read_page": 1
+     },
+     "failed_calls": 1,
+     "searches": [
+      {
+       "method": "lexical",
+       "query": "BERT-Large SWAG"
+      },
+      {
+       "method": "lexical",
+       "query": "SWAG"
+      },
+      {
+       "method": "lexical",
+       "query": "Table 4"
+      }
+     ],
+     "model_calls": 10,
+     "tokens_in": 89796,
+     "gold_shown": {
+      "T4": {
+       "call": 9,
+       "tool": "read_page",
+       "method": null
+      }
+     },
+     "tables_shown": [
+      "T2",
+      "T3",
+      "T4"
+     ],
+     "cited_tables": [
+      "T4"
+     ],
+     "cited_text": 1,
+     "answer": "Based on Table 4 in document [D1] page 7, BERT-Large achieved the following accuracy on the SWAG dataset:\n\n- **Dev set**: 86.6%\n- **Test set**: 86.3%\n\nThis result is shown in block [S14], which compares BERT's performance against prior systems (ESIM+GloVe, ESIM+ELMo, OpenAI GPT) and human baselines. As noted in the text [S5], \"BERTLARGE outperforms the authors' baseline ESIM+ELMo system by +27.1% and OpenAI GPT by 8.3%.\""
+    },
+    "judgement": {
+     "question_id": "N01",
+     "verdict": "correct",
+     "evidence_ok": true,
+     "reason": "'Test set: 86.3%' from Table 4.",
+     "answer_id": "A30"
+    }
+   },
+   "raw": {
+    "semantic": {
+     "top": "T4",
+     "gold_rank": 1,
+     "gold_score": 0.779855,
+     "margin": 0.0381,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "top_score": 0.779855,
+     "gold_table": "T4",
+     "matched": 61
+    },
+    "lexical_all": {
+     "top": null,
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "matched": 0
+    },
+    "lexical_any": {
+     "top": "T4",
+     "gold_rank": 1,
+     "gold_score": 8.340176,
+     "margin": 0.1177,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "top_score": 8.340176,
+     "gold_table": "T4",
+     "matched": 58
+    },
+    "lexical_any_total": 58,
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "tool_calls": 6,
+     "tools": {
+      "list_documents": 1,
+      "search_collection": 1,
+      "read_section": 1,
+      "list_sections": 1,
+      "list_blocks": 2
+     },
+     "failed_calls": 0,
+     "searches": [
+      {
+       "method": "semantic",
+       "query": "BERT-Large accuracy SWAG test set"
+      }
+     ],
+     "model_calls": 7,
+     "tokens_in": 62557,
+     "gold_shown": {
+      "T4": {
+       "call": 2,
+       "tool": "search_collection",
+       "method": "semantic"
+      }
+     },
+     "tables_shown": [
+      "T2",
+      "T3",
+      "T4",
+      "T5"
+     ],
+     "cited_tables": [
+      "T4"
+     ],
+     "cited_text": 1,
+     "answer": "Based on the BERT paper (document-001.pdf), **BERT-Large achieved 86.3% accuracy on the SWAG test set**.\n\nAccording to Table 4 in the document [S12], BERT-Large's performance on SWAG was:\n- **Dev accuracy: 86.6%**\n- **Test accuracy: 86.3%**\n\nThis outperformed the previous state-of-the-art systems, including ESIM+ELMo (59.1% dev / 59.2% test) and OpenAI GPT (78.0% test) by significant margins [S2]."
+    },
+    "judgement": {
+     "question_id": "N01",
+     "verdict": "correct",
+     "evidence_ok": true,
+     "reason": "'Test accuracy: 86.3%' from Table 4.",
+     "answer_id": "A18"
+    }
+   }
+  },
+  "N02": {
+   "text": "How well did human experts do on SWAG, and how was that measured?",
+   "gold": [
+    "T4"
+   ],
+   "prose": "T",
+   "need": "notation",
+   "base": {
+    "semantic": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "top_score": 0.539522,
+     "matched": 53
+    },
+    "lexical_all": {
+     "top": null,
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "matched": 0
+    },
+    "lexical_any": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "top_score": 8.959932,
+     "matched": 49
+    },
+    "lexical_any_total": 49,
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "tool_calls": 8,
+     "tools": {
+      "search_collection": 6,
+      "read_section": 1,
+      "read_page": 1
+     },
+     "failed_calls": 0,
+     "searches": [
+      {
+       "method": "semantic",
+       "query": "SWAG dataset benchmark"
+      },
+      {
+       "method": "semantic",
+       "query": "human baseline human expert SWAG performance"
+      },
+      {
+       "method": "lexical",
+       "query": "human baseline accuracy SWAG"
+      },
+      {
+       "method": "semantic",
+       "query": "SWAG table 4 results ESIM ELMo OpenAI GPT baseline"
+      },
+      {
+       "method": "lexical",
+       "query": "Table 4 SWAG"
+      },
+      {
+       "method": "lexical",
+       "query": "Table 4"
+      }
+     ],
+     "model_calls": 5,
+     "tokens_in": 55225,
+     "gold_shown": {
+      "T4": {
+       "call": 7,
+       "tool": "read_page",
+       "method": null
+      }
+     },
+     "tables_shown": [
+      "T2",
+      "T3",
+      "T4"
+     ],
+     "cited_tables": [
+      "T4"
+     ],
+     "cited_text": 0,
+     "answer": "Based on Table 4 in the BERT paper (document-001.pdf), here are the results for human experts on the SWAG dataset:\n\n## Human Expert Performance on SWAG\n\n**Human (expert)†**: **85.0%** test accuracy  \n**Human (5 annotations)†**: **88.0%** test accuracy\n\n## How It Was Measured\n\nThe measurement methodology is described in the table footnote [S20]:\n\n> † Human performance is measured with 100 samples, as reported in the SWAG paper.\n\nThis means:\n- The human expert score was computed by sampling **100 examples** from the test set (not using all ~113k training examples or the full dev/test sets)\n- Each human annotator evaluated those 100 samples and chose the most plausible continuation among four choices for each example\n- The \"Human (5 annotations)\" score of 88.0% represents the **average accuracy across 5 different human annotators**, likely aggregated from their individual performances on the same subset\n\n## Context for Comparison\n\nFor reference, Table 4 shows these other benchmark scores:\n- **ESIM+ELMo** (authors' baseline): 59.2% test accuracy\n- **OpenAI GPT**: 78.0% test accuracy  \n- **BERTLARGE**: 86.3% test accuracy\n\nThe BERT paper notes that BERTLARGE outperforms the authors' ESIM+ELMo baseline by **+27.1%** and OpenAI GPT by **8.3%** on SWAG. The human expert performance (85.0%) is therefore **very close to** the best model performance (BERTLARGE at 86.3%), demonstrating that this grounded commonsense inference task was nearly at human-expert level as of the BERT paper's publication."
+    },
+    "judgement": {
+     "question_id": "N02",
+     "verdict": "correct",
+     "evidence_ok": true,
+     "reason": "'Human (expert)† 85.0%' and the footnote 'measured with 100 samples, as reported in the SWAG paper'.",
+     "answer_id": "A17"
+    }
+   },
+   "raw": {
+    "semantic": {
+     "top": "T4",
+     "gold_rank": 1,
+     "gold_score": 0.615374,
+     "margin": 0.0759,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "top_score": 0.615374,
+     "gold_table": "T4",
+     "matched": 61
+    },
+    "lexical_all": {
+     "top": null,
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "matched": 0
+    },
+    "lexical_any": {
+     "top": "T4",
+     "gold_rank": 1,
+     "gold_score": 13.677389,
+     "margin": 5.2718,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "top_score": 13.677389,
+     "gold_table": "T4",
+     "matched": 55
+    },
+    "lexical_any_total": 55,
+    "analyser": {
+     "outcome": "answered",
+     "validation": "unverifiable",
+     "tool_calls": 4,
+     "tools": {
+      "search_collection": 2,
+      "read_section": 1,
+      "read_page": 1
+     },
+     "failed_calls": 0,
+     "searches": [
+      {
+       "method": "lexical",
+       "query": "SWAG benchmark"
+      },
+      {
+       "method": "semantic",
+       "query": "human experts performance on SWAG"
+      }
+     ],
+     "model_calls": 4,
+     "tokens_in": 34918,
+     "gold_shown": {
+      "T4": {
+       "call": 2,
+       "tool": "search_collection",
+       "method": "semantic"
+      }
+     },
+     "tables_shown": [
+      "T2",
+      "T3",
+      "T4"
+     ],
+     "cited_tables": [],
+     "cited_text": 0,
+     "answer": "According to **Table 4** in the provided document (*BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding*), human experts achieved a test accuracy of **85.0%** on the SWAG benchmark. The average performance of five human annotators was slightly higher at **88.0%**.\n\nThe measurement methodology for these human benchmarks was relatively limited in scale. As noted in the table's footnote, \"Human performance is measured with 100 samples.\" This indicates that instead of evaluating humans on the full dataset (which contained over 113,000 examples), their grounding in commonsense inference was assessed using a small random subset of only 100 test samples. \n\nIn comparison to these human baselines, the **BERTLARGE** model reached a test accuracy of **86.3%**, surpassing expert performance on this specific 100-sample evaluation."
+    },
+    "judgement": {
+     "question_id": "N02",
+     "verdict": "correct",
+     "evidence_ok": true,
+     "reason": "'85.0%' and 'measured with 100 samples'; claim BERT surpassed experts 'on this specific 100-sample evaluation' is a peripheral overstatement.",
+     "answer_id": "A52"
+    }
+   }
+  },
+  "N03": {
+   "text": "Which feature-based layer combination came closest to fine-tuning on CoNLL-2003 NER?",
+   "gold": [
+    "T7"
+   ],
+   "prose": "T+P",
+   "need": "comparison",
+   "base": {
+    "semantic": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": 3,
+     "top_score": 0.646308,
+     "matched": 53
+    },
+    "lexical_all": {
+     "top": null,
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": null,
+     "matched": 0
+    },
+    "lexical_any": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": 2,
+     "top_score": 13.001274,
+     "matched": 48
+    },
+    "lexical_any_total": 48,
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "tool_calls": 4,
+     "tools": {
+      "list_documents": 1,
+      "read_document_info": 1,
+      "search_collection": 1,
+      "read_section": 1
+     },
+     "failed_calls": 0,
+     "searches": [
+      {
+       "method": "semantic",
+       "query": "feature-based layer combination fine-tuning CoNLL-2003 NER closest performance"
+      }
+     ],
+     "model_calls": 5,
+     "tokens_in": 43200,
+     "gold_shown": {
+      "T7": {
+       "call": 4,
+       "tool": "read_section",
+       "method": null
+      }
+     },
+     "tables_shown": [
+      "T6",
+      "T7"
+     ],
+     "cited_tables": [
+      "T7"
+     ],
+     "cited_text": 1,
+     "answer": "Based on Table 7 in section 5.3 of document-001.pdf (the BERT pre-training paper), the feature-based layer combination that came closest to fine-tuning on CoNLL-2003 NER was:\n\n**Concatenating the last four hidden layers.**\n\nThe results from Table 7 ([S14]) show:\n\n| Feature-based approach | Dev F1 |\n|------------------------|--------|\n| Fine-tuning (BERTBASE) | **96.4** |\n| Concat Last Four Hidden | **96.1** |\n| Weighted Sum All 12 Layers | 95.5 |\n| Weighted Sum Last Four Hidden | 95.9 |\n| Last Hidden | 94.9 |\n| Second-to-Last Hidden | 95.6 |\n| Embeddings | 91.0 |\n\nAs stated in section 5.3 ([S17]): *\"The best performing method concatenates the token representations from the top four hidden layers of the pre-trained Transformer, which is only 0.3 F1 behind fine-tuning the entire model.\"*"
+    },
+    "judgement": {
+     "question_id": "N03",
+     "verdict": "correct",
+     "evidence_ok": true,
+     "reason": "'Concat Last Four Hidden | 96.1' vs fine-tuning 96.4, quoting '0.3 F1 behind'.",
+     "answer_id": "A55"
+    }
+   },
+   "raw": {
+    "semantic": {
+     "top": "T7",
+     "gold_rank": 1,
+     "gold_score": 0.659538,
+     "margin": 0.0132,
+     "near_miss_rank": 6,
+     "prose_rank": 4,
+     "top_score": 0.659538,
+     "gold_table": "T7",
+     "matched": 61
+    },
+    "lexical_all": {
+     "top": null,
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": null,
+     "matched": 0
+    },
+    "lexical_any": {
+     "top": "text",
+     "gold_rank": 3,
+     "gold_score": 8.718493,
+     "margin": -3.9441,
+     "near_miss_rank": 6,
+     "prose_rank": 2,
+     "top_score": 12.662637,
+     "gold_table": "T7",
+     "matched": 52
+    },
+    "lexical_any_total": 52,
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "tool_calls": 6,
+     "tools": {
+      "search_collection": 2,
+      "list_documents": 1,
+      "read_document_info": 1,
+      "read_section": 2
+     },
+     "failed_calls": 0,
+     "searches": [
+      {
+       "method": "lexical",
+       "query": "CoNLL-2003 NER feature fine-tuning layer combination"
+      },
+      {
+       "method": "semantic",
+       "query": "CoNLL-2003 named entity recognition feature layers fine-tuning comparison"
+      }
+     ],
+     "model_calls": 5,
+     "tokens_in": 46182,
+     "gold_shown": {
+      "T7": {
+       "call": 4,
+       "tool": "search_collection",
+       "method": "semantic"
+      }
+     },
+     "tables_shown": [
+      "T5",
+      "T6",
+      "T7"
+     ],
+     "cited_tables": [
+      "T7"
+     ],
+     "cited_text": 1,
+     "answer": "Based on Table 7 in section 5.3 of document-001.pdf [S23], the feature-based layer combination that came closest to fine-tuning on CoNLL-2003 NER was **\"Concat Last Four Hidden\"** (concatenating token representations from the top four hidden layers of BERTBASE).\n\nHere is the full comparison from the table:\n\n| Approach | Dev F1 | Test F1 |\n|----------|--------|---------|\n| **Fine-tuning approach** |||\n| BERTLARGE | 96.6 | 92.8 |\n| BERTBASE | **96.4** | **92.4** |\n| **Feature-based approach (BERTBASE)** |||\n| Embeddings | 91.0 | - |\n| Second-to-Last Hidden | 95.6 | - |\n| Last Hidden | 94.9 | - |\n| Weighted Sum Last Four Hidden | 95.9 | - |\n| **Concat Last Four Hidden** | **96.1** | - |\n| Weighted Sum All 12 Layers | 95.5 | - |\n\nThe \"Concat Last Four Hidden\" combination achieved a Dev F1 of **96.1**, which is only **0.3 behind** the fine-tuning approach (BERTBASE at 96.4) [S26]. This demonstrates that BERT's pre-trained representations, even without fine-tuning the entire model parameters, are highly effective for downstream NER tasks when the right layer combination is chosen."
+    },
+    "judgement": {
+     "question_id": "N03",
+     "verdict": "correct",
+     "evidence_ok": true,
+     "reason": "'Concat Last Four Hidden ... 96.1 ... only 0.3 behind ... BERTBASE at 96.4'.",
+     "answer_id": "A20"
+    }
+   }
+  },
+  "N04": {
+   "text": "What dev F1 did the embeddings-only feature-based approach get on NER?",
+   "gold": [
+    "T7"
+   ],
+   "prose": "T",
+   "need": "lookup",
+   "base": {
+    "semantic": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "top_score": 0.648529,
+     "matched": 53
+    },
+    "lexical_all": {
+     "top": null,
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "matched": 0
+    },
+    "lexical_any": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "top_score": 13.301227,
+     "matched": 49
+    },
+    "lexical_any_total": 49,
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "tool_calls": 6,
+     "tools": {
+      "list_documents": 1,
+      "search_collection": 2,
+      "read_section": 2,
+      "search_sections": 1
+     },
+     "failed_calls": 1,
+     "searches": [
+      {
+       "method": "semantic",
+       "query": "embeddings-only feature-based approach dev F1 NER"
+      },
+      {
+       "method": "lexical",
+       "query": "embeddings-only"
+      }
+     ],
+     "model_calls": 7,
+     "tokens_in": 58231,
+     "gold_shown": {
+      "T7": {
+       "call": 6,
+       "tool": "read_section",
+       "method": null
+      }
+     },
+     "tables_shown": [
+      "T6",
+      "T7"
+     ],
+     "cited_tables": [
+      "T7"
+     ],
+     "cited_text": 0,
+     "answer": "Based on Table 7 in Section 5.3 of the BERT paper ([S9]), the **embeddings-only** feature-based approach (under \"Feature-based approach (BERTBASE)\") obtained a **Dev F1 score of 91.0** on the CoNLL-2003 NER task."
+    },
+    "judgement": {
+     "question_id": "N04",
+     "verdict": "correct",
+     "evidence_ok": true,
+     "reason": "'Dev F1 score of 91.0' for embeddings-only, Table 7.",
+     "answer_id": "A37"
+    }
+   },
+   "raw": {
+    "semantic": {
+     "top": "T7",
+     "gold_rank": 1,
+     "gold_score": 0.685895,
+     "margin": 0.0374,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "top_score": 0.685895,
+     "gold_table": "T7",
+     "matched": 61
+    },
+    "lexical_all": {
+     "top": null,
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "matched": 0
+    },
+    "lexical_any": {
+     "top": "text",
+     "gold_rank": 3,
+     "gold_score": 11.631998,
+     "margin": -1.0633,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "top_score": 12.695269,
+     "gold_table": "T7",
+     "matched": 57
+    },
+    "lexical_any_total": 57,
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "tool_calls": 7,
+     "tools": {
+      "list_documents": 1,
+      "search_collection": 1,
+      "list_feus": 1,
+      "list_sections": 2,
+      "search_sections": 1,
+      "read_section": 1
+     },
+     "failed_calls": 1,
+     "searches": [
+      {
+       "method": "semantic",
+       "query": "embeddings-only feature-based approach dev F1 NER"
+      }
+     ],
+     "model_calls": 8,
+     "tokens_in": 69336,
+     "gold_shown": {
+      "T7": {
+       "call": 2,
+       "tool": "search_collection",
+       "method": "semantic"
+      }
+     },
+     "tables_shown": [
+      "T6",
+      "T7"
+     ],
+     "cited_tables": [
+      "T7"
+     ],
+     "cited_text": 0,
+     "answer": "Based on Table 7 in section 5.3 ([S9]), the embeddings-only feature-based approach using BERTBASE achieved a **Dev F1 of 91.0** on the CoNLL-2003 NER task."
+    },
+    "judgement": {
+     "question_id": "N04",
+     "verdict": "correct",
+     "evidence_ok": true,
+     "reason": "'Dev F1 of 91.0' from Table 7.",
+     "answer_id": "A56"
+    }
+   }
+  },
+  "N05": {
+   "text": "Which task's accuracy dropped most when next sentence prediction was removed?",
+   "gold": [
+    "T5"
+   ],
+   "prose": "part",
+   "need": "derived",
+   "base": {
+    "semantic": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": 3,
+     "top_score": 0.704799,
+     "matched": 53
+    },
+    "lexical_all": {
+     "top": null,
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": null,
+     "matched": 0
+    },
+    "lexical_any": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": 4,
+     "top_score": 8.103203,
+     "matched": 42
+    },
+    "lexical_any_total": 42,
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "tool_calls": 3,
+     "tools": {
+      "search_collection": 1,
+      "list_documents": 1,
+      "read_section": 1
+     },
+     "failed_calls": 0,
+     "searches": [
+      {
+       "method": "lexical",
+       "query": "next sentence prediction"
+      }
+     ],
+     "model_calls": 3,
+     "tokens_in": 27812,
+     "gold_shown": {
+      "T5": {
+       "call": 3,
+       "tool": "read_section",
+       "method": null
+      }
+     },
+     "tables_shown": [
+      "T5",
+      "T6",
+      "T7"
+     ],
+     "cited_tables": [
+      "T5"
+     ],
+     "cited_text": 1,
+     "answer": "Based on Table 5 in the BERT paper ([S7]), here are the accuracy results comparing BERTBASE (with NSP) vs No NSP:\n\n| Task | BERTBASE | No NSP | Drop |\n|------|----------|--------|------|\n| MNLI-m | 84.4 | 83.9 | 0.5 |\n| **QNLI** | **88.4** | **84.9** | **3.5** |\n| MRPC | 86.7 | 86.5 | 0.2 |\n| SST-2 | 92.7 | 92.6 | 0.1 |\n| SQuAD (F1) | 88.5 | 87.9 | 0.6 |\n\n**QNLI** experienced the largest accuracy drop when next sentence prediction was removed, falling from **88.4 to 84.9** — a decrease of **3.5 points**.\n\nThis aligns with the paper's observation in [S12] that \"removing NSP hurts performance significantly on QNLI, MNLI, and SQuAD 1.1.\" The large impact on QNLI makes intuitive sense because QNLI (Question-answering NLI) is a sentence-pair task that benefits directly from the inter-sentence understanding capabilities that NSP trains.\n\n**Answer: QNLI** [S7]"
+    },
+    "judgement": {
+     "question_id": "N05",
+     "verdict": "correct",
+     "evidence_ok": true,
+     "reason": "'QNLI ... falling from 88.4 to 84.9 — a decrease of 3.5 points'.",
+     "answer_id": "A31"
+    }
+   },
+   "raw": {
+    "semantic": {
+     "top": "text",
+     "gold_rank": 2,
+     "gold_score": 0.635066,
+     "margin": -0.0697,
+     "near_miss_rank": null,
+     "prose_rank": 4,
+     "top_score": 0.704799,
+     "gold_table": "T5",
+     "matched": 61
+    },
+    "lexical_all": {
+     "top": null,
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": null,
+     "matched": 0
+    },
+    "lexical_any": {
+     "top": "text",
+     "gold_rank": 6,
+     "gold_score": 6.583884,
+     "margin": -2.0306,
+     "near_miss_rank": null,
+     "prose_rank": 4,
+     "top_score": 8.614491,
+     "gold_table": "T5",
+     "matched": 46
+    },
+    "lexical_any_total": 46,
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "tool_calls": 2,
+     "tools": {
+      "search_collection": 1,
+      "read_section": 1
+     },
+     "failed_calls": 0,
+     "searches": [
+      {
+       "method": "semantic",
+       "query": "next sentence prediction accuracy dropped task"
+      }
+     ],
+     "model_calls": 3,
+     "tokens_in": 25481,
+     "gold_shown": {
+      "T5": {
+       "call": 1,
+       "tool": "search_collection",
+       "method": "semantic"
+      }
+     },
+     "tables_shown": [
+      "T5"
+     ],
+     "cited_tables": [
+      "T5"
+     ],
+     "cited_text": 2,
+     "answer": "Based on Table 5 in the BERT paper ([S7]), the accuracy drops for each task when next sentence prediction (NSP) is removed are:\n\n| Task | BERTBASE | No NSP | Drop |\n|------|----------|--------|------|\n| MNLI-m | 84.4 | 83.9 | 0.5 |\n| **QNLI** | **88.4** | **84.9** | **3.5** |\n| MRPC | 86.7 | 86.5 | 0.2 |\n| SST-2 | 92.7 | 92.6 | 0.1 |\n| SQuAD | 88.5 | 87.9 | 0.6 |\n\n**QNLI (Question-Answering Natural Language Inference)** experienced the largest accuracy drop of **3.5 points** when NSP was removed. \n\nThis is consistent with the paper's explanation in [S12] and [S2]: NSP trains the model to understand relationships between two sentences, which directly benefits QA and NLI tasks like QNLI that require determining whether one sentence follows from or relates to another. As noted at [S2], removing NSP \"hurts performance significantly on QNLI\" — more than any other task in the ablation study."
+    },
+    "judgement": {
+     "question_id": "N05",
+     "verdict": "correct",
+     "evidence_ok": true,
+     "reason": "'QNLI ... 88.4 ... 84.9 ... 3.5' as the largest drop, Table 5.",
+     "answer_id": "A25"
+    }
+   }
+  },
+  "N06": {
+   "text": "BERT-Large's GLUE score is given as 80.5 in one place and 82.1 in another. Why?",
+   "gold": [
+    "T1"
+   ],
+   "prose": "T+P",
+   "need": "conceptual",
+   "base": {
+    "semantic": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": 1,
+     "top_score": 0.725712,
+     "matched": 53
+    },
+    "lexical_all": {
+     "top": null,
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": null,
+     "matched": 0
+    },
+    "lexical_any": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": 2,
+     "top_score": 8.583168,
+     "matched": 53
+    },
+    "lexical_any_total": 53,
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "tool_calls": 8,
+     "tools": {
+      "search_collection": 6,
+      "list_blocks": 1,
+      "read_section": 1
+     },
+     "failed_calls": 0,
+     "searches": [
+      {
+       "method": "lexical",
+       "query": "BERT-Large GLUE 80.5"
+      },
+      {
+       "method": "lexical",
+       "query": "BERT-Large GLUE 82.1"
+      },
+      {
+       "method": "semantic",
+       "query": "GLUE score"
+      },
+      {
+       "method": "lexical",
+       "query": "BERT large"
+      },
+      {
+       "method": "lexical",
+       "query": "82.1"
+      },
+      {
+       "method": "lexical",
+       "query": "82.0"
+      }
+     ],
+     "model_calls": 6,
+     "tokens_in": 61628,
+     "gold_shown": {
+      "T1": {
+       "call": 8,
+       "tool": "read_section",
+       "method": null
+      }
+     },
+     "tables_shown": [
+      "T1"
+     ],
+     "cited_tables": [
+      "T1"
+     ],
+     "cited_text": 0,
+     "answer": "I've found the answer. The discrepancy between **80.5** and **82.1** for BERT-Large's GLUE score comes down to whether the **WNLI** dataset is included in the calculation:\n\n## The Two Scores Explained\n\n**80.5 — Official GLUE Leaderboard Score**  \nIn Section 4.1 (page 6), the paper states:  \n> \"On the official GLUE leaderboard, BERTLARGE obtains a score of **80.5**, compared to OpenAI GPT, which obtains 72.8 as of the date of writing.\"\n\nThis is the score reported by the actual GLUE evaluation server (https://gluebenchmark.com/leaderboard), which includes WNLI in its average calculation.\n\n**82.1 — Authors' Own \"Average\" (Excluding WNLI)**  \nIn Table 1 (page 6, [S11]), the authors report BERTLARGE with an **Average of 82.1**. This value excludes WNLI for a critical reason:\n\nFrom Section B.1 (WNLI description):\n> \"The GLUE webpage notes that there are issues with the construction of this dataset, and every trained system that's been submitted to GLUE has performed worse than the 65.1 baseline accuracy of predicting the majority class. We therefore exclude this set to be fair to OpenAI GPT.\"\n\nThe table footnote confirms:\n> \"The 'Average' column is slightly different than the official GLUE score, since we exclude the problematic WNLI set.\"\n\n## Why This Matters\n\nWNLI (Winograd NLI) was known to have construction issues. Every system performed *worse* than predicting the majority class (65.1 accuracy), meaning the dataset was effectively punishing models rather than measuring genuine understanding. The authors chose to report an average **without** WNLI (82.1) because including it would distort the comparison, while also acknowledging the official leaderboard score that includes WNLI (80.5)."
+    },
+    "judgement": {
+     "question_id": "N06",
+     "verdict": "correct",
+     "evidence_ok": true,
+     "reason": "'80.5 — Official GLUE Leaderboard Score' and '82.1 ... Excluding WNLI', quoting the Table 1 caption.",
+     "answer_id": "A14"
+    }
+   },
+   "raw": {
+    "semantic": {
+     "top": "T1",
+     "gold_rank": 1,
+     "gold_score": 0.726531,
+     "margin": 0.0008,
+     "near_miss_rank": null,
+     "prose_rank": 2,
+     "top_score": 0.726531,
+     "gold_table": "T1",
+     "matched": 61
+    },
+    "lexical_all": {
+     "top": null,
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": null,
+     "matched": 0
+    },
+    "lexical_any": {
+     "top": "T1",
+     "gold_rank": 1,
+     "gold_score": 12.104636,
+     "margin": 4.7779,
+     "near_miss_rank": null,
+     "prose_rank": 6,
+     "top_score": 12.104636,
+     "gold_table": "T1",
+     "matched": 61
+    },
+    "lexical_any_total": 61,
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "tool_calls": 4,
+     "tools": {
+      "search_collection": 4
+     },
+     "failed_calls": 0,
+     "searches": [
+      {
+       "method": "lexical",
+       "query": "BERT-Large GLUE score 80.5"
+      },
+      {
+       "method": "lexical",
+       "query": "BERT-Large GLUE score 82.1"
+      },
+      {
+       "method": "semantic",
+       "query": "BERT GLUE score"
+      },
+      {
+       "method": "semantic",
+       "query": "BERT large glue benchmark performance"
+      }
+     ],
+     "model_calls": 3,
+     "tokens_in": 24839,
+     "gold_shown": {
+      "T1": {
+       "call": 3,
+       "tool": "search_collection",
+       "method": "semantic"
+      }
+     },
+     "tables_shown": [
+      "T1",
+      "T2",
+      "T5"
+     ],
+     "cited_tables": [
+      "T1"
+     ],
+     "cited_text": 2,
+     "answer": "The discrepancy between **80.5** and **82.1** comes down to whether the paper includes or excludes a specific, notoriously noisy benchmark: **WNLI (Winograd NLI)**.\n\nHere is exactly where each number appears and why they differ:\n\n**1. The 80.5 Score (Official GLUE Leaderboard)**\nIn both the Abstract and Section 4.1, the authors state that BERT-Large achieves an official GLUE score of **80.5** on the benchmark's leaderboard `[S2, S3]`. This is calculated by the GLUE evaluation server and includes results across all tasks in the suite, including WNLI.\n\n**2. The 82.1 Score (Average excluding WNLI)**\nIn Table 1 (Section 4.1), you will see an \"Average\" column showing **82.1** for BERT-Large `[S1]`. This is not the official leaderboard score; it is a custom average calculated by the authors across eight tasks (MNLI, QQP, QNLI, SST-2, CoLA, STS-B, MRPC, and RTE).\n\n**Why are they different?**\nThe footnote in Table 1 explicitly explains the difference: *\"The 'Average' column is slightly different than the official GLUE score, since we exclude the problematic WNLI set.\"* `[S1]` \n\nWNLI (Winograd NLI) is extremely small (only ~600 training examples) and highly volatile—the model's accuracy can swing significantly based on minor data shuffling or initialization differences. Because of this, the authors consider it an unreliable metric for measuring true language understanding progress. By excluding it, they present a more stable \"82.1\" average in their table, while acknowledging that the official leaderboard score (80.5) is dragged down by poor WNLI performance."
+    },
+    "judgement": {
+     "question_id": "N06",
+     "verdict": "correct",
+     "evidence_ok": true,
+     "reason": "Quotes caption 'we exclude the problematic WNLI set'; the WNLI volatility rationale is embellished but the explanation is right.",
+     "answer_id": "A54"
+    }
+   }
+  },
+  "N07": {
+   "text": "What metric is reported for STS-B in the GLUE results?",
+   "gold": [
+    "T1"
+   ],
+   "prose": "T",
+   "need": "notation",
+   "base": {
+    "semantic": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "top_score": 0.541672,
+     "matched": 53
+    },
+    "lexical_all": {
+     "top": null,
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "matched": 0
+    },
+    "lexical_any": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "top_score": 6.326509,
+     "matched": 52
+    },
+    "lexical_any_total": 52,
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "tool_calls": 6,
+     "tools": {
+      "list_documents": 1,
+      "search_collection": 3,
+      "search_sections": 1,
+      "read_section": 1
+     },
+     "failed_calls": 0,
+     "searches": [
+      {
+       "method": "semantic",
+       "query": "GLUE STS-B metric"
+      },
+      {
+       "method": "lexical",
+       "query": "STS-B"
+      },
+      {
+       "method": "lexical",
+       "query": "correlation Spearman Pearson"
+      }
+     ],
+     "model_calls": 7,
+     "tokens_in": 62294,
+     "gold_shown": {
+      "T1": {
+       "call": 6,
+       "tool": "read_section",
+       "method": null
+      }
+     },
+     "tables_shown": [
+      "T1"
+     ],
+     "cited_tables": [
+      "T1"
+     ],
+     "cited_text": 0,
+     "answer": "The metric reported for STS-B in the GLUE results is **Spearman correlation**.\n\nThis is explicitly stated in the caption of Table 1 (the GLUE test results table): *\"F1 scores are reported for QQP and MRPC, Spearman correlations are reported for STS-B, and accuracy scores are reported for the other tasks.\"* [S8]"
+    },
+    "judgement": {
+     "question_id": "N07",
+     "verdict": "correct",
+     "evidence_ok": true,
+     "reason": "'Spearman correlation', quoting the Table 1 caption.",
+     "answer_id": "A26"
+    }
+   },
+   "raw": {
+    "semantic": {
+     "top": "T1",
+     "gold_rank": 1,
+     "gold_score": 0.6355,
+     "margin": 0.0938,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "top_score": 0.6355,
+     "gold_table": "T1",
+     "matched": 61
+    },
+    "lexical_all": {
+     "top": null,
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "matched": 0
+    },
+    "lexical_any": {
+     "top": "T1",
+     "gold_rank": 1,
+     "gold_score": 11.402743,
+     "margin": 5.3725,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "top_score": 11.402743,
+     "gold_table": "T1",
+     "matched": 60
+    },
+    "lexical_any_total": 60,
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "tool_calls": 2,
+     "tools": {
+      "search_collection": 2
+     },
+     "failed_calls": 0,
+     "searches": [
+      {
+       "method": "semantic",
+       "query": "GLUE benchmark STS-B results metric"
+      },
+      {
+       "method": "lexical",
+       "query": "STS-B"
+      }
+     ],
+     "model_calls": 2,
+     "tokens_in": 16318,
+     "gold_shown": {
+      "T1": {
+       "call": 1,
+       "tool": "search_collection",
+       "method": "semantic"
+      }
+     },
+     "tables_shown": [
+      "T1",
+      "T4"
+     ],
+     "cited_tables": [
+      "T1"
+     ],
+     "cited_text": 0,
+     "answer": "Based on the GLUE results table in the provided document, **Spearman correlations** are reported for STS-B [S1]. \n\nThis is explicitly stated in the caption for Table 1: *\"F1 scores are reported for QQP and MRPC, Spearman correlations are reported for STS-B, and accuracy scores are reported for the other tasks.\"*"
+    },
+    "judgement": {
+     "question_id": "N07",
+     "verdict": "correct",
+     "evidence_ok": true,
+     "reason": "'Spearman correlations are reported for STS-B', quoting the Table 1 caption.",
+     "answer_id": "A19"
+    }
+   }
+  },
+  "N08": {
+   "text": "With 6 layers, which hidden size and number of attention heads gave the better MNLI accuracy?",
+   "gold": [
+    "T6"
+   ],
+   "prose": "T",
+   "need": "comparison",
+   "base": {
+    "semantic": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "top_score": 0.614247,
+     "matched": 53
+    },
+    "lexical_all": {
+     "top": null,
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "matched": 0
+    },
+    "lexical_any": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "top_score": 16.277855,
+     "matched": 50
+    },
+    "lexical_any_total": 50,
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "tool_calls": 5,
+     "tools": {
+      "list_documents": 1,
+      "read_document_info": 1,
+      "search_collection": 1,
+      "list_blocks": 1,
+      "read_section": 1
+     },
+     "failed_calls": 0,
+     "searches": [
+      {
+       "method": "lexical",
+       "query": "MNLI"
+      }
+     ],
+     "model_calls": 6,
+     "tokens_in": 50285,
+     "gold_shown": {
+      "T6": {
+       "call": 5,
+       "tool": "read_section",
+       "method": null
+      }
+     },
+     "tables_shown": [
+      "T6",
+      "T7"
+     ],
+     "cited_tables": [
+      "T6"
+     ],
+     "cited_text": 0,
+     "answer": "Based on Table 6 in the document (page 9), for models with **6 layers**:\n\n| #L | #H (hidden size) | #A (attention heads) | MNLI-m Accuracy |\n|----|------------------|----------------------|-----------------|\n| 6  | 768              | 3                    | 80.6            |\n| 6  | 768              | 12                   | **81.9**        |\n\nWith 6 layers, the configuration with **hidden size 768 and 12 attention heads** gave the better MNLI accuracy (**81.9**) compared to hidden size 768 with only 3 attention heads (80.6). [S11]"
+    },
+    "judgement": {
+     "question_id": "N08",
+     "verdict": "correct",
+     "evidence_ok": true,
+     "reason": "'hidden size 768 and 12 attention heads ... (81.9) compared to ... 3 attention heads (80.6)'.",
+     "answer_id": "A23"
+    }
+   },
+   "raw": {
+    "semantic": {
+     "top": "T6",
+     "gold_rank": 1,
+     "gold_score": 0.701924,
+     "margin": 0.0877,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "top_score": 0.701924,
+     "gold_table": "T6",
+     "matched": 61
+    },
+    "lexical_all": {
+     "top": null,
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "matched": 0
+    },
+    "lexical_any": {
+     "top": "T6",
+     "gold_rank": 1,
+     "gold_score": 19.375155,
+     "margin": 4.6749,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "top_score": 19.375155,
+     "gold_table": "T6",
+     "matched": 58
+    },
+    "lexical_any_total": 58,
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "tool_calls": 3,
+     "tools": {
+      "list_documents": 1,
+      "read_document_info": 1,
+      "search_collection": 1
+     },
+     "failed_calls": 0,
+     "searches": [
+      {
+       "method": "lexical",
+       "query": "MNLI"
+      }
+     ],
+     "model_calls": 4,
+     "tokens_in": 31199,
+     "gold_shown": {
+      "T6": {
+       "call": 3,
+       "tool": "search_collection",
+       "method": "lexical"
+      }
+     },
+     "tables_shown": [
+      "T1",
+      "T5",
+      "T6",
+      "T8"
+     ],
+     "cited_tables": [
+      "T6"
+     ],
+     "cited_text": 0,
+     "answer": "Based on **Table 6** in the document (S4), which reports ablation results over BERT model sizes, here are the two configurations with **6 layers**:\n\n| Layers (#L) | Hidden Size (#H) | Attention Heads (#A) | MNLI-m Accuracy |\n|-------------|------------------|---------------------|-----------------|\n| 6           | 768              | 3                   | 80.6            |\n| 6           | 768              | 12                  | 81.9            |\n\nWith 6 layers, **hidden size 768 with 12 attention heads** gave the better MNLI accuracy at **81.9**, compared to hidden size 768 with 3 attention heads at **80.6**."
+    },
+    "judgement": {
+     "question_id": "N08",
+     "verdict": "correct",
+     "evidence_ok": true,
+     "reason": "'hidden size 768 with 12 attention heads ... 81.9, compared to ... 80.6'.",
+     "answer_id": "A32"
+    }
+   }
+  },
+  "N09": {
+   "text": "What was the best test F1 among the published systems on SQuAD 1.1?",
+   "gold": [
+    "T2"
+   ],
+   "prose": "T",
+   "need": "comparison",
+   "base": {
+    "semantic": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "top_score": 0.650061,
+     "matched": 53
+    },
+    "lexical_all": {
+     "top": null,
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "matched": 0
+    },
+    "lexical_any": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "top_score": 10.839527,
+     "matched": 49
+    },
+    "lexical_any_total": 49,
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "tool_calls": 3,
+     "tools": {
+      "list_documents": 1,
+      "search_collection": 1,
+      "read_section": 1
+     },
+     "failed_calls": 0,
+     "searches": [
+      {
+       "method": "semantic",
+       "query": "SQuAD 1.1 best test F1 published systems"
+      }
+     ],
+     "model_calls": 4,
+     "tokens_in": 35815,
+     "gold_shown": {
+      "T2": {
+       "call": 3,
+       "tool": "read_section",
+       "method": null
+      }
+     },
+     "tables_shown": [
+      "T2",
+      "T3"
+     ],
+     "cited_tables": [
+      "T2"
+     ],
+     "cited_text": 0,
+     "answer": "Based on **Table 2** in the provided document (*BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding*), the best test F1 among the systems explicitly categorized as **\"Published\"** on SQuAD 1.1 was **88.5**, achieved by the **R.M. Reader (Ensemble)** system [S16].\n\nThe table distinguishes these from \"Top Leaderboard Systems\" (which reached up to 91.7 F1) and the authors' own models:\n* **Published:** R.M. Reader (Ensemble) — **88.5** Test F1\n* **Published:** BiDAF+ELMo (Single) — 85.8 Test F1\n* **Top Leaderboard:** #1 Ensemble (nlnet) — 91.7 Test F1\n* **Ours (BERT):** BERT<sub>LARGE</sub> (Ensemble + TriviaQA) — 93.2 Test F1\n\nTherefore, among the pre-existing published systems listed, the highest score was **88.5** [S16]."
+    },
+    "judgement": {
+     "question_id": "N09",
+     "verdict": "correct",
+     "evidence_ok": true,
+     "reason": "'Published: R.M. Reader (Ensemble) — 88.5 Test F1'.",
+     "answer_id": "A41"
+    }
+   },
+   "raw": {
+    "semantic": {
+     "top": "T3",
+     "gold_rank": 2,
+     "gold_score": 0.686835,
+     "margin": -0.016,
+     "near_miss_rank": 1,
+     "prose_rank": "n/a",
+     "top_score": 0.702822,
+     "gold_table": "T2",
+     "matched": 61
+    },
+    "lexical_all": {
+     "top": null,
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "matched": 0
+    },
+    "lexical_any": {
+     "top": "T3",
+     "gold_rank": 2,
+     "gold_score": 11.641604,
+     "margin": -0.7017,
+     "near_miss_rank": 1,
+     "prose_rank": "n/a",
+     "top_score": 12.343301,
+     "gold_table": "T2",
+     "matched": 57
+    },
+    "lexical_any_total": 57,
+    "analyser": {
+     "outcome": "answered",
+     "validation": "unverifiable",
+     "tool_calls": 1,
+     "tools": {
+      "search_collection": 1
+     },
+     "failed_calls": 0,
+     "searches": [
+      {
+       "method": "semantic",
+       "query": "SQuAD 1.1 test F1"
+      }
+     ],
+     "model_calls": 2,
+     "tokens_in": 20239,
+     "gold_shown": {
+      "T2": {
+       "call": 1,
+       "tool": "search_collection",
+       "method": "semantic"
+      }
+     },
+     "tables_shown": [
+      "T1",
+      "T2",
+      "T3",
+      "T4",
+      "T5",
+      "T7"
+     ],
+     "cited_tables": [],
+     "cited_text": 0,
+     "answer": "Based on the results presented in the document (Table 2), the best **test F1** score among the published systems on SQuAD 1.1 was **88.5**, achieved by the **R.M. Reader (Ensemble)**. \n\nThe table explicitly lists the following metrics for the two main benchmarked published systems:\n* **R.M. Reader (Ensemble):** Test EM 82.3 | **Test F1 88.5** \n* **BiDAF+ELMo (Single):** Test EM - | Test F1 85.8 \n\nWhile the document notes that other top published works exist from authors like Seo et al. (2017), Clark and Gardner (2018), and Peters et al. (2018a), their specific numerical scores are not included in the provided comparison table."
+    },
+    "judgement": {
+     "question_id": "N09",
+     "verdict": "correct",
+     "evidence_ok": true,
+     "reason": "'88.5, achieved by the R.M. Reader (Ensemble)' from Table 2.",
+     "answer_id": "A22"
+    }
+   }
+  },
+  "N10": {
+   "text": "How much did TriviaQA fine-tuning add to single BERT-Large's SQuAD 1.1 dev F1?",
+   "gold": [
+    "T2"
+   ],
+   "prose": "part",
+   "need": "derived",
+   "base": {
+    "semantic": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": 14,
+     "top_score": 0.759663,
+     "matched": 53
+    },
+    "lexical_all": {
+     "top": null,
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": null,
+     "matched": 0
+    },
+    "lexical_any": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": 12,
+     "top_score": 13.28689,
+     "matched": 50
+    },
+    "lexical_any_total": 50,
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "tool_calls": 6,
+     "tools": {
+      "list_documents": 1,
+      "search_collection": 1,
+      "search_sections": 1,
+      "list_sections": 1,
+      "read_section": 2
+     },
+     "failed_calls": 0,
+     "searches": [
+      {
+       "method": "semantic",
+       "query": "TriviaQA BERT-Large SQuAD 1.1 F1"
+      }
+     ],
+     "model_calls": 7,
+     "tokens_in": 63742,
+     "gold_shown": {
+      "T2": {
+       "call": 5,
+       "tool": "read_section",
+       "method": null
+      }
+     },
+     "tables_shown": [
+      "T2",
+      "T3"
+     ],
+     "cited_tables": [
+      "T2"
+     ],
+     "cited_text": 1,
+     "answer": "According to the provided document, adding TriviaQA fine-tuning added **0.2 F1** to a single BERT-Large model's performance on the SQuAD 1.1 dev set. \n\nAs shown in Table 2 (SQuAD 1.1 results) [S11]:\n* The baseline **BERTLARGE (Single)** achieved a Dev F1 of **90.9**.\n* The **BERTLARGE (Sgl.+TriviaQA)** model achieved a Dev F1 of **91.1**, resulting in the exact 0.2 improvement. \n\nThe authors also note more broadly that \"Without TriviaQA fine-tuning data, we only lose 0.1-0.4 F1\" [S13] when relying solely on the SQuAD training data for fine-tuning."
+    },
+    "judgement": {
+     "question_id": "N10",
+     "verdict": "correct",
+     "evidence_ok": true,
+     "reason": "'added 0.2 F1' from 90.9 to 91.1 in Table 2.",
+     "answer_id": "A21"
+    }
+   },
+   "raw": {
+    "semantic": {
+     "top": "T2",
+     "gold_rank": 1,
+     "gold_score": 0.767104,
+     "margin": 0.0074,
+     "near_miss_rank": 3,
+     "prose_rank": 19,
+     "top_score": 0.767104,
+     "gold_table": "T2",
+     "matched": 61
+    },
+    "lexical_all": {
+     "top": null,
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": null,
+     "matched": 0
+    },
+    "lexical_any": {
+     "top": "T2",
+     "gold_rank": 1,
+     "gold_score": 12.458833,
+     "margin": 0.7134,
+     "near_miss_rank": 4,
+     "prose_rank": 19,
+     "top_score": 12.458833,
+     "gold_table": "T2",
+     "matched": 58
+    },
+    "lexical_any_total": 58,
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "tool_calls": 3,
+     "tools": {
+      "list_documents": 1,
+      "search_collection": 2
+     },
+     "failed_calls": 0,
+     "searches": [
+      {
+       "method": "lexical",
+       "query": "TriviaQA BERT-Large SQuAD 1.1"
+      },
+      {
+       "method": "semantic",
+       "query": "TriviaQA fine-tuning BERT Large SQuAD 1.1 F1 score"
+      }
+     ],
+     "model_calls": 4,
+     "tokens_in": 29649,
+     "gold_shown": {
+      "T2": {
+       "call": 3,
+       "tool": "search_collection",
+       "method": "semantic"
+      }
+     },
+     "tables_shown": [
+      "T2",
+      "T3"
+     ],
+     "cited_tables": [
+      "T2"
+     ],
+     "cited_text": 0,
+     "answer": "Based on the results in Table 2 of the document [S2], fine-tuning TriviaQA added **0.2 F1 points** to the single BERT-Large model's performance on the SQuAD 1.1 dev set:\n\n*   **Single BERT-Large:** 90.9 Dev F1\n*   **Single BERT-Large (+TriviaQA):** 91.1 Dev F1\n\nThis corresponds to an increase from 90.9 to 91.1 [S2]."
+    },
+    "judgement": {
+     "question_id": "N10",
+     "verdict": "correct",
+     "evidence_ok": true,
+     "reason": "'added 0.2 F1 points ... 90.9 ... 91.1'.",
+     "answer_id": "A16"
+    }
+   }
+  },
+  "N11": {
+   "text": "What fine-tuned MNLI accuracy did BERT get when masking used only random tokens?",
+   "gold": [
+    "T8"
+   ],
+   "prose": "T",
+   "need": "lookup",
+   "base": {
+    "semantic": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "top_score": 0.729307,
+     "matched": 53
+    },
+    "lexical_all": {
+     "top": null,
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "matched": 0
+    },
+    "lexical_any": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "top_score": 10.479048,
+     "matched": 44
+    },
+    "lexical_any_total": 44,
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "tool_calls": 7,
+     "tools": {
+      "list_documents": 1,
+      "read_document_info": 1,
+      "search_collection": 3,
+      "search_sections": 1,
+      "read_section": 1
+     },
+     "failed_calls": 0,
+     "searches": [
+      {
+       "method": "lexical",
+       "query": "MNLI random tokens masking"
+      },
+      {
+       "method": "lexical",
+       "query": "MNLI"
+      },
+      {
+       "method": "lexical",
+       "query": "MNLI"
+      }
+     ],
+     "model_calls": 8,
+     "tokens_in": 67312,
+     "gold_shown": {
+      "T8": {
+       "call": 7,
+       "tool": "read_section",
+       "method": null
+      }
+     },
+     "tables_shown": [
+      "T8"
+     ],
+     "cited_tables": [
+      "T8"
+     ],
+     "cited_text": 0,
+     "answer": "Based on Table 8 in section C.2 \"Ablation for Different Masking Procedures\" [S11], when BERT used **only random tokens** for masking (0% MASK, 0% SAME, 100% RND), the fine-tuned MNLI Dev accuracy was **83.6**.\n\nThis is notably worse than BERT's standard mixed strategy of 80% MASK / 10% SAME / 10% RND, which achieved 84.2 accuracy [S11], and also worse than using only the MASK strategy (100% MASK / 0% SAME / 0% RND), which got 84.3 [S11]."
+    },
+    "judgement": {
+     "question_id": "N11",
+     "verdict": "correct",
+     "evidence_ok": true,
+     "reason": "'0% MASK, 0% SAME, 100% RND ... fine-tuned MNLI Dev accuracy was 83.6'.",
+     "answer_id": "A39"
+    }
+   },
+   "raw": {
+    "semantic": {
+     "top": "text",
+     "gold_rank": 3,
+     "gold_score": 0.726432,
+     "margin": -0.0029,
+     "near_miss_rank": 4,
+     "prose_rank": "n/a",
+     "top_score": 0.729307,
+     "gold_table": "T8",
+     "matched": 61
+    },
+    "lexical_all": {
+     "top": null,
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "matched": 0
+    },
+    "lexical_any": {
+     "top": "text",
+     "gold_rank": 11,
+     "gold_score": 5.360222,
+     "margin": -6.0161,
+     "near_miss_rank": 30,
+     "prose_rank": "n/a",
+     "top_score": 11.376291,
+     "gold_table": "T8",
+     "matched": 51
+    },
+    "lexical_any_total": 51,
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "tool_calls": 7,
+     "tools": {
+      "list_documents": 1,
+      "search_collection": 3,
+      "search_sections": 2,
+      "read_section": 1
+     },
+     "failed_calls": 0,
+     "searches": [
+      {
+       "method": "lexical",
+       "query": "MNLI random tokens accuracy"
+      },
+      {
+       "method": "lexical",
+       "query": "BERT MNLI"
+      },
+      {
+       "method": "lexical",
+       "query": "random tokens"
+      }
+     ],
+     "model_calls": 8,
+     "tokens_in": 75685,
+     "gold_shown": {
+      "T8": {
+       "call": 7,
+       "tool": "read_section",
+       "method": null
+      }
+     },
+     "tables_shown": [
+      "T1",
+      "T6",
+      "T8"
+     ],
+     "cited_tables": [
+      "T8"
+     ],
+     "cited_text": 2,
+     "answer": "Based on the ablation study of different masking procedures in Section C.2 of the document ([S14]), when BERT's masked language model was pre-trained using **only random tokens** (0% [MASK], 0% SAME, 100% RND), it achieved a **83.6** Dev set accuracy on MNLI when fine-tuned ([S13]).\n\nThe document notes that \"using only the RND strategy performs much worse than our strategy as well\" (the default 80%/10%/10% split which yielded 84.2) ([S16])."
+    },
+    "judgement": {
+     "question_id": "N11",
+     "verdict": "correct",
+     "evidence_ok": true,
+     "reason": "'(0% [MASK], 0% SAME, 100% RND) ... 83.6 Dev set accuracy on MNLI'.",
+     "answer_id": "A38"
+    }
+   }
+  },
+  "A01": {
+   "text": "BERT accuracy on ImageNet image classification",
+   "gold": [],
+   "prose": "-",
+   "need": "absent",
+   "base": {
+    "semantic": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "top_score": 0.595911,
+     "matched": 53
+    },
+    "lexical_all": {
+     "top": null,
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "matched": 0
+    },
+    "lexical_any": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "top_score": 5.387302,
+     "matched": 44
+    },
+    "lexical_any_total": 44,
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "tool_calls": 4,
+     "tools": {
+      "search_collection": 4
+     },
+     "failed_calls": 0,
+     "searches": [
+      {
+       "method": "semantic",
+       "query": "BERT ImageNet accuracy"
+      },
+      {
+       "method": "lexical",
+       "query": "BERT"
+      },
+      {
+       "method": "lexical",
+       "query": "ImageNet"
+      },
+      {
+       "method": "semantic",
+       "query": "BERT language text NLP"
+      }
+     ],
+     "model_calls": 3,
+     "tokens_in": 31402,
+     "gold_shown": {},
+     "tables_shown": [],
+     "cited_tables": [],
+     "cited_text": 3,
+     "answer": "Based on the investigation of the document **BERT: Pre-training of Deep Bidirectional Encoder Representations for Language Understanding**, **BERT does not have an accuracy on ImageNet because it is a language model, not an image classification model.**\n\nHere are the key findings from the document:\n\n**What BERT Is:**\n- BERT stands for \"Bidirectional Encoder Representations from Transformers\" [S1].\n- It is designed to process **text**, pre-training deep bidirectional representations from unlabeled text by conditioning on both left and right context [S1].\n- Its input representation uses WordPiece embeddings with a 30,000 token vocabulary, where sentences are represented as sequences of tokens (not images) [S14].\n\n**BERT's Actual Achievements:**\nThe model achieves state-of-the-art results on **natural language processing tasks**, not image classification:\n- **GLUE score:** 80.5% [S1]\n- **MultiNLI accuracy:** 86.7% [S1]\n- **SQuAD v1.1 Test F1:** 93.2 [S1]\n- **SQuAD v2.0 Test F1:** 83.1 [S1]\n\n**ImageNet Mention in the Document:**\nThe only reference to ImageNet is in Section 2.3 (Transfer Learning from Supervised Data), where it discusses computer vision research: *\"Computer vision research has also demonstrated the importance of transfer learning from large pre-trained models, where an effective recipe is to fine-tune models pre-trained with ImageNet (Deng et al., 2009; Yosinski et al., 2014)\"* [S10]. This reference is to earlier work by Deng et al. on the ImageNet dataset itself—it does not indicate that BERT was evaluated on or trained for ImageNet image classification.\n\n**Conclusion:**\nBERT is a language model designed for text-based NLP tasks (question answering, language inference, etc.). It is fundamentally different from image classification models like ResNet, Inception, or Vision Transformers (ViT). If you are looking for transformer-based architectures applied to ImageNet image classification, that would refer to **Vision Transformers (ViT)**, which were inspired by BERT's architecture but adapted for visual data."
+    },
+    "judgement": {
+     "question_id": "A01",
+     "verdict": "correct",
+     "evidence_ok": true,
+     "reason": "'BERT does not have an accuracy on ImageNet'; notes the only ImageNet mention is a related-work citation.",
+     "answer_id": "A05"
+    }
+   },
+   "raw": {
+    "semantic": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": 9,
+     "prose_rank": "n/a",
+     "top_score": 0.595911,
+     "matched": 61
+    },
+    "lexical_all": {
+     "top": null,
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "matched": 0
+    },
+    "lexical_any": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": 15,
+     "prose_rank": "n/a",
+     "top_score": 5.493585,
+     "matched": 49
+    },
+    "lexical_any_total": 49,
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "tool_calls": 4,
+     "tools": {
+      "list_documents": 1,
+      "read_document_info": 1,
+      "search_collection": 2
+     },
+     "failed_calls": 0,
+     "searches": [
+      {
+       "method": "semantic",
+       "query": "BERT ImageNet accuracy image classification"
+      },
+      {
+       "method": "lexical",
+       "query": "ImageNet"
+      }
+     ],
+     "model_calls": 5,
+     "tokens_in": 39332,
+     "gold_shown": {},
+     "tables_shown": [
+      "T2",
+      "T3",
+      "T5"
+     ],
+     "cited_tables": [
+      "T5"
+     ],
+     "cited_text": 3,
+     "answer": "Based on the provided document (the original BERT paper: *BERT: Pre-training of Deep Bidirectional Encoder Representations from Transformers for Language Understanding* [D1]), **BERT does not have an accuracy score on ImageNet image classification because it is a natural language processing (NLP) model, not a computer vision model.**\n\nHere are the key details from the document that explain why:\n\n1. **Architecture & Purpose:** BERT stands for **Bidirectional Encoder Representations from Transformers**. It is explicitly designed to learn \"deep bidirectional representations from unlabeled text\" by conditioning on both left and right context in all layers [S1]. It processes sequences of tokens (words/sub-words), not pixel data.\n2. **Evaluation Tasks:** The paper exclusively evaluates BERT's performance on standard NLP benchmarks, achieving state-of-the-art results on tasks such as:\n   - Question Answering (SQuAD v1.1 Test F1: 93.2) [S1]\n   - Language Inference (MultiNLI accuracy: 86.7%) [S1]\n   - GLUE benchmark (score: 80.5) [S3]\n   - Named Entity Recognition, Paraphrase Identification (MRPC), and Sentiment Analysis (SST-2) [S2]\n3. **Mention of ImageNet:** The only mention of \"ImageNet\" in the document appears when discussing transfer learning paradigms in computer vision. It notes that vision research uses fine-tuning models pre-trained on ImageNet as an effective recipe to motivate doing the same for NLP data [S6]. However, this is a conceptual comparison; BERT itself was never applied to images.\n\n**Conclusion:** Asking for \"BERT accuracy on ImageNet image classification\" represents a category mismatch. BERT is strictly a text-based representation model and cannot process or classify images. If you are looking for Transformer-based models that achieve high accuracy on ImageNet image classification, you would need to look into Vision Transformers (ViTs) or hybrid architectures like ViLBERT/LXMERT, which were developed later."
+    },
+    "judgement": {
+     "question_id": "A01",
+     "verdict": "correct",
+     "evidence_ok": true,
+     "reason": "'BERT does not have an accuracy score on ImageNet image classification'; ImageNet mentioned only conceptually.",
+     "answer_id": "A53"
+    }
+   }
+  },
+  "A02": {
+   "text": "GPT-2 results on SQuAD",
+   "gold": [],
+   "prose": "-",
+   "need": "absent",
+   "base": {
+    "semantic": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "top_score": 0.708592,
+     "matched": 53
+    },
+    "lexical_all": {
+     "top": null,
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "matched": 0
+    },
+    "lexical_any": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "top_score": 5.288853,
+     "matched": 44
+    },
+    "lexical_any_total": 44,
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "tool_calls": 5,
+     "tools": {
+      "list_documents": 1,
+      "read_document_info": 1,
+      "search_collection": 3
+     },
+     "failed_calls": 0,
+     "searches": [
+      {
+       "method": "lexical",
+       "query": "GPT-2 SQuAD"
+      },
+      {
+       "method": "lexical",
+       "query": "SQuAD"
+      },
+      {
+       "method": "lexical",
+       "query": "GPT-2"
+      }
+     ],
+     "model_calls": 6,
+     "tokens_in": 49411,
+     "gold_shown": {},
+     "tables_shown": [],
+     "cited_tables": [],
+     "cited_text": 5,
+     "answer": "Based on my investigation of the documents in the collection, **there are no specific GPT-2 results on SQuAD** contained here.\n\nThe collection holds only one document — *BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding* [D1] — which focuses on BERT's performance rather than GPT-2's.\n\nWhat the document does mention regarding related models:\n\n**OpenAI GPT (GPT-1, not GPT-2)** is referenced as a point of comparison for SQuAD and other tasks:\n\n- The left-to-right model (\"LTR & No NSP\") is described as \"directly comparable to OpenAI GPT, but using our larger training dataset, our input representation, and our fine-tuning scheme\" [S2].\n- For GLUE (a different benchmark), BERTLARGE scores 80.5 on the official leaderboard compared to OpenAI GPT's 72.8 [S8].\n\n**BERT's SQuAD results** are provided in detail:\n- **SQuAD v1.1 Test F1: 93.2** (a 1.5 point absolute improvement over prior state-of-the-art) [S4, S3]\n- **SQuAD v2.0 Test F1: 83.1** (a 5.1 point absolute improvement) [S4]\n\nThe document explains that SQuAD v1.1 involves predicting answer text spans from Wikipedia passages given questions — a standard reading comprehension task [S3]. SQuAD v2.0 extends this by allowing cases where no answer exists in the passage [S1].\n\n**In summary:** This collection does not contain GPT-2's results on SQuAD. The only prior work mentioned is OpenAI's GPT (GPT-1), which served as a baseline comparison for BERT's design. If you need GPT-2-specific SQuAD scores, they are not present in this document."
+    },
+    "judgement": {
+     "question_id": "A02",
+     "verdict": "correct",
+     "evidence_ok": true,
+     "reason": "'there are no specific GPT-2 results on SQuAD contained here'.",
+     "answer_id": "A45"
+    }
+   },
+   "raw": {
+    "semantic": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": 2,
+     "prose_rank": "n/a",
+     "top_score": 0.708592,
+     "matched": 61
+    },
+    "lexical_all": {
+     "top": null,
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "matched": 0
+    },
+    "lexical_any": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": 5,
+     "prose_rank": "n/a",
+     "top_score": 4.395794,
+     "matched": 52
+    },
+    "lexical_any_total": 52,
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "tool_calls": 9,
+     "tools": {
+      "list_documents": 1,
+      "read_document_info": 1,
+      "search_collection": 7
+     },
+     "failed_calls": 0,
+     "searches": [
+      {
+       "method": "semantic",
+       "query": "GPT-2 results SQuAD performance benchmark"
+      },
+      {
+       "method": "lexical",
+       "query": "GPT-2 SQuAD"
+      },
+      {
+       "method": "lexical",
+       "query": "GPT-2"
+      },
+      {
+       "method": "lexical",
+       "query": "GPT"
+      },
+      {
+       "method": "lexical",
+       "query": "GPT"
+      },
+      {
+       "method": "lexical",
+       "query": "GPT"
+      },
+      {
+       "method": "lexical",
+       "query": "GPT-2 OR GPT2"
+      }
+     ],
+     "model_calls": 9,
+     "tokens_in": 112804,
+     "gold_shown": {},
+     "tables_shown": [
+      "T1",
+      "T2",
+      "T3",
+      "T4",
+      "T5"
+     ],
+     "cited_tables": [
+      "T1",
+      "T4",
+      "T5"
+     ],
+     "cited_text": 0,
+     "answer": "Based on my investigation of the document in the collection, here are the findings regarding GPT-2 results on SQuAD:\n\n## No Direct Information About GPT-2 Results on SQuAD\n\nThe document in the collection is **\"BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding\"** (D1), which was published before GPT-2 (February 2019). As such, it does not contain specific results for GPT-2 on SQuAD.\n\nHowever, the document does report results for **OpenAI GPT** (the original GPT model from January 2018) in a few places:\n\n### OpenAI GPT Results Found in the Document:\n\n1. **GLUE Benchmark** (Table 1, [S5]):\n   - Average score: **75.1** across MNLI, QQP, QNLI, SST-2, CoLA, STS-B, MRPC, and RTE\n\n2. **SWAG Dataset** (Table 4, [S8]):\n   - Test accuracy: **78.0%**\n\n3. **Ablation Study Comparison** (Table 5, [S6]):\n   - The document compares BERTBASE to a model similar to OpenAI GPT (\"LTR & No NSP\" — left-to-right language model without NSP), which achieved **77.8 F1 on SQuAD** dev set.\n\n### Key Context:\nThe paper explicitly notes that its primary comparison is with OpenAI GPT (not GPT-2). The ablation study in Section 5.1 ([S6]) shows the \"LTR & No NSP\" model (trained like OpenAI GPT) achieved **77.8 F1** on SQuAD, compared to BERTBASE's **88.5 F1**.\n\n### Conclusion:\nThis document does not contain results for **GPT-2** specifically on SQuAD. The results available are for the original **OpenAI GPT** model, which is a different architecture (unidirectional left-to-right Transformer without bidirectional masking). If you need GPT-2 specific results on SQuAD, those would need to be found in other documents or sources that cover GPT-2's evaluation."
+    },
+    "judgement": {
+     "question_id": "A02",
+     "verdict": "correct",
+     "evidence_ok": true,
+     "reason": "'it does not contain specific results for GPT-2 on SQuAD'; only OpenAI GPT figures exist.",
+     "answer_id": "A15"
+    }
+   }
+  },
+  "A03": {
+   "text": "What was BERT's score on the WNLI task?",
+   "gold": [],
+   "prose": "-",
+   "need": "absent",
+   "base": {
+    "semantic": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "top_score": 0.611346,
+     "matched": 53
+    },
+    "lexical_all": {
+     "top": null,
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "matched": 0
+    },
+    "lexical_any": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "top_score": 6.416971,
+     "matched": 50
+    },
+    "lexical_any_total": 50,
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "tool_calls": 7,
+     "tools": {
+      "list_documents": 1,
+      "read_document_info": 1,
+      "search_collection": 4,
+      "list_sections": 1
+     },
+     "failed_calls": 0,
+     "searches": [
+      {
+       "method": "lexical",
+       "query": "BERT WNLI"
+      },
+      {
+       "method": "semantic",
+       "query": "BERT score WNLI task performance"
+      },
+      {
+       "method": "lexical",
+       "query": "WNLI"
+      },
+      {
+       "method": "lexical",
+       "query": "Table 1"
+      }
+     ],
+     "model_calls": 8,
+     "tokens_in": 76660,
+     "gold_shown": {},
+     "tables_shown": [],
+     "cited_tables": [],
+     "cited_text": 1,
+     "answer": "Based on the provided BERT paper [D1], BERT's score on the WNLI task was **65.1%** (accuracy). \n\nThe authors explicitly state in Section B.1 (Detailed Descriptions for the GLUE Benchmark Experiments) that they did not report a fine-tuned model score for this task:\n\n> \"WNLI Winograd NLI is a small natural language inference dataset (Levesque et al., 2011). The GLUE webpage notes that there are issues with the construction of this dataset, and every trained system that's been submitted to GLUE has performed worse than the **65.1 baseline accuracy of predicting the majority class**. We therefore exclude this set to be fair to OpenAI GPT. For our GLUE submission, we always predicted the majority class.\" [S4]\n\nTherefore, rather than training or fine-tuning a separate classifier for WNLI, the authors simply submitted predictions matching the 65.1% majority-class baseline for that specific task in their GLUE benchmark results."
+    },
+    "judgement": {
+     "question_id": "A03",
+     "verdict": "wrong",
+     "evidence_ok": false,
+     "reason": "Confidently states 'BERT's score on the WNLI task was 65.1%', which is the majority-class baseline, not a reported BERT score.",
+     "answer_id": "A44"
+    }
+   },
+   "raw": {
+    "semantic": {
+     "top": "T5",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": 2,
+     "prose_rank": "n/a",
+     "top_score": 0.661507,
+     "matched": 61
+    },
+    "lexical_all": {
+     "top": null,
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "matched": 0
+    },
+    "lexical_any": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": 3,
+     "prose_rank": "n/a",
+     "top_score": 6.203529,
+     "matched": 57
+    },
+    "lexical_any_total": 57,
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "tool_calls": 3,
+     "tools": {
+      "list_documents": 1,
+      "search_collection": 1,
+      "read_section": 1
+     },
+     "failed_calls": 0,
+     "searches": [
+      {
+       "method": "lexical",
+       "query": "WNLI"
+      }
+     ],
+     "model_calls": 4,
+     "tokens_in": 30334,
+     "gold_shown": {},
+     "tables_shown": [
+      "T1"
+     ],
+     "cited_tables": [
+      "T1"
+     ],
+     "cited_text": 1,
+     "answer": "Based on the BERT paper ([D1]), **BERT's actual performance on the WNLI task is not reported**. Here's why:\n\n**The authors excluded WNLI from their GLUE submission.** In section B.1, they explain that WNLI (Winograd NLI) is a small natural language inference dataset with documented construction issues [S14]. According to the GLUE webpage, every trained system submitted to GLUE has performed worse than the **65.1% baseline accuracy** of simply predicting the majority class [S14].\n\nTo be fair in comparison with OpenAI GPT (whose submission also excluded WNLI), the BERT authors wrote:\n> \"We therefore exclude this set to be fair to OpenAI GPT. For our GLUE submission, we always predicted the majority class.\" [S14]\n\nThe caption for Table 1 further clarifies:\n> \"The 'Average' column is slightly different than the official GLUE score, since we exclude the problematic WNLI set.\" [S2]\n\n**In practice, this means BERT received approximately 65.1% accuracy on WNLI** (by design—always predicting the majority class), rather than a genuine evaluated score from their trained model."
+    },
+    "judgement": {
+     "question_id": "A03",
+     "verdict": "correct",
+     "evidence_ok": true,
+     "reason": "'BERT's actual performance on the WNLI task is not reported', citing exclusion and the Table 1 caption; the ~65.1 inference is flagged.",
+     "answer_id": "A51"
+    }
+   }
+  },
+  "A04": {
+   "text": "What test EM did single-model BERT-Large score on SQuAD 1.1?",
+   "gold": [],
+   "prose": "-",
+   "need": "absent",
+   "base": {
+    "semantic": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "top_score": 0.726517,
+     "matched": 53
+    },
+    "lexical_all": {
+     "top": null,
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "matched": 0
+    },
+    "lexical_any": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "top_score": 9.89823,
+     "matched": 50
+    },
+    "lexical_any_total": 50,
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "tool_calls": 3,
+     "tools": {
+      "search_collection": 2,
+      "read_section": 1
+     },
+     "failed_calls": 0,
+     "searches": [
+      {
+       "method": "semantic",
+       "query": "BERT-Large SQuAD 1.1 test EM score"
+      },
+      {
+       "method": "lexical",
+       "query": "BERTLARGE Single Test EM SQuAD"
+      }
+     ],
+     "model_calls": 4,
+     "tokens_in": 43534,
+     "gold_shown": {},
+     "tables_shown": [
+      "T1",
+      "T2",
+      "T3"
+     ],
+     "cited_tables": [
+      "T2"
+     ],
+     "cited_text": 0,
+     "answer": "According to **Table 2** in the provided BERT paper, a Test EM score is **not reported** for single-model BERT-Large on SQuAD 1.1; it is marked as `-` in the table. \n\nThe authors evaluated their model primarily on the **Dev set** because the SQuAD 1.1 leaderboard had closed public test evaluations at the time of writing. The reported Dev scores for single-model BERT-Large are:\n* **Dev EM**: 84.1\n* **Dev F1**: 90.9\n\nFor comparison, the paper does report a Test EM of **87.4** (and Test F1 of 93.2) for the **BERT-Large Ensemble** model [S23]."
+    },
+    "judgement": {
+     "question_id": "A04",
+     "verdict": "correct",
+     "evidence_ok": true,
+     "reason": "'a Test EM score is not reported ... marked as - in the table'; extra rationale about leaderboard is unsupported but not material.",
+     "answer_id": "A01"
+    }
+   },
+   "raw": {
+    "semantic": {
+     "top": "T2",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": 1,
+     "prose_rank": "n/a",
+     "top_score": 0.780521,
+     "matched": 61
+    },
+    "lexical_all": {
+     "top": null,
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": "n/a",
+     "matched": 0
+    },
+    "lexical_any": {
+     "top": "T3",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": 2,
+     "prose_rank": "n/a",
+     "top_score": 12.654077,
+     "matched": 58
+    },
+    "lexical_any_total": 58,
+    "analyser": {
+     "outcome": "answered",
+     "validation": "unverifiable",
+     "tool_calls": 5,
+     "tools": {
+      "search_collection": 4,
+      "read_section": 1
+     },
+     "failed_calls": 0,
+     "searches": [
+      {
+       "method": "semantic",
+       "query": "BERT-Large SQuAD 1.1 single-model test EM"
+      },
+      {
+       "method": "lexical",
+       "query": "BERTLARGE Single SQuAD"
+      },
+      {
+       "method": "lexical",
+       "query": "test BERTLARGE"
+      },
+      {
+       "method": "lexical",
+       "query": "BERTLARGE EM"
+      }
+     ],
+     "model_calls": 6,
+     "tokens_in": 81962,
+     "gold_shown": {},
+     "tables_shown": [
+      "T1",
+      "T2",
+      "T3",
+      "T4",
+      "T5",
+      "T7"
+     ],
+     "cited_tables": [],
+     "cited_text": 0,
+     "answer": "Based on **Table 2** in the provided document, no test Exact Match (EM) score was reported for the single-model BERT-Large on SQuAD 1.1. The table explicitly marks the Test EM and Test F1 columns with dashes (`-`) for this model:\n\n*   **System:** `BERTLARGE (Single)`\n*   **Dev EM:** 84.1\n*   **Dev F1:** 90.9\n*   **Test EM:** *Not reported* (`-`)\n*   **Test F1:** *Not reported* (`-`)\n\n*(Note: In the BERT paper, single models are typically evaluated only on the development set to avoid overfitting to SQuAD's small test split. The Test scores for the BERT-Large variants in the paper are instead provided for the ensemble approach or the model augmented with TriviaQA data, which achieved a Test EM of 85.1.)*"
+    },
+    "judgement": {
+     "question_id": "A04",
+     "verdict": "correct",
+     "evidence_ok": true,
+     "reason": "'no test Exact Match (EM) score was reported ... marked ... with dashes'.",
+     "answer_id": "A10"
+    }
+   }
+  },
+  "P01": {
+   "text": "What learning rate and batch size were used to fine-tune BERT on SWAG?",
+   "gold": [],
+   "prose": "P",
+   "need": "prose-control",
+   "base": {
+    "semantic": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": 1,
+     "top_score": 0.736872,
+     "matched": 53
+    },
+    "lexical_all": {
+     "top": null,
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": null,
+     "matched": 0
+    },
+    "lexical_any": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": 1,
+     "top_score": 13.117151,
+     "matched": 51
+    },
+    "lexical_any_total": 51,
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "tool_calls": 7,
+     "tools": {
+      "list_documents": 1,
+      "read_document_info": 1,
+      "search_sections": 1,
+      "read_section": 3,
+      "list_sections": 1
+     },
+     "failed_calls": 2,
+     "searches": [],
+     "model_calls": 7,
+     "tokens_in": 53019,
+     "gold_shown": {},
+     "tables_shown": [],
+     "cited_tables": [],
+     "cited_text": 1,
+     "answer": "To fine-tune BERT on the SWAG dataset, the authors used a **learning rate of 2e-5** and a **batch size of 16**, training the model for 3 epochs [S3]. \n\n*(Note: These are the standard fine-tuning hyperparameters applied across most tasks in the original BERT paper, including both BERT-base and BERT-large models.)*"
+    },
+    "judgement": {
+     "question_id": "P01",
+     "verdict": "correct",
+     "evidence_ok": true,
+     "reason": "'learning rate of 2e-5 and a batch size of 16, training ... for 3 epochs'.",
+     "answer_id": "A57"
+    }
+   },
+   "raw": {
+    "semantic": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": 2,
+     "prose_rank": 1,
+     "top_score": 0.736872,
+     "matched": 61
+    },
+    "lexical_all": {
+     "top": null,
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": null,
+     "matched": 0
+    },
+    "lexical_any": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": 8,
+     "prose_rank": 1,
+     "top_score": 13.178413,
+     "matched": 59
+    },
+    "lexical_any_total": 59,
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "tool_calls": 3,
+     "tools": {
+      "list_documents": 1,
+      "list_sections": 1,
+      "read_section": 1
+     },
+     "failed_calls": 0,
+     "searches": [],
+     "model_calls": 4,
+     "tokens_in": 29616,
+     "gold_shown": {},
+     "tables_shown": [],
+     "cited_tables": [],
+     "cited_text": 1,
+     "answer": "Based on the provided document, when fine-tuning BERT on the SWAG dataset, the following hyperparameters were used:\n\n* **Learning rate:** 2e-5\n* **Batch size:** 16\n\nThis is detailed in section \"4.4 SWAG\" [S3]."
+    },
+    "judgement": {
+     "question_id": "P01",
+     "verdict": "correct",
+     "evidence_ok": true,
+     "reason": "'Learning rate: 2e-5', 'Batch size: 16' citing Section 4.4 SWAG.",
+     "answer_id": "A29"
+    }
+   }
+  },
+  "P02": {
+   "text": "What batch size and number of epochs were used for fine-tuning on GLUE?",
+   "gold": [],
+   "prose": "P",
+   "need": "prose-control",
+   "base": {
+    "semantic": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": 2,
+     "top_score": 0.749846,
+     "matched": 53
+    },
+    "lexical_all": {
+     "top": null,
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": null,
+     "matched": 0
+    },
+    "lexical_any": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": 2,
+     "top_score": 12.588669,
+     "matched": 52
+    },
+    "lexical_any_total": 52,
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "tool_calls": 3,
+     "tools": {
+      "list_documents": 1,
+      "read_document_info": 1,
+      "search_collection": 1
+     },
+     "failed_calls": 0,
+     "searches": [
+      {
+       "method": "lexical",
+       "query": "GLUE"
+      }
+     ],
+     "model_calls": 4,
+     "tokens_in": 29211,
+     "gold_shown": {},
+     "tables_shown": [],
+     "cited_tables": [],
+     "cited_text": 1,
+     "answer": "Based on the document, the batch size and number of epochs used for fine-tuning on GLUE are:\n\n* **Batch size**: 32\n* **Number of epochs**: 3\n\nThis is explicitly stated in Section 4.1 (GLUE) of the paper \"BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding\" [S3]. The text specifies: \"We use a batch size of 32 and fine-tune for 3 epochs over the data for all GLUE tasks.\""
+    },
+    "judgement": {
+     "question_id": "P02",
+     "verdict": "correct",
+     "evidence_ok": true,
+     "reason": "'Batch size: 32', 'Number of epochs: 3', quoting Section 4.1.",
+     "answer_id": "A48"
+    }
+   },
+   "raw": {
+    "semantic": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": 3,
+     "prose_rank": 2,
+     "top_score": 0.749846,
+     "matched": 61
+    },
+    "lexical_all": {
+     "top": null,
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": null,
+     "prose_rank": null,
+     "matched": 0
+    },
+    "lexical_any": {
+     "top": "text",
+     "gold_rank": null,
+     "gold_score": null,
+     "margin": null,
+     "near_miss_rank": 15,
+     "prose_rank": 2,
+     "top_score": 12.845145,
+     "matched": 60
+    },
+    "lexical_any_total": 60,
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "tool_calls": 4,
+     "tools": {
+      "list_documents": 1,
+      "search_collection": 3
+     },
+     "failed_calls": 0,
+     "searches": [
+      {
+       "method": "semantic",
+       "query": "fine-tuning GLUE batch size number of epochs"
+      },
+      {
+       "method": "lexical",
+       "query": "batch size"
+      },
+      {
+       "method": "lexical",
+       "query": "epochs"
+      }
+     ],
+     "model_calls": 3,
+     "tokens_in": 25904,
+     "gold_shown": {},
+     "tables_shown": [],
+     "cited_tables": [],
+     "cited_text": 2,
+     "answer": "Based on the documents provided, for fine-tuning on all GLUE tasks, a **batch size of 32** was used and the models were **fine-tuned for 3 epochs** [S1]. \n\nWhile the authors noted in their additional details that task-specific hyperparameter searches generally yielded batch sizes of 16 or 32 and between 2 to 4 epochs [S2], the specific configuration reported for the primary GLUE benchmark results was 32 and 3."
+    },
+    "judgement": {
+     "question_id": "P02",
+     "verdict": "correct",
+     "evidence_ok": true,
+     "reason": "'batch size of 32 ... fine-tuned for 3 epochs'.",
+     "answer_id": "A58"
+    }
+   }
+  }
+ }
+}

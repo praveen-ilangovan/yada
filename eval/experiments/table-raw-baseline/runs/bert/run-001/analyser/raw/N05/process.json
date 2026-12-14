@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "5gai2pacfgft941l7q047",
+   "Which task's accuracy dropped most when next sentence prediction was removed?"
+  ],
+  "exit_code": 0,
+  "seconds": 18.7,
+  "stdout": "Based on Table 5 in the BERT paper ([S7]), the accuracy drops for each task when next sentence prediction (NSP) is removed are:\n\n| Task | BERTBASE | No NSP | Drop |\n|------|----------|--------|------|\n| MNLI-m | 84.4 | 83.9 | 0.5 |\n| **QNLI** | **88.4** | **84.9** | **3.5** |\n| MRPC | 86.7 | 86.5 | 0.2 |\n| SST-2 | 92.7 | 92.6 | 0.1 |\n| SQuAD | 88.5 | 87.9 | 0.6 |\n\n**QNLI (Question-Answering Natural Language Inference)** experienced the largest accuracy drop of **3.5 points** when NSP was removed. \n\nThis is consistent with the paper's explanation in [S12] and [S2]: NSP trains the model to understand relationships between two sentences, which directly benefits QA and NLI tasks like QNLI that require determining whether one sentence follows from or relates to another. As noted at [S2], removing NSP \"hurts performance significantly on QNLI\" — more than any other task in the ablation study.\n\nSources\n  [S7] document-001.pdf > 5 Ablation Studies · p.8\n  [S12] document-001.pdf > 5.1 Effect of Pre-training Tasks · p.8\n  [S2] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 3 BERT > 3.1 Pre-training BERT · p.4\n\nCitations: valid\n\nSession 5ywt104v757ehw90dcr3m  (follow up: yada ask -s 5ywt104v757ehw90dcr3m \"...\")\n",
+  "stderr": "Session 5ywt104v757ehw90dcr3m (collection 5gai2pacfgft941l7q047)\nAnalysing: Which task's accuracy dropped most when next sentence prediction was removed?\n  ✓ search_collection \"next sentence prediction accuracy dropped task\" (semantic): 61 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n  ✓ read_section [H6] 5 Ablation Studies ([D1] document-001.pdf), part 1; more follow\nTokens for this question (all runs): model 25,481 in (19,895 cached), 997 out\nTokens for this session: model 25,481 in (19,895 cached), 997 out\n"
+ }
+]

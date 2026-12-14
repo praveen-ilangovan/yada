@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "agkihr33vjxdxo3rl34ei",
+   "SQuAD v1.1 dev and test EM and F1 scores"
+  ],
+  "exit_code": 0,
+  "seconds": 16.2,
+  "stdout": "Based on the provided document [D1], specifically Table 2 within Section 4.2 \"SQuAD v1.1\" [H6], here are the Exact Match (EM) and F1 scores for BERT's best-performing models:\n\n**Dev Set:**\n* **BERTLARGE (Ens.+TriviaQA):** EM = 86.2, F1 = 92.2\n* **BERTLARGE (Ensemble):** EM = 85.8, F1 = 91.8\n\n**Test Set:**\n* **BERTLARGE (Ens.+TriviaQA):** EM = 87.4, F1 = 93.2\n* **BERTLARGE (Sgl.+TriviaQA):** EM = 85.1, F1 = 91.8\n\nCitations: unverifiable\n  - the answer cites no FEU or block keys (S#)\n\nSession 6vn0hc2wxcoc88cr8u624  (follow up: yada ask -s 6vn0hc2wxcoc88cr8u624 \"...\")\n",
+  "stderr": "Session 6vn0hc2wxcoc88cr8u624 (collection agkihr33vjxdxo3rl34ei)\nAnalysing: SQuAD v1.1 dev and test EM and F1 scores\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ read_document_info [D1] document-001.pdf\n  ✓ search_collection \"SQuAD\" (lexical, match all, relevance) in [D1] document-001.pdf: 11 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n  ✓ read_section [H6] 4.2 SQuAD v1.1 ([D1] document-001.pdf), part 1; no more\nTokens for this question (all runs): model 40,338 in (32,205 cached), 772 out\nTokens for this session: model 40,338 in (32,205 cached), 772 out\n"
+ }
+]

@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "bazd44icl9gv93eaql72o",
+   "What dev F1 did the embeddings-only feature-based approach get on NER?"
+  ],
+  "exit_code": 0,
+  "seconds": 23.7,
+  "stdout": "Based on Table 7 in Section 5.3 of the BERT paper ([S9]), the **embeddings-only** feature-based approach (under \"Feature-based approach (BERTBASE)\") obtained a **Dev F1 score of 91.0** on the CoNLL-2003 NER task.\n\nSources\n  [S9] document-001.pdf > 5.3 Feature-based Approach with BERT · p.9\n\nCitations: valid\n\nSession 1hc8womfp4dpa68cmoldo  (follow up: yada ask -s 1hc8womfp4dpa68cmoldo \"...\")\n",
+  "stderr": "Session 1hc8womfp4dpa68cmoldo (collection bazd44icl9gv93eaql72o)\nAnalysing: What dev F1 did the embeddings-only feature-based approach get on NER?\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ search_collection \"embeddings-only feature-based approach dev F1 NER\" (semantic): 53 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n  ✓ search_collection \"embeddings-only\" (lexical, match phrase, relevance): 0 FEU(s) in all (no FEU contains the phrase: embeddings only); part 1: 0 returned, 0 not returned before in this turn; no more\n  ✗ read_section: 'H18' is not a H# or S# key shown in this session\n  ✓ search_sections \"Feature-based Approach\" in [D1] document-001.pdf: 2 section(s) in all; part 1: 2 returned (1-2); no more\n  ✓ read_section [H5] 5.3 Feature-based Approach with BERT ([D1] document-001.pdf), part 1; no more\nTokens for this question (all runs): model 58,231 in (48,565 cached), 1,033 out\nTokens for this session: model 58,231 in (48,565 cached), 1,033 out\n"
+ }
+]

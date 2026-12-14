@@ -1,0 +1,1917 @@
+{
+  "session_id": "6sw67jl482ep9nve3735k",
+  "question": "number of training examples in MNLI",
+  "state": "finished",
+  "outcome": "answered",
+  "answer": "Based on the BERT paper (document-001.pdf), according to Table 1 [S24] and its caption:\n\n> \"The number below each task denotes the number of training examples.\"\n\nFor **MNLI-(m/mm)**, the table shows **392k**, meaning MNLI has **392,000 training examples** (sentence pairs).\n\nThis is confirmed in the text [S9] which describes MNLI as \"a large-scale, crowdsourced entailment classification task\" and notes that given a pair of sentences, the goal is to predict whether the second sentence is an entailment, contradiction, or neutral with respect to the first one [S3].",
+  "citations": [
+    "S24",
+    "S9",
+    "S3"
+  ],
+  "sources": [
+    {
+      "key": "S24",
+      "label": "document-001.pdf > 4.1 GLUE",
+      "document_id": "qu6dakxo9igjnnvbtgszs",
+      "block_ids": [
+        "e786lq0bo7texmx3k75ae"
+      ],
+      "pages": [
+        6
+      ],
+      "unit_id": null
+    },
+    {
+      "key": "S9",
+      "label": "document-001.pdf > B.1 Detailed Descriptions for the GLUE Benchmark Experiments.",
+      "document_id": "qu6dakxo9igjnnvbtgszs",
+      "block_ids": [
+        "a370kja7p1sco7xrttf22"
+      ],
+      "pages": [
+        14
+      ],
+      "unit_id": null
+    },
+    {
+      "key": "S3",
+      "label": "document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > B Detailed Experimental Setup > B.1 Detailed Descriptions for the GLUE Benchmark Experiments.",
+      "document_id": "qu6dakxo9igjnnvbtgszs",
+      "block_ids": [
+        "p7uow8w69noimtf98h5t6",
+        "prs4onkuveabm1s8nqxb0",
+        "akvaf354f9s5wqfxy62cv",
+        "a370kja7p1sco7xrttf22",
+        "zbr7kfyz89i0x6x4nub95",
+        "77zzba15d7wzs43212k9a",
+        "cf7vca9yfvv4bbbv4lmf0"
+      ],
+      "pages": [
+        14
+      ],
+      "unit_id": "g2rjrsqnkk9tfi0y1guoo"
+    }
+  ],
+  "validation": "valid",
+  "warnings": [],
+  "tool_calls": [
+    {
+      "name": "list_documents",
+      "arguments": {},
+      "failed": false,
+      "result": "list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n[D1] document-001.pdf (pdf)"
+    },
+    {
+      "name": "search_collection",
+      "arguments": {
+        "method": "lexical",
+        "query": "MNLI training examples"
+      },
+      "failed": false,
+      "result": "search_collection \"MNLI training examples\" (lexical, match all, relevance): 0 FEU(s) in all (no FEU contains all of: mnli training examples); part 1: 0 returned, 0 not returned before in this turn; no more"
+    },
+    {
+      "name": "search_collection",
+      "arguments": {
+        "method": "lexical",
+        "query": "MNLI"
+      },
+      "failed": false,
+      "result": "search_collection \"MNLI\" (lexical, match all, relevance): 6 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n\n[S1] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] C Additional Ablation Studies > [H3] C.1 Effect of Number of Training Steps · p.16 · score 2.86 · 2 occurrence(s)\nC Additional Ablation Studies\n\nC.1 Effect of Number of Training Steps\n\nFigure 5 presents MNLI Dev accuracy after ﬁne- tuning from a checkpoint that has been pre-trained for k steps. This allows us to answer the following questions:\n\n1. Question: Does BERT really need such a large amount of pre-training (128,000 words/batch * 1,000,000 steps) to achieve high ﬁne-tuning accuracy?\n\nAnswer: Yes, BERTBASE achieves almost 1.0% additional accuracy on MNLI when trained on 1M steps compared to 500k steps.\n\n2. Question: Does MLM pre-training converge slower than LTR pre-training, since only 15% of words are predicted in each batch rather than every word? Answer: The MLM model does converge slightly slower than the LTR model. How- ever, in terms of absolute accuracy the MLM model begins to outperform the LTR model almost immediately.\n\n[S2] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] C Additional Ablation Studies > [H4] C.2 Ablation for Different Masking Procedures · p.16 · score 2.69 · 1 occurrence(s)\nand ﬁne-tuning, as the [MASK] symbol never ap- pears during the ﬁne-tuning stage. We report the Dev results for both MNLI and NER. For NER, we report both ﬁne-tuning and feature-based ap- proaches, as we expect the mismatch will be am- pliﬁed for the feature-based approach as the model will not have the chance to adjust the representa- tions.\n\n[S3] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H5] B Detailed Experimental Setup > [H6] B.1 Detailed Descriptions for the GLUE Benchmark Experiments. · p.14 · score 1.90 · 1 occurrence(s)\nB Detailed Experimental Setup\n\nB.1 Detailed Descriptions for the GLUE Benchmark Experiments.\n\nThe GLUE benchmark includes the following datasets, the descriptions of which were originally summarized in Wang et al. (2018a):\n\nMNLI Multi-Genre Natural Language Inference is a large-scale, crowdsourced entailment classiﬁ- cation task (Williams et al., 2018). Given a pair of sentences, the goal is to predict whether the sec- ond sentence is an entailment, contradiction, or neutral with respect to the ﬁrst one.\n\nQQP Quora Question Pairs is a binary classiﬁ- cation task where the goal is to determine if two questions asked on Quora are semantically equiv- alent (Chen et al., 2018).\n\nQNLI Question Natural Language Inference is a version of the Stanford Question Answering Dataset (Rajpurkar et al., 2016) which has been converted to a binary classiﬁcation task (Wang et al., 2018a). The positive examples are (ques- tion, sentence) pairs which do contain the correct answer, and the negative examples are (question, sentence) from the same paragraph which do not contain the answer.\n\nSST-2 The Stanford Sentiment Treebank is a binary single-sentence classiﬁcation task consist- ing of sentences extracted from movie reviews\n\n[S4] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H5] B Detailed Experimental Setup > [H6] B.1 Detailed Descriptions for the GLUE Benchmark Experiments. · p.15 · score 1.77 · 1 occurrence(s)\nwith human annotations of their sentiment (Socher et al., 2013).\n\nCoLA The Corpus of Linguistic Acceptability is a binary single-sentence classiﬁcation task, where the goal is to predict whether an English sentence is linguistically “acceptable” or not (Warstadt et al., 2018).\n\nSTS-B The Semantic Textual Similarity Bench- mark is a collection of sentence pairs drawn from news headlines and other sources (Cer et al., 2017). They were annotated with a score from 1 to 5 denoting how similar the two sentences are in terms of semantic meaning.\n\nMRPC Microsoft Research Paraphrase Corpus consists of sentence pairs automatically extracted from online news sources, with human annotations for whether the sentences in the pair are semanti- cally equivalent (Dolan and Brockett, 2005).\n\nRTE Recognizing Textual Entailment is a bi- nary entailment task similar to MNLI, but with much less training data (Bentivogli et al., 2009).14\n\nWNLI Winograd NLI is a small natural lan- guage inference dataset (Levesque et al., 2011). The GLUE webpage notes that there are issues with the construction of this dataset, 15 and every trained system that’s been submitted to GLUE has performed worse than the 65.1 baseline accuracy of predicting the majority class. We therefore ex- clude this set to be fair to OpenAI GPT. For our GLUE submission, we always predicted the ma- jority class.\n\n[S5] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H7] 4 Experiments > [H8] 4.1 GLUE · p.6 · score 1.74 · 1 occurrence(s)\nWe use a batch size of 32 and ﬁne-tune for 3 epochs over the data for all GLUE tasks. For each task, we selected the best ﬁne-tuning learning rate (among 5e-5, 4e-5, 3e-5, and 2e-5) on the Dev set. Additionally, for BERTLARGE we found that ﬁne- tuning was sometimes unstable on small datasets, so we ran several random restarts and selected the best model on the Dev set. With random restarts, we use the same pre-trained checkpoint but per- form different ﬁne-tuning data shufﬂing and clas- siﬁer layer initialization.9\n\nResults are presented in Table 1. Both BERTBASE and BERTLARGE outperform all sys- tems on all tasks by a substantial margin, obtaining 4.5% and 7.0% respective average accuracy im- provement over the prior state of the art. Note that BERTBASE and OpenAI GPT are nearly identical in terms of model architecture apart from the at- tention masking. For the largest and most widely reported GLUE task, MNLI, BERT obtains a 4.6% absolute accuracy improvement. On the ofﬁcial GLUE leaderboard10, BERTLARGE obtains a score of 80.5, compared to OpenAI GPT, which obtains 72.8 as of the date of writing.\n\nWe ﬁnd that BERTLARGE signiﬁcantly outper- forms BERTBASE across all tasks, especially those with very little training data. The effect of model size is explored more thoroughly in Section 5.2.\n\n(more: search_collection with the same arguments and part 2)"
+    },
+    {
+      "name": "search_collection",
+      "arguments": {
+        "method": "semantic",
+        "query": "MNLI dataset training size number of examples sentences"
+      },
+      "failed": false,
+      "result": "search_collection \"MNLI dataset training size number of examples sentences\" (semantic): 53 FEU(s) in all; part 1: 5 returned (1-5), 2 not returned before in this turn; more follow\n\n[S6] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H9] A Additional Details for BERT > [H10] A.1 Illustration of the Pre-training Tasks · p.13 · score 0.60\nto converge. In Section C.1 we demonstrate that MLM does converge marginally slower than a left- to-right model (which predicts every token), but the empirical improvements of the MLM model far outweigh the increased training cost.\n\nNext Sentence Prediction The next sentence prediction task can be illustrated in the following examples.\n\nInput = [CLS] the man went to [MASK] store [SEP]\nhe bought a gallon [MASK] milk [SEP]\n\nLabel = IsNext\n\nInput = [CLS] the man [MASK] to the store [SEP]\npenguin [MASK] are flight ##less birds [SEP]\n\nLabel = NotNext\n\n[S3] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H5] B Detailed Experimental Setup > [H6] B.1 Detailed Descriptions for the GLUE Benchmark Experiments. · p.14 · score 0.59\nB Detailed Experimental Setup\n\nB.1 Detailed Descriptions for the GLUE Benchmark Experiments.\n\nThe GLUE benchmark includes the following datasets, the descriptions of which were originally summarized in Wang et al. (2018a):\n\nMNLI Multi-Genre Natural Language Inference is a large-scale, crowdsourced entailment classiﬁ- cation task (Williams et al., 2018). Given a pair of sentences, the goal is to predict whether the sec- ond sentence is an entailment, contradiction, or neutral with respect to the ﬁrst one.\n\nQQP Quora Question Pairs is a binary classiﬁ- cation task where the goal is to determine if two questions asked on Quora are semantically equiv- alent (Chen et al., 2018).\n\nQNLI Question Natural Language Inference is a version of the Stanford Question Answering Dataset (Rajpurkar et al., 2016) which has been converted to a binary classiﬁcation task (Wang et al., 2018a). The positive examples are (ques- tion, sentence) pairs which do contain the correct answer, and the negative examples are (question, sentence) from the same paragraph which do not contain the answer.\n\nSST-2 The Stanford Sentiment Treebank is a binary single-sentence classiﬁcation task consist- ing of sentences extracted from movie reviews\n\n[S1] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] C Additional Ablation Studies > [H3] C.1 Effect of Number of Training Steps · p.16 · score 0.59\nC Additional Ablation Studies\n\nC.1 Effect of Number of Training Steps\n\nFigure 5 presents MNLI Dev accuracy after ﬁne- tuning from a checkpoint that has been pre-trained for k steps. This allows us to answer the following questions:\n\n1. Question: Does BERT really need such a large amount of pre-training (128,000 words/batch * 1,000,000 steps) to achieve high ﬁne-tuning accuracy?\n\nAnswer: Yes, BERTBASE achieves almost 1.0% additional accuracy on MNLI when trained on 1M steps compared to 500k steps.\n\n2. Question: Does MLM pre-training converge slower than LTR pre-training, since only 15% of words are predicted in each batch rather than every word? Answer: The MLM model does converge slightly slower than the LTR model. How- ever, in terms of absolute accuracy the MLM model begins to outperform the LTR model almost immediately.\n\n[S4] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H5] B Detailed Experimental Setup > [H6] B.1 Detailed Descriptions for the GLUE Benchmark Experiments. · p.15 · score 0.57\nwith human annotations of their sentiment (Socher et al., 2013).\n\nCoLA The Corpus of Linguistic Acceptability is a binary single-sentence classiﬁcation task, where the goal is to predict whether an English sentence is linguistically “acceptable” or not (Warstadt et al., 2018).\n\nSTS-B The Semantic Textual Similarity Bench- mark is a collection of sentence pairs drawn from news headlines and other sources (Cer et al., 2017). They were annotated with a score from 1 to 5 denoting how similar the two sentences are in terms of semantic meaning.\n\nMRPC Microsoft Research Paraphrase Corpus consists of sentence pairs automatically extracted from online news sources, with human annotations for whether the sentences in the pair are semanti- cally equivalent (Dolan and Brockett, 2005).\n\nRTE Recognizing Textual Entailment is a bi- nary entailment task similar to MNLI, but with much less training data (Bentivogli et al., 2009).14\n\nWNLI Winograd NLI is a small natural lan- guage inference dataset (Levesque et al., 2011). The GLUE webpage notes that there are issues with the construction of this dataset, 15 and every trained system that’s been submitted to GLUE has performed worse than the 65.1 baseline accuracy of predicting the majority class. We therefore ex- clude this set to be fair to OpenAI GPT. For our GLUE submission, we always predicted the ma- jority class.\n\n[S7] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H9] A Additional Details for BERT > [H11] A.2 Pre-training Procedure · p.13 · score 0.56\nA.2 Pre-training Procedure\n\nTo generate each training input sequence, we sam- ple two spans of text from the corpus, which we refer to as “sentences” even though they are typ- ically much longer than single sentences (but can be shorter also). The ﬁrst sentence receives the A embedding and the second receives the B embed- ding. 50% of the time B is the actual next sentence that follows A and 50% of the time it is a random sentence, which is done for the “next sentence pre- diction” task. They are sampled such that the com- bined length is ≤512 tokens. The LM masking is applied after WordPiece tokenization with a uni- form masking rate of 15%, and no special consid- eration given to partial word pieces.\n\nWe train with batch size of 256 sequences (256 sequences * 512 tokens = 128,000 tokens/batch) for 1,000,000 steps, which is approximately 40\n\nepochs over the 3.3 billion word corpus. We use Adam with learning rate of 1e-4, β1 = 0.9, β2 = 0.999, L2 weight decay of 0.01, learning rate warmup over the ﬁrst 10,000 steps, and linear decay of the learning rate. We use a dropout prob- ability of 0.1 on all layers. We use a gelu acti- vation (Hendrycks and Gimpel, 2016) rather than the standard relu, following OpenAI GPT. The training loss is the sum of the mean masked LM likelihood and the mean next sentence prediction likelihood.\n\nTraining of BERTBASE was performed on 4 Cloud TPUs in Pod conﬁguration (16 TPU chips total).13 Training of BERTLARGE was performed on 16 Cloud TPUs (64 TPU chips total). Each pre- training took 4 days to complete.\n\nLonger sequences are disproportionately expen- sive because attention is quadratic to the sequence length. To speed up pretraing in our experiments, we pre-train the model with sequence length of 128 for 90% of the steps. Then, we train the rest 10% of the steps of sequence of 512 to learn the positional embeddings.\n\n(more: search_collection with the same arguments and part 2)"
+    },
+    {
+      "name": "read_section",
+      "arguments": {
+        "section": "H6"
+      },
+      "failed": false,
+      "result": "read_section [H6] B.1 Detailed Descriptions for the GLUE Benchmark Experiments. ([D1] document-001.pdf), part 1; no more\n[H6] B.1 Detailed Descriptions for the GLUE Benchmark Experiments.\n  [S8] body · p.14\nThe GLUE benchmark includes the following datasets, the descriptions of which were originally summarized in Wang et al. (2018a):\n  [S9] body · p.14\nMNLI Multi-Genre Natural Language Inference is a large-scale, crowdsourced entailment classiﬁ- cation task (Williams et al., 2018). Given a pair of sentences, the goal is to predict whether the sec- ond sentence is an entailment, contradiction, or neutral with respect to the ﬁrst one.\n  [S10] body · p.14\nQQP Quora Question Pairs is a binary classiﬁ- cation task where the goal is to determine if two questions asked on Quora are semantically equiv- alent (Chen et al., 2018).\n  [S11] body · p.14\nQNLI Question Natural Language Inference is a version of the Stanford Question Answering Dataset (Rajpurkar et al., 2016) which has been converted to a binary classiﬁcation task (Wang et al., 2018a). The positive examples are (ques- tion, sentence) pairs which do contain the correct answer, and the negative examples are (question, sentence) from the same paragraph which do not contain the answer.\n  [S12] body · p.14\nSST-2 The Stanford Sentiment Treebank is a binary single-sentence classiﬁcation task consist- ing of sentences extracted from movie reviews\n  [S13] image · p.15\n(no text available)\n  [S14] body · p.15\nwith human annotations of their sentiment (Socher et al., 2013).\n  [S15] body · p.15\nCoLA The Corpus of Linguistic Acceptability is a binary single-sentence classiﬁcation task, where the goal is to predict whether an English sentence is linguistically “acceptable” or not (Warstadt et al., 2018).\n  [S16] body · p.15\nSTS-B The Semantic Textual Similarity Bench- mark is a collection of sentence pairs drawn from news headlines and other sources (Cer et al., 2017). They were annotated with a score from 1 to 5 denoting how similar the two sentences are in terms of semantic meaning.\n  [S17] body · p.15\nMRPC Microsoft Research Paraphrase Corpus consists of sentence pairs automatically extracted from online news sources, with human annotations for whether the sentences in the pair are semanti- cally equivalent (Dolan and Brockett, 2005).\n  [S18] body · p.15\nRTE Recognizing Textual Entailment is a bi- nary entailment task similar to MNLI, but with much less training data (Bentivogli et al., 2009).14\n  [S19] body · p.15\nWNLI Winograd NLI is a small natural lan- guage inference dataset (Levesque et al., 2011). The GLUE webpage notes that there are issues with the construction of this dataset, 15 and every trained system that’s been submitted to GLUE has performed worse than the 65.1 baseline accuracy of predicting the majority class. We therefore ex- clude this set to be fair to OpenAI GPT. For our GLUE submission, we always predicted the ma- jority class."
+    },
+    {
+      "name": "search_collection",
+      "arguments": {
+        "method": "lexical",
+        "query": "MNLI 393"
+      },
+      "failed": false,
+      "result": "search_collection \"MNLI 393\" (lexical, match all, relevance): 0 FEU(s) in all (no FEU contains all of: mnli 393); part 1: 0 returned, 0 not returned before in this turn; no more"
+    },
+    {
+      "name": "search_collection",
+      "arguments": {
+        "method": "lexical",
+        "query": "MNLI 400 thousand"
+      },
+      "failed": false,
+      "result": "search_collection \"MNLI 400 thousand\" (lexical, match all, relevance): 0 FEU(s) in all (no FEU contains all of: mnli 400 thousand); part 1: 0 returned, 0 not returned before in this turn; no more"
+    },
+    {
+      "name": "search_collection",
+      "arguments": {
+        "method": "lexical",
+        "query": "MNLI train"
+      },
+      "failed": false,
+      "result": "search_collection \"MNLI train\" (lexical, match all, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 1 not returned before in this turn; no more\n\n[S20] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H12] 5 Ablation Studies > [H13] 5.1 Effect of Pre-training Tasks · p.8 · score 3.14 · 2 occurrence(s)\n5.1 Effect of Pre-training Tasks\n\nWe demonstrate the importance of the deep bidi- rectionality of BERT by evaluating two pre- training objectives using exactly the same pre- training data, ﬁne-tuning scheme, and hyperpa- rameters as BERTBASE:\n\nNo NSP: A bidirectional model which is trained using the “masked LM” (MLM) but without the “next sentence prediction” (NSP) task.\n\nLTR & No NSP: A left-context-only model which is trained using a standard Left-to-Right (LTR) LM, rather than an MLM. The left-only constraint was also applied at ﬁne-tuning, because removing it introduced a pre-train/ﬁne-tune mismatch that degraded downstream performance. Additionally, this model was pre-trained without the NSP task. This is directly comparable to OpenAI GPT, but using our larger training dataset, our input repre- sentation, and our ﬁne-tuning scheme.\n\nWe ﬁrst examine the impact brought by the NSP task. In Table 5, we show that removing NSP hurts performance signiﬁcantly on QNLI, MNLI, and SQuAD 1.1. Next, we evaluate the impact of training bidirectional representations by com- paring “No NSP” to “LTR & No NSP”. The LTR model performs worse than the MLM model on all tasks, with large drops on MRPC and SQuAD.\n\nFor SQuAD it is intuitively clear that a LTR model will perform poorly at token predictions, since the token-level hidden states have no right- side context. In order to make a good faith at- tempt at strengthening the LTR system, we added a randomly initialized BiLSTM on top. This does signiﬁcantly improve results on SQuAD, but the\n\nresults are still far worse than those of the pre- trained bidirectional models. The BiLSTM hurts performance on the GLUE tasks."
+    },
+    {
+      "name": "search_collection",
+      "arguments": {
+        "method": "semantic",
+        "query": "large scale crowdsourced dataset thousands of sentence pairs"
+      },
+      "failed": false,
+      "result": "search_collection \"large scale crowdsourced dataset thousands of sentence pairs\" (semantic): 53 FEU(s) in all; part 1: 5 returned (1-5), 3 not returned before in this turn; more follow\n\n[S4] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H5] B Detailed Experimental Setup > [H6] B.1 Detailed Descriptions for the GLUE Benchmark Experiments. · p.15 · score 0.60\nwith human annotations of their sentiment (Socher et al., 2013).\n\nCoLA The Corpus of Linguistic Acceptability is a binary single-sentence classiﬁcation task, where the goal is to predict whether an English sentence is linguistically “acceptable” or not (Warstadt et al., 2018).\n\nSTS-B The Semantic Textual Similarity Bench- mark is a collection of sentence pairs drawn from news headlines and other sources (Cer et al., 2017). They were annotated with a score from 1 to 5 denoting how similar the two sentences are in terms of semantic meaning.\n\nMRPC Microsoft Research Paraphrase Corpus consists of sentence pairs automatically extracted from online news sources, with human annotations for whether the sentences in the pair are semanti- cally equivalent (Dolan and Brockett, 2005).\n\nRTE Recognizing Textual Entailment is a bi- nary entailment task similar to MNLI, but with much less training data (Bentivogli et al., 2009).14\n\nWNLI Winograd NLI is a small natural lan- guage inference dataset (Levesque et al., 2011). The GLUE webpage notes that there are issues with the construction of this dataset, 15 and every trained system that’s been submitted to GLUE has performed worse than the 65.1 baseline accuracy of predicting the majority class. We therefore ex- clude this set to be fair to OpenAI GPT. For our GLUE submission, we always predicted the ma- jority class.\n\n[S21] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H14] References · p.10-11 · score 0.57\nFelix Hill, Kyunghyun Cho, and Anna Korhonen. 2016.\nLearning distributed representations of sentences from unlabelled data. In Proceedings of the 2016 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies. Association for Computa- tional Linguistics.\n\nJeremy Howard and Sebastian Ruder. 2018. Universal\nlanguage model ﬁne-tuning for text classiﬁcation. In ACL. Association for Computational Linguistics.\n\nMinghao Hu, Yuxing Peng, Zhen Huang, Xipeng Qiu,\nFuru Wei, and Ming Zhou. 2018. Reinforced mnemonic reader for machine reading comprehen- sion. In IJCAI.\n\nYacine Jernite, Samuel R. Bowman, and David Son-\ntag. 2017. Discourse-based objectives for fast un- supervised sentence representation learning. CoRR, abs/1705.00557.\n\nMandar Joshi, Eunsol Choi, Daniel S Weld, and Luke\nZettlemoyer. 2017. Triviaqa: A large scale distantly supervised challenge dataset for reading comprehen- sion. In ACL.\n\nRyan Kiros, Yukun Zhu, Ruslan R Salakhutdinov,\nRichard Zemel, Raquel Urtasun, Antonio Torralba, and Sanja Fidler. 2015. Skip-thought vectors. In Advances in neural information processing systems, pages 3294–3302.\n\nQuoc Le and Tomas Mikolov. 2014. Distributed rep-\nresentations of sentences and documents. In Inter- national Conference on Machine Learning, pages 1188–1196.\n\nHector J Levesque, Ernest Davis, and Leora Morgen-\nstern. 2011. The winograd schema challenge. In Aaai spring symposium: Logical formalizations of commonsense reasoning, volume 46, page 47.\n\nLajanugen Logeswaran and Honglak Lee. 2018. An\nefﬁcient framework for learning sentence represen- tations. In International Conference on Learning Representations.\n\nBryan McCann, James Bradbury, Caiming Xiong, and\nRichard Socher. 2017. Learned in translation: Con- textualized word vectors. In NIPS.\n\nOren Melamud, Jacob Goldberger, and Ido Dagan.\n2016. context2vec: Learning generic context em- bedding with bidirectional LSTM. In CoNLL.\n\n[S3] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H5] B Detailed Experimental Setup > [H6] B.1 Detailed Descriptions for the GLUE Benchmark Experiments. · p.14 · score 0.57\nB Detailed Experimental Setup\n\nB.1 Detailed Descriptions for the GLUE Benchmark Experiments.\n\nThe GLUE benchmark includes the following datasets, the descriptions of which were originally summarized in Wang et al. (2018a):\n\nMNLI Multi-Genre Natural Language Inference is a large-scale, crowdsourced entailment classiﬁ- cation task (Williams et al., 2018). Given a pair of sentences, the goal is to predict whether the sec- ond sentence is an entailment, contradiction, or neutral with respect to the ﬁrst one.\n\nQQP Quora Question Pairs is a binary classiﬁ- cation task where the goal is to determine if two questions asked on Quora are semantically equiv- alent (Chen et al., 2018).\n\nQNLI Question Natural Language Inference is a version of the Stanford Question Answering Dataset (Rajpurkar et al., 2016) which has been converted to a binary classiﬁcation task (Wang et al., 2018a). The positive examples are (ques- tion, sentence) pairs which do contain the correct answer, and the negative examples are (question, sentence) from the same paragraph which do not contain the answer.\n\nSST-2 The Stanford Sentiment Treebank is a binary single-sentence classiﬁcation task consist- ing of sentences extracted from movie reviews\n\n[S22] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H7] 4 Experiments > [H15] 4.4 SWAG · p.7 · score 0.56\n4.4 SWAG\n\nThe Situations With Adversarial Generations (SWAG) dataset contains 113k sentence-pair com- pletion examples that evaluate grounded common- sense inference (Zellers et al., 2018). Given a sen- tence, the task is to choose the most plausible con- tinuation among four choices.\n\nWhen ﬁne-tuning on the SWAG dataset, we construct four input sequences, each containing the concatenation of the given sentence (sentence A) and a possible continuation (sentence B). The only task-speciﬁc parameters introduced is a vec- tor whose dot product with the [CLS] token rep- resentation C denotes a score for each choice which is normalized with a softmax layer.\n\nWe ﬁne-tune the model for 3 epochs with a learning rate of 2e-5 and a batch size of 16. Re- sults are presented in Table 4. BERTLARGE out- performs the authors’ baseline ESIM+ELMo sys- tem by +27.1% and OpenAI GPT by 8.3%.\n\n[S23] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H14] References · p.10 · score 0.56\nZ. Chen, H. Zhang, X. Zhang, and L. Zhao. 2018.\nQuora question pairs.\n\nChristopher Clark and Matt Gardner. 2018. Simple and effective multi-paragraph reading comprehen- sion. In ACL.\n\nKevin Clark, Minh-Thang Luong, Christopher D Man-\nning, and Quoc Le. 2018. Semi-supervised se- quence modeling with cross-view training. In Pro- ceedings of the 2018 Conference on Empirical Meth- ods in Natural Language Processing, pages 1914– 1925.\n\nRonan Collobert and Jason Weston. 2008. A uniﬁed\narchitecture for natural language processing: Deep neural networks with multitask learning. In Pro- ceedings of the 25th international conference on Machine learning, pages 160–167. ACM.\n\nAlexis Conneau, Douwe Kiela, Holger Schwenk, Lo¨ıc\nBarrault, and Antoine Bordes. 2017. Supervised learning of universal sentence representations from natural language inference data. In Proceedings of the 2017 Conference on Empirical Methods in Nat- ural Language Processing, pages 670–680, Copen- hagen, Denmark. Association for Computational Linguistics.\n\nAndrew M Dai and Quoc V Le. 2015. Semi-supervised\nsequence learning. In Advances in neural informa- tion processing systems, pages 3079–3087.\n\nJ. Deng, W. Dong, R. Socher, L.-J. Li, K. Li, and L. Fei-\nFei. 2009. ImageNet: A Large-Scale Hierarchical Image Database. In CVPR09.\n\nWilliam B Dolan and Chris Brockett. 2005. Automati-\ncally constructing a corpus of sentential paraphrases. In Proceedings of the Third International Workshop on Paraphrasing (IWP2005).\n\nWilliam Fedus, Ian Goodfellow, and Andrew M Dai.\n2018. Maskgan: Better text generation via ﬁlling in the . arXiv preprint arXiv:1801.07736.\n\nDan Hendrycks and Kevin Gimpel. 2016. Bridging nonlinearities and stochastic regularizers with gaus- sian error linear units. CoRR, abs/1606.08415.\n\n(more: search_collection with the same arguments and part 2)"
+    },
+    {
+      "name": "list_blocks",
+      "arguments": {
+        "scope": "D1",
+        "types": [
+          "table"
+        ]
+      },
+      "failed": false,
+      "result": "list_blocks [D1] document-001.pdf (table): 8 block(s) in all; part 1: 8 returned (1-8); no more\n  [S24] table · p.6 (in [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H7] 4 Experiments > [H8] 4.1 GLUE): System MNLI-(m/mm) QQP QNLI SST-2 CoLA STS-B MRPC RTE Average 392k 363k 108k 67k 8.5k 5.7k 3.5k 2.5k - Pre-OpenAI SOTA …\n  [S25] table · p.7 (in [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H7] 4 Experiments > [H16] 4.2 SQuAD v1.1): System Dev Test EM F1 EM F1 Top Leaderboard Systems (Dec 10th, 2018) Human - - 82.3 91.2 #1 Ensemble - nlnet - - 86.0 9…\n  [S26] table · p.7 (in [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H7] 4 Experiments > [H16] 4.2 SQuAD v1.1): System Dev Test EM F1 EM F1 Top Leaderboard Systems (Dec 10th, 2018) Human 86.3 89.0 86.9 89.5 #1 Single - MIR-MRC (F-N…\n  [S27] table · p.7 (in [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H7] 4 Experiments > [H17] 4.3 SQuAD v2.0): System Dev Test ESIM+GloVe 51.9 52.7 ESIM+ELMo 59.1 59.2 OpenAI GPT - 78.0 BERTBASE 81.6 - BERTLARGE 86.6 86.3 Human (e…\n[S28] table · p.8 (in [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H12] 5 Ablation Studies): Dev Set Tasks MNLI-m QNLI MRPC SST-2 SQuAD (Acc) (Acc) (Acc) (Acc) (F1) BERTBASE 84.4 88.4 86.7 92.7 88.5 No NSP 83.9 8…\n  [S29] table · p.9 (in [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H12] 5 Ablation Studies > [H18] 5.3 Feature-based Approach with BERT): Hyperparams Dev Set Accuracy #L #H #A LM (ppl) MNLI-m MRPC SST-2 3 768 12 5.84 77.9 79.8 88.4 6 768 3 5.24 80.6 82.2 90…\n  [S30] table · p.9 (in [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H12] 5 Ablation Studies > [H18] 5.3 Feature-based Approach with BERT): System Dev F1 Test F1 ELMo (Peters et al., 2018a) 95.7 92.2 CVT (Clark et al., 2018) - 92.6 CSE (Akbik et al., 2018) - …\n  [S31] table · p.16 (in [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] C Additional Ablation Studies > [H4] C.2 Ablation for Different Masking Procedures): Masking Rates Dev Set Results MASK SAME RND MNLI NER Fine-tune Fine-tune Feature-based 80% 10% 10% 84.2 95.4 94.9 100% …"
+    },
+    {
+      "name": "read_event",
+      "arguments": {
+        "event": "E42",
+        "mode": "text"
+      },
+      "failed": false,
+      "result": ""
+    },
+    {
+      "name": "read_event",
+      "arguments": {
+        "event": "E42",
+        "mode": "source"
+      },
+      "failed": false,
+      "result": ""
+    },
+    {
+      "name": "navigate_document",
+      "arguments": {
+        "start": "S24",
+        "to": "previous_sibling"
+      },
+      "failed": false,
+      "result": "navigate_document [S24] document-001.pdf > 4.1 GLUE to previous_sibling: 1 block(s) in all; part 1: 1 returned (1-1); no more\n[S32] body · p.5: To ﬁne-tune on GLUE, we represent the input sequence (for single sentence or sentence pairs) as described in Section 3,…"
+    },
+    {
+      "name": "read_section",
+      "arguments": {
+        "section": "H8"
+      },
+      "failed": false,
+      "result": "read_section [H8] 4.1 GLUE ([D1] document-001.pdf), part 1; no more\n[H8] 4.1 GLUE\n  [S33] body · p.5\nThe General Language Understanding Evaluation (GLUE) benchmark (Wang et al., 2018a) is a col- lection of diverse natural language understanding tasks. Detailed descriptions of GLUE datasets are included in Appendix B.1.\n  [S32] body · p.5\nTo ﬁne-tune on GLUE, we represent the input sequence (for single sentence or sentence pairs) as described in Section 3, and use the ﬁnal hid- den vector C ∈RH corresponding to the ﬁrst input token ([CLS]) as the aggregate representa- tion. The only new parameters introduced during ﬁne-tuning are classiﬁcation layer weights W ∈ RK×H, where K is the number of labels. We com- pute a standard classiﬁcation loss with C and W, i.e., log(softmax(CW T )).\n  [S24] table · p.6 (text/plain source)\nSystem MNLI-(m/mm) QQP QNLI SST-2 CoLA STS-B MRPC RTE Average 392k 363k 108k 67k 8.5k 5.7k 3.5k 2.5k - Pre-OpenAI SOTA 80.6/80.1 66.1 82.3 93.2 35.0 81.0 86.0 61.7 74.0 BiLSTM+ELMo+Attn 76.4/76.1 64.8 79.8 90.4 36.0 73.3 84.9 56.8 71.0 OpenAI GPT 82.1/81.4 70.3 87.4 91.3 45.4 80.0 82.3 56.0 75.1 BERTBASE 84.6/83.4 71.2 90.5 93.5 52.1 85.8 88.9 66.4 79.6 BERTLARGE 86.7/85.9 72.1 92.7 94.9 60.5 86.5 89.3 70.1 82.1\nTable 1: GLUE Test results, scored by the evaluation server (https://gluebenchmark.com/leaderboard). The number below each task denotes the number of training examples. The “Average” column is slightly different than the ofﬁcial GLUE score, since we exclude the problematic WNLI set.8 BERT and OpenAI GPT are single- model, single task. F1 scores are reported for QQP and MRPC, Spearman correlations are reported for STS-B, and accuracy scores are reported for the other tasks. We exclude entries that use BERT as one of their components.\n  [S34] body · p.6\nWe use a batch size of 32 and ﬁne-tune for 3 epochs over the data for all GLUE tasks. For each task, we selected the best ﬁne-tuning learning rate (among 5e-5, 4e-5, 3e-5, and 2e-5) on the Dev set. Additionally, for BERTLARGE we found that ﬁne- tuning was sometimes unstable on small datasets, so we ran several random restarts and selected the best model on the Dev set. With random restarts, we use the same pre-trained checkpoint but per- form different ﬁne-tuning data shufﬂing and clas- siﬁer layer initialization.9\n  [S35] body · p.6\nResults are presented in Table 1. Both BERTBASE and BERTLARGE outperform all sys- tems on all tasks by a substantial margin, obtaining 4.5% and 7.0% respective average accuracy im- provement over the prior state of the art. Note that BERTBASE and OpenAI GPT are nearly identical in terms of model architecture apart from the at- tention masking. For the largest and most widely reported GLUE task, MNLI, BERT obtains a 4.6% absolute accuracy improvement. On the ofﬁcial GLUE leaderboard10, BERTLARGE obtains a score of 80.5, compared to OpenAI GPT, which obtains 72.8 as of the date of writing.\n  [S36] body · p.6\nWe ﬁnd that BERTLARGE signiﬁcantly outper- forms BERTBASE across all tasks, especially those with very little training data. The effect of model size is explored more thoroughly in Section 5.2."
+    }
+  ],
+  "model_calls": 15,
+  "tokens": {
+    "model": {
+      "input": 197990,
+      "output": 1529,
+      "cached": 162768
+    },
+    "curator": {
+      "input": null,
+      "output": null,
+      "cached": null
+    }
+  },
+  "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+  "events": [
+    {
+      "type": "turn_started",
+      "question": "number of training examples in MNLI",
+      "documents": "All docs (1 document(s))",
+      "changes": {
+        "refs": [],
+        "cursors": []
+      }
+    },
+    {
+      "type": "call_budgeted",
+      "step": 1,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_vo60ql3n",
+            "name": "list_documents",
+            "arguments": {}
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "I need to find the number of training examples in the MNLI dataset (Multi-Genre Natural Language Inference).\n\nLet me first list the documents in the collection to see what I'm working with."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 6592,
+        "output": 58,
+        "cached": 0
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_vo60ql3n",
+        "name": "list_documents",
+        "arguments": {}
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_vo60ql3n",
+      "content": "list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n[D1] document-001.pdf (pdf)",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "D1",
+            "kind": "D",
+            "entity": "document",
+            "id": "qu6dakxo9igjnnvbtgszs"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 2,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_4qyym70x",
+            "name": "search_collection",
+            "arguments": {
+              "method": "lexical",
+              "query": "MNLI training examples"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "Good, there's one document. Let me search for MNLI within this document to find information about the number of training examples."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 6706,
+        "output": 69,
+        "cached": 5568
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_4qyym70x",
+        "name": "search_collection",
+        "arguments": {
+          "method": "lexical",
+          "query": "MNLI training examples"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_4qyym70x",
+      "content": "search_collection \"MNLI training examples\" (lexical, match all, relevance): 0 FEU(s) in all (no FEU contains all of: mnli training examples); part 1: 0 returned, 0 not returned before in this turn; no more",
+      "failed": false,
+      "changes": {
+        "refs": [],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 3,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_yrvzqptq",
+            "name": "search_collection",
+            "arguments": {
+              "method": "lexical",
+              "query": "MNLI"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "Let me try a broader search for just \"MNLI\" first."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 6849,
+        "output": 55,
+        "cached": 5682
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_yrvzqptq",
+        "name": "search_collection",
+        "arguments": {
+          "method": "lexical",
+          "query": "MNLI"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_yrvzqptq",
+      "content": "search_collection \"MNLI\" (lexical, match all, relevance): 6 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n\n[S1] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] C Additional Ablation Studies > [H3] C.1 Effect of Number of Training Steps · p.16 · score 2.86 · 2 occurrence(s)\nC Additional Ablation Studies\n\nC.1 Effect of Number of Training Steps\n\nFigure 5 presents MNLI Dev accuracy after ﬁne- tuning from a checkpoint that has been pre-trained for k steps. This allows us to answer the following questions:\n\n1. Question: Does BERT really need such a large amount of pre-training (128,000 words/batch * 1,000,000 steps) to achieve high ﬁne-tuning accuracy?\n\nAnswer: Yes, BERTBASE achieves almost 1.0% additional accuracy on MNLI when trained on 1M steps compared to 500k steps.\n\n2. Question: Does MLM pre-training converge slower than LTR pre-training, since only 15% of words are predicted in each batch rather than every word? Answer: The MLM model does converge slightly slower than the LTR model. How- ever, in terms of absolute accuracy the MLM model begins to outperform the LTR model almost immediately.\n\n[S2] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] C Additional Ablation Studies > [H4] C.2 Ablation for Different Masking Procedures · p.16 · score 2.69 · 1 occurrence(s)\nand ﬁne-tuning, as the [MASK] symbol never ap- pears during the ﬁne-tuning stage. We report the Dev results for both MNLI and NER. For NER, we report both ﬁne-tuning and feature-based ap- proaches, as we expect the mismatch will be am- pliﬁed for the feature-based approach as the model will not have the chance to adjust the representa- tions.\n\n[S3] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H5] B Detailed Experimental Setup > [H6] B.1 Detailed Descriptions for the GLUE Benchmark Experiments. · p.14 · score 1.90 · 1 occurrence(s)\nB Detailed Experimental Setup\n\nB.1 Detailed Descriptions for the GLUE Benchmark Experiments.\n\nThe GLUE benchmark includes the following datasets, the descriptions of which were originally summarized in Wang et al. (2018a):\n\nMNLI Multi-Genre Natural Language Inference is a large-scale, crowdsourced entailment classiﬁ- cation task (Williams et al., 2018). Given a pair of sentences, the goal is to predict whether the sec- ond sentence is an entailment, contradiction, or neutral with respect to the ﬁrst one.\n\nQQP Quora Question Pairs is a binary classiﬁ- cation task where the goal is to determine if two questions asked on Quora are semantically equiv- alent (Chen et al., 2018).\n\nQNLI Question Natural Language Inference is a version of the Stanford Question Answering Dataset (Rajpurkar et al., 2016) which has been converted to a binary classiﬁcation task (Wang et al., 2018a). The positive examples are (ques- tion, sentence) pairs which do contain the correct answer, and the negative examples are (question, sentence) from the same paragraph which do not contain the answer.\n\nSST-2 The Stanford Sentiment Treebank is a binary single-sentence classiﬁcation task consist- ing of sentences extracted from movie reviews\n\n[S4] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H5] B Detailed Experimental Setup > [H6] B.1 Detailed Descriptions for the GLUE Benchmark Experiments. · p.15 · score 1.77 · 1 occurrence(s)\nwith human annotations of their sentiment (Socher et al., 2013).\n\nCoLA The Corpus of Linguistic Acceptability is a binary single-sentence classiﬁcation task, where the goal is to predict whether an English sentence is linguistically “acceptable” or not (Warstadt et al., 2018).\n\nSTS-B The Semantic Textual Similarity Bench- mark is a collection of sentence pairs drawn from news headlines and other sources (Cer et al., 2017). They were annotated with a score from 1 to 5 denoting how similar the two sentences are in terms of semantic meaning.\n\nMRPC Microsoft Research Paraphrase Corpus consists of sentence pairs automatically extracted from online news sources, with human annotations for whether the sentences in the pair are semanti- cally equivalent (Dolan and Brockett, 2005).\n\nRTE Recognizing Textual Entailment is a bi- nary entailment task similar to MNLI, but with much less training data (Bentivogli et al., 2009).14\n\nWNLI Winograd NLI is a small natural lan- guage inference dataset (Levesque et al., 2011). The GLUE webpage notes that there are issues with the construction of this dataset, 15 and every trained system that’s been submitted to GLUE has performed worse than the 65.1 baseline accuracy of predicting the majority class. We therefore ex- clude this set to be fair to OpenAI GPT. For our GLUE submission, we always predicted the ma- jority class.\n\n[S5] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H7] 4 Experiments > [H8] 4.1 GLUE · p.6 · score 1.74 · 1 occurrence(s)\nWe use a batch size of 32 and ﬁne-tune for 3 epochs over the data for all GLUE tasks. For each task, we selected the best ﬁne-tuning learning rate (among 5e-5, 4e-5, 3e-5, and 2e-5) on the Dev set. Additionally, for BERTLARGE we found that ﬁne- tuning was sometimes unstable on small datasets, so we ran several random restarts and selected the best model on the Dev set. With random restarts, we use the same pre-trained checkpoint but per- form different ﬁne-tuning data shufﬂing and clas- siﬁer layer initialization.9\n\nResults are presented in Table 1. Both BERTBASE and BERTLARGE outperform all sys- tems on all tasks by a substantial margin, obtaining 4.5% and 7.0% respective average accuracy im- provement over the prior state of the art. Note that BERTBASE and OpenAI GPT are nearly identical in terms of model architecture apart from the at- tention masking. For the largest and most widely reported GLUE task, MNLI, BERT obtains a 4.6% absolute accuracy improvement. On the ofﬁcial GLUE leaderboard10, BERTLARGE obtains a score of 80.5, compared to OpenAI GPT, which obtains 72.8 as of the date of writing.\n\nWe ﬁnd that BERTLARGE signiﬁcantly outper- forms BERTBASE across all tasks, especially those with very little training data. The effect of model size is explored more thoroughly in Section 5.2.\n\n(more: search_collection with the same arguments and part 2)",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "H1",
+            "kind": "H",
+            "entity": "block",
+            "id": "034zf4rtym4nasali83st"
+          },
+          {
+            "key": "H2",
+            "kind": "H",
+            "entity": "block",
+            "id": "hsmlyflewc3y9nvh3k3u7"
+          },
+          {
+            "key": "H3",
+            "kind": "H",
+            "entity": "block",
+            "id": "r4xbbh2ixq0et1up2vy2d"
+          },
+          {
+            "key": "S1",
+            "kind": "S",
+            "entity": "unit",
+            "id": "gknsfw0kx26zfcehi54bj"
+          },
+          {
+            "key": "H4",
+            "kind": "H",
+            "entity": "block",
+            "id": "rclo8tq7w5gnc4qtsp3tt"
+          },
+          {
+            "key": "S2",
+            "kind": "S",
+            "entity": "unit",
+            "id": "mjxinbvpx7z4uh7dccz6a"
+          },
+          {
+            "key": "H5",
+            "kind": "H",
+            "entity": "block",
+            "id": "p7uow8w69noimtf98h5t6"
+          },
+          {
+            "key": "H6",
+            "kind": "H",
+            "entity": "block",
+            "id": "prs4onkuveabm1s8nqxb0"
+          },
+          {
+            "key": "S3",
+            "kind": "S",
+            "entity": "unit",
+            "id": "g2rjrsqnkk9tfi0y1guoo"
+          },
+          {
+            "key": "S4",
+            "kind": "S",
+            "entity": "unit",
+            "id": "tqjgopdlm29sgbgo82ht0"
+          },
+          {
+            "key": "H7",
+            "kind": "H",
+            "entity": "block",
+            "id": "z8a6vbne6e0aw42rjnnd8"
+          },
+          {
+            "key": "H8",
+            "kind": "H",
+            "entity": "block",
+            "id": "rcfc3rkchv0z7hb9r1c4r"
+          },
+          {
+            "key": "S5",
+            "kind": "S",
+            "entity": "unit",
+            "id": "gfa5a5l3pphyh99ism7tc"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "hsmlyflewc3y9nvh3k3u7",
+            "r4xbbh2ixq0et1up2vy2d",
+            "cm3nnv1ptdyjvv8vo16xx",
+            "ywpwfp0b7viiho1dlcejb",
+            "h4dg3vquajutmtixhy4fg",
+            "3p3maqj8a5h78hgybjvxp"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "2gkesag0dcfuzjb4l0omf"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "p7uow8w69noimtf98h5t6",
+            "prs4onkuveabm1s8nqxb0",
+            "akvaf354f9s5wqfxy62cv",
+            "a370kja7p1sco7xrttf22",
+            "zbr7kfyz89i0x6x4nub95",
+            "77zzba15d7wzs43212k9a",
+            "cf7vca9yfvv4bbbv4lmf0"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "x5bnl4er54lm2w8y7h5kt",
+            "nqzapcjcwliobfytrlw9o",
+            "6yd4qtsp4fqa6ymsjiy9g",
+            "cizqopug47uymqs6535cg",
+            "6fzmr8tt2nkuhb2h24jbu",
+            "exldtzhqv473ajhaav0zt"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "9og3w8d432unkzisv2a5p",
+            "pwqak04a53vystabz01c0",
+            "l1de9shouzfj7na0df1tb"
+          ],
+          "extent": "complete"
+        }
+      ],
+      "retrieved": [
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "gknsfw0kx26zfcehi54bj"
+          ]
+        },
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "mjxinbvpx7z4uh7dccz6a"
+          ]
+        },
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "g2rjrsqnkk9tfi0y1guoo"
+          ]
+        },
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "tqjgopdlm29sgbgo82ht0"
+          ]
+        },
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "gfa5a5l3pphyh99ism7tc"
+          ]
+        }
+      ],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 4,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_3vh6a0s9",
+            "name": "search_collection",
+            "arguments": {
+              "method": "semantic",
+              "query": "MNLI dataset training size number of examples sentences"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "The search found references to MNLI but I haven't found the specific number of training examples yet. Let me search for \"MNLI\" more specifically and also look for mentions of training data size or number of sentences/examples. Let me read the section about BERT's experimental setup where MNLI is described in more detail."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 8772,
+        "output": 113,
+        "cached": 5825
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_3vh6a0s9",
+        "name": "search_collection",
+        "arguments": {
+          "method": "semantic",
+          "query": "MNLI dataset training size number of examples sentences"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_3vh6a0s9",
+      "content": "search_collection \"MNLI dataset training size number of examples sentences\" (semantic): 53 FEU(s) in all; part 1: 5 returned (1-5), 2 not returned before in this turn; more follow\n\n[S6] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H9] A Additional Details for BERT > [H10] A.1 Illustration of the Pre-training Tasks · p.13 · score 0.60\nto converge. In Section C.1 we demonstrate that MLM does converge marginally slower than a left- to-right model (which predicts every token), but the empirical improvements of the MLM model far outweigh the increased training cost.\n\nNext Sentence Prediction The next sentence prediction task can be illustrated in the following examples.\n\nInput = [CLS] the man went to [MASK] store [SEP]\nhe bought a gallon [MASK] milk [SEP]\n\nLabel = IsNext\n\nInput = [CLS] the man [MASK] to the store [SEP]\npenguin [MASK] are flight ##less birds [SEP]\n\nLabel = NotNext\n\n[S3] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H5] B Detailed Experimental Setup > [H6] B.1 Detailed Descriptions for the GLUE Benchmark Experiments. · p.14 · score 0.59\nB Detailed Experimental Setup\n\nB.1 Detailed Descriptions for the GLUE Benchmark Experiments.\n\nThe GLUE benchmark includes the following datasets, the descriptions of which were originally summarized in Wang et al. (2018a):\n\nMNLI Multi-Genre Natural Language Inference is a large-scale, crowdsourced entailment classiﬁ- cation task (Williams et al., 2018). Given a pair of sentences, the goal is to predict whether the sec- ond sentence is an entailment, contradiction, or neutral with respect to the ﬁrst one.\n\nQQP Quora Question Pairs is a binary classiﬁ- cation task where the goal is to determine if two questions asked on Quora are semantically equiv- alent (Chen et al., 2018).\n\nQNLI Question Natural Language Inference is a version of the Stanford Question Answering Dataset (Rajpurkar et al., 2016) which has been converted to a binary classiﬁcation task (Wang et al., 2018a). The positive examples are (ques- tion, sentence) pairs which do contain the correct answer, and the negative examples are (question, sentence) from the same paragraph which do not contain the answer.\n\nSST-2 The Stanford Sentiment Treebank is a binary single-sentence classiﬁcation task consist- ing of sentences extracted from movie reviews\n\n[S1] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] C Additional Ablation Studies > [H3] C.1 Effect of Number of Training Steps · p.16 · score 0.59\nC Additional Ablation Studies\n\nC.1 Effect of Number of Training Steps\n\nFigure 5 presents MNLI Dev accuracy after ﬁne- tuning from a checkpoint that has been pre-trained for k steps. This allows us to answer the following questions:\n\n1. Question: Does BERT really need such a large amount of pre-training (128,000 words/batch * 1,000,000 steps) to achieve high ﬁne-tuning accuracy?\n\nAnswer: Yes, BERTBASE achieves almost 1.0% additional accuracy on MNLI when trained on 1M steps compared to 500k steps.\n\n2. Question: Does MLM pre-training converge slower than LTR pre-training, since only 15% of words are predicted in each batch rather than every word? Answer: The MLM model does converge slightly slower than the LTR model. How- ever, in terms of absolute accuracy the MLM model begins to outperform the LTR model almost immediately.\n\n[S4] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H5] B Detailed Experimental Setup > [H6] B.1 Detailed Descriptions for the GLUE Benchmark Experiments. · p.15 · score 0.57\nwith human annotations of their sentiment (Socher et al., 2013).\n\nCoLA The Corpus of Linguistic Acceptability is a binary single-sentence classiﬁcation task, where the goal is to predict whether an English sentence is linguistically “acceptable” or not (Warstadt et al., 2018).\n\nSTS-B The Semantic Textual Similarity Bench- mark is a collection of sentence pairs drawn from news headlines and other sources (Cer et al., 2017). They were annotated with a score from 1 to 5 denoting how similar the two sentences are in terms of semantic meaning.\n\nMRPC Microsoft Research Paraphrase Corpus consists of sentence pairs automatically extracted from online news sources, with human annotations for whether the sentences in the pair are semanti- cally equivalent (Dolan and Brockett, 2005).\n\nRTE Recognizing Textual Entailment is a bi- nary entailment task similar to MNLI, but with much less training data (Bentivogli et al., 2009).14\n\nWNLI Winograd NLI is a small natural lan- guage inference dataset (Levesque et al., 2011). The GLUE webpage notes that there are issues with the construction of this dataset, 15 and every trained system that’s been submitted to GLUE has performed worse than the 65.1 baseline accuracy of predicting the majority class. We therefore ex- clude this set to be fair to OpenAI GPT. For our GLUE submission, we always predicted the ma- jority class.\n\n[S7] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H9] A Additional Details for BERT > [H11] A.2 Pre-training Procedure · p.13 · score 0.56\nA.2 Pre-training Procedure\n\nTo generate each training input sequence, we sam- ple two spans of text from the corpus, which we refer to as “sentences” even though they are typ- ically much longer than single sentences (but can be shorter also). The ﬁrst sentence receives the A embedding and the second receives the B embed- ding. 50% of the time B is the actual next sentence that follows A and 50% of the time it is a random sentence, which is done for the “next sentence pre- diction” task. They are sampled such that the com- bined length is ≤512 tokens. The LM masking is applied after WordPiece tokenization with a uni- form masking rate of 15%, and no special consid- eration given to partial word pieces.\n\nWe train with batch size of 256 sequences (256 sequences * 512 tokens = 128,000 tokens/batch) for 1,000,000 steps, which is approximately 40\n\nepochs over the 3.3 billion word corpus. We use Adam with learning rate of 1e-4, β1 = 0.9, β2 = 0.999, L2 weight decay of 0.01, learning rate warmup over the ﬁrst 10,000 steps, and linear decay of the learning rate. We use a dropout prob- ability of 0.1 on all layers. We use a gelu acti- vation (Hendrycks and Gimpel, 2016) rather than the standard relu, following OpenAI GPT. The training loss is the sum of the mean masked LM likelihood and the mean next sentence prediction likelihood.\n\nTraining of BERTBASE was performed on 4 Cloud TPUs in Pod conﬁguration (16 TPU chips total).13 Training of BERTLARGE was performed on 16 Cloud TPUs (64 TPU chips total). Each pre- training took 4 days to complete.\n\nLonger sequences are disproportionately expen- sive because attention is quadratic to the sequence length. To speed up pretraing in our experiments, we pre-train the model with sequence length of 128 for 90% of the steps. Then, we train the rest 10% of the steps of sequence of 512 to learn the positional embeddings.\n\n(more: search_collection with the same arguments and part 2)",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "H9",
+            "kind": "H",
+            "entity": "block",
+            "id": "pb6speb8u8k40pi0fbfgz"
+          },
+          {
+            "key": "H10",
+            "kind": "H",
+            "entity": "block",
+            "id": "zuox76e7lvgry2b23f1xn"
+          },
+          {
+            "key": "S6",
+            "kind": "S",
+            "entity": "unit",
+            "id": "x904a07hb75dpb9nwwpru"
+          },
+          {
+            "key": "H11",
+            "kind": "H",
+            "entity": "block",
+            "id": "6gts4la9cu9x9tphatzij"
+          },
+          {
+            "key": "S7",
+            "kind": "S",
+            "entity": "unit",
+            "id": "5sbwyh3qj2aigs1fzy2qn"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "ietjtuxen72rt2jqxgujn",
+            "643923n2h1oob43bth96e",
+            "xlvffz1hgd8y2xpepdn5k",
+            "5zn0hwwf1rw8po7428m6q",
+            "7v0uj00wcj0ge3503nj4x",
+            "aj6ocxoq2iqavrwp38989"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "6gts4la9cu9x9tphatzij",
+            "lh1vxnc356ep72rlv43aa",
+            "93klv2rp7xweicmsaclwa",
+            "dphp7wglvihqmrocmb8vm",
+            "1tjj1ue47rwmumu1ybrgs",
+            "n1ds5wb7cttf9rw0dqp2u"
+          ],
+          "extent": "complete"
+        }
+      ],
+      "retrieved": [
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "x904a07hb75dpb9nwwpru"
+          ]
+        },
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "5sbwyh3qj2aigs1fzy2qn"
+          ]
+        }
+      ],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 5,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_79yby6nh",
+            "name": "read_section",
+            "arguments": {
+              "section": "H6"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "The search results describe MNLI as a \"large-scale, crowdsourced entailment classification task\" but don't give the specific number of training examples. Let me look at the section where GLUE tasks are described more thoroughly. I should check if there's more information in the full section B.1. Let me read that section."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 10822,
+        "output": 97,
+        "cached": 7748
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_79yby6nh",
+        "name": "read_section",
+        "arguments": {
+          "section": "H6"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_79yby6nh",
+      "content": "read_section [H6] B.1 Detailed Descriptions for the GLUE Benchmark Experiments. ([D1] document-001.pdf), part 1; no more\n[H6] B.1 Detailed Descriptions for the GLUE Benchmark Experiments.\n  [S8] body · p.14\nThe GLUE benchmark includes the following datasets, the descriptions of which were originally summarized in Wang et al. (2018a):\n  [S9] body · p.14\nMNLI Multi-Genre Natural Language Inference is a large-scale, crowdsourced entailment classiﬁ- cation task (Williams et al., 2018). Given a pair of sentences, the goal is to predict whether the sec- ond sentence is an entailment, contradiction, or neutral with respect to the ﬁrst one.\n  [S10] body · p.14\nQQP Quora Question Pairs is a binary classiﬁ- cation task where the goal is to determine if two questions asked on Quora are semantically equiv- alent (Chen et al., 2018).\n  [S11] body · p.14\nQNLI Question Natural Language Inference is a version of the Stanford Question Answering Dataset (Rajpurkar et al., 2016) which has been converted to a binary classiﬁcation task (Wang et al., 2018a). The positive examples are (ques- tion, sentence) pairs which do contain the correct answer, and the negative examples are (question, sentence) from the same paragraph which do not contain the answer.\n  [S12] body · p.14\nSST-2 The Stanford Sentiment Treebank is a binary single-sentence classiﬁcation task consist- ing of sentences extracted from movie reviews\n  [S13] image · p.15\n(no text available)\n  [S14] body · p.15\nwith human annotations of their sentiment (Socher et al., 2013).\n  [S15] body · p.15\nCoLA The Corpus of Linguistic Acceptability is a binary single-sentence classiﬁcation task, where the goal is to predict whether an English sentence is linguistically “acceptable” or not (Warstadt et al., 2018).\n  [S16] body · p.15\nSTS-B The Semantic Textual Similarity Bench- mark is a collection of sentence pairs drawn from news headlines and other sources (Cer et al., 2017). They were annotated with a score from 1 to 5 denoting how similar the two sentences are in terms of semantic meaning.\n  [S17] body · p.15\nMRPC Microsoft Research Paraphrase Corpus consists of sentence pairs automatically extracted from online news sources, with human annotations for whether the sentences in the pair are semanti- cally equivalent (Dolan and Brockett, 2005).\n  [S18] body · p.15\nRTE Recognizing Textual Entailment is a bi- nary entailment task similar to MNLI, but with much less training data (Bentivogli et al., 2009).14\n  [S19] body · p.15\nWNLI Winograd NLI is a small natural lan- guage inference dataset (Levesque et al., 2011). The GLUE webpage notes that there are issues with the construction of this dataset, 15 and every trained system that’s been submitted to GLUE has performed worse than the 65.1 baseline accuracy of predicting the majority class. We therefore ex- clude this set to be fair to OpenAI GPT. For our GLUE submission, we always predicted the ma- jority class.",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "S8",
+            "kind": "S",
+            "entity": "block",
+            "id": "akvaf354f9s5wqfxy62cv"
+          },
+          {
+            "key": "S9",
+            "kind": "S",
+            "entity": "block",
+            "id": "a370kja7p1sco7xrttf22"
+          },
+          {
+            "key": "S10",
+            "kind": "S",
+            "entity": "block",
+            "id": "zbr7kfyz89i0x6x4nub95"
+          },
+          {
+            "key": "S11",
+            "kind": "S",
+            "entity": "block",
+            "id": "77zzba15d7wzs43212k9a"
+          },
+          {
+            "key": "S12",
+            "kind": "S",
+            "entity": "block",
+            "id": "cf7vca9yfvv4bbbv4lmf0"
+          },
+          {
+            "key": "S13",
+            "kind": "S",
+            "entity": "block",
+            "id": "lw3l7mky22ygc9znvq9os"
+          },
+          {
+            "key": "S14",
+            "kind": "S",
+            "entity": "block",
+            "id": "x5bnl4er54lm2w8y7h5kt"
+          },
+          {
+            "key": "S15",
+            "kind": "S",
+            "entity": "block",
+            "id": "nqzapcjcwliobfytrlw9o"
+          },
+          {
+            "key": "S16",
+            "kind": "S",
+            "entity": "block",
+            "id": "6yd4qtsp4fqa6ymsjiy9g"
+          },
+          {
+            "key": "S17",
+            "kind": "S",
+            "entity": "block",
+            "id": "cizqopug47uymqs6535cg"
+          },
+          {
+            "key": "S18",
+            "kind": "S",
+            "entity": "block",
+            "id": "6fzmr8tt2nkuhb2h24jbu"
+          },
+          {
+            "key": "S19",
+            "kind": "S",
+            "entity": "block",
+            "id": "exldtzhqv473ajhaav0zt"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 6,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_uwxvjjno",
+            "name": "search_collection",
+            "arguments": {
+              "method": "lexical",
+              "query": "MNLI 393"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "The section describes MNLI as \"a large-scale, crowdsourced entailment classification task (Williams et al., 2018)\" but doesn't provide the specific number of training examples. Let me search more specifically for \"MNLI\" and numbers related to it, or check if there's information about the dataset size elsewhere in the document."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 11766,
+        "output": 115,
+        "cached": 9798
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_uwxvjjno",
+        "name": "search_collection",
+        "arguments": {
+          "method": "lexical",
+          "query": "MNLI 393"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_uwxvjjno",
+      "content": "search_collection \"MNLI 393\" (lexical, match all, relevance): 0 FEU(s) in all (no FEU contains all of: mnli 393); part 1: 0 returned, 0 not returned before in this turn; no more",
+      "failed": false,
+      "changes": {
+        "refs": [],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 7,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_6s0re26o",
+            "name": "search_collection",
+            "arguments": {
+              "method": "lexical",
+              "query": "MNLI 400 thousand"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "Let me try searching for the specific MNLI training set size. The MNLI dataset is known to have 393,000 training examples (from the original paper by Williams et al., 2018). But I need to find this information in the document.\n\nLet me search for numbers like \"4\" and \"MNLI\" or look for the exact number mentioned in the BERT paper."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 11960,
+        "output": 132,
+        "cached": 10742
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_6s0re26o",
+        "name": "search_collection",
+        "arguments": {
+          "method": "lexical",
+          "query": "MNLI 400 thousand"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_6s0re26o",
+      "content": "search_collection \"MNLI 400 thousand\" (lexical, match all, relevance): 0 FEU(s) in all (no FEU contains all of: mnli 400 thousand); part 1: 0 returned, 0 not returned before in this turn; no more",
+      "failed": false,
+      "changes": {
+        "refs": [],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 8,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_aglntb2f",
+            "name": "search_collection",
+            "arguments": {
+              "method": "lexical",
+              "query": "MNLI train"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "Let me search for the number of training examples more directly. I'll look for references to the dataset size in the GLUE benchmark section or any mention of \"training\" combined with numbers."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 12173,
+        "output": 80,
+        "cached": 10936
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_aglntb2f",
+        "name": "search_collection",
+        "arguments": {
+          "method": "lexical",
+          "query": "MNLI train"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_aglntb2f",
+      "content": "search_collection \"MNLI train\" (lexical, match all, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 1 not returned before in this turn; no more\n\n[S20] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H12] 5 Ablation Studies > [H13] 5.1 Effect of Pre-training Tasks · p.8 · score 3.14 · 2 occurrence(s)\n5.1 Effect of Pre-training Tasks\n\nWe demonstrate the importance of the deep bidi- rectionality of BERT by evaluating two pre- training objectives using exactly the same pre- training data, ﬁne-tuning scheme, and hyperpa- rameters as BERTBASE:\n\nNo NSP: A bidirectional model which is trained using the “masked LM” (MLM) but without the “next sentence prediction” (NSP) task.\n\nLTR & No NSP: A left-context-only model which is trained using a standard Left-to-Right (LTR) LM, rather than an MLM. The left-only constraint was also applied at ﬁne-tuning, because removing it introduced a pre-train/ﬁne-tune mismatch that degraded downstream performance. Additionally, this model was pre-trained without the NSP task. This is directly comparable to OpenAI GPT, but using our larger training dataset, our input repre- sentation, and our ﬁne-tuning scheme.\n\nWe ﬁrst examine the impact brought by the NSP task. In Table 5, we show that removing NSP hurts performance signiﬁcantly on QNLI, MNLI, and SQuAD 1.1. Next, we evaluate the impact of training bidirectional representations by com- paring “No NSP” to “LTR & No NSP”. The LTR model performs worse than the MLM model on all tasks, with large drops on MRPC and SQuAD.\n\nFor SQuAD it is intuitively clear that a LTR model will perform poorly at token predictions, since the token-level hidden states have no right- side context. In order to make a good faith at- tempt at strengthening the LTR system, we added a randomly initialized BiLSTM on top. This does signiﬁcantly improve results on SQuAD, but the\n\nresults are still far worse than those of the pre- trained bidirectional models. The BiLSTM hurts performance on the GLUE tasks.",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "H12",
+            "kind": "H",
+            "entity": "block",
+            "id": "szub2qvm8tdl1hk6nb1j3"
+          },
+          {
+            "key": "H13",
+            "kind": "H",
+            "entity": "block",
+            "id": "efwgq1xoi2nbky9gxzlsc"
+          },
+          {
+            "key": "S20",
+            "kind": "S",
+            "entity": "unit",
+            "id": "bkyvkzbl139aqu9b8vglg"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "efwgq1xoi2nbky9gxzlsc",
+            "31qpiiw5tkyfsddb63co8",
+            "bxu2at6keah8szd7jnjv3",
+            "6czk1g3gq4dfvuzvvrpon",
+            "e5ejomz1aowcnaswfgtp5",
+            "ihxzcnemvk9ojs0vqqu79",
+            "1xf71hzdyik28ycomz2ev"
+          ],
+          "extent": "complete"
+        }
+      ],
+      "retrieved": [
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "bkyvkzbl139aqu9b8vglg"
+          ]
+        }
+      ],
+      "read": null
+    },
+    {
+      "type": "turn_paused",
+      "outcome": "step_limit"
+    },
+    {
+      "type": "call_budgeted",
+      "step": 9,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_zezg42uy",
+            "name": "search_collection",
+            "arguments": {
+              "method": "semantic",
+              "query": "large scale crowdsourced dataset thousands of sentence pairs"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "The search found one result with \"MNLI train\" but it doesn't mention the number of training examples. Let me try a broader semantic search focused specifically on MNLI's dataset size."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 12813,
+        "output": 86,
+        "cached": 11149
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_zezg42uy",
+        "name": "search_collection",
+        "arguments": {
+          "method": "semantic",
+          "query": "large scale crowdsourced dataset thousands of sentence pairs"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_zezg42uy",
+      "content": "search_collection \"large scale crowdsourced dataset thousands of sentence pairs\" (semantic): 53 FEU(s) in all; part 1: 5 returned (1-5), 3 not returned before in this turn; more follow\n\n[S4] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H5] B Detailed Experimental Setup > [H6] B.1 Detailed Descriptions for the GLUE Benchmark Experiments. · p.15 · score 0.60\nwith human annotations of their sentiment (Socher et al., 2013).\n\nCoLA The Corpus of Linguistic Acceptability is a binary single-sentence classiﬁcation task, where the goal is to predict whether an English sentence is linguistically “acceptable” or not (Warstadt et al., 2018).\n\nSTS-B The Semantic Textual Similarity Bench- mark is a collection of sentence pairs drawn from news headlines and other sources (Cer et al., 2017). They were annotated with a score from 1 to 5 denoting how similar the two sentences are in terms of semantic meaning.\n\nMRPC Microsoft Research Paraphrase Corpus consists of sentence pairs automatically extracted from online news sources, with human annotations for whether the sentences in the pair are semanti- cally equivalent (Dolan and Brockett, 2005).\n\nRTE Recognizing Textual Entailment is a bi- nary entailment task similar to MNLI, but with much less training data (Bentivogli et al., 2009).14\n\nWNLI Winograd NLI is a small natural lan- guage inference dataset (Levesque et al., 2011). The GLUE webpage notes that there are issues with the construction of this dataset, 15 and every trained system that’s been submitted to GLUE has performed worse than the 65.1 baseline accuracy of predicting the majority class. We therefore ex- clude this set to be fair to OpenAI GPT. For our GLUE submission, we always predicted the ma- jority class.\n\n[S21] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H14] References · p.10-11 · score 0.57\nFelix Hill, Kyunghyun Cho, and Anna Korhonen. 2016.\nLearning distributed representations of sentences from unlabelled data. In Proceedings of the 2016 Conference of the North American Chapter of the Association for Computational Linguistics: Human Language Technologies. Association for Computa- tional Linguistics.\n\nJeremy Howard and Sebastian Ruder. 2018. Universal\nlanguage model ﬁne-tuning for text classiﬁcation. In ACL. Association for Computational Linguistics.\n\nMinghao Hu, Yuxing Peng, Zhen Huang, Xipeng Qiu,\nFuru Wei, and Ming Zhou. 2018. Reinforced mnemonic reader for machine reading comprehen- sion. In IJCAI.\n\nYacine Jernite, Samuel R. Bowman, and David Son-\ntag. 2017. Discourse-based objectives for fast un- supervised sentence representation learning. CoRR, abs/1705.00557.\n\nMandar Joshi, Eunsol Choi, Daniel S Weld, and Luke\nZettlemoyer. 2017. Triviaqa: A large scale distantly supervised challenge dataset for reading comprehen- sion. In ACL.\n\nRyan Kiros, Yukun Zhu, Ruslan R Salakhutdinov,\nRichard Zemel, Raquel Urtasun, Antonio Torralba, and Sanja Fidler. 2015. Skip-thought vectors. In Advances in neural information processing systems, pages 3294–3302.\n\nQuoc Le and Tomas Mikolov. 2014. Distributed rep-\nresentations of sentences and documents. In Inter- national Conference on Machine Learning, pages 1188–1196.\n\nHector J Levesque, Ernest Davis, and Leora Morgen-\nstern. 2011. The winograd schema challenge. In Aaai spring symposium: Logical formalizations of commonsense reasoning, volume 46, page 47.\n\nLajanugen Logeswaran and Honglak Lee. 2018. An\nefﬁcient framework for learning sentence represen- tations. In International Conference on Learning Representations.\n\nBryan McCann, James Bradbury, Caiming Xiong, and\nRichard Socher. 2017. Learned in translation: Con- textualized word vectors. In NIPS.\n\nOren Melamud, Jacob Goldberger, and Ido Dagan.\n2016. context2vec: Learning generic context em- bedding with bidirectional LSTM. In CoNLL.\n\n[S3] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H5] B Detailed Experimental Setup > [H6] B.1 Detailed Descriptions for the GLUE Benchmark Experiments. · p.14 · score 0.57\nB Detailed Experimental Setup\n\nB.1 Detailed Descriptions for the GLUE Benchmark Experiments.\n\nThe GLUE benchmark includes the following datasets, the descriptions of which were originally summarized in Wang et al. (2018a):\n\nMNLI Multi-Genre Natural Language Inference is a large-scale, crowdsourced entailment classiﬁ- cation task (Williams et al., 2018). Given a pair of sentences, the goal is to predict whether the sec- ond sentence is an entailment, contradiction, or neutral with respect to the ﬁrst one.\n\nQQP Quora Question Pairs is a binary classiﬁ- cation task where the goal is to determine if two questions asked on Quora are semantically equiv- alent (Chen et al., 2018).\n\nQNLI Question Natural Language Inference is a version of the Stanford Question Answering Dataset (Rajpurkar et al., 2016) which has been converted to a binary classiﬁcation task (Wang et al., 2018a). The positive examples are (ques- tion, sentence) pairs which do contain the correct answer, and the negative examples are (question, sentence) from the same paragraph which do not contain the answer.\n\nSST-2 The Stanford Sentiment Treebank is a binary single-sentence classiﬁcation task consist- ing of sentences extracted from movie reviews\n\n[S22] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H7] 4 Experiments > [H15] 4.4 SWAG · p.7 · score 0.56\n4.4 SWAG\n\nThe Situations With Adversarial Generations (SWAG) dataset contains 113k sentence-pair com- pletion examples that evaluate grounded common- sense inference (Zellers et al., 2018). Given a sen- tence, the task is to choose the most plausible con- tinuation among four choices.\n\nWhen ﬁne-tuning on the SWAG dataset, we construct four input sequences, each containing the concatenation of the given sentence (sentence A) and a possible continuation (sentence B). The only task-speciﬁc parameters introduced is a vec- tor whose dot product with the [CLS] token rep- resentation C denotes a score for each choice which is normalized with a softmax layer.\n\nWe ﬁne-tune the model for 3 epochs with a learning rate of 2e-5 and a batch size of 16. Re- sults are presented in Table 4. BERTLARGE out- performs the authors’ baseline ESIM+ELMo sys- tem by +27.1% and OpenAI GPT by 8.3%.\n\n[S23] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H14] References · p.10 · score 0.56\nZ. Chen, H. Zhang, X. Zhang, and L. Zhao. 2018.\nQuora question pairs.\n\nChristopher Clark and Matt Gardner. 2018. Simple and effective multi-paragraph reading comprehen- sion. In ACL.\n\nKevin Clark, Minh-Thang Luong, Christopher D Man-\nning, and Quoc Le. 2018. Semi-supervised se- quence modeling with cross-view training. In Pro- ceedings of the 2018 Conference on Empirical Meth- ods in Natural Language Processing, pages 1914– 1925.\n\nRonan Collobert and Jason Weston. 2008. A uniﬁed\narchitecture for natural language processing: Deep neural networks with multitask learning. In Pro- ceedings of the 25th international conference on Machine learning, pages 160–167. ACM.\n\nAlexis Conneau, Douwe Kiela, Holger Schwenk, Lo¨ıc\nBarrault, and Antoine Bordes. 2017. Supervised learning of universal sentence representations from natural language inference data. In Proceedings of the 2017 Conference on Empirical Methods in Nat- ural Language Processing, pages 670–680, Copen- hagen, Denmark. Association for Computational Linguistics.\n\nAndrew M Dai and Quoc V Le. 2015. Semi-supervised\nsequence learning. In Advances in neural informa- tion processing systems, pages 3079–3087.\n\nJ. Deng, W. Dong, R. Socher, L.-J. Li, K. Li, and L. Fei-\nFei. 2009. ImageNet: A Large-Scale Hierarchical Image Database. In CVPR09.\n\nWilliam B Dolan and Chris Brockett. 2005. Automati-\ncally constructing a corpus of sentential paraphrases. In Proceedings of the Third International Workshop on Paraphrasing (IWP2005).\n\nWilliam Fedus, Ian Goodfellow, and Andrew M Dai.\n2018. Maskgan: Better text generation via ﬁlling in the . arXiv preprint arXiv:1801.07736.\n\nDan Hendrycks and Kevin Gimpel. 2016. Bridging nonlinearities and stochastic regularizers with gaus- sian error linear units. CoRR, abs/1606.08415.\n\n(more: search_collection with the same arguments and part 2)",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "H14",
+            "kind": "H",
+            "entity": "block",
+            "id": "qt0stiixmhwo9uxot8hn3"
+          },
+          {
+            "key": "S21",
+            "kind": "S",
+            "entity": "unit",
+            "id": "kkhqt0ubs3dbf9sfdbhn8"
+          },
+          {
+            "key": "H15",
+            "kind": "H",
+            "entity": "block",
+            "id": "863n4oe3wz25o8w720yi2"
+          },
+          {
+            "key": "S22",
+            "kind": "S",
+            "entity": "unit",
+            "id": "t7o03szlc2jw1iipysr1o"
+          },
+          {
+            "key": "S23",
+            "kind": "S",
+            "entity": "unit",
+            "id": "qcpmltqwsk4asy3x2kerf"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "drzkec5abh7q3rbja9g17",
+            "gbkkwlz0zs354nhc1jxgo",
+            "4tppsok5oeg82xyvhgs4u",
+            "mmnr73fh3y381vfu2b87r",
+            "7998t1zcgyh4ndrgoooci",
+            "zr137wfmhmmasl68x57bl",
+            "yggyfhkzk7ejbvnfnts6z",
+            "m4vfuo551hzwwroys34m3",
+            "1m0bsdjzhdckyagqix8ya",
+            "b5f7ldxwmda4wp74rjkil",
+            "ym3i2ecv1bnbqapa8wm7g"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "863n4oe3wz25o8w720yi2",
+            "aakizzbk39772xmj2m579",
+            "frw91hiqhj29gdcm61wm4",
+            "71mniiueh6r478rcac1vm"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "iiljczx9kx94ipz52rnsb",
+            "flpyabshw5a7pjhhowk3i",
+            "znclmpdy6edtqpopxrnwl",
+            "j40xyiik2fr2jwzcxc675",
+            "86prougkhwi3vkkmkpf7r",
+            "snuwzvlowjrg49ukz7qj1",
+            "jw2c4ufdnw3p4byf73h83",
+            "pot13b6nhqum1pb7izve3",
+            "xrw7dunedgxr8odxunng8",
+            "xqfji7t2t2wh0gwsdnbh2"
+          ],
+          "extent": "complete"
+        }
+      ],
+      "retrieved": [
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "kkhqt0ubs3dbf9sfdbhn8"
+          ]
+        },
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "t7o03szlc2jw1iipysr1o"
+          ]
+        },
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "qcpmltqwsk4asy3x2kerf"
+          ]
+        }
+      ],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 10,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_jp5of5aw",
+            "name": "list_blocks",
+            "arguments": {
+              "scope": "D1",
+              "types": [
+                "table"
+              ]
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "The MNLI dataset is described as \"a large-scale, crowdsourced entailment classification task\" but the exact number of training examples is not explicitly stated in this document. However, the BERT paper does reference Williams et al., 2018 for MNLI.\n\nLet me search more specifically within the document for any mention of the dataset size or check if there's a table that lists the dataset sizes."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 15306,
+        "output": 128,
+        "cached": 11789
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_jp5of5aw",
+        "name": "list_blocks",
+        "arguments": {
+          "scope": "D1",
+          "types": [
+            "table"
+          ]
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_jp5of5aw",
+      "content": "list_blocks [D1] document-001.pdf (table): 8 block(s) in all; part 1: 8 returned (1-8); no more\n  [S24] table · p.6 (in [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H7] 4 Experiments > [H8] 4.1 GLUE): System MNLI-(m/mm) QQP QNLI SST-2 CoLA STS-B MRPC RTE Average 392k 363k 108k 67k 8.5k 5.7k 3.5k 2.5k - Pre-OpenAI SOTA …\n  [S25] table · p.7 (in [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H7] 4 Experiments > [H16] 4.2 SQuAD v1.1): System Dev Test EM F1 EM F1 Top Leaderboard Systems (Dec 10th, 2018) Human - - 82.3 91.2 #1 Ensemble - nlnet - - 86.0 9…\n  [S26] table · p.7 (in [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H7] 4 Experiments > [H16] 4.2 SQuAD v1.1): System Dev Test EM F1 EM F1 Top Leaderboard Systems (Dec 10th, 2018) Human 86.3 89.0 86.9 89.5 #1 Single - MIR-MRC (F-N…\n  [S27] table · p.7 (in [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H7] 4 Experiments > [H17] 4.3 SQuAD v2.0): System Dev Test ESIM+GloVe 51.9 52.7 ESIM+ELMo 59.1 59.2 OpenAI GPT - 78.0 BERTBASE 81.6 - BERTLARGE 86.6 86.3 Human (e…\n[S28] table · p.8 (in [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H12] 5 Ablation Studies): Dev Set Tasks MNLI-m QNLI MRPC SST-2 SQuAD (Acc) (Acc) (Acc) (Acc) (F1) BERTBASE 84.4 88.4 86.7 92.7 88.5 No NSP 83.9 8…\n  [S29] table · p.9 (in [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H12] 5 Ablation Studies > [H18] 5.3 Feature-based Approach with BERT): Hyperparams Dev Set Accuracy #L #H #A LM (ppl) MNLI-m MRPC SST-2 3 768 12 5.84 77.9 79.8 88.4 6 768 3 5.24 80.6 82.2 90…\n  [S30] table · p.9 (in [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H12] 5 Ablation Studies > [H18] 5.3 Feature-based Approach with BERT): System Dev F1 Test F1 ELMo (Peters et al., 2018a) 95.7 92.2 CVT (Clark et al., 2018) - 92.6 CSE (Akbik et al., 2018) - …\n  [S31] table · p.16 (in [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] C Additional Ablation Studies > [H4] C.2 Ablation for Different Masking Procedures): Masking Rates Dev Set Results MASK SAME RND MNLI NER Fine-tune Fine-tune Feature-based 80% 10% 10% 84.2 95.4 94.9 100% …",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "H16",
+            "kind": "H",
+            "entity": "block",
+            "id": "zl3ecvdxgyr5cwby7jkh8"
+          },
+          {
+            "key": "H17",
+            "kind": "H",
+            "entity": "block",
+            "id": "a5ci0f0h3xw96ozx65una"
+          },
+          {
+            "key": "H18",
+            "kind": "H",
+            "entity": "block",
+            "id": "0w3dmi40vbd5q2kow1lto"
+          },
+          {
+            "key": "S24",
+            "kind": "S",
+            "entity": "block",
+            "id": "e786lq0bo7texmx3k75ae"
+          },
+          {
+            "key": "S25",
+            "kind": "S",
+            "entity": "block",
+            "id": "pkhclp2no9vmr2rt3v72i"
+          },
+          {
+            "key": "S26",
+            "kind": "S",
+            "entity": "block",
+            "id": "t2zfrb4elfj6q5r5oftpp"
+          },
+          {
+            "key": "S27",
+            "kind": "S",
+            "entity": "block",
+            "id": "cbosyyx7usdwsir9ox2u9"
+          },
+          {
+            "key": "S28",
+            "kind": "S",
+            "entity": "block",
+            "id": "opcm2elos4b1pabzmrooh"
+          },
+          {
+            "key": "S29",
+            "kind": "S",
+            "entity": "block",
+            "id": "e93o91wsjy1tmefkffqwa"
+          },
+          {
+            "key": "S30",
+            "kind": "S",
+            "entity": "block",
+            "id": "bum8woxqahcg42yne91lg"
+          },
+          {
+            "key": "S31",
+            "kind": "S",
+            "entity": "block",
+            "id": "zyj876b51b5x2wkcxw7jq"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "e786lq0bo7texmx3k75ae",
+            "pkhclp2no9vmr2rt3v72i",
+            "t2zfrb4elfj6q5r5oftpp",
+            "cbosyyx7usdwsir9ox2u9",
+            "opcm2elos4b1pabzmrooh",
+            "e93o91wsjy1tmefkffqwa",
+            "bum8woxqahcg42yne91lg",
+            "zyj876b51b5x2wkcxw7jq"
+          ],
+          "extent": "partial"
+        }
+      ],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 11,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_7k1dlcoy",
+            "name": "read_event",
+            "arguments": {
+              "event": "E42",
+              "mode": "text"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "I found it! In the table on page 6 [S24], there's a row showing dataset sizes. The column for MNLI shows \"392k\" which refers to 392,000 training examples (or sentence pairs).\n\nLet me read that table more clearly to confirm the exact number and what it represents."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 16465,
+        "output": 114,
+        "cached": 14282
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_7k1dlcoy",
+        "name": "read_event",
+        "arguments": {
+          "event": "E42",
+          "mode": "text"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_7k1dlcoy",
+      "content": "",
+      "failed": false,
+      "changes": {
+        "refs": [],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": {
+        "event": "E42",
+        "start": 0,
+        "end": 2388,
+        "mode": "text"
+      }
+    },
+    {
+      "type": "call_budgeted",
+      "step": 12,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_t5gfvbau",
+            "name": "read_event",
+            "arguments": {
+              "event": "E42",
+              "mode": "source"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "I found the answer in the table [S24]. The table shows the number of training examples for each GLUE task. For MNLI-(m/mm), it shows \"392k\" which means 392,000 training sentence pairs.\n\nLet me read the full table to confirm this is accurate and see exactly what the header says."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 17654,
+        "output": 117,
+        "cached": 15441
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_t5gfvbau",
+        "name": "read_event",
+        "arguments": {
+          "event": "E42",
+          "mode": "source"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_t5gfvbau",
+      "content": "",
+      "failed": false,
+      "changes": {
+        "refs": [],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": {
+        "event": "E42",
+        "start": 0,
+        "end": 3725,
+        "mode": "source"
+      }
+    },
+    {
+      "type": "call_budgeted",
+      "step": 13,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_ql88bxa5",
+            "name": "navigate_document",
+            "arguments": {
+              "start": "S24",
+              "to": "previous_sibling"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "I need to read the actual table to see the full row. Let me use read_section or navigate to get more context about this table."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 19524,
+        "output": 72,
+        "cached": 16630
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_ql88bxa5",
+        "name": "navigate_document",
+        "arguments": {
+          "start": "S24",
+          "to": "previous_sibling"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_ql88bxa5",
+      "content": "navigate_document [S24] document-001.pdf > 4.1 GLUE to previous_sibling: 1 block(s) in all; part 1: 1 returned (1-1); no more\n[S32] body · p.5: To ﬁne-tune on GLUE, we represent the input sequence (for single sentence or sentence pairs) as described in Section 3,…",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "S32",
+            "kind": "S",
+            "entity": "block",
+            "id": "2ugf8d2w2u9327js9n5tn"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "2ugf8d2w2u9327js9n5tn"
+          ],
+          "extent": "partial"
+        }
+      ],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 14,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_u4evb14l",
+            "name": "read_section",
+            "arguments": {
+              "section": "H8"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "I need to read the actual table content. Let me read the section that contains this table."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 19702,
+        "output": 49,
+        "cached": 18500
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_u4evb14l",
+        "name": "read_section",
+        "arguments": {
+          "section": "H8"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_u4evb14l",
+      "content": "read_section [H8] 4.1 GLUE ([D1] document-001.pdf), part 1; no more\n[H8] 4.1 GLUE\n  [S33] body · p.5\nThe General Language Understanding Evaluation (GLUE) benchmark (Wang et al., 2018a) is a col- lection of diverse natural language understanding tasks. Detailed descriptions of GLUE datasets are included in Appendix B.1.\n  [S32] body · p.5\nTo ﬁne-tune on GLUE, we represent the input sequence (for single sentence or sentence pairs) as described in Section 3, and use the ﬁnal hid- den vector C ∈RH corresponding to the ﬁrst input token ([CLS]) as the aggregate representa- tion. The only new parameters introduced during ﬁne-tuning are classiﬁcation layer weights W ∈ RK×H, where K is the number of labels. We com- pute a standard classiﬁcation loss with C and W, i.e., log(softmax(CW T )).\n  [S24] table · p.6 (text/plain source)\nSystem MNLI-(m/mm) QQP QNLI SST-2 CoLA STS-B MRPC RTE Average 392k 363k 108k 67k 8.5k 5.7k 3.5k 2.5k - Pre-OpenAI SOTA 80.6/80.1 66.1 82.3 93.2 35.0 81.0 86.0 61.7 74.0 BiLSTM+ELMo+Attn 76.4/76.1 64.8 79.8 90.4 36.0 73.3 84.9 56.8 71.0 OpenAI GPT 82.1/81.4 70.3 87.4 91.3 45.4 80.0 82.3 56.0 75.1 BERTBASE 84.6/83.4 71.2 90.5 93.5 52.1 85.8 88.9 66.4 79.6 BERTLARGE 86.7/85.9 72.1 92.7 94.9 60.5 86.5 89.3 70.1 82.1\nTable 1: GLUE Test results, scored by the evaluation server (https://gluebenchmark.com/leaderboard). The number below each task denotes the number of training examples. The “Average” column is slightly different than the ofﬁcial GLUE score, since we exclude the problematic WNLI set.8 BERT and OpenAI GPT are single- model, single task. F1 scores are reported for QQP and MRPC, Spearman correlations are reported for STS-B, and accuracy scores are reported for the other tasks. We exclude entries that use BERT as one of their components.\n  [S34] body · p.6\nWe use a batch size of 32 and ﬁne-tune for 3 epochs over the data for all GLUE tasks. For each task, we selected the best ﬁne-tuning learning rate (among 5e-5, 4e-5, 3e-5, and 2e-5) on the Dev set. Additionally, for BERTLARGE we found that ﬁne- tuning was sometimes unstable on small datasets, so we ran several random restarts and selected the best model on the Dev set. With random restarts, we use the same pre-trained checkpoint but per- form different ﬁne-tuning data shufﬂing and clas- siﬁer layer initialization.9\n  [S35] body · p.6\nResults are presented in Table 1. Both BERTBASE and BERTLARGE outperform all sys- tems on all tasks by a substantial margin, obtaining 4.5% and 7.0% respective average accuracy im- provement over the prior state of the art. Note that BERTBASE and OpenAI GPT are nearly identical in terms of model architecture apart from the at- tention masking. For the largest and most widely reported GLUE task, MNLI, BERT obtains a 4.6% absolute accuracy improvement. On the ofﬁcial GLUE leaderboard10, BERTLARGE obtains a score of 80.5, compared to OpenAI GPT, which obtains 72.8 as of the date of writing.\n  [S36] body · p.6\nWe ﬁnd that BERTLARGE signiﬁcantly outper- forms BERTBASE across all tasks, especially those with very little training data. The effect of model size is explored more thoroughly in Section 5.2.",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "S33",
+            "kind": "S",
+            "entity": "block",
+            "id": "cwgdx6dyfnv6o4mkw6s5c"
+          },
+          {
+            "key": "S34",
+            "kind": "S",
+            "entity": "block",
+            "id": "9og3w8d432unkzisv2a5p"
+          },
+          {
+            "key": "S35",
+            "kind": "S",
+            "entity": "block",
+            "id": "pwqak04a53vystabz01c0"
+          },
+          {
+            "key": "S36",
+            "kind": "S",
+            "entity": "block",
+            "id": "l1de9shouzfj7na0df1tb"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "cwgdx6dyfnv6o4mkw6s5c",
+            "2ugf8d2w2u9327js9n5tn",
+            "e786lq0bo7texmx3k75ae"
+          ],
+          "extent": "complete"
+        }
+      ],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 15,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "Based on the BERT paper (document-001.pdf), according to Table 1 [S24] and its caption:\n\n> \"The number below each task denotes the number of training examples.\"\n\nFor **MNLI-(m/mm)**, the table shows **392k**, meaning MNLI has **392,000 training examples** (sentence pairs).\n\nThis is confirmed in the text [S9] which describes MNLI as \"a large-scale, crowdsourced entailment classification task\" and notes that given a pair of sentences, the goal is to predict whether the second sentence is an entailment, contradiction, or neutral with respect to the first one [S3].",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "reasoning": "I found it. Looking at the table [S24] in section H8 (Table 1), I can see:\n\nThe table caption states: \"The number below each task denotes the number of training examples.\"\n\nFor MNLI-(m/mm), the number shown is **392k**, which means **392,000** training examples.\n\nThis is the answer to the question about the number of training examples in MNLI."
+      },
+      "stop": "end",
+      "usage": {
+        "input": 20886,
+        "output": 244,
+        "cached": 18678
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "turn_finished",
+      "answer": "Based on the BERT paper (document-001.pdf), according to Table 1 [S24] and its caption:\n\n> \"The number below each task denotes the number of training examples.\"\n\nFor **MNLI-(m/mm)**, the table shows **392k**, meaning MNLI has **392,000 training examples** (sentence pairs).\n\nThis is confirmed in the text [S9] which describes MNLI as \"a large-scale, crowdsourced entailment classification task\" and notes that given a pair of sentences, the goal is to predict whether the second sentence is an entailment, contradiction, or neutral with respect to the first one [S3].",
+      "citations": [
+        "S24",
+        "S9",
+        "S3"
+      ],
+      "sources": [
+        "S24",
+        "S9",
+        "S3"
+      ],
+      "validation": "valid",
+      "warnings": []
+    }
+  ]
+}

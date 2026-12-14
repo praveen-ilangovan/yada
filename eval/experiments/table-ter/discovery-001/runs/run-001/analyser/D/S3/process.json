@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "u4uyf5alwi409wc5b221w",
+   "Does the Saturday service stop at College Road?"
+  ],
+  "exit_code": 0,
+  "seconds": 7.6,
+  "stdout": "Based on the timetable in the document **[S1]** from **[D1]**, the **Saturday service does not stop at College Road**.\n\nSpecifically, for the \"College Road\" stop, the schedule shows:\n- Monday to Friday: It stops at this location (arriving at 06:59, 07:59, 12:29, and 17:44 depending on departure time).\n- **Saturday: Does not call (road closure)** — meaning neither the 08:15 nor the 14:15 Saturday service stops there.\n- Sunday: Replacement bus runs every 30 minutes from 09:00 to 18:00.\n\nThe Saturday service skips College Road due to a road closure.\n\nSources\n  [S1] table-3.md\n\nCitations: valid\n\nSession by85mfp0b6zotmjbf0lu1  (follow up: yada ask -s by85mfp0b6zotmjbf0lu1 \"...\")\n",
+  "stderr": "Session by85mfp0b6zotmjbf0lu1 (collection u4uyf5alwi409wc5b221w)\nAnalysing: Does the Saturday service stop at College Road?\n  ✓ search_collection \"College Road\" (lexical, match phrase, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 1 not returned before in this turn; no more\nTokens for this question (all runs): model 14,376 in (12,900 cached), 459 out\nTokens for this session: model 14,376 in (12,900 cached), 459 out\n"
+ }
+]

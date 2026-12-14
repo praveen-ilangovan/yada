@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "5gai2pacfgft941l7q047",
+   "difference in average GLUE score between BERT base and BERT large"
+  ],
+  "exit_code": 0,
+  "seconds": 19.5,
+  "stdout": "Based on the experimental results in Table 1 (Section 4.1, GLUE) of the document:\n\n* **BERT-Base average GLUE score:** 79.6\n* **BERT-Large average GLUE score:** 82.1\n\nThe difference in their average GLUE scores is **2.5 points** [S2]. \n\n*(Note: The table also lists an official leaderboard score for BERT-Large of 80.5, which slightly differs from the experimental \"Average\" column as it includes additional datasets like WNLI.)*\n\nSources\n  [S2] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 4 Experiments > 4.1 GLUE · p.6\n\nCitations: valid\n\nSession ilbd6emcgria0ziaw3lk4  (follow up: yada ask -s ilbd6emcgria0ziaw3lk4 \"...\")\n",
+  "stderr": "Session ilbd6emcgria0ziaw3lk4 (collection 5gai2pacfgft941l7q047)\nAnalysing: difference in average GLUE score between BERT base and BERT large\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ search_collection \"average GLUE score BERT base BERT large\" (semantic): 61 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n  ✓ search_collection \"GLUE score\" (lexical, match all, relevance): 4 FEU(s) in all; part 1: 4 returned (1-4), 1 not returned before in this turn; no more\nTokens for this question (all runs): model 23,956 in (18,684 cached), 1,037 out\nTokens for this session: model 23,956 in (18,684 cached), 1,037 out\n"
+ }
+]

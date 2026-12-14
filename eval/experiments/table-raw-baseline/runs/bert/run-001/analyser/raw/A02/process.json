@@ -1,0 +1,27 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "5gai2pacfgft941l7q047",
+   "GPT-2 results on SQuAD"
+  ],
+  "exit_code": 0,
+  "seconds": 45.0,
+  "stdout": "The analysis paused: it reached the step limit (agent_max_steps).\n\nSession b8ylo006poivc1netj1vy  (continue: yada ask -s b8ylo006poivc1netj1vy)\n",
+  "stderr": "Session b8ylo006poivc1netj1vy (collection 5gai2pacfgft941l7q047)\nAnalysing: GPT-2 results on SQuAD\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ read_document_info [D1] document-001.pdf\n  ✓ search_collection \"GPT-2 results SQuAD performance benchmark\" (semantic): 61 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n  ✓ search_collection \"GPT-2 SQuAD\" (lexical, match all, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 1 not returned before in this turn; no more\n  ✓ search_collection \"GPT-2\" (lexical, match all, relevance): 8 FEU(s) in all; part 1: 5 returned (1-5), 4 not returned before in this turn; more follow\n  ✓ search_collection \"GPT\" (lexical, match all, relevance): 13 FEU(s) in all; part 1: 5 returned (1-5), 0 not returned before in this turn; more follow\n  ✓ search_collection \"GPT\" (lexical, match all, relevance): 13 FEU(s) in all; part 1: 5 returned (1-5), 0 not returned before in this turn; more follow\n  ✓ search_collection \"GPT\" (lexical, match all, relevance): 13 FEU(s) in all; part 1: 5 returned (1-5), 0 not returned before in this turn; more follow\n  ✓ search_collection \"GPT-2 OR GPT2\" (lexical, match any, relevance): 38 FEU(s) in all; part 1: 5 returned (1-5), 3 not returned before in this turn; more follow\nTokens for this question (all runs): model 91,397 in (73,011 cached), 1,445 out\nTokens for this session: model 91,397 in (73,011 cached), 1,445 out\n"
+ },
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-s",
+   "b8ylo006poivc1netj1vy"
+  ],
+  "exit_code": 0,
+  "seconds": 16.8,
+  "stdout": "Based on my investigation of the document in the collection, here are the findings regarding GPT-2 results on SQuAD:\n\n## No Direct Information About GPT-2 Results on SQuAD\n\nThe document in the collection is **\"BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding\"** (D1), which was published before GPT-2 (February 2019). As such, it does not contain specific results for GPT-2 on SQuAD.\n\nHowever, the document does report results for **OpenAI GPT** (the original GPT model from January 2018) in a few places:\n\n### OpenAI GPT Results Found in the Document:\n\n1. **GLUE Benchmark** (Table 1, [S5]):\n   - Average score: **75.1** across MNLI, QQP, QNLI, SST-2, CoLA, STS-B, MRPC, and RTE\n\n2. **SWAG Dataset** (Table 4, [S8]):\n   - Test accuracy: **78.0%**\n\n3. **Ablation Study Comparison** (Table 5, [S6]):\n   - The document compares BERTBASE to a model similar to OpenAI GPT (\"LTR & No NSP\" — left-to-right language model without NSP), which achieved **77.8 F1 on SQuAD** dev set.\n\n### Key Context:\nThe paper explicitly notes that its primary comparison is with OpenAI GPT (not GPT-2). The ablation study in Section 5.1 ([S6]) shows the \"LTR & No NSP\" model (trained like OpenAI GPT) achieved **77.8 F1** on SQuAD, compared to BERTBASE's **88.5 F1**.\n\n### Conclusion:\nThis document does not contain results for **GPT-2** specifically on SQuAD. The results available are for the original **OpenAI GPT** model, which is a different architecture (unidirectional left-to-right Transformer without bidirectional masking). If you need GPT-2 specific results on SQuAD, those would need to be found in other documents or sources that cover GPT-2's evaluation.\n\nSources\n  [S5] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 4 Experiments > 4.1 GLUE · p.6\n  [S8] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 4 Experiments > 4.3 SQuAD v2.0 · p.7\n  [S6] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 5 Ablation Studies · p.8\n\nCitations: valid\n\nSession b8ylo006poivc1netj1vy  (follow up: yada ask -s b8ylo006poivc1netj1vy \"...\")\n",
+  "stderr": "Session b8ylo006poivc1netj1vy (collection 5gai2pacfgft941l7q047)\nResuming turn 1: GPT-2 results on SQuAD (9 tool result(s) kept)\nTokens for this question (all runs): model 112,804 in (90,908 cached), 2,098 out\nTokens for this session: model 112,804 in (90,908 cached), 2,098 out\n"
+ }
+]

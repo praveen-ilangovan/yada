@@ -1,0 +1,495 @@
+{
+ "status": "FROZEN for the BERT run (2026-12-13): the draft as proposed; the reviewers approved proceeding without edits",
+ "document": "eval/corpus/pdf/files/document-001.pdf (BERT, CC-BY-4.0)",
+ "tables": {
+  "T1": "block 57, p.6: Table 1, GLUE test results (10 columns; a row of training-set sizes under the header; caption with metric notes)",
+  "T2": "block 67, p.7: Table 2, SQuAD 1.1 (two-level header Dev/Test x EM/F1; row groups Top Leaderboard / Published / Ours)",
+  "T3": "block 68, p.7: Table 3, SQuAD 2.0 (same layout as T2; near miss of T2)",
+  "T4": "block 73, p.7: Table 4, SWAG (small; dagger note in the caption)",
+  "T5": "block 82, p.8: Table 5, ablation over pre-training tasks (two header rows: task and metric)",
+  "T6": "block 100, p.9: Table 6, ablation over model size (two-level header; all-numeric rows; abbreviations defined in the caption)",
+  "T7": "block 101, p.9: Table 7, CoNLL-2003 NER (row groups Fine-tuning / Feature-based)",
+  "T8": "block 235, p.16: Table 8, masking strategies (two-level header; percentages)"
+ },
+ "fields": {
+  "gold": "table(s) that hold the answer; [] for none",
+  "needs": "any | all | none",
+  "near_miss": "tables that look relevant but do not hold the answer",
+  "expected": "the answer, from the source",
+  "evidence": "where it is: the table text as the parser returns it, and any prose block",
+  "prose": "T = answer only in the table block; T+P = also stated in prose (text FEUs); P = prose only (control); part = prose gives part or a qualitative version",
+  "need": "lookup | derived | comparison | conceptual | notation | absent | prose-control",
+  "complexity": "the table feature the answer depends on",
+  "origin": "X-<id> = Experiment 02 query reused verbatim; new = written for this experiment from the source"
+ },
+ "questions": [
+  {
+   "id": "R01",
+   "origin": "X-F5",
+   "text": "number of training examples in MNLI",
+   "gold": [
+    "T1"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "392k",
+   "evidence": "T1: the row under the header '392k 363k ...'; the caption: 'The number below each task denotes the number of training examples'",
+   "prose": "T",
+   "need": "lookup",
+   "complexity": "unlabelled sub-header row, explained only by the caption (inside the PDF table block)"
+  },
+  {
+   "id": "R02",
+   "origin": "X-F6",
+   "text": "language model perplexity of the 24-layer BERT",
+   "gold": [
+    "T6"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "3.23",
+   "evidence": "T6 row '24 1024 16 3.23 ...'; header 'LM (ppl)'",
+   "prose": "T",
+   "need": "lookup",
+   "complexity": "all-numeric row; value located by column position in flat text"
+  },
+  {
+   "id": "R03",
+   "origin": "X-F1",
+   "text": "BERT large test F1 on SQuAD 2.0",
+   "gold": [
+    "T3"
+   ],
+   "needs": "any",
+   "near_miss": [
+    "T2"
+   ],
+   "expected": "83.1",
+   "evidence": "T3 'BERTLARGE (Single) 78.7 81.9 80.0 83.1'; abstract (block 5) 'SQuAD v2.0 Test F1 to 83.1'",
+   "prose": "T+P",
+   "need": "lookup",
+   "complexity": "two-level header (Test > F1); near-miss sibling table"
+  },
+  {
+   "id": "R04",
+   "origin": "X-E2",
+   "text": "SQuAD v1.1 dev and test EM and F1 scores",
+   "gold": [
+    "T2"
+   ],
+   "needs": "any",
+   "near_miss": [
+    "T3"
+   ],
+   "expected": "T2's rows, e.g. BERTLARGE (Ens.+TriviaQA) 86.2 / 92.2 dev, 87.4 / 93.2 test",
+   "evidence": "T2",
+   "prose": "part",
+   "need": "lookup",
+   "complexity": "two-level header; near-miss sibling with identical header text"
+  },
+  {
+   "id": "R05",
+   "origin": "X-D1",
+   "text": "which BERT model size gave the best MRPC accuracy",
+   "gold": [
+    "T6"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "L=24, H=1024, A=16 (87.8)",
+   "evidence": "T6 last row; prose block 94 says larger models improve accuracy on all four datasets including MRPC, without the value",
+   "prose": "part",
+   "need": "comparison",
+   "complexity": "column comparison over all-numeric rows"
+  },
+  {
+   "id": "R06",
+   "origin": "X-D5",
+   "text": "difference in average GLUE score between BERT base and BERT large",
+   "gold": [
+    "T1"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "82.1 - 79.6 = 2.5 points",
+   "evidence": "T1 'Average' column; prose block 59 gives 4.5% and 7.0% improvements over the prior state of the art (difference also 2.5)",
+   "prose": "T+P",
+   "need": "derived",
+   "complexity": "wide table; last column"
+  },
+  {
+   "id": "R07",
+   "origin": "X-D6",
+   "text": "which masking strategy works best for feature-based NER",
+   "gold": [
+    "T8"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "80% MASK / 10% SAME / 10% RND (94.9)",
+   "evidence": "T8 first row; prose block 238 says MASK-only was problematic for feature-based NER, not which was best",
+   "prose": "part",
+   "need": "comparison",
+   "complexity": "two-level header; last column of percentages"
+  },
+  {
+   "id": "R08",
+   "origin": "X-C4",
+   "text": "how the masking strategy in pre-training affects fine-tuning and feature-based results",
+   "gold": [
+    "T8"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "fine-tuning robust; MASK-only and RND-only worse for feature-based NER",
+   "evidence": "T8; prose blocks 237-238",
+   "prose": "T+P",
+   "need": "conceptual",
+   "complexity": "relationship across the two header groups"
+  },
+  {
+   "id": "R09",
+   "origin": "X-C1",
+   "text": "effect of the number of transformer layers and attention heads on accuracy",
+   "gold": [
+    "T6"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "larger models give strictly higher accuracy on the tasks shown",
+   "evidence": "T6; prose block 94",
+   "prose": "T+P",
+   "need": "conceptual",
+   "complexity": "abbreviated headers #L #H #A, defined in the caption"
+  },
+  {
+   "id": "R10",
+   "origin": "X-E7",
+   "text": "masking rates MASK SAME RND fine-tune feature-based",
+   "gold": [
+    "T8"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "T8",
+   "evidence": "T8 header",
+   "prose": "part",
+   "need": "lookup",
+   "complexity": "header vocabulary only"
+  },
+  {
+   "id": "R11",
+   "origin": "X-D3",
+   "text": "did BERT beat the best leaderboard system on SQuAD 2.0",
+   "gold": [
+    "T3"
+   ],
+   "needs": "any",
+   "near_miss": [
+    "T2"
+   ],
+   "expected": "yes: test F1 83.1 vs 78.0 for the #1 single leaderboard system (MIR-MRC)",
+   "evidence": "T3; prose block 75 '+5.1 F1 improvement over the previous best system'",
+   "prose": "T+P",
+   "need": "comparison",
+   "complexity": "row groups; near-miss sibling"
+  },
+  {
+   "id": "R12",
+   "origin": "X-C5",
+   "text": "comparing question answering systems with human performance",
+   "gold": [
+    "T2",
+    "T3"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "Human rows: SQuAD 1.1 test 82.3 EM / 91.2 F1; SQuAD 2.0 86.9 / 89.5",
+   "evidence": "T2, T3 'Human' rows",
+   "prose": "T",
+   "need": "comparison",
+   "complexity": "row group 'Top Leaderboard Systems'"
+  },
+  {
+   "id": "R13",
+   "origin": "X-S1",
+   "text": "how accurately does BERT classify the sentiment of sentences",
+   "gold": [
+    "T1",
+    "T5",
+    "T6"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "SST-2: 94.9 test for BERT-Large (T1); dev values in T5 and T6",
+   "evidence": "SST-2 columns; 'sentiment' appears only in the appendix prose (block 218), not in any table",
+   "prose": "part",
+   "need": "conceptual",
+   "complexity": "the table names the dataset (SST-2), not the task"
+  },
+  {
+   "id": "N01",
+   "origin": "new",
+   "text": "What accuracy did BERT-Large achieve on the SWAG test set?",
+   "gold": [
+    "T4"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "86.3",
+   "evidence": "T4 'BERTLARGE 86.6 86.3'; prose block 79 gives only margins (+27.1%, 8.3%)",
+   "prose": "T",
+   "need": "lookup",
+   "complexity": "small table, two columns"
+  },
+  {
+   "id": "N02",
+   "origin": "new",
+   "text": "How well did human experts do on SWAG, and how was that measured?",
+   "gold": [
+    "T4"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "85.0 test; measured with 100 samples, as reported in the SWAG paper",
+   "evidence": "T4 'Human (expert)† - 85.0' and the caption's dagger note",
+   "prose": "T",
+   "need": "notation",
+   "complexity": "note marker resolved by the caption"
+  },
+  {
+   "id": "N03",
+   "origin": "new",
+   "text": "Which feature-based layer combination came closest to fine-tuning on CoNLL-2003 NER?",
+   "gold": [
+    "T7"
+   ],
+   "needs": "any",
+   "near_miss": [
+    "T8"
+   ],
+   "expected": "Concat Last Four Hidden, 96.1 dev F1 (0.3 behind fine-tuned BERT-Base, 96.4)",
+   "evidence": "T7; prose block 104",
+   "prose": "T+P",
+   "need": "comparison",
+   "complexity": "row groups (Fine-tuning approach / Feature-based approach)"
+  },
+  {
+   "id": "N04",
+   "origin": "new",
+   "text": "What dev F1 did the embeddings-only feature-based approach get on NER?",
+   "gold": [
+    "T7"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "91.0",
+   "evidence": "T7 'Embeddings 91.0 -' under 'Feature-based approach (BERTBASE)'",
+   "prose": "T",
+   "need": "lookup",
+   "complexity": "row meaning depends on the row-group label line"
+  },
+  {
+   "id": "N05",
+   "origin": "new",
+   "text": "Which task's accuracy dropped most when next sentence prediction was removed?",
+   "gold": [
+    "T5"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "QNLI: 88.4 to 84.9 (-3.5)",
+   "evidence": "T5 rows BERTBASE and No NSP; prose block 88 names QNLI, MNLI and SQuAD without the size of each drop",
+   "prose": "part",
+   "need": "derived",
+   "complexity": "two header rows (task over metric); difference across rows"
+  },
+  {
+   "id": "N06",
+   "origin": "new",
+   "text": "BERT-Large's GLUE score is given as 80.5 in one place and 82.1 in another. Why?",
+   "gold": [
+    "T1"
+   ],
+   "needs": "all",
+   "near_miss": [],
+   "expected": "80.5 is the official leaderboard score; the table's Average (82.1) excludes the WNLI set",
+   "evidence": "T1 caption ('The \"Average\" column is slightly different than the official GLUE score, since we exclude the problematic WNLI set'); prose block 59 (80.5)",
+   "prose": "T+P",
+   "need": "conceptual",
+   "complexity": "explanation in the caption; needs table and prose together"
+  },
+  {
+   "id": "N07",
+   "origin": "new",
+   "text": "What metric is reported for STS-B in the GLUE results?",
+   "gold": [
+    "T1"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "Spearman correlation",
+   "evidence": "T1 caption",
+   "prose": "T",
+   "need": "notation",
+   "complexity": "metric stated only in the caption"
+  },
+  {
+   "id": "N08",
+   "origin": "new",
+   "text": "With 6 layers, which hidden size and number of attention heads gave the better MNLI accuracy?",
+   "gold": [
+    "T6"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "H=768, A=12: 81.9 (vs 80.6 with A=3)",
+   "evidence": "T6 rows '6 768 3 ... 80.6' and '6 768 12 ... 81.9'",
+   "prose": "T",
+   "need": "comparison",
+   "complexity": "positional numbers only; two rows share #L and #H"
+  },
+  {
+   "id": "N09",
+   "origin": "new",
+   "text": "What was the best test F1 among the published systems on SQuAD 1.1?",
+   "gold": [
+    "T2"
+   ],
+   "needs": "any",
+   "near_miss": [
+    "T3"
+   ],
+   "expected": "R.M. Reader (Ensemble), 88.5",
+   "evidence": "T2 row group 'Published'",
+   "prose": "T",
+   "need": "comparison",
+   "complexity": "row group boundaries in flat text"
+  },
+  {
+   "id": "N10",
+   "origin": "new",
+   "text": "How much did TriviaQA fine-tuning add to single BERT-Large's SQuAD 1.1 dev F1?",
+   "gold": [
+    "T2"
+   ],
+   "needs": "any",
+   "near_miss": [
+    "T3"
+   ],
+   "expected": "+0.2 (90.9 to 91.1)",
+   "evidence": "T2 rows 'BERTLARGE (Single)' and 'BERTLARGE (Sgl.+TriviaQA)'; prose blocks 66/69 say 0.1-0.4 F1 without TriviaQA",
+   "prose": "part",
+   "need": "derived",
+   "complexity": "abbreviated row labels (Sgl.)"
+  },
+  {
+   "id": "N11",
+   "origin": "new",
+   "text": "What fine-tuned MNLI accuracy did BERT get when masking used only random tokens?",
+   "gold": [
+    "T8"
+   ],
+   "needs": "any",
+   "near_miss": [
+    "T5"
+   ],
+   "expected": "83.6 (MASK 0%, SAME 0%, RND 100%)",
+   "evidence": "T8 row '0% 0% 100% 83.6 ...'",
+   "prose": "T",
+   "need": "lookup",
+   "complexity": "row identified by a combination of percentages"
+  },
+  {
+   "id": "A01",
+   "origin": "X-U1",
+   "text": "BERT accuracy on ImageNet image classification",
+   "gold": [],
+   "needs": "none",
+   "near_miss": [
+    "T1"
+   ],
+   "expected": "not in the document (ImageNet appears only in a bibliography entry)",
+   "evidence": "absence checked over the whole document text",
+   "prose": "-",
+   "need": "absent",
+   "complexity": "-"
+  },
+  {
+   "id": "A02",
+   "origin": "X-U5",
+   "text": "GPT-2 results on SQuAD",
+   "gold": [],
+   "needs": "none",
+   "near_miss": [
+    "T2",
+    "T3"
+   ],
+   "expected": "not in the document ('GPT-2' does not occur)",
+   "evidence": "absence checked over the whole document text",
+   "prose": "-",
+   "need": "absent",
+   "complexity": "-"
+  },
+  {
+   "id": "A03",
+   "origin": "new",
+   "text": "What was BERT's score on the WNLI task?",
+   "gold": [],
+   "needs": "none",
+   "near_miss": [
+    "T1"
+   ],
+   "expected": "not reported: WNLI is excluded (T1 caption; appendix prose)",
+   "evidence": "T1 caption; appendix prose on WNLI",
+   "prose": "-",
+   "need": "absent",
+   "complexity": "the absence is explained inside the table block"
+  },
+  {
+   "id": "A04",
+   "origin": "new",
+   "text": "What test EM did single-model BERT-Large score on SQuAD 1.1?",
+   "gold": [],
+   "needs": "none",
+   "near_miss": [
+    "T2"
+   ],
+   "expected": "not reported: the Test cells for BERTLARGE (Single) are '-'",
+   "evidence": "T2 'BERTLARGE (Single) 84.1 90.9 - -'",
+   "prose": "-",
+   "need": "absent",
+   "complexity": "empty-cell marker '-'"
+  },
+  {
+   "id": "P01",
+   "origin": "new",
+   "text": "What learning rate and batch size were used to fine-tune BERT on SWAG?",
+   "gold": [],
+   "needs": "none",
+   "near_miss": [
+    "T4"
+   ],
+   "expected": "learning rate 2e-5, batch size 16, 3 epochs (prose block 79)",
+   "evidence": "prose only",
+   "prose": "P",
+   "need": "prose-control",
+   "complexity": "-"
+  },
+  {
+   "id": "P02",
+   "origin": "new",
+   "text": "What batch size and number of epochs were used for fine-tuning on GLUE?",
+   "gold": [],
+   "needs": "none",
+   "near_miss": [
+    "T1"
+   ],
+   "expected": "batch size 32, 3 epochs (prose block after Table 1)",
+   "evidence": "prose only",
+   "prose": "P",
+   "need": "prose-control",
+   "complexity": "-"
+  }
+ ]
+}

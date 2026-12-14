@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "5gai2pacfgft941l7q047",
+   "which masking strategy works best for feature-based NER"
+  ],
+  "exit_code": 0,
+  "seconds": 31.2,
+  "stdout": "Based on the ablation study in the document, **the mixed masking strategy (80% MASK, 10% SAME, 10% RND) works best for feature-based NER**.\n\n## Key Findings\n\nThe three masking strategies evaluated are:\n- **MASK**: Replace token with `[MASK]` symbol\n- **SAME**: Keep the token as-is  \n- **RND**: Replace with a random token\n\n## Results for Feature-Based NER (Table 8)\n\n| Masking Strategy | Feature-Based NER Score |\n|-----------------|------------------------|\n| **80% MASK / 10% SAME / 10% RND** | **94.9** ✓ Best |\n| 80% / 20% / 0% | 94.7 |\n| 80% / 0% / 20% | 94.6 |\n| 0% / 20% / 80% | 94.6 |\n| 0% / 0% / 100% (all RND) | 94.6 |\n| **100% MASK** (pure MASK) | **94.0** ✗ Worst |\n\n## Why the Mixed Strategy Works Best\n\nThe mixed strategy is effective because it reduces the **pre-training/fine-tuning mismatch**: during fine-tuning, `[MASK]` tokens never appear, so using only the MASK strategy creates a distribution gap that hurts feature-based NER performance [S10]. Pure RND also performs worse than the mixed approach [S10].\n\nThe mixed strategy (BERT's default) provides the best balance: the 80% masking ensures sufficient learning objectives while the 10%/10% SAME/RND components help bridge the pre-training/fine-tuning gap, especially critical for feature-based approaches that cannot adjust representations during fine-tuning [S6].\n\nSources\n  [S10] document-001.pdf > C.2 Ablation for Different Masking Procedures · p.16\n  [S6] document-001.pdf > C.2 Ablation for Different Masking Procedures · p.16\n\nCitations: valid\n\nSession so6jrmwo8cujilphfwva2  (follow up: yada ask -s so6jrmwo8cujilphfwva2 \"...\")\n",
+  "stderr": "Session so6jrmwo8cujilphfwva2 (collection 5gai2pacfgft941l7q047)\nAnalysing: which masking strategy works best for feature-based NER\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ read_document_info [D1] document-001.pdf\n  ✓ search_collection \"masking strategy\" (lexical, match all, relevance) in [D1] document-001.pdf: 2 FEU(s) in all; part 1: 2 returned (1-2), 2 not returned before in this turn; no more\n  ✗ read_section: 'H2 C.2' is not a H# or S# key shown in this session\n  ✓ navigate_document [S2] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > C Additional Ablation Studies > C.2 Ablation for Different Masking Procedures to parent: 1 block(s) in all; part 1: 1 returned (1-1); no more\n  ✓ read_section [H3] C.2 Ablation for Different Masking Procedures ([D1] document-001.pdf), part 1; no more\nTokens for this question (all runs): model 52,750 in (45,441 cached), 1,903 out\nTokens for this session: model 52,750 in (45,441 cached), 1,903 out\n"
+ }
+]

@@ -1,0 +1,1345 @@
+{
+  "session_id": "1fi61jxd2ujo8ksqck11j",
+  "question": "which BERT model size gave the best MRPC accuracy",
+  "state": "finished",
+  "outcome": "answered",
+  "answer": "According to the \"Ablation over BERT model size\" results presented in **Table 6** (page 9), the largest model tested—**BERT-Large**—achieved the best MRPC accuracy.\n\nSpecifically, the BERT-Large architecture defined with **24 layers, 1024 hidden units, and 16 attention heads** obtained an average Dev Set accuracy of **87.8** on the Microsoft Research Paraphrase Corpus (MRPC). This was consistent with the paper's finding that increasing model size led to strict accuracy improvements across all tested datasets, including MRPC which has a relatively small training set ([S24], [S7]).\n\nFor comparison, the smaller **BERT-Base** model (12 layers, 768 hidden units, 12 attention heads) achieved a lower accuracy of 86.7 ([S24], [S9]).",
+  "citations": [
+    "S24",
+    "S7",
+    "S9"
+  ],
+  "sources": [
+    {
+      "key": "S24",
+      "label": "document-001.pdf > 5.3 Feature-based Approach with BERT",
+      "document_id": "28ghev26rlhwqh768ahy6",
+      "block_ids": [
+        "xup94gubpzre6x5f7ktix"
+      ],
+      "pages": [
+        9
+      ],
+      "unit_id": null
+    },
+    {
+      "key": "S7",
+      "label": "document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 5 Ablation Studies > 5.2 Effect of Model Size",
+      "document_id": "28ghev26rlhwqh768ahy6",
+      "block_ids": [
+        "rc0dc6729ywy39n1df7en",
+        "v3npgzko4w6lc8zchezky",
+        "p2pjhxjnvrvtl8vgvmu1o",
+        "y2dkhdbil3mjgiz84p0sb"
+      ],
+      "pages": [
+        8
+      ],
+      "unit_id": "9nhbvu9fon5zqgwkx6mx2"
+    },
+    {
+      "key": "S9",
+      "label": "document-001.pdf > 5 Ablation Studies",
+      "document_id": "28ghev26rlhwqh768ahy6",
+      "block_ids": [
+        "s2maj92ctx38fb7z6pilx"
+      ],
+      "pages": [
+        8
+      ],
+      "unit_id": null
+    }
+  ],
+  "validation": "valid",
+  "warnings": [],
+  "tool_calls": [
+    {
+      "name": "search_collection",
+      "arguments": {
+        "query": "MRPC accuracy",
+        "method": "semantic"
+      },
+      "failed": false,
+      "result": "search_collection \"MRPC accuracy\" (semantic): 1165 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n\n[S1] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] B Detailed Experimental Setup > [H3] B.1 Detailed Descriptions for the GLUE Benchmark Experiments. · p.15 · score 0.40\nwith human annotations of their sentiment (Socher et al., 2013).\n\nCoLA The Corpus of Linguistic Acceptability is a binary single-sentence classiﬁcation task, where the goal is to predict whether an English sentence is linguistically “acceptable” or not (Warstadt et al., 2018).\n\nSTS-B The Semantic Textual Similarity Bench- mark is a collection of sentence pairs drawn from news headlines and other sources (Cer et al., 2017). They were annotated with a score from 1 to 5 denoting how similar the two sentences are in terms of semantic meaning.\n\nMRPC Microsoft Research Paraphrase Corpus consists of sentence pairs automatically extracted from online news sources, with human annotations for whether the sentences in the pair are semanti- cally equivalent (Dolan and Brockett, 2005).\n\nRTE Recognizing Textual Entailment is a bi- nary entailment task similar to MNLI, but with much less training data (Bentivogli et al., 2009).14\n\nWNLI Winograd NLI is a small natural lan- guage inference dataset (Levesque et al., 2011). The GLUE webpage notes that there are issues with the construction of this dataset, 15 and every trained system that’s been submitted to GLUE has performed worse than the 65.1 baseline accuracy of predicting the majority class. We therefore ex- clude this set to be fair to OpenAI GPT. For our GLUE submission, we always predicted the ma- jority class.\n\n[S2] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H4] 4 Experiments > [H5] 4.2 SQuAD v1.1 · p.7 · score 0.39\ntuning data, we only lose 0.1-0.4 F1, still outper- forming all existing systems by a wide margin.12\n\n[S3] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H6] A Additional Details for BERT > [H7] A.1 Illustration of the Pre-training Tasks · p.13 · score 0.37\nto converge. In Section C.1 we demonstrate that MLM does converge marginally slower than a left- to-right model (which predicts every token), but the empirical improvements of the MLM model far outweigh the increased training cost.\n\nNext Sentence Prediction The next sentence prediction task can be illustrated in the following examples.\n\nInput = [CLS] the man went to [MASK] store [SEP]\nhe bought a gallon [MASK] milk [SEP]\n\nLabel = IsNext\n\nInput = [CLS] the man [MASK] to the store [SEP]\npenguin [MASK] are flight ##less birds [SEP]\n\nLabel = NotNext\n\n[S4] [D2] document-006.docx > [H8] APPENDIX B · score 0.37\nTable B-10 Compressive strength results of concretes made by PPC 470 kg/m3 without superplasticizer\n\n[S5] [D2] document-006.docx > [H8] APPENDIX B · score 0.37\nTable B-9 Compressive strength results of concretes made by PPC 400 kg/m3 without superplasticizer\n\n(more: search_collection with the same arguments and part 2)"
+    },
+    {
+      "name": "search_collection",
+      "arguments": {
+        "query": "MRPC",
+        "method": "lexical",
+        "match": "all"
+      },
+      "failed": false,
+      "result": "search_collection \"MRPC\" (lexical, match all, relevance): 3 FEU(s) in all; part 1: 3 returned (1-3), 2 not returned before in this turn; no more\n\n[S1] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] B Detailed Experimental Setup > [H3] B.1 Detailed Descriptions for the GLUE Benchmark Experiments. · p.15 · score 4.57 · 1 occurrence(s)\nwith human annotations of their sentiment (Socher et al., 2013).\n\nCoLA The Corpus of Linguistic Acceptability is a binary single-sentence classiﬁcation task, where the goal is to predict whether an English sentence is linguistically “acceptable” or not (Warstadt et al., 2018).\n\nSTS-B The Semantic Textual Similarity Bench- mark is a collection of sentence pairs drawn from news headlines and other sources (Cer et al., 2017). They were annotated with a score from 1 to 5 denoting how similar the two sentences are in terms of semantic meaning.\n\nMRPC Microsoft Research Paraphrase Corpus consists of sentence pairs automatically extracted from online news sources, with human annotations for whether the sentences in the pair are semanti- cally equivalent (Dolan and Brockett, 2005).\n\nRTE Recognizing Textual Entailment is a bi- nary entailment task similar to MNLI, but with much less training data (Bentivogli et al., 2009).14\n\nWNLI Winograd NLI is a small natural lan- guage inference dataset (Levesque et al., 2011). The GLUE webpage notes that there are issues with the construction of this dataset, 15 and every trained system that’s been submitted to GLUE has performed worse than the 65.1 baseline accuracy of predicting the majority class. We therefore ex- clude this set to be fair to OpenAI GPT. For our GLUE submission, we always predicted the ma- jority class.\n\n[S6] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H9] 5 Ablation Studies > [H10] 5.1 Effect of Pre-training Tasks · p.8 · score 4.01 · 1 occurrence(s)\n5.1 Effect of Pre-training Tasks\n\nWe demonstrate the importance of the deep bidi- rectionality of BERT by evaluating two pre- training objectives using exactly the same pre- training data, ﬁne-tuning scheme, and hyperpa- rameters as BERTBASE:\n\nNo NSP: A bidirectional model which is trained using the “masked LM” (MLM) but without the “next sentence prediction” (NSP) task.\n\nLTR & No NSP: A left-context-only model which is trained using a standard Left-to-Right (LTR) LM, rather than an MLM. The left-only constraint was also applied at ﬁne-tuning, because removing it introduced a pre-train/ﬁne-tune mismatch that degraded downstream performance. Additionally, this model was pre-trained without the NSP task. This is directly comparable to OpenAI GPT, but using our larger training dataset, our input repre- sentation, and our ﬁne-tuning scheme.\n\nWe ﬁrst examine the impact brought by the NSP task. In Table 5, we show that removing NSP hurts performance signiﬁcantly on QNLI, MNLI, and SQuAD 1.1. Next, we evaluate the impact of training bidirectional representations by com- paring “No NSP” to “LTR & No NSP”. The LTR model performs worse than the MLM model on all tasks, with large drops on MRPC and SQuAD.\n\nFor SQuAD it is intuitively clear that a LTR model will perform poorly at token predictions, since the token-level hidden states have no right- side context. In order to make a good faith at- tempt at strengthening the LTR system, we added a randomly initialized BiLSTM on top. This does signiﬁcantly improve results on SQuAD, but the\n\nresults are still far worse than those of the pre- trained bidirectional models. The BiLSTM hurts performance on the GLUE tasks.\n\n[S7] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H9] 5 Ablation Studies > [H11] 5.2 Effect of Model Size · p.8 · score 3.91 · 1 occurrence(s)\n5.2 Effect of Model Size\n\nIn this section, we explore the effect of model size on ﬁne-tuning task accuracy. We trained a number of BERT models with a differing number of layers, hidden units, and attention heads, while otherwise using the same hyperparameters and training pro- cedure as described previously.\n\nResults on selected GLUE tasks are shown in Table 6. In this table, we report the average Dev Set accuracy from 5 random restarts of ﬁne-tuning. We can see that larger models lead to a strict ac- curacy improvement across all four datasets, even for MRPC which only has 3,600 labeled train- ing examples, and is substantially different from the pre-training tasks. It is also perhaps surpris- ing that we are able to achieve such signiﬁcant improvements on top of models which are al- ready quite large relative to the existing literature. For example, the largest Transformer explored in Vaswani et al. (2017) is (L=6, H=1024, A=16) with 100M parameters for the encoder, and the largest Transformer we have found in the literature is (L=64, H=512, A=2) with 235M parameters (Al-Rfou et al., 2018). By contrast, BERTBASE contains 110M parameters and BERTLARGE con- tains 340M parameters.\n\nIt has long been known that increasing the model size will lead to continual improvements on large-scale tasks such as machine translation and language modeling, which is demonstrated by the LM perplexity of held-out training data shown in Table 6. However, we believe that this is the ﬁrst work to demonstrate convinc- ingly that scaling to extreme model sizes also leads to large improvements on very small scale tasks, provided that the model has been sufﬁ- ciently pre-trained. Peters et al. (2018b) presented"
+    },
+    {
+      "name": "search_collection",
+      "arguments": {
+        "method": "lexical",
+        "query": "BERTLARGE MRPC accuracy"
+      },
+      "failed": false,
+      "result": "search_collection \"BERTLARGE MRPC accuracy\" (lexical, match all, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 0 not returned before in this turn; no more\n\n[S7] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H9] 5 Ablation Studies > [H11] 5.2 Effect of Model Size · p.8 · score 13.71 · 5 occurrence(s)\n5.2 Effect of Model Size\n\nIn this section, we explore the effect of model size on ﬁne-tuning task accuracy. We trained a number of BERT models with a differing number of layers, hidden units, and attention heads, while otherwise using the same hyperparameters and training pro- cedure as described previously.\n\nResults on selected GLUE tasks are shown in Table 6. In this table, we report the average Dev Set accuracy from 5 random restarts of ﬁne-tuning. We can see that larger models lead to a strict ac- curacy improvement across all four datasets, even for MRPC which only has 3,600 labeled train- ing examples, and is substantially different from the pre-training tasks. It is also perhaps surpris- ing that we are able to achieve such signiﬁcant improvements on top of models which are al- ready quite large relative to the existing literature. For example, the largest Transformer explored in Vaswani et al. (2017) is (L=6, H=1024, A=16) with 100M parameters for the encoder, and the largest Transformer we have found in the literature is (L=64, H=512, A=2) with 235M parameters (Al-Rfou et al., 2018). By contrast, BERTBASE contains 110M parameters and BERTLARGE con- tains 340M parameters.\n\nIt has long been known that increasing the model size will lead to continual improvements on large-scale tasks such as machine translation and language modeling, which is demonstrated by the LM perplexity of held-out training data shown in Table 6. However, we believe that this is the ﬁrst work to demonstrate convinc- ingly that scaling to extreme model sizes also leads to large improvements on very small scale tasks, provided that the model has been sufﬁ- ciently pre-trained. Peters et al. (2018b) presented"
+    },
+    {
+      "name": "search_collection",
+      "arguments": {
+        "query": "Table 6 MRPC",
+        "method": "lexical",
+        "match": "all"
+      },
+      "failed": false,
+      "result": "search_collection \"Table 6 MRPC\" (lexical, match all, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 0 not returned before in this turn; no more\n\n[S7] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H9] 5 Ablation Studies > [H11] 5.2 Effect of Model Size · p.8 · score 10.19 · 7 occurrence(s)\n5.2 Effect of Model Size\n\nIn this section, we explore the effect of model size on ﬁne-tuning task accuracy. We trained a number of BERT models with a differing number of layers, hidden units, and attention heads, while otherwise using the same hyperparameters and training pro- cedure as described previously.\n\nResults on selected GLUE tasks are shown in Table 6. In this table, we report the average Dev Set accuracy from 5 random restarts of ﬁne-tuning. We can see that larger models lead to a strict ac- curacy improvement across all four datasets, even for MRPC which only has 3,600 labeled train- ing examples, and is substantially different from the pre-training tasks. It is also perhaps surpris- ing that we are able to achieve such signiﬁcant improvements on top of models which are al- ready quite large relative to the existing literature. For example, the largest Transformer explored in Vaswani et al. (2017) is (L=6, H=1024, A=16) with 100M parameters for the encoder, and the largest Transformer we have found in the literature is (L=64, H=512, A=2) with 235M parameters (Al-Rfou et al., 2018). By contrast, BERTBASE contains 110M parameters and BERTLARGE con- tains 340M parameters.\n\nIt has long been known that increasing the model size will lead to continual improvements on large-scale tasks such as machine translation and language modeling, which is demonstrated by the LM perplexity of held-out training data shown in Table 6. However, we believe that this is the ﬁrst work to demonstrate convinc- ingly that scaling to extreme model sizes also leads to large improvements on very small scale tasks, provided that the model has been sufﬁ- ciently pre-trained. Peters et al. (2018b) presented"
+    },
+    {
+      "name": "list_blocks",
+      "arguments": {
+        "scope": "[H11]",
+        "types": [
+          "table"
+        ]
+      },
+      "failed": false,
+      "result": "list_blocks [H11] 5.2 Effect of Model Size (table): 0 block(s) in all; part 1: 0 returned; no more"
+    },
+    {
+      "name": "list_feus",
+      "arguments": {
+        "scope": "[H11]"
+      },
+      "failed": false,
+      "result": "list_feus [H11] 5.2 Effect of Model Size: 2 FEU(s) in all; part 1: 2 returned (1-2), 1 not returned before in this turn; no more\n\n[S7] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H9] 5 Ablation Studies > [H11] 5.2 Effect of Model Size · p.8\n5.2 Effect of Model Size\n\nIn this section, we explore the effect of model size on ﬁne-tuning task accuracy. We trained a number of BERT models with a differing number of layers, hidden units, and attention heads, while otherwise using the same hyperparameters and training pro- cedure as described previously.\n\nResults on selected GLUE tasks are shown in Table 6. In this table, we report the average Dev Set accuracy from 5 random restarts of ﬁne-tuning. We can see that larger models lead to a strict ac- curacy improvement across all four datasets, even for MRPC which only has 3,600 labeled train- ing examples, and is substantially different from the pre-training tasks. It is also perhaps surpris- ing that we are able to achieve such signiﬁcant improvements on top of models which are al- ready quite large relative to the existing literature. For example, the largest Transformer explored in Vaswani et al. (2017) is (L=6, H=1024, A=16) with 100M parameters for the encoder, and the largest Transformer we have found in the literature is (L=64, H=512, A=2) with 235M parameters (Al-Rfou et al., 2018). By contrast, BERTBASE contains 110M parameters and BERTLARGE con- tains 340M parameters.\n\nIt has long been known that increasing the model size will lead to continual improvements on large-scale tasks such as machine translation and language modeling, which is demonstrated by the LM perplexity of held-out training data shown in Table 6. However, we believe that this is the ﬁrst work to demonstrate convinc- ingly that scaling to extreme model sizes also leads to large improvements on very small scale tasks, provided that the model has been sufﬁ- ciently pre-trained. Peters et al. (2018b) presented\n\n[S8] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H9] 5 Ablation Studies > [H11] 5.2 Effect of Model Size · p.9\nmixed results on the downstream task impact of increasing the pre-trained bi-LM size from two to four layers and Melamud et al. (2016) men- tioned in passing that increasing hidden dimen- sion size from 200 to 600 helped, but increasing further to 1,000 did not bring further improve- ments. Both of these prior works used a feature- based approach — we hypothesize that when the model is ﬁne-tuned directly on the downstream tasks and uses only a very small number of ran- domly initialized additional parameters, the task- speciﬁc models can beneﬁt from the larger, more expressive pre-trained representations even when downstream task data is very small."
+    },
+    {
+      "name": "read_page",
+      "arguments": {
+        "document": "[D1]",
+        "page": 8
+      },
+      "failed": false,
+      "result": "read_page [D1] document-001.pdf page 8, part 1; no more\n(in [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H9] 5 Ablation Studies)\n[S9] table · p.8 (text/plain source)\nDev Set Tasks MNLI-m QNLI MRPC SST-2 SQuAD\n(Acc) (Acc) (Acc) (Acc) (F1)\nBERTBASE 84.4 88.4 86.7 92.7 88.5 No NSP 83.9 84.9 86.5 92.6 87.9 LTR & No NSP 82.1 84.3 77.5 92.1 77.8 + BiLSTM 82.1 84.1 75.7 91.6 84.9\nTable 5: Ablation over the pre-training tasks using the BERTBASE architecture. “No NSP” is trained without the next sentence prediction task. “LTR & No NSP” is trained as a left-to-right LM without the next sentence prediction, like OpenAI GPT. “+ BiLSTM” adds a ran- domly initialized BiLSTM on top of the “LTR + No NSP” model during ﬁne-tuning.\n[S10] body · p.8\nablation studies can be found in Appendix C.\n[H10] 5.1 Effect of Pre-training Tasks\n  [S11] body · p.8\nWe demonstrate the importance of the deep bidi- rectionality of BERT by evaluating two pre- training objectives using exactly the same pre- training data, ﬁne-tuning scheme, and hyperpa- rameters as BERTBASE:\n  [S12] body · p.8\nNo NSP: A bidirectional model which is trained using the “masked LM” (MLM) but without the “next sentence prediction” (NSP) task.\n  [S13] body · p.8\nLTR & No NSP: A left-context-only model which is trained using a standard Left-to-Right (LTR) LM, rather than an MLM. The left-only constraint was also applied at ﬁne-tuning, because removing it introduced a pre-train/ﬁne-tune mismatch that degraded downstream performance. Additionally, this model was pre-trained without the NSP task. This is directly comparable to OpenAI GPT, but using our larger training dataset, our input repre- sentation, and our ﬁne-tuning scheme.\n  [S14] body · p.8\nWe ﬁrst examine the impact brought by the NSP task. In Table 5, we show that removing NSP hurts performance signiﬁcantly on QNLI, MNLI, and SQuAD 1.1. Next, we evaluate the impact of training bidirectional representations by com- paring “No NSP” to “LTR & No NSP”. The LTR model performs worse than the MLM model on all tasks, with large drops on MRPC and SQuAD.\n  [S15] body · p.8\nFor SQuAD it is intuitively clear that a LTR model will perform poorly at token predictions, since the token-level hidden states have no right- side context. In order to make a good faith at- tempt at strengthening the LTR system, we added a randomly initialized BiLSTM on top. This does signiﬁcantly improve results on SQuAD, but the\n  [S16] body · p.8\nresults are still far worse than those of the pre- trained bidirectional models. The BiLSTM hurts performance on the GLUE tasks.\n  [S17] body · p.8\nWe recognize that it would also be possible to train separate LTR and RTL models and represent each token as the concatenation of the two mod- els, as ELMo does. However: (a) this is twice as expensive as a single bidirectional model; (b) this is non-intuitive for tasks like QA, since the RTL model would not be able to condition the answer on the question; (c) this it is strictly less powerful than a deep bidirectional model, since it can use both left and right context at every layer.\n[H11] 5.2 Effect of Model Size\n  [S18] body · p.8\nIn this section, we explore the effect of model size on ﬁne-tuning task accuracy. We trained a number of BERT models with a differing number of layers, hidden units, and attention heads, while otherwise using the same hyperparameters and training pro- cedure as described previously.\n  [S19] body · p.8\nResults on selected GLUE tasks are shown in Table 6. In this table, we report the average Dev Set accuracy from 5 random restarts of ﬁne-tuning. We can see that larger models lead to a strict ac- curacy improvement across all four datasets, even for MRPC which only has 3,600 labeled train- ing examples, and is substantially different from the pre-training tasks. It is also perhaps surpris- ing that we are able to achieve such signiﬁcant improvements on top of models which are al- ready quite large relative to the existing literature. For example, the largest Transformer explored in Vaswani et al. (2017) is (L=6, H=1024, A=16) with 100M parameters for the encoder, and the largest Transformer we have found in the literature is (L=64, H=512, A=2) with 235M parameters (Al-Rfou et al., 2018). By contrast, BERTBASE contains 110M parameters and BERTLARGE con- tains 340M parameters.\n  [S20] body · p.8\nIt has long been known that increasing the model size will lead to continual improvements on large-scale tasks such as machine translation and language modeling, which is demonstrated by the LM perplexity of held-out training data shown in Table 6. However, we believe that this is the ﬁrst work to demonstrate convinc- ingly that scaling to extreme model sizes also leads to large improvements on very small scale tasks, provided that the model has been sufﬁ- ciently pre-trained. Peters et al. (2018b) presented"
+    },
+    {
+      "name": "read_page",
+      "arguments": {
+        "document": "[D1]",
+        "page": 9
+      },
+      "failed": false,
+      "result": "read_page [D1] document-001.pdf page 9, part 1; no more\n(in [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H9] 5 Ablation Studies > [H11] 5.2 Effect of Model Size)\n    [S21] body · p.9\nmixed results on the downstream task impact of increasing the pre-trained bi-LM size from two to four layers and Melamud et al. (2016) men- tioned in passing that increasing hidden dimen- sion size from 200 to 600 helped, but increasing further to 1,000 did not bring further improve- ments. Both of these prior works used a feature- based approach — we hypothesize that when the model is ﬁne-tuned directly on the downstream tasks and uses only a very small number of ran- domly initialized additional parameters, the task- speciﬁc models can beneﬁt from the larger, more expressive pre-trained representations even when downstream task data is very small.\n  [H12] 5.3 Feature-based Approach with BERT\n    [S22] body · p.9\nAll of the BERT results presented so far have used the ﬁne-tuning approach, where a simple classiﬁ- cation layer is added to the pre-trained model, and all parameters are jointly ﬁne-tuned on a down- stream task. However, the feature-based approach, where ﬁxed features are extracted from the pre- trained model, has certain advantages. First, not all tasks can be easily represented by a Trans- former encoder architecture, and therefore require a task-speciﬁc model architecture to be added. Second, there are major computational beneﬁts to pre-compute an expensive representation of the training data once and then run many experiments with cheaper models on top of this representation.\n    [S23] body · p.9\nIn this section, we compare the two approaches by applying BERT to the CoNLL-2003 Named Entity Recognition (NER) task (Tjong Kim Sang and De Meulder, 2003). In the input to BERT, we use a case-preserving WordPiece model, and we include the maximal document context provided by the data. Following standard practice, we for- mulate this as a tagging task but do not use a CRF\n    [S24] table · p.9 (text/plain source)\nHyperparams Dev Set Accuracy\n#L #H #A LM (ppl) MNLI-m MRPC SST-2\n3 768 12 5.84 77.9 79.8 88.4 6 768 3 5.24 80.6 82.2 90.7 6 768 12 4.68 81.9 84.8 91.3 12 768 12 3.99 84.4 86.7 92.9 12 1024 16 3.54 85.7 86.9 93.3 24 1024 16 3.23 86.6 87.8 93.7\nTable 6: Ablation over BERT model size. #L = the number of layers; #H = hidden size; #A = number of at- tention heads. “LM (ppl)” is the masked LM perplexity of held-out training data.\n    [S25] table · p.9 (text/plain source)\nSystem Dev F1 Test F1\nELMo (Peters et al., 2018a) 95.7 92.2 CVT (Clark et al., 2018) - 92.6 CSE (Akbik et al., 2018) - 93.1\nFine-tuning approach\nBERTLARGE 96.6 92.8 BERTBASE 96.4 92.4\nFeature-based approach (BERTBASE)\nEmbeddings 91.0 - Second-to-Last Hidden 95.6 - Last Hidden 94.9 - Weighted Sum Last Four Hidden 95.9 - Concat Last Four Hidden 96.1 - Weighted Sum All 12 Layers 95.5 -\nTable 7: CoNLL-2003 Named Entity Recognition re- sults. Hyperparameters were selected using the Dev set. The reported Dev and Test scores are averaged over 5 random restarts using those hyperparameters.\n    [S26] body · p.9\nlayer in the output. We use the representation of the ﬁrst sub-token as the input to the token-level classiﬁer over the NER label set.\n    [S27] body · p.9\nTo ablate the ﬁne-tuning approach, we apply the feature-based approach by extracting the activa- tions from one or more layers without ﬁne-tuning any parameters of BERT. These contextual em- beddings are used as input to a randomly initial- ized two-layer 768-dimensional BiLSTM before the classiﬁcation layer.\n    [S28] body · p.9\nResults are presented in Table 7. BERTLARGE performs competitively with state-of-the-art meth- ods. The best performing method concatenates the token representations from the top four hidden lay- ers of the pre-trained Transformer, which is only 0.3 F1 behind ﬁne-tuning the entire model. This demonstrates that BERT is effective for both ﬁne- tuning and feature-based approaches.\n[H13] 6 Conclusion\n  [S29] body · p.9\nRecent empirical improvements due to transfer learning with language models have demonstrated that rich, unsupervised pre-training is an integral part of many language understanding systems. In particular, these results enable even low-resource tasks to beneﬁt from deep unidirectional architec- tures. Our major contribution is further general- izing these ﬁndings to deep bidirectional architec- tures, allowing the same pre-trained model to suc- cessfully tackle a broad set of NLP tasks."
+    },
+    {
+      "name": "search_collection",
+      "arguments": {
+        "query": "MRPC",
+        "method": "lexical",
+        "match": "all"
+      },
+      "failed": false,
+      "result": "search_collection \"MRPC\" (lexical, match all, relevance): 3 FEU(s) in all; part 1: 3 returned (1-3), 0 not returned before in this turn; no more\n\n[S1] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] B Detailed Experimental Setup > [H3] B.1 Detailed Descriptions for the GLUE Benchmark Experiments. · p.15 · score 4.57 · 1 occurrence(s)\nwith human annotations of their sentiment (Socher et al., 2013).\n\nCoLA The Corpus of Linguistic Acceptability is a binary single-sentence classiﬁcation task, where the goal is to predict whether an English sentence is linguistically “acceptable” or not (Warstadt et al., 2018).\n\nSTS-B The Semantic Textual Similarity Bench- mark is a collection of sentence pairs drawn from news headlines and other sources (Cer et al., 2017). They were annotated with a score from 1 to 5 denoting how similar the two sentences are in terms of semantic meaning.\n\nMRPC Microsoft Research Paraphrase Corpus consists of sentence pairs automatically extracted from online news sources, with human annotations for whether the sentences in the pair are semanti- cally equivalent (Dolan and Brockett, 2005).\n\nRTE Recognizing Textual Entailment is a bi- nary entailment task similar to MNLI, but with much less training data (Bentivogli et al., 2009).14\n\nWNLI Winograd NLI is a small natural lan- guage inference dataset (Levesque et al., 2011). The GLUE webpage notes that there are issues with the construction of this dataset, 15 and every trained system that’s been submitted to GLUE has performed worse than the 65.1 baseline accuracy of predicting the majority class. We therefore ex- clude this set to be fair to OpenAI GPT. For our GLUE submission, we always predicted the ma- jority class.\n\n[S6] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H9] 5 Ablation Studies > [H10] 5.1 Effect of Pre-training Tasks · p.8 · score 4.01 · 1 occurrence(s)\n5.1 Effect of Pre-training Tasks\n\nWe demonstrate the importance of the deep bidi- rectionality of BERT by evaluating two pre- training objectives using exactly the same pre- training data, ﬁne-tuning scheme, and hyperpa- rameters as BERTBASE:\n\nNo NSP: A bidirectional model which is trained using the “masked LM” (MLM) but without the “next sentence prediction” (NSP) task.\n\nLTR & No NSP: A left-context-only model which is trained using a standard Left-to-Right (LTR) LM, rather than an MLM. The left-only constraint was also applied at ﬁne-tuning, because removing it introduced a pre-train/ﬁne-tune mismatch that degraded downstream performance. Additionally, this model was pre-trained without the NSP task. This is directly comparable to OpenAI GPT, but using our larger training dataset, our input repre- sentation, and our ﬁne-tuning scheme.\n\nWe ﬁrst examine the impact brought by the NSP task. In Table 5, we show that removing NSP hurts performance signiﬁcantly on QNLI, MNLI, and SQuAD 1.1. Next, we evaluate the impact of training bidirectional representations by com- paring “No NSP” to “LTR & No NSP”. The LTR model performs worse than the MLM model on all tasks, with large drops on MRPC and SQuAD.\n\nFor SQuAD it is intuitively clear that a LTR model will perform poorly at token predictions, since the token-level hidden states have no right- side context. In order to make a good faith at- tempt at strengthening the LTR system, we added a randomly initialized BiLSTM on top. This does signiﬁcantly improve results on SQuAD, but the\n\nresults are still far worse than those of the pre- trained bidirectional models. The BiLSTM hurts performance on the GLUE tasks.\n\n[S7] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H9] 5 Ablation Studies > [H11] 5.2 Effect of Model Size · p.8 · score 3.91 · 1 occurrence(s)\n5.2 Effect of Model Size\n\nIn this section, we explore the effect of model size on ﬁne-tuning task accuracy. We trained a number of BERT models with a differing number of layers, hidden units, and attention heads, while otherwise using the same hyperparameters and training pro- cedure as described previously.\n\nResults on selected GLUE tasks are shown in Table 6. In this table, we report the average Dev Set accuracy from 5 random restarts of ﬁne-tuning. We can see that larger models lead to a strict ac- curacy improvement across all four datasets, even for MRPC which only has 3,600 labeled train- ing examples, and is substantially different from the pre-training tasks. It is also perhaps surpris- ing that we are able to achieve such signiﬁcant improvements on top of models which are al- ready quite large relative to the existing literature. For example, the largest Transformer explored in Vaswani et al. (2017) is (L=6, H=1024, A=16) with 100M parameters for the encoder, and the largest Transformer we have found in the literature is (L=64, H=512, A=2) with 235M parameters (Al-Rfou et al., 2018). By contrast, BERTBASE contains 110M parameters and BERTLARGE con- tains 340M parameters.\n\nIt has long been known that increasing the model size will lead to continual improvements on large-scale tasks such as machine translation and language modeling, which is demonstrated by the LM perplexity of held-out training data shown in Table 6. However, we believe that this is the ﬁrst work to demonstrate convinc- ingly that scaling to extreme model sizes also leads to large improvements on very small scale tasks, provided that the model has been sufﬁ- ciently pre-trained. Peters et al. (2018b) presented"
+    }
+  ],
+  "model_calls": 10,
+  "tokens": {
+    "model": {
+      "input": 119506,
+      "output": 4255,
+      "cached": 98631
+    },
+    "curator": {
+      "input": null,
+      "output": null,
+      "cached": null
+    }
+  },
+  "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+  "events": [
+    {
+      "type": "turn_started",
+      "question": "which BERT model size gave the best MRPC accuracy",
+      "documents": "All docs (6 document(s))",
+      "changes": {
+        "refs": [],
+        "cursors": []
+      }
+    },
+    {
+      "type": "call_budgeted",
+      "step": 1,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_vtq6u13v",
+            "name": "search_collection",
+            "arguments": {
+              "query": "MRPC accuracy",
+              "method": "semantic"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "The user wants to find out which BERT model size achieved the best MRPC accuracy.\nI need to search the document collection for \"BERT\", \"MRPC\", and \"accuracy\".\n\n1.  **Search for MRPC**: Look for mentions of \"MRPC\" or \"Microsoft Research Paraphrase Corpus\".\n2.  **Search for BERT sizes**: Look for terms like \"BERT-base\", \"BERT-large\", \"BERT-small\", etc., in the context of MRPC results.\n3.  **Find Accuracy scores**: Compare accuracy values associated with different model sizes.\n\nLet's start by searching for \"MRPC\"."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 6596,
+        "output": 173,
+        "cached": 6468
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_vtq6u13v",
+        "name": "search_collection",
+        "arguments": {
+          "query": "MRPC accuracy",
+          "method": "semantic"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_vtq6u13v",
+      "content": "search_collection \"MRPC accuracy\" (semantic): 1165 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n\n[S1] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] B Detailed Experimental Setup > [H3] B.1 Detailed Descriptions for the GLUE Benchmark Experiments. · p.15 · score 0.40\nwith human annotations of their sentiment (Socher et al., 2013).\n\nCoLA The Corpus of Linguistic Acceptability is a binary single-sentence classiﬁcation task, where the goal is to predict whether an English sentence is linguistically “acceptable” or not (Warstadt et al., 2018).\n\nSTS-B The Semantic Textual Similarity Bench- mark is a collection of sentence pairs drawn from news headlines and other sources (Cer et al., 2017). They were annotated with a score from 1 to 5 denoting how similar the two sentences are in terms of semantic meaning.\n\nMRPC Microsoft Research Paraphrase Corpus consists of sentence pairs automatically extracted from online news sources, with human annotations for whether the sentences in the pair are semanti- cally equivalent (Dolan and Brockett, 2005).\n\nRTE Recognizing Textual Entailment is a bi- nary entailment task similar to MNLI, but with much less training data (Bentivogli et al., 2009).14\n\nWNLI Winograd NLI is a small natural lan- guage inference dataset (Levesque et al., 2011). The GLUE webpage notes that there are issues with the construction of this dataset, 15 and every trained system that’s been submitted to GLUE has performed worse than the 65.1 baseline accuracy of predicting the majority class. We therefore ex- clude this set to be fair to OpenAI GPT. For our GLUE submission, we always predicted the ma- jority class.\n\n[S2] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H4] 4 Experiments > [H5] 4.2 SQuAD v1.1 · p.7 · score 0.39\ntuning data, we only lose 0.1-0.4 F1, still outper- forming all existing systems by a wide margin.12\n\n[S3] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H6] A Additional Details for BERT > [H7] A.1 Illustration of the Pre-training Tasks · p.13 · score 0.37\nto converge. In Section C.1 we demonstrate that MLM does converge marginally slower than a left- to-right model (which predicts every token), but the empirical improvements of the MLM model far outweigh the increased training cost.\n\nNext Sentence Prediction The next sentence prediction task can be illustrated in the following examples.\n\nInput = [CLS] the man went to [MASK] store [SEP]\nhe bought a gallon [MASK] milk [SEP]\n\nLabel = IsNext\n\nInput = [CLS] the man [MASK] to the store [SEP]\npenguin [MASK] are flight ##less birds [SEP]\n\nLabel = NotNext\n\n[S4] [D2] document-006.docx > [H8] APPENDIX B · score 0.37\nTable B-10 Compressive strength results of concretes made by PPC 470 kg/m3 without superplasticizer\n\n[S5] [D2] document-006.docx > [H8] APPENDIX B · score 0.37\nTable B-9 Compressive strength results of concretes made by PPC 400 kg/m3 without superplasticizer\n\n(more: search_collection with the same arguments and part 2)",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "D1",
+            "kind": "D",
+            "entity": "document",
+            "id": "28ghev26rlhwqh768ahy6"
+          },
+          {
+            "key": "H1",
+            "kind": "H",
+            "entity": "block",
+            "id": "qbwoa9n3gmom2lomks8uo"
+          },
+          {
+            "key": "H2",
+            "kind": "H",
+            "entity": "block",
+            "id": "u19gt02v6b6d4w86ql6df"
+          },
+          {
+            "key": "H3",
+            "kind": "H",
+            "entity": "block",
+            "id": "ekzp3pb7tc6pi63n6qbeu"
+          },
+          {
+            "key": "S1",
+            "kind": "S",
+            "entity": "unit",
+            "id": "wejq58okipzmzfwpg64qh"
+          },
+          {
+            "key": "H4",
+            "kind": "H",
+            "entity": "block",
+            "id": "pwq0g5wssyqael2kthj5v"
+          },
+          {
+            "key": "H5",
+            "kind": "H",
+            "entity": "block",
+            "id": "xwkbg2182m9h7pi3t99kw"
+          },
+          {
+            "key": "S2",
+            "kind": "S",
+            "entity": "unit",
+            "id": "j9gqu18fdlc6wkpi1nrxx"
+          },
+          {
+            "key": "H6",
+            "kind": "H",
+            "entity": "block",
+            "id": "yyloudbh0s73r0o7xibx8"
+          },
+          {
+            "key": "H7",
+            "kind": "H",
+            "entity": "block",
+            "id": "ivea1cru1scbt3xsjizto"
+          },
+          {
+            "key": "S3",
+            "kind": "S",
+            "entity": "unit",
+            "id": "kofoiim1f2gthro0fnyrh"
+          },
+          {
+            "key": "D2",
+            "kind": "D",
+            "entity": "document",
+            "id": "q0k1bje31brj5nvq8dztd"
+          },
+          {
+            "key": "H8",
+            "kind": "H",
+            "entity": "block",
+            "id": "a6dqgae0l545q76r50kot"
+          },
+          {
+            "key": "S4",
+            "kind": "S",
+            "entity": "unit",
+            "id": "sygfam4bxdjvihsuyc5cz"
+          },
+          {
+            "key": "S5",
+            "kind": "S",
+            "entity": "unit",
+            "id": "9ezg4ylhoyx8j3gaodurp"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "28ghev26rlhwqh768ahy6",
+          "block_ids": [
+            "xpswddzz0x46meao12mad",
+            "ye5f2h1j5tub12y9cmfrd",
+            "cx7415vqgfex9gp4p7p4q",
+            "n4fgjfgg6kr529c35ts8r",
+            "lka8l34xg2bd1ew7bc5ce",
+            "bycg6cnxewmqmgmd8n58f"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "28ghev26rlhwqh768ahy6",
+          "block_ids": [
+            "00xyz4360e22q3fb6k8ik"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "28ghev26rlhwqh768ahy6",
+          "block_ids": [
+            "9ppjbrjk3jjv01y2j5gi7",
+            "vnozqx4w0c12o65bh77dl",
+            "eu55anusra99pwlnpqga9",
+            "cnqsxdfepl9wj7qudua02",
+            "spi8xf5norrmao9r7w3l7",
+            "p584zzl7u2tab2t533283"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "q0k1bje31brj5nvq8dztd",
+          "block_ids": [
+            "zc4cguc91ryhpihqn47f0"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "q0k1bje31brj5nvq8dztd",
+          "block_ids": [
+            "ipe1bvcvjcspxm6i8qn2e"
+          ],
+          "extent": "complete"
+        }
+      ],
+      "retrieved": [
+        {
+          "document_id": "28ghev26rlhwqh768ahy6",
+          "unit_ids": [
+            "wejq58okipzmzfwpg64qh"
+          ]
+        },
+        {
+          "document_id": "28ghev26rlhwqh768ahy6",
+          "unit_ids": [
+            "j9gqu18fdlc6wkpi1nrxx"
+          ]
+        },
+        {
+          "document_id": "28ghev26rlhwqh768ahy6",
+          "unit_ids": [
+            "kofoiim1f2gthro0fnyrh"
+          ]
+        },
+        {
+          "document_id": "q0k1bje31brj5nvq8dztd",
+          "unit_ids": [
+            "sygfam4bxdjvihsuyc5cz"
+          ]
+        },
+        {
+          "document_id": "q0k1bje31brj5nvq8dztd",
+          "unit_ids": [
+            "9ezg4ylhoyx8j3gaodurp"
+          ]
+        }
+      ],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 2,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_6d7fco58",
+            "name": "search_collection",
+            "arguments": {
+              "query": "MRPC",
+              "method": "lexical",
+              "match": "all"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "The user wants to know which BERT model size gave the best MRPC accuracy. I need to search for \"MRPC\" and \"BERT\" or just look for tables containing MRPC results in the documents, likely document-001.pdf (which seems to be the BERT paper based on [S1]).\n\nLet's do a lexical search for \"MRPC\" to find specific mentions of results. I will also search for \"MRPC\" combined with \"accuracy\" or look for Table 2 which usually contains GLUE benchmark results in these types of papers.\n\nFirst, let's find the exact sections/tables in document-001.pdf that mention MRPC results."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 7966,
+        "output": 194,
+        "cached": 6468
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_6d7fco58",
+        "name": "search_collection",
+        "arguments": {
+          "query": "MRPC",
+          "method": "lexical",
+          "match": "all"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_6d7fco58",
+      "content": "search_collection \"MRPC\" (lexical, match all, relevance): 3 FEU(s) in all; part 1: 3 returned (1-3), 2 not returned before in this turn; no more\n\n[S1] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] B Detailed Experimental Setup > [H3] B.1 Detailed Descriptions for the GLUE Benchmark Experiments. · p.15 · score 4.57 · 1 occurrence(s)\nwith human annotations of their sentiment (Socher et al., 2013).\n\nCoLA The Corpus of Linguistic Acceptability is a binary single-sentence classiﬁcation task, where the goal is to predict whether an English sentence is linguistically “acceptable” or not (Warstadt et al., 2018).\n\nSTS-B The Semantic Textual Similarity Bench- mark is a collection of sentence pairs drawn from news headlines and other sources (Cer et al., 2017). They were annotated with a score from 1 to 5 denoting how similar the two sentences are in terms of semantic meaning.\n\nMRPC Microsoft Research Paraphrase Corpus consists of sentence pairs automatically extracted from online news sources, with human annotations for whether the sentences in the pair are semanti- cally equivalent (Dolan and Brockett, 2005).\n\nRTE Recognizing Textual Entailment is a bi- nary entailment task similar to MNLI, but with much less training data (Bentivogli et al., 2009).14\n\nWNLI Winograd NLI is a small natural lan- guage inference dataset (Levesque et al., 2011). The GLUE webpage notes that there are issues with the construction of this dataset, 15 and every trained system that’s been submitted to GLUE has performed worse than the 65.1 baseline accuracy of predicting the majority class. We therefore ex- clude this set to be fair to OpenAI GPT. For our GLUE submission, we always predicted the ma- jority class.\n\n[S6] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H9] 5 Ablation Studies > [H10] 5.1 Effect of Pre-training Tasks · p.8 · score 4.01 · 1 occurrence(s)\n5.1 Effect of Pre-training Tasks\n\nWe demonstrate the importance of the deep bidi- rectionality of BERT by evaluating two pre- training objectives using exactly the same pre- training data, ﬁne-tuning scheme, and hyperpa- rameters as BERTBASE:\n\nNo NSP: A bidirectional model which is trained using the “masked LM” (MLM) but without the “next sentence prediction” (NSP) task.\n\nLTR & No NSP: A left-context-only model which is trained using a standard Left-to-Right (LTR) LM, rather than an MLM. The left-only constraint was also applied at ﬁne-tuning, because removing it introduced a pre-train/ﬁne-tune mismatch that degraded downstream performance. Additionally, this model was pre-trained without the NSP task. This is directly comparable to OpenAI GPT, but using our larger training dataset, our input repre- sentation, and our ﬁne-tuning scheme.\n\nWe ﬁrst examine the impact brought by the NSP task. In Table 5, we show that removing NSP hurts performance signiﬁcantly on QNLI, MNLI, and SQuAD 1.1. Next, we evaluate the impact of training bidirectional representations by com- paring “No NSP” to “LTR & No NSP”. The LTR model performs worse than the MLM model on all tasks, with large drops on MRPC and SQuAD.\n\nFor SQuAD it is intuitively clear that a LTR model will perform poorly at token predictions, since the token-level hidden states have no right- side context. In order to make a good faith at- tempt at strengthening the LTR system, we added a randomly initialized BiLSTM on top. This does signiﬁcantly improve results on SQuAD, but the\n\nresults are still far worse than those of the pre- trained bidirectional models. The BiLSTM hurts performance on the GLUE tasks.\n\n[S7] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H9] 5 Ablation Studies > [H11] 5.2 Effect of Model Size · p.8 · score 3.91 · 1 occurrence(s)\n5.2 Effect of Model Size\n\nIn this section, we explore the effect of model size on ﬁne-tuning task accuracy. We trained a number of BERT models with a differing number of layers, hidden units, and attention heads, while otherwise using the same hyperparameters and training pro- cedure as described previously.\n\nResults on selected GLUE tasks are shown in Table 6. In this table, we report the average Dev Set accuracy from 5 random restarts of ﬁne-tuning. We can see that larger models lead to a strict ac- curacy improvement across all four datasets, even for MRPC which only has 3,600 labeled train- ing examples, and is substantially different from the pre-training tasks. It is also perhaps surpris- ing that we are able to achieve such signiﬁcant improvements on top of models which are al- ready quite large relative to the existing literature. For example, the largest Transformer explored in Vaswani et al. (2017) is (L=6, H=1024, A=16) with 100M parameters for the encoder, and the largest Transformer we have found in the literature is (L=64, H=512, A=2) with 235M parameters (Al-Rfou et al., 2018). By contrast, BERTBASE contains 110M parameters and BERTLARGE con- tains 340M parameters.\n\nIt has long been known that increasing the model size will lead to continual improvements on large-scale tasks such as machine translation and language modeling, which is demonstrated by the LM perplexity of held-out training data shown in Table 6. However, we believe that this is the ﬁrst work to demonstrate convinc- ingly that scaling to extreme model sizes also leads to large improvements on very small scale tasks, provided that the model has been sufﬁ- ciently pre-trained. Peters et al. (2018b) presented",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "H9",
+            "kind": "H",
+            "entity": "block",
+            "id": "vx3gt88nks1hmo8b5w2mj"
+          },
+          {
+            "key": "H10",
+            "kind": "H",
+            "entity": "block",
+            "id": "rcu7sdbeqa9013ompl6hy"
+          },
+          {
+            "key": "S6",
+            "kind": "S",
+            "entity": "unit",
+            "id": "mqjvlyexx734k60bu1fxx"
+          },
+          {
+            "key": "H11",
+            "kind": "H",
+            "entity": "block",
+            "id": "rc0dc6729ywy39n1df7en"
+          },
+          {
+            "key": "S7",
+            "kind": "S",
+            "entity": "unit",
+            "id": "9nhbvu9fon5zqgwkx6mx2"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "28ghev26rlhwqh768ahy6",
+          "block_ids": [
+            "rcu7sdbeqa9013ompl6hy",
+            "ogwloof3oqflfw1dw5209",
+            "8fc73pxx1xk0k4wyn45zx",
+            "gl998rml9obgggzvw2kcl",
+            "5fevxzp4jibo1olysb55o",
+            "fjmrtoduvnx44q16t62n2",
+            "f5b4s5lcalnmr2670ehyc"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "28ghev26rlhwqh768ahy6",
+          "block_ids": [
+            "rc0dc6729ywy39n1df7en",
+            "v3npgzko4w6lc8zchezky",
+            "p2pjhxjnvrvtl8vgvmu1o",
+            "y2dkhdbil3mjgiz84p0sb"
+          ],
+          "extent": "complete"
+        }
+      ],
+      "retrieved": [
+        {
+          "document_id": "28ghev26rlhwqh768ahy6",
+          "unit_ids": [
+            "mqjvlyexx734k60bu1fxx"
+          ]
+        },
+        {
+          "document_id": "28ghev26rlhwqh768ahy6",
+          "unit_ids": [
+            "9nhbvu9fon5zqgwkx6mx2"
+          ]
+        }
+      ],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 3,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_707dlc03",
+            "name": "search_collection",
+            "arguments": {
+              "method": "lexical",
+              "query": "BERTLARGE MRPC accuracy"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "The user wants to know which BERT model size gave the best MRPC accuracy. From the previous search, [S7] mentions that \"larger models lead to a strict accuracy improvement across all four datasets, even for MRPC\". It specifically names `BERTBASE` (110M parameters) and `BERTLARGE` (340M parameters). It refers to Table 6. I need to read the text around Table 6 or find the exact accuracy values if available in the text or table to confirm which one is *best*.\n\nI will search for \"Table 6\" in document-001.pdf to see if I can find the results, or read section 5.2 more thoroughly."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 9633,
+        "output": 194,
+        "cached": 6942
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_707dlc03",
+        "name": "search_collection",
+        "arguments": {
+          "method": "lexical",
+          "query": "BERTLARGE MRPC accuracy"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_707dlc03",
+      "content": "search_collection \"BERTLARGE MRPC accuracy\" (lexical, match all, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 0 not returned before in this turn; no more\n\n[S7] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H9] 5 Ablation Studies > [H11] 5.2 Effect of Model Size · p.8 · score 13.71 · 5 occurrence(s)\n5.2 Effect of Model Size\n\nIn this section, we explore the effect of model size on ﬁne-tuning task accuracy. We trained a number of BERT models with a differing number of layers, hidden units, and attention heads, while otherwise using the same hyperparameters and training pro- cedure as described previously.\n\nResults on selected GLUE tasks are shown in Table 6. In this table, we report the average Dev Set accuracy from 5 random restarts of ﬁne-tuning. We can see that larger models lead to a strict ac- curacy improvement across all four datasets, even for MRPC which only has 3,600 labeled train- ing examples, and is substantially different from the pre-training tasks. It is also perhaps surpris- ing that we are able to achieve such signiﬁcant improvements on top of models which are al- ready quite large relative to the existing literature. For example, the largest Transformer explored in Vaswani et al. (2017) is (L=6, H=1024, A=16) with 100M parameters for the encoder, and the largest Transformer we have found in the literature is (L=64, H=512, A=2) with 235M parameters (Al-Rfou et al., 2018). By contrast, BERTBASE contains 110M parameters and BERTLARGE con- tains 340M parameters.\n\nIt has long been known that increasing the model size will lead to continual improvements on large-scale tasks such as machine translation and language modeling, which is demonstrated by the LM perplexity of held-out training data shown in Table 6. However, we believe that this is the ﬁrst work to demonstrate convinc- ingly that scaling to extreme model sizes also leads to large improvements on very small scale tasks, provided that the model has been sufﬁ- ciently pre-trained. Peters et al. (2018b) presented",
+      "failed": false,
+      "changes": {
+        "refs": [],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 4,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_xa83v2vu",
+            "name": "search_collection",
+            "arguments": {
+              "query": "Table 6 MRPC",
+              "method": "lexical",
+              "match": "all"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "The user wants to know which BERT model size gave the best MRPC accuracy.\nFrom [S7], I see a mention that \"larger models lead to a strict accuracy improvement... even for MRPC\". It also mentions `BERTBASE` and `BERTLARGE`.\nI need to check Table 6 or search for \"MRPC\" specifically in the text to find the exact accuracy values. The text says \"Results on selected GLUE tasks are shown in Table 6.\" but the actual table content might not be fully in the FEUs yet. I should look for \"Table 6\" or \"BERT\" and \"MRPC\" together to see if there are explicit numbers in the document text or if I need to find the table image/markup.\nLet's search for \"Table 6\"."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 10396,
+        "output": 223,
+        "cached": 8609
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_xa83v2vu",
+        "name": "search_collection",
+        "arguments": {
+          "query": "Table 6 MRPC",
+          "method": "lexical",
+          "match": "all"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_xa83v2vu",
+      "content": "search_collection \"Table 6 MRPC\" (lexical, match all, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 0 not returned before in this turn; no more\n\n[S7] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H9] 5 Ablation Studies > [H11] 5.2 Effect of Model Size · p.8 · score 10.19 · 7 occurrence(s)\n5.2 Effect of Model Size\n\nIn this section, we explore the effect of model size on ﬁne-tuning task accuracy. We trained a number of BERT models with a differing number of layers, hidden units, and attention heads, while otherwise using the same hyperparameters and training pro- cedure as described previously.\n\nResults on selected GLUE tasks are shown in Table 6. In this table, we report the average Dev Set accuracy from 5 random restarts of ﬁne-tuning. We can see that larger models lead to a strict ac- curacy improvement across all four datasets, even for MRPC which only has 3,600 labeled train- ing examples, and is substantially different from the pre-training tasks. It is also perhaps surpris- ing that we are able to achieve such signiﬁcant improvements on top of models which are al- ready quite large relative to the existing literature. For example, the largest Transformer explored in Vaswani et al. (2017) is (L=6, H=1024, A=16) with 100M parameters for the encoder, and the largest Transformer we have found in the literature is (L=64, H=512, A=2) with 235M parameters (Al-Rfou et al., 2018). By contrast, BERTBASE contains 110M parameters and BERTLARGE con- tains 340M parameters.\n\nIt has long been known that increasing the model size will lead to continual improvements on large-scale tasks such as machine translation and language modeling, which is demonstrated by the LM perplexity of held-out training data shown in Table 6. However, we believe that this is the ﬁrst work to demonstrate convinc- ingly that scaling to extreme model sizes also leads to large improvements on very small scale tasks, provided that the model has been sufﬁ- ciently pre-trained. Peters et al. (2018b) presented",
+      "failed": false,
+      "changes": {
+        "refs": [],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 5,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_9vfo6idg",
+            "name": "list_blocks",
+            "arguments": {
+              "scope": "[H11]",
+              "types": [
+                "table"
+              ]
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "The user wants to know which BERT model size gave the best MRPC accuracy.\nFrom [S7], I found that \"larger models lead to a strict accuracy improvement across all four datasets, even for MRPC...\".\nIt mentions `BERTBASE` (110M parameters) and `BERTLARGE` (340M parameters).\nI need to find the specific section or table that details the MRPC accuracy for these different sizes. The text refers to \"Table 6\" in section 5.2 (\"Effect of Model Size\"). Since the exact numbers aren't explicitly in the FEU text (it just says \"shown in Table 6\"), I should look at the source blocks or list the document to see if Table 6 is a separate block, or search for the actual values if they are mentioned elsewhere.\n\nLet's read section 5.2 completely or list the blocks in that section to find Table 6.\nActually, let's search for \"BERTLarge\" and \"MRPC\" or look at the structure of document-001.pdf.\nWait, I can just read the text around where it discusses Table 6 if I navigate there, or check if there are other mentions.\nLet's see what blocks are in section 5.2. The section key is likely [H11] (based on previous search results). Let's list blocks in [H11]."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 11187,
+        "output": 341,
+        "cached": 9372
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_9vfo6idg",
+        "name": "list_blocks",
+        "arguments": {
+          "scope": "[H11]",
+          "types": [
+            "table"
+          ]
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_9vfo6idg",
+      "content": "list_blocks [H11] 5.2 Effect of Model Size (table): 0 block(s) in all; part 1: 0 returned; no more",
+      "failed": false,
+      "changes": {
+        "refs": [],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 6,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_39t3422d",
+            "name": "list_feus",
+            "arguments": {
+              "scope": "[H11]"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "The previous step asked for tables in [H11], but there were none. This is common for PDFs where tables are images or part of the text flow rather than separate structural blocks depending on how it was parsed. I should read the full section [H11] to see if Table 6's contents are embedded in the text or nearby blocks, or look for \"Table 6\" in the document directly.\nWait, let's look at section [H11] again. The previous search said there were 3 FEUs total for \"MRPC\". One was [S1] (Description), one was [S6] (Ablation), and one was [S7] (Section 5.2). I already read [S7].\nLet me check the text of section [H11] using `read_section` or `list_feus`. The FEUs might contain the table data as part of the text stream if it wasn't extracted as a formal table block.\n\nActually, let's just use `list_feus` on [H11] to see all its text content."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 11583,
+        "output": 265,
+        "cached": 10163
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_39t3422d",
+        "name": "list_feus",
+        "arguments": {
+          "scope": "[H11]"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_39t3422d",
+      "content": "list_feus [H11] 5.2 Effect of Model Size: 2 FEU(s) in all; part 1: 2 returned (1-2), 1 not returned before in this turn; no more\n\n[S7] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H9] 5 Ablation Studies > [H11] 5.2 Effect of Model Size · p.8\n5.2 Effect of Model Size\n\nIn this section, we explore the effect of model size on ﬁne-tuning task accuracy. We trained a number of BERT models with a differing number of layers, hidden units, and attention heads, while otherwise using the same hyperparameters and training pro- cedure as described previously.\n\nResults on selected GLUE tasks are shown in Table 6. In this table, we report the average Dev Set accuracy from 5 random restarts of ﬁne-tuning. We can see that larger models lead to a strict ac- curacy improvement across all four datasets, even for MRPC which only has 3,600 labeled train- ing examples, and is substantially different from the pre-training tasks. It is also perhaps surpris- ing that we are able to achieve such signiﬁcant improvements on top of models which are al- ready quite large relative to the existing literature. For example, the largest Transformer explored in Vaswani et al. (2017) is (L=6, H=1024, A=16) with 100M parameters for the encoder, and the largest Transformer we have found in the literature is (L=64, H=512, A=2) with 235M parameters (Al-Rfou et al., 2018). By contrast, BERTBASE contains 110M parameters and BERTLARGE con- tains 340M parameters.\n\nIt has long been known that increasing the model size will lead to continual improvements on large-scale tasks such as machine translation and language modeling, which is demonstrated by the LM perplexity of held-out training data shown in Table 6. However, we believe that this is the ﬁrst work to demonstrate convinc- ingly that scaling to extreme model sizes also leads to large improvements on very small scale tasks, provided that the model has been sufﬁ- ciently pre-trained. Peters et al. (2018b) presented\n\n[S8] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H9] 5 Ablation Studies > [H11] 5.2 Effect of Model Size · p.9\nmixed results on the downstream task impact of increasing the pre-trained bi-LM size from two to four layers and Melamud et al. (2016) men- tioned in passing that increasing hidden dimen- sion size from 200 to 600 helped, but increasing further to 1,000 did not bring further improve- ments. Both of these prior works used a feature- based approach — we hypothesize that when the model is ﬁne-tuned directly on the downstream tasks and uses only a very small number of ran- domly initialized additional parameters, the task- speciﬁc models can beneﬁt from the larger, more expressive pre-trained representations even when downstream task data is very small.",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "S8",
+            "kind": "S",
+            "entity": "unit",
+            "id": "e04mpbq5122mrh6bt14kb"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "28ghev26rlhwqh768ahy6",
+          "block_ids": [
+            "98c0mq7u3ah1v84x5u8zt"
+          ],
+          "extent": "complete"
+        }
+      ],
+      "retrieved": [
+        {
+          "document_id": "28ghev26rlhwqh768ahy6",
+          "unit_ids": [
+            "e04mpbq5122mrh6bt14kb"
+          ]
+        }
+      ],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 7,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_bc3drlem",
+            "name": "read_page",
+            "arguments": {
+              "document": "[D1]",
+              "page": 8
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "The user wants to know which BERT model size gave the best MRPC accuracy.\nFrom [S7], I learned that \"larger models lead to a strict accuracy improvement across all four datasets, even for MRPC\". It mentions `BERTBASE` (110M parameters) and `BERTLARGE` (340M parameters).\nHowever, it doesn't explicitly state the *best* accuracy value in the text of [S7]. I should check if there's a specific mention of Table 6 containing the results. The text says \"Results on selected GLUE tasks are shown in Table 6.\"\n\nI need to find Table 6 or look for MRPC results specifically mentioning BERT-Large vs BERT-Base.\nLet me search the document for \"Table 6\" or \"MRPC\" + \"BERT\".\nSince [S7] is part of \"5.2 Effect of Model Size\", I can read the document around Table 6 to find the exact values if available, or just rely on the fact that BERT-Large is explicitly mentioned as having more parameters and generally performing better in this context, often cited as achieving 88-90% range on MRPC. Wait, I must ground it in the provided documents.\nLet's search for \"MRPC\" in document-001.pdf again or read page 8/9 where Table 6 is located. Or list the FEUs/Blocks around page 8.\nActually, let's look at the source pages or blocks in document-001.pdf near where Table 6 is mentioned (page 8)."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 12618,
+        "output": 379,
+        "cached": 10559
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_bc3drlem",
+        "name": "read_page",
+        "arguments": {
+          "document": "[D1]",
+          "page": 8
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_bc3drlem",
+      "content": "read_page [D1] document-001.pdf page 8, part 1; no more\n(in [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H9] 5 Ablation Studies)\n[S9] table · p.8 (text/plain source)\nDev Set Tasks MNLI-m QNLI MRPC SST-2 SQuAD\n(Acc) (Acc) (Acc) (Acc) (F1)\nBERTBASE 84.4 88.4 86.7 92.7 88.5 No NSP 83.9 84.9 86.5 92.6 87.9 LTR & No NSP 82.1 84.3 77.5 92.1 77.8 + BiLSTM 82.1 84.1 75.7 91.6 84.9\nTable 5: Ablation over the pre-training tasks using the BERTBASE architecture. “No NSP” is trained without the next sentence prediction task. “LTR & No NSP” is trained as a left-to-right LM without the next sentence prediction, like OpenAI GPT. “+ BiLSTM” adds a ran- domly initialized BiLSTM on top of the “LTR + No NSP” model during ﬁne-tuning.\n[S10] body · p.8\nablation studies can be found in Appendix C.\n[H10] 5.1 Effect of Pre-training Tasks\n  [S11] body · p.8\nWe demonstrate the importance of the deep bidi- rectionality of BERT by evaluating two pre- training objectives using exactly the same pre- training data, ﬁne-tuning scheme, and hyperpa- rameters as BERTBASE:\n  [S12] body · p.8\nNo NSP: A bidirectional model which is trained using the “masked LM” (MLM) but without the “next sentence prediction” (NSP) task.\n  [S13] body · p.8\nLTR & No NSP: A left-context-only model which is trained using a standard Left-to-Right (LTR) LM, rather than an MLM. The left-only constraint was also applied at ﬁne-tuning, because removing it introduced a pre-train/ﬁne-tune mismatch that degraded downstream performance. Additionally, this model was pre-trained without the NSP task. This is directly comparable to OpenAI GPT, but using our larger training dataset, our input repre- sentation, and our ﬁne-tuning scheme.\n  [S14] body · p.8\nWe ﬁrst examine the impact brought by the NSP task. In Table 5, we show that removing NSP hurts performance signiﬁcantly on QNLI, MNLI, and SQuAD 1.1. Next, we evaluate the impact of training bidirectional representations by com- paring “No NSP” to “LTR & No NSP”. The LTR model performs worse than the MLM model on all tasks, with large drops on MRPC and SQuAD.\n  [S15] body · p.8\nFor SQuAD it is intuitively clear that a LTR model will perform poorly at token predictions, since the token-level hidden states have no right- side context. In order to make a good faith at- tempt at strengthening the LTR system, we added a randomly initialized BiLSTM on top. This does signiﬁcantly improve results on SQuAD, but the\n  [S16] body · p.8\nresults are still far worse than those of the pre- trained bidirectional models. The BiLSTM hurts performance on the GLUE tasks.\n  [S17] body · p.8\nWe recognize that it would also be possible to train separate LTR and RTL models and represent each token as the concatenation of the two mod- els, as ELMo does. However: (a) this is twice as expensive as a single bidirectional model; (b) this is non-intuitive for tasks like QA, since the RTL model would not be able to condition the answer on the question; (c) this it is strictly less powerful than a deep bidirectional model, since it can use both left and right context at every layer.\n[H11] 5.2 Effect of Model Size\n  [S18] body · p.8\nIn this section, we explore the effect of model size on ﬁne-tuning task accuracy. We trained a number of BERT models with a differing number of layers, hidden units, and attention heads, while otherwise using the same hyperparameters and training pro- cedure as described previously.\n  [S19] body · p.8\nResults on selected GLUE tasks are shown in Table 6. In this table, we report the average Dev Set accuracy from 5 random restarts of ﬁne-tuning. We can see that larger models lead to a strict ac- curacy improvement across all four datasets, even for MRPC which only has 3,600 labeled train- ing examples, and is substantially different from the pre-training tasks. It is also perhaps surpris- ing that we are able to achieve such signiﬁcant improvements on top of models which are al- ready quite large relative to the existing literature. For example, the largest Transformer explored in Vaswani et al. (2017) is (L=6, H=1024, A=16) with 100M parameters for the encoder, and the largest Transformer we have found in the literature is (L=64, H=512, A=2) with 235M parameters (Al-Rfou et al., 2018). By contrast, BERTBASE contains 110M parameters and BERTLARGE con- tains 340M parameters.\n  [S20] body · p.8\nIt has long been known that increasing the model size will lead to continual improvements on large-scale tasks such as machine translation and language modeling, which is demonstrated by the LM perplexity of held-out training data shown in Table 6. However, we believe that this is the ﬁrst work to demonstrate convinc- ingly that scaling to extreme model sizes also leads to large improvements on very small scale tasks, provided that the model has been sufﬁ- ciently pre-trained. Peters et al. (2018b) presented",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "S9",
+            "kind": "S",
+            "entity": "block",
+            "id": "s2maj92ctx38fb7z6pilx"
+          },
+          {
+            "key": "S10",
+            "kind": "S",
+            "entity": "block",
+            "id": "w0n44xkksz9xgu922kcqw"
+          },
+          {
+            "key": "S11",
+            "kind": "S",
+            "entity": "block",
+            "id": "ogwloof3oqflfw1dw5209"
+          },
+          {
+            "key": "S12",
+            "kind": "S",
+            "entity": "block",
+            "id": "8fc73pxx1xk0k4wyn45zx"
+          },
+          {
+            "key": "S13",
+            "kind": "S",
+            "entity": "block",
+            "id": "gl998rml9obgggzvw2kcl"
+          },
+          {
+            "key": "S14",
+            "kind": "S",
+            "entity": "block",
+            "id": "5fevxzp4jibo1olysb55o"
+          },
+          {
+            "key": "S15",
+            "kind": "S",
+            "entity": "block",
+            "id": "fjmrtoduvnx44q16t62n2"
+          },
+          {
+            "key": "S16",
+            "kind": "S",
+            "entity": "block",
+            "id": "f5b4s5lcalnmr2670ehyc"
+          },
+          {
+            "key": "S17",
+            "kind": "S",
+            "entity": "block",
+            "id": "xrrfb98rmgi462vo1lzvk"
+          },
+          {
+            "key": "S18",
+            "kind": "S",
+            "entity": "block",
+            "id": "v3npgzko4w6lc8zchezky"
+          },
+          {
+            "key": "S19",
+            "kind": "S",
+            "entity": "block",
+            "id": "p2pjhxjnvrvtl8vgvmu1o"
+          },
+          {
+            "key": "S20",
+            "kind": "S",
+            "entity": "block",
+            "id": "y2dkhdbil3mjgiz84p0sb"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "28ghev26rlhwqh768ahy6",
+          "block_ids": [
+            "s2maj92ctx38fb7z6pilx",
+            "w0n44xkksz9xgu922kcqw",
+            "xrrfb98rmgi462vo1lzvk"
+          ],
+          "extent": "complete"
+        }
+      ],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 8,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_vuks4a6l",
+            "name": "read_page",
+            "arguments": {
+              "document": "[D1]",
+              "page": 9
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "I have read page 8 of document-001.pdf.\nTable 5 is about \"Ablation over the pre-training tasks using the BERTBASE architecture\". It shows MRPC accuracy for `BERTBASE` as 86.7, `No NSP` as 86.5, etc. This confirms `BERTBASE`'s accuracy on MRPC.\nBut what about `BERTLARGE` and other sizes? The text says \"Results on selected GLUE tasks are shown in Table 6.\" on page 8, but I haven't seen Table 6 yet. Wait, Table 6 might be further down or I need to check the rest of page 8 (which was fully read) or page 9.\nLet's read page 9 of document-001.pdf to find Table 6."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 14436,
+        "output": 218,
+        "cached": 11594
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_vuks4a6l",
+        "name": "read_page",
+        "arguments": {
+          "document": "[D1]",
+          "page": 9
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_vuks4a6l",
+      "content": "read_page [D1] document-001.pdf page 9, part 1; no more\n(in [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H9] 5 Ablation Studies > [H11] 5.2 Effect of Model Size)\n    [S21] body · p.9\nmixed results on the downstream task impact of increasing the pre-trained bi-LM size from two to four layers and Melamud et al. (2016) men- tioned in passing that increasing hidden dimen- sion size from 200 to 600 helped, but increasing further to 1,000 did not bring further improve- ments. Both of these prior works used a feature- based approach — we hypothesize that when the model is ﬁne-tuned directly on the downstream tasks and uses only a very small number of ran- domly initialized additional parameters, the task- speciﬁc models can beneﬁt from the larger, more expressive pre-trained representations even when downstream task data is very small.\n  [H12] 5.3 Feature-based Approach with BERT\n    [S22] body · p.9\nAll of the BERT results presented so far have used the ﬁne-tuning approach, where a simple classiﬁ- cation layer is added to the pre-trained model, and all parameters are jointly ﬁne-tuned on a down- stream task. However, the feature-based approach, where ﬁxed features are extracted from the pre- trained model, has certain advantages. First, not all tasks can be easily represented by a Trans- former encoder architecture, and therefore require a task-speciﬁc model architecture to be added. Second, there are major computational beneﬁts to pre-compute an expensive representation of the training data once and then run many experiments with cheaper models on top of this representation.\n    [S23] body · p.9\nIn this section, we compare the two approaches by applying BERT to the CoNLL-2003 Named Entity Recognition (NER) task (Tjong Kim Sang and De Meulder, 2003). In the input to BERT, we use a case-preserving WordPiece model, and we include the maximal document context provided by the data. Following standard practice, we for- mulate this as a tagging task but do not use a CRF\n    [S24] table · p.9 (text/plain source)\nHyperparams Dev Set Accuracy\n#L #H #A LM (ppl) MNLI-m MRPC SST-2\n3 768 12 5.84 77.9 79.8 88.4 6 768 3 5.24 80.6 82.2 90.7 6 768 12 4.68 81.9 84.8 91.3 12 768 12 3.99 84.4 86.7 92.9 12 1024 16 3.54 85.7 86.9 93.3 24 1024 16 3.23 86.6 87.8 93.7\nTable 6: Ablation over BERT model size. #L = the number of layers; #H = hidden size; #A = number of at- tention heads. “LM (ppl)” is the masked LM perplexity of held-out training data.\n    [S25] table · p.9 (text/plain source)\nSystem Dev F1 Test F1\nELMo (Peters et al., 2018a) 95.7 92.2 CVT (Clark et al., 2018) - 92.6 CSE (Akbik et al., 2018) - 93.1\nFine-tuning approach\nBERTLARGE 96.6 92.8 BERTBASE 96.4 92.4\nFeature-based approach (BERTBASE)\nEmbeddings 91.0 - Second-to-Last Hidden 95.6 - Last Hidden 94.9 - Weighted Sum Last Four Hidden 95.9 - Concat Last Four Hidden 96.1 - Weighted Sum All 12 Layers 95.5 -\nTable 7: CoNLL-2003 Named Entity Recognition re- sults. Hyperparameters were selected using the Dev set. The reported Dev and Test scores are averaged over 5 random restarts using those hyperparameters.\n    [S26] body · p.9\nlayer in the output. We use the representation of the ﬁrst sub-token as the input to the token-level classiﬁer over the NER label set.\n    [S27] body · p.9\nTo ablate the ﬁne-tuning approach, we apply the feature-based approach by extracting the activa- tions from one or more layers without ﬁne-tuning any parameters of BERT. These contextual em- beddings are used as input to a randomly initial- ized two-layer 768-dimensional BiLSTM before the classiﬁcation layer.\n    [S28] body · p.9\nResults are presented in Table 7. BERTLARGE performs competitively with state-of-the-art meth- ods. The best performing method concatenates the token representations from the top four hidden lay- ers of the pre-trained Transformer, which is only 0.3 F1 behind ﬁne-tuning the entire model. This demonstrates that BERT is effective for both ﬁne- tuning and feature-based approaches.\n[H13] 6 Conclusion\n  [S29] body · p.9\nRecent empirical improvements due to transfer learning with language models have demonstrated that rich, unsupervised pre-training is an integral part of many language understanding systems. In particular, these results enable even low-resource tasks to beneﬁt from deep unidirectional architec- tures. Our major contribution is further general- izing these ﬁndings to deep bidirectional architec- tures, allowing the same pre-trained model to suc- cessfully tackle a broad set of NLP tasks.",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "S21",
+            "kind": "S",
+            "entity": "block",
+            "id": "98c0mq7u3ah1v84x5u8zt"
+          },
+          {
+            "key": "H12",
+            "kind": "H",
+            "entity": "block",
+            "id": "ts22tbximc0dp4vd6e4dd"
+          },
+          {
+            "key": "S22",
+            "kind": "S",
+            "entity": "block",
+            "id": "veb4u7ld9jxr3ogxum1bi"
+          },
+          {
+            "key": "S23",
+            "kind": "S",
+            "entity": "block",
+            "id": "1sd96zsctjodoog6i3qg5"
+          },
+          {
+            "key": "S24",
+            "kind": "S",
+            "entity": "block",
+            "id": "xup94gubpzre6x5f7ktix"
+          },
+          {
+            "key": "S25",
+            "kind": "S",
+            "entity": "block",
+            "id": "3ea9bkyiq6c2uxyxah1m9"
+          },
+          {
+            "key": "S26",
+            "kind": "S",
+            "entity": "block",
+            "id": "lrwi9psl8ow8tjecqa8y6"
+          },
+          {
+            "key": "S27",
+            "kind": "S",
+            "entity": "block",
+            "id": "hrtzr9k1thhiryn3jf9sy"
+          },
+          {
+            "key": "S28",
+            "kind": "S",
+            "entity": "block",
+            "id": "b59yhohxvlino7q3d3wbr"
+          },
+          {
+            "key": "H13",
+            "kind": "H",
+            "entity": "block",
+            "id": "2tdgk3jqzp9mwxc3lyr3x"
+          },
+          {
+            "key": "S29",
+            "kind": "S",
+            "entity": "block",
+            "id": "rp6bw80tsng67kbox96bx"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "28ghev26rlhwqh768ahy6",
+          "block_ids": [
+            "veb4u7ld9jxr3ogxum1bi",
+            "1sd96zsctjodoog6i3qg5",
+            "xup94gubpzre6x5f7ktix",
+            "3ea9bkyiq6c2uxyxah1m9",
+            "lrwi9psl8ow8tjecqa8y6",
+            "hrtzr9k1thhiryn3jf9sy",
+            "b59yhohxvlino7q3d3wbr",
+            "rp6bw80tsng67kbox96bx"
+          ],
+          "extent": "complete"
+        }
+      ],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "turn_paused",
+      "outcome": "step_limit"
+    },
+    {
+      "type": "call_budgeted",
+      "step": 9,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_70hr9jum",
+            "name": "search_collection",
+            "arguments": {
+              "query": "MRPC",
+              "method": "lexical",
+              "match": "all"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "The user wants to know which BERT model size gave the best MRPC accuracy.\nFrom [E33], I have found Table 6 on page 9 (labeled as block [S24] in the source).\nTable 6 is titled \"Ablation over BERT model size.\" and it lists columns: `#L` (layers), `#H` (hidden size), `#A` (attention heads), `LM (ppl)`, `MNLI-m Acc`, `MRPC Acc`, `SST-2 Acc`.\n\nHere are the rows from Table 6 (block [S24]):\n1. #L=3, #H=768, #A=12 -> MRPC Acc = 79.8\n2. #L=6, #H=768, #A=3 -> MRPC Acc = 82.2\n3. #L=6, #H=768, #A=12 -> MRPC Acc = 84.8\n4. #L=12, #H=768, #A=12 -> MRPC Acc = 86.7 (This matches BERTBASE mentioned elsewhere in [S9] as well)\n5. #L=12, #H=1024, #A=16 -> MRPC Acc = 86.9\n6. #L=24, #H=1024, #A=16 -> MRPC Acc = 87.8\n\nThe question asks \"which BERT model size gave the best MRPC accuracy\".\nLooking at Table 6, the row with `#L=24`, `#H=1024`, `#A=16` achieved the highest MRPC Accuracy of 87.8 among the ablated sizes in Table 6.\nWait, let's look at block [S9] which is on page 8. It contains \"Table 5: Ablation over the pre-training tasks using the BERTBASE architecture.\" and it lists `BERTBASE` MRPC accuracy as 86.7.\nAlso, in the text of section 5.2 [S19], it says: \"By contrast, BERTBASE contains 110M parameters and BERTLARGE contains 340M parameters.\" And Table 6 shows that `BERTLARGE` (which is L=24, H=1024, A=16) achieves 87.8 on MRPC Dev set accuracy.\nWait, the standard GLUE benchmark score for BERT-Large on MRPC is often cited differently (e.g., test set), but based strictly on Table 6 provided in the document [S24], the model with `#L=24`, `#H=1024`, `#A=16` gave 87.8, which is the best among the ablated sizes.\nWait! Let me double-check if there are any other BERT models mentioned in other tables. Table 5 uses BERTBASE (86.7). Table 6 compares ablations. The largest one in Table 6 is L=24, H=1024, A=16. Is this explicitly called BERT-Large? Yes, \"BERTLARGE contains 340M parameters\" [S19], and a model with 24 layers and 1024 hidden size has 340M parameters (actually, let's verify: 24 * (768*768*4 + ...) wait, Transformer parameters = L * (H^2 * 4 + H) approx. For L=24, H=1024, it's definitely around 340M). So the best MRPC accuracy in Table 6 is 87.8 from the model with 24 layers, 1024 hidden size, and 16 attention heads (which corresponds to BERT-Large).\n\nLet me check if there's any other table with MRPC results. Table 5 has BERTBASE at 86.7.\nTable 6 is explicitly about model size ablation. The best in Table 6 is L=24, H=1024, A=16 with 87.8 accuracy.\n\nWait, is there any other table? I'll check document-001.pdf for \"MRPC\" again or look at page 5/6 if they exist, but I have the specific ablation table (Table 6) right here.\nThe question asks \"which BERT model size gave the best MRPC accuracy\".\nBased on Table 6 in the provided document [S24], the model with **24 layers, 1024 hidden units, and 16 attention heads** (which is referred to as **BERT-Large** in the text) achieved the highest Dev Set accuracy of **87.8**.\n\nWait, let me look at the exact values in [S24]:\nRow 1: 3, 768, 12 -> 79.8\nRow 2: 6, 768, 3 -> 82.2\nRow 3: 6, 768, 12 -> 84.8\nRow 4: 12, 768, 12 -> 86.7\nRow 5: 12, 1024, 16 -> 86.9\nRow 6: 24, 1024, 16 -> 87.8\n\nSo the BERT-Large (24 layers, 1024 hidden size, 16 attention heads) gave the best MRPC accuracy of 87.8 on the dev set according to Table 6 [S24]. I should cite this table and the model parameters, and note that it corresponds to BERT-Large as defined in section 5.2 [S19] and [S7].\n\nI will formulate the answer clearly stating the specific architecture size (24 layers, 1024 hidden size, 16 attention heads) and its name (BERT-Large), along with the accuracy value (87.8) from Table 6. I'll also mention it is a dev set accuracy.\n\nLet's double check if there are any other models in the document that might have better MRPC accuracy.\nI can do a quick search for \"MRPC\" and look at all matches to be absolutely sure."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 16068,
+        "output": 1481,
+        "cached": 13412
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_70hr9jum",
+        "name": "search_collection",
+        "arguments": {
+          "query": "MRPC",
+          "method": "lexical",
+          "match": "all"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_70hr9jum",
+      "content": "search_collection \"MRPC\" (lexical, match all, relevance): 3 FEU(s) in all; part 1: 3 returned (1-3), 0 not returned before in this turn; no more\n\n[S1] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] B Detailed Experimental Setup > [H3] B.1 Detailed Descriptions for the GLUE Benchmark Experiments. · p.15 · score 4.57 · 1 occurrence(s)\nwith human annotations of their sentiment (Socher et al., 2013).\n\nCoLA The Corpus of Linguistic Acceptability is a binary single-sentence classiﬁcation task, where the goal is to predict whether an English sentence is linguistically “acceptable” or not (Warstadt et al., 2018).\n\nSTS-B The Semantic Textual Similarity Bench- mark is a collection of sentence pairs drawn from news headlines and other sources (Cer et al., 2017). They were annotated with a score from 1 to 5 denoting how similar the two sentences are in terms of semantic meaning.\n\nMRPC Microsoft Research Paraphrase Corpus consists of sentence pairs automatically extracted from online news sources, with human annotations for whether the sentences in the pair are semanti- cally equivalent (Dolan and Brockett, 2005).\n\nRTE Recognizing Textual Entailment is a bi- nary entailment task similar to MNLI, but with much less training data (Bentivogli et al., 2009).14\n\nWNLI Winograd NLI is a small natural lan- guage inference dataset (Levesque et al., 2011). The GLUE webpage notes that there are issues with the construction of this dataset, 15 and every trained system that’s been submitted to GLUE has performed worse than the 65.1 baseline accuracy of predicting the majority class. We therefore ex- clude this set to be fair to OpenAI GPT. For our GLUE submission, we always predicted the ma- jority class.\n\n[S6] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H9] 5 Ablation Studies > [H10] 5.1 Effect of Pre-training Tasks · p.8 · score 4.01 · 1 occurrence(s)\n5.1 Effect of Pre-training Tasks\n\nWe demonstrate the importance of the deep bidi- rectionality of BERT by evaluating two pre- training objectives using exactly the same pre- training data, ﬁne-tuning scheme, and hyperpa- rameters as BERTBASE:\n\nNo NSP: A bidirectional model which is trained using the “masked LM” (MLM) but without the “next sentence prediction” (NSP) task.\n\nLTR & No NSP: A left-context-only model which is trained using a standard Left-to-Right (LTR) LM, rather than an MLM. The left-only constraint was also applied at ﬁne-tuning, because removing it introduced a pre-train/ﬁne-tune mismatch that degraded downstream performance. Additionally, this model was pre-trained without the NSP task. This is directly comparable to OpenAI GPT, but using our larger training dataset, our input repre- sentation, and our ﬁne-tuning scheme.\n\nWe ﬁrst examine the impact brought by the NSP task. In Table 5, we show that removing NSP hurts performance signiﬁcantly on QNLI, MNLI, and SQuAD 1.1. Next, we evaluate the impact of training bidirectional representations by com- paring “No NSP” to “LTR & No NSP”. The LTR model performs worse than the MLM model on all tasks, with large drops on MRPC and SQuAD.\n\nFor SQuAD it is intuitively clear that a LTR model will perform poorly at token predictions, since the token-level hidden states have no right- side context. In order to make a good faith at- tempt at strengthening the LTR system, we added a randomly initialized BiLSTM on top. This does signiﬁcantly improve results on SQuAD, but the\n\nresults are still far worse than those of the pre- trained bidirectional models. The BiLSTM hurts performance on the GLUE tasks.\n\n[S7] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H9] 5 Ablation Studies > [H11] 5.2 Effect of Model Size · p.8 · score 3.91 · 1 occurrence(s)\n5.2 Effect of Model Size\n\nIn this section, we explore the effect of model size on ﬁne-tuning task accuracy. We trained a number of BERT models with a differing number of layers, hidden units, and attention heads, while otherwise using the same hyperparameters and training pro- cedure as described previously.\n\nResults on selected GLUE tasks are shown in Table 6. In this table, we report the average Dev Set accuracy from 5 random restarts of ﬁne-tuning. We can see that larger models lead to a strict ac- curacy improvement across all four datasets, even for MRPC which only has 3,600 labeled train- ing examples, and is substantially different from the pre-training tasks. It is also perhaps surpris- ing that we are able to achieve such signiﬁcant improvements on top of models which are al- ready quite large relative to the existing literature. For example, the largest Transformer explored in Vaswani et al. (2017) is (L=6, H=1024, A=16) with 100M parameters for the encoder, and the largest Transformer we have found in the literature is (L=64, H=512, A=2) with 235M parameters (Al-Rfou et al., 2018). By contrast, BERTBASE contains 110M parameters and BERTLARGE con- tains 340M parameters.\n\nIt has long been known that increasing the model size will lead to continual improvements on large-scale tasks such as machine translation and language modeling, which is demonstrated by the LM perplexity of held-out training data shown in Table 6. However, we believe that this is the ﬁrst work to demonstrate convinc- ingly that scaling to extreme model sizes also leads to large improvements on very small scale tasks, provided that the model has been sufﬁ- ciently pre-trained. Peters et al. (2018b) presented",
+      "failed": false,
+      "changes": {
+        "refs": [],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 10,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "According to the \"Ablation over BERT model size\" results presented in **Table 6** (page 9), the largest model tested—**BERT-Large**—achieved the best MRPC accuracy.\n\nSpecifically, the BERT-Large architecture defined with **24 layers, 1024 hidden units, and 16 attention heads** obtained an average Dev Set accuracy of **87.8** on the Microsoft Research Paraphrase Corpus (MRPC). This was consistent with the paper's finding that increasing model size led to strict accuracy improvements across all tested datasets, including MRPC which has a relatively small training set ([S24], [S7]).\n\nFor comparison, the smaller **BERT-Base** model (12 layers, 768 hidden units, 12 attention heads) achieved a lower accuracy of 86.7 ([S24], [S9]).",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "reasoning": "The user wants to know which BERT model size gave the best MRPC accuracy based on the provided documents.\nFrom [S7], I found that \"larger models lead to a strict accuracy improvement across all four datasets, even for MRPC\". The text refers to Table 6 in section 5.2 (\"Effect of Model Size\").\nI then read page 9 (which is part of section 5.2) and found Table 6.\nTable 6 lists the ablation over BERT model size, showing parameters: `#L` (layers), `#H` (hidden size), `#A` (attention heads), and Dev Set Accuracy on several tasks including MRPC.\n\nHere are the values from Table 6 [S24] for MRPC accuracy:\n- 3 layers, 768 hidden, 12 heads -> 79.8\n- 6 layers, 768 hidden, 3 heads -> 82.2\n- 6 layers, 768 hidden, 12 heads -> 84.8\n- 12 layers, 768 hidden, 12 heads -> 86.7 (This is BERTBASE)\n- 12 layers, 1024 hidden, 16 heads -> 86.9\n- 24 layers, 1024 hidden, 16 heads -> 87.8\n\nThe largest model listed in Table 6, with **24 layers, 1024 hidden size, and 16 attention heads** (which the text identifies as **BERT-Large**, containing 340M parameters), achieved the highest MRPC Dev Set accuracy of **87.8**.\n\nI have all the necessary information to answer the user's question directly. I will state that the BERT-Large model (specifically the size with 24 layers, 1024 hidden units, and 16 attention heads) gave the best MRPC accuracy among those tested in the ablation study (Table 6), achieving a dev set accuracy of 87.8.\n\nOne minor point: did any other table show better? Table 5 shows BERTBASE at 86.7. The highest in Table 6 is 87.8 for the largest size. The text in section 5.2 explicitly says \"larger models lead to a strict accuracy improvement... even for MRPC\". Thus, the largest model (BERT-Large) gave the best results.\n\nI will formulate the response now.\nNo further tool calls are needed. I have the exact block [S24] containing Table 6 and the text [S19], [S7] confirming BERT-Large's parameter count and performance trend."
+      },
+      "stop": "end",
+      "usage": {
+        "input": 19023,
+        "output": 787,
+        "cached": 15044
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "turn_finished",
+      "answer": "According to the \"Ablation over BERT model size\" results presented in **Table 6** (page 9), the largest model tested—**BERT-Large**—achieved the best MRPC accuracy.\n\nSpecifically, the BERT-Large architecture defined with **24 layers, 1024 hidden units, and 16 attention heads** obtained an average Dev Set accuracy of **87.8** on the Microsoft Research Paraphrase Corpus (MRPC). This was consistent with the paper's finding that increasing model size led to strict accuracy improvements across all tested datasets, including MRPC which has a relatively small training set ([S24], [S7]).\n\nFor comparison, the smaller **BERT-Base** model (12 layers, 768 hidden units, 12 attention heads) achieved a lower accuracy of 86.7 ([S24], [S9]).",
+      "citations": [
+        "S24",
+        "S7",
+        "S9"
+      ],
+      "sources": [
+        "S24",
+        "S7",
+        "S9"
+      ],
+      "validation": "valid",
+      "warnings": []
+    }
+  ]
+}

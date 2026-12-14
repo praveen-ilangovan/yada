@@ -1,0 +1,1297 @@
+{
+ "status": "DRAFT",
+ "questions": [
+  {
+   "id": "D1-H1",
+   "origin": "discovery-001/H1",
+   "text": "Is there data on heat pump installations across different regions?",
+   "need": "paraphrase",
+   "need_detail": null,
+   "gold": [
+    "t03"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "T03",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "t03",
+     "value": "Region",
+     "ids": [
+      "2025"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "D1-H2",
+   "origin": "discovery-001/H2",
+   "text": "Where can I find how much each region's installations changed from one year to the next?",
+   "need": "paraphrase",
+   "need_detail": null,
+   "gold": [
+    "t03"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "the change column",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "t03",
+     "value": "Change, 2025 to 2026 (%)",
+     "ids": [],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "D1-H3",
+   "origin": "discovery-001/H3",
+   "text": "Are there regional installation figures for the third quarter of 2026?",
+   "need": "lookup",
+   "need_detail": null,
+   "gold": [
+    "t03"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "2026 Q3 column",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "t03",
+     "value": "Q3",
+     "ids": [
+      "2026"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "D1-H4",
+   "origin": "discovery-001/H4",
+   "text": "How many installations were there in the River Delta during 2025?",
+   "need": "lookup",
+   "need_detail": null,
+   "gold": [
+    "t03"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "sum of River Delta 2025 quarters",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "t03",
+     "value": "River Delta",
+     "ids": [
+      "2025"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "D1-H5",
+   "origin": "discovery-001/H5",
+   "text": "Is there information on the uptake of low-carbon home heating in the Capital District?",
+   "need": "paraphrase",
+   "need_detail": null,
+   "gold": [
+    "t03"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "Capital District row",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "t03",
+     "value": "Capital District",
+     "ids": [],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "D1-H6",
+   "origin": "discovery-001/H6",
+   "text": "Are any of the late-2026 regional figures provisional or likely to be revised?",
+   "need": "lookup",
+   "need_detail": null,
+   "gold": [
+    "t03"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "2026 Q4 [p]",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "t03",
+     "value": "Q4 [p]",
+     "ids": [],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "D1-S1",
+   "origin": "discovery-001/S1",
+   "text": "Is there a timetable for getting to the airport by public transport?",
+   "need": "paraphrase",
+   "need_detail": null,
+   "gold": [
+    "t05"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "T05",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "t05",
+     "value": "Airport Terminal",
+     "ids": [],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "D1-S2",
+   "origin": "discovery-001/S2",
+   "text": "If I catch the 17:25 weekday departure from Harbour Gate, when does it reach the airport?",
+   "need": "lookup",
+   "need_detail": null,
+   "gold": [
+    "t05"
+   ],
+   "needs": "all",
+   "near_miss": [],
+   "expected": "arrival time in the 17:25 column",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "t05",
+     "value": "17:25",
+     "ids": [
+      "Harbour Gate",
+      "Monday to Friday"
+     ],
+     "where": "table"
+    },
+    {
+     "table": "t05",
+     "value": "Airport Terminal",
+     "ids": [],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "D1-S3",
+   "origin": "discovery-001/S3",
+   "text": "Does the Saturday service stop at College Road?",
+   "need": "lookup",
+   "need_detail": null,
+   "gold": [
+    "t05"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "College Road in Saturday columns",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "t05",
+     "value": "College Road",
+     "ids": [
+      "Saturday"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "D1-S4",
+   "origin": "discovery-001/S4",
+   "text": "What kind of service runs on Sundays?",
+   "need": "lookup",
+   "need_detail": null,
+   "gold": [
+    "t05"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "Sunday all-day column",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "t05",
+     "value": "Sunday",
+     "ids": [],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "D1-S5",
+   "origin": "discovery-001/S5",
+   "text": "How early can I get from the harbour to the hospital on a weekday?",
+   "need": "paraphrase",
+   "need_detail": null,
+   "gold": [
+    "t05"
+   ],
+   "needs": "all",
+   "near_miss": [],
+   "expected": "06:40 departure",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "t05",
+     "value": "06:40",
+     "ids": [
+      "Harbour Gate",
+      "Monday to Friday"
+     ],
+     "where": "table"
+    },
+    {
+     "table": "t05",
+     "value": "Infirmary",
+     "ids": [],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "D2-T01.1",
+   "origin": "discovery-002/T01.1",
+   "text": "How many accessions are held for each crop group?",
+   "need": "explicit",
+   "need_detail": null,
+   "gold": [
+    "t01"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "per crop group",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "t01",
+     "value": "Accessions",
+     "ids": [
+      "Crop group"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "D2-T01.2",
+   "origin": "discovery-002/T01.2",
+   "text": "When were the legume seed stocks last grown out to refresh them?",
+   "need": "paraphrase",
+   "need_detail": null,
+   "gold": [
+    "t01"
+   ],
+   "needs": "all",
+   "near_miss": [],
+   "expected": "2018",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "t01",
+     "value": "Legumes",
+     "ids": [
+      "Last regeneration"
+     ],
+     "where": "table"
+    },
+    {
+     "table": "t01",
+     "value": "2018",
+     "ids": [
+      "Legumes"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "D2-T01.3",
+   "origin": "discovery-002/T01.3",
+   "text": "Is there an inventory of the seed samples a gene bank keeps in its collection?",
+   "need": "paraphrase",
+   "need_detail": null,
+   "gold": [
+    "t01"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "T01",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "t01",
+     "value": "Accessions",
+     "ids": [
+      "Crop group"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "D2-T02.1",
+   "origin": "discovery-002/T02.1",
+   "text": "What was the dissolved oxygen reading at station WQ-03?",
+   "need": "lookup",
+   "need_detail": null,
+   "gold": [
+    "t02"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "5.4 mg/L",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "t02",
+     "value": "WQ-03",
+     "ids": [
+      "Dissolved oxygen"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "D2-T02.2",
+   "origin": "discovery-002/T02.2",
+   "text": "Is there data on how acidic or alkaline the streams in the Ash Brook catchment are?",
+   "need": "paraphrase",
+   "need_detail": null,
+   "gold": [
+    "t02"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "pH column",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "t02",
+     "value": "pH",
+     "ids": [
+      "Ash Brook"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "D2-T02.3",
+   "origin": "discovery-002/T02.3",
+   "text": "Are any rivers at risk of having too little oxygen for fish?",
+   "need": "paraphrase",
+   "need_detail": null,
+   "gold": [
+    "t02"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "dissolved oxygen per station",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "t02",
+     "value": "Dissolved oxygen",
+     "ids": [],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "D2-T02.4",
+   "origin": "discovery-002/T02.4",
+   "text": "Why is there no water-quality data for station WQ-07?",
+   "need": "lookup",
+   "need_detail": null,
+   "gold": [
+    "t02"
+   ],
+   "needs": "all",
+   "near_miss": [],
+   "expected": "note [a]",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "t02",
+     "value": "WQ-07",
+     "ids": [
+      "[a]"
+     ],
+     "where": "table"
+    },
+    {
+     "table": "t02",
+     "value": "Station closed for bank repairs",
+     "ids": [],
+     "where": "prose"
+    }
+   ]
+  },
+  {
+   "id": "D2-T04.1",
+   "origin": "discovery-002/T04.1",
+   "text": "What is the 2026/27 budget for street cleansing?",
+   "need": "lookup",
+   "need_detail": null,
+   "gold": [
+    "t04"
+   ],
+   "needs": "all",
+   "near_miss": [],
+   "expected": "£1,870 thousand",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "t04",
+     "value": "Street cleansing",
+     "ids": [
+      "2026/27"
+     ],
+     "where": "table"
+    },
+    {
+     "table": "t04",
+     "value": "1,870",
+     "ids": [
+      "Street cleansing"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "D2-T04.2",
+   "origin": "discovery-002/T04.2",
+   "text": "Is the council spending more or less on preventing homelessness next year?",
+   "need": "paraphrase",
+   "need_detail": null,
+   "gold": [
+    "t04"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "less: -190 (-4.4%)",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "t04",
+     "value": "Homelessness prevention",
+     "ids": [
+      "Change"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "D2-T04.3",
+   "origin": "discovery-002/T04.3",
+   "text": "Which public services are facing the biggest funding cuts?",
+   "need": "comparison",
+   "need_detail": null,
+   "gold": [
+    "t04"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "largest negative changes",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "t04",
+     "value": "Change (%)",
+     "ids": [],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "D2-T04.4",
+   "origin": "discovery-002/T04.4",
+   "text": "Is funding for the mobile library being reduced?",
+   "need": "distinguish",
+   "need_detail": "lookup",
+   "gold": [
+    "t04"
+   ],
+   "needs": "any",
+   "near_miss": [
+    "t10"
+   ],
+   "expected": "yes: -2,090 (-50.1%)",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "t04",
+     "value": "Mobile library",
+     "ids": [
+      "Change"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "D2-T06.1",
+   "origin": "discovery-002/T06.1",
+   "text": "Who is responsible for the risk of finding ground contamination?",
+   "need": "lookup",
+   "need_detail": null,
+   "gold": [
+    "t06"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "Project manager",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "t06",
+     "value": "Ground contamination",
+     "ids": [
+      "Owner"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "D2-T06.2",
+   "origin": "discovery-002/T06.2",
+   "text": "What is the plan if the building contractor goes bust?",
+   "need": "paraphrase",
+   "need_detail": null,
+   "gold": [
+    "t06"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "performance bond, pre-qualification",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "t06",
+     "value": "Contractor insolvency",
+     "ids": [
+      "Mitigation"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "D2-T06.3",
+   "origin": "discovery-002/T06.3",
+   "text": "What could hold up relocating the vehicle depot, and how serious are those threats?",
+   "need": "paraphrase",
+   "need_detail": null,
+   "gold": [
+    "t06"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "the register's risks",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "t06",
+     "value": "depot",
+     "ids": [],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "D2-T10.1",
+   "origin": "discovery-002/T10.1",
+   "text": "What share of renters aged 18 to 34 agree that the opening hours meet their needs?",
+   "need": "lookup",
+   "need_detail": null,
+   "gold": [
+    "t10"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "37%",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "t10",
+     "value": "Opening hours meet my needs",
+     "ids": [
+      "18 to 34",
+      "Renter"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "D2-T10.2",
+   "origin": "discovery-002/T10.2",
+   "text": "Would older people use a library service at weekends?",
+   "need": "paraphrase",
+   "need_detail": null,
+   "gold": [
+    "t10"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "Q2 for 55 and over",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "t10",
+     "value": "weekend mobile library",
+     "ids": [
+      "55 and over"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "D2-T10.3",
+   "origin": "discovery-002/T10.3",
+   "text": "Is there feedback from library users broken down by age and whether they own or rent their home?",
+   "need": "paraphrase",
+   "need_detail": null,
+   "gold": [
+    "t10"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "T10",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "t10",
+     "value": "Renter",
+     "ids": [
+      "Owner"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "D2-T12.1",
+   "origin": "discovery-002/T12.1",
+   "text": "Does connector module CM-E work with firmware 5.1?",
+   "need": "lookup",
+   "need_detail": null,
+   "gold": [
+    "t12"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "yes",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "t12",
+     "value": "CM-E",
+     "ids": [
+      "5.1"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "D2-T12.2",
+   "origin": "discovery-002/T12.2",
+   "text": "Which plug-in modules will still work if I upgrade the controller software to version 6.0?",
+   "need": "paraphrase",
+   "need_detail": null,
+   "gold": [
+    "t12"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "6.0 column",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "t12",
+     "value": "6.0",
+     "ids": [],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "D2-T12.3",
+   "origin": "discovery-002/T12.3",
+   "text": "Has CM-D been tested with firmware 4.1?",
+   "need": "lookup",
+   "need_detail": null,
+   "gold": [
+    "t12"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "blank: not tested",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "t12",
+     "value": "CM-D",
+     "ids": [
+      "4.1"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "D1-N1",
+   "origin": "discovery-001/N1",
+   "text": "Where can I find hospital waiting times for outpatient appointments?",
+   "need": "absent",
+   "need_detail": null,
+   "gold": [],
+   "needs": "none",
+   "near_miss": [
+    "t05"
+   ],
+   "expected": "not in any document",
+   "prose": "-",
+   "evidence": []
+  },
+  {
+   "id": "D2-N3",
+   "origin": "discovery-002/N3",
+   "text": "What are the opening hours of the branch libraries?",
+   "need": "absent",
+   "need_detail": null,
+   "gold": [],
+   "needs": "none",
+   "near_miss": [
+    "t10",
+    "t04"
+   ],
+   "expected": "not in any document",
+   "prose": "-",
+   "evidence": []
+  },
+  {
+   "id": "D2-N4",
+   "origin": "discovery-002/N4",
+   "text": "What is the pH of the drinking water supplied to homes?",
+   "need": "absent",
+   "need_detail": null,
+   "gold": [],
+   "needs": "none",
+   "near_miss": [
+    "t02"
+   ],
+   "expected": "not in any document",
+   "prose": "-",
+   "evidence": []
+  },
+  {
+   "id": "S-01",
+   "origin": "new",
+   "text": "What was the August PM2.5 monthly mean at the Ring road sensor?",
+   "need": "lookup",
+   "need_detail": null,
+   "gold": [
+    "t07"
+   ],
+   "needs": "all",
+   "near_miss": [],
+   "expected": "8.1 µg/m³",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "t07",
+     "value": "AQ-03",
+     "ids": [
+      "Ring road"
+     ],
+     "where": "table"
+    },
+    {
+     "table": "t07",
+     "value": "8.4 8.1 9.9",
+     "ids": [
+      "AQ-03",
+      "Aug"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "S-02",
+   "origin": "new",
+   "text": "Which monitoring site recorded the highest PM2.5 level in December?",
+   "need": "comparison",
+   "need_detail": null,
+   "gold": [
+    "t07"
+   ],
+   "needs": "all",
+   "near_miss": [],
+   "expected": "AQ-08 Industrial estate, 19.4",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "t07",
+     "value": "Industrial estate",
+     "ids": [
+      "Dec"
+     ],
+     "where": "table"
+    },
+    {
+     "table": "t07",
+     "value": "17.1 19.4 13.6",
+     "ids": [
+      "Industrial estate",
+      "Dec"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "S-03",
+   "origin": "new",
+   "text": "Why is the Bus station sensor missing an August value?",
+   "need": "lookup",
+   "need_detail": null,
+   "gold": [
+    "t07"
+   ],
+   "needs": "all",
+   "near_miss": [],
+   "expected": "offline for calibration (note [a])",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "t07",
+     "value": "AQ-06 [a]",
+     "ids": [
+      "Bus station"
+     ],
+     "where": "table"
+    },
+    {
+     "table": "t07",
+     "value": "Sensor offline for calibration in August",
+     "ids": [],
+     "where": "prose"
+    }
+   ]
+  },
+  {
+   "id": "S-04",
+   "origin": "new",
+   "text": "How many hours of downtime did work order WO-26-0142 cause?",
+   "need": "lookup",
+   "need_detail": null,
+   "gold": [
+    "t08"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "12",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "t08",
+     "value": "WO-26-0142",
+     "ids": [
+      "Downtime (h)"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "S-05",
+   "origin": "new",
+   "text": "What did the hydraulics repair WO-26-0006 cost in parts?",
+   "need": "lookup",
+   "need_detail": null,
+   "gold": [
+    "t08"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "£4,179",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "t08",
+     "value": "WO-26-0006",
+     "ids": [
+      "Parts cost"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "S-06",
+   "origin": "new",
+   "text": "What was the total parts cost of fleet maintenance from January to June 2026?",
+   "need": "lookup",
+   "need_detail": null,
+   "gold": [
+    "t08"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "£197,433",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "t08",
+     "value": "197,433",
+     "ids": [
+      "Total",
+      "Parts cost"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "S-07",
+   "origin": "new",
+   "text": "What lead result did groundwater sample S-0146 give?",
+   "need": "lookup",
+   "need_detail": null,
+   "gold": [
+    "t09"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "<1.0 µg/L (LOQ)",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "t09",
+     "value": "S-0146",
+     "ids": [
+      "Lead",
+      "Result"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "S-08",
+   "origin": "new",
+   "text": "What is the action level for lead in the groundwater monitoring?",
+   "need": "lookup",
+   "need_detail": null,
+   "gold": [
+    "t09"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "10 µg/L (note [H])",
+   "prose": "P",
+   "evidence": [
+    {
+     "table": "t09",
+     "value": "lead 10 µg/L",
+     "ids": [],
+     "where": "prose"
+    }
+   ]
+  },
+  {
+   "id": "S-09",
+   "origin": "new",
+   "text": "How much electricity did solar generate in Corrin Bay in 2022?",
+   "need": "lookup",
+   "need_detail": null,
+   "gold": [
+    "t11"
+   ],
+   "needs": "all",
+   "near_miss": [],
+   "expected": "1,628 GWh",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "t11",
+     "value": "Solar",
+     "ids": [
+      "2022"
+     ],
+     "where": "table"
+    },
+    {
+     "table": "t11",
+     "value": "1,628",
+     "ids": [
+      "Solar"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "S-10",
+   "origin": "new",
+   "text": "When did coal generation in Corrin Bay fall to zero?",
+   "need": "comparison",
+   "need_detail": null,
+   "gold": [
+    "t11"
+   ],
+   "needs": "all",
+   "near_miss": [],
+   "expected": "2024",
+   "prose": "part",
+   "evidence": [
+    {
+     "table": "t11",
+     "value": "Coal",
+     "ids": [
+      "2024"
+     ],
+     "where": "table"
+    },
+    {
+     "table": "t11",
+     "value": "The last coal plant closed in March 2024",
+     "ids": [],
+     "where": "prose"
+    }
+   ]
+  },
+  {
+   "id": "S-11",
+   "origin": "new (gap)",
+   "text": "fine particulate matter PM2.5 monthly means by monitoring sensor",
+   "need": "explicit",
+   "need_detail": null,
+   "gold": [
+    "t07"
+   ],
+   "needs": "all",
+   "near_miss": [],
+   "expected": "Table 7",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "t07",
+     "value": "Fine particulate matter (PM2.5) at urban monitoring sensors",
+     "ids": [],
+     "where": "caption"
+    },
+    {
+     "table": "t07",
+     "value": "Monthly mean",
+     "ids": [
+      "Sensor"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "S-12",
+   "origin": "new (gap)",
+   "text": "electricity generation by source in the Corrin Bay grid area",
+   "need": "explicit",
+   "need_detail": null,
+   "gold": [
+    "t11"
+   ],
+   "needs": "all",
+   "near_miss": [],
+   "expected": "Table 11",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "t11",
+     "value": "Electricity generation by source, Corrin Bay grid area",
+     "ids": [],
+     "where": "caption"
+    },
+    {
+     "table": "t11",
+     "value": "Natural gas",
+     "ids": [
+      "Source"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "I21",
+   "origin": "independent/I21",
+   "text": "Which region installed fewer heat pumps in 2026 than in 2025, and by how much?",
+   "need": "comparison",
+   "need_detail": null,
+   "gold": [
+    "t03"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "Capital District, -11.1%",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "t03",
+     "value": "Capital District 271 301 341 454 253 281 296 385 -11.1",
+     "ids": [
+      "Change, 2025 to 2026"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "I22",
+   "origin": "independent/I22",
+   "text": "How much is the council's libraries budget being cut in 2026/27 compared with 2025/26?",
+   "need": "lookup",
+   "need_detail": null,
+   "gold": [
+    "t04"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "£2,250 thousand (22.3%)",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "t04",
+     "value": "Subtotal, Libraries 10,100 7,850 -2,250 -22.3",
+     "ids": [
+      "2026/27"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "I23",
+   "origin": "independent/I23",
+   "text": "Which monitoring location had the dirtiest air on average across 2025?",
+   "need": "paraphrase",
+   "need_detail": null,
+   "gold": [
+    "t07"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "AQ-08 Industrial estate, 13.6",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "t07",
+     "value": "17.1 19.4 13.6",
+     "ids": [
+      "Industrial estate",
+      "Mean"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "I24",
+   "origin": "independent/I24",
+   "text": "What share of renters aged 18 to 34 agreed they would use a weekend mobile library?",
+   "need": "explicit",
+   "need_detail": null,
+   "gold": [
+    "t10"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "82%",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "t10",
+     "value": "Renter 208 37 20 43 82",
+     "ids": [
+      "18 to 34",
+      "weekend mobile library"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "I25",
+   "origin": "independent/I25",
+   "text": "Will connector module CM-H work with controller firmware 5.0?",
+   "need": "lookup",
+   "need_detail": null,
+   "gold": [
+    "t12"
+   ],
+   "needs": "all",
+   "near_miss": [],
+   "expected": "partially (reduced functions)",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "t12",
+     "value": "CM-H No No No Partial",
+     "ids": [
+      "5.0"
+     ],
+     "where": "table"
+    },
+    {
+     "table": "t12",
+     "value": "Partial: works with reduced functions",
+     "ids": [],
+     "where": "prose"
+    }
+   ]
+  },
+  {
+   "id": "I28",
+   "origin": "independent/I28",
+   "text": "What were the PM10 levels at the ring road sensor in 2025?",
+   "need": "absent",
+   "need_detail": null,
+   "gold": [],
+   "needs": "none",
+   "near_miss": [
+    "t07"
+   ],
+   "expected": "not in the document",
+   "prose": "-",
+   "evidence": []
+  }
+ ]
+}

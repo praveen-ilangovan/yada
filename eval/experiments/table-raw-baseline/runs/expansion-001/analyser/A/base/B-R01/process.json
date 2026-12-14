@@ -1,0 +1,27 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "kh1oe0fol4iuw0pcfxr2c",
+   "number of training examples in MNLI"
+  ],
+  "exit_code": 0,
+  "seconds": 29.0,
+  "stdout": "The analysis paused: it reached the step limit (agent_max_steps).\n\nSession 6fc6j7sbm409fh5gbjaou  (continue: yada ask -s 6fc6j7sbm409fh5gbjaou)\n",
+  "stderr": "Session 6fc6j7sbm409fh5gbjaou (collection kh1oe0fol4iuw0pcfxr2c)\nAnalysing: number of training examples in MNLI\n  ✓ list_documents: 6 document(s) in all; part 1: 6 returned (1-6); no more\n  ✓ search_collection \"MNLI\" (lexical, match all, relevance): 6 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n  ✓ search_collection \"MNLI\" (lexical, match all, relevance): 6 FEU(s) in all; part 2: 0 returned, 0 not returned before in this turn; no more\n  ✓ list_sections [D1] document-001.pdf: 33 section(s) in all; part 1: 20 returned (1-20); more follow\n  ✓ list_sections [D3] document-004.docx: 462 section(s) in all; part 1: 20 returned (1-20); more follow\n  ✓ list_sections [D6] document-005.md: 27 section(s) in all; part 1: 20 returned (1-20); more follow\n  ✓ list_sections [D2] document-006.pdf: 119 section(s) in all; part 1: 30 returned (1-30); more follow\n  ✓ read_section [H5] B Detailed Experimental Setup ([D1] document-001.pdf), part 1; no more\nTokens for this question (all runs): model 75,768 in (64,615 cached), 1,389 out\nTokens for this session: model 75,768 in (64,615 cached), 1,389 out\n"
+ },
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-s",
+   "6fc6j7sbm409fh5gbjaou"
+  ],
+  "exit_code": 0,
+  "seconds": 33.0,
+  "stdout": "Based on Table 1 of the BERT paper (document-001.pdf), the MNLI dataset contains **392,000 (392k)** training examples [S18]. The table caption explicitly notes that \"The number below each task denotes the number of training examples.\"\n\nSources\n  [S18] document-001.pdf > 4.1 GLUE · p.6\n\nCitations: valid\n\nSession 6fc6j7sbm409fh5gbjaou  (follow up: yada ask -s 6fc6j7sbm409fh5gbjaou \"...\")\n",
+  "stderr": "Session 6fc6j7sbm409fh5gbjaou (collection kh1oe0fol4iuw0pcfxr2c)\nResuming turn 1: number of training examples in MNLI (8 tool result(s) kept)\n  ✓ list_blocks [D1] document-001.pdf (table): 8 block(s) in all; part 1: 8 returned (1-8); no more\n  ✓ read_event [E38]: characters 0-2388\n  ✓ read_event [E39]: characters 0-84\n  ✓ read_section [H8] 4.1 GLUE ([D1] document-001.pdf), part 1, original source; no more\nTokens for this question (all runs): model 152,404 in (130,529 cached), 3,052 out\nTokens for this session: model 152,404 in (130,529 cached), 3,052 out\n"
+ }
+]

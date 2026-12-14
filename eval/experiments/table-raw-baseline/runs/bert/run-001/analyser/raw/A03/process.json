@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "5gai2pacfgft941l7q047",
+   "What was BERT's score on the WNLI task?"
+  ],
+  "exit_code": 0,
+  "seconds": 19.8,
+  "stdout": "Based on the BERT paper ([D1]), **BERT's actual performance on the WNLI task is not reported**. Here's why:\n\n**The authors excluded WNLI from their GLUE submission.** In section B.1, they explain that WNLI (Winograd NLI) is a small natural language inference dataset with documented construction issues [S14]. According to the GLUE webpage, every trained system submitted to GLUE has performed worse than the **65.1% baseline accuracy** of simply predicting the majority class [S14].\n\nTo be fair in comparison with OpenAI GPT (whose submission also excluded WNLI), the BERT authors wrote:\n> \"We therefore exclude this set to be fair to OpenAI GPT. For our GLUE submission, we always predicted the majority class.\" [S14]\n\nThe caption for Table 1 further clarifies:\n> \"The 'Average' column is slightly different than the official GLUE score, since we exclude the problematic WNLI set.\" [S2]\n\n**In practice, this means BERT received approximately 65.1% accuracy on WNLI** (by design—always predicting the majority class), rather than a genuine evaluated score from their trained model.\n\nSources\n  [S14] document-001.pdf > B.1 Detailed Descriptions for the GLUE Benchmark Experiments. · p.15\n  [S2] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 4 Experiments > 4.1 GLUE · p.6\n\nCitations: valid\n\nSession gqq8lhg7w3t5p3bsdgo3k  (follow up: yada ask -s gqq8lhg7w3t5p3bsdgo3k \"...\")\n",
+  "stderr": "Session gqq8lhg7w3t5p3bsdgo3k (collection 5gai2pacfgft941l7q047)\nAnalysing: What was BERT's score on the WNLI task?\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ search_collection \"WNLI\" (lexical, match all, relevance): 2 FEU(s) in all; part 1: 2 returned (1-2), 2 not returned before in this turn; no more\n  ✓ read_section [H2] B Detailed Experimental Setup ([D1] document-001.pdf), part 1; no more\nTokens for this question (all runs): model 30,334 in (25,592 cached), 1,029 out\nTokens for this session: model 30,334 in (25,592 cached), 1,029 out\n"
+ }
+]

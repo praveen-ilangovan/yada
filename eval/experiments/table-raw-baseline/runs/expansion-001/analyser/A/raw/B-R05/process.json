@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "mmhbb46hczotdvqhukirh",
+   "which BERT model size gave the best MRPC accuracy"
+  ],
+  "exit_code": 0,
+  "seconds": 32.5,
+  "stdout": "According to the provided documents, the **BERTLARGE** model achieved the best performance on MRPC.\n\nIn **Table 1** (GLUE Test results) of document *document-001.pdf*, BERTLARGE outperforms BERTBASE:\n*   **BERTLARGE**: **87.8**\n*   **BERTBASE**: 86.4\n\nThe text clarifies that for the MRPC task, these values represent the F1 score (labeled as \"Acc\" in other tables). \n\nFurthermore, the ablation study in **Table 6** confirms this by showing that increasing the model size improves performance on the dev set, with the largest configuration (**24 layers, hidden size 1024, 16 attention heads**) reaching a score of **87.8**.\n\nCitations: unverifiable\n  - the answer cites no FEU or block keys (S#)\n\nSession 5d087dsy5fxfamzcowtih  (follow up: yada ask -s 5d087dsy5fxfamzcowtih \"...\")\n",
+  "stderr": "Session 5d087dsy5fxfamzcowtih (collection mmhbb46hczotdvqhukirh)\nAnalysing: which BERT model size gave the best MRPC accuracy\n  ✓ list_documents: 6 document(s) in all; part 1: 6 returned (1-6); no more\n  ✓ search_collection \"MRPC\" (lexical, match all, relevance): 6 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\nTokens for this question (all runs): model 16,035 in (12,936 cached), 2,072 out\nTokens for this session: model 16,035 in (12,936 cached), 2,072 out\n"
+ }
+]

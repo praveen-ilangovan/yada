@@ -1,0 +1,27 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "bazd44icl9gv93eaql72o",
+   "number of training examples in MNLI"
+  ],
+  "exit_code": 0,
+  "seconds": 42.5,
+  "stdout": "The analysis paused: it reached the step limit (agent_max_steps).\n\nSession 6sw67jl482ep9nve3735k  (continue: yada ask -s 6sw67jl482ep9nve3735k)\n",
+  "stderr": "Session 6sw67jl482ep9nve3735k (collection bazd44icl9gv93eaql72o)\nAnalysing: number of training examples in MNLI\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ search_collection \"MNLI training examples\" (lexical, match all, relevance): 0 FEU(s) in all (no FEU contains all of: mnli training examples); part 1: 0 returned, 0 not returned before in this turn; no more\n  ✓ search_collection \"MNLI\" (lexical, match all, relevance): 6 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n  ✓ search_collection \"MNLI dataset training size number of examples sentences\" (semantic): 53 FEU(s) in all; part 1: 5 returned (1-5), 2 not returned before in this turn; more follow\n  ✓ read_section [H6] B.1 Detailed Descriptions for the GLUE Benchmark Experiments. ([D1] document-001.pdf), part 1; no more\n  ✓ search_collection \"MNLI 393\" (lexical, match all, relevance): 0 FEU(s) in all (no FEU contains all of: mnli 393); part 1: 0 returned, 0 not returned before in this turn; no more\n  ✓ search_collection \"MNLI 400 thousand\" (lexical, match all, relevance): 0 FEU(s) in all (no FEU contains all of: mnli 400 thousand); part 1: 0 returned, 0 not returned before in this turn; no more\n  ✓ search_collection \"MNLI train\" (lexical, match all, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 1 not returned before in this turn; no more\nTokens for this question (all runs): model 75,640 in (56,299 cached), 719 out\nTokens for this session: model 75,640 in (56,299 cached), 719 out\n"
+ },
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-s",
+   "6sw67jl482ep9nve3735k"
+  ],
+  "exit_code": 0,
+  "seconds": 26.5,
+  "stdout": "Based on the BERT paper (document-001.pdf), according to Table 1 [S24] and its caption:\n\n> \"The number below each task denotes the number of training examples.\"\n\nFor **MNLI-(m/mm)**, the table shows **392k**, meaning MNLI has **392,000 training examples** (sentence pairs).\n\nThis is confirmed in the text [S9] which describes MNLI as \"a large-scale, crowdsourced entailment classification task\" and notes that given a pair of sentences, the goal is to predict whether the second sentence is an entailment, contradiction, or neutral with respect to the first one [S3].\n\nSources\n  [S24] document-001.pdf > 4.1 GLUE · p.6\n  [S9] document-001.pdf > B.1 Detailed Descriptions for the GLUE Benchmark Experiments. · p.14\n  [S3] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > B Detailed Experimental Setup > B.1 Detailed Descriptions for the GLUE Benchmark Experiments. · p.14\n\nCitations: valid\n\nSession 6sw67jl482ep9nve3735k  (follow up: yada ask -s 6sw67jl482ep9nve3735k \"...\")\n",
+  "stderr": "Session 6sw67jl482ep9nve3735k (collection bazd44icl9gv93eaql72o)\nResuming turn 1: number of training examples in MNLI (8 tool result(s) kept)\n  ✓ search_collection \"large scale crowdsourced dataset thousands of sentence pairs\" (semantic): 53 FEU(s) in all; part 1: 5 returned (1-5), 3 not returned before in this turn; more follow\n  ✓ list_blocks [D1] document-001.pdf (table): 8 block(s) in all; part 1: 8 returned (1-8); no more\n  ✓ read_event [E42]: characters 0-2388\n  ✓ read_event [E42]: characters 0-3725\n  ✓ navigate_document [S24] document-001.pdf > 4.1 GLUE to previous_sibling: 1 block(s) in all; part 1: 1 returned (1-1); no more\n  ✓ read_section [H8] 4.1 GLUE ([D1] document-001.pdf), part 1; no more\nTokens for this question (all runs): model 197,990 in (162,768 cached), 1,529 out\nTokens for this session: model 197,990 in (162,768 cached), 1,529 out\n"
+ }
+]

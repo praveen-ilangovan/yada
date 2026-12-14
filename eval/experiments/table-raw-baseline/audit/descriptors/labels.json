@@ -1,0 +1,52 @@
+{
+ "scheme": {
+  "M": "framing or heading: says what the text is or labels a part, no content of its own",
+  "S": "subject and purpose of the table: what it reports, about what",
+  "D": "dimensions, entities, measurements, structure: columns, rows, metrics, systems, groups",
+  "V": "values or patterns read from the table itself",
+  "C": "context needed to interpret the table: caption notes, definitions of row or column labels, notation the table uses",
+  "X": "context that does not help identify the table: the section's method, formulas, training settings, background",
+  "P": "findings or claims from the surrounding prose (the authors' conclusions), not from the table",
+  "N": "content belonging to a neighbouring table or to another section (wrong section placed in the input)"
+ },
+ "labeller": "Mike (coordinator), by reading each line against the input; one label per line, the dominant one for mixed lines (noted)",
+ "tables": {
+  "T1": {"labels": {"0":"S","2":"M","3":"X","4":"X","5":"X","6":"X","7":"X","8":"X","10":"M","11":"S","13":"M","14":"D","15":"D","16":"D","17":"D","18":"D","19":"D","20":"D","21":"D","22":"C","23":"C","25":"M","26":"M","27":"P","28":"P","29":"P","30":"P","31":"P"},
+         "mixed": {"0": "subject plus a statement that the text covers methodology and findings", "22": "the training-set-size row (with two of its values); needed to read the unlabelled row"}},
+  "T2": {"labels": {"0":"S","2":"M","3":"X","5":"X","6":"X","7":"X","9":"M","10":"X","11":"X","12":"X","13":"X","14":"X","15":"X","16":"X","18":"M","19":"X","21":"M","22":"D","24":"V","25":"D","26":"M","27":"V","28":"V","29":"V","30":"V","31":"V","33":"P"},
+         "mixed": {"19": "training settings (X) and the TriviaQA augmentation, which explains the '+TriviaQA' row labels (C)", "33": "the caption's ensemble note (C, about a third) and two prose claims (P)"}},
+  "T3": {"labels": {"0":"N","2":"S","4":"M","6":"C","7":"N","8":"N","9":"N","10":"N","11":"N","12":"M","13":"N","14":"N","15":"N","16":"N","17":"N","18":"N","19":"D","20":"D","21":"D","22":"D","23":"D","24":"D","25":"D","26":"D"},
+         "mixed": {"6": "expands both SQuAD names; the v1.1 half belongs to the neighbouring section"}},
+  "T4": {"labels": {"0":"N","2":"M","3":"N","4":"N","5":"N","6":"N","7":"N","8":"N","9":"N","10":"N","12":"M","13":"S","15":"D","16":"D","17":"V","18":"V","19":"C","20":"S","22":"M","23":"N"},
+         "mixed": {"13": "table 4 is accuracy for systems on Dev/Test (S), with a note that the text refers to Table 3", "19": "the dagger note (C) with the two human values (V)"}},
+  "T5": {"labels": {"0":"X","2":"M","3":"C","4":"C","5":"C","6":"C","8":"S","9":"D","10":"P","12":"M","13":"N","15":"M","16":"N","17":"N","18":"N"},
+         "mixed": {"0": "frames the whole of Section 5 rather than the table", "10": "the prose's findings presented as what 'the table shows'"}},
+  "T6": {"labels": {"0":"N","2":"M","3":"N","5":"N","6":"N","7":"N","8":"N","9":"N","11":"M","12":"S","14":"M","15":"D","16":"D","17":"D","18":"D","19":"D","21":"V","23":"M","24":"N"},
+         "mixed": {"21": "rows (D) and a trend derived from them (V)"}},
+  "T7": {"labels": {"0":"S","2":"M","3":"C","4":"X","5":"C","6":"X","8":"M","9":"S","11":"D","12":"M","13":"D","14":"D","15":"D","16":"D","17":"D","18":"D","19":"D","20":"D","21":"D","22":"V","23":"C","25":"M","26":"M","27":"P","28":"P","29":"P"},
+         "mixed": {"6": "the BiLSTM architecture (X) and the first-sub-token rule (X)"}},
+  "T8": {"labels": {"0":"S","2":"M","3":"M","5":"S","6":"D","8":"D","9":"D","10":"D","11":"D","12":"D","14":"D","15":"D","16":"D","18":"M","19":"C","20":"C","21":"C","22":"C","23":"C","24":"C","25":"C","26":"C","28":"M","29":"M","30":"P","31":"P","32":"P"},
+         "mixed": {"26": "says the values are scores but hedges their unit ('likely accuracy or F1')"}}
+ },
+ "findings": {
+  "T1": {"errors": ["Says the table covers 'nine specific tasks'; it has eight task columns (WNLI is excluded, as the caption and the description itself say) and lists eight."],
+         "omissions": ["No result values: no row of the table is given (only two training-set sizes, 392k and 2.5k), and the Average column's values are absent."],
+         "redundancy": [],
+         "unsupported": []},
+  "T2": {"errors": [], "omissions": ["The two leaderboard systems (#1 nlnet, #2 QANet) and the published systems' values are not given."], "redundancy": [], "unsupported": []},
+  "T3": {"errors": ["Presents SQuAD v1.1's training settings (3 epochs, 5e-5, batch 32) and span formulation as this table's; the SQuAD 2.0 model used 2 epochs and batch 48 (Section 4.3, not in the input)."],
+         "omissions": ["No values at all: neither BERT's 83.1 test F1 nor any other system's scores.", "SQuAD 2.0's defining feature (unanswerable questions) is absent: its section is not in the input."],
+         "redundancy": [], "unsupported": []},
+  "T4": {"errors": ["Frames the content as 'applying the BERT model to the SQuAD v2.0 reading comprehension task'; the table is SWAG.", "Attributes SQuAD 2.0's training settings (2 epochs, batch 48) and its '+5.1 F1' claim to the content; SWAG used 3 epochs, 2e-5, batch 16 (Section 4.4, not in the input)."],
+         "omissions": ["SWAG is named only through the caption; what SWAG is (sentence-pair completion, commonsense inference) is absent: its section is not in the input."],
+         "redundancy": [], "unsupported": []},
+  "T5": {"errors": [], "omissions": ["No values from the table."], "redundancy": [], "unsupported": ["'The table shows that removing NSP significantly reduces performance on QNLI, MNLI, and SQuAD' restates the prose's claim as a reading of the table."]},
+  "T6": {"errors": ["'The table lists five configurations'; it has six.", "Frames the content as the Section 5.3 feature-based study (NER); Table 6 is about model size (Section 5.2, not in the input)."],
+         "omissions": ["Its own explanatory text (Section 5.2: model size, 'strict accuracy improvement', parameter counts) is absent from the input, so absent from the description.", "Only two values (perplexity 5.84 and 3.23)."],
+         "redundancy": [], "unsupported": ["'accuracy scores generally increase across all listed tasks': a trend derived from the table, which the prompt forbids; nothing in its input states it."]},
+  "T7": {"errors": [], "omissions": ["Test F1 values of the feature-based rows are not given (the table has none: '-'); not an omission of the description."], "redundancy": [], "unsupported": []},
+  "T8": {"errors": [], "omissions": ["No values from the table (e.g. 84.2, 95.4, 94.9)."],
+         "redundancy": ["MASK, SAME and RND are defined twice (lines 9-11 and 20-22)."],
+         "unsupported": ["Hedges the unit of the scores ('likely accuracy or F1 score, though units are not explicitly defined in the snippet')."]}
+ }
+}

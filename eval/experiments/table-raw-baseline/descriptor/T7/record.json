@@ -1,0 +1,44 @@
+{
+ "table": 7,
+ "validation_011_id": null,
+ "document": "document-001.pdf",
+ "format": "pdf",
+ "table_block": 101,
+ "section_blocks": [
+  97,
+  105
+ ],
+ "regions": [
+  [
+   8,
+   304.0,
+   63.0,
+   527.5,
+   283.5
+  ]
+ ],
+ "images": [
+  "00354d4b89a9a35819282ed8a0fe4b4d9e81d15d54d452a643a5214b81fa3793"
+ ],
+ "prompt_chars": 3043,
+ "prompt_version": "describe-v4",
+ "prompt_sha256": "913d818a55318e85c55af371eaa2a486a100fb881a3e855071d40b3e8795f725",
+ "image_placement": "[img] placeholder at the target position",
+ "model": "qwen3.6:35b-a3b",
+ "model_digest": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+ "ollama_version": "0.34.3",
+ "options": {
+  "temperature": 0.0,
+  "seed": 0,
+  "num_ctx": 131072,
+  "num_predict": 8192
+ },
+ "think": false,
+ "prompt": "You will be given content from a document, with context from around it. Write a faithful description of what the content is about and what knowledge it contains, so that someone who has not seen it can understand what information it holds: what it covers, how it is organised, and what its terms, units and notation mean.\n\n- Describe; do not investigate. Do not analyse or evaluate the content, or derive findings, trends, comparisons or conclusions from it.\n- Use the context to understand the content, not to describe the surrounding document.\n- State only what the content and its context support.\n\nCONTEXT (from the document)\nDocument: document-001.pdf (PDF)\nTitle: BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding\nAuthor: Jacob Devlin ; Ming-Wei Chang ; Kenton Lee ; Kristina Toutanova\nSubject: N19-1 2019\nSection: BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 5 Ablation Studies > 5.3 Feature-based Approach with BERT\n\nSECTION CONTENT, IN DOCUMENT ORDER (the content to describe is marked TARGET)\nAll of the BERT results presented so far have used the ﬁne-tuning approach, where a simple classiﬁ- cation layer is added to the pre-trained model, and all parameters are jointly ﬁne-tuned on a down- stream task. However, the feature-based approach, where ﬁxed features are extracted from the pre- trained model, has certain advantages. First, not all tasks can be easily represented by a Trans- former encoder architecture, and therefore require a task-speciﬁc model architecture to be added. Second, there are major computational beneﬁts to pre-compute an expensive representation of the training data once and then run many experiments with cheaper models on top of this representation.\nIn this section, we compare the two approaches by applying BERT to the CoNLL-2003 Named Entity Recognition (NER) task (Tjong Kim Sang and De Meulder, 2003). In the input to BERT, we use a case-preserving WordPiece model, and we include the maximal document context provided by the data. Following standard practice, we for- mulate this as a tagging task but do not use a CRF\n[Table: contents not included]\n[TARGET TABLE: begin]\n[img]\n[TARGET TABLE: end]\nlayer in the output. We use the representation of the ﬁrst sub-token as the input to the token-level classiﬁer over the NER label set.\nTo ablate the ﬁne-tuning approach, we apply the feature-based approach by extracting the activa- tions from one or more layers without ﬁne-tuning any parameters of BERT. These contextual em- beddings are used as input to a randomly initial- ized two-layer 768-dimensional BiLSTM before the classiﬁcation layer.\nResults are presented in Table 7. BERTLARGE performs competitively with state-of-the-art meth- ods. The best performing method concatenates the token representations from the top four hidden lay- ers of the pre-trained Transformer, which is only 0.3 F1 behind ﬁne-tuning the entire model. This demonstrates that BERT is effective for both ﬁne- tuning and feature-based approaches.\n",
+ "description": "The provided content describes an ablation study (Section 5.3) from a research paper regarding the **BERT** model, specifically comparing two methods of applying pre-trained models to downstream tasks: the **fine-tuning approach** and the **feature-based approach**. The study focuses on the **CoNLL-2003 Named Entity Recognition (NER)** task.\n\n**Content Overview**\nThe text explains that while previous results in the document used fine-tuning, this section evaluates a feature-based approach where fixed features are extracted from the pre-trained model without updating its parameters. The authors outline the specific methodology used for this comparison:\n*   **Input Processing:** A case-preserving WordPiece model is used, incorporating maximal document context.\n*   **Feature Extraction:** Activations are extracted from one or more layers of BERT without fine-tuning.\n*   **Downstream Architecture:** These contextual embeddings serve as input to a randomly initialized two-layer BiLSTM (768-dimensional) followed by a classification layer. The representation of the first sub-token is used for token-level classification.\n\n**Table 7 Description**\nThe content includes **Table 7**, which presents the CoNLL-2003 Named Entity Recognition results comparing various systems.\n\n*   **Columns:** The table lists three columns: \"System,\" \"Dev F1,\" and \"Test F1.\"\n*   **Systems Evaluated:**\n    *   **Baselines:** ELMo, CVT, and CSE (results from other papers).\n    *   **Fine-tuning approach:** BERT$_{LARGE}$ and BERT$_{BASE}$.\n    *   **Feature-based approach (BERT$_{BASE}$):** This section lists specific methods of extracting features:\n        *   Embeddings\n        *   Second-to-Last Hidden\n        *   Last Hidden\n        *   Weighted Sum Last Four Hidden\n        *   Concat Last Four Hidden\n        *   Weighted Sum All 12 Layers\n*   **Data Values:** The table provides numerical scores for Dev F1 and Test F1. For example, BERT$_{LARGE}$ (fine-tuning) achieved a Dev F1 of 96.6 and Test F1 of 92.8. The best feature-based method (\"Concat Last Four Hidden\") achieved a Dev F1 of 96.1.\n*   **Caption:** The table caption notes that hyperparameters were selected using the Dev set, and reported scores are averaged over 5 random restarts.\n\n**Summary Text**\nThe text following the table summarizes the findings:\n*   BERT$_{LARGE}$ performs competitively with state-of-the-art methods.\n*   The best feature-based method (concatenating token representations from the top four hidden layers) achieved a score only 0.3 F1 behind the fine-tuned model.\n*   The conclusion states that these results demonstrate BERT's effectiveness for both fine-tuning and feature-based approaches.",
+ "tokens_in": 926,
+ "tokens_out": 628,
+ "done_reason": "stop",
+ "seconds": 7.2,
+ "timestamp": "2026-12-13T21:40:47+00:00"
+}

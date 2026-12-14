@@ -1,0 +1,39 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "kh1oe0fol4iuw0pcfxr2c",
+   "What was the slump of the OPC 470 kg/m3 mix?"
+  ],
+  "exit_code": 0,
+  "seconds": 37.4,
+  "stdout": "The analysis paused: it reached the step limit (agent_max_steps).\n\nSession xh2xxoo70txl2j8rhpjgw  (continue: yada ask -s xh2xxoo70txl2j8rhpjgw)\n",
+  "stderr": "Session xh2xxoo70txl2j8rhpjgw (collection kh1oe0fol4iuw0pcfxr2c)\nAnalysing: What was the slump of the OPC 470 kg/m3 mix?\n  ✓ search_collection \"OPC 470 kg/m3 mix slump\" (semantic): 1165 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n  ✓ read_document_info [D1] document-006.docx\n  ✓ list_sections [D1] document-006.docx: 3 section(s) in all; part 1: 3 returned (1-3); no more\n  ✓ search_sections \"OPC 470\" in [D1] document-006.docx: 0 section(s) in all; part 1: 0 returned; no more\n  ✓ search_collection \"slump\" (lexical, match all, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 1 not returned before in this turn; no more\n  ✗ read_section: read_section has no argument 'limit' (it was not run); its arguments are: section, part, chars, mode\n  ✓ list_blocks [D1] document-006.docx (table): 12 block(s) in all; part 1: 12 returned (1-12); no more\n  ✗ read_document: read_document has no argument 'limit' (it was not run); its arguments are: start, page, before, part, chars, mode\nTokens for this question (all runs): model 62,823 in (50,402 cached), 967 out\nTokens for this session: model 62,823 in (50,402 cached), 967 out\n"
+ },
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-s",
+   "xh2xxoo70txl2j8rhpjgw"
+  ],
+  "exit_code": 0,
+  "seconds": 36.6,
+  "stdout": "The analysis paused: it reached the step limit (agent_max_steps).\n\nSession xh2xxoo70txl2j8rhpjgw  (continue: yada ask -s xh2xxoo70txl2j8rhpjgw)\n",
+  "stderr": "Session xh2xxoo70txl2j8rhpjgw (collection kh1oe0fol4iuw0pcfxr2c)\nResuming turn 1: What was the slump of the OPC 470 kg/m3 mix? (8 tool result(s) kept)\n  ✓ read_document [D1] document-006.docx from the beginning, part 1; more follow\n  ✓ read_document [D1] document-006.docx from the beginning, part 2; more follow\n  ✓ list_feus [D1] document-006.docx: 22 FEU(s) in all; part 1: 20 returned (1-20), 14 not returned before in this turn; more follow\n  ✓ read_section [H1] APPENDIX B ([D1] document-006.docx), part 1; more follow\n  ✓ search_collection \"OPC 470\" (lexical, match all, relevance): 0 FEU(s) in all (no FEU contains all of: opc 470); part 1: 0 returned, 0 not returned before in this turn; no more\n  ✓ search_collection \"470\" (lexical, match all, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 0 not returned before in this turn; no more\n  ✓ search_collection \"OPC 470 kg per cubic meter concrete mix proportion workability\" (semantic): 1165 FEU(s) in all; part 1: 20 returned (1-20), 2 not returned before in this turn; more follow\n  ✓ list_documents: 6 document(s) in all; part 1: 6 returned (1-6); no more\nTokens for this question (all runs): model 200,494 in (170,349 cached), 2,163 out\nTokens for this session: model 200,494 in (170,349 cached), 2,163 out\n"
+ },
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-s",
+   "xh2xxoo70txl2j8rhpjgw"
+  ],
+  "exit_code": 0,
+  "seconds": 24.1,
+  "stdout": "The analysis paused: it reached the step limit (agent_max_steps).\n\nSession xh2xxoo70txl2j8rhpjgw  (continue: yada ask -s xh2xxoo70txl2j8rhpjgw)\n",
+  "stderr": "Session xh2xxoo70txl2j8rhpjgw (collection kh1oe0fol4iuw0pcfxr2c)\nResuming turn 1: What was the slump of the OPC 470 kg/m3 mix? (16 tool result(s) kept)\n  ✓ search_collection \"slump\" (lexical, match all, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 0 not returned before in this turn; no more\n  ✓ read_document_info [D4] document-004.docx\n  ✓ search_collection \"OPC 470\" (lexical, match all, relevance) in [D4] document-004.docx: 0 FEU(s) in all (no FEU contains all of: opc 470); part 1: 0 returned, 0 not returned before in this turn; no more\n  ✓ search_collection \"slump\" (lexical, match all, relevance) in [D4] document-004.docx: 0 FEU(s) in all (no FEU contains all of: slump); part 1: 0 returned, 0 not returned before in this turn; no more\n  ✓ search_sections \"mix proportion\" in [D4] document-004.docx: 0 section(s) in all; part 1: 0 returned; no more\n  ✓ read_document_info [D3] document-006.pdf\n  ✓ search_sections \"OPC\" in [D3] document-006.pdf: 0 section(s) in all; part 1: 0 returned; no more\n  ✓ read_document_info [D2] document-001.pdf\nTokens for this question (all runs): model 389,018 in (352,892 cached), 3,199 out\nTokens for this session: model 389,018 in (352,892 cached), 3,199 out\n"
+ }
+]

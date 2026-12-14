@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "bazd44icl9gv93eaql72o",
+   "What was BERT's score on the WNLI task?"
+  ],
+  "exit_code": 0,
+  "seconds": 33.2,
+  "stdout": "Based on the provided BERT paper [D1], BERT's score on the WNLI task was **65.1%** (accuracy). \n\nThe authors explicitly state in Section B.1 (Detailed Descriptions for the GLUE Benchmark Experiments) that they did not report a fine-tuned model score for this task:\n\n> \"WNLI Winograd NLI is a small natural language inference dataset (Levesque et al., 2011). The GLUE webpage notes that there are issues with the construction of this dataset, and every trained system that's been submitted to GLUE has performed worse than the **65.1 baseline accuracy of predicting the majority class**. We therefore exclude this set to be fair to OpenAI GPT. For our GLUE submission, we always predicted the majority class.\" [S4]\n\nTherefore, rather than training or fine-tuning a separate classifier for WNLI, the authors simply submitted predictions matching the 65.1% majority-class baseline for that specific task in their GLUE benchmark results.\n\nSources\n  [S4] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > B Detailed Experimental Setup > B.1 Detailed Descriptions for the GLUE Benchmark Experiments. · p.15\n\nCitations: valid\n\nSession jtf5yxypv8cwh4p3zmyso  (follow up: yada ask -s jtf5yxypv8cwh4p3zmyso \"...\")\n",
+  "stderr": "Session jtf5yxypv8cwh4p3zmyso (collection bazd44icl9gv93eaql72o)\nAnalysing: What was BERT's score on the WNLI task?\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ read_document_info [D1] document-001.pdf\n  ✓ search_collection \"BERT WNLI\" (lexical, match all, relevance): 0 FEU(s) in all (no FEU contains all of: bert wnli); part 1: 0 returned, 0 not returned before in this turn; no more\n  ✓ search_collection \"BERT score WNLI task performance\" (semantic): 53 FEU(s) in all; part 1: 10 returned (1-10), 10 not returned before in this turn; more follow\n  ✓ search_collection \"WNLI\" (lexical, match all, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 0 not returned before in this turn; no more\n  ✓ list_sections [D1] document-001.pdf: 33 section(s) in all; part 1: 20 returned (1-20); more follow\n  ✓ search_collection \"Table 1\" (lexical, match all, relevance): 5 FEU(s) in all; part 1: 5 returned (1-5), 1 not returned before in this turn; no more\nTokens for this question (all runs): model 76,660 in (62,263 cached), 1,353 out\nTokens for this session: model 76,660 in (62,263 cached), 1,353 out\n"
+ }
+]

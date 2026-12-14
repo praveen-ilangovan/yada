@@ -1,0 +1,27 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "5gai2pacfgft941l7q047",
+   "BERT large test F1 on SQuAD 2.0"
+  ],
+  "exit_code": 0,
+  "seconds": 40.3,
+  "stdout": "The analysis paused: it reached the step limit (agent_max_steps).\n\nSession bjjqpw3xbst3epa11d30k  (continue: yada ask -s bjjqpw3xbst3epa11d30k)\n",
+  "stderr": "Session bjjqpw3xbst3epa11d30k (collection 5gai2pacfgft941l7q047)\nAnalysing: BERT large test F1 on SQuAD 2.0\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ read_document [D1] document-001.pdf from the beginning, part 1; more follow\n  ✓ search_collection \"SQuAD 2.0 Test F1 large\" (lexical, match all, relevance): 0 FEU(s) in all (no FEU contains all of: squad 2 0 test f1 large); part 1: 0 returned, 0 not returned before in this turn; no more\n  ✓ list_blocks [D1] document-001.pdf (table): 8 block(s) in all; part 1: 8 returned (1-8); no more\n  ✓ read_section [H9] 4.3 SQuAD v2.0 ([D1] document-001.pdf), the section of [S17], part 1; no more\n  ✓ read_section [H9] 4.3 SQuAD v2.0 ([D1] document-001.pdf), part 1; no more\n  ✓ search_collection \"BERTLARGE SQuAD v2.0 Test F1 83.1\" (lexical, match all, relevance): 0 FEU(s) in all (no FEU contains all of: bertlarge squad v2 0 test f1 83 1); part 1: 0 returned, 0 not returned before in this turn; no more\n  ✓ search_collection \"83.1\" (lexical, match phrase, relevance): 2 FEU(s) in all; part 1: 2 returned (1-2), 2 not returned before in this turn; no more\nTokens for this question (all runs): model 74,981 in (62,906 cached), 1,986 out\nTokens for this session: model 74,981 in (62,906 cached), 1,986 out\n"
+ },
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-s",
+   "bjjqpw3xbst3epa11d30k"
+  ],
+  "exit_code": 0,
+  "seconds": 46.7,
+  "stdout": "Based on the BERT paper document, **BERT large (single system) achieved an F1 score of 83.1 on the SQuAD 2.0 test set.**\n\nThis is reported in:\n- **Table 3** (SQuAD v2.0 results) [S16]: BERTLARGE (Single) shows Test F1 = 83.1 (along with Dev F1 = 81.9 and Test EM = 80.0)\n- The **Abstract** [S27] also confirms this: \"SQuAD v2.0 Test F1 to 83.1 (5.1 point absolute improvement)\"\n\nThis represented a 5.1 point improvement over the previous best system on SQuAD v2.0.\n\nSources\n  [S16] document-001.pdf > 4.2 SQuAD v1.1 · p.7\n  [S27] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > Abstract · p.1\n\nCitations: valid\n\nSession bjjqpw3xbst3epa11d30k  (follow up: yada ask -s bjjqpw3xbst3epa11d30k \"...\")\n",
+  "stderr": "Session bjjqpw3xbst3epa11d30k (collection 5gai2pacfgft941l7q047)\nResuming turn 1: BERT large test F1 on SQuAD 2.0 (8 tool result(s) kept)\n  ✓ read_section [H8] 4.2 SQuAD v1.1 ([D1] document-001.pdf), part 1; no more\n  ✗ create_note: 'S37' is not a S# key shown in this session\n  ✓ create_note: created [N1] BERT Large SQuAD 2.0 Test F1\nTokens for this question (all runs): model 136,242 in (115,467 cached), 4,481 out\nTokens for this session: model 136,242 in (115,467 cached), 4,481 out\n"
+ }
+]

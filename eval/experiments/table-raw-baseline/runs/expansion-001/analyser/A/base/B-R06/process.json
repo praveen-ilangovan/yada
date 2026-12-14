@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "kh1oe0fol4iuw0pcfxr2c",
+   "difference in average GLUE score between BERT base and BERT large"
+  ],
+  "exit_code": 0,
+  "seconds": 32.0,
+  "stdout": "Based on the results presented in Table 1 of the BERT paper ([S11]), the average GLUE benchmark scores are:\n\n* **BERT BASE**: 79.6\n* **BERT LARGE**: 82.1\n\nThe difference in their average GLUE scores is **2.5 points**, with BERT Large outperforming BERT Base across the evaluated tasks. (Note: The document specifies that this \"Average\" column excludes the problematic WNLI set, which is why it differs slightly from the official leaderboard score of 80.5 mentioned for BERT Large in [S13]).\n\nSources\n  [S11] document-001.pdf > 4.1 GLUE · p.6\n\nCitations: valid\n\nSession uctur608wisce66lkw0g2  (follow up: yada ask -s uctur608wisce66lkw0g2 \"...\")\n",
+  "stderr": "Session uctur608wisce66lkw0g2 (collection kh1oe0fol4iuw0pcfxr2c)\nAnalysing: difference in average GLUE score between BERT base and BERT large\n  ✓ search_collection \"average GLUE score BERT base BERT large\" (semantic): 1165 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n  ✓ search_collection \"Table 1 BERT BASE average score\" (lexical, match any, relevance): 486 FEU(s) in all; part 1: 5 returned (1-5), 3 not returned before in this turn; more follow\n  ✓ read_section [H3] 4.1 GLUE ([D1] document-001.pdf), part 1; no more\nTokens for this question (all runs): model 37,876 in (30,379 cached), 1,720 out\nTokens for this session: model 37,876 in (30,379 cached), 1,720 out\n"
+ }
+]

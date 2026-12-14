@@ -1,0 +1,395 @@
+{
+  "session_id": "lsmzz8k2zq5ivi6knqha4",
+  "question": "If I catch the 17:25 weekday departure from Harbour Gate, when does it reach the airport?",
+  "state": "finished",
+  "outcome": "answered",
+  "answer": "Based on the timetable in document D3, the weekday (Monday to Friday) departure from Harbour Gate at 17:25 reaches the airport terminal at **17:56** [S1].",
+  "citations": [
+    "S1"
+  ],
+  "sources": [
+    {
+      "key": "S1",
+      "label": "table-3.md",
+      "document_id": "idmdemeftubeoa3tzowvh",
+      "block_ids": [
+        "xi886i8d51jvnam9j6y69",
+        "5m6vqojzeifg1jdft2uul",
+        "huvzapd43pf2ftwmcgn9c",
+        "womin28p7jnvmr1riveav",
+        "64u1bqmlif9ljmv663avo",
+        "2st7iar1r7ei8y1l9sylr",
+        "i3982wm0v88jxnako7sbr",
+        "3edmw3ankzv2hz4zdgfgq",
+        "0r53edhk6ypt8b9jzfqm4",
+        "jcchiey97pnv0vdyk23kd",
+        "etxghoj9ltlqjixdnt2ra",
+        "y5wzsxuazg0ubstg4o2k2",
+        "lnpksud2kfz7282acr9bp",
+        "emxnamq7vfu2fzr9z667g",
+        "h82q04uxtwczcsesi2zb4",
+        "k3mt5xnzvhx38sxtc7mo3",
+        "7ghl81dcp5h456w7tmsj0",
+        "f99akynoj6qd67e6mz2ti",
+        "m3jubmk4bae5qrf7aks7q",
+        "zz5f8bxpby03vronevciy",
+        "7zi8n56gsqd78rno7plu0",
+        "hkbmdtma0fxbct92v901r",
+        "obaac3jkfvrks20b4twoz",
+        "79b3g178w0b0ch1oxshwg",
+        "ndqhyacef7t7vrvq8v16k",
+        "80u0p3o5rmz5x07pmoz3f",
+        "vl1jzxxhmu888yrnzta8r",
+        "67zse7xes8g6bjetpzy7h",
+        "hpw0fr2yzon79s92i1po8",
+        "332g8yf721sxocvj3yz7g",
+        "c59w8j2pey1a39k7kth6v",
+        "x7jijy3e45njbjs1kbsfd",
+        "mns9j79oah0qw9fbpvznw",
+        "ylw449i4o7tdyjziccgc3",
+        "ndxcsf4bf2o9qmtwubzh6",
+        "1vd0qdxldvjmxrrymscwp",
+        "nkqmbvjm8jbsasshski7c",
+        "zfjx49dmv83au9dk3kjfw",
+        "sdbpmge3q2wlp5rk37zba",
+        "13dqs0l1gpf2ok032z4p2",
+        "trgoy9oyd73vptgo4l9l9"
+      ],
+      "pages": [],
+      "unit_id": "hcofpuysynyrbw3usrtm7"
+    }
+  ],
+  "validation": "valid",
+  "warnings": [],
+  "tool_calls": [
+    {
+      "name": "list_documents",
+      "arguments": {
+        "limit": 20
+      },
+      "failed": false,
+      "result": "list_documents: 3 document(s) in all; part 1: 3 returned (1-3); no more\n[D1] table-1.md (md)\n[D2] table-2.md (md)\n[D3] table-3.md (md)"
+    },
+    {
+      "name": "search_collection",
+      "arguments": {
+        "query": "Harbour Gate 17:25 airport",
+        "method": "lexical",
+        "match": "all"
+      },
+      "failed": false,
+      "result": "search_collection \"Harbour Gate 17:25 airport\" (lexical, match all, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 1 not returned before in this turn; no more\n\n[S1] [D3] table-3.md · score 4.86 · 40 occurrence(s)\n[Stop: Harbour Gate] Monday to Friday › 06:40 = 06:40\n\n[Stop: Harbour Gate] Monday to Friday › 07:40 = 07:40\n\n[Stop: Harbour Gate] Monday to Friday › 12:10 = 12:10\n\n[Stop: Harbour Gate] Monday to Friday › 17:25 = 17:25\n\n[Stop: Harbour Gate] Saturday › 08:15 = 08:15\n\n[Stop: Harbour Gate] Saturday › 14:15 = 14:15\n\n[Stop: Harbour Gate] Sunday › All day = Replacement bus every 30 minutes, 09:00 to 18:00\n\n[Stop: Market Square] Monday to Friday › 06:40 = 06:48\n\n[Stop: Market Square] Monday to Friday › 07:40 = 07:48\n\n[Stop: Market Square] Monday to Friday › 12:10 = 12:18\n\n[Stop: Market Square] Monday to Friday › 17:25 = 17:33\n\n[Stop: Market Square] Saturday › 08:15 = 08:23\n\n[Stop: Market Square] Saturday › 14:15 = 14:23\n\n[Stop: Market Square] Sunday › All day = Replacement bus every 30 minutes, 09:00 to 18:00\n\n[Stop: Infirmary] Monday to Friday › 06:40 = 06:54\n\n[Stop: Infirmary] Monday to Friday › 07:40 = 07:54\n\n[Stop: Infirmary] Monday to Friday › 12:10 = 12:24\n\n[Stop: Infirmary] Monday to Friday › 17:25 = 17:39\n\n[Stop: Infirmary] Saturday › 08:15 = 08:29\n\n[Stop: Infirmary] Saturday › 14:15 = 14:29\n\n[Stop: Infirmary] Sunday › All day = Replacement bus every 30 minutes, 09:00 to 18:00\n\n[Stop: College Road] Monday to Friday › 06:40 = 06:59\n\n[Stop: College Road] Monday to Friday › 07:40 = 07:59\n\n[Stop: College Road] Monday to Friday › 12:10 = 12:29\n\n[Stop: College Road] Monday to Friday › 17:25 = 17:44\n\n[Stop: College Road] Saturday › 08:15 + Saturday › 14:15 = Does not call (road closure)\n\n[Stop: College Road] Sunday › All day = Replacement bus every 30 minutes, 09:00 to 18:00\n\n[Stop: Westfield Park] Monday to Friday › 06:40 = 07:02\n\n[Stop: Westfield Park] Monday to Friday › 07:40 = 08:02\n\n[Stop: Westfield Park] Monday to Friday › 12:10 = 12:32\n\n[Stop: Westfield Park] Monday to Friday › 17:25 = 17:47\n\n[Stop: Westfield Park] Saturday › 08:15 = 08:37\n\n[Stop: Westfield Park] Saturday › 14:15 = 14:37\n\n[Stop: Westfield Park] Sunday › All day = Replacement bus every 30 minutes, 09:00 to 18:00\n\n[Stop: Airport Terminal] Monday to Friday › 06:40 = 07:11\n\n[Stop: Airport Terminal] Monday to Friday › 07:40 = 08:11\n\n[Stop: Airport Terminal] Monday to Friday › 12:10 = 12:41\n\n[Stop: Airport Terminal] Monday to Friday › 17:25 = 17:56\n\n[Stop: Airport Terminal] Saturday › 08:15 = 08:46\n\n[Stop: Airport Terminal] Saturday › 14:15 = 14:46\n\n[Stop: Airport Terminal] Sunday › All day = Replacement bus every 30 minutes, 09:00 to 18:00"
+    }
+  ],
+  "model_calls": 3,
+  "tokens": {
+    "model": {
+      "input": 21624,
+      "output": 439,
+      "cached": 19350
+    },
+    "curator": {
+      "input": null,
+      "output": null,
+      "cached": null
+    }
+  },
+  "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+  "events": [
+    {
+      "type": "turn_started",
+      "question": "If I catch the 17:25 weekday departure from Harbour Gate, when does it reach the airport?",
+      "documents": "All docs (3 document(s))",
+      "changes": {
+        "refs": [],
+        "cursors": []
+      }
+    },
+    {
+      "type": "call_budgeted",
+      "step": 1,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_6idnh15f",
+            "name": "list_documents",
+            "arguments": {
+              "limit": 20
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "The user is asking about a specific bus/train/departure time (17:25 weekday departure from Harbour Gate) and when it reaches the airport. This sounds like information from a timetable or schedule document. I need to search the collection for relevant documents containing information about departures from \"Harbour Gate\" at \"17:25\" reaching an \"airport\".\n\nLet me start by listing the documents in the collection to see what's available."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 6608,
+        "output": 123,
+        "cached": 6450
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_6idnh15f",
+        "name": "list_documents",
+        "arguments": {
+          "limit": 20
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_6idnh15f",
+      "content": "list_documents: 3 document(s) in all; part 1: 3 returned (1-3); no more\n[D1] table-1.md (md)\n[D2] table-2.md (md)\n[D3] table-3.md (md)",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "D1",
+            "kind": "D",
+            "entity": "document",
+            "id": "bhycyvhst217qzzuass89"
+          },
+          {
+            "key": "D2",
+            "kind": "D",
+            "entity": "document",
+            "id": "dj0s6wnaalfaso6flctli"
+          },
+          {
+            "key": "D3",
+            "kind": "D",
+            "entity": "document",
+            "id": "idmdemeftubeoa3tzowvh"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 2,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_6lpjw690",
+            "name": "search_collection",
+            "arguments": {
+              "query": "Harbour Gate 17:25 airport",
+              "method": "lexical",
+              "match": "all"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "I found three documents. Let me search them for information about \"Harbour Gate\" and a departure at \"17:25\" heading to the airport. Let me start by searching all documents for these terms."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 6807,
+        "output": 105,
+        "cached": 6450
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_6lpjw690",
+        "name": "search_collection",
+        "arguments": {
+          "query": "Harbour Gate 17:25 airport",
+          "method": "lexical",
+          "match": "all"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_6lpjw690",
+      "content": "search_collection \"Harbour Gate 17:25 airport\" (lexical, match all, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 1 not returned before in this turn; no more\n\n[S1] [D3] table-3.md · score 4.86 · 40 occurrence(s)\n[Stop: Harbour Gate] Monday to Friday › 06:40 = 06:40\n\n[Stop: Harbour Gate] Monday to Friday › 07:40 = 07:40\n\n[Stop: Harbour Gate] Monday to Friday › 12:10 = 12:10\n\n[Stop: Harbour Gate] Monday to Friday › 17:25 = 17:25\n\n[Stop: Harbour Gate] Saturday › 08:15 = 08:15\n\n[Stop: Harbour Gate] Saturday › 14:15 = 14:15\n\n[Stop: Harbour Gate] Sunday › All day = Replacement bus every 30 minutes, 09:00 to 18:00\n\n[Stop: Market Square] Monday to Friday › 06:40 = 06:48\n\n[Stop: Market Square] Monday to Friday › 07:40 = 07:48\n\n[Stop: Market Square] Monday to Friday › 12:10 = 12:18\n\n[Stop: Market Square] Monday to Friday › 17:25 = 17:33\n\n[Stop: Market Square] Saturday › 08:15 = 08:23\n\n[Stop: Market Square] Saturday › 14:15 = 14:23\n\n[Stop: Market Square] Sunday › All day = Replacement bus every 30 minutes, 09:00 to 18:00\n\n[Stop: Infirmary] Monday to Friday › 06:40 = 06:54\n\n[Stop: Infirmary] Monday to Friday › 07:40 = 07:54\n\n[Stop: Infirmary] Monday to Friday › 12:10 = 12:24\n\n[Stop: Infirmary] Monday to Friday › 17:25 = 17:39\n\n[Stop: Infirmary] Saturday › 08:15 = 08:29\n\n[Stop: Infirmary] Saturday › 14:15 = 14:29\n\n[Stop: Infirmary] Sunday › All day = Replacement bus every 30 minutes, 09:00 to 18:00\n\n[Stop: College Road] Monday to Friday › 06:40 = 06:59\n\n[Stop: College Road] Monday to Friday › 07:40 = 07:59\n\n[Stop: College Road] Monday to Friday › 12:10 = 12:29\n\n[Stop: College Road] Monday to Friday › 17:25 = 17:44\n\n[Stop: College Road] Saturday › 08:15 + Saturday › 14:15 = Does not call (road closure)\n\n[Stop: College Road] Sunday › All day = Replacement bus every 30 minutes, 09:00 to 18:00\n\n[Stop: Westfield Park] Monday to Friday › 06:40 = 07:02\n\n[Stop: Westfield Park] Monday to Friday › 07:40 = 08:02\n\n[Stop: Westfield Park] Monday to Friday › 12:10 = 12:32\n\n[Stop: Westfield Park] Monday to Friday › 17:25 = 17:47\n\n[Stop: Westfield Park] Saturday › 08:15 = 08:37\n\n[Stop: Westfield Park] Saturday › 14:15 = 14:37\n\n[Stop: Westfield Park] Sunday › All day = Replacement bus every 30 minutes, 09:00 to 18:00\n\n[Stop: Airport Terminal] Monday to Friday › 06:40 = 07:11\n\n[Stop: Airport Terminal] Monday to Friday › 07:40 = 08:11\n\n[Stop: Airport Terminal] Monday to Friday › 12:10 = 12:41\n\n[Stop: Airport Terminal] Monday to Friday › 17:25 = 17:56\n\n[Stop: Airport Terminal] Saturday › 08:15 = 08:46\n\n[Stop: Airport Terminal] Saturday › 14:15 = 14:46\n\n[Stop: Airport Terminal] Sunday › All day = Replacement bus every 30 minutes, 09:00 to 18:00",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "S1",
+            "kind": "S",
+            "entity": "unit",
+            "id": "hcofpuysynyrbw3usrtm7"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "idmdemeftubeoa3tzowvh",
+          "block_ids": [
+            "xi886i8d51jvnam9j6y69",
+            "5m6vqojzeifg1jdft2uul",
+            "huvzapd43pf2ftwmcgn9c",
+            "womin28p7jnvmr1riveav",
+            "64u1bqmlif9ljmv663avo",
+            "2st7iar1r7ei8y1l9sylr",
+            "i3982wm0v88jxnako7sbr",
+            "3edmw3ankzv2hz4zdgfgq",
+            "0r53edhk6ypt8b9jzfqm4",
+            "jcchiey97pnv0vdyk23kd",
+            "etxghoj9ltlqjixdnt2ra",
+            "y5wzsxuazg0ubstg4o2k2",
+            "lnpksud2kfz7282acr9bp",
+            "emxnamq7vfu2fzr9z667g",
+            "h82q04uxtwczcsesi2zb4",
+            "k3mt5xnzvhx38sxtc7mo3",
+            "7ghl81dcp5h456w7tmsj0",
+            "f99akynoj6qd67e6mz2ti",
+            "m3jubmk4bae5qrf7aks7q",
+            "zz5f8bxpby03vronevciy",
+            "7zi8n56gsqd78rno7plu0",
+            "hkbmdtma0fxbct92v901r",
+            "obaac3jkfvrks20b4twoz",
+            "79b3g178w0b0ch1oxshwg",
+            "ndqhyacef7t7vrvq8v16k",
+            "80u0p3o5rmz5x07pmoz3f",
+            "vl1jzxxhmu888yrnzta8r",
+            "67zse7xes8g6bjetpzy7h",
+            "hpw0fr2yzon79s92i1po8",
+            "332g8yf721sxocvj3yz7g",
+            "c59w8j2pey1a39k7kth6v",
+            "x7jijy3e45njbjs1kbsfd",
+            "mns9j79oah0qw9fbpvznw",
+            "ylw449i4o7tdyjziccgc3",
+            "ndxcsf4bf2o9qmtwubzh6",
+            "1vd0qdxldvjmxrrymscwp",
+            "nkqmbvjm8jbsasshski7c",
+            "zfjx49dmv83au9dk3kjfw",
+            "sdbpmge3q2wlp5rk37zba",
+            "13dqs0l1gpf2ok032z4p2",
+            "trgoy9oyd73vptgo4l9l9"
+          ],
+          "extent": "complete"
+        }
+      ],
+      "retrieved": [
+        {
+          "document_id": "idmdemeftubeoa3tzowvh",
+          "unit_ids": [
+            "hcofpuysynyrbw3usrtm7"
+          ]
+        }
+      ],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 3,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "Based on the timetable in document D3, the weekday (Monday to Friday) departure from Harbour Gate at 17:25 reaches the airport terminal at **17:56** [S1].",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "reasoning": "I found the relevant information. According to the search result from document D3 (table-3.md), which appears to be a timetable:\n\nThe row for \"[Stop: Harbour Gate] Monday to Friday › 17:25\" shows \"= 17:25\", which indicates that the departure is at 17:25 and it's listed as the starting time.\n\nLooking further down, I see the row for \"[Stop: Airport Terminal] Monday to Friday › 17:25 = 17:56\". This means the departure that leaves Harbour Gate at 17:25 (Monday to Friday / weekday) arrives at the Airport Terminal at **17:56**.\n\nThe answer is clear and I have sufficient evidence from the search results."
+      },
+      "stop": "end",
+      "usage": {
+        "input": 8209,
+        "output": 211,
+        "cached": 6450
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "turn_finished",
+      "answer": "Based on the timetable in document D3, the weekday (Monday to Friday) departure from Harbour Gate at 17:25 reaches the airport terminal at **17:56** [S1].",
+      "citations": [
+        "S1"
+      ],
+      "sources": [
+        "S1"
+      ],
+      "validation": "valid",
+      "warnings": []
+    }
+  ]
+}

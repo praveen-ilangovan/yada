@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "bazd44icl9gv93eaql72o",
+   "which masking strategy works best for feature-based NER"
+  ],
+  "exit_code": 0,
+  "seconds": 21.4,
+  "stdout": "Based on the BERT paper's ablation study in section C.2 (Ablation for Different Masking Procedures), here is what works best for feature-based NER:\n\n## Best Strategy: The Mixed Approach (80% MASK, 10% SAME, 10% RND)\n\nThe paper evaluates three masking strategies during MLM pre-training:\n- **MASK**: Replace the target token with `[MASK]` symbol\n- **SAME**: Keep the target token as is\n- **RND**: Replace the target token with another random token\n\n### Results for feature-based NER (Table 8, p.16):\n\n| Strategy | Dev Accuracy |\n|----------|-------------|\n| **80% MASK + 10% SAME + 10% RND** (BERT's standard) | **94.9** |\n| 100% MASK only | 94.0 |\n| 80% MASK + 20% RND | 94.6 |\n| 80% MASK + 20% SAME | 94.7 |\n| 0% MASK + 20% SAME + 80% RND | 94.6 |\n\n### Why the mixed strategy wins:\n\nThe paper notes that **fine-tuning is \"surprisingly robust\"** to different masking strategies because during fine-tuning, tokens can adapt to see the `[MASK]` symbol. However, for **feature-based approaches**, using only MASK was **\"problematic\"** [S13]. \n\nThe reason is a pre-training vs. inference mismatch: *\"the [MASK] symbol never appears during the fine-tuning stage\"* [S9]. In feature-based NER, fixed features are extracted from pre-trained BERT and no further adjustment happens, so this mismatch is **\"amplified\"** [S2]. The mixed strategy reduces this problem by occasionally keeping tokens visible (SAME) or replacing them randomly (RND), giving the model more robust representations.\n\n**Bottom line**: For feature-based NER, the mixed masking strategy (80/10/10) outperforms any single-strategy approach because it better aligns pre-training with inference conditions.\n\nSources\n  [S13] document-001.pdf > C.2 Ablation for Different Masking Procedures · p.16\n  [S9] document-001.pdf > C.2 Ablation for Different Masking Procedures · p.16\n  [S2] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > C Additional Ablation Studies > C.2 Ablation for Different Masking Procedures · p.16\n\nCitations: valid\n\nSession e4d57buxv6q67r88svyt8  (follow up: yada ask -s e4d57buxv6q67r88svyt8 \"...\")\n",
+  "stderr": "Session e4d57buxv6q67r88svyt8 (collection bazd44icl9gv93eaql72o)\nAnalysing: which masking strategy works best for feature-based NER\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ read_document_info [D1] document-001.pdf\n  ✓ search_collection \"masking strategy feature-based NER named entity recognition\" (semantic): 53 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n  ✓ read_section [H3] C.2 Ablation for Different Masking Procedures ([D1] document-001.pdf), part 1; no more\nTokens for this question (all runs): model 38,614 in (31,538 cached), 1,236 out\nTokens for this session: model 38,614 in (31,538 cached), 1,236 out\n"
+ }
+]

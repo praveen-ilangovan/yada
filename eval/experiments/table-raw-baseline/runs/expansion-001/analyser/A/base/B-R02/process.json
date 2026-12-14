@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "kh1oe0fol4iuw0pcfxr2c",
+   "language model perplexity of the 24-layer BERT"
+  ],
+  "exit_code": 0,
+  "seconds": 24.3,
+  "stdout": "Based on the BERT paper ([D1] document-001.pdf), specifically **Table 6** which shows the ablation over BERT model size [S26], the language model perplexity of the 24-layer BERT (BERTLARGE) is:\n\n**3.23** (masked LM perplexity on held-out training data)\n\nFor context, this is the best result shown in Table 6, demonstrating that increasing model size leads to improved perplexity:\n- 3 layers: 5.84\n- 6 layers (BERTBASE): 3.99\n- 12 layers, H=768: 3.54\n- 24 layers, H=1024 (BERTLARGE): **3.23** [S26]\n\nSources\n  [S26] document-001.pdf > 5.3 Feature-based Approach with BERT · p.9\n\nCitations: valid\n\nSession hsq89a4mpmzfa8dc3nij1  (follow up: yada ask -s hsq89a4mpmzfa8dc3nij1 \"...\")\n",
+  "stderr": "Session hsq89a4mpmzfa8dc3nij1 (collection kh1oe0fol4iuw0pcfxr2c)\nAnalysing: language model perplexity of the 24-layer BERT\n  ✓ list_documents: 6 document(s) in all; part 1: 6 returned (1-6); no more\n  ✓ search_collection \"BERT 24-layer perplexity\" (semantic): 1165 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n  ✓ search_collection \"Table 6 LM perplexity held-out training data model size layers\" (semantic) in [D1] document-001.pdf: 53 FEU(s) in all; part 1: 5 returned (1-5), 4 not returned before in this turn; more follow\n  ✓ read_section [H3] 5 Ablation Studies ([D1] document-001.pdf), part 1; more follow\n  ✓ read_section [H3] 5 Ablation Studies ([D1] document-001.pdf), part 2; no more\nTokens for this question (all runs): model 60,309 in (49,227 cached), 1,137 out\nTokens for this session: model 60,309 in (49,227 cached), 1,137 out\n"
+ }
+]

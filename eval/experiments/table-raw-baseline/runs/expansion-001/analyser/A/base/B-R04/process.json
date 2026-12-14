@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "kh1oe0fol4iuw0pcfxr2c",
+   "SQuAD v1.1 dev and test EM and F1 scores"
+  ],
+  "exit_code": 0,
+  "seconds": 47.9,
+  "stdout": "Based on the results reported in **Table 2** of the BERT paper ([S11]), the SQuAD v1.1 Dev and Test Exact Match (EM) and F1 scores are as follows:\n\n| System | Dev EM | Dev F1 | Test EM | Test F1 |\n| :--- | :---: | :---: | :---: | :---: |\n| **Human** | – | – | 82.3 | 91.2 |\n| **#1 Leaderboard Ensemble** | – | – | 86.0 | 91.7 |\n| **#2 Leaderboard Ensemble** | – | – | 84.5 | 90.5 |\n| **R.M. Reader (Ensemble)** | 81.2 | 87.9 | 82.3 | 88.5 |\n| **BERTBASE (Single)** | 80.8 | 88.5 | – | – |\n| **BERTLARGE (Single)** | 84.1 | 90.9 | – | – |\n| **BERTLARGE (Ensemble)** | 85.8 | 91.8 | – | – |\n| **BERTLARGE (Sgl.+TriviaQA)** | 84.2 | 91.1 | 85.1 | 91.8 |\n| **BERTLARGE (Ens.+TriviaQA)** | 86.2 | 92.2 | 87.4 | 93.2 |\n\n*Note: `–` indicates the score was not reported in the source table [S11]. The BERT ensemble refers to a 7x system ensemble using different pre-training checkpoints and fine-tuning seeds.*\n\nSources\n  [S11] document-001.pdf > 4.2 SQuAD v1.1 · p.7\n\nCitations: valid\n\nSession 8jtw4jpf3ptgllvi7xb04  (follow up: yada ask -s 8jtw4jpf3ptgllvi7xb04 \"...\")\n",
+  "stderr": "Session 8jtw4jpf3ptgllvi7xb04 (collection kh1oe0fol4iuw0pcfxr2c)\nAnalysing: SQuAD v1.1 dev and test EM and F1 scores\n  ✓ list_documents: 6 document(s) in all; part 1: 6 returned (1-6); no more\n  ✓ search_collection \"SQuAD dev test EM F1 score\" (semantic): 1165 FEU(s) in all; part 1: 10 returned (1-10), 10 not returned before in this turn; more follow\n  ✓ search_sections \"Table 2\" in [D1] document-001.pdf: 0 section(s) in all; part 1: 0 returned; no more\n  ✓ read_page [D1] document-001.pdf page 7, part 1; no more\n  ✓ search_collection \"SQuAD 1.1\" (lexical, match all, relevance): 4 FEU(s) in all; part 1: 4 returned (1-4), 2 not returned before in this turn; no more\nTokens for this question (all runs): model 57,592 in (46,698 cached), 2,688 out\nTokens for this session: model 57,592 in (46,698 cached), 2,688 out\n"
+ }
+]

@@ -1,0 +1,842 @@
+{
+  "session_id": "b0gr58wtuq6l4qx6uw85z",
+  "question": "BERT accuracy on ImageNet image classification",
+  "state": "finished",
+  "outcome": "answered",
+  "answer": "Based on the investigation of the document **BERT: Pre-training of Deep Bidirectional Encoder Representations for Language Understanding**, **BERT does not have an accuracy on ImageNet because it is a language model, not an image classification model.**\n\nHere are the key findings from the document:\n\n**What BERT Is:**\n- BERT stands for \"Bidirectional Encoder Representations from Transformers\" [S1].\n- It is designed to process **text**, pre-training deep bidirectional representations from unlabeled text by conditioning on both left and right context [S1].\n- Its input representation uses WordPiece embeddings with a 30,000 token vocabulary, where sentences are represented as sequences of tokens (not images) [S14].\n\n**BERT's Actual Achievements:**\nThe model achieves state-of-the-art results on **natural language processing tasks**, not image classification:\n- **GLUE score:** 80.5% [S1]\n- **MultiNLI accuracy:** 86.7% [S1]\n- **SQuAD v1.1 Test F1:** 93.2 [S1]\n- **SQuAD v2.0 Test F1:** 83.1 [S1]\n\n**ImageNet Mention in the Document:**\nThe only reference to ImageNet is in Section 2.3 (Transfer Learning from Supervised Data), where it discusses computer vision research: *\"Computer vision research has also demonstrated the importance of transfer learning from large pre-trained models, where an effective recipe is to fine-tune models pre-trained with ImageNet (Deng et al., 2009; Yosinski et al., 2014)\"* [S10]. This reference is to earlier work by Deng et al. on the ImageNet dataset itself—it does not indicate that BERT was evaluated on or trained for ImageNet image classification.\n\n**Conclusion:**\nBERT is a language model designed for text-based NLP tasks (question answering, language inference, etc.). It is fundamentally different from image classification models like ResNet, Inception, or Vision Transformers (ViT). If you are looking for transformer-based architectures applied to ImageNet image classification, that would refer to **Vision Transformers (ViT)**, which were inspired by BERT's architecture but adapted for visual data.",
+  "citations": [
+    "S1",
+    "S14",
+    "S10"
+  ],
+  "sources": [
+    {
+      "key": "S1",
+      "label": "document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > Abstract",
+      "document_id": "qu6dakxo9igjnnvbtgszs",
+      "block_ids": [
+        "8ubo4nxfvtjnue2hfvxp9",
+        "sh2znaoqao0b6epuhdb5w",
+        "zq1sd2nyromxp3v310ba6"
+      ],
+      "pages": [
+        1
+      ],
+      "unit_id": "blb853795t7g20fv6q5eq"
+    },
+    {
+      "key": "S14",
+      "label": "document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 3 BERT",
+      "document_id": "qu6dakxo9igjnnvbtgszs",
+      "block_ids": [
+        "vx478apmz51d32trfw1x3",
+        "glh6rye6cciv36sqcuttt",
+        "zqj1nyjrrxcpc3szza7pb"
+      ],
+      "pages": [
+        4
+      ],
+      "unit_id": "itatrat5k1mgat4ovlfno"
+    },
+    {
+      "key": "S10",
+      "label": "document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 2 Related Work > 2.3 Transfer Learning from Supervised Data",
+      "document_id": "qu6dakxo9igjnnvbtgszs",
+      "block_ids": [
+        "f8jute9jok5pp2y7jybcw",
+        "71mwo81ybbowz71yq0g1n"
+      ],
+      "pages": [
+        3
+      ],
+      "unit_id": "mcbc128rftz55dxth8der"
+    }
+  ],
+  "validation": "valid",
+  "warnings": [],
+  "tool_calls": [
+    {
+      "name": "search_collection",
+      "arguments": {
+        "query": "BERT ImageNet accuracy",
+        "method": "semantic"
+      },
+      "failed": false,
+      "result": "search_collection \"BERT ImageNet accuracy\" (semantic): 53 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n\n[S1] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] Abstract · p.1 · score 0.61\nAbstract\n\nWe introduce a new language representa- tion model called BERT, which stands for Bidirectional Encoder Representations from Transformers. Unlike recent language repre- sentation models (Peters et al., 2018a; Rad- ford et al., 2018), BERT is designed to pre- train deep bidirectional representations from unlabeled text by jointly conditioning on both left and right context in all layers. As a re- sult, the pre-trained BERT model can be ﬁne- tuned with just one additional output layer to create state-of-the-art models for a wide range of tasks, such as question answering and language inference, without substantial task- speciﬁc architecture modiﬁcations.\n\nBERT is conceptually simple and empirically powerful. It obtains new state-of-the-art re- sults on eleven natural language processing tasks, including pushing the GLUE score to 80.5% (7.7% point absolute improvement), MultiNLI accuracy to 86.7% (4.6% absolute improvement), SQuAD v1.1 question answer- ing Test F1 to 93.2 (1.5 point absolute im- provement) and SQuAD v2.0 Test F1 to 83.1 (5.1 point absolute improvement).\n\n[S2] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H3] 4 Experiments > [H4] 4.1 GLUE · p.6 · score 0.59\nWe use a batch size of 32 and ﬁne-tune for 3 epochs over the data for all GLUE tasks. For each task, we selected the best ﬁne-tuning learning rate (among 5e-5, 4e-5, 3e-5, and 2e-5) on the Dev set. Additionally, for BERTLARGE we found that ﬁne- tuning was sometimes unstable on small datasets, so we ran several random restarts and selected the best model on the Dev set. With random restarts, we use the same pre-trained checkpoint but per- form different ﬁne-tuning data shufﬂing and clas- siﬁer layer initialization.9\n\nResults are presented in Table 1. Both BERTBASE and BERTLARGE outperform all sys- tems on all tasks by a substantial margin, obtaining 4.5% and 7.0% respective average accuracy im- provement over the prior state of the art. Note that BERTBASE and OpenAI GPT are nearly identical in terms of model architecture apart from the at- tention masking. For the largest and most widely reported GLUE task, MNLI, BERT obtains a 4.6% absolute accuracy improvement. On the ofﬁcial GLUE leaderboard10, BERTLARGE obtains a score of 80.5, compared to OpenAI GPT, which obtains 72.8 as of the date of writing.\n\nWe ﬁnd that BERTLARGE signiﬁcantly outper- forms BERTBASE across all tasks, especially those with very little training data. The effect of model size is explored more thoroughly in Section 5.2.\n\n[S3] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H5] 3 BERT · p.3 · score 0.56\n3 BERT\n\nWe introduce BERT and its detailed implementa- tion in this section. There are two steps in our framework: pre-training and ﬁne-tuning. Dur- ing pre-training, the model is trained on unlabeled data over different pre-training tasks. For ﬁne- tuning, the BERT model is ﬁrst initialized with the pre-trained parameters, and all of the param- eters are ﬁne-tuned using labeled data from the downstream tasks. Each downstream task has sep- arate ﬁne-tuned models, even though they are ini- tialized with the same pre-trained parameters. The question-answering example in Figure 1 will serve as a running example for this section.\n\nA distinctive feature of BERT is its uniﬁed ar- chitecture across different tasks. There is mini-\n\nmal difference between the pre-trained architec- ture and the ﬁnal downstream architecture.\n\nModel Architecture BERT’s model architec- ture is a multi-layer bidirectional Transformer en- coder based on the original implementation de- scribed in Vaswani et al. (2017) and released in the tensor2tensor library.1 Because the use of Transformers has become common and our im- plementation is almost identical to the original, we will omit an exhaustive background descrip- tion of the model architecture and refer readers to Vaswani et al. (2017) as well as excellent guides such as “The Annotated Transformer.”2\n\nIn this work, we denote the number of layers (i.e., Transformer blocks) as L, the hidden size as H, and the number of self-attention heads as A.3\nWe primarily report results on two model sizes: BERTBASE (L=12, H=768, A=12, Total Param- eters=110M) and BERTLARGE (L=24, H=1024, A=16, Total Parameters=340M).\n\nBERTBASE was chosen to have the same model size as OpenAI GPT for comparison purposes. Critically, however, the BERT Transformer uses bidirectional self-attention, while the GPT Trans- former uses constrained self-attention where every token can only attend to context to its left.4\n\n[S4] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H6] 5 Ablation Studies > [H7] 5.2 Effect of Model Size · p.8 · score 0.55\n5.2 Effect of Model Size\n\nIn this section, we explore the effect of model size on ﬁne-tuning task accuracy. We trained a number of BERT models with a differing number of layers, hidden units, and attention heads, while otherwise using the same hyperparameters and training pro- cedure as described previously.\n\nResults on selected GLUE tasks are shown in Table 6. In this table, we report the average Dev Set accuracy from 5 random restarts of ﬁne-tuning. We can see that larger models lead to a strict ac- curacy improvement across all four datasets, even for MRPC which only has 3,600 labeled train- ing examples, and is substantially different from the pre-training tasks. It is also perhaps surpris- ing that we are able to achieve such signiﬁcant improvements on top of models which are al- ready quite large relative to the existing literature. For example, the largest Transformer explored in Vaswani et al. (2017) is (L=6, H=1024, A=16) with 100M parameters for the encoder, and the largest Transformer we have found in the literature is (L=64, H=512, A=2) with 235M parameters (Al-Rfou et al., 2018). By contrast, BERTBASE contains 110M parameters and BERTLARGE con- tains 340M parameters.\n\nIt has long been known that increasing the model size will lead to continual improvements on large-scale tasks such as machine translation and language modeling, which is demonstrated by the LM perplexity of held-out training data shown in Table 6. However, we believe that this is the ﬁrst work to demonstrate convinc- ingly that scaling to extreme model sizes also leads to large improvements on very small scale tasks, provided that the model has been sufﬁ- ciently pre-trained. Peters et al. (2018b) presented\n\n[S5] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H8] C Additional Ablation Studies > [H9] C.1 Effect of Number of Training Steps · p.16 · score 0.55\nC Additional Ablation Studies\n\nC.1 Effect of Number of Training Steps\n\nFigure 5 presents MNLI Dev accuracy after ﬁne- tuning from a checkpoint that has been pre-trained for k steps. This allows us to answer the following questions:\n\n1. Question: Does BERT really need such a large amount of pre-training (128,000 words/batch * 1,000,000 steps) to achieve high ﬁne-tuning accuracy?\n\nAnswer: Yes, BERTBASE achieves almost 1.0% additional accuracy on MNLI when trained on 1M steps compared to 500k steps.\n\n2. Question: Does MLM pre-training converge slower than LTR pre-training, since only 15% of words are predicted in each batch rather than every word? Answer: The MLM model does converge slightly slower than the LTR model. How- ever, in terms of absolute accuracy the MLM model begins to outperform the LTR model almost immediately.\n\n(more: search_collection with the same arguments and part 2)"
+    },
+    {
+      "name": "search_collection",
+      "arguments": {
+        "query": "BERT",
+        "method": "lexical"
+      },
+      "failed": false,
+      "result": "search_collection \"BERT\" (lexical, match all, relevance): 26 FEU(s) in all; part 1: 5 returned (1-5), 4 not returned before in this turn; more follow\n\n[S6] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H10] A Additional Details for BERT > [H11] A.4 Comparison of BERT, ELMo ,and OpenAI GPT · p.14 · score 0.07 · 10 occurrence(s)\nA.4 Comparison of BERT, ELMo ,and OpenAI GPT\n\nHere we studies the differences in recent popular representation learning models including ELMo, OpenAI GPT and BERT. The comparisons be- tween the model architectures are shown visually in Figure 3. Note that in addition to the architec- ture differences, BERT and OpenAI GPT are ﬁne- tuning approaches, while ELMo is a feature-based approach.\n\nThe most comparable existing pre-training method to BERT is OpenAI GPT, which trains a left-to-right Transformer LM on a large text cor- pus. In fact, many of the design decisions in BERT were intentionally made to make it as close to GPT as possible so that the two methods could be minimally compared. The core argument of this work is that the bi-directionality and the two pre- training tasks presented in Section 3.1 account for the majority of the empirical improvements, but we do note that there are several other differences between how BERT and GPT were trained:\n\n• GPT is trained on the BooksCorpus (800M words); BERT is trained on the BooksCor- pus (800M words) and Wikipedia (2,500M words).\n\n• GPT uses a sentence separator ([SEP]) and classiﬁer token ([CLS]) which are only in- troduced at ﬁne-tuning time; BERT learns [SEP], [CLS] and sentence A/B embed- dings during pre-training.\n\n• GPT was trained for 1M steps with a batch size of 32,000 words; BERT was trained for 1M steps with a batch size of 128,000 words.\n\n• GPT used the same learning rate of 5e-5 for all ﬁne-tuning experiments; BERT chooses a task-speciﬁc ﬁne-tuning learning rate which performs the best on the development set.\n\nTo isolate the effect of these differences, we per- form ablation experiments in Section 5.1 which demonstrate that the majority of the improvements are in fact coming from the two pre-training tasks and the bidirectionality they enable.\n\n[S7] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H12] Appendix for “BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding” · p.12 · score 0.07 · 3 occurrence(s)\nAppendix for “BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding”\n\nWe organize the appendix into three sections:\n\n• Additional implementation details for BERT are presented in Appendix A;\n\n• Additional details for our experiments are presented in Appendix B; and\n\n• Additional ablation studies are presented in Appendix C.\n\nWe present additional ablation studies for BERT including:\n\n– Effect of Number of Training Steps; and – Ablation for Different Masking Proce-\ndures.\n\n[S8] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H13] 1 Introduction · p.2 · score 0.06 · 4 occurrence(s)\n• We demonstrate the importance of bidirectional pre-training for language representations. Un- like Radford et al. (2018), which uses unidirec- tional language models for pre-training, BERT uses masked language models to enable pre- trained deep bidirectional representations. This is also in contrast to Peters et al. (2018a), which uses a shallow concatenation of independently trained left-to-right and right-to-left LMs.\n\n• We show that pre-trained representations reduce the need for many heavily-engineered task- speciﬁc architectures. BERT is the ﬁrst ﬁne- tuning based representation model that achieves state-of-the-art performance on a large suite of sentence-level and token-level tasks, outper- forming many task-speciﬁc architectures.\n\n• BERT advances the state of the art for eleven NLP tasks. The code and pre-trained mod- els are available at https://github.com/ google-research/bert.\n\n[S1] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] Abstract · p.1 · score 0.06 · 4 occurrence(s)\nAbstract\n\nWe introduce a new language representa- tion model called BERT, which stands for Bidirectional Encoder Representations from Transformers. Unlike recent language repre- sentation models (Peters et al., 2018a; Rad- ford et al., 2018), BERT is designed to pre- train deep bidirectional representations from unlabeled text by jointly conditioning on both left and right context in all layers. As a re- sult, the pre-trained BERT model can be ﬁne- tuned with just one additional output layer to create state-of-the-art models for a wide range of tasks, such as question answering and language inference, without substantial task- speciﬁc architecture modiﬁcations.\n\nBERT is conceptually simple and empirically powerful. It obtains new state-of-the-art re- sults on eleven natural language processing tasks, including pushing the GLUE score to 80.5% (7.7% point absolute improvement), MultiNLI accuracy to 86.7% (4.6% absolute improvement), SQuAD v1.1 question answer- ing Test F1 to 93.2 (1.5 point absolute im- provement) and SQuAD v2.0 Test F1 to 83.1 (5.1 point absolute improvement).\n\n[S9] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H6] 5 Ablation Studies > [H14] 5.3 Feature-based Approach with BERT · p.9 · score 0.06 · 4 occurrence(s)\n5.3 Feature-based Approach with BERT\n\nAll of the BERT results presented so far have used the ﬁne-tuning approach, where a simple classiﬁ- cation layer is added to the pre-trained model, and all parameters are jointly ﬁne-tuned on a down- stream task. However, the feature-based approach, where ﬁxed features are extracted from the pre- trained model, has certain advantages. First, not all tasks can be easily represented by a Trans- former encoder architecture, and therefore require a task-speciﬁc model architecture to be added. Second, there are major computational beneﬁts to pre-compute an expensive representation of the training data once and then run many experiments with cheaper models on top of this representation.\n\nIn this section, we compare the two approaches by applying BERT to the CoNLL-2003 Named Entity Recognition (NER) task (Tjong Kim Sang and De Meulder, 2003). In the input to BERT, we use a case-preserving WordPiece model, and we include the maximal document context provided by the data. Following standard practice, we for- mulate this as a tagging task but do not use a CRF\n\n(more: search_collection with the same arguments and part 2)"
+    },
+    {
+      "name": "search_collection",
+      "arguments": {
+        "query": "ImageNet",
+        "method": "lexical"
+      },
+      "failed": false,
+      "result": "search_collection \"ImageNet\" (lexical, match all, relevance): 2 FEU(s) in all; part 1: 2 returned (1-2), 2 not returned before in this turn; no more\n\n[S10] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H15] 2 Related Work > [H16] 2.3 Transfer Learning from Supervised Data · p.3 · score 3.91 · 1 occurrence(s)\n2.3 Transfer Learning from Supervised Data\n\nThere has also been work showing effective trans- fer from supervised tasks with large datasets, such as natural language inference (Conneau et al., 2017) and machine translation (McCann et al., 2017). Computer vision research has also demon- strated the importance of transfer learning from large pre-trained models, where an effective recipe is to ﬁne-tune models pre-trained with Ima- geNet (Deng et al., 2009; Yosinski et al., 2014).\n\n[S11] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H17] References · p.10 · score 2.48 · 1 occurrence(s)\nZ. Chen, H. Zhang, X. Zhang, and L. Zhao. 2018.\nQuora question pairs.\n\nChristopher Clark and Matt Gardner. 2018. Simple and effective multi-paragraph reading comprehen- sion. In ACL.\n\nKevin Clark, Minh-Thang Luong, Christopher D Man-\nning, and Quoc Le. 2018. Semi-supervised se- quence modeling with cross-view training. In Pro- ceedings of the 2018 Conference on Empirical Meth- ods in Natural Language Processing, pages 1914– 1925.\n\nRonan Collobert and Jason Weston. 2008. A uniﬁed\narchitecture for natural language processing: Deep neural networks with multitask learning. In Pro- ceedings of the 25th international conference on Machine learning, pages 160–167. ACM.\n\nAlexis Conneau, Douwe Kiela, Holger Schwenk, Lo¨ıc\nBarrault, and Antoine Bordes. 2017. Supervised learning of universal sentence representations from natural language inference data. In Proceedings of the 2017 Conference on Empirical Methods in Nat- ural Language Processing, pages 670–680, Copen- hagen, Denmark. Association for Computational Linguistics.\n\nAndrew M Dai and Quoc V Le. 2015. Semi-supervised\nsequence learning. In Advances in neural informa- tion processing systems, pages 3079–3087.\n\nJ. Deng, W. Dong, R. Socher, L.-J. Li, K. Li, and L. Fei-\nFei. 2009. ImageNet: A Large-Scale Hierarchical Image Database. In CVPR09.\n\nWilliam B Dolan and Chris Brockett. 2005. Automati-\ncally constructing a corpus of sentential paraphrases. In Proceedings of the Third International Workshop on Paraphrasing (IWP2005).\n\nWilliam Fedus, Ian Goodfellow, and Andrew M Dai.\n2018. Maskgan: Better text generation via ﬁlling in the . arXiv preprint arXiv:1801.07736.\n\nDan Hendrycks and Kevin Gimpel. 2016. Bridging nonlinearities and stochastic regularizers with gaus- sian error linear units. CoRR, abs/1606.08415."
+    },
+    {
+      "name": "search_collection",
+      "arguments": {
+        "query": "BERT language text NLP",
+        "method": "semantic"
+      },
+      "failed": false,
+      "result": "search_collection \"BERT language text NLP\" (semantic): 53 FEU(s) in all; part 1: 5 returned (1-5), 3 not returned before in this turn; more follow\n\n[S1] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] Abstract · p.1 · score 0.72\nAbstract\n\nWe introduce a new language representa- tion model called BERT, which stands for Bidirectional Encoder Representations from Transformers. Unlike recent language repre- sentation models (Peters et al., 2018a; Rad- ford et al., 2018), BERT is designed to pre- train deep bidirectional representations from unlabeled text by jointly conditioning on both left and right context in all layers. As a re- sult, the pre-trained BERT model can be ﬁne- tuned with just one additional output layer to create state-of-the-art models for a wide range of tasks, such as question answering and language inference, without substantial task- speciﬁc architecture modiﬁcations.\n\nBERT is conceptually simple and empirically powerful. It obtains new state-of-the-art re- sults on eleven natural language processing tasks, including pushing the GLUE score to 80.5% (7.7% point absolute improvement), MultiNLI accuracy to 86.7% (4.6% absolute improvement), SQuAD v1.1 question answer- ing Test F1 to 93.2 (1.5 point absolute im- provement) and SQuAD v2.0 Test F1 to 83.1 (5.1 point absolute improvement).\n\n[S12] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding · p.1 · score 0.67\nBERT: Pre-training of Deep Bidirectional Transformers for Language Understanding\n\nJacob Devlin Ming-Wei Chang Kenton Lee Kristina Toutanova Google AI Language\n\n{jacobdevlin,mingweichang,kentonl,kristout}@google.com\n\n[S13] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H3] 4 Experiments · p.5 · score 0.65\n4 Experiments\n\nIn this section, we present BERT ﬁne-tuning re- sults on 11 NLP tasks.\n\n[S8] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H13] 1 Introduction · p.2 · score 0.64\n• We demonstrate the importance of bidirectional pre-training for language representations. Un- like Radford et al. (2018), which uses unidirec- tional language models for pre-training, BERT uses masked language models to enable pre- trained deep bidirectional representations. This is also in contrast to Peters et al. (2018a), which uses a shallow concatenation of independently trained left-to-right and right-to-left LMs.\n\n• We show that pre-trained representations reduce the need for many heavily-engineered task- speciﬁc architectures. BERT is the ﬁrst ﬁne- tuning based representation model that achieves state-of-the-art performance on a large suite of sentence-level and token-level tasks, outper- forming many task-speciﬁc architectures.\n\n• BERT advances the state of the art for eleven NLP tasks. The code and pre-trained mod- els are available at https://github.com/ google-research/bert.\n\n[S14] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H5] 3 BERT · p.4 · score 0.63\nInput/Output Representations To make BERT handle a variety of down-stream tasks, our input representation is able to unambiguously represent both a single sentence and a pair of sentences (e.g., ⟨Question, Answer ⟩) in one token sequence. Throughout this work, a “sentence” can be an arbi- trary span of contiguous text, rather than an actual linguistic sentence. A “sequence” refers to the in- put token sequence to BERT, which may be a sin- gle sentence or two sentences packed together.\n\nWe use WordPiece embeddings (Wu et al., 2016) with a 30,000 token vocabulary. The ﬁrst token of every sequence is always a special clas- siﬁcation token ([CLS]). The ﬁnal hidden state corresponding to this token is used as the ag- gregate sequence representation for classiﬁcation tasks. Sentence pairs are packed together into a single sequence. We differentiate the sentences in two ways. First, we separate them with a special token ([SEP]). Second, we add a learned embed- ding to every token indicating whether it belongs to sentence A or sentence B. As shown in Figure 1, we denote input embedding as E, the ﬁnal hidden vector of the special [CLS] token as C ∈RH, and the ﬁnal hidden vector for the ith input token as Ti ∈RH.\n\nFor a given token, its input representation is constructed by summing the corresponding token, segment, and position embeddings. A visualiza- tion of this construction can be seen in Figure 2.\n\n(more: search_collection with the same arguments and part 2)"
+    }
+  ],
+  "model_calls": 3,
+  "tokens": {
+    "model": {
+      "input": 31402,
+      "output": 1342,
+      "cached": 22854
+    },
+    "curator": {
+      "input": null,
+      "output": null,
+      "cached": null
+    }
+  },
+  "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+  "events": [
+    {
+      "type": "turn_started",
+      "question": "BERT accuracy on ImageNet image classification",
+      "documents": "All docs (1 document(s))",
+      "changes": {
+        "refs": [],
+        "cursors": []
+      }
+    },
+    {
+      "type": "call_budgeted",
+      "step": 1,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_rn1kqtpd",
+            "name": "search_collection",
+            "arguments": {
+              "query": "BERT ImageNet accuracy",
+              "method": "semantic"
+            }
+          },
+          {
+            "id": "call_t4456emi",
+            "name": "search_collection",
+            "arguments": {
+              "query": "BERT",
+              "method": "lexical"
+            }
+          },
+          {
+            "id": "call_osdzdmty",
+            "name": "search_collection",
+            "arguments": {
+              "query": "ImageNet",
+              "method": "lexical"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "The user wants to know about the BERT model's accuracy on ImageNet image classification. I should check the documents in the collection for any mentions of \"BERT\", \"ImageNet\", and their relationship, especially regarding image classification tasks.\n\nLet me start by searching for documents that mention \"BERT\" or \"ImageNet\"."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 6592,
+        "output": 183,
+        "cached": 6131
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_rn1kqtpd",
+        "name": "search_collection",
+        "arguments": {
+          "query": "BERT ImageNet accuracy",
+          "method": "semantic"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_rn1kqtpd",
+      "content": "search_collection \"BERT ImageNet accuracy\" (semantic): 53 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n\n[S1] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] Abstract · p.1 · score 0.61\nAbstract\n\nWe introduce a new language representa- tion model called BERT, which stands for Bidirectional Encoder Representations from Transformers. Unlike recent language repre- sentation models (Peters et al., 2018a; Rad- ford et al., 2018), BERT is designed to pre- train deep bidirectional representations from unlabeled text by jointly conditioning on both left and right context in all layers. As a re- sult, the pre-trained BERT model can be ﬁne- tuned with just one additional output layer to create state-of-the-art models for a wide range of tasks, such as question answering and language inference, without substantial task- speciﬁc architecture modiﬁcations.\n\nBERT is conceptually simple and empirically powerful. It obtains new state-of-the-art re- sults on eleven natural language processing tasks, including pushing the GLUE score to 80.5% (7.7% point absolute improvement), MultiNLI accuracy to 86.7% (4.6% absolute improvement), SQuAD v1.1 question answer- ing Test F1 to 93.2 (1.5 point absolute im- provement) and SQuAD v2.0 Test F1 to 83.1 (5.1 point absolute improvement).\n\n[S2] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H3] 4 Experiments > [H4] 4.1 GLUE · p.6 · score 0.59\nWe use a batch size of 32 and ﬁne-tune for 3 epochs over the data for all GLUE tasks. For each task, we selected the best ﬁne-tuning learning rate (among 5e-5, 4e-5, 3e-5, and 2e-5) on the Dev set. Additionally, for BERTLARGE we found that ﬁne- tuning was sometimes unstable on small datasets, so we ran several random restarts and selected the best model on the Dev set. With random restarts, we use the same pre-trained checkpoint but per- form different ﬁne-tuning data shufﬂing and clas- siﬁer layer initialization.9\n\nResults are presented in Table 1. Both BERTBASE and BERTLARGE outperform all sys- tems on all tasks by a substantial margin, obtaining 4.5% and 7.0% respective average accuracy im- provement over the prior state of the art. Note that BERTBASE and OpenAI GPT are nearly identical in terms of model architecture apart from the at- tention masking. For the largest and most widely reported GLUE task, MNLI, BERT obtains a 4.6% absolute accuracy improvement. On the ofﬁcial GLUE leaderboard10, BERTLARGE obtains a score of 80.5, compared to OpenAI GPT, which obtains 72.8 as of the date of writing.\n\nWe ﬁnd that BERTLARGE signiﬁcantly outper- forms BERTBASE across all tasks, especially those with very little training data. The effect of model size is explored more thoroughly in Section 5.2.\n\n[S3] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H5] 3 BERT · p.3 · score 0.56\n3 BERT\n\nWe introduce BERT and its detailed implementa- tion in this section. There are two steps in our framework: pre-training and ﬁne-tuning. Dur- ing pre-training, the model is trained on unlabeled data over different pre-training tasks. For ﬁne- tuning, the BERT model is ﬁrst initialized with the pre-trained parameters, and all of the param- eters are ﬁne-tuned using labeled data from the downstream tasks. Each downstream task has sep- arate ﬁne-tuned models, even though they are ini- tialized with the same pre-trained parameters. The question-answering example in Figure 1 will serve as a running example for this section.\n\nA distinctive feature of BERT is its uniﬁed ar- chitecture across different tasks. There is mini-\n\nmal difference between the pre-trained architec- ture and the ﬁnal downstream architecture.\n\nModel Architecture BERT’s model architec- ture is a multi-layer bidirectional Transformer en- coder based on the original implementation de- scribed in Vaswani et al. (2017) and released in the tensor2tensor library.1 Because the use of Transformers has become common and our im- plementation is almost identical to the original, we will omit an exhaustive background descrip- tion of the model architecture and refer readers to Vaswani et al. (2017) as well as excellent guides such as “The Annotated Transformer.”2\n\nIn this work, we denote the number of layers (i.e., Transformer blocks) as L, the hidden size as H, and the number of self-attention heads as A.3\nWe primarily report results on two model sizes: BERTBASE (L=12, H=768, A=12, Total Param- eters=110M) and BERTLARGE (L=24, H=1024, A=16, Total Parameters=340M).\n\nBERTBASE was chosen to have the same model size as OpenAI GPT for comparison purposes. Critically, however, the BERT Transformer uses bidirectional self-attention, while the GPT Trans- former uses constrained self-attention where every token can only attend to context to its left.4\n\n[S4] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H6] 5 Ablation Studies > [H7] 5.2 Effect of Model Size · p.8 · score 0.55\n5.2 Effect of Model Size\n\nIn this section, we explore the effect of model size on ﬁne-tuning task accuracy. We trained a number of BERT models with a differing number of layers, hidden units, and attention heads, while otherwise using the same hyperparameters and training pro- cedure as described previously.\n\nResults on selected GLUE tasks are shown in Table 6. In this table, we report the average Dev Set accuracy from 5 random restarts of ﬁne-tuning. We can see that larger models lead to a strict ac- curacy improvement across all four datasets, even for MRPC which only has 3,600 labeled train- ing examples, and is substantially different from the pre-training tasks. It is also perhaps surpris- ing that we are able to achieve such signiﬁcant improvements on top of models which are al- ready quite large relative to the existing literature. For example, the largest Transformer explored in Vaswani et al. (2017) is (L=6, H=1024, A=16) with 100M parameters for the encoder, and the largest Transformer we have found in the literature is (L=64, H=512, A=2) with 235M parameters (Al-Rfou et al., 2018). By contrast, BERTBASE contains 110M parameters and BERTLARGE con- tains 340M parameters.\n\nIt has long been known that increasing the model size will lead to continual improvements on large-scale tasks such as machine translation and language modeling, which is demonstrated by the LM perplexity of held-out training data shown in Table 6. However, we believe that this is the ﬁrst work to demonstrate convinc- ingly that scaling to extreme model sizes also leads to large improvements on very small scale tasks, provided that the model has been sufﬁ- ciently pre-trained. Peters et al. (2018b) presented\n\n[S5] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H8] C Additional Ablation Studies > [H9] C.1 Effect of Number of Training Steps · p.16 · score 0.55\nC Additional Ablation Studies\n\nC.1 Effect of Number of Training Steps\n\nFigure 5 presents MNLI Dev accuracy after ﬁne- tuning from a checkpoint that has been pre-trained for k steps. This allows us to answer the following questions:\n\n1. Question: Does BERT really need such a large amount of pre-training (128,000 words/batch * 1,000,000 steps) to achieve high ﬁne-tuning accuracy?\n\nAnswer: Yes, BERTBASE achieves almost 1.0% additional accuracy on MNLI when trained on 1M steps compared to 500k steps.\n\n2. Question: Does MLM pre-training converge slower than LTR pre-training, since only 15% of words are predicted in each batch rather than every word? Answer: The MLM model does converge slightly slower than the LTR model. How- ever, in terms of absolute accuracy the MLM model begins to outperform the LTR model almost immediately.\n\n(more: search_collection with the same arguments and part 2)",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "D1",
+            "kind": "D",
+            "entity": "document",
+            "id": "qu6dakxo9igjnnvbtgszs"
+          },
+          {
+            "key": "H1",
+            "kind": "H",
+            "entity": "block",
+            "id": "034zf4rtym4nasali83st"
+          },
+          {
+            "key": "H2",
+            "kind": "H",
+            "entity": "block",
+            "id": "8ubo4nxfvtjnue2hfvxp9"
+          },
+          {
+            "key": "S1",
+            "kind": "S",
+            "entity": "unit",
+            "id": "blb853795t7g20fv6q5eq"
+          },
+          {
+            "key": "H3",
+            "kind": "H",
+            "entity": "block",
+            "id": "z8a6vbne6e0aw42rjnnd8"
+          },
+          {
+            "key": "H4",
+            "kind": "H",
+            "entity": "block",
+            "id": "rcfc3rkchv0z7hb9r1c4r"
+          },
+          {
+            "key": "S2",
+            "kind": "S",
+            "entity": "unit",
+            "id": "gfa5a5l3pphyh99ism7tc"
+          },
+          {
+            "key": "H5",
+            "kind": "H",
+            "entity": "block",
+            "id": "mhx3z06p1ulohm9bxw5b0"
+          },
+          {
+            "key": "S3",
+            "kind": "S",
+            "entity": "unit",
+            "id": "1tz0d5yfpe7mr0iwd9lo8"
+          },
+          {
+            "key": "H6",
+            "kind": "H",
+            "entity": "block",
+            "id": "szub2qvm8tdl1hk6nb1j3"
+          },
+          {
+            "key": "H7",
+            "kind": "H",
+            "entity": "block",
+            "id": "7j94zyn12l0oz0u55zjsq"
+          },
+          {
+            "key": "S4",
+            "kind": "S",
+            "entity": "unit",
+            "id": "cj9s8quep6ybnybde1ohv"
+          },
+          {
+            "key": "H8",
+            "kind": "H",
+            "entity": "block",
+            "id": "hsmlyflewc3y9nvh3k3u7"
+          },
+          {
+            "key": "H9",
+            "kind": "H",
+            "entity": "block",
+            "id": "r4xbbh2ixq0et1up2vy2d"
+          },
+          {
+            "key": "S5",
+            "kind": "S",
+            "entity": "unit",
+            "id": "gknsfw0kx26zfcehi54bj"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "8ubo4nxfvtjnue2hfvxp9",
+            "sh2znaoqao0b6epuhdb5w",
+            "zq1sd2nyromxp3v310ba6"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "9og3w8d432unkzisv2a5p",
+            "pwqak04a53vystabz01c0",
+            "l1de9shouzfj7na0df1tb"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "mhx3z06p1ulohm9bxw5b0",
+            "i9ml97i8nxdwffmvki8b8",
+            "evjx4knk6omn00boz3xi6",
+            "lkejnb2ry7orgq6146dya",
+            "lywgjpaowlvjmhgczjuym",
+            "h63hmibi8z5oudlpgtz8e",
+            "7cyddkhq5r2qb9u1026r0"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "7j94zyn12l0oz0u55zjsq",
+            "9mts7l2itdvd73wzn5i2z",
+            "a4yke98xstx49yv4ub5cy",
+            "r5xynbc5zk687qgo96ggb"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "hsmlyflewc3y9nvh3k3u7",
+            "r4xbbh2ixq0et1up2vy2d",
+            "cm3nnv1ptdyjvv8vo16xx",
+            "ywpwfp0b7viiho1dlcejb",
+            "h4dg3vquajutmtixhy4fg",
+            "3p3maqj8a5h78hgybjvxp"
+          ],
+          "extent": "complete"
+        }
+      ],
+      "retrieved": [
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "blb853795t7g20fv6q5eq"
+          ]
+        },
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "gfa5a5l3pphyh99ism7tc"
+          ]
+        },
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "1tz0d5yfpe7mr0iwd9lo8"
+          ]
+        },
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "cj9s8quep6ybnybde1ohv"
+          ]
+        },
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "gknsfw0kx26zfcehi54bj"
+          ]
+        }
+      ],
+      "read": null
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_t4456emi",
+        "name": "search_collection",
+        "arguments": {
+          "query": "BERT",
+          "method": "lexical"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_t4456emi",
+      "content": "search_collection \"BERT\" (lexical, match all, relevance): 26 FEU(s) in all; part 1: 5 returned (1-5), 4 not returned before in this turn; more follow\n\n[S6] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H10] A Additional Details for BERT > [H11] A.4 Comparison of BERT, ELMo ,and OpenAI GPT · p.14 · score 0.07 · 10 occurrence(s)\nA.4 Comparison of BERT, ELMo ,and OpenAI GPT\n\nHere we studies the differences in recent popular representation learning models including ELMo, OpenAI GPT and BERT. The comparisons be- tween the model architectures are shown visually in Figure 3. Note that in addition to the architec- ture differences, BERT and OpenAI GPT are ﬁne- tuning approaches, while ELMo is a feature-based approach.\n\nThe most comparable existing pre-training method to BERT is OpenAI GPT, which trains a left-to-right Transformer LM on a large text cor- pus. In fact, many of the design decisions in BERT were intentionally made to make it as close to GPT as possible so that the two methods could be minimally compared. The core argument of this work is that the bi-directionality and the two pre- training tasks presented in Section 3.1 account for the majority of the empirical improvements, but we do note that there are several other differences between how BERT and GPT were trained:\n\n• GPT is trained on the BooksCorpus (800M words); BERT is trained on the BooksCor- pus (800M words) and Wikipedia (2,500M words).\n\n• GPT uses a sentence separator ([SEP]) and classiﬁer token ([CLS]) which are only in- troduced at ﬁne-tuning time; BERT learns [SEP], [CLS] and sentence A/B embed- dings during pre-training.\n\n• GPT was trained for 1M steps with a batch size of 32,000 words; BERT was trained for 1M steps with a batch size of 128,000 words.\n\n• GPT used the same learning rate of 5e-5 for all ﬁne-tuning experiments; BERT chooses a task-speciﬁc ﬁne-tuning learning rate which performs the best on the development set.\n\nTo isolate the effect of these differences, we per- form ablation experiments in Section 5.1 which demonstrate that the majority of the improvements are in fact coming from the two pre-training tasks and the bidirectionality they enable.\n\n[S7] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H12] Appendix for “BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding” · p.12 · score 0.07 · 3 occurrence(s)\nAppendix for “BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding”\n\nWe organize the appendix into three sections:\n\n• Additional implementation details for BERT are presented in Appendix A;\n\n• Additional details for our experiments are presented in Appendix B; and\n\n• Additional ablation studies are presented in Appendix C.\n\nWe present additional ablation studies for BERT including:\n\n– Effect of Number of Training Steps; and – Ablation for Different Masking Proce-\ndures.\n\n[S8] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H13] 1 Introduction · p.2 · score 0.06 · 4 occurrence(s)\n• We demonstrate the importance of bidirectional pre-training for language representations. Un- like Radford et al. (2018), which uses unidirec- tional language models for pre-training, BERT uses masked language models to enable pre- trained deep bidirectional representations. This is also in contrast to Peters et al. (2018a), which uses a shallow concatenation of independently trained left-to-right and right-to-left LMs.\n\n• We show that pre-trained representations reduce the need for many heavily-engineered task- speciﬁc architectures. BERT is the ﬁrst ﬁne- tuning based representation model that achieves state-of-the-art performance on a large suite of sentence-level and token-level tasks, outper- forming many task-speciﬁc architectures.\n\n• BERT advances the state of the art for eleven NLP tasks. The code and pre-trained mod- els are available at https://github.com/ google-research/bert.\n\n[S1] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] Abstract · p.1 · score 0.06 · 4 occurrence(s)\nAbstract\n\nWe introduce a new language representa- tion model called BERT, which stands for Bidirectional Encoder Representations from Transformers. Unlike recent language repre- sentation models (Peters et al., 2018a; Rad- ford et al., 2018), BERT is designed to pre- train deep bidirectional representations from unlabeled text by jointly conditioning on both left and right context in all layers. As a re- sult, the pre-trained BERT model can be ﬁne- tuned with just one additional output layer to create state-of-the-art models for a wide range of tasks, such as question answering and language inference, without substantial task- speciﬁc architecture modiﬁcations.\n\nBERT is conceptually simple and empirically powerful. It obtains new state-of-the-art re- sults on eleven natural language processing tasks, including pushing the GLUE score to 80.5% (7.7% point absolute improvement), MultiNLI accuracy to 86.7% (4.6% absolute improvement), SQuAD v1.1 question answer- ing Test F1 to 93.2 (1.5 point absolute im- provement) and SQuAD v2.0 Test F1 to 83.1 (5.1 point absolute improvement).\n\n[S9] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H6] 5 Ablation Studies > [H14] 5.3 Feature-based Approach with BERT · p.9 · score 0.06 · 4 occurrence(s)\n5.3 Feature-based Approach with BERT\n\nAll of the BERT results presented so far have used the ﬁne-tuning approach, where a simple classiﬁ- cation layer is added to the pre-trained model, and all parameters are jointly ﬁne-tuned on a down- stream task. However, the feature-based approach, where ﬁxed features are extracted from the pre- trained model, has certain advantages. First, not all tasks can be easily represented by a Trans- former encoder architecture, and therefore require a task-speciﬁc model architecture to be added. Second, there are major computational beneﬁts to pre-compute an expensive representation of the training data once and then run many experiments with cheaper models on top of this representation.\n\nIn this section, we compare the two approaches by applying BERT to the CoNLL-2003 Named Entity Recognition (NER) task (Tjong Kim Sang and De Meulder, 2003). In the input to BERT, we use a case-preserving WordPiece model, and we include the maximal document context provided by the data. Following standard practice, we for- mulate this as a tagging task but do not use a CRF\n\n(more: search_collection with the same arguments and part 2)",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "H10",
+            "kind": "H",
+            "entity": "block",
+            "id": "pb6speb8u8k40pi0fbfgz"
+          },
+          {
+            "key": "H11",
+            "kind": "H",
+            "entity": "block",
+            "id": "bpiowc1z2glp3iaody17d"
+          },
+          {
+            "key": "S6",
+            "kind": "S",
+            "entity": "unit",
+            "id": "dqmmnujvjojp1t8vpugyv"
+          },
+          {
+            "key": "H12",
+            "kind": "H",
+            "entity": "block",
+            "id": "n8kpiu2rrl156e487ahhe"
+          },
+          {
+            "key": "S7",
+            "kind": "S",
+            "entity": "unit",
+            "id": "gje2sniwuei1e3379c9ha"
+          },
+          {
+            "key": "H13",
+            "kind": "H",
+            "entity": "block",
+            "id": "zrenhbwuwxegu6feesdmt"
+          },
+          {
+            "key": "S8",
+            "kind": "S",
+            "entity": "unit",
+            "id": "t5vv7van9f7mgqbysbtak"
+          },
+          {
+            "key": "H14",
+            "kind": "H",
+            "entity": "block",
+            "id": "0w3dmi40vbd5q2kow1lto"
+          },
+          {
+            "key": "S9",
+            "kind": "S",
+            "entity": "unit",
+            "id": "3i2mq1rrwhcge6ht4cawc"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "bpiowc1z2glp3iaody17d",
+            "rdsy3zsdx4zp1mz3m04hh",
+            "3r0ozizoruksul1wguoie",
+            "8i0rifvqaekvtm0xq1gct",
+            "u27q87q6010pdley05m0t",
+            "qz82z7xv321xod37xmdb0",
+            "w2rqgtjq219vsvisnbsfj",
+            "xsavtalz9p69di7prjd5j"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "n8kpiu2rrl156e487ahhe",
+            "itl4uhsrlu1kk651nlj49",
+            "1kaao2v3fnx5at0ur7do5",
+            "ts0lrt3viz99xr7i2gxtc",
+            "6xfz7kec0lzvzm4n3j6lo",
+            "hljag13kn8y2291p45yfx",
+            "aocgr6i9c0ms7glwl0g9h"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "gzjg2r7ccyxwhengdai1y",
+            "lw8cdxtoytgv174v27fqt",
+            "7ehh0rf7i6m5a2hlbf9g6"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "0w3dmi40vbd5q2kow1lto",
+            "i77i8ykpzndhk5qo7c8sl",
+            "dassv03ztlaf8wcjip96m"
+          ],
+          "extent": "complete"
+        }
+      ],
+      "retrieved": [
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "dqmmnujvjojp1t8vpugyv"
+          ]
+        },
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "gje2sniwuei1e3379c9ha"
+          ]
+        },
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "t5vv7van9f7mgqbysbtak"
+          ]
+        },
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "3i2mq1rrwhcge6ht4cawc"
+          ]
+        }
+      ],
+      "read": null
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_osdzdmty",
+        "name": "search_collection",
+        "arguments": {
+          "query": "ImageNet",
+          "method": "lexical"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_osdzdmty",
+      "content": "search_collection \"ImageNet\" (lexical, match all, relevance): 2 FEU(s) in all; part 1: 2 returned (1-2), 2 not returned before in this turn; no more\n\n[S10] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H15] 2 Related Work > [H16] 2.3 Transfer Learning from Supervised Data · p.3 · score 3.91 · 1 occurrence(s)\n2.3 Transfer Learning from Supervised Data\n\nThere has also been work showing effective trans- fer from supervised tasks with large datasets, such as natural language inference (Conneau et al., 2017) and machine translation (McCann et al., 2017). Computer vision research has also demon- strated the importance of transfer learning from large pre-trained models, where an effective recipe is to ﬁne-tune models pre-trained with Ima- geNet (Deng et al., 2009; Yosinski et al., 2014).\n\n[S11] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H17] References · p.10 · score 2.48 · 1 occurrence(s)\nZ. Chen, H. Zhang, X. Zhang, and L. Zhao. 2018.\nQuora question pairs.\n\nChristopher Clark and Matt Gardner. 2018. Simple and effective multi-paragraph reading comprehen- sion. In ACL.\n\nKevin Clark, Minh-Thang Luong, Christopher D Man-\nning, and Quoc Le. 2018. Semi-supervised se- quence modeling with cross-view training. In Pro- ceedings of the 2018 Conference on Empirical Meth- ods in Natural Language Processing, pages 1914– 1925.\n\nRonan Collobert and Jason Weston. 2008. A uniﬁed\narchitecture for natural language processing: Deep neural networks with multitask learning. In Pro- ceedings of the 25th international conference on Machine learning, pages 160–167. ACM.\n\nAlexis Conneau, Douwe Kiela, Holger Schwenk, Lo¨ıc\nBarrault, and Antoine Bordes. 2017. Supervised learning of universal sentence representations from natural language inference data. In Proceedings of the 2017 Conference on Empirical Methods in Nat- ural Language Processing, pages 670–680, Copen- hagen, Denmark. Association for Computational Linguistics.\n\nAndrew M Dai and Quoc V Le. 2015. Semi-supervised\nsequence learning. In Advances in neural informa- tion processing systems, pages 3079–3087.\n\nJ. Deng, W. Dong, R. Socher, L.-J. Li, K. Li, and L. Fei-\nFei. 2009. ImageNet: A Large-Scale Hierarchical Image Database. In CVPR09.\n\nWilliam B Dolan and Chris Brockett. 2005. Automati-\ncally constructing a corpus of sentential paraphrases. In Proceedings of the Third International Workshop on Paraphrasing (IWP2005).\n\nWilliam Fedus, Ian Goodfellow, and Andrew M Dai.\n2018. Maskgan: Better text generation via ﬁlling in the . arXiv preprint arXiv:1801.07736.\n\nDan Hendrycks and Kevin Gimpel. 2016. Bridging nonlinearities and stochastic regularizers with gaus- sian error linear units. CoRR, abs/1606.08415.",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "H15",
+            "kind": "H",
+            "entity": "block",
+            "id": "rbtv8sfd58ruh41dn8gze"
+          },
+          {
+            "key": "H16",
+            "kind": "H",
+            "entity": "block",
+            "id": "f8jute9jok5pp2y7jybcw"
+          },
+          {
+            "key": "S10",
+            "kind": "S",
+            "entity": "unit",
+            "id": "mcbc128rftz55dxth8der"
+          },
+          {
+            "key": "H17",
+            "kind": "H",
+            "entity": "block",
+            "id": "qt0stiixmhwo9uxot8hn3"
+          },
+          {
+            "key": "S11",
+            "kind": "S",
+            "entity": "unit",
+            "id": "qcpmltqwsk4asy3x2kerf"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "f8jute9jok5pp2y7jybcw",
+            "71mwo81ybbowz71yq0g1n"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "iiljczx9kx94ipz52rnsb",
+            "flpyabshw5a7pjhhowk3i",
+            "znclmpdy6edtqpopxrnwl",
+            "j40xyiik2fr2jwzcxc675",
+            "86prougkhwi3vkkmkpf7r",
+            "snuwzvlowjrg49ukz7qj1",
+            "jw2c4ufdnw3p4byf73h83",
+            "pot13b6nhqum1pb7izve3",
+            "xrw7dunedgxr8odxunng8",
+            "xqfji7t2t2wh0gwsdnbh2"
+          ],
+          "extent": "complete"
+        }
+      ],
+      "retrieved": [
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "mcbc128rftz55dxth8der"
+          ]
+        },
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "qcpmltqwsk4asy3x2kerf"
+          ]
+        }
+      ],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 2,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_srol4952",
+            "name": "search_collection",
+            "arguments": {
+              "query": "BERT language text NLP",
+              "method": "semantic"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "The search results show that BERT is a language representation model designed for text-based tasks like question answering and language inference. It does not appear to be an image classification model, but rather a natural language processing (NLP) model.\n\nThe document mentions ImageNet only in the context of computer vision research demonstrating transfer learning from large pre-trained models where an effective recipe is to fine-tune models pre-trained with ImageNet [S10]. This reference is to work by Deng et al. 2009, not BERT itself.\n\nBERT is fundamentally a language model (Bidirectional Encoder Representations from Transformers) and was designed for NLP tasks, not image classification. The document focuses exclusively on its performance on natural language processing tasks:\n- GLUE score of 80.5%\n- MultiNLI accuracy of 86.7%\n- SQuAD v1.1 Test F1 of 93.2\n- SQuAD v2.0 Test F1 of 83.1\n\nBERT does not have an accuracy on ImageNet because it is not designed for image classification. It's a language processing model. If someone is asking about \"BERT accuracy on ImageNet\", they might be confusing BERT with another model (like ViT - Vision Transformer, which was inspired by BERT and applied to images), or perhaps asking about a modified version of BERT adapted for image tasks.\n\nLet me verify this by reading more from the document about what BERT is used for."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 11616,
+        "output": 356,
+        "cached": 6131
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_srol4952",
+        "name": "search_collection",
+        "arguments": {
+          "query": "BERT language text NLP",
+          "method": "semantic"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_srol4952",
+      "content": "search_collection \"BERT language text NLP\" (semantic): 53 FEU(s) in all; part 1: 5 returned (1-5), 3 not returned before in this turn; more follow\n\n[S1] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] Abstract · p.1 · score 0.72\nAbstract\n\nWe introduce a new language representa- tion model called BERT, which stands for Bidirectional Encoder Representations from Transformers. Unlike recent language repre- sentation models (Peters et al., 2018a; Rad- ford et al., 2018), BERT is designed to pre- train deep bidirectional representations from unlabeled text by jointly conditioning on both left and right context in all layers. As a re- sult, the pre-trained BERT model can be ﬁne- tuned with just one additional output layer to create state-of-the-art models for a wide range of tasks, such as question answering and language inference, without substantial task- speciﬁc architecture modiﬁcations.\n\nBERT is conceptually simple and empirically powerful. It obtains new state-of-the-art re- sults on eleven natural language processing tasks, including pushing the GLUE score to 80.5% (7.7% point absolute improvement), MultiNLI accuracy to 86.7% (4.6% absolute improvement), SQuAD v1.1 question answer- ing Test F1 to 93.2 (1.5 point absolute im- provement) and SQuAD v2.0 Test F1 to 83.1 (5.1 point absolute improvement).\n\n[S12] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding · p.1 · score 0.67\nBERT: Pre-training of Deep Bidirectional Transformers for Language Understanding\n\nJacob Devlin Ming-Wei Chang Kenton Lee Kristina Toutanova Google AI Language\n\n{jacobdevlin,mingweichang,kentonl,kristout}@google.com\n\n[S13] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H3] 4 Experiments · p.5 · score 0.65\n4 Experiments\n\nIn this section, we present BERT ﬁne-tuning re- sults on 11 NLP tasks.\n\n[S8] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H13] 1 Introduction · p.2 · score 0.64\n• We demonstrate the importance of bidirectional pre-training for language representations. Un- like Radford et al. (2018), which uses unidirec- tional language models for pre-training, BERT uses masked language models to enable pre- trained deep bidirectional representations. This is also in contrast to Peters et al. (2018a), which uses a shallow concatenation of independently trained left-to-right and right-to-left LMs.\n\n• We show that pre-trained representations reduce the need for many heavily-engineered task- speciﬁc architectures. BERT is the ﬁrst ﬁne- tuning based representation model that achieves state-of-the-art performance on a large suite of sentence-level and token-level tasks, outper- forming many task-speciﬁc architectures.\n\n• BERT advances the state of the art for eleven NLP tasks. The code and pre-trained mod- els are available at https://github.com/ google-research/bert.\n\n[S14] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H5] 3 BERT · p.4 · score 0.63\nInput/Output Representations To make BERT handle a variety of down-stream tasks, our input representation is able to unambiguously represent both a single sentence and a pair of sentences (e.g., ⟨Question, Answer ⟩) in one token sequence. Throughout this work, a “sentence” can be an arbi- trary span of contiguous text, rather than an actual linguistic sentence. A “sequence” refers to the in- put token sequence to BERT, which may be a sin- gle sentence or two sentences packed together.\n\nWe use WordPiece embeddings (Wu et al., 2016) with a 30,000 token vocabulary. The ﬁrst token of every sequence is always a special clas- siﬁcation token ([CLS]). The ﬁnal hidden state corresponding to this token is used as the ag- gregate sequence representation for classiﬁcation tasks. Sentence pairs are packed together into a single sequence. We differentiate the sentences in two ways. First, we separate them with a special token ([SEP]). Second, we add a learned embed- ding to every token indicating whether it belongs to sentence A or sentence B. As shown in Figure 1, we denote input embedding as E, the ﬁnal hidden vector of the special [CLS] token as C ∈RH, and the ﬁnal hidden vector for the ith input token as Ti ∈RH.\n\nFor a given token, its input representation is constructed by summing the corresponding token, segment, and position embeddings. A visualiza- tion of this construction can be seen in Figure 2.\n\n(more: search_collection with the same arguments and part 2)",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "S12",
+            "kind": "S",
+            "entity": "unit",
+            "id": "fs764nf79p19mw5vvkarl"
+          },
+          {
+            "key": "S13",
+            "kind": "S",
+            "entity": "unit",
+            "id": "fiz0gr684nxan5db7frto"
+          },
+          {
+            "key": "S14",
+            "kind": "S",
+            "entity": "unit",
+            "id": "itatrat5k1mgat4ovlfno"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "034zf4rtym4nasali83st",
+            "7apyha7kybn4wkl13fljk",
+            "j6tnmnh8v3fzsblrixpr6"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "z8a6vbne6e0aw42rjnnd8",
+            "np2k9puv11mwp4usvmn7u"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "vx478apmz51d32trfw1x3",
+            "glh6rye6cciv36sqcuttt",
+            "zqj1nyjrrxcpc3szza7pb"
+          ],
+          "extent": "complete"
+        }
+      ],
+      "retrieved": [
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "fs764nf79p19mw5vvkarl"
+          ]
+        },
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "fiz0gr684nxan5db7frto"
+          ]
+        },
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "itatrat5k1mgat4ovlfno"
+          ]
+        }
+      ],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 3,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "Based on the investigation of the document **BERT: Pre-training of Deep Bidirectional Encoder Representations for Language Understanding**, **BERT does not have an accuracy on ImageNet because it is a language model, not an image classification model.**\n\nHere are the key findings from the document:\n\n**What BERT Is:**\n- BERT stands for \"Bidirectional Encoder Representations from Transformers\" [S1].\n- It is designed to process **text**, pre-training deep bidirectional representations from unlabeled text by conditioning on both left and right context [S1].\n- Its input representation uses WordPiece embeddings with a 30,000 token vocabulary, where sentences are represented as sequences of tokens (not images) [S14].\n\n**BERT's Actual Achievements:**\nThe model achieves state-of-the-art results on **natural language processing tasks**, not image classification:\n- **GLUE score:** 80.5% [S1]\n- **MultiNLI accuracy:** 86.7% [S1]\n- **SQuAD v1.1 Test F1:** 93.2 [S1]\n- **SQuAD v2.0 Test F1:** 83.1 [S1]\n\n**ImageNet Mention in the Document:**\nThe only reference to ImageNet is in Section 2.3 (Transfer Learning from Supervised Data), where it discusses computer vision research: *\"Computer vision research has also demonstrated the importance of transfer learning from large pre-trained models, where an effective recipe is to fine-tune models pre-trained with ImageNet (Deng et al., 2009; Yosinski et al., 2014)\"* [S10]. This reference is to earlier work by Deng et al. on the ImageNet dataset itself—it does not indicate that BERT was evaluated on or trained for ImageNet image classification.\n\n**Conclusion:**\nBERT is a language model designed for text-based NLP tasks (question answering, language inference, etc.). It is fundamentally different from image classification models like ResNet, Inception, or Vision Transformers (ViT). If you are looking for transformer-based architectures applied to ImageNet image classification, that would refer to **Vision Transformers (ViT)**, which were inspired by BERT's architecture but adapted for visual data.",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "reasoning": "The investigation confirms that BERT is exclusively a language processing model designed for NLP tasks. The only mention of ImageNet in the document is as a reference to computer vision research and transfer learning [S10], not as a benchmark used for BERT.\n\nKey findings:\n1. BERT stands for \"Bidirectional Encoder Representations from Transformers\" - it's a language model.\n2. BERT is designed for text processing (unlabeled text, word embeddings, sequences of tokens).\n3. BERT achieves state-of-the-art results on 11 NLP tasks: GLUE (80.5%), MultiNLI (86.7%), SQuAD v1.1 (93.2 F1), and SQuAD v2.0 (83.1 F1).\n4. ImageNet is mentioned only in the context of computer vision research demonstrating transfer learning from supervised tasks [S10], as a reference to Deng et al. 2009.\n\nBERT does NOT have an accuracy on ImageNet because:\n- BERT is a language model, not an image classification model.\n- It processes text sequences, not images.\n- Its inputs are WordPiece embeddings for tokens, not pixel data.\n\nIf the user is looking for transformer models on ImageNet, they might be thinking of Vision Transformers (ViT), which were inspired by BERT and apply similar transformer architectures to image classification tasks. However, that's beyond the scope of this document about BERT."
+      },
+      "stop": "end",
+      "usage": {
+        "input": 13194,
+        "output": 803,
+        "cached": 10592
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "turn_finished",
+      "answer": "Based on the investigation of the document **BERT: Pre-training of Deep Bidirectional Encoder Representations for Language Understanding**, **BERT does not have an accuracy on ImageNet because it is a language model, not an image classification model.**\n\nHere are the key findings from the document:\n\n**What BERT Is:**\n- BERT stands for \"Bidirectional Encoder Representations from Transformers\" [S1].\n- It is designed to process **text**, pre-training deep bidirectional representations from unlabeled text by conditioning on both left and right context [S1].\n- Its input representation uses WordPiece embeddings with a 30,000 token vocabulary, where sentences are represented as sequences of tokens (not images) [S14].\n\n**BERT's Actual Achievements:**\nThe model achieves state-of-the-art results on **natural language processing tasks**, not image classification:\n- **GLUE score:** 80.5% [S1]\n- **MultiNLI accuracy:** 86.7% [S1]\n- **SQuAD v1.1 Test F1:** 93.2 [S1]\n- **SQuAD v2.0 Test F1:** 83.1 [S1]\n\n**ImageNet Mention in the Document:**\nThe only reference to ImageNet is in Section 2.3 (Transfer Learning from Supervised Data), where it discusses computer vision research: *\"Computer vision research has also demonstrated the importance of transfer learning from large pre-trained models, where an effective recipe is to fine-tune models pre-trained with ImageNet (Deng et al., 2009; Yosinski et al., 2014)\"* [S10]. This reference is to earlier work by Deng et al. on the ImageNet dataset itself—it does not indicate that BERT was evaluated on or trained for ImageNet image classification.\n\n**Conclusion:**\nBERT is a language model designed for text-based NLP tasks (question answering, language inference, etc.). It is fundamentally different from image classification models like ResNet, Inception, or Vision Transformers (ViT). If you are looking for transformer-based architectures applied to ImageNet image classification, that would refer to **Vision Transformers (ViT)**, which were inspired by BERT's architecture but adapted for visual data.",
+      "citations": [
+        "S1",
+        "S14",
+        "S10"
+      ],
+      "sources": [
+        "S1",
+        "S14",
+        "S10"
+      ],
+      "validation": "valid",
+      "warnings": []
+    }
+  ]
+}

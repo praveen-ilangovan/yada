@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "bazd44icl9gv93eaql72o",
+   "What was the best test F1 among the published systems on SQuAD 1.1?"
+  ],
+  "exit_code": 0,
+  "seconds": 52.5,
+  "stdout": "Based on **Table 2** in the provided document (*BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding*), the best test F1 among the systems explicitly categorized as **\"Published\"** on SQuAD 1.1 was **88.5**, achieved by the **R.M. Reader (Ensemble)** system [S16].\n\nThe table distinguishes these from \"Top Leaderboard Systems\" (which reached up to 91.7 F1) and the authors' own models:\n* **Published:** R.M. Reader (Ensemble) — **88.5** Test F1\n* **Published:** BiDAF+ELMo (Single) — 85.8 Test F1\n* **Top Leaderboard:** #1 Ensemble (nlnet) — 91.7 Test F1\n* **Ours (BERT):** BERT<sub>LARGE</sub> (Ensemble + TriviaQA) — 93.2 Test F1\n\nTherefore, among the pre-existing published systems listed, the highest score was **88.5** [S16].\n\nSources\n  [S16] document-001.pdf > 4.2 SQuAD v1.1 · p.7\n\nCitations: valid\n\nSession 825wm3n2hamumxu4atp2y  (follow up: yada ask -s 825wm3n2hamumxu4atp2y \"...\")\n",
+  "stderr": "Session 825wm3n2hamumxu4atp2y (collection bazd44icl9gv93eaql72o)\nAnalysing: What was the best test F1 among the published systems on SQuAD 1.1?\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ search_collection \"SQuAD 1.1 best test F1 published systems\" (semantic): 53 FEU(s) in all; part 1: 10 returned (1-10), 10 not returned before in this turn; more follow\n  ✓ read_section [H4] 4.2 SQuAD v1.1 ([D1] document-001.pdf), part 1; no more\nTokens for this question (all runs): model 35,815 in (27,364 cached), 3,226 out\nTokens for this session: model 35,815 in (27,364 cached), 3,226 out\n"
+ }
+]

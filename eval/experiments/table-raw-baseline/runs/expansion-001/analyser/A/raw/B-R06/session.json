@@ -1,0 +1,346 @@
+{
+  "session_id": "mo4m6lxxb414po42tloyq",
+  "question": "difference in average GLUE score between BERT base and BERT large",
+  "state": "finished",
+  "outcome": "answered",
+  "answer": "Based on the results presented in Table 1 of the provided document [S2], the average GLUE scores are:\n\n* **BERT Large:** 82.1\n* **BERT Base:** 79.6\n\nThe difference in the average GLUE score between BERT large and BERT base is **2.5 points** (or 2.5%). \n\n*(Note: The document specifies that this \"Average\" column excludes the problematic WNLI set and is slightly different from the official GLUE leaderboard score of 80.5 reported for BERT Large elsewhere in the text [S1, S4].)*",
+  "citations": [
+    "S2"
+  ],
+  "sources": [
+    {
+      "key": "S2",
+      "label": "document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 4 Experiments > 4.1 GLUE",
+      "document_id": "qbtt398ofdi685db4imjt",
+      "block_ids": [
+        "ry1z7tdyyxcfew8fvec9k"
+      ],
+      "pages": [
+        6
+      ],
+      "unit_id": "wpw4szmu2kh0fk47r4liu"
+    }
+  ],
+  "validation": "partially_valid",
+  "warnings": [
+    "'Note: The document specifies that this \"Average\" column excludes the problematic WNLI set and is slightly different from the official GLUE leaderboard score of 80.5 reported for BERT Large elsewhere in the text [S1' is not a citation key or range",
+    "'S4].' is not a citation key or range"
+  ],
+  "tool_calls": [
+    {
+      "name": "search_collection",
+      "arguments": {
+        "query": "average GLUE score BERT base large",
+        "method": "semantic"
+      },
+      "failed": false,
+      "result": "search_collection \"average GLUE score BERT base large\" (semantic): 2395 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n\n[S1] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 4 Experiments > [H3] 4.1 GLUE · p.6 · score 0.74\nWe use a batch size of 32 and ﬁne-tune for 3 epochs over the data for all GLUE tasks. For each task, we selected the best ﬁne-tuning learning rate (among 5e-5, 4e-5, 3e-5, and 2e-5) on the Dev set. Additionally, for BERTLARGE we found that ﬁne- tuning was sometimes unstable on small datasets, so we ran several random restarts and selected the best model on the Dev set. With random restarts, we use the same pre-trained checkpoint but per- form different ﬁne-tuning data shufﬂing and clas- siﬁer layer initialization.9\n\nResults are presented in Table 1. Both BERTBASE and BERTLARGE outperform all sys- tems on all tasks by a substantial margin, obtaining 4.5% and 7.0% respective average accuracy im- provement over the prior state of the art. Note that BERTBASE and OpenAI GPT are nearly identical in terms of model architecture apart from the at- tention masking. For the largest and most widely reported GLUE task, MNLI, BERT obtains a 4.6% absolute accuracy improvement. On the ofﬁcial GLUE leaderboard10, BERTLARGE obtains a score of 80.5, compared to OpenAI GPT, which obtains 72.8 as of the date of writing.\n\nWe ﬁnd that BERTLARGE signiﬁcantly outper- forms BERTBASE across all tasks, especially those with very little training data. The effect of model size is explored more thoroughly in Section 5.2.\n\n[S2] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 4 Experiments > [H3] 4.1 GLUE · p.6 · score 0.74\nSystem MNLI-(m/mm) QQP QNLI SST-2 CoLA STS-B MRPC RTE Average 392k 363k 108k 67k 8.5k 5.7k 3.5k 2.5k - Pre-OpenAI SOTA 80.6/80.1 66.1 82.3 93.2 35.0 81.0 86.0 61.7 74.0 BiLSTM+ELMo+Attn 76.4/76.1 64.8 79.8 90.4 36.0 73.3 84.9 56.8 71.0 OpenAI GPT 82.1/81.4 70.3 87.4 91.3 45.4 80.0 82.3 56.0 75.1 BERTBASE 84.6/83.4 71.2 90.5 93.5 52.1 85.8 88.9 66.4 79.6 BERTLARGE 86.7/85.9 72.1 92.7 94.9 60.5 86.5 89.3 70.1 82.1\nTable 1: GLUE Test results, scored by the evaluation server (https://gluebenchmark.com/leaderboard). The number below each task denotes the number of training examples. The “Average” column is slightly different than the ofﬁcial GLUE score, since we exclude the problematic WNLI set.8 BERT and OpenAI GPT are single- model, single task. F1 scores are reported for QQP and MRPC, Spearman correlations are reported for STS-B, and accuracy scores are reported for the other tasks. We exclude entries that use BERT as one of their components.\n\n[S3] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H4] 5 Ablation Studies · p.8 · score 0.66\nDev Set Tasks MNLI-m QNLI MRPC SST-2 SQuAD\n(Acc) (Acc) (Acc) (Acc) (F1)\nBERTBASE 84.4 88.4 86.7 92.7 88.5 No NSP 83.9 84.9 86.5 92.6 87.9 LTR & No NSP 82.1 84.3 77.5 92.1 77.8 + BiLSTM 82.1 84.1 75.7 91.6 84.9\nTable 5: Ablation over the pre-training tasks using the BERTBASE architecture. “No NSP” is trained without the next sentence prediction task. “LTR & No NSP” is trained as a left-to-right LM without the next sentence prediction, like OpenAI GPT. “+ BiLSTM” adds a ran- domly initialized BiLSTM on top of the “LTR + No NSP” model during ﬁne-tuning.\n\n[S4] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H5] Abstract · p.1 · score 0.65\nAbstract\n\nWe introduce a new language representa- tion model called BERT, which stands for Bidirectional Encoder Representations from Transformers. Unlike recent language repre- sentation models (Peters et al., 2018a; Rad- ford et al., 2018), BERT is designed to pre- train deep bidirectional representations from unlabeled text by jointly conditioning on both left and right context in all layers. As a re- sult, the pre-trained BERT model can be ﬁne- tuned with just one additional output layer to create state-of-the-art models for a wide range of tasks, such as question answering and language inference, without substantial task- speciﬁc architecture modiﬁcations.\n\nBERT is conceptually simple and empirically powerful. It obtains new state-of-the-art re- sults on eleven natural language processing tasks, including pushing the GLUE score to 80.5% (7.7% point absolute improvement), MultiNLI accuracy to 86.7% (4.6% absolute improvement), SQuAD v1.1 question answer- ing Test F1 to 93.2 (1.5 point absolute im- provement) and SQuAD v2.0 Test F1 to 83.1 (5.1 point absolute improvement).\n\n[S5] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 4 Experiments > [H6] 4.3 SQuAD v2.0 · p.7 · score 0.64\nSystem Dev Test\nESIM+GloVe 51.9 52.7 ESIM+ELMo 59.1 59.2 OpenAI GPT - 78.0\nBERTBASE 81.6 - BERTLARGE 86.6 86.3\nHuman (expert)† - 85.0 Human (5 annotations)† - 88.0\nTable 4: SWAG Dev and Test accuracies. †Human per- formance is measured with 100 samples, as reported in the SWAG paper.\n\n(more: search_collection with the same arguments and part 2)"
+    }
+  ],
+  "model_calls": 2,
+  "tokens": {
+    "model": {
+      "input": 15616,
+      "output": 896,
+      "cached": 12936
+    },
+    "curator": {
+      "input": null,
+      "output": null,
+      "cached": null
+    }
+  },
+  "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+  "events": [
+    {
+      "type": "turn_started",
+      "question": "difference in average GLUE score between BERT base and BERT large",
+      "documents": "All docs (6 document(s))",
+      "changes": {
+        "refs": [],
+        "cursors": []
+      }
+    },
+    {
+      "type": "call_budgeted",
+      "step": 1,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_wvsh6g4j",
+            "name": "search_collection",
+            "arguments": {
+              "query": "average GLUE score BERT base large",
+              "method": "semantic"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "The user wants to know the difference in the average GLUE score between BERT base and BERT large. I need to search the collection for information about BERT base and BERT large, specifically their average GLUE scores.\n\nI will first search for \"BERT\" or \"GLUE score\" to find relevant documents or sections. Then I will look for specific values for both models and calculate the difference.\nLet's start by listing the documents to see what is available.\nThen search for \"BERT\" or \"average GLUE score\".\nI'll list the documents first.\nActually, a direct semantic search for \"difference in average GLUE score between BERT base and BERT large\" or just \"BERT base vs BERT large GLUE score\" might be effective. Let's do a lexical search for \"GLUE score BERT\".\nOr just \"average GLUE score\".\nLet's list the documents first to get an overview.\nWait, I can just search the collection.\n`search_collection(query=\"BERT average GLUE score\", method=\"semantic\")`\nLet's try that."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 6599,
+        "output": 275,
+        "cached": 6468
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_wvsh6g4j",
+        "name": "search_collection",
+        "arguments": {
+          "query": "average GLUE score BERT base large",
+          "method": "semantic"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_wvsh6g4j",
+      "content": "search_collection \"average GLUE score BERT base large\" (semantic): 2395 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n\n[S1] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 4 Experiments > [H3] 4.1 GLUE · p.6 · score 0.74\nWe use a batch size of 32 and ﬁne-tune for 3 epochs over the data for all GLUE tasks. For each task, we selected the best ﬁne-tuning learning rate (among 5e-5, 4e-5, 3e-5, and 2e-5) on the Dev set. Additionally, for BERTLARGE we found that ﬁne- tuning was sometimes unstable on small datasets, so we ran several random restarts and selected the best model on the Dev set. With random restarts, we use the same pre-trained checkpoint but per- form different ﬁne-tuning data shufﬂing and clas- siﬁer layer initialization.9\n\nResults are presented in Table 1. Both BERTBASE and BERTLARGE outperform all sys- tems on all tasks by a substantial margin, obtaining 4.5% and 7.0% respective average accuracy im- provement over the prior state of the art. Note that BERTBASE and OpenAI GPT are nearly identical in terms of model architecture apart from the at- tention masking. For the largest and most widely reported GLUE task, MNLI, BERT obtains a 4.6% absolute accuracy improvement. On the ofﬁcial GLUE leaderboard10, BERTLARGE obtains a score of 80.5, compared to OpenAI GPT, which obtains 72.8 as of the date of writing.\n\nWe ﬁnd that BERTLARGE signiﬁcantly outper- forms BERTBASE across all tasks, especially those with very little training data. The effect of model size is explored more thoroughly in Section 5.2.\n\n[S2] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 4 Experiments > [H3] 4.1 GLUE · p.6 · score 0.74\nSystem MNLI-(m/mm) QQP QNLI SST-2 CoLA STS-B MRPC RTE Average 392k 363k 108k 67k 8.5k 5.7k 3.5k 2.5k - Pre-OpenAI SOTA 80.6/80.1 66.1 82.3 93.2 35.0 81.0 86.0 61.7 74.0 BiLSTM+ELMo+Attn 76.4/76.1 64.8 79.8 90.4 36.0 73.3 84.9 56.8 71.0 OpenAI GPT 82.1/81.4 70.3 87.4 91.3 45.4 80.0 82.3 56.0 75.1 BERTBASE 84.6/83.4 71.2 90.5 93.5 52.1 85.8 88.9 66.4 79.6 BERTLARGE 86.7/85.9 72.1 92.7 94.9 60.5 86.5 89.3 70.1 82.1\nTable 1: GLUE Test results, scored by the evaluation server (https://gluebenchmark.com/leaderboard). The number below each task denotes the number of training examples. The “Average” column is slightly different than the ofﬁcial GLUE score, since we exclude the problematic WNLI set.8 BERT and OpenAI GPT are single- model, single task. F1 scores are reported for QQP and MRPC, Spearman correlations are reported for STS-B, and accuracy scores are reported for the other tasks. We exclude entries that use BERT as one of their components.\n\n[S3] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H4] 5 Ablation Studies · p.8 · score 0.66\nDev Set Tasks MNLI-m QNLI MRPC SST-2 SQuAD\n(Acc) (Acc) (Acc) (Acc) (F1)\nBERTBASE 84.4 88.4 86.7 92.7 88.5 No NSP 83.9 84.9 86.5 92.6 87.9 LTR & No NSP 82.1 84.3 77.5 92.1 77.8 + BiLSTM 82.1 84.1 75.7 91.6 84.9\nTable 5: Ablation over the pre-training tasks using the BERTBASE architecture. “No NSP” is trained without the next sentence prediction task. “LTR & No NSP” is trained as a left-to-right LM without the next sentence prediction, like OpenAI GPT. “+ BiLSTM” adds a ran- domly initialized BiLSTM on top of the “LTR + No NSP” model during ﬁne-tuning.\n\n[S4] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H5] Abstract · p.1 · score 0.65\nAbstract\n\nWe introduce a new language representa- tion model called BERT, which stands for Bidirectional Encoder Representations from Transformers. Unlike recent language repre- sentation models (Peters et al., 2018a; Rad- ford et al., 2018), BERT is designed to pre- train deep bidirectional representations from unlabeled text by jointly conditioning on both left and right context in all layers. As a re- sult, the pre-trained BERT model can be ﬁne- tuned with just one additional output layer to create state-of-the-art models for a wide range of tasks, such as question answering and language inference, without substantial task- speciﬁc architecture modiﬁcations.\n\nBERT is conceptually simple and empirically powerful. It obtains new state-of-the-art re- sults on eleven natural language processing tasks, including pushing the GLUE score to 80.5% (7.7% point absolute improvement), MultiNLI accuracy to 86.7% (4.6% absolute improvement), SQuAD v1.1 question answer- ing Test F1 to 93.2 (1.5 point absolute im- provement) and SQuAD v2.0 Test F1 to 83.1 (5.1 point absolute improvement).\n\n[S5] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 4 Experiments > [H6] 4.3 SQuAD v2.0 · p.7 · score 0.64\nSystem Dev Test\nESIM+GloVe 51.9 52.7 ESIM+ELMo 59.1 59.2 OpenAI GPT - 78.0\nBERTBASE 81.6 - BERTLARGE 86.6 86.3\nHuman (expert)† - 85.0 Human (5 annotations)† - 88.0\nTable 4: SWAG Dev and Test accuracies. †Human per- formance is measured with 100 samples, as reported in the SWAG paper.\n\n(more: search_collection with the same arguments and part 2)",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "D1",
+            "kind": "D",
+            "entity": "document",
+            "id": "qbtt398ofdi685db4imjt"
+          },
+          {
+            "key": "H1",
+            "kind": "H",
+            "entity": "block",
+            "id": "ktq7wqfafzjwd8prx7dbh"
+          },
+          {
+            "key": "H2",
+            "kind": "H",
+            "entity": "block",
+            "id": "soh4xs2s0qz40exxrwn9j"
+          },
+          {
+            "key": "H3",
+            "kind": "H",
+            "entity": "block",
+            "id": "y39s1d2b7vm05mpm8o8jx"
+          },
+          {
+            "key": "S1",
+            "kind": "S",
+            "entity": "unit",
+            "id": "4klwnd7wiua6yth62slhn"
+          },
+          {
+            "key": "S2",
+            "kind": "S",
+            "entity": "unit",
+            "id": "wpw4szmu2kh0fk47r4liu"
+          },
+          {
+            "key": "H4",
+            "kind": "H",
+            "entity": "block",
+            "id": "v7u9hzv370wm38mjxudx5"
+          },
+          {
+            "key": "S3",
+            "kind": "S",
+            "entity": "unit",
+            "id": "wfpvf2e1d9dyp4sa56kzn"
+          },
+          {
+            "key": "H5",
+            "kind": "H",
+            "entity": "block",
+            "id": "biyjsyaii1ob3v0yxkfxs"
+          },
+          {
+            "key": "S4",
+            "kind": "S",
+            "entity": "unit",
+            "id": "b32thtf6ob9jferuosg2h"
+          },
+          {
+            "key": "H6",
+            "kind": "H",
+            "entity": "block",
+            "id": "rgbn606khzlzkhktmemhh"
+          },
+          {
+            "key": "S5",
+            "kind": "S",
+            "entity": "unit",
+            "id": "8lb4g9wusjkh94fnof3bc"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "qbtt398ofdi685db4imjt",
+          "block_ids": [
+            "eejs5vurwwvp0izq9tgdm",
+            "jb3nx5lzuczqqbcpjc8wc",
+            "ls0uwy9twgddnzgtvaelw"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "qbtt398ofdi685db4imjt",
+          "block_ids": [
+            "ry1z7tdyyxcfew8fvec9k"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "qbtt398ofdi685db4imjt",
+          "block_ids": [
+            "p50ckul9aupktqaoy3on8"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "qbtt398ofdi685db4imjt",
+          "block_ids": [
+            "biyjsyaii1ob3v0yxkfxs",
+            "khzgv8x9nda64wrv1fy8r",
+            "aipi0v60hv4p8vybiyjfd"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "qbtt398ofdi685db4imjt",
+          "block_ids": [
+            "p7v491hvbjmvxnodzjh9z"
+          ],
+          "extent": "complete"
+        }
+      ],
+      "retrieved": [
+        {
+          "document_id": "qbtt398ofdi685db4imjt",
+          "unit_ids": [
+            "4klwnd7wiua6yth62slhn"
+          ]
+        },
+        {
+          "document_id": "qbtt398ofdi685db4imjt",
+          "unit_ids": [
+            "wpw4szmu2kh0fk47r4liu"
+          ]
+        },
+        {
+          "document_id": "qbtt398ofdi685db4imjt",
+          "unit_ids": [
+            "wfpvf2e1d9dyp4sa56kzn"
+          ]
+        },
+        {
+          "document_id": "qbtt398ofdi685db4imjt",
+          "unit_ids": [
+            "b32thtf6ob9jferuosg2h"
+          ]
+        },
+        {
+          "document_id": "qbtt398ofdi685db4imjt",
+          "unit_ids": [
+            "8lb4g9wusjkh94fnof3bc"
+          ]
+        }
+      ],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 2,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "Based on the results presented in Table 1 of the provided document [S2], the average GLUE scores are:\n\n* **BERT Large:** 82.1\n* **BERT Base:** 79.6\n\nThe difference in the average GLUE score between BERT large and BERT base is **2.5 points** (or 2.5%). \n\n*(Note: The document specifies that this \"Average\" column excludes the problematic WNLI set and is slightly different from the official GLUE leaderboard score of 80.5 reported for BERT Large elsewhere in the text [S1, S4].)*",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "reasoning": "The search results give me exactly the information I need.\nFrom [S2] (Table 1 in document-001.pdf), I see the \"Average\" column for the GLUE test results:\n- BERTBASE Average: 79.6\n- BERTLARGE Average: 82.1\n\nThe difference is 82.1 - 79.6 = 2.5.\n\nLet me double check the text in [S1]: \"obtaining 4.5% and 7.0% respective average accuracy improvement over the prior state of the art.\" This refers to improvement, not the score itself.\nTable 1 explicitly states:\nBERTBASE Average: 79.6\nBERTLARGE Average: 82.1\n\nDifference = 82.1 - 79.6 = 2.5 points.\n\nLet's quickly verify if there are any other GLUE scores mentioned for BERT base/large in the text.\nIn [S4], it says \"pushing the GLUE score to 80.5%\". This refers to the official GLUE leaderboard score for BERTLARGE. The table note says \"The “Average” column is slightly different than the ofﬁcial GLUE score, since we exclude the problematic WNLI set.\"\nSo Table 1 Average is 79.6 for BERTBASE and 82.1 for BERTLARGE.\n\nI will formulate the answer based on these values.\nDifference = 2.5 points (or 2.5%).\n\nLet's confirm the exact values from [S2]:\n\"BERTBASE ... Average 79.6\"\n\"BERTLARGE ... Average 82.1\"\n\nCalculation: 82.1 - 79.6 = 2.5.\n\nI will state the scores for both models and the calculated difference, citing [S2].\nThe question is straightforward. I have sufficient evidence.\nFinal check of the question: \"difference in average GLUE score between BERT base and BERT large\"\nAnswer: 2.5 points (82.1 for BERT Large vs 79.6 for BERT Base).\nI will write the final answer now.\nNo further tools needed."
+      },
+      "stop": "end",
+      "usage": {
+        "input": 9017,
+        "output": 621,
+        "cached": 6468
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "turn_finished",
+      "answer": "Based on the results presented in Table 1 of the provided document [S2], the average GLUE scores are:\n\n* **BERT Large:** 82.1\n* **BERT Base:** 79.6\n\nThe difference in the average GLUE score between BERT large and BERT base is **2.5 points** (or 2.5%). \n\n*(Note: The document specifies that this \"Average\" column excludes the problematic WNLI set and is slightly different from the official GLUE leaderboard score of 80.5 reported for BERT Large elsewhere in the text [S1, S4].)*",
+      "citations": [
+        "S2"
+      ],
+      "sources": [
+        "S2"
+      ],
+      "validation": "partially_valid",
+      "warnings": [
+        "'Note: The document specifies that this \"Average\" column excludes the problematic WNLI set and is slightly different from the official GLUE leaderboard score of 80.5 reported for BERT Large elsewhere in the text [S1' is not a citation key or range",
+        "'S4].' is not a citation key or range"
+      ]
+    }
+  ]
+}

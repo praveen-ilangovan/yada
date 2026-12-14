@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "5gai2pacfgft941l7q047",
+   "did BERT beat the best leaderboard system on SQuAD 2.0"
+  ],
+  "exit_code": 0,
+  "seconds": 26.7,
+  "stdout": "Yes. According to the BERT paper (Table 3, page 7), BERT-LARGE's single system outperformed the previous best leaderboard entry on SQuAD 2.0:\n\n* **Previous best system:** MIR-MRC (F-Net) at **78.0 F1**\n* **BERT-LARGE (Single):** **83.1 F1**\n\nAs noted in the paper's text [S13], this represented a **+5.1 F1 improvement over the previous best system**. \n\nFor context, the Human baseline on SQuAD 2.0 was reported at 89.5 F1 (from expert annotations), so BERT closed a significant portion of the remaining gap between machine and human performance.\n\nSources\n  [S13] document-001.pdf > 4.3 SQuAD v2.0 · p.7\n\nCitations: valid\n\nSession eoxeqvj89ibalbak6wf4k  (follow up: yada ask -s eoxeqvj89ibalbak6wf4k \"...\")\n",
+  "stderr": "Session eoxeqvj89ibalbak6wf4k (collection 5gai2pacfgft941l7q047)\nAnalysing: did BERT beat the best leaderboard system on SQuAD 2.0\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ read_document_info [D1] document-001.pdf\n  ✓ search_collection \"SQuAD 2.0 leaderboard\" (semantic) in [D1] document-001.pdf: 61 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n  ✓ read_page [D1] document-001.pdf page 7, part 1; no more\nTokens for this question (all runs): model 39,532 in (32,642 cached), 1,545 out\nTokens for this session: model 39,532 in (32,642 cached), 1,545 out\n"
+ }
+]

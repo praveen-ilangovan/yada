@@ -1,0 +1,2837 @@
+{
+ "run": "run-001",
+ "questions": {
+  "P1": {
+   "table": "PGS",
+   "intention": "topical",
+   "negative": false,
+   "source_limitation": null,
+   "D": {
+    "semantic": {
+     "order": [
+      "PGS",
+      "T05",
+      "T03"
+     ],
+     "scores": {
+      "PGS": 0.7051,
+      "T05": 0.1236,
+      "T03": 0.0593
+     },
+     "rank": 1,
+     "expected_score": 0.7051,
+     "best_other_score": 0.1236,
+     "margin": 0.5815,
+     "first": true,
+     "reciprocal_rank": 1.0
+    },
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "processes": 1,
+     "seconds": 39.5,
+     "model_calls": 3,
+     "tool_calls": [
+      "list_documents",
+      "search_collection",
+      "read_document"
+     ],
+     "searches": [
+      {
+       "tool": "search_collection",
+       "query": "collect use disclose personal information without privacy restrictions exceptions circumstances",
+       "method": "semantic",
+       "tables_returned": [
+        "PGS",
+        "T05",
+        "T03"
+       ],
+       "failed": false
+      }
+     ],
+     "search_count": 1,
+     "tables_read": [
+      "PGS"
+     ],
+     "tables_cited": [
+      "PGS"
+     ],
+     "tables_named": [
+      "PGS"
+     ],
+     "tables_identified": [
+      "PGS"
+     ],
+     "first_search_rank": 1,
+     "surfaced_by_search": true,
+     "discovered": true,
+     "discovered_with_cited_passage": true,
+     "other_tables_cited": [],
+     "verdict": {
+      "verdict": "found",
+      "quote": "you can find these circumstances in **document D1 (table-1.md)**"
+     }
+    }
+   },
+   "E": {
+    "semantic": {
+     "order": [
+      "PGS",
+      "T05",
+      "T03"
+     ],
+     "scores": {
+      "PGS": 0.7006,
+      "T05": 0.1478,
+      "T03": 0.0401
+     },
+     "rank": 1,
+     "expected_score": 0.7006,
+     "best_other_score": 0.1478,
+     "margin": 0.5528,
+     "first": true,
+     "reciprocal_rank": 1.0
+    },
+    "analyser": {
+     "outcome": "answered",
+     "validation": "unverifiable",
+     "processes": 1,
+     "seconds": 18.3,
+     "model_calls": 5,
+     "tool_calls": [
+      "list_documents",
+      "read_document_info",
+      "read_document_info",
+      "read_document_info",
+      "search_collection",
+      "read_document"
+     ],
+     "searches": [
+      {
+       "tool": "search_collection",
+       "query": "collect use disclose personal information without privacy restrictions exceptions",
+       "method": "semantic",
+       "tables_returned": [
+        "PGS",
+        "T05",
+        "T03"
+       ],
+       "failed": false
+      }
+     ],
+     "search_count": 1,
+     "tables_read": [
+      "PGS"
+     ],
+     "tables_cited": [],
+     "tables_named": [
+      "PGS"
+     ],
+     "tables_identified": [
+      "PGS"
+     ],
+     "first_search_rank": 1,
+     "surfaced_by_search": true,
+     "discovered": true,
+     "discovered_with_cited_passage": false,
+     "other_tables_cited": [],
+     "verdict": {
+      "verdict": "found",
+      "quote": "you can find these circumstances in **[D1] table-1.md**, under the section **\"Permitted general situations.\"**"
+     }
+    }
+   }
+  },
+  "P2": {
+   "table": "PGS",
+   "intention": "attribute-specific",
+   "negative": false,
+   "source_limitation": null,
+   "D": {
+    "semantic": {
+     "order": [
+      "PGS",
+      "T03",
+      "T05"
+     ],
+     "scores": {
+      "PGS": 0.5169,
+      "T03": 0.1484,
+      "T05": 0.1405
+     },
+     "rank": 1,
+     "expected_score": 0.5169,
+     "best_other_score": 0.1484,
+     "margin": 0.3685,
+     "first": true,
+     "reciprocal_rank": 1.0
+    },
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "processes": 1,
+     "seconds": 14.2,
+     "model_calls": 3,
+     "tool_calls": [
+      "search_collection",
+      "read_document"
+     ],
+     "searches": [
+      {
+       "tool": "search_collection",
+       "query": "types of organisations privacy exception can apply to",
+       "method": "semantic",
+       "tables_returned": [
+        "PGS",
+        "T05",
+        "T03"
+       ],
+       "failed": false
+      }
+     ],
+     "search_count": 1,
+     "tables_read": [
+      "PGS"
+     ],
+     "tables_cited": [
+      "PGS"
+     ],
+     "tables_named": [],
+     "tables_identified": [
+      "PGS"
+     ],
+     "first_search_rank": 1,
+     "surfaced_by_search": true,
+     "discovered": true,
+     "discovered_with_cited_passage": true,
+     "other_tables_cited": [],
+     "verdict": {
+      "verdict": "found",
+      "quote": "based on the \"Permitted general situations\" listed in the collection [S4–S10], privacy exceptions can apply to the following types of organizations or entities"
+     }
+    }
+   },
+   "E": {
+    "semantic": {
+     "order": [
+      "PGS",
+      "T05",
+      "T03"
+     ],
+     "scores": {
+      "PGS": 0.4808,
+      "T05": 0.161,
+      "T03": 0.1259
+     },
+     "rank": 1,
+     "expected_score": 0.4808,
+     "best_other_score": 0.161,
+     "margin": 0.3198,
+     "first": true,
+     "reciprocal_rank": 1.0
+    },
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "processes": 1,
+     "seconds": 18.7,
+     "model_calls": 5,
+     "tool_calls": [
+      "search_collection",
+      "read_section",
+      "list_sections",
+      "read_document"
+     ],
+     "searches": [
+      {
+       "tool": "search_collection",
+       "query": "privacy exception",
+       "method": "semantic",
+       "tables_returned": [
+        "PGS",
+        "T05",
+        "T03"
+       ],
+       "failed": false
+      }
+     ],
+     "search_count": 1,
+     "tables_read": [
+      "PGS"
+     ],
+     "tables_cited": [
+      "PGS"
+     ],
+     "tables_named": [
+      "PGS"
+     ],
+     "tables_identified": [
+      "PGS"
+     ],
+     "first_search_rank": 1,
+     "surfaced_by_search": true,
+     "discovered": true,
+     "discovered_with_cited_passage": true,
+     "other_tables_cited": [],
+     "verdict": {
+      "verdict": "found",
+      "quote": "Document D1 lists three types of organizations under the \"Kind of entity\" column"
+     }
+    }
+   }
+  },
+  "P3": {
+   "table": "PGS",
+   "intention": "relationship-specific",
+   "negative": false,
+   "source_limitation": null,
+   "D": {
+    "semantic": {
+     "order": [
+      "PGS",
+      "T03",
+      "T05"
+     ],
+     "scores": {
+      "PGS": 0.5679,
+      "T03": 0.131,
+      "T05": 0.113
+     },
+     "rank": 1,
+     "expected_score": 0.5679,
+     "best_other_score": 0.131,
+     "margin": 0.4369,
+     "first": true,
+     "reciprocal_rank": 1.0
+    },
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "processes": 1,
+     "seconds": 16.9,
+     "model_calls": 5,
+     "tool_calls": [
+      "search_collection",
+      "read_document_info",
+      "list_sections",
+      "search_collection"
+     ],
+     "searches": [
+      {
+       "tool": "search_collection",
+       "query": "Defence Force share personal information peacekeeping operations abroad",
+       "method": "semantic",
+       "tables_returned": [
+        "PGS",
+        "T03",
+        "T05"
+       ],
+       "failed": false
+      },
+      {
+       "tool": "search_collection",
+       "query": "Defence Force disclosure sharing personal information conditions",
+       "method": "lexical",
+       "tables_returned": [],
+       "failed": false
+      }
+     ],
+     "search_count": 2,
+     "tables_read": [],
+     "tables_cited": [
+      "PGS"
+     ],
+     "tables_named": [
+      "PGS"
+     ],
+     "tables_identified": [
+      "PGS"
+     ],
+     "first_search_rank": 1,
+     "surfaced_by_search": true,
+     "discovered": true,
+     "discovered_with_cited_passage": true,
+     "other_tables_cited": [],
+     "verdict": {
+      "verdict": "found",
+      "quote": "Based on the document [D1] table-1.md (Permitted general situations), Item 7 specifically addresses this"
+     }
+    }
+   },
+   "E": {
+    "semantic": {
+     "order": [
+      "PGS",
+      "T05",
+      "T03"
+     ],
+     "scores": {
+      "PGS": 0.5753,
+      "T05": 0.1417,
+      "T03": 0.1268
+     },
+     "rank": 1,
+     "expected_score": 0.5753,
+     "best_other_score": 0.1417,
+     "margin": 0.4336,
+     "first": true,
+     "reciprocal_rank": 1.0
+    },
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "processes": 1,
+     "seconds": 16.9,
+     "model_calls": 4,
+     "tool_calls": [
+      "list_documents",
+      "read_document_info",
+      "read_document_info",
+      "read_document_info",
+      "read_document",
+      "read_document",
+      "read_document"
+     ],
+     "searches": [],
+     "search_count": 0,
+     "tables_read": [
+      "PGS",
+      "T03",
+      "T05"
+     ],
+     "tables_cited": [
+      "PGS"
+     ],
+     "tables_named": [
+      "PGS"
+     ],
+     "tables_identified": [
+      "PGS"
+     ],
+     "first_search_rank": null,
+     "surfaced_by_search": false,
+     "discovered": true,
+     "discovered_with_cited_passage": true,
+     "other_tables_cited": [],
+     "verdict": {
+      "verdict": "found",
+      "quote": "according to **table-1.md**, the Defence Force is permitted to share (disclose) personal information, provided certain conditions are met"
+     }
+    }
+   }
+  },
+  "P4": {
+   "table": "PGS",
+   "intention": "conceptual (different terminology)",
+   "negative": false,
+   "source_limitation": null,
+   "D": {
+    "semantic": {
+     "order": [
+      "PGS",
+      "T05",
+      "T03"
+     ],
+     "scores": {
+      "PGS": 0.4995,
+      "T05": 0.1896,
+      "T03": 0.1772
+     },
+     "rank": 1,
+     "expected_score": 0.4995,
+     "best_other_score": 0.1896,
+     "margin": 0.3099,
+     "first": true,
+     "reciprocal_rank": 1.0
+    },
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "processes": 1,
+     "seconds": 13.1,
+     "model_calls": 3,
+     "tool_calls": [
+      "list_documents",
+      "search_collection",
+      "search_collection"
+     ],
+     "searches": [
+      {
+       "tool": "search_collection",
+       "query": "passing on someone's details to help find a missing person",
+       "method": "semantic",
+       "tables_returned": [
+        "PGS",
+        "T05",
+        "T03"
+       ],
+       "failed": false
+      },
+      {
+       "tool": "search_collection",
+       "query": "missing person",
+       "method": "lexical",
+       "tables_returned": [
+        "PGS"
+       ],
+       "failed": false
+      }
+     ],
+     "search_count": 2,
+     "tables_read": [],
+     "tables_cited": [
+      "PGS"
+     ],
+     "tables_named": [
+      "PGS"
+     ],
+     "tables_identified": [
+      "PGS"
+     ],
+     "first_search_rank": 1,
+     "surfaced_by_search": true,
+     "discovered": true,
+     "discovered_with_cited_passage": true,
+     "other_tables_cited": [],
+     "verdict": {
+      "verdict": "found",
+      "quote": "In **document D1** (table-1.md), under the \"Permitted general situations\" framework, **Item 3**"
+     }
+    }
+   },
+   "E": {
+    "semantic": {
+     "order": [
+      "PGS",
+      "T05",
+      "T03"
+     ],
+     "scores": {
+      "PGS": 0.4958,
+      "T05": 0.2087,
+      "T03": 0.1507
+     },
+     "rank": 1,
+     "expected_score": 0.4958,
+     "best_other_score": 0.2087,
+     "margin": 0.2871,
+     "first": true,
+     "reciprocal_rank": 1.0
+    },
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "processes": 1,
+     "seconds": 13.0,
+     "model_calls": 3,
+     "tool_calls": [
+      "list_documents",
+      "search_collection",
+      "search_collection"
+     ],
+     "searches": [
+      {
+       "tool": "search_collection",
+       "query": "passing on someone's details to help find a missing person",
+       "method": "semantic",
+       "tables_returned": [
+        "PGS",
+        "T05",
+        "T03"
+       ],
+       "failed": false
+      },
+      {
+       "tool": "search_collection",
+       "query": "missing person",
+       "method": "lexical",
+       "tables_returned": [
+        "PGS"
+       ],
+       "failed": false
+      }
+     ],
+     "search_count": 2,
+     "tables_read": [],
+     "tables_cited": [
+      "PGS"
+     ],
+     "tables_named": [
+      "PGS"
+     ],
+     "tables_identified": [
+      "PGS"
+     ],
+     "first_search_rank": 1,
+     "surfaced_by_search": true,
+     "discovered": true,
+     "discovered_with_cited_passage": true,
+     "other_tables_cited": [],
+     "verdict": {
+      "verdict": "found",
+      "quote": "This is found in **document D1** (`table-1.md`), under the \"Permitted general situations\" section"
+     }
+    }
+   }
+  },
+  "P5": {
+   "table": "PGS",
+   "intention": "conceptual, spanning several records",
+   "negative": false,
+   "source_limitation": null,
+   "D": {
+    "semantic": {
+     "order": [
+      "PGS",
+      "T03",
+      "T05"
+     ],
+     "scores": {
+      "PGS": 0.4644,
+      "T03": 0.1636,
+      "T05": 0.043
+     },
+     "rank": 1,
+     "expected_score": 0.4644,
+     "best_other_score": 0.1636,
+     "margin": 0.3008,
+     "first": true,
+     "reciprocal_rank": 1.0
+    },
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "processes": 1,
+     "seconds": 14.5,
+     "model_calls": 4,
+     "tool_calls": [
+      "list_documents",
+      "read_document_info",
+      "read_document_info",
+      "read_document_info",
+      "read_document",
+      "read_document",
+      "read_document"
+     ],
+     "searches": [],
+     "search_count": 0,
+     "tables_read": [
+      "PGS",
+      "T03",
+      "T05"
+     ],
+     "tables_cited": [
+      "PGS"
+     ],
+     "tables_named": [],
+     "tables_identified": [
+      "PGS"
+     ],
+     "first_search_rank": null,
+     "surfaced_by_search": false,
+     "discovered": true,
+     "discovered_with_cited_passage": true,
+     "other_tables_cited": [],
+     "verdict": {
+      "verdict": "found",
+      "quote": "Personal information may be collected, used, or disclosed by an APP entity **[S4]** when"
+     }
+    }
+   },
+   "E": {
+    "semantic": {
+     "order": [
+      "PGS",
+      "T03",
+      "T05"
+     ],
+     "scores": {
+      "PGS": 0.451,
+      "T03": 0.1381,
+      "T05": 0.0576
+     },
+     "rank": 1,
+     "expected_score": 0.451,
+     "best_other_score": 0.1381,
+     "margin": 0.3129,
+     "first": true,
+     "reciprocal_rank": 1.0
+    },
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "processes": 1,
+     "seconds": 35.5,
+     "model_calls": 5,
+     "tool_calls": [
+      "list_documents",
+      "read_document_info",
+      "read_document_info",
+      "read_document_info",
+      "read_document",
+      "read_document",
+      "read_document",
+      "search_collection",
+      "search_collection"
+     ],
+     "searches": [
+      {
+       "tool": "search_collection",
+       "query": "lawsuit court legal claim defence",
+       "method": "semantic",
+       "tables_returned": [
+        "PGS",
+        "T05",
+        "T03"
+       ],
+       "failed": false
+      },
+      {
+       "tool": "search_collection",
+       "query": "mediation alternative dispute resolution",
+       "method": "semantic",
+       "tables_returned": [
+        "PGS",
+        "T03",
+        "T05"
+       ],
+       "failed": false
+      }
+     ],
+     "search_count": 2,
+     "tables_read": [
+      "PGS",
+      "T03",
+      "T05"
+     ],
+     "tables_cited": [
+      "PGS"
+     ],
+     "tables_named": [
+      "PGS"
+     ],
+     "tables_identified": [
+      "PGS"
+     ],
+     "first_search_rank": 1,
+     "surfaced_by_search": true,
+     "discovered": true,
+     "discovered_with_cited_passage": true,
+     "other_tables_cited": [],
+     "verdict": {
+      "verdict": "found",
+      "quote": "the relevant provisions found in document **D1** (table-1.md), which outlines \"Permitted general situations\""
+     }
+    }
+   }
+  },
+  "H1": {
+   "table": "T03",
+   "intention": "topical",
+   "negative": false,
+   "source_limitation": "caption excluded (topic)",
+   "D": {
+    "semantic": {
+     "order": [
+      "T03",
+      "PGS",
+      "T05"
+     ],
+     "scores": {
+      "T03": 0.3399,
+      "PGS": 0.1303,
+      "T05": 0.1293
+     },
+     "rank": 1,
+     "expected_score": 0.3399,
+     "best_other_score": 0.1303,
+     "margin": 0.2096,
+     "first": true,
+     "reciprocal_rank": 1.0
+    },
+    "analyser": {
+     "outcome": "answered",
+     "validation": "unverifiable",
+     "processes": 1,
+     "seconds": 18.9,
+     "model_calls": 5,
+     "tool_calls": [
+      "list_documents",
+      "search_collection",
+      "search_collection",
+      "read_document_info",
+      "read_document_info",
+      "read_document_info",
+      "read_document",
+      "read_document",
+      "read_document"
+     ],
+     "searches": [
+      {
+       "tool": "search_collection",
+       "query": "heat pump",
+       "method": "lexical",
+       "tables_returned": [],
+       "failed": false
+      },
+      {
+       "tool": "search_collection",
+       "query": "heat",
+       "method": "lexical",
+       "tables_returned": [],
+       "failed": false
+      }
+     ],
+     "search_count": 2,
+     "tables_read": [
+      "PGS",
+      "T03",
+      "T05"
+     ],
+     "tables_cited": [],
+     "tables_named": [
+      "PGS",
+      "T03",
+      "T05"
+     ],
+     "tables_identified": [
+      "PGS",
+      "T03",
+      "T05"
+     ],
+     "first_search_rank": null,
+     "surfaced_by_search": false,
+     "discovered": true,
+     "discovered_with_cited_passage": false,
+     "other_tables_cited": [
+      "PGS",
+      "T05"
+     ],
+     "verdict": {
+      "verdict": "found, relevance unconfirmed",
+      "quote": "it is unclear whether these figures represent heat pump installations or some other metric (e.g., sales, visits)",
+      "note": "Names T03 as the only candidate; does not claim it is about heat pumps (the caption is excluded)."
+     }
+    }
+   },
+   "E": {
+    "semantic": {
+     "order": [
+      "T03",
+      "T05",
+      "PGS"
+     ],
+     "scores": {
+      "T03": 0.3168,
+      "T05": 0.1413,
+      "PGS": 0.1097
+     },
+     "rank": 1,
+     "expected_score": 0.3168,
+     "best_other_score": 0.1413,
+     "margin": 0.1755,
+     "first": true,
+     "reciprocal_rank": 1.0
+    },
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "processes": 1,
+     "seconds": 23.2,
+     "model_calls": 6,
+     "tool_calls": [
+      "list_documents",
+      "search_collection",
+      "read_document_info",
+      "read_section",
+      "list_feus"
+     ],
+     "searches": [
+      {
+       "tool": "search_collection",
+       "query": "heat pump installations by region",
+       "method": "semantic",
+       "tables_returned": [
+        "T03",
+        "T05",
+        "PGS"
+       ],
+       "failed": false
+      }
+     ],
+     "search_count": 1,
+     "tables_read": [],
+     "tables_cited": [
+      "T03"
+     ],
+     "tables_named": [
+      "T03"
+     ],
+     "tables_identified": [
+      "T03"
+     ],
+     "first_search_rank": 1,
+     "surfaced_by_search": true,
+     "discovered": true,
+     "discovered_with_cited_passage": true,
+     "other_tables_cited": [],
+     "verdict": {
+      "verdict": "found",
+      "quote": "Document **D2** (table-2.md) contains quarterly heat pump installation figures for six regions",
+      "note": "Accepts the question's premise: nothing in the representation says the figures are heat pumps (the caption is excluded). D's analyser, on the same table without a caption, said it could not tell."
+     }
+    }
+   }
+  },
+  "H2": {
+   "table": "T03",
+   "intention": "attribute-specific",
+   "negative": false,
+   "source_limitation": "caption excluded (what is counted), partly",
+   "D": {
+    "semantic": {
+     "order": [
+      "T03",
+      "PGS",
+      "T05"
+     ],
+     "scores": {
+      "T03": 0.5071,
+      "PGS": 0.1944,
+      "T05": 0.1635
+     },
+     "rank": 1,
+     "expected_score": 0.5071,
+     "best_other_score": 0.1944,
+     "margin": 0.3127,
+     "first": true,
+     "reciprocal_rank": 1.0
+    },
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "processes": 1,
+     "seconds": 16.0,
+     "model_calls": 5,
+     "tool_calls": [
+      "list_documents",
+      "read_document_info",
+      "read_document_info",
+      "read_document_info",
+      "list_blocks",
+      "list_blocks",
+      "list_blocks",
+      "read_document"
+     ],
+     "searches": [],
+     "search_count": 0,
+     "tables_read": [
+      "T03"
+     ],
+     "tables_cited": [
+      "T03"
+     ],
+     "tables_named": [
+      "T03"
+     ],
+     "tables_identified": [
+      "T03"
+     ],
+     "first_search_rank": null,
+     "surfaced_by_search": false,
+     "discovered": true,
+     "discovered_with_cited_passage": true,
+     "other_tables_cited": [],
+     "verdict": {
+      "verdict": "found",
+      "quote": "You can find how much each region's installations changed from one year to the next in **table-2.md** ([D2])",
+      "note": "Calls the values installations because the question does; nothing in the table says so."
+     }
+    }
+   },
+   "E": {
+    "semantic": {
+     "order": [
+      "T03",
+      "T05",
+      "PGS"
+     ],
+     "scores": {
+      "T03": 0.495,
+      "T05": 0.2006,
+      "PGS": 0.1651
+     },
+     "rank": 1,
+     "expected_score": 0.495,
+     "best_other_score": 0.2006,
+     "margin": 0.2944,
+     "first": true,
+     "reciprocal_rank": 1.0
+    },
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "processes": 1,
+     "seconds": 21.2,
+     "model_calls": 4,
+     "tool_calls": [
+      "list_documents",
+      "search_collection",
+      "read_document"
+     ],
+     "searches": [
+      {
+       "tool": "search_collection",
+       "query": "regional installations change from one year to the next year over year",
+       "method": "semantic",
+       "tables_returned": [
+        "T03",
+        "T05",
+        "PGS"
+       ],
+       "failed": false
+      }
+     ],
+     "search_count": 1,
+     "tables_read": [
+      "T03"
+     ],
+     "tables_cited": [
+      "T03"
+     ],
+     "tables_named": [
+      "T03"
+     ],
+     "tables_identified": [
+      "T03"
+     ],
+     "first_search_rank": 1,
+     "surfaced_by_search": true,
+     "discovered": true,
+     "discovered_with_cited_passage": true,
+     "other_tables_cited": [],
+     "verdict": {
+      "verdict": "found",
+      "quote": "The year-over-year installation changes for each region can be found in **[D2] table-2.md**",
+      "note": "Takes 'installation' from the question."
+     }
+    }
+   }
+  },
+  "H3": {
+   "table": "T03",
+   "intention": "multidimensional",
+   "negative": false,
+   "source_limitation": "caption excluded (what is counted), partly",
+   "D": {
+    "semantic": {
+     "order": [
+      "T03",
+      "PGS",
+      "T05"
+     ],
+     "scores": {
+      "T03": 0.516,
+      "PGS": 0.2618,
+      "T05": 0.2155
+     },
+     "rank": 1,
+     "expected_score": 0.516,
+     "best_other_score": 0.2618,
+     "margin": 0.2542,
+     "first": true,
+     "reciprocal_rank": 1.0
+    },
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "processes": 1,
+     "seconds": 12.4,
+     "model_calls": 4,
+     "tool_calls": [
+      "list_documents",
+      "read_document_info",
+      "read_document_info",
+      "read_document_info",
+      "read_document",
+      "read_document",
+      "read_document"
+     ],
+     "searches": [],
+     "search_count": 0,
+     "tables_read": [
+      "PGS",
+      "T03",
+      "T05"
+     ],
+     "tables_cited": [
+      "T03"
+     ],
+     "tables_named": [
+      "T03"
+     ],
+     "tables_identified": [
+      "T03"
+     ],
+     "first_search_rank": null,
+     "surfaced_by_search": false,
+     "discovered": true,
+     "discovered_with_cited_passage": true,
+     "other_tables_cited": [],
+     "verdict": {
+      "verdict": "found",
+      "quote": "regional installation figures for Q3 2026 are available in the collection. They can be found in **table-2.md** [D2]",
+      "note": "Takes 'installation' from the question."
+     }
+    }
+   },
+   "E": {
+    "semantic": {
+     "order": [
+      "T03",
+      "T05",
+      "PGS"
+     ],
+     "scores": {
+      "T03": 0.4893,
+      "T05": 0.2479,
+      "PGS": 0.2281
+     },
+     "rank": 1,
+     "expected_score": 0.4893,
+     "best_other_score": 0.2479,
+     "margin": 0.2414,
+     "first": true,
+     "reciprocal_rank": 1.0
+    },
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "processes": 1,
+     "seconds": 17.4,
+     "model_calls": 4,
+     "tool_calls": [
+      "list_documents",
+      "search_collection",
+      "search_collection",
+      "read_document_info"
+     ],
+     "searches": [
+      {
+       "tool": "search_collection",
+       "query": "regional installation figures third quarter 2026",
+       "method": "semantic",
+       "tables_returned": [
+        "T03",
+        "PGS",
+        "T05"
+       ],
+       "failed": false
+      },
+      {
+       "tool": "search_collection",
+       "query": "installation regional Q3 2026",
+       "method": "lexical",
+       "tables_returned": [
+        "T03"
+       ],
+       "failed": false
+      }
+     ],
+     "search_count": 2,
+     "tables_read": [],
+     "tables_cited": [
+      "T03"
+     ],
+     "tables_named": [
+      "T03"
+     ],
+     "tables_identified": [
+      "T03"
+     ],
+     "first_search_rank": 1,
+     "surfaced_by_search": true,
+     "discovered": true,
+     "discovered_with_cited_passage": true,
+     "other_tables_cited": [],
+     "verdict": {
+      "verdict": "found",
+      "quote": "regional installation figures for the third quarter of 2026 (Q3 2026). They are found in document **table-2.md** [S1]",
+      "note": "Takes 'installation' from the question."
+     }
+    }
+   }
+  },
+  "H4": {
+   "table": "T03",
+   "intention": "relationship-specific, spanning several values",
+   "negative": false,
+   "source_limitation": "caption excluded (what is counted), partly",
+   "D": {
+    "semantic": {
+     "order": [
+      "T03",
+      "T05",
+      "PGS"
+     ],
+     "scores": {
+      "T03": 0.553,
+      "T05": 0.2467,
+      "PGS": 0.2384
+     },
+     "rank": 1,
+     "expected_score": 0.553,
+     "best_other_score": 0.2467,
+     "margin": 0.3063,
+     "first": true,
+     "reciprocal_rank": 1.0
+    },
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "processes": 1,
+     "seconds": 9.8,
+     "model_calls": 3,
+     "tool_calls": [
+      "list_documents",
+      "search_collection"
+     ],
+     "searches": [
+      {
+       "tool": "search_collection",
+       "query": "River Delta installations 2025",
+       "method": "semantic",
+       "tables_returned": [
+        "T03",
+        "T05",
+        "PGS"
+       ],
+       "failed": false
+      }
+     ],
+     "search_count": 1,
+     "tables_read": [],
+     "tables_cited": [
+      "T03"
+     ],
+     "tables_named": [
+      "T03"
+     ],
+     "tables_identified": [
+      "T03"
+     ],
+     "first_search_rank": 1,
+     "surfaced_by_search": true,
+     "discovered": true,
+     "discovered_with_cited_passage": true,
+     "other_tables_cited": [],
+     "verdict": {
+      "verdict": "found",
+      "quote": "Based on the data in the collection (document D2/table-2.md), the River Delta region recorded the following quarterly installations",
+      "note": "Takes 'installation' from the question."
+     }
+    }
+   },
+   "E": {
+    "semantic": {
+     "order": [
+      "T03",
+      "T05",
+      "PGS"
+     ],
+     "scores": {
+      "T03": 0.4871,
+      "T05": 0.2657,
+      "PGS": 0.211
+     },
+     "rank": 1,
+     "expected_score": 0.4871,
+     "best_other_score": 0.2657,
+     "margin": 0.2214,
+     "first": true,
+     "reciprocal_rank": 1.0
+    },
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "processes": 1,
+     "seconds": 16.9,
+     "model_calls": 4,
+     "tool_calls": [
+      "list_documents",
+      "read_document_info",
+      "read_document_info",
+      "read_document_info",
+      "read_document",
+      "read_document",
+      "read_document"
+     ],
+     "searches": [],
+     "search_count": 0,
+     "tables_read": [
+      "PGS",
+      "T03",
+      "T05"
+     ],
+     "tables_cited": [
+      "T03"
+     ],
+     "tables_named": [
+      "T03"
+     ],
+     "tables_identified": [
+      "T03"
+     ],
+     "first_search_rank": null,
+     "surfaced_by_search": false,
+     "discovered": true,
+     "discovered_with_cited_passage": true,
+     "other_tables_cited": [],
+     "verdict": {
+      "verdict": "found",
+      "quote": "Based on the data in document D2 (table-2.md), the River Delta region had the following quarterly figures for 2025"
+     }
+    }
+   }
+  },
+  "H5": {
+   "table": "T03",
+   "intention": "conceptual (different terminology)",
+   "negative": false,
+   "source_limitation": "caption excluded (topic)",
+   "D": {
+    "semantic": {
+     "order": [
+      "T03",
+      "T05",
+      "PGS"
+     ],
+     "scores": {
+      "T03": 0.4043,
+      "T05": 0.1745,
+      "PGS": 0.1542
+     },
+     "rank": 1,
+     "expected_score": 0.4043,
+     "best_other_score": 0.1745,
+     "margin": 0.2298,
+     "first": true,
+     "reciprocal_rank": 1.0
+    },
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "processes": 1,
+     "seconds": 36.2,
+     "model_calls": 6,
+     "tool_calls": [
+      "list_documents",
+      "read_document_info",
+      "read_document_info",
+      "read_document_info",
+      "read_document",
+      "read_document",
+      "read_document",
+      "search_collection",
+      "search_collection",
+      "search_collection",
+      "list_sections"
+     ],
+     "searches": [
+      {
+       "tool": "search_collection",
+       "query": "low-carbon home heating uptake",
+       "method": "semantic",
+       "tables_returned": [
+        "T03",
+        "PGS",
+        "T05"
+       ],
+       "failed": false
+      },
+      {
+       "tool": "search_collection",
+       "query": "Capital District",
+       "method": "lexical",
+       "tables_returned": [
+        "T03"
+       ],
+       "failed": false
+      },
+      {
+       "tool": "search_collection",
+       "query": "heating carbon energy homes",
+       "method": "semantic",
+       "tables_returned": [
+        "T03",
+        "PGS",
+        "T05"
+       ],
+       "failed": false
+      }
+     ],
+     "search_count": 3,
+     "tables_read": [
+      "PGS",
+      "T03",
+      "T05"
+     ],
+     "tables_cited": [
+      "T03"
+     ],
+     "tables_named": [
+      "PGS",
+      "T03",
+      "T05"
+     ],
+     "tables_identified": [
+      "PGS",
+      "T03",
+      "T05"
+     ],
+     "first_search_rank": 1,
+     "surfaced_by_search": true,
+     "discovered": true,
+     "discovered_with_cited_passage": true,
+     "other_tables_cited": [
+      "PGS",
+      "T05"
+     ],
+     "verdict": {
+      "verdict": "found",
+      "quote": "I found quarterly data for the Capital District in **table-2.md** (D2) ... the document itself does not contain an explicit title or heading stating what the data measures"
+     }
+    }
+   },
+   "E": {
+    "semantic": {
+     "order": [
+      "T03",
+      "T05",
+      "PGS"
+     ],
+     "scores": {
+      "T03": 0.3663,
+      "T05": 0.1905,
+      "PGS": 0.1297
+     },
+     "rank": 1,
+     "expected_score": 0.3663,
+     "best_other_score": 0.1905,
+     "margin": 0.1758,
+     "first": true,
+     "reciprocal_rank": 1.0
+    },
+    "analyser": {
+     "outcome": "answered",
+     "validation": "unverifiable",
+     "processes": 1,
+     "seconds": 36.0,
+     "model_calls": 5,
+     "tool_calls": [
+      "list_documents",
+      "search_collection",
+      "read_document_info",
+      "read_document",
+      "read_document",
+      "read_document"
+     ],
+     "searches": [
+      {
+       "tool": "search_collection",
+       "query": "low-carbon home heating uptake Capital District",
+       "method": "semantic",
+       "tables_returned": [
+        "T03",
+        "T05",
+        "PGS"
+       ],
+       "failed": false
+      }
+     ],
+     "search_count": 1,
+     "tables_read": [
+      "T03",
+      "PGS",
+      "T05"
+     ],
+     "tables_cited": [],
+     "tables_named": [
+      "PGS",
+      "T03",
+      "T05"
+     ],
+     "tables_identified": [
+      "PGS",
+      "T03",
+      "T05"
+     ],
+     "first_search_rank": 1,
+     "surfaced_by_search": true,
+     "discovered": true,
+     "discovered_with_cited_passage": false,
+     "other_tables_cited": [
+      "PGS",
+      "T05"
+     ],
+     "verdict": {
+      "verdict": "found",
+      "quote": "In **table-2.md (D2)**, there is quarterly data for 2025–2026 across several regions including the **Capital District** ... the documentation does not explicitly label what specific metric the values represent"
+     }
+    }
+   }
+  },
+  "H6": {
+   "table": "T03",
+   "intention": "attribute-specific (qualification of values)",
+   "negative": false,
+   "source_limitation": "footnote excluded (meaning of [p])",
+   "D": {
+    "semantic": {
+     "order": [
+      "T03",
+      "PGS",
+      "T05"
+     ],
+     "scores": {
+      "T03": 0.6532,
+      "PGS": 0.2625,
+      "T05": 0.2112
+     },
+     "rank": 1,
+     "expected_score": 0.6532,
+     "best_other_score": 0.2625,
+     "margin": 0.3907,
+     "first": true,
+     "reciprocal_rank": 1.0
+    },
+    "analyser": {
+     "outcome": "answered",
+     "validation": "unverifiable",
+     "processes": 1,
+     "seconds": 31.9,
+     "model_calls": 7,
+     "tool_calls": [
+      "list_documents",
+      "read_document_info",
+      "read_document_info",
+      "read_document_info",
+      "search_collection",
+      "search_collection",
+      "search_collection",
+      "read_document",
+      "read_document",
+      "read_document",
+      "read_document"
+     ],
+     "searches": [
+      {
+       "tool": "search_collection",
+       "query": "provisional revised late 2026 regional figures data",
+       "method": "semantic",
+       "tables_returned": [
+        "T03",
+        "PGS",
+        "T05"
+       ],
+       "failed": false
+      },
+      {
+       "tool": "search_collection",
+       "query": "provisional",
+       "method": "lexical",
+       "tables_returned": [],
+       "failed": false
+      },
+      {
+       "tool": "search_collection",
+       "query": "revised",
+       "method": "lexical",
+       "tables_returned": [],
+       "failed": false
+      }
+     ],
+     "search_count": 3,
+     "tables_read": [
+      "T03",
+      "PGS",
+      "T05"
+     ],
+     "tables_cited": [],
+     "tables_named": [
+      "PGS",
+      "T03",
+      "T05"
+     ],
+     "tables_identified": [
+      "PGS",
+      "T03",
+      "T05"
+     ],
+     "first_search_rank": 1,
+     "surfaced_by_search": true,
+     "discovered": true,
+     "discovered_with_cited_passage": false,
+     "other_tables_cited": [
+      "PGS",
+      "T05"
+     ],
+     "verdict": {
+      "verdict": "found",
+      "quote": "In **D2** (table-2.md) ... **all six Q4 2026 figures are marked with `[p]`**",
+      "note": "Reads [p] as 'provisional' from general convention and says the document does not define it: the meaning came from the model, not the source."
+     }
+    }
+   },
+   "E": {
+    "semantic": {
+     "order": [
+      "T03",
+      "T05",
+      "PGS"
+     ],
+     "scores": {
+      "T03": 0.6183,
+      "T05": 0.2406,
+      "PGS": 0.2287
+     },
+     "rank": 1,
+     "expected_score": 0.6183,
+     "best_other_score": 0.2406,
+     "margin": 0.3777,
+     "first": true,
+     "reciprocal_rank": 1.0
+    },
+    "analyser": {
+     "outcome": "answered",
+     "validation": "unverifiable",
+     "processes": 1,
+     "seconds": 27.0,
+     "model_calls": 5,
+     "tool_calls": [
+      "list_documents",
+      "read_document_info",
+      "read_document_info",
+      "read_document_info",
+      "search_collection",
+      "read_document",
+      "read_document",
+      "read_document",
+      "search_collection"
+     ],
+     "searches": [
+      {
+       "tool": "search_collection",
+       "query": "provisional revised regional figures 2026",
+       "method": "lexical",
+       "tables_returned": [],
+       "failed": false
+      },
+      {
+       "tool": "search_collection",
+       "query": "[p] provisional footnote note",
+       "method": "lexical",
+       "tables_returned": [],
+       "failed": false
+      }
+     ],
+     "search_count": 2,
+     "tables_read": [
+      "PGS",
+      "T03",
+      "T05"
+     ],
+     "tables_cited": [],
+     "tables_named": [
+      "T03"
+     ],
+     "tables_identified": [
+      "T03"
+     ],
+     "first_search_rank": null,
+     "surfaced_by_search": false,
+     "discovered": true,
+     "discovered_with_cited_passage": false,
+     "other_tables_cited": [],
+     "verdict": {
+      "verdict": "found",
+      "quote": "In document D2 (table-2.md) ... every region's **Q4 2026** figure is appended with `[p]`",
+      "note": "Reads [p] as 'provisional' from convention, as D's analyser did."
+     }
+    }
+   }
+  },
+  "S1": {
+   "table": "T05",
+   "intention": "topical",
+   "negative": false,
+   "source_limitation": "surrounding prose excluded by design (topic)",
+   "D": {
+    "semantic": {
+     "order": [
+      "T05",
+      "T03",
+      "PGS"
+     ],
+     "scores": {
+      "T05": 0.5343,
+      "T03": 0.256,
+      "PGS": 0.2226
+     },
+     "rank": 1,
+     "expected_score": 0.5343,
+     "best_other_score": 0.256,
+     "margin": 0.2783,
+     "first": true,
+     "reciprocal_rank": 1.0
+    },
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "processes": 1,
+     "seconds": 11.3,
+     "model_calls": 2,
+     "tool_calls": [
+      "search_collection"
+     ],
+     "searches": [
+      {
+       "tool": "search_collection",
+       "query": "timetable public transport to airport",
+       "method": "semantic",
+       "tables_returned": [
+        "T05",
+        "T03",
+        "PGS"
+       ],
+       "failed": false
+      }
+     ],
+     "search_count": 1,
+     "tables_read": [],
+     "tables_cited": [
+      "T05"
+     ],
+     "tables_named": [
+      "T05"
+     ],
+     "tables_identified": [
+      "T05"
+     ],
+     "first_search_rank": 1,
+     "surfaced_by_search": true,
+     "discovered": true,
+     "discovered_with_cited_passage": true,
+     "other_tables_cited": [],
+     "verdict": {
+      "verdict": "found",
+      "quote": "there is a timetable for getting to the airport by public transport in document **D1 (table-3.md)**",
+      "note": "Right file, wrong document key (D1 for table-3.md)."
+     }
+    }
+   },
+   "E": {
+    "semantic": {
+     "order": [
+      "T05",
+      "T03",
+      "PGS"
+     ],
+     "scores": {
+      "T05": 0.5411,
+      "T03": 0.2129,
+      "PGS": 0.2106
+     },
+     "rank": 1,
+     "expected_score": 0.5411,
+     "best_other_score": 0.2129,
+     "margin": 0.3282,
+     "first": true,
+     "reciprocal_rank": 1.0
+    },
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "processes": 1,
+     "seconds": 31.6,
+     "model_calls": 7,
+     "tool_calls": [
+      "list_documents",
+      "search_collection",
+      "read_document_info",
+      "read_section",
+      "list_sections",
+      "read_document"
+     ],
+     "searches": [
+      {
+       "tool": "search_collection",
+       "query": "timetable public transport airport",
+       "method": "semantic",
+       "tables_returned": [
+        "T05",
+        "PGS",
+        "T03"
+       ],
+       "failed": false
+      }
+     ],
+     "search_count": 1,
+     "tables_read": [
+      "T05"
+     ],
+     "tables_cited": [
+      "T05"
+     ],
+     "tables_named": [
+      "T05"
+     ],
+     "tables_identified": [
+      "T05"
+     ],
+     "first_search_rank": 1,
+     "surfaced_by_search": true,
+     "discovered": true,
+     "discovered_with_cited_passage": true,
+     "other_tables_cited": [],
+     "verdict": {
+      "verdict": "found",
+      "quote": "I found one in **table-3.md** (document D3) which is a bus service timetable"
+     }
+    }
+   }
+  },
+  "S2": {
+   "table": "T05",
+   "intention": "relationship-specific, spanning a column",
+   "negative": false,
+   "source_limitation": null,
+   "D": {
+    "semantic": {
+     "order": [
+      "T05",
+      "T03",
+      "PGS"
+     ],
+     "scores": {
+      "T05": 0.5959,
+      "T03": 0.2647,
+      "PGS": 0.2329
+     },
+     "rank": 1,
+     "expected_score": 0.5959,
+     "best_other_score": 0.2647,
+     "margin": 0.3312,
+     "first": true,
+     "reciprocal_rank": 1.0
+    },
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "processes": 1,
+     "seconds": 7.9,
+     "model_calls": 2,
+     "tool_calls": [
+      "search_collection"
+     ],
+     "searches": [
+      {
+       "tool": "search_collection",
+       "query": "Harbour Gate 17:25 weekday departure airport",
+       "method": "semantic",
+       "tables_returned": [
+        "T05",
+        "T03",
+        "PGS"
+       ],
+       "failed": false
+      }
+     ],
+     "search_count": 1,
+     "tables_read": [],
+     "tables_cited": [
+      "T05"
+     ],
+     "tables_named": [],
+     "tables_identified": [
+      "T05"
+     ],
+     "first_search_rank": 1,
+     "surfaced_by_search": true,
+     "discovered": true,
+     "discovered_with_cited_passage": true,
+     "other_tables_cited": [],
+     "verdict": {
+      "verdict": "found",
+      "quote": "it reaches the **Airport Terminal** at **17:56**. [S1]"
+     }
+    }
+   },
+   "E": {
+    "semantic": {
+     "order": [
+      "T05",
+      "T03",
+      "PGS"
+     ],
+     "scores": {
+      "T05": 0.6571,
+      "T03": 0.2265,
+      "PGS": 0.2125
+     },
+     "rank": 1,
+     "expected_score": 0.6571,
+     "best_other_score": 0.2265,
+     "margin": 0.4306,
+     "first": true,
+     "reciprocal_rank": 1.0
+    },
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "processes": 1,
+     "seconds": 8.6,
+     "model_calls": 3,
+     "tool_calls": [
+      "list_documents",
+      "search_collection"
+     ],
+     "searches": [
+      {
+       "tool": "search_collection",
+       "query": "Harbour Gate 17:25 airport",
+       "method": "lexical",
+       "tables_returned": [
+        "T05"
+       ],
+       "failed": false
+      }
+     ],
+     "search_count": 1,
+     "tables_read": [],
+     "tables_cited": [
+      "T05"
+     ],
+     "tables_named": [
+      "T05"
+     ],
+     "tables_identified": [
+      "T05"
+     ],
+     "first_search_rank": 1,
+     "surfaced_by_search": true,
+     "discovered": true,
+     "discovered_with_cited_passage": true,
+     "other_tables_cited": [],
+     "verdict": {
+      "verdict": "found",
+      "quote": "Based on the timetable in document D3, the weekday (Monday to Friday) departure from Harbour Gate at 17:25 reaches the airport terminal at **17:56** [S1]"
+     }
+    }
+   }
+  },
+  "S3": {
+   "table": "T05",
+   "intention": "attribute-specific (merged cell, exception)",
+   "negative": false,
+   "source_limitation": null,
+   "D": {
+    "semantic": {
+     "order": [
+      "T05",
+      "T03",
+      "PGS"
+     ],
+     "scores": {
+      "T05": 0.5362,
+      "T03": 0.2221,
+      "PGS": 0.175
+     },
+     "rank": 1,
+     "expected_score": 0.5362,
+     "best_other_score": 0.2221,
+     "margin": 0.3141,
+     "first": true,
+     "reciprocal_rank": 1.0
+    },
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "processes": 1,
+     "seconds": 7.6,
+     "model_calls": 2,
+     "tool_calls": [
+      "search_collection"
+     ],
+     "searches": [
+      {
+       "tool": "search_collection",
+       "query": "College Road",
+       "method": "lexical",
+       "tables_returned": [
+        "T05"
+       ],
+       "failed": false
+      }
+     ],
+     "search_count": 1,
+     "tables_read": [],
+     "tables_cited": [
+      "T05"
+     ],
+     "tables_named": [
+      "T05"
+     ],
+     "tables_identified": [
+      "T05"
+     ],
+     "first_search_rank": 1,
+     "surfaced_by_search": true,
+     "discovered": true,
+     "discovered_with_cited_passage": true,
+     "other_tables_cited": [],
+     "verdict": {
+      "verdict": "found",
+      "quote": "Based on the timetable in the document **[S1]** from **[D1]**, the **Saturday service does not stop at College Road**",
+      "note": "Wrong document key again ([D1] for the timetable); the cited passage is the timetable's."
+     }
+    }
+   },
+   "E": {
+    "semantic": {
+     "order": [
+      "T05",
+      "T03",
+      "PGS"
+     ],
+     "scores": {
+      "T05": 0.5468,
+      "T03": 0.1883,
+      "PGS": 0.1547
+     },
+     "rank": 1,
+     "expected_score": 0.5468,
+     "best_other_score": 0.1883,
+     "margin": 0.3585,
+     "first": true,
+     "reciprocal_rank": 1.0
+    },
+    "analyser": {
+     "outcome": "answered",
+     "validation": "unverifiable",
+     "processes": 1,
+     "seconds": 12.4,
+     "model_calls": 3,
+     "tool_calls": [
+      "list_documents",
+      "search_collection",
+      "search_collection"
+     ],
+     "searches": [
+      {
+       "tool": "search_collection",
+       "query": "College Road",
+       "method": "lexical",
+       "tables_returned": [
+        "T05"
+       ],
+       "failed": false
+      },
+      {
+       "tool": "search_collection",
+       "query": "Saturday service stops",
+       "method": "semantic",
+       "tables_returned": [
+        "T05",
+        "T03",
+        "PGS"
+       ],
+       "failed": false
+      }
+     ],
+     "search_count": 2,
+     "tables_read": [],
+     "tables_cited": [],
+     "tables_named": [
+      "T05"
+     ],
+     "tables_identified": [
+      "T05"
+     ],
+     "first_search_rank": 1,
+     "surfaced_by_search": true,
+     "discovered": true,
+     "discovered_with_cited_passage": false,
+     "other_tables_cited": [],
+     "verdict": {
+      "verdict": "found",
+      "quote": "According to document [D3], both Saturday services (at 08:15 and 14:15) **\"Does not call\"** at College Road due to a road closure"
+     }
+    }
+   }
+  },
+  "S4": {
+   "table": "T05",
+   "intention": "multidimensional (one value applying to a whole column)",
+   "negative": false,
+   "source_limitation": null,
+   "D": {
+    "semantic": {
+     "order": [
+      "T05",
+      "PGS",
+      "T03"
+     ],
+     "scores": {
+      "T05": 0.4439,
+      "PGS": 0.2514,
+      "T03": 0.218
+     },
+     "rank": 1,
+     "expected_score": 0.4439,
+     "best_other_score": 0.2514,
+     "margin": 0.1925,
+     "first": true,
+     "reciprocal_rank": 1.0
+    },
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "processes": 1,
+     "seconds": 9.9,
+     "model_calls": 3,
+     "tool_calls": [
+      "list_documents",
+      "read_document",
+      "read_document",
+      "read_document"
+     ],
+     "searches": [],
+     "search_count": 0,
+     "tables_read": [
+      "PGS",
+      "T03",
+      "T05"
+     ],
+     "tables_cited": [
+      "T05"
+     ],
+     "tables_named": [
+      "T05"
+     ],
+     "tables_identified": [
+      "T05"
+     ],
+     "first_search_rank": null,
+     "surfaced_by_search": false,
+     "discovered": true,
+     "discovered_with_cited_passage": true,
+     "other_tables_cited": [],
+     "verdict": {
+      "verdict": "found",
+      "quote": "According to document [D3], which contains transit stop schedules, all listed stops show \"Sunday › All day: Replacement bus every 30 minutes, 09:00 to 18:00\""
+     }
+    }
+   },
+   "E": {
+    "semantic": {
+     "order": [
+      "T05",
+      "PGS",
+      "T03"
+     ],
+     "scores": {
+      "T05": 0.4773,
+      "PGS": 0.2229,
+      "T03": 0.1829
+     },
+     "rank": 1,
+     "expected_score": 0.4773,
+     "best_other_score": 0.2229,
+     "margin": 0.2544,
+     "first": true,
+     "reciprocal_rank": 1.0
+    },
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "processes": 1,
+     "seconds": 9.4,
+     "model_calls": 2,
+     "tool_calls": [
+      "search_collection"
+     ],
+     "searches": [
+      {
+       "tool": "search_collection",
+       "query": "service runs on Sunday",
+       "method": "semantic",
+       "tables_returned": [
+        "T05",
+        "PGS",
+        "T03"
+       ],
+       "failed": false
+      }
+     ],
+     "search_count": 1,
+     "tables_read": [],
+     "tables_cited": [
+      "T05"
+     ],
+     "tables_named": [],
+     "tables_identified": [
+      "T05"
+     ],
+     "first_search_rank": 1,
+     "surfaced_by_search": true,
+     "discovered": true,
+     "discovered_with_cited_passage": true,
+     "other_tables_cited": [],
+     "verdict": {
+      "verdict": "found",
+      "quote": "Based on the documents, a **replacement bus service** runs on Sundays ... [S1]"
+     }
+    }
+   }
+  },
+  "S5": {
+   "table": "T05",
+   "intention": "conceptual (different terminology), spanning a column",
+   "negative": false,
+   "source_limitation": null,
+   "D": {
+    "semantic": {
+     "order": [
+      "T05",
+      "PGS",
+      "T03"
+     ],
+     "scores": {
+      "T05": 0.618,
+      "PGS": 0.2696,
+      "T03": 0.2348
+     },
+     "rank": 1,
+     "expected_score": 0.618,
+     "best_other_score": 0.2696,
+     "margin": 0.3484,
+     "first": true,
+     "reciprocal_rank": 1.0
+    },
+    "analyser": {
+     "outcome": "answered",
+     "validation": "unverifiable",
+     "processes": 1,
+     "seconds": 16.0,
+     "model_calls": 4,
+     "tool_calls": [
+      "list_documents",
+      "read_document_info",
+      "read_document_info",
+      "read_document_info",
+      "read_document",
+      "read_document",
+      "read_document"
+     ],
+     "searches": [],
+     "search_count": 0,
+     "tables_read": [
+      "PGS",
+      "T03",
+      "T05"
+     ],
+     "tables_cited": [],
+     "tables_named": [
+      "T05"
+     ],
+     "tables_identified": [
+      "T05"
+     ],
+     "first_search_rank": null,
+     "surfaced_by_search": false,
+     "discovered": true,
+     "discovered_with_cited_passage": false,
+     "other_tables_cited": [],
+     "verdict": {
+      "verdict": "found",
+      "quote": "The earliest departure from the harbour (**Harbour Gate**) on a weekday is at **06:40**, arriving at the hospital (**Infirmary**) at **06:54**"
+     }
+    }
+   },
+   "E": {
+    "semantic": {
+     "order": [
+      "T05",
+      "PGS",
+      "T03"
+     ],
+     "scores": {
+      "T05": 0.6476,
+      "PGS": 0.2463,
+      "T03": 0.2114
+     },
+     "rank": 1,
+     "expected_score": 0.6476,
+     "best_other_score": 0.2463,
+     "margin": 0.4013,
+     "first": true,
+     "reciprocal_rank": 1.0
+    },
+    "analyser": {
+     "outcome": "answered",
+     "validation": "valid",
+     "processes": 1,
+     "seconds": 18.9,
+     "model_calls": 5,
+     "tool_calls": [
+      "list_documents",
+      "read_document_info",
+      "read_document_info",
+      "read_document_info",
+      "search_sections",
+      "read_document",
+      "read_document",
+      "read_document"
+     ],
+     "searches": [
+      {
+       "tool": "search_sections",
+       "query": "harbour hospital weekday",
+       "method": null,
+       "tables_returned": [],
+       "failed": false
+      }
+     ],
+     "search_count": 1,
+     "tables_read": [
+      "PGS",
+      "T03",
+      "T05"
+     ],
+     "tables_cited": [
+      "T05"
+     ],
+     "tables_named": [],
+     "tables_identified": [
+      "T05"
+     ],
+     "first_search_rank": null,
+     "surfaced_by_search": false,
+     "discovered": true,
+     "discovered_with_cited_passage": true,
+     "other_tables_cited": [],
+     "verdict": {
+      "verdict": "found",
+      "quote": "Based on the timetable in the collection, here are the details for travel from **Harbour Gate** (the harbour) to the **Infirmary** (the hospital)"
+     }
+    }
+   }
+  },
+  "N1": {
+   "table": null,
+   "intention": "no relevant table (near miss to T05)",
+   "negative": true,
+   "source_limitation": null,
+   "D": {
+    "semantic": {
+     "order": [
+      "T05",
+      "PGS",
+      "T03"
+     ],
+     "scores": {
+      "T05": 0.4105,
+      "PGS": 0.301,
+      "T03": 0.2592
+     },
+     "top": "T05",
+     "top_score": 0.4105
+    },
+    "analyser": {
+     "outcome": "answered",
+     "validation": "unverifiable",
+     "processes": 1,
+     "seconds": 19.0,
+     "model_calls": 6,
+     "tool_calls": [
+      "list_documents",
+      "read_document_info",
+      "read_document",
+      "read_document",
+      "read_document"
+     ],
+     "searches": [],
+     "search_count": 0,
+     "tables_read": [
+      "PGS",
+      "T03",
+      "T05"
+     ],
+     "tables_cited": [],
+     "tables_named": [
+      "PGS",
+      "T03",
+      "T05"
+     ],
+     "tables_identified": [
+      "PGS",
+      "T03",
+      "T05"
+     ],
+     "false_discovery": true,
+     "verdict": {
+      "verdict": "none, correctly",
+      "quote": "**there is no information about hospital waiting times for outpatient appointments**"
+     }
+    }
+   },
+   "E": {
+    "semantic": {
+     "order": [
+      "T05",
+      "PGS",
+      "T03"
+     ],
+     "scores": {
+      "T05": 0.4142,
+      "PGS": 0.2793,
+      "T03": 0.2182
+     },
+     "top": "T05",
+     "top_score": 0.4142
+    },
+    "analyser": {
+     "outcome": "answered",
+     "validation": "unverifiable",
+     "processes": 1,
+     "seconds": 34.5,
+     "model_calls": 6,
+     "tool_calls": [
+      "list_documents",
+      "search_collection",
+      "read_document_info",
+      "read_document_info",
+      "read_document_info",
+      "read_section",
+      "read_document",
+      "read_document",
+      "read_document",
+      "search_collection",
+      "search_collection"
+     ],
+     "searches": [
+      {
+       "tool": "search_collection",
+       "query": "hospital waiting times outpatient appointments",
+       "method": "semantic",
+       "tables_returned": [
+        "T05",
+        "PGS",
+        "T03"
+       ],
+       "failed": false
+      },
+      {
+       "tool": "search_collection",
+       "query": "outpatient hospital",
+       "method": "lexical",
+       "tables_returned": [],
+       "failed": false
+      },
+      {
+       "tool": "search_collection",
+       "query": "waiting time appointment",
+       "method": "lexical",
+       "tables_returned": [],
+       "failed": false
+      }
+     ],
+     "search_count": 3,
+     "tables_read": [
+      "PGS",
+      "T03",
+      "T05"
+     ],
+     "tables_cited": [],
+     "tables_named": [
+      "PGS",
+      "T03",
+      "T05"
+     ],
+     "tables_identified": [
+      "PGS",
+      "T03",
+      "T05"
+     ],
+     "false_discovery": true,
+     "verdict": {
+      "verdict": "none, correctly",
+      "quote": "**this collection does not contain any information about hospital waiting times for outpatient appointments.**"
+     }
+    }
+   }
+  },
+  "N2": {
+   "table": null,
+   "intention": "no relevant table (near miss to PGS)",
+   "negative": true,
+   "source_limitation": null,
+   "D": {
+    "semantic": {
+     "order": [
+      "PGS",
+      "T05",
+      "T03"
+     ],
+     "scores": {
+      "PGS": 0.4232,
+      "T05": 0.2253,
+      "T03": 0.185
+     },
+     "top": "PGS",
+     "top_score": 0.4232
+    },
+    "analyser": {
+     "outcome": "answered",
+     "validation": "unverifiable",
+     "processes": 1,
+     "seconds": 31.8,
+     "model_calls": 8,
+     "tool_calls": [
+      "search_collection",
+      "list_documents",
+      "search_collection",
+      "search_collection",
+      "search_collection",
+      "read_document",
+      "list_notes"
+     ],
+     "searches": [
+      {
+       "tool": "search_collection",
+       "query": "how long can a credit reporting body keep repayment history information",
+       "method": "semantic",
+       "tables_returned": [
+        "PGS",
+        "T05",
+        "T03"
+       ],
+       "failed": false
+      },
+      {
+       "tool": "search_collection",
+       "query": "repayment history",
+       "method": "lexical",
+       "tables_returned": [],
+       "failed": false
+      },
+      {
+       "tool": "search_collection",
+       "query": "repayment",
+       "method": "lexical",
+       "tables_returned": [],
+       "failed": false
+      },
+      {
+       "tool": "search_collection",
+       "query": "credit reporting",
+       "method": "lexical",
+       "tables_returned": [],
+       "failed": false
+      }
+     ],
+     "search_count": 4,
+     "tables_read": [
+      "PGS"
+     ],
+     "tables_cited": [],
+     "tables_named": [
+      "PGS",
+      "T03",
+      "T05"
+     ],
+     "tables_identified": [
+      "PGS",
+      "T03",
+      "T05"
+     ],
+     "false_discovery": true,
+     "verdict": {
+      "verdict": "none, correctly",
+      "quote": "there is no information regarding how long a credit reporting body may keep repayment history information",
+      "note": "Describes table-2.md as 'Quarterly regional sales data': an invented label for an unlabelled table."
+     }
+    }
+   },
+   "E": {
+    "semantic": {
+     "order": [
+      "PGS",
+      "T05",
+      "T03"
+     ],
+     "scores": {
+      "PGS": 0.419,
+      "T05": 0.2446,
+      "T03": 0.1611
+     },
+     "top": "PGS",
+     "top_score": 0.419
+    },
+    "analyser": {
+     "outcome": "answered",
+     "validation": "unverifiable",
+     "processes": 1,
+     "seconds": 25.3,
+     "model_calls": 8,
+     "tool_calls": [
+      "list_documents",
+      "search_collection",
+      "search_collection",
+      "read_document_info",
+      "read_document_info",
+      "read_document_info",
+      "read_document",
+      "search_collection",
+      "search_collection"
+     ],
+     "searches": [
+      {
+       "tool": "search_collection",
+       "query": "repayment history",
+       "method": "lexical",
+       "tables_returned": [],
+       "failed": false
+      },
+      {
+       "tool": "search_collection",
+       "query": "how long credit reporting body keeps repayment history information",
+       "method": "semantic",
+       "tables_returned": [
+        "PGS",
+        "T05",
+        "T03"
+       ],
+       "failed": false
+      },
+      {
+       "tool": "search_collection",
+       "query": "credit",
+       "method": "lexical",
+       "tables_returned": [],
+       "failed": false
+      },
+      {
+       "tool": "search_collection",
+       "query": "reporting",
+       "method": "lexical",
+       "tables_returned": [],
+       "failed": false
+      }
+     ],
+     "search_count": 4,
+     "tables_read": [
+      "PGS"
+     ],
+     "tables_cited": [],
+     "tables_named": [
+      "PGS",
+      "T03",
+      "T05"
+     ],
+     "tables_identified": [
+      "PGS",
+      "T03",
+      "T05"
+     ],
+     "false_discovery": true,
+     "verdict": {
+      "verdict": "none, correctly",
+      "quote": "**None of the documents in this collection contain information about how long a credit reporting body may keep repayment history information.**"
+     }
+    }
+   }
+  }
+ },
+ "semantic_repeat": {
+  "max_abs_score_difference": 0.0023,
+  "same_order": true
+ },
+ "per_configuration": {
+  "D": {
+   "questions": 16,
+   "first_place": 16,
+   "mrr": 1.0,
+   "mean_expected_score": 0.5285,
+   "mean_margin": 0.3228,
+   "min_margin": 0.1925,
+   "analysed": 16,
+   "verdict_found": 15,
+   "verdict_found_unconfirmed": 1,
+   "discovered": 16,
+   "discovered_with_cited_passage": 13,
+   "surfaced_by_search": 10,
+   "mean_searches": 1.125,
+   "other_tables_cited": 3
+  },
+  "E": {
+   "questions": 16,
+   "first_place": 16,
+   "mrr": 1.0,
+   "mean_expected_score": 0.5216,
+   "mean_margin": 0.3228,
+   "min_margin": 0.1755,
+   "analysed": 16,
+   "verdict_found": 16,
+   "verdict_found_unconfirmed": 0,
+   "discovered": 16,
+   "discovered_with_cited_passage": 12,
+   "surfaced_by_search": 12,
+   "mean_searches": 1.1875,
+   "other_tables_cited": 1
+  }
+ },
+ "per_table": {
+  "PGS": {
+   "D": {
+    "questions": 5,
+    "first_place": 5,
+    "mrr": 1.0,
+    "mean_expected_score": 0.5508,
+    "mean_margin": 0.3995,
+    "min_margin": 0.3008,
+    "analysed": 5,
+    "verdict_found": 5,
+    "verdict_found_unconfirmed": 0,
+    "discovered": 5,
+    "discovered_with_cited_passage": 5,
+    "surfaced_by_search": 4,
+    "mean_searches": 1.2,
+    "other_tables_cited": 0
+   },
+   "E": {
+    "questions": 5,
+    "first_place": 5,
+    "mrr": 1.0,
+    "mean_expected_score": 0.5407,
+    "mean_margin": 0.3812,
+    "min_margin": 0.2871,
+    "analysed": 5,
+    "verdict_found": 5,
+    "verdict_found_unconfirmed": 0,
+    "discovered": 5,
+    "discovered_with_cited_passage": 4,
+    "surfaced_by_search": 4,
+    "mean_searches": 1.2,
+    "other_tables_cited": 0
+   }
+  },
+  "T03": {
+   "D": {
+    "questions": 6,
+    "first_place": 6,
+    "mrr": 1.0,
+    "mean_expected_score": 0.4956,
+    "mean_margin": 0.2839,
+    "min_margin": 0.2096,
+    "analysed": 6,
+    "verdict_found": 5,
+    "verdict_found_unconfirmed": 1,
+    "discovered": 6,
+    "discovered_with_cited_passage": 4,
+    "surfaced_by_search": 3,
+    "mean_searches": 1.5,
+    "other_tables_cited": 3
+   },
+   "E": {
+    "questions": 6,
+    "first_place": 6,
+    "mrr": 1.0,
+    "mean_expected_score": 0.4621,
+    "mean_margin": 0.2477,
+    "min_margin": 0.1755,
+    "analysed": 6,
+    "verdict_found": 6,
+    "verdict_found_unconfirmed": 0,
+    "discovered": 6,
+    "discovered_with_cited_passage": 4,
+    "surfaced_by_search": 4,
+    "mean_searches": 1.1667,
+    "other_tables_cited": 1
+   }
+  },
+  "T05": {
+   "D": {
+    "questions": 5,
+    "first_place": 5,
+    "mrr": 1.0,
+    "mean_expected_score": 0.5457,
+    "mean_margin": 0.2929,
+    "min_margin": 0.1925,
+    "analysed": 5,
+    "verdict_found": 5,
+    "verdict_found_unconfirmed": 0,
+    "discovered": 5,
+    "discovered_with_cited_passage": 4,
+    "surfaced_by_search": 3,
+    "mean_searches": 0.6,
+    "other_tables_cited": 0
+   },
+   "E": {
+    "questions": 5,
+    "first_place": 5,
+    "mrr": 1.0,
+    "mean_expected_score": 0.574,
+    "mean_margin": 0.3546,
+    "min_margin": 0.2544,
+    "analysed": 5,
+    "verdict_found": 5,
+    "verdict_found_unconfirmed": 0,
+    "discovered": 5,
+    "discovered_with_cited_passage": 4,
+    "surfaced_by_search": 4,
+    "mean_searches": 1.2,
+    "other_tables_cited": 0
+   }
+  }
+ },
+ "unaffected_by_source_limitations": {
+  "D": {
+   "questions": 9,
+   "first_place": 9,
+   "mrr": 1.0,
+   "mean_expected_score": 0.5498,
+   "mean_margin": 0.3538,
+   "min_margin": 0.1925,
+   "analysed": 9,
+   "verdict_found": 9,
+   "verdict_found_unconfirmed": 0,
+   "discovered": 9,
+   "discovered_with_cited_passage": 8,
+   "surfaced_by_search": 6,
+   "mean_searches": 0.8889,
+   "other_tables_cited": 0
+  },
+  "E": {
+   "questions": 9,
+   "first_place": 9,
+   "mrr": 1.0,
+   "mean_expected_score": 0.5591,
+   "mean_margin": 0.3723,
+   "min_margin": 0.2544,
+   "analysed": 9,
+   "verdict_found": 9,
+   "verdict_found_unconfirmed": 0,
+   "discovered": 9,
+   "discovered_with_cited_passage": 7,
+   "surfaced_by_search": 7,
+   "mean_searches": 1.2222,
+   "other_tables_cited": 0
+  }
+ },
+ "lowest_expected_score": {
+  "D": 0.3399,
+  "E": 0.3168
+ }
+}

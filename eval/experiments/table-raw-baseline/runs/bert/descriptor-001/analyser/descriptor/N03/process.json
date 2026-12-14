@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "agkihr33vjxdxo3rl34ei",
+   "Which feature-based layer combination came closest to fine-tuning on CoNLL-2003 NER?"
+  ],
+  "exit_code": 0,
+  "seconds": 18.1,
+  "stdout": "Based on Table 7 from the BERT paper (*BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding*), here are the results on CoNLL-2003 NER comparing feature-based approaches (all using BERTBASE) against fine-tuning:\n\n**Fine-tuning approach:**\n| System | Dev F1 | Test F1 |\n|---|---|---|\n| BERTLARGE | 96.6 | 92.8 |\n| BERTBASE | 96.4 | 92.4 |\n\n**Feature-based approach (BERTBASE):**\n| Combination | Dev F1 | Test F1 |\n|---|---|---|\n| Embeddings only | 91.0 | — |\n| Second-to-Last Hidden | 95.6 | — |\n| Last Hidden | 94.9 | — |\n| Weighted Sum Last Four Hidden | 95.9 | — |\n| **Concat Last Four Hidden** | **96.1** | — |\n| Weighted Sum All 12 Layers | 95.5 | — |\n\nThe **concatenation of the last four hidden layers** came closest to fine-tuning, achieving a Dev F1 of **96.1**—only **0.3 points behind BERTBASE's 96.4** and **0.5 points behind BERTLARGE's 96.6**.\n\nAs the paper notes [S2, S12]: *\"The best performing method concatenates the token representations from the top four hidden layers of the pre-trained Transformer, which is only 0.3 F1 behind fine-tuning the entire model.\"*\n\n[S6–S12]\n\nSources\n  [S2] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 5 Ablation Studies > 5.3 Feature-based Approach with BERT · p.9\n  [S12] document-001.pdf > 5.3 Feature-based Approach with BERT · p.9\n  [S6] document-001.pdf > 5.3 Feature-based Approach with BERT · p.9\n  [S7] document-001.pdf > 5.3 Feature-based Approach with BERT · p.9\n  [S8] document-001.pdf > 5.3 Feature-based Approach with BERT · p.9\n  [S9] document-001.pdf > 5.3 Feature-based Approach with BERT · p.9\n  [S10] document-001.pdf > 5.3 Feature-based Approach with BERT · p.9\n  [S11] document-001.pdf > 5.3 Feature-based Approach with BERT · p.9\n\nCitations: valid\n\nSession 7eu0lrwo8b6mfkwkkw5b3  (follow up: yada ask -s 7eu0lrwo8b6mfkwkkw5b3 \"...\")\n",
+  "stderr": "Session 7eu0lrwo8b6mfkwkkw5b3 (collection agkihr33vjxdxo3rl34ei)\nAnalysing: Which feature-based layer combination came closest to fine-tuning on CoNLL-2003 NER?\n  ✓ search_collection \"CoNLL-2003 NER fine-tuning feature-based layer combination\" (semantic): 69 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n  ✓ read_section [H5] 5.3 Feature-based Approach with BERT ([D1] document-001.pdf), the section of [S2], part 1; no more\nTokens for this question (all runs): model 24,611 in (20,011 cached), 1,031 out\nTokens for this session: model 24,611 in (20,011 cached), 1,031 out\n"
+ }
+]

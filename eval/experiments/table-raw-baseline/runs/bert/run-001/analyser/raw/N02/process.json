@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "5gai2pacfgft941l7q047",
+   "How well did human experts do on SWAG, and how was that measured?"
+  ],
+  "exit_code": 0,
+  "seconds": 34.0,
+  "stdout": "According to **Table 4** in the provided document (*BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding*), human experts achieved a test accuracy of **85.0%** on the SWAG benchmark. The average performance of five human annotators was slightly higher at **88.0%**.\n\nThe measurement methodology for these human benchmarks was relatively limited in scale. As noted in the table's footnote, \"Human performance is measured with 100 samples.\" This indicates that instead of evaluating humans on the full dataset (which contained over 113,000 examples), their grounding in commonsense inference was assessed using a small random subset of only 100 test samples. \n\nIn comparison to these human baselines, the **BERTLARGE** model reached a test accuracy of **86.3%**, surpassing expert performance on this specific 100-sample evaluation.\n\nCitations: unverifiable\n  - the answer cites no FEU or block keys (S#)\n\nSession 9a6ouy4rzq3r2xx4km717  (follow up: yada ask -s 9a6ouy4rzq3r2xx4km717 \"...\")\n",
+  "stderr": "Session 9a6ouy4rzq3r2xx4km717 (collection 5gai2pacfgft941l7q047)\nAnalysing: How well did human experts do on SWAG, and how was that measured?\n  ✓ search_collection \"SWAG benchmark\" (lexical, match all, relevance): 0 FEU(s) in all (no FEU contains all of: swag benchmark); part 1: 0 returned, 0 not returned before in this turn; no more\n  ✓ search_collection \"human experts performance on SWAG\" (semantic): 61 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n  ✓ read_section [H4] 4.4 SWAG ([D1] document-001.pdf), part 1; no more\n  ✓ read_page [D1] document-001.pdf page 7, part 1; no more\nTokens for this question (all runs): model 34,918 in (27,942 cached), 1,889 out\nTokens for this session: model 34,918 in (27,942 cached), 1,889 out\n"
+ }
+]

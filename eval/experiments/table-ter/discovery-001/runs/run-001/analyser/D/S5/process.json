@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "u4uyf5alwi409wc5b221w",
+   "How early can I get from the harbour to the hospital on a weekday?"
+  ],
+  "exit_code": 0,
+  "seconds": 16.0,
+  "stdout": "Based on document D3, which contains the bus timetable:\n\nThe earliest departure from the harbour (**Harbour Gate**) on a weekday is at **06:40**, arriving at the hospital (**Infirmary**) at **06:54**.\n\nThere are three other weekday departures later in the day (07:40, 12:10, and 17:25), but **06:40** is the earliest.\n\nCitations: unverifiable\n  - the answer cites no FEU or block keys (S#)\n\nSession i1q2det8eew07r7eucijy  (follow up: yada ask -s i1q2det8eew07r7eucijy \"...\")\n",
+  "stderr": "Session i1q2det8eew07r7eucijy (collection u4uyf5alwi409wc5b221w)\nAnalysing: How early can I get from the harbour to the hospital on a weekday?\n  ✓ list_documents: 3 document(s) in all; part 1: 3 returned (1-3); no more\n  ✓ read_document_info [D1] table-1.md\n  ✓ read_document_info [D2] table-2.md\n  ✓ read_document_info [D3] table-3.md\n  ✓ read_document [D1] table-1.md from the beginning, part 1; no more\n  ✓ read_document [D2] table-2.md from the beginning, part 1; no more\n  ✓ read_document [D3] table-3.md from the beginning, part 1; no more\nTokens for this question (all runs): model 30,579 in (26,051 cached), 845 out\nTokens for this session: model 30,579 in (26,051 cached), 845 out\n"
+ }
+]

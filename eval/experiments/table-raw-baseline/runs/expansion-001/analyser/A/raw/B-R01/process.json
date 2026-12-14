@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "mmhbb46hczotdvqhukirh",
+   "number of training examples in MNLI"
+  ],
+  "exit_code": 0,
+  "seconds": 12.7,
+  "stdout": "According to Table 1 in the BERT paper (BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding), MNLI has **392k** (392,000) training examples [S4]. This is stated in the table caption which reads: \"The number below each task denotes the number of training examples\" [S4].\n\nSources\n  [S4] document-001.pdf > 4.1 GLUE · p.6\n\nCitations: valid\n\nSession zjso6sg9a2hlo4jae9opl  (follow up: yada ask -s zjso6sg9a2hlo4jae9opl \"...\")\n",
+  "stderr": "Session zjso6sg9a2hlo4jae9opl (collection mmhbb46hczotdvqhukirh)\nAnalysing: number of training examples in MNLI\n  ✓ list_documents: 6 document(s) in all; part 1: 6 returned (1-6); no more\n  ✓ search_collection \"MNLI training examples\" (lexical, match all, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 1 not returned before in this turn; no more\n  ✓ search_collection \"MNLI 392k\" (lexical, match all, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 0 not returned before in this turn; no more\n  ✓ read_section [H3] 4.1 GLUE ([D1] document-001.pdf), part 1; no more\nTokens for this question (all runs): model 39,405 in (33,621 cached), 568 out\nTokens for this session: model 39,405 in (33,621 cached), 568 out\n"
+ }
+]

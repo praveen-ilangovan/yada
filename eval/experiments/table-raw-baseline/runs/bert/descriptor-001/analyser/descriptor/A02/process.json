@@ -1,0 +1,27 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "agkihr33vjxdxo3rl34ei",
+   "GPT-2 results on SQuAD"
+  ],
+  "exit_code": 0,
+  "seconds": 29.2,
+  "stdout": "The analysis paused: it reached the step limit (agent_max_steps).\n\nSession 2w7118l6g1j6mbx15buk1  (continue: yada ask -s 2w7118l6g1j6mbx15buk1)\n",
+  "stderr": "Session 2w7118l6g1j6mbx15buk1 (collection agkihr33vjxdxo3rl34ei)\nAnalysing: GPT-2 results on SQuAD\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ read_document_info [D1] document-001.pdf\n  ✓ search_collection \"GPT-2 SQuAD\" (lexical, match all, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 1 not returned before in this turn; no more\n  ✓ list_blocks [D1] document-001.pdf (table): 8 block(s) in all; part 1: 8 returned (1-8); no more\n  ✓ read_section [H6] 4.3 SQuAD v2.0 ([D1] document-001.pdf), the section of [S5], part 1, original source; no more\n  ✓ read_section [H5] 4.2 SQuAD v1.1 ([D1] document-001.pdf), the section of [S3], part 1, original source; no more\n  ✓ read_section [H2] 5 Ablation Studies ([D1] document-001.pdf), the section of [S6], part 1, original source; more follow\n  ✓ search_collection \"GPT-2\" (lexical, match all, relevance): 7 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\nTokens for this question (all runs): model 70,909 in (58,693 cached), 1,137 out\nTokens for this session: model 70,909 in (58,693 cached), 1,137 out\n"
+ },
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-s",
+   "2w7118l6g1j6mbx15buk1"
+  ],
+  "exit_code": 0,
+  "seconds": 39.0,
+  "stdout": "Based on my investigation of the collection, I can report the following:\n\n**The collection contains only one document:** `document-001.pdf`, which is the BERT paper (\"BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding\"). This was published in late 2018 — before GPT-2 was released in February 2019. Therefore, **the collection does not contain specific GPT-2 results on SQuAD**.\n\nHowever, the document does discuss **OpenAI GPT (essentially GPT-1)** and its performance compared to BERT:\n\n### OpenAI GPT Results Mentioned in the Document\n\n**GLUE Benchmark (Table 1, Section 4.1):**\n| Task | Score |\n|------|-------|\n| MNLI-m | 82.1 |\n| QQP (F1) | 70.3 |\n| QNLI | 87.4 |\n| SST-2 | 91.3 |\n| CoLA | 45.4 |\n| STS-B | 80.0 |\n| MRPC (F1) | 82.3 |\n| RTE | 56.0 |\n| **Average** | **75.1** |\n\n**SQuAD Comparison (Table 5, Section 5.1 - Ablation Studies):**\nThe paper includes a direct ablation comparing an LTR model (described as \"directly comparable to OpenAI GPT\") to BERTBASE:\n\n| Model | SQuAD F1 |\n|-------|----------|\n| **BERTBASE** | **88.5** |\n| LTR & No NSP (comparable to GPT) | **77.8** |\n| LTR & No NSP + BiLSTM | 84.9 |\n\nThe document notes that the left-to-right model performed significantly worse on SQuAD because \"it is intuitively clear that a LTR model will perform poorly at token predictions, since the token-level hidden states have no right-side context\" [S26].\n\n**GPT Training Details (Section A.4):**\n- Trained on BooksCorpus only (800M words) vs. BERT's 3.3B words\n- Batch size of 32,000 words per step vs. BERT's 128,000 words\n- Single learning rate of 5e⁻⁵ for all fine-tuning tasks\n\n**Conclusion:** The collection does not contain GPT-2 results on SQuAD because the document predates GPT-2's release. The closest available comparison is OpenAI GPT (GPT-1), which the paper uses as a benchmark to demonstrate the advantage of bidirectional pre-training in BERT.\n\nSources\n  [S26] document-001.pdf > 5.1 Effect of Pre-training Tasks · p.8\n\nCitations: valid\n\nSession 2w7118l6g1j6mbx15buk1  (follow up: yada ask -s 2w7118l6g1j6mbx15buk1 \"...\")\n",
+  "stderr": "Session 2w7118l6g1j6mbx15buk1 (collection agkihr33vjxdxo3rl34ei)\nResuming turn 1: GPT-2 results on SQuAD (8 tool result(s) kept)\n  ✓ search_collection \"GPT-2\" (lexical, match all, relevance): 7 FEU(s) in all; part 2: 2 returned (6-7), 1 not returned before in this turn; no more\n  ✓ read_section [H13] A.4 Comparison of BERT, ELMo ,and OpenAI GPT ([D1] document-001.pdf), the section of [S33], part 1; no more\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ read_section [H4] 4.1 GLUE ([D1] document-001.pdf), the section of [S2], part 1, original source; no more\nTokens for this question (all runs): model 158,395 in (134,753 cached), 2,811 out\nTokens for this session: model 158,395 in (134,753 cached), 2,811 out\n"
+ }
+]

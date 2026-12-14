@@ -1,0 +1,641 @@
+{
+  "session_id": "6vn0hc2wxcoc88cr8u624",
+  "question": "SQuAD v1.1 dev and test EM and F1 scores",
+  "state": "finished",
+  "outcome": "answered",
+  "answer": "Based on the provided document [D1], specifically Table 2 within Section 4.2 \"SQuAD v1.1\" [H6], here are the Exact Match (EM) and F1 scores for BERT's best-performing models:\n\n**Dev Set:**\n* **BERTLARGE (Ens.+TriviaQA):** EM = 86.2, F1 = 92.2\n* **BERTLARGE (Ensemble):** EM = 85.8, F1 = 91.8\n\n**Test Set:**\n* **BERTLARGE (Ens.+TriviaQA):** EM = 87.4, F1 = 93.2\n* **BERTLARGE (Sgl.+TriviaQA):** EM = 85.1, F1 = 91.8",
+  "citations": [],
+  "sources": [],
+  "validation": "unverifiable",
+  "warnings": [
+    "the answer cites no FEU or block keys (S#)"
+  ],
+  "tool_calls": [
+    {
+      "name": "list_documents",
+      "arguments": {},
+      "failed": false,
+      "result": "list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n[D1] document-001.pdf (pdf)"
+    },
+    {
+      "name": "read_document_info",
+      "arguments": {
+        "document": "D1"
+      },
+      "failed": false,
+      "result": "read_document_info [D1] document-001.pdf\nfile type pdf; source file; added 2026-12-13\n16 page(s); 239 block(s): 33 section, 193 body, 8 table, 4 image, 1 chart\n69 FEU(s) of up to 512 tokens, from section and body blocks\nlexical search: available; semantic search: available\ncollections: All docs"
+    },
+    {
+      "name": "search_collection",
+      "arguments": {
+        "query": "SQuAD",
+        "method": "lexical",
+        "scope": "D1",
+        "match": "all"
+      },
+      "failed": false,
+      "result": "search_collection \"SQuAD\" (lexical, match all, relevance) in [D1] document-001.pdf: 11 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n\n[S1] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 4 Experiments > [H3] 4.3 SQuAD v2.0 · p.7 · score 2.92 · 4 occurrence(s)\n4.3 SQuAD v2.0\n\nThe SQuAD 2.0 task extends the SQuAD 1.1 problem deﬁnition by allowing for the possibility that no short answer exists in the provided para- graph, making the problem more realistic.\n\nWe use a simple approach to extend the SQuAD v1.1 BERT model for this task. We treat ques- tions that do not have an answer as having an an- swer span with start and end at the [CLS] to- ken. The probability space for the start and end answer span positions is extended to include the position of the [CLS] token. For prediction, we compare the score of the no-answer span: snull = S·C + E·C to the score of the best non-null span\n\n[S2] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H4] 5 Ablation Studies > [H5] 5.1 Effect of Pre-training Tasks · p.8 · score 2.52 · 4 occurrence(s)\n5.1 Effect of Pre-training Tasks\n\nWe demonstrate the importance of the deep bidi- rectionality of BERT by evaluating two pre- training objectives using exactly the same pre- training data, ﬁne-tuning scheme, and hyperpa- rameters as BERTBASE:\n\nNo NSP: A bidirectional model which is trained using the “masked LM” (MLM) but without the “next sentence prediction” (NSP) task.\n\nLTR & No NSP: A left-context-only model which is trained using a standard Left-to-Right (LTR) LM, rather than an MLM. The left-only constraint was also applied at ﬁne-tuning, because removing it introduced a pre-train/ﬁne-tune mismatch that degraded downstream performance. Additionally, this model was pre-trained without the NSP task. This is directly comparable to OpenAI GPT, but using our larger training dataset, our input repre- sentation, and our ﬁne-tuning scheme.\n\nWe ﬁrst examine the impact brought by the NSP task. In Table 5, we show that removing NSP hurts performance signiﬁcantly on QNLI, MNLI, and SQuAD 1.1. Next, we evaluate the impact of training bidirectional representations by com- paring “No NSP” to “LTR & No NSP”. The LTR model performs worse than the MLM model on all tasks, with large drops on MRPC and SQuAD.\n\nFor SQuAD it is intuitively clear that a LTR model will perform poorly at token predictions, since the token-level hidden states have no right- side context. In order to make a good faith at- tempt at strengthening the LTR system, we added a randomly initialized BiLSTM on top. This does signiﬁcantly improve results on SQuAD, but the\n\nresults are still far worse than those of the pre- trained bidirectional models. The BiLSTM hurts performance on the GLUE tasks.\n\n[S3] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H4] 5 Ablation Studies · p.8 · score 2.51 · 4 occurrence(s)\nThe provided content is from Section 5 (\"Ablation Studies\") of a research paper titled \"BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding.\" It details experiments designed to evaluate the relative importance of specific architectural choices, pre-training objectives, and model scaling in the BERT framework. The section is organized into three subsections (5.1, 5.2, and 5.3) and includes one visible data table (Table 5).\n\n**Section 5.1: Effect of Pre-training Tasks**\nThis subsection investigates the impact of specific pre-training objectives—specifically \"Masked Language Modeling\" (MLM), \"Next Sentence Prediction\" (NSP), and bidirectionality—on downstream performance. It compares three model configurations against the standard `BERTBASE` architecture:\n*   **No NSP:** A bidirectional model trained with MLM but without the NSP task.\n*   **LTR & No NSP:** A left-to-right language model (LTR) trained without NSP, comparable to OpenAI GPT but using BERT's training data and input representation.\n*   **LTR & No NSP + BiLSTM:** The LTR model augmented with a randomly initialized Bidirectional LSTM on top during fine-tuning.\n\n**Table 5** presents the results of these ablation studies on the Development Set for five tasks: MNLI-m (Matched), QNLI, MRPC, SST-2, and SQuAD.\n*   **Metrics:** Accuracy (Acc) is reported for MNLI-m, QNLI, MRPC, and SST-2; F1 score is reported for SQuAD.\n*   **Findings:** The table shows that removing NSP (\"No NSP\") significantly reduces performance on QNLI, MNLI, and SQuAD compared to the full `BERTBASE`. Comparing \"No NSP\" to \"LTR & No NSP,\" the bidirectional model outperforms the left-to-right model across all tasks. The addition of a BiLSTM to the LTR model improves SQuAD results but degrades performance on GLUE tasks (MNLI, QNLI, MRPC, SST-2).\n\n[S4] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 4 Experiments > [H6] 4.2 SQuAD v1.1 · p.7 · score 2.46 · 2 occurrence(s)\nThe provided content describes the experimental setup and results for the BERT model on the Stanford Question Answering Dataset (SQuAD v1.1). It details the task definition, the specific input representation used to encode questions and passages, and the mathematical formulas employed to calculate the probability of answer spans during fine-tuning. The text also outlines the training hyperparameters and discusses data augmentation strategies involving the TriviaQA dataset.\n\nThe content includes a table (Table 3) presenting SQuAD 2.0 results, which compares the performance of the BERT model against human baselines, top leaderboard systems, and other published systems. The table is organized by system type and lists evaluation metrics for both development (Dev) and test sets.\n\n**Key Terms, Units, and Notation:**\n\n[S5] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 4 Experiments > [H6] 4.2 SQuAD v1.1 · p.6 · score 2.36 · 4 occurrence(s)\n4.2 SQuAD v1.1\n\nThe Stanford Question Answering Dataset (SQuAD v1.1) is a collection of 100k crowd- sourced question/answer pairs (Rajpurkar et al., 2016). Given a question and a passage from\n\nWikipedia containing the answer, the task is to predict the answer text span in the passage.\n\nAs shown in Figure 1, in the question answer- ing task, we represent the input question and pas- sage as a single packed sequence, with the ques- tion using the A embedding and the passage using the B embedding. We only introduce a start vec- tor S ∈RH and an end vector E ∈RH during ﬁne-tuning. The probability of word i being the start of the answer span is computed as a dot prod- uct between Ti and S followed by a softmax over all of the words in the paragraph: Pi = eS·Ti P\nj eS·Tj .\nThe analogous formula is used for the end of the answer span. The score of a candidate span from position i to position j is deﬁned as S·Ti + E·Tj, and the maximum scoring span where j ≥i is used as a prediction. The training objective is the sum of the log-likelihoods of the correct start and end positions. We ﬁne-tune for 3 epochs with a learning rate of 5e-5 and a batch size of 32.\n\nTable 2 shows top leaderboard entries as well as results from top published systems (Seo et al., 2017; Clark and Gardner, 2018; Peters et al., 2018a; Hu et al., 2018). The top results from the SQuAD leaderboard do not have up-to-date public system descriptions available,11 and are allowed to use any public data when training their systems. We therefore use modest data augmentation in our system by ﬁrst ﬁne-tuning on TriviaQA (Joshi et al., 2017) befor ﬁne-tuning on SQuAD.\n\nOur best performing system outperforms the top leaderboard system by +1.5 F1 in ensembling and +1.3 F1 as a single system. In fact, our single BERT model outperforms the top ensemble sys- tem in terms of F1 score. Without TriviaQA ﬁne-\n\n(more: search_collection with the same arguments and part 2)"
+    },
+    {
+      "name": "read_section",
+      "arguments": {
+        "section": "H6",
+        "mode": "text"
+      },
+      "failed": false,
+      "result": "read_section [H6] 4.2 SQuAD v1.1 ([D1] document-001.pdf), part 1; no more\n[H6] 4.2 SQuAD v1.1\n  [S6] body · p.6\nThe Stanford Question Answering Dataset (SQuAD v1.1) is a collection of 100k crowd- sourced question/answer pairs (Rajpurkar et al., 2016). Given a question and a passage from\n  [S7] body · p.6\nWikipedia containing the answer, the task is to predict the answer text span in the passage.\n  [S8] body · p.6\nAs shown in Figure 1, in the question answer- ing task, we represent the input question and pas- sage as a single packed sequence, with the ques- tion using the A embedding and the passage using the B embedding. We only introduce a start vec- tor S ∈RH and an end vector E ∈RH during ﬁne-tuning. The probability of word i being the start of the answer span is computed as a dot prod- uct between Ti and S followed by a softmax over all of the words in the paragraph: Pi = eS·Ti P\nj eS·Tj .\nThe analogous formula is used for the end of the answer span. The score of a candidate span from position i to position j is deﬁned as S·Ti + E·Tj, and the maximum scoring span where j ≥i is used as a prediction. The training objective is the sum of the log-likelihoods of the correct start and end positions. We ﬁne-tune for 3 epochs with a learning rate of 5e-5 and a batch size of 32.\n  [S9] body · p.6\nTable 2 shows top leaderboard entries as well as results from top published systems (Seo et al., 2017; Clark and Gardner, 2018; Peters et al., 2018a; Hu et al., 2018). The top results from the SQuAD leaderboard do not have up-to-date public system descriptions available,11 and are allowed to use any public data when training their systems. We therefore use modest data augmentation in our system by ﬁrst ﬁne-tuning on TriviaQA (Joshi et al., 2017) befor ﬁne-tuning on SQuAD.\n  [S10] body · p.6\nOur best performing system outperforms the top leaderboard system by +1.5 F1 in ensembling and +1.3 F1 as a single system. In fact, our single BERT model outperforms the top ensemble sys- tem in terms of F1 score. Without TriviaQA ﬁne-\n  [S11] table · p.7 (text/plain source)\nSystem Dev Test EM F1 EM F1\nTop Leaderboard Systems (Dec 10th, 2018) Human - - 82.3 91.2 #1 Ensemble - nlnet - - 86.0 91.7 #2 Ensemble - QANet - - 84.5 90.5\nPublished BiDAF+ELMo (Single) - 85.6 - 85.8 R.M. Reader (Ensemble) 81.2 87.9 82.3 88.5\nOurs BERTBASE (Single) 80.8 88.5 - - BERTLARGE (Single) 84.1 90.9 - - BERTLARGE (Ensemble) 85.8 91.8 - - BERTLARGE (Sgl.+TriviaQA) 84.2 91.1 85.1 91.8 BERTLARGE (Ens.+TriviaQA) 86.2 92.2 87.4 93.2\nTable 2: SQuAD 1.1 results. The BERT ensemble is 7x systems which use different pre-training check- points and ﬁne-tuning seeds.\n  [S12] table · p.7 (text/plain source)\nSystem Dev Test EM F1 EM F1\nTop Leaderboard Systems (Dec 10th, 2018) Human 86.3 89.0 86.9 89.5 #1 Single - MIR-MRC (F-Net) - - 74.8 78.0 #2 Single - nlnet - - 74.2 77.1\nPublished unet (Ensemble) - - 71.4 74.9 SLQA+ (Single) - 71.4 74.4\nOurs BERTLARGE (Single) 78.7 81.9 80.0 83.1\nTable 3: SQuAD 2.0 results. We exclude entries that use BERT as one of their components.\n  [S13] body · p.7\ntuning data, we only lose 0.1-0.4 F1, still outper- forming all existing systems by a wide margin.12"
+    }
+  ],
+  "model_calls": 5,
+  "tokens": {
+    "model": {
+      "input": 40338,
+      "output": 772,
+      "cached": 32205
+    },
+    "curator": {
+      "input": null,
+      "output": null,
+      "cached": null
+    }
+  },
+  "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+  "events": [
+    {
+      "type": "turn_started",
+      "question": "SQuAD v1.1 dev and test EM and F1 scores",
+      "documents": "All docs (1 document(s))",
+      "changes": {
+        "refs": [],
+        "cursors": []
+      }
+    },
+    {
+      "type": "call_budgeted",
+      "step": 1,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_ntt974c4",
+            "name": "list_documents",
+            "arguments": {}
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "The user is asking for the Exact Match (EM) and F1 scores on the SQuAD v1.1 dev and test sets. I need to search the collection for documents containing these metrics.\n\nI will first list the available documents to see what's in the collection. Then I can search within them for \"SQuAD\", \"EM\", \"F1\", \"dev\", and \"test\"."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 6600,
+        "output": 100,
+        "cached": 5968
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_ntt974c4",
+        "name": "list_documents",
+        "arguments": {}
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_ntt974c4",
+      "content": "list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n[D1] document-001.pdf (pdf)",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "D1",
+            "kind": "D",
+            "entity": "document",
+            "id": "gmsxvw97l38ixtmu4vwpa"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 2,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_57z9s4pn",
+            "name": "read_document_info",
+            "arguments": {
+              "document": "D1"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "There is only one document in the collection: `document-001.pdf` [D1]. I will read its information to understand its structure and then search for \"SQuAD\" within it."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 6756,
+        "output": 72,
+        "cached": 5968
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_57z9s4pn",
+        "name": "read_document_info",
+        "arguments": {
+          "document": "D1"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_57z9s4pn",
+      "content": "read_document_info [D1] document-001.pdf\nfile type pdf; source file; added 2026-12-13\n16 page(s); 239 block(s): 33 section, 193 body, 8 table, 4 image, 1 chart\n69 FEU(s) of up to 512 tokens, from section and body blocks\nlexical search: available; semantic search: available\ncollections: All docs",
+      "failed": false,
+      "changes": {
+        "refs": [],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 3,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_ekazg9so",
+            "name": "search_collection",
+            "arguments": {
+              "query": "SQuAD",
+              "method": "lexical",
+              "scope": "D1",
+              "match": "all"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "The document is `document-001.pdf`, which appears to be the famous \"Attention Is All You Need\" paper (based on typical SQuAD metric reporting in BERT/transformer papers). I will now search this document for \"SQuAD\"."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 6950,
+        "output": 121,
+        "cached": 5968
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_ekazg9so",
+        "name": "search_collection",
+        "arguments": {
+          "query": "SQuAD",
+          "method": "lexical",
+          "scope": "D1",
+          "match": "all"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_ekazg9so",
+      "content": "search_collection \"SQuAD\" (lexical, match all, relevance) in [D1] document-001.pdf: 11 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n\n[S1] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 4 Experiments > [H3] 4.3 SQuAD v2.0 · p.7 · score 2.92 · 4 occurrence(s)\n4.3 SQuAD v2.0\n\nThe SQuAD 2.0 task extends the SQuAD 1.1 problem deﬁnition by allowing for the possibility that no short answer exists in the provided para- graph, making the problem more realistic.\n\nWe use a simple approach to extend the SQuAD v1.1 BERT model for this task. We treat ques- tions that do not have an answer as having an an- swer span with start and end at the [CLS] to- ken. The probability space for the start and end answer span positions is extended to include the position of the [CLS] token. For prediction, we compare the score of the no-answer span: snull = S·C + E·C to the score of the best non-null span\n\n[S2] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H4] 5 Ablation Studies > [H5] 5.1 Effect of Pre-training Tasks · p.8 · score 2.52 · 4 occurrence(s)\n5.1 Effect of Pre-training Tasks\n\nWe demonstrate the importance of the deep bidi- rectionality of BERT by evaluating two pre- training objectives using exactly the same pre- training data, ﬁne-tuning scheme, and hyperpa- rameters as BERTBASE:\n\nNo NSP: A bidirectional model which is trained using the “masked LM” (MLM) but without the “next sentence prediction” (NSP) task.\n\nLTR & No NSP: A left-context-only model which is trained using a standard Left-to-Right (LTR) LM, rather than an MLM. The left-only constraint was also applied at ﬁne-tuning, because removing it introduced a pre-train/ﬁne-tune mismatch that degraded downstream performance. Additionally, this model was pre-trained without the NSP task. This is directly comparable to OpenAI GPT, but using our larger training dataset, our input repre- sentation, and our ﬁne-tuning scheme.\n\nWe ﬁrst examine the impact brought by the NSP task. In Table 5, we show that removing NSP hurts performance signiﬁcantly on QNLI, MNLI, and SQuAD 1.1. Next, we evaluate the impact of training bidirectional representations by com- paring “No NSP” to “LTR & No NSP”. The LTR model performs worse than the MLM model on all tasks, with large drops on MRPC and SQuAD.\n\nFor SQuAD it is intuitively clear that a LTR model will perform poorly at token predictions, since the token-level hidden states have no right- side context. In order to make a good faith at- tempt at strengthening the LTR system, we added a randomly initialized BiLSTM on top. This does signiﬁcantly improve results on SQuAD, but the\n\nresults are still far worse than those of the pre- trained bidirectional models. The BiLSTM hurts performance on the GLUE tasks.\n\n[S3] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H4] 5 Ablation Studies · p.8 · score 2.51 · 4 occurrence(s)\nThe provided content is from Section 5 (\"Ablation Studies\") of a research paper titled \"BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding.\" It details experiments designed to evaluate the relative importance of specific architectural choices, pre-training objectives, and model scaling in the BERT framework. The section is organized into three subsections (5.1, 5.2, and 5.3) and includes one visible data table (Table 5).\n\n**Section 5.1: Effect of Pre-training Tasks**\nThis subsection investigates the impact of specific pre-training objectives—specifically \"Masked Language Modeling\" (MLM), \"Next Sentence Prediction\" (NSP), and bidirectionality—on downstream performance. It compares three model configurations against the standard `BERTBASE` architecture:\n*   **No NSP:** A bidirectional model trained with MLM but without the NSP task.\n*   **LTR & No NSP:** A left-to-right language model (LTR) trained without NSP, comparable to OpenAI GPT but using BERT's training data and input representation.\n*   **LTR & No NSP + BiLSTM:** The LTR model augmented with a randomly initialized Bidirectional LSTM on top during fine-tuning.\n\n**Table 5** presents the results of these ablation studies on the Development Set for five tasks: MNLI-m (Matched), QNLI, MRPC, SST-2, and SQuAD.\n*   **Metrics:** Accuracy (Acc) is reported for MNLI-m, QNLI, MRPC, and SST-2; F1 score is reported for SQuAD.\n*   **Findings:** The table shows that removing NSP (\"No NSP\") significantly reduces performance on QNLI, MNLI, and SQuAD compared to the full `BERTBASE`. Comparing \"No NSP\" to \"LTR & No NSP,\" the bidirectional model outperforms the left-to-right model across all tasks. The addition of a BiLSTM to the LTR model improves SQuAD results but degrades performance on GLUE tasks (MNLI, QNLI, MRPC, SST-2).\n\n[S4] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 4 Experiments > [H6] 4.2 SQuAD v1.1 · p.7 · score 2.46 · 2 occurrence(s)\nThe provided content describes the experimental setup and results for the BERT model on the Stanford Question Answering Dataset (SQuAD v1.1). It details the task definition, the specific input representation used to encode questions and passages, and the mathematical formulas employed to calculate the probability of answer spans during fine-tuning. The text also outlines the training hyperparameters and discusses data augmentation strategies involving the TriviaQA dataset.\n\nThe content includes a table (Table 3) presenting SQuAD 2.0 results, which compares the performance of the BERT model against human baselines, top leaderboard systems, and other published systems. The table is organized by system type and lists evaluation metrics for both development (Dev) and test sets.\n\n**Key Terms, Units, and Notation:**\n\n[S5] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 4 Experiments > [H6] 4.2 SQuAD v1.1 · p.6 · score 2.36 · 4 occurrence(s)\n4.2 SQuAD v1.1\n\nThe Stanford Question Answering Dataset (SQuAD v1.1) is a collection of 100k crowd- sourced question/answer pairs (Rajpurkar et al., 2016). Given a question and a passage from\n\nWikipedia containing the answer, the task is to predict the answer text span in the passage.\n\nAs shown in Figure 1, in the question answer- ing task, we represent the input question and pas- sage as a single packed sequence, with the ques- tion using the A embedding and the passage using the B embedding. We only introduce a start vec- tor S ∈RH and an end vector E ∈RH during ﬁne-tuning. The probability of word i being the start of the answer span is computed as a dot prod- uct between Ti and S followed by a softmax over all of the words in the paragraph: Pi = eS·Ti P\nj eS·Tj .\nThe analogous formula is used for the end of the answer span. The score of a candidate span from position i to position j is deﬁned as S·Ti + E·Tj, and the maximum scoring span where j ≥i is used as a prediction. The training objective is the sum of the log-likelihoods of the correct start and end positions. We ﬁne-tune for 3 epochs with a learning rate of 5e-5 and a batch size of 32.\n\nTable 2 shows top leaderboard entries as well as results from top published systems (Seo et al., 2017; Clark and Gardner, 2018; Peters et al., 2018a; Hu et al., 2018). The top results from the SQuAD leaderboard do not have up-to-date public system descriptions available,11 and are allowed to use any public data when training their systems. We therefore use modest data augmentation in our system by ﬁrst ﬁne-tuning on TriviaQA (Joshi et al., 2017) befor ﬁne-tuning on SQuAD.\n\nOur best performing system outperforms the top leaderboard system by +1.5 F1 in ensembling and +1.3 F1 as a single system. In fact, our single BERT model outperforms the top ensemble sys- tem in terms of F1 score. Without TriviaQA ﬁne-\n\n(more: search_collection with the same arguments and part 2)",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "H1",
+            "kind": "H",
+            "entity": "block",
+            "id": "x7t8yxxuujaxkr122mqap"
+          },
+          {
+            "key": "H2",
+            "kind": "H",
+            "entity": "block",
+            "id": "ituz6leu4ynnmy7gjihoz"
+          },
+          {
+            "key": "H3",
+            "kind": "H",
+            "entity": "block",
+            "id": "605wq23ocxfq8sdno6r8d"
+          },
+          {
+            "key": "S1",
+            "kind": "S",
+            "entity": "unit",
+            "id": "a8p7nx3h62ihqzg0iiaod"
+          },
+          {
+            "key": "H4",
+            "kind": "H",
+            "entity": "block",
+            "id": "i4fbsnxh1568fwy65hap6"
+          },
+          {
+            "key": "H5",
+            "kind": "H",
+            "entity": "block",
+            "id": "78gwcq6bi2lp5ed7t5opb"
+          },
+          {
+            "key": "S2",
+            "kind": "S",
+            "entity": "unit",
+            "id": "6o5sspf3h2pp2zwhram5s"
+          },
+          {
+            "key": "S3",
+            "kind": "S",
+            "entity": "unit",
+            "id": "l6w9oizxhropmtb2qjqk2"
+          },
+          {
+            "key": "H6",
+            "kind": "H",
+            "entity": "block",
+            "id": "9ym0ghifoboeyp9wdrmug"
+          },
+          {
+            "key": "S4",
+            "kind": "S",
+            "entity": "unit",
+            "id": "qjtx0c1a76l89h5s6dgum"
+          },
+          {
+            "key": "S5",
+            "kind": "S",
+            "entity": "unit",
+            "id": "gwdzyt7xii1z1bmsd37ns"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "gmsxvw97l38ixtmu4vwpa",
+          "block_ids": [
+            "605wq23ocxfq8sdno6r8d",
+            "s5iwg944924leautbdexv",
+            "remtvn92v8lmx8zdui6i4"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "gmsxvw97l38ixtmu4vwpa",
+          "block_ids": [
+            "78gwcq6bi2lp5ed7t5opb",
+            "ov5vl6kxzxbagywzkrdyf",
+            "34a7ia099ghb0rzntxhnu",
+            "dzrdgsfxtx8ejbm0igyjm",
+            "1znh2qd98l9awjyf4fagj",
+            "v3zpup1hzj0zcy7tov8xb",
+            "hyj5zhuwpkhlpuwbly8pg"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "gmsxvw97l38ixtmu4vwpa",
+          "block_ids": [
+            "myup8poidld2066igyxvw"
+          ],
+          "extent": "partial"
+        },
+        {
+          "type": "shown",
+          "document_id": "gmsxvw97l38ixtmu4vwpa",
+          "block_ids": [
+            "gah2ro2xij3w1bycqkajd"
+          ],
+          "extent": "partial"
+        },
+        {
+          "type": "shown",
+          "document_id": "gmsxvw97l38ixtmu4vwpa",
+          "block_ids": [
+            "9ym0ghifoboeyp9wdrmug",
+            "z0jug3ni2wrfpyb4ox0m1",
+            "nb8fb5j4c03rtyrg45fmy",
+            "tkkocns7dwkkhma58byg1",
+            "3nin8rqr61oo2q7q5ztiq",
+            "fcgrg4n6j6xqcnicyue34"
+          ],
+          "extent": "complete"
+        }
+      ],
+      "retrieved": [
+        {
+          "document_id": "gmsxvw97l38ixtmu4vwpa",
+          "unit_ids": [
+            "a8p7nx3h62ihqzg0iiaod"
+          ]
+        },
+        {
+          "document_id": "gmsxvw97l38ixtmu4vwpa",
+          "unit_ids": [
+            "6o5sspf3h2pp2zwhram5s"
+          ]
+        },
+        {
+          "document_id": "gmsxvw97l38ixtmu4vwpa",
+          "unit_ids": [
+            "l6w9oizxhropmtb2qjqk2"
+          ]
+        },
+        {
+          "document_id": "gmsxvw97l38ixtmu4vwpa",
+          "unit_ids": [
+            "qjtx0c1a76l89h5s6dgum"
+          ]
+        },
+        {
+          "document_id": "gmsxvw97l38ixtmu4vwpa",
+          "unit_ids": [
+            "gwdzyt7xii1z1bmsd37ns"
+          ]
+        }
+      ],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 4,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_n8bwe9a4",
+            "name": "read_section",
+            "arguments": {
+              "section": "H6",
+              "mode": "text"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "The results show information about the BERT paper (document [D1]). I need to find the exact EM and F1 scores for SQuAD v1.1 dev and test sets. The previous search showed some snippets but cut off before giving me the specific table values. I will read Section 4.2 \"SQuAD v1.1\" completely, as it likely contains Table 2 with these exact scores."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 9357,
+        "output": 129,
+        "cached": 5968
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_n8bwe9a4",
+        "name": "read_section",
+        "arguments": {
+          "section": "H6",
+          "mode": "text"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_n8bwe9a4",
+      "content": "read_section [H6] 4.2 SQuAD v1.1 ([D1] document-001.pdf), part 1; no more\n[H6] 4.2 SQuAD v1.1\n  [S6] body · p.6\nThe Stanford Question Answering Dataset (SQuAD v1.1) is a collection of 100k crowd- sourced question/answer pairs (Rajpurkar et al., 2016). Given a question and a passage from\n  [S7] body · p.6\nWikipedia containing the answer, the task is to predict the answer text span in the passage.\n  [S8] body · p.6\nAs shown in Figure 1, in the question answer- ing task, we represent the input question and pas- sage as a single packed sequence, with the ques- tion using the A embedding and the passage using the B embedding. We only introduce a start vec- tor S ∈RH and an end vector E ∈RH during ﬁne-tuning. The probability of word i being the start of the answer span is computed as a dot prod- uct between Ti and S followed by a softmax over all of the words in the paragraph: Pi = eS·Ti P\nj eS·Tj .\nThe analogous formula is used for the end of the answer span. The score of a candidate span from position i to position j is deﬁned as S·Ti + E·Tj, and the maximum scoring span where j ≥i is used as a prediction. The training objective is the sum of the log-likelihoods of the correct start and end positions. We ﬁne-tune for 3 epochs with a learning rate of 5e-5 and a batch size of 32.\n  [S9] body · p.6\nTable 2 shows top leaderboard entries as well as results from top published systems (Seo et al., 2017; Clark and Gardner, 2018; Peters et al., 2018a; Hu et al., 2018). The top results from the SQuAD leaderboard do not have up-to-date public system descriptions available,11 and are allowed to use any public data when training their systems. We therefore use modest data augmentation in our system by ﬁrst ﬁne-tuning on TriviaQA (Joshi et al., 2017) befor ﬁne-tuning on SQuAD.\n  [S10] body · p.6\nOur best performing system outperforms the top leaderboard system by +1.5 F1 in ensembling and +1.3 F1 as a single system. In fact, our single BERT model outperforms the top ensemble sys- tem in terms of F1 score. Without TriviaQA ﬁne-\n  [S11] table · p.7 (text/plain source)\nSystem Dev Test EM F1 EM F1\nTop Leaderboard Systems (Dec 10th, 2018) Human - - 82.3 91.2 #1 Ensemble - nlnet - - 86.0 91.7 #2 Ensemble - QANet - - 84.5 90.5\nPublished BiDAF+ELMo (Single) - 85.6 - 85.8 R.M. Reader (Ensemble) 81.2 87.9 82.3 88.5\nOurs BERTBASE (Single) 80.8 88.5 - - BERTLARGE (Single) 84.1 90.9 - - BERTLARGE (Ensemble) 85.8 91.8 - - BERTLARGE (Sgl.+TriviaQA) 84.2 91.1 85.1 91.8 BERTLARGE (Ens.+TriviaQA) 86.2 92.2 87.4 93.2\nTable 2: SQuAD 1.1 results. The BERT ensemble is 7x systems which use different pre-training check- points and ﬁne-tuning seeds.\n  [S12] table · p.7 (text/plain source)\nSystem Dev Test EM F1 EM F1\nTop Leaderboard Systems (Dec 10th, 2018) Human 86.3 89.0 86.9 89.5 #1 Single - MIR-MRC (F-Net) - - 74.8 78.0 #2 Single - nlnet - - 74.2 77.1\nPublished unet (Ensemble) - - 71.4 74.9 SLQA+ (Single) - 71.4 74.4\nOurs BERTLARGE (Single) 78.7 81.9 80.0 83.1\nTable 3: SQuAD 2.0 results. We exclude entries that use BERT as one of their components.\n  [S13] body · p.7\ntuning data, we only lose 0.1-0.4 F1, still outper- forming all existing systems by a wide margin.12",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "S6",
+            "kind": "S",
+            "entity": "block",
+            "id": "z0jug3ni2wrfpyb4ox0m1"
+          },
+          {
+            "key": "S7",
+            "kind": "S",
+            "entity": "block",
+            "id": "nb8fb5j4c03rtyrg45fmy"
+          },
+          {
+            "key": "S8",
+            "kind": "S",
+            "entity": "block",
+            "id": "tkkocns7dwkkhma58byg1"
+          },
+          {
+            "key": "S9",
+            "kind": "S",
+            "entity": "block",
+            "id": "3nin8rqr61oo2q7q5ztiq"
+          },
+          {
+            "key": "S10",
+            "kind": "S",
+            "entity": "block",
+            "id": "fcgrg4n6j6xqcnicyue34"
+          },
+          {
+            "key": "S11",
+            "kind": "S",
+            "entity": "block",
+            "id": "klwsw6743kb9wvgf9ttm7"
+          },
+          {
+            "key": "S12",
+            "kind": "S",
+            "entity": "block",
+            "id": "gah2ro2xij3w1bycqkajd"
+          },
+          {
+            "key": "S13",
+            "kind": "S",
+            "entity": "block",
+            "id": "cfuqj2lh211zvapf5ptrt"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "gmsxvw97l38ixtmu4vwpa",
+          "block_ids": [
+            "klwsw6743kb9wvgf9ttm7",
+            "gah2ro2xij3w1bycqkajd",
+            "cfuqj2lh211zvapf5ptrt"
+          ],
+          "extent": "complete"
+        }
+      ],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 5,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "Based on the provided document [D1], specifically Table 2 within Section 4.2 \"SQuAD v1.1\" [H6], here are the Exact Match (EM) and F1 scores for BERT's best-performing models:\n\n**Dev Set:**\n* **BERTLARGE (Ens.+TriviaQA):** EM = 86.2, F1 = 92.2\n* **BERTLARGE (Ensemble):** EM = 85.8, F1 = 91.8\n\n**Test Set:**\n* **BERTLARGE (Ens.+TriviaQA):** EM = 87.4, F1 = 93.2\n* **BERTLARGE (Sgl.+TriviaQA):** EM = 85.1, F1 = 91.8",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "reasoning": "I have found the exact scores for SQuAD v1.1 in Table 2 [S11] of section [H6].\n\nFor SQuAD v1.1 Dev set:\n- BERTLARGE (Ensemble): EM 85.8, F1 91.8\n- BERTLARGE (Ens.+TriviaQA): EM 86.2, F1 92.2\n\nFor SQuAD v1.1 Test set:\n- BERTLARGE (Sgl.+TriviaQA): EM 85.1, F1 91.8\n- BERTLARGE (Ens.+TriviaQA): EM 87.4, F1 93.2\n\nI have all the necessary information. I can now formulate the final answer."
+      },
+      "stop": "end",
+      "usage": {
+        "input": 10675,
+        "output": 350,
+        "cached": 8333
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "turn_finished",
+      "answer": "Based on the provided document [D1], specifically Table 2 within Section 4.2 \"SQuAD v1.1\" [H6], here are the Exact Match (EM) and F1 scores for BERT's best-performing models:\n\n**Dev Set:**\n* **BERTLARGE (Ens.+TriviaQA):** EM = 86.2, F1 = 92.2\n* **BERTLARGE (Ensemble):** EM = 85.8, F1 = 91.8\n\n**Test Set:**\n* **BERTLARGE (Ens.+TriviaQA):** EM = 87.4, F1 = 93.2\n* **BERTLARGE (Sgl.+TriviaQA):** EM = 85.1, F1 = 91.8",
+      "citations": [],
+      "sources": [],
+      "validation": "unverifiable",
+      "warnings": [
+        "the answer cites no FEU or block keys (S#)"
+      ]
+    }
+  ]
+}

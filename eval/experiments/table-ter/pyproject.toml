@@ -1,0 +1,11 @@
+[project]
+name = "yada-experiment-table-ter"
+version = "0"
+description = "TER experiments: deterministic table representations (isolated from YADA's own environment)"
+requires-python = ">=3.12,<3.13"
+dependencies = ["docling-core[chunking]==2.108.0"]
+
+[tool.uv]
+package = false
+# Only releases at least two weeks old when this environment was first resolved (2026-12-12).
+exclude-newer = "2026-11-28T00:00:00Z"

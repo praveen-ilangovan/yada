@@ -1,0 +1,772 @@
+{
+ "page_width": 527.5,
+ "tables": {
+  "T1": {
+   "block_id": "gsrolf750f65ec1dvaomy",
+   "reading_order_index": 57,
+   "of_blocks": 239,
+   "place": "p.6 full width y=62-224",
+   "regions": [
+    [
+     5,
+     68.5,
+     62.5,
+     527.5,
+     224.0
+    ]
+   ],
+   "caption_inside_block": "Table 1: GLUE Test results, scored by the evaluation server (https://gluebenchmark.com/leaderboard). The number below ea",
+   "parent": "section: 4.1 GLUE",
+   "section_path": [
+    "4 Experiments",
+    "4.1 GLUE"
+   ],
+   "unit_section_path": [
+    "4 Experiments",
+    "4.1 GLUE"
+   ],
+   "previous_heading_in_order": {
+    "text": "4.1 GLUE",
+    "index": 54,
+    "place": "p.5 right y=498-509"
+   },
+   "next_heading_in_order": {
+    "text": "4.2 SQuAD v1.1",
+    "index": 61,
+    "place": "p.6 left y=643-654"
+   },
+   "headings_on_page": [
+    {
+     "text": "4.2 SQuAD v1.1",
+     "index": 61,
+     "place": "p.6 left y=643-654"
+    }
+   ],
+   "neighbours_in_order": [
+    {
+     "index": 54,
+     "type": "section",
+     "place": "p.5 right y=498-509",
+     "text": "4.1 GLUE"
+    },
+    {
+     "index": 55,
+     "type": "body",
+     "place": "p.5 right y=516-581",
+     "text": "The General Language Understanding Evaluation (GLUE) benchmark (Wang et al., 2018a) is a c"
+    },
+    {
+     "index": 56,
+     "type": "body",
+     "place": "p.5 right y=584-717",
+     "text": "To ﬁne-tune on GLUE, we represent the input sequence (for single sentence or sentence pair"
+    },
+    {
+     "index": 58,
+     "type": "body",
+     "place": "p.6 left y=251-398",
+     "text": "We use a batch size of 32 and ﬁne-tune for 3 epochs over the data for all GLUE tasks. For "
+    },
+    {
+     "index": 59,
+     "type": "body",
+     "place": "p.6 left y=401-574",
+     "text": "Results are presented in Table 1. Both BERTBASE and BERTLARGE outperform all sys- tems on "
+    },
+    {
+     "index": 60,
+     "type": "body",
+     "place": "p.6 left y=578-629",
+     "text": "We ﬁnd that BERTLARGE signiﬁcantly outper- forms BERTBASE across all tasks, especially tho"
+    }
+   ],
+   "mentioned_by": [
+    {
+     "index": 59,
+     "place": "p.6 left y=401-574",
+     "section": "4 Experiments > 4.1 GLUE",
+     "text": "Results are presented in Table 1. Both BERTBASE and BERTLARGE outperform all sys- tems on all tasks by a substantial margin, obtaining 4.5% and 7.0% respective average accuracy im- provement over the "
+    }
+   ],
+   "descriptor_context_section": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 4 Experiments > 4.1 GLUE"
+  },
+  "T2": {
+   "block_id": "jjvvvdb3152y1y573guom",
+   "reading_order_index": 67,
+   "of_blocks": 239,
+   "place": "p.7 left y=62-286",
+   "regions": [
+    [
+     6,
+     69.0,
+     61.5,
+     291.5,
+     286.5
+    ]
+   ],
+   "caption_inside_block": "Table 2: SQuAD 1.1 results. The BERT ensemble is 7x systems which use different pre-training check- points and ﬁne-tunin",
+   "parent": "section: 4.2 SQuAD v1.1",
+   "section_path": [
+    "4 Experiments",
+    "4.2 SQuAD v1.1"
+   ],
+   "unit_section_path": [
+    "4 Experiments",
+    "4.2 SQuAD v1.1"
+   ],
+   "previous_heading_in_order": {
+    "text": "4.2 SQuAD v1.1",
+    "index": 61,
+    "place": "p.6 left y=643-654"
+   },
+   "next_heading_in_order": {
+    "text": "4.3 SQuAD v2.0",
+    "index": 70,
+    "place": "p.7 left y=532-543"
+   },
+   "headings_on_page": [
+    {
+     "text": "4.3 SQuAD v2.0",
+     "index": 70,
+     "place": "p.7 left y=532-543"
+    },
+    {
+     "text": "4.4 SWAG",
+     "index": 76,
+     "place": "p.7 right y=416-427"
+    },
+    {
+     "text": "5 Ablation Studies",
+     "index": 80,
+     "place": "p.7 right y=704-716"
+    }
+   ],
+   "neighbours_in_order": [
+    {
+     "index": 64,
+     "type": "body",
+     "place": "p.6 right y=280-418",
+     "text": "As shown in Figure 1, in the question answer- ing task, we represent the input question an"
+    },
+    {
+     "index": 65,
+     "type": "body",
+     "place": "p.6 right y=530-663",
+     "text": "Table 2 shows top leaderboard entries as well as results from top published systems (Seo e"
+    },
+    {
+     "index": 66,
+     "type": "body",
+     "place": "p.6 right y=667-732",
+     "text": "Our best performing system outperforms the top leaderboard system by +1.5 F1 in ensembling"
+    },
+    {
+     "index": 68,
+     "type": "table",
+     "place": "p.7 left y=298-471",
+     "text": "System Dev Test EM F1 EM F1\nTop Leaderboard Systems (Dec 10th, 2018) Human 86.3 89.0 86.9 "
+    },
+    {
+     "index": 69,
+     "type": "body",
+     "place": "p.7 left y=494-519",
+     "text": "tuning data, we only lose 0.1-0.4 F1, still outper- forming all existing systems by a wide"
+    },
+    {
+     "index": 70,
+     "type": "section",
+     "place": "p.7 left y=532-543",
+     "text": "4.3 SQuAD v2.0"
+    }
+   ],
+   "mentioned_by": [
+    {
+     "index": 65,
+     "place": "p.6 right y=530-663",
+     "section": "4 Experiments > 4.2 SQuAD v1.1",
+     "text": "Table 2 shows top leaderboard entries as well as results from top published systems (Seo et al., 2017; Clark and Gardner, 2018; Peters et al., 2018a; Hu et al., 2018). The top results from the SQuAD l"
+    }
+   ],
+   "descriptor_context_section": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 4 Experiments > 4.2 SQuAD v1.1"
+  },
+  "T3": {
+   "block_id": "0qs4c3sgdacl5iakna4b1",
+   "reading_order_index": 68,
+   "of_blocks": 239,
+   "place": "p.7 left y=298-471",
+   "regions": [
+    [
+     6,
+     69.0,
+     298.0,
+     292.0,
+     471.0
+    ]
+   ],
+   "caption_inside_block": "Table 3: SQuAD 2.0 results. We exclude entries that use BERT as one of their components.",
+   "parent": "section: 4.2 SQuAD v1.1",
+   "section_path": [
+    "4 Experiments",
+    "4.2 SQuAD v1.1"
+   ],
+   "unit_section_path": [
+    "4 Experiments",
+    "4.2 SQuAD v1.1"
+   ],
+   "previous_heading_in_order": {
+    "text": "4.2 SQuAD v1.1",
+    "index": 61,
+    "place": "p.6 left y=643-654"
+   },
+   "next_heading_in_order": {
+    "text": "4.3 SQuAD v2.0",
+    "index": 70,
+    "place": "p.7 left y=532-543"
+   },
+   "headings_on_page": [
+    {
+     "text": "4.3 SQuAD v2.0",
+     "index": 70,
+     "place": "p.7 left y=532-543"
+    },
+    {
+     "text": "4.4 SWAG",
+     "index": 76,
+     "place": "p.7 right y=416-427"
+    },
+    {
+     "text": "5 Ablation Studies",
+     "index": 80,
+     "place": "p.7 right y=704-716"
+    }
+   ],
+   "neighbours_in_order": [
+    {
+     "index": 65,
+     "type": "body",
+     "place": "p.6 right y=530-663",
+     "text": "Table 2 shows top leaderboard entries as well as results from top published systems (Seo e"
+    },
+    {
+     "index": 66,
+     "type": "body",
+     "place": "p.6 right y=667-732",
+     "text": "Our best performing system outperforms the top leaderboard system by +1.5 F1 in ensembling"
+    },
+    {
+     "index": 67,
+     "type": "table",
+     "place": "p.7 left y=62-286",
+     "text": "System Dev Test EM F1 EM F1\nTop Leaderboard Systems (Dec 10th, 2018) Human - - 82.3 91.2 #"
+    },
+    {
+     "index": 69,
+     "type": "body",
+     "place": "p.7 left y=494-519",
+     "text": "tuning data, we only lose 0.1-0.4 F1, still outper- forming all existing systems by a wide"
+    },
+    {
+     "index": 70,
+     "type": "section",
+     "place": "p.7 left y=532-543",
+     "text": "4.3 SQuAD v2.0"
+    },
+    {
+     "index": 71,
+     "type": "body",
+     "place": "p.7 left y=550-602",
+     "text": "The SQuAD 2.0 task extends the SQuAD 1.1 problem deﬁnition by allowing for the possibility"
+    }
+   ],
+   "mentioned_by": [
+    {
+     "index": 75,
+     "place": "p.7 right y=324-403",
+     "section": "4 Experiments > 4.3 SQuAD v2.0",
+     "text": "The results compared to prior leaderboard en- tries and top published work (Sun et al., 2018; Wang et al., 2018b) are shown in Table 3, exclud- ing systems that use BERT as one of their com- ponents. "
+    }
+   ],
+   "descriptor_context_section": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 4 Experiments > 4.2 SQuAD v1.1"
+  },
+  "T4": {
+   "block_id": "95piwqqfmy4q7icx4bwf4",
+   "reading_order_index": 73,
+   "of_blocks": 239,
+   "place": "p.7 right y=62-214",
+   "regions": [
+    [
+     6,
+     304.0,
+     62.5,
+     527.0,
+     214.0
+    ]
+   ],
+   "caption_inside_block": "Table 4: SWAG Dev and Test accuracies. †Human per- formance is measured with 100 samples, as reported in the SWAG paper.",
+   "parent": "section: 4.3 SQuAD v2.0",
+   "section_path": [
+    "4 Experiments",
+    "4.3 SQuAD v2.0"
+   ],
+   "unit_section_path": [
+    "4 Experiments",
+    "4.3 SQuAD v2.0"
+   ],
+   "previous_heading_in_order": {
+    "text": "4.3 SQuAD v2.0",
+    "index": 70,
+    "place": "p.7 left y=532-543"
+   },
+   "next_heading_in_order": {
+    "text": "4.4 SWAG",
+    "index": 76,
+    "place": "p.7 right y=416-427"
+   },
+   "headings_on_page": [
+    {
+     "text": "4.3 SQuAD v2.0",
+     "index": 70,
+     "place": "p.7 left y=532-543"
+    },
+    {
+     "text": "4.4 SWAG",
+     "index": 76,
+     "place": "p.7 right y=416-427"
+    },
+    {
+     "text": "5 Ablation Studies",
+     "index": 80,
+     "place": "p.7 right y=704-716"
+    }
+   ],
+   "neighbours_in_order": [
+    {
+     "index": 70,
+     "type": "section",
+     "place": "p.7 left y=532-543",
+     "text": "4.3 SQuAD v2.0"
+    },
+    {
+     "index": 71,
+     "type": "body",
+     "place": "p.7 left y=550-602",
+     "text": "The SQuAD 2.0 task extends the SQuAD 1.1 problem deﬁnition by allowing for the possibility"
+    },
+    {
+     "index": 72,
+     "type": "body",
+     "place": "p.7 left y=605-724",
+     "text": "We use a simple approach to extend the SQuAD v1.1 BERT model for this task. We treat ques-"
+    },
+    {
+     "index": 74,
+     "type": "body",
+     "place": "p.7 right y=242-321",
+     "text": "ˆ si,j = maxj≥iS·Ti + E·Tj. We predict a non-null answer when ˆ si,j > snull + τ, where th"
+    },
+    {
+     "index": 75,
+     "type": "body",
+     "place": "p.7 right y=324-403",
+     "text": "The results compared to prior leaderboard en- tries and top published work (Sun et al., 20"
+    },
+    {
+     "index": 76,
+     "type": "section",
+     "place": "p.7 right y=416-427",
+     "text": "4.4 SWAG"
+    }
+   ],
+   "mentioned_by": [
+    {
+     "index": 79,
+     "place": "p.7 right y=625-691",
+     "section": "4 Experiments > 4.4 SWAG",
+     "text": "We ﬁne-tune the model for 3 epochs with a learning rate of 2e-5 and a batch size of 16. Re- sults are presented in Table 4. BERTLARGE out- performs the authors’ baseline ESIM+ELMo sys- tem by +27.1% a"
+    }
+   ],
+   "descriptor_context_section": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 4 Experiments > 4.3 SQuAD v2.0"
+  },
+  "T5": {
+   "block_id": "lpduwjwedge0objc7nssd",
+   "reading_order_index": 82,
+   "of_blocks": 239,
+   "place": "p.8 left y=63-239",
+   "regions": [
+    [
+     7,
+     69.0,
+     63.0,
+     293.0,
+     239.0
+    ]
+   ],
+   "caption_inside_block": "Table 5: Ablation over the pre-training tasks using the BERTBASE architecture. “No NSP” is trained without the next sent",
+   "parent": "section: 5 Ablation Studies",
+   "section_path": [
+    "5 Ablation Studies"
+   ],
+   "unit_section_path": [
+    "5 Ablation Studies"
+   ],
+   "previous_heading_in_order": {
+    "text": "5 Ablation Studies",
+    "index": 80,
+    "place": "p.7 right y=704-716"
+   },
+   "next_heading_in_order": {
+    "text": "5.1 Effect of Pre-training Tasks",
+    "index": 84,
+    "place": "p.8 left y=290-301"
+   },
+   "headings_on_page": [
+    {
+     "text": "5.1 Effect of Pre-training Tasks",
+     "index": 84,
+     "place": "p.8 left y=290-301"
+    },
+    {
+     "text": "5.2 Effect of Model Size",
+     "index": 92,
+     "place": "p.8 right y=257-268"
+    }
+   ],
+   "neighbours_in_order": [
+    {
+     "index": 79,
+     "type": "body",
+     "place": "p.7 right y=625-691",
+     "text": "We ﬁne-tune the model for 3 epochs with a learning rate of 2e-5 and a batch size of 16. Re"
+    },
+    {
+     "index": 80,
+     "type": "section",
+     "place": "p.7 right y=704-716",
+     "text": "5 Ablation Studies"
+    },
+    {
+     "index": 81,
+     "type": "body",
+     "place": "p.7 right y=728-766",
+     "text": "In this section, we perform ablation experiments over a number of facets of BERT in order "
+    },
+    {
+     "index": 83,
+     "type": "body",
+     "place": "p.8 left y=263-274",
+     "text": "ablation studies can be found in Appendix C."
+    },
+    {
+     "index": 84,
+     "type": "section",
+     "place": "p.8 left y=290-301",
+     "text": "5.1 Effect of Pre-training Tasks"
+    },
+    {
+     "index": 85,
+     "type": "body",
+     "place": "p.8 left y=310-376",
+     "text": "We demonstrate the importance of the deep bidi- rectionality of BERT by evaluating two pre"
+    }
+   ],
+   "mentioned_by": [
+    {
+     "index": 88,
+     "place": "p.8 left y=564-670",
+     "section": "5 Ablation Studies > 5.1 Effect of Pre-training Tasks",
+     "text": "We ﬁrst examine the impact brought by the NSP task. In Table 5, we show that removing NSP hurts performance signiﬁcantly on QNLI, MNLI, and SQuAD 1.1. Next, we evaluate the impact of training bidirect"
+    }
+   ],
+   "descriptor_context_section": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 5 Ablation Studies"
+  },
+  "T6": {
+   "block_id": "41iveppsv31rvopizcm2e",
+   "reading_order_index": 100,
+   "of_blocks": 239,
+   "place": "p.9 left y=604-762",
+   "regions": [
+    [
+     8,
+     69.0,
+     603.5,
+     292.5,
+     762.5
+    ]
+   ],
+   "caption_inside_block": "Table 6: Ablation over BERT model size. #L = the number of layers; #H = hidden size; #A = number of at- tention heads. “",
+   "parent": "section: 5.3 Feature-based Approach with BERT",
+   "section_path": [
+    "5 Ablation Studies",
+    "5.3 Feature-based Approach with BERT"
+   ],
+   "unit_section_path": [
+    "5 Ablation Studies",
+    "5.3 Feature-based Approach with BERT"
+   ],
+   "previous_heading_in_order": {
+    "text": "5.3 Feature-based Approach with BERT",
+    "index": 97,
+    "place": "p.9 left y=266-277"
+   },
+   "next_heading_in_order": {
+    "text": "6 Conclusion",
+    "index": 105,
+    "place": "p.9 right y=588-600"
+   },
+   "headings_on_page": [
+    {
+     "text": "5.3 Feature-based Approach with BERT",
+     "index": 97,
+     "place": "p.9 left y=266-277"
+    },
+    {
+     "text": "6 Conclusion",
+     "index": 105,
+     "place": "p.9 right y=588-600"
+    }
+   ],
+   "neighbours_in_order": [
+    {
+     "index": 97,
+     "type": "section",
+     "place": "p.9 left y=266-277",
+     "text": "5.3 Feature-based Approach with BERT"
+    },
+    {
+     "index": 98,
+     "type": "body",
+     "place": "p.9 left y=286-473",
+     "text": "All of the BERT results presented so far have used the ﬁne-tuning approach, where a simple"
+    },
+    {
+     "index": 99,
+     "type": "body",
+     "place": "p.9 left y=476-582",
+     "text": "In this section, we compare the two approaches by applying BERT to the CoNLL-2003 Named En"
+    },
+    {
+     "index": 101,
+     "type": "table",
+     "place": "p.9 right y=63-284",
+     "text": "System Dev F1 Test F1\nELMo (Peters et al., 2018a) 95.7 92.2 CVT (Clark et al., 2018) - 92."
+    },
+    {
+     "index": 102,
+     "type": "body",
+     "place": "p.9 right y=314-352",
+     "text": "layer in the output. We use the representation of the ﬁrst sub-token as the input to the t"
+    },
+    {
+     "index": 103,
+     "type": "body",
+     "place": "p.9 right y=358-450",
+     "text": "To ablate the ﬁne-tuning approach, we apply the feature-based approach by extracting the a"
+    }
+   ],
+   "mentioned_by": [
+    {
+     "index": 94,
+     "place": "p.8 right y=360-615",
+     "section": "5 Ablation Studies > 5.2 Effect of Model Size",
+     "text": "Results on selected GLUE tasks are shown in Table 6. In this table, we report the average Dev Set accuracy from 5 random restarts of ﬁne-tuning. We can see that larger models lead to a strict ac- cura"
+    },
+    {
+     "index": 95,
+     "place": "p.8 right y=619-766",
+     "section": "5 Ablation Studies > 5.2 Effect of Model Size",
+     "text": "It has long been known that increasing the model size will lead to continual improvements on large-scale tasks such as machine translation and language modeling, which is demonstrated by the LM perple"
+    }
+   ],
+   "descriptor_context_section": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 5 Ablation Studies > 5.3 Feature-based Approach with BERT"
+  },
+  "T7": {
+   "block_id": "6x86h7xjusbwopltlvxs4",
+   "reading_order_index": 101,
+   "of_blocks": 239,
+   "place": "p.9 right y=63-284",
+   "regions": [
+    [
+     8,
+     304.0,
+     63.0,
+     527.5,
+     283.5
+    ]
+   ],
+   "caption_inside_block": "Table 7: CoNLL-2003 Named Entity Recognition re- sults. Hyperparameters were selected using the Dev set. The reported De",
+   "parent": "section: 5.3 Feature-based Approach with BERT",
+   "section_path": [
+    "5 Ablation Studies",
+    "5.3 Feature-based Approach with BERT"
+   ],
+   "unit_section_path": [
+    "5 Ablation Studies",
+    "5.3 Feature-based Approach with BERT"
+   ],
+   "previous_heading_in_order": {
+    "text": "5.3 Feature-based Approach with BERT",
+    "index": 97,
+    "place": "p.9 left y=266-277"
+   },
+   "next_heading_in_order": {
+    "text": "6 Conclusion",
+    "index": 105,
+    "place": "p.9 right y=588-600"
+   },
+   "headings_on_page": [
+    {
+     "text": "5.3 Feature-based Approach with BERT",
+     "index": 97,
+     "place": "p.9 left y=266-277"
+    },
+    {
+     "text": "6 Conclusion",
+     "index": 105,
+     "place": "p.9 right y=588-600"
+    }
+   ],
+   "neighbours_in_order": [
+    {
+     "index": 98,
+     "type": "body",
+     "place": "p.9 left y=286-473",
+     "text": "All of the BERT results presented so far have used the ﬁne-tuning approach, where a simple"
+    },
+    {
+     "index": 99,
+     "type": "body",
+     "place": "p.9 left y=476-582",
+     "text": "In this section, we compare the two approaches by applying BERT to the CoNLL-2003 Named En"
+    },
+    {
+     "index": 100,
+     "type": "table",
+     "place": "p.9 left y=604-762",
+     "text": "Hyperparams Dev Set Accuracy\n#L #H #A LM (ppl) MNLI-m MRPC SST-2\n3 768 12 5.84 77.9 79.8 8"
+    },
+    {
+     "index": 102,
+     "type": "body",
+     "place": "p.9 right y=314-352",
+     "text": "layer in the output. We use the representation of the ﬁrst sub-token as the input to the t"
+    },
+    {
+     "index": 103,
+     "type": "body",
+     "place": "p.9 right y=358-450",
+     "text": "To ablate the ﬁne-tuning approach, we apply the feature-based approach by extracting the a"
+    },
+    {
+     "index": 104,
+     "type": "body",
+     "place": "p.9 right y=457-562",
+     "text": "Results are presented in Table 7. BERTLARGE performs competitively with state-of-the-art m"
+    }
+   ],
+   "mentioned_by": [
+    {
+     "index": 104,
+     "place": "p.9 right y=457-562",
+     "section": "5 Ablation Studies > 5.3 Feature-based Approach with BERT",
+     "text": "Results are presented in Table 7. BERTLARGE performs competitively with state-of-the-art meth- ods. The best performing method concatenates the token representations from the top four hidden lay- ers "
+    }
+   ],
+   "descriptor_context_section": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 5 Ablation Studies > 5.3 Feature-based Approach with BERT"
+  },
+  "T8": {
+   "block_id": "4jvjkfmxkdaww8qn98f9r",
+   "reading_order_index": 235,
+   "of_blocks": 239,
+   "place": "p.16 right y=182-316",
+   "regions": [
+    [
+     15,
+     305.5,
+     181.5,
+     527.5,
+     316.0
+    ]
+   ],
+   "caption_inside_block": "Table 8: Ablation over different masking strategies.",
+   "parent": "section: C.2 Ablation for Different Masking Procedures",
+   "section_path": [
+    "C Additional Ablation Studies",
+    "C.2 Ablation for Different Masking Procedures"
+   ],
+   "unit_section_path": [
+    "C Additional Ablation Studies",
+    "C.2 Ablation for Different Masking Procedures"
+   ],
+   "previous_heading_in_order": {
+    "text": "C.2 Ablation for Different Masking Procedures",
+    "index": 230,
+    "place": "p.16 left y=413-438"
+   },
+   "next_heading_in_order": null,
+   "headings_on_page": [
+    {
+     "text": "C Additional Ablation Studies",
+     "index": 224,
+     "place": "p.16 left y=65-77"
+    },
+    {
+     "text": "C.1 Effect of Number of Training Steps",
+     "index": 225,
+     "place": "p.16 left y=88-99"
+    },
+    {
+     "text": "C.2 Ablation for Different Masking Procedures",
+     "index": 230,
+     "place": "p.16 left y=413-438"
+    }
+   ],
+   "neighbours_in_order": [
+    {
+     "index": 232,
+     "type": "body",
+     "place": "p.16 left y=527-552",
+     "text": "Note that the purpose of the masking strategies is to reduce the mismatch between pre-trai"
+    },
+    {
+     "index": 233,
+     "type": "chart",
+     "place": "p.16 left y=570-763",
+     "text": ""
+    },
+    {
+     "index": 234,
+     "type": "body",
+     "place": "p.16 right y=65-171",
+     "text": "and ﬁne-tuning, as the [MASK] symbol never ap- pears during the ﬁne-tuning stage. We repor"
+    },
+    {
+     "index": 236,
+     "type": "body",
+     "place": "p.16 right y=333-411",
+     "text": "The results are presented in Table 8. In the table, MASK means that we replace the target "
+    },
+    {
+     "index": 237,
+     "type": "body",
+     "place": "p.16 right y=414-520",
+     "text": "The numbers in the left part of the table repre- sent the probabilities of the speciﬁc str"
+    },
+    {
+     "index": 238,
+     "type": "body",
+     "place": "p.16 right y=522-614",
+     "text": "From the table it can be seen that ﬁne-tuning is surprisingly robust to different masking "
+    }
+   ],
+   "mentioned_by": [
+    {
+     "index": 236,
+     "place": "p.16 right y=333-411",
+     "section": "C Additional Ablation Studies > C.2 Ablation for Different Masking Procedures",
+     "text": "The results are presented in Table 8. In the table, MASK means that we replace the target token with the [MASK] symbol for MLM; SAME means that we keep the target token as is; RND means that we replac"
+    }
+   ],
+   "descriptor_context_section": "BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > C Additional Ablation Studies > C.2 Ablation for Different Masking Procedures"
+  }
+ }
+}

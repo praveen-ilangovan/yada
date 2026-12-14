@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "bazd44icl9gv93eaql72o",
+   "What batch size and number of epochs were used for fine-tuning on GLUE?"
+  ],
+  "exit_code": 0,
+  "seconds": 10.6,
+  "stdout": "Based on the document, the batch size and number of epochs used for fine-tuning on GLUE are:\n\n* **Batch size**: 32\n* **Number of epochs**: 3\n\nThis is explicitly stated in Section 4.1 (GLUE) of the paper \"BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding\" [S3]. The text specifies: \"We use a batch size of 32 and fine-tune for 3 epochs over the data for all GLUE tasks.\"\n\nSources\n  [S3] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 4 Experiments > 4.1 GLUE · p.6\n\nCitations: valid\n\nSession su8elgaxzdfhp1g0nv4iu  (follow up: yada ask -s su8elgaxzdfhp1g0nv4iu \"...\")\n",
+  "stderr": "Session su8elgaxzdfhp1g0nv4iu (collection bazd44icl9gv93eaql72o)\nAnalysing: What batch size and number of epochs were used for fine-tuning on GLUE?\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ read_document_info [D1] document-001.pdf\n  ✓ search_collection \"GLUE\" (lexical, match all, relevance) in [D1] document-001.pdf: 9 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\nTokens for this question (all runs): model 29,211 in (24,912 cached), 474 out\nTokens for this session: model 29,211 in (24,912 cached), 474 out\n"
+ }
+]

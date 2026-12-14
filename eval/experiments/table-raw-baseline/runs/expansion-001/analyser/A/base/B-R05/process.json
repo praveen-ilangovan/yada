@@ -1,0 +1,27 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "kh1oe0fol4iuw0pcfxr2c",
+   "which BERT model size gave the best MRPC accuracy"
+  ],
+  "exit_code": 0,
+  "seconds": 45.2,
+  "stdout": "The analysis paused: it reached the step limit (agent_max_steps).\n\nSession 1fi61jxd2ujo8ksqck11j  (continue: yada ask -s 1fi61jxd2ujo8ksqck11j)\n",
+  "stderr": "Session 1fi61jxd2ujo8ksqck11j (collection kh1oe0fol4iuw0pcfxr2c)\nAnalysing: which BERT model size gave the best MRPC accuracy\n  ✓ search_collection \"MRPC accuracy\" (semantic): 1165 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n  ✓ search_collection \"MRPC\" (lexical, match all, relevance): 3 FEU(s) in all; part 1: 3 returned (1-3), 2 not returned before in this turn; no more\n  ✓ search_collection \"BERTLARGE MRPC accuracy\" (lexical, match all, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 0 not returned before in this turn; no more\n  ✓ search_collection \"Table 6 MRPC\" (lexical, match all, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 0 not returned before in this turn; no more\n  ✓ list_blocks [H11] 5.2 Effect of Model Size (table): 0 block(s) in all; part 1: 0 returned; no more\n  ✓ list_feus [H11] 5.2 Effect of Model Size: 2 FEU(s) in all; part 1: 2 returned (1-2), 1 not returned before in this turn; no more\n  ✓ read_page [D1] document-001.pdf page 8, part 1; no more\n  ✓ read_page [D1] document-001.pdf page 9, part 1; no more\nTokens for this question (all runs): model 84,415 in (70,175 cached), 1,987 out\nTokens for this session: model 84,415 in (70,175 cached), 1,987 out\n"
+ },
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-s",
+   "1fi61jxd2ujo8ksqck11j"
+  ],
+  "exit_code": 0,
+  "seconds": 41.5,
+  "stdout": "According to the \"Ablation over BERT model size\" results presented in **Table 6** (page 9), the largest model tested—**BERT-Large**—achieved the best MRPC accuracy.\n\nSpecifically, the BERT-Large architecture defined with **24 layers, 1024 hidden units, and 16 attention heads** obtained an average Dev Set accuracy of **87.8** on the Microsoft Research Paraphrase Corpus (MRPC). This was consistent with the paper's finding that increasing model size led to strict accuracy improvements across all tested datasets, including MRPC which has a relatively small training set ([S24], [S7]).\n\nFor comparison, the smaller **BERT-Base** model (12 layers, 768 hidden units, 12 attention heads) achieved a lower accuracy of 86.7 ([S24], [S9]).\n\nSources\n  [S24] document-001.pdf > 5.3 Feature-based Approach with BERT · p.9\n  [S7] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 5 Ablation Studies > 5.2 Effect of Model Size · p.8\n  [S9] document-001.pdf > 5 Ablation Studies · p.8\n\nCitations: valid\n\nSession 1fi61jxd2ujo8ksqck11j  (follow up: yada ask -s 1fi61jxd2ujo8ksqck11j \"...\")\n",
+  "stderr": "Session 1fi61jxd2ujo8ksqck11j (collection kh1oe0fol4iuw0pcfxr2c)\nResuming turn 1: which BERT model size gave the best MRPC accuracy (8 tool result(s) kept)\n  ✓ search_collection \"MRPC\" (lexical, match all, relevance): 3 FEU(s) in all; part 1: 3 returned (1-3), 0 not returned before in this turn; no more\nTokens for this question (all runs): model 119,506 in (98,631 cached), 4,255 out\nTokens for this session: model 119,506 in (98,631 cached), 4,255 out\n"
+ }
+]

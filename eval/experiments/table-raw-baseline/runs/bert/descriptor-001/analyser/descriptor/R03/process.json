@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "agkihr33vjxdxo3rl34ei",
+   "BERT large test F1 on SQuAD 2.0"
+  ],
+  "exit_code": 0,
+  "seconds": 27.3,
+  "stdout": "Based on the provided document (the BERT paper), **BERT large achieved a Test F1 score of 83.1** on SQuAD 2.0 [S1]. \n\nThis result represents a 5.1 point absolute improvement over the previous state-of-the-art system at the time [S1].\n\nSources\n  [S1] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > Abstract · p.1\n\nCitations: valid\n\nSession 376874uwfe2b3myuyvixr  (follow up: yada ask -s 376874uwfe2b3myuyvixr \"...\")\n",
+  "stderr": "Session 376874uwfe2b3myuyvixr (collection agkihr33vjxdxo3rl34ei)\nAnalysing: BERT large test F1 on SQuAD 2.0\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ search_collection \"BERT SQuAD F1\" (lexical, match all, relevance): 6 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n  ✓ search_collection \"BERT LARGE SQuAD 2.0 Test F1\" (lexical, match all, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 0 not returned before in this turn; no more\n  ✓ search_collection \"SQuAD 2.0\" (lexical, match all, relevance): 6 FEU(s) in all; part 1: 5 returned (1-5), 3 not returned before in this turn; more follow\n  ✓ read_section [H6] 4.3 SQuAD v2.0 ([D1] document-001.pdf), part 1; no more\n  ✓ read_event [E17]: characters 0-6000\n  ✓ search_collection \"83.1 SQuAD\" (lexical, match all, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 0 not returned before in this turn; no more\nTokens for this question (all runs): model 89,059 in (73,023 cached), 1,035 out\nTokens for this session: model 89,059 in (73,023 cached), 1,035 out\n"
+ }
+]

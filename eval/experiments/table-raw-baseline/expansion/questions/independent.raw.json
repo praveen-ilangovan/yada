@@ -1,0 +1,414 @@
+[
+  {
+    "id": "I01",
+    "document": "A1",
+    "text": "What exact match score did a single BERT-Large model get on the SQuAD 2.0 test set?",
+    "need": "distinguish",
+    "table": "Table 3: SQuAD 2.0 results (PDF p.7, printed p.4177)",
+    "related_tables": ["Table 2: SQuAD 1.1 results (same page), which also reports BERT-Large (Single) EM/F1 but for SQuAD v1.1"],
+    "expected_answer": "80.0 EM on the test set (F1 83.1; dev EM 78.7, F1 81.9)",
+    "evidence": [
+      {"what": "BERTLARGE (Single) 78.7 81.9 80.0 83.1", "where": "Table 3, section 'Ours'; columns Dev EM, Dev F1, Test EM, Test F1"},
+      {"what": "Table 3: SQuAD 2.0 results. We exclude entries that use BERT as one of their components.", "where": "Table 3 caption"}
+    ],
+    "also_in_prose": "no",
+    "notes": "Prose in 4.3 only gives '+5.1 F1 improvement over the previous best system'. Table 2 gives BERT-Large (Single) SQuAD 1.1 dev EM 84.1 with no test score, which a reader could confuse."
+  },
+  {
+    "id": "I02",
+    "document": "A1",
+    "text": "If you don't fine-tune BERT at all and just pull fixed features out of it for named entity recognition, which way of combining the layers works best, and how close does it get?",
+    "need": "paraphrase",
+    "table": "Table 7: CoNLL-2003 Named Entity Recognition results (PDF p.9, printed p.4179)",
+    "related_tables": ["Table 6: Ablation over BERT model size (same page)", "Table 5: Ablation over the pre-training tasks"],
+    "expected_answer": "Concatenating the last four hidden layers (Concat Last Four Hidden) gives 96.1 dev F1 with BERT-Base, versus 96.4 for fine-tuning BERT-Base (0.3 F1 behind)",
+    "evidence": [
+      {"what": "Concat Last Four Hidden 96.1 -", "where": "Table 7, block 'Feature-based approach (BERTBASE)'; column Dev F1"},
+      {"what": "BERTBASE 96.4 92.4", "where": "Table 7, block 'Fine-tuning approach'; columns Dev F1, Test F1"},
+      {"what": "The best performing method concatenates the token representations from the top four hidden layers of the pre-trained Transformer, which is only 0.3 F1 behind fine-tuning the entire model.", "where": "Section 5.3, running text"}
+    ],
+    "also_in_prose": "partly",
+    "notes": "Prose names the best method and the 0.3 gap but not the 96.1 value. Other feature-based rows: Weighted Sum Last Four Hidden 95.9, Second-to-Last Hidden 95.6, Weighted Sum All 12 Layers 95.5, Last Hidden 94.9, Embeddings 91.0."
+  },
+  {
+    "id": "I03",
+    "document": "A2",
+    "text": "In the Anglian Water flooding case study, what value did stated preference surveys put on an internal sewer flooding incident?",
+    "need": "distinguish",
+    "table": "Stated Preference flooding valuations (Box 8, 'Triangulation', PDF p.35, printed p.32)",
+    "related_tables": ["Estimated impact of flooding impacts in monetary terms (per property) (Box 8, PDF p.34), which gives the wellbeing-based values £145,220 (WELLBY) and £180,501 (compensating surplus) for the same incident type", "Estimated impact on wellbeing of flooding incidents (Box 8, PDF p.34)"],
+    "expected_answer": "£101,500",
+    "evidence": [
+      {"what": "Estimated impact | £32,869 | £101,500 | £7,200", "where": "Stated Preference flooding valuations; row 'Estimated impact'; column 'Internal sewer flooding (domestic)' is £101,500"}
+    ],
+    "also_in_prose": "partly",
+    "notes": "Text says the stated preference estimates 'were lower across all three types of flooding incident' but gives no figures."
+  },
+  {
+    "id": "I04",
+    "document": "A2",
+    "text": "How much worse for life satisfaction was sewage flooding inside the home than internal water flooding, according to the regression coefficients in the Anglian Water study?",
+    "need": "comparison",
+    "table": "Estimated impact on wellbeing of flooding incidents (Box 8, PDF p.34, printed p.31)",
+    "related_tables": ["Estimated impact of flooding impacts in monetary terms (per property) (same page)", "Selection of wellbeing values from literature, row 'Single flooding incident caused by water and wastewater utilities' (PDF p.70), which gives -0.044 for a flood within 500m"],
+    "expected_answer": "Internal sewer flooding (domestic) coefficient -0.508 (6 months duration) versus -0.273 (3 months duration) for internal water flooding: about 0.235 points larger in magnitude (roughly 1.9 times), and lasting twice as long",
+    "evidence": [
+      {"what": "Water flooding (internal) -0.273 (3 months duration)", "where": "row 'Wellbeing coefficient estimate ß2'; column 'Water flooding (internal)'"},
+      {"what": "Internal sewer flooding (domestic) -0.508 (6 months duration)", "where": "row 'Wellbeing coefficient estimate ß2'; column 'Internal sewer flooding (domestic)'"}
+    ],
+    "also_in_prose": "partly",
+    "notes": "Prose: 'The largest negative impact was from internal sewer flooding.' No numbers in prose. External sewer flooding is -0.041."
+  },
+  {
+    "id": "I05",
+    "document": "A2",
+    "text": "What monetary value per year does the guidance give for someone going from moderate to mild loneliness?",
+    "need": "lookup",
+    "table": "Selection of wellbeing values from literature (Annex 2 long table), row Our relationships / Loneliness (PDF p.64-65, printed p.61-62)",
+    "related_tables": [],
+    "expected_answer": "£9,100 per year (95% CI £5,900 to £12,960); the underlying life satisfaction effect is +0.7 (95% CI 0.59 to 0.81)",
+    "evidence": [
+      {"what": "Monetising effect on life satisfaction: £9,100 per year for change from moderate loneliness to mild loneliness (95% CI: £5,900 - £12,960)", "where": "PDF p.64; row 'Loneliness / Reduction in loneliness'; column 'Approach for monetisation and selected monetised value'"},
+      {"what": "Improvement from moderate loneliness to mild loneliness: +0.7 (95% CI: -0.59 to -0.81)", "where": "PDF p.65 (row continued); column 'Selected effect on 0-10 Life Satisfaction'"}
+    ],
+    "also_in_prose": "no",
+    "notes": "The CI for the effect is printed with minus signs ('-0.59 to -0.81') although the effect is +0.7. Footnote 108 mentions a figure of £13.5k per point, which differs from the £13,000 WELLBY used elsewhere."
+  },
+  {
+    "id": "I06",
+    "document": "A2",
+    "text": "What is giving your time unpaid to good causes worth to the person doing it, in pounds per year?",
+    "need": "paraphrase",
+    "table": "Selection of wellbeing values from literature (Annex 2 long table), row How we spend our time / Volunteering (PDF p.66, printed p.63)",
+    "related_tables": [],
+    "expected_answer": "£911 per volunteer per year on average (subjective wellbeing valuation approach)",
+    "evidence": [
+      {"what": "The main approach which has been used for monetising the wellbeing impact associated with volunteering is using the subjective wellbeing valuation approach, which gives a value of £911 per volunteer per year on average", "where": "row 'Volunteering'; column 'Approach for monetisation and selected monetised value'"}
+    ],
+    "also_in_prose": "no",
+    "notes": ""
+  },
+  {
+    "id": "I07",
+    "document": "A2",
+    "text": "What effect on life satisfaction does the guidance cite for daytime aircraft noise above 55dB?",
+    "need": "explicit",
+    "table": "Selection of wellbeing values from literature (Annex 2 long table), row Where we live / Local Environment quality / Noise (PDF p.68, printed p.65)",
+    "related_tables": [],
+    "expected_answer": "-0.147 on the 0-10 scale (95% CI -0.225 to -0.069), from Lawton & Fujiwara (2016); footnote 116 says this could be monetised at £1,911, but DEFRA damage-cost values are preferred",
+    "evidence": [
+      {"what": "Selected Values (Lawton & Fujiwara, 2016): Daytime aircraft noise (>55db): -0.147 (95% CI: -0.225 to -0.069)", "where": "row 'Noise'; column 'Selected effect on 0-10 Life Satisfaction where relevant'"},
+      {"what": "Using the wellbeing monetisation approach the effects of -0.147 can be monetised at £1,911. However currently the DEFRA values are preferred for monetisation.", "where": "footnote 116, same page"}
+    ],
+    "also_in_prose": "no",
+    "notes": ""
+  },
+  {
+    "id": "I08",
+    "document": "A3",
+    "text": "How long can a credit reporting body keep financial hardship information about someone?",
+    "need": "lookup",
+    "table": "Retention period table in section 20W (Retention period for credit information—general)",
+    "related_tables": ["Table in section 20X (Retention period for credit information—personal insolvency information)"],
+    "expected_answer": "1 year, starting on the day the monthly payment to which the information relates is due and payable",
+    "evidence": [
+      {"what": "2A | financial hardship information | the period of 1 year that starts on the day on which the monthly payment to which the information relates is due and payable.", "where": "s 20W table; item 2A"}
+    ],
+    "also_in_prose": "no",
+    "notes": ""
+  },
+  {
+    "id": "I09",
+    "document": "A3",
+    "text": "How long does a bankruptcy stay on a person's credit file under the Privacy Act?",
+    "need": "distinguish",
+    "table": "Table in section 20X (Retention period for credit information—personal insolvency information), item 1",
+    "related_tables": ["Retention period table in section 20W (general credit information), which covers default, court proceedings and other credit information but not bankruptcy"],
+    "expected_answer": "Whichever ends later: 5 years from the day the individual becomes bankrupt, or 2 years from the day the bankruptcy ends",
+    "evidence": [
+      {"what": "the retention period for the information is whichever of the following periods ends later ...", "where": "s 20X(1) table; column heading"},
+      {"what": "1 | a bankruptcy of an individual | (a) the period of 5 years that starts on the day on which the individual becomes a bankrupt; (b) the period of 2 years that starts on the day the bankruptcy ends.", "where": "s 20X(1) table; item 1"}
+    ],
+    "also_in_prose": "no",
+    "notes": "'Credit file' is the user's wording; the Act talks about the retention period of personal insolvency information held by a credit reporting body."
+  },
+  {
+    "id": "I10",
+    "document": "A3",
+    "text": "When may an organisation use or disclose someone's details to help trace a person whose disappearance has been reported to the authorities?",
+    "need": "paraphrase",
+    "table": "Permitted general situations table in section 16A(1), item 3",
+    "related_tables": ["Section 16B permitted health situations (not a table, but a closely related list of permitted situations)"],
+    "expected_answer": "A permitted general situation exists for any APP entity, for personal information, where (a) the entity reasonably believes the collection, use or disclosure is reasonably necessary to help any APP entity, body or person locate a person who has been reported as missing, and (b) it complies with rules made by the Commissioner under subsection 16A(2)",
+    "evidence": [
+      {"what": "3 | APP entity | Personal information | (a) the entity reasonably believes that the collection, use or disclosure is reasonably necessary to assist any APP entity, body or person to locate a person who has been reported as missing; and (b) the collection, use or disclosure complies with the rules made under subsection (2).", "where": "s 16A(1) table; item 3; columns Kind of entity, Item applies to, Condition(s)"},
+      {"what": "The Commissioner may, by legislative instrument, make rules relating to the collection, use or disclosure of personal information that apply for the purposes of item 3 of the table in subsection (1).", "where": "s 16A(2)"}
+    ],
+    "also_in_prose": "partly",
+    "notes": "s 16A(2) refers to the rules for item 3 but does not state the condition itself."
+  },
+  {
+    "id": "I11",
+    "document": "A3",
+    "text": "For which kinds of recipient does a credit reporting body need the individual's written consent before disclosing their credit reporting information?",
+    "need": "comparison",
+    "table": "Permitted CRB disclosures table in section 20F(1)",
+    "related_tables": ["Permitted CP uses table in section 21H, which refers back to items of the 20F table"],
+    "expected_answer": "Written consent is required for (item 3) a credit provider requesting the information for a credit guarantee purpose and (item 8) a trade insurer for a trade insurance purpose. Item 2 (credit provider, commercial credit related purpose) requires express consent, which under s 20F(2) must be in writing unless the request is to assess a commercial credit application that was not made in writing. The other items (1, 4, 5, 6 credit providers; 7 mortgage insurer) need no consent",
+    "evidence": [
+      {"what": "3 | a credit provider | (a) the provider requests the information for a credit guarantee purpose of the provider in relation to the individual; and (b) the individual expressly consents, in writing, to the disclosure of the information to the provider for that purpose.", "where": "s 20F(1) table; item 3"},
+      {"what": "8 | a trade insurer | (a) the insurer requests the information for a trade insurance purpose of the insurer in relation to the individual; and (b) the individual expressly consents, in writing, to the disclosure of the information to the insurer for that purpose.", "where": "s 20F(1) table; item 8"},
+      {"what": "2 | a credit provider | (a) the provider requests the information for a commercial credit related purpose of the provider in relation to a person; and (b) the individual expressly consents to the disclosure of the information to the provider for that purpose.", "where": "s 20F(1) table; item 2"},
+      {"what": "The consent of the individual under paragraph (b) of item 2 of the table in subsection (1) must be given in writing unless: (a) the credit provider referred to in that item requests the information for the purpose of assessing an application for commercial credit made by a person to the provider; and (b) the application has not been made in writing.", "where": "s 20F(2), prose after the table"}
+    ],
+    "also_in_prose": "partly",
+    "notes": "Whether item 2 counts depends on reading the table together with s 20F(2)."
+  },
+  {
+    "id": "I12",
+    "document": "A3",
+    "text": "Which Act last amended section 20W, and when did it receive assent?",
+    "need": "explicit",
+    "table": "Endnote 4—Amendment history (entry 's 20W') together with Endnote 3—Legislation history (entry for Act No. 5, 2021)",
+    "related_tables": ["Endnote 2—Abbreviation key (needed to read 'am' as amended)"],
+    "expected_answer": "Act No. 5, 2021, the National Consumer Credit Protection Amendment (Mandatory Credit Reporting and Other Measures) Act 2021, assented to on 16 Feb 2021 (s 20W was added by No. 197, 2012)",
+    "evidence": [
+      {"what": "s 20W | ad No 197, 2012 | am No 5, 2021", "where": "Endnote 4—Amendment history; Provision affected 's 20W'; How affected"},
+      {"what": "National Consumer Credit Protection Amendment (Mandatory Credit Reporting and Other Measures) Act 2021 (C2021A00005) | 5, 2021 | 16 Feb 2021", "where": "Endnote 3—Legislation history; columns Act, Number and year, Assent"},
+      {"what": "am = amended", "where": "Endnote 2—Abbreviation key"}
+    ],
+    "also_in_prose": "no",
+    "notes": "Answer requires joining two endnote tables by Act number."
+  },
+  {
+    "id": "I13",
+    "document": "A4",
+    "text": "What 28-day compressive strength did the 400 kg/m3 PPC concrete reach when no superplasticizer was added?",
+    "need": "distinguish",
+    "table": "Table B-9 Compressive strength results of concretes made by PPC 400 kg/m3 without superplasticizer",
+    "related_tables": ["Table B-6 Compressive strength results of concretes made by PPC 400kg/m3 with Superplasticizer 1.3% (28-day average 45.3)", "Table B-3 Compressive strength results of concretes made by OPC 400kg/m3 (28-day average 46.3)"],
+    "expected_answer": "31.4 N/mm2 average (individual cubes 31.7, 31.8 and 30.6 N/mm2)",
+    "evidence": [
+      {"what": "28 days ... 31.7 | 31.4", "where": "Table B-9; 28 days, specimen 1; columns Compressive Strength, Average Compressive Strength"},
+      {"what": "31.8", "where": "Table B-9; 28 days, specimen 2; Compressive Strength"},
+      {"what": "30.6", "where": "Table B-9; 28 days, specimen 3; Compressive Strength"}
+    ],
+    "also_in_prose": "unknown",
+    "notes": "Only the appendices are in this document, so whether the main study text repeats the value cannot be checked."
+  },
+  {
+    "id": "I14",
+    "document": "A4",
+    "text": "At a cement content of 470 kg/m3, which gave the higher 28-day strength: plain OPC concrete or PPC concrete with 1.3% superplasticizer, and by how much?",
+    "need": "comparison",
+    "table": "Table B-4 Compressive strength results of concretes made by OPC 470kg/m3; Table B-7 Compressive strength results of concretes made by PPC 470kg/m3 with Superplasticizer 1.3%",
+    "related_tables": ["Table B-10 PPC 470 kg/m3 without superplasticizer (28-day average 41.3)"],
+    "expected_answer": "OPC: 54.1 N/mm2 versus PPC with superplasticizer: 46.8 N/mm2, so OPC is higher by 7.3 N/mm2",
+    "evidence": [
+      {"what": "28 days ... 55.6 | 54.1", "where": "Table B-4; 28 days; Average Compressive Strength (N/mm2) = 54.1"},
+      {"what": "28 days ... 46.4 | 46.8", "where": "Table B-7; 28 days; Average Compressive Strength (N/mm2) = 46.8"}
+    ],
+    "also_in_prose": "unknown",
+    "notes": ""
+  },
+  {
+    "id": "I15",
+    "document": "A4",
+    "text": "What slump was recorded for the PPC 470 kg/m3 mix with superplasticizer?",
+    "need": "lookup",
+    "table": "Table B-7 Compressive strength results of concretes made by PPC 470kg/m3 with Superplasticizer 1.3%",
+    "related_tables": ["Tables B-4 (OPC 470, slump 65) and B-10 (PPC 470 without superplasticizer, slump 65)"],
+    "expected_answer": "80 mm",
+    "evidence": [
+      {"what": "3 days | 80", "where": "Table B-7; column 'Slump (mm)' (single value recorded for the mix, in the first row)"}
+    ],
+    "also_in_prose": "unknown",
+    "notes": "The column header is split as 'Slum p (mm)' in the text extraction."
+  },
+  {
+    "id": "I16",
+    "document": "A5",
+    "text": "What is the octal value of fs.constants.S_IWGRP?",
+    "need": "distinguish",
+    "table": "The first table under 'File modes' (in the fs.chmod section): Constant | Octal | Description",
+    "related_tables": ["'File mode constants' HTML table under FS constants, which lists S_IWGRP ('File mode indicating writable by group.') but gives no octal value"],
+    "expected_answer": "0o20 (write by group)",
+    "evidence": [
+      {"what": "| `fs.constants.S_IWGRP` | `0o20`  | write by group           |", "where": "File modes, first table; row fs.constants.S_IWGRP; column Octal"}
+    ],
+    "also_in_prose": "no",
+    "notes": ""
+  },
+  {
+    "id": "I17",
+    "document": "A5",
+    "text": "In fs glob patterns, what does +(a|b) match?",
+    "need": "explicit",
+    "table": "Table under 'Extended globs' (Glob patterns section)",
+    "related_tables": ["Table under 'Wildcards' (Glob patterns section)"],
+    "expected_answer": "One or more of the alternatives",
+    "evidence": [
+      {"what": "| `+(a\\|b)` | One or more of them             |", "where": "Extended globs table; row +(a|b); column Matches"}
+    ],
+    "also_in_prose": "no",
+    "notes": "'them' refers to the alternatives, per the row above ('Zero or one of the alternatives')."
+  },
+  {
+    "id": "I18",
+    "document": "A5",
+    "text": "If one digit of a three-digit chmod mode is 5, what are those users allowed to do with the file?",
+    "need": "paraphrase",
+    "table": "The second table under 'File modes': Number | Description",
+    "related_tables": ["The first table under 'File modes' (fs.constants S_I* octal values)"],
+    "expected_answer": "Read and execute",
+    "evidence": [
+      {"what": "| `5`    | read and execute         |", "where": "File modes, second table; row 5"},
+      {"what": "Others may read and execute the file.", "where": "Example after the table, explaining 0o765 (right-most digit 5)"}
+    ],
+    "also_in_prose": "partly",
+    "notes": "The worked example for 0o765 states the meaning of 5 for 'others'."
+  },
+  {
+    "id": "I19",
+    "document": "A6",
+    "text": "Is there a keyboard shortcut for strikethrough when writing on GitHub?",
+    "need": "lookup",
+    "table": "Table under 'Styling text' (Style | Syntax | Keyboard shortcut | Example | Output)",
+    "related_tables": [],
+    "expected_answer": "No (the shortcut column says None); use ~~ ~~ or ~ ~",
+    "evidence": [
+      {"what": "| Strikethrough | `~~ ~~` or `~ ~` | None | `~~This was mistaken text~~` | ~~This was mistaken text~~ |", "where": "Styling text table; row Strikethrough; column Keyboard shortcut"}
+    ],
+    "also_in_prose": "no",
+    "notes": ""
+  },
+  {
+    "id": "I20",
+    "document": "A6",
+    "text": "How should I write the path to show a picture that lives on a different branch of the same repo inside a Markdown file?",
+    "need": "paraphrase",
+    "table": "Table under 'Images' (Context | Relative Link)",
+    "related_tables": [],
+    "expected_answer": "Use a relative link such as /../main/assets/images/electrocat.png",
+    "evidence": [
+      {"what": "| In a `.md` file on another branch | `/../main/assets/images/electrocat.png` |", "where": "Images section relative-link table; row 'In a .md file on another branch'; column Relative Link"}
+    ],
+    "also_in_prose": "no",
+    "notes": ""
+  },
+  {
+    "id": "I21",
+    "document": "B",
+    "text": "Which region installed fewer heat pumps in 2026 than in 2025, and by how much?",
+    "need": "comparison",
+    "table": "Table 3. Heat pumps installed by region and quarter, 2025 and 2026 (number of installations) (t03_hierarchical_quarters.md)",
+    "related_tables": [],
+    "expected_answer": "Capital District, down 11.1% (the only region with a fall; all others rose)",
+    "evidence": [
+      {"what": "| Capital District | 271 | 301 | 341 | 454 | 253 | 281 | 296 | 385 | -11.1 |", "where": "Table 3; row Capital District; column 'Change, 2025 to 2026 (%)'"},
+      {"what": "[p] Provisional: Q4 2026 figures will be revised when late returns arrive.", "where": "Table 3 note"}
+    ],
+    "also_in_prose": "no",
+    "notes": "2026 Q4 figures are provisional. Other changes: North Coast 47.9, Upland 22.4, Central Plain 12.0, River Delta 8.8, Southern Hills 31.9."
+  },
+  {
+    "id": "I22",
+    "document": "B",
+    "text": "How much is the council's libraries budget being cut in 2026/27 compared with 2025/26?",
+    "need": "lookup",
+    "table": "Table 4. Net revenue budget by department and programme, 2025/26 and 2026/27 (£ thousand) (t04_budget_groups_subtotals.md)",
+    "related_tables": [],
+    "expected_answer": "By £2,250 thousand (22.3%), from £10,100k to £7,850k; mostly the mobile library, which is suspended from October 2026",
+    "evidence": [
+      {"what": "| **Subtotal, Libraries** | 10,100 | 7,850 | -2,250 | -22.3 |", "where": "Table 4; row 'Subtotal, Libraries'; columns 2025/26, 2026/27, Change (£ thousand), Change (%)"},
+      {"what": "[a] The mobile library service is suspended from October 2026; the 2026/27 figure covers six months.", "where": "Table 4 note"}
+    ],
+    "also_in_prose": "no",
+    "notes": "The answer is in a group subtotal row, not a programme row."
+  },
+  {
+    "id": "I23",
+    "document": "B",
+    "text": "Which monitoring location had the dirtiest air on average across 2025?",
+    "need": "paraphrase",
+    "table": "Table 7. Fine particulate matter (PM2.5) at urban monitoring sensors: monthly means, 2025 (t07_wide_monthly_pm25.md)",
+    "related_tables": [],
+    "expected_answer": "Sensor AQ-08 at the Industrial estate, with an annual mean PM2.5 of 13.6 µg/m³ (also the highest monthly value, 19.4)",
+    "evidence": [
+      {"what": "| AQ-08 | Industrial estate | 18.5 | 17.6 | 14.2 | 12.4 | 11.4 | 10.5 | 8.9 | 8.8 | 10.8 | 13.8 | 17.1 | 19.4 | 13.6 | 19.4 | 8.8 |", "where": "Table 7; row AQ-08; column 'Annual summary (µg/m³) Mean'"}
+    ],
+    "also_in_prose": "no",
+    "notes": "Air quality measured only as PM2.5 here; next highest annual means are AQ-03 Ring road 12.6 and AQ-06 Bus station 12.0."
+  },
+  {
+    "id": "I24",
+    "document": "B",
+    "text": "What share of renters aged 18 to 34 agreed they would use a weekend mobile library?",
+    "need": "explicit",
+    "table": "Table 10. Library user survey: agreement with two statements, by age band and tenure, autumn 2026 (t10_survey_three_level_header.md)",
+    "related_tables": [],
+    "expected_answer": "82%",
+    "evidence": [
+      {"what": "|  | Renter | 208 | 37 | 20 | 43 | 82 | 7 | 11 |", "where": "Table 10; row age band 18 to 34 (inherited from the row above), tenure Renter; column 'Share of respondents (%) Q2. I would use a weekend mobile library Agree'"}
+    ],
+    "also_in_prose": "no",
+    "notes": "The age band cell is blank on the Renter row and must be carried down from the 18 to 34 Owner row."
+  },
+  {
+    "id": "I25",
+    "document": "B",
+    "text": "Will connector module CM-H work with controller firmware 5.0?",
+    "need": "lookup",
+    "table": "Table 12. Connector module compatibility with controller firmware (t12_sparse_compatibility_matrix.md)",
+    "related_tables": [],
+    "expected_answer": "Partially: it works with reduced functions",
+    "evidence": [
+      {"what": "| CM-H | No | No | No | Partial | Yes | Yes | Yes |  |", "where": "Table 12; row CM-H; column 'Controller firmware version 5.0'"},
+      {"what": "Partial: works with reduced functions.", "where": "Legend below Table 12"}
+    ],
+    "also_in_prose": "no",
+    "notes": ""
+  },
+  {
+    "id": "I26",
+    "document": "A5",
+    "text": "What octal value does the sticky bit constant S_ISVTX have in fs.constants?",
+    "need": "absent",
+    "table": "none (answer not in the document)",
+    "related_tables": ["The first table under 'File modes' (fs.constants S_I* constants with octal values)", "'File mode constants' HTML table under FS constants"],
+    "expected_answer": "not in the document",
+    "evidence": [
+      {"what": "When using raw numbers where file modes are expected, any value larger than `0o777` may result in platform-specific behaviors that are not supported to work consistently. Therefore constants like `S_ISVTX`, `S_ISGID`, or `S_ISUID` are not exposed in `fs.constants`.", "where": "File modes section, prose after the second table"}
+    ],
+    "also_in_prose": "no",
+    "notes": "Searched the whole file for S_ISVTX: the only occurrence is the sentence saying it is not exposed. Neither file-mode table, nor any FS constants HTML table, gives a value for it."
+  },
+  {
+    "id": "I27",
+    "document": "A6",
+    "text": "How do I show a CMYK colour swatch in a GitHub issue comment?",
+    "need": "absent",
+    "table": "none (answer not in the document)",
+    "related_tables": ["Table under 'Supported color models' (HEX, RGB, HSL)"],
+    "expected_answer": "not in the document",
+    "evidence": [
+      {"what": "Here are the currently supported color models.", "where": "Supported color models section, before the table listing HEX, RGB and HSL only"}
+    ],
+    "also_in_prose": "no",
+    "notes": "Searched the whole file for 'CMYK' and 'HSLA': no matches. The table implies only HEX, RGB and HSL are supported, but CMYK is never mentioned."
+  },
+  {
+    "id": "I28",
+    "document": "B",
+    "text": "What were the PM10 levels at the ring road sensor in 2025?",
+    "need": "absent",
+    "table": "none (answer not in the document)",
+    "related_tables": ["Table 7. Fine particulate matter (PM2.5) at urban monitoring sensors: monthly means, 2025 (t07_wide_monthly_pm25.md), which has AQ-03 Ring road PM2.5 values"],
+    "expected_answer": "not in the document",
+    "evidence": [
+      {"what": "**Table 7. Fine particulate matter (PM2.5) at urban monitoring sensors: monthly means, 2025**", "where": "t07 caption"}
+    ],
+    "also_in_prose": "no",
+    "notes": "Read the whole (short) document and searched it for 'PM10': only PM2.5 is reported. A system that returns the PM2.5 row is answering a different question."
+  }
+]

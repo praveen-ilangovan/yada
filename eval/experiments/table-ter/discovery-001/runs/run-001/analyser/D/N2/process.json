@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "u4uyf5alwi409wc5b221w",
+   "How long may a credit reporting body keep repayment history information?"
+  ],
+  "exit_code": 0,
+  "seconds": 31.8,
+  "stdout": "Based on the provided collection, there is no information regarding how long a credit reporting body may keep repayment history information. \n\nThe collection only contains three documents:\n- **table-1.md**: A table outlining permitted general situations for APP entities, agencies, and the Defence Force when handling personal information or government identifiers (e.g., preventing threats to life/safety, investigating unlawful activity).\n- **table-2.md**: Quarterly regional sales data for 2025–2026 across areas like North Coast, Upland, and Central Plain.\n- **table-3.md**: Bus timetables for various stops such as Harbour Gate, Market Square, and Westfield Park.\n\nNone of these documents reference credit reporting bodies or retention periods for financial data. If you have a different document in mind that covers credit reporting legislation (such as the Privacy Act's Credit Reporting Code), please provide it or specify which document to investigate.\n\nCitations: unverifiable\n  - the answer cites no FEU or block keys (S#)\n\nSession f0nswpv8qq6rmwlazyi3b  (follow up: yada ask -s f0nswpv8qq6rmwlazyi3b \"...\")\n",
+  "stderr": "Session f0nswpv8qq6rmwlazyi3b (collection u4uyf5alwi409wc5b221w)\nAnalysing: How long may a credit reporting body keep repayment history information?\n  ✓ search_collection \"how long can a credit reporting body keep repayment history information\" (semantic): 3 FEU(s) in all; part 1: 3 returned (1-3), 3 not returned before in this turn; no more\n  ✓ list_documents: 3 document(s) in all; part 1: 3 returned (1-3); no more\n  ✓ search_collection \"repayment history\" (lexical, match all, relevance): 0 FEU(s) in all (no FEU contains all of: repayment history); part 1: 0 returned, 0 not returned before in this turn; no more\n  ✓ search_collection \"repayment\" (lexical, match all, relevance): 0 FEU(s) in all (no FEU contains all of: repayment); part 1: 0 returned, 0 not returned before in this turn; no more\n  ✓ search_collection \"credit reporting\" (lexical, match all, relevance): 0 FEU(s) in all (no FEU contains all of: credit reporting); part 1: 0 returned, 0 not returned before in this turn; no more\n  ✓ read_document [D1] table-1.md from the beginning, part 1; no more\n  ✓ list_notes: 0 note(s) in all; part 1: 0 returned; no more\nTokens for this question (all runs): model 76,961 in (68,813 cached), 1,577 out\nTokens for this session: model 76,961 in (68,813 cached), 1,577 out\n"
+ }
+]

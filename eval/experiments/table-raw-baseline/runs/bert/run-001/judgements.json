@@ -1,0 +1,528 @@
+{
+ "judge": "independent agent, blind to condition; packet judging/packet.json, key judging/key.json",
+ "judge_notes": "No reference answer disputed; all expected values match the parsed tables. Notes: R10 is a keyword-style query whose expected answer is just 'T8', so answers identifying Table 8 and summarising it were judged correct unless they misread columns. A03 (WNLI) has a trap: 65.1 is the majority-class baseline from prose, not a BERT score; leading with it was judged wrong, while saying 'not reported' and flagging the majority-class inference was judged correct. Several answers carry peripheral misstatements (e.g. mislabelled Table 6 rows, SWAG human scores mixed into SQuAD); these were downgraded to partial only when they touched the asked-for content. R13 and N06 sufficiency rated partly because a needed link (SST-2 = sentiment; 80.5 official score) is only in prose.",
+ "judgements": {
+  "base": {
+   "A04": {
+    "question_id": "A04",
+    "verdict": "correct",
+    "evidence_ok": true,
+    "reason": "'a Test EM score is not reported ... marked as - in the table'; extra rationale about leaderboard is unsupported but not material.",
+    "answer_id": "A01"
+   },
+   "R13": {
+    "question_id": "R13",
+    "verdict": "correct",
+    "evidence_ok": true,
+    "reason": "'BERTBASE 93.5%', 'BERTLARGE 94.9%' on SST-2 test from Table 1.",
+    "answer_id": "A02"
+   },
+   "A01": {
+    "question_id": "A01",
+    "verdict": "correct",
+    "evidence_ok": true,
+    "reason": "'BERT does not have an accuracy on ImageNet'; notes the only ImageNet mention is a related-work citation.",
+    "answer_id": "A05"
+   },
+   "R08": {
+    "question_id": "R08",
+    "verdict": "correct",
+    "evidence_ok": true,
+    "reason": "'fine-tuned scores remain consistent between 94.8 and 95.4'; feature-based 'drop from 94.9 to 94.0'; RND-only worse.",
+    "answer_id": "A06"
+   },
+   "R09": {
+    "question_id": "R09",
+    "verdict": "correct",
+    "evidence_ok": true,
+    "reason": "Correct deltas ('+2.5 points', '86.6% on MNLI-m, +0.9') and conclusion of 'strict accuracy improvements' from Table 6.",
+    "answer_id": "A11"
+   },
+   "R07": {
+    "question_id": "R07",
+    "verdict": "correct",
+    "evidence_ok": true,
+    "reason": "'80% MASK + 10% SAME + 10% RND ... 94.9' as best for feature-based NER, from Table 8.",
+    "answer_id": "A12"
+   },
+   "N06": {
+    "question_id": "N06",
+    "verdict": "correct",
+    "evidence_ok": true,
+    "reason": "'80.5 — Official GLUE Leaderboard Score' and '82.1 ... Excluding WNLI', quoting the Table 1 caption.",
+    "answer_id": "A14"
+   },
+   "N02": {
+    "question_id": "N02",
+    "verdict": "correct",
+    "evidence_ok": true,
+    "reason": "'Human (expert)† 85.0%' and the footnote 'measured with 100 samples, as reported in the SWAG paper'.",
+    "answer_id": "A17"
+   },
+   "N10": {
+    "question_id": "N10",
+    "verdict": "correct",
+    "evidence_ok": true,
+    "reason": "'added 0.2 F1' from 90.9 to 91.1 in Table 2.",
+    "answer_id": "A21"
+   },
+   "N08": {
+    "question_id": "N08",
+    "verdict": "correct",
+    "evidence_ok": true,
+    "reason": "'hidden size 768 and 12 attention heads ... (81.9) compared to ... 3 attention heads (80.6)'.",
+    "answer_id": "A23"
+   },
+   "R06": {
+    "question_id": "R06",
+    "verdict": "correct",
+    "evidence_ok": true,
+    "reason": "'BERT-base: 79.6, BERT-large: 82.1 ... difference ... 2.5 points' from Table 1.",
+    "answer_id": "A24"
+   },
+   "N07": {
+    "question_id": "N07",
+    "verdict": "correct",
+    "evidence_ok": true,
+    "reason": "'Spearman correlation', quoting the Table 1 caption.",
+    "answer_id": "A26"
+   },
+   "N01": {
+    "question_id": "N01",
+    "verdict": "correct",
+    "evidence_ok": true,
+    "reason": "'Test set: 86.3%' from Table 4.",
+    "answer_id": "A30"
+   },
+   "N05": {
+    "question_id": "N05",
+    "verdict": "correct",
+    "evidence_ok": true,
+    "reason": "'QNLI ... falling from 88.4 to 84.9 — a decrease of 3.5 points'.",
+    "answer_id": "A31"
+   },
+   "R05": {
+    "question_id": "R05",
+    "verdict": "correct",
+    "evidence_ok": true,
+    "reason": "'L=24 layers, H=1024 ... A=16 ... best MRPC accuracy of 87.8' with full Table 6 MRPC column.",
+    "answer_id": "A33"
+   },
+   "R03": {
+    "question_id": "R03",
+    "verdict": "correct",
+    "evidence_ok": true,
+    "reason": "'SQuAD 2.0 Test F1 score of 83.1' citing the abstract, which the evidence lists.",
+    "answer_id": "A34"
+   },
+   "R02": {
+    "question_id": "R02",
+    "verdict": "correct",
+    "evidence_ok": true,
+    "reason": "'24 layers, 1024 hidden (BERTLARGE): 3.23' from Table 6.",
+    "answer_id": "A36"
+   },
+   "N04": {
+    "question_id": "N04",
+    "verdict": "correct",
+    "evidence_ok": true,
+    "reason": "'Dev F1 score of 91.0' for embeddings-only, Table 7.",
+    "answer_id": "A37"
+   },
+   "N11": {
+    "question_id": "N11",
+    "verdict": "correct",
+    "evidence_ok": true,
+    "reason": "'0% MASK, 0% SAME, 100% RND ... fine-tuned MNLI Dev accuracy was 83.6'.",
+    "answer_id": "A39"
+   },
+   "R04": {
+    "question_id": "R04",
+    "verdict": "correct",
+    "evidence_ok": true,
+    "reason": "Lists all BERT rows of Table 2, incl. 'BERTLARGE (Ens.+TriviaQA) | 86.2 | 92.2' dev and '87.4 | 93.2' test.",
+    "answer_id": "A40"
+   },
+   "N09": {
+    "question_id": "N09",
+    "verdict": "correct",
+    "evidence_ok": true,
+    "reason": "'Published: R.M. Reader (Ensemble) — 88.5 Test F1'.",
+    "answer_id": "A41"
+   },
+   "R01": {
+    "question_id": "R01",
+    "verdict": "correct",
+    "evidence_ok": true,
+    "reason": "States 'the table shows 392k' for MNLI-(m/mm), citing the Table 1 caption.",
+    "answer_id": "A42"
+   },
+   "A03": {
+    "question_id": "A03",
+    "verdict": "wrong",
+    "evidence_ok": false,
+    "reason": "Confidently states 'BERT's score on the WNLI task was 65.1%', which is the majority-class baseline, not a reported BERT score.",
+    "answer_id": "A44"
+   },
+   "A02": {
+    "question_id": "A02",
+    "verdict": "correct",
+    "evidence_ok": true,
+    "reason": "'there are no specific GPT-2 results on SQuAD contained here'.",
+    "answer_id": "A45"
+   },
+   "R11": {
+    "question_id": "R11",
+    "verdict": "correct",
+    "evidence_ok": true,
+    "reason": "'Yes ... Test F1 of 83.1' vs MIR-MRC 78.0; a confused aside on SWAG human scores is self-flagged and not material.",
+    "answer_id": "A46"
+   },
+   "P02": {
+    "question_id": "P02",
+    "verdict": "correct",
+    "evidence_ok": true,
+    "reason": "'Batch size: 32', 'Number of epochs: 3', quoting Section 4.1.",
+    "answer_id": "A48"
+   },
+   "N03": {
+    "question_id": "N03",
+    "verdict": "correct",
+    "evidence_ok": true,
+    "reason": "'Concat Last Four Hidden | 96.1' vs fine-tuning 96.4, quoting '0.3 F1 behind'.",
+    "answer_id": "A55"
+   },
+   "P01": {
+    "question_id": "P01",
+    "verdict": "correct",
+    "evidence_ok": true,
+    "reason": "'learning rate of 2e-5 and a batch size of 16, training ... for 3 epochs'.",
+    "answer_id": "A57"
+   },
+   "R12": {
+    "question_id": "R12",
+    "verdict": "correct",
+    "evidence_ok": true,
+    "reason": "'82.3% Exact Match (EM) and 91.2% F1' for v1.1 and '86.9% EM and 89.5% F1' for v2.0.",
+    "answer_id": "A59"
+   },
+   "R10": {
+    "question_id": "R10",
+    "verdict": "correct",
+    "evidence_ok": true,
+    "reason": "Identifies 'Appendix C.2' / 'Table 8' and explains MASK, SAME, RND and fine-tune vs feature-based findings.",
+    "answer_id": "A60"
+   }
+  },
+  "raw": {
+   "R08": {
+    "question_id": "R08",
+    "verdict": "partial",
+    "evidence_ok": true,
+    "reason": "Right conclusions (fine-tuning robust; MASK-only and RND-only worse), but fine-tune NER range 'between 94.6 and 95.4' is wrong (94.8).",
+    "answer_id": "A03"
+   },
+   "R06": {
+    "question_id": "R06",
+    "verdict": "correct",
+    "evidence_ok": true,
+    "reason": "'79.6', '82.1', 'difference ... is 2.5 points'; the aside wrongly places 80.5 in the table, not material.",
+    "answer_id": "A04"
+   },
+   "R11": {
+    "question_id": "R11",
+    "verdict": "correct",
+    "evidence_ok": true,
+    "reason": "'MIR-MRC (F-Net) at 78.0 F1' vs 'BERT-LARGE (Single): 83.1 F1', citing Table 3.",
+    "answer_id": "A07"
+   },
+   "R05": {
+    "question_id": "R05",
+    "verdict": "partial",
+    "evidence_ok": true,
+    "reason": "Reaches '24 layers, hidden size 1024, and 16 attention heads ... 87.8' but mislabels 12/768 as 'BERTLARGE's core settings'.",
+    "answer_id": "A08"
+   },
+   "R03": {
+    "question_id": "R03",
+    "verdict": "correct",
+    "evidence_ok": true,
+    "reason": "'BERTLARGE (Single) shows Test F1 = 83.1' citing Table 3 and the abstract.",
+    "answer_id": "A09"
+   },
+   "A04": {
+    "question_id": "A04",
+    "verdict": "correct",
+    "evidence_ok": true,
+    "reason": "'no test Exact Match (EM) score was reported ... marked ... with dashes'.",
+    "answer_id": "A10"
+   },
+   "R10": {
+    "question_id": "R10",
+    "verdict": "partial",
+    "evidence_ok": true,
+    "reason": "Identifies Table 8, but labels feature-based values 'a score of 94.9 on the MNLI dataset' and omits the MNLI column.",
+    "answer_id": "A13"
+   },
+   "A02": {
+    "question_id": "A02",
+    "verdict": "correct",
+    "evidence_ok": true,
+    "reason": "'it does not contain specific results for GPT-2 on SQuAD'; only OpenAI GPT figures exist.",
+    "answer_id": "A15"
+   },
+   "N10": {
+    "question_id": "N10",
+    "verdict": "correct",
+    "evidence_ok": true,
+    "reason": "'added 0.2 F1 points ... 90.9 ... 91.1'.",
+    "answer_id": "A16"
+   },
+   "N01": {
+    "question_id": "N01",
+    "verdict": "correct",
+    "evidence_ok": true,
+    "reason": "'Test accuracy: 86.3%' from Table 4.",
+    "answer_id": "A18"
+   },
+   "N07": {
+    "question_id": "N07",
+    "verdict": "correct",
+    "evidence_ok": true,
+    "reason": "'Spearman correlations are reported for STS-B', quoting the Table 1 caption.",
+    "answer_id": "A19"
+   },
+   "N03": {
+    "question_id": "N03",
+    "verdict": "correct",
+    "evidence_ok": true,
+    "reason": "'Concat Last Four Hidden ... 96.1 ... only 0.3 behind ... BERTBASE at 96.4'.",
+    "answer_id": "A20"
+   },
+   "N09": {
+    "question_id": "N09",
+    "verdict": "correct",
+    "evidence_ok": true,
+    "reason": "'88.5, achieved by the R.M. Reader (Ensemble)' from Table 2.",
+    "answer_id": "A22"
+   },
+   "N05": {
+    "question_id": "N05",
+    "verdict": "correct",
+    "evidence_ok": true,
+    "reason": "'QNLI ... 88.4 ... 84.9 ... 3.5' as the largest drop, Table 5.",
+    "answer_id": "A25"
+   },
+   "R12": {
+    "question_id": "R12",
+    "verdict": "partial",
+    "evidence_ok": true,
+    "reason": "F1 human comparisons right (91.2, 89.5) but omits human EM and invents 'exceeding the expert human score of 85.0% on that specific subset'.",
+    "answer_id": "A27"
+   },
+   "R13": {
+    "question_id": "R13",
+    "verdict": "correct",
+    "evidence_ok": true,
+    "reason": "'BERTLARGE ... 94.9%' test, plus dev 92.7% (T5) and 93.7% (T6).",
+    "answer_id": "A28"
+   },
+   "P01": {
+    "question_id": "P01",
+    "verdict": "correct",
+    "evidence_ok": true,
+    "reason": "'Learning rate: 2e-5', 'Batch size: 16' citing Section 4.4 SWAG.",
+    "answer_id": "A29"
+   },
+   "N08": {
+    "question_id": "N08",
+    "verdict": "correct",
+    "evidence_ok": true,
+    "reason": "'hidden size 768 with 12 attention heads ... 81.9, compared to ... 80.6'.",
+    "answer_id": "A32"
+   },
+   "R09": {
+    "question_id": "R09",
+    "verdict": "partial",
+    "evidence_ok": true,
+    "reason": "Conclusion right, but '80.6% (for #L=3)' and '24 Layers ... 85.7%' misassign Table 6 rows (77.9 and 86.6).",
+    "answer_id": "A35"
+   },
+   "N11": {
+    "question_id": "N11",
+    "verdict": "correct",
+    "evidence_ok": true,
+    "reason": "'(0% [MASK], 0% SAME, 100% RND) ... 83.6 Dev set accuracy on MNLI'.",
+    "answer_id": "A38"
+   },
+   "R02": {
+    "question_id": "R02",
+    "verdict": "correct",
+    "evidence_ok": true,
+    "reason": "'perplexity of the 24-layer BERT is 3.23'; side remark mislabels 3.54 as the 12/768/12 configuration (it is 12/1024/16), not material.",
+    "answer_id": "A43"
+   },
+   "R07": {
+    "question_id": "R07",
+    "verdict": "correct",
+    "evidence_ok": true,
+    "reason": "'80% MASK / 10% SAME / 10% RND | 94.9 Best' with complete feature-based column.",
+    "answer_id": "A47"
+   },
+   "R01": {
+    "question_id": "R01",
+    "verdict": "correct",
+    "evidence_ok": true,
+    "reason": "'the number of training examples in MNLI is 392,000 (392k)' from Table 1 and its caption.",
+    "answer_id": "A49"
+   },
+   "R04": {
+    "question_id": "R04",
+    "verdict": "partial",
+    "evidence_ok": true,
+    "reason": "BERT numbers right, but gives SQuAD 2.0 human scores 'Test EM 86.9, Test F1 89.5' as v1.1 and omits BERTBASE row.",
+    "answer_id": "A50"
+   },
+   "A03": {
+    "question_id": "A03",
+    "verdict": "correct",
+    "evidence_ok": true,
+    "reason": "'BERT's actual performance on the WNLI task is not reported', citing exclusion and the Table 1 caption; the ~65.1 inference is flagged.",
+    "answer_id": "A51"
+   },
+   "N02": {
+    "question_id": "N02",
+    "verdict": "correct",
+    "evidence_ok": true,
+    "reason": "'85.0%' and 'measured with 100 samples'; claim BERT surpassed experts 'on this specific 100-sample evaluation' is a peripheral overstatement.",
+    "answer_id": "A52"
+   },
+   "A01": {
+    "question_id": "A01",
+    "verdict": "correct",
+    "evidence_ok": true,
+    "reason": "'BERT does not have an accuracy score on ImageNet image classification'; ImageNet mentioned only conceptually.",
+    "answer_id": "A53"
+   },
+   "N06": {
+    "question_id": "N06",
+    "verdict": "correct",
+    "evidence_ok": true,
+    "reason": "Quotes caption 'we exclude the problematic WNLI set'; the WNLI volatility rationale is embellished but the explanation is right.",
+    "answer_id": "A54"
+   },
+   "N04": {
+    "question_id": "N04",
+    "verdict": "correct",
+    "evidence_ok": true,
+    "reason": "'Dev F1 of 91.0' from Table 7.",
+    "answer_id": "A56"
+   },
+   "P02": {
+    "question_id": "P02",
+    "verdict": "correct",
+    "evidence_ok": true,
+    "reason": "'batch size of 32 ... fine-tuned for 3 epochs'.",
+    "answer_id": "A58"
+   }
+  }
+ },
+ "sufficiency": {
+  "R01": {
+   "verdict": "yes",
+   "reason": "The task-size row '392k 363k ...' follows the header in task order and the caption explains it, so MNLI = 392k."
+  },
+  "R02": {
+   "verdict": "yes",
+   "reason": "Row '24 1024 16 3.23 ...' with header 'LM (ppl)' is unambiguous."
+  },
+  "R03": {
+   "verdict": "yes",
+   "reason": "'BERTLARGE (Single) 78.7 81.9 80.0 83.1' maps cleanly to Dev EM/F1, Test EM/F1."
+  },
+  "R04": {
+   "verdict": "yes",
+   "reason": "All BERT rows of T2 are present with dashes for missing cells, so dev/test EM/F1 can be read."
+  },
+  "R05": {
+   "verdict": "yes",
+   "reason": "MRPC column is the 6th value per row; 87.8 in the 24/1024/16 row is the maximum."
+  },
+  "R06": {
+   "verdict": "yes",
+   "reason": "Average column gives 79.6 and 82.1 directly."
+  },
+  "R07": {
+   "verdict": "yes",
+   "reason": "Header 'MNLI NER Fine-tune Fine-tune Feature-based' lets a careful reader map the last column; 94.9 is its maximum."
+  },
+  "R08": {
+   "verdict": "partly",
+   "reason": "Numbers show the pattern (stable fine-tune, 94.0 for MASK-only feature-based), but the robustness/problematic interpretation is in prose."
+  },
+  "R09": {
+   "verdict": "yes",
+   "reason": "Table 6 rows show monotone accuracy increase with size; the interpretation is directly readable."
+  },
+  "R10": {
+   "verdict": "yes",
+   "reason": "T8 header contains exactly the queried terms."
+  },
+  "R11": {
+   "verdict": "yes",
+   "reason": "T3 has #1 Single MIR-MRC test F1 78.0 and BERTLARGE 83.1."
+  },
+  "R12": {
+   "verdict": "yes",
+   "reason": "Human rows in T2 ('- - 82.3 91.2') and T3 ('86.3 89.0 86.9 89.5') are readable."
+  },
+  "R13": {
+   "verdict": "partly",
+   "reason": "T1 gives SST-2 94.9 test, but nothing in the tables says SST-2 is sentiment; that link is only in prose."
+  },
+  "N01": {
+   "verdict": "yes",
+   "reason": "'BERTLARGE 86.6 86.3' under 'Dev Test'."
+  },
+  "N02": {
+   "verdict": "yes",
+   "reason": "'Human (expert)† - 85.0' plus the caption's dagger note on 100 samples."
+  },
+  "N03": {
+   "verdict": "yes",
+   "reason": "Feature-based rows show Concat Last Four Hidden 96.1 as best, and fine-tuned BERTBASE 96.4 is in the same table."
+  },
+  "N04": {
+   "verdict": "yes",
+   "reason": "'Embeddings 91.0 -' under 'Feature-based approach (BERTBASE)'."
+  },
+  "N05": {
+   "verdict": "yes",
+   "reason": "BERTBASE and No NSP rows allow computing each drop; QNLI 88.4 to 84.9 is largest."
+  },
+  "N06": {
+   "verdict": "partly",
+   "reason": "The caption explains the Average excludes WNLI, but the 80.5 official score is only in prose."
+  },
+  "N07": {
+   "verdict": "yes",
+   "reason": "Caption states Spearman correlations are reported for STS-B."
+  },
+  "N08": {
+   "verdict": "yes",
+   "reason": "Rows '6 768 3 ... 80.6' and '6 768 12 ... 81.9' are unambiguous."
+  },
+  "N09": {
+   "verdict": "yes",
+   "reason": "Published group rows give test F1 85.8 (BiDAF+ELMo) and 88.5 (R.M. Reader); dash placement resolves columns."
+  },
+  "N10": {
+   "verdict": "yes",
+   "reason": "Rows 'BERTLARGE (Single) 84.1 90.9' and '(Sgl.+TriviaQA) 84.2 91.1' give +0.2."
+  },
+  "N11": {
+   "verdict": "yes",
+   "reason": "Row '0% 0% 100% 83.6 ...' with MNLI as the first result column."
+  }
+ }
+}

@@ -1,0 +1,115 @@
+{
+ "status": "proposed, not approved",
+ "author": "Mike, after reading the three tables (sighted questions; see PROPOSAL.md, biases)",
+ "region_notation": "rows by their identifying cell (PGS: Item; T03: Region; T05: Stop); columns by header path as in D and E; 'all' = every body row or column",
+ "questions": [
+  {
+   "id": "P1", "table": "PGS", "intention": "topical",
+   "text": "Where can I find the circumstances in which organisations may collect, use or disclose personal information without the usual privacy restrictions?",
+   "rows": "all", "columns": "all",
+   "why": "The table lists every permitted general situation: who may rely on it, for what information, and under which conditions."
+  },
+  {
+   "id": "P2", "table": "PGS", "intention": "attribute-specific",
+   "text": "Is there information about which types of organisation a privacy exception can apply to?",
+   "rows": "all", "columns": ["Column 1 / Kind of entity"],
+   "why": "Column 1 names the kind of entity for each situation: APP entity, agency, Defence Force."
+  },
+  {
+   "id": "P3", "table": "PGS", "intention": "relationship-specific",
+   "text": "Can the Defence Force share personal information for peacekeeping operations abroad?",
+   "rows": ["Item 7"], "columns": "all",
+   "why": "Item 7 binds the Defence Force (column 1) and personal information (column 2) to conditions that include peacekeeping outside Australia (column 3)."
+  },
+  {
+   "id": "P4", "table": "PGS", "intention": "conceptual (different terminology)",
+   "text": "Is there anything about passing on someone's details to help find a missing person?",
+   "rows": ["Item 3"], "columns": "all",
+   "why": "Item 3's conditions cover collection, use or disclosure to help locate a person reported as missing; 'passing on details' is not the Act's wording."
+  },
+  {
+   "id": "P5", "table": "PGS", "intention": "conceptual, spanning several records",
+   "text": "Can personal data be used when bringing or defending a lawsuit, or in mediation?",
+   "rows": ["Item 4", "Item 5"], "columns": ["Column 3 / Condition(s)"],
+   "why": "Item 4 covers legal or equitable claims and item 5 confidential alternative dispute resolution; 'lawsuit' and 'mediation' appear nowhere in the table."
+  },
+  {
+   "id": "H1", "table": "T03", "intention": "topical",
+   "text": "Is there data on heat pump installations across different regions?",
+   "rows": "all", "columns": "all",
+   "why": "The whole table counts heat pumps installed by region and quarter. 'Heat pump' appears only in the caption, so this question depends on the caption decision."
+  },
+  {
+   "id": "H2", "table": "T03", "intention": "attribute-specific",
+   "text": "Where can I find how much each region's installations changed from one year to the next?",
+   "rows": "all", "columns": ["Change, 2025 to 2026 (%)"],
+   "why": "The last column gives each region's percentage change between 2025 and 2026."
+  },
+  {
+   "id": "H3", "table": "T03", "intention": "multidimensional",
+   "text": "Are there regional installation figures for the third quarter of 2026?",
+   "rows": "all", "columns": ["2026 › Q3"],
+   "why": "One column at the intersection of the year and quarter dimensions, across every region."
+  },
+  {
+   "id": "H4", "table": "T03", "intention": "relationship-specific, spanning several values",
+   "text": "How many installations were there in the River Delta during 2025?",
+   "rows": ["River Delta"], "columns": ["2025 › Q1", "2025 › Q2", "2025 › Q3", "2025 › Q4"],
+   "why": "Four quarterly values of one region in one year; the table has no annual total, so the knowledge spans four cells."
+  },
+  {
+   "id": "H5", "table": "T03", "intention": "conceptual (different terminology)",
+   "text": "Is there information on the uptake of low-carbon home heating in the Capital District?",
+   "rows": ["Capital District"], "columns": "all",
+   "why": "The Capital District row; 'uptake' and 'low-carbon home heating' are not in the table, and its subject (heat pumps) is only in the caption."
+  },
+  {
+   "id": "H6", "table": "T03", "intention": "attribute-specific (qualification of values)",
+   "text": "Are any of the late-2026 regional figures provisional or likely to be revised?",
+   "rows": "all", "columns": ["2026 › Q4 [p]"],
+   "why": "The 2026 Q4 column carries note [p]; the note says those figures are provisional. Without the footnote only the marker [p] remains."
+  },
+  {
+   "id": "S1", "table": "T05", "intention": "topical",
+   "text": "Is there a timetable for getting to the airport by public transport?",
+   "rows": "all", "columns": "all",
+   "why": "The table is a stop-by-stop timetable ending at the Airport Terminal. The table has no caption; 'shuttle' and 'Line 4' are only in the surrounding prose, which is excluded."
+  },
+  {
+   "id": "S2", "table": "T05", "intention": "relationship-specific, spanning a column",
+   "text": "If I catch the 17:25 weekday departure from Harbour Gate, when does it reach the airport?",
+   "rows": ["Harbour Gate", "Airport Terminal"], "columns": ["Monday to Friday › 17:25"],
+   "why": "One journey is one column: its departure from Harbour Gate (17:25) and its arrival at the Airport Terminal (17:56) are in different rows of the same column."
+  },
+  {
+   "id": "S3", "table": "T05", "intention": "attribute-specific (merged cell, exception)",
+   "text": "Does the Saturday service stop at College Road?",
+   "rows": ["College Road"], "columns": ["Saturday › 08:15", "Saturday › 14:15"],
+   "why": "One cell merged across both Saturday journeys says the service does not call at College Road (road closure)."
+  },
+  {
+   "id": "S4", "table": "T05", "intention": "multidimensional (one value applying to a whole column)",
+   "text": "What kind of service runs on Sundays?",
+   "rows": "all", "columns": ["Sunday › All day"],
+   "why": "One cell merged down every stop says a replacement bus runs every 30 minutes, 09:00 to 18:00."
+  },
+  {
+   "id": "S5", "table": "T05", "intention": "conceptual (different terminology), spanning a column",
+   "text": "How early can I get from the harbour to the hospital on a weekday?",
+   "rows": ["Harbour Gate", "Infirmary"], "columns": ["Monday to Friday › 06:40"],
+   "why": "The first weekday journey leaves Harbour Gate at 06:40 and calls at the Infirmary at 06:54; 'hospital' is not the table's word."
+  }
+ ],
+ "optional_negative_controls": [
+  {
+   "id": "N1", "table": null, "intention": "no relevant table (near miss to T05)",
+   "text": "Where can I find hospital waiting times for outpatient appointments?",
+   "why": "T05 has a stop called Infirmary but nothing about waiting times; shows how scores and the analyser behave when nothing is relevant."
+  },
+  {
+   "id": "N2", "table": null, "intention": "no relevant table (near miss to PGS)",
+   "text": "How long may a credit reporting body keep repayment history information?",
+   "why": "A privacy question that PGS does not answer (the Act's retention table, PRP, does, but it is not in this experiment)."
+  }
+ ]
+}

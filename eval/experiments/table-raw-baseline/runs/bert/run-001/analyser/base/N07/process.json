@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "bazd44icl9gv93eaql72o",
+   "What metric is reported for STS-B in the GLUE results?"
+  ],
+  "exit_code": 0,
+  "seconds": 20.0,
+  "stdout": "The metric reported for STS-B in the GLUE results is **Spearman correlation**.\n\nThis is explicitly stated in the caption of Table 1 (the GLUE test results table): *\"F1 scores are reported for QQP and MRPC, Spearman correlations are reported for STS-B, and accuracy scores are reported for the other tasks.\"* [S8]\n\nSources\n  [S8] document-001.pdf > 4.1 GLUE · p.6\n\nCitations: valid\n\nSession zs7jw5pni96ufe8u0j1xa  (follow up: yada ask -s zs7jw5pni96ufe8u0j1xa \"...\")\n",
+  "stderr": "Session zs7jw5pni96ufe8u0j1xa (collection bazd44icl9gv93eaql72o)\nAnalysing: What metric is reported for STS-B in the GLUE results?\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ search_collection \"GLUE STS-B metric\" (semantic): 53 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n  ✓ search_collection \"STS-B\" (lexical, match all, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 0 not returned before in this turn; no more\n  ✓ search_collection \"correlation Spearman Pearson\" (lexical, match all, relevance): 0 FEU(s) in all (no FEU contains all of: correlation spearman pearson); part 1: 0 returned, 0 not returned before in this turn; no more\n  ✓ search_sections \"GLUE\": 2 section(s) in all; part 1: 2 returned (1-2); no more\n  ✓ read_section [H5] 4.1 GLUE ([D1] document-001.pdf), part 1; no more\nTokens for this question (all runs): model 62,294 in (51,662 cached), 670 out\nTokens for this session: model 62,294 in (51,662 cached), 670 out\n"
+ }
+]

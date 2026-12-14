@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "5gai2pacfgft941l7q047",
+   "masking rates MASK SAME RND fine-tune feature-based"
+  ],
+  "exit_code": 0,
+  "seconds": 18.5,
+  "stdout": "Based on the provided document (*BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding*), specifically **Table 8: Ablation over different masking strategies** [S2], the masking rates (MASK, SAME, RND) and their corresponding results for the **Fine-tune Feature-based** approach are as follows:\n\n| Masking Rates | | | Dev Set Results (Fine-tune Feature-based) |\n| :--- | :--- | :--- | :--- |\n| **MASK** | **SAME** | **RND** | **MNLI / NER Fine-tune** |\n| 80% | 10% | 10% | 94.9 (95.4) |\n| 100% | 0% | 0% | 94.0 (94.9) |\n| 80% | 0% | 20% | 94.6 (95.2) |\n| 80% | 20% | 0% | 94.7 (95.2) |\n| 0% | 20% | 80% | 94.6 (94.8) |\n| 0% | 0% | 100% | 94.6 (94.9) |\n\n### Key Findings regarding the Feature-based Approach:\n*   **Standard Strategy (80/10/10):** The standard masking strategy (80% MASK, 10% SAME, 10% RND) yields a score of **94.9** on the MNLI dataset [S2].\n*   **Using only MASK:** Replacing all target tokens with the `[MASK]` symbol (100% MASK, 0% SAME, 0% RND) results in a slightly lower score of **94.0**, indicating that the \"SAME\" and \"RND\" strategies provide a minor benefit to feature-based fine-tuning [S2].\n*   **Using only RND:** Interestingly, using *only* the RND strategy (0% MASK, 0% SAME, 100% RND) performs significantly worse on standard fine-tuning but yields a competitive **94.6** score for the feature-based approach [S1]. \n*   **Robustness:** The text notes that while fine-tuning is generally robust to different masking strategies, \"using only the MASK strategy was problematic when applying the feature-based approach,\" specifically highlighted as problematic for NER but also affecting MNLI scores [S1].\n\nSources\n  [S2] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > C Additional Ablation Studies > C.2 Ablation for Different Masking Procedures · p.16\n  [S1] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > C Additional Ablation Studies > C.2 Ablation for Different Masking Procedures · p.16\n\nCitations: valid\n\nSession t6c72vxm39k9plvoda6qy  (follow up: yada ask -s t6c72vxm39k9plvoda6qy \"...\")\n",
+  "stderr": "Session t6c72vxm39k9plvoda6qy (collection 5gai2pacfgft941l7q047)\nAnalysing: masking rates MASK SAME RND fine-tune feature-based\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ search_collection \"MASK SAME RND\" (lexical, match all, relevance): 2 FEU(s) in all; part 1: 2 returned (1-2), 2 not returned before in this turn; no more\n  ✓ search_collection \"masking rates fine-tune feature-based\" (lexical, match all, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 0 not returned before in this turn; no more\nTokens for this question (all runs): model 21,408 in (18,684 cached), 1,234 out\nTokens for this session: model 21,408 in (18,684 cached), 1,234 out\n"
+ }
+]

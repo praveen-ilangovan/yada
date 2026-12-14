@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "agkihr33vjxdxo3rl34ei",
+   "which masking strategy works best for feature-based NER"
+  ],
+  "exit_code": 0,
+  "seconds": 19.7,
+  "stdout": "Based on the ablation study in the BERT paper (Table 8, Section C.2), **the mixed masking strategy (80% MASK, 10% SAME, 10% RND)** works best for feature-based NER.\n\nHere are the specific results from the dev set:\n\n| Masking Strategy | MASK | SAME | RND | Feature-based NER |\n|---|---|---|---|---|\n| **Mixed (BERT default)** | 80% | 10% | 10% | **94.9** ✓ |\n| Only MASK | 100% | 0% | 0% | 94.0 |\n| MASK + RND | 80% | 0% | 20% | 94.6 |\n| MASK + SAME | 80% | 20% | 0% | 94.7 |\n| SAME + RND | 0% | 20% | 80% | 94.6 |\n| Only RND | 0% | 0% | 100% | 94.6 |\n\n**Why this matters for feature-based NER:**\n\nThe feature-based approach (concatenating the last 4 layers of BERT as features) is particularly sensitive to masking strategy mismatches between pre-training and downstream tasks. Since the `[MASK]` token **never appears during fine-tuning**, using 100% MASK creates a distributional mismatch—the model sees masked tokens during pre-training but unmasked tokens during task execution, and it cannot adapt its representations since weights are frozen [S2, S3, S13]. This is why the feature-based approach drops to **94.9** (the mixed strategy) vs. **94.0** (all-MASK) on NER.\n\nThe inclusion of SAME and RND tokens helps reduce this mismatch by simulating the unmasked/unmodified tokens that will appear during downstream tasks [S7, S9].\n\nSources\n  [S2] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > C Additional Ablation Studies > C.2 Ablation for Different Masking Procedures · p.16\n  [S3] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > C Additional Ablation Studies > C.2 Ablation for Different Masking Procedures · p.16\n  [S13] document-001.pdf > C.2 Ablation for Different Masking Procedures · p.16\n  [S7] document-001.pdf > C.2 Ablation for Different Masking Procedures · p.16\n  [S9] document-001.pdf > C.2 Ablation for Different Masking Procedures · p.16\n\nCitations: valid\n\nSession oybmid65qjp5bviudm9fd  (follow up: yada ask -s oybmid65qjp5bviudm9fd \"...\")\n",
+  "stderr": "Session oybmid65qjp5bviudm9fd (collection agkihr33vjxdxo3rl34ei)\nAnalysing: which masking strategy works best for feature-based NER\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ read_document_info [D1] document-001.pdf\n  ✓ search_collection \"masking strategy feature-based NER\" (semantic): 69 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n  ✓ read_section [H3] C.2 Ablation for Different Masking Procedures ([D1] document-001.pdf), part 1; no more\nTokens for this question (all runs): model 38,172 in (31,419 cached), 1,005 out\nTokens for this session: model 38,172 in (31,419 cached), 1,005 out\n"
+ }
+]

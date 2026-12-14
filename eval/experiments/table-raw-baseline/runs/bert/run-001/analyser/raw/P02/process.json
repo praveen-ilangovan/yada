@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "5gai2pacfgft941l7q047",
+   "What batch size and number of epochs were used for fine-tuning on GLUE?"
+  ],
+  "exit_code": 0,
+  "seconds": 21.0,
+  "stdout": "Based on the documents provided, for fine-tuning on all GLUE tasks, a **batch size of 32** was used and the models were **fine-tuned for 3 epochs** [S1]. \n\nWhile the authors noted in their additional details that task-specific hyperparameter searches generally yielded batch sizes of 16 or 32 and between 2 to 4 epochs [S2], the specific configuration reported for the primary GLUE benchmark results was 32 and 3.\n\nSources\n  [S1] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 4 Experiments > 4.1 GLUE · p.6\n  [S2] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > A Additional Details for BERT > A.3 Fine-tuning Procedure · p.13-14\n\nCitations: valid\n\nSession k4bdtntcb3z8x8hsu789v  (follow up: yada ask -s k4bdtntcb3z8x8hsu789v \"...\")\n",
+  "stderr": "Session k4bdtntcb3z8x8hsu789v (collection 5gai2pacfgft941l7q047)\nAnalysing: What batch size and number of epochs were used for fine-tuning on GLUE?\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ search_collection \"fine-tuning GLUE batch size number of epochs\" (semantic): 61 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n  ✓ search_collection \"batch size\" (lexical, match all, relevance): 7 FEU(s) in all; part 1: 5 returned (1-5), 3 not returned before in this turn; more follow\n  ✓ search_collection \"epochs\" (lexical, match all, relevance): 6 FEU(s) in all; part 1: 5 returned (1-5), 1 not returned before in this turn; more follow\nTokens for this question (all runs): model 25,904 in (18,684 cached), 890 out\nTokens for this session: model 25,904 in (18,684 cached), 890 out\n"
+ }
+]

@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "bgivwxhenv2fu1dju3lub",
+   "Is there data on heat pump installations across different regions?"
+  ],
+  "exit_code": 0,
+  "seconds": 23.2,
+  "stdout": "Yes, there is data on heat pump installations across different regions. Document **D2** (table-2.md) contains quarterly heat pump installation figures for six regions from Q1 2025 through Q4 2026 [S1].\n\nHere is the data by region:\n\n| Region | 2025 Q1 | 2025 Q2 | 2025 Q3 | 2025 Q4 | 2026 Q1 | 2026 Q2 | 2026 Q3 | 2026 Q4* | YoY Change |\n|---|---|---|---|---|---|---|---|---|---|\n| **North Coast** | 250 | 269 | 302 | 388 | 342 | 408 | 442 | 596 | +47.9% |\n| **Upland** | 435 | 512 | 555 | 716 | 556 | 614 | 677 | 867 | +22.4% |\n| **Central Plain** | 587 | 679 | 787 | 1,005 | 672 | 764 | 873 | 1,116 | +12.0% |\n| **River Delta** | 567 | 663 | 698 | 924 | 640 | 678 | 755 | 1,029 | +8.8% |\n| **Southern Hills** | 223 | 240 | 267 | 354 | 289 | 330 | 347 | 464 | +31.9% |\n| **Capital District** | 271 | 301 | 341 | 454 | 253 | 281 | 296 | 385 | −11.1% |\n\n\\* Q4 2026 is marked as preliminary (`[p]`).\n\n### Key observations:\n- **Central Plain** has the highest absolute number of installations, with over 1,000 in Q4 2026.\n- **North Coast** shows the strongest growth at +47.9% year-over-year.\n- **Southern Hills** is also growing strongly at +31.9%.\n- **Capital District** is the only region with a decline (−11.1%).\n\nThe data suggests a general upward trend across most regions from 2025 to 2026, with Central Plain and River Delta leading in total volume but showing more modest growth rates compared to North Coast and Southern Hills.\n\nSources\n  [S1] table-2.md\n\nCitations: valid\n\nSession a832vizzys9j6h169gf8r  (follow up: yada ask -s a832vizzys9j6h169gf8r \"...\")\n",
+  "stderr": "Session a832vizzys9j6h169gf8r (collection bgivwxhenv2fu1dju3lub)\nAnalysing: Is there data on heat pump installations across different regions?\n  ✓ list_documents: 3 document(s) in all; part 1: 3 returned (1-3); no more\n  ✓ search_collection \"heat pump installations by region\" (semantic): 3 FEU(s) in all; part 1: 3 returned (1-3), 3 not returned before in this turn; no more\n  ✓ read_document_info [D2] table-2.md\n  ✗ read_section: 'D2' is not a H# or S# key shown in this session\n  ✓ list_feus [D2] table-2.md: 1 FEU(s) in all; part 1: 1 returned (1-1), 0 not returned before in this turn; no more\nTokens for this question (all runs): model 56,136 in (48,807 cached), 1,162 out\nTokens for this session: model 56,136 in (48,807 cached), 1,162 out\n"
+ }
+]

@@ -1,0 +1,39 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "mmhbb46hczotdvqhukirh",
+   "What was the slump of the OPC 470 kg/m3 mix?"
+  ],
+  "exit_code": 0,
+  "seconds": 23.7,
+  "stdout": "The analysis paused: it reached the step limit (agent_max_steps).\n\nSession n4i2zvclkzrfy2rgdk5y7  (continue: yada ask -s n4i2zvclkzrfy2rgdk5y7)\n",
+  "stderr": "Session n4i2zvclkzrfy2rgdk5y7 (collection mmhbb46hczotdvqhukirh)\nAnalysing: What was the slump of the OPC 470 kg/m3 mix?\n  ✓ list_documents: 6 document(s) in all; part 1: 6 returned (1-6); no more\n  ✓ search_collection \"OPC 470 kg/m3 slump\" (lexical, match any, relevance): 55 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n  ✓ search_collection \"OPC 470\" (lexical, match all, relevance): 0 FEU(s) in all (no FEU contains all of: opc 470); part 1: 0 returned, 0 not returned before in this turn; no more\n  ✓ search_collection \"slump\" (lexical, match all, relevance): 14 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n  ✓ search_collection \"OPC 470 mixture proportion\" (semantic): 2395 FEU(s) in all; part 1: 5 returned (1-5), 2 not returned before in this turn; more follow\n  ✓ search_sections \"APPENDIX B\" in [D4] document-006.docx: 1 section(s) in all; part 1: 1 returned (1-1); no more\n  ✓ list_sections [D4] document-006.docx: 3 section(s) in all; part 1: 3 returned (1-3); no more\n  ✓ read_document [D4] document-006.docx from the beginning, part 1; more follow\nTokens for this question (all runs): model 80,865 in (70,081 cached), 918 out\nTokens for this session: model 80,865 in (70,081 cached), 918 out\n"
+ },
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-s",
+   "n4i2zvclkzrfy2rgdk5y7"
+  ],
+  "exit_code": 0,
+  "seconds": 30.0,
+  "stdout": "The analysis paused: it reached the step limit (agent_max_steps).\n\nSession n4i2zvclkzrfy2rgdk5y7  (continue: yada ask -s n4i2zvclkzrfy2rgdk5y7)\n",
+  "stderr": "Session n4i2zvclkzrfy2rgdk5y7 (collection mmhbb46hczotdvqhukirh)\nResuming turn 1: What was the slump of the OPC 470 kg/m3 mix? (8 tool result(s) kept)\n  ✓ search_collection \"OPC\" (lexical, match all, relevance) in [D4] document-006.docx: 4 FEU(s) in all; part 1: 4 returned (1-4), 1 not returned before in this turn; no more\n  ✓ search_collection \"proportion\" (lexical, match all, relevance) in [D4] document-006.docx: 1 FEU(s) in all; part 1: 1 returned (1-1), 1 not returned before in this turn; no more\n  ✓ read_document [D4] document-006.docx from [H1] APPENDIX B, part 1; more follow\n  ✓ search_collection \"OPC 470 slump\" (lexical, match all, relevance) in [D4] document-006.docx: 0 FEU(s) in all (no FEU contains all of: opc 470 slump); part 1: 0 returned, 0 not returned before in this turn; no more\n  ✓ search_collection \"470\" (lexical, match all, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 0 not returned before in this turn; no more\n  ✓ read_document_info [D3] document-004.docx\n  ✓ search_collection \"slump\" (lexical, match all, relevance) in [D3] document-004.docx: 0 FEU(s) in all (no FEU contains all of: slump); part 1: 0 returned, 0 not returned before in this turn; no more\n  ✓ search_collection \"OPC 470\" (lexical, match all, relevance) in [D3] document-004.docx: 0 FEU(s) in all (no FEU contains all of: opc 470); part 1: 0 returned, 0 not returned before in this turn; no more\nTokens for this question (all runs): model 234,831 in (212,067 cached), 1,983 out\nTokens for this session: model 234,831 in (212,067 cached), 1,983 out\n"
+ },
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-s",
+   "n4i2zvclkzrfy2rgdk5y7"
+  ],
+  "exit_code": 0,
+  "seconds": 1022.3,
+  "stdout": "The analysis paused: it reached the step limit (agent_max_steps).\n\nSession n4i2zvclkzrfy2rgdk5y7  (continue: yada ask -s n4i2zvclkzrfy2rgdk5y7)\n",
+  "stderr": "Session n4i2zvclkzrfy2rgdk5y7 (collection mmhbb46hczotdvqhukirh)\nResuming turn 1: What was the slump of the OPC 470 kg/m3 mix? (16 tool result(s) kept)\n  ✓ search_collection \"470 kg/m3\" (lexical, match all, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 0 not returned before in this turn; no more\n  ✓ search_collection \"mix design\" (lexical, match all, relevance): 2 FEU(s) in all; part 1: 2 returned (1-2), 1 not returned before in this turn; no more\n  ✓ search_collection \"OPC 470\" (lexical, match any, relevance) in [D4] document-006.docx: 5 FEU(s) in all; part 1: 5 returned (1-5), 0 not returned before in this turn; no more\n  ✓ search_collection \"slump\" (lexical, match all, relevance) in [D2] document-006.pdf: 0 FEU(s) in all (no FEU contains all of: slump); part 1: 0 returned, 0 not returned before in this turn; no more\n  ✗ read_section: read part 1 first (or the read has no part 2)\n  ✓ read_section [H1] APPENDIX B ([D4] document-006.docx), part 1; more follow\n  ✓ read_section [H1] APPENDIX B ([D4] document-006.docx), part 2; more follow\n  Curated the history (gemma4:31b, 7 step(s)): 43 of 95 log entries selected, 25468 tokens, condensed 1x: 454 of a 17577-token budget; 963s\n  ✓ search_collection \"slump of OPC 470 mix\" (semantic): 2395 FEU(s) in all; part 1: 5 returned (1-5), 0 not returned before in this turn; more follow\n  ✓ search_collection \"slump\" (lexical, match all, relevance): 14 FEU(s) in all; part 1: 14 returned (1-14), 9 not returned before in this turn; no more\nTokens for this question (all runs): model 407,096 in (367,269 cached), 3,553 out; curator 71,158 in (25,046 cached), 8,570 out\nTokens for this session: model 407,096 in (367,269 cached), 3,553 out; curator 71,158 in (25,046 cached), 8,570 out\n"
+ }
+]

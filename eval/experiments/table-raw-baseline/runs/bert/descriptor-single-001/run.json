@@ -1,0 +1,364 @@
+{
+ "run": "descriptor-single-001",
+ "condition": "descriptor_single",
+ "rationale": "Test whether splitting each description into two units (descriptor-001) contributed to its poor semantic discoverability: the same descriptions, each as exactly one unit.",
+ "change_from_descriptor_001": "Each complete description is one unit; the 512-token unit budget is bypassed for these experimental units only. Descriptions, text FEUs, embedding, search and questions unchanged.",
+ "descriptions_sha256": "a05ccd4e099f904d086030026b74060188e05729f4a803d4145d3501f890dc2b",
+ "questions_sha256": "1ddc32905f2da64f53aa0fcacdc4ae91aee02485d19f0411a730cd2f799f4ac7",
+ "yada_commit": "2f86eefb80d45dea5ff5df74720b928bdcf45378",
+ "yada_src_modified": false,
+ "python": "3.12.12",
+ "script_sha256": "1fe16030cdc9bf1f207f43186444c5aff11f9b9e6d3db5fcaed79354d39fb596",
+ "deviations": [
+  "Units bypass YADA's 512-token unit budget (by design of this condition).",
+  "As in descriptor-001, spans name the table block but their offsets index the description."
+ ],
+ "validation": {
+  "model": "qwen3-embedding:0.6b",
+  "truncate": false,
+  "document_instruction": "",
+  "tables": {
+   "T1": {
+    "characters": 3286,
+    "tokens_unit_counter": 822,
+    "units_descriptor_original": 2,
+    "units_single": 1,
+    "tokens_ollama_embedding_input": 794,
+    "num_ctx": 2048,
+    "fits": true,
+    "truncated": false,
+    "refused": null
+   },
+   "T2": {
+    "characters": 3462,
+    "tokens_unit_counter": 866,
+    "units_descriptor_original": 2,
+    "units_single": 1,
+    "tokens_ollama_embedding_input": 924,
+    "num_ctx": 2048,
+    "fits": true,
+    "truncated": false,
+    "refused": null
+   },
+   "T3": {
+    "characters": 2145,
+    "tokens_unit_counter": 537,
+    "units_descriptor_original": 2,
+    "units_single": 1,
+    "tokens_ollama_embedding_input": 559,
+    "num_ctx": 2048,
+    "fits": true,
+    "truncated": false,
+    "refused": null
+   },
+   "T4": {
+    "characters": 2709,
+    "tokens_unit_counter": 678,
+    "units_descriptor_original": 2,
+    "units_single": 1,
+    "tokens_ollama_embedding_input": 678,
+    "num_ctx": 2048,
+    "fits": true,
+    "truncated": false,
+    "refused": null
+   },
+   "T5": {
+    "characters": 3243,
+    "tokens_unit_counter": 811,
+    "units_descriptor_original": 2,
+    "units_single": 1,
+    "tokens_ollama_embedding_input": 755,
+    "num_ctx": 2048,
+    "fits": true,
+    "truncated": false,
+    "refused": null
+   },
+   "T6": {
+    "characters": 2498,
+    "tokens_unit_counter": 625,
+    "units_descriptor_original": 2,
+    "units_single": 1,
+    "tokens_ollama_embedding_input": 545,
+    "num_ctx": 2048,
+    "fits": true,
+    "truncated": false,
+    "refused": null
+   },
+   "T7": {
+    "characters": 2682,
+    "tokens_unit_counter": 671,
+    "units_descriptor_original": 2,
+    "units_single": 1,
+    "tokens_ollama_embedding_input": 612,
+    "num_ctx": 2048,
+    "fits": true,
+    "truncated": false,
+    "refused": null
+   },
+   "T8": {
+    "characters": 2947,
+    "tokens_unit_counter": 737,
+    "units_descriptor_original": 2,
+    "units_single": 1,
+    "tokens_ollama_embedding_input": 631,
+    "num_ctx": 2048,
+    "fits": true,
+    "truncated": false,
+    "refused": null
+   }
+  },
+  "stops": []
+ },
+ "library": {
+  "document_id": "tekyrx1txcqoebawimraa",
+  "tables": [
+   {
+    "table": 1,
+    "block_id": "9mfgjrau1ydh7siyazagb",
+    "pages": [
+     5
+    ],
+    "section_ids": [
+     "edqdxu931cky52ihj6yu3",
+     "am08y74h2uvwf4otyv5ae",
+     "k70uxc11obx35rqlutvg9"
+    ],
+    "description_chars": 3286,
+    "description_sha256": "ae02b3324bbbef8f969e9727ab2b3ae73b5eeaa6fdaca72c282e0bc5279e443b",
+    "units": [
+     {
+      "unit_id": "hbz8h0ci596cbc8yi7f6g",
+      "kind": "block",
+      "chars": 3286,
+      "tokens_counter": 822
+     }
+    ]
+   },
+   {
+    "table": 2,
+    "block_id": "jef0k8prguukz68bap1fl",
+    "pages": [
+     6
+    ],
+    "section_ids": [
+     "edqdxu931cky52ihj6yu3",
+     "am08y74h2uvwf4otyv5ae",
+     "nd0v43rsmc1xgxs5dbir8"
+    ],
+    "description_chars": 3462,
+    "description_sha256": "3eb7ea837d022bd7f6db3a9b44d0e5bc25e5344708ed2b11b5edc0ccc933b461",
+    "units": [
+     {
+      "unit_id": "lcvl75arb1hl08ynb037z",
+      "kind": "block",
+      "chars": 3462,
+      "tokens_counter": 866
+     }
+    ]
+   },
+   {
+    "table": 3,
+    "block_id": "rv1np1hj4tqaac3ivds6u",
+    "pages": [
+     6
+    ],
+    "section_ids": [
+     "edqdxu931cky52ihj6yu3",
+     "am08y74h2uvwf4otyv5ae",
+     "nd0v43rsmc1xgxs5dbir8"
+    ],
+    "description_chars": 2145,
+    "description_sha256": "33587769632b810e7d892f691f1075b2fd65da36c5030d84f8dead09d1a5feb0",
+    "units": [
+     {
+      "unit_id": "3ck10npa5c1xi5ym3f5l5",
+      "kind": "block",
+      "chars": 2145,
+      "tokens_counter": 537
+     }
+    ]
+   },
+   {
+    "table": 4,
+    "block_id": "wk10m58csozfziek5w6v5",
+    "pages": [
+     6
+    ],
+    "section_ids": [
+     "edqdxu931cky52ihj6yu3",
+     "am08y74h2uvwf4otyv5ae",
+     "qozgfvk9r4v1mn9fmd1pj"
+    ],
+    "description_chars": 2709,
+    "description_sha256": "0369da494fb666a244689a664621636163be2bd8032fd38e9589928d9db2ef71",
+    "units": [
+     {
+      "unit_id": "dq3jmkx6z7afu6dnnlj1g",
+      "kind": "block",
+      "chars": 2709,
+      "tokens_counter": 678
+     }
+    ]
+   },
+   {
+    "table": 5,
+    "block_id": "910ku8gx11qx63u2lfmna",
+    "pages": [
+     7
+    ],
+    "section_ids": [
+     "edqdxu931cky52ihj6yu3",
+     "kp60kvgexsdvj2rtoxg3b"
+    ],
+    "description_chars": 3243,
+    "description_sha256": "3cdc2ca3b523f806fadf6baeb6df90f1ed57160308c357e2733ae13af39c248e",
+    "units": [
+     {
+      "unit_id": "ot36j87nsjryzhfu97qbm",
+      "kind": "block",
+      "chars": 3243,
+      "tokens_counter": 811
+     }
+    ]
+   },
+   {
+    "table": 6,
+    "block_id": "t0r1ehyg2urj5lvghu3f9",
+    "pages": [
+     8
+    ],
+    "section_ids": [
+     "edqdxu931cky52ihj6yu3",
+     "kp60kvgexsdvj2rtoxg3b",
+     "moy9t5vjnjn0sxk73dsv3"
+    ],
+    "description_chars": 2498,
+    "description_sha256": "01479a3ce87f870f70e2427bb8338301e65200e982e6b03ba179e7cb597a95fc",
+    "units": [
+     {
+      "unit_id": "cicu6ne2yj2i7zhzc3lv4",
+      "kind": "block",
+      "chars": 2498,
+      "tokens_counter": 625
+     }
+    ]
+   },
+   {
+    "table": 7,
+    "block_id": "i6bhpmbu9ti8zwk36tpfn",
+    "pages": [
+     8
+    ],
+    "section_ids": [
+     "edqdxu931cky52ihj6yu3",
+     "kp60kvgexsdvj2rtoxg3b",
+     "moy9t5vjnjn0sxk73dsv3"
+    ],
+    "description_chars": 2682,
+    "description_sha256": "559c97b720f913437796cf1496a4131da4106767092e16c52abe189fbd0a5a72",
+    "units": [
+     {
+      "unit_id": "x4z18tpq22gmjjixsuypz",
+      "kind": "block",
+      "chars": 2682,
+      "tokens_counter": 671
+     }
+    ]
+   },
+   {
+    "table": 8,
+    "block_id": "nlxmrkvugzstgijf0t31g",
+    "pages": [
+     15
+    ],
+    "section_ids": [
+     "edqdxu931cky52ihj6yu3",
+     "mmq7p3q2hf8wzlvdfnxl3",
+     "6t9sxhl43f7do2qgkj7hf"
+    ],
+    "description_chars": 2947,
+    "description_sha256": "5378229cecfa24a151aeffbba7890843873ddec699d17ef2303dc0ccb0266a5e",
+    "units": [
+     {
+      "unit_id": "zvcvzu6ic98o5c3c2sng2",
+      "kind": "block",
+      "chars": 2947,
+      "tokens_counter": 737
+     }
+    ]
+   }
+  ],
+  "text_units_built": 53,
+  "table_units": 8,
+  "units_embedded": 61,
+  "unit_config": {
+   "rules": "0.1",
+   "token_budget": 512,
+   "token_counter": "approximate_tokens"
+  },
+  "collection_id": "ybr2t5bt60s0vtnirf292",
+  "block_types": {
+   "body": 193,
+   "chart": 1,
+   "image": 4,
+   "section": 33,
+   "table": 8
+  }
+ },
+ "checks": {
+  "text_units": 53,
+  "text_units_identical_to_base": true,
+  "text_vector_cosine_min_vs_base": 1.0,
+  "table_units": {
+   "T1": {
+    "text_identical_to_description": true,
+    "tokens_ollama": 794,
+    "within_num_ctx": true,
+    "stored_vector_cosine_to_fresh": 1.0
+   },
+   "T2": {
+    "text_identical_to_description": true,
+    "tokens_ollama": 924,
+    "within_num_ctx": true,
+    "stored_vector_cosine_to_fresh": 1.0
+   },
+   "T3": {
+    "text_identical_to_description": true,
+    "tokens_ollama": 559,
+    "within_num_ctx": true,
+    "stored_vector_cosine_to_fresh": 1.0
+   },
+   "T4": {
+    "text_identical_to_description": true,
+    "tokens_ollama": 678,
+    "within_num_ctx": true,
+    "stored_vector_cosine_to_fresh": 1.0
+   },
+   "T5": {
+    "text_identical_to_description": true,
+    "tokens_ollama": 755,
+    "within_num_ctx": true,
+    "stored_vector_cosine_to_fresh": 1.0
+   },
+   "T6": {
+    "text_identical_to_description": true,
+    "tokens_ollama": 545,
+    "within_num_ctx": true,
+    "stored_vector_cosine_to_fresh": 1.0
+   },
+   "T7": {
+    "text_identical_to_description": true,
+    "tokens_ollama": 612,
+    "within_num_ctx": true,
+    "stored_vector_cosine_to_fresh": 1.0
+   },
+   "T8": {
+    "text_identical_to_description": true,
+    "tokens_ollama": 631,
+    "within_num_ctx": true,
+    "stored_vector_cosine_to_fresh": 1.0
+   }
+  },
+  "stops": []
+ }
+}

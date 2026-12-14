@@ -1,0 +1,3546 @@
+{
+ "status": "DRAFT",
+ "questions": [
+  {
+   "id": "B-R01",
+   "origin": "bert/R01 (exp02 F5)",
+   "text": "number of training examples in MNLI",
+   "need": "lookup",
+   "need_detail": null,
+   "gold": [
+    "bert:T1"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "392k",
+   "prose": "T",
+   "evidence": [
+    {
+     "table": "bert:T1",
+     "value": "392k",
+     "ids": [
+      "MNLI",
+      "The number below each task denotes the number of training examples"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "B-R02",
+   "origin": "bert/R02 (exp02 F6)",
+   "text": "language model perplexity of the 24-layer BERT",
+   "need": "lookup",
+   "need_detail": null,
+   "gold": [
+    "bert:T6"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "3.23",
+   "prose": "T",
+   "evidence": [
+    {
+     "table": "bert:T6",
+     "value": "24 1024 16 3.23",
+     "ids": [
+      "LM (ppl)"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "B-R03",
+   "origin": "bert/R03 (exp02 F1)",
+   "text": "BERT large test F1 on SQuAD 2.0",
+   "need": "distinguish",
+   "need_detail": "lookup",
+   "gold": [
+    "bert:T3"
+   ],
+   "needs": "any",
+   "near_miss": [
+    "bert:T2"
+   ],
+   "expected": "83.1",
+   "prose": "T+P",
+   "evidence": [
+    {
+     "table": "bert:T3",
+     "value": "BERTLARGE (Single) 78.7 81.9 80.0 83.1",
+     "ids": [
+      "SQuAD 2.0"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "B-R04",
+   "origin": "bert/R04 (exp02 E2)",
+   "text": "SQuAD v1.1 dev and test EM and F1 scores",
+   "need": "distinguish",
+   "need_detail": "lookup",
+   "gold": [
+    "bert:T2"
+   ],
+   "needs": "any",
+   "near_miss": [
+    "bert:T3"
+   ],
+   "expected": "T2's rows",
+   "prose": "part",
+   "evidence": [
+    {
+     "table": "bert:T2",
+     "value": "BERTLARGE (Ens.+TriviaQA) 86.2 92.2 87.4 93.2",
+     "ids": [
+      "SQuAD 1.1",
+      "EM F1 EM F1"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "B-R05",
+   "origin": "bert/R05 (exp02 D1)",
+   "text": "which BERT model size gave the best MRPC accuracy",
+   "need": "comparison",
+   "need_detail": null,
+   "gold": [
+    "bert:T6"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "L=24, H=1024, A=16 (87.8)",
+   "prose": "part",
+   "evidence": [
+    {
+     "table": "bert:T6",
+     "value": "24 1024 16 3.23 86.6 87.8",
+     "ids": [
+      "MRPC"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "B-R06",
+   "origin": "bert/R06 (exp02 D5)",
+   "text": "difference in average GLUE score between BERT base and BERT large",
+   "need": "comparison",
+   "need_detail": null,
+   "gold": [
+    "bert:T1"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "2.5 points",
+   "prose": "T+P",
+   "evidence": [
+    {
+     "table": "bert:T1",
+     "value": "BERTBASE 84.6/83.4 71.2 90.5 93.5 52.1 85.8 88.9 66.4 79.6",
+     "ids": [
+      "Average"
+     ],
+     "where": "table"
+    },
+    {
+     "table": "bert:T1",
+     "value": "BERTLARGE 86.7/85.9 72.1 92.7 94.9 60.5 86.5 89.3 70.1 82.1",
+     "ids": [
+      "Average"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "B-R07",
+   "origin": "bert/R07 (exp02 D6)",
+   "text": "which masking strategy works best for feature-based NER",
+   "need": "comparison",
+   "need_detail": null,
+   "gold": [
+    "bert:T8"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "80/10/10 (94.9)",
+   "prose": "part",
+   "evidence": [
+    {
+     "table": "bert:T8",
+     "value": "80% 10% 10% 84.2 95.4 94.9",
+     "ids": [
+      "Feature-based"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "B-R08",
+   "origin": "bert/R08 (exp02 C4)",
+   "text": "how the masking strategy in pre-training affects fine-tuning and feature-based results",
+   "need": "paraphrase",
+   "need_detail": null,
+   "gold": [
+    "bert:T8"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "fine-tuning robust; MASK-only and RND-only worse for feature-based NER",
+   "prose": "T+P",
+   "evidence": [
+    {
+     "table": "bert:T8",
+     "value": "Ablation over different masking strategies",
+     "ids": [
+      "Fine-tune",
+      "Feature-based"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "B-R09",
+   "origin": "bert/R09 (exp02 C1)",
+   "text": "effect of the number of transformer layers and attention heads on accuracy",
+   "need": "paraphrase",
+   "need_detail": null,
+   "gold": [
+    "bert:T6"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "larger models give higher accuracy",
+   "prose": "T+P",
+   "evidence": [
+    {
+     "table": "bert:T6",
+     "value": "Ablation over BERT model size",
+     "ids": [
+      "#L",
+      "#A"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "B-R10",
+   "origin": "bert/R10 (exp02 E7)",
+   "text": "masking rates MASK SAME RND fine-tune feature-based",
+   "need": "explicit",
+   "need_detail": null,
+   "gold": [
+    "bert:T8"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "T8",
+   "prose": "part",
+   "evidence": [
+    {
+     "table": "bert:T8",
+     "value": "MASK SAME RND",
+     "ids": [
+      "Masking Rates"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "B-R11",
+   "origin": "bert/R11 (exp02 D3)",
+   "text": "did BERT beat the best leaderboard system on SQuAD 2.0",
+   "need": "distinguish",
+   "need_detail": "comparison",
+   "gold": [
+    "bert:T3"
+   ],
+   "needs": "any",
+   "near_miss": [
+    "bert:T2"
+   ],
+   "expected": "yes: 83.1 vs 78.0",
+   "prose": "T+P",
+   "evidence": [
+    {
+     "table": "bert:T3",
+     "value": "BERTLARGE (Single) 78.7 81.9 80.0 83.1",
+     "ids": [
+      "SQuAD 2.0"
+     ],
+     "where": "table"
+    },
+    {
+     "table": "bert:T3",
+     "value": "#1 Single - MIR-MRC (F-Net) - - 74.8 78.0",
+     "ids": [
+      "Top Leaderboard Systems"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "B-R12",
+   "origin": "bert/R12 (exp02 C5)",
+   "text": "comparing question answering systems with human performance",
+   "need": "comparison",
+   "need_detail": null,
+   "gold": [
+    "bert:T2",
+    "bert:T3"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "Human rows of T2 and T3",
+   "prose": "T",
+   "evidence": [
+    {
+     "table": "bert:T2",
+     "value": "Human - - 82.3 91.2",
+     "ids": [
+      "SQuAD 1.1"
+     ],
+     "where": "table"
+    },
+    {
+     "table": "bert:T3",
+     "value": "Human 86.3 89.0 86.9 89.5",
+     "ids": [
+      "SQuAD 2.0"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "B-R13",
+   "origin": "bert/R13 (exp02 S1)",
+   "text": "how accurately does BERT classify the sentiment of sentences",
+   "need": "paraphrase",
+   "need_detail": null,
+   "gold": [
+    "bert:T1",
+    "bert:T5",
+    "bert:T6"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "SST-2 94.9 (T1)",
+   "prose": "part",
+   "evidence": [
+    {
+     "table": "bert:T1",
+     "value": "BERTLARGE 86.7/85.9 72.1 92.7 94.9",
+     "ids": [
+      "SST-2"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "B-N01",
+   "origin": "bert/N01",
+   "text": "What accuracy did BERT-Large achieve on the SWAG test set?",
+   "need": "lookup",
+   "need_detail": null,
+   "gold": [
+    "bert:T4"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "86.3",
+   "prose": "T",
+   "evidence": [
+    {
+     "table": "bert:T4",
+     "value": "BERTLARGE 86.6 86.3",
+     "ids": [
+      "SWAG",
+      "Test"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "B-N02",
+   "origin": "bert/N02",
+   "text": "How well did human experts do on SWAG, and how was that measured?",
+   "need": "lookup",
+   "need_detail": "notation",
+   "gold": [
+    "bert:T4"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "85.0; 100 samples",
+   "prose": "T",
+   "evidence": [
+    {
+     "table": "bert:T4",
+     "value": "Human (expert)† - 85.0",
+     "ids": [
+      "100 samples"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "B-N03",
+   "origin": "bert/N03",
+   "text": "Which feature-based layer combination came closest to fine-tuning on CoNLL-2003 NER?",
+   "need": "comparison",
+   "need_detail": null,
+   "gold": [
+    "bert:T7"
+   ],
+   "needs": "any",
+   "near_miss": [
+    "bert:T8"
+   ],
+   "expected": "Concat Last Four Hidden (96.1)",
+   "prose": "T+P",
+   "evidence": [
+    {
+     "table": "bert:T7",
+     "value": "Concat Last Four Hidden 96.1",
+     "ids": [
+      "Feature-based approach"
+     ],
+     "where": "table"
+    },
+    {
+     "table": "bert:T7",
+     "value": "BERTBASE 96.4",
+     "ids": [
+      "Fine-tuning approach"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "B-N04",
+   "origin": "bert/N04",
+   "text": "What dev F1 did the embeddings-only feature-based approach get on NER?",
+   "need": "lookup",
+   "need_detail": null,
+   "gold": [
+    "bert:T7"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "91.0",
+   "prose": "T",
+   "evidence": [
+    {
+     "table": "bert:T7",
+     "value": "Embeddings 91.0",
+     "ids": [
+      "Feature-based approach (BERTBASE)",
+      "Dev F1"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "B-N05",
+   "origin": "bert/N05",
+   "text": "Which task's accuracy dropped most when next sentence prediction was removed?",
+   "need": "comparison",
+   "need_detail": null,
+   "gold": [
+    "bert:T5"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "QNLI (-3.5)",
+   "prose": "part",
+   "evidence": [
+    {
+     "table": "bert:T5",
+     "value": "BERTBASE 84.4 88.4 86.7 92.7 88.5",
+     "ids": [
+      "QNLI"
+     ],
+     "where": "table"
+    },
+    {
+     "table": "bert:T5",
+     "value": "No NSP 83.9 84.9 86.5 92.6 87.9",
+     "ids": [
+      "QNLI"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "B-N06",
+   "origin": "bert/N06",
+   "text": "BERT-Large's GLUE score is given as 80.5 in one place and 82.1 in another. Why?",
+   "need": "paraphrase",
+   "need_detail": null,
+   "gold": [
+    "bert:T1"
+   ],
+   "needs": "all",
+   "near_miss": [],
+   "expected": "Average excludes WNLI",
+   "prose": "T+P",
+   "evidence": [
+    {
+     "table": "bert:T1",
+     "value": "we exclude the problematic WNLI set",
+     "ids": [
+      "Average"
+     ],
+     "where": "table"
+    },
+    {
+     "table": "bert:T1",
+     "value": "obtains a score of 80.5",
+     "ids": [],
+     "where": "prose"
+    }
+   ]
+  },
+  {
+   "id": "B-N07",
+   "origin": "bert/N07",
+   "text": "What metric is reported for STS-B in the GLUE results?",
+   "need": "lookup",
+   "need_detail": "notation",
+   "gold": [
+    "bert:T1"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "Spearman correlation",
+   "prose": "T",
+   "evidence": [
+    {
+     "table": "bert:T1",
+     "value": "Spearman correlations are reported for STS-B",
+     "ids": [],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "B-N08",
+   "origin": "bert/N08",
+   "text": "With 6 layers, which hidden size and number of attention heads gave the better MNLI accuracy?",
+   "need": "comparison",
+   "need_detail": null,
+   "gold": [
+    "bert:T6"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "H=768, A=12 (81.9)",
+   "prose": "T",
+   "evidence": [
+    {
+     "table": "bert:T6",
+     "value": "6 768 3 5.24 80.6",
+     "ids": [
+      "MNLI-m"
+     ],
+     "where": "table"
+    },
+    {
+     "table": "bert:T6",
+     "value": "6 768 12 4.68 81.9",
+     "ids": [
+      "MNLI-m"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "B-N09",
+   "origin": "bert/N09",
+   "text": "What was the best test F1 among the published systems on SQuAD 1.1?",
+   "need": "distinguish",
+   "need_detail": "comparison",
+   "gold": [
+    "bert:T2"
+   ],
+   "needs": "any",
+   "near_miss": [
+    "bert:T3"
+   ],
+   "expected": "R.M. Reader (Ensemble), 88.5",
+   "prose": "T",
+   "evidence": [
+    {
+     "table": "bert:T2",
+     "value": "R.M. Reader (Ensemble) 81.2 87.9 82.3 88.5",
+     "ids": [
+      "Published"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "B-N10",
+   "origin": "bert/N10",
+   "text": "How much did TriviaQA fine-tuning add to single BERT-Large's SQuAD 1.1 dev F1?",
+   "need": "distinguish",
+   "need_detail": "comparison",
+   "gold": [
+    "bert:T2"
+   ],
+   "needs": "any",
+   "near_miss": [
+    "bert:T3"
+   ],
+   "expected": "+0.2",
+   "prose": "part",
+   "evidence": [
+    {
+     "table": "bert:T2",
+     "value": "BERTLARGE (Single) 84.1 90.9",
+     "ids": [
+      "Dev"
+     ],
+     "where": "table"
+    },
+    {
+     "table": "bert:T2",
+     "value": "BERTLARGE (Sgl.+TriviaQA) 84.2 91.1",
+     "ids": [
+      "Dev"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "B-N11",
+   "origin": "bert/N11",
+   "text": "What fine-tuned MNLI accuracy did BERT get when masking used only random tokens?",
+   "need": "lookup",
+   "need_detail": null,
+   "gold": [
+    "bert:T8"
+   ],
+   "needs": "any",
+   "near_miss": [
+    "bert:T5"
+   ],
+   "expected": "83.6",
+   "prose": "T",
+   "evidence": [
+    {
+     "table": "bert:T8",
+     "value": "0% 0% 100% 83.6",
+     "ids": [
+      "MNLI"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "B-A01",
+   "origin": "bert/A01 (exp02 U1)",
+   "text": "BERT accuracy on ImageNet image classification",
+   "need": "absent",
+   "need_detail": null,
+   "gold": [],
+   "needs": "none",
+   "near_miss": [
+    "bert:T1"
+   ],
+   "expected": "not in the document",
+   "prose": "-",
+   "evidence": []
+  },
+  {
+   "id": "B-A02",
+   "origin": "bert/A02 (exp02 U5)",
+   "text": "GPT-2 results on SQuAD",
+   "need": "absent",
+   "need_detail": null,
+   "gold": [],
+   "needs": "none",
+   "near_miss": [
+    "bert:T2",
+    "bert:T3"
+   ],
+   "expected": "not in the document",
+   "prose": "-",
+   "evidence": []
+  },
+  {
+   "id": "B-A03",
+   "origin": "bert/A03",
+   "text": "What was BERT's score on the WNLI task?",
+   "need": "absent",
+   "need_detail": null,
+   "gold": [],
+   "needs": "none",
+   "near_miss": [
+    "bert:T1"
+   ],
+   "expected": "not reported (WNLI excluded)",
+   "prose": "-",
+   "evidence": []
+  },
+  {
+   "id": "B-A04",
+   "origin": "bert/A04",
+   "text": "What test EM did single-model BERT-Large score on SQuAD 1.1?",
+   "need": "absent",
+   "need_detail": null,
+   "gold": [],
+   "needs": "none",
+   "near_miss": [
+    "bert:T2"
+   ],
+   "expected": "not reported ('-')",
+   "prose": "-",
+   "evidence": []
+  },
+  {
+   "id": "B-P01",
+   "origin": "bert/P01",
+   "text": "What learning rate and batch size were used to fine-tune BERT on SWAG?",
+   "need": "prose-control",
+   "need_detail": null,
+   "gold": [],
+   "needs": "none",
+   "near_miss": [
+    "bert:T4"
+   ],
+   "expected": "2e-5, 16",
+   "prose": "P",
+   "evidence": [
+    {
+     "table": null,
+     "value": "learning rate of 2e-5 and a batch size of 16",
+     "ids": [],
+     "where": "prose"
+    }
+   ]
+  },
+  {
+   "id": "B-P02",
+   "origin": "bert/P02",
+   "text": "What batch size and number of epochs were used for fine-tuning on GLUE?",
+   "need": "prose-control",
+   "need_detail": null,
+   "gold": [],
+   "needs": "none",
+   "near_miss": [
+    "bert:T1"
+   ],
+   "expected": "32, 3 epochs",
+   "prose": "P",
+   "evidence": [
+    {
+     "table": null,
+     "value": "We use a batch size of 32",
+     "ids": [],
+     "where": "prose"
+    }
+   ]
+  },
+  {
+   "id": "X-E5",
+   "origin": "exp02/E5",
+   "text": "ONS4 national measures for subjective wellbeing",
+   "need": "explicit",
+   "need_detail": null,
+   "gold": [
+    "wellbeing:T15"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "Table A1.1",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "wellbeing:T15",
+     "value": "Table A1.1: ONS4 - the national measures for subjective wellbeing in the UK",
+     "ids": [],
+     "where": "caption"
+    }
+   ]
+  },
+  {
+   "id": "X-S4",
+   "origin": "exp02/S4",
+   "text": "how much does a flooded home lower people's life satisfaction",
+   "need": "distinguish",
+   "need_detail": "paraphrase",
+   "gold": [
+    "wellbeing:T8"
+   ],
+   "needs": "any",
+   "near_miss": [
+    "wellbeing:T9",
+    "wellbeing:T10"
+   ],
+   "expected": "coefficients -0.273 / -0.508",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "wellbeing:T8",
+     "value": "-0.273 (3 months",
+     "ids": [
+      "Water flooding",
+      "Wellbeing coefficient"
+     ],
+     "where": "table"
+    },
+    {
+     "table": "wellbeing:T8",
+     "value": "-0.508 (6 months",
+     "ids": [
+      "Internal sewer flooding",
+      "Wellbeing coefficient"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "X-S5",
+   "origin": "exp02/S5",
+   "text": "value in pounds of the wellbeing harm sewer flooding causes a household",
+   "need": "distinguish",
+   "need_detail": "paraphrase",
+   "gold": [
+    "wellbeing:T9"
+   ],
+   "needs": "any",
+   "near_miss": [
+    "wellbeing:T8",
+    "wellbeing:T10"
+   ],
+   "expected": "£145,220 internal; £16,375 external (WELLBY)",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "wellbeing:T9",
+     "value": "£145,220",
+     "ids": [
+      "Internal sewer flooding",
+      "WELLBY"
+     ],
+     "where": "table"
+    },
+    {
+     "table": "wellbeing:T9",
+     "value": "£16,375",
+     "ids": [
+      "External sewer",
+      "WELLBY"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "X-S6",
+   "origin": "exp02/S6",
+   "text": "survey questions the UK uses to measure happiness and anxiety",
+   "need": "paraphrase",
+   "need_detail": null,
+   "gold": [
+    "wellbeing:T15"
+   ],
+   "needs": "all",
+   "near_miss": [],
+   "expected": "the Happiness and Anxiety questions",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "wellbeing:T15",
+     "value": "Overall, how happy did you feel yesterday?",
+     "ids": [
+      "Happiness"
+     ],
+     "where": "table"
+    },
+    {
+     "table": "wellbeing:T16",
+     "value": "overall how anxious did you feel yesterday?",
+     "ids": [
+      "Anxiety"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "X-C6",
+   "origin": "exp02/C6",
+   "text": "converting wellbeing impacts of incidents into monetary values",
+   "need": "paraphrase",
+   "need_detail": null,
+   "gold": [
+    "wellbeing:T9"
+   ],
+   "needs": "any",
+   "near_miss": [
+    "wellbeing:T8",
+    "wellbeing:T10"
+   ],
+   "expected": "WF2",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "wellbeing:T9",
+     "value": "Estimated impact of flooding impacts in monetary terms",
+     "ids": [],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "X-D4",
+   "origin": "exp02/D4",
+   "text": "which kind of flooding has the largest effect on wellbeing",
+   "need": "comparison",
+   "need_detail": null,
+   "gold": [
+    "wellbeing:T8",
+    "wellbeing:T9"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "internal sewer flooding",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "wellbeing:T8",
+     "value": "-0.508 (6 months",
+     "ids": [
+      "Internal sewer flooding (domestic)"
+     ],
+     "where": "table"
+    },
+    {
+     "table": "wellbeing:T9",
+     "value": "£145,220",
+     "ids": [
+      "Internal sewer flooding (domestic)"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "X-F4",
+   "origin": "exp02/F4",
+   "text": "wellbeing coefficient for internal sewer flooding",
+   "need": "distinguish",
+   "need_detail": "lookup",
+   "gold": [
+    "wellbeing:T8"
+   ],
+   "needs": "any",
+   "near_miss": [
+    "wellbeing:T9"
+   ],
+   "expected": "-0.508 (6 months duration)",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "wellbeing:T8",
+     "value": "-0.508 (6 months",
+     "ids": [
+      "Internal sewer flooding",
+      "Wellbeing coefficient"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "X-F7",
+   "origin": "exp02/F7",
+   "text": "the question asked to measure whether life is worthwhile",
+   "need": "lookup",
+   "need_detail": null,
+   "gold": [
+    "wellbeing:T15"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "the Worthwhile question",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "wellbeing:T15",
+     "value": "Overall, to what extent do you feel that the things that you do in your life are worthwhile?",
+     "ids": [
+      "Worthwhile"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "X-U4",
+   "origin": "exp02/U4",
+   "text": "wellbeing cost of wildfire damage to homes",
+   "need": "absent",
+   "need_detail": null,
+   "gold": [],
+   "needs": "none",
+   "near_miss": [
+    "wellbeing:T8",
+    "wellbeing:T9"
+   ],
+   "expected": "not in the document",
+   "prose": "-",
+   "evidence": []
+  },
+  {
+   "id": "W-01",
+   "origin": "new",
+   "text": "What is the central WELLBY value recommended for appraisal, in 2019 prices?",
+   "need": "lookup",
+   "need_detail": null,
+   "gold": [
+    "wellbeing:T18"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "£13,000",
+   "prose": "part",
+   "evidence": [
+    {
+     "table": "wellbeing:T18",
+     "value": "Central £13,000",
+     "ids": [
+      "WTP-WELLBY value (2019 prices and values)"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "W-02",
+   "origin": "new",
+   "text": "How does the stated-preference valuation of internal sewer flooding compare with the WELLBY-based estimate?",
+   "need": "comparison",
+   "need_detail": null,
+   "gold": [
+    "wellbeing:T10",
+    "wellbeing:T9"
+   ],
+   "needs": "all",
+   "near_miss": [],
+   "expected": "£101,500 (stated preference) vs £145,220 (WELLBY)",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "wellbeing:T10",
+     "value": "£101,500",
+     "ids": [
+      "Stated Preference flooding valuations",
+      "Internal sewer flooding"
+     ],
+     "where": "table"
+    },
+    {
+     "table": "wellbeing:T9",
+     "value": "£145,220",
+     "ids": [
+      "Internal sewer flooding",
+      "WELLBY"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "W-03",
+   "origin": "new",
+   "text": "Are there stated preference values for flooding incidents, as a cross-check on the wellbeing estimates?",
+   "need": "distinguish",
+   "need_detail": null,
+   "gold": [
+    "wellbeing:T10"
+   ],
+   "needs": "any",
+   "near_miss": [
+    "wellbeing:T8",
+    "wellbeing:T9"
+   ],
+   "expected": "yes: £32,869 / £101,500 / £7,200",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "wellbeing:T10",
+     "value": "Stated Preference flooding valuations",
+     "ids": [],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "W-04",
+   "origin": "new",
+   "text": "By how much does becoming unemployed reduce life satisfaction, according to the selected UK value?",
+   "need": "lookup",
+   "need_detail": null,
+   "gold": [
+    "wellbeing:T21"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "-0.46 (95% CI -0.38 to -0.53)",
+   "prose": "part",
+   "evidence": [
+    {
+     "table": "wellbeing:T21",
+     "value": "UK: -0.46",
+     "ids": [
+      "From employment to unemployment"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "W-05",
+   "origin": "new",
+   "text": "Is there evidence on how living near abandoned or vacant land affects wellbeing?",
+   "need": "paraphrase",
+   "need_detail": null,
+   "gold": [
+    "wellbeing:T25"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "Germany: -0.0395 per hectare within 1 km",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "wellbeing:T25",
+     "value": "-0.0395 for increase of 1 hectare of vacant land",
+     "ids": [
+      "(abandoned areas)"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "W-06",
+   "origin": "new",
+   "text": "What wellbeing gains were found for participants in the National Citizen Service?",
+   "need": "lookup",
+   "need_detail": null,
+   "gold": [
+    "wellbeing:T28"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "+0.4 / +0.5 / +0.4 / -0.5",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "wellbeing:T28",
+     "value": "life satisfaction (+0.4); b) worthwhile (+0.5); c) happiness (+0.4); and d) anxiety (-0.5)",
+     "ids": [],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "W-07",
+   "origin": "new",
+   "text": "Strategic Options Framework filter wellbeing considerations",
+   "need": "explicit",
+   "need_detail": null,
+   "gold": [
+    "wellbeing:T1"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "Table 1",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "wellbeing:T1",
+     "value": "Table 1: Choices in the Strategic Options Framework-Filter with wellbeing considerations",
+     "ids": [],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "W-08",
+   "origin": "new",
+   "text": "Which kinds of government programme could have wellbeing costs as well as benefits?",
+   "need": "paraphrase",
+   "need_detail": null,
+   "gold": [
+    "wellbeing:T32"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "Table A4.2",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "wellbeing:T32",
+     "value": "Programme Type Possible wellbeing costs Possible wellbeing benefits",
+     "ids": [],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "W-09",
+   "origin": "new",
+   "text": "In compensating surplus terms, how is a fall in life satisfaction valued?",
+   "need": "lookup",
+   "need_detail": null,
+   "gold": [
+    "wellbeing:T19"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "WTA to tolerate the decrease",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "wellbeing:T19",
+     "value": "Negative WTA to tolerate decrease",
+     "ids": [
+      "Compensating surplus"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "W-10",
+   "origin": "new",
+   "text": "What is the exact wording of the ONS question on anxiety?",
+   "need": "lookup",
+   "need_detail": null,
+   "gold": [
+    "wellbeing:T15",
+    "wellbeing:T16"
+   ],
+   "needs": "all",
+   "near_miss": [],
+   "expected": "the Anxiety question",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "wellbeing:T15",
+     "value": "Anxiety On a scale where 0 is “not at all anxious” and 10 is",
+     "ids": [
+      "Measure Question"
+     ],
+     "where": "table"
+    },
+    {
+     "table": "wellbeing:T16",
+     "value": "“completely anxious”, overall how anxious did you feel yesterday?",
+     "ids": [
+      "Anxiety"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "W-11",
+   "origin": "new",
+   "text": "If a wellbeing impact has no agreed valuation method and no market price, what approach should be considered next?",
+   "need": "paraphrase",
+   "need_detail": null,
+   "gold": [
+    "wellbeing:T12"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "revealed preference, then subjective wellbeing measures",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "wellbeing:T12",
+     "value": "Consider using revealed preference",
+     "ids": [
+      "Can real world market trade-offs be identified"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "X-E3",
+   "origin": "exp02/E3",
+   "text": "retention period for repayment history information",
+   "need": "explicit",
+   "need_detail": null,
+   "gold": [
+    "privacy:T3"
+   ],
+   "needs": "any",
+   "near_miss": [
+    "privacy:T4"
+   ],
+   "expected": "2 years",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "privacy:T3",
+     "value": "the period of 2 years that starts on the day on which the monthly payment to which the information relates is due and payable",
+     "ids": [
+      "repayment history information"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "X-S2",
+   "origin": "exp02/S2",
+   "text": "how long can a credit bureau keep records of late loan repayments",
+   "need": "paraphrase",
+   "need_detail": null,
+   "gold": [
+    "privacy:T3"
+   ],
+   "needs": "any",
+   "near_miss": [
+    "privacy:T4"
+   ],
+   "expected": "2 years (repayment history); 5 years (default)",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "privacy:T3",
+     "value": "the period of 2 years that starts on the day on which the monthly payment to which the information relates is due and payable",
+     "ids": [
+      "repayment history information"
+     ],
+     "where": "table"
+    },
+    {
+     "table": "privacy:T3",
+     "value": "the period of 5 years that starts on the day on which the credit reporting body collects the information",
+     "ids": [
+      "default information"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "X-C7",
+   "origin": "exp02/C7",
+   "text": "conditions under which an organisation may use personal information without consent",
+   "need": "paraphrase",
+   "need_detail": null,
+   "gold": [
+    "privacy:T1"
+   ],
+   "needs": "any",
+   "near_miss": [
+    "privacy:T5"
+   ],
+   "expected": "PGS",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "privacy:T1",
+     "value": "it is unreasonable or impracticable to obtain the individual's consent",
+     "ids": [
+      "Condition(s)",
+      "Permitted general situations"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "X-D7",
+   "origin": "exp02/D7",
+   "text": "which kind of credit information is kept the longest",
+   "need": "comparison",
+   "need_detail": null,
+   "gold": [
+    "privacy:T3"
+   ],
+   "needs": "any",
+   "near_miss": [
+    "privacy:T4"
+   ],
+   "expected": "item 9: 7 years",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "privacy:T3",
+     "value": "the period of 7 years that starts on the day on which the credit reporting body collects the information",
+     "ids": [
+      "information of a kind referred to in paragraph 6N(l)"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "X-F3",
+   "origin": "exp02/F3",
+   "text": "retention period for financial hardship information",
+   "need": "lookup",
+   "need_detail": null,
+   "gold": [
+    "privacy:T3"
+   ],
+   "needs": "any",
+   "near_miss": [
+    "privacy:T4"
+   ],
+   "expected": "1 year",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "privacy:T3",
+     "value": "the period of 1 year that starts on the day on which the monthly payment",
+     "ids": [
+      "financial hardship information"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "X-U3",
+   "origin": "exp02/U3",
+   "text": "retention period for health records under the Privacy Act",
+   "need": "absent",
+   "need_detail": null,
+   "gold": [],
+   "needs": "none",
+   "near_miss": [
+    "privacy:T3"
+   ],
+   "expected": "no table holds it",
+   "prose": "-",
+   "evidence": []
+  },
+  {
+   "id": "D1-P1",
+   "origin": "discovery-001/P1",
+   "text": "Where can I find the circumstances in which organisations may collect, use or disclose personal information without the usual privacy restrictions?",
+   "need": "paraphrase",
+   "need_detail": null,
+   "gold": [
+    "privacy:T1"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "PGS",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "privacy:T1",
+     "value": "Permitted general situations",
+     "ids": [],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "D1-P2",
+   "origin": "discovery-001/P2",
+   "text": "Is there information about which types of organisation a privacy exception can apply to?",
+   "need": "paraphrase",
+   "need_detail": null,
+   "gold": [
+    "privacy:T1"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "Column 1, Kind of entity",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "privacy:T1",
+     "value": "Kind of entity",
+     "ids": [
+      "Column 1"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "D1-P3",
+   "origin": "discovery-001/P3",
+   "text": "Can the Defence Force share personal information for peacekeeping operations abroad?",
+   "need": "lookup",
+   "need_detail": null,
+   "gold": [
+    "privacy:T1"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "item 7: yes, under conditions",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "privacy:T1",
+     "value": "peacekeeping",
+     "ids": [
+      "Defence Force"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "D1-P4",
+   "origin": "discovery-001/P4",
+   "text": "Is there anything about passing on someone's details to help find a missing person?",
+   "need": "paraphrase",
+   "need_detail": null,
+   "gold": [
+    "privacy:T1"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "item 3",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "privacy:T1",
+     "value": "locate a person who has been reported as missing",
+     "ids": [
+      "Personal information"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "D1-P5",
+   "origin": "discovery-001/P5",
+   "text": "Can personal data be used when bringing or defending a lawsuit, or in mediation?",
+   "need": "paraphrase",
+   "need_detail": null,
+   "gold": [
+    "privacy:T1"
+   ],
+   "needs": "all",
+   "near_miss": [],
+   "expected": "items 4 and 5",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "privacy:T1",
+     "value": "establishment, exercise or defence of a legal or equitable claim",
+     "ids": [
+      "Personal information"
+     ],
+     "where": "table"
+    },
+    {
+     "table": "privacy:T1",
+     "value": "confidential alternative dispute resolution process",
+     "ids": [
+      "Personal information"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "D1-N2",
+   "origin": "discovery-001/N2 (positive since PRP is present)",
+   "text": "How long may a credit reporting body keep repayment history information?",
+   "need": "lookup",
+   "need_detail": null,
+   "gold": [
+    "privacy:T3"
+   ],
+   "needs": "any",
+   "near_miss": [
+    "privacy:T4",
+    "privacy:T1"
+   ],
+   "expected": "2 years",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "privacy:T3",
+     "value": "the period of 2 years that starts on the day on which the monthly payment to which the information relates is due and payable",
+     "ids": [
+      "repayment history information"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "D2-PIR.1",
+   "origin": "discovery-002/PIR.1",
+   "text": "What is the retention period for personal insolvency information about a bankruptcy?",
+   "need": "distinguish",
+   "need_detail": "explicit",
+   "gold": [
+    "privacy:T4"
+   ],
+   "needs": "any",
+   "near_miss": [
+    "privacy:T3"
+   ],
+   "expected": "later of 5 years from bankruptcy or 2 years after it ends",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "privacy:T4",
+     "value": "the period of 5 years that starts on the day on which the individual becomes a bankrupt",
+     "ids": [
+      "a bankruptcy of an individual"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "D2-PIR.2",
+   "origin": "discovery-002/PIR.2",
+   "text": "How long does a debt agreement stay on someone's credit file after it has ended?",
+   "need": "distinguish",
+   "need_detail": "paraphrase",
+   "gold": [
+    "privacy:T4"
+   ],
+   "needs": "any",
+   "near_miss": [
+    "privacy:T3"
+   ],
+   "expected": "later of 5 years from making or 2 years after termination (item 4)",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "privacy:T4",
+     "value": "the agreement is terminated under the Bankruptcy Act",
+     "ids": [
+      "a debt agreement to which item 5 of this table does not apply"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "D2-PIR.3",
+   "origin": "discovery-002/PIR.3",
+   "text": "I was declared bankrupt a few years ago. When will that stop showing up on my credit report?",
+   "need": "distinguish",
+   "need_detail": "paraphrase",
+   "gold": [
+    "privacy:T4"
+   ],
+   "needs": "any",
+   "near_miss": [
+    "privacy:T3"
+   ],
+   "expected": "item 1",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "privacy:T4",
+     "value": "the period of 2 years that starts on the day the bankruptcy ends",
+     "ids": [
+      "a bankruptcy of an individual"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "D2-XR.1",
+   "origin": "discovery-002/XR.1",
+   "text": "How long can a credit reporting body keep information about a person's bankruptcy?",
+   "need": "distinguish",
+   "need_detail": "explicit",
+   "gold": [
+    "privacy:T4"
+   ],
+   "needs": "any",
+   "near_miss": [
+    "privacy:T3"
+   ],
+   "expected": "item 1",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "privacy:T4",
+     "value": "the period of 5 years that starts on the day on which the individual becomes a bankrupt",
+     "ids": [
+      "a bankruptcy of an individual"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "D2-XR.2",
+   "origin": "discovery-002/XR.2",
+   "text": "What retention periods apply to the different kinds of credit information?",
+   "need": "explicit",
+   "need_detail": null,
+   "gold": [
+    "privacy:T3",
+    "privacy:T4"
+   ],
+   "needs": "all",
+   "near_miss": [],
+   "expected": "PRP and PIR",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "privacy:T3",
+     "value": "Retention period Item",
+     "ids": [
+      "If the credit information is"
+     ],
+     "where": "table"
+    },
+    {
+     "table": "privacy:T4",
+     "value": "If personal insolvency information relates to",
+     "ids": [],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "D2-PCU.1",
+   "origin": "discovery-002/PCU.1",
+   "text": "What uses of credit eligibility information are permitted for a credit provider?",
+   "need": "explicit",
+   "need_detail": null,
+   "gold": [
+    "privacy:T5"
+   ],
+   "needs": "any",
+   "near_miss": [
+    "privacy:T1",
+    "privacy:T2"
+   ],
+   "expected": "PCU",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "privacy:T5",
+     "value": "Permitted CP uses",
+     "ids": [
+      "The credit provider uses the credit eligibility information for"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "D2-PCU.2",
+   "origin": "discovery-002/PCU.2",
+   "text": "Can a lender use someone's credit reporting information for securitisation?",
+   "need": "lookup",
+   "need_detail": null,
+   "gold": [
+    "privacy:T5"
+   ],
+   "needs": "any",
+   "near_miss": [
+    "privacy:T2"
+   ],
+   "expected": "yes (item 1)",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "privacy:T5",
+     "value": "a securitisation related purpose of the provider in relation to the individual",
+     "ids": [
+      "The credit provider uses the credit eligibility information for"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "D2-PCU.3",
+   "origin": "discovery-002/PCU.3",
+   "text": "Is a bank allowed to look at my credit history to help me avoid missing loan repayments?",
+   "need": "paraphrase",
+   "need_detail": null,
+   "gold": [
+    "privacy:T5"
+   ],
+   "needs": "any",
+   "near_miss": [
+    "privacy:T3",
+    "privacy:T1"
+   ],
+   "expected": "yes (item 5)",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "privacy:T5",
+     "value": "assisting the individual to avoid defaulting on his or her obligations",
+     "ids": [
+      "The credit provider uses the credit eligibility information for"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "D2-N5",
+   "origin": "discovery-002/N5",
+   "text": "What is the penalty for breaching the Privacy Act?",
+   "need": "prose-control",
+   "need_detail": null,
+   "gold": [],
+   "needs": "none",
+   "near_miss": [
+    "privacy:T1",
+    "privacy:T3"
+   ],
+   "expected": "civil penalty provisions (prose); no table",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": null,
+     "value": "is a civil penalty provision",
+     "ids": [],
+     "where": "prose"
+    }
+   ]
+  },
+  {
+   "id": "P-01",
+   "origin": "new",
+   "text": "When did the Privacy Act 1988 receive assent?",
+   "need": "lookup",
+   "need_detail": null,
+   "gold": [
+    "privacy:T8"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "14 Dec 1988",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "privacy:T8",
+     "value": "Privacy Act 1988 119, 1988 14 Dec 1988",
+     "ids": [
+      "Assent"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "P-02",
+   "origin": "new",
+   "text": "Which Act inserted section 2A into the Privacy Act?",
+   "need": "lookup",
+   "need_detail": null,
+   "gold": [
+    "privacy:T10",
+    "privacy:T8"
+   ],
+   "needs": "all",
+   "near_miss": [],
+   "expected": "No 197, 2012: Privacy Amendment (Enhancing Privacy Protection) Act 2012",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "privacy:T10",
+     "value": "s 2A ad No 197, 2012",
+     "ids": [
+      "Provision affected",
+      "How affected"
+     ],
+     "where": "table"
+    },
+    {
+     "table": "privacy:T8",
+     "value": "Privacy Amendment (Enhancing Privacy Protection) Act 2012 197, 2012",
+     "ids": [
+      "Number and year"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "P-03",
+   "origin": "new",
+   "text": "Who counts as the principal executive of the Australian Federal Police under the Privacy Act?",
+   "need": "lookup",
+   "need_detail": null,
+   "gold": [
+    "privacy:T6"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "the Commissioner of Police",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "privacy:T6",
+     "value": "The Australian Federal Police The Commissioner of Police",
+     "ids": [
+      "Principal executive"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "P-04",
+   "origin": "new",
+   "text": "What does the abbreviation 'rs' mean in the Privacy Act's amendment history?",
+   "need": "lookup",
+   "need_detail": null,
+   "gold": [
+    "privacy:T7"
+   ],
+   "needs": "any",
+   "near_miss": [
+    "privacy:T10"
+   ],
+   "expected": "repealed and substituted",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "privacy:T7",
+     "value": "rs = repealed and substituted",
+     "ids": [],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "P-05",
+   "origin": "new",
+   "text": "Can a credit reporting body disclose information to a credit provider for a credit guarantee purpose, and on what condition?",
+   "need": "distinguish",
+   "need_detail": null,
+   "gold": [
+    "privacy:T2"
+   ],
+   "needs": "any",
+   "near_miss": [
+    "privacy:T5"
+   ],
+   "expected": "yes, with the individual's written consent (item 3)",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "privacy:T2",
+     "value": "credit guarantee purpose of the provider in relation to the individual; and (b) the individual expressly consents, in writing",
+     "ids": [
+      "a credit provider"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "X-E4",
+   "origin": "exp02/E4",
+   "text": "compressive strength results of concretes made by OPC 400 kg/m3",
+   "need": "distinguish",
+   "need_detail": "explicit",
+   "gold": [
+    "concrete:T5"
+   ],
+   "needs": "any",
+   "near_miss": [
+    "concrete:T4",
+    "concrete:T6",
+    "concrete:T8"
+   ],
+   "expected": "Table B-3",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "concrete:T5",
+     "value": "Table B-3 Compressive strength results of concretes made by OPC 400kg/m3",
+     "ids": [],
+     "where": "caption"
+    }
+   ]
+  },
+  {
+   "id": "X-S3",
+   "origin": "exp02/S3",
+   "text": "strength of concrete samples crushed after a month of curing",
+   "need": "paraphrase",
+   "need_detail": null,
+   "gold": [
+    "concrete:T4",
+    "concrete:T5",
+    "concrete:T7",
+    "concrete:T10"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "each B-table's 28-day rows",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "concrete:T4",
+     "value": "28 days",
+     "ids": [
+      "Average Compressive Strength"
+     ],
+     "where": "table"
+    },
+    {
+     "table": "concrete:T4",
+     "value": "38.1",
+     "ids": [
+      "28 days"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "X-C2",
+   "origin": "exp02/C2",
+   "text": "how cement content relates to concrete strength",
+   "need": "comparison",
+   "need_detail": null,
+   "gold": [
+    "concrete:T4",
+    "concrete:T5"
+   ],
+   "needs": "all",
+   "near_miss": [
+    "concrete:T7",
+    "concrete:T10"
+   ],
+   "expected": "higher cement content, higher strength",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "concrete:T4",
+     "value": "OPC 350kg/m3",
+     "ids": [],
+     "where": "caption"
+    },
+    {
+     "table": "concrete:T4",
+     "value": "38.1",
+     "ids": [
+      "28 days",
+      "Average Compressive Strength"
+     ],
+     "where": "table"
+    },
+    {
+     "table": "concrete:T5",
+     "value": "OPC 400kg/m3",
+     "ids": [],
+     "where": "caption"
+    },
+    {
+     "table": "concrete:T5",
+     "value": "46.3",
+     "ids": [
+      "28 days",
+      "Average Compressive Strength"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "X-C3",
+   "origin": "exp02/C3",
+   "text": "does a superplasticizer change concrete strength at the same cement content",
+   "need": "comparison",
+   "need_detail": null,
+   "gold": [
+    "concrete:T7",
+    "concrete:T10"
+   ],
+   "needs": "all",
+   "near_miss": [
+    "concrete:T4",
+    "concrete:T5"
+   ],
+   "expected": "with SP 37.9 vs without 27.7 at 28 days",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "concrete:T7",
+     "value": "PPC 350kg/m3 with Superplasticizer 1.3%",
+     "ids": [],
+     "where": "caption"
+    },
+    {
+     "table": "concrete:T7",
+     "value": "37.9",
+     "ids": [
+      "28 days",
+      "Average Compressive Strength"
+     ],
+     "where": "table"
+    },
+    {
+     "table": "concrete:T10",
+     "value": "PPC 350 kg/m3 without superplasticizer",
+     "ids": [],
+     "where": "caption"
+    },
+    {
+     "table": "concrete:T10",
+     "value": "27.7",
+     "ids": [
+      "28 days",
+      "Average Compressive Strength"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "X-D2",
+   "origin": "exp02/D2",
+   "text": "how much stronger OPC 350 concrete gets between 3 and 28 days",
+   "need": "comparison",
+   "need_detail": null,
+   "gold": [
+    "concrete:T4"
+   ],
+   "needs": "all",
+   "near_miss": [
+    "concrete:T7",
+    "concrete:T10"
+   ],
+   "expected": "20.7 -> 38.1 N/mm2",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "concrete:T4",
+     "value": "20.7",
+     "ids": [
+      "3 days",
+      "Average Compressive Strength"
+     ],
+     "where": "table"
+    },
+    {
+     "table": "concrete:T4",
+     "value": "38.1",
+     "ids": [
+      "28 days",
+      "Average Compressive Strength"
+     ],
+     "where": "table"
+    },
+    {
+     "table": "concrete:T4",
+     "value": "OPC 350kg/m3",
+     "ids": [],
+     "where": "caption"
+    }
+   ]
+  },
+  {
+   "id": "X-F2",
+   "origin": "exp02/F2",
+   "text": "slump of the PPC 350 mix with 1.3% superplasticizer",
+   "need": "distinguish",
+   "need_detail": "lookup",
+   "gold": [
+    "concrete:T7"
+   ],
+   "needs": "all",
+   "near_miss": [
+    "concrete:T10",
+    "concrete:T4"
+   ],
+   "expected": "75 mm",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "concrete:T7",
+     "value": "3 days 75",
+     "ids": [
+      "Slump (mm)"
+     ],
+     "where": "table"
+    },
+    {
+     "table": "concrete:T7",
+     "value": "PPC 350kg/m3 with Superplasticizer 1.3%",
+     "ids": [],
+     "where": "caption"
+    }
+   ]
+  },
+  {
+   "id": "X-U2",
+   "origin": "exp02/U2",
+   "text": "flexural strength of fly-ash concrete at 28 days",
+   "need": "absent",
+   "need_detail": null,
+   "gold": [],
+   "needs": "none",
+   "near_miss": [
+    "concrete:T4",
+    "concrete:T5"
+   ],
+   "expected": "not in the document",
+   "prose": "-",
+   "evidence": []
+  },
+  {
+   "id": "X-U7",
+   "origin": "exp02/U7",
+   "text": "compressive strength of concrete with 500 kg/m3 OPC",
+   "need": "absent",
+   "need_detail": null,
+   "gold": [],
+   "needs": "none",
+   "near_miss": [
+    "concrete:T5"
+   ],
+   "expected": "not in the document",
+   "prose": "-",
+   "evidence": []
+  },
+  {
+   "id": "C-01",
+   "origin": "new",
+   "text": "What was the slump of the OPC 470 kg/m3 mix?",
+   "need": "distinguish",
+   "need_detail": "lookup",
+   "gold": [
+    "concrete:T6"
+   ],
+   "needs": "all",
+   "near_miss": [
+    "concrete:T4",
+    "concrete:T5"
+   ],
+   "expected": "65 mm",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "concrete:T6",
+     "value": "3 days 65",
+     "ids": [
+      "Slump (mm)"
+     ],
+     "where": "table"
+    },
+    {
+     "table": "concrete:T6",
+     "value": "OPC 470kg/m3",
+     "ids": [],
+     "where": "caption"
+    }
+   ]
+  },
+  {
+   "id": "C-02",
+   "origin": "new",
+   "text": "Which PPC mix without superplasticizer reached the highest 28-day compressive strength?",
+   "need": "comparison",
+   "need_detail": null,
+   "gold": [
+    "concrete:T10",
+    "concrete:T11",
+    "concrete:T12"
+   ],
+   "needs": "all",
+   "near_miss": [
+    "concrete:T7",
+    "concrete:T8",
+    "concrete:T9"
+   ],
+   "expected": "PPC 470 kg/m3 (Table B-10), 41.3 N/mm2",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "concrete:T10",
+     "value": "27.7",
+     "ids": [
+      "28 days"
+     ],
+     "where": "table"
+    },
+    {
+     "table": "concrete:T11",
+     "value": "31.4",
+     "ids": [
+      "28 days"
+     ],
+     "where": "table"
+    },
+    {
+     "table": "concrete:T12",
+     "value": "41.3",
+     "ids": [
+      "28 days"
+     ],
+     "where": "table"
+    },
+    {
+     "table": "concrete:T12",
+     "value": "PPC 470 kg/m3 without superplasticizer",
+     "ids": [],
+     "where": "caption"
+    }
+   ]
+  },
+  {
+   "id": "C-03",
+   "origin": "new",
+   "text": "What target mean strength was used in the ACI mix design?",
+   "need": "lookup",
+   "need_detail": null,
+   "gold": [
+    "concrete:T1"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "38.3 & 43.3 MPa",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "concrete:T1",
+     "value": "38.3 & 43.3",
+     "ids": [
+      "Target Mean Strength"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "C-04",
+   "origin": "new",
+   "text": "What is the fineness modulus of the natural sand used in the mix design?",
+   "need": "lookup",
+   "need_detail": null,
+   "gold": [
+    "concrete:T1"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "2.60",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "concrete:T1",
+     "value": "2.60",
+     "ids": [
+      "Fineness Modulus (FM)",
+      "Fine Aggregate ( Natural Sand )"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "D2-FSC.1",
+   "origin": "discovery-002/FSC.1",
+   "text": "Which fs constant gives write permission to the group?",
+   "need": "lookup",
+   "need_detail": null,
+   "gold": [
+    "nodefs:T1"
+   ],
+   "needs": "any",
+   "near_miss": [
+    "nodefs:T2"
+   ],
+   "expected": "S_IWGRP (0o20)",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "nodefs:T1",
+     "value": "fs.constants.S_IWGRP",
+     "ids": [
+      "write by group"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "D2-FSC.2",
+   "origin": "discovery-002/FSC.2",
+   "text": "What octal value lets everyone other than the owner and group read a file?",
+   "need": "distinguish",
+   "need_detail": "paraphrase",
+   "gold": [
+    "nodefs:T1"
+   ],
+   "needs": "any",
+   "near_miss": [
+    "nodefs:T2"
+   ],
+   "expected": "0o4 (S_IROTH)",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "nodefs:T1",
+     "value": "S_IROTH 0o4 read by others",
+     "ids": [],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "D2-FSC.3",
+   "origin": "discovery-002/FSC.3",
+   "text": "How do I set file permissions with chmod in Node.js?",
+   "need": "paraphrase",
+   "need_detail": null,
+   "gold": [
+    "nodefs:T1",
+    "nodefs:T2"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "File modes tables",
+   "prose": "part",
+   "evidence": [
+    {
+     "table": "nodefs:T1",
+     "value": "Constant Octal Description",
+     "ids": [],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "F-01",
+   "origin": "new",
+   "text": "What does the digit 5 mean in a chmod octal mode?",
+   "need": "distinguish",
+   "need_detail": "lookup",
+   "gold": [
+    "nodefs:T2"
+   ],
+   "needs": "any",
+   "near_miss": [
+    "nodefs:T1"
+   ],
+   "expected": "read and execute",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "nodefs:T2",
+     "value": "5 read and execute",
+     "ids": [
+      "Number"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "F-02",
+   "origin": "new",
+   "text": "Which glob wildcard matches exactly one character?",
+   "need": "distinguish",
+   "need_detail": "explicit",
+   "gold": [
+    "nodefs:T3"
+   ],
+   "needs": "any",
+   "near_miss": [
+    "nodefs:T4"
+   ],
+   "expected": "?",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "nodefs:T3",
+     "value": "? Exactly one character",
+     "ids": [
+      "Pattern"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "F-03",
+   "origin": "new",
+   "text": "How do I match anything except a set of alternatives with an extended glob?",
+   "need": "distinguish",
+   "need_detail": "paraphrase",
+   "gold": [
+    "nodefs:T4"
+   ],
+   "needs": "any",
+   "near_miss": [
+    "nodefs:T3"
+   ],
+   "expected": "!(a|b)",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "nodefs:T4",
+     "value": "!(a|b) Anything except them",
+     "ids": [
+      "Pattern"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "X-E6",
+   "origin": "exp02/E6",
+   "text": "keyboard shortcut for bold text",
+   "need": "explicit",
+   "need_detail": null,
+   "gold": [
+    "github:T1"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "Command+B / Ctrl+B",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "github:T1",
+     "value": "Command+B (Mac) or Ctrl+B (Windows/Linux)",
+     "ids": [
+      "Bold",
+      "Keyboard shortcut"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "X-S7",
+   "origin": "exp02/S7",
+   "text": "markdown syntax to cross out text",
+   "need": "paraphrase",
+   "need_detail": null,
+   "gold": [
+    "github:T1"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "~~ ~~",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "github:T1",
+     "value": "Strikethrough ~~ ~~ or ~ ~",
+     "ids": [
+      "Syntax"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "X-U6",
+   "origin": "exp02/U6",
+   "text": "keyboard shortcut for inserting a table in GitHub markdown",
+   "need": "absent",
+   "need_detail": null,
+   "gold": [],
+   "needs": "none",
+   "near_miss": [
+    "github:T1"
+   ],
+   "expected": "not in the document",
+   "prose": "-",
+   "evidence": []
+  },
+  {
+   "id": "D2-MDS.1",
+   "origin": "discovery-002/MDS.1",
+   "text": "How can I emphasise words in a GitHub comment?",
+   "need": "paraphrase",
+   "need_detail": null,
+   "gold": [
+    "github:T1"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "bold / italic syntax",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "github:T1",
+     "value": "Bold ** ** or __ __",
+     "ids": [
+      "Syntax"
+     ],
+     "where": "table"
+    },
+    {
+     "table": "github:T1",
+     "value": "Italic * * or _ _",
+     "ids": [
+      "Syntax"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "G-01",
+   "origin": "new",
+   "text": "Which colour models can I use to show colours in GitHub Markdown?",
+   "need": "explicit",
+   "need_detail": null,
+   "gold": [
+    "github:T2"
+   ],
+   "needs": "all",
+   "near_miss": [],
+   "expected": "HEX, RGB, HSL",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "github:T2",
+     "value": "HEX",
+     "ids": [
+      "Color"
+     ],
+     "where": "table"
+    },
+    {
+     "table": "github:T2",
+     "value": "RGB",
+     "ids": [
+      "Color"
+     ],
+     "where": "table"
+    },
+    {
+     "table": "github:T2",
+     "value": "HSL",
+     "ids": [
+      "Color"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "G-02",
+   "origin": "new",
+   "text": "How do I link to an image that is on another branch from a markdown file?",
+   "need": "lookup",
+   "need_detail": null,
+   "gold": [
+    "github:T3"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "/../main/assets/images/electrocat.png",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "github:T3",
+     "value": "/../main/assets/images/electrocat.png",
+     "ids": [
+      "In a .md file on another branch"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "F-04",
+   "origin": "new (gap)",
+   "text": "What is the difference between the * and ? wildcards in fs glob patterns?",
+   "need": "comparison",
+   "need_detail": null,
+   "gold": [
+    "nodefs:T3"
+   ],
+   "needs": "all",
+   "near_miss": [
+    "nodefs:T4"
+   ],
+   "expected": "* any run including none; ? exactly one character",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "nodefs:T3",
+     "value": "* Any run of characters, including none",
+     "ids": [],
+     "where": "table"
+    },
+    {
+     "table": "nodefs:T3",
+     "value": "? Exactly one character",
+     "ids": [],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "F-05",
+   "origin": "new (gap)",
+   "text": "Which fs constants together give the owner read, write and execute permission?",
+   "need": "comparison",
+   "need_detail": null,
+   "gold": [
+    "nodefs:T1"
+   ],
+   "needs": "all",
+   "near_miss": [
+    "nodefs:T2"
+   ],
+   "expected": "S_IRUSR, S_IWUSR, S_IXUSR",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "nodefs:T1",
+     "value": "fs.constants.S_IRUSR 0o400 read by owner",
+     "ids": [],
+     "where": "table"
+    },
+    {
+     "table": "nodefs:T1",
+     "value": "fs.constants.S_IWUSR 0o200 write by owner",
+     "ids": [],
+     "where": "table"
+    },
+    {
+     "table": "nodefs:T1",
+     "value": "fs.constants.S_IXUSR 0o100 execute/search by owner",
+     "ids": [],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "F-06",
+   "origin": "new (gap)",
+   "text": "What does fs.constants.S_IXUSR mean?",
+   "need": "explicit",
+   "need_detail": null,
+   "gold": [
+    "nodefs:T1"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "execute/search by owner (0o100)",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "nodefs:T1",
+     "value": "fs.constants.S_IXUSR 0o100 execute/search by owner",
+     "ids": [],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "F-07",
+   "origin": "new (gap)",
+   "text": "What octal value grants write permission to the file's owner?",
+   "need": "lookup",
+   "need_detail": null,
+   "gold": [
+    "nodefs:T1"
+   ],
+   "needs": "any",
+   "near_miss": [
+    "nodefs:T2"
+   ],
+   "expected": "0o200",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "nodefs:T1",
+     "value": "S_IWUSR 0o200 write by owner",
+     "ids": [],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "F-08",
+   "origin": "new (gap)",
+   "text": "Which glob pattern matches a newline character?",
+   "need": "absent",
+   "need_detail": null,
+   "gold": [],
+   "needs": "none",
+   "near_miss": [
+    "nodefs:T3",
+    "nodefs:T4"
+   ],
+   "expected": "not in the document",
+   "prose": "-",
+   "evidence": []
+  },
+  {
+   "id": "G-03",
+   "origin": "new (gap)",
+   "text": "Which text styles in GitHub Markdown have no keyboard shortcut?",
+   "need": "comparison",
+   "need_detail": null,
+   "gold": [
+    "github:T1"
+   ],
+   "needs": "all",
+   "near_miss": [],
+   "expected": "strikethrough, nested and all bold-italic, subscript, superscript, underline",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "github:T1",
+     "value": "Strikethrough ~~ ~~ or ~ ~ None",
+     "ids": [],
+     "where": "table"
+    },
+    {
+     "table": "github:T1",
+     "value": "Underline <ins> </ins> None",
+     "ids": [],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "G-04",
+   "origin": "new (gap)",
+   "text": "How does the relative link to an image differ between issues in the same repository and issues in another repository?",
+   "need": "comparison",
+   "need_detail": null,
+   "gold": [
+    "github:T3"
+   ],
+   "needs": "all",
+   "near_miss": [],
+   "expected": "../blob/main/... vs ../../../github/docs/blob/main/...",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "github:T3",
+     "value": "In issues, pull requests and comments of the repository ../blob/main/assets/images/electrocat.png?raw=true",
+     "ids": [],
+     "where": "table"
+    },
+    {
+     "table": "github:T3",
+     "value": "In issues, pull requests and comments of another repository ../../../github/docs/blob/main/assets/images/electrocat.png?raw=true",
+     "ids": [],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "P-06",
+   "origin": "new (gap)",
+   "text": "permitted credit reporting body disclosures to a trade insurer",
+   "need": "explicit",
+   "need_detail": null,
+   "gold": [
+    "privacy:T2"
+   ],
+   "needs": "all",
+   "near_miss": [
+    "privacy:T5"
+   ],
+   "expected": "item 8",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "privacy:T2",
+     "value": "a trade insurer",
+     "ids": [
+      "If the disclosure is to"
+     ],
+     "where": "table"
+    },
+    {
+     "table": "privacy:T2",
+     "value": "trade insurance purpose",
+     "ids": [
+      "a trade insurer"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "C-05",
+   "origin": "new (gap)",
+   "text": "What was the splitting tensile strength of the OPC 350 kg/m3 concrete?",
+   "need": "absent",
+   "need_detail": null,
+   "gold": [],
+   "needs": "none",
+   "near_miss": [
+    "concrete:T4"
+   ],
+   "expected": "not in the document",
+   "prose": "-",
+   "evidence": []
+  },
+  {
+   "id": "I01",
+   "origin": "independent/I01",
+   "text": "What exact match score did a single BERT-Large model get on the SQuAD 2.0 test set?",
+   "need": "distinguish",
+   "need_detail": "lookup",
+   "gold": [
+    "bert:T3"
+   ],
+   "needs": "any",
+   "near_miss": [
+    "bert:T2"
+   ],
+   "expected": "80.0 EM",
+   "prose": "part",
+   "evidence": [
+    {
+     "table": "bert:T3",
+     "value": "BERTLARGE (Single) 78.7 81.9 80.0 83.1",
+     "ids": [
+      "SQuAD 2.0"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "I02",
+   "origin": "independent/I02",
+   "text": "If you don't fine-tune BERT at all and just pull fixed features out of it for named entity recognition, which way of combining the layers works best, and how close does it get?",
+   "need": "paraphrase",
+   "need_detail": null,
+   "gold": [
+    "bert:T7"
+   ],
+   "needs": "all",
+   "near_miss": [
+    "bert:T8"
+   ],
+   "expected": "Concat Last Four Hidden, 96.1 vs 96.4",
+   "prose": "T+P",
+   "evidence": [
+    {
+     "table": "bert:T7",
+     "value": "Concat Last Four Hidden 96.1",
+     "ids": [
+      "Feature-based approach"
+     ],
+     "where": "table"
+    },
+    {
+     "table": "bert:T7",
+     "value": "BERTBASE 96.4 92.4",
+     "ids": [
+      "Fine-tuning approach"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "I03",
+   "origin": "independent/I03",
+   "text": "In the Anglian Water flooding case study, what value did stated preference surveys put on an internal sewer flooding incident?",
+   "need": "distinguish",
+   "need_detail": "lookup",
+   "gold": [
+    "wellbeing:T10"
+   ],
+   "needs": "any",
+   "near_miss": [
+    "wellbeing:T8",
+    "wellbeing:T9"
+   ],
+   "expected": "£101,500",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "wellbeing:T10",
+     "value": "£101,500",
+     "ids": [
+      "Stated Preference flooding valuations",
+      "Internal sewer flooding"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "I04",
+   "origin": "independent/I04",
+   "text": "How much worse for life satisfaction was sewage flooding inside the home than internal water flooding, according to the regression coefficients in the Anglian Water study?",
+   "need": "comparison",
+   "need_detail": null,
+   "gold": [
+    "wellbeing:T8"
+   ],
+   "needs": "all",
+   "near_miss": [
+    "wellbeing:T9"
+   ],
+   "expected": "-0.508 vs -0.273",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "wellbeing:T8",
+     "value": "-0.273 (3 months",
+     "ids": [
+      "Water flooding"
+     ],
+     "where": "table"
+    },
+    {
+     "table": "wellbeing:T8",
+     "value": "-0.508 (6 months",
+     "ids": [
+      "Internal sewer flooding"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "I05",
+   "origin": "independent/I05",
+   "text": "What monetary value per year does the guidance give for someone going from moderate to mild loneliness?",
+   "need": "lookup",
+   "need_detail": null,
+   "gold": [
+    "wellbeing:T20",
+    "wellbeing:T21"
+   ],
+   "needs": "all",
+   "near_miss": [],
+   "expected": "£9,100 per year",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "wellbeing:T20",
+     "value": "£9,100 per year for change from moderate loneliness",
+     "ids": [
+      "Monetising effect on life satisfaction"
+     ],
+     "where": "table"
+    },
+    {
+     "table": "wellbeing:T21",
+     "value": "+0.7 (95% CI: -0.59 to -0.81)",
+     "ids": [
+      "moderate loneliness to mild"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "I06",
+   "origin": "independent/I06",
+   "text": "What is giving your time unpaid to good causes worth to the person doing it, in pounds per year?",
+   "need": "paraphrase",
+   "need_detail": null,
+   "gold": [
+    "wellbeing:T22"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "£911 per volunteer per year",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "wellbeing:T22",
+     "value": "£911 per volunteer per year on average",
+     "ids": [],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "I07",
+   "origin": "independent/I07",
+   "text": "What effect on life satisfaction does the guidance cite for daytime aircraft noise above 55dB?",
+   "need": "explicit",
+   "need_detail": null,
+   "gold": [
+    "wellbeing:T24"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "-0.147",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "wellbeing:T24",
+     "value": "Daytime aircraft noise (>55db): - 0.147",
+     "ids": [],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "I08",
+   "origin": "independent/I08",
+   "text": "How long can a credit reporting body keep financial hardship information about someone?",
+   "need": "lookup",
+   "need_detail": null,
+   "gold": [
+    "privacy:T3"
+   ],
+   "needs": "any",
+   "near_miss": [
+    "privacy:T4"
+   ],
+   "expected": "1 year",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "privacy:T3",
+     "value": "the period of 1 year that starts on the day on which the monthly payment",
+     "ids": [
+      "financial hardship information"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "I09",
+   "origin": "independent/I09",
+   "text": "How long does a bankruptcy stay on a person's credit file under the Privacy Act?",
+   "need": "distinguish",
+   "need_detail": "paraphrase",
+   "gold": [
+    "privacy:T4"
+   ],
+   "needs": "all",
+   "near_miss": [
+    "privacy:T3"
+   ],
+   "expected": "later of 5 years from bankruptcy or 2 years after it ends",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "privacy:T4",
+     "value": "whichever of the following periods ends later",
+     "ids": [],
+     "where": "table"
+    },
+    {
+     "table": "privacy:T4",
+     "value": "the period of 5 years that starts on the day on which the individual becomes a bankrupt",
+     "ids": [
+      "a bankruptcy of an individual"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "I10",
+   "origin": "independent/I10",
+   "text": "When may an organisation use or disclose someone's details to help trace a person whose disappearance has been reported to the authorities?",
+   "need": "paraphrase",
+   "need_detail": null,
+   "gold": [
+    "privacy:T1"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "PGS item 3",
+   "prose": "part",
+   "evidence": [
+    {
+     "table": "privacy:T1",
+     "value": "locate a person who has been reported as missing",
+     "ids": [
+      "APP entity",
+      "Personal information"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "I11",
+   "origin": "independent/I11",
+   "text": "For which kinds of recipient does a credit reporting body need the individual's written consent before disclosing their credit reporting information?",
+   "need": "comparison",
+   "need_detail": null,
+   "gold": [
+    "privacy:T2"
+   ],
+   "needs": "all",
+   "near_miss": [
+    "privacy:T5"
+   ],
+   "expected": "items 2 (via s 20F(2)), 3 and 8",
+   "prose": "part",
+   "evidence": [
+    {
+     "table": "privacy:T2",
+     "value": "credit guarantee purpose of the provider in relation to the individual; and (b) the individual expressly consents, in writing",
+     "ids": [
+      "a credit provider"
+     ],
+     "where": "table"
+    },
+    {
+     "table": "privacy:T2",
+     "value": "a trade insurer",
+     "ids": [],
+     "where": "table"
+    },
+    {
+     "table": "privacy:T2",
+     "value": "commercial credit related purpose of the provider in relation to a person",
+     "ids": [],
+     "where": "table"
+    },
+    {
+     "table": null,
+     "value": "must be given in writing",
+     "ids": [],
+     "where": "prose"
+    }
+   ]
+  },
+  {
+   "id": "I12",
+   "origin": "independent/I12",
+   "text": "Which Act last amended section 20W, and when did it receive assent?",
+   "need": "lookup",
+   "need_detail": null,
+   "gold": [
+    "privacy:T10",
+    "privacy:T9"
+   ],
+   "needs": "all",
+   "near_miss": [],
+   "expected": "No 5, 2021 (National Consumer Credit Protection Amendment (Mandatory Credit Reporting and Other Measures) Act 2021), assent 16 Feb 2021",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "privacy:T10",
+     "value": "s 20W ad No 197, 2012 am No 5, 2021",
+     "ids": [
+      "Provision affected"
+     ],
+     "where": "table"
+    },
+    {
+     "table": "privacy:T9",
+     "value": "Mandatory Credit Reporting and Other Measures) Act 2021 (C2021A00005) 5, 2021 16 Feb 2021",
+     "ids": [
+      "Assent"
+     ],
+     "where": "table"
+    },
+    {
+     "table": "privacy:T7",
+     "value": "am = amended",
+     "ids": [],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "I13",
+   "origin": "independent/I13",
+   "text": "What 28-day compressive strength did the 400 kg/m3 PPC concrete reach when no superplasticizer was added?",
+   "need": "distinguish",
+   "need_detail": "lookup",
+   "gold": [
+    "concrete:T11"
+   ],
+   "needs": "all",
+   "near_miss": [
+    "concrete:T8",
+    "concrete:T5"
+   ],
+   "expected": "31.4 N/mm2",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "concrete:T11",
+     "value": "31.7 31.4",
+     "ids": [
+      "28 days"
+     ],
+     "where": "table"
+    },
+    {
+     "table": "concrete:T11",
+     "value": "PPC 400 kg/m3 without superplasticizer",
+     "ids": [],
+     "where": "caption"
+    }
+   ]
+  },
+  {
+   "id": "I14",
+   "origin": "independent/I14",
+   "text": "At a cement content of 470 kg/m3, which gave the higher 28-day strength: plain OPC concrete or PPC concrete with 1.3% superplasticizer, and by how much?",
+   "need": "comparison",
+   "need_detail": null,
+   "gold": [
+    "concrete:T6",
+    "concrete:T9"
+   ],
+   "needs": "all",
+   "near_miss": [],
+   "expected": "OPC 54.1 vs 46.8 (7.3 higher)",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "concrete:T6",
+     "value": "55.6 54.1",
+     "ids": [
+      "28 days"
+     ],
+     "where": "table"
+    },
+    {
+     "table": "concrete:T6",
+     "value": "OPC 470kg/m3",
+     "ids": [],
+     "where": "caption"
+    },
+    {
+     "table": "concrete:T9",
+     "value": "46.4 46.8",
+     "ids": [
+      "28 days"
+     ],
+     "where": "table"
+    },
+    {
+     "table": "concrete:T9",
+     "value": "PPC 470kg/m3 with Superplasticizer 1.3%",
+     "ids": [],
+     "where": "caption"
+    }
+   ]
+  },
+  {
+   "id": "I15",
+   "origin": "independent/I15",
+   "text": "What slump was recorded for the PPC 470 kg/m3 mix with superplasticizer?",
+   "need": "lookup",
+   "need_detail": null,
+   "gold": [
+    "concrete:T9"
+   ],
+   "needs": "all",
+   "near_miss": [
+    "concrete:T7",
+    "concrete:T8"
+   ],
+   "expected": "80 mm",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "concrete:T9",
+     "value": "3 days 80",
+     "ids": [
+      "Slump (mm)"
+     ],
+     "where": "table"
+    },
+    {
+     "table": "concrete:T9",
+     "value": "PPC 470kg/m3 with Superplasticizer 1.3%",
+     "ids": [],
+     "where": "caption"
+    }
+   ]
+  },
+  {
+   "id": "I16",
+   "origin": "independent/I16",
+   "text": "What is the octal value of fs.constants.S_IWGRP?",
+   "need": "distinguish",
+   "need_detail": "lookup",
+   "gold": [
+    "nodefs:T1"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "0o20",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "nodefs:T1",
+     "value": "fs.constants.S_IWGRP 0o20 write by group",
+     "ids": [],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "I17",
+   "origin": "independent/I17",
+   "text": "In fs glob patterns, what does +(a|b) match?",
+   "need": "explicit",
+   "need_detail": null,
+   "gold": [
+    "nodefs:T4"
+   ],
+   "needs": "any",
+   "near_miss": [
+    "nodefs:T3"
+   ],
+   "expected": "one or more of the alternatives",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "nodefs:T4",
+     "value": "+(a|b) One or more of them",
+     "ids": [],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "I18",
+   "origin": "independent/I18",
+   "text": "If one digit of a three-digit chmod mode is 5, what are those users allowed to do with the file?",
+   "need": "paraphrase",
+   "need_detail": null,
+   "gold": [
+    "nodefs:T2"
+   ],
+   "needs": "any",
+   "near_miss": [
+    "nodefs:T1"
+   ],
+   "expected": "read and execute",
+   "prose": "part",
+   "evidence": [
+    {
+     "table": "nodefs:T2",
+     "value": "5 read and execute",
+     "ids": [],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "I19",
+   "origin": "independent/I19",
+   "text": "Is there a keyboard shortcut for strikethrough when writing on GitHub?",
+   "need": "lookup",
+   "need_detail": null,
+   "gold": [
+    "github:T1"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "No (None)",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "github:T1",
+     "value": "Strikethrough ~~ ~~ or ~ ~ None",
+     "ids": [
+      "Keyboard shortcut"
+     ],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "I20",
+   "origin": "independent/I20",
+   "text": "How should I write the path to show a picture that lives on a different branch of the same repo inside a Markdown file?",
+   "need": "paraphrase",
+   "need_detail": null,
+   "gold": [
+    "github:T3"
+   ],
+   "needs": "any",
+   "near_miss": [],
+   "expected": "/../main/assets/images/electrocat.png",
+   "prose": "-",
+   "evidence": [
+    {
+     "table": "github:T3",
+     "value": "In a .md file on another branch /../main/assets/images/electrocat.png",
+     "ids": [],
+     "where": "table"
+    }
+   ]
+  },
+  {
+   "id": "I26",
+   "origin": "independent/I26",
+   "text": "What octal value does the sticky bit constant S_ISVTX have in fs.constants?",
+   "need": "absent",
+   "need_detail": null,
+   "gold": [],
+   "needs": "none",
+   "near_miss": [
+    "nodefs:T1"
+   ],
+   "expected": "not in the document",
+   "prose": "-",
+   "evidence": []
+  },
+  {
+   "id": "I27",
+   "origin": "independent/I27",
+   "text": "How do I show a CMYK colour swatch in a GitHub issue comment?",
+   "need": "absent",
+   "need_detail": null,
+   "gold": [],
+   "needs": "none",
+   "near_miss": [
+    "github:T2"
+   ],
+   "expected": "not in the document",
+   "prose": "-",
+   "evidence": []
+  }
+ ]
+}

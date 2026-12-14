@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "agkihr33vjxdxo3rl34ei",
+   "What dev F1 did the embeddings-only feature-based approach get on NER?"
+  ],
+  "exit_code": 0,
+  "seconds": 22.2,
+  "stdout": "Based on Table 7 in the document, the **embeddings-only** feature-based approach (using BERTBASE) achieved a **Dev F1 of 91.0** on the CoNLL-2003 Named Entity Recognition task [S12]. This is listed under the \"Feature-based approach (BERTBASE)\" section of the table, where only the word embeddings (i.e., from the first layer without using hidden layers or concatenating multiple layers) were extracted as features.\n\nFor reference, here's how the various feature-based approaches compare on Dev F1:\n\n| Feature-based Method | Dev F1 |\n|---|---|\n| **Embeddings (only)** | **91.0** |\n| Second-to-Last Hidden Layer | 95.6 |\n| Last Hidden Layer | 94.9 |\n| Weighted Sum Last Four Hidden Layers | 95.9 |\n| Concat Last Four Hidden Layers | 96.1 |\n| Weighted Sum All 12 Layers | 95.5 |\n\nSources\n  [S12] document-001.pdf > 5.3 Feature-based Approach with BERT · p.9\n\nCitations: valid\n\nSession pr233mz226yp7y4sjee7q  (follow up: yada ask -s pr233mz226yp7y4sjee7q \"...\")\n",
+  "stderr": "Session pr233mz226yp7y4sjee7q (collection agkihr33vjxdxo3rl34ei)\nAnalysing: What dev F1 did the embeddings-only feature-based approach get on NER?\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ search_collection \"embeddings-only feature-based approach NER F1 score\" (semantic): 69 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n  ✓ read_document_info [D1] document-001.pdf\n  ✓ search_collection \"embeddings-only dev set NER F1\" (semantic): 69 FEU(s) in all; part 1: 5 returned (1-5), 3 not returned before in this turn; more follow\n  ✓ search_collection \"Table 7 NER feature-based embeddings dev\" (lexical, match all, relevance): 0 FEU(s) in all (no FEU contains all of: table 7 ner feature based embeddings dev); part 1: 0 returned, 0 not returned before in this turn; no more\n  ✓ list_sections [D1] document-001.pdf: 33 section(s) in all; part 1: 33 returned (1-33); no more\n  ✓ read_section [H3] 5.3 Feature-based Approach with BERT ([D1] document-001.pdf), part 1; no more\nTokens for this question (all runs): model 55,900 in (46,039 cached), 903 out\nTokens for this session: model 55,900 in (46,039 cached), 903 out\n"
+ }
+]

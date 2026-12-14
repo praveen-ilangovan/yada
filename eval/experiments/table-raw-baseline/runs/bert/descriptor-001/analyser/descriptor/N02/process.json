@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "agkihr33vjxdxo3rl34ei",
+   "How well did human experts do on SWAG, and how was that measured?"
+  ],
+  "exit_code": 0,
+  "seconds": 22.3,
+  "stdout": "Based on the evidence from the BERT paper (document-001.pdf), here's what I found about human expert performance on SWAG:\n\n## Human Performance on SWAG\n\n**Expert humans achieved 85.0% accuracy** on the SWAG Test set, while the **average of 5 crowd-sourced annotators scored 88.0%** [S23].\n\n## How It Was Measured\n\nThe measurement was conducted as follows:\n- Humans were shown **100 samples** (not the full dataset) [S23]\n- The SWAG task asks humans to choose the most plausible continuation of a sentence among four choices\n- Human performance is noted with a dagger symbol (†) in Table 4, with a footnote specifying: \"Human performance is measured with 100 samples, as reported in the SWAG paper\" [S23]\n\n## Context: How Humans Compared to Systems\n\nThe table shows that BERTLARGE exceeded human expert performance on SWAG:\n- **BERTLARGE**: 86.6% (Dev), 86.3% (Test)\n- **Human (expert)**: 85.0% (Test)\n- **Human (5 annotations average)**: 88.0% (Test)\n\nThis means BERTLARGE outperformed the expert human benchmark by about 1.3 percentage points on the test set [S23]. The paper also notes that BERTLARGE significantly surpassed previous systems, including OpenAI GPT which scored 78.0%, achieving an 8.3% improvement over it [S2].\n\nThe dataset contains 113k sentence-pair completion examples evaluating grounded commonsense inference [S26].\n\nSources\n  [S23] document-001.pdf > 4.3 SQuAD v2.0 · p.7\n  [S2] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 4 Experiments > 4.4 SWAG · p.7\n  [S26] document-001.pdf > 4.4 SWAG · p.7\n\nCitations: valid\n\nSession fifsuvkzx2hxfyfl18fbv  (follow up: yada ask -s fifsuvkzx2hxfyfl18fbv \"...\")\n",
+  "stderr": "Session fifsuvkzx2hxfyfl18fbv (collection agkihr33vjxdxo3rl34ei)\nAnalysing: How well did human experts do on SWAG, and how was that measured?\n  ✓ search_collection \"SWAG human experts performance\" (semantic): 69 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n  ✓ read_section [H2] 4 Experiments ([D1] document-001.pdf), part 1; more follow\n  ✓ read_section [H2] 4 Experiments ([D1] document-001.pdf), part 2; no more\nTokens for this question (all runs): model 37,103 in (29,448 cached), 1,039 out\nTokens for this session: model 37,103 in (29,448 cached), 1,039 out\n"
+ }
+]

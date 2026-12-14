@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "bgivwxhenv2fu1dju3lub",
+   "Are any of the late-2026 regional figures provisional or likely to be revised?"
+  ],
+  "exit_code": 0,
+  "seconds": 27.0,
+  "stdout": "Yes, **all** of the late-2026 regional figures are marked as provisional and likely to be revised.\n\nIn document D2 (table-2.md), which contains quarterly regional data for six regions across 2025–2026, every region's **Q4 2026** figure is appended with `[p]`:\n\n| Region | Q4 2026 Figure | Provisional? |\n|---|---|---|\n| North Coast | 596 [p] | Yes |\n| Upland | 867 [p] | Yes |\n| Central Plain | 1,116 [p] | Yes |\n| River Delta | 1,029 [p] | Yes |\n| Southern Hills | 464 [p] | Yes |\n| Capital District | 385 [p] | Yes |\n\nBy contrast, all earlier quarters (Q1–Q3 of 2026 and the entirety of 2025) are presented without this notation, indicating they are final figures. The `[p]` suffix is a standard statistical convention denoting **provisional** data — i.e., preliminary values that are likely to change as more complete information becomes available. This typically occurs for the most recent quarter when reporting has not yet been finalized.\n\nCitations: unverifiable\n  - the answer cites no FEU or block keys (S#)\n\nSession ixigp90ga3drxwq09i83u  (follow up: yada ask -s ixigp90ga3drxwq09i83u \"...\")\n",
+  "stderr": "Session ixigp90ga3drxwq09i83u (collection bgivwxhenv2fu1dju3lub)\nAnalysing: Are any of the late-2026 regional figures provisional or likely to be revised?\n  ✓ list_documents: 3 document(s) in all; part 1: 3 returned (1-3); no more\n  ✓ read_document_info [D1] table-1.md\n  ✓ read_document_info [D2] table-2.md\n  ✓ read_document_info [D3] table-3.md\n  ✓ search_collection \"provisional revised regional figures 2026\" (lexical, match all, relevance): 0 FEU(s) in all (no FEU contains all of: provisional revised regional figures 2026); part 1: 0 returned, 0 not returned before in this turn; no more\n  ✓ read_document [D1] table-1.md from the beginning, part 1; no more\n  ✓ read_document [D2] table-2.md from the beginning, part 1; no more\n  ✓ read_document [D3] table-3.md from the beginning, part 1; no more\n  ✓ search_collection \"[p] provisional footnote note\" (lexical, match all, relevance): 0 FEU(s) in all (no FEU contains all of: p provisional footnote note); part 1: 0 returned, 0 not returned before in this turn; no more\nTokens for this question (all runs): model 43,948 in (36,975 cached), 1,463 out\nTokens for this session: model 43,948 in (36,975 cached), 1,463 out\n"
+ }
+]

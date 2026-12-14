@@ -1,0 +1,27 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "5gai2pacfgft941l7q047",
+   "comparing question answering systems with human performance"
+  ],
+  "exit_code": 0,
+  "seconds": 31.6,
+  "stdout": "The analysis paused: it reached the step limit (agent_max_steps).\n\nSession ffnscxutbf8dtswxxo6gf  (continue: yada ask -s ffnscxutbf8dtswxxo6gf)\n",
+  "stderr": "Session ffnscxutbf8dtswxxo6gf (collection 5gai2pacfgft941l7q047)\nAnalysing: comparing question answering systems with human performance\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ read_document_info [D1] document-001.pdf\n  ✓ search_collection \"human performance question answering\" (semantic) in [D1] document-001.pdf: 61 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n  ✓ read_section [H3] 4.3 SQuAD v2.0 ([D1] document-001.pdf), part 1; no more\n  ✓ list_sections [D1] document-001.pdf: 33 section(s) in all; part 1: 33 returned (1-33); no more\n  ✓ read_section [H15] 4.4 SWAG ([D1] document-001.pdf), part 1; no more\n  ✓ read_page [D1] document-001.pdf page 7, part 1; no more\n  ✓ read_page [D1] document-001.pdf page 6, part 1; no more\nTokens for this question (all runs): model 71,203 in (59,336 cached), 1,374 out\nTokens for this session: model 71,203 in (59,336 cached), 1,374 out\n"
+ },
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-s",
+   "ffnscxutbf8dtswxxo6gf"
+  ],
+  "exit_code": 0,
+  "seconds": 102.7,
+  "stdout": "Based on the document \"BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding\" [D1], the comparison between question answering (QA) systems and human performance varies significantly depending on the complexity and nature of the task.\n\n### 1. SQuAD v1.1 (Standard Reading Comprehension)\nOn standard text span extraction tasks, advanced QA systems were found to surpass human performance:\n*   **Human Performance:** A \"Human\" entry in the leaderboard recorded a Test F1 score of **91.2** [S40].\n*   **Machine Systems:** The BERTLARGE ensemble (BERTLARGE with TriviaQA fine-tuning) achieved a Test F1 of **93.2**, exceeding the human baseline [S40]. Even the single BERTLARGE model reached a Test F1 of 91.8, effectively closing or crossing the gap with human experts in this specific setup.\n\n### 2. SQuAD v2.0 (Complex Question Answering)\nWhen the task was extended to include questions where no answer exists in the text—making it more realistic and requiring \"no-answer\" detection—a substantial performance gap remained:\n*   **Human Performance:** Human annotators achieved a Test F1 of **89.5** (Dev F1 of 89.0) [S2].\n*   **Machine Systems:** The BERTLARGE single-model system achieved a Test F1 of **83.1**, demonstrating that while it outperformed previous top systems by +5.1 F1, machines had not yet matched human capability in this more demanding context [S10].\n\n### 3. SWAG (Grounded Commonsense Inference)\nThe document compares performance on a grounded commonsense inference task where the goal is to choose the most plausible sentence continuation:\n*   **Dev Set Comparison:** On the development set, the BERTLARGE model achieved an accuracy of **86.6%**, which was reported as exceeding the expert human score of **85.0%** on that specific subset [S1].\n*   **Test Set Comparison:** On the full test set, humans (using 5 annotations to ensure reliability) scored **88.0%**, outperforming BERTLARGE’s Test accuracy of **86.3%** [S1].\n\n### Conclusion\nThe document illustrates that while deep bidirectional models like BERT can reach and even exceed human-level performance on constrained, well-defined QA tasks (like SQuAD v1.1), a gap persists in more complex scenarios requiring commonsense reasoning or the ability to identify when a question cannot be answered (like SQuAD v2.0).\n\nSources\n  [S40] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 4 Experiments > 4.2 SQuAD v1.1 · p.7\n  [S2] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 4 Experiments > 4.2 SQuAD v1.1 · p.7\n  [S10] document-001.pdf > 4.3 SQuAD v2.0 · p.7\n  [S1] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 4 Experiments > 4.3 SQuAD v2.0 · p.7\n\nCitations: valid\n\nSession ffnscxutbf8dtswxxo6gf  (follow up: yada ask -s ffnscxutbf8dtswxxo6gf \"...\")\n",
+  "stderr": "Session ffnscxutbf8dtswxxo6gf (collection 5gai2pacfgft941l7q047)\nResuming turn 1: comparing question answering systems with human performance (8 tool result(s) kept)\n  ✓ read_page [D1] document-001.pdf page 8, part 1; no more\n  ✓ search_collection \"human\" (lexical, match all, relevance) in [D1] document-001.pdf: 6 FEU(s) in all; part 1: 5 returned (1-5), 3 not returned before in this turn; more follow\n  ✓ read_page [D1] document-001.pdf page 1, part 1; no more\nTokens for this question (all runs): model 141,677 in (116,399 cached), 7,056 out\nTokens for this session: model 141,677 in (116,399 cached), 7,056 out\n"
+ }
+]

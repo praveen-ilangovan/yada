@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "5gai2pacfgft941l7q047",
+   "language model perplexity of the 24-layer BERT"
+  ],
+  "exit_code": 0,
+  "seconds": 17.5,
+  "stdout": "Based on Table 6 in the document, which details ablation studies over BERT model sizes, the **language model (masked LM) perplexity of the 24-layer BERT** is **3.23** [S1]. \n\nThis specific 24-layer configuration uses a hidden size (#H) of 1024 and 16 attention heads (#A), resulting in an LM perplexity of 3.23 on held-out training data, which improved upon the 12/768/12 configuration (3.54) and the standard BERT-base model (3.99).\n\nSources\n  [S1] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 5 Ablation Studies > 5.3 Feature-based Approach with BERT · p.9\n\nCitations: valid\n\nSession i4loqm298twjc2uljad2k  (follow up: yada ask -s i4loqm298twjc2uljad2k \"...\")\n",
+  "stderr": "Session i4loqm298twjc2uljad2k (collection 5gai2pacfgft941l7q047)\nAnalysing: language model perplexity of the 24-layer BERT\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ read_document_info [D1] document-001.pdf\n  ✓ search_collection \"language model perplexity 24-layer BERT\" (semantic): 61 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n  ✓ search_collection \"BERT 24-layer perplexity\" (lexical, match all, relevance): 0 FEU(s) in all (no FEU contains all of: bert 24 layer perplexity); part 1: 0 returned, 0 not returned before in this turn; no more\nTokens for this question (all runs): model 29,300 in (24,912 cached), 1,032 out\nTokens for this session: model 29,300 in (24,912 cached), 1,032 out\n"
+ }
+]

@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "bazd44icl9gv93eaql72o",
+   "What learning rate and batch size were used to fine-tune BERT on SWAG?"
+  ],
+  "exit_code": 0,
+  "seconds": 23.5,
+  "stdout": "To fine-tune BERT on the SWAG dataset, the authors used a **learning rate of 2e-5** and a **batch size of 16**, training the model for 3 epochs [S3]. \n\n*(Note: These are the standard fine-tuning hyperparameters applied across most tasks in the original BERT paper, including both BERT-base and BERT-large models.)*\n\nSources\n  [S3] document-001.pdf > 4.4 SWAG · p.7\n\nCitations: valid\n\nSession fpzug8jlhichddbikpody  (follow up: yada ask -s fpzug8jlhichddbikpody \"...\")\n",
+  "stderr": "Session fpzug8jlhichddbikpody (collection bazd44icl9gv93eaql72o)\nAnalysing: What learning rate and batch size were used to fine-tune BERT on SWAG?\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ read_document_info [D1] document-001.pdf\n  ✓ search_sections \"SWAG\" in [D1] document-001.pdf: 1 section(s) in all; part 1: 1 returned (1-1); no more\n  ✗ read_section: 'D1 > H1 > H2 > H3' is not a H# or S# key shown in this session\n  ✓ list_sections [D1] document-001.pdf: 33 section(s) in all; part 1: 33 returned (1-33); no more\n  ✗ read_section: 'D1 > H3' is not a H# or S# key shown in this session\n  ✓ read_section [H3] 4.4 SWAG ([D1] document-001.pdf), part 1; no more\nTokens for this question (all runs): model 53,019 in (45,241 cached), 1,127 out\nTokens for this session: model 53,019 in (45,241 cached), 1,127 out\n"
+ }
+]

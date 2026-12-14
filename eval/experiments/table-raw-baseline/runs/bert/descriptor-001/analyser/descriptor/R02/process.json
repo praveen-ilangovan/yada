@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "agkihr33vjxdxo3rl34ei",
+   "language model perplexity of the 24-layer BERT"
+  ],
+  "exit_code": 0,
+  "seconds": 31.0,
+  "stdout": "Based on the provided documents, the language model (LM) perplexity for the 24-layer BERT is **3.23**.\n\nIn Section 5.2 (\"Effect of Model Size\") and its associated Table 6 (\"Ablation over BERT model size\"), the paper details an ablation study comparing different model sizes [S3]. It explicitly states that as the model scales up from a small configuration (#L=3) to the largest studied (the 24-layer `BERTLARGE` configuration with #H=1024 and #A=16), the LM perplexity on held-out training data decreases (improves) from 5.84 to **3.23** [S1, S2].\n\nSources\n  [S3] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 5 Ablation Studies > 5.2 Effect of Model Size · p.8\n  [S1] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 5 Ablation Studies > 5.3 Feature-based Approach with BERT · p.9\n  [S2] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 5 Ablation Studies > 5.3 Feature-based Approach with BERT · p.9\n\nCitations: valid\n\nSession 0qs5w8qaltxa3qofo1dm7  (follow up: yada ask -s 0qs5w8qaltxa3qofo1dm7 \"...\")\n",
+  "stderr": "Session 0qs5w8qaltxa3qofo1dm7 (collection agkihr33vjxdxo3rl34ei)\nAnalysing: language model perplexity of the 24-layer BERT\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ search_collection \"24-layer BERT perplexity\" (lexical, match all, relevance): 0 FEU(s) in all (no FEU contains all of: 24 layer bert perplexity); part 1: 0 returned, 0 not returned before in this turn; no more\n  ✓ search_collection \"BERT perplexity\" (lexical, match all, relevance): 3 FEU(s) in all; part 1: 3 returned (1-3), 3 not returned before in this turn; no more\n  ✓ list_sections [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding: 33 section(s) in all; part 1: 33 returned (1-33); no more\n  ✓ read_section [H4] 5.2 Effect of Model Size ([D1] document-001.pdf), part 1; no more\n  ✓ list_blocks [H4] 5.2 Effect of Model Size (table): 0 block(s) in all; part 1: 0 returned; no more\nTokens for this question (all runs): model 59,841 in (49,295 cached), 1,810 out\nTokens for this session: model 59,841 in (49,295 cached), 1,810 out\n"
+ }
+]

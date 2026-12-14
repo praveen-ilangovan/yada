@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "agkihr33vjxdxo3rl34ei",
+   "Which task's accuracy dropped most when next sentence prediction was removed?"
+  ],
+  "exit_code": 0,
+  "seconds": 23.5,
+  "stdout": "Based on **Table 5** in the document [S7], when next sentence prediction (NSP) was removed (\"No NSP\" model compared to \"BERTBASE\"), the task with the largest accuracy drop was **QNLI**:\n\n| Task | BERTBASE Accuracy | No NSP Accuracy | Drop |\n|------|-------------------|-----------------|------|\n| MNLI-m | 84.4 | 83.9 | -0.5 |\n| **QNLI** | **88.4** | **84.9** | **-3.5** |\n| MRPC | 86.7 | 86.5 | -0.2 |\n| SST-2 | 92.7 | 92.6 | -0.1 |\n| SQuAD | 88.5 | 87.9 | -0.6 |\n\n**QNLI** experienced the most significant drop in accuracy (3.5 percentage points), falling from 88.4 to 84.9 when the NSP task was removed. This is consistent with the text's statement that removing NSP \"hurts performance significantly on QNLI, MNLI, and SQuAD 1.1\" [S12].\n\nSources\n  [S7] document-001.pdf > 5 Ablation Studies · p.8\n  [S12] document-001.pdf > 5.1 Effect of Pre-training Tasks · p.8\n\nCitations: valid\n\nSession gwi7rolxkpna9p1ud708y  (follow up: yada ask -s gwi7rolxkpna9p1ud708y \"...\")\n",
+  "stderr": "Session gwi7rolxkpna9p1ud708y (collection agkihr33vjxdxo3rl34ei)\nAnalysing: Which task's accuracy dropped most when next sentence prediction was removed?\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ read_document_info [D1] document-001.pdf\n  ✓ search_collection \"next sentence prediction\" (lexical, match all, relevance): 6 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n  ✓ search_sections \"Table 5\" in [H7] 5 Ablation Studies: 0 section(s) in all; part 1: 0 returned; no more\n  ✓ read_section [H7] 5 Ablation Studies ([D1] document-001.pdf), part 1; no more\nTokens for this question (all runs): model 51,545 in (42,203 cached), 1,081 out\nTokens for this session: model 51,545 in (42,203 cached), 1,081 out\n"
+ }
+]

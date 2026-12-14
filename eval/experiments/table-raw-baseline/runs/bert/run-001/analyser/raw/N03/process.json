@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "5gai2pacfgft941l7q047",
+   "Which feature-based layer combination came closest to fine-tuning on CoNLL-2003 NER?"
+  ],
+  "exit_code": 0,
+  "seconds": 29.3,
+  "stdout": "Based on Table 7 in section 5.3 of document-001.pdf [S23], the feature-based layer combination that came closest to fine-tuning on CoNLL-2003 NER was **\"Concat Last Four Hidden\"** (concatenating token representations from the top four hidden layers of BERTBASE).\n\nHere is the full comparison from the table:\n\n| Approach | Dev F1 | Test F1 |\n|----------|--------|---------|\n| **Fine-tuning approach** |||\n| BERTLARGE | 96.6 | 92.8 |\n| BERTBASE | **96.4** | **92.4** |\n| **Feature-based approach (BERTBASE)** |||\n| Embeddings | 91.0 | - |\n| Second-to-Last Hidden | 95.6 | - |\n| Last Hidden | 94.9 | - |\n| Weighted Sum Last Four Hidden | 95.9 | - |\n| **Concat Last Four Hidden** | **96.1** | - |\n| Weighted Sum All 12 Layers | 95.5 | - |\n\nThe \"Concat Last Four Hidden\" combination achieved a Dev F1 of **96.1**, which is only **0.3 behind** the fine-tuning approach (BERTBASE at 96.4) [S26]. This demonstrates that BERT's pre-trained representations, even without fine-tuning the entire model parameters, are highly effective for downstream NER tasks when the right layer combination is chosen.\n\nSources\n  [S23] document-001.pdf > 5.3 Feature-based Approach with BERT · p.9\n  [S26] document-001.pdf > 5.3 Feature-based Approach with BERT · p.9\n\nCitations: valid\n\nSession d66agnshn32165a771nix  (follow up: yada ask -s d66agnshn32165a771nix \"...\")\n",
+  "stderr": "Session d66agnshn32165a771nix (collection 5gai2pacfgft941l7q047)\nAnalysing: Which feature-based layer combination came closest to fine-tuning on CoNLL-2003 NER?\n  ✓ search_collection \"CoNLL-2003 NER feature fine-tuning layer combination\" (lexical, match all, relevance): 0 FEU(s) in all (no FEU contains all of: conll 2003 ner feature fine tuning layer combination); part 1: 0 returned, 0 not returned before in this turn; no more\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ read_document_info [D1] document-001.pdf\n  ✓ search_collection \"CoNLL-2003 named entity recognition feature layers fine-tuning comparison\" (semantic): 61 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n  ✓ read_section [H2] 5 Ablation Studies ([D1] document-001.pdf), part 1; more follow\n  ✓ read_section [H3] 5.3 Feature-based Approach with BERT ([D1] document-001.pdf), part 1; no more\nTokens for this question (all runs): model 46,182 in (36,891 cached), 1,489 out\nTokens for this session: model 46,182 in (36,891 cached), 1,489 out\n"
+ }
+]

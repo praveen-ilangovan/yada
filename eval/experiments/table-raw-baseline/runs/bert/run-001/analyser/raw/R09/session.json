@@ -1,0 +1,568 @@
+{
+  "session_id": "0i80t8yy1qwzac52ehrxr",
+  "question": "effect of the number of transformer layers and attention heads on accuracy",
+  "state": "finished",
+  "outcome": "answered",
+  "answer": "Based on the provided document (*BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding*), increasing the number of transformer layers and attention heads (along with hidden units) has a strictly positive effect on accuracy across multiple datasets. \n\nThis is detailed in **Section 5.2: Effect of Model Size** and **Table 6**, where the authors explore how scaling model parameters affects fine-tuning task performance [S1, S2].\n\n### Key Findings on Layers and Attention Heads\n\n**1. Larger models strictly improve accuracy:** \nThe study found that scaling to larger model sizes leads to continuous improvements in Dev Set accuracy across all evaluated GLUE tasks (MNLI-m, MRPC, SST-2), as well as lowering the language modeling (LM) perplexity [S1]. This improvement holds true even for small-scale tasks like MRPC, which only contains 3,600 labeled training examples.\n\n**2. Impact of increasing layers (#L):**\nIncreasing the number of transformer blocks significantly boosts performance. For example, keeping the hidden size and attention heads constant at `#H=768` and `#A=12`:\n*   **6 Layers:** MNLI-m accuracy is **80.6%** (for #L=3) and **81.9%** (for #L=6).\n*   **12 Layers (#BERTBASE):** Accuracy increases to **84.4%**. \n*   **24 Layers (#BERTLARGE):** Accuracy further increases to **85.7%** (when hidden size is also scaled up to 1024 and heads to 16) [S2].\n\n**3. Impact of increasing attention heads (#A) and hidden units (#H):**\nIncreasing the width of the model (hidden size) and the number of attention heads works synergistically with depth:\n*   Increasing heads from **3 to 12** (at `#L=6, #H=768`) raises MNLI-m accuracy from **80.6%** to **81.9%**.\n*   Scaling up further to the largest configuration explored (**`#L=24`, `#H=1024`, `#A=16`**) achieves peak performance, yielding an MNLI-m accuracy of **86.6%**, MRPC accuracy of **87.8%**, and SST-2 accuracy of **93.7%** [S2].\n\n### Summary\nThere is a monotonic relationship between model size (defined by layers, hidden units, and attention heads) and task accuracy: \n*   **BERTBASE** (`L=12`, `H=768`, `A=12`) achieves respectable results (84.4% MNLI-m).\n*   **BERTLARGE** (`L=24`, `H=1024`, `A=16`) provides substantial further gains (86.6% MNLI-m), demonstrating that scaling to \"extreme model sizes\" yields significant improvements provided the model has been sufficiently pre-trained [S1]. \n\n*(Citations: Table 6 and Section 5.2 in document-001.pdf)*",
+  "citations": [
+    "S1",
+    "S2"
+  ],
+  "sources": [
+    {
+      "key": "S1",
+      "label": "document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 5 Ablation Studies > 5.2 Effect of Model Size",
+      "document_id": "35dtjh198qlnctefvyazk",
+      "block_ids": [
+        "9jjhc5sxrn5yae545dxfv",
+        "q1w00owh7ycrptqioutw4",
+        "2luz38qd9ge6bl602p7lg",
+        "5qk3wk4iy1hw4n4olisny"
+      ],
+      "pages": [
+        8
+      ],
+      "unit_id": "cjfvd9b12q4b0jyyaq5g5"
+    },
+    {
+      "key": "S2",
+      "label": "document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 5 Ablation Studies > 5.3 Feature-based Approach with BERT",
+      "document_id": "35dtjh198qlnctefvyazk",
+      "block_ids": [
+        "41iveppsv31rvopizcm2e"
+      ],
+      "pages": [
+        9
+      ],
+      "unit_id": "6jpd5o01q5jfo1z1pi6cv"
+    }
+  ],
+  "validation": "valid",
+  "warnings": [],
+  "tool_calls": [
+    {
+      "name": "list_documents",
+      "arguments": {},
+      "failed": false,
+      "result": "list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n[D1] document-001.pdf (pdf)"
+    },
+    {
+      "name": "read_document_info",
+      "arguments": {
+        "document": "D1"
+      },
+      "failed": false,
+      "result": "read_document_info [D1] document-001.pdf\nfile type pdf; source file; added 2026-12-13\n16 page(s); 239 block(s): 33 section, 193 body, 8 table, 4 image, 1 chart\n61 FEU(s) of up to 512 tokens, from section and body blocks\nlexical search: available; semantic search: available\ncollections: All docs"
+    },
+    {
+      "name": "search_collection",
+      "arguments": {
+        "method": "semantic",
+        "query": "effect of transformer layers and attention heads on accuracy"
+      },
+      "failed": false,
+      "result": "search_collection \"effect of transformer layers and attention heads on accuracy\" (semantic): 61 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n\n[S1] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 5 Ablation Studies > [H3] 5.2 Effect of Model Size · p.8 · score 0.62\n5.2 Effect of Model Size\n\nIn this section, we explore the effect of model size on ﬁne-tuning task accuracy. We trained a number of BERT models with a differing number of layers, hidden units, and attention heads, while otherwise using the same hyperparameters and training pro- cedure as described previously.\n\nResults on selected GLUE tasks are shown in Table 6. In this table, we report the average Dev Set accuracy from 5 random restarts of ﬁne-tuning. We can see that larger models lead to a strict ac- curacy improvement across all four datasets, even for MRPC which only has 3,600 labeled train- ing examples, and is substantially different from the pre-training tasks. It is also perhaps surpris- ing that we are able to achieve such signiﬁcant improvements on top of models which are al- ready quite large relative to the existing literature. For example, the largest Transformer explored in Vaswani et al. (2017) is (L=6, H=1024, A=16) with 100M parameters for the encoder, and the largest Transformer we have found in the literature is (L=64, H=512, A=2) with 235M parameters (Al-Rfou et al., 2018). By contrast, BERTBASE contains 110M parameters and BERTLARGE con- tains 340M parameters.\n\nIt has long been known that increasing the model size will lead to continual improvements on large-scale tasks such as machine translation and language modeling, which is demonstrated by the LM perplexity of held-out training data shown in Table 6. However, we believe that this is the ﬁrst work to demonstrate convinc- ingly that scaling to extreme model sizes also leads to large improvements on very small scale tasks, provided that the model has been sufﬁ- ciently pre-trained. Peters et al. (2018b) presented\n\n[S2] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 5 Ablation Studies > [H4] 5.3 Feature-based Approach with BERT · p.9 · score 0.62\nHyperparams Dev Set Accuracy\n#L #H #A LM (ppl) MNLI-m MRPC SST-2\n3 768 12 5.84 77.9 79.8 88.4 6 768 3 5.24 80.6 82.2 90.7 6 768 12 4.68 81.9 84.8 91.3 12 768 12 3.99 84.4 86.7 92.9 12 1024 16 3.54 85.7 86.9 93.3 24 1024 16 3.23 86.6 87.8 93.7\nTable 6: Ablation over BERT model size. #L = the number of layers; #H = hidden size; #A = number of at- tention heads. “LM (ppl)” is the masked LM perplexity of held-out training data.\n\n[S3] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H5] 3 BERT · p.3 · score 0.57\n3 BERT\n\nWe introduce BERT and its detailed implementa- tion in this section. There are two steps in our framework: pre-training and ﬁne-tuning. Dur- ing pre-training, the model is trained on unlabeled data over different pre-training tasks. For ﬁne- tuning, the BERT model is ﬁrst initialized with the pre-trained parameters, and all of the param- eters are ﬁne-tuned using labeled data from the downstream tasks. Each downstream task has sep- arate ﬁne-tuned models, even though they are ini- tialized with the same pre-trained parameters. The question-answering example in Figure 1 will serve as a running example for this section.\n\nA distinctive feature of BERT is its uniﬁed ar- chitecture across different tasks. There is mini-\n\nmal difference between the pre-trained architec- ture and the ﬁnal downstream architecture.\n\nModel Architecture BERT’s model architec- ture is a multi-layer bidirectional Transformer en- coder based on the original implementation de- scribed in Vaswani et al. (2017) and released in the tensor2tensor library.1 Because the use of Transformers has become common and our im- plementation is almost identical to the original, we will omit an exhaustive background descrip- tion of the model architecture and refer readers to Vaswani et al. (2017) as well as excellent guides such as “The Annotated Transformer.”2\n\nIn this work, we denote the number of layers (i.e., Transformer blocks) as L, the hidden size as H, and the number of self-attention heads as A.3\nWe primarily report results on two model sizes: BERTBASE (L=12, H=768, A=12, Total Param- eters=110M) and BERTLARGE (L=24, H=1024, A=16, Total Parameters=340M).\n\nBERTBASE was chosen to have the same model size as OpenAI GPT for comparison purposes. Critically, however, the BERT Transformer uses bidirectional self-attention, while the GPT Trans- former uses constrained self-attention where every token can only attend to context to its left.4\n\n[S4] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 5 Ablation Studies > [H3] 5.2 Effect of Model Size · p.9 · score 0.53\nmixed results on the downstream task impact of increasing the pre-trained bi-LM size from two to four layers and Melamud et al. (2016) men- tioned in passing that increasing hidden dimen- sion size from 200 to 600 helped, but increasing further to 1,000 did not bring further improve- ments. Both of these prior works used a feature- based approach — we hypothesize that when the model is ﬁne-tuned directly on the downstream tasks and uses only a very small number of ran- domly initialized additional parameters, the task- speciﬁc models can beneﬁt from the larger, more expressive pre-trained representations even when downstream task data is very small.\n\n[S5] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H5] 3 BERT > [H6] 3.2 Fine-tuning BERT · p.5 · score 0.53\n3.2 Fine-tuning BERT\n\nFine-tuning is straightforward since the self- attention mechanism in the Transformer al- lows BERT to model many downstream tasks— whether they involve single text or text pairs—by swapping out the appropriate inputs and outputs. For applications involving text pairs, a common pattern is to independently encode text pairs be- fore applying bidirectional cross attention, such as Parikh et al. (2016); Seo et al. (2017). BERT instead uses the self-attention mechanism to unify these two stages, as encoding a concatenated text pair with self-attention effectively includes bidi- rectional cross attention between two sentences.\n\nFor each task, we simply plug in the task- speciﬁc inputs and outputs into BERT and ﬁne- tune all the parameters end-to-end. At the in- put, sentence A and sentence B from pre-training are analogous to (1) sentence pairs in paraphras- ing, (2) hypothesis-premise pairs in entailment, (3) question-passage pairs in question answering, and\n\n(4) a degenerate text-∅pair in text classiﬁcation or sequence tagging. At the output, the token rep- resentations are fed into an output layer for token- level tasks, such as sequence tagging or question answering, and the [CLS] representation is fed into an output layer for classiﬁcation, such as en- tailment or sentiment analysis.\n\nCompared to pre-training, ﬁne-tuning is rela- tively inexpensive. All of the results in the pa- per can be replicated in at most 1 hour on a sin- gle Cloud TPU, or a few hours on a GPU, starting from the exact same pre-trained model.7 We de- scribe the task-speciﬁc details in the correspond- ing subsections of Section 4. More details can be found in Appendix A.5.\n\n(more: search_collection with the same arguments and part 2)"
+    },
+    {
+      "name": "search_collection",
+      "arguments": {
+        "method": "lexical",
+        "query": "layers attention heads",
+        "match": "all"
+      },
+      "failed": false,
+      "result": "search_collection \"layers attention heads\" (lexical, match all, relevance): 3 FEU(s) in all; part 1: 3 returned (1-3), 0 not returned before in this turn; no more\n\n[S2] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 5 Ablation Studies > [H4] 5.3 Feature-based Approach with BERT · p.9 · score 6.69 · 3 occurrence(s)\nHyperparams Dev Set Accuracy\n#L #H #A LM (ppl) MNLI-m MRPC SST-2\n3 768 12 5.84 77.9 79.8 88.4 6 768 3 5.24 80.6 82.2 90.7 6 768 12 4.68 81.9 84.8 91.3 12 768 12 3.99 84.4 86.7 92.9 12 1024 16 3.54 85.7 86.9 93.3 24 1024 16 3.23 86.6 87.8 93.7\nTable 6: Ablation over BERT model size. #L = the number of layers; #H = hidden size; #A = number of at- tention heads. “LM (ppl)” is the masked LM perplexity of held-out training data.\n\n[S3] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H5] 3 BERT · p.3 · score 5.10 · 5 occurrence(s)\n3 BERT\n\nWe introduce BERT and its detailed implementa- tion in this section. There are two steps in our framework: pre-training and ﬁne-tuning. Dur- ing pre-training, the model is trained on unlabeled data over different pre-training tasks. For ﬁne- tuning, the BERT model is ﬁrst initialized with the pre-trained parameters, and all of the param- eters are ﬁne-tuned using labeled data from the downstream tasks. Each downstream task has sep- arate ﬁne-tuned models, even though they are ini- tialized with the same pre-trained parameters. The question-answering example in Figure 1 will serve as a running example for this section.\n\nA distinctive feature of BERT is its uniﬁed ar- chitecture across different tasks. There is mini-\n\nmal difference between the pre-trained architec- ture and the ﬁnal downstream architecture.\n\nModel Architecture BERT’s model architec- ture is a multi-layer bidirectional Transformer en- coder based on the original implementation de- scribed in Vaswani et al. (2017) and released in the tensor2tensor library.1 Because the use of Transformers has become common and our im- plementation is almost identical to the original, we will omit an exhaustive background descrip- tion of the model architecture and refer readers to Vaswani et al. (2017) as well as excellent guides such as “The Annotated Transformer.”2\n\nIn this work, we denote the number of layers (i.e., Transformer blocks) as L, the hidden size as H, and the number of self-attention heads as A.3\nWe primarily report results on two model sizes: BERTBASE (L=12, H=768, A=12, Total Param- eters=110M) and BERTLARGE (L=24, H=1024, A=16, Total Parameters=340M).\n\nBERTBASE was chosen to have the same model size as OpenAI GPT for comparison purposes. Critically, however, the BERT Transformer uses bidirectional self-attention, while the GPT Trans- former uses constrained self-attention where every token can only attend to context to its left.4\n\n[S1] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 5 Ablation Studies > [H3] 5.2 Effect of Model Size · p.8 · score 4.43 · 3 occurrence(s)\n5.2 Effect of Model Size\n\nIn this section, we explore the effect of model size on ﬁne-tuning task accuracy. We trained a number of BERT models with a differing number of layers, hidden units, and attention heads, while otherwise using the same hyperparameters and training pro- cedure as described previously.\n\nResults on selected GLUE tasks are shown in Table 6. In this table, we report the average Dev Set accuracy from 5 random restarts of ﬁne-tuning. We can see that larger models lead to a strict ac- curacy improvement across all four datasets, even for MRPC which only has 3,600 labeled train- ing examples, and is substantially different from the pre-training tasks. It is also perhaps surpris- ing that we are able to achieve such signiﬁcant improvements on top of models which are al- ready quite large relative to the existing literature. For example, the largest Transformer explored in Vaswani et al. (2017) is (L=6, H=1024, A=16) with 100M parameters for the encoder, and the largest Transformer we have found in the literature is (L=64, H=512, A=2) with 235M parameters (Al-Rfou et al., 2018). By contrast, BERTBASE contains 110M parameters and BERTLARGE con- tains 340M parameters.\n\nIt has long been known that increasing the model size will lead to continual improvements on large-scale tasks such as machine translation and language modeling, which is demonstrated by the LM perplexity of held-out training data shown in Table 6. However, we believe that this is the ﬁrst work to demonstrate convinc- ingly that scaling to extreme model sizes also leads to large improvements on very small scale tasks, provided that the model has been sufﬁ- ciently pre-trained. Peters et al. (2018b) presented"
+    }
+  ],
+  "model_calls": 4,
+  "tokens": {
+    "model": {
+      "input": 31095,
+      "output": 1812,
+      "cached": 24912
+    },
+    "curator": {
+      "input": null,
+      "output": null,
+      "cached": null
+    }
+  },
+  "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+  "events": [
+    {
+      "type": "turn_started",
+      "question": "effect of the number of transformer layers and attention heads on accuracy",
+      "documents": "All docs (1 document(s))",
+      "changes": {
+        "refs": [],
+        "cursors": []
+      }
+    },
+    {
+      "type": "call_budgeted",
+      "step": 1,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_kp5tdm3v",
+            "name": "list_documents",
+            "arguments": {}
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "The user wants to know about the effect of the number of transformer layers and attention heads on accuracy. I need to search the document collection for relevant information regarding these specific hyperparameters and their impact on model performance/accuracy.\n\nLet me first list the documents in the collection to see what's available. Then I will search for terms like \"layers\", \"attention heads\", \"accuracy\", \"performance\", and \"transformer\"."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 6597,
+        "output": 102,
+        "cached": 6228
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_kp5tdm3v",
+        "name": "list_documents",
+        "arguments": {}
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_kp5tdm3v",
+      "content": "list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n[D1] document-001.pdf (pdf)",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "D1",
+            "kind": "D",
+            "entity": "document",
+            "id": "35dtjh198qlnctefvyazk"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 2,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_n39289u2",
+            "name": "read_document_info",
+            "arguments": {
+              "document": "D1"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "There is one document in the collection. I need to investigate it to find information about transformer layers and attention heads and their effect on accuracy.\n\nLet me first get an overview of the document and then search for the relevant terms."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 6755,
+        "output": 76,
+        "cached": 6228
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_n39289u2",
+        "name": "read_document_info",
+        "arguments": {
+          "document": "D1"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_n39289u2",
+      "content": "read_document_info [D1] document-001.pdf\nfile type pdf; source file; added 2026-12-13\n16 page(s); 239 block(s): 33 section, 193 body, 8 table, 4 image, 1 chart\n61 FEU(s) of up to 512 tokens, from section and body blocks\nlexical search: available; semantic search: available\ncollections: All docs",
+      "failed": false,
+      "changes": {
+        "refs": [],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 3,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_gaofiw2k",
+            "name": "search_collection",
+            "arguments": {
+              "method": "semantic",
+              "query": "effect of transformer layers and attention heads on accuracy"
+            }
+          },
+          {
+            "id": "call_fwmllzzv",
+            "name": "search_collection",
+            "arguments": {
+              "method": "lexical",
+              "query": "layers attention heads",
+              "match": "all"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "The document has tables, images, and charts which might contain the information about transformer layers and attention heads. Let me search for these specific terms. I will first do a semantic search to find relevant sections or FEUs. Then I'll check tables specifically since hyperparameter ablations are often presented in tables."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 6953,
+        "output": 160,
+        "cached": 6228
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_gaofiw2k",
+        "name": "search_collection",
+        "arguments": {
+          "method": "semantic",
+          "query": "effect of transformer layers and attention heads on accuracy"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_gaofiw2k",
+      "content": "search_collection \"effect of transformer layers and attention heads on accuracy\" (semantic): 61 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n\n[S1] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 5 Ablation Studies > [H3] 5.2 Effect of Model Size · p.8 · score 0.62\n5.2 Effect of Model Size\n\nIn this section, we explore the effect of model size on ﬁne-tuning task accuracy. We trained a number of BERT models with a differing number of layers, hidden units, and attention heads, while otherwise using the same hyperparameters and training pro- cedure as described previously.\n\nResults on selected GLUE tasks are shown in Table 6. In this table, we report the average Dev Set accuracy from 5 random restarts of ﬁne-tuning. We can see that larger models lead to a strict ac- curacy improvement across all four datasets, even for MRPC which only has 3,600 labeled train- ing examples, and is substantially different from the pre-training tasks. It is also perhaps surpris- ing that we are able to achieve such signiﬁcant improvements on top of models which are al- ready quite large relative to the existing literature. For example, the largest Transformer explored in Vaswani et al. (2017) is (L=6, H=1024, A=16) with 100M parameters for the encoder, and the largest Transformer we have found in the literature is (L=64, H=512, A=2) with 235M parameters (Al-Rfou et al., 2018). By contrast, BERTBASE contains 110M parameters and BERTLARGE con- tains 340M parameters.\n\nIt has long been known that increasing the model size will lead to continual improvements on large-scale tasks such as machine translation and language modeling, which is demonstrated by the LM perplexity of held-out training data shown in Table 6. However, we believe that this is the ﬁrst work to demonstrate convinc- ingly that scaling to extreme model sizes also leads to large improvements on very small scale tasks, provided that the model has been sufﬁ- ciently pre-trained. Peters et al. (2018b) presented\n\n[S2] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 5 Ablation Studies > [H4] 5.3 Feature-based Approach with BERT · p.9 · score 0.62\nHyperparams Dev Set Accuracy\n#L #H #A LM (ppl) MNLI-m MRPC SST-2\n3 768 12 5.84 77.9 79.8 88.4 6 768 3 5.24 80.6 82.2 90.7 6 768 12 4.68 81.9 84.8 91.3 12 768 12 3.99 84.4 86.7 92.9 12 1024 16 3.54 85.7 86.9 93.3 24 1024 16 3.23 86.6 87.8 93.7\nTable 6: Ablation over BERT model size. #L = the number of layers; #H = hidden size; #A = number of at- tention heads. “LM (ppl)” is the masked LM perplexity of held-out training data.\n\n[S3] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H5] 3 BERT · p.3 · score 0.57\n3 BERT\n\nWe introduce BERT and its detailed implementa- tion in this section. There are two steps in our framework: pre-training and ﬁne-tuning. Dur- ing pre-training, the model is trained on unlabeled data over different pre-training tasks. For ﬁne- tuning, the BERT model is ﬁrst initialized with the pre-trained parameters, and all of the param- eters are ﬁne-tuned using labeled data from the downstream tasks. Each downstream task has sep- arate ﬁne-tuned models, even though they are ini- tialized with the same pre-trained parameters. The question-answering example in Figure 1 will serve as a running example for this section.\n\nA distinctive feature of BERT is its uniﬁed ar- chitecture across different tasks. There is mini-\n\nmal difference between the pre-trained architec- ture and the ﬁnal downstream architecture.\n\nModel Architecture BERT’s model architec- ture is a multi-layer bidirectional Transformer en- coder based on the original implementation de- scribed in Vaswani et al. (2017) and released in the tensor2tensor library.1 Because the use of Transformers has become common and our im- plementation is almost identical to the original, we will omit an exhaustive background descrip- tion of the model architecture and refer readers to Vaswani et al. (2017) as well as excellent guides such as “The Annotated Transformer.”2\n\nIn this work, we denote the number of layers (i.e., Transformer blocks) as L, the hidden size as H, and the number of self-attention heads as A.3\nWe primarily report results on two model sizes: BERTBASE (L=12, H=768, A=12, Total Param- eters=110M) and BERTLARGE (L=24, H=1024, A=16, Total Parameters=340M).\n\nBERTBASE was chosen to have the same model size as OpenAI GPT for comparison purposes. Critically, however, the BERT Transformer uses bidirectional self-attention, while the GPT Trans- former uses constrained self-attention where every token can only attend to context to its left.4\n\n[S4] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 5 Ablation Studies > [H3] 5.2 Effect of Model Size · p.9 · score 0.53\nmixed results on the downstream task impact of increasing the pre-trained bi-LM size from two to four layers and Melamud et al. (2016) men- tioned in passing that increasing hidden dimen- sion size from 200 to 600 helped, but increasing further to 1,000 did not bring further improve- ments. Both of these prior works used a feature- based approach — we hypothesize that when the model is ﬁne-tuned directly on the downstream tasks and uses only a very small number of ran- domly initialized additional parameters, the task- speciﬁc models can beneﬁt from the larger, more expressive pre-trained representations even when downstream task data is very small.\n\n[S5] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H5] 3 BERT > [H6] 3.2 Fine-tuning BERT · p.5 · score 0.53\n3.2 Fine-tuning BERT\n\nFine-tuning is straightforward since the self- attention mechanism in the Transformer al- lows BERT to model many downstream tasks— whether they involve single text or text pairs—by swapping out the appropriate inputs and outputs. For applications involving text pairs, a common pattern is to independently encode text pairs be- fore applying bidirectional cross attention, such as Parikh et al. (2016); Seo et al. (2017). BERT instead uses the self-attention mechanism to unify these two stages, as encoding a concatenated text pair with self-attention effectively includes bidi- rectional cross attention between two sentences.\n\nFor each task, we simply plug in the task- speciﬁc inputs and outputs into BERT and ﬁne- tune all the parameters end-to-end. At the in- put, sentence A and sentence B from pre-training are analogous to (1) sentence pairs in paraphras- ing, (2) hypothesis-premise pairs in entailment, (3) question-passage pairs in question answering, and\n\n(4) a degenerate text-∅pair in text classiﬁcation or sequence tagging. At the output, the token rep- resentations are fed into an output layer for token- level tasks, such as sequence tagging or question answering, and the [CLS] representation is fed into an output layer for classiﬁcation, such as en- tailment or sentiment analysis.\n\nCompared to pre-training, ﬁne-tuning is rela- tively inexpensive. All of the results in the pa- per can be replicated in at most 1 hour on a sin- gle Cloud TPU, or a few hours on a GPU, starting from the exact same pre-trained model.7 We de- scribe the task-speciﬁc details in the correspond- ing subsections of Section 4. More details can be found in Appendix A.5.\n\n(more: search_collection with the same arguments and part 2)",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "H1",
+            "kind": "H",
+            "entity": "block",
+            "id": "bte80xg2r32x1jmhbbogk"
+          },
+          {
+            "key": "H2",
+            "kind": "H",
+            "entity": "block",
+            "id": "udonimyqhbjl1kssssk0k"
+          },
+          {
+            "key": "H3",
+            "kind": "H",
+            "entity": "block",
+            "id": "9jjhc5sxrn5yae545dxfv"
+          },
+          {
+            "key": "S1",
+            "kind": "S",
+            "entity": "unit",
+            "id": "cjfvd9b12q4b0jyyaq5g5"
+          },
+          {
+            "key": "H4",
+            "kind": "H",
+            "entity": "block",
+            "id": "ibky8jrk9wofkezr3d6k8"
+          },
+          {
+            "key": "S2",
+            "kind": "S",
+            "entity": "unit",
+            "id": "6jpd5o01q5jfo1z1pi6cv"
+          },
+          {
+            "key": "H5",
+            "kind": "H",
+            "entity": "block",
+            "id": "vg7x2tyo7af9rt8j7kgzb"
+          },
+          {
+            "key": "S3",
+            "kind": "S",
+            "entity": "unit",
+            "id": "d99q39lkrvbszvqntfgi4"
+          },
+          {
+            "key": "S4",
+            "kind": "S",
+            "entity": "unit",
+            "id": "98c84rm22vxcqsky4oev8"
+          },
+          {
+            "key": "H6",
+            "kind": "H",
+            "entity": "block",
+            "id": "9ydgwja7n7pli1y66ct74"
+          },
+          {
+            "key": "S5",
+            "kind": "S",
+            "entity": "unit",
+            "id": "nb59vay45167nssgjs3qv"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "35dtjh198qlnctefvyazk",
+          "block_ids": [
+            "9jjhc5sxrn5yae545dxfv",
+            "q1w00owh7ycrptqioutw4",
+            "2luz38qd9ge6bl602p7lg",
+            "5qk3wk4iy1hw4n4olisny"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "35dtjh198qlnctefvyazk",
+          "block_ids": [
+            "41iveppsv31rvopizcm2e"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "35dtjh198qlnctefvyazk",
+          "block_ids": [
+            "vg7x2tyo7af9rt8j7kgzb",
+            "n0b2p7t27qq9gnekx8djd",
+            "uul69umxl3dxpsgkppiac",
+            "ldwmj8pu7rbtuf5iv9vk7",
+            "6v0ytcu0i9xqswvpjw3dd",
+            "4j620fpj4bswdfryxt1v3",
+            "3zkw0om7hmflotr3uut80"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "35dtjh198qlnctefvyazk",
+          "block_ids": [
+            "i2s2cnw9fpkbqoepe95ov"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "35dtjh198qlnctefvyazk",
+          "block_ids": [
+            "9ydgwja7n7pli1y66ct74",
+            "36felgeu8sp1hy2bteg96",
+            "ujv5yj6637cm5h3d6gu3v",
+            "myyjdmjhjgoip6et9f4nz",
+            "axpr7lbyzy28e3bw5d3dp"
+          ],
+          "extent": "complete"
+        }
+      ],
+      "retrieved": [
+        {
+          "document_id": "35dtjh198qlnctefvyazk",
+          "unit_ids": [
+            "cjfvd9b12q4b0jyyaq5g5"
+          ]
+        },
+        {
+          "document_id": "35dtjh198qlnctefvyazk",
+          "unit_ids": [
+            "6jpd5o01q5jfo1z1pi6cv"
+          ]
+        },
+        {
+          "document_id": "35dtjh198qlnctefvyazk",
+          "unit_ids": [
+            "d99q39lkrvbszvqntfgi4"
+          ]
+        },
+        {
+          "document_id": "35dtjh198qlnctefvyazk",
+          "unit_ids": [
+            "98c84rm22vxcqsky4oev8"
+          ]
+        },
+        {
+          "document_id": "35dtjh198qlnctefvyazk",
+          "unit_ids": [
+            "nb59vay45167nssgjs3qv"
+          ]
+        }
+      ],
+      "read": null
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_fwmllzzv",
+        "name": "search_collection",
+        "arguments": {
+          "method": "lexical",
+          "query": "layers attention heads",
+          "match": "all"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_fwmllzzv",
+      "content": "search_collection \"layers attention heads\" (lexical, match all, relevance): 3 FEU(s) in all; part 1: 3 returned (1-3), 0 not returned before in this turn; no more\n\n[S2] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 5 Ablation Studies > [H4] 5.3 Feature-based Approach with BERT · p.9 · score 6.69 · 3 occurrence(s)\nHyperparams Dev Set Accuracy\n#L #H #A LM (ppl) MNLI-m MRPC SST-2\n3 768 12 5.84 77.9 79.8 88.4 6 768 3 5.24 80.6 82.2 90.7 6 768 12 4.68 81.9 84.8 91.3 12 768 12 3.99 84.4 86.7 92.9 12 1024 16 3.54 85.7 86.9 93.3 24 1024 16 3.23 86.6 87.8 93.7\nTable 6: Ablation over BERT model size. #L = the number of layers; #H = hidden size; #A = number of at- tention heads. “LM (ppl)” is the masked LM perplexity of held-out training data.\n\n[S3] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H5] 3 BERT · p.3 · score 5.10 · 5 occurrence(s)\n3 BERT\n\nWe introduce BERT and its detailed implementa- tion in this section. There are two steps in our framework: pre-training and ﬁne-tuning. Dur- ing pre-training, the model is trained on unlabeled data over different pre-training tasks. For ﬁne- tuning, the BERT model is ﬁrst initialized with the pre-trained parameters, and all of the param- eters are ﬁne-tuned using labeled data from the downstream tasks. Each downstream task has sep- arate ﬁne-tuned models, even though they are ini- tialized with the same pre-trained parameters. The question-answering example in Figure 1 will serve as a running example for this section.\n\nA distinctive feature of BERT is its uniﬁed ar- chitecture across different tasks. There is mini-\n\nmal difference between the pre-trained architec- ture and the ﬁnal downstream architecture.\n\nModel Architecture BERT’s model architec- ture is a multi-layer bidirectional Transformer en- coder based on the original implementation de- scribed in Vaswani et al. (2017) and released in the tensor2tensor library.1 Because the use of Transformers has become common and our im- plementation is almost identical to the original, we will omit an exhaustive background descrip- tion of the model architecture and refer readers to Vaswani et al. (2017) as well as excellent guides such as “The Annotated Transformer.”2\n\nIn this work, we denote the number of layers (i.e., Transformer blocks) as L, the hidden size as H, and the number of self-attention heads as A.3\nWe primarily report results on two model sizes: BERTBASE (L=12, H=768, A=12, Total Param- eters=110M) and BERTLARGE (L=24, H=1024, A=16, Total Parameters=340M).\n\nBERTBASE was chosen to have the same model size as OpenAI GPT for comparison purposes. Critically, however, the BERT Transformer uses bidirectional self-attention, while the GPT Trans- former uses constrained self-attention where every token can only attend to context to its left.4\n\n[S1] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 5 Ablation Studies > [H3] 5.2 Effect of Model Size · p.8 · score 4.43 · 3 occurrence(s)\n5.2 Effect of Model Size\n\nIn this section, we explore the effect of model size on ﬁne-tuning task accuracy. We trained a number of BERT models with a differing number of layers, hidden units, and attention heads, while otherwise using the same hyperparameters and training pro- cedure as described previously.\n\nResults on selected GLUE tasks are shown in Table 6. In this table, we report the average Dev Set accuracy from 5 random restarts of ﬁne-tuning. We can see that larger models lead to a strict ac- curacy improvement across all four datasets, even for MRPC which only has 3,600 labeled train- ing examples, and is substantially different from the pre-training tasks. It is also perhaps surpris- ing that we are able to achieve such signiﬁcant improvements on top of models which are al- ready quite large relative to the existing literature. For example, the largest Transformer explored in Vaswani et al. (2017) is (L=6, H=1024, A=16) with 100M parameters for the encoder, and the largest Transformer we have found in the literature is (L=64, H=512, A=2) with 235M parameters (Al-Rfou et al., 2018). By contrast, BERTBASE contains 110M parameters and BERTLARGE con- tains 340M parameters.\n\nIt has long been known that increasing the model size will lead to continual improvements on large-scale tasks such as machine translation and language modeling, which is demonstrated by the LM perplexity of held-out training data shown in Table 6. However, we believe that this is the ﬁrst work to demonstrate convinc- ingly that scaling to extreme model sizes also leads to large improvements on very small scale tasks, provided that the model has been sufﬁ- ciently pre-trained. Peters et al. (2018b) presented",
+      "failed": false,
+      "changes": {
+        "refs": [],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 4,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "Based on the provided document (*BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding*), increasing the number of transformer layers and attention heads (along with hidden units) has a strictly positive effect on accuracy across multiple datasets. \n\nThis is detailed in **Section 5.2: Effect of Model Size** and **Table 6**, where the authors explore how scaling model parameters affects fine-tuning task performance [S1, S2].\n\n### Key Findings on Layers and Attention Heads\n\n**1. Larger models strictly improve accuracy:** \nThe study found that scaling to larger model sizes leads to continuous improvements in Dev Set accuracy across all evaluated GLUE tasks (MNLI-m, MRPC, SST-2), as well as lowering the language modeling (LM) perplexity [S1]. This improvement holds true even for small-scale tasks like MRPC, which only contains 3,600 labeled training examples.\n\n**2. Impact of increasing layers (#L):**\nIncreasing the number of transformer blocks significantly boosts performance. For example, keeping the hidden size and attention heads constant at `#H=768` and `#A=12`:\n*   **6 Layers:** MNLI-m accuracy is **80.6%** (for #L=3) and **81.9%** (for #L=6).\n*   **12 Layers (#BERTBASE):** Accuracy increases to **84.4%**. \n*   **24 Layers (#BERTLARGE):** Accuracy further increases to **85.7%** (when hidden size is also scaled up to 1024 and heads to 16) [S2].\n\n**3. Impact of increasing attention heads (#A) and hidden units (#H):**\nIncreasing the width of the model (hidden size) and the number of attention heads works synergistically with depth:\n*   Increasing heads from **3 to 12** (at `#L=6, #H=768`) raises MNLI-m accuracy from **80.6%** to **81.9%**.\n*   Scaling up further to the largest configuration explored (**`#L=24`, `#H=1024`, `#A=16`**) achieves peak performance, yielding an MNLI-m accuracy of **86.6%**, MRPC accuracy of **87.8%**, and SST-2 accuracy of **93.7%** [S2].\n\n### Summary\nThere is a monotonic relationship between model size (defined by layers, hidden units, and attention heads) and task accuracy: \n*   **BERTBASE** (`L=12`, `H=768`, `A=12`) achieves respectable results (84.4% MNLI-m).\n*   **BERTLARGE** (`L=24`, `H=1024`, `A=16`) provides substantial further gains (86.6% MNLI-m), demonstrating that scaling to \"extreme model sizes\" yields significant improvements provided the model has been sufficiently pre-trained [S1]. \n\n*(Citations: Table 6 and Section 5.2 in document-001.pdf)*",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "reasoning": "The results show exactly the information I need. The paper \"BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding\" has an Ablation Study (Section 5.2) that directly addresses this. \nTable 6 presents the ablation over BERT model size, showing Dev Set Accuracy for various configurations of layers (#L), hidden size (#H), and attention heads (#A).\n\nLet me extract the data from Table 6:\n- #L=3, #H=768, #A=12: LM ppl 5.84, MNLI-m 77.9, MRPC 79.8, SST-2 88.4\n- #L=6, #H=768, #A=3: LM ppl 5.24, MNLI-m 80.6, MRPC 82.2, SST-2 90.7\n- #L=6, #H=768, #A=12: LM ppl 4.68, MNLI-m 81.9, MRPC 84.8, SST-2 91.3\n- #L=12, #H=768, #A=12: LM ppl 3.99, MNLI-m 84.4, MRPC 86.7, SST-2 92.9\n- #L=12, #H=1024, #A=16: LM ppl 3.54, MNLI-m 85.7, MRPC 86.9, SST-2 93.3\n- #L=24, #H=1024, #A=16: LM ppl 3.23, MNLI-m 86.6, MRPC 87.8, SST-2 93.7\n\nThe text in [S1] states: \"We can see that larger models lead to a strict accuracy improvement across all four datasets... It has long been known that increasing the model size will lead to continual improvements on large-scale tasks... we believe that this is the first work to demonstrate convincingly that scaling to extreme model sizes also leads to large improvements on very small scale tasks, provided that the model has been sufficiently pre-trained.\"\n\nLet me organize the findings clearly.\n1. General Effect of Model Size (Layers + Heads + Hidden Units): Increasing these hyperparameters strictly improves accuracy across all evaluated GLUE tasks (MNLI-m, MRPC, SST-2), as well as lowering language modeling perplexity. This holds true even for small-scale tasks like MRPC with only 3,600 labeled examples [S1].\n2. Specific effects based on Table 6:\n   - Increasing layers from 3 to 6 to 12 to 24 (while keeping heads/hidden units constant where applicable) consistently boosts accuracy. For instance, increasing layers from 6 to 12 (#H=768, #A=12) jumps MNLI-m accuracy from 81.9% to 84.4%. \n   - Increasing attention heads (and hidden size) alongside layers also improves performance. Scaling up to BERTLARGE (#L=24, #H=1024, #A=16) yields the highest accuracies across all tasks: MNLI-m at 86.6%, MRPC at 87.8%, and SST-2 at 93.7% [S2].\n\nI have sufficient information to formulate a complete answer based on the provided document. I'll write out the response clearly citing Table 6 and Section 5.2.\nNo further tool calls needed."
+      },
+      "stop": "end",
+      "usage": {
+        "input": 10790,
+        "output": 1474,
+        "cached": 6228
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "turn_finished",
+      "answer": "Based on the provided document (*BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding*), increasing the number of transformer layers and attention heads (along with hidden units) has a strictly positive effect on accuracy across multiple datasets. \n\nThis is detailed in **Section 5.2: Effect of Model Size** and **Table 6**, where the authors explore how scaling model parameters affects fine-tuning task performance [S1, S2].\n\n### Key Findings on Layers and Attention Heads\n\n**1. Larger models strictly improve accuracy:** \nThe study found that scaling to larger model sizes leads to continuous improvements in Dev Set accuracy across all evaluated GLUE tasks (MNLI-m, MRPC, SST-2), as well as lowering the language modeling (LM) perplexity [S1]. This improvement holds true even for small-scale tasks like MRPC, which only contains 3,600 labeled training examples.\n\n**2. Impact of increasing layers (#L):**\nIncreasing the number of transformer blocks significantly boosts performance. For example, keeping the hidden size and attention heads constant at `#H=768` and `#A=12`:\n*   **6 Layers:** MNLI-m accuracy is **80.6%** (for #L=3) and **81.9%** (for #L=6).\n*   **12 Layers (#BERTBASE):** Accuracy increases to **84.4%**. \n*   **24 Layers (#BERTLARGE):** Accuracy further increases to **85.7%** (when hidden size is also scaled up to 1024 and heads to 16) [S2].\n\n**3. Impact of increasing attention heads (#A) and hidden units (#H):**\nIncreasing the width of the model (hidden size) and the number of attention heads works synergistically with depth:\n*   Increasing heads from **3 to 12** (at `#L=6, #H=768`) raises MNLI-m accuracy from **80.6%** to **81.9%**.\n*   Scaling up further to the largest configuration explored (**`#L=24`, `#H=1024`, `#A=16`**) achieves peak performance, yielding an MNLI-m accuracy of **86.6%**, MRPC accuracy of **87.8%**, and SST-2 accuracy of **93.7%** [S2].\n\n### Summary\nThere is a monotonic relationship between model size (defined by layers, hidden units, and attention heads) and task accuracy: \n*   **BERTBASE** (`L=12`, `H=768`, `A=12`) achieves respectable results (84.4% MNLI-m).\n*   **BERTLARGE** (`L=24`, `H=1024`, `A=16`) provides substantial further gains (86.6% MNLI-m), demonstrating that scaling to \"extreme model sizes\" yields significant improvements provided the model has been sufficiently pre-trained [S1]. \n\n*(Citations: Table 6 and Section 5.2 in document-001.pdf)*",
+      "citations": [
+        "S1",
+        "S2"
+      ],
+      "sources": [
+        "S1",
+        "S2"
+      ],
+      "validation": "valid",
+      "warnings": []
+    }
+  ]
+}

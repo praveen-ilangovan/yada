@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "bazd44icl9gv93eaql72o",
+   "SQuAD v1.1 dev and test EM and F1 scores"
+  ],
+  "exit_code": 0,
+  "seconds": 26.5,
+  "stdout": "Based on Table 2 in document-001.pdf (the BERT paper), here are the **SQuAD v1.1 dev and test EM/F1 scores** for BERT:\n\n### Dev Set Results\n| System | EM | F1 |\n|--------|------|------|\n| BERTBASE (Single) | 80.8 | 88.5 |\n| BERTLARGE (Single) | 84.1 | 90.9 |\n| BERTLARGE (Ensemble) | 85.8 | 91.8 |\n| BERTLARGE (Sgl.+TriviaQA) | 84.2 | 91.1 |\n| **BERTLARGE (Ens.+TriviaQA)** | **86.2** | **92.2** |\n\n### Test Set Results\n| System | EM | F1 |\n|--------|------|------|\n| BERTLARGE (Sgl.+TriviaQA) | 85.1 | 91.8 |\n| **BERTLARGE (Ens.+TriviaQA)** | **87.4** | **93.2** |\n\n### Comparison to Prior Best\nThe paper also reports the prior top leaderboard ensemble score on the test set as **86.0 EM / 91.7 F1** [S29], and states that BERT achieved a **+1.5 point absolute improvement in Test F1** (to 93.2) [S4].\n\n### References\n- Table with scores: [S29]\n- Abstract stating 93.2 Test F1: [S4]\n\nSources\n  [S29] document-001.pdf > 4.2 SQuAD v1.1 · p.7\n  [S4] document-001.pdf > Abstract · p.1\n\nCitations: valid\n\nSession qjn5z5qm9fvgl0290ugg6  (follow up: yada ask -s qjn5z5qm9fvgl0290ugg6 \"...\")\n",
+  "stderr": "Session qjn5z5qm9fvgl0290ugg6 (collection bazd44icl9gv93eaql72o)\nAnalysing: SQuAD v1.1 dev and test EM and F1 scores\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ read_document [D1] document-001.pdf from the beginning, part 1; more follow\n  ✓ search_collection \"SQuAD v1.1 dev test F1 exact match\" (semantic): 53 FEU(s) in all; part 1: 10 returned (1-10), 10 not returned before in this turn; more follow\n  ✓ read_section [H8] 4.2 SQuAD v1.1 ([D1] document-001.pdf), part 1; no more\nTokens for this question (all runs): model 45,706 in (35,582 cached), 1,443 out\nTokens for this session: model 45,706 in (35,582 cached), 1,443 out\n"
+ }
+]

@@ -1,0 +1,131 @@
+{
+ "id": "T03",
+ "source": {
+  "id": "T03",
+  "experiment01_table": "t03_hierarchical_quarters",
+  "logical_model": "eval/experiments/table-semantics/dataset/tables/t03_hierarchical_quarters.json",
+  "logical_model_sha256": "5756f7da537dfb12e1c2c80c0d114e1097bd21dc4c897fcff92dd6fbd8caa90b",
+  "synthetic": true,
+  "caption": "Table 3. Heat pumps installed by region and quarter, 2025 and 2026 (number of installations)",
+  "footnotes": [
+   {
+    "marker": "p",
+    "text": "Provisional: Q4 2026 figures will be revised when late returns arrive."
+   }
+  ]
+ },
+ "source_file": "table.json",
+ "source_sha256": "5756f7da537dfb12e1c2c80c0d114e1097bd21dc4c897fcff92dd6fbd8caa90b",
+ "reading": {
+  "rows": 8,
+  "grid_columns": 10,
+  "cells": 72,
+  "header_rows_marked": [
+   0,
+   1
+  ],
+  "row_roles": [
+   "body",
+   "header"
+  ],
+  "column_spans": [
+   [
+    0,
+    1,
+    4
+   ],
+   [
+    0,
+    5,
+    4
+   ]
+  ],
+  "row_spans": [
+   [
+    0,
+    0,
+    2
+   ],
+   [
+    0,
+    9,
+    2
+   ]
+  ],
+  "multi_paragraph_cells": [],
+  "empty_cells": [],
+  "row_header_marked": false
+ },
+ "structure": {
+  "header_rows": 2,
+  "header_paths": [
+   [
+    "Region"
+   ],
+   [
+    "2025",
+    "Q1"
+   ],
+   [
+    "2025",
+    "Q2"
+   ],
+   [
+    "2025",
+    "Q3"
+   ],
+   [
+    "2025",
+    "Q4"
+   ],
+   [
+    "2026",
+    "Q1"
+   ],
+   [
+    "2026",
+    "Q2"
+   ],
+   [
+    "2026",
+    "Q3"
+   ],
+   [
+    "2026",
+    "Q4 [p]"
+   ],
+   [
+    "Change, 2025 to 2026 (%)"
+   ]
+  ],
+  "levels_common_to_all_columns": 0,
+  "identifier_column": 0,
+  "identifier_rule": "leftmost column whose body cells are single, non-empty, unspanned and distinct",
+  "identifier_is_assumption": true
+ },
+ "separators": {
+  "cell_paragraphs_in_headers": " / ",
+  "header_levels": " › ",
+  "spanned_columns": " + "
+ },
+ "checks": {
+  "paragraphs_missing": []
+ },
+ "outputs_sha256": {
+  "D.txt": "de278a6546f655498d9d4cfd3c443dd41deeeef0c04b19af4cc749e115e84443",
+  "E.txt": "85a3dfe7ec62c4e7a393145fd0a5bdb5616c343132f785f520c11d1e4acb2ddf",
+  "captioned/D.txt": "1fb9b5a4119bb5a896268076ad73b4fac032cf629917128a26ab7fe0b34afe36",
+  "captioned/E.txt": "25249d18db2a115dbd3f8cb255ef4a7fdc1a8725976d462b49b98539d5dfdaa6",
+  "reference/docling-triplet.txt": "834e44e7500bb0163f27022b5c6e9a48b3de89a656e52f9a1c1fc5b2fd14c089",
+  "reference/docling-records.json": "d6ea59a4cb817020e99cc4a30b83cd52e625958e321be1bbc780dcc066280317",
+  "reference/docling-table.html": "ba1fd6ce2b9058c2c60f896fa506af7b1be2f4a2a29a74e12c9c666c57df2ad5",
+  "reference/docling-tabledata.json": "a1cdc2a63a5b2e8cdfcfdeb42f01464d2e8804035b3302f066eaae9d2f696949"
+ },
+ "environment": {
+  "python": "3.12.12",
+  "docling-core": "2.108.0",
+  "pandas": "3.1.1",
+  "pydantic": "2.14.4"
+ },
+ "script_sha256": "0578619e391d818226fb0d5cc6fdbcf22f034b9b3adedf7462b413494b173fe5"
+}

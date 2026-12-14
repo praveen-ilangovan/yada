@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "bazd44icl9gv93eaql72o",
+   "How much did TriviaQA fine-tuning add to single BERT-Large's SQuAD 1.1 dev F1?"
+  ],
+  "exit_code": 0,
+  "seconds": 40.1,
+  "stdout": "According to the provided document, adding TriviaQA fine-tuning added **0.2 F1** to a single BERT-Large model's performance on the SQuAD 1.1 dev set. \n\nAs shown in Table 2 (SQuAD 1.1 results) [S11]:\n* The baseline **BERTLARGE (Single)** achieved a Dev F1 of **90.9**.\n* The **BERTLARGE (Sgl.+TriviaQA)** model achieved a Dev F1 of **91.1**, resulting in the exact 0.2 improvement. \n\nThe authors also note more broadly that \"Without TriviaQA fine-tuning data, we only lose 0.1-0.4 F1\" [S13] when relying solely on the SQuAD training data for fine-tuning.\n\nSources\n  [S11] document-001.pdf > 4.2 SQuAD v1.1 · p.7\n  [S13] document-001.pdf > 4.2 SQuAD v1.1 · p.7\n\nCitations: valid\n\nSession 8qwjrzehhsggiz4zsg15k  (follow up: yada ask -s 8qwjrzehhsggiz4zsg15k \"...\")\n",
+  "stderr": "Session 8qwjrzehhsggiz4zsg15k (collection bazd44icl9gv93eaql72o)\nAnalysing: How much did TriviaQA fine-tuning add to single BERT-Large's SQuAD 1.1 dev F1?\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ search_collection \"TriviaQA BERT-Large SQuAD 1.1 F1\" (semantic): 53 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n  ✓ search_sections \"Table 1\" in [D1] document-001.pdf: 0 section(s) in all; part 1: 0 returned; no more\n  ✓ list_sections [D1] document-001.pdf: 33 section(s) in all; part 1: 30 returned (1-30); more follow\n  ✓ read_section [H3] 4.2 SQuAD v1.1 ([D1] document-001.pdf), part 1; no more\n  ✓ read_section [H18] 5.2 Effect of Model Size ([D1] document-001.pdf), part 1; no more\nTokens for this question (all runs): model 63,742 in (51,666 cached), 1,996 out\nTokens for this session: model 63,742 in (51,666 cached), 1,996 out\n"
+ }
+]

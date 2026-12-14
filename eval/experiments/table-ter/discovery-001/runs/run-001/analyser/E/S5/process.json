@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "bgivwxhenv2fu1dju3lub",
+   "How early can I get from the harbour to the hospital on a weekday?"
+  ],
+  "exit_code": 0,
+  "seconds": 18.9,
+  "stdout": "Based on the timetable in the collection, here are the details for travel from **Harbour Gate** (the harbour) to the **Infirmary** (the hospital) on weekdays (Monday to Friday):\n\n| Departure from Harbour Gate | Arrival at Infirmary |\n|---|---|\n| 06:40 | 06:54 |\n| 07:40 | 07:54 |\n| 12:10 | 12:24 |\n| 17:25 | 17:39 |\n\nThe earliest you can get from the harbour to the hospital on a weekday is **06:40**, arriving at the Infirmary at **06:54** [S76, S90].\n\nSources\n  [S76] table-3.md\n  [S90] table-3.md\n\nCitations: valid\n\nSession 05m67e6dy1e6bnp24mmgb  (follow up: yada ask -s 05m67e6dy1e6bnp24mmgb \"...\")\n",
+  "stderr": "Session 05m67e6dy1e6bnp24mmgb (collection bgivwxhenv2fu1dju3lub)\nAnalysing: How early can I get from the harbour to the hospital on a weekday?\n  ✓ list_documents: 3 document(s) in all; part 1: 3 returned (1-3); no more\n  ✓ read_document_info [D1] table-1.md\n  ✓ read_document_info [D2] table-2.md\n  ✓ read_document_info [D3] table-3.md\n  ✓ search_sections \"harbour hospital weekday\": 0 section(s) in all; part 1: 0 returned; no more\n  ✓ read_document [D1] table-1.md from the beginning, part 1; no more\n  ✓ read_document [D2] table-2.md from the beginning, part 1; no more\n  ✓ read_document [D3] table-3.md from the beginning, part 1; no more\nTokens for this question (all runs): model 39,188 in (32,745 cached), 910 out\nTokens for this session: model 39,188 in (32,745 cached), 910 out\n"
+ }
+]

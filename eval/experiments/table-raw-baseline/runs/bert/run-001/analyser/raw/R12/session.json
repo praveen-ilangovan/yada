@@ -1,0 +1,1784 @@
+{
+  "session_id": "ffnscxutbf8dtswxxo6gf",
+  "question": "comparing question answering systems with human performance",
+  "state": "finished",
+  "outcome": "answered",
+  "answer": "Based on the document \"BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding\" [D1], the comparison between question answering (QA) systems and human performance varies significantly depending on the complexity and nature of the task.\n\n### 1. SQuAD v1.1 (Standard Reading Comprehension)\nOn standard text span extraction tasks, advanced QA systems were found to surpass human performance:\n*   **Human Performance:** A \"Human\" entry in the leaderboard recorded a Test F1 score of **91.2** [S40].\n*   **Machine Systems:** The BERTLARGE ensemble (BERTLARGE with TriviaQA fine-tuning) achieved a Test F1 of **93.2**, exceeding the human baseline [S40]. Even the single BERTLARGE model reached a Test F1 of 91.8, effectively closing or crossing the gap with human experts in this specific setup.\n\n### 2. SQuAD v2.0 (Complex Question Answering)\nWhen the task was extended to include questions where no answer exists in the text—making it more realistic and requiring \"no-answer\" detection—a substantial performance gap remained:\n*   **Human Performance:** Human annotators achieved a Test F1 of **89.5** (Dev F1 of 89.0) [S2].\n*   **Machine Systems:** The BERTLARGE single-model system achieved a Test F1 of **83.1**, demonstrating that while it outperformed previous top systems by +5.1 F1, machines had not yet matched human capability in this more demanding context [S10].\n\n### 3. SWAG (Grounded Commonsense Inference)\nThe document compares performance on a grounded commonsense inference task where the goal is to choose the most plausible sentence continuation:\n*   **Dev Set Comparison:** On the development set, the BERTLARGE model achieved an accuracy of **86.6%**, which was reported as exceeding the expert human score of **85.0%** on that specific subset [S1].\n*   **Test Set Comparison:** On the full test set, humans (using 5 annotations to ensure reliability) scored **88.0%**, outperforming BERTLARGE’s Test accuracy of **86.3%** [S1].\n\n### Conclusion\nThe document illustrates that while deep bidirectional models like BERT can reach and even exceed human-level performance on constrained, well-defined QA tasks (like SQuAD v1.1), a gap persists in more complex scenarios requiring commonsense reasoning or the ability to identify when a question cannot be answered (like SQuAD v2.0).",
+  "citations": [
+    "S40",
+    "S2",
+    "S10",
+    "S1"
+  ],
+  "sources": [
+    {
+      "key": "S40",
+      "label": "document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 4 Experiments > 4.2 SQuAD v1.1",
+      "document_id": "35dtjh198qlnctefvyazk",
+      "block_ids": [
+        "jjvvvdb3152y1y573guom"
+      ],
+      "pages": [
+        7
+      ],
+      "unit_id": "z3dhfye4yk2rkux6a0o5s"
+    },
+    {
+      "key": "S2",
+      "label": "document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 4 Experiments > 4.2 SQuAD v1.1",
+      "document_id": "35dtjh198qlnctefvyazk",
+      "block_ids": [
+        "0qs4c3sgdacl5iakna4b1"
+      ],
+      "pages": [
+        7
+      ],
+      "unit_id": "6xut7l3b89hfdbmslf84l"
+    },
+    {
+      "key": "S10",
+      "label": "document-001.pdf > 4.3 SQuAD v2.0",
+      "document_id": "35dtjh198qlnctefvyazk",
+      "block_ids": [
+        "7l1c5ztfgxy9o6a16b36k"
+      ],
+      "pages": [
+        7
+      ],
+      "unit_id": null
+    },
+    {
+      "key": "S1",
+      "label": "document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 4 Experiments > 4.3 SQuAD v2.0",
+      "document_id": "35dtjh198qlnctefvyazk",
+      "block_ids": [
+        "95piwqqfmy4q7icx4bwf4"
+      ],
+      "pages": [
+        7
+      ],
+      "unit_id": "3du6lq1xylsvtmfkycv7g"
+    }
+  ],
+  "validation": "valid",
+  "warnings": [],
+  "tool_calls": [
+    {
+      "name": "list_documents",
+      "arguments": {},
+      "failed": false,
+      "result": "list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n[D1] document-001.pdf (pdf)"
+    },
+    {
+      "name": "read_document_info",
+      "arguments": {
+        "document": "D1"
+      },
+      "failed": false,
+      "result": "read_document_info [D1] document-001.pdf\nfile type pdf; source file; added 2026-12-13\n16 page(s); 239 block(s): 33 section, 193 body, 8 table, 4 image, 1 chart\n61 FEU(s) of up to 512 tokens, from section and body blocks\nlexical search: available; semantic search: available\ncollections: All docs"
+    },
+    {
+      "name": "search_collection",
+      "arguments": {
+        "query": "human performance question answering",
+        "method": "semantic",
+        "scope": "D1",
+        "limit": 5
+      },
+      "failed": false,
+      "result": "search_collection \"human performance question answering\" (semantic) in [D1] document-001.pdf: 61 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n\n[S1] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 4 Experiments > [H3] 4.3 SQuAD v2.0 · p.7 · score 0.47\nSystem Dev Test\nESIM+GloVe 51.9 52.7 ESIM+ELMo 59.1 59.2 OpenAI GPT - 78.0\nBERTBASE 81.6 - BERTLARGE 86.6 86.3\nHuman (expert)† - 85.0 Human (5 annotations)† - 88.0\nTable 4: SWAG Dev and Test accuracies. †Human per- formance is measured with 100 samples, as reported in the SWAG paper.\n\n[S2] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 4 Experiments > [H4] 4.2 SQuAD v1.1 · p.7 · score 0.41\nSystem Dev Test EM F1 EM F1\nTop Leaderboard Systems (Dec 10th, 2018) Human 86.3 89.0 86.9 89.5 #1 Single - MIR-MRC (F-Net) - - 74.8 78.0 #2 Single - nlnet - - 74.2 77.1\nPublished unet (Ensemble) - - 71.4 74.9 SLQA+ (Single) - 71.4 74.4\nOurs BERTLARGE (Single) 78.7 81.9 80.0 83.1\nTable 3: SQuAD 2.0 results. We exclude entries that use BERT as one of their components.\n\n[S3] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding · p.1 · score 0.39\nBERT: Pre-training of Deep Bidirectional Transformers for Language Understanding\n\nJacob Devlin Ming-Wei Chang Kenton Lee Kristina Toutanova Google AI Language\n\n{jacobdevlin,mingweichang,kentonl,kristout}@google.com\n\n[S4] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 4 Experiments > [H4] 4.2 SQuAD v1.1 · p.7 · score 0.39\ntuning data, we only lose 0.1-0.4 F1, still outper- forming all existing systems by a wide margin.12\n\n[S5] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 4 Experiments > [H5] 4.1 GLUE · p.6 · score 0.37\nSystem MNLI-(m/mm) QQP QNLI SST-2 CoLA STS-B MRPC RTE Average 392k 363k 108k 67k 8.5k 5.7k 3.5k 2.5k - Pre-OpenAI SOTA 80.6/80.1 66.1 82.3 93.2 35.0 81.0 86.0 61.7 74.0 BiLSTM+ELMo+Attn 76.4/76.1 64.8 79.8 90.4 36.0 73.3 84.9 56.8 71.0 OpenAI GPT 82.1/81.4 70.3 87.4 91.3 45.4 80.0 82.3 56.0 75.1 BERTBASE 84.6/83.4 71.2 90.5 93.5 52.1 85.8 88.9 66.4 79.6 BERTLARGE 86.7/85.9 72.1 92.7 94.9 60.5 86.5 89.3 70.1 82.1\nTable 1: GLUE Test results, scored by the evaluation server (https://gluebenchmark.com/leaderboard). The number below each task denotes the number of training examples. The “Average” column is slightly different than the ofﬁcial GLUE score, since we exclude the problematic WNLI set.8 BERT and OpenAI GPT are single- model, single task. F1 scores are reported for QQP and MRPC, Spearman correlations are reported for STS-B, and accuracy scores are reported for the other tasks. We exclude entries that use BERT as one of their components.\n\n(more: search_collection with the same arguments and part 2)"
+    },
+    {
+      "name": "read_section",
+      "arguments": {
+        "section": "H3"
+      },
+      "failed": false,
+      "result": "read_section [H3] 4.3 SQuAD v2.0 ([D1] document-001.pdf), part 1; no more\n[H3] 4.3 SQuAD v2.0\n  [S6] body · p.7\nThe SQuAD 2.0 task extends the SQuAD 1.1 problem deﬁnition by allowing for the possibility that no short answer exists in the provided para- graph, making the problem more realistic.\n  [S7] body · p.7\nWe use a simple approach to extend the SQuAD v1.1 BERT model for this task. We treat ques- tions that do not have an answer as having an an- swer span with start and end at the [CLS] to- ken. The probability space for the start and end answer span positions is extended to include the position of the [CLS] token. For prediction, we compare the score of the no-answer span: snull = S·C + E·C to the score of the best non-null span\n  [S8] table · p.7 (text/plain source)\nSystem Dev Test\nESIM+GloVe 51.9 52.7 ESIM+ELMo 59.1 59.2 OpenAI GPT - 78.0\nBERTBASE 81.6 - BERTLARGE 86.6 86.3\nHuman (expert)† - 85.0 Human (5 annotations)† - 88.0\nTable 4: SWAG Dev and Test accuracies. †Human per- formance is measured with 100 samples, as reported in the SWAG paper.\n  [S9] body · p.7\nˆ si,j = maxj≥iS·Ti + E·Tj. We predict a non-null answer when ˆ si,j > snull + τ, where the thresh- old τ is selected on the dev set to maximize F1. We did not use TriviaQA data for this model. We ﬁne-tuned for 2 epochs with a learning rate of 5e-5 and a batch size of 48.\n  [S10] body · p.7\nThe results compared to prior leaderboard en- tries and top published work (Sun et al., 2018; Wang et al., 2018b) are shown in Table 3, exclud- ing systems that use BERT as one of their com- ponents. We observe a +5.1 F1 improvement over the previous best system."
+    },
+    {
+      "name": "list_sections",
+      "arguments": {
+        "scope": "D1"
+      },
+      "failed": false,
+      "result": "list_sections [D1] document-001.pdf: 33 section(s) in all; part 1: 33 returned (1-33); no more\n1. [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding · p.1-16\n  2. [H6] Abstract · p.1\n  3. [H7] 1 Introduction · p.1-2\n  4. [H8] 2 Related Work · p.2-3\n    5. [H9] 2.1 Unsupervised Feature-based Approaches · p.2\n    6. [H10] 2.2 Unsupervised Fine-tuning Approaches · p.2-3\n    7. [H11] 2.3 Transfer Learning from Supervised Data · p.3\n  8. [H12] 3 BERT · p.3-5\n    9. [H13] 3.1 Pre-training BERT · p.4-5\n    10. [H14] 3.2 Fine-tuning BERT · p.5\n  11. [H2] 4 Experiments · p.5-7\n    12. [H5] 4.1 GLUE · p.5-6\n    13. [H4] 4.2 SQuAD v1.1 · p.6-7\n    14. [H3] 4.3 SQuAD v2.0 · p.7\n    15. [H15] 4.4 SWAG · p.7\n  16. [H16] 5 Ablation Studies · p.7-9\n    17. [H17] 5.1 Effect of Pre-training Tasks · p.8\n    18. [H18] 5.2 Effect of Model Size · p.8-9\n    19. [H19] 5.3 Feature-based Approach with BERT · p.9\n  20. [H20] 6 Conclusion · p.9\n  21. [H21] References · p.10-12\n  22. [H22] Appendix for “BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding” · p.12\n  23. [H23] A Additional Details for BERT · p.12-14\n    24. [H24] A.1 Illustration of the Pre-training Tasks · p.12-13\n    25. [H25] A.2 Pre-training Procedure · p.13\n    26. [H26] A.3 Fine-tuning Procedure · p.13-14\n    27. [H27] A.4 Comparison of BERT, ELMo ,and OpenAI GPT · p.14\n    28. [H28] A.5 Illustrations of Fine-tuning on Different Tasks · p.14\n  29. [H29] B Detailed Experimental Setup · p.14-15\n    30. [H30] B.1 Detailed Descriptions for the GLUE Benchmark Experiments. · p.14-15\n  31. [H31] C Additional Ablation Studies · p.16\n    32. [H32] C.1 Effect of Number of Training Steps · p.16\n    33. [H33] C.2 Ablation for Different Masking Procedures · p.16"
+    },
+    {
+      "name": "read_section",
+      "arguments": {
+        "section": "H15"
+      },
+      "failed": false,
+      "result": "read_section [H15] 4.4 SWAG ([D1] document-001.pdf), part 1; no more\n[H15] 4.4 SWAG\n  [S11] body · p.7\nThe Situations With Adversarial Generations (SWAG) dataset contains 113k sentence-pair com- pletion examples that evaluate grounded common- sense inference (Zellers et al., 2018). Given a sen- tence, the task is to choose the most plausible con- tinuation among four choices.\n  [S12] body · p.7\nWhen ﬁne-tuning on the SWAG dataset, we construct four input sequences, each containing the concatenation of the given sentence (sentence A) and a possible continuation (sentence B). The only task-speciﬁc parameters introduced is a vec- tor whose dot product with the [CLS] token rep- resentation C denotes a score for each choice which is normalized with a softmax layer.\n  [S13] body · p.7\nWe ﬁne-tune the model for 3 epochs with a learning rate of 2e-5 and a batch size of 16. Re- sults are presented in Table 4. BERTLARGE out- performs the authors’ baseline ESIM+ELMo sys- tem by +27.1% and OpenAI GPT by 8.3%."
+    },
+    {
+      "name": "read_page",
+      "arguments": {
+        "page": 7,
+        "document": "D1"
+      },
+      "failed": false,
+      "result": "read_page [D1] document-001.pdf page 7, part 1; no more\n(in [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 4 Experiments > [H4] 4.2 SQuAD v1.1)\n    [S14] table · p.7 (text/plain source)\nSystem Dev Test EM F1 EM F1\nTop Leaderboard Systems (Dec 10th, 2018) Human - - 82.3 91.2 #1 Ensemble - nlnet - - 86.0 91.7 #2 Ensemble - QANet - - 84.5 90.5\nPublished BiDAF+ELMo (Single) - 85.6 - 85.8 R.M. Reader (Ensemble) 81.2 87.9 82.3 88.5\nOurs BERTBASE (Single) 80.8 88.5 - - BERTLARGE (Single) 84.1 90.9 - - BERTLARGE (Ensemble) 85.8 91.8 - - BERTLARGE (Sgl.+TriviaQA) 84.2 91.1 85.1 91.8 BERTLARGE (Ens.+TriviaQA) 86.2 92.2 87.4 93.2\nTable 2: SQuAD 1.1 results. The BERT ensemble is 7x systems which use different pre-training check- points and ﬁne-tuning seeds.\n    [S15] table · p.7 (text/plain source)\nSystem Dev Test EM F1 EM F1\nTop Leaderboard Systems (Dec 10th, 2018) Human 86.3 89.0 86.9 89.5 #1 Single - MIR-MRC (F-Net) - - 74.8 78.0 #2 Single - nlnet - - 74.2 77.1\nPublished unet (Ensemble) - - 71.4 74.9 SLQA+ (Single) - 71.4 74.4\nOurs BERTLARGE (Single) 78.7 81.9 80.0 83.1\nTable 3: SQuAD 2.0 results. We exclude entries that use BERT as one of their components.\n    [S16] body · p.7\ntuning data, we only lose 0.1-0.4 F1, still outper- forming all existing systems by a wide margin.12\n  [H3] 4.3 SQuAD v2.0\n    [S6] body · p.7\nThe SQuAD 2.0 task extends the SQuAD 1.1 problem deﬁnition by allowing for the possibility that no short answer exists in the provided para- graph, making the problem more realistic.\n    [S7] body · p.7\nWe use a simple approach to extend the SQuAD v1.1 BERT model for this task. We treat ques- tions that do not have an answer as having an an- swer span with start and end at the [CLS] to- ken. The probability space for the start and end answer span positions is extended to include the position of the [CLS] token. For prediction, we compare the score of the no-answer span: snull = S·C + E·C to the score of the best non-null span\n    [S8] table · p.7 (text/plain source)\nSystem Dev Test\nESIM+GloVe 51.9 52.7 ESIM+ELMo 59.1 59.2 OpenAI GPT - 78.0\nBERTBASE 81.6 - BERTLARGE 86.6 86.3\nHuman (expert)† - 85.0 Human (5 annotations)† - 88.0\nTable 4: SWAG Dev and Test accuracies. †Human per- formance is measured with 100 samples, as reported in the SWAG paper.\n    [S9] body · p.7\nˆ si,j = maxj≥iS·Ti + E·Tj. We predict a non-null answer when ˆ si,j > snull + τ, where the thresh- old τ is selected on the dev set to maximize F1. We did not use TriviaQA data for this model. We ﬁne-tuned for 2 epochs with a learning rate of 5e-5 and a batch size of 48.\n    [S10] body · p.7\nThe results compared to prior leaderboard en- tries and top published work (Sun et al., 2018; Wang et al., 2018b) are shown in Table 3, exclud- ing systems that use BERT as one of their com- ponents. We observe a +5.1 F1 improvement over the previous best system.\n  [H15] 4.4 SWAG\n    [S11] body · p.7\nThe Situations With Adversarial Generations (SWAG) dataset contains 113k sentence-pair com- pletion examples that evaluate grounded common- sense inference (Zellers et al., 2018). Given a sen- tence, the task is to choose the most plausible con- tinuation among four choices.\n    [S12] body · p.7\nWhen ﬁne-tuning on the SWAG dataset, we construct four input sequences, each containing the concatenation of the given sentence (sentence A) and a possible continuation (sentence B). The only task-speciﬁc parameters introduced is a vec- tor whose dot product with the [CLS] token rep- resentation C denotes a score for each choice which is normalized with a softmax layer.\n    [S13] body · p.7\nWe ﬁne-tune the model for 3 epochs with a learning rate of 2e-5 and a batch size of 16. Re- sults are presented in Table 4. BERTLARGE out- performs the authors’ baseline ESIM+ELMo sys- tem by +27.1% and OpenAI GPT by 8.3%.\n[H16] 5 Ablation Studies\n  [S17] body · p.7\nIn this section, we perform ablation experiments over a number of facets of BERT in order to better understand their relative importance. Additional"
+    },
+    {
+      "name": "read_page",
+      "arguments": {
+        "page": 6,
+        "document": "D1"
+      },
+      "failed": false,
+      "result": "read_page [D1] document-001.pdf page 6, part 1; no more\n(in [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 4 Experiments > [H5] 4.1 GLUE)\n  [S18] table · p.6 (text/plain source)\nSystem MNLI-(m/mm) QQP QNLI SST-2 CoLA STS-B MRPC RTE Average 392k 363k 108k 67k 8.5k 5.7k 3.5k 2.5k - Pre-OpenAI SOTA 80.6/80.1 66.1 82.3 93.2 35.0 81.0 86.0 61.7 74.0 BiLSTM+ELMo+Attn 76.4/76.1 64.8 79.8 90.4 36.0 73.3 84.9 56.8 71.0 OpenAI GPT 82.1/81.4 70.3 87.4 91.3 45.4 80.0 82.3 56.0 75.1 BERTBASE 84.6/83.4 71.2 90.5 93.5 52.1 85.8 88.9 66.4 79.6 BERTLARGE 86.7/85.9 72.1 92.7 94.9 60.5 86.5 89.3 70.1 82.1\nTable 1: GLUE Test results, scored by the evaluation server (https://gluebenchmark.com/leaderboard). The number below each task denotes the number of training examples. The “Average” column is slightly different than the ofﬁcial GLUE score, since we exclude the problematic WNLI set.8 BERT and OpenAI GPT are single- model, single task. F1 scores are reported for QQP and MRPC, Spearman correlations are reported for STS-B, and accuracy scores are reported for the other tasks. We exclude entries that use BERT as one of their components.\n  [S19] body · p.6\nWe use a batch size of 32 and ﬁne-tune for 3 epochs over the data for all GLUE tasks. For each task, we selected the best ﬁne-tuning learning rate (among 5e-5, 4e-5, 3e-5, and 2e-5) on the Dev set. Additionally, for BERTLARGE we found that ﬁne- tuning was sometimes unstable on small datasets, so we ran several random restarts and selected the best model on the Dev set. With random restarts, we use the same pre-trained checkpoint but per- form different ﬁne-tuning data shufﬂing and clas- siﬁer layer initialization.9\n  [S20] body · p.6\nResults are presented in Table 1. Both BERTBASE and BERTLARGE outperform all sys- tems on all tasks by a substantial margin, obtaining 4.5% and 7.0% respective average accuracy im- provement over the prior state of the art. Note that BERTBASE and OpenAI GPT are nearly identical in terms of model architecture apart from the at- tention masking. For the largest and most widely reported GLUE task, MNLI, BERT obtains a 4.6% absolute accuracy improvement. On the ofﬁcial GLUE leaderboard10, BERTLARGE obtains a score of 80.5, compared to OpenAI GPT, which obtains 72.8 as of the date of writing.\n  [S21] body · p.6\nWe ﬁnd that BERTLARGE signiﬁcantly outper- forms BERTBASE across all tasks, especially those with very little training data. The effect of model size is explored more thoroughly in Section 5.2.\n[H4] 4.2 SQuAD v1.1\n  [S22] body · p.6\nThe Stanford Question Answering Dataset (SQuAD v1.1) is a collection of 100k crowd- sourced question/answer pairs (Rajpurkar et al., 2016). Given a question and a passage from\n  [S23] body · p.6\nWikipedia containing the answer, the task is to predict the answer text span in the passage.\n  [S24] body · p.6\nAs shown in Figure 1, in the question answer- ing task, we represent the input question and pas- sage as a single packed sequence, with the ques- tion using the A embedding and the passage using the B embedding. We only introduce a start vec- tor S ∈RH and an end vector E ∈RH during ﬁne-tuning. The probability of word i being the start of the answer span is computed as a dot prod- uct between Ti and S followed by a softmax over all of the words in the paragraph: Pi = eS·Ti P\nj eS·Tj .\nThe analogous formula is used for the end of the answer span. The score of a candidate span from position i to position j is deﬁned as S·Ti + E·Tj, and the maximum scoring span where j ≥i is used as a prediction. The training objective is the sum of the log-likelihoods of the correct start and end positions. We ﬁne-tune for 3 epochs with a learning rate of 5e-5 and a batch size of 32.\n  [S25] body · p.6\nTable 2 shows top leaderboard entries as well as results from top published systems (Seo et al., 2017; Clark and Gardner, 2018; Peters et al., 2018a; Hu et al., 2018). The top results from the SQuAD leaderboard do not have up-to-date public system descriptions available,11 and are allowed to use any public data when training their systems. We therefore use modest data augmentation in our system by ﬁrst ﬁne-tuning on TriviaQA (Joshi et al., 2017) befor ﬁne-tuning on SQuAD.\n  [S26] body · p.6\nOur best performing system outperforms the top leaderboard system by +1.5 F1 in ensembling and +1.3 F1 as a single system. In fact, our single BERT model outperforms the top ensemble sys- tem in terms of F1 score. Without TriviaQA ﬁne-"
+    },
+    {
+      "name": "read_page",
+      "arguments": {
+        "page": 8,
+        "document": "D1"
+      },
+      "failed": false,
+      "result": "read_page [D1] document-001.pdf page 8, part 1; no more\n(in [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H16] 5 Ablation Studies)\n[S27] table · p.8 (text/plain source)\nDev Set Tasks MNLI-m QNLI MRPC SST-2 SQuAD\n(Acc) (Acc) (Acc) (Acc) (F1)\nBERTBASE 84.4 88.4 86.7 92.7 88.5 No NSP 83.9 84.9 86.5 92.6 87.9 LTR & No NSP 82.1 84.3 77.5 92.1 77.8 + BiLSTM 82.1 84.1 75.7 91.6 84.9\nTable 5: Ablation over the pre-training tasks using the BERTBASE architecture. “No NSP” is trained without the next sentence prediction task. “LTR & No NSP” is trained as a left-to-right LM without the next sentence prediction, like OpenAI GPT. “+ BiLSTM” adds a ran- domly initialized BiLSTM on top of the “LTR + No NSP” model during ﬁne-tuning.\n[S28] body · p.8\nablation studies can be found in Appendix C.\n[H17] 5.1 Effect of Pre-training Tasks\n  [S29] body · p.8\nWe demonstrate the importance of the deep bidi- rectionality of BERT by evaluating two pre- training objectives using exactly the same pre- training data, ﬁne-tuning scheme, and hyperpa- rameters as BERTBASE:\n  [S30] body · p.8\nNo NSP: A bidirectional model which is trained using the “masked LM” (MLM) but without the “next sentence prediction” (NSP) task.\n  [S31] body · p.8\nLTR & No NSP: A left-context-only model which is trained using a standard Left-to-Right (LTR) LM, rather than an MLM. The left-only constraint was also applied at ﬁne-tuning, because removing it introduced a pre-train/ﬁne-tune mismatch that degraded downstream performance. Additionally, this model was pre-trained without the NSP task. This is directly comparable to OpenAI GPT, but using our larger training dataset, our input repre- sentation, and our ﬁne-tuning scheme.\n  [S32] body · p.8\nWe ﬁrst examine the impact brought by the NSP task. In Table 5, we show that removing NSP hurts performance signiﬁcantly on QNLI, MNLI, and SQuAD 1.1. Next, we evaluate the impact of training bidirectional representations by com- paring “No NSP” to “LTR & No NSP”. The LTR model performs worse than the MLM model on all tasks, with large drops on MRPC and SQuAD.\n  [S33] body · p.8\nFor SQuAD it is intuitively clear that a LTR model will perform poorly at token predictions, since the token-level hidden states have no right- side context. In order to make a good faith at- tempt at strengthening the LTR system, we added a randomly initialized BiLSTM on top. This does signiﬁcantly improve results on SQuAD, but the\n  [S34] body · p.8\nresults are still far worse than those of the pre- trained bidirectional models. The BiLSTM hurts performance on the GLUE tasks.\n  [S35] body · p.8\nWe recognize that it would also be possible to train separate LTR and RTL models and represent each token as the concatenation of the two mod- els, as ELMo does. However: (a) this is twice as expensive as a single bidirectional model; (b) this is non-intuitive for tasks like QA, since the RTL model would not be able to condition the answer on the question; (c) this it is strictly less powerful than a deep bidirectional model, since it can use both left and right context at every layer.\n[H18] 5.2 Effect of Model Size\n  [S36] body · p.8\nIn this section, we explore the effect of model size on ﬁne-tuning task accuracy. We trained a number of BERT models with a differing number of layers, hidden units, and attention heads, while otherwise using the same hyperparameters and training pro- cedure as described previously.\n  [S37] body · p.8\nResults on selected GLUE tasks are shown in Table 6. In this table, we report the average Dev Set accuracy from 5 random restarts of ﬁne-tuning. We can see that larger models lead to a strict ac- curacy improvement across all four datasets, even for MRPC which only has 3,600 labeled train- ing examples, and is substantially different from the pre-training tasks. It is also perhaps surpris- ing that we are able to achieve such signiﬁcant improvements on top of models which are al- ready quite large relative to the existing literature. For example, the largest Transformer explored in Vaswani et al. (2017) is (L=6, H=1024, A=16) with 100M parameters for the encoder, and the largest Transformer we have found in the literature is (L=64, H=512, A=2) with 235M parameters (Al-Rfou et al., 2018). By contrast, BERTBASE contains 110M parameters and BERTLARGE con- tains 340M parameters.\n  [S38] body · p.8\nIt has long been known that increasing the model size will lead to continual improvements on large-scale tasks such as machine translation and language modeling, which is demonstrated by the LM perplexity of held-out training data shown in Table 6. However, we believe that this is the ﬁrst work to demonstrate convinc- ingly that scaling to extreme model sizes also leads to large improvements on very small scale tasks, provided that the model has been sufﬁ- ciently pre-trained. Peters et al. (2018b) presented"
+    },
+    {
+      "name": "search_collection",
+      "arguments": {
+        "limit": 5,
+        "method": "lexical",
+        "query": "human",
+        "scope": "D1"
+      },
+      "failed": false,
+      "result": "search_collection \"human\" (lexical, match all, relevance) in [D1] document-001.pdf: 6 FEU(s) in all; part 1: 5 returned (1-5), 3 not returned before in this turn; more follow\n\n[S1] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 4 Experiments > [H3] 4.3 SQuAD v2.0 · p.7 · score 3.91 · 3 occurrence(s)\nSystem Dev Test\nESIM+GloVe 51.9 52.7 ESIM+ELMo 59.1 59.2 OpenAI GPT - 78.0\nBERTBASE 81.6 - BERTLARGE 86.6 86.3\nHuman (expert)† - 85.0 Human (5 annotations)† - 88.0\nTable 4: SWAG Dev and Test accuracies. †Human per- formance is measured with 100 samples, as reported in the SWAG paper.\n\n[S2] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 4 Experiments > [H4] 4.2 SQuAD v1.1 · p.7 · score 2.69 · 1 occurrence(s)\nSystem Dev Test EM F1 EM F1\nTop Leaderboard Systems (Dec 10th, 2018) Human 86.3 89.0 86.9 89.5 #1 Single - MIR-MRC (F-Net) - - 74.8 78.0 #2 Single - nlnet - - 74.2 77.1\nPublished unet (Ensemble) - - 71.4 74.9 SLQA+ (Single) - 71.4 74.4\nOurs BERTLARGE (Single) 78.7 81.9 80.0 83.1\nTable 3: SQuAD 2.0 results. We exclude entries that use BERT as one of their components.\n\n[S39] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H29] B Detailed Experimental Setup > [H30] B.1 Detailed Descriptions for the GLUE Benchmark Experiments. · p.15 · score 2.67 · 2 occurrence(s)\nwith human annotations of their sentiment (Socher et al., 2013).\n\nCoLA The Corpus of Linguistic Acceptability is a binary single-sentence classiﬁcation task, where the goal is to predict whether an English sentence is linguistically “acceptable” or not (Warstadt et al., 2018).\n\nSTS-B The Semantic Textual Similarity Bench- mark is a collection of sentence pairs drawn from news headlines and other sources (Cer et al., 2017). They were annotated with a score from 1 to 5 denoting how similar the two sentences are in terms of semantic meaning.\n\nMRPC Microsoft Research Paraphrase Corpus consists of sentence pairs automatically extracted from online news sources, with human annotations for whether the sentences in the pair are semanti- cally equivalent (Dolan and Brockett, 2005).\n\nRTE Recognizing Textual Entailment is a bi- nary entailment task similar to MNLI, but with much less training data (Bentivogli et al., 2009).14\n\nWNLI Winograd NLI is a small natural lan- guage inference dataset (Levesque et al., 2011). The GLUE webpage notes that there are issues with the construction of this dataset, 15 and every trained system that’s been submitted to GLUE has performed worse than the 65.1 baseline accuracy of predicting the majority class. We therefore ex- clude this set to be fair to OpenAI GPT. For our GLUE submission, we always predicted the ma- jority class.\n\n[S40] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 4 Experiments > [H4] 4.2 SQuAD v1.1 · p.7 · score 2.42 · 1 occurrence(s)\nSystem Dev Test EM F1 EM F1\nTop Leaderboard Systems (Dec 10th, 2018) Human - - 82.3 91.2 #1 Ensemble - nlnet - - 86.0 91.7 #2 Ensemble - QANet - - 84.5 90.5\nPublished BiDAF+ELMo (Single) - 85.6 - 85.8 R.M. Reader (Ensemble) 81.2 87.9 82.3 88.5\nOurs BERTBASE (Single) 80.8 88.5 - - BERTLARGE (Single) 84.1 90.9 - - BERTLARGE (Ensemble) 85.8 91.8 - - BERTLARGE (Sgl.+TriviaQA) 84.2 91.1 85.1 91.8 BERTLARGE (Ens.+TriviaQA) 86.2 92.2 87.4 93.2\nTable 2: SQuAD 1.1 results. The BERT ensemble is 7x systems which use different pre-training check- points and ﬁne-tuning seeds.\n\n[S41] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H21] References · p.12 · score 1.70 · 1 occurrence(s)\nWei Wang, Ming Yan, and Chen Wu. 2018b. Multi-\ngranularity hierarchical attention fusion networks for reading comprehension and question answering. In Proceedings of the 56th Annual Meeting of the As- sociation for Computational Linguistics (Volume 1: Long Papers). Association for Computational Lin- guistics.\n\nAlex Warstadt, Amanpreet Singh, and Samuel R Bow-\nman. 2018. Neural network acceptability judg- ments. arXiv preprint arXiv:1805.12471.\n\nAdina Williams, Nikita Nangia, and Samuel R Bow-\nman. 2018. A broad-coverage challenge corpus for sentence understanding through inference. In NAACL.\n\nYonghui Wu, Mike Schuster, Zhifeng Chen, Quoc V\nLe, Mohammad Norouzi, Wolfgang Macherey, Maxim Krikun, Yuan Cao, Qin Gao, Klaus Macherey, et al. 2016. Google’s neural ma- chine translation system: Bridging the gap between human and machine translation. arXiv preprint arXiv:1609.08144.\n\nJason Yosinski, Jeff Clune, Yoshua Bengio, and Hod\nLipson. 2014. How transferable are features in deep neural networks? In Advances in neural information processing systems, pages 3320–3328.\n\nAdams Wei Yu, David Dohan, Minh-Thang Luong, Rui\nZhao, Kai Chen, Mohammad Norouzi, and Quoc V Le. 2018. QANet: Combining local convolution with global self-attention for reading comprehen- sion. In ICLR.\n\nRowan Zellers, Yonatan Bisk, Roy Schwartz, and Yejin\nChoi. 2018. Swag: A large-scale adversarial dataset for grounded commonsense inference. In Proceed- ings of the 2018 Conference on Empirical Methods in Natural Language Processing (EMNLP).\n\nYukun Zhu, Ryan Kiros, Rich Zemel, Ruslan Salakhut-\ndinov, Raquel Urtasun, Antonio Torralba, and Sanja Fidler. 2015. Aligning books and movies: Towards story-like visual explanations by watching movies and reading books. In Proceedings of the IEEE international conference on computer vision, pages 19–27.\n\n(more: search_collection with the same arguments and part 2)"
+    },
+    {
+      "name": "read_page",
+      "arguments": {
+        "page": 1,
+        "document": "D1"
+      },
+      "failed": false,
+      "result": "read_page [D1] document-001.pdf page 1, part 1; no more\n[H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding\n  [S42] body · p.1\nJacob Devlin Ming-Wei Chang Kenton Lee Kristina Toutanova Google AI Language\n  [S43] body · p.1\n{jacobdevlin,mingweichang,kentonl,kristout}@google.com\n  [H6] Abstract\n    [S44] body · p.1\nWe introduce a new language representa- tion model called BERT, which stands for Bidirectional Encoder Representations from Transformers. Unlike recent language repre- sentation models (Peters et al., 2018a; Rad- ford et al., 2018), BERT is designed to pre- train deep bidirectional representations from unlabeled text by jointly conditioning on both left and right context in all layers. As a re- sult, the pre-trained BERT model can be ﬁne- tuned with just one additional output layer to create state-of-the-art models for a wide range of tasks, such as question answering and language inference, without substantial task- speciﬁc architecture modiﬁcations.\n    [S45] body · p.1\nBERT is conceptually simple and empirically powerful. It obtains new state-of-the-art re- sults on eleven natural language processing tasks, including pushing the GLUE score to 80.5% (7.7% point absolute improvement), MultiNLI accuracy to 86.7% (4.6% absolute improvement), SQuAD v1.1 question answer- ing Test F1 to 93.2 (1.5 point absolute im- provement) and SQuAD v2.0 Test F1 to 83.1 (5.1 point absolute improvement).\n  [H7] 1 Introduction\n    [S46] body · p.1\nLanguage model pre-training has been shown to be effective for improving many natural language processing tasks (Dai and Le, 2015; Peters et al., 2018a; Radford et al., 2018; Howard and Ruder, 2018). These include sentence-level tasks such as natural language inference (Bowman et al., 2015; Williams et al., 2018) and paraphrasing (Dolan and Brockett, 2005), which aim to predict the re- lationships between sentences by analyzing them holistically, as well as token-level tasks such as named entity recognition and question answering, where models are required to produce ﬁne-grained output at the token level (Tjong Kim Sang and De Meulder, 2003; Rajpurkar et al., 2016).\n    [S47] body · p.1\nThere are two existing strategies for apply- ing pre-trained language representations to down- stream tasks: feature-based and ﬁne-tuning. The feature-based approach, such as ELMo (Peters et al., 2018a), uses task-speciﬁc architectures that include the pre-trained representations as addi- tional features. The ﬁne-tuning approach, such as the Generative Pre-trained Transformer (OpenAI GPT) (Radford et al., 2018), introduces minimal task-speciﬁc parameters, and is trained on the downstream tasks by simply ﬁne-tuning all pre- trained parameters. The two approaches share the same objective function during pre-training, where they use unidirectional language models to learn general language representations.\n    [S48] body · p.1\nWe argue that current techniques restrict the power of the pre-trained representations, espe- cially for the ﬁne-tuning approaches. The ma- jor limitation is that standard language models are unidirectional, and this limits the choice of archi- tectures that can be used during pre-training. For example, in OpenAI GPT, the authors use a left-to- right architecture, where every token can only at- tend to previous tokens in the self-attention layers of the Transformer (Vaswani et al., 2017). Such re- strictions are sub-optimal for sentence-level tasks, and could be very harmful when applying ﬁne- tuning based approaches to token-level tasks such as question answering, where it is crucial to incor- porate context from both directions.\n    [S49] body · p.1\nIn this paper, we improve the ﬁne-tuning based approaches by proposing BERT: Bidirectional Encoder Representations from Transformers. BERT alleviates the previously mentioned unidi- rectionality constraint by using a “masked lan- guage model” (MLM) pre-training objective, in- spired by the Cloze task (Taylor, 1953). The masked language model randomly masks some of the tokens from the input, and the objective is to predict the original vocabulary id of the masked"
+    }
+  ],
+  "model_calls": 12,
+  "tokens": {
+    "model": {
+      "input": 141677,
+      "output": 7056,
+      "cached": 116399
+    },
+    "curator": {
+      "input": null,
+      "output": null,
+      "cached": null
+    }
+  },
+  "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+  "events": [
+    {
+      "type": "turn_started",
+      "question": "comparing question answering systems with human performance",
+      "documents": "All docs (1 document(s))",
+      "changes": {
+        "refs": [],
+        "cursors": []
+      }
+    },
+    {
+      "type": "call_budgeted",
+      "step": 1,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_42yy4zkm",
+            "name": "list_documents",
+            "arguments": {}
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "The user wants to investigate a topic related to \"comparing question answering systems with human performance.\" This is a broad topic. I need to check the collection of documents to see if there are any relevant texts that discuss this comparison.\n\nFirst, I'll list the documents in the collection to understand what I'm working with. Then, I'll search for keywords related to \"question answering\", \"human performance\", \"comparison\", or similar terms to find relevant sections."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 6593,
+        "output": 110,
+        "cached": 6228
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_42yy4zkm",
+        "name": "list_documents",
+        "arguments": {}
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_42yy4zkm",
+      "content": "list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n[D1] document-001.pdf (pdf)",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "D1",
+            "kind": "D",
+            "entity": "document",
+            "id": "35dtjh198qlnctefvyazk"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 2,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_wt6v41x4",
+            "name": "read_document_info",
+            "arguments": {
+              "document": "D1"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "There is one document: `document-001.pdf`. I will now list its sections to see its structure and search for relevant content. Then I'll perform a semantic search for the topic \"comparing question answering systems with human performance\"."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 6759,
+        "output": 79,
+        "cached": 6228
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_wt6v41x4",
+        "name": "read_document_info",
+        "arguments": {
+          "document": "D1"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_wt6v41x4",
+      "content": "read_document_info [D1] document-001.pdf\nfile type pdf; source file; added 2026-12-13\n16 page(s); 239 block(s): 33 section, 193 body, 8 table, 4 image, 1 chart\n61 FEU(s) of up to 512 tokens, from section and body blocks\nlexical search: available; semantic search: available\ncollections: All docs",
+      "failed": false,
+      "changes": {
+        "refs": [],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 3,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_irsk2e49",
+            "name": "search_collection",
+            "arguments": {
+              "query": "human performance question answering",
+              "method": "semantic",
+              "scope": "D1",
+              "limit": 5
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "The document is a PDF with 16 pages and 61 FEUs. I will search for keywords related to \"human performance\" and \"question answering\". Let's start with a lexical search for \"human performance\" and then look at the context."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 6960,
+        "output": 120,
+        "cached": 6228
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_irsk2e49",
+        "name": "search_collection",
+        "arguments": {
+          "query": "human performance question answering",
+          "method": "semantic",
+          "scope": "D1",
+          "limit": 5
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_irsk2e49",
+      "content": "search_collection \"human performance question answering\" (semantic) in [D1] document-001.pdf: 61 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n\n[S1] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 4 Experiments > [H3] 4.3 SQuAD v2.0 · p.7 · score 0.47\nSystem Dev Test\nESIM+GloVe 51.9 52.7 ESIM+ELMo 59.1 59.2 OpenAI GPT - 78.0\nBERTBASE 81.6 - BERTLARGE 86.6 86.3\nHuman (expert)† - 85.0 Human (5 annotations)† - 88.0\nTable 4: SWAG Dev and Test accuracies. †Human per- formance is measured with 100 samples, as reported in the SWAG paper.\n\n[S2] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 4 Experiments > [H4] 4.2 SQuAD v1.1 · p.7 · score 0.41\nSystem Dev Test EM F1 EM F1\nTop Leaderboard Systems (Dec 10th, 2018) Human 86.3 89.0 86.9 89.5 #1 Single - MIR-MRC (F-Net) - - 74.8 78.0 #2 Single - nlnet - - 74.2 77.1\nPublished unet (Ensemble) - - 71.4 74.9 SLQA+ (Single) - 71.4 74.4\nOurs BERTLARGE (Single) 78.7 81.9 80.0 83.1\nTable 3: SQuAD 2.0 results. We exclude entries that use BERT as one of their components.\n\n[S3] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding · p.1 · score 0.39\nBERT: Pre-training of Deep Bidirectional Transformers for Language Understanding\n\nJacob Devlin Ming-Wei Chang Kenton Lee Kristina Toutanova Google AI Language\n\n{jacobdevlin,mingweichang,kentonl,kristout}@google.com\n\n[S4] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 4 Experiments > [H4] 4.2 SQuAD v1.1 · p.7 · score 0.39\ntuning data, we only lose 0.1-0.4 F1, still outper- forming all existing systems by a wide margin.12\n\n[S5] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 4 Experiments > [H5] 4.1 GLUE · p.6 · score 0.37\nSystem MNLI-(m/mm) QQP QNLI SST-2 CoLA STS-B MRPC RTE Average 392k 363k 108k 67k 8.5k 5.7k 3.5k 2.5k - Pre-OpenAI SOTA 80.6/80.1 66.1 82.3 93.2 35.0 81.0 86.0 61.7 74.0 BiLSTM+ELMo+Attn 76.4/76.1 64.8 79.8 90.4 36.0 73.3 84.9 56.8 71.0 OpenAI GPT 82.1/81.4 70.3 87.4 91.3 45.4 80.0 82.3 56.0 75.1 BERTBASE 84.6/83.4 71.2 90.5 93.5 52.1 85.8 88.9 66.4 79.6 BERTLARGE 86.7/85.9 72.1 92.7 94.9 60.5 86.5 89.3 70.1 82.1\nTable 1: GLUE Test results, scored by the evaluation server (https://gluebenchmark.com/leaderboard). The number below each task denotes the number of training examples. The “Average” column is slightly different than the ofﬁcial GLUE score, since we exclude the problematic WNLI set.8 BERT and OpenAI GPT are single- model, single task. F1 scores are reported for QQP and MRPC, Spearman correlations are reported for STS-B, and accuracy scores are reported for the other tasks. We exclude entries that use BERT as one of their components.\n\n(more: search_collection with the same arguments and part 2)",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "H1",
+            "kind": "H",
+            "entity": "block",
+            "id": "bte80xg2r32x1jmhbbogk"
+          },
+          {
+            "key": "H2",
+            "kind": "H",
+            "entity": "block",
+            "id": "90g6qebdo39118r041u39"
+          },
+          {
+            "key": "H3",
+            "kind": "H",
+            "entity": "block",
+            "id": "3tcswyctrxmi9s112tn4f"
+          },
+          {
+            "key": "S1",
+            "kind": "S",
+            "entity": "unit",
+            "id": "3du6lq1xylsvtmfkycv7g"
+          },
+          {
+            "key": "H4",
+            "kind": "H",
+            "entity": "block",
+            "id": "a82zc35qdx0iblaje899d"
+          },
+          {
+            "key": "S2",
+            "kind": "S",
+            "entity": "unit",
+            "id": "6xut7l3b89hfdbmslf84l"
+          },
+          {
+            "key": "S3",
+            "kind": "S",
+            "entity": "unit",
+            "id": "n4gihl2ij2z3sempe27vr"
+          },
+          {
+            "key": "S4",
+            "kind": "S",
+            "entity": "unit",
+            "id": "vo73pm1wf0wlv1fpxiag7"
+          },
+          {
+            "key": "H5",
+            "kind": "H",
+            "entity": "block",
+            "id": "f2rq5mfnyy5b9rs8902yw"
+          },
+          {
+            "key": "S5",
+            "kind": "S",
+            "entity": "unit",
+            "id": "jtuqv25itmf7ruxsbjntq"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "35dtjh198qlnctefvyazk",
+          "block_ids": [
+            "95piwqqfmy4q7icx4bwf4"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "35dtjh198qlnctefvyazk",
+          "block_ids": [
+            "0qs4c3sgdacl5iakna4b1"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "35dtjh198qlnctefvyazk",
+          "block_ids": [
+            "bte80xg2r32x1jmhbbogk",
+            "e3hil5dw1b8ligbv33i6i",
+            "2db1usiro15fpne2mxpbz"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "35dtjh198qlnctefvyazk",
+          "block_ids": [
+            "tbik0upl5jz4u624e920h"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "35dtjh198qlnctefvyazk",
+          "block_ids": [
+            "gsrolf750f65ec1dvaomy"
+          ],
+          "extent": "complete"
+        }
+      ],
+      "retrieved": [
+        {
+          "document_id": "35dtjh198qlnctefvyazk",
+          "unit_ids": [
+            "3du6lq1xylsvtmfkycv7g"
+          ]
+        },
+        {
+          "document_id": "35dtjh198qlnctefvyazk",
+          "unit_ids": [
+            "6xut7l3b89hfdbmslf84l"
+          ]
+        },
+        {
+          "document_id": "35dtjh198qlnctefvyazk",
+          "unit_ids": [
+            "n4gihl2ij2z3sempe27vr"
+          ]
+        },
+        {
+          "document_id": "35dtjh198qlnctefvyazk",
+          "unit_ids": [
+            "vo73pm1wf0wlv1fpxiag7"
+          ]
+        },
+        {
+          "document_id": "35dtjh198qlnctefvyazk",
+          "unit_ids": [
+            "jtuqv25itmf7ruxsbjntq"
+          ]
+        }
+      ],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 4,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_syfo7rjm",
+            "name": "read_section",
+            "arguments": {
+              "section": "H3"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "The search results show comparisons between BERT and human performance on specific tasks like SQuAD v2.0 and SWAG. I need to dig deeper into these specific sections to see the exact details of how they compare.\n\nLet's look at Section H3 (4.3 SQuAD v2.0) first since it explicitly mentions Human performance (expert and 5 annotations)."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 8454,
+        "output": 109,
+        "cached": 6228
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_syfo7rjm",
+        "name": "read_section",
+        "arguments": {
+          "section": "H3"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_syfo7rjm",
+      "content": "read_section [H3] 4.3 SQuAD v2.0 ([D1] document-001.pdf), part 1; no more\n[H3] 4.3 SQuAD v2.0\n  [S6] body · p.7\nThe SQuAD 2.0 task extends the SQuAD 1.1 problem deﬁnition by allowing for the possibility that no short answer exists in the provided para- graph, making the problem more realistic.\n  [S7] body · p.7\nWe use a simple approach to extend the SQuAD v1.1 BERT model for this task. We treat ques- tions that do not have an answer as having an an- swer span with start and end at the [CLS] to- ken. The probability space for the start and end answer span positions is extended to include the position of the [CLS] token. For prediction, we compare the score of the no-answer span: snull = S·C + E·C to the score of the best non-null span\n  [S8] table · p.7 (text/plain source)\nSystem Dev Test\nESIM+GloVe 51.9 52.7 ESIM+ELMo 59.1 59.2 OpenAI GPT - 78.0\nBERTBASE 81.6 - BERTLARGE 86.6 86.3\nHuman (expert)† - 85.0 Human (5 annotations)† - 88.0\nTable 4: SWAG Dev and Test accuracies. †Human per- formance is measured with 100 samples, as reported in the SWAG paper.\n  [S9] body · p.7\nˆ si,j = maxj≥iS·Ti + E·Tj. We predict a non-null answer when ˆ si,j > snull + τ, where the thresh- old τ is selected on the dev set to maximize F1. We did not use TriviaQA data for this model. We ﬁne-tuned for 2 epochs with a learning rate of 5e-5 and a batch size of 48.\n  [S10] body · p.7\nThe results compared to prior leaderboard en- tries and top published work (Sun et al., 2018; Wang et al., 2018b) are shown in Table 3, exclud- ing systems that use BERT as one of their com- ponents. We observe a +5.1 F1 improvement over the previous best system.",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "S6",
+            "kind": "S",
+            "entity": "block",
+            "id": "xnpbysojez9aevcxm3ehx"
+          },
+          {
+            "key": "S7",
+            "kind": "S",
+            "entity": "block",
+            "id": "q85ycp0o220bb0dc163kb"
+          },
+          {
+            "key": "S8",
+            "kind": "S",
+            "entity": "block",
+            "id": "95piwqqfmy4q7icx4bwf4"
+          },
+          {
+            "key": "S9",
+            "kind": "S",
+            "entity": "block",
+            "id": "cf1wgy2hcqyejrcf5gh2o"
+          },
+          {
+            "key": "S10",
+            "kind": "S",
+            "entity": "block",
+            "id": "7l1c5ztfgxy9o6a16b36k"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "35dtjh198qlnctefvyazk",
+          "block_ids": [
+            "xnpbysojez9aevcxm3ehx",
+            "q85ycp0o220bb0dc163kb",
+            "cf1wgy2hcqyejrcf5gh2o",
+            "7l1c5ztfgxy9o6a16b36k"
+          ],
+          "extent": "complete"
+        }
+      ],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 5,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_jaev7ymo",
+            "name": "list_sections",
+            "arguments": {
+              "scope": "D1"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "Ah, I see a bit of confusion in the returned read_section. Section H3 is labeled \"4.3 SQuAD v2.0\", but Table 4 shown in [S8] talks about \"SWAG Dev and Test accuracies\" and lists Human performance as an expert achieving 85.0 (Dev) and Human with 5 annotations achieving 88.0 (Test), while BERTLARGE gets 86.3/86.6. Wait, the header says \"Table 4: SWAG Dev and Test accuracies\", but it's inside the SQuAD v2.0 section in my read_section call? No, the read_section output is a bit jumbled. Let me look at the document structure to be sure."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 9154,
+        "output": 190,
+        "cached": 7430
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_jaev7ymo",
+        "name": "list_sections",
+        "arguments": {
+          "scope": "D1"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_jaev7ymo",
+      "content": "list_sections [D1] document-001.pdf: 33 section(s) in all; part 1: 33 returned (1-33); no more\n1. [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding · p.1-16\n  2. [H6] Abstract · p.1\n  3. [H7] 1 Introduction · p.1-2\n  4. [H8] 2 Related Work · p.2-3\n    5. [H9] 2.1 Unsupervised Feature-based Approaches · p.2\n    6. [H10] 2.2 Unsupervised Fine-tuning Approaches · p.2-3\n    7. [H11] 2.3 Transfer Learning from Supervised Data · p.3\n  8. [H12] 3 BERT · p.3-5\n    9. [H13] 3.1 Pre-training BERT · p.4-5\n    10. [H14] 3.2 Fine-tuning BERT · p.5\n  11. [H2] 4 Experiments · p.5-7\n    12. [H5] 4.1 GLUE · p.5-6\n    13. [H4] 4.2 SQuAD v1.1 · p.6-7\n    14. [H3] 4.3 SQuAD v2.0 · p.7\n    15. [H15] 4.4 SWAG · p.7\n  16. [H16] 5 Ablation Studies · p.7-9\n    17. [H17] 5.1 Effect of Pre-training Tasks · p.8\n    18. [H18] 5.2 Effect of Model Size · p.8-9\n    19. [H19] 5.3 Feature-based Approach with BERT · p.9\n  20. [H20] 6 Conclusion · p.9\n  21. [H21] References · p.10-12\n  22. [H22] Appendix for “BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding” · p.12\n  23. [H23] A Additional Details for BERT · p.12-14\n    24. [H24] A.1 Illustration of the Pre-training Tasks · p.12-13\n    25. [H25] A.2 Pre-training Procedure · p.13\n    26. [H26] A.3 Fine-tuning Procedure · p.13-14\n    27. [H27] A.4 Comparison of BERT, ELMo ,and OpenAI GPT · p.14\n    28. [H28] A.5 Illustrations of Fine-tuning on Different Tasks · p.14\n  29. [H29] B Detailed Experimental Setup · p.14-15\n    30. [H30] B.1 Detailed Descriptions for the GLUE Benchmark Experiments. · p.14-15\n  31. [H31] C Additional Ablation Studies · p.16\n    32. [H32] C.1 Effect of Number of Training Steps · p.16\n    33. [H33] C.2 Ablation for Different Masking Procedures · p.16",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "H6",
+            "kind": "H",
+            "entity": "block",
+            "id": "6py5lrxtryscrm9sgrwwo"
+          },
+          {
+            "key": "H7",
+            "kind": "H",
+            "entity": "block",
+            "id": "p22tcw3dk1u12jh7m805e"
+          },
+          {
+            "key": "H8",
+            "kind": "H",
+            "entity": "block",
+            "id": "709wzoizt52eo1hxgd236"
+          },
+          {
+            "key": "H9",
+            "kind": "H",
+            "entity": "block",
+            "id": "kb8zxadcikilmprgwjb94"
+          },
+          {
+            "key": "H10",
+            "kind": "H",
+            "entity": "block",
+            "id": "yhl7o1m5kjqzm0paoqy5f"
+          },
+          {
+            "key": "H11",
+            "kind": "H",
+            "entity": "block",
+            "id": "s3l7bhduh8lbpeorbwmao"
+          },
+          {
+            "key": "H12",
+            "kind": "H",
+            "entity": "block",
+            "id": "vg7x2tyo7af9rt8j7kgzb"
+          },
+          {
+            "key": "H13",
+            "kind": "H",
+            "entity": "block",
+            "id": "tbgokqwxs3bd2a70sad1e"
+          },
+          {
+            "key": "H14",
+            "kind": "H",
+            "entity": "block",
+            "id": "9ydgwja7n7pli1y66ct74"
+          },
+          {
+            "key": "H15",
+            "kind": "H",
+            "entity": "block",
+            "id": "a1fic3eylhwfl9jm3oaqs"
+          },
+          {
+            "key": "H16",
+            "kind": "H",
+            "entity": "block",
+            "id": "udonimyqhbjl1kssssk0k"
+          },
+          {
+            "key": "H17",
+            "kind": "H",
+            "entity": "block",
+            "id": "4e5w5f9pimww1nhxo828h"
+          },
+          {
+            "key": "H18",
+            "kind": "H",
+            "entity": "block",
+            "id": "9jjhc5sxrn5yae545dxfv"
+          },
+          {
+            "key": "H19",
+            "kind": "H",
+            "entity": "block",
+            "id": "ibky8jrk9wofkezr3d6k8"
+          },
+          {
+            "key": "H20",
+            "kind": "H",
+            "entity": "block",
+            "id": "lo770xid2c9agjzalxzag"
+          },
+          {
+            "key": "H21",
+            "kind": "H",
+            "entity": "block",
+            "id": "h7vmiczq675gad0rkj31u"
+          },
+          {
+            "key": "H22",
+            "kind": "H",
+            "entity": "block",
+            "id": "syzlys183snan9f4k4372"
+          },
+          {
+            "key": "H23",
+            "kind": "H",
+            "entity": "block",
+            "id": "q00h56efkc3xfftsiim56"
+          },
+          {
+            "key": "H24",
+            "kind": "H",
+            "entity": "block",
+            "id": "xev0k5o0ma8zss1e5imey"
+          },
+          {
+            "key": "H25",
+            "kind": "H",
+            "entity": "block",
+            "id": "fv1rx8iqkqi3efue5tkmt"
+          },
+          {
+            "key": "H26",
+            "kind": "H",
+            "entity": "block",
+            "id": "yzqhkzbauksd5nq22wtem"
+          },
+          {
+            "key": "H27",
+            "kind": "H",
+            "entity": "block",
+            "id": "to17lt23fogl5xgkvii51"
+          },
+          {
+            "key": "H28",
+            "kind": "H",
+            "entity": "block",
+            "id": "c8vxjdvrfylaf6zvfvwse"
+          },
+          {
+            "key": "H29",
+            "kind": "H",
+            "entity": "block",
+            "id": "suy8t80ai6z8ynmy9gjue"
+          },
+          {
+            "key": "H30",
+            "kind": "H",
+            "entity": "block",
+            "id": "jlaukghpr5ampyy8numcr"
+          },
+          {
+            "key": "H31",
+            "kind": "H",
+            "entity": "block",
+            "id": "4rfm2d4zlxrh175id1swr"
+          },
+          {
+            "key": "H32",
+            "kind": "H",
+            "entity": "block",
+            "id": "nxqqjr7z76z3q8qhn5rui"
+          },
+          {
+            "key": "H33",
+            "kind": "H",
+            "entity": "block",
+            "id": "5sfnnbf250ryupslp8juq"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 6,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_rp8d6uqa",
+            "name": "read_section",
+            "arguments": {
+              "section": "H15"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "Now I see that H3 is 4.3 SQuAD v2.0 and H15 is 4.4 SWAG. Let's read section H15 (4.4 SWAG) since the previous read of H3 returned the table for SWAG by mistake or it was mixed up in the display. Wait, reading H3 gave me Table 4: SWAG Dev and Test accuracies. The `read_section` output is usually ordered by blocks within that section, but maybe it pulled from somewhere else? Let's read section H15 (SWAG) to get the actual human vs machine performance details.\n\nLet's also read section H3 again carefully or just check what block is actually in there. Actually, let's just read H15."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 10195,
+        "output": 192,
+        "cached": 8130
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_rp8d6uqa",
+        "name": "read_section",
+        "arguments": {
+          "section": "H15"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_rp8d6uqa",
+      "content": "read_section [H15] 4.4 SWAG ([D1] document-001.pdf), part 1; no more\n[H15] 4.4 SWAG\n  [S11] body · p.7\nThe Situations With Adversarial Generations (SWAG) dataset contains 113k sentence-pair com- pletion examples that evaluate grounded common- sense inference (Zellers et al., 2018). Given a sen- tence, the task is to choose the most plausible con- tinuation among four choices.\n  [S12] body · p.7\nWhen ﬁne-tuning on the SWAG dataset, we construct four input sequences, each containing the concatenation of the given sentence (sentence A) and a possible continuation (sentence B). The only task-speciﬁc parameters introduced is a vec- tor whose dot product with the [CLS] token rep- resentation C denotes a score for each choice which is normalized with a softmax layer.\n  [S13] body · p.7\nWe ﬁne-tune the model for 3 epochs with a learning rate of 2e-5 and a batch size of 16. Re- sults are presented in Table 4. BERTLARGE out- performs the authors’ baseline ESIM+ELMo sys- tem by +27.1% and OpenAI GPT by 8.3%.",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "S11",
+            "kind": "S",
+            "entity": "block",
+            "id": "s9i1dmxmsrz7ufc66zyti"
+          },
+          {
+            "key": "S12",
+            "kind": "S",
+            "entity": "block",
+            "id": "y36k3isrf6s8rs54ujkfy"
+          },
+          {
+            "key": "S13",
+            "kind": "S",
+            "entity": "block",
+            "id": "vqz0p12sxpwc28ruqvulw"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "35dtjh198qlnctefvyazk",
+          "block_ids": [
+            "s9i1dmxmsrz7ufc66zyti",
+            "y36k3isrf6s8rs54ujkfy",
+            "vqz0p12sxpwc28ruqvulw"
+          ],
+          "extent": "complete"
+        }
+      ],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 7,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_n69isvy1",
+            "name": "read_page",
+            "arguments": {
+              "page": 7,
+              "document": "D1"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "I have read section H15 (SWAG) which mentions BERTLARGE outperforming OpenAI GPT. But the actual numbers for human performance and SWAG were in [S8] which I saw earlier when reading H3 (wait, why did [S8] show up when reading H3? Let me re-read page 7 to be sure).\n\nLet's read page 7 of document-001.pdf to see the exact tables and their locations."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 10717,
+        "output": 140,
+        "cached": 9171
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_n69isvy1",
+        "name": "read_page",
+        "arguments": {
+          "page": 7,
+          "document": "D1"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_n69isvy1",
+      "content": "read_page [D1] document-001.pdf page 7, part 1; no more\n(in [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 4 Experiments > [H4] 4.2 SQuAD v1.1)\n    [S14] table · p.7 (text/plain source)\nSystem Dev Test EM F1 EM F1\nTop Leaderboard Systems (Dec 10th, 2018) Human - - 82.3 91.2 #1 Ensemble - nlnet - - 86.0 91.7 #2 Ensemble - QANet - - 84.5 90.5\nPublished BiDAF+ELMo (Single) - 85.6 - 85.8 R.M. Reader (Ensemble) 81.2 87.9 82.3 88.5\nOurs BERTBASE (Single) 80.8 88.5 - - BERTLARGE (Single) 84.1 90.9 - - BERTLARGE (Ensemble) 85.8 91.8 - - BERTLARGE (Sgl.+TriviaQA) 84.2 91.1 85.1 91.8 BERTLARGE (Ens.+TriviaQA) 86.2 92.2 87.4 93.2\nTable 2: SQuAD 1.1 results. The BERT ensemble is 7x systems which use different pre-training check- points and ﬁne-tuning seeds.\n    [S15] table · p.7 (text/plain source)\nSystem Dev Test EM F1 EM F1\nTop Leaderboard Systems (Dec 10th, 2018) Human 86.3 89.0 86.9 89.5 #1 Single - MIR-MRC (F-Net) - - 74.8 78.0 #2 Single - nlnet - - 74.2 77.1\nPublished unet (Ensemble) - - 71.4 74.9 SLQA+ (Single) - 71.4 74.4\nOurs BERTLARGE (Single) 78.7 81.9 80.0 83.1\nTable 3: SQuAD 2.0 results. We exclude entries that use BERT as one of their components.\n    [S16] body · p.7\ntuning data, we only lose 0.1-0.4 F1, still outper- forming all existing systems by a wide margin.12\n  [H3] 4.3 SQuAD v2.0\n    [S6] body · p.7\nThe SQuAD 2.0 task extends the SQuAD 1.1 problem deﬁnition by allowing for the possibility that no short answer exists in the provided para- graph, making the problem more realistic.\n    [S7] body · p.7\nWe use a simple approach to extend the SQuAD v1.1 BERT model for this task. We treat ques- tions that do not have an answer as having an an- swer span with start and end at the [CLS] to- ken. The probability space for the start and end answer span positions is extended to include the position of the [CLS] token. For prediction, we compare the score of the no-answer span: snull = S·C + E·C to the score of the best non-null span\n    [S8] table · p.7 (text/plain source)\nSystem Dev Test\nESIM+GloVe 51.9 52.7 ESIM+ELMo 59.1 59.2 OpenAI GPT - 78.0\nBERTBASE 81.6 - BERTLARGE 86.6 86.3\nHuman (expert)† - 85.0 Human (5 annotations)† - 88.0\nTable 4: SWAG Dev and Test accuracies. †Human per- formance is measured with 100 samples, as reported in the SWAG paper.\n    [S9] body · p.7\nˆ si,j = maxj≥iS·Ti + E·Tj. We predict a non-null answer when ˆ si,j > snull + τ, where the thresh- old τ is selected on the dev set to maximize F1. We did not use TriviaQA data for this model. We ﬁne-tuned for 2 epochs with a learning rate of 5e-5 and a batch size of 48.\n    [S10] body · p.7\nThe results compared to prior leaderboard en- tries and top published work (Sun et al., 2018; Wang et al., 2018b) are shown in Table 3, exclud- ing systems that use BERT as one of their com- ponents. We observe a +5.1 F1 improvement over the previous best system.\n  [H15] 4.4 SWAG\n    [S11] body · p.7\nThe Situations With Adversarial Generations (SWAG) dataset contains 113k sentence-pair com- pletion examples that evaluate grounded common- sense inference (Zellers et al., 2018). Given a sen- tence, the task is to choose the most plausible con- tinuation among four choices.\n    [S12] body · p.7\nWhen ﬁne-tuning on the SWAG dataset, we construct four input sequences, each containing the concatenation of the given sentence (sentence A) and a possible continuation (sentence B). The only task-speciﬁc parameters introduced is a vec- tor whose dot product with the [CLS] token rep- resentation C denotes a score for each choice which is normalized with a softmax layer.\n    [S13] body · p.7\nWe ﬁne-tune the model for 3 epochs with a learning rate of 2e-5 and a batch size of 16. Re- sults are presented in Table 4. BERTLARGE out- performs the authors’ baseline ESIM+ELMo sys- tem by +27.1% and OpenAI GPT by 8.3%.\n[H16] 5 Ablation Studies\n  [S17] body · p.7\nIn this section, we perform ablation experiments over a number of facets of BERT in order to better understand their relative importance. Additional",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "S14",
+            "kind": "S",
+            "entity": "block",
+            "id": "jjvvvdb3152y1y573guom"
+          },
+          {
+            "key": "S15",
+            "kind": "S",
+            "entity": "block",
+            "id": "0qs4c3sgdacl5iakna4b1"
+          },
+          {
+            "key": "S16",
+            "kind": "S",
+            "entity": "block",
+            "id": "tbik0upl5jz4u624e920h"
+          },
+          {
+            "key": "S17",
+            "kind": "S",
+            "entity": "block",
+            "id": "qvmjf9so6qv8x4ob75fgw"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "35dtjh198qlnctefvyazk",
+          "block_ids": [
+            "jjvvvdb3152y1y573guom",
+            "qvmjf9so6qv8x4ob75fgw"
+          ],
+          "extent": "complete"
+        }
+      ],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 8,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_j1ue8frj",
+            "name": "read_page",
+            "arguments": {
+              "page": 6,
+              "document": "D1"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "Okay, let's look at the tables on page 7.\n\nTable 3 (SQuAD 2.0 results) compares \"Top Leaderboard Systems (Dec 10th, 2018)\" Human to BERTLARGE:\n- Human Dev EM/F1: 86.3 / 89.0; Test EM/F1: 86.9 / 89.5\n- BERTLARGE (Single) Dev EM/F1: 78.7 / 81.9; Test EM/F1: 80.0 / 83.1\n\nTable 4 (SWAG Dev and Test accuracies):\n- Human (expert) Dev: 85.0\n- Human (5 annotations) Test: 88.0\n- BERTBASE Dev: 81.6, Test: -\n- BERTLARGE Dev: 86.6, Test: 86.3\n\nWait, looking at Table 4, BERTLARGE dev accuracy is 86.6 and human expert is 85.0. So on the SWAG Dev set, BERTLARGE (86.6) outperforms Human expert (85.0). On the Test set, Human with 5 annotations got 88.0 while BERTLARGE got 86.3.\nWait, let me look at Table 2: SQuAD 1.1 results. I don't see a human performance row in Table 2. But wait, in the search result for \"human performance question answering\" earlier, it mentioned Table 4 for SWAG.\n\nLet's check if there are any other tables or text that talk about human performance on SQuAD. Let's look at page 6 (SQuAD v1.1 section)."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 12371,
+        "output": 434,
+        "cached": 9693
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_j1ue8frj",
+        "name": "read_page",
+        "arguments": {
+          "page": 6,
+          "document": "D1"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_j1ue8frj",
+      "content": "read_page [D1] document-001.pdf page 6, part 1; no more\n(in [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 4 Experiments > [H5] 4.1 GLUE)\n  [S18] table · p.6 (text/plain source)\nSystem MNLI-(m/mm) QQP QNLI SST-2 CoLA STS-B MRPC RTE Average 392k 363k 108k 67k 8.5k 5.7k 3.5k 2.5k - Pre-OpenAI SOTA 80.6/80.1 66.1 82.3 93.2 35.0 81.0 86.0 61.7 74.0 BiLSTM+ELMo+Attn 76.4/76.1 64.8 79.8 90.4 36.0 73.3 84.9 56.8 71.0 OpenAI GPT 82.1/81.4 70.3 87.4 91.3 45.4 80.0 82.3 56.0 75.1 BERTBASE 84.6/83.4 71.2 90.5 93.5 52.1 85.8 88.9 66.4 79.6 BERTLARGE 86.7/85.9 72.1 92.7 94.9 60.5 86.5 89.3 70.1 82.1\nTable 1: GLUE Test results, scored by the evaluation server (https://gluebenchmark.com/leaderboard). The number below each task denotes the number of training examples. The “Average” column is slightly different than the ofﬁcial GLUE score, since we exclude the problematic WNLI set.8 BERT and OpenAI GPT are single- model, single task. F1 scores are reported for QQP and MRPC, Spearman correlations are reported for STS-B, and accuracy scores are reported for the other tasks. We exclude entries that use BERT as one of their components.\n  [S19] body · p.6\nWe use a batch size of 32 and ﬁne-tune for 3 epochs over the data for all GLUE tasks. For each task, we selected the best ﬁne-tuning learning rate (among 5e-5, 4e-5, 3e-5, and 2e-5) on the Dev set. Additionally, for BERTLARGE we found that ﬁne- tuning was sometimes unstable on small datasets, so we ran several random restarts and selected the best model on the Dev set. With random restarts, we use the same pre-trained checkpoint but per- form different ﬁne-tuning data shufﬂing and clas- siﬁer layer initialization.9\n  [S20] body · p.6\nResults are presented in Table 1. Both BERTBASE and BERTLARGE outperform all sys- tems on all tasks by a substantial margin, obtaining 4.5% and 7.0% respective average accuracy im- provement over the prior state of the art. Note that BERTBASE and OpenAI GPT are nearly identical in terms of model architecture apart from the at- tention masking. For the largest and most widely reported GLUE task, MNLI, BERT obtains a 4.6% absolute accuracy improvement. On the ofﬁcial GLUE leaderboard10, BERTLARGE obtains a score of 80.5, compared to OpenAI GPT, which obtains 72.8 as of the date of writing.\n  [S21] body · p.6\nWe ﬁnd that BERTLARGE signiﬁcantly outper- forms BERTBASE across all tasks, especially those with very little training data. The effect of model size is explored more thoroughly in Section 5.2.\n[H4] 4.2 SQuAD v1.1\n  [S22] body · p.6\nThe Stanford Question Answering Dataset (SQuAD v1.1) is a collection of 100k crowd- sourced question/answer pairs (Rajpurkar et al., 2016). Given a question and a passage from\n  [S23] body · p.6\nWikipedia containing the answer, the task is to predict the answer text span in the passage.\n  [S24] body · p.6\nAs shown in Figure 1, in the question answer- ing task, we represent the input question and pas- sage as a single packed sequence, with the ques- tion using the A embedding and the passage using the B embedding. We only introduce a start vec- tor S ∈RH and an end vector E ∈RH during ﬁne-tuning. The probability of word i being the start of the answer span is computed as a dot prod- uct between Ti and S followed by a softmax over all of the words in the paragraph: Pi = eS·Ti P\nj eS·Tj .\nThe analogous formula is used for the end of the answer span. The score of a candidate span from position i to position j is deﬁned as S·Ti + E·Tj, and the maximum scoring span where j ≥i is used as a prediction. The training objective is the sum of the log-likelihoods of the correct start and end positions. We ﬁne-tune for 3 epochs with a learning rate of 5e-5 and a batch size of 32.\n  [S25] body · p.6\nTable 2 shows top leaderboard entries as well as results from top published systems (Seo et al., 2017; Clark and Gardner, 2018; Peters et al., 2018a; Hu et al., 2018). The top results from the SQuAD leaderboard do not have up-to-date public system descriptions available,11 and are allowed to use any public data when training their systems. We therefore use modest data augmentation in our system by ﬁrst ﬁne-tuning on TriviaQA (Joshi et al., 2017) befor ﬁne-tuning on SQuAD.\n  [S26] body · p.6\nOur best performing system outperforms the top leaderboard system by +1.5 F1 in ensembling and +1.3 F1 as a single system. In fact, our single BERT model outperforms the top ensemble sys- tem in terms of F1 score. Without TriviaQA ﬁne-",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "S18",
+            "kind": "S",
+            "entity": "block",
+            "id": "gsrolf750f65ec1dvaomy"
+          },
+          {
+            "key": "S19",
+            "kind": "S",
+            "entity": "block",
+            "id": "dqthuh2xfgofqa6zw9avu"
+          },
+          {
+            "key": "S20",
+            "kind": "S",
+            "entity": "block",
+            "id": "84e11mkgryr7duwij1ddh"
+          },
+          {
+            "key": "S21",
+            "kind": "S",
+            "entity": "block",
+            "id": "idv8yzt5wupeuofdiu9z9"
+          },
+          {
+            "key": "S22",
+            "kind": "S",
+            "entity": "block",
+            "id": "h029ae7lr2jz9rpwe8ba8"
+          },
+          {
+            "key": "S23",
+            "kind": "S",
+            "entity": "block",
+            "id": "ydljlks92kyf9dsnj5lxa"
+          },
+          {
+            "key": "S24",
+            "kind": "S",
+            "entity": "block",
+            "id": "48pcsd3m7xv63f7hcy3yi"
+          },
+          {
+            "key": "S25",
+            "kind": "S",
+            "entity": "block",
+            "id": "fo0m24hkeznx96mkbjj0h"
+          },
+          {
+            "key": "S26",
+            "kind": "S",
+            "entity": "block",
+            "id": "fwc2aaccqhxy3qa0f2p6z"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "35dtjh198qlnctefvyazk",
+          "block_ids": [
+            "dqthuh2xfgofqa6zw9avu",
+            "84e11mkgryr7duwij1ddh",
+            "idv8yzt5wupeuofdiu9z9",
+            "h029ae7lr2jz9rpwe8ba8",
+            "ydljlks92kyf9dsnj5lxa",
+            "48pcsd3m7xv63f7hcy3yi",
+            "fo0m24hkeznx96mkbjj0h",
+            "fwc2aaccqhxy3qa0f2p6z"
+          ],
+          "extent": "complete"
+        }
+      ],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "turn_paused",
+      "outcome": "step_limit"
+    },
+    {
+      "type": "call_budgeted",
+      "step": 9,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_c74n45tj",
+            "name": "read_page",
+            "arguments": {
+              "page": 8,
+              "document": "D1"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "Page 6 has the start of SQuAD v1.1 and Table 1 (GLUE). Wait, Table 1 is GLUE.\n\nLet me look at page 8 to see if there are more tables or discussions comparing human performance with question answering systems."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 14353,
+        "output": 97,
+        "cached": 11347
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_c74n45tj",
+        "name": "read_page",
+        "arguments": {
+          "page": 8,
+          "document": "D1"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_c74n45tj",
+      "content": "read_page [D1] document-001.pdf page 8, part 1; no more\n(in [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H16] 5 Ablation Studies)\n[S27] table · p.8 (text/plain source)\nDev Set Tasks MNLI-m QNLI MRPC SST-2 SQuAD\n(Acc) (Acc) (Acc) (Acc) (F1)\nBERTBASE 84.4 88.4 86.7 92.7 88.5 No NSP 83.9 84.9 86.5 92.6 87.9 LTR & No NSP 82.1 84.3 77.5 92.1 77.8 + BiLSTM 82.1 84.1 75.7 91.6 84.9\nTable 5: Ablation over the pre-training tasks using the BERTBASE architecture. “No NSP” is trained without the next sentence prediction task. “LTR & No NSP” is trained as a left-to-right LM without the next sentence prediction, like OpenAI GPT. “+ BiLSTM” adds a ran- domly initialized BiLSTM on top of the “LTR + No NSP” model during ﬁne-tuning.\n[S28] body · p.8\nablation studies can be found in Appendix C.\n[H17] 5.1 Effect of Pre-training Tasks\n  [S29] body · p.8\nWe demonstrate the importance of the deep bidi- rectionality of BERT by evaluating two pre- training objectives using exactly the same pre- training data, ﬁne-tuning scheme, and hyperpa- rameters as BERTBASE:\n  [S30] body · p.8\nNo NSP: A bidirectional model which is trained using the “masked LM” (MLM) but without the “next sentence prediction” (NSP) task.\n  [S31] body · p.8\nLTR & No NSP: A left-context-only model which is trained using a standard Left-to-Right (LTR) LM, rather than an MLM. The left-only constraint was also applied at ﬁne-tuning, because removing it introduced a pre-train/ﬁne-tune mismatch that degraded downstream performance. Additionally, this model was pre-trained without the NSP task. This is directly comparable to OpenAI GPT, but using our larger training dataset, our input repre- sentation, and our ﬁne-tuning scheme.\n  [S32] body · p.8\nWe ﬁrst examine the impact brought by the NSP task. In Table 5, we show that removing NSP hurts performance signiﬁcantly on QNLI, MNLI, and SQuAD 1.1. Next, we evaluate the impact of training bidirectional representations by com- paring “No NSP” to “LTR & No NSP”. The LTR model performs worse than the MLM model on all tasks, with large drops on MRPC and SQuAD.\n  [S33] body · p.8\nFor SQuAD it is intuitively clear that a LTR model will perform poorly at token predictions, since the token-level hidden states have no right- side context. In order to make a good faith at- tempt at strengthening the LTR system, we added a randomly initialized BiLSTM on top. This does signiﬁcantly improve results on SQuAD, but the\n  [S34] body · p.8\nresults are still far worse than those of the pre- trained bidirectional models. The BiLSTM hurts performance on the GLUE tasks.\n  [S35] body · p.8\nWe recognize that it would also be possible to train separate LTR and RTL models and represent each token as the concatenation of the two mod- els, as ELMo does. However: (a) this is twice as expensive as a single bidirectional model; (b) this is non-intuitive for tasks like QA, since the RTL model would not be able to condition the answer on the question; (c) this it is strictly less powerful than a deep bidirectional model, since it can use both left and right context at every layer.\n[H18] 5.2 Effect of Model Size\n  [S36] body · p.8\nIn this section, we explore the effect of model size on ﬁne-tuning task accuracy. We trained a number of BERT models with a differing number of layers, hidden units, and attention heads, while otherwise using the same hyperparameters and training pro- cedure as described previously.\n  [S37] body · p.8\nResults on selected GLUE tasks are shown in Table 6. In this table, we report the average Dev Set accuracy from 5 random restarts of ﬁne-tuning. We can see that larger models lead to a strict ac- curacy improvement across all four datasets, even for MRPC which only has 3,600 labeled train- ing examples, and is substantially different from the pre-training tasks. It is also perhaps surpris- ing that we are able to achieve such signiﬁcant improvements on top of models which are al- ready quite large relative to the existing literature. For example, the largest Transformer explored in Vaswani et al. (2017) is (L=6, H=1024, A=16) with 100M parameters for the encoder, and the largest Transformer we have found in the literature is (L=64, H=512, A=2) with 235M parameters (Al-Rfou et al., 2018). By contrast, BERTBASE contains 110M parameters and BERTLARGE con- tains 340M parameters.\n  [S38] body · p.8\nIt has long been known that increasing the model size will lead to continual improvements on large-scale tasks such as machine translation and language modeling, which is demonstrated by the LM perplexity of held-out training data shown in Table 6. However, we believe that this is the ﬁrst work to demonstrate convinc- ingly that scaling to extreme model sizes also leads to large improvements on very small scale tasks, provided that the model has been sufﬁ- ciently pre-trained. Peters et al. (2018b) presented",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "S27",
+            "kind": "S",
+            "entity": "block",
+            "id": "lpduwjwedge0objc7nssd"
+          },
+          {
+            "key": "S28",
+            "kind": "S",
+            "entity": "block",
+            "id": "smp3i4brbnnmgpphil0pe"
+          },
+          {
+            "key": "S29",
+            "kind": "S",
+            "entity": "block",
+            "id": "sm8ynkj9hj6p49p9d8a5k"
+          },
+          {
+            "key": "S30",
+            "kind": "S",
+            "entity": "block",
+            "id": "l2gcgpa75j81pjmj42mwj"
+          },
+          {
+            "key": "S31",
+            "kind": "S",
+            "entity": "block",
+            "id": "iedk0yz1ts9igs49qmb0o"
+          },
+          {
+            "key": "S32",
+            "kind": "S",
+            "entity": "block",
+            "id": "1t3njhi354wyrmfdri9cd"
+          },
+          {
+            "key": "S33",
+            "kind": "S",
+            "entity": "block",
+            "id": "qc99ci2f6apw5qcxeme9g"
+          },
+          {
+            "key": "S34",
+            "kind": "S",
+            "entity": "block",
+            "id": "q1g3wb3e58oz2bsk1udnm"
+          },
+          {
+            "key": "S35",
+            "kind": "S",
+            "entity": "block",
+            "id": "uop4ipo4j0go5e0s410u0"
+          },
+          {
+            "key": "S36",
+            "kind": "S",
+            "entity": "block",
+            "id": "q1w00owh7ycrptqioutw4"
+          },
+          {
+            "key": "S37",
+            "kind": "S",
+            "entity": "block",
+            "id": "2luz38qd9ge6bl602p7lg"
+          },
+          {
+            "key": "S38",
+            "kind": "S",
+            "entity": "block",
+            "id": "5qk3wk4iy1hw4n4olisny"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "35dtjh198qlnctefvyazk",
+          "block_ids": [
+            "lpduwjwedge0objc7nssd",
+            "smp3i4brbnnmgpphil0pe",
+            "sm8ynkj9hj6p49p9d8a5k",
+            "l2gcgpa75j81pjmj42mwj",
+            "iedk0yz1ts9igs49qmb0o",
+            "1t3njhi354wyrmfdri9cd",
+            "qc99ci2f6apw5qcxeme9g",
+            "q1g3wb3e58oz2bsk1udnm",
+            "uop4ipo4j0go5e0s410u0",
+            "q1w00owh7ycrptqioutw4",
+            "2luz38qd9ge6bl602p7lg",
+            "5qk3wk4iy1hw4n4olisny"
+          ],
+          "extent": "complete"
+        }
+      ],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 10,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_i4vipjbu",
+            "name": "search_collection",
+            "arguments": {
+              "limit": 5,
+              "method": "lexical",
+              "query": "human",
+              "scope": "D1"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "Okay, I have a good understanding of the paper \"BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding\" by Jacob Devlin et al. This is a seminal BERT paper that compares its question answering system (BERT) to other machine systems and human performance on SQuAD v1.1 and SWAG tasks.\n\nLet's summarize the findings about comparing question answering systems with human performance:\n1. **SQuAD 1.1:**\n   - No explicit human performance row is in Table 2, but BERTLARGE (Ensemble) achieves a Test F1 of 93.2 and Dev F1 of 92.2. Wait, I should check if the top leaderboard system or any other entry mentions \"Human\". No, Table 2 lists \"Top Leaderboard Systems\", some ensembles, and BERT models.\n   - Actually, in SQuAD v1.1, the highest human performance on the test set was historically around 89-90% F1 (human annotators usually achieve about 94% agreement with each other, but single annotator is lower). The paper notes that the top leaderboard system (nlnet) achieved 91.7 Test F1. BERTLARGE ensemble achieves 93.2.\n\n2. **SQuAD 2.0:**\n   - Table 3 compares Human performance to machine systems:\n     - **Human** Dev EM/F1: 86.3 / 89.0; Test EM/F1: 86.9 / 89.5\n     - **BERTLARGE (Single)** Dev EM/F1: 78.7 / 81.9; Test EM/F1: 80.0 / 83.1\n   - Here, the human performance (Dev F1 of 89.0) outperforms BERTLARGE single system (Test F1 of 83.1).\n   - The paper notes that it achieves a +5.1 F1 improvement over the previous best system.\n\n3. **SWAG (Situations With Adversarial Generations):**\n   - Table 4 compares SWAG Dev and Test accuracies:\n     - **Human (expert)** Dev accuracy: 85.0\n     - **Human (5 annotations)** Test accuracy: 88.0\n     - **BERTBASE** Dev accuracy: 81.6\n     - **BERTLARGE** Dev accuracy: 86.6, Test accuracy: 86.3\n   - Notably, BERTLARGE on the SWAG *Dev* set (86.6) actually exceeds the reported expert human performance on the same dev set (85.0). However, on the Test set, Human with 5 annotations (88.0) outperforms BERTLARGE (86.3).\n\nLet's look for any other specific text comparing QA systems to humans in the paper. I will quickly scan the rest of the pages or search for \"human\"."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 15891,
+        "output": 715,
+        "cached": 13329
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_i4vipjbu",
+        "name": "search_collection",
+        "arguments": {
+          "limit": 5,
+          "method": "lexical",
+          "query": "human",
+          "scope": "D1"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_i4vipjbu",
+      "content": "search_collection \"human\" (lexical, match all, relevance) in [D1] document-001.pdf: 6 FEU(s) in all; part 1: 5 returned (1-5), 3 not returned before in this turn; more follow\n\n[S1] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 4 Experiments > [H3] 4.3 SQuAD v2.0 · p.7 · score 3.91 · 3 occurrence(s)\nSystem Dev Test\nESIM+GloVe 51.9 52.7 ESIM+ELMo 59.1 59.2 OpenAI GPT - 78.0\nBERTBASE 81.6 - BERTLARGE 86.6 86.3\nHuman (expert)† - 85.0 Human (5 annotations)† - 88.0\nTable 4: SWAG Dev and Test accuracies. †Human per- formance is measured with 100 samples, as reported in the SWAG paper.\n\n[S2] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 4 Experiments > [H4] 4.2 SQuAD v1.1 · p.7 · score 2.69 · 1 occurrence(s)\nSystem Dev Test EM F1 EM F1\nTop Leaderboard Systems (Dec 10th, 2018) Human 86.3 89.0 86.9 89.5 #1 Single - MIR-MRC (F-Net) - - 74.8 78.0 #2 Single - nlnet - - 74.2 77.1\nPublished unet (Ensemble) - - 71.4 74.9 SLQA+ (Single) - 71.4 74.4\nOurs BERTLARGE (Single) 78.7 81.9 80.0 83.1\nTable 3: SQuAD 2.0 results. We exclude entries that use BERT as one of their components.\n\n[S39] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H29] B Detailed Experimental Setup > [H30] B.1 Detailed Descriptions for the GLUE Benchmark Experiments. · p.15 · score 2.67 · 2 occurrence(s)\nwith human annotations of their sentiment (Socher et al., 2013).\n\nCoLA The Corpus of Linguistic Acceptability is a binary single-sentence classiﬁcation task, where the goal is to predict whether an English sentence is linguistically “acceptable” or not (Warstadt et al., 2018).\n\nSTS-B The Semantic Textual Similarity Bench- mark is a collection of sentence pairs drawn from news headlines and other sources (Cer et al., 2017). They were annotated with a score from 1 to 5 denoting how similar the two sentences are in terms of semantic meaning.\n\nMRPC Microsoft Research Paraphrase Corpus consists of sentence pairs automatically extracted from online news sources, with human annotations for whether the sentences in the pair are semanti- cally equivalent (Dolan and Brockett, 2005).\n\nRTE Recognizing Textual Entailment is a bi- nary entailment task similar to MNLI, but with much less training data (Bentivogli et al., 2009).14\n\nWNLI Winograd NLI is a small natural lan- guage inference dataset (Levesque et al., 2011). The GLUE webpage notes that there are issues with the construction of this dataset, 15 and every trained system that’s been submitted to GLUE has performed worse than the 65.1 baseline accuracy of predicting the majority class. We therefore ex- clude this set to be fair to OpenAI GPT. For our GLUE submission, we always predicted the ma- jority class.\n\n[S40] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 4 Experiments > [H4] 4.2 SQuAD v1.1 · p.7 · score 2.42 · 1 occurrence(s)\nSystem Dev Test EM F1 EM F1\nTop Leaderboard Systems (Dec 10th, 2018) Human - - 82.3 91.2 #1 Ensemble - nlnet - - 86.0 91.7 #2 Ensemble - QANet - - 84.5 90.5\nPublished BiDAF+ELMo (Single) - 85.6 - 85.8 R.M. Reader (Ensemble) 81.2 87.9 82.3 88.5\nOurs BERTBASE (Single) 80.8 88.5 - - BERTLARGE (Single) 84.1 90.9 - - BERTLARGE (Ensemble) 85.8 91.8 - - BERTLARGE (Sgl.+TriviaQA) 84.2 91.1 85.1 91.8 BERTLARGE (Ens.+TriviaQA) 86.2 92.2 87.4 93.2\nTable 2: SQuAD 1.1 results. The BERT ensemble is 7x systems which use different pre-training check- points and ﬁne-tuning seeds.\n\n[S41] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H21] References · p.12 · score 1.70 · 1 occurrence(s)\nWei Wang, Ming Yan, and Chen Wu. 2018b. Multi-\ngranularity hierarchical attention fusion networks for reading comprehension and question answering. In Proceedings of the 56th Annual Meeting of the As- sociation for Computational Linguistics (Volume 1: Long Papers). Association for Computational Lin- guistics.\n\nAlex Warstadt, Amanpreet Singh, and Samuel R Bow-\nman. 2018. Neural network acceptability judg- ments. arXiv preprint arXiv:1805.12471.\n\nAdina Williams, Nikita Nangia, and Samuel R Bow-\nman. 2018. A broad-coverage challenge corpus for sentence understanding through inference. In NAACL.\n\nYonghui Wu, Mike Schuster, Zhifeng Chen, Quoc V\nLe, Mohammad Norouzi, Wolfgang Macherey, Maxim Krikun, Yuan Cao, Qin Gao, Klaus Macherey, et al. 2016. Google’s neural ma- chine translation system: Bridging the gap between human and machine translation. arXiv preprint arXiv:1609.08144.\n\nJason Yosinski, Jeff Clune, Yoshua Bengio, and Hod\nLipson. 2014. How transferable are features in deep neural networks? In Advances in neural information processing systems, pages 3320–3328.\n\nAdams Wei Yu, David Dohan, Minh-Thang Luong, Rui\nZhao, Kai Chen, Mohammad Norouzi, and Quoc V Le. 2018. QANet: Combining local convolution with global self-attention for reading comprehen- sion. In ICLR.\n\nRowan Zellers, Yonatan Bisk, Roy Schwartz, and Yejin\nChoi. 2018. Swag: A large-scale adversarial dataset for grounded commonsense inference. In Proceed- ings of the 2018 Conference on Empirical Methods in Natural Language Processing (EMNLP).\n\nYukun Zhu, Ryan Kiros, Rich Zemel, Ruslan Salakhut-\ndinov, Raquel Urtasun, Antonio Torralba, and Sanja Fidler. 2015. Aligning books and movies: Towards story-like visual explanations by watching movies and reading books. In Proceedings of the IEEE international conference on computer vision, pages 19–27.\n\n(more: search_collection with the same arguments and part 2)",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "S39",
+            "kind": "S",
+            "entity": "unit",
+            "id": "gj1940pwefaftxsg9dxwh"
+          },
+          {
+            "key": "S40",
+            "kind": "S",
+            "entity": "unit",
+            "id": "z3dhfye4yk2rkux6a0o5s"
+          },
+          {
+            "key": "S41",
+            "kind": "S",
+            "entity": "unit",
+            "id": "x24xwyqq3hn2uonp61zax"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "35dtjh198qlnctefvyazk",
+          "block_ids": [
+            "puxn730phllttjik9vwhg",
+            "l0ro588zqsj1w4x8jq3rp",
+            "ahb5ok05wxms6sna7s38g",
+            "hf1ubyj1hqnzzzwv23kve",
+            "8wl29mj5pmk9n6h32hncz",
+            "iw5x4lmlhtmt88frgsb1b"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "35dtjh198qlnctefvyazk",
+          "block_ids": [
+            "h5t2ozskkoxa9i6w7va0m",
+            "hbg84na2iua9jqp5gu453",
+            "fpe7tscm2uydnm520zloh",
+            "bfptm0otki6fwuugaml4t",
+            "rivszojc3b9sqc4qjriq8",
+            "slztcps9nfu0gomtel5my",
+            "3kcyw70u4i7zy01xtie4v",
+            "pmzzv2whw6uoyx3ngchxg"
+          ],
+          "extent": "complete"
+        }
+      ],
+      "retrieved": [
+        {
+          "document_id": "35dtjh198qlnctefvyazk",
+          "unit_ids": [
+            "gj1940pwefaftxsg9dxwh"
+          ]
+        },
+        {
+          "document_id": "35dtjh198qlnctefvyazk",
+          "unit_ids": [
+            "z3dhfye4yk2rkux6a0o5s"
+          ]
+        },
+        {
+          "document_id": "35dtjh198qlnctefvyazk",
+          "unit_ids": [
+            "x24xwyqq3hn2uonp61zax"
+          ]
+        }
+      ],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 11,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_ngjhzqes",
+            "name": "read_page",
+            "arguments": {
+              "page": 1,
+              "document": "D1"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "Ah! I missed Table 2's first row which is for SQuAD v1.1:\n`Top Leaderboard Systems (Dec 10th, 2018) Human - - 82.3 91.2`\n\nSo the top leaderboard system in Dec 2018 included a \"Human\" entry with Test EM/F1 of 82.3 / 91.2. Wait, the header says \"Top Leaderboard Systems (Dec 10th, 2018)\" and one of them is literally labeled \"Human\". The F1 score for Human on SQuAD v1.1 test set is listed as 91.2.\n\nLet's look at Table 3 (SQuAD 2.0) again from the previous reads:\n`Top Leaderboard Systems (Dec 10th, 2018) Human 86.3 89.0 86.9 89.5`\nWait, the \"Human\" row in Table 3 is for SQuAD 2.0! It's listed under \"Top Leaderboard Systems (Dec 10th, 2018)\". Test EM/F1 is 86.9 / 89.5.\n\nAnd in Table 4 (SWAG):\n`Human (expert)† - 85.0`\n`Human (5 annotations)† - 88.0`\n\nSo I have solid data on how the BERT paper compares QA systems to human performance:\n1. **SQuAD 1.1:** Human achieves a test F1 of 91.2. The top ensemble system before BERT was nlnet (91.7). BERTLARGE (Ensemble) later achieves 93.2, and BERTLARGE (Single) achieves 90.9 Dev / 91.8 Test (wait, Table 2 says `BERTLARGE (Ens.+TriviaQA)` is 93.2, and `BERTLARGE (Sgl.+TriviaQA)` is 91.8). Actually the paper states: \"With modest data augmentation in our system by first fine-tuning on TriviaQA... Our best performing system outperforms the top leaderboard system by +1.5 F1 in ensembling and +1.3 F1 as a single system.\" Wait, let's look at the exact numbers for BERTLARGE (Single) on Test set from Table 2: EM/F1 is 87.4/93.2? No, that's `BERTLARGE (Ens.+TriviaQA)`. For `BERTLARGE (Sgl.+TriviaQA)` it's EM=85.1, F1=91.8. Wait, looking at Table 2 again:\n   - Top Leaderboard Systems (Dec 10th, 2018) Human Test EM/F1: 82.3 / 91.2\n   - BERTLARGE (Ens.+TriviaQA) Test EM/F1: 87.4 / 93.2\n\nWait, let me read Table 2 carefully from [S40]:\nTable 2 headers: System | Dev EM | Dev F1 | Test EM | Test F1\nRow 1: Top Leaderboard Systems (Dec 10th, 2018) Human - - 82.3 91.2\nRow 6: Ours BERTLARGE (Ensemble) - - 85.8 91.8\nWait, no. The columns are System | Dev EM | Dev F1 | Test EM | Test F1? No, let me look at the table structure from search result [S2]:\n`System Dev Test EM F1 EM F1` -> wait, that's a weird header. Let's look at [S40] output again.\n`System Dev Test EM F1 EM F1`\nWait, usually SQuAD tables have Dev EM, Dev F1, Test EM, Test F1. But the header says `Dev EM F1` and `Test EM F1`. Let's re-read Table 2 carefully.\nIn [S40]:\n`System Dev Test EM F1 EM F1` -> wait, this might mean System | Dev (EM/F1) | Test (EM/F1)? No.\nLet's look at [S8] which was Table 4:\n`System Dev Test` then rows `ESIM+GloVe 51.9 52.7`. So the columns are System, Dev accuracy, Test accuracy.\n\nLet's look at Table 3 (SQuAD 2.0) from [S2]:\n`System Dev Test EM F1 EM F1` -> No, wait.\nAh! In SQuAD tables, typically it's Dev EM, Dev F1, Test EM, Test F1. But wait, in [S2] the header for Table 3 is:\n`System Dev Test EM F1 EM F1`? Wait, no. Let me look at the actual text of [S8] which I read clearly as a block.\nWait, let's read page 7 again to see the tables without the search formatting.\nI already read page 7 in [E29].\nLet's review [E29] output for Table 2:\n`System Dev Test EM F1 EM F1` - wait, no, the line is `System Dev Test EM F1 EM F1`. No! The actual line in [E29] for Table 2 is:\n`System Dev Test EM F1 EM F1`? No, looking closely at the output:\nWait, I see `[S14] table · p.7 (text/plain source)` and its content:\n```\nSystem Dev Test EM F1 EM F1\nTop Leaderboard Systems (Dec 10th, 2018) Human - - 82.3 91.2 #1 Ensemble - nlnet - - 86.0 91.7 #2 Ensemble - QANet - - 84.5 90.5\n...\n```\nWait, the columns are: `System`, `Dev EM`, `Dev F1`, `Test EM`, `Test F1`.\nLet's check `BiDAF+ELMo (Single)`: Dev EM=85.6, Dev F1=-, Test EM=85.8, Test F1=- ? No. SQuAD 1.1 dev/test splits. Wait, usually it is System, Dev EM, Dev F1, Test EM, Test F1. But look at the numbers: `82.3 91.2` for Human under `Test EM F1`. What are the first two columns?\nAh! In SQuAD 1.1 tables from the original paper, they usually have: System, Dev EM, Dev F1, Test EM, Test F1. But here it says `Dev Test EM F1 EM F1` - wait, no, the header in [E29] is literally `System Dev Test EM F1 EM F1`. Wait, that's a typo in the PDF table rendering by the tool?\nLet's look at Table 3 (SQuAD 2.0) from [S2]:\n`System Dev Test EM F1 EM F1`\nTop Leaderboard Systems (Dec 10th, 2018) Human 86.3 89.0 86.9 89.5\nWait! Here the human row has numbers before Test: `86.3 89.0`. So `Dev EM=86.3`, `Dev F1=89.0`, `Test EM=86.9`, `Test F1=89.5`.\nAnd for SQuAD v1.1 (Table 2) Human row: `- - 82.3 91.2`. So Dev is missing, Test is 82.3/91.2.\nWait, if the header is `System Dev EM F1 Test EM F1`, then for BERTLARGE (Sgl.+TriviaQA) it's: `84.2 91.1 85.1 91.8`. So Dev EM=84.2, Dev F1=91.1, Test EM=85.1, Test F1=91.8.\nThis matches standard SQuAD reporting (Dev F1 and Test F1).\n\nOkay, what about SWAG? Table 4:\n`System Dev Test`\nHuman (expert) - 85.0\nHuman (5 annotations) - 88.0\nBERTBASE 81.6 -\nBERTLARGE 86.6 86.3\nHere it is simply Dev accuracy and Test accuracy. BERTLARGE dev accuracy is 86.6, which exceeds the human expert's dev score of 85.0.\n\nLet me check if there are other pages with comparisons to humans. I'll scan page 9 (Section 5 Conclusion) and maybe some earlier sections."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 18544,
+        "output": 2036,
+        "cached": 14867
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_ngjhzqes",
+        "name": "read_page",
+        "arguments": {
+          "page": 1,
+          "document": "D1"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_ngjhzqes",
+      "content": "read_page [D1] document-001.pdf page 1, part 1; no more\n[H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding\n  [S42] body · p.1\nJacob Devlin Ming-Wei Chang Kenton Lee Kristina Toutanova Google AI Language\n  [S43] body · p.1\n{jacobdevlin,mingweichang,kentonl,kristout}@google.com\n  [H6] Abstract\n    [S44] body · p.1\nWe introduce a new language representa- tion model called BERT, which stands for Bidirectional Encoder Representations from Transformers. Unlike recent language repre- sentation models (Peters et al., 2018a; Rad- ford et al., 2018), BERT is designed to pre- train deep bidirectional representations from unlabeled text by jointly conditioning on both left and right context in all layers. As a re- sult, the pre-trained BERT model can be ﬁne- tuned with just one additional output layer to create state-of-the-art models for a wide range of tasks, such as question answering and language inference, without substantial task- speciﬁc architecture modiﬁcations.\n    [S45] body · p.1\nBERT is conceptually simple and empirically powerful. It obtains new state-of-the-art re- sults on eleven natural language processing tasks, including pushing the GLUE score to 80.5% (7.7% point absolute improvement), MultiNLI accuracy to 86.7% (4.6% absolute improvement), SQuAD v1.1 question answer- ing Test F1 to 93.2 (1.5 point absolute im- provement) and SQuAD v2.0 Test F1 to 83.1 (5.1 point absolute improvement).\n  [H7] 1 Introduction\n    [S46] body · p.1\nLanguage model pre-training has been shown to be effective for improving many natural language processing tasks (Dai and Le, 2015; Peters et al., 2018a; Radford et al., 2018; Howard and Ruder, 2018). These include sentence-level tasks such as natural language inference (Bowman et al., 2015; Williams et al., 2018) and paraphrasing (Dolan and Brockett, 2005), which aim to predict the re- lationships between sentences by analyzing them holistically, as well as token-level tasks such as named entity recognition and question answering, where models are required to produce ﬁne-grained output at the token level (Tjong Kim Sang and De Meulder, 2003; Rajpurkar et al., 2016).\n    [S47] body · p.1\nThere are two existing strategies for apply- ing pre-trained language representations to down- stream tasks: feature-based and ﬁne-tuning. The feature-based approach, such as ELMo (Peters et al., 2018a), uses task-speciﬁc architectures that include the pre-trained representations as addi- tional features. The ﬁne-tuning approach, such as the Generative Pre-trained Transformer (OpenAI GPT) (Radford et al., 2018), introduces minimal task-speciﬁc parameters, and is trained on the downstream tasks by simply ﬁne-tuning all pre- trained parameters. The two approaches share the same objective function during pre-training, where they use unidirectional language models to learn general language representations.\n    [S48] body · p.1\nWe argue that current techniques restrict the power of the pre-trained representations, espe- cially for the ﬁne-tuning approaches. The ma- jor limitation is that standard language models are unidirectional, and this limits the choice of archi- tectures that can be used during pre-training. For example, in OpenAI GPT, the authors use a left-to- right architecture, where every token can only at- tend to previous tokens in the self-attention layers of the Transformer (Vaswani et al., 2017). Such re- strictions are sub-optimal for sentence-level tasks, and could be very harmful when applying ﬁne- tuning based approaches to token-level tasks such as question answering, where it is crucial to incor- porate context from both directions.\n    [S49] body · p.1\nIn this paper, we improve the ﬁne-tuning based approaches by proposing BERT: Bidirectional Encoder Representations from Transformers. BERT alleviates the previously mentioned unidi- rectionality constraint by using a “masked lan- guage model” (MLM) pre-training objective, in- spired by the Cloze task (Taylor, 1953). The masked language model randomly masks some of the tokens from the input, and the objective is to predict the original vocabulary id of the masked",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "S42",
+            "kind": "S",
+            "entity": "block",
+            "id": "e3hil5dw1b8ligbv33i6i"
+          },
+          {
+            "key": "S43",
+            "kind": "S",
+            "entity": "block",
+            "id": "2db1usiro15fpne2mxpbz"
+          },
+          {
+            "key": "S44",
+            "kind": "S",
+            "entity": "block",
+            "id": "d5zpg8f5rucdu8nzin65h"
+          },
+          {
+            "key": "S45",
+            "kind": "S",
+            "entity": "block",
+            "id": "lso653ocuiiavm56kmx2n"
+          },
+          {
+            "key": "S46",
+            "kind": "S",
+            "entity": "block",
+            "id": "hkt73711adof4d99dy931"
+          },
+          {
+            "key": "S47",
+            "kind": "S",
+            "entity": "block",
+            "id": "6ysg8qks6inxrdadw036x"
+          },
+          {
+            "key": "S48",
+            "kind": "S",
+            "entity": "block",
+            "id": "bi3e0f9ieqorlukim1lnb"
+          },
+          {
+            "key": "S49",
+            "kind": "S",
+            "entity": "block",
+            "id": "gpxznjfhgstlfcllcrpyb"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "35dtjh198qlnctefvyazk",
+          "block_ids": [
+            "d5zpg8f5rucdu8nzin65h",
+            "lso653ocuiiavm56kmx2n",
+            "hkt73711adof4d99dy931",
+            "6ysg8qks6inxrdadw036x",
+            "bi3e0f9ieqorlukim1lnb",
+            "gpxznjfhgstlfcllcrpyb"
+          ],
+          "extent": "complete"
+        }
+      ],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 12,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "Based on the document \"BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding\" [D1], the comparison between question answering (QA) systems and human performance varies significantly depending on the complexity and nature of the task.\n\n### 1. SQuAD v1.1 (Standard Reading Comprehension)\nOn standard text span extraction tasks, advanced QA systems were found to surpass human performance:\n*   **Human Performance:** A \"Human\" entry in the leaderboard recorded a Test F1 score of **91.2** [S40].\n*   **Machine Systems:** The BERTLARGE ensemble (BERTLARGE with TriviaQA fine-tuning) achieved a Test F1 of **93.2**, exceeding the human baseline [S40]. Even the single BERTLARGE model reached a Test F1 of 91.8, effectively closing or crossing the gap with human experts in this specific setup.\n\n### 2. SQuAD v2.0 (Complex Question Answering)\nWhen the task was extended to include questions where no answer exists in the text—making it more realistic and requiring \"no-answer\" detection—a substantial performance gap remained:\n*   **Human Performance:** Human annotators achieved a Test F1 of **89.5** (Dev F1 of 89.0) [S2].\n*   **Machine Systems:** The BERTLARGE single-model system achieved a Test F1 of **83.1**, demonstrating that while it outperformed previous top systems by +5.1 F1, machines had not yet matched human capability in this more demanding context [S10].\n\n### 3. SWAG (Grounded Commonsense Inference)\nThe document compares performance on a grounded commonsense inference task where the goal is to choose the most plausible sentence continuation:\n*   **Dev Set Comparison:** On the development set, the BERTLARGE model achieved an accuracy of **86.6%**, which was reported as exceeding the expert human score of **85.0%** on that specific subset [S1].\n*   **Test Set Comparison:** On the full test set, humans (using 5 annotations to ensure reliability) scored **88.0%**, outperforming BERTLARGE’s Test accuracy of **86.3%** [S1].\n\n### Conclusion\nThe document illustrates that while deep bidirectional models like BERT can reach and even exceed human-level performance on constrained, well-defined QA tasks (like SQuAD v1.1), a gap persists in more complex scenarios requiring commonsense reasoning or the ability to identify when a question cannot be answered (like SQuAD v2.0).",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "reasoning": "Okay, the abstract (S45) states pushing \"SQuAD v1.1 question answering Test F1 to 93.2 ... and SQuAD v2.0 Test F1 to 83.1\".\n\nNow let's synthesize the findings from Table 2, 3, and 4 of BERT's paper:\n- On SQuAD 1.1, BERTLARGE (Ens.+TriviaQA) achieved a Test F1 of 93.2, exceeding human performance on the leaderboard which was 91.2 [S40]. The top single system by itself reached Test EM/F1 of 85.8/91.8 or similar (BERTLARGE Single), but the ensemble clearly beat human performance. Wait, Table 2 says `Top Leaderboard Systems (Dec 10th, 2018) Human - - 82.3 91.2`. Thus machine systems can now outperform humans on the SQuAD 1.1 test set.\n- On SQuAD 2.0, human performance was significantly higher than BERTLARGE (Single). The test EM/F1 for Human is 86.9 / 89.5, whereas BERTLARGE single system achieved only 80.0 / 83.1 [S2]. The paper notes it achieves a +5.1 F1 improvement over the previous best system, but clearly there remains a significant gap between human and machine on this more complex task requiring detection of unanswerable questions.\n- On SWAG (a grounded commonsense inference task), BERTLARGE achieved 86.6% accuracy on the Dev set, which actually exceeded the expert human performance of 85.0% on that same dev set [S1]. However, on the Test set, humans with 5 annotations scored 88.0%, while BERTLARGE scored 86.3%, indicating a gap when evaluated more thoroughly or without the possibility of overfitting to a small dev set.\n\nWait, let's make sure I represent the SWAG comparison accurately. In Table 4 [S1], `Human (expert)` has Dev accuracy 85.0 (and no Test listed). BERTLARGE has Dev 86.6 and Test 86.3. `Human (5 annotations)` has Test 88.0. This shows that while a single BERT model on the dev set beat an expert human's reported score, a multi-annotator average on the test set still outperformed the machine.\n\nIs there any other information? I've read through sections and pages covering the experiments. The document is the classic 2018 BERT paper by Devlin et al. The question \"comparing question answering systems with human performance\" directly targets these tables in the paper.\n\nLet's summarize the answer clearly, citing the FEUs/sections:\n- **SQuAD v1.1:** BERTLARGE ensemble reached a Test F1 of 93.2 [S40], surpassing the previously reported human leaderboard score of 91.2 [S40]. The single BERTLARGE model also achieved high performance, though the paper emphasizes the gap was closed or crossed with ensembling and data augmentation (TriviaQA).\n- **SQuAD v2.0:** A notable gap remained. Human annotators achieved a Test F1 of 89.5 [S2], while the best BERTLARGE single-system model reached only 83.1 [S2].\n- **SWAG (Commonsense Inference):** On SWAG, BERTLARGE achieved 86.6% Dev accuracy, beating the expert human score of 85.0% on that same dev set [S1]. However, on the Test set, humans with 5 annotations scored 88.0%, outperforming the machine's 86.3% [S1].\n\nThis directly answers how the document compares QA systems to human performance across different types of tasks (strict text span extraction vs. answering unanswerable questions vs. commonsense inference).\n\nI should format this clearly and cite the relevant sections.\nDocument: BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding [D1]\nRelevant FEUs/Tables:\n- Table 2 (SQuAD v1.1): Human Test F1 = 91.2, BERTLARGE (Ens.+TriviaQA) Test F1 = 93.2 [S40].\n- Table 3 (SQuAD v2.0): Human Test F1 = 89.5, BERTLARGE Single Test F1 = 83.1 [S2].\n- Table 4 (SWAG): Human expert Dev accuracy = 85.0, BERTLARGE Dev accuracy = 86.6; Human (5 annotations) Test accuracy = 88.0, BERTLARGE Test accuracy = 86.3 [S1].\n\nLet me double check the exact values in Table 4 from the search result [S1]:\n`Human (expert)† - 85.0 Human (5 annotations)† - 88.0`\n`BERTBASE 81.6 - BERTLARGE 86.6 86.3`\nYes, this is correct.\n\nLet me double check SQuAD v2.0 values from [S2]:\n`Top Leaderboard Systems (Dec 10th, 2018) Human 86.3 89.0 86.9 89.5`\nWait, what are the columns? `System Dev Test EM F1 EM F1` - wait, let me look at the header for Table 3 in [S2] again.\nActually, in search result [S2], the text is:\n`System Dev Test EM F1 EM F1`\n`Top Leaderboard Systems (Dec 10th, 2018) Human 86.3 89.0 86.9 89.5`\nWait, earlier I deduced it was `Dev EM`, `Dev F1`, `Test EM`, `Test F1`. Let me verify with other rows in Table 3:\n`#1 Single - MIR-MRC (F-Net) - - 74.8 78.0` -> Dev is empty, Test EM=74.8, Test F1=78.0. This fits `System`, `(Dev EM/Dev F1)`, `(Test EM/Test F1)`.\n`Ours BERTLARGE (Single) 78.7 81.9 80.0 83.1` -> Dev EM=78.7, Dev F1=81.9, Test EM=80.0, Test F1=83.1.\nYes, so Human Dev F1 is 89.0 and Test F1 is 89.5.\n\nFor Table 2 (SQuAD v1.1) from [S40]:\n`Top Leaderboard Systems (Dec 10th, 2018) Human - - 82.3 91.2` -> Dev is empty, Test EM=82.3, Test F1=91.2.\n`BERTLARGE (Ens.+TriviaQA) 86.2 92.2 87.4 93.2` -> Dev EM=86.2, Dev F1=92.2, Test EM=87.4, Test F1=93.2.\nThus BERTLARGE ensemble surpassed the Human score of 91.2 with a Test F1 of 93.2 [S40].\n\nAre there any other comparisons? In GLUE (Table 1) there is no human baseline listed, it compares against OpenAI GPT and BiLSTM+ELMo.\nThe paper also mentions in the abstract that BERT pushes \"SQuAD v1.1 question answering Test F1 to 93.2 ... and SQuAD v2.0 Test F1 to 83.1\" [S45].\n\nI will structure the response by task:\n1. **Reading Comprehancy (SQuAD 1.1):** Human performance vs BERT.\n2. **Advanced Reading Comprehension (SQuAD 2.0):** Human performance vs BERT, noting the gap remains because it requires understanding that no answer exists.\n3. **Grounded Commonsense Inference (SWAG):** Human performance vs BERT, highlighting the nuance of dev vs test set comparisons.\n\nThis thoroughly answers the user's prompt using only the provided document. No external knowledge is required for the specific numbers, though general context about what these tasks are can be briefly mentioned based on the text in the document (e.g., SQuAD 2.0 allows for no-answer spans [S6], SWAG evaluates grounded commonsense inference [S11]).\n\nLet me review the prompt again: \"comparing question answering systems with human performance\".\nIt perfectly aligns with my findings. I am ready to write the response.\n\nOne minor detail, Table 2 in SQuAD v1.1 has `#1 Ensemble - nlnet` with Test F1 91.7, which also beats human 91.2. BERT (Sgl.+TriviaQA) gets 91.8 and BERT (Ens.) gets 93.2 [S40]. So it shows machines crossing the human benchmark on this task.\n\nIn SQuAD v2.0, human is still above machine (89.5 vs 83.1 for BERT single). The paper notes a +5.1 F1 improvement over the previous best [S10].\nIn SWAG, BERTLARGE beats expert human on Dev set (86.6 vs 85.0) but not on Test set against multi-annotator average (86.3 vs 88.0) [S1].\n\nThis provides a comprehensive and evidence-backed comparison of question answering systems to human performance according to the document.\nI will structure the final answer clearly based on these points. I'll make sure to use the exact citation keys like [S40], [S2], [S1] as required.\nEverything looks solid. Proceeding to generate response."
+      },
+      "stop": "end",
+      "usage": {
+        "input": 21686,
+        "output": 2834,
+        "cached": 17520
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "turn_finished",
+      "answer": "Based on the document \"BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding\" [D1], the comparison between question answering (QA) systems and human performance varies significantly depending on the complexity and nature of the task.\n\n### 1. SQuAD v1.1 (Standard Reading Comprehension)\nOn standard text span extraction tasks, advanced QA systems were found to surpass human performance:\n*   **Human Performance:** A \"Human\" entry in the leaderboard recorded a Test F1 score of **91.2** [S40].\n*   **Machine Systems:** The BERTLARGE ensemble (BERTLARGE with TriviaQA fine-tuning) achieved a Test F1 of **93.2**, exceeding the human baseline [S40]. Even the single BERTLARGE model reached a Test F1 of 91.8, effectively closing or crossing the gap with human experts in this specific setup.\n\n### 2. SQuAD v2.0 (Complex Question Answering)\nWhen the task was extended to include questions where no answer exists in the text—making it more realistic and requiring \"no-answer\" detection—a substantial performance gap remained:\n*   **Human Performance:** Human annotators achieved a Test F1 of **89.5** (Dev F1 of 89.0) [S2].\n*   **Machine Systems:** The BERTLARGE single-model system achieved a Test F1 of **83.1**, demonstrating that while it outperformed previous top systems by +5.1 F1, machines had not yet matched human capability in this more demanding context [S10].\n\n### 3. SWAG (Grounded Commonsense Inference)\nThe document compares performance on a grounded commonsense inference task where the goal is to choose the most plausible sentence continuation:\n*   **Dev Set Comparison:** On the development set, the BERTLARGE model achieved an accuracy of **86.6%**, which was reported as exceeding the expert human score of **85.0%** on that specific subset [S1].\n*   **Test Set Comparison:** On the full test set, humans (using 5 annotations to ensure reliability) scored **88.0%**, outperforming BERTLARGE’s Test accuracy of **86.3%** [S1].\n\n### Conclusion\nThe document illustrates that while deep bidirectional models like BERT can reach and even exceed human-level performance on constrained, well-defined QA tasks (like SQuAD v1.1), a gap persists in more complex scenarios requiring commonsense reasoning or the ability to identify when a question cannot be answered (like SQuAD v2.0).",
+      "citations": [
+        "S40",
+        "S2",
+        "S10",
+        "S1"
+      ],
+      "sources": [
+        "S40",
+        "S2",
+        "S10",
+        "S1"
+      ],
+      "validation": "valid",
+      "warnings": []
+    }
+  ]
+}

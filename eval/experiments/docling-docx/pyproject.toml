@@ -1,0 +1,11 @@
+[project]
+name = "yada-experiment-docling-docx"
+version = "0"
+description = "Docling's DOCX converter on the experiment DOCX documents (isolated from YADA's environment; no YADA import)"
+requires-python = ">=3.12,<3.13"
+dependencies = ["docling"]
+
+[tool.uv]
+package = false
+# Only releases at least two weeks old when this environment was first resolved (2026-12-14).
+exclude-newer = "2026-11-30T00:00:00Z"

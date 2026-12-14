@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "5gai2pacfgft941l7q047",
+   "What test EM did single-model BERT-Large score on SQuAD 1.1?"
+  ],
+  "exit_code": 0,
+  "seconds": 84.3,
+  "stdout": "Based on **Table 2** in the provided document, no test Exact Match (EM) score was reported for the single-model BERT-Large on SQuAD 1.1. The table explicitly marks the Test EM and Test F1 columns with dashes (`-`) for this model:\n\n*   **System:** `BERTLARGE (Single)`\n*   **Dev EM:** 84.1\n*   **Dev F1:** 90.9\n*   **Test EM:** *Not reported* (`-`)\n*   **Test F1:** *Not reported* (`-`)\n\n*(Note: In the BERT paper, single models are typically evaluated only on the development set to avoid overfitting to SQuAD's small test split. The Test scores for the BERT-Large variants in the paper are instead provided for the ensemble approach or the model augmented with TriviaQA data, which achieved a Test EM of 85.1.)*\n\nCitations: unverifiable\n  - the answer cites no FEU or block keys (S#)\n\nSession 3nvazc0rfkw1ekd5m8l1k  (follow up: yada ask -s 3nvazc0rfkw1ekd5m8l1k \"...\")\n",
+  "stderr": "Session 3nvazc0rfkw1ekd5m8l1k (collection 5gai2pacfgft941l7q047)\nAnalysing: What test EM did single-model BERT-Large score on SQuAD 1.1?\n  ✓ search_collection \"BERT-Large SQuAD 1.1 single-model test EM\" (semantic): 61 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n  ✓ search_collection \"BERTLARGE Single SQuAD\" (lexical, match any, relevance): 24 FEU(s) in all; part 1: 5 returned (1-5), 1 not returned before in this turn; more follow\n  ✓ read_section [H3] 4.2 SQuAD v1.1 ([D1] document-001.pdf), part 1; no more\n  ✓ search_collection \"test BERTLARGE\" (lexical, match any, relevance): 12 FEU(s) in all; part 1: 10 returned (1-10), 8 not returned before in this turn; more follow\n  ✓ search_collection \"BERTLARGE EM\" (lexical, match any, relevance): 11 FEU(s) in all; part 1: 10 returned (1-10), 1 not returned before in this turn; more follow\nTokens for this question (all runs): model 81,962 in (60,713 cached), 4,197 out\nTokens for this session: model 81,962 in (60,713 cached), 4,197 out\n"
+ }
+]

@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "5gai2pacfgft941l7q047",
+   "What dev F1 did the embeddings-only feature-based approach get on NER?"
+  ],
+  "exit_code": 0,
+  "seconds": 26.7,
+  "stdout": "Based on Table 7 in section 5.3 ([S9]), the embeddings-only feature-based approach using BERTBASE achieved a **Dev F1 of 91.0** on the CoNLL-2003 NER task.\n\nSources\n  [S9] document-001.pdf > 5.3 Feature-based Approach with BERT · p.9\n\nCitations: valid\n\nSession blkj19c1eeo1uikjf3dhn  (follow up: yada ask -s blkj19c1eeo1uikjf3dhn \"...\")\n",
+  "stderr": "Session blkj19c1eeo1uikjf3dhn (collection 5gai2pacfgft941l7q047)\nAnalysing: What dev F1 did the embeddings-only feature-based approach get on NER?\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ search_collection \"embeddings-only feature-based approach dev F1 NER\" (semantic): 61 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n  ✗ list_feus: 'D1, H2, H3' is not a D# or H# key shown in this session\n  ✓ list_sections [D1] document-001.pdf: 33 section(s) in all; part 1: 10 returned (1-10); more follow\n  ✓ list_sections [D1] document-001.pdf: 33 section(s) in all; part 2: 13 returned (21-33); no more\n  ✓ search_sections \"Feature-based Approach with BERT\" in [D1] document-001.pdf: 1 section(s) in all; part 1: 1 returned (1-1); no more\n  ✓ read_section [H3] 5.3 Feature-based Approach with BERT ([D1] document-001.pdf), part 1; no more\nTokens for this question (all runs): model 69,336 in (58,625 cached), 1,137 out\nTokens for this session: model 69,336 in (58,625 cached), 1,137 out\n"
+ }
+]

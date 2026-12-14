@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "5gai2pacfgft941l7q047",
+   "number of training examples in MNLI"
+  ],
+  "exit_code": 0,
+  "seconds": 22.7,
+  "stdout": "Based on the BERT paper, **the number of training examples in MNLI is 392,000 (392k)**.\n\nThis is explicitly stated in Table 1 and its caption [S12]: \"The number below each task denotes the number of training examples.\" The table shows **392k** under the MNLI-(m/mm) column.\n\nNote: The \"(m/mm)\" notation indicates that MNLI has two evaluation sets with slightly different splits - matched (m) where the genre of the test set matches the training set, and mismatched (mm) where it doesn't. Both use the same 392k training examples.\n\nSources\n  [S12] document-001.pdf > 4.1 GLUE · p.6\n\nCitations: valid\n\nSession inmvvbvhst6kviq9h01zs  (follow up: yada ask -s inmvvbvhst6kviq9h01zs \"...\")\n",
+  "stderr": "Session inmvvbvhst6kviq9h01zs (collection 5gai2pacfgft941l7q047)\nAnalysing: number of training examples in MNLI\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ search_collection \"MNLI training examples\" (semantic) in [D1] document-001.pdf: 61 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n  ✓ search_collection \"MNLI 393k training\" (lexical, match any, relevance) in [D1] document-001.pdf: 35 FEU(s) in all; part 1: 5 returned (1-5), 3 not returned before in this turn; more follow\n  ✓ read_section [H6] 4 Experiments ([D1] document-001.pdf), part 1; more follow\n  ✗ read_note: note N1 does not exist\nTokens for this question (all runs): model 55,853 in (46,256 cached), 936 out\nTokens for this session: model 55,853 in (46,256 cached), 936 out\n"
+ }
+]

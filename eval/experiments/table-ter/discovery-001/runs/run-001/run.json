@@ -1,0 +1,551 @@
+{
+ "run": "run-001",
+ "started_at": "2026-12-12T13:55:32+00:00",
+ "inputs_sha256": {
+  "representations/PGS/D.txt": "17f6227790f067d8bf8738d59d8e82e86afd879ea7c7a6ac3bcc3ffed02b5cf9",
+  "representations/PGS/E.txt": "4624d3d420fc3ff69e9cc1d25b3c5f6309a96ddd7643e49524652d42f8b53c0f",
+  "representations/T03/D.txt": "de278a6546f655498d9d4cfd3c443dd41deeeef0c04b19af4cc749e115e84443",
+  "representations/T03/E.txt": "85a3dfe7ec62c4e7a393145fd0a5bdb5616c343132f785f520c11d1e4acb2ddf",
+  "representations/T05/D.txt": "cc75732737331f437995fa0ad6f5db0a65034908a85876c45da609d7fe58e661",
+  "representations/T05/E.txt": "36284b4e09ee3450c7bbe66bdbd2d460b85ff558bcadee4e6c9aa868dbe02342",
+  "discovery-001/questions.json": "e7362739d7f99ccac3994d829ae88a38046fd8717c94c342bfbc558f374efa93",
+  "discovery-001/DECISIONS.md": "82166b061d4671399443d66a1c7034ecd708364e5b1c851d85a24b3c41bedcc7",
+  "profile": "dce7a58b29ecf746587d9068047bea8ff7e5c1138f0a980ff88bce2f300085e8"
+ },
+ "yada_commit": "2f86eefb80d45dea5ff5df74720b928bdcf45378",
+ "yada_src_modified": false,
+ "python": "3.12.12",
+ "script_sha256": "d2daeac402d1bfc5e5153b630fd73adb87982bb082ad2602c18e829f1d1f3ab2",
+ "libraries": {
+  "D": {
+   "documents": {
+    "j77aqxb3uza2wn8u3i4g0": {
+     "table": "PGS",
+     "file": "table-1.md",
+     "unit_id": "b25m8f1jlwkpcoloj4vi5",
+     "blocks": 7,
+     "chars": 2867,
+     "tokens_ollama": 642,
+     "within_num_ctx": true,
+     "stored_vector_cosine_to_fresh": 0.999992,
+     "text_sha256": "821c1227abbb504c0634a1265bfbb5eb4c60e40f2231ac13501f250f13768f13"
+    },
+    "6ti2544q28ag6fyyur5tn": {
+     "table": "T03",
+     "file": "table-2.md",
+     "unit_id": "ylmafhl05el9jnpsylhxm",
+     "blocks": 6,
+     "chars": 1065,
+     "tokens_ollama": 798,
+     "within_num_ctx": true,
+     "stored_vector_cosine_to_fresh": 0.999996,
+     "text_sha256": "03d659435cba239097c32352b1c865ce7f26c6795cb02d8afcf995a05354695c"
+    },
+    "175fs2nbumuliittp8jfi": {
+     "table": "T05",
+     "file": "table-3.md",
+     "unit_id": "wdwzc4g93slil2nyk5spt",
+     "blocks": 6,
+     "chars": 1598,
+     "tokens_ollama": 811,
+     "within_num_ctx": true,
+     "stored_vector_cosine_to_fresh": 0.999991,
+     "text_sha256": "0d17a1614f51b88cd6b7849fb67eb0116db3a7bb871b2aa94aa7cbe4ad33a07e"
+    }
+   },
+   "collection_id": "u4uyf5alwi409wc5b221w",
+   "collection_documents": 3,
+   "units_total": 3
+  },
+  "E": {
+   "documents": {
+    "bhycyvhst217qzzuass89": {
+     "table": "PGS",
+     "file": "table-1.md",
+     "unit_id": "mp2na9jfl3m0bb2oyyw2k",
+     "blocks": 21,
+     "chars": 3504,
+     "tokens_ollama": 810,
+     "within_num_ctx": true,
+     "stored_vector_cosine_to_fresh": 0.999978,
+     "text_sha256": "377629745e67ce09c9674db6c3a61daed7a38be1f4f6d276f27e7ae727f7bddd"
+    },
+    "dj0s6wnaalfaso6flctli": {
+     "table": "T03",
+     "file": "table-2.md",
+     "unit_id": "sft8tqdk4bej0lv5p42hr",
+     "blocks": 54,
+     "chars": 2275,
+     "tokens_ollama": 1154,
+     "within_num_ctx": true,
+     "stored_vector_cosine_to_fresh": 0.99999,
+     "text_sha256": "63ffdae8c4346f08004e878e9c9868871331608922e5f46211367dd3da749400"
+    },
+    "idmdemeftubeoa3tzowvh": {
+     "table": "T05",
+     "file": "table-3.md",
+     "unit_id": "hcofpuysynyrbw3usrtm7",
+     "blocks": 41,
+     "chars": 2445,
+     "tokens_ollama": 1039,
+     "within_num_ctx": true,
+     "stored_vector_cosine_to_fresh": 0.999991,
+     "text_sha256": "cbaa085c6330b2aac81f9d2039a84bde34a469040084c693a696f4a4bac5cdf2"
+    }
+   },
+   "collection_id": "bgivwxhenv2fu1dju3lub",
+   "collection_documents": 3,
+   "units_total": 3
+  }
+ },
+ "embedding": {
+  "model": "qwen3-embedding:0.6b",
+  "num_ctx": 2048,
+  "document_instruction": "",
+  "query_instruction": "Instruct: Given a search query, retrieve passages from documents that answer it\nQuery:",
+  "ollama_version": "0.34.3",
+  "digest": "f2d9809d46a6617dd16a95de1ec0f39565c3160343368b279211c9ce70c4b147",
+  "search": "ExactCosineSearch over every unit of the library (3)"
+ },
+ "finished_at": "2026-12-12T14:07:51+00:00",
+ "analyser": {
+  "D": {
+   "llm": {
+    "profile": "/Users/praveenilangovan/playground/yada/eval/profiles/qwen3.6-35b-a3b-32k.toml",
+    "provider": "ollama",
+    "model": "qwen3.6:35b-a3b",
+    "model_revision": null,
+    "url": null,
+    "context_window": 32768,
+    "max_output_tokens": 4096,
+    "temperature": null,
+    "seed": null,
+    "reasoning_effort": null
+   },
+   "agent": {
+    "max_steps": 8,
+    "call_budget": {
+     "prompt_tokens": 27648,
+     "output_tokens": 4096
+    },
+    "search_results": 5,
+    "search_results_max": 20,
+    "documents_listed": 20,
+    "documents_listed_max": 100,
+    "read_chars": 6000,
+    "read_chars_max": 24000,
+    "read_before_max": 20,
+    "children_listed": 120,
+    "children_listed_max": 240,
+    "preview_chars": 120,
+    "blocks_listed": 120,
+    "blocks_listed_max": 240,
+    "feus_listed": 5,
+    "feus_listed_max": 20,
+    "sections_found": 20,
+    "sections_found_max": 100,
+    "sections_listed": 120,
+    "sections_listed_max": 240,
+    "coverage_listed": 120,
+    "coverage_listed_max": 240,
+    "events_listed": 20,
+    "events_listed_max": 100,
+    "events_found": 20,
+    "events_found_max": 100,
+    "notes_listed": 20,
+    "notes_listed_max": 100,
+    "note_chars_max": 4000,
+    "note_title_chars_max": 120,
+    "context": "curation, then compaction if curating fails",
+    "curator": {
+     "model": "gemma4:31b",
+     "context_window": 262144,
+     "max_output_tokens": 24000
+    }
+   },
+   "questions": {
+    "P1": {
+     "session": "ow4w9jcjtsgxgb0ge9w7i",
+     "processes": 1,
+     "exit_codes": [
+      0
+     ],
+     "seconds": 39.5,
+     "outcome": "answered"
+    },
+    "P2": {
+     "session": "j3ixpiyqkyms50x7g50e9",
+     "processes": 1,
+     "exit_codes": [
+      0
+     ],
+     "seconds": 14.2,
+     "outcome": "answered"
+    },
+    "P3": {
+     "session": "2trlqz9y6b0ijhxwbedch",
+     "processes": 1,
+     "exit_codes": [
+      0
+     ],
+     "seconds": 16.9,
+     "outcome": "answered"
+    },
+    "P4": {
+     "session": "dmuv59jl7dd4jgfcbmr1o",
+     "processes": 1,
+     "exit_codes": [
+      0
+     ],
+     "seconds": 13.1,
+     "outcome": "answered"
+    },
+    "P5": {
+     "session": "f1olgb3ksyj4fipwo6mik",
+     "processes": 1,
+     "exit_codes": [
+      0
+     ],
+     "seconds": 14.5,
+     "outcome": "answered"
+    },
+    "H1": {
+     "session": "8scujk4o8o10oipqvenk8",
+     "processes": 1,
+     "exit_codes": [
+      0
+     ],
+     "seconds": 18.9,
+     "outcome": "answered"
+    },
+    "H2": {
+     "session": "bau2yffz1yid97h96g736",
+     "processes": 1,
+     "exit_codes": [
+      0
+     ],
+     "seconds": 16.0,
+     "outcome": "answered"
+    },
+    "H3": {
+     "session": "my6tvu4lnqug8w5pvntrr",
+     "processes": 1,
+     "exit_codes": [
+      0
+     ],
+     "seconds": 12.4,
+     "outcome": "answered"
+    },
+    "H4": {
+     "session": "q61eotqso4rcb6eakxwms",
+     "processes": 1,
+     "exit_codes": [
+      0
+     ],
+     "seconds": 9.8,
+     "outcome": "answered"
+    },
+    "H5": {
+     "session": "oebik514yrsebfr1rxtim",
+     "processes": 1,
+     "exit_codes": [
+      0
+     ],
+     "seconds": 36.2,
+     "outcome": "answered"
+    },
+    "H6": {
+     "session": "1c5mj9p1bgz2oxzyzvmq4",
+     "processes": 1,
+     "exit_codes": [
+      0
+     ],
+     "seconds": 31.9,
+     "outcome": "answered"
+    },
+    "S1": {
+     "session": "8ugadvrjb0w9i0fdv1cr0",
+     "processes": 1,
+     "exit_codes": [
+      0
+     ],
+     "seconds": 11.3,
+     "outcome": "answered"
+    },
+    "S2": {
+     "session": "q36uyc35cqbhdi1zpzf8l",
+     "processes": 1,
+     "exit_codes": [
+      0
+     ],
+     "seconds": 7.9,
+     "outcome": "answered"
+    },
+    "S3": {
+     "session": "by85mfp0b6zotmjbf0lu1",
+     "processes": 1,
+     "exit_codes": [
+      0
+     ],
+     "seconds": 7.6,
+     "outcome": "answered"
+    },
+    "S4": {
+     "session": "96fdawxsyoiy13jw1442o",
+     "processes": 1,
+     "exit_codes": [
+      0
+     ],
+     "seconds": 9.9,
+     "outcome": "answered"
+    },
+    "S5": {
+     "session": "i1q2det8eew07r7eucijy",
+     "processes": 1,
+     "exit_codes": [
+      0
+     ],
+     "seconds": 16.0,
+     "outcome": "answered"
+    },
+    "N1": {
+     "session": "3al3n6c48xzdwa9cfkcfr",
+     "processes": 1,
+     "exit_codes": [
+      0
+     ],
+     "seconds": 19.0,
+     "outcome": "answered"
+    },
+    "N2": {
+     "session": "f0nswpv8qq6rmwlazyi3b",
+     "processes": 1,
+     "exit_codes": [
+      0
+     ],
+     "seconds": 31.8,
+     "outcome": "answered"
+    }
+   }
+  },
+  "E": {
+   "llm": {
+    "profile": "/Users/praveenilangovan/playground/yada/eval/profiles/qwen3.6-35b-a3b-32k.toml",
+    "provider": "ollama",
+    "model": "qwen3.6:35b-a3b",
+    "model_revision": null,
+    "url": null,
+    "context_window": 32768,
+    "max_output_tokens": 4096,
+    "temperature": null,
+    "seed": null,
+    "reasoning_effort": null
+   },
+   "agent": {
+    "max_steps": 8,
+    "call_budget": {
+     "prompt_tokens": 27648,
+     "output_tokens": 4096
+    },
+    "search_results": 5,
+    "search_results_max": 20,
+    "documents_listed": 20,
+    "documents_listed_max": 100,
+    "read_chars": 6000,
+    "read_chars_max": 24000,
+    "read_before_max": 20,
+    "children_listed": 120,
+    "children_listed_max": 240,
+    "preview_chars": 120,
+    "blocks_listed": 120,
+    "blocks_listed_max": 240,
+    "feus_listed": 5,
+    "feus_listed_max": 20,
+    "sections_found": 20,
+    "sections_found_max": 100,
+    "sections_listed": 120,
+    "sections_listed_max": 240,
+    "coverage_listed": 120,
+    "coverage_listed_max": 240,
+    "events_listed": 20,
+    "events_listed_max": 100,
+    "events_found": 20,
+    "events_found_max": 100,
+    "notes_listed": 20,
+    "notes_listed_max": 100,
+    "note_chars_max": 4000,
+    "note_title_chars_max": 120,
+    "context": "curation, then compaction if curating fails",
+    "curator": {
+     "model": "gemma4:31b",
+     "context_window": 262144,
+     "max_output_tokens": 24000
+    }
+   },
+   "questions": {
+    "P1": {
+     "session": "rf8bbyi7f63nnzd0jzz4t",
+     "processes": 1,
+     "exit_codes": [
+      0
+     ],
+     "seconds": 18.3,
+     "outcome": "answered"
+    },
+    "P2": {
+     "session": "25cckrzmx43aovposv5v5",
+     "processes": 1,
+     "exit_codes": [
+      0
+     ],
+     "seconds": 18.7,
+     "outcome": "answered"
+    },
+    "P3": {
+     "session": "3jdujqlrn44sfhalj9mo9",
+     "processes": 1,
+     "exit_codes": [
+      0
+     ],
+     "seconds": 16.9,
+     "outcome": "answered"
+    },
+    "P4": {
+     "session": "xnesaoropissktbz1da23",
+     "processes": 1,
+     "exit_codes": [
+      0
+     ],
+     "seconds": 13.0,
+     "outcome": "answered"
+    },
+    "P5": {
+     "session": "anzgk3363hxv7ojhdh2ug",
+     "processes": 1,
+     "exit_codes": [
+      0
+     ],
+     "seconds": 35.5,
+     "outcome": "answered"
+    },
+    "H1": {
+     "session": "a832vizzys9j6h169gf8r",
+     "processes": 1,
+     "exit_codes": [
+      0
+     ],
+     "seconds": 23.2,
+     "outcome": "answered"
+    },
+    "H2": {
+     "session": "2zhiebcqg0nrwam82pz73",
+     "processes": 1,
+     "exit_codes": [
+      0
+     ],
+     "seconds": 21.2,
+     "outcome": "answered"
+    },
+    "H3": {
+     "session": "y1awwbxlt1dt7f44rqien",
+     "processes": 1,
+     "exit_codes": [
+      0
+     ],
+     "seconds": 17.4,
+     "outcome": "answered"
+    },
+    "H4": {
+     "session": "9vjgux4vkg038xi1b0vos",
+     "processes": 1,
+     "exit_codes": [
+      0
+     ],
+     "seconds": 16.9,
+     "outcome": "answered"
+    },
+    "H5": {
+     "session": "ftncw3x74sjt59n2lgjoq",
+     "processes": 1,
+     "exit_codes": [
+      0
+     ],
+     "seconds": 36.0,
+     "outcome": "answered"
+    },
+    "H6": {
+     "session": "ixigp90ga3drxwq09i83u",
+     "processes": 1,
+     "exit_codes": [
+      0
+     ],
+     "seconds": 27.0,
+     "outcome": "answered"
+    },
+    "S1": {
+     "session": "anxsz6c12e18syitburq9",
+     "processes": 1,
+     "exit_codes": [
+      0
+     ],
+     "seconds": 31.6,
+     "outcome": "answered"
+    },
+    "S2": {
+     "session": "lsmzz8k2zq5ivi6knqha4",
+     "processes": 1,
+     "exit_codes": [
+      0
+     ],
+     "seconds": 8.6,
+     "outcome": "answered"
+    },
+    "S3": {
+     "session": "1v5rddzrp43331galnb9h",
+     "processes": 1,
+     "exit_codes": [
+      0
+     ],
+     "seconds": 12.4,
+     "outcome": "answered"
+    },
+    "S4": {
+     "session": "2fuvbnan0v990dwu00i3p",
+     "processes": 1,
+     "exit_codes": [
+      0
+     ],
+     "seconds": 9.4,
+     "outcome": "answered"
+    },
+    "S5": {
+     "session": "05m67e6dy1e6bnp24mmgb",
+     "processes": 1,
+     "exit_codes": [
+      0
+     ],
+     "seconds": 18.9,
+     "outcome": "answered"
+    },
+    "N1": {
+     "session": "w56goypjrdvlihouvmc46",
+     "processes": 1,
+     "exit_codes": [
+      0
+     ],
+     "seconds": 34.5,
+     "outcome": "answered"
+    },
+    "N2": {
+     "session": "8w14yr5i7t41flqwhgbyn",
+     "processes": 1,
+     "exit_codes": [
+      0
+     ],
+     "seconds": 25.3,
+     "outcome": "answered"
+    }
+   }
+  }
+ }
+}

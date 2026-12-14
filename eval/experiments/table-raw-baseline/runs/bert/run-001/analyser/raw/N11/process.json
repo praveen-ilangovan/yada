@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "5gai2pacfgft941l7q047",
+   "What fine-tuned MNLI accuracy did BERT get when masking used only random tokens?"
+  ],
+  "exit_code": 0,
+  "seconds": 41.0,
+  "stdout": "Based on the ablation study of different masking procedures in Section C.2 of the document ([S14]), when BERT's masked language model was pre-trained using **only random tokens** (0% [MASK], 0% SAME, 100% RND), it achieved a **83.6** Dev set accuracy on MNLI when fine-tuned ([S13]).\n\nThe document notes that \"using only the RND strategy performs much worse than our strategy as well\" (the default 80%/10%/10% split which yielded 84.2) ([S16]).\n\nSources\n  [S14] document-001.pdf > C.2 Ablation for Different Masking Procedures · p.16\n  [S13] document-001.pdf > C.2 Ablation for Different Masking Procedures · p.16\n  [S16] document-001.pdf > C.2 Ablation for Different Masking Procedures · p.16\n\nCitations: valid\n\nSession kpuovud5dhi2ngwvquxsf  (follow up: yada ask -s kpuovud5dhi2ngwvquxsf \"...\")\n",
+  "stderr": "Session kpuovud5dhi2ngwvquxsf (collection 5gai2pacfgft941l7q047)\nAnalysing: What fine-tuned MNLI accuracy did BERT get when masking used only random tokens?\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ search_collection \"MNLI random tokens accuracy\" (lexical, match all, relevance): 0 FEU(s) in all (no FEU contains all of: mnli random tokens accuracy); part 1: 0 returned, 0 not returned before in this turn; no more\n  ✓ search_collection \"BERT MNLI\" (lexical, match all, relevance): 5 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; no more\n  ✓ search_collection \"random tokens\" (lexical, match all, relevance): 3 FEU(s) in all; part 1: 3 returned (1-3), 3 not returned before in this turn; no more\n  ✓ search_sections \"C.2 Impact of Masking Procedure\": 0 section(s) in all; part 1: 0 returned; no more\n  ✓ search_sections \"C.2\" in [D1] document-001.pdf: 1 section(s) in all; part 1: 1 returned (1-1); no more\n  ✓ read_section [H14] C.2 Ablation for Different Masking Procedures ([D1] document-001.pdf), part 1; no more\nTokens for this question (all runs): model 75,685 in (63,881 cached), 2,049 out\nTokens for this session: model 75,685 in (63,881 cached), 2,049 out\n"
+ }
+]

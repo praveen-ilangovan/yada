@@ -1,0 +1,122 @@
+{
+ "id": "T05",
+ "source": {
+  "id": "T05",
+  "experiment01_table": "t05_timetable_merged_nocaption",
+  "logical_model": "eval/experiments/table-semantics/dataset/tables/t05_timetable_merged_nocaption.json",
+  "logical_model_sha256": "77b82f4c8c736d02cbd04c5d779932326a7a988387f6c6bfd786226801f473ff",
+  "synthetic": true,
+  "caption": null,
+  "footnotes": []
+ },
+ "source_file": "table.json",
+ "source_sha256": "77b82f4c8c736d02cbd04c5d779932326a7a988387f6c6bfd786226801f473ff",
+ "reading": {
+  "rows": 8,
+  "grid_columns": 8,
+  "cells": 53,
+  "header_rows_marked": [
+   0,
+   1
+  ],
+  "row_roles": [
+   "body",
+   "header"
+  ],
+  "column_spans": [
+   [
+    0,
+    1,
+    4
+   ],
+   [
+    0,
+    5,
+    2
+   ],
+   [
+    5,
+    5,
+    2
+   ]
+  ],
+  "row_spans": [
+   [
+    0,
+    0,
+    2
+   ],
+   [
+    2,
+    7,
+    6
+   ]
+  ],
+  "multi_paragraph_cells": [],
+  "empty_cells": [],
+  "row_header_marked": false
+ },
+ "structure": {
+  "header_rows": 2,
+  "header_paths": [
+   [
+    "Stop"
+   ],
+   [
+    "Monday to Friday",
+    "06:40"
+   ],
+   [
+    "Monday to Friday",
+    "07:40"
+   ],
+   [
+    "Monday to Friday",
+    "12:10"
+   ],
+   [
+    "Monday to Friday",
+    "17:25"
+   ],
+   [
+    "Saturday",
+    "08:15"
+   ],
+   [
+    "Saturday",
+    "14:15"
+   ],
+   [
+    "Sunday",
+    "All day"
+   ]
+  ],
+  "levels_common_to_all_columns": 0,
+  "identifier_column": 0,
+  "identifier_rule": "leftmost column whose body cells are single, non-empty, unspanned and distinct",
+  "identifier_is_assumption": true
+ },
+ "separators": {
+  "cell_paragraphs_in_headers": " / ",
+  "header_levels": " › ",
+  "spanned_columns": " + "
+ },
+ "checks": {
+  "paragraphs_missing": []
+ },
+ "outputs_sha256": {
+  "D.txt": "cc75732737331f437995fa0ad6f5db0a65034908a85876c45da609d7fe58e661",
+  "E.txt": "36284b4e09ee3450c7bbe66bdbd2d460b85ff558bcadee4e6c9aa868dbe02342",
+  "reference/docling-triplet.txt": "1bfad9f2cb4264fea9163230e05424eff978f5a01dbf6216fe9160375b76818e",
+  "reference/docling-records.json": "d28a476b92897c879be75fba1a26a77d216d5166d7347aa5d68f97c41d1f09d6",
+  "reference/docling-table.html": "8b5dc62823817d2bd4cc228020bd098a29fc7b7ee5f286c7e0b0ecd2030eddfb",
+  "reference/docling-tabledata.json": "028d04839024063b939ba7f12ad837a2b207aa9003ead6f7b0c0537d7056b3f6"
+ },
+ "environment": {
+  "python": "3.12.12",
+  "docling-core": "2.108.0",
+  "pandas": "3.1.1",
+  "pydantic": "2.14.4"
+ },
+ "script_sha256": "0578619e391d818226fb0d5cc6fdbcf22f034b9b3adedf7462b413494b173fe5"
+}

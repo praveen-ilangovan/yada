@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "bazd44icl9gv93eaql72o",
+   "difference in average GLUE score between BERT base and BERT large"
+  ],
+  "exit_code": 0,
+  "seconds": 36.7,
+  "stdout": "Based on Table 1 of the BERT paper ([S8]), the average GLUE scores are:\n- **BERT-base**: 79.6\n- **BERT-large**: 82.1\n\nThe difference in their average GLUE scores is **2.5 points**.\n\nSources\n  [S8] document-001.pdf > 4.1 GLUE · p.6\n\nCitations: valid\n\nSession csyqkhvsnup0nn806iyxl  (follow up: yada ask -s csyqkhvsnup0nn806iyxl \"...\")\n",
+  "stderr": "Session csyqkhvsnup0nn806iyxl (collection bazd44icl9gv93eaql72o)\nAnalysing: difference in average GLUE score between BERT base and BERT large\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ search_collection \"BERT base GLUE score average performance\" (semantic) in [D1] document-001.pdf: 53 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n  ✓ search_collection \"Table 1\" (lexical, match phrase, relevance) in [D1] document-001.pdf: 1 FEU(s) in all; part 1: 1 returned (1-1), 0 not returned before in this turn; no more\n  ✓ search_collection \"BERTBASE BERTLARGE Average\" (lexical, match all, relevance) in [D1] document-001.pdf: 2 FEU(s) in all; part 1: 2 returned (1-2), 0 not returned before in this turn; no more\n  ✓ navigate_document [S1] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 4 Experiments > 4.1 GLUE to parent: 1 block(s) in all; part 1: 1 returned (1-1); no more\n  ✓ read_section [H3] 4.1 GLUE ([D1] document-001.pdf), part 1; no more\nTokens for this question (all runs): model 65,669 in (53,746 cached), 2,030 out\nTokens for this session: model 65,669 in (53,746 cached), 2,030 out\n"
+ }
+]

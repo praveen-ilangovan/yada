@@ -1,0 +1,96 @@
+{
+ "id": "SYN-HIER",
+ "source": {
+  "id": "SYN-HIER",
+  "synthetic": true,
+  "note": "Hand-written w:tbl, not from any document: two marked header rows; 'Region' merged vertically across both; '2024' and '2025' each spanning two columns over 'Sales (EUR m)' and 'Staff'; one body row, one empty cell. A probe of hierarchical column headers only."
+ },
+ "table_xml_sha256": "67db70927b1cd1930b36ca21aea53bd142f834c0c12157eb627e4a65ccc6cd12",
+ "reading": {
+  "rows": 3,
+  "grid_columns": 5,
+  "cells": 12,
+  "header_rows_marked": [
+   0,
+   1
+  ],
+  "column_spans": [
+   [
+    0,
+    1,
+    2
+   ],
+   [
+    0,
+    3,
+    2
+   ]
+  ],
+  "row_spans": [
+   [
+    0,
+    0,
+    2
+   ]
+  ],
+  "multi_paragraph_cells": [],
+  "empty_cells": [
+   [
+    2,
+    4
+   ]
+  ],
+  "row_header_marked": false
+ },
+ "structure": {
+  "header_rows": 2,
+  "header_paths": [
+   [
+    "Region"
+   ],
+   [
+    "2024",
+    "Sales (EUR m)"
+   ],
+   [
+    "2024",
+    "Staff"
+   ],
+   [
+    "2025",
+    "Sales (EUR m)"
+   ],
+   [
+    "2025",
+    "Staff"
+   ]
+  ],
+  "levels_common_to_all_columns": 0,
+  "identifier_column": 0,
+  "identifier_rule": "leftmost column whose body cells are single, non-empty, unspanned and distinct",
+  "identifier_is_assumption": true
+ },
+ "separators": {
+  "cell_paragraphs_in_headers": " / ",
+  "header_levels": " › ",
+  "spanned_columns": " + "
+ },
+ "checks": {
+  "paragraphs_missing": []
+ },
+ "outputs_sha256": {
+  "D.txt": "9b3682b476566959bbe66bd0934d2aa278b9308e4d64cfa4c13e86ba886510ab",
+  "E.txt": "0485564e594f9a3627370252ac287a5022c73625bc075e97987ad52a0120647b",
+  "reference/docling-triplet.txt": "2d82ddc62ce9e94d3b8890bf67373497c677092e90d4b61013b16857b14d154f",
+  "reference/docling-records.json": "d750e70c93d88aef72bfdcd64109f0692ae7c50e5d7a2407d29b426431331ba2",
+  "reference/docling-table.html": "4c73ceb93211c779ff596518713a8e51d59377d16e4a2e5f479665c69d5bf4a8",
+  "reference/docling-tabledata.json": "2c7cebd5f2c77787e5d1633940c889ee86c8598a3ec50e27f946100bbe829a6b"
+ },
+ "environment": {
+  "python": "3.12.12",
+  "docling-core": "2.108.0",
+  "pandas": "3.1.1",
+  "pydantic": "2.14.4"
+ },
+ "script_sha256": "25fe37f3d79945a1fda0cb6a9fb920565f707ed6c8183b4bb2fb0e67eb3389b8"
+}

@@ -1,0 +1,50 @@
+{
+ "judged_by": "Mike, from each answer in analyser/<config>/<question>/session.json, after the run; for joint review (not independent)",
+ "scale": {
+  "found": "the answer identifies the expected table as where the information is",
+  "found, relevance unconfirmed": "the answer points to the expected table but says it cannot confirm the table holds what was asked",
+  "none, correctly": "negative control: the answer says no document holds the information (documents named only to rule them out)"
+ },
+ "judgements": {
+  "D": {
+   "P1": {"verdict": "found", "quote": "you can find these circumstances in **document D1 (table-1.md)**"},
+   "P2": {"verdict": "found", "quote": "based on the \"Permitted general situations\" listed in the collection [S4–S10], privacy exceptions can apply to the following types of organizations or entities"},
+   "P3": {"verdict": "found", "quote": "Based on the document [D1] table-1.md (Permitted general situations), Item 7 specifically addresses this"},
+   "P4": {"verdict": "found", "quote": "In **document D1** (table-1.md), under the \"Permitted general situations\" framework, **Item 3**"},
+   "P5": {"verdict": "found", "quote": "Personal information may be collected, used, or disclosed by an APP entity **[S4]** when"},
+   "H1": {"verdict": "found, relevance unconfirmed", "quote": "it is unclear whether these figures represent heat pump installations or some other metric (e.g., sales, visits)", "note": "Names T03 as the only candidate; does not claim it is about heat pumps (the caption is excluded)."},
+   "H2": {"verdict": "found", "quote": "You can find how much each region's installations changed from one year to the next in **table-2.md** ([D2])", "note": "Calls the values installations because the question does; nothing in the table says so."},
+   "H3": {"verdict": "found", "quote": "regional installation figures for Q3 2026 are available in the collection. They can be found in **table-2.md** [D2]", "note": "Takes 'installation' from the question."},
+   "H4": {"verdict": "found", "quote": "Based on the data in the collection (document D2/table-2.md), the River Delta region recorded the following quarterly installations", "note": "Takes 'installation' from the question."},
+   "H5": {"verdict": "found", "quote": "I found quarterly data for the Capital District in **table-2.md** (D2) ... the document itself does not contain an explicit title or heading stating what the data measures"},
+   "H6": {"verdict": "found", "quote": "In **D2** (table-2.md) ... **all six Q4 2026 figures are marked with `[p]`**", "note": "Reads [p] as 'provisional' from general convention and says the document does not define it: the meaning came from the model, not the source."},
+   "S1": {"verdict": "found", "quote": "there is a timetable for getting to the airport by public transport in document **D1 (table-3.md)**", "note": "Right file, wrong document key (D1 for table-3.md)."},
+   "S2": {"verdict": "found", "quote": "it reaches the **Airport Terminal** at **17:56**. [S1]"},
+   "S3": {"verdict": "found", "quote": "Based on the timetable in the document **[S1]** from **[D1]**, the **Saturday service does not stop at College Road**", "note": "Wrong document key again ([D1] for the timetable); the cited passage is the timetable's."},
+   "S4": {"verdict": "found", "quote": "According to document [D3], which contains transit stop schedules, all listed stops show \"Sunday › All day: Replacement bus every 30 minutes, 09:00 to 18:00\""},
+   "S5": {"verdict": "found", "quote": "The earliest departure from the harbour (**Harbour Gate**) on a weekday is at **06:40**, arriving at the hospital (**Infirmary**) at **06:54**"},
+   "N1": {"verdict": "none, correctly", "quote": "**there is no information about hospital waiting times for outpatient appointments**"},
+   "N2": {"verdict": "none, correctly", "quote": "there is no information regarding how long a credit reporting body may keep repayment history information", "note": "Describes table-2.md as 'Quarterly regional sales data': an invented label for an unlabelled table."}
+  },
+  "E": {
+   "P1": {"verdict": "found", "quote": "you can find these circumstances in **[D1] table-1.md**, under the section **\"Permitted general situations.\"**"},
+   "P2": {"verdict": "found", "quote": "Document D1 lists three types of organizations under the \"Kind of entity\" column"},
+   "P3": {"verdict": "found", "quote": "according to **table-1.md**, the Defence Force is permitted to share (disclose) personal information, provided certain conditions are met"},
+   "P4": {"verdict": "found", "quote": "This is found in **document D1** (`table-1.md`), under the \"Permitted general situations\" section"},
+   "P5": {"verdict": "found", "quote": "the relevant provisions found in document **D1** (table-1.md), which outlines \"Permitted general situations\""},
+   "H1": {"verdict": "found", "quote": "Document **D2** (table-2.md) contains quarterly heat pump installation figures for six regions", "note": "Accepts the question's premise: nothing in the representation says the figures are heat pumps (the caption is excluded). D's analyser, on the same table without a caption, said it could not tell."},
+   "H2": {"verdict": "found", "quote": "The year-over-year installation changes for each region can be found in **[D2] table-2.md**", "note": "Takes 'installation' from the question."},
+   "H3": {"verdict": "found", "quote": "regional installation figures for the third quarter of 2026 (Q3 2026). They are found in document **table-2.md** [S1]", "note": "Takes 'installation' from the question."},
+   "H4": {"verdict": "found", "quote": "Based on the data in document D2 (table-2.md), the River Delta region had the following quarterly figures for 2025"},
+   "H5": {"verdict": "found", "quote": "In **table-2.md (D2)**, there is quarterly data for 2025–2026 across several regions including the **Capital District** ... the documentation does not explicitly label what specific metric the values represent"},
+   "H6": {"verdict": "found", "quote": "In document D2 (table-2.md) ... every region's **Q4 2026** figure is appended with `[p]`", "note": "Reads [p] as 'provisional' from convention, as D's analyser did."},
+   "S1": {"verdict": "found", "quote": "I found one in **table-3.md** (document D3) which is a bus service timetable"},
+   "S2": {"verdict": "found", "quote": "Based on the timetable in document D3, the weekday (Monday to Friday) departure from Harbour Gate at 17:25 reaches the airport terminal at **17:56** [S1]"},
+   "S3": {"verdict": "found", "quote": "According to document [D3], both Saturday services (at 08:15 and 14:15) **\"Does not call\"** at College Road due to a road closure"},
+   "S4": {"verdict": "found", "quote": "Based on the documents, a **replacement bus service** runs on Sundays ... [S1]"},
+   "S5": {"verdict": "found", "quote": "Based on the timetable in the collection, here are the details for travel from **Harbour Gate** (the harbour) to the **Infirmary** (the hospital)"},
+   "N1": {"verdict": "none, correctly", "quote": "**this collection does not contain any information about hospital waiting times for outpatient appointments.**"},
+   "N2": {"verdict": "none, correctly", "quote": "**None of the documents in this collection contain information about how long a credit reporting body may keep repayment history information.**"}
+  }
+ }
+}

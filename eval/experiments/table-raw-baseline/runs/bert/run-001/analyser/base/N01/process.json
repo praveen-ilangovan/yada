@@ -1,0 +1,27 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "bazd44icl9gv93eaql72o",
+   "What accuracy did BERT-Large achieve on the SWAG test set?"
+  ],
+  "exit_code": 0,
+  "seconds": 20.6,
+  "stdout": "The analysis paused: it reached the step limit (agent_max_steps).\n\nSession uzvxgn1u7ytdpkn56vq5j  (continue: yada ask -s uzvxgn1u7ytdpkn56vq5j)\n",
+  "stderr": "Session uzvxgn1u7ytdpkn56vq5j (collection bazd44icl9gv93eaql72o)\nAnalysing: What accuracy did BERT-Large achieve on the SWAG test set?\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ search_collection \"BERT-Large SWAG\" (lexical, match all, relevance): 0 FEU(s) in all (no FEU contains all of: bert large swag); part 1: 0 returned, 0 not returned before in this turn; no more\n  ✓ search_collection \"SWAG\" (lexical, match all, relevance): 2 FEU(s) in all; part 1: 2 returned (1-2), 2 not returned before in this turn; no more\n  ✗ read_section: read part 3 first (or the read has no part 4)\n  ✓ list_sections [D1] document-001.pdf: 33 section(s) in all; part 1: 33 returned (1-33); no more\n  ✓ list_blocks [H3] 4.4 SWAG: 4 block(s) in all; part 1: 4 returned (1-4); no more\n  ✓ read_section [H3] 4.4 SWAG ([D1] document-001.pdf), part 1; no more\n  ✓ search_collection \"Table 4\" (lexical, match all, relevance): 4 FEU(s) in all; part 1: 4 returned (1-4), 3 not returned before in this turn; no more\nTokens for this question (all runs): model 64,910 in (54,564 cached), 717 out\nTokens for this session: model 64,910 in (54,564 cached), 717 out\n"
+ },
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-s",
+   "uzvxgn1u7ytdpkn56vq5j"
+  ],
+  "exit_code": 0,
+  "seconds": 12.0,
+  "stdout": "Based on Table 4 in document [D1] page 7, BERT-Large achieved the following accuracy on the SWAG dataset:\n\n- **Dev set**: 86.6%\n- **Test set**: 86.3%\n\nThis result is shown in block [S14], which compares BERT's performance against prior systems (ESIM+GloVe, ESIM+ELMo, OpenAI GPT) and human baselines. As noted in the text [S5], \"BERTLARGE outperforms the authors' baseline ESIM+ELMo system by +27.1% and OpenAI GPT by 8.3%.\"\n\nSources\n  [S14] document-001.pdf > 4.3 SQuAD v2.0 · p.7\n  [S5] document-001.pdf > 4.4 SWAG · p.7\n\nCitations: valid\n\nSession uzvxgn1u7ytdpkn56vq5j  (follow up: yada ask -s uzvxgn1u7ytdpkn56vq5j \"...\")\n",
+  "stderr": "Session uzvxgn1u7ytdpkn56vq5j (collection bazd44icl9gv93eaql72o)\nResuming turn 1: What accuracy did BERT-Large achieve on the SWAG test set? (8 tool result(s) kept)\n  ✓ read_page [D1] document-001.pdf page 7, part 1; no more\nTokens for this question (all runs): model 89,796 in (74,011 cached), 1,178 out\nTokens for this session: model 89,796 in (74,011 cached), 1,178 out\n"
+ }
+]

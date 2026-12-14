@@ -1,0 +1,658 @@
+{
+ "T1": {
+  "name": "GLUE test results",
+  "source": "validation-011/BT1",
+  "raw_tokens": 466,
+  "raw_chars": 954,
+  "raw_section": [
+   "bte80xg2r32x1jmhbbogk",
+   "90g6qebdo39118r041u39",
+   "f2rq5mfnyy5b9rs8902yw"
+  ],
+  "prompt_chars": 3069,
+  "input_tokens": 1127,
+  "output_tokens": 814,
+  "description_chars": 3286,
+  "description_embedding_tokens": 794,
+  "split_tokens": [
+   433,
+   362
+  ],
+  "images": [
+   "images/T1-input-1.png"
+  ],
+  "shares": {
+   "S": 20.1,
+   "D": 7.9,
+   "V": 0.0,
+   "C": 9.6,
+   "X": 37.9,
+   "P": 19.9,
+   "N": 0.0,
+   "M": 4.6
+  },
+  "shares_chars": {
+   "S": 654,
+   "D": 257,
+   "V": 0,
+   "C": 312,
+   "X": 1234,
+   "P": 649,
+   "N": 0,
+   "M": 149
+  },
+  "retrieval": [
+   {
+    "id": "R01",
+    "text": "number of training examples in MNLI",
+    "need": "lookup",
+    "raw_semantic": 2,
+    "raw_lexical_any": 1,
+    "descriptor_semantic": 46,
+    "descriptor_lexical_any": 1,
+    "descriptor_single_semantic": 39,
+    "descriptor_single_lexical_any": 1
+   },
+   {
+    "id": "R06",
+    "text": "difference in average GLUE score between BERT base and BERT large",
+    "need": "derived",
+    "raw_semantic": 2,
+    "raw_lexical_any": 1,
+    "descriptor_semantic": 2,
+    "descriptor_lexical_any": 1,
+    "descriptor_single_semantic": 2,
+    "descriptor_single_lexical_any": 1
+   },
+   {
+    "id": "R13",
+    "text": "how accurately does BERT classify the sentiment of sentences",
+    "need": "conceptual",
+    "raw_semantic": 5,
+    "raw_lexical_any": 33,
+    "descriptor_semantic": 17,
+    "descriptor_lexical_any": 6,
+    "descriptor_single_semantic": 16,
+    "descriptor_single_lexical_any": 11
+   },
+   {
+    "id": "N06",
+    "text": "BERT-Large's GLUE score is given as 80.5 in one place and 82.1 in another. Why?",
+    "need": "conceptual",
+    "raw_semantic": 1,
+    "raw_lexical_any": 1,
+    "descriptor_semantic": 2,
+    "descriptor_lexical_any": 2,
+    "descriptor_single_semantic": 2,
+    "descriptor_single_lexical_any": 4
+   },
+   {
+    "id": "N07",
+    "text": "What metric is reported for STS-B in the GLUE results?",
+    "need": "notation",
+    "raw_semantic": 1,
+    "raw_lexical_any": 1,
+    "descriptor_semantic": 4,
+    "descriptor_lexical_any": 1,
+    "descriptor_single_semantic": 4,
+    "descriptor_single_lexical_any": 2
+   }
+  ]
+ },
+ "T2": {
+  "name": "SQuAD 1.1 results",
+  "source": "validation-011/BT2",
+  "raw_tokens": 290,
+  "raw_chars": 569,
+  "raw_section": [
+   "bte80xg2r32x1jmhbbogk",
+   "90g6qebdo39118r041u39",
+   "a82zc35qdx0iblaje899d"
+  ],
+  "prompt_chars": 3085,
+  "input_tokens": 1044,
+  "output_tokens": 941,
+  "description_chars": 3462,
+  "description_embedding_tokens": 924,
+  "split_tokens": [
+   428,
+   497
+  ],
+  "images": [
+   "images/T2-input-1.png"
+  ],
+  "shares": {
+   "S": 10.9,
+   "D": 10.3,
+   "V": 17.5,
+   "C": 0.0,
+   "X": 46.9,
+   "P": 9.7,
+   "N": 0.0,
+   "M": 4.7
+  },
+  "shares_chars": {
+   "S": 374,
+   "D": 353,
+   "V": 600,
+   "C": 0,
+   "X": 1609,
+   "P": 332,
+   "N": 0,
+   "M": 161
+  },
+  "retrieval": [
+   {
+    "id": "R04",
+    "text": "SQuAD v1.1 dev and test EM and F1 scores",
+    "need": "lookup",
+    "raw_semantic": 2,
+    "raw_lexical_any": 2,
+    "descriptor_semantic": 7,
+    "descriptor_lexical_any": 1,
+    "descriptor_single_semantic": 5,
+    "descriptor_single_lexical_any": 1
+   },
+   {
+    "id": "R12",
+    "text": "comparing question answering systems with human performance",
+    "need": "comparison",
+    "raw_semantic": 3,
+    "raw_lexical_any": 5,
+    "descriptor_semantic": 2,
+    "descriptor_lexical_any": 1,
+    "descriptor_single_semantic": 2,
+    "descriptor_single_lexical_any": 1
+   },
+   {
+    "id": "N09",
+    "text": "What was the best test F1 among the published systems on SQuAD 1.1?",
+    "need": "comparison",
+    "raw_semantic": 2,
+    "raw_lexical_any": 2,
+    "descriptor_semantic": 7,
+    "descriptor_lexical_any": 2,
+    "descriptor_single_semantic": 5,
+    "descriptor_single_lexical_any": 2
+   },
+   {
+    "id": "N10",
+    "text": "How much did TriviaQA fine-tuning add to single BERT-Large's SQuAD 1.1 dev F1?",
+    "need": "derived",
+    "raw_semantic": 1,
+    "raw_lexical_any": 1,
+    "descriptor_semantic": 3,
+    "descriptor_lexical_any": 1,
+    "descriptor_single_semantic": 5,
+    "descriptor_single_lexical_any": 1
+   }
+  ]
+ },
+ "T3": {
+  "name": "SQuAD 2.0 results",
+  "source": "validation-011/BT3",
+  "raw_tokens": 187,
+  "raw_chars": 368,
+  "raw_section": [
+   "bte80xg2r32x1jmhbbogk",
+   "90g6qebdo39118r041u39",
+   "a82zc35qdx0iblaje899d"
+  ],
+  "prompt_chars": 3085,
+  "input_tokens": 984,
+  "output_tokens": 572,
+  "description_chars": 2145,
+  "description_embedding_tokens": 559,
+  "split_tokens": [
+   159,
+   400
+  ],
+  "images": [
+   "images/T3-input-1.png"
+  ],
+  "shares": {
+   "S": 14.4,
+   "D": 17.2,
+   "V": 0.0,
+   "C": 4.2,
+   "X": 0.0,
+   "P": 0.0,
+   "N": 61.8,
+   "M": 2.5
+  },
+  "shares_chars": {
+   "S": 305,
+   "D": 364,
+   "V": 0,
+   "C": 89,
+   "X": 0,
+   "P": 0,
+   "N": 1309,
+   "M": 52
+  },
+  "retrieval": [
+   {
+    "id": "R03",
+    "text": "BERT large test F1 on SQuAD 2.0",
+    "need": "lookup",
+    "raw_semantic": 1,
+    "raw_lexical_any": 1,
+    "descriptor_semantic": 1,
+    "descriptor_lexical_any": 4,
+    "descriptor_single_semantic": 4,
+    "descriptor_single_lexical_any": 3
+   },
+   {
+    "id": "R11",
+    "text": "did BERT beat the best leaderboard system on SQuAD 2.0",
+    "need": "comparison",
+    "raw_semantic": 1,
+    "raw_lexical_any": 2,
+    "descriptor_semantic": 1,
+    "descriptor_lexical_any": 3,
+    "descriptor_single_semantic": 4,
+    "descriptor_single_lexical_any": 3
+   },
+   {
+    "id": "R12",
+    "text": "comparing question answering systems with human performance",
+    "need": "comparison",
+    "raw_semantic": 3,
+    "raw_lexical_any": 5,
+    "descriptor_semantic": 2,
+    "descriptor_lexical_any": 1,
+    "descriptor_single_semantic": 2,
+    "descriptor_single_lexical_any": 1
+   }
+  ]
+ },
+ "T4": {
+  "name": "SWAG Dev and Test accuracies",
+  "source": "descriptor/T4 (this run)",
+  "raw_tokens": 130,
+  "raw_chars": 284,
+  "raw_section": [
+   "bte80xg2r32x1jmhbbogk",
+   "90g6qebdo39118r041u39",
+   "3tcswyctrxmi9s112tn4f"
+  ],
+  "prompt_chars": 2244,
+  "input_tokens": 749,
+  "output_tokens": 695,
+  "description_chars": 2709,
+  "description_embedding_tokens": 678,
+  "split_tokens": [
+   421,
+   258
+  ],
+  "images": [
+   "images/T4-input-1.png"
+  ],
+  "shares": {
+   "S": 13.8,
+   "D": 7.7,
+   "V": 4.7,
+   "C": 9.4,
+   "X": 0.0,
+   "P": 0.0,
+   "N": 61.5,
+   "M": 2.8
+  },
+  "shares_chars": {
+   "S": 371,
+   "D": 208,
+   "V": 126,
+   "C": 252,
+   "X": 0,
+   "P": 0,
+   "N": 1653,
+   "M": 76
+  },
+  "retrieval": [
+   {
+    "id": "N01",
+    "text": "What accuracy did BERT-Large achieve on the SWAG test set?",
+    "need": "lookup",
+    "raw_semantic": 1,
+    "raw_lexical_any": 1,
+    "descriptor_semantic": 2,
+    "descriptor_lexical_any": 1,
+    "descriptor_single_semantic": 2,
+    "descriptor_single_lexical_any": 1
+   },
+   {
+    "id": "N02",
+    "text": "How well did human experts do on SWAG, and how was that measured?",
+    "need": "notation",
+    "raw_semantic": 1,
+    "raw_lexical_any": 1,
+    "descriptor_semantic": 1,
+    "descriptor_lexical_any": 1,
+    "descriptor_single_semantic": 2,
+    "descriptor_single_lexical_any": 1
+   }
+  ]
+ },
+ "T5": {
+  "name": "Ablation over the pre-training tasks",
+  "source": "descriptor/T5 (this run)",
+  "raw_tokens": 246,
+  "raw_chars": 556,
+  "raw_section": [
+   "bte80xg2r32x1jmhbbogk",
+   "udonimyqhbjl1kssssk0k"
+  ],
+  "prompt_chars": 7799,
+  "input_tokens": 2040,
+  "output_tokens": 769,
+  "description_chars": 3243,
+  "description_embedding_tokens": 755,
+  "split_tokens": [
+   451,
+   305
+  ],
+  "images": [
+   "images/T5-input-1.png"
+  ],
+  "shares": {
+   "S": 4.5,
+   "D": 3.4,
+   "V": 0.0,
+   "C": 20.4,
+   "X": 14.1,
+   "P": 12.4,
+   "N": 41.1,
+   "M": 4.1
+  },
+  "shares_chars": {
+   "S": 145,
+   "D": 110,
+   "V": 0,
+   "C": 658,
+   "X": 454,
+   "P": 401,
+   "N": 1326,
+   "M": 131
+  },
+  "retrieval": [
+   {
+    "id": "R13",
+    "text": "how accurately does BERT classify the sentiment of sentences",
+    "need": "conceptual",
+    "raw_semantic": 5,
+    "raw_lexical_any": 33,
+    "descriptor_semantic": 17,
+    "descriptor_lexical_any": 6,
+    "descriptor_single_semantic": 16,
+    "descriptor_single_lexical_any": 11
+   },
+   {
+    "id": "N05",
+    "text": "Which task's accuracy dropped most when next sentence prediction was removed?",
+    "need": "derived",
+    "raw_semantic": 2,
+    "raw_lexical_any": 6,
+    "descriptor_semantic": 21,
+    "descriptor_lexical_any": 9,
+    "descriptor_single_semantic": 33,
+    "descriptor_single_lexical_any": 9
+   }
+  ]
+ },
+ "T6": {
+  "name": "Ablation over BERT model size",
+  "source": "validation-011/BT6",
+  "raw_tokens": 261,
+  "raw_chars": 427,
+  "raw_section": [
+   "bte80xg2r32x1jmhbbogk",
+   "udonimyqhbjl1kssssk0k",
+   "ibky8jrk9wofkezr3d6k8"
+  ],
+  "prompt_chars": 3043,
+  "input_tokens": 866,
+  "output_tokens": 558,
+  "description_chars": 2498,
+  "description_embedding_tokens": 545,
+  "split_tokens": [
+   364,
+   182
+  ],
+  "images": [
+   "images/T6-input-1.png"
+  ],
+  "shares": {
+   "S": 7.1,
+   "D": 10.9,
+   "V": 13.5,
+   "C": 0.0,
+   "X": 0.0,
+   "P": 0.0,
+   "N": 65.4,
+   "M": 3.2
+  },
+  "shares_chars": {
+   "S": 175,
+   "D": 270,
+   "V": 334,
+   "C": 0,
+   "X": 0,
+   "P": 0,
+   "N": 1617,
+   "M": 78
+  },
+  "retrieval": [
+   {
+    "id": "R02",
+    "text": "language model perplexity of the 24-layer BERT",
+    "need": "lookup",
+    "raw_semantic": 1,
+    "raw_lexical_any": 1,
+    "descriptor_semantic": 1,
+    "descriptor_lexical_any": 1,
+    "descriptor_single_semantic": 25,
+    "descriptor_single_lexical_any": 1
+   },
+   {
+    "id": "R05",
+    "text": "which BERT model size gave the best MRPC accuracy",
+    "need": "comparison",
+    "raw_semantic": 1,
+    "raw_lexical_any": 3,
+    "descriptor_semantic": 4,
+    "descriptor_lexical_any": 4,
+    "descriptor_single_semantic": 13,
+    "descriptor_single_lexical_any": 5
+   },
+   {
+    "id": "R09",
+    "text": "effect of the number of transformer layers and attention heads on accuracy",
+    "need": "conceptual",
+    "raw_semantic": 2,
+    "raw_lexical_any": 2,
+    "descriptor_semantic": 5,
+    "descriptor_lexical_any": 4,
+    "descriptor_single_semantic": 21,
+    "descriptor_single_lexical_any": 4
+   },
+   {
+    "id": "R13",
+    "text": "how accurately does BERT classify the sentiment of sentences",
+    "need": "conceptual",
+    "raw_semantic": 5,
+    "raw_lexical_any": 33,
+    "descriptor_semantic": 17,
+    "descriptor_lexical_any": 6,
+    "descriptor_single_semantic": 16,
+    "descriptor_single_lexical_any": 11
+   },
+   {
+    "id": "N08",
+    "text": "With 6 layers, which hidden size and number of attention heads gave the better MNLI accuracy?",
+    "need": "comparison",
+    "raw_semantic": 1,
+    "raw_lexical_any": 1,
+    "descriptor_semantic": 9,
+    "descriptor_lexical_any": 1,
+    "descriptor_single_semantic": 16,
+    "descriptor_single_lexical_any": 1
+   }
+  ]
+ },
+ "T7": {
+  "name": "CoNLL-2003 Named Entity Recognition results",
+  "source": "descriptor/T7 (this run)",
+  "raw_tokens": 226,
+  "raw_chars": 588,
+  "raw_section": [
+   "bte80xg2r32x1jmhbbogk",
+   "udonimyqhbjl1kssssk0k",
+   "ibky8jrk9wofkezr3d6k8"
+  ],
+  "prompt_chars": 3043,
+  "input_tokens": 926,
+  "output_tokens": 628,
+  "description_chars": 2682,
+  "description_embedding_tokens": 612,
+  "split_tokens": [
+   254,
+   359
+  ],
+  "images": [
+   "images/T7-input-1.png"
+  ],
+  "shares": {
+   "S": 17.6,
+   "D": 19.7,
+   "V": 9.6,
+   "C": 20.7,
+   "X": 13.6,
+   "P": 13.6,
+   "N": 0.0,
+   "M": 5.2
+  },
+  "shares_chars": {
+   "S": 466,
+   "D": 522,
+   "V": 254,
+   "C": 550,
+   "X": 362,
+   "P": 361,
+   "N": 0,
+   "M": 138
+  },
+  "retrieval": [
+   {
+    "id": "N03",
+    "text": "Which feature-based layer combination came closest to fine-tuning on CoNLL-2003 NER?",
+    "need": "comparison",
+    "raw_semantic": 1,
+    "raw_lexical_any": 3,
+    "descriptor_semantic": 7,
+    "descriptor_lexical_any": 1,
+    "descriptor_single_semantic": 2,
+    "descriptor_single_lexical_any": 2
+   },
+   {
+    "id": "N04",
+    "text": "What dev F1 did the embeddings-only feature-based approach get on NER?",
+    "need": "lookup",
+    "raw_semantic": 1,
+    "raw_lexical_any": 3,
+    "descriptor_semantic": 6,
+    "descriptor_lexical_any": 1,
+    "descriptor_single_semantic": 3,
+    "descriptor_single_lexical_any": 1
+   }
+  ]
+ },
+ "T8": {
+  "name": "Ablation over different masking strategies",
+  "source": "validation-011/BT8",
+  "raw_tokens": 194,
+  "raw_chars": 296,
+  "raw_section": [
+   "bte80xg2r32x1jmhbbogk",
+   "4rfm2d4zlxrh175id1swr",
+   "5sfnnbf250ryupslp8juq"
+  ],
+  "prompt_chars": 2774,
+  "input_tokens": 773,
+  "output_tokens": 656,
+  "description_chars": 2947,
+  "description_embedding_tokens": 631,
+  "split_tokens": [
+   323,
+   309
+  ],
+  "images": [
+   "images/T8-input-1.png"
+  ],
+  "shares": {
+   "S": 14.1,
+   "D": 30.5,
+   "V": 0.0,
+   "C": 30.3,
+   "X": 0.0,
+   "P": 12.4,
+   "N": 0.0,
+   "M": 12.8
+  },
+  "shares_chars": {
+   "S": 410,
+   "D": 890,
+   "V": 0,
+   "C": 882,
+   "X": 0,
+   "P": 361,
+   "N": 0,
+   "M": 372
+  },
+  "retrieval": [
+   {
+    "id": "R07",
+    "text": "which masking strategy works best for feature-based NER",
+    "need": "comparison",
+    "raw_semantic": 1,
+    "raw_lexical_any": 2,
+    "descriptor_semantic": 2,
+    "descriptor_lexical_any": 2,
+    "descriptor_single_semantic": 3,
+    "descriptor_single_lexical_any": 2
+   },
+   {
+    "id": "R08",
+    "text": "how the masking strategy in pre-training affects fine-tuning and feature-based results",
+    "need": "conceptual",
+    "raw_semantic": 2,
+    "raw_lexical_any": 3,
+    "descriptor_semantic": 2,
+    "descriptor_lexical_any": 1,
+    "descriptor_single_semantic": 2,
+    "descriptor_single_lexical_any": 1
+   },
+   {
+    "id": "R10",
+    "text": "masking rates MASK SAME RND fine-tune feature-based",
+    "need": "lookup",
+    "raw_semantic": 1,
+    "raw_lexical_any": 1,
+    "descriptor_semantic": 2,
+    "descriptor_lexical_any": 1,
+    "descriptor_single_semantic": 3,
+    "descriptor_single_lexical_any": 1
+   },
+   {
+    "id": "N11",
+    "text": "What fine-tuned MNLI accuracy did BERT get when masking used only random tokens?",
+    "need": "lookup",
+    "raw_semantic": 3,
+    "raw_lexical_any": 11,
+    "descriptor_semantic": 3,
+    "descriptor_lexical_any": 4,
+    "descriptor_single_semantic": 3,
+    "descriptor_single_lexical_any": 2
+   }
+  ]
+ }
+}

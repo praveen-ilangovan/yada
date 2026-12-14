@@ -1,0 +1,44 @@
+{
+ "table": 8,
+ "validation_011_id": "BT8",
+ "document": "document-001.pdf",
+ "format": "pdf",
+ "table_block": 235,
+ "section_blocks": [
+  230,
+  239
+ ],
+ "regions": [
+  [
+   15,
+   305.5,
+   181.5,
+   527.5,
+   316.0
+  ]
+ ],
+ "images": [
+  "57eba3750b2b39765d9656f33028300817af57230115edc649869873edaaa215"
+ ],
+ "prompt_chars": 2774,
+ "prompt_version": "describe-v4",
+ "prompt_sha256": "add092512b4dc116bfb2f507fd8f6b4cc6f19612c06d47670c34a63e99ecb2f8",
+ "image_placement": "[img] placeholder at the target position",
+ "model": "qwen3.6:35b-a3b",
+ "model_digest": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+ "ollama_version": "0.34.3",
+ "options": {
+  "temperature": 0.0,
+  "seed": 0,
+  "num_ctx": 131072,
+  "num_predict": 8192
+ },
+ "think": false,
+ "prompt": "You will be given content from a document, with context from around it. Write a faithful description of what the content is about and what knowledge it contains, so that someone who has not seen it can understand what information it holds: what it covers, how it is organised, and what its terms, units and notation mean.\n\n- Describe; do not investigate. Do not analyse or evaluate the content, or derive findings, trends, comparisons or conclusions from it.\n- Use the context to understand the content, not to describe the surrounding document.\n- State only what the content and its context support.\n\nCONTEXT (from the document)\nDocument: document-001.pdf (PDF)\nTitle: BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding\nAuthor: Jacob Devlin ; Ming-Wei Chang ; Kenton Lee ; Kristina Toutanova\nSubject: N19-1 2019\nSection: BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > C Additional Ablation Studies > C.2 Ablation for Different Masking Procedures\n\nSECTION CONTENT, IN DOCUMENT ORDER (the content to describe is marked TARGET)\nIn Section 3.1, we mention that BERT uses a mixed strategy for masking the target tokens when pre-training with the masked language model (MLM) objective. The following is an ablation study to evaluate the effect of different masking strategies.\nNote that the purpose of the masking strategies is to reduce the mismatch between pre-training\n[Chart: contents not included]\nand ﬁne-tuning, as the [MASK] symbol never ap- pears during the ﬁne-tuning stage. We report the Dev results for both MNLI and NER. For NER, we report both ﬁne-tuning and feature-based ap- proaches, as we expect the mismatch will be am- pliﬁed for the feature-based approach as the model will not have the chance to adjust the representa- tions.\n[TARGET TABLE: begin]\n[img]\n[TARGET TABLE: end]\nThe results are presented in Table 8. In the table, MASK means that we replace the target token with the [MASK] symbol for MLM; SAME means that we keep the target token as is; RND means that we replace the target token with another random token.\nThe numbers in the left part of the table repre- sent the probabilities of the speciﬁc strategies used during MLM pre-training (BERT uses 80%, 10%, 10%). The right part of the paper represents the Dev set results. For the feature-based approach, we concatenate the last 4 layers of BERT as the features, which was shown to be the best approach in Section 5.3.\nFrom the table it can be seen that ﬁne-tuning is surprisingly robust to different masking strategies. However, as expected, using only the MASK strat- egy was problematic when applying the feature- based approach to NER. Interestingly, using only the RND strategy performs much worse than our strategy as well.\n",
+ "description": "The provided content describes an ablation study (Table 8) evaluating the impact of different masking strategies used during the Masked Language Model (MLM) pre-training phase of BERT. The objective is to assess how these strategies affect performance on downstream tasks, specifically Natural Language Inference (MNLI) and Named Entity Recognition (NER).\n\n**Organization and Structure**\nThe content consists of a textual introduction explaining the study's purpose, followed by Table 8, which presents quantitative results, and a concluding paragraph interpreting those results.\n\n**Table 8: Ablation over different masking strategies**\nThe table is divided into two main sections: \"Masking Rates\" (probabilities) and \"Dev Set Results\" (performance metrics).\n\n*   **Masking Rates:** The left side of the table lists three columns representing the probability distribution used to select a masking strategy for each target token during pre-training.\n    *   **MASK:** The probability of replacing a token with the `[MASK]` symbol.\n    *   **SAME:** The probability of keeping the token unchanged.\n    *   **RND:** The probability of replacing the token with a random token.\n    *   The rows represent different combinations of these probabilities (e.g., 80%, 10%, 10%).\n\n*   **Dev Set Results:** The right side of the table displays performance scores on development sets for two tasks:\n    *   **MNLI:** Reported under a single column labeled \"Fine-tune.\"\n    *   **NER:** Reported under two sub-columns: \"Fine-tune\" and \"Feature-based.\"\n\n**Terms, Units, and Notation**\n*   **Masking Strategies:** The text defines the specific operations corresponding to the table headers:\n    *   **MASK:** Replaces the target token with the `[MASK]` symbol.\n    *   **SAME:** Keeps the target token as is.\n    *   **RND:** Replaces the target token with another random token.\n*   **Fine-tune vs. Feature-based:** The text distinguishes between two evaluation methods for NER:\n    *   **Fine-tune:** Standard fine-tuning of the model parameters.\n    *   **Feature-based:** A method where features are extracted from the model without updating weights. Specifically, the text notes that for this approach, \"the last 4 layers of BERT\" are concatenated to form the features.\n*   **Numerical Values:** The numbers in the table represent performance scores (likely accuracy or F1 score, though units are not explicitly defined in the snippet) on the respective development sets.\n\n**Summary of Findings Presented**\nThe text accompanying the table highlights three key observations derived from the data:\n1.  Fine-tuning performance is robust across different masking strategies.\n2.  Using only the `MASK` strategy (100% probability) results in poor performance for the feature-based NER approach, attributed to the mismatch between pre-training and fine-tuning stages.\n3.  Using only the `RND` strategy performs significantly worse than the mixed strategy (80/10/10).",
+ "tokens_in": 773,
+ "tokens_out": 656,
+ "done_reason": "stop",
+ "seconds": 7.3,
+ "timestamp": "2026-12-13T21:40:54+00:00"
+}

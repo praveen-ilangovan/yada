@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "bazd44icl9gv93eaql72o",
+   "What test EM did single-model BERT-Large score on SQuAD 1.1?"
+  ],
+  "exit_code": 0,
+  "seconds": 70.1,
+  "stdout": "According to **Table 2** in the provided BERT paper, a Test EM score is **not reported** for single-model BERT-Large on SQuAD 1.1; it is marked as `-` in the table. \n\nThe authors evaluated their model primarily on the **Dev set** because the SQuAD 1.1 leaderboard had closed public test evaluations at the time of writing. The reported Dev scores for single-model BERT-Large are:\n* **Dev EM**: 84.1\n* **Dev F1**: 90.9\n\nFor comparison, the paper does report a Test EM of **87.4** (and Test F1 of 93.2) for the **BERT-Large Ensemble** model [S23].\n\nSources\n  [S23] document-001.pdf > 4.2 SQuAD v1.1 · p.7\n\nCitations: valid\n\nSession jeex9tht00zuy0gw3n1ai  (follow up: yada ask -s jeex9tht00zuy0gw3n1ai \"...\")\n",
+  "stderr": "Session jeex9tht00zuy0gw3n1ai (collection bazd44icl9gv93eaql72o)\nAnalysing: What test EM did single-model BERT-Large score on SQuAD 1.1?\n  ✓ search_collection \"BERT-Large SQuAD 1.1 test EM score\" (semantic): 53 FEU(s) in all; part 1: 10 returned (1-10), 10 not returned before in this turn; more follow\n  ✓ read_section [H2] 4 Experiments ([D1] document-001.pdf), part 1; more follow\n  ✓ search_collection \"BERTLARGE Single Test EM SQuAD\" (lexical, match all, relevance): 0 FEU(s) in all (no FEU contains all of: bertlarge single test em squad); part 1: 0 returned, 0 not returned before in this turn; no more\nTokens for this question (all runs): model 43,534 in (33,042 cached), 4,041 out\nTokens for this session: model 43,534 in (33,042 cached), 4,041 out\n"
+ }
+]

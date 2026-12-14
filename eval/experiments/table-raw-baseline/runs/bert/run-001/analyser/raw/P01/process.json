@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "5gai2pacfgft941l7q047",
+   "What learning rate and batch size were used to fine-tune BERT on SWAG?"
+  ],
+  "exit_code": 0,
+  "seconds": 15.8,
+  "stdout": "Based on the provided document, when fine-tuning BERT on the SWAG dataset, the following hyperparameters were used:\n\n* **Learning rate:** 2e-5\n* **Batch size:** 16\n\nThis is detailed in section \"4.4 SWAG\" [S3].\n\nSources\n  [S3] document-001.pdf > 4.4 SWAG · p.7\n\nCitations: valid\n\nSession 1i8zc2o7fqwvx3auj3vht  (follow up: yada ask -s 1i8zc2o7fqwvx3auj3vht \"...\")\n",
+  "stderr": "Session 1i8zc2o7fqwvx3auj3vht (collection 5gai2pacfgft941l7q047)\nAnalysing: What learning rate and batch size were used to fine-tune BERT on SWAG?\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ list_sections [D1] document-001.pdf: 33 section(s) in all; part 1: 33 returned (1-33); no more\n  ✓ read_section [H15] 4.4 SWAG ([D1] document-001.pdf), part 1; no more\nTokens for this question (all runs): model 29,616 in (25,443 cached), 743 out\nTokens for this session: model 29,616 in (25,443 cached), 743 out\n"
+ }
+]

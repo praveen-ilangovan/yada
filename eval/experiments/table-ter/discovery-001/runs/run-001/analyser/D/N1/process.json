@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "u4uyf5alwi409wc5b221w",
+   "Where can I find hospital waiting times for outpatient appointments?"
+  ],
+  "exit_code": 0,
+  "seconds": 19.0,
+  "stdout": "Based on my examination of the documents in this collection, **there is no information about hospital waiting times for outpatient appointments**.\n\nThe collection contains three documents:\n\n1. **[D1] table-1.md** — Australian Privacy Principles regarding permitted general situations for handling personal information by APP entities.\n\n2. **[D2] table-2.md** — Regional statistics with quarterly figures from 2025 to 2026 across six regions (North Coast, Upland, Central Plain, River Delta, Southern Hills, Capital District). However, these data lack headers or labels indicating what the numbers represent, and there is no indication they relate to hospital waiting times.\n\n3. **[D3] table-3.md** — Bus timetable information for stops along a route (Harbour Gate, Market Square, Infirmary, College Road, Westfield Park, Airport Terminal).\n\nNone of these documents contain information about outpatient appointment waiting times at hospitals.\n\n---\n\nIf you're looking for hospital waiting time data in general, this is typically published by government health departments. In the UK, for example, the [NHS Waiting Times](https://www.nhs.uk/using-nhs-services/nhs-services/hospitals/waiting-for-treatment-and-your-rights) website provides this information. In Australia, state-based health services publish similar data through their health department portals. The specific source would depend on which country and region you're interested in.\n\nCitations: unverifiable\n  - the answer cites no FEU or block keys (S#)\n\nSession 3al3n6c48xzdwa9cfkcfr  (follow up: yada ask -s 3al3n6c48xzdwa9cfkcfr \"...\")\n",
+  "stderr": "Session 3al3n6c48xzdwa9cfkcfr (collection u4uyf5alwi409wc5b221w)\nAnalysing: Where can I find hospital waiting times for outpatient appointments?\n  ✓ list_documents: 3 document(s) in all; part 1: 3 returned (1-3); no more\n  ✓ read_document_info [D1] table-1.md\n  ✓ read_document [D1] table-1.md from the beginning, part 1, original source; no more\n  ✓ read_document [D2] table-2.md from the beginning, part 1, original source; no more\n  ✓ read_document [D3] table-3.md from the beginning, part 1, original source; no more\nTokens for this question (all runs): model 46,971 in (41,568 cached), 973 out\nTokens for this session: model 46,971 in (41,568 cached), 973 out\n"
+ }
+]

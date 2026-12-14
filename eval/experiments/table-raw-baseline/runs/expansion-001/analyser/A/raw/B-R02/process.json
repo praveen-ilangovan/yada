@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "mmhbb46hczotdvqhukirh",
+   "language model perplexity of the 24-layer BERT"
+  ],
+  "exit_code": 0,
+  "seconds": 28.1,
+  "stdout": "Based on the BERT paper ([D1], Section 5 Ablation Studies), the language model perplexity of the 24-layer BERT model is **3.23** [S1].\n\nSpecifically, from Table 6 (Ablation over BERT model size) in the original BERT paper:\n- **Layers (#L)**: 24\n- **Hidden size (#H)**: 1024\n- **Attention heads (#A)**: 16\n- **LM perplexity**: 3.23\n\nThis perplexity value represents the masked LM (MLM) perplexity on held-out training data, demonstrating that increasing model depth leads to improved language modeling performance.\n\nSources\n  [S1] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 5 Ablation Studies > 5.3 Feature-based Approach with BERT · p.9\n\nCitations: valid\n\nSession l88oij29xkfli1j59bf28  (follow up: yada ask -s l88oij29xkfli1j59bf28 \"...\")\n",
+  "stderr": "Session l88oij29xkfli1j59bf28 (collection mmhbb46hczotdvqhukirh)\nAnalysing: language model perplexity of the 24-layer BERT\n  ✓ list_documents: 6 document(s) in all; part 1: 6 returned (1-6); no more\n  ✓ search_collection \"24-layer BERT perplexity\" (semantic): 2395 FEU(s) in all; part 1: 10 returned (1-10), 10 not returned before in this turn; more follow\n  ✓ read_section [H2] 5 Ablation Studies ([D1] document-001.pdf), part 1; more follow\n  ✗ read_section: read part 1 first (or the read has no part 2)\n  ✓ search_sections \"Effect of Model Size\" in [D1] document-001.pdf: 1 section(s) in all; part 1: 1 returned (1-1); no more\n  ✓ search_collection \"Table 6 Ablation over BERT model size layers hidden heads perplexity\" (semantic) in [D1] document-001.pdf: 61 FEU(s) in all; part 1: 5 returned (1-5), 1 not returned before in this turn; more follow\nTokens for this question (all runs): model 77,102 in (64,381 cached), 1,293 out\nTokens for this session: model 77,102 in (64,381 cached), 1,293 out\n"
+ }
+]

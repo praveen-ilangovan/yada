@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "bazd44icl9gv93eaql72o",
+   "Which task's accuracy dropped most when next sentence prediction was removed?"
+  ],
+  "exit_code": 0,
+  "seconds": 20.9,
+  "stdout": "Based on Table 5 in the BERT paper ([S7]), here are the accuracy results comparing BERTBASE (with NSP) vs No NSP:\n\n| Task | BERTBASE | No NSP | Drop |\n|------|----------|--------|------|\n| MNLI-m | 84.4 | 83.9 | 0.5 |\n| **QNLI** | **88.4** | **84.9** | **3.5** |\n| MRPC | 86.7 | 86.5 | 0.2 |\n| SST-2 | 92.7 | 92.6 | 0.1 |\n| SQuAD (F1) | 88.5 | 87.9 | 0.6 |\n\n**QNLI** experienced the largest accuracy drop when next sentence prediction was removed, falling from **88.4 to 84.9** — a decrease of **3.5 points**.\n\nThis aligns with the paper's observation in [S12] that \"removing NSP hurts performance significantly on QNLI, MNLI, and SQuAD 1.1.\" The large impact on QNLI makes intuitive sense because QNLI (Question-answering NLI) is a sentence-pair task that benefits directly from the inter-sentence understanding capabilities that NSP trains.\n\n**Answer: QNLI** [S7]\n\nSources\n  [S7] document-001.pdf > 5 Ablation Studies · p.8\n  [S12] document-001.pdf > 5.1 Effect of Pre-training Tasks · p.8\n\nCitations: valid\n\nSession d9x8b4s6gga4qy0lp3lil  (follow up: yada ask -s d9x8b4s6gga4qy0lp3lil \"...\")\n",
+  "stderr": "Session d9x8b4s6gga4qy0lp3lil (collection bazd44icl9gv93eaql72o)\nAnalysing: Which task's accuracy dropped most when next sentence prediction was removed?\n  ✓ search_collection \"next sentence prediction\" (lexical, match all, relevance): 5 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; no more\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ read_section [H7] 5 Ablation Studies ([D1] document-001.pdf), part 1; more follow\nTokens for this question (all runs): model 27,812 in (20,157 cached), 990 out\nTokens for this session: model 27,812 in (20,157 cached), 990 out\n"
+ }
+]
