@@ -2,6 +2,8 @@
 
 **Status:** agreed and implemented in harness-dev (2026-11-28). The conventions are in ADR 0003.
 
+**Amended 2026-12-16** (Workstream A, `docs/investigator-interface-plan.md`): Each FEU's line now carries its content type (Text, Table, Image or Code) after its pages, e.g. `· p.9 · Table · score 0.72`, and the description says an FEU is a unit of discovery, read with `read_document` or `read_section`.
+
 `search_passages` (semantic) and `search_text` (lexical) are merged into one tool, `search_collection`.
 
 ## Decisions

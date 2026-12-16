@@ -2,6 +2,8 @@
 
 **Status:** agreed and implemented in harness-dev (2026-11-28). The conventions are in ADR 0003.
 
+**Amended 2026-12-16** (Workstream A, `docs/investigator-interface-plan.md`): The FEU line counts FEUs by content type, from the stored units: `61 FEU(s) of up to 512 tokens: 53 Text, 8 Table` (it said "from section and body blocks", the types reading projects, not those FEUs are made from).
+
 `document_info` is renamed `read_document_info`. It belongs to the document entity.
 
 ## Decisions
@@ -35,7 +37,7 @@
 - **A header:** the document's key `[D#]` and name.
 - **What it is:** its file type, source and date added.
 - **Its size and structure:** its pages, or "no source pages"; its blocks, in total and by type.
-- **Its FEUs:** how many, their maximum size in tokens and the block types they are made from.
+- **Its FEUs:** how many, their maximum size in tokens and how many hold each content type.
 - **Search availability:** for each search method, `available`, or `not available` with the reason.
 - **Its collections.**
 
@@ -45,7 +47,7 @@
 read_document_info [D1] bert.md
 file type md; source file; added 2026-11-28
 no source pages; 9 block(s): 4 section, 4 body, 1 code
-4 FEU(s) of up to 512 tokens, from section and body blocks
+4 FEU(s) of up to 512 tokens: 4 Text
 lexical search: available; semantic search: available
 collections: Research
 ```

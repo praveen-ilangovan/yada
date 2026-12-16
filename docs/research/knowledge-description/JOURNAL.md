@@ -1159,9 +1159,107 @@ retrieval improvements are not begun.
 
 ---
 
+## J-047 · 2026-12-16 · Investigator audits; Workstreams A and B agreed
+
+- Kind: finding; decision
+- Record: contemporaneous
+- Sources: `eval/experiments/table-indexing/audit/` (`INVESTIGATOR-EXPERIENCE.md`, `TEXT-VS-TABLE-FEUS.md`,
+  `probe.py`, `responses/`); reviewers' instruction of 2026-12-16; `docs/investigator-interface-plan.md`
+
+**Audit 1, the investigator's experience of tables** (read-only; production tools on copies of run-001's
+libraries):
+- Discovery is uniform.
+- Reading diverges: DOCX tables read as Word XML (19,725 to 900,766 characters) while search shows Docling HTML.
+- Continuation fragments carry no header or position.
+- PDF t09 lost its caption and notes in parsing.
+- No production session has read a table block.
+
+**Audit 2, text and table FEUs side by side:**
+- Navigation and provenance use the same code for both.
+- The gaps are generic:
+  - no block type or composition shown;
+  - unlinked FEU and block keys;
+  - split FEUs read from their block's start;
+  - multi-block FEUs navigate from their edges.
+- Introduced by table indexing:
+  - searchable and readable text diverge, because the table representation joined the unit builder but not the
+    projection layer;
+  - two tool texts still describe tables as outside FEUs.
+
+**Decision** ([`TABLE-DISCOVERABILITY.md`](TABLE-DISCOVERABILITY.md) §1.8):
+- Workstream A, the generic investigator interface, comes first.
+- Workstream B, table retrieval and investigation research, follows.
+- The plan for A is proposed: no data model change and no re-ingestion; decisions D1–D5 open. No production code
+  changed.
+- **Refined the same day** (plan revision 2):
+  - FEUs facilitate discovery; blocks facilitate reading and navigation.
+  - FEUs carry a concise content type (Text, Table, Image, Code), with no block keys, offsets or counts in search
+    responses.
+  - There is no FEU-level navigation; reads from a split FEU enter its block at its position.
+  - Usage check: 4 recorded `navigate_document` calls started from an FEU key, each with another route, so the tool
+    is proposed for document-level references only.
+
+
+---
+
+## J-048 · 2026-12-16 · Workstream A implemented; acceptance; local regression
+
+- Kind: implementation; finding
+- Record: contemporaneous
+- Sources: `docs/investigator-interface-plan.md` (§11); `eval/corpus/benchmark/evaluations/workstream-a-2026-12-16/`
+  (`ACCEPTANCE.md`, `REPORT.md`, `replay-summary.json`, `behaviour.json`, `hybrid/`); audit probes
+  `eval/experiments/table-indexing/audit/responses-after/`
+
+**Implemented** in the toolbox and reading service, with no data, retrieval or representation change:
+- the FEU content type (Text, Table, Image, Code) in search and `list_feus` lines, and FEU counts by content type in
+  `read_document_info`;
+- navigation recovery for an FEU key (explains, lists the FEU's first source block, does not move);
+- reads from a split FEU entering its block at its position;
+- descriptions, tool reviews and ADR 0003 corrected.
+
+**Found and fixed during acceptance:**
+- A Word table's first FEU span starts at its first row: an FEU now enters part-way only after an earlier FEU of
+  the block.
+- DOCX table spans count decoded characters while reads slice stored bytes: the entry offset is converted.
+
+**Results:**
+- **Tests:** 1,312 pass.
+- **Probes:** only the intended responses changed.
+- **Replay:** 298 of 298 calls identical apart from the content type.
+- **Local regression, blind end-to-end means before → after:** Qwen3.6 0.745 → 0.766, Gemma 4 0.863 → 0.884,
+  Qwen3.8 0.870 → 0.881.
+- **Lost question:** Qwen3.8 lost N1 to the 600-second Ollama timeout after a 112k-token context built by wide
+  searches. Its search breadth rose in this sample only (other models unchanged); one sample cannot attribute it.
+- **Behaviour:** one navigation recovery (followed by a page read) and three reads from FEUs, none from a split
+  FEU. The new paths are verified, but barely exercised by investigators.
+
+
+---
+
+## J-049 · 2026-12-16 · Workstream A closed
+
+- Kind: decision
+- Record: contemporaneous
+- Sources: reviewers' approval of 2026-12-16; `docs/investigator-interface-plan.md` §13
+
+**Approved and closed.** The scope is satisfied: content-type labelling, navigation through the canonical document
+structure, FEU navigation recovery, fragment-aware reading. The acceptance tests, search replay and local regression
+suffice; no frontier evaluation is required.
+
+**Verified, not demonstrated.** Implementation correctness is verified; investigator benefit remains unmeasured.
+
+**Limitations recorded:**
+- DOCX read positions are byte offsets labelled characters (`docs/known-issues.md`);
+- investigators barely used the new paths;
+- one isolated Qwen3.8 context-growth episode, not attributed.
+
+Workstream B is not begun.
+
+---
+
 ## Hypothesis index
 
-Updated in place as an index; the entries above are the record. Entries J-021 to J-046 stated no new indexed
+Updated in place as an index; the entries above are the record. Entries J-021 to J-049 stated no new indexed
 hypotheses; their open questions are listed in [`TABLE-DISCOVERABILITY.md`](TABLE-DISCOVERABILITY.md) §6.
 
 | Id | Hypothesis | Stated | Status |

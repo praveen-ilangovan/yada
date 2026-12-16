@@ -64,6 +64,20 @@ checked against it, are low by about a fifth.
   writes separately where the provider reports them; meanwhile, read billed cost from OpenAI's dashboard
   ([regression-2026-12-16/REPORT.md](../eval/corpus/benchmark/evaluations/regression-2026-12-16/REPORT.md)).
 
+## Reading: positions in byte sources are labelled characters (2026-12-16)
+
+A block whose stored content is bytes and has no readable-text projection (a DOCX table's Word XML) is read as those
+bytes. A read's part line, `(part: characters a-b of N, continues)`, then counts bytes, not characters. Two things
+follow:
+- **Mislabelled positions:** non-ASCII text (em dashes, "µ") makes the byte positions run ahead of the characters.
+- **Entry offsets differ from spans:** since Workstream A, `read_document` from a split DOCX table FEU enters at the
+  FEU's position. The FEU's span counts the decoded text's characters, so the entry is converted to bytes
+  (`CollectionToolbox._entry`). The position the read shows (e.g. 219517) then differs from the span (219325).
+
+- **Reach:** reads of byte sources, which means DOCX tables only (sections and body blocks are projected to text).
+- **Remediation options** (not implemented): label byte positions as bytes; or read byte sources as decoded text, so
+  positions are characters throughout. This touches the representation question of Workstream B.
+
 ## Resolved
 
 Conversations failing when a cited document's source was missing from storage

@@ -2,6 +2,8 @@
 
 **Status:** agreed and implemented in harness-dev (2026-11-28). The conventions are in ADR 0003.
 
+**Amended 2026-12-16** (Workstream A, `docs/investigator-interface-plan.md`): Unchanged in behaviour; FEU references are kept (an FEU's section is read).
+
 `read_section` keeps its name. It belongs to the section entity. It follows `read_document`'s reading parameters,
 pagination, limits and response conventions (review 4).
 

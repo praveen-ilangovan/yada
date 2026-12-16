@@ -2,6 +2,8 @@
 
 **Status:** agreed and implemented in harness-dev (2026-11-28). The conventions are in ADR 0003.
 
+**Amended 2026-12-16** (Workstream A, `docs/investigator-interface-plan.md`): `start` takes a document, a section or a block. An FEU is a unit of discovery, not a block of the document: given one, the tool moves nowhere (a failed call) and lists the FEU's first source block with its key and preview, saying when the FEU starts part-way into it. The error "spans several blocks, so it has no children" no longer exists.
+
 `navigate` is renamed `navigate_document`. It moves through a whole document's structure, so it belongs to the
 document entity (proposed as `navigate_section`).
 
@@ -24,10 +26,12 @@ document entity (proposed as `navigate_section`).
 
 **Name:** `navigate_document`
 
-**Description:** Moves through a document's structure from a section, an FEU or block, or a document: to its parent,
-its children, its sibling before or after it, or the block before or after it in reading order.
+**Description:** Moves through a document's structure from a section, a block or a document: to its parent, its
+children, its sibling before or after it, or the block before or after it in reading order. An FEU is a unit of
+discovery, not a block of the document: it is not a start (given one, it moves nowhere and shows the FEU's first block
+instead); read from it with read_document or read_section, and move from the blocks they show.
 
-**Usage:** to see what surrounds something you found, such as the section an FEU is in, a section's subsections and
+**Usage:** to see what surrounds a block or section, such as the section a block is in, a section's subsections and
 content, or what comes next, without reading it all.
 
 **Parameters:**
@@ -77,7 +81,6 @@ Errors keep the common form `error: <what was wrong>`. For example:
 
 ```
 error: from a document, only 'children' can be reached
-error: S2 spans several blocks, so it has no children
 error: 'to' must be one of parent, children, previous_sibling, next_sibling, previous_block, next_block
 error: 'limit' must be a whole number from 1
 ```

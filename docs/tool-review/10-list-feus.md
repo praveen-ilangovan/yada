@@ -2,6 +2,8 @@
 
 **Status:** agreed and implemented in harness-dev (2026-11-28). The conventions are in ADR 0003.
 
+**Amended 2026-12-16** (Workstream A, `docs/investigator-interface-plan.md`): Each FEU is shown with its content type, as `search_collection` shows one.
+
 `list_passages` is renamed `list_feus`. It belongs to the document entity.
 
 ## Decisions

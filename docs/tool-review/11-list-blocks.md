@@ -2,6 +2,8 @@
 
 **Status:** agreed and implemented in harness-dev (2026-11-28). The conventions are in ADR 0003.
 
+**Amended 2026-12-16** (Workstream A, `docs/investigator-interface-plan.md`): The description no longer says tables, images or code are in no FEU, or that the tool shows what searches don't cover: it lists every block, of every type, whether or not an FEU holds it.
+
 `list_blocks` keeps its name. It belongs to the document entity.
 
 ## Decisions
@@ -22,10 +24,10 @@
 **Name:** `list_blocks`
 
 **Description:** Lists every block of a document, or of a section with its subsections, in document order and at every
-depth, a part at a time. You can keep only some block types, such as tables, images or code, which are not in any FEU.
+depth, a part at a time. You can keep only some block types, such as tables, images or code.
 
-**Usage:** to see everything a document or section holds, including content the searches don't cover, and get each
-block's key.
+**Usage:** to see everything a document or section holds, every block of every type, whether or not an FEU holds it,
+and get each block's key.
 
 **Parameters:**
 

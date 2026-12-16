@@ -2,6 +2,8 @@
 
 **Status:** agreed and implemented in harness-dev (2026-11-28). The conventions are in ADR 0003.
 
+**Amended 2026-12-16** (Workstream A, `docs/investigator-interface-plan.md`): From an FEU, the read enters the FEU's first block where the FEU's text starts (its first span), so a split FEU is read from its fragment; with `before`, from whole blocks. In `source` mode, a block with readable text is entered at its beginning, and the header says so.
+
 `read_from` is renamed `read_document` and can also start at a source page. It belongs to the document entity.
 
 ## Decisions
@@ -46,7 +48,7 @@ The maximum for `chars` is also held to about half an investigator call's prompt
   - `D#` with `page`: the first block in reading order with content on that page. A block that began on an earlier
     page is shown whole.
   - `H#`: the section's heading. The read goes on past the section's end.
-  - `S#`: the first block of that FEU or block.
+  - `S#`: a block from its beginning; an FEU where its text starts in its first block.
   - `before` moves the start that many blocks earlier, as far as the document's start.
 - **Parts:** the read goes on in reading order to the document's end. A part ends when it is full. A block too large
   for one part is split across parts by characters.

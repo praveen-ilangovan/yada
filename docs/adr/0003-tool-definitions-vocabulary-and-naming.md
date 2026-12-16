@@ -84,7 +84,7 @@ These are interface conventions. They do not require a new implementation abstra
 | Document | An individual source document. |
 | Section | A structural division within a document, which may contain subsections. |
 | Block | A structural content unit. |
-| FEU | A Fundamental Embedding Unit, used for retrieval. |
+| FEU | A Fundamental Embedding Unit, used for retrieval: a unit of discovery made from one or more whole blocks, or part of one, of any type with text. It is not a block of the document: it is read (`read_document`, `read_section`), and navigation starts from blocks and sections. It is shown with its content type: Text (section headings and body), Table, Image or Code (amended 2026-12-16, Workstream A). |
 | Event | An individual event in the session history. |
 | Note | An entry in the investigation notebook. |
 | Session | The entire conversation and investigation history. |

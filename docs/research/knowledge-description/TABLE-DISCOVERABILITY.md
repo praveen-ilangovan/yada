@@ -143,6 +143,18 @@ unchanged.
 | Outstanding | The benchmark ledger under-counts OpenAI's bill (cache writes at 1.25× the input rate): recorded in `docs/known-issues.md`, not fixed. |
 | Not begun | Milestone 2; retrieval improvements; the table investigation baseline (`PROPOSALS.md` A) remains a proposal. |
 
+### 1.8 The next phase: Workstreams A and B (agreed 2026-12-16)
+
+Agreed after the read-only audits of the investigator's experience
+(`eval/experiments/table-indexing/audit/INVESTIGATOR-EXPERIENCE.md`, `TEXT-VS-TABLE-FEUS.md`). Full scope:
+`docs/investigator-interface-plan.md` §0.
+
+| | Scope |
+|---|---|
+| Workstream A: generic investigator interface | First. FEUs are units of discovery derived from source blocks. Identification, provenance and navigation are generic, whatever the knowledge type: A1 knowledge identification, A2 navigation and provenance, A3 tool contracts and descriptions. No table-specific tools; expose existing information and correct existing behaviour. Plan proposed, awaiting review; no production change yet. Refined the same day: FEUs facilitate discovery, blocks reading and navigation; FEUs carry a concise content type (Text, Table, Image, Code), with no block keys, offsets or counts in search responses; no FEU-level navigation; reads from a split FEU enter its block at its position; `navigate_document` to take document-level structural references (plan revision 2). **Approved 2026-12-16** with final decisions: the content type in the FEU metadata line; navigation recovery for an FEU reference (explains, returns its first source block and preview, does not move); `read_section` and `read_document` keep FEU references, with split-FEU reads entering at the fragment (plan §11). **Implemented and evaluated 2026-12-16** (J-048; `eval/corpus/benchmark/evaluations/workstream-a-2026-12-16/REPORT.md`): accepted, retrieval unchanged, no regression in the local evaluation. **Closed 2026-12-16** (plan §13): implementation correctness verified; investigator benefit not demonstrated and unmeasured; remaining limitations recorded (DOCX offset labelling, limited investigator usage, an isolated Qwen3.8 context-growth observation). |
+| Workstream B: table retrieval and investigation research | After A (A closed 2026-12-16; B's scope to be discussed separately). How best to retrieve, understand and cite a discovered table. Discovery and investigation representations may differ. Candidates (indexed representation, structured representations, whole tables or portions, visual content, specialist models, combinations) are research candidates, not decisions. Not started. |
+| Boundaries | Milestone 1 stays closed; embedding, ingestion and discoverability are not reopened without new evidence; no premature fragmentation tuning; no specialist tools or models before their necessity is evaluated; the 20-session pilot and the full table investigation evaluation are not started. |
+
 ## 2. The evidence, by line of work
 
 All runs used the same embedder (`qwen3-embedding:0.6b`, `num_ctx` 2,048, YADA's query instruction), YADA's unit
