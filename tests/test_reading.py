@@ -332,6 +332,25 @@ def test_a_read_on_continues_past_its_section_to_the_end_of_the_document(library
     assert all(page.through for page in pages) and pages[-1].done
 
 
+def test_a_read_on_can_enter_its_first_block_part_way_and_go_on_in_order(library: Library) -> None:
+    document_id = library.add("guide.md", GUIDE.encode())
+    linux = library.section(document_id, "Linux")
+    body = library.navigation.children(linux.id)[0]
+    whole = library.reading.read_on(body.id, size=1000)
+    text = whole.contents[0].data
+    assert isinstance(text, str) and len(text) > 5
+
+    entered = library.reading.read_on(body.id, size=1000, offset=5)
+
+    first = entered.contents[0]
+    assert first.block.id == body.id and first.offset == 5 and first.data == text[5:] and not first.complete
+    assert [i.block.id for i in entered.contents[1:]] == [i.block.id for i in whole.contents[1:]]  # then on in order
+    with pytest.raises(InvalidReadError, match="negative"):
+        library.reading.read_on(body.id, offset=-1)
+    with pytest.raises(InvalidCursorError, match="past"):
+        library.reading.read_on(body.id, offset=len(text) + 1)
+
+
 def test_texts_are_blocks_own_content_read_once(library: Library) -> None:
     document_id = library.add("guide.md", GUIDE.encode())
     install = library.section(document_id, "Install")

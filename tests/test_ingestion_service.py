@@ -8,6 +8,7 @@ import pytest
 from docx_samples import docx
 from sqlalchemy import Engine
 
+from yada.agent.refs import RefKind
 from yada.database import create_db_engine
 from yada.embeddings import EmbeddingError, EmbeddingModel
 from yada.ids import BlockId, DocumentId
@@ -271,3 +272,47 @@ def test_a_unit_config_from_before_table_representations_reads_back() -> None:
     old = {"rules": "0.1", "token_budget": 512, "token_counter": "approximate_tokens"}
 
     assert UnitConfig.from_dict(old) == UnitConfig("0.1", 512, "approximate_tokens", None, None)
+
+
+def test_reading_from_a_docx_tables_later_feu_enters_the_stored_table_at_that_feus_first_row(
+    settings: Settings, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A DOCX table's FEU spans count the decoded Word XML's characters; reads return its stored bytes. Non-ASCII text
+    before the FEU makes the two differ: the read must still enter at the FEU's first row."""
+    from yada.agent import toolboxes
+    from yada.agent.refs import References
+    from yada.agent.retrieved import TurnRetrieval
+    from yada.investigation import create_investigation_memory
+    from yada.llm import ToolCall
+    from yada.models import Collection
+    from yada.repositories.collection_repository import CollectionRepository
+
+    cells = tuple((f"Café — № {n}", f"Ölçüm {n} µg/L, über alles") for n in range(1, 25))
+    rows = "".join(
+        "<w:tr>" + "".join(f"<w:tc><w:p><w:r><w:t>{c}</w:t></w:r></w:p></w:tc>" for c in row) + "</w:tr>"
+        for row in cells
+    )
+    source = tmp_path / "café.docx"
+    source.write_bytes(docx(f"<w:tbl><w:tblGrid><w:gridCol/><w:gridCol/></w:tblGrid>{rows}</w:tbl>").getvalue())
+    html = "<table><tbody>" + "".join(f"<tr><td>{a}</td><td>{b}</td></tr>" for a, b in cells) + "</tbody></table>"
+    grid = TableGrid(len(cells), 2, {(r, c): text for r, row in enumerate(cells) for c, text in enumerate(row)})
+    monkeypatch.setattr("yada.services.unit_service.convert_docx", lambda path: [ConvertedTable(html, grid)])
+    small = settings.model_copy(update={"unit_token_budget": 80})
+    document_id = DocumentId(create_document_service(small).ingest(str(source), SourceType.FILE))
+    create_ingestion_service(small).ingest(document_id)
+    units = create_unit_service(small).get(document_id).units
+    later = units[1]
+    assert len(units) > 2 and later.spans[0].start > 0  # a later FEU of the one table
+    collection = CollectionRepository(create_db_engine(small)).create(Collection(name="Codes"), [document_id])
+    box = toolboxes(small)(collection.id)
+    refs, notes, retrieved = References(), create_investigation_memory(small), TurnRetrieval()
+    box.run(ToolCall("c0", "list_documents", {}), refs, notes, retrieved)
+    box.run(ToolCall("c1", "list_feus", {"scope": "D1", "limit": 20}), refs, notes, retrieved)
+    key = refs.key_of(RefKind.PASSAGE, later.id)
+
+    read = box.run(ToolCall("c2", "read_document", {"start": key, "chars": 200}), refs, notes, retrieved).content
+
+    first_row = later.text.split("</td>")[0].split("<td>")[-1]  # the FEU's first cell
+    lines = read.splitlines()
+    table = next(i for i, line in enumerate(lines) if " table (part: characters " in line)
+    assert lines[table + 1].startswith("<w:tr>") and first_row in lines[table + 1]

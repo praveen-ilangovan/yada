@@ -218,18 +218,24 @@ class ReadingService:
         size: int | None = None,
         blocks: int | None = None,
         mode: ReadMode = ReadMode.TEXT,
+        offset: int = 0,
     ) -> ContentPage:
         """The first page of a read from block ``block_id`` on, in reading order, to the end of its
         document: across section boundaries, so a document is read through from any block (from its
-        first top-level block, all of it). Items' depths are their depths in the document.
+        first top-level block, all of it). Items' depths are their depths in the document. ``offset``
+        enters the block part-way: at that character of its content in ``mode`` (where an FEU's span
+        starts, for a span's offsets in the block's readable text, or its stored content for a block
+        without readable text).
 
-        Raises ``BlockNotFoundError``, ``InvalidReadError`` or the errors of content retrieval and
-        projection.
+        Raises ``BlockNotFoundError``, ``InvalidReadError`` (also for an offset not inside the block's
+        content), ``InvalidCursorError`` or the errors of content retrieval and projection.
         """
+        if offset < 0:
+            raise InvalidReadError(f"the offset must not be negative, not {offset}")
         limits = self._with(size, blocks)
         start = self._navigation.get_block(block_id)
         lineage = tuple(a.id for a in self._navigation.ancestors(start.id))
-        return self._page(_Position(start, start, lineage, 0, ReadMode(mode), through=True), limits)
+        return self._page(_Position(start, start, lineage, offset, ReadMode(mode), through=True), limits)
 
     def read_page(
         self,

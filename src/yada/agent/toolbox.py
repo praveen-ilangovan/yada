@@ -18,20 +18,24 @@ and read.
   ``order`` are lexical only: a semantic search ignores them). Both are paged alike (``limit`` per ``part``), and every
   response states the same things: how many FEUs there are in all (the ranked candidates, or the matches), how many
   the part returns, how many of those no earlier search or listing in the turn returned, the part, and whether more
-  follow.
+  follow. Each FEU is shown with its content type (``content_types``: Text, Table, Image or Code, from its blocks'
+  types; section headings and body are Text).
 - ``list_sections(scope, limit, part)``: a document's (``D``) whole section tree, or one section's (``H``) subtree,
   numbered by outline position, with complete headings, a part at a time (``limit`` per part).
 - ``search_sections(query, scope, limit, part)``: the sections whose heading contains the text (case and whitespace
   ignored), in the collection, a document or a section's subtree, in outline order (documents in the collection's
   order), a part at a time (``limit`` per part).
-- ``navigate_document(start, to, limit, part)``: from a section (``H``) or an FEU or block (``S``), its parent, its
-  children, its previous or next sibling, or the block before or after it in reading order; from a document (``D``),
-  its top-level blocks. Children come a part at a time (``limit`` per part).
+- ``navigate_document(start, to, limit, part)``: from a section (``H``) or a block (``S``), its parent, its children,
+  its previous or next sibling, or the block before or after it in reading order; from a document (``D``), its
+  top-level blocks. Children come a part at a time (``limit`` per part). An FEU is a unit of discovery, not a block:
+  given one, it moves nowhere and lists the FEU's first source block (saying when the FEU starts part-way into it),
+  where navigation can start (``_not_navigable``; a failed call).
 - ``read_section(section, part, chars, mode)``: a section (``H``), or the section containing an FEU or block
   (``S``), with its subsections, in reading order, a bounded part at a time (cursor-based, in order); each block it
   shows becomes a passage.
 - ``read_document(start, page, before, part, chars, mode)``: reading order from a document's beginning, one of its
-  source pages, a section or an FEU or block (optionally from a few blocks before it), on across section boundaries
+  source pages, a section or a block (from its beginning) or an FEU (where its text starts in its first block, its
+  first span's start: ``_entry``), optionally from a few blocks before it, on across section boundaries
   to the end of the document, a bounded part at a time (cursor-based, in order): as far as the model chooses, a whole
   document if need be. ``chars`` and ``before`` above their configured maximums are taken as the maximums.
 - ``read_page(document, page, part, chars, mode)``: exactly the blocks whose content is on one source page
@@ -40,10 +44,11 @@ and read.
 - ``list_feus(scope, limit, part)``: a document's stored FEUs (or a section's, with its subsections) in document
   order, every one, a part at a time, shown as the searches show them, under the same keys.
 - ``list_blocks(scope, types, limit, part)``: every block of a document or section in reading order, at every
-  depth, with type, pages and a preview; optionally only some block types (tables, images, code... that no FEU
-  holds), each then with its section path.
+  depth, with type, pages and a preview; optionally only some block types (tables, images, code...), each then with
+  its section path.
 - ``read_document_info(document)``: one document's file type, source and date added, pages, blocks by type, FEUs
-  and their size, whether each search method can search it (and why not), and the collections it is in.
+  (their size, and how many hold each content type), whether each search method can search it (and why not), and the
+  collections it is in.
 
 How much one part of a read holds is the model's choice (``chars``, at least 1; more than
 ``ToolLimits.read_chars_max`` is taken as the maximum); ``read_chars`` when it does not say. Each part may differ.
@@ -84,7 +89,8 @@ the model; anything else (the embedding model unavailable, storage failing) is r
 """
 
 import re
-from collections.abc import Callable, Mapping, Sequence
+from collections import Counter
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Protocol
@@ -422,14 +428,17 @@ class CollectionToolbox:
             ToolSpec(
                 SEARCH,
                 "Searches the collection, or one document or section, for the FEUs that match a query, by meaning or "
-                "by the words they contain.\n\n"
+                "by the words they contain. An FEU is a unit of discovery: to read what it was found in, give its key "
+                "to read_document or read_section; to move through the document, navigate from the blocks they "
+                "show.\n\n"
                 "Use it: semantic when you know what you are looking for but not its wording (a scene, an idea, an "
                 "argument); lexical for exact words (names, terms, quotations, references) and to find every FEU that "
                 "contains them.\n\n"
                 "Returns: how many FEUs there are in all (the ranked candidates for semantic, the matches for "
                 "lexical), how many this part returns and how many of those no earlier search or listing in this turn "
                 "returned, the part, and whether more follow; then each FEU with its key [S#], document [D#], section "
-                "path [H#], pages, score (and, for lexical, how often the words occur) and its text.",
+                "path [H#], pages, content type (Text, Table, Image or Code), score (and, for lexical, how often the "
+                "words occur) and its text.",
                 {
                     "type": "object",
                     "properties": {
@@ -489,7 +498,7 @@ class CollectionToolbox:
                 "Returns: the scope, how many FEUs there are in all, the part, how many it returns and their "
                 "positions, how many of them no search or listing returned before in this turn, and whether more "
                 "follow; then each FEU as search_collection shows one: its key [S#], document and section path, "
-                "pages and text.",
+                "pages, content type and text.",
                 {
                     "type": "object",
                     "properties": {
@@ -517,7 +526,8 @@ class CollectionToolbox:
                 "Describes a document: what it is, its size and structure, its FEUs and how it can be searched.\n\n"
                 "Use it: to learn what a document is and how its content can be reached, before investigating it.\n\n"
                 "Returns: the document's key [D#] and name, file type, source and date added; its pages; its blocks, "
-                "in all and by type; its FEUs, their maximum size in tokens and the block types they are made from; "
+                "in all and by type; its FEUs, their maximum size in tokens and how many hold each content type (Text, "
+                "Table, Image, Code); "
                 "whether each search method can search it, and why not; and the collections it belongs to.",
                 {
                     "type": "object",
@@ -589,9 +599,12 @@ class CollectionToolbox:
             ),
             ToolSpec(
                 NAVIGATE,
-                "Moves through a document's structure from a section, an FEU or block, or a document: to its parent, "
-                "its children, its sibling before or after it, or the block before or after it in reading order.\n\n"
-                "Use it: to see what surrounds something you found, such as the section an FEU is in, a section's "
+                "Moves through a document's structure from a section, a block or a document: to its parent, its "
+                "children, its sibling before or after it, or the block before or after it in reading order. An FEU "
+                "is a unit of discovery, not a block of the document: it is not a start (given one, it moves nowhere "
+                "and shows the FEU's first block instead); read from it with read_document or read_section, and move "
+                "from the blocks they show.\n\n"
+                "Use it: to see what surrounds a block or section, such as the section a block is in, a section's "
                 "subsections and content, or what comes next, without reading it all.\n\n"
                 "Returns: where it moved from and in which direction, how many blocks there are in all (and why "
                 "none, if none), how many this part returns and their positions, the part, and whether more follow; "
@@ -602,8 +615,8 @@ class CollectionToolbox:
                     "properties": {
                         "start": {
                             "type": "string",
-                            "description": "Where to move from: a section (H#), an FEU or block (S#), or a document "
-                            "(D#, children only).",
+                            "description": "Where to move from: a section (H#), a block (S#, as reads and listings "
+                            "show blocks), or a document (D#, children only).",
                         },
                         "to": {
                             "type": "string",
@@ -630,10 +643,9 @@ class CollectionToolbox:
             ToolSpec(
                 LIST_BLOCKS,
                 "Lists every block of a document, or of a section with its subsections, in document order and at "
-                "every depth, a part at a time. You can keep only some block types, such as tables, images or code, "
-                "which are not in any FEU.\n\n"
-                "Use it: to see everything a document or section holds, including content the searches don't cover, "
-                "and get each block's key.\n\n"
+                "every depth, a part at a time. You can keep only some block types, such as tables, images or code.\n\n"
+                "Use it: to see everything a document or section holds, every block of every type, whether or not "
+                "an FEU holds it, and get each block's key.\n\n"
                 "Returns: the scope and any types, how many blocks there are in all, the part, how many it returns "
                 "and their positions, and whether more follow; then each block, indented by depth: a section as "
                 "[H#] with its heading, any other block as [S#] with its type, pages and a preview; with types, each "
@@ -694,7 +706,8 @@ class CollectionToolbox:
             ToolSpec(
                 READ_DOCUMENT,
                 "Reads a document in order from where you choose: its beginning, a section, an FEU or block, or a "
-                "page; on across sections to the document's end, a part at a time.\n\n"
+                "page; on across sections to the document's end, a part at a time. From an FEU, it starts where the "
+                "FEU's text starts in its block.\n\n"
                 "Use it: to read a document continuously beyond one section: from the start, from a search result, or "
                 "from a page.\n\n"
                 "Returns: where the read starts, the document, the part and whether more follow; the section path "
@@ -706,7 +719,7 @@ class CollectionToolbox:
                         "start": {
                             "type": "string",
                             "description": "Where to start: a document (D#) from its beginning, a section (H#) from "
-                            "its heading, or an FEU or block (S#).",
+                            "its heading, a block (S#) from its beginning, or an FEU (S#) where its text starts.",
                         },
                         "page": {
                             "type": "integer",
@@ -1083,8 +1096,11 @@ class CollectionToolbox:
         except UnitsNotFoundError:
             feus, lexical = "0 FEU(s)", "not available (no FEUs)"
         else:
-            made_from = " and ".join(t.value for t in BlockType if t in PROJECTED)
-            feus = f"{len(stored.units)} FEU(s) of up to {stored.config.token_budget} tokens, from {made_from} blocks"
+            made_from = list({block_id for unit in stored.units for block_id in unit.block_ids})
+            types = {block.id: block.type for block in self._navigation.get_blocks(made_from)}
+            kinds = Counter(content_types(types[i] for i in unit.block_ids) for unit in stored.units)
+            by_kind = ", ".join(f"{n} {kind}" for kind, n in sorted(kinds.items(), key=lambda k: _kind_order(k[0])))
+            feus = f"{len(stored.units)} FEU(s) of up to {stored.config.token_budget} tokens: {by_kind}"
             lexical = "available"
         semantic = self._semantic_availability(document.document_id)
         names = [self._collections.get(c).name for c in self._collections.collection_ids(document.document_id)]
@@ -1139,7 +1155,8 @@ class CollectionToolbox:
         whole = Extent.PARTIAL if unit.kind is UnitKind.SPLIT else Extent.COMPLETE  # a split FEU: not told which
         notes.record_shown(found_in.id, unit.block_ids, whole)
         detail = f" · {detail}" if detail else ""
-        return [f"\n[{passage.key}] {where}{_pages(unit.pages)}{detail}", unit.text]
+        kinds = content_types(block.type for block in location.blocks)
+        return [f"\n[{passage.key}] {where}{_pages(unit.pages)} · {kinds}{detail}", unit.text]
 
     # --- structure -------------------------------------------------------------------------
 
@@ -1216,6 +1233,8 @@ class CollectionToolbox:
         if to not in DIRECTIONS:
             raise ToolError(f"'to' must be one of {', '.join(DIRECTIONS)}")
         self._check_member(ref.document_id)
+        if ref.unit_id is not None:
+            raise ToolError(self._not_navigable(ref, refs, notes))
         children = to == "children"  # limit and part page the children: ignored for the other directions
         limit = _limit(arguments, self._limits.children_listed, self._limits.children_listed_max) if children else 1
         part = _integer(arguments, "part", 1, 1, None) if children else 1
@@ -1254,6 +1273,22 @@ class CollectionToolbox:
         if more:
             lines.append(f"(more: {NAVIGATE} with the same arguments and part {part + 1})")
         return "\n".join(lines)
+
+    def _not_navigable(self, ref: Described, refs: References, notes: InvestigationMemory) -> str:
+        """Why an FEU is not a start for ``navigate_document``, and its first source block, listed as a navigation
+        lists a block (key, type, pages, preview): where to navigate from instead. Said apart when the FEU enters
+        that block part-way, a position in it, not the block."""
+        assert ref.unit_id is not None
+        first = self._navigation.get_block(ref.block_ids[0])
+        unit = self._units.get_many([ref.unit_id]).get(ref.unit_id)
+        where = " (the FEU starts part-way into it)" if unit is not None and self._part_way(unit) else ""
+        return "\n".join(
+            [
+                f"{ref.key} is an FEU, a unit of discovery, not a block of the document: {NAVIGATE} moves from a "
+                f"document, a section or a block, and did not move. The FEU's first source block{where}:",
+                *self._listing([first], refs, notes),
+            ]
+        )
 
     def _listing(
         self,
@@ -1345,8 +1380,11 @@ class CollectionToolbox:
         size = self._read_size(arguments)
         mode = _mode(arguments)
         cursor_key = f"{READ_DOCUMENT}:{ref.key}:{number or ''}:{before}:{mode.value}"
+        entry = ""
         if part == 1:
-            content = self._reading.read_on(self._read_start(ref, number, before).id, size=size, mode=mode)
+            start = self._read_start(ref, number, before)
+            offset, entry = self._entry(ref, start, before, mode)
+            content = self._reading.read_on(start.id, size=size, mode=mode, offset=offset)
         else:
             cursor = refs.cursor(cursor_key, part)
             if cursor is None:
@@ -1356,7 +1394,7 @@ class CollectionToolbox:
         if ref.kind is RefKind.DOCUMENT:
             origin = "the beginning" if number is None else f"page {number}"
         else:
-            origin = f"[{ref.key}] {ref.label}" if ref.kind is RefKind.SECTION else f"[{ref.key}]"
+            origin = f"[{ref.key}] {ref.label}" if ref.kind is RefKind.SECTION else f"[{ref.key}]{entry}"
         context = f", starting {before} block(s) before it" if before else ""
         more = content.cursor is not None
         lines = [
@@ -1370,6 +1408,36 @@ class CollectionToolbox:
             refs.set_cursor(cursor_key, part + 1, content.cursor)
             lines.append(f"(more: {READ_DOCUMENT} with the same arguments and part {part + 1})")
         return "\n".join(lines)
+
+    def _entry(self, ref: Described, start: Block, before: int, mode: ReadMode) -> tuple[int, str]:
+        """Where ``read_document`` enters ``start``, the first block of FEU ``ref``: at the FEU's position in it (its
+        first span's start, in the block's readable text, or its stored content for a block without readable text,
+        such as a table) when the FEU starts part-way into it (``_part_way``); with a note for the header when a
+        source read cannot enter there. At the block's beginning for any other start, or with blocks ``before``."""
+        if ref.unit_id is None or before:
+            return 0, ""
+        unit = self._units.get_many([ref.unit_id]).get(ref.unit_id)
+        if unit is None or unit.spans[0].block_id != start.id or not self._part_way(unit):
+            return 0, ""
+        if mode is ReadMode.SOURCE and start.type in PROJECTED:
+            return 0, " (from the beginning of its block: the FEU's position is in the block's readable text)"
+        offset = unit.spans[0].start
+        if start.type not in PROJECTED:  # its stored content is read: as bytes, if stored so
+            (stored,) = self._documents.get_contents([start])
+            if isinstance(stored.data, bytes):  # a span counts the decoded text's characters (as the unit builder
+                encoding = stored.metadata.get("encoding") or "utf-8"  # decoded it); a read, the stored bytes
+                offset = len(stored.data.decode(encoding, "replace")[:offset].encode(encoding))
+        return offset, ""
+
+    def _part_way(self, unit: EmbeddingUnit) -> bool:
+        """Whether FEU ``unit`` starts part-way into its first block: an earlier FEU holds the block's text before
+        it. (A block's first FEU starts at the block, even where its span skips content no FEU holds, such as a Word
+        table's properties before its first row.)"""
+        first = unit.spans[0]
+        if first.start == 0:
+            return False
+        earlier = self._units.get(unit.document_id).units[: unit.position]
+        return any(span.block_id == first.block_id for other in earlier for span in other.spans)
 
     def _read_page(self, arguments: dict[str, Any], refs: References, notes: InvestigationMemory) -> str:
         document = self._ref(_text(arguments, "document"), refs, (RefKind.DOCUMENT,))
@@ -1880,6 +1948,30 @@ class CollectionToolbox:
     def _check_member(self, document_id: DocumentId) -> None:
         if document_id not in self._collections.document_ids(self._collection_id):
             raise ToolError("that document is no longer in the collection")
+
+
+CONTENT_TYPES = {
+    BlockType.SECTION: "Text",
+    BlockType.BODY: "Text",
+    BlockType.TABLE: "Table",
+    BlockType.IMAGE: "Image",
+    BlockType.CHART: "Image",
+    BlockType.CODE: "Code",
+}
+"""An FEU's content type, by the type of a block it is made from: what kind of knowledge it holds (section headings
+and body are both text)."""
+_KINDS = ("Text", "Table", "Image", "Code")
+
+
+def content_types(types: Iterable[BlockType]) -> str:
+    """The content type of an FEU made from blocks of ``types``: each kind once, in a fixed order (``Text, Table``
+    for an FEU of both)."""
+    found = {CONTENT_TYPES[t] for t in types if t in CONTENT_TYPES}
+    return ", ".join(kind for kind in _KINDS if kind in found) or "Text"
+
+
+def _kind_order(kinds: str) -> tuple[int, ...]:
+    return tuple(_KINDS.index(kind) for kind in kinds.split(", "))
 
 
 def _new(retrieved: TurnRetrieval, returned: Sequence[tuple[DocumentId, UnitId]]) -> int:

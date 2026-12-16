@@ -5,6 +5,7 @@ Embeddings come from the retrieval tests' keyword-counting fake, so which passag
 """
 
 import json
+import re
 from collections.abc import Iterator, Sequence
 from pathlib import Path
 from typing import Any, BinaryIO, ClassVar
@@ -19,10 +20,10 @@ from test_retrieval import Setup
 
 from yada.agent.refs import Entity, Ref, References, RefKind
 from yada.agent.retrieved import TurnRetrieval
-from yada.agent.toolbox import CONTENT_COVERAGE, CollectionToolbox, Described, ToolError, ToolLimits
+from yada.agent.toolbox import CONTENT_COVERAGE, CollectionToolbox, Described, ToolError, ToolLimits, content_types
 from yada.content import Content
 from yada.embeddings import EmbeddingModelUnavailableError
-from yada.ids import CollectionId
+from yada.ids import BlockId, CollectionId, DocumentId, UnitId
 from yada.investigation import Extent, Note
 from yada.llm import ToolCall
 from yada.models import Block, BlockType, SourceType
@@ -42,7 +43,7 @@ from yada.services.document_service import DocumentService
 from yada.services.lexical_service import LexicalSearchService
 from yada.services.navigation_service import NavigationService
 from yada.services.reading_service import ReadingService, ReadLimits
-from yada.units import UnitKind
+from yada.units import EmbeddingUnit, SourceSpan, UnitKind
 
 BERT = (
     "# BERT\n\nBERT is pre-trained with masked tokens.\n\n## Results\n\nBERT results on GLUE are strong.\n\n"
@@ -99,11 +100,14 @@ class Tools:
         limits: ToolLimits | None = None,
         paged: bool = False,
         pdf: bool = False,
+        budget: int = 512,
+        extra: tuple[tuple[str, str], ...] = (),
     ) -> None:
-        self.setup = Setup(engine, tmp_path)
+        self.setup = Setup(engine, tmp_path, budget)
         self.bert = self.setup.document("bert.md", BERT)
         self.privacy = self.setup.document("privacy.md", PRIVACY)
-        self.collection = self.setup.collections.create("Research", [self.bert, self.privacy]).id
+        self.extra = [self.setup.document(name, text) for name, text in extra]
+        self.collection = self.setup.collections.create("Research", [self.bert, self.privacy, *self.extra]).id
         documents = self.setup.documents
         if paged:  # a paged document without units or embeddings, put in the collection directly
             documents = DocumentService(
@@ -162,6 +166,9 @@ class Tools:
         self.notes = JournalMemory()
         self.retrieved = TurnRetrieval()
         self.documents = self.call("list_documents")  # gives the documents their keys, as the model would
+
+    def state(self) -> tuple[References, JournalMemory, TurnRetrieval]:
+        return self.refs, self.notes, self.retrieved
 
     def call(self, name: str, **arguments: Any) -> str:
         result = self.toolbox.run(ToolCall("c", name, arguments), self.refs, self.notes, self.retrieved)
@@ -312,7 +319,7 @@ def test_search_shows_passages_with_their_document_section_path_and_keys(tools: 
         "1 not returned before in this turn; more follow",
         "",
     ]
-    assert content.splitlines()[2] == "[S1] [D2] privacy.md > [H1] Privacy Act · score 1.00"
+    assert content.splitlines()[2] == "[S1] [D2] privacy.md > [H1] Privacy Act · Text · score 1.00"
     unit = next(u for u in tools.setup.retrieval.search(tools.collection, "privacy", 1).results).unit
     assert tools.refs.get("S1") == Ref("S1", RefKind.PASSAGE, Entity.UNIT, unit.id)  # the FEU's ID only
     passage = tools.described("S1")  # the rest is resolved from the FEU
@@ -1133,7 +1140,9 @@ def test_lexical_search_finds_every_feu_with_the_words_under_the_semantic_search
         'search_collection "personal information" (lexical, match all, relevance): 1 FEU(s) in all; '
         "part 1: 1 returned (1-1), 0 not returned before in this turn; no more"  # the semantic search returned it
     )
-    assert passages(found) == ["[S1] [D2] privacy.md > [H1] Privacy Act · score 1.94 · 2 occurrence(s)"]  # each word
+    assert passages(found) == [
+        "[S1] [D2] privacy.md > [H1] Privacy Act · Text · score 1.94 · 2 occurrence(s)"
+    ]  # each word
     assert passages(by_meaning)[0].startswith("[S1] [D2] privacy.md > [H1] Privacy Act")  # the same FEU, key
     assert "Privacy of personal information." in found  # its text, as the semantic search shows it
     assert covered(tools, "D2") == "(in all: 1 content block(s): 1 covered, 0 partially covered, 0 uncovered)"
@@ -1298,7 +1307,9 @@ def test_list_feus_lists_every_feu_in_document_order_under_the_searches_keys(too
     assert first.splitlines()[-1] == "(more: list_feus with the same arguments and part 2)"
     assert rest.splitlines()[0].endswith("part 2: 2 returned (3-4), 1 not returned before in this turn; no more")
     listed = passages(first) + passages(rest)
-    assert len(listed) == len(units) == 4 and listed[0] == "[S2] [D1] bert.md > [H1] BERT"  # no position repeated
+    assert (
+        len(listed) == len(units) == 4 and listed[0] == "[S2] [D1] bert.md > [H1] BERT · Text"
+    )  # no position repeated
     assert [tools.described(line.split("]")[0][1:]).unit_id for line in listed] == [u.id for u in units]
     squad = passages(found)[0].split()[0]
     assert any(line.startswith(squad) for line in listed)  # the same FEU, the same key
@@ -1435,7 +1446,110 @@ def test_navigate_document_mistakes_say_what_was_wrong(tools: Tools, arguments: 
     assert tools.call("navigate_document", **arguments) == error
 
 
-def test_an_feu_over_several_blocks_has_no_children(engine: Engine, tmp_path: Path) -> None:
+PARAGRAPH = " ".join(f"Sentence {n} of the long paragraph says something about wellbeing." for n in range(1, 13))
+ROWS = "\n".join(f"| item {n} | value {n} |" for n in range(1, 31))
+NOTES = f"# Notes\n\n{PARAGRAPH}\n\n| Item | Value |\n| --- | --- |\n{ROWS}\n\nAfter the table.\n"
+"""A document whose long paragraph and table each need several FEUs at a small unit budget."""
+
+
+def split(tools: Tools) -> tuple[EmbeddingUnit, EmbeddingUnit]:
+    """The notes document's first FEU that enters a body block part-way, and its first that enters the table so."""
+    (notes,) = tools.extra
+    units = tools.setup.units.get(notes).units
+    types = {b.id: b.type for b in tools.navigation.get_blocks([s.block_id for u in units for s in u.spans])}
+    entering = [u for u in units if u.spans[0].start > 0]
+    text = next(u for u in entering if types[u.spans[0].block_id] is BlockType.BODY)
+    table = next(u for u in entering if types[u.spans[0].block_id] is BlockType.TABLE)
+    return text, table
+
+
+def key_of_unit(tools: Tools, unit: EmbeddingUnit) -> str:
+    """The FEU's key, shown by listing its document's FEUs."""
+    tools.call("list_feus", scope="D3", limit=20)
+    key = tools.refs.key_of(RefKind.PASSAGE, unit.id)
+    assert key is not None
+    return key
+
+
+@pytest.fixture
+def notes(engine: Engine, tmp_path: Path) -> Tools:
+    return Tools(engine, tmp_path, budget=40, extra=(("notes.md", NOTES),))
+
+
+def test_every_feu_shows_its_content_type(notes: Tools) -> None:
+    table = notes.lexical(query="item 7", match="phrase")
+    text = notes.lexical(query="Sentence 3", match="phrase")
+
+    (table_feu,) = [line for line in table.splitlines() if line.startswith("[S")]
+    text_feus = [line for line in text.splitlines() if line.startswith("[S")]
+
+    assert re.fullmatch(
+        r"\[S\d+\] \[D3\] notes\.md > \[H1\] Notes · Table · score [\d.]+ · 1 occurrence\(s\)", table_feu
+    )
+    assert text_feus and all(" > [H1] Notes · Text · score " in line for line in text_feus)
+    following = table.splitlines()[table.splitlines().index(table_feu) + 1]
+    assert following.startswith("| item ")  # the FEU's text follows: no block keys, offsets or counts added
+
+
+def test_a_content_type_names_each_kind_once_in_a_fixed_order() -> None:
+    assert content_types([BlockType.SECTION, BlockType.BODY]) == "Text"
+    assert content_types([BlockType.TABLE]) == "Table"
+    assert content_types([BlockType.TABLE, BlockType.SECTION, BlockType.BODY]) == "Text, Table"
+    assert content_types([BlockType.CHART, BlockType.IMAGE]) == "Image"
+    assert content_types([BlockType.CODE]) == "Code"
+
+
+def test_reading_from_a_split_feu_enters_its_block_at_the_feus_position(notes: Tools) -> None:
+    for unit in split(notes):
+        key, span = key_of_unit(notes, unit), unit.spans[0]
+
+        read = notes.call("read_document", start=key, chars=200).splitlines()
+
+        assert read[0].startswith(f"read_document [D3] notes.md from [{key}], part 1")
+        block_line = next(line for line in read if line.startswith("[S") or line.startswith("  [S"))
+        assert f"(part: characters {span.start}-{span.start + 200} of " in block_line
+        assert read[read.index(block_line) + 1].startswith(unit.text[:15])
+
+
+def test_the_block_a_split_feu_enters_is_read_whole_from_its_own_key(notes: Tools) -> None:
+    text, _ = split(notes)
+    key = key_of_unit(notes, text)
+    read = notes.call("read_document", start=key, chars=100)
+    block = read.splitlines()[2].split()[0].strip("[]")  # the block's own key, not the FEU's
+
+    whole = notes.call("read_document", start=block, chars=100).splitlines()
+
+    named = notes.refs.get(block)
+    assert block != key and named is not None and named.entity is Entity.BLOCK
+    assert "(part: characters 0-100 of " in whole[2] and whole[3].startswith("Sentence 1 ")
+
+
+def test_a_source_read_of_a_split_text_feu_starts_at_its_block_and_says_so(notes: Tools) -> None:
+    text, table = split(notes)
+    text_key, table_key = key_of_unit(notes, text), key_of_unit(notes, table)
+
+    source = notes.call("read_document", start=text_key, chars=100, mode="source").splitlines()
+    table_source = notes.call("read_document", start=table_key, chars=100, mode="source").splitlines()
+
+    assert "(from the beginning of its block: the FEU's position is in the block's readable text)" in source[0]
+    assert "(part: characters 0-100 of " in source[2]
+    # a table has no readable text apart from its source: its FEU's position is in the source, and is entered
+    assert f"(part: characters {table.spans[0].start}-" in table_source[2]
+    assert "from the beginning" not in table_source[0]
+
+
+def test_reading_from_a_split_feu_with_blocks_before_starts_at_whole_blocks(notes: Tools) -> None:
+    _, table = split(notes)
+    key = key_of_unit(notes, table)
+
+    read = notes.call("read_document", start=key, before=1, chars=4000).splitlines()
+
+    assert read[0].startswith(f"read_document [D3] notes.md from [{key}], starting 1 block(s) before it")
+    assert "body" in read[2] and "part:" not in read[2] and read[3].startswith("Sentence 1 ")
+    assert any(line.startswith("| Item | Value |") for line in read)  # the table from its beginning
+
+
+def test_navigate_document_does_not_move_from_an_feu_and_shows_its_first_block(engine: Engine, tmp_path: Path) -> None:
     tools = Tools(engine, tmp_path)
     found = tools.semantic(query="bert", limit=5)
     several = next(
@@ -1443,10 +1557,44 @@ def test_an_feu_over_several_blocks_has_no_children(engine: Engine, tmp_path: Pa
         for key in (line.split()[0].strip("[]") for line in found.splitlines() if line.startswith("[S"))
         if len(tools.described(key).block_ids) > 1
     )
+    first = tools.described(several).block_ids[0]
 
-    assert tools.call("navigate_document", start=several, to="children") == (
-        f"error: {several} spans several blocks, so it has no children"
+    results = [
+        tools.toolbox.run(ToolCall("c", "navigate_document", {"start": several, "to": to}), *tools.state())
+        for to in ("parent", "children", "previous_sibling", "next_sibling", "previous_block", "next_block")
+    ]
+
+    assert all(r.failed for r in results) and len({r.content for r in results}) == 1
+    lines = results[0].content.splitlines()
+    assert lines[0] == (
+        f"error: {several} is an FEU, a unit of discovery, not a block of the document: navigate_document moves from "
+        "a document, a section or a block, and did not move. The FEU's first source block:"
     )
+    shown = lines[1].split()[0].strip("[]")
+    named = tools.refs.get(shown)
+    assert named is not None and named.id == first  # the block's own key, where navigation can start
+    assert not tools.call("navigate_document", start=shown, to="next_block").startswith("error")
+
+
+def test_navigate_document_says_when_an_feu_starts_part_way_into_its_first_block(notes: Tools) -> None:
+    _, table = split(notes)
+    key = key_of_unit(notes, table)
+
+    lines = notes.call("navigate_document", start=key, to="next_block").splitlines()
+
+    assert lines[0].endswith("The FEU's first source block (the FEU starts part-way into it):")
+    assert lines[1].split()[1].startswith("table") and lines[1].split()[0].strip("[]") != key
+
+
+def test_read_document_info_counts_feus_by_content_type(notes: Tools) -> None:
+    (notes_id,) = notes.extra
+    units = notes.setup.units.get(notes_id).units
+    blocks = {b.id: b.type for b in notes.navigation.get_blocks([s.block_id for u in units for s in u.spans])}
+    tables = sum(1 for u in units if blocks[u.spans[0].block_id] is BlockType.TABLE)
+
+    info = notes.call("read_document_info", document="D3").splitlines()
+
+    assert info[3] == f"{len(units)} FEU(s) of up to 40 tokens: {len(units) - tables} Text, {tables} Table"
 
 
 def test_previews_are_as_long_as_the_setting_in_every_tool(engine: Engine, tmp_path: Path) -> None:
@@ -1651,7 +1799,7 @@ def test_read_document_info_describes_one_document_and_which_search_methods_can_
     assert bert[1].startswith("file type md; source file; added ")
     assert bert[2:] == [
         "no source pages; 9 block(s): 4 section, 4 body, 1 code",
-        "4 FEU(s) of up to 512 tokens, from section and body blocks",
+        "4 FEU(s) of up to 512 tokens: 4 Text",
         "lexical search: available; semantic search: available",
         "collections: Research",
     ]
@@ -1776,3 +1924,30 @@ def test_a_heading_that_contains_the_path_separator_stays_one_heading(tools: Too
     costs = next(key for key in ("H1", "H2", "H3", "H4", "H5", "H6") if tools.described(key).label == "Costs")
     assert [section.heading for section in tools.described(costs).section_path or ()] == ["Input > Output", "Costs"]
     assert tools.described(first).section_path == ()  # before any heading
+
+
+def test_an_feu_starts_part_way_into_its_block_only_after_an_earlier_feu_of_that_block(tools: Tools) -> None:
+    """A Word table's first FEU starts at its first row, after properties no FEU holds: it is not part-way in."""
+    block, other = BlockId("table"), BlockId("other")
+
+    def unit(position: int, *spans: tuple[BlockId, int, int]) -> EmbeddingUnit:
+        return EmbeddingUnit(
+            UnitId(f"u{position}"),
+            DocumentId("d"),
+            position,
+            "text",
+            tuple(SourceSpan(b, start, end) for b, start, end in spans),
+            (),
+            UnitKind.SPLIT,
+            1,
+        )
+
+    units = [unit(0, (other, 0, 10)), unit(1, (block, 564, 15251)), unit(2, (block, 15251, 19710))]
+
+    class Stored:
+        def get(self, document_id: DocumentId) -> Any:
+            return type("DocumentUnits", (), {"units": tuple(units)})()
+
+    tools.toolbox._units = Stored()  # type: ignore[assignment]
+
+    assert [tools.toolbox._part_way(u) for u in units] == [False, False, True]
