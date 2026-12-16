@@ -1,0 +1,577 @@
+{
+ "seed": "20261216 (per question)",
+ "packages": {
+  "old": {
+   "runs": [
+    "eval-20261129-qwen3.6-35b-a3b",
+    "eval-20261129-gemma4-31b",
+    "eval-20261129-qwen3.8-27b"
+   ],
+   "revalidated": "eval/corpus/benchmark/evaluations/eval-2026-11-29/revalidated",
+   "commit": "7ff1b5a3af8f84b21a17037ad2aeb0c5f6e50f46"
+  },
+  "new": {
+   "runs": [
+    "regression-20261216-tables-qwen3.6-35b-a3b",
+    "regression-20261216-tables-gemma4-31b",
+    "regression-20261216-tables-qwen3.8-27b"
+   ],
+   "revalidated": null,
+   "commit": "7ff1b5a3af8f84b21a17037ad2aeb0c5f6e50f46"
+  }
+ },
+ "questions": [
+  "W3",
+  "R4",
+  "M4",
+  "X3",
+  "U4",
+  "N1",
+  "H3",
+  "X2",
+  "C8",
+  "U2"
+ ],
+ "items": {
+  "W3-01": {
+   "question": "W3",
+   "run": "regression-20261216-tables-qwen3.6-35b-a3b",
+   "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+   "original_score": null,
+   "original_rubric": null,
+   "package": "new",
+   "package_item": "W3-03"
+  },
+  "W3-02": {
+   "question": "W3",
+   "run": "eval-20261129-gemma4-31b",
+   "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+   "original_score": null,
+   "original_rubric": null,
+   "package": "old",
+   "package_item": "W3-02"
+  },
+  "W3-03": {
+   "question": "W3",
+   "run": "regression-20261216-tables-qwen3.8-27b",
+   "model": "qwen3.8:27b@aaee06c39dcf2437cde036998d960e1fc1494b8191be7cc9657d01e509097813",
+   "original_score": null,
+   "original_rubric": null,
+   "package": "new",
+   "package_item": "W3-01"
+  },
+  "W3-04": {
+   "question": "W3",
+   "run": "regression-20261216-tables-gemma4-31b",
+   "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+   "original_score": null,
+   "original_rubric": null,
+   "package": "new",
+   "package_item": "W3-02"
+  },
+  "W3-05": {
+   "question": "W3",
+   "run": "eval-20261129-qwen3.6-35b-a3b",
+   "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+   "original_score": null,
+   "original_rubric": null,
+   "package": "old",
+   "package_item": "W3-03"
+  },
+  "W3-06": {
+   "question": "W3",
+   "run": "eval-20261129-qwen3.8-27b",
+   "model": "qwen3.8:27b@aaee06c39dcf2437cde036998d960e1fc1494b8191be7cc9657d01e509097813",
+   "original_score": null,
+   "original_rubric": null,
+   "package": "old",
+   "package_item": "W3-01"
+  },
+  "R4-01": {
+   "question": "R4",
+   "run": "eval-20261129-gemma4-31b",
+   "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+   "original_score": null,
+   "original_rubric": null,
+   "package": "old",
+   "package_item": "R4-03"
+  },
+  "R4-02": {
+   "question": "R4",
+   "run": "regression-20261216-tables-gemma4-31b",
+   "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+   "original_score": null,
+   "original_rubric": null,
+   "package": "new",
+   "package_item": "R4-03"
+  },
+  "R4-03": {
+   "question": "R4",
+   "run": "eval-20261129-qwen3.8-27b",
+   "model": "qwen3.8:27b@aaee06c39dcf2437cde036998d960e1fc1494b8191be7cc9657d01e509097813",
+   "original_score": null,
+   "original_rubric": null,
+   "package": "old",
+   "package_item": "R4-01"
+  },
+  "R4-04": {
+   "question": "R4",
+   "run": "eval-20261129-qwen3.6-35b-a3b",
+   "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+   "original_score": null,
+   "original_rubric": null,
+   "package": "old",
+   "package_item": "R4-02"
+  },
+  "R4-05": {
+   "question": "R4",
+   "run": "regression-20261216-tables-qwen3.6-35b-a3b",
+   "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+   "original_score": null,
+   "original_rubric": null,
+   "package": "new",
+   "package_item": "R4-02"
+  },
+  "R4-06": {
+   "question": "R4",
+   "run": "regression-20261216-tables-qwen3.8-27b",
+   "model": "qwen3.8:27b@aaee06c39dcf2437cde036998d960e1fc1494b8191be7cc9657d01e509097813",
+   "original_score": null,
+   "original_rubric": null,
+   "package": "new",
+   "package_item": "R4-01"
+  },
+  "M4-01": {
+   "question": "M4",
+   "run": "regression-20261216-tables-gemma4-31b",
+   "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+   "original_score": null,
+   "original_rubric": null,
+   "package": "new",
+   "package_item": "M4-01"
+  },
+  "M4-02": {
+   "question": "M4",
+   "run": "eval-20261129-qwen3.6-35b-a3b",
+   "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+   "original_score": null,
+   "original_rubric": null,
+   "package": "old",
+   "package_item": "M4-03"
+  },
+  "M4-03": {
+   "question": "M4",
+   "run": "regression-20261216-tables-qwen3.8-27b",
+   "model": "qwen3.8:27b@aaee06c39dcf2437cde036998d960e1fc1494b8191be7cc9657d01e509097813",
+   "original_score": null,
+   "original_rubric": null,
+   "package": "new",
+   "package_item": "M4-02"
+  },
+  "M4-04": {
+   "question": "M4",
+   "run": "eval-20261129-gemma4-31b",
+   "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+   "original_score": null,
+   "original_rubric": null,
+   "package": "old",
+   "package_item": "M4-01"
+  },
+  "M4-05": {
+   "question": "M4",
+   "run": "regression-20261216-tables-qwen3.6-35b-a3b",
+   "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+   "original_score": null,
+   "original_rubric": null,
+   "package": "new",
+   "package_item": "M4-03"
+  },
+  "M4-06": {
+   "question": "M4",
+   "run": "eval-20261129-qwen3.8-27b",
+   "model": "qwen3.8:27b@aaee06c39dcf2437cde036998d960e1fc1494b8191be7cc9657d01e509097813",
+   "original_score": null,
+   "original_rubric": null,
+   "package": "old",
+   "package_item": "M4-02"
+  },
+  "X3-01": {
+   "question": "X3",
+   "run": "regression-20261216-tables-qwen3.6-35b-a3b",
+   "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+   "original_score": null,
+   "original_rubric": null,
+   "package": "new",
+   "package_item": "X3-02"
+  },
+  "X3-02": {
+   "question": "X3",
+   "run": "eval-20261129-qwen3.6-35b-a3b",
+   "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+   "original_score": null,
+   "original_rubric": null,
+   "package": "old",
+   "package_item": "X3-02"
+  },
+  "X3-03": {
+   "question": "X3",
+   "run": "eval-20261129-gemma4-31b",
+   "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+   "original_score": null,
+   "original_rubric": null,
+   "package": "old",
+   "package_item": "X3-03"
+  },
+  "X3-04": {
+   "question": "X3",
+   "run": "regression-20261216-tables-gemma4-31b",
+   "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+   "original_score": null,
+   "original_rubric": null,
+   "package": "new",
+   "package_item": "X3-03"
+  },
+  "X3-05": {
+   "question": "X3",
+   "run": "eval-20261129-qwen3.8-27b",
+   "model": "qwen3.8:27b@aaee06c39dcf2437cde036998d960e1fc1494b8191be7cc9657d01e509097813",
+   "original_score": null,
+   "original_rubric": null,
+   "package": "old",
+   "package_item": "X3-01"
+  },
+  "X3-06": {
+   "question": "X3",
+   "run": "regression-20261216-tables-qwen3.8-27b",
+   "model": "qwen3.8:27b@aaee06c39dcf2437cde036998d960e1fc1494b8191be7cc9657d01e509097813",
+   "original_score": null,
+   "original_rubric": null,
+   "package": "new",
+   "package_item": "X3-01"
+  },
+  "U4-01": {
+   "question": "U4",
+   "run": "eval-20261129-qwen3.6-35b-a3b",
+   "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+   "original_score": null,
+   "original_rubric": null,
+   "package": "old",
+   "package_item": "U4-03"
+  },
+  "U4-02": {
+   "question": "U4",
+   "run": "regression-20261216-tables-qwen3.8-27b",
+   "model": "qwen3.8:27b@aaee06c39dcf2437cde036998d960e1fc1494b8191be7cc9657d01e509097813",
+   "original_score": null,
+   "original_rubric": null,
+   "package": "new",
+   "package_item": "U4-02"
+  },
+  "U4-03": {
+   "question": "U4",
+   "run": "eval-20261129-qwen3.8-27b",
+   "model": "qwen3.8:27b@aaee06c39dcf2437cde036998d960e1fc1494b8191be7cc9657d01e509097813",
+   "original_score": null,
+   "original_rubric": null,
+   "package": "old",
+   "package_item": "U4-02"
+  },
+  "U4-04": {
+   "question": "U4",
+   "run": "regression-20261216-tables-gemma4-31b",
+   "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+   "original_score": null,
+   "original_rubric": null,
+   "package": "new",
+   "package_item": "U4-01"
+  },
+  "U4-05": {
+   "question": "U4",
+   "run": "regression-20261216-tables-qwen3.6-35b-a3b",
+   "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+   "original_score": null,
+   "original_rubric": null,
+   "package": "new",
+   "package_item": "U4-03"
+  },
+  "U4-06": {
+   "question": "U4",
+   "run": "eval-20261129-gemma4-31b",
+   "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+   "original_score": null,
+   "original_rubric": null,
+   "package": "old",
+   "package_item": "U4-01"
+  },
+  "N1-01": {
+   "question": "N1",
+   "run": "regression-20261216-tables-qwen3.6-35b-a3b",
+   "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+   "original_score": null,
+   "original_rubric": null,
+   "package": "new",
+   "package_item": "N1-01"
+  },
+  "N1-02": {
+   "question": "N1",
+   "run": "eval-20261129-qwen3.8-27b",
+   "model": "qwen3.8:27b@aaee06c39dcf2437cde036998d960e1fc1494b8191be7cc9657d01e509097813",
+   "original_score": null,
+   "original_rubric": null,
+   "package": "old",
+   "package_item": "N1-02"
+  },
+  "N1-03": {
+   "question": "N1",
+   "run": "regression-20261216-tables-qwen3.8-27b",
+   "model": "qwen3.8:27b@aaee06c39dcf2437cde036998d960e1fc1494b8191be7cc9657d01e509097813",
+   "original_score": null,
+   "original_rubric": null,
+   "package": "new",
+   "package_item": "N1-02"
+  },
+  "N1-04": {
+   "question": "N1",
+   "run": "eval-20261129-qwen3.6-35b-a3b",
+   "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+   "original_score": null,
+   "original_rubric": null,
+   "package": "old",
+   "package_item": "N1-01"
+  },
+  "N1-05": {
+   "question": "N1",
+   "run": "regression-20261216-tables-gemma4-31b",
+   "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+   "original_score": null,
+   "original_rubric": null,
+   "package": "new",
+   "package_item": "N1-03"
+  },
+  "N1-06": {
+   "question": "N1",
+   "run": "eval-20261129-gemma4-31b",
+   "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+   "original_score": null,
+   "original_rubric": null,
+   "package": "old",
+   "package_item": "N1-03"
+  },
+  "H3-01": {
+   "question": "H3",
+   "run": "eval-20261129-gemma4-31b",
+   "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+   "original_score": null,
+   "original_rubric": null,
+   "package": "old",
+   "package_item": "H3-02"
+  },
+  "H3-02": {
+   "question": "H3",
+   "run": "eval-20261129-qwen3.6-35b-a3b",
+   "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+   "original_score": null,
+   "original_rubric": null,
+   "package": "old",
+   "package_item": "H3-01"
+  },
+  "H3-03": {
+   "question": "H3",
+   "run": "eval-20261129-qwen3.8-27b",
+   "model": "qwen3.8:27b@aaee06c39dcf2437cde036998d960e1fc1494b8191be7cc9657d01e509097813",
+   "original_score": null,
+   "original_rubric": null,
+   "package": "old",
+   "package_item": "H3-03"
+  },
+  "H3-04": {
+   "question": "H3",
+   "run": "regression-20261216-tables-gemma4-31b",
+   "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+   "original_score": null,
+   "original_rubric": null,
+   "package": "new",
+   "package_item": "H3-02"
+  },
+  "H3-05": {
+   "question": "H3",
+   "run": "regression-20261216-tables-qwen3.6-35b-a3b",
+   "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+   "original_score": null,
+   "original_rubric": null,
+   "package": "new",
+   "package_item": "H3-01"
+  },
+  "H3-06": {
+   "question": "H3",
+   "run": "regression-20261216-tables-qwen3.8-27b",
+   "model": "qwen3.8:27b@aaee06c39dcf2437cde036998d960e1fc1494b8191be7cc9657d01e509097813",
+   "original_score": null,
+   "original_rubric": null,
+   "package": "new",
+   "package_item": "H3-03"
+  },
+  "X2-01": {
+   "question": "X2",
+   "run": "regression-20261216-tables-qwen3.8-27b",
+   "model": "qwen3.8:27b@aaee06c39dcf2437cde036998d960e1fc1494b8191be7cc9657d01e509097813",
+   "original_score": null,
+   "original_rubric": null,
+   "package": "new",
+   "package_item": "X2-01"
+  },
+  "X2-02": {
+   "question": "X2",
+   "run": "eval-20261129-gemma4-31b",
+   "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+   "original_score": null,
+   "original_rubric": null,
+   "package": "old",
+   "package_item": "X2-02"
+  },
+  "X2-03": {
+   "question": "X2",
+   "run": "regression-20261216-tables-qwen3.6-35b-a3b",
+   "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+   "original_score": null,
+   "original_rubric": null,
+   "package": "new",
+   "package_item": "X2-03"
+  },
+  "X2-04": {
+   "question": "X2",
+   "run": "eval-20261129-qwen3.6-35b-a3b",
+   "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+   "original_score": null,
+   "original_rubric": null,
+   "package": "old",
+   "package_item": "X2-03"
+  },
+  "X2-05": {
+   "question": "X2",
+   "run": "regression-20261216-tables-gemma4-31b",
+   "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+   "original_score": null,
+   "original_rubric": null,
+   "package": "new",
+   "package_item": "X2-02"
+  },
+  "X2-06": {
+   "question": "X2",
+   "run": "eval-20261129-qwen3.8-27b",
+   "model": "qwen3.8:27b@aaee06c39dcf2437cde036998d960e1fc1494b8191be7cc9657d01e509097813",
+   "original_score": null,
+   "original_rubric": null,
+   "package": "old",
+   "package_item": "X2-01"
+  },
+  "C8-01": {
+   "question": "C8",
+   "run": "eval-20261129-qwen3.8-27b",
+   "model": "qwen3.8:27b@aaee06c39dcf2437cde036998d960e1fc1494b8191be7cc9657d01e509097813",
+   "original_score": null,
+   "original_rubric": null,
+   "package": "old",
+   "package_item": "C8-02"
+  },
+  "C8-02": {
+   "question": "C8",
+   "run": "eval-20261129-gemma4-31b",
+   "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+   "original_score": null,
+   "original_rubric": null,
+   "package": "old",
+   "package_item": "C8-03"
+  },
+  "C8-03": {
+   "question": "C8",
+   "run": "regression-20261216-tables-qwen3.8-27b",
+   "model": "qwen3.8:27b@aaee06c39dcf2437cde036998d960e1fc1494b8191be7cc9657d01e509097813",
+   "original_score": null,
+   "original_rubric": null,
+   "package": "new",
+   "package_item": "C8-02"
+  },
+  "C8-04": {
+   "question": "C8",
+   "run": "eval-20261129-qwen3.6-35b-a3b",
+   "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+   "original_score": null,
+   "original_rubric": null,
+   "package": "old",
+   "package_item": "C8-01"
+  },
+  "C8-05": {
+   "question": "C8",
+   "run": "regression-20261216-tables-gemma4-31b",
+   "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+   "original_score": null,
+   "original_rubric": null,
+   "package": "new",
+   "package_item": "C8-03"
+  },
+  "C8-06": {
+   "question": "C8",
+   "run": "regression-20261216-tables-qwen3.6-35b-a3b",
+   "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+   "original_score": null,
+   "original_rubric": null,
+   "package": "new",
+   "package_item": "C8-01"
+  },
+  "U2-01": {
+   "question": "U2",
+   "run": "regression-20261216-tables-qwen3.8-27b",
+   "model": "qwen3.8:27b@aaee06c39dcf2437cde036998d960e1fc1494b8191be7cc9657d01e509097813",
+   "original_score": null,
+   "original_rubric": null,
+   "package": "new",
+   "package_item": "U2-02"
+  },
+  "U2-02": {
+   "question": "U2",
+   "run": "eval-20261129-gemma4-31b",
+   "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+   "original_score": null,
+   "original_rubric": null,
+   "package": "old",
+   "package_item": "U2-03"
+  },
+  "U2-03": {
+   "question": "U2",
+   "run": "eval-20261129-qwen3.8-27b",
+   "model": "qwen3.8:27b@aaee06c39dcf2437cde036998d960e1fc1494b8191be7cc9657d01e509097813",
+   "original_score": null,
+   "original_rubric": null,
+   "package": "old",
+   "package_item": "U2-02"
+  },
+  "U2-04": {
+   "question": "U2",
+   "run": "eval-20261129-qwen3.6-35b-a3b",
+   "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+   "original_score": null,
+   "original_rubric": null,
+   "package": "old",
+   "package_item": "U2-01"
+  },
+  "U2-05": {
+   "question": "U2",
+   "run": "regression-20261216-tables-gemma4-31b",
+   "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+   "original_score": null,
+   "original_rubric": null,
+   "package": "new",
+   "package_item": "U2-03"
+  },
+  "U2-06": {
+   "question": "U2",
+   "run": "regression-20261216-tables-qwen3.6-35b-a3b",
+   "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+   "original_score": null,
+   "original_rubric": null,
+   "package": "new",
+   "package_item": "U2-01"
+  }
+ }
+}

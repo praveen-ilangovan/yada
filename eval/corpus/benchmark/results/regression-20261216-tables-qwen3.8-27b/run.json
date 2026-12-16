@@ -1,0 +1,305 @@
+{
+  "run_id": "regression-20261216-tables-qwen3.8-27b",
+  "started_at": "2026-12-16T01:21:44+00:00",
+  "data_dir": "/Users/praveenilangovan/.local/share/yada-benchmark-tables-20261215",
+  "llm": {
+    "profile": "qwen3.8-27b",
+    "provider": "ollama",
+    "model": "qwen3.8:27b",
+    "model_revision": null,
+    "url": null,
+    "context_window": 262144,
+    "max_output_tokens": 16384,
+    "temperature": null,
+    "seed": null,
+    "reasoning_effort": null
+  },
+  "agent": {
+    "max_steps": 8,
+    "call_budget": {
+      "prompt_tokens": 244736,
+      "output_tokens": 16384
+    },
+    "search_results": 5,
+    "search_results_max": 20,
+    "documents_listed": 20,
+    "documents_listed_max": 100,
+    "read_chars": 6000,
+    "read_chars_max": 24000,
+    "read_before_max": 20,
+    "children_listed": 120,
+    "children_listed_max": 240,
+    "preview_chars": 120,
+    "blocks_listed": 120,
+    "blocks_listed_max": 240,
+    "feus_listed": 5,
+    "feus_listed_max": 20,
+    "sections_found": 20,
+    "sections_found_max": 100,
+    "sections_listed": 120,
+    "sections_listed_max": 240,
+    "coverage_listed": 120,
+    "coverage_listed_max": 240,
+    "events_listed": 20,
+    "events_listed_max": 100,
+    "events_found": 20,
+    "events_found_max": 100,
+    "notes_listed": 20,
+    "notes_listed_max": 100,
+    "note_chars_max": 4000,
+    "note_title_chars_max": 120,
+    "context": "curation, then compaction if curating fails",
+    "curator": {
+      "model": "gemma4:31b",
+      "context_window": 262144,
+      "max_output_tokens": 24000
+    }
+  },
+  "questions": {
+    "W3": {
+      "status": "finished",
+      "outcome": "answered",
+      "collection": "literature",
+      "session_id": "uj6xmilkn63fxkfpg2orn",
+      "processes": 1,
+      "exit_codes": [
+        0
+      ],
+      "seconds": 708.2,
+      "tool_calls": 10,
+      "model_calls": 4,
+      "citation_expressions": 16,
+      "sources": 19,
+      "validation": "valid",
+      "warnings": [],
+      "ollama_parser_failures": {
+        "investigator": 0,
+        "curator": 0,
+        "either": 0
+      },
+      "cost_usd": 0.0,
+      "stopped_by_spending_limit": false
+    },
+    "R4": {
+      "status": "finished",
+      "outcome": "answered",
+      "collection": "literature",
+      "session_id": "zg9jvk2u8t8asgnlsrm7f",
+      "processes": 1,
+      "exit_codes": [
+        0
+      ],
+      "seconds": 593.0,
+      "tool_calls": 9,
+      "model_calls": 7,
+      "citation_expressions": 17,
+      "sources": 17,
+      "validation": "partially_valid",
+      "warnings": [
+        "'mathematics [S50' is not a citation key or range",
+        "'S54]' is not a citation key or range"
+      ],
+      "ollama_parser_failures": {
+        "investigator": 0,
+        "curator": 0,
+        "either": 0
+      },
+      "cost_usd": 0.0,
+      "stopped_by_spending_limit": false
+    },
+    "M4": {
+      "status": "finished",
+      "outcome": "answered",
+      "collection": "literature",
+      "session_id": "29xre6y8m43s7814nbtll",
+      "processes": 1,
+      "exit_codes": [
+        0
+      ],
+      "seconds": 686.4,
+      "tool_calls": 11,
+      "model_calls": 5,
+      "citation_expressions": 5,
+      "sources": 5,
+      "validation": "valid",
+      "warnings": [],
+      "ollama_parser_failures": {
+        "investigator": 0,
+        "curator": 0,
+        "either": 0
+      },
+      "cost_usd": 0.0,
+      "stopped_by_spending_limit": false
+    },
+    "N1": {
+      "status": "finished",
+      "outcome": "answered",
+      "collection": "reference",
+      "session_id": "z5shoxu1a85yzodb877gp",
+      "processes": 2,
+      "exit_codes": [
+        0,
+        0
+      ],
+      "seconds": 466.1,
+      "tool_calls": 14,
+      "model_calls": 9,
+      "citation_expressions": 15,
+      "sources": 15,
+      "validation": "valid",
+      "warnings": [],
+      "ollama_parser_failures": {
+        "investigator": 0,
+        "curator": 0,
+        "either": 0
+      },
+      "cost_usd": 0.0,
+      "stopped_by_spending_limit": false
+    },
+    "H3": {
+      "status": "finished",
+      "outcome": "answered",
+      "collection": "reference",
+      "session_id": "xmtoirh3ksrf7ti0bg1yr",
+      "processes": 1,
+      "exit_codes": [
+        0
+      ],
+      "seconds": 223.6,
+      "tool_calls": 11,
+      "model_calls": 6,
+      "citation_expressions": 16,
+      "sources": 19,
+      "validation": "valid",
+      "warnings": [],
+      "ollama_parser_failures": {
+        "investigator": 0,
+        "curator": 0,
+        "either": 0
+      },
+      "cost_usd": 0.0,
+      "stopped_by_spending_limit": false
+    },
+    "X2": {
+      "status": "finished",
+      "outcome": "answered",
+      "collection": "literature",
+      "session_id": "moi4q4yx2sf99f0ytd9be",
+      "processes": 1,
+      "exit_codes": [
+        0
+      ],
+      "seconds": 377.1,
+      "tool_calls": 6,
+      "model_calls": 5,
+      "citation_expressions": 12,
+      "sources": 12,
+      "validation": "valid",
+      "warnings": [],
+      "ollama_parser_failures": {
+        "investigator": 0,
+        "curator": 0,
+        "either": 0
+      },
+      "cost_usd": 0.0,
+      "stopped_by_spending_limit": false
+    },
+    "X3": {
+      "status": "finished",
+      "outcome": "answered",
+      "collection": "all",
+      "session_id": "q1s7w9vigfbddjzs8iqzo",
+      "processes": 1,
+      "exit_codes": [
+        0
+      ],
+      "seconds": 759.9,
+      "tool_calls": 11,
+      "model_calls": 8,
+      "citation_expressions": 9,
+      "sources": 9,
+      "validation": "valid",
+      "warnings": [],
+      "ollama_parser_failures": {
+        "investigator": 0,
+        "curator": 0,
+        "either": 0
+      },
+      "cost_usd": 0.0,
+      "stopped_by_spending_limit": false
+    },
+    "C8": {
+      "status": "finished",
+      "outcome": "answered",
+      "collection": "reference",
+      "session_id": "buvn1w0r7buxwf81w5vvn",
+      "processes": 1,
+      "exit_codes": [
+        0
+      ],
+      "seconds": 38.2,
+      "tool_calls": 2,
+      "model_calls": 2,
+      "citation_expressions": 2,
+      "sources": 2,
+      "validation": "valid",
+      "warnings": [],
+      "ollama_parser_failures": {
+        "investigator": 0,
+        "curator": 0,
+        "either": 0
+      },
+      "cost_usd": 0.0,
+      "stopped_by_spending_limit": false
+    },
+    "U2": {
+      "status": "finished",
+      "outcome": "answered",
+      "collection": "literature",
+      "session_id": "ta67emtlafe7denafm5f5",
+      "processes": 1,
+      "exit_codes": [
+        0
+      ],
+      "seconds": 332.6,
+      "tool_calls": 11,
+      "model_calls": 4,
+      "citation_expressions": 5,
+      "sources": 5,
+      "validation": "valid",
+      "warnings": [],
+      "ollama_parser_failures": {
+        "investigator": 0,
+        "curator": 0,
+        "either": 0
+      },
+      "cost_usd": 0.0,
+      "stopped_by_spending_limit": false
+    },
+    "U4": {
+      "status": "finished",
+      "outcome": "answered",
+      "collection": "literature",
+      "session_id": "l2xe6blj4n3zz5er0uipo",
+      "processes": 1,
+      "exit_codes": [
+        0
+      ],
+      "seconds": 108.4,
+      "tool_calls": 2,
+      "model_calls": 2,
+      "citation_expressions": 3,
+      "sources": 3,
+      "validation": "valid",
+      "warnings": [],
+      "ollama_parser_failures": {
+        "investigator": 0,
+        "curator": 0,
+        "either": 0
+      },
+      "cost_usd": 0.0,
+      "stopped_by_spending_limit": false
+    }
+  },
+  "finished_at": "2026-12-16T02:33:17+00:00"
+}

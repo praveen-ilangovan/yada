@@ -1,0 +1,15 @@
+[
+  {
+    "command": [
+      "yada",
+      "ask",
+      "-c",
+      "mzkde9ws3irxhhvbwcd2m",
+      "What does RFC 9110 say about status code 418?"
+    ],
+    "exit_code": 0,
+    "seconds": 10.2,
+    "stdout": "RFC 9110 designates **418 as “Unused.”** It explains that the code originated in the April 1 RFC 2324 joke about an application-specific status code and has been used as a joke often enough that it is unsuitable for future assignment. Therefore, **418 is reserved in the IANA HTTP Status Code Registry** and cannot currently be assigned to another application, though it could be reassigned if needed in the future—for example, if the 4xx range were exhausted. [S1]\n\nThe registry table also lists it as **“418 (Unused)”**. [S2]\n\nSources\n  [S1] rfc9110-http-semantics.pdf > RFC 9110 HTTP Semantics > 15. Status Codes > 15.5. Client Error 4xx > 15.5.19. 418 (Unused) · p.141\n  [S2] rfc9110-http-semantics.pdf > RFC 9110 HTTP Semantics > 18. IANA Considerations > 18.3. Status Code Registration · p.163\n\nCitations: valid\n\nSession i4satdh8g4g9q14ybv303  (follow up: yada ask -s i4satdh8g4g9q14ybv303 \"...\")\n",
+    "stderr": "Session i4satdh8g4g9q14ybv303 (collection mzkde9ws3irxhhvbwcd2m)\nAnalysing: What does RFC 9110 say about status code 418?\n  ✓ list_documents: 3 document(s) in all; part 1: 3 returned (1-3); no more\n  ✓ search_collection \"418\" (lexical, match phrase, relevance) in [D2] rfc9110-http-semantics.pdf: 3 FEU(s) in all; part 1: 3 returned (1-3), 3 not returned before in this turn; no more\nTokens for this question (all runs): model 17,118 in (15,402 cached), 351 out\nTokens for this session: model 17,118 in (15,402 cached), 351 out\n"
+  }
+]

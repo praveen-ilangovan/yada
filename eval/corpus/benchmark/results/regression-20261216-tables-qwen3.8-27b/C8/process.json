@@ -1,0 +1,15 @@
+[
+  {
+    "command": [
+      "yada",
+      "ask",
+      "-c",
+      "mzkde9ws3irxhhvbwcd2m",
+      "What does RFC 9110 say about status code 418?"
+    ],
+    "exit_code": 0,
+    "seconds": 38.2,
+    "stdout": "RFC 9110 addresses status code 418 in Section 15.5.19, titled **\"418 (Unused)\"** [S1]. Here is what it says:\n\n- **Origin:** The 418 status code originated in [RFC 2324], the famous April 1 Fools' Day RFC that lampooned various ways HTTP was abused. One such abuse was the definition of an application-specific 418 status code (popularly known as \"I'm a teapot\").\n- **Current status:** The code has been deployed as a joke \"often enough for the code to be unusable for any future use.\" Therefore, **418 is reserved in the IANA HTTP Status Code Registry**, meaning it **cannot be assigned to other applications currently**.\n- **Future possibility:** If future circumstances require its use (e.g., exhaustion of the 4NN status code range), it **can be re-assigned to another use**.\n\nThe index entry further confirms its official designation as **\"418 (Unused) (status code)\"** [S2].\n\nIn summary, RFC 9110 formally marks 418 as **reserved and unused**, acknowledging its cultural origin as a joke while noting it could theoretically be repurposed in the future.\n\nSources\n  [S1] rfc9110-http-semantics.pdf > RFC 9110 HTTP Semantics > 15. Status Codes > 15.5. Client Error 4xx > 15.5.19. 418 (Unused) · p.141\n  [S2] rfc9110-http-semantics.pdf > RFC 9110 HTTP Semantics > Index > 4 · p.182-183\n\nCitations: valid\n\nSession buvn1w0r7buxwf81w5vvn  (follow up: yada ask -s buvn1w0r7buxwf81w5vvn \"...\")\n",
+    "stderr": "Session buvn1w0r7buxwf81w5vvn (collection mzkde9ws3irxhhvbwcd2m)\nAnalysing: What does RFC 9110 say about status code 418?\n  ✓ search_collection \"status code 418\" (lexical, match all, relevance): 2 FEU(s) in all; part 1: 2 returned (1-2), 2 not returned before in this turn; no more\n  ✓ list_documents: 3 document(s) in all; part 1: 3 returned (1-3); no more\nTokens for this question (all runs): model 14,626 in (12,878 cached), 411 out\nTokens for this session: model 14,626 in (12,878 cached), 411 out\n"
+  }
+]

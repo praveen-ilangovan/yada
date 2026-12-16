@@ -1,0 +1,27 @@
+[
+  {
+    "command": [
+      "yada",
+      "ask",
+      "-c",
+      "mzkde9ws3irxhhvbwcd2m",
+      "Compare 301, 302, 303, 307 and 308: their semantics, and how each treats a change of request method."
+    ],
+    "exit_code": 0,
+    "seconds": 229.5,
+    "stdout": "The analysis paused: it reached the step limit (agent_max_steps).\n\nSession 18qzelmybv98g8un9oa4u  (continue: yada ask -s 18qzelmybv98g8un9oa4u)\n",
+    "stderr": "Session 18qzelmybv98g8un9oa4u (collection mzkde9ws3irxhhvbwcd2m)\nAnalysing: Compare 301, 302, 303, 307 and 308: their semantics, and how each treats a change of request method.\n  ✓ search_collection \"301 302 303 307 308\" (lexical, match all, relevance): 2 FEU(s) in all; part 1: 2 returned (1-2), 2 not returned before in this turn; no more\n  ✓ list_sections [D1] rfc9110-http-semantics.pdf: 367 section(s) in all; part 1: 120 returned (1-120); more follow\n  ✓ read_section [H20] 15.4. Redirection 3xx ([D1] rfc9110-http-semantics.pdf), part 1; no more\n  ✓ list_sections [H20] 15.4. Redirection 3xx: 1 section(s) in all; part 1: 1 returned (1-1); no more\n  ✓ read_document [D1] rfc9110-http-semantics.pdf from [H20] 15.4. Redirection 3xx, part 1; more follow\n  ✓ read_page [D1] rfc9110-http-semantics.pdf page 132, part 1; no more\n  ✓ read_document [D1] rfc9110-http-semantics.pdf from [S70], part 1; more follow\n  ✓ read_document [D1] rfc9110-http-semantics.pdf from [S70], part 2; more follow\nTokens for this question (all runs): model 101,065 in (85,435 cached), 1,461 out\nTokens for this session: model 101,065 in (85,435 cached), 1,461 out\n"
+  },
+  {
+    "command": [
+      "yada",
+      "ask",
+      "-s",
+      "18qzelmybv98g8un9oa4u"
+    ],
+    "exit_code": 0,
+    "seconds": 247.9,
+    "stdout": "Based on the provided documentation, the comparison of HTTP status codes 301, 302, 303, 307, and 308 is as follows:\n\n### Semantics and Purpose\n*   **301 Moved Permanently**: Indicates that the target resource has been assigned a new **permanent** URI. Future references to the resource should use the new URI [S118].\n*   **302 Found**: Indicates that the target resource resides **temporarily** under a different URI. Clients should continue to use the original target URI for future requests [S125].\n*   **303 See Other**: Indicates that the server is redirecting the user agent to a **different resource** (not necessarily an equivalent one) to provide an indirect response to the original request [S130]. It is often used to redirect the output of a POST action to a separate resource that can be bookmarked and cached [S131].\n*   **307 Temporary Redirect**: Indicates that the target resource resides **temporarily** under a different URI. Like 302, the client should continue using the original URI for future requests [S149].\n*   **308 Permanent Redirect**: Indicates that the target resource has been assigned a new **permanent** URI, and any future references should use the new URI [S153].\n\n### Treatment of Request Method Change\nThe primary distinction between these codes (particularly 301/302 vs. 307/308) is whether the request method is preserved during automatic redirection:\n\n| Status Code | Method Treatment | Detail |\n| :--- | :--- | :--- |\n| **301 Moved Permanently** | **May Change** | For historical reasons, user agents may change the request method from **POST to GET** for the subsequent request [S120]. |\n| **302 Found** | **May Change** | For historical reasons, user agents may change the request method from **POST to GET** for the subsequent request [S127]. |\n| **303 See Other** | **Changes to GET/HEAD** | The user agent is expected to perform a retrieval request (**GET or HEAD**) targeting the new URI, regardless of the original method [S130]. |\n| **307 Temporary Redirect**| **Preserved** | Explicitly designed as a **method-preserving** redirect; the user agent must not change the request method [S75, S149]. |\n| **308 Permanent Redirect**| **Preserved** | Explicitly designed as a **method-preserving** redirect; it serves as the permanent counterpart to 307 and avoids the historical POST $\\rightarrow$ GET change seen in 301 [S75]. |\n\nSources\n  [S118] rfc9110-http-semantics.pdf > 15.4.2. 301 Moved Permanently · p.134\n  [S125] rfc9110-http-semantics.pdf > 15.4.3. 302 Found · p.135\n  [S130] rfc9110-http-semantics.pdf > 15.4.4. 303 See Other · p.135\n  [S131] rfc9110-http-semantics.pdf > 15.4.4. 303 See Other · p.135\n  [S149] rfc9110-http-semantics.pdf > 15.4.8. 307 Temporary Redirect · p.136\n  [S153] rfc9110-http-semantics.pdf > 15.4.9. 308 Permanent Redirect · p.136\n  [S120] rfc9110-http-semantics.pdf > 15.4.2. 301 Moved Permanently · p.134\n  [S127] rfc9110-http-semantics.pdf > 15.4.3. 302 Found · p.135\n  [S75] rfc9110-http-semantics.pdf > 15.4. Redirection 3xx · p.132\n\nCitations: valid\n\nSession 18qzelmybv98g8un9oa4u  (follow up: yada ask -s 18qzelmybv98g8un9oa4u \"...\")\n",
+    "stderr": "Session 18qzelmybv98g8un9oa4u (collection mzkde9ws3irxhhvbwcd2m)\nResuming turn 1: Compare 301, 302, 303, 307 and 308: their semantics, and how each treats a change of request method. (8 tool result(s) kept)\n  ✓ read_document [D1] rfc9110-http-semantics.pdf from [S70], part 3; more follow\nTokens for this question (all runs): model 145,558 in (125,357 cached), 4,055 out\nTokens for this session: model 145,558 in (125,357 cached), 4,055 out\n"
+  }
+]
