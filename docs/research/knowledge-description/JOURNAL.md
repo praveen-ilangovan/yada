@@ -841,11 +841,327 @@ Checks: Experiment 02's frozen inputs and source documents, Experiment 01's chec
 > scripts as they ran. `run_expansion.py`'s freeze check would therefore refuse a re-run until its inputs are
 > re-frozen.
 
+
+## J-037 · 2026-12-14 · Engineering phase begins: row-aware table FEUs approved as a refinement
+
+- Kind: decision
+- Record: contemporaneous
+- Sources: reviewers' brief of 2026-12-14 (engineering phase); `docs/table-indexing-plan.md`
+
+The reviewers opened the engineering phase for table indexing on the approved representations (J-036). They approved
+row-aware table FEU construction as an engineering refinement, distinct from the representations evaluated in
+research. The rules are in [`TABLE-DISCOVERABILITY.md`](TABLE-DISCOVERABILITY.md) §1.1.
+
+- **Docling's role.** It is introduced for DOCX table representation only, not as a replacement for YADA's parser.
+- **Association.** Tables may not be associated by position unless the correspondence is verified.
+- **Plan.** An implementation plan in stages, with the open engineering decisions, was presented for approval. No
+  production code is changed before it is approved.
+
+## J-038 · 2026-12-15 · Engineering decisions D1–D11; plan revised after targeted inspections
+
+- Kind: decision
+- Record: contemporaneous
+- Sources: reviewers' decisions of 2026-12-15; read-only inspection of `src/yada` at `7ff1b5a`; the Docling research
+  environment's package metadata (`eval/experiments/docling-docx/.venv`); `runs/docling-exports-001/results.json`
+
+The reviewers decided D1–D11. The decisions and the guiding principles behind them are in
+[`TABLE-DISCOVERABILITY.md`](TABLE-DISCOVERABILITY.md) §1.2.
+
+What changed from the plan of J-037:
+- FEUs follow canonical document order (D1).
+- Row boundaries became preferred rather than hard (D3, D6). A row over the embedding limit is now split
+  deterministically rather than left unindexed.
+- Header repetition became a controlled evaluation (D4).
+- Docling became required (D9).
+- There is one kind, `table` (D10).
+- The incremental upgrade path was removed in favour of full re-ingestion (D8).
+- Outcomes go to the event log, not the unit config (D7).
+
+The targeted inspections found the following.
+
+- **Token counting (D5).**
+  - Units are counted only with `approximate_tokens` (one token per four characters), and every unit fits the
+    512-token budget by that count.
+  - The embedding limit is a separate setting, `embedding_max_input_tokens`, 2,048 by default, which must exceed the
+    budget. Ollama is called with `truncate: false`, so an over-limit input fails the whole document's `EMBED` step.
+    No check happens before embedding.
+  - On the research HTML units, which were at most 512 by the approximate count, Ollama counted up to 1,409 tokens.
+    The approximate count therefore cannot decide between tiers 3 and 4 of D6 for HTML.
+- **Outcomes (D7).** The document event log (`document_events`, ADR 0006) is the existing mechanism for outcomes.
+  `UnitConfig` holds the processing configuration.
+- **Re-ingestion (D8).**
+  - The existing restart path clears and re-queues only failed documents.
+  - Block IDs are random (`new_id`), so re-parsing gives new block and unit IDs. Existing sessions' citations,
+    references and coverage notes would then name blocks that no longer exist.
+- **Docling footprint (D9).** `docling` 2.154.0 is a meta-package, `docling-slim[standard]`, which brings torch and the
+  OCR models. `docling-slim` ships the same Word backend and has a `format-docx` extra that adds only python-docx. It is
+  unverified that the converter works without the other extras.
+- **Kind and spans (D10).**
+  - `UnitKind` today encodes construction extent (`block`, `packed`, `split`).
+  - Unit IDs derive from spans, so FEUs whose spans all cover the whole table would collide.
+  - Units have no metadata field for row coverage.
+
+These conflicts and open questions were reported for decision and not resolved here. No production code was changed,
+nothing was installed and nothing was re-ingested.
+## J-039 · 2026-12-15 · Q1–Q3 decided: existing estimate and budget kept; oversized rows split at cell boundaries
+
+- Kind: decision
+- Record: contemporaneous
+- Sources: reviewers' decisions of 2026-12-15; read-only inspection of `units.py`, `settings.py` and
+  `providers/embeddings/ollama.py`; Ollama counts in `runs/docling-exports-001`, `runs/expansion-001`, `runs/docx-ter-001`
+
+Before deciding, the reviewers asked whether table indexing introduces a genuinely new token problem. The inspection
+found:
+- **No safety margin exists.** J-038 stated correctly that the limit must exceed the budget, but the plan of the same
+  day described a "4× headroom" or "safety ratio" protecting embedding. YADA applies no such factor: 4 is only the
+  ratio of the defaults (2,048 / 512), and both were set in one commit with no recorded rationale. The plan's wording
+  is corrected.
+- **Observed:** no context-limit failure in any experiment record; the largest Ollama count of a unit within the
+  estimated budget was 1,509 (PDF table text), with model-to-estimate ratios up to 3.2.
+- **Existing data:** no corpus table row, and no rowspan group, exceeds the 512 estimate (largest DOCX HTML row 212,
+  group 332; Markdown line 117). The oversized-row tiers of D6 would never have triggered on this corpus.
+- **Conclusion:** the overflow risk came from the proposed tier 3 (FEUs over the budget), not from tables as such. A
+  residual risk exists for any very dense text, table or not; it is anticipated, not observed.
+
+The reviewers decided, recorded in [`TABLE-DISCOVERABILITY.md`](TABLE-DISCOVERABILITY.md) §1.3:
+- the existing estimate and the 512 estimated budget are retained for table FEUs;
+- whole tables first, then complete rows and connected rowspan groups;
+- an oversized row or group is split at cell boundaries, then by the existing generic splitter;
+- an FEU need not be independently valid HTML;
+- embedding context overflow is a separate, general ingestion concern.
+
+This refines D6 tiers 3 and 4: no table FEU exceeds the budget. Q4–Q9 remain open. No production code was changed.
+
+## J-040 · 2026-12-15 · Q1–Q9 decided; identity principle reinstated; Docling blocked in YADA's environment
+
+- Kind: decision; finding
+- Record: contemporaneous
+- Sources: reviewers' decisions of 2026-12-15; read-only inspection of `src/yada`; a scratch copy of
+  `runs/expansion-001/A/base`; `eval/experiments/docling-docx/comparison.json`; an isolated `docling-slim` environment;
+  dependency resolution against YADA's `pyproject.toml`
+
+**Findings reported before the decisions (Q4–Q7).**
+- *DOCX rows.* All 34 research tables have equal row and grid-column counts in Docling and the XML; the 22 stored
+  corpus table blocks have as many top-level `w:tr` as Docling rows, no nested tables, and only whitespace between
+  rows. Cell-text differences were artefacts of the research reader.
+- *Spans.* Offsets are read only to derive unit IDs and look up pages; coverage, navigation, sources and the CLI use
+  block IDs. Two FEUs with equal spans would have had equal derived IDs, a primary-key violation failing the UNITS
+  step (code reading).
+- *Rebuild.* On the scratch copy, rebuilding units from stored blocks reproduced all 1,165 stored units; a regeneration
+  of one document with existing components succeeded, with the document reading `failed` between deletion and
+  embedding.
+- *Kind.* Produced only by the builder; only the toolbox extent rule consumes it. `block`/`split` already describe
+  whole and partial table FEUs.
+- *Docling in isolation.* `docling-slim[format-docx]==2.154.0`: 14 of 14 documents converted; 34 of 34 table HTML
+  byte-identical to the research outputs; 158 MB against 1.1 GB.
+
+**Decisions** are in [`TABLE-DISCOVERABILITY.md`](TABLE-DISCOVERABILITY.md) §1.4: the five-level splitting hierarchy;
+spans into stored content at row level; FEU IDs from `new_id()`; full re-ingestion with accepted loss of references;
+the existing kinds kept and D10's `table` kind superseded; `docling-slim[format-docx]==2.154.0` adopted; Q8 eligibility;
+the Q9 evaluation design.
+
+**Identity correction.** The original principle (`ids.py`, `ea75b3a`, 2026-11-17) is that identifiers are opaque and
+random. `c6b4341` (2026-11-24) derived unit IDs from document and spans without a recorded decision. The principle is
+reinstated for FEUs; embedding spec IDs stay derived (outside the decision).
+
+**Blocker found on adoption (Q7).** `uv add "docling-slim[format-docx]==2.154.0"` fails: every `docling-slim` release
+up to 2.159.0 requires `docling-core<3`, whose releases require `typer<0.28`, while YADA requires `typer>=0.29.1`
+(`d7af71e`, when the CLI was established; no recorded reason for the floor). YADA's 54 CLI tests pass on `typer`
+0.27.3 in a temporary overlay. Nothing was changed; the byte-identity reverification inside YADA's environment cannot
+run until this is decided. Implementation that does not depend on Docling proceeds.
+
+## J-041 · 2026-12-15 · Implementation: random FEU IDs, table FEUs for Markdown and PDF, outcomes; S4 eligibility
+
+- Kind: implementation; finding
+- Record: contemporaneous
+- Sources: working tree on `experiment/table-semantic-understanding` (uncommitted); the test suite; a scratch library
+  ingested from the evaluation corpus; `eval/experiments/docling-docx/out` and `comparison.json` for S4 counts
+
+**Implemented (S3, S5, and S1 for Markdown and PDF).**
+- *Identity.* Every FEU gets `new_id()`; `units.unit_id` is removed. Building is deterministic apart from IDs.
+  Consequence found: `yada units` can no longer store units for a document whose vectors exist (its check compares
+  IDs), so documents ingested before units were stored cannot be backfilled; it refuses safely and the document must be
+  ingested again (Q5). No compatibility path was added.
+- *Representations (`yada.tables`).* Markdown: the stored pipe source; rows are lines; header and delimiter lines one
+  group; cells cut before unescaped `|`. PDF: the stored content, no rows. DOCX: Docling's HTML mapped row for row to
+  the stored `w:tbl`'s top-level `w:tr` (rowspan groups transitive); written and tested on HTML strings, but not used in
+  ingestion, because Docling cannot yet be installed (J-040).
+- *Builder (`units.build_units(..., tables=)`).* Table FEUs in place; whole table, then packed groups, rows, cell runs,
+  and the generic splitter, all within the 512 estimate. Row-group FEUs of DOCX are wrapped in `<table><tbody>`.
+  Spans are stored-content offsets at row level; several pieces of a row share the row's span. Kinds: `block` whole,
+  `split` portion. `RULES_VERSION` is "0.2".
+- *Ingestion.* `UnitService` represents table blocks; `UnitConfig` records `table_strategy` (and `table_converter`,
+  unused until Docling); a new document event, `TablesIndexed`, records per table its FEU count or why it was not
+  indexed. DOCX tables are recorded as "no table representation for docx yet" and the document still ingests.
+- *Tests.* 1,296 pass (unit tests of representations and every tier; integration tests of ingestion, outcomes, a lexical
+  hit on a table FEU, event and config round-trips). Tests that asserted derived IDs were rewritten to assert the
+  opposite (same provenance, different IDs).
+
+**S4 eligibility (Q8, Q9), counted, not run.** Under the new builder: DOCX 34 tables, 14 span several FEUs, 10 declare
+`w:tblHeader`, **8 eligible** (privacy T1, T2, T3, T5, T8, T9, T10; t08). Markdown 19 tables, 2 span several FEUs, both
+have syntax headers, **2 eligible** (t08, t09). Six multi-FEU DOCX tables have no declared header (concrete T1–T3, t04,
+t07, t09). Questions with an eligible gold table: **26 DOCX** (of 91 with a DOCX gold table), **5 Markdown** (of 70).
+The population is small and dominated by one document (privacy).
+
+**S7 engineering check, Markdown and PDF only** (a fresh scratch library, the real embedder, the 28 Markdown and PDF
+documents of Corpus A and B; DOCX excluded while blocked). All 28 documents ready; 80 of 80 table blocks indexed, none
+reported unindexed; 111 table FEUs (62 `block`, 49 `split`), every one within
+the 512 estimate (largest 511) and within `num_ctx` by Ollama's count (largest 1,509; none over 2,048); zero embedding
+refusals. Text FEU counts equal the pre-change baseline where it was checked (Corpus A Markdown 400 and 51, PDF 53 and
+156).
+
+## J-042 · 2026-12-15 · Typer relaxed; docling-slim resolved in YADA; table HTML differs under docling-core 2.110
+
+- Kind: decision; finding
+- Record: contemporaneous
+- Sources: reviewers' approval of 2026-12-15 to relax Typer; `src/yada/cli.py`; `git show d7af71e`; PyPI release
+  metadata; Typer's GitHub release notes for 0.28.0, 0.29.0 and 0.29.1; a byte comparison against
+  `eval/experiments/docling-docx/out`
+
+**Typer.** Approved to relax, subject to checks:
+- *APIs used.* `typer.Typer` (with `no_args_is_help`), `add_typer`, `Option` (including `min`), `Argument` (with
+  `show_default`), `echo`, `Exit`, `BadParameter`. All predate 0.27.3.
+- *What came after 0.27.3.* 0.28.0: a metavar fix. 0.29.0: Pydantic-based parameter validation, `click_type` removed,
+  some messages changed. 0.29.1: Python 3.15 support. None is a feature YADA uses.
+- *Original rationale.* None recorded. `typer>=0.29.1` came in with the CLI (`d7af71e`, 2026-11-17); 0.29.1 was the
+  latest release (2026-11-11), consistent with a tool's default lower bound.
+- *Decision applied.* `typer>=0.27.3`; `docling-slim[format-docx]==2.154.0` added. Resolved: `typer` 0.27.3,
+  `docling-core` 2.110.0, `doclang` 0.11.0, `lxml` 6.2.1, `python-docx` 1.2.0 and nine smaller packages; no torch.
+  1,296 tests, ruff and mypy pass.
+
+**Unexpected finding: the table HTML is not byte-identical.** Under YADA's resolution, 30 of 34 research tables are
+identical; **privacy T6, T8, T9 and T10 differ**, in 23 places, every one the same change: a line break inside a cell is
+serialised as `<br>` instead of a raw newline. The research environment had `docling-core` 2.108.0 and `doclang`
+0.10.1. With `docling-core` 2.108.0 overlaid on YADA's environment (temporarily, not applied), all 34 are identical
+again, so the change is `docling-core`'s (2.109.0 or 2.110.0). Its release notes do not mention it; the nearest entries
+are the DocLang 0.11 adoption and a fix to rich table cells in 2.110.0. Reported before DOCX integration, S4 and S7
+(the evaluated representation is the 2.108.0 output).
+
+## J-043 · 2026-12-15 · docling-core pinned; DOCX tables indexed and verified; acceptance; header repetition results
+
+- Kind: decision; implementation; finding
+- Record: contemporaneous
+- Sources: reviewers' approval of 2026-12-15 (pin `docling-core==2.108.0`); working tree (uncommitted);
+  `eval/experiments/docling-docx/regression.py`; `eval/experiments/table-indexing/run.py`, `runs/run-001/`,
+  `FINDINGS.md`
+
+**Dependency.** `docling-core==2.108.0` pinned beside `docling-slim[format-docx]==2.154.0` (`doclang` resolves to
+0.10.1). Rationale, recorded in [`TABLE-DISCOVERABILITY.md`](TABLE-DISCOVERABILITY.md) §1.5: reproducibility of the
+evaluated representation, not a judgement that 2.110.0's `<br>` is wrong. Byte comparison in YADA's environment: **34 of
+34** tables identical. A regression check, `eval/experiments/docling-docx/regression.py`, now runs YADA's own adapter
+against the 34 evaluated HTML files, for any future upgrade. No HTML normalisation was added.
+
+**Implementation.**
+- `yada.providers.tables.docling`: converts the stored original once per document (`DocumentConverter`, DOCX only;
+  imported lazily), each table as its `export_to_html` and its grid; `converter_version()` is recorded in `UnitConfig`.
+- `tables.docx_grid` reads the stored `w:tbl` with the DOCX parser's secure fragment reader (rows, `w:tblGrid` columns,
+  cell text at grid starts with `w:gridBefore`, `w:gridSpan`, `w:vMerge`); `tables.association_problem` verifies size and
+  every cell's text, ignoring whitespace and soft hyphens. On the research corpus all 34 pairs verify.
+- `UnitService`: DOCX tables are indexed only when the converted and stored table counts match and the pair verifies;
+  otherwise the outcome event says why ("conversion failed: ...", "unverified: ..."), and the document ingests.
+- Known limitation, not addressed: if LibreOffice is installed, Docling uses it to render drawings and metafile images
+  (an external process it starts itself). It is not installed here; the evaluated output was made without it.
+- Tests: 1,301 pass; ruff and mypy clean.
+
+**S7 acceptance.** 42 of 42 documents ready; 114 of 114 tables indexed (none unverified or failed); 215 table FEUs (82
+whole, 133 split); at most 512 by the counter and 1,509 by Ollama; zero embedding refusals; DOCX conversion 4.5 s for
+the Privacy Act. Text FEU counts equal the baseline.
+
+**S4 header repetition** (10 tables, 31 questions, as reported before running). Semantic: no gain (top-5 29 and 29;
+two questions worse by one or two places); crowding slightly up. Lexical `any`: top-5 11 → 14, top-10 16 → 17, paired 7
+better and 5 worse, the gains concentrated in the Privacy Act's credit-reporting tables; crowding up (largest share of
+the top 5, 0.17 → 0.24). Overhead: +9.0% indexed tokens by the counter, +5.4% by Ollama, 78 → 84 FEUs. The population
+is small and two-thirds one document; no general conclusion. Production does not repeat headers.
+
+## J-044 · 2026-12-16 · Experiment closed; real Library re-ingested; regression and table retrieval baselines
+
+- Kind: decision; operation; finding
+- Record: contemporaneous
+- Sources: reviewers' approval of 2026-12-15; `eval/corpus/benchmark/evaluations/regression-2026-12-16/`;
+  `eval/experiments/table-indexing/` (`FINDINGS.md`, `PROPOSALS.md`, `runs/run-001/`)
+
+**Decisions** ([`TABLE-DISCOVERABILITY.md`](TABLE-DISCOVERABILITY.md) §1.6): representations and splitting retained;
+header repetition off in production; S4 evidence kept; scratch libraries local and git-ignored; LibreOffice and
+graphics deferred to the visual knowledge investigation; embedding spec IDs unchanged; S8 approved.
+
+**S8, the real Library.** Backed up (`~/.local/share/yada-backups/2026-12-15-before-table-reingestion`, integrity
+checked, originals byte-identical), then re-ingested through the product's restart path (each document made failed by
+clearing its vectors, `IngestionRequests.request`, the worker). Before → after: 4 PDF documents, all ready; blocks 124 →
+124; text FEUs 22 → 22 (per document 10, 2, 6, 4, unchanged); table blocks 1, now indexed (1 FEU, `pdf-text`); no
+unverified or failed table; collections 3, memberships 7 → 7; originals unchanged; 23 FEUs, at most 352 tokens by
+Ollama; semantic and lexical search return results. Block and FEU IDs changed; the 2 sessions' references may be
+stale (accepted).
+
+**Regression, local** (the 2026-11-29 evaluation's `run.sh local`, unchanged, on a re-ingested benchmark copy whose 9
+documents keep every block and text FEU count and gain 25 table FEUs): 30 of 30 answered; blind hybrid-rubric quality,
+old → new with the same judges: Qwen3.6 0.779 → 0.752, Gemma 4 0.846 → 0.843, Qwen3.8 0.931 → 0.879. Tool replay of
+the 298 recorded searches: table FEUs reach H3 and C8 only; text FEUs are displaced in H3 (11, 4 holding ground truth)
+and X3 (1); every search of the questions whose scores fell (R4, N1, W3, U2) is unchanged. No regression attributable
+to table indexing; H3's displacement is the one effect, and did not lower H3's scores in this sample.
+
+**Table retrieval baseline** (production libraries, 259 gold-table question instances of the 183 research questions):
+semantic top-1/5/10 148/236/247, MRR 0.723; lexical `any` 96/162/194, MRR 0.503; answer-bearing FEU in the top 5:
+220 and 158 of 254. Weakest: DOCX lexical (top-5 38 of 91, MRR 0.32), and multi-FEU tables' answer FEU (37 of 51 in
+the top 5). Against Raw: semantic 229 → 236, lexical 135 → 162 top-5; against Docling HTML with generic splitting:
+semantic unchanged, lexical −2. 9 failures (gold table outside the top 10 by both methods).
+
+**Proposals awaiting approval** (`PROPOSALS.md`): the table investigation baseline (287 sessions, qwen3.6 32k research
+profile, about 4–7 h, blind verdicts plus mechanical facts, five outcome classes); the paid regression (the four
+frontier configurations, about $4–6, spend limit $15).
+
+---
+
+## J-045 · 2026-12-16 · Paid frontier regression; Milestone 1 closure review
+
+- Kind: operation; finding; decision
+- Record: contemporaneous
+- Sources: reviewers' instruction of 2026-12-16 (Milestone 1 only); OpenAI's billing and pricing pages, read
+  2026-12-16; `eval/corpus/benchmark/evaluations/regression-2026-12-16/` (`REPORT.md`, `run-frontier.sh`,
+  `hybrid-frontier/`)
+
+**Pre-flight.** The $100 credit grant (received 2026-11-25) had $86.77 left, expiring 2026-12-25; no payment method,
+so no top-up is possible. The four models are served and their list prices unchanged. Found: models from GPT-5.6 on
+bill uncached input as cache writes at 1.25× the input rate, which the benchmark's price file does not count;
+2026-11-29 billed $5.89 against a ledger of $4.74. The expected bill (about $5.20, up to about $7) crossed the $6
+threshold, so approval was asked; the reviewers accepted up to about $19 billed (the $15 ledger cap) with the original
+price file.
+
+**Run** (`run-frontier.sh`: `eval-2026-11-29/run.sh frontier` unchanged but for the data directory, run IDs and the
+cap; 2026-12-16 09:56–10:09 UTC): 40 of 40 answered; no failure, curation, compaction or spending stop. Ledger $4.05
+(2026-11-29: $4.13); billed $4.92 (cache writes $4.45 of it); balance after, about $81.85.
+
+**Quality** (blind hybrid rubric, old and new mixed, five fresh judges; valid): Astra 1.000 → 0.992, Sol 0.994 →
+1.000, GPT-5.6 Luna 0.971 → 0.950, GPT-6 Luna 0.951 → 0.964. Table FEUs appeared in C8 (all four; cited by three, all
+scoring 1.00), H3 (GPT-5.6 Luna, uncited, 1.00) and U2 (GPT-6 Luna, uncited, 0.88 → 1.00). Every fall is on a
+question whose recorded searches the replay found unchanged; the judges' deductions on the new answers concern no
+table and no passage the new index stopped returning. **No regression attributable to table indexing**, local or
+frontier.
+
+**Closure review.** Milestone 1 (table discoverability) delivered: production table FEUs for Markdown, DOCX and PDF;
+the real Library re-ingested; corpus acceptance; the table retrieval baseline of record
+(`eval/experiments/table-indexing/FINDINGS.md`); regressions across the seven configurations. Known limitations are
+recorded in `FINDINGS.md`. Proposed for the reviewers: close Milestone 1. Not begun, as instructed: the table
+investigation pilot and runs, retrieval improvements, the main evaluation's expansion.
+
+---
+
+## J-046 · 2026-12-16 · Milestone 1 closed
+
+- Kind: decision
+- Record: contemporaneous
+- Sources: reviewers' approval of 2026-12-16
+
+The reviewers approved closing Milestone 1, table discoverability ([`TABLE-DISCOVERABILITY.md`](TABLE-DISCOVERABILITY.md)
+§1.7). Accepted conclusion: no regression attributable to table indexing was identified across the seven evaluated
+configurations and 70 investigations. The evaluation evidence and documented limitations are kept as recorded. The
+ledger's under-count of OpenAI's bill is an outstanding issue (`docs/known-issues.md`), not fixed. Milestone 2 and
+retrieval improvements are not begun.
+
 ---
 
 ## Hypothesis index
 
-Updated in place as an index; the entries above are the record. Entries J-021 to J-036 stated no new indexed
+Updated in place as an index; the entries above are the record. Entries J-021 to J-046 stated no new indexed
 hypotheses; their open questions are listed in [`TABLE-DISCOVERABILITY.md`](TABLE-DISCOVERABILITY.md) §6.
 
 | Id | Hypothesis | Stated | Status |

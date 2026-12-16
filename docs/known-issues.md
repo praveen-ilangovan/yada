@@ -48,6 +48,22 @@ as citation S1 of Session 1, question 1: the highlight is right, the section pat
 The investigation: [pdf-section-attribution-2026-12-10.md](pdf-section-attribution-2026-12-10.md). To be fixed in a
 dedicated ingestion workstream, with regression fixtures.
 
+## Evaluation: the benchmark's spending ledger under-counts OpenAI's bill (2026-12-16)
+
+`eval/run_benchmark.py` prices each model call as uncached input × input rate + cached input × cached rate + output ×
+output rate (`usage_cost`, with `eval/corpus/benchmark/results/run-006-prices.json`). OpenAI bills uncached input to
+models from GPT-5.6 on as **cache writes**, at 1.25× the input rate (30-minute retention, the default); the price
+file has no cache-write rate and the harness does not read `cache_write_tokens`. So the ledger, and the `--spend-limit`
+checked against it, are low by about a fifth.
+
+- **Observed**: 2026-11-29 ledger $4.74, billed $5.89; 2026-12-16 ledger $4.05, billed $4.92 (ratio 1.21–1.24; OpenAI's
+  spend dashboard). A $15 ledger cap stops at roughly $19 billed.
+- **Reach**: every paid benchmark run's recorded cost and spend limit since cache-write billing applied (both
+  frontier evaluations); local models are unaffected.
+- **Remediation options** (not implemented): a cache-write rate in the price file, and the harness counting cache
+  writes separately where the provider reports them; meanwhile, read billed cost from OpenAI's dashboard
+  ([regression-2026-12-16/REPORT.md](../eval/corpus/benchmark/evaluations/regression-2026-12-16/REPORT.md)).
+
 ## Resolved
 
 Conversations failing when a cited document's source was missing from storage

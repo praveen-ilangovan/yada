@@ -23,6 +23,126 @@ discovered. It is decided per source format:
 - **Not decided here:** how the representations are integrated into ingestion, segmented into FEUs or linked to their
   blocks in production. Integration has not begun (§6).
 
+### 1.1 Engineering refinement: row-aware table FEUs (approved 2026-12-14, after the phase closed)
+
+The reviewers approved row-aware FEU construction as an engineering refinement for the integration. It is distinct
+from the representations evaluated in §2, which the generic unit builder split.
+
+- A table fits the 512-token budget: it is one FEU.
+- Otherwise, consecutive complete rows are grouped into FEUs, and a row is never split to meet the budget.
+- A single row over the budget but within the embedding input limit becomes one oversized FEU.
+- A row over the embedding input limit is reported explicitly: it is not truncated, and no unapproved fallback is
+  applied.
+- HTML FEUs keep complete row elements and are structurally valid fragments.
+- For PDF, no row boundaries are inferred beyond what the extraction reliably provides.
+- No header repetition, caption enrichment or multi-page reconstruction.
+
+The oversized-row rules above are superseded by D3 and D6 in §1.2: row boundaries are now preferred construction
+boundaries, not hard constraints.
+
+### 1.2 Engineering decisions D1–D11 (approved 2026-12-15)
+
+The reviewers decided D1–D11 of the implementation plan on 2026-12-15 (journal J-038).
+
+**Guiding principles**
+- Canonical blocks preserve source knowledge.
+- FEUs are representations optimised for discoverability.
+- Reading tools provide representations optimised for comprehension.
+- The indexed representation need not be identical to the representation a reading tool returns.
+- Prefer preserving explicit source structure, but do not sacrifice discoverability to preserve structural boundaries.
+- Do not introduce backward compatibility or migration machinery without an established need.
+
+**Decisions**
+
+| | Decision |
+|---|---|
+| D1 Ordering | FEUs follow canonical document order, whatever their knowledge type. Historical FEU positions and IDs need not be preserved across changes to ingestion rules, and migration convenience does not dictate the architecture. |
+| D2 PDF splitting | PDF table representations keep the existing splitting mechanism, as evaluated. No row boundaries are inferred, and the PDF parser is unchanged. |
+| D3 Vertically merged cells | Rows connected by `rowspan`, transitively included, are preferably kept together. These are preferred boundaries, not inviolable ones: D6's splitting fallback applies when needed. |
+| D4 Header repetition | This is a general table discoverability research question. The baseline does not repeat headers, and Markdown header and delimiter lines stay together. A controlled evaluation compares row-aware FEUs with and without explicit header repetition, on DOCX and Markdown tables spanning several FEUs, without header inference. It measures semantic and lexical discoverability, table- and FEU-level rankings, result crowding and token overhead. Model, corpus and questions are held fixed, existing infrastructure is reused, and no analyser runs are needed. Production adopts nothing without reviewing the evidence. |
+| D5 Tokens and input limits | This is a shared FEU and embedding concern, not a table-specific one. Existing mechanisms are reused, with no separate token-counting or validation path for tables. The FEU construction budget is distinct from the embedding model's hard input limit. |
+| D6 Construction hierarchy and failures | (1) A whole-table FEU within the budget. (2) Otherwise, groups of complete rows. (3) An oversized row or rowspan-connected group, if within the embedding input limit. (4) Deterministic splitting, if beyond it. *Tiers 3 and 4 are refined by §1.3: an oversized row or group is split at cell boundaries, then by the generic splitter, within the budget.* Existing splitting is reused where appropriate. A table and its discoverable content are never discarded because a row exceeds the limit, and nothing is silently truncated. An unverified association or a conversion failure leaves the table unindexed rather than indexed through an unverified representation. The canonical block is kept, the failure is reported explicitly, and the document still ingests. There is no fallback to raw DOCX XML. |
+| D7 Storage and provenance | The actual indexed representation is stored in the FEUs. Each FEU keeps provenance to its canonical table block, with no `table_representations` table while it has no consumer. Representation strategy and converter version are recorded as processing provenance. Processing configuration is kept distinct from processing outcomes, and outcomes preferably go to the existing ingestion event mechanism, not the unit configuration. |
+| D8 Existing documents | They are fully re-ingested with the updated pipeline. There is no incremental upgrade path, no table-specific migration and no generic index regeneration capability. The implications for existing sessions, citations and reading coverage are established and documented before any destructive operation. |
+| D9 Docling | A required, pinned dependency, not an optional extra, so the capability is consistent across installations. A smaller footprint is investigated without changing the evaluated representation, without reimplementing Docling and without compromising the representation to save size. |
+| D10 Kind and coverage | One FEU kind, `table`; no kinds encoding representation extent. Every table FEU references its whole canonical table block, with provenance describing the portion it represents. Row coverage, partial rows included, is recorded where reliable, and is not invented for PDF. Knowledge type and representation extent are independent concepts. |
+| D11 HTML in lexical search | HTML markup stays in lexical indexing, exactly as evaluated. There is no speculative cleaning and no separate lexical representation. |
+
+The revised plan, with the inspection findings and the questions these decisions leave open, is
+`docs/table-indexing-plan.md` (for review).
+
+### 1.3 Engineering decisions Q1–Q3 (approved 2026-12-15)
+
+The reviewers decided Q1–Q3 of the plan on 2026-12-15 (journal J-039), after an inspection of today's token
+estimation and splitting. These decisions **refine D6 tiers 3 and 4**: no table FEU exceeds the construction budget. *The hierarchy is superseded by §1.4.*
+
+| | Decision |
+|---|---|
+| Token estimation (Q1) | The existing estimate, `approximate_tokens`, is retained; there is no separate counting path for tables. There is **no 4× safety margin** in YADA: settings only require `embedding_max_input_tokens` to exceed `unit_token_budget`, and 4 is merely the ratio of the defaults (2,048 / 512). The plan wording that assumed one is withdrawn. |
+| Budget (Q1, Q2) | The existing 512-token estimated unit budget is retained, and applies to every table FEU, split pieces included. No FEU is judged against the embedding input limit. |
+| Construction preference | Whole tables first, then complete rows, with rows connected by `rowspan` kept together. |
+| Oversized rows and groups (Q2) | A row or connected group over the budget is split at cell boundaries first, then by the existing generic splitter. |
+| HTML validity (Q3) | An FEU need not be independently valid HTML. |
+| Embedding context overflow | Recorded as a **separate, general ingestion concern**, not a table one: any FEU, text or table, whose text is denser than about one model token per character could exceed the embedding model's context, which fails the document's `EMBED` step (`truncate: false`). No failure has been observed. |
+
+### 1.4 Final engineering decisions Q1–Q9 (approved 2026-12-15)
+
+The reviewers approved all outstanding decisions on 2026-12-15 (journal J-040) and approved implementation. Where
+this section differs from §1.2 or §1.3, this section applies.
+
+**Guiding principles (added to §1.2's):** provenance must be sufficient for discovery, not unnecessarily granular;
+never discard valid knowledge; prefer existing abstractions and mechanisms; do not solve hypothetical problems through
+speculative complexity.
+
+| | Decision |
+|---|---|
+| Q1–Q3 Tokens and splitting | The existing estimate and the 512-token estimated budget are retained. Structured tables follow: (1) whole table; (2) connected rowspan groups; (3) individual rows; (4) cell boundaries; (5) the existing generic splitter. Meaningful structural boundaries are kept wherever possible within the budget. Markdown respects unescaped pipe delimiters and the table syntax, without a separate parser. PDF keeps generic splitting. An FEU need not be valid HTML. Embedding context overflow is a separate, general ingestion concern. *Supersedes §1.3's hierarchy.* |
+| Q4 Coverage and identity | The span structure `[block, start, end, pages]` is retained. **Offsets refer to the canonical stored content**, not the indexed representation. Row-level provenance is sufficient: several FEUs representing portions of one row may reference the same canonical row. No coverage column, no cell-level provenance, no representation-specific coordinates, no identity discriminators. **Identity and provenance are independent: FEU IDs are generated by YADA's common ID mechanism (`new_id`), not derived from spans, document, content or position.** |
+| Q5 Re-ingestion | YADA is under active development and the existing Library holds test data. Full re-ingestion is acceptable, including new document, block and FEU IDs. Existing sessions, citations and reading-coverage references may become invalid; this is accepted. No migration framework, identity reconciliation, compatibility mechanism or regeneration script. The real Library is not re-ingested until implementation and acceptance results are reviewed and separately approved. *Supersedes the D8 requirement to preserve references.* |
+| Q6 Kind | The existing semantics stay: `block` (one complete canonical block), `split` (part of one), `packed` (several). Knowledge type is derived from the canonical block. A complete table FEU is `block`; a partial one is `split`. *Supersedes D10's `table` kind.* The coverage-based extent change is removed from the plan. |
+| Q7 Docling | `docling-slim[format-docx]==2.154.0`, a required dependency. Byte-identical table HTML is re-verified within YADA's environment, and discrepancies are reported before dependent implementation. No full Docling, torch or OCR without a demonstrated requirement. |
+| Q8 Explicit headers | Header-repetition eligibility only: DOCX `w:tblHeader`; Markdown headers declared by table syntax; PDF excluded. No inferred headers. Does not change the Docling HTML representation. |
+| Q9 Header repetition evaluation | Baseline (no repetition) against repetition of explicitly declared headers, all else identical. Measures: target-table rank; top-5 and top-10 success; maximum share of results held by one table; distinct tables and distinct canonical blocks retrieved; indexed token overhead; semantic and lexical reported separately. Eligible table and question counts are reported before running. No analyser runs, new ranking or deduplication. Production does not repeat headers without reviewed evidence and approval. |
+
+**Identity correction (Q4).** YADA's original identifier principle (`src/yada/ids.py`, commit `ea75b3a`, 2026-11-17)
+is that identifiers are "opaque, random strings shared by every kind of entity", carrying "no prefix, type or embedded
+meaning". Commit `c6b4341` (2026-11-24), which introduced FEUs, departed from it without a recorded decision: unit IDs
+became a digest of the document ID and spans (`units.unit_id`, `ids.derived_id`). The reviewers reinstate the
+original principle for FEUs. Embedding spec IDs (`SpecId`) are also derived; they are outside this decision and
+unchanged.
+
+### 1.5 Dependency decisions (approved 2026-12-15)
+
+| | Decision |
+|---|---|
+| Typer | YADA's constraint is relaxed from `typer>=0.29.1` to `typer>=0.27.3`. YADA uses no Typer API or behaviour introduced after 0.27.3, and no rationale for 0.29.1 was recorded (journal J-042). Required because every `docling-core` release before 3 requires `typer<0.28`. |
+| Docling | `docling-slim[format-docx]==2.154.0` and **`docling-core==2.108.0`**, both pinned. **Rationale: reproducibility of the evaluated table representation.** Under `docling-core` 2.110.0, four research tables (privacy T6, T8, T9, T10) serialise in-cell line breaks as `<br>` instead of newlines; 2.108.0 is byte-identical to the evaluated HTML for all 34 research tables. This does not judge `<br>` incorrect. No HTML normalisation compensates for differences between versions. |
+| Upgrades | Docling upgrades are deliberate, and are validated against the table representation regression corpus (the 34 research tables, `eval/experiments/docling-docx/out`) before adoption. |
+
+### 1.6 Closing the table representation experiment (approved 2026-12-15)
+
+| | Decision |
+|---|---|
+| Representations and splitting | Retained as implemented: Markdown source, Docling HTML (DOCX), PDF text; whole table, rowspan groups, rows, cells, generic splitter (§1.4). |
+| Header repetition | Disabled in production. The S4 findings (`eval/experiments/table-indexing/FINDINGS.md`) and evidence are kept. |
+| Scratch libraries | The run's libraries (`eval/experiments/table-indexing/runs/*/libraries/`, 47 MB) are kept locally and excluded from Git. |
+| LibreOffice and graphics | Deferred to the future visual knowledge investigation. Docling's use of LibreOffice, where installed, for drawings and metafile images is a known limitation. |
+| Embedding spec IDs | Unchanged; their semantics are to be investigated separately. |
+| S8 | The real Library is re-ingested with the new implementation; identifier changes and stale session citations are accepted; no migration, reconciliation or compatibility mechanism. |
+
+### 1.7 Milestone 1 closed (approved 2026-12-16)
+
+| | Decision or status |
+|---|---|
+| Scope | Milestone 1 (table discoverability) only. The table investigation pilot and runs, retrieval improvements and the main evaluation's expansion are not begun. |
+| Paid frontier regression | Approved and run, with a billed cost of up to about $19 accepted (the $15 ledger cap; OpenAI bills uncached input as cache writes at 1.25×, which the price file omits). Billed $4.92. |
+| Regression verdict | No regression attributable to table indexing on the main evaluation's seven configurations (`eval/corpus/benchmark/evaluations/regression-2026-12-16/REPORT.md`, J-044, J-045). |
+| Baseline of record | The table retrieval baseline of run-001 (`eval/experiments/table-indexing/FINDINGS.md`), with its known limitations listed there. |
+| Closure | **Milestone 1 (table discoverability) is closed.** Accepted conclusion: no regression attributable to table indexing was identified across the seven evaluated configurations and 70 investigations. |
+| Evidence and limitations | Preserved as recorded: the regression report and blind assessments, the retrieval baseline of record and its known limitations (`FINDINGS.md`). |
+| Outstanding | The benchmark ledger under-counts OpenAI's bill (cache writes at 1.25× the input rate): recorded in `docs/known-issues.md`, not fixed. |
+| Not begun | Milestone 2; retrieval improvements; the table investigation baseline (`PROPOSALS.md` A) remains a proposal. |
+
 ## 2. The evidence, by line of work
 
 All runs used the same embedder (`qwen3-embedding:0.6b`, `num_ctx` 2,048, YADA's query instruction), YADA's unit
@@ -257,6 +377,7 @@ added unit was checked within `num_ctx`, with its vector equal to a fresh embedd
   - documents Docling cannot convert.
 - Does Docling's **wrong header marking** in the HTML affect investigation or answers?
 - Does cutting HTML through rows matter? Segmentation was the existing builder's, not a design.
+- Does repeating explicit headers in row-group FEUs help discoverability? To be evaluated (§1.2, D4).
 - Are captions, notes and surrounding passages needed for tables whose identity is outside the block (concrete; PDF
   floats)?
 - How much **analyser cost** do large table units add (context curation)?
