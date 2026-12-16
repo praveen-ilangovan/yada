@@ -1,0 +1,15 @@
+[
+  {
+    "command": [
+      "yada",
+      "ask",
+      "-c",
+      "mzkde9ws3irxhhvbwcd2m",
+      "What does RFC 9110 say about status code 418?"
+    ],
+    "exit_code": 0,
+    "seconds": 16.2,
+    "stdout": "According to **RFC 9110 (HTTP Semantics), Section 15.5.19**, status code **418** is officially designated as **\"Unused\"**. The document states:\n\n> 418 was defined by an April Fools' Day RFC ([RFC 2324], \"Hyper Text Coffee Pot Control Protocol\") that lampooned the various ways HTTP was abused; one such abuse was the definition of an application-specific 418 status code. This code has since been deployed as a joke often enough for it to be considered unusable for any future legitimate use.\n\nConsequently, RFC 9110 mandates two key points regarding its handling:\n1. **It is reserved in the IANA HTTP Status Code Registry**, meaning it currently cannot be assigned to other applications or standard use cases. \n2. **It remains reassignable in the future** if circumstances require it (e.g., exhaustion of available 4xx status codes).\n\nIn short, RFC 9110 treats 418 as a historically significant but permanently reserved \"joke\" code that must be kept free of new technical definitions.\n\nCitations: unverifiable\n  - the answer cites no FEU or block keys (S#)\n\nSession hhvdl2mmai3fylodg0qn5  (follow up: yada ask -s hhvdl2mmai3fylodg0qn5 \"...\")\n",
+    "stderr": "Session hhvdl2mmai3fylodg0qn5 (collection mzkde9ws3irxhhvbwcd2m)\nAnalysing: What does RFC 9110 say about status code 418?\n  ✓ list_documents: 3 document(s) in all; part 1: 3 returned (1-3); no more\n  ✓ search_collection \"418\" (lexical, match any, relevance) in [D2] rfc9110-http-semantics.pdf: 3 FEU(s) in all; part 1: 3 returned (1-3), 3 not returned before in this turn; no more\n  ✓ read_section [H4] 15.5.19. 418 (Unused) ([D2] rfc9110-http-semantics.pdf), part 1; no more\nTokens for this question (all runs): model 31,187 in (27,560 cached), 827 out\nTokens for this session: model 31,187 in (27,560 cached), 827 out\n"
+  }
+]

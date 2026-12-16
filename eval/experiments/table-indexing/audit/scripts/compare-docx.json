@@ -1,0 +1,172 @@
+[
+ {
+  "title": "1. Semantic search",
+  "name": "search_collection",
+  "arguments": {
+   "query": "Where can I find the circumstances in which organisations may collect, use or disclose personal information without the usual privacy restrictions?",
+   "method": "semantic",
+   "limit": 2
+  }
+ },
+ {
+  "title": "2. Lexical search",
+  "name": "search_collection",
+  "arguments": {
+   "query": "permitted general situations",
+   "method": "lexical",
+   "match": "phrase",
+   "limit": 5
+  }
+ },
+ {
+  "title": "TEXT 3. Block type and source block: read_document from the FEU",
+  "name": "read_document",
+  "arguments": {
+   "start": "{unit:8monfddkkjppcgl1gah81}",
+   "chars": 700
+  }
+ },
+ {
+  "title": "TEXT 4. navigate_document children",
+  "name": "navigate_document",
+  "arguments": {
+   "start": "{unit:8monfddkkjppcgl1gah81}",
+   "to": "children"
+  }
+ },
+ {
+  "title": "TEXT 5. navigate_document previous_block",
+  "name": "navigate_document",
+  "arguments": {
+   "start": "{unit:8monfddkkjppcgl1gah81}",
+   "to": "previous_block"
+  }
+ },
+ {
+  "title": "TEXT 6. navigate_document next_block",
+  "name": "navigate_document",
+  "arguments": {
+   "start": "{unit:8monfddkkjppcgl1gah81}",
+   "to": "next_block"
+  }
+ },
+ {
+  "title": "TEXT 7. navigate_document previous_sibling",
+  "name": "navigate_document",
+  "arguments": {
+   "start": "{unit:8monfddkkjppcgl1gah81}",
+   "to": "previous_sibling"
+  }
+ },
+ {
+  "title": "TEXT 8. navigate_document next_sibling",
+  "name": "navigate_document",
+  "arguments": {
+   "start": "{unit:8monfddkkjppcgl1gah81}",
+   "to": "next_sibling"
+  }
+ },
+ {
+  "title": "TEXT 9. navigate_document parent",
+  "name": "navigate_document",
+  "arguments": {
+   "start": "{unit:8monfddkkjppcgl1gah81}",
+   "to": "parent"
+  }
+ },
+ {
+  "title": "TEXT 10. read_section from the FEU",
+  "name": "read_section",
+  "arguments": {
+   "section": "{unit:8monfddkkjppcgl1gah81}",
+   "chars": 1500
+  }
+ },
+ {
+  "title": "TEXT 11. The FEU again: list_feus over its section",
+  "name": "list_feus",
+  "arguments": {
+   "scope": "{section:mro7dzj4f7vddrieo94o7}",
+   "limit": 6
+  }
+ },
+ {
+  "title": "TABLE 3. Block type and source block: read_document from the FEU",
+  "name": "read_document",
+  "arguments": {
+   "start": "{unit:v8k0mffp0uidp90ulx5so}",
+   "chars": 700
+  }
+ },
+ {
+  "title": "TABLE 4. navigate_document children",
+  "name": "navigate_document",
+  "arguments": {
+   "start": "{unit:v8k0mffp0uidp90ulx5so}",
+   "to": "children"
+  }
+ },
+ {
+  "title": "TABLE 5. navigate_document previous_block",
+  "name": "navigate_document",
+  "arguments": {
+   "start": "{unit:v8k0mffp0uidp90ulx5so}",
+   "to": "previous_block"
+  }
+ },
+ {
+  "title": "TABLE 6. navigate_document next_block",
+  "name": "navigate_document",
+  "arguments": {
+   "start": "{unit:v8k0mffp0uidp90ulx5so}",
+   "to": "next_block"
+  }
+ },
+ {
+  "title": "TABLE 7. navigate_document previous_sibling",
+  "name": "navigate_document",
+  "arguments": {
+   "start": "{unit:v8k0mffp0uidp90ulx5so}",
+   "to": "previous_sibling"
+  }
+ },
+ {
+  "title": "TABLE 8. navigate_document next_sibling",
+  "name": "navigate_document",
+  "arguments": {
+   "start": "{unit:v8k0mffp0uidp90ulx5so}",
+   "to": "next_sibling"
+  }
+ },
+ {
+  "title": "TABLE 9. navigate_document parent",
+  "name": "navigate_document",
+  "arguments": {
+   "start": "{unit:v8k0mffp0uidp90ulx5so}",
+   "to": "parent"
+  }
+ },
+ {
+  "title": "TABLE 10. read_section from the FEU",
+  "name": "read_section",
+  "arguments": {
+   "section": "{unit:v8k0mffp0uidp90ulx5so}",
+   "chars": 1500
+  }
+ },
+ {
+  "title": "TABLE 11. The FEU again: list_feus over its section",
+  "name": "list_feus",
+  "arguments": {
+   "scope": "{section:mro7dzj4f7vddrieo94o7}",
+   "limit": 6
+  }
+ },
+ {
+  "title": "12. The document: read_document_info",
+  "name": "read_document_info",
+  "arguments": {
+   "document": "{doc:5n3g9fp226c282nsfsir8}"
+  }
+ }
+]

@@ -1,0 +1,10 @@
+[
+ {"title":"D1. Semantic search with research question X-C7 (no table FEU in the top 5)","name":"search_collection","arguments":{"query":"conditions under which an organisation may use personal information without consent","method":"semantic","limit":5}},
+ {"title":"D2. Semantic search with research question D1-P1","name":"search_collection","arguments":{"query":"Where can I find the circumstances in which organisations may collect, use or disclose personal information without the usual privacy restrictions?","method":"semantic","limit":5}},
+ {"title":"D3. Lexical search for the table's title words","name":"search_collection","arguments":{"query":"permitted general situations","method":"lexical","match":"phrase","limit":5}},
+ {"title":"D4. Semantic search that reaches the table's second FEU (rows 6-7)","name":"search_collection","arguments":{"query":"Defence Force disclosure of personal information for peacekeeping or disaster relief outside Australia","method":"semantic","limit":3}},
+ {"title":"D5. read_section from the table's first FEU","name":"read_section","arguments":{"section":"{unit:v8k0mffp0uidp90ulx5so}","chars":6000}},
+ {"title":"D6. read_document from the table's second FEU, 1 block before","name":"read_document","arguments":{"start":"{unit:c662lghqqb9e8k7aouoqz}","before":1,"chars":6000}},
+ {"title":"D7. read_document from the table's first FEU in source mode","name":"read_document","arguments":{"start":"{unit:v8k0mffp0uidp90ulx5so}","chars":3000,"mode":"source"}},
+ {"title":"D8. read_document_info","name":"read_document_info","arguments":{"document":"{doc:5n3g9fp226c282nsfsir8}"}}
+]

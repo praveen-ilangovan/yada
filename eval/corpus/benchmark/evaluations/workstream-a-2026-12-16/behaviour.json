@@ -1,0 +1,148 @@
+{
+ "regression-20261216-tables-qwen3.6-35b-a3b": {
+  "sessions": 10,
+  "tool_calls": 132,
+  "failed_calls": 6,
+  "navigate_document": 0,
+  "navigate_from_feu": 0,
+  "after_recovery": {},
+  "read_document_from_feu": 0,
+  "read_document_entered_part_way": 0,
+  "read_section_from_feu": 0,
+  "recoveries": [],
+  "tools": {
+   "read_section": 47,
+   "search_collection": 37,
+   "list_sections": 12,
+   "list_documents": 10,
+   "search_sections": 9,
+   "read_page": 8,
+   "read_document_info": 6,
+   "list_feus": 1,
+   "create_note": 1,
+   "list_blocks": 1
+  }
+ },
+ "wsa-20261216-qwen3.6-35b-a3b": {
+  "sessions": 10,
+  "tool_calls": 125,
+  "failed_calls": 9,
+  "navigate_document": 0,
+  "navigate_from_feu": 0,
+  "after_recovery": {},
+  "read_document_from_feu": 0,
+  "read_document_entered_part_way": 0,
+  "read_section_from_feu": 1,
+  "recoveries": [],
+  "tools": {
+   "read_section": 50,
+   "search_collection": 29,
+   "search_sections": 19,
+   "list_documents": 10,
+   "list_sections": 8,
+   "read_document": 4,
+   "read_document_info": 2,
+   "read_page": 2,
+   "list_feus": 1
+  }
+ },
+ "regression-20261216-tables-gemma4-31b": {
+  "sessions": 10,
+  "tool_calls": 58,
+  "failed_calls": 0,
+  "navigate_document": 0,
+  "navigate_from_feu": 0,
+  "after_recovery": {},
+  "read_document_from_feu": 0,
+  "read_document_entered_part_way": 0,
+  "read_section_from_feu": 0,
+  "recoveries": [],
+  "tools": {
+   "search_collection": 30,
+   "read_section": 11,
+   "list_documents": 9,
+   "read_document": 4,
+   "list_sections": 3,
+   "read_page": 1
+  }
+ },
+ "wsa-20261216-gemma4-31b": {
+  "sessions": 10,
+  "tool_calls": 60,
+  "failed_calls": 0,
+  "navigate_document": 0,
+  "navigate_from_feu": 0,
+  "after_recovery": {},
+  "read_document_from_feu": 2,
+  "read_document_entered_part_way": 0,
+  "read_section_from_feu": 1,
+  "recoveries": [],
+  "tools": {
+   "read_section": 23,
+   "search_collection": 21,
+   "list_documents": 10,
+   "list_sections": 4,
+   "read_document": 2
+  }
+ },
+ "regression-20261216-tables-qwen3.8-27b": {
+  "sessions": 10,
+  "tool_calls": 87,
+  "failed_calls": 2,
+  "navigate_document": 3,
+  "navigate_from_feu": 0,
+  "after_recovery": {},
+  "read_document_from_feu": 0,
+  "read_document_entered_part_way": 0,
+  "read_section_from_feu": 0,
+  "recoveries": [],
+  "tools": {
+   "search_collection": 33,
+   "read_section": 19,
+   "search_sections": 11,
+   "list_documents": 10,
+   "list_sections": 7,
+   "read_document_info": 3,
+   "navigate_document": 3,
+   "list_feus": 1
+  }
+ },
+ "wsa-20261216-qwen3.8-27b": {
+  "sessions": 10,
+  "tool_calls": 128,
+  "failed_calls": 2,
+  "navigate_document": 1,
+  "navigate_from_feu": 1,
+  "after_recovery": {
+   "then read_page": 1
+  },
+  "read_document_from_feu": 1,
+  "read_document_entered_part_way": 0,
+  "read_section_from_feu": 0,
+  "recoveries": [
+   {
+    "question": "X3",
+    "arguments": {
+     "start": "S7",
+     "to": "next_block",
+     "limit": 120
+    },
+    "next": "then read_page",
+    "recovered": true
+   }
+  ],
+  "tools": {
+   "search_collection": 64,
+   "read_section": 28,
+   "list_documents": 10,
+   "list_feus": 6,
+   "search_sections": 5,
+   "read_page": 5,
+   "read_document_info": 4,
+   "list_sections": 3,
+   "read_document": 1,
+   "navigate_document": 1,
+   "read_coverage": 1
+  }
+ }
+}

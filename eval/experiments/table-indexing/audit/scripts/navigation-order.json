@@ -1,0 +1,20 @@
+[
+ {"title":"O1. Find a multi-block text FEU (BERT 5.2: section heading + 3 body blocks)","name":"search_collection","arguments":{"query":"Effect of Model Size","method":"lexical","match":"phrase","limit":1}},
+ {"title":"O2. From the FEU to its blocks: read_document from the FEU","name":"read_document","arguments":{"start":"{unit:2pxt31lvquwsbx4b2cr1v}","chars":4000}},
+ {"title":"O3. From B2 (the second body block) to previous_block","name":"navigate_document","arguments":{"start":"{block:8c10xwqj0mdvt5mf8n54h}","to":"previous_block"}},
+ {"title":"O4. From B2 to next_block","name":"navigate_document","arguments":{"start":"{block:8c10xwqj0mdvt5mf8n54h}","to":"next_block"}},
+ {"title":"O5. From B2 to parent","name":"navigate_document","arguments":{"start":"{block:8c10xwqj0mdvt5mf8n54h}","to":"parent"}},
+ {"title":"O6. From the FEU to previous_block","name":"navigate_document","arguments":{"start":"{unit:2pxt31lvquwsbx4b2cr1v}","to":"previous_block"}},
+ {"title":"O7. From the FEU to next_block","name":"navigate_document","arguments":{"start":"{unit:2pxt31lvquwsbx4b2cr1v}","to":"next_block"}},
+ {"title":"O8. From the FEU to previous_sibling","name":"navigate_document","arguments":{"start":"{unit:2pxt31lvquwsbx4b2cr1v}","to":"previous_sibling"}},
+ {"title":"O9. From the FEU to next_sibling","name":"navigate_document","arguments":{"start":"{unit:2pxt31lvquwsbx4b2cr1v}","to":"next_sibling"}},
+ {"title":"O10. From the FEU to parent","name":"navigate_document","arguments":{"start":"{unit:2pxt31lvquwsbx4b2cr1v}","to":"parent"}},
+ {"title":"O11. From the FEU to children","name":"navigate_document","arguments":{"start":"{unit:2pxt31lvquwsbx4b2cr1v}","to":"children"}},
+ {"title":"O12. Fragments of one split body block (wellbeing p.44): list_feus over its section","name":"search_collection","arguments":{"query":"Monetised benefit of improved employment opportunities","method":"lexical","match":"phrase","limit":1}},
+ {"title":"O13. read_document from the second fragment","name":"read_document","arguments":{"start":"{unit:rcm2yun0kebgb41pitw10}","chars":400}},
+ {"title":"O14. The block's neighbours: previous_block from the block","name":"navigate_document","arguments":{"start":"{block:5e60jvnhko5rb0m22ag3g}","to":"previous_block"}},
+ {"title":"O15. next_block from the block","name":"navigate_document","arguments":{"start":"{block:5e60jvnhko5rb0m22ag3g}","to":"next_block"}},
+ {"title":"O16. A split table: the PGS table's second fragment (rows 6-7)","name":"search_collection","arguments":{"query":"Defence Force disclosure of personal information for peacekeeping or disaster relief outside Australia","method":"semantic","limit":1}},
+ {"title":"O17. read_document from the table fragment, 1 block before","name":"read_document","arguments":{"start":"{unit:c662lghqqb9e8k7aouoqz}","before":1,"chars":800}},
+ {"title":"O18. From the table block to next_block","name":"navigate_document","arguments":{"start":"{block:ikykcw6ci52qaof3ovbbv}","to":"next_block"}}
+]

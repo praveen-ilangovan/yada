@@ -1,0 +1,35 @@
+{
+ "runs": "eval-20261129-* (all seven configurations), on ~/.local/share/yada-benchmark-tables-20261215",
+ "comparisons": [
+  {
+   "comparison": "original code vs Workstream A code, run back to back",
+   "calls": 298,
+   "same_feus_same_order": 298,
+   "same_text_apart_from_content_type": 298,
+   "differing": []
+  },
+  {
+   "comparison": "Workstream A code, two runs",
+   "calls": 298,
+   "same_feus_same_order": 298,
+   "same_text_apart_from_content_type": 298,
+   "differing": []
+  },
+  {
+   "comparison": "original code, two runs about an hour apart (run-to-run variation)",
+   "calls": 298,
+   "same_feus_same_order": 297,
+   "same_text_apart_from_content_type": 297,
+   "differing": [
+    "eval-20261129-qwen3.6-35b-a3b W3 1"
+   ]
+  }
+ ],
+ "content_type_labels": {
+  "Text": 1733,
+  "Table": 23
+ },
+ "characters_added": 12315,
+ "feus_returned": 1756,
+ "characters_added_per_feu": 7.01
+}
