@@ -10,6 +10,8 @@ stored blocks, units and embeddings stay authoritative for which stages are comp
 - ``IngestionStarted``: a run began, with the steps it had to do (all of them, unless the run was started directly
   on a document whose steps are partly stored);
 - ``IngestionProgressed``: a ``ProgressEvent`` of the run, exactly as the services reported it;
+- ``TablesIndexed``: what generating the units did with each table block, when the document has any: indexed with
+  how many FEUs and by which representation, or not indexed and why (the document still ingests);
 - ``IngestionSucceeded`` or ``IngestionFailed``: how the run ended. A run whose process was killed has neither.
 """
 
@@ -18,6 +20,7 @@ from enum import StrEnum
 from typing import Any
 
 from yada.progress import ProgressEvent, Stage
+from yada.tables import TableOutcome
 
 
 class IngestionStep(StrEnum):
@@ -44,6 +47,12 @@ class IngestionProgressed:
 
 
 @dataclass(frozen=True, slots=True)
+class TablesIndexed:
+    tables: tuple[TableOutcome, ...]
+    """One per table block, in reading order."""
+
+
+@dataclass(frozen=True, slots=True)
 class IngestionSucceeded:
     units: int
     """How many units were embedded."""
@@ -58,7 +67,9 @@ class IngestionFailed:
     message: str
 
 
-IngestionEvent = IngestionRestarted | IngestionStarted | IngestionProgressed | IngestionSucceeded | IngestionFailed
+IngestionEvent = (
+    IngestionRestarted | IngestionStarted | IngestionProgressed | TablesIndexed | IngestionSucceeded | IngestionFailed
+)
 
 
 def to_json(event: IngestionEvent) -> dict[str, Any]:
@@ -70,6 +81,13 @@ def to_json(event: IngestionEvent) -> dict[str, Any]:
             return {"type": "ingestion_started", "steps": [step.value for step in steps]}
         case IngestionProgressed(ProgressEvent(stage, done, total, finished)):
             return {"type": "progress", "stage": stage.value, "done": done, "total": total, "finished": finished}
+        case TablesIndexed(tables):
+            return {
+                "type": "tables_indexed",
+                "tables": [
+                    {"block": t.block_id, "strategy": t.strategy, "units": t.units, "reason": t.reason} for t in tables
+                ],
+            }
         case IngestionSucceeded(units):
             return {"type": "ingestion_succeeded", "units": units}
         case IngestionFailed(step, error, message):
@@ -92,6 +110,10 @@ def from_json(data: dict[str, Any]) -> IngestionEvent:
         if kind == "progress":
             return IngestionProgressed(
                 ProgressEvent(Stage(data["stage"]), data["done"], data["total"], data["finished"])
+            )
+        if kind == "tables_indexed":
+            return TablesIndexed(
+                tuple(TableOutcome(t["block"], t["strategy"], t["units"], t["reason"]) for t in data["tables"])
             )
         if kind == "ingestion_succeeded":
             return IngestionSucceeded(data["units"])

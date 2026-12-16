@@ -506,11 +506,12 @@ def test_units_of_a_markdown_document_hold_each_heading_once_and_stop_at_other_b
     assert [unit.text for unit in units] == [
         "Guide\n\nIntro\nover two lines.",
         "Setup\n\n- one\n- two",  # its own unit: Guide has content of its own
+        "| a |\r\n|---|\r\n| 1 |",  # the table, in place, as its stored source (D1, TABLE-DISCOVERABILITY §1.4)
         "Usage",  # the code block after the heading ends the unit
         "After the code.",
     ]
     assert units[1].section_ids == (guide.id, setup.id)
-    assert [(unit.document_id, unit.position, unit.pages) for unit in units] == [(document_id, n, ()) for n in range(4)]
+    assert [(unit.document_id, unit.position, unit.pages) for unit in units] == [(document_id, n, ()) for n in range(5)]
 
 
 def test_units_of_a_docx_document_are_built_from_its_text(

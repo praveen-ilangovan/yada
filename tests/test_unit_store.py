@@ -5,6 +5,7 @@ embedding specs."""
 import json
 import os
 import shutil
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -41,8 +42,9 @@ def test_generated_units_are_stored_with_their_config_and_read_back_exactly(setu
     stored = setup.units.generate(document_id)
     read = setup.units.get(document_id)
 
-    assert stored.units == tuple(setup.units.build(document_id))  # what the rules give
-    assert read == stored and read.config == UnitConfig("0.1", 512, "approximate_tokens")
+    built = setup.units.build(document_id)
+    assert [replace(u, id=UnitId("")) for u in stored.units] == [replace(u, id=UnitId("")) for u in built]  # the rules
+    assert read == stored and read.config == UnitConfig("0.2", 512, "approximate_tokens", "markdown-source")
     assert [u.position for u in read.units] == list(range(len(read.units)))
     assert setup.units.get_many([read.units[1].id, UnitId("nowhere")]) == {read.units[1].id: read.units[1]}
 

@@ -295,24 +295,29 @@ def test_search_shows_a_collections_ranked_passages_and_warns_of_documents_not_s
     assert result.stderr == ""
 
 
-def test_units_backfills_documents_ingested_before_units_were_stored(
-    configured: Engine, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_units_refuses_documents_whose_vectors_were_made_of_other_units(configured: Engine, tmp_path: Path) -> None:
     document_id = ingest(tmp_path, "# Notes\n\nA paragraph long enough to split.\n\n## More\n\nMore text.\n")
-    stored = create_unit_service(Settings()).get(document_id)
-    with configured.begin() as connection:  # as before units were stored: blocks and vectors, no units
+    with configured.begin() as connection:  # blocks and vectors, no units: their units cannot be made again
         connection.execute(sqltext("DELETE FROM units"))
         connection.execute(sqltext("DELETE FROM unit_configs"))
 
-    monkeypatch.setenv("YADA_UNIT_TOKEN_BUDGET", "4")  # these settings would make other units than the vectors'
     refused = runner.invoke(app, ["units", "--all"])
-    monkeypatch.delenv("YADA_UNIT_TOKEN_BUDGET")
-    backfilled = runner.invoke(app, ["units", "--all"])
+
+    assert refused.exit_code == 1 and "are not of these units" in refused.stderr  # FEU IDs are random (new_id)
+    assert not create_unit_service(Settings()).exists(document_id)
+
+
+def test_units_generates_the_units_of_a_document_parsed_but_without_them(configured: Engine, tmp_path: Path) -> None:
+    document_id = ingest(tmp_path, "# Notes\n\nA paragraph long enough to split.\n\n## More\n\nMore text.\n")
+    with configured.begin() as connection:  # as if its ingestion had stopped after parsing
+        connection.execute(sqltext("DELETE FROM unit_embeddings"))
+        connection.execute(sqltext("DELETE FROM units"))
+        connection.execute(sqltext("DELETE FROM unit_configs"))
+
+    generated = runner.invoke(app, ["units", "--all"])
     again = runner.invoke(app, ["units", document_id])
 
-    assert refused.exit_code == 1 and "are not of these units" in refused.stderr
-    assert backfilled.exit_code == 0 and backfilled.stdout == f"{document_id}: 2 unit(s) stored\n"
-    assert create_unit_service(Settings()).get(document_id) == stored  # the same units: the vectors still apply
+    assert generated.exit_code == 0 and generated.stdout == f"{document_id}: 2 unit(s) stored\n"
     assert again.exit_code == 1 and "already stored" in again.stderr
     assert runner.invoke(app, ["units"]).exit_code == 2  # a document or --all
 

@@ -5,21 +5,27 @@ from collections.abc import Sequence
 from pathlib import Path
 
 import pytest
+from docx_samples import docx
 from sqlalchemy import Engine
 
 from yada.database import create_db_engine
 from yada.embeddings import EmbeddingError, EmbeddingModel
-from yada.ids import DocumentId
+from yada.ids import BlockId, DocumentId
 from yada.ingestion_events import (
     IngestionFailed,
     IngestionProgressed,
     IngestionStarted,
     IngestionStep,
     IngestionSucceeded,
+    TablesIndexed,
+    from_json,
+    to_json,
 )
-from yada.models import SourceType
+from yada.lexical import LexicalMode, create_lexical_search
+from yada.models import BlockType, SourceType
 from yada.processing_status import ProcessingStatus, ProcessingStatuses
 from yada.progress import ProgressEvent, Stage
+from yada.providers.tables.docling import ConvertedTable
 from yada.services.document_service import create_document_service
 from yada.services.ingestion_service import (
     IngestionError,
@@ -27,7 +33,10 @@ from yada.services.ingestion_service import (
     NoTextToEmbedError,
     create_ingestion_service,
 )
+from yada.services.unit_service import create_unit_service
 from yada.settings import Settings
+from yada.tables import DOCX_HTML, MARKDOWN, TableGrid, TableOutcome
+from yada.units import UnitConfig, UnitKind
 
 MODEL = EmbeddingModel("fake", "fake-embedder", "0" * 64, 4, 2048)
 
@@ -144,3 +153,121 @@ def test_an_interrupted_run_is_recorded_as_failed(
 def status(settings: Settings, document_id: DocumentId) -> ProcessingStatus:
     """The document's processing status: with no job (the service is called directly), its stored data decides."""
     return ProcessingStatuses(create_db_engine(settings)).of([document_id])[document_id]
+
+
+TABLED = "# Codes\n\nThe codes follow.\n\n| Code | Meaning |\n|---|---|\n| QX7 | quarantine exception |\n\nAfter.\n"
+
+
+def test_tables_are_indexed_in_place_and_their_outcomes_recorded(
+    service: IngestionService, settings: Settings, tmp_path: Path
+) -> None:
+    document_id = stored(settings, tmp_path, TABLED)
+
+    service.ingest(document_id)
+
+    units = create_unit_service(settings).get(document_id)
+    (table,) = [b for b in create_document_service(settings).walk(document_id) if b.type is BlockType.TABLE]
+    assert [u.text for u in units.units] == [
+        "Codes\n\nThe codes follow.",
+        "| Code | Meaning |\n|---|---|\n| QX7 | quarantine exception |",
+        "After.",
+    ]
+    assert units.units[1].block_ids == (table.id,) and units.units[1].kind is UnitKind.BLOCK
+    assert units.config.table_strategy == MARKDOWN
+    (indexed,) = [e for e in service.events(document_id) if isinstance(e, TablesIndexed)]
+    assert indexed == TablesIndexed((TableOutcome(table.id, MARKDOWN, 1),))
+    engine = create_db_engine(settings)
+    found = create_lexical_search(settings, engine).search(["QX7"], LexicalMode.ANY, [document_id], 5)
+    assert [m.unit_id for m in found.matches] == [units.units[1].id]  # a lexical hit on the table's FEU
+
+
+def test_a_table_without_a_representation_is_reported_and_the_document_still_ingests(
+    service: IngestionService, settings: Settings, tmp_path: Path
+) -> None:
+    source = tmp_path / "report.docx"
+    source.write_bytes(docx().getvalue())
+    document_id = DocumentId(create_document_service(settings).ingest(str(source), SourceType.FILE))
+
+    service.ingest(document_id)
+
+    (indexed,) = [e for e in service.events(document_id) if isinstance(e, TablesIndexed)]
+    ((units, reason),) = [(t.units, t.reason) for t in indexed.tables]
+    assert units == 0 and reason is not None and reason.startswith("conversion failed: Docling")  # a minimal package
+    assert status(settings, document_id) is ProcessingStatus.READY
+
+
+ROWS = (("Code", "Meaning"), ("QX7", "quarantine exception"))
+
+
+def tabled_docx(tmp_path: Path, settings: Settings) -> DocumentId:
+    rows = "".join(
+        "<w:tr>" + "".join(f"<w:tc><w:p><w:r><w:t>{c}</w:t></w:r></w:p></w:tc>" for c in row) + "</w:tr>"
+        for row in ROWS
+    )
+    body = (
+        "<w:p><w:r><w:t>Before.</w:t></w:r></w:p>"
+        f"<w:tbl><w:tblGrid><w:gridCol/><w:gridCol/></w:tblGrid>{rows}</w:tbl>"
+        "<w:p><w:r><w:t>After.</w:t></w:r></w:p>"
+    )
+    source = tmp_path / "codes.docx"
+    source.write_bytes(docx(body).getvalue())
+    return DocumentId(create_document_service(settings).ingest(str(source), SourceType.FILE))
+
+
+HTML = (
+    "<table><tbody>"
+    + "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in ROWS)
+    + "</tbody></table>"
+)
+
+
+def converted(cells: tuple[tuple[str, str], ...] = ROWS, tables: int = 1) -> list[ConvertedTable]:
+    grid = TableGrid(2, 2, {(r, c): text for r, row in enumerate(cells) for c, text in enumerate(row)})
+    return [ConvertedTable(HTML, grid)] * tables
+
+
+@pytest.mark.parametrize(
+    ("given", "reason"),
+    [
+        (converted(), None),
+        (converted((("Code", "Meaning"), ("QX8", "quarantine exception"))), "unverified: 1 cell(s) differ"),
+        (converted(tables=2), "unverified: 2 converted table(s), but 1 stored"),
+    ],
+)
+def test_a_docx_table_is_indexed_by_its_converted_html_only_when_verified_as_the_stored_table(
+    service: IngestionService,
+    settings: Settings,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    given: list[ConvertedTable],
+    reason: str | None,
+) -> None:
+    monkeypatch.setattr("yada.services.unit_service.convert_docx", lambda path: given)
+    document_id = tabled_docx(tmp_path, settings)
+
+    create_ingestion_service(settings).ingest(document_id)
+
+    (indexed,) = [e for e in service.events(document_id) if isinstance(e, TablesIndexed)]
+    ((outcome),) = indexed.tables
+    texts = [u.text for u in create_unit_service(settings).get(document_id).units]
+    if reason is None:
+        assert (outcome.strategy, outcome.units, outcome.reason) == (DOCX_HTML, 1, None)
+        assert texts == ["Before.", HTML, "After."]
+    else:
+        assert outcome.units == 0 and outcome.reason is not None and outcome.reason.startswith(reason)
+        assert texts == ["Before.", "After."]  # not indexed through an unverified representation
+    config = create_unit_service(settings).get(document_id).config
+    assert config.table_strategy == DOCX_HTML and config.table_converter is not None
+    assert status(settings, document_id) is ProcessingStatus.READY
+
+
+def test_tables_indexed_reads_back_from_its_json() -> None:
+    event = TablesIndexed((TableOutcome(BlockId("b1"), MARKDOWN, 2), TableOutcome(BlockId("b2"), None, 0, "why")))
+
+    assert from_json(to_json(event)) == event
+
+
+def test_a_unit_config_from_before_table_representations_reads_back() -> None:
+    old = {"rules": "0.1", "token_budget": 512, "token_counter": "approximate_tokens"}
+
+    assert UnitConfig.from_dict(old) == UnitConfig("0.1", 512, "approximate_tokens", None, None)

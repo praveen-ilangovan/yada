@@ -4,10 +4,11 @@ Tokens are counted as words here, so budgets are easy to reason about.
 """
 
 import itertools
+from dataclasses import replace
 
 import pytest
 
-from yada.ids import DocumentId
+from yada.ids import DocumentId, UnitId
 from yada.models import Block, BlockType
 from yada.projection import PageRange
 from yada.units import (
@@ -266,7 +267,9 @@ def test_building_is_deterministic() -> None:
     for text in ("One. Two three.", "Four five six seven eight.", "nine"):
         tree.body(text, section)
 
-    assert tree.units(budget=4) == tree.units(budget=4)
+    first, second = tree.units(budget=4), tree.units(budget=4)
+
+    assert [replace(u, id=UnitId("")) for u in first] == [replace(u, id=UnitId("")) for u in second]  # but the IDs
 
 
 def test_the_budget_must_be_positive() -> None:
@@ -274,7 +277,7 @@ def test_the_budget_must_be_positive() -> None:
         build_units([], budget=0)
 
 
-def test_units_carry_their_document_position_and_a_stable_unique_id() -> None:
+def test_units_carry_their_document_position_and_an_opaque_random_id() -> None:
     tree = Tree()
     section = tree.section("S")
     first = tree.body("One two three.", section)
@@ -286,17 +289,19 @@ def test_units_carry_their_document_position_and_a_stable_unique_id() -> None:
     assert [unit.position for unit in units] == list(range(len(units)))
     assert {unit.document_id for unit in units} == {DocumentId("d")}
     assert len({unit.id for unit in units}) == len(units)
-    assert [unit.id for unit in again] == [unit.id for unit in units]  # derived, not random
+    assert not {unit.id for unit in again} & {unit.id for unit in units}  # random, not derived from the spans
     assert all(len(unit.id) == 21 for unit in units)
     assert [unit.block_ids for unit in units] == [(section.id, first.id), (second.id,)]
-    assert tree.units(budget=100)[0].id not in {unit.id for unit in units}  # other spans, another ID
+    assert [unit.spans for unit in again] == [unit.spans for unit in units]  # the same provenance
 
 
-def test_a_unit_has_the_id_of_its_spans_whatever_the_budget_that_made_it() -> None:
+def test_identity_is_independent_of_provenance() -> None:
     tree = Tree()
     tree.body("Same text.")
 
-    assert tree.units(budget=10)[0].id == tree.units(budget=20)[0].id
+    first, second = tree.units(budget=10)[0], tree.units(budget=20)[0]
+
+    assert first.spans == second.spans and first.id != second.id
 
 
 def test_block_ids_list_each_contributing_block_once_in_order() -> None:

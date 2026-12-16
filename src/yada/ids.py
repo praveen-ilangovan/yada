@@ -23,7 +23,7 @@ CollectionId = YadaId
 """A collection's ID (an alias that names the role; any ``YadaId`` is accepted)."""
 
 UnitId = YadaId
-"""An embedding unit's ID (an alias that names the role; derived, not random: see ``units.unit_id``)."""
+"""An embedding unit's ID (an alias that names the role; any ``YadaId`` is accepted)."""
 
 SpecId = YadaId
 """An embedding spec's ID (an alias that names the role; derived, not random: see ``embeddings.EmbeddingSpec``)."""

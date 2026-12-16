@@ -23,6 +23,13 @@ text (see ``projection``):
 - **Packing:** content of one scope is packed, in order, while the unit's text fits the
   token budget. A block that is not projected (a table, image, code block, ...) ends the
   unit before it. A body block with no text is skipped without ending a unit.
+- **Tables** with a representation (``tables``) have FEUs of their own, in place: the unit
+  before the table is closed, and the table's FEUs follow it. A table is one FEU if its
+  representation fits the budget; otherwise its connected row groups, then its rows, are
+  packed in order while they fit; a row too large for a unit is cut between cells, and a
+  cell too large by the splitting below. A table without rows (PDF) is split as text.
+  Their spans are of the block's stored content: a whole table's, its rows' (first to last)
+  for rows, the row's for a piece of a row (several FEUs may share one), the piece's for text.
 - **Splitting:** a block too large for a unit of its own is split at the most natural
   boundary: blank lines, then line breaks that end a sentence or start a list item, then
   sentences, then any line break, then whitespace, then (for a single word longer than the
@@ -32,17 +39,19 @@ text (see ``projection``):
   cut at a word or character starts a unit of its own. A heading whose following text does
   not fit beside it keeps that text's first sentences rather than standing alone.
 
-Metadata: each unit has a deterministic ``id``, its ``document_id`` and its ``position`` in
-document order, and records the spans of the blocks' projected text it is made of (joining
-their text with ``BLOCK_SEPARATOR`` gives its text exactly; pieces of a split block lose only
-the whitespace between them), each with the source pages its text is on where the format has
-pages, and the section ancestry of its scope. Everything else about its blocks (types,
-parents, siblings, source locations) is in their ``Block`` s, reached through the spans'
-block IDs: the unit does not copy the document's structure.
+Metadata: each unit has an opaque, random ``id`` (``new_id``: identity is independent of
+provenance), its ``document_id`` and its ``position`` in document order, and records the
+spans of the blocks' projected text it is made of (joining their text with
+``BLOCK_SEPARATOR`` gives its text exactly; pieces of a split block lose only the whitespace
+between them; a table FEU's spans are of the stored content instead, above), each with the
+source pages its text is on where the format has pages, and the section ancestry of its
+scope. Everything else about its blocks (types, parents, siblings, source locations) is in
+their ``Block`` s, reached through the spans' block IDs: the unit does not copy the
+document's structure.
 
 Tokens are counted by a ``TokenCounter``; ``approximate_tokens`` is a model-free estimate
-until an embedding model (and its tokenizer) is chosen. Building is deterministic: the
-same blocks, texts, budget and counter give the same units.
+until an embedding model (and its tokenizer) is chosen. Building is deterministic apart from
+IDs: the same blocks, texts, tables, budget and counter give the same units, with new IDs.
 """
 
 import math
@@ -52,16 +61,17 @@ from dataclasses import asdict, dataclass
 from enum import StrEnum
 from typing import Any
 
-from yada.ids import BlockId, DocumentId, UnitId, derived_id
+from yada.ids import BlockId, DocumentId, UnitId, new_id
 from yada.models import Block, BlockType
 from yada.projection import PageRange
+from yada.tables import TableRepresentation
 
 TokenCounter = Callable[[str], int]
 
 DEFAULT_BUDGET = 512
 """The default token budget of a unit."""
 
-RULES_VERSION = "0.1"
+RULES_VERSION = "0.2"
 """The version of the rules units are built by (this module's docstring). Recorded with
 embeddings, so vectors of units built by other rules are never mixed with them."""
 
@@ -88,10 +98,13 @@ class UnitKind(StrEnum):
     SPLIT = "split"
     """Part of a block that was too large for a unit, alone or packed with other content."""
 
+    # A table FEU is ``BLOCK`` (the whole table) or ``SPLIT`` (a part); its knowledge type is its block's type.
+
 
 @dataclass(frozen=True, slots=True)
 class SourceSpan:
-    """A range of one block's projected text, ``text[start:end]``, and the source pages it is on."""
+    """A range of one block's projected text, ``text[start:end]`` (of its stored content, for a table), and the
+    source pages it is on."""
 
     block_id: BlockId
     start: int
@@ -106,8 +119,7 @@ class EmbeddingUnit:
     """One FEU: its text, its identity and where it comes from."""
 
     id: UnitId
-    """Derived from ``document_id`` and ``spans``: the same unit always has the same ID, and
-    units of the same blocks with different spans (e.g. other budgets) have different IDs."""
+    """Opaque and random (``new_id``); not derived from the document, spans, text or position."""
     document_id: DocumentId
     position: int
     """0-based, in document order among the document's units."""
@@ -142,6 +154,11 @@ class UnitConfig:
     token_budget: int = DEFAULT_BUDGET
     token_counter: str = "approximate_tokens"
     """The name of the function the budget is counted with."""
+    table_strategy: str | None = None
+    """The representation the document's tables are indexed by (``tables.MARKDOWN``, ...); ``None`` when none is
+    (by rules before "0.2", or for a format without one)."""
+    table_converter: str | None = None
+    """The converter and version that made the table representation, where one did (e.g. ``docling-slim 2.154.0``)."""
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -150,7 +167,14 @@ class UnitConfig:
     def from_dict(cls, data: dict[str, Any]) -> "UnitConfig":
         """The config ``to_dict`` gave ``data`` for. Raises ``ValueError`` if ``data`` is not one."""
         try:
-            return cls(str(data["rules"]), int(data["token_budget"]), str(data["token_counter"]))
+            strategy, converter = data.get("table_strategy"), data.get("table_converter")
+            return cls(
+                str(data["rules"]),
+                int(data["token_budget"]),
+                str(data["token_counter"]),
+                None if strategy is None else str(strategy),
+                None if converter is None else str(converter),
+            )
         except (KeyError, TypeError, ValueError) as error:
             raise ValueError(f"not a unit config: {error!r}") from error
 
@@ -164,23 +188,20 @@ class DocumentUnits:
     units: tuple[EmbeddingUnit, ...]
 
 
-def unit_id(document_id: DocumentId, spans: Sequence[SourceSpan]) -> UnitId:
-    """The ID of the unit of ``document_id`` made of ``spans``: a ``YadaId``-shaped digest of them."""
-    return derived_id(document_id, *(f"{s.block_id}:{s.start}:{s.end}" for s in spans))
-
-
 def build_units(
     blocks: Iterable[tuple[Block, str | None]],
     budget: int = DEFAULT_BUDGET,
     count_tokens: TokenCounter = approximate_tokens,
     pages: Mapping[BlockId, Sequence[PageRange]] | None = None,
+    tables: Mapping[BlockId, TableRepresentation] | None = None,
 ) -> list[EmbeddingUnit]:
     """The FEUs of one document's ``blocks``, in reading order, for a token ``budget``.
 
     ``blocks`` are all the document's blocks in reading order (as ``DocumentService.walk``
     gives them), each with its projected text, or ``None`` if it is not projected (not content
     an FEU holds, which ends the unit before it). ``pages`` are the projected texts' page
-    ranges, for blocks that have them. Every unit fits the budget. Raises ``ValueError`` if the
+    ranges, for blocks that have them (for a table, its stored content's). ``tables`` are the
+    representations of the table blocks to index. Every unit fits the budget. Raises ``ValueError`` if the
     blocks are from more than one document.
     """
     if budget < 1:
@@ -210,6 +231,10 @@ def build_units(
                 parent = ancestry.get(block.parent_id, ()) if block.parent_id is not None else ()
                 builder.enter(parent)
             builder.add(block.id, text, heading=False)
+        elif tables is not None and block.id in tables:
+            builder.flush()
+            parent = ancestry.get(block.parent_id, ()) if block.parent_id is not None else ()
+            builder.add_table(block.id, tables[block.id], parent)
         else:
             builder.flush()  # not projected: a barrier
     builder.flush()
@@ -248,9 +273,8 @@ class _Builder:
             whole = all((s, e) == _trim(t, 0, len(t)) for _, t, s, e in self.parts)
             kind = UnitKind.SPLIT if not whole else UnitKind.PACKED if len(spans) > 1 else UnitKind.BLOCK
             assert self.document_id is not None  # set by the first block, before any part
-            identity = unit_id(self.document_id, spans)
             unit = EmbeddingUnit(
-                identity,
+                new_id(),
                 self.document_id,
                 len(self.units),
                 text,
@@ -261,6 +285,92 @@ class _Builder:
             )
             self.units.append(unit)
         self.parts, self.headings_only, self.scoped = [], True, False
+
+    def add_table(self, block_id: BlockId, table: TableRepresentation, section_ids: tuple[BlockId, ...]) -> None:
+        """Add the FEUs of table ``block_id`` in ``section_ids``' scope, by its representation ``table``."""
+        text = table.text
+        offset = table.source[0]
+
+        def fits(start: int, end: int) -> bool:
+            a, b = _trim(text, start, end)
+            return self.count_tokens(text[a:b]) <= self.budget
+
+        def emit(unit_text: str, source: tuple[int, int], kind: UnitKind) -> None:
+            assert self.document_id is not None
+            span = SourceSpan(block_id, source[0], source[1], self._pages(block_id, *source))
+            self.units.append(
+                EmbeddingUnit(
+                    new_id(),
+                    self.document_id,
+                    len(self.units),
+                    unit_text,
+                    (span,),
+                    section_ids,
+                    kind,
+                    self.count_tokens(unit_text),
+                )
+            )
+
+        def split(start: int, end: int, boundaries: Sequence[int], source: tuple[int, int] | None) -> None:
+            """``text[start:end]`` in pieces cut at ``boundaries`` (the longest that fits), and inside a stretch
+            between two of them too large for a unit by the text boundaries; each piece's span is ``source``, or
+            the piece's own range when ``None``."""
+            ends = [*(b for b in boundaries if start < b < end), end]
+            while start < end:
+                cut: int | None = None
+                for candidate in ends:
+                    if candidate <= start:
+                        continue
+                    if not fits(start, candidate):
+                        break
+                    cut = candidate
+                if cut is None:
+                    stretch = next(e for e in ends if e > start)
+                    cut = _prefix(text, start, stretch, fits, len(_BOUNDARIES))
+                    assert cut is not None
+                a, b = _trim(text, start, cut)
+                if a < b:
+                    emit(text[a:b], source or (offset + a, offset + b), UnitKind.SPLIT)
+                start = _trim(text, cut, end)[0]
+
+        if not text:
+            return
+        if fits(0, len(text)):
+            emit(text, table.source, UnitKind.BLOCK)
+            return
+        if not table.rows:
+            split(0, len(text), (), None)
+            return
+        rows = table.rows
+
+        def joined(first: int, last: int) -> str:
+            return table.prefix + text[rows[first].start : rows[last].end] + table.suffix
+
+        def fit(first: int, last: int) -> bool:
+            return self.count_tokens(joined(first, last)) <= self.budget
+
+        atoms: list[tuple[int, int]] = []
+        for first, last in table.groups:
+            atoms.extend([(first, last)] if fit(first, last) else ((i, i) for i in range(first, last + 1)))
+        packed: tuple[int, int] | None = None
+
+        def close() -> None:
+            if packed is not None:
+                first, last = packed
+                emit(joined(first, last), (rows[first].source[0], rows[last].source[1]), UnitKind.SPLIT)
+
+        for first, last in atoms:
+            if packed is not None and fit(packed[0], last):
+                packed = (packed[0], last)
+                continue
+            close()
+            packed = None
+            if fit(first, last):
+                packed = (first, last)
+            else:  # one row, too large for a unit: cut between its cells
+                row = rows[first]
+                split(row.start, row.end, row.cuts, row.source)
+        close()
 
     def _pages(self, block_id: BlockId, start: int, end: int) -> tuple[int, ...]:
         """The pages of ``block_id``'s text ``[start:end]``, in order, each once."""

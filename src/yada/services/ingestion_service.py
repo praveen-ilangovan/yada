@@ -22,6 +22,7 @@ from yada.ingestion_events import (
     IngestionStarted,
     IngestionStep,
     IngestionSucceeded,
+    TablesIndexed,
 )
 from yada.progress import Progress, ProgressEvent, no_progress
 from yada.repositories.collection_repository import CollectionRepository
@@ -30,6 +31,7 @@ from yada.services.document_service import DocumentService, create_document_serv
 from yada.services.embedding_service import EmbeddingService, create_embedding_service
 from yada.services.unit_service import UnitService, create_unit_service
 from yada.settings import Settings
+from yada.tables import TableOutcome
 
 
 class NoTextToEmbedError(YadaException):
@@ -84,6 +86,9 @@ class IngestionService:
         steps = self._remaining(document_id)
         self._events.append(document_id, IngestionStarted(steps))
 
+        def record_tables(tables: tuple[TableOutcome, ...]) -> None:
+            self._events.append(document_id, TablesIndexed(tables))
+
         def report(event: ProgressEvent) -> None:
             self._events.append(document_id, IngestionProgressed(event))
             progress(event)
@@ -95,7 +100,7 @@ class IngestionService:
                 self._documents.parse(document_id, report)
             if IngestionStep.UNITS in steps:
                 step = IngestionStep.UNITS
-                self._units.generate(document_id, report)
+                self._units.generate(document_id, report, on_tables=record_tables)
             step = IngestionStep.EMBED
             embedded = self._embeddings.embed_document(document_id, report)
             if not embedded.units:

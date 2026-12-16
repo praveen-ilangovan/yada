@@ -284,7 +284,7 @@ def test_a_collection_is_searched_for_its_documents_most_similar_units_with_thei
     assert found.spec == setup.embedding.embed_query("x").spec  # the spec of the documents' stored vectors
     top = found.results[0]
     assert (top.rank, top.document.id, top.document.location) == (1, privacy, str(setup.tmp_path / "privacy.md"))
-    assert top.unit == setup.units.build(privacy)[0]  # the unit itself: text, spans, sections
+    assert top.unit == setup.units.get(privacy).units[0]  # the stored unit itself: text, spans, sections
     assert top.score > found.results[1].score
     assert [r.rank for r in found.results] == [1, 2]
 

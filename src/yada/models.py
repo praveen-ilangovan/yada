@@ -217,7 +217,7 @@ class UnitRecord(SQLModel, table=True):
     )
 
     id: UnitId = Field(primary_key=True, sa_type=String(21))
-    """``EmbeddingUnit.id``: derived from the document and the spans."""
+    """``EmbeddingUnit.id``: opaque and random (``new_id``)."""
 
     document_id: DocumentId = Field(sa_type=String(21), foreign_key="documents.id", ondelete="CASCADE")
 

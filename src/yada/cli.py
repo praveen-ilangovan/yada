@@ -179,14 +179,14 @@ def units(
     ] = None,
     all_documents: Annotated[
         bool,
-        typer.Option("--all", help="Every parsed document without units (e.g. ingested before units were stored)."),
+        typer.Option("--all", help="Every parsed document without units."),
     ] = False,
 ) -> None:
     """Generate and store a parsed document's units (FEUs), as `yada ingest` does.
 
-    For a document ingested before units were stored, or whose ingestion stopped before them. Where the document
-    already has embeddings, the units must be exactly those its vectors were made of (same IDs and positions):
-    otherwise nothing is stored and the document is reported.
+    For a document whose ingestion stopped before them. Where the document already has embeddings, the units must be
+    exactly those its vectors were made of (same IDs and positions): FEU IDs are random, so they never are, and nothing
+    is stored; the document is reported (ingest it again).
     """
     if (document_id is None) == (not all_documents):
         raise typer.BadParameter("give a document ID or --all, not both.")
