@@ -1,0 +1,5495 @@
+{
+ "summary": {
+  "Q-orig/base": {
+   "counts": {
+    "correct": 23,
+    "partial": 1,
+    "wrong": 0,
+    "not_found": 0
+   },
+   "mean_score": 0.979,
+   "seconds": 901,
+   "seconds_median": 33.05,
+   "tokens_in": 1695303,
+   "tokens_cached": 1381229,
+   "tokens_out": 42142,
+   "model_calls": 166,
+   "tool_calls": 157,
+   "tool_calls_mean": 6.54,
+   "failed_tool_calls": 2,
+   "resumes": 6,
+   "curated": 0,
+   "gold_shown": 23,
+   "gold_first_call_median": 6,
+   "read_gold": 23,
+   "read_gold_in_context": 23,
+   "search_only": 0,
+   "noncorrect_search_only": 0,
+   "outcomes": [
+    "answered"
+   ],
+   "models": [
+    "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   ]
+  },
+  "Q-orig/raw": {
+   "counts": {
+    "correct": 17,
+    "partial": 7,
+    "wrong": 0,
+    "not_found": 0
+   },
+   "mean_score": 0.854,
+   "seconds": 829,
+   "seconds_median": 27.9,
+   "tokens_in": 1138062,
+   "tokens_cached": 935042,
+   "tokens_out": 44305,
+   "model_calls": 125,
+   "tool_calls": 112,
+   "tool_calls_mean": 4.67,
+   "failed_tool_calls": 4,
+   "resumes": 2,
+   "curated": 0,
+   "gold_shown": 24,
+   "gold_first_call_median": 3.0,
+   "read_gold": 12,
+   "read_gold_in_context": 12,
+   "search_only": 12,
+   "noncorrect_search_only": 4,
+   "outcomes": [
+    "answered"
+   ],
+   "models": [
+    "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   ]
+  },
+  "Q-orig/raw-base": {
+   "mean_difference": -0.125,
+   "raw_worse": 7,
+   "equal": 16,
+   "raw_better": 1,
+   "sign_test_p": 0.0703125,
+   "per_question": {
+    "R01": 0.0,
+    "R02": -0.5,
+    "R03": 0.0,
+    "R04": -0.5,
+    "R05": -0.5,
+    "R06": 0.0,
+    "R07": 0.0,
+    "R08": -0.5,
+    "R09": -0.5,
+    "R10": -0.5,
+    "R11": 0.5,
+    "R12": -0.5,
+    "R13": 0.0,
+    "N01": 0.0,
+    "N02": 0.0,
+    "N03": 0.0,
+    "N04": 0.0,
+    "N05": 0.0,
+    "N06": 0.0,
+    "N07": 0.0,
+    "N08": 0.0,
+    "N09": 0.0,
+    "N10": 0.0,
+    "N11": 0.0
+   }
+  },
+  "Q-new/base": {
+   "counts": {
+    "correct": 20,
+    "partial": 4,
+    "wrong": 0,
+    "not_found": 0
+   },
+   "mean_score": 0.917,
+   "seconds": 1430,
+   "seconds_median": 34.45,
+   "tokens_in": 1721507,
+   "tokens_cached": 1396446,
+   "tokens_out": 45423,
+   "model_calls": 168,
+   "tool_calls": 152,
+   "tool_calls_mean": 6.33,
+   "failed_tool_calls": 2,
+   "resumes": 6,
+   "curated": 1,
+   "gold_shown": 24,
+   "gold_first_call_median": 5.5,
+   "read_gold": 24,
+   "read_gold_in_context": 24,
+   "search_only": 0,
+   "noncorrect_search_only": 0,
+   "outcomes": [
+    "answered"
+   ],
+   "models": [
+    "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   ]
+  },
+  "Q-new/raw": {
+   "counts": {
+    "correct": 19,
+    "partial": 5,
+    "wrong": 0,
+    "not_found": 0
+   },
+   "mean_score": 0.896,
+   "seconds": 728,
+   "seconds_median": 24.5,
+   "tokens_in": 943809,
+   "tokens_cached": 779489,
+   "tokens_out": 39065,
+   "model_calls": 109,
+   "tool_calls": 88,
+   "tool_calls_mean": 3.67,
+   "failed_tool_calls": 1,
+   "resumes": 0,
+   "curated": 0,
+   "gold_shown": 24,
+   "gold_first_call_median": 2.0,
+   "read_gold": 12,
+   "read_gold_in_context": 12,
+   "search_only": 12,
+   "noncorrect_search_only": 1,
+   "outcomes": [
+    "answered"
+   ],
+   "models": [
+    "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   ]
+  },
+  "Q-new/raw-base": {
+   "mean_difference": -0.021,
+   "raw_worse": 2,
+   "equal": 21,
+   "raw_better": 1,
+   "sign_test_p": 1.0,
+   "per_question": {
+    "R01": 0.0,
+    "R02": 0.0,
+    "R03": -0.5,
+    "R04": 0.0,
+    "R05": 0.0,
+    "R06": 0.0,
+    "R07": -0.5,
+    "R08": 0.0,
+    "R09": 0.0,
+    "R10": 0.5,
+    "R11": 0.0,
+    "R12": 0.0,
+    "R13": 0.0,
+    "N01": 0.0,
+    "N02": 0.0,
+    "N03": 0.0,
+    "N04": 0.0,
+    "N05": 0.0,
+    "N06": 0.0,
+    "N07": 0.0,
+    "N08": 0.0,
+    "N09": 0.0,
+    "N10": 0.0,
+    "N11": 0.0
+   }
+  },
+  "G-new/base": {
+   "counts": {
+    "correct": 21,
+    "partial": 3,
+    "wrong": 0,
+    "not_found": 0
+   },
+   "mean_score": 0.938,
+   "seconds": 3886,
+   "seconds_median": 142.35,
+   "tokens_in": 1424796,
+   "tokens_cached": 1239823,
+   "tokens_out": 32264,
+   "model_calls": 163,
+   "tool_calls": 138,
+   "tool_calls_mean": 5.75,
+   "failed_tool_calls": 4,
+   "resumes": 5,
+   "curated": 0,
+   "gold_shown": 20,
+   "gold_first_call_median": 6.0,
+   "read_gold": 20,
+   "read_gold_in_context": 20,
+   "search_only": 0,
+   "noncorrect_search_only": 0,
+   "outcomes": [
+    "answered"
+   ],
+   "models": [
+    "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97"
+   ]
+  },
+  "G-new/raw": {
+   "counts": {
+    "correct": 24,
+    "partial": 0,
+    "wrong": 0,
+    "not_found": 0
+   },
+   "mean_score": 1.0,
+   "seconds": 2372,
+   "seconds_median": 82.85,
+   "tokens_in": 625743,
+   "tokens_cached": 549251,
+   "tokens_out": 24998,
+   "model_calls": 89,
+   "tool_calls": 65,
+   "tool_calls_mean": 2.71,
+   "failed_tool_calls": 1,
+   "resumes": 0,
+   "curated": 0,
+   "gold_shown": 24,
+   "gold_first_call_median": 2.0,
+   "read_gold": 1,
+   "read_gold_in_context": 1,
+   "search_only": 23,
+   "noncorrect_search_only": 0,
+   "outcomes": [
+    "answered"
+   ],
+   "models": [
+    "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97"
+   ]
+  },
+  "G-new/raw-base": {
+   "mean_difference": 0.062,
+   "raw_worse": 0,
+   "equal": 21,
+   "raw_better": 3,
+   "sign_test_p": 0.25,
+   "per_question": {
+    "R01": 0.0,
+    "R02": 0.0,
+    "R03": 0.0,
+    "R04": 0.0,
+    "R05": 0.5,
+    "R06": 0.0,
+    "R07": 0.0,
+    "R08": 0.0,
+    "R09": 0.0,
+    "R10": 0.5,
+    "R11": 0.0,
+    "R12": 0.0,
+    "R13": 0.0,
+    "N01": 0.0,
+    "N02": 0.0,
+    "N03": 0.0,
+    "N04": 0.0,
+    "N05": 0.0,
+    "N06": 0.0,
+    "N07": 0.0,
+    "N08": 0.0,
+    "N09": 0.5,
+    "N10": 0.0,
+    "N11": 0.0
+   }
+  },
+  "judge_stability": {
+   "agree": 46,
+   "of": 48,
+   "disagreements": {
+    "base/R11": [
+     "correct",
+     "partial"
+    ],
+    "raw/R02": [
+     "correct",
+     "partial"
+    ]
+   }
+  }
+ },
+ "rows": {
+  "Q-orig/base": {
+   "R01": {
+    "answer_id": "Xfabeea6b",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Quotes the T1 caption and gives 'MNLI has **392,000 training examples**'.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 69.0,
+    "processes": 2,
+    "model_calls": 15,
+    "tool_calls": 14,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "search_collection",
+     "search_collection",
+     "read_section",
+     "search_collection",
+     "search_collection",
+     "search_collection",
+     "search_collection",
+     "list_blocks",
+     "read_event",
+     "read_event",
+     "navigate_document",
+     "read_section"
+    ],
+    "tokens_in": 197990,
+    "tokens_cached": 162768,
+    "tokens_out": 1529,
+    "curated": false,
+    "gold_first_shown": [
+     14,
+     "read_section"
+    ],
+    "gold_shown_by": [
+     "read_section"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "R02": {
+    "answer_id": "X26e53f55",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Gives '**3.23**' from Table 6 and lists the other T6 perplexities correctly.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 38.7,
+    "processes": 2,
+    "model_calls": 11,
+    "tool_calls": 12,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "search_collection",
+     "search_collection",
+     "search_collection",
+     "search_collection",
+     "search_sections",
+     "read_section",
+     "read_page",
+     "list_blocks",
+     "search_collection",
+     "read_page"
+    ],
+    "tokens_in": 133012,
+    "tokens_cached": 111911,
+    "tokens_out": 1529,
+    "curated": false,
+    "gold_first_shown": [
+     12,
+     "read_page"
+    ],
+    "gold_shown_by": [
+     "read_page"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "R03": {
+    "answer_id": "X7280e929",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Gives 83.1, quoting the abstract 'SQuAD v2.0 Test F1 to 83.1'.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 10.6,
+    "processes": 1,
+    "model_calls": 4,
+    "tool_calls": 3,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "read_document_info",
+     "search_collection"
+    ],
+    "tokens_in": 28503,
+    "tokens_cached": 23430,
+    "tokens_out": 507,
+    "curated": false,
+    "gold_first_shown": null,
+    "gold_shown_by": [],
+    "read_gold": false,
+    "read_gold_in_context": false,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "R04": {
+    "answer_id": "X33617041",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Gives T2 dev and test EM/F1 correctly, e.g. 'BERTLARGE (Ens.+TriviaQA) 87.4 / 93.2' test.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 26.5,
+    "processes": 1,
+    "model_calls": 5,
+    "tool_calls": 4,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "read_document",
+     "search_collection",
+     "read_section"
+    ],
+    "tokens_in": 45706,
+    "tokens_cached": 35582,
+    "tokens_out": 1443,
+    "curated": false,
+    "gold_first_shown": [
+     4,
+     "read_section"
+    ],
+    "gold_shown_by": [
+     "read_section"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "R05": {
+    "answer_id": "X94b35176",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Table 6 rows reproduced; 'L=24 ... gave the best MRPC accuracy of **87.8**'.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 32.4,
+    "processes": 2,
+    "model_calls": 9,
+    "tool_calls": 8,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "read_document_info",
+     "search_collection",
+     "search_collection",
+     "search_sections",
+     "list_blocks",
+     "read_section",
+     "read_section"
+    ],
+    "tokens_in": 88032,
+    "tokens_cached": 72230,
+    "tokens_out": 1559,
+    "curated": false,
+    "gold_first_shown": [
+     8,
+     "read_section"
+    ],
+    "gold_shown_by": [
+     "read_section"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "R06": {
+    "answer_id": "X0c4332bc",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Based on Table 1: base 79.6, large 82.1, difference '**2.5 points**'.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 36.7,
+    "processes": 1,
+    "model_calls": 7,
+    "tool_calls": 6,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "search_collection",
+     "search_collection",
+     "navigate_document",
+     "read_section"
+    ],
+    "tokens_in": 65669,
+    "tokens_cached": 53746,
+    "tokens_out": 2030,
+    "curated": false,
+    "gold_first_shown": [
+     6,
+     "read_section"
+    ],
+    "gold_shown_by": [
+     "read_section"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "R07": {
+    "answer_id": "Xf6651b76",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Gives '80% MASK + 10% SAME + 10% RND ... **94.9**' with correct T8 values (one row omitted).",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 21.4,
+    "processes": 1,
+    "model_calls": 5,
+    "tool_calls": 4,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "read_document_info",
+     "search_collection",
+     "read_section"
+    ],
+    "tokens_in": 38614,
+    "tokens_cached": 31538,
+    "tokens_out": 1236,
+    "curated": false,
+    "gold_first_shown": [
+     4,
+     "read_section"
+    ],
+    "gold_shown_by": [
+     "read_section"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "R08": {
+    "answer_id": "Xe45c4e7e",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Fine-tune NER 'between 94.8 and 95.4'; MASK-only feature-based 'drop from 94.9 to 94.0'; RND-only worse.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 53.9,
+    "processes": 1,
+    "model_calls": 4,
+    "tool_calls": 4,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "search_collection",
+     "read_section"
+    ],
+    "tokens_in": 34835,
+    "tokens_cached": 27069,
+    "tokens_out": 3502,
+    "curated": false,
+    "gold_first_shown": [
+     4,
+     "read_section"
+    ],
+    "gold_shown_by": [
+     "read_section"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "R09": {
+    "answer_id": "X16787967",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Strict improvements; 3->6 layers '+2.7 to 4.0', 6->12 '+2.5', 24 layers 86.6; perplexity 5.84 to 3.23.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 63.9,
+    "processes": 1,
+    "model_calls": 6,
+    "tool_calls": 5,
+    "failed_tool_calls": 0,
+    "tools": [
+     "search_collection",
+     "read_section",
+     "list_blocks",
+     "read_event",
+     "read_section"
+    ],
+    "tokens_in": 66604,
+    "tokens_cached": 53262,
+    "tokens_out": 3478,
+    "curated": false,
+    "gold_first_shown": [
+     5,
+     "read_section"
+    ],
+    "gold_shown_by": [
+     "read_section"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "R10": {
+    "answer_id": "Xd0a67db5",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Identifies 'Table 8' / Appendix C.2 and summarises the MASK/SAME/RND ablation correctly.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 56.6,
+    "processes": 1,
+    "model_calls": 4,
+    "tool_calls": 5,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "search_collection",
+     "search_collection",
+     "read_section"
+    ],
+    "tokens_in": 34254,
+    "tokens_cached": 26734,
+    "tokens_out": 3506,
+    "curated": false,
+    "gold_first_shown": [
+     5,
+     "read_section"
+    ],
+    "gold_shown_by": [
+     "read_section"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "R11": {
+    "answer_id": "Xf131ff07",
+    "verdict": "partial",
+    "score": 0.5,
+    "evidence_ok": true,
+    "reason": "Yes, 83.1 vs MIR-MRC 78.0, but wrongly adds 'Human experts scored **85.0** ... / **88.0**' (SWAG) for SQuAD 2.0.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 47.1,
+    "processes": 2,
+    "model_calls": 9,
+    "tool_calls": 8,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "search_collection",
+     "read_section",
+     "list_blocks",
+     "read_event",
+     "read_event",
+     "read_page"
+    ],
+    "tokens_in": 103796,
+    "tokens_cached": 85492,
+    "tokens_out": 1993,
+    "curated": false,
+    "gold_first_shown": [
+     8,
+     "read_page"
+    ],
+    "gold_shown_by": [
+     "read_page"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "R12": {
+    "answer_id": "Xbca5acc7",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Human 'SQuAD v1.1 ... 82.3% EM and 91.2% F1'; SQuAD 2.0 '86.9% EM and 89.5% F1'.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 65.2,
+    "processes": 1,
+    "model_calls": 7,
+    "tool_calls": 8,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "search_collection",
+     "search_collection",
+     "search_collection",
+     "list_feus",
+     "read_section",
+     "read_section"
+    ],
+    "tokens_in": 78820,
+    "tokens_cached": 62670,
+    "tokens_out": 3233,
+    "curated": false,
+    "gold_first_shown": [
+     7,
+     "read_section"
+    ],
+    "gold_shown_by": [
+     "read_section"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "R13": {
+    "answer_id": "Xbdb35a12",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "'According to Table 1' SST-2 test: BERTBASE 93.5%, BERTLARGE 94.9%.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 54.9,
+    "processes": 2,
+    "model_calls": 12,
+    "tool_calls": 11,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "search_collection",
+     "search_collection",
+     "read_section",
+     "list_blocks",
+     "read_event",
+     "read_page",
+     "search_collection",
+     "search_collection",
+     "search_collection"
+    ],
+    "tokens_in": 164128,
+    "tokens_cached": 140464,
+    "tokens_out": 1927,
+    "curated": false,
+    "gold_first_shown": [
+     8,
+     "read_page"
+    ],
+    "gold_shown_by": [
+     "read_page"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "N01": {
+    "answer_id": "X6883ef5d",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "'Based on Table 4' BERT-Large 'Test set: 86.3%'.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 32.6,
+    "processes": 2,
+    "model_calls": 10,
+    "tool_calls": 9,
+    "failed_tool_calls": 1,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "search_collection",
+     "read_section",
+     "list_sections",
+     "list_blocks",
+     "read_section",
+     "search_collection",
+     "read_page"
+    ],
+    "tokens_in": 89796,
+    "tokens_cached": 74011,
+    "tokens_out": 1178,
+    "curated": false,
+    "gold_first_shown": [
+     9,
+     "read_page"
+    ],
+    "gold_shown_by": [
+     "read_page"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "N02": {
+    "answer_id": "Xfb0857e5",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "'Human (expert)\u2020 85.0%' and quotes footnote '100 samples, as reported in the SWAG paper'.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 33.3,
+    "processes": 1,
+    "model_calls": 5,
+    "tool_calls": 8,
+    "failed_tool_calls": 0,
+    "tools": [
+     "search_collection",
+     "search_collection",
+     "search_collection",
+     "read_section",
+     "search_collection",
+     "search_collection",
+     "read_page",
+     "search_collection"
+    ],
+    "tokens_in": 55225,
+    "tokens_cached": 41582,
+    "tokens_out": 1354,
+    "curated": false,
+    "gold_first_shown": [
+     7,
+     "read_page"
+    ],
+    "gold_shown_by": [
+     "read_page"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "N03": {
+    "answer_id": "Xc4c31ad9",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Table 7: 'Concat Last Four Hidden | **96.1**' vs 'Fine-tuning (BERTBASE) | **96.4**'.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 21.8,
+    "processes": 1,
+    "model_calls": 5,
+    "tool_calls": 4,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "read_document_info",
+     "search_collection",
+     "read_section"
+    ],
+    "tokens_in": 43200,
+    "tokens_cached": 33582,
+    "tokens_out": 897,
+    "curated": false,
+    "gold_first_shown": [
+     4,
+     "read_section"
+    ],
+    "gold_shown_by": [
+     "read_section"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "N04": {
+    "answer_id": "Xe05c5ed7",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "'Based on Table 7' embeddings-only 'Dev F1 score of 91.0'.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 23.7,
+    "processes": 1,
+    "model_calls": 7,
+    "tool_calls": 6,
+    "failed_tool_calls": 1,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "search_collection",
+     "read_section",
+     "search_sections",
+     "read_section"
+    ],
+    "tokens_in": 58231,
+    "tokens_cached": 48565,
+    "tokens_out": 1033,
+    "curated": false,
+    "gold_first_shown": [
+     6,
+     "read_section"
+    ],
+    "gold_shown_by": [
+     "read_section"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "N05": {
+    "answer_id": "Xe77e1c7a",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Table 5 drops computed; 'QNLI ... falling from **88.4 to 84.9** \u2014 a decrease of **3.5 points**'.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 20.9,
+    "processes": 1,
+    "model_calls": 3,
+    "tool_calls": 3,
+    "failed_tool_calls": 0,
+    "tools": [
+     "search_collection",
+     "list_documents",
+     "read_section"
+    ],
+    "tokens_in": 27812,
+    "tokens_cached": 20157,
+    "tokens_out": 990,
+    "curated": false,
+    "gold_first_shown": [
+     3,
+     "read_section"
+    ],
+    "gold_shown_by": [
+     "read_section"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "N06": {
+    "answer_id": "Xe631e6e1",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "80.5 is official leaderboard; 82.1 Average excludes WNLI, quoting the T1 caption.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 32.8,
+    "processes": 1,
+    "model_calls": 6,
+    "tool_calls": 8,
+    "failed_tool_calls": 0,
+    "tools": [
+     "search_collection",
+     "search_collection",
+     "search_collection",
+     "search_collection",
+     "search_collection",
+     "search_collection",
+     "list_blocks",
+     "read_section"
+    ],
+    "tokens_in": 61628,
+    "tokens_cached": 49321,
+    "tokens_out": 1413,
+    "curated": false,
+    "gold_first_shown": [
+     8,
+     "read_section"
+    ],
+    "gold_shown_by": [
+     "read_section"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "N07": {
+    "answer_id": "Xf4f57543",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "'**Spearman correlation**', quoting the caption of Table 1.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 20.0,
+    "processes": 1,
+    "model_calls": 7,
+    "tool_calls": 6,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "search_collection",
+     "search_collection",
+     "search_sections",
+     "read_section"
+    ],
+    "tokens_in": 62294,
+    "tokens_cached": 51662,
+    "tokens_out": 670,
+    "curated": false,
+    "gold_first_shown": [
+     6,
+     "read_section"
+    ],
+    "gold_shown_by": [
+     "read_section"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "N08": {
+    "answer_id": "X2c8ffe4b",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Table 6: 'hidden size 768 and 12 attention heads ... (**81.9**)' vs 80.6.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 19.2,
+    "processes": 1,
+    "model_calls": 6,
+    "tool_calls": 5,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "read_document_info",
+     "search_collection",
+     "list_blocks",
+     "read_section"
+    ],
+    "tokens_in": 50285,
+    "tokens_cached": 40615,
+    "tokens_out": 708,
+    "curated": false,
+    "gold_first_shown": [
+     5,
+     "read_section"
+    ],
+    "gold_shown_by": [
+     "read_section"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "N09": {
+    "answer_id": "X6f538ebc",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Table 2 'Published': 'R.M. Reader (Ensemble) \u2014 **88.5** Test F1'.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 52.5,
+    "processes": 1,
+    "model_calls": 4,
+    "tool_calls": 3,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "read_section"
+    ],
+    "tokens_in": 35815,
+    "tokens_cached": 27364,
+    "tokens_out": 3226,
+    "curated": false,
+    "gold_first_shown": [
+     3,
+     "read_section"
+    ],
+    "gold_shown_by": [
+     "read_section"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "N10": {
+    "answer_id": "Xf4346d9a",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Table 2: 'Dev F1 of **90.9**' and '**91.1**', 'added **0.2 F1**'.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 40.1,
+    "processes": 1,
+    "model_calls": 7,
+    "tool_calls": 6,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "search_sections",
+     "list_sections",
+     "read_section",
+     "read_section"
+    ],
+    "tokens_in": 63742,
+    "tokens_cached": 51666,
+    "tokens_out": 1996,
+    "curated": false,
+    "gold_first_shown": [
+     5,
+     "read_section"
+    ],
+    "gold_shown_by": [
+     "read_section"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "N11": {
+    "answer_id": "X1b6206d8",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "'Table 8 ... (0% MASK, 0% SAME, 100% RND), the fine-tuned MNLI Dev accuracy was **83.6**'.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 27.5,
+    "processes": 1,
+    "model_calls": 8,
+    "tool_calls": 7,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "read_document_info",
+     "search_collection",
+     "search_collection",
+     "search_collection",
+     "search_sections",
+     "read_section"
+    ],
+    "tokens_in": 67312,
+    "tokens_cached": 55808,
+    "tokens_out": 1205,
+    "curated": false,
+    "gold_first_shown": [
+     7,
+     "read_section"
+    ],
+    "gold_shown_by": [
+     "read_section"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   }
+  },
+  "Q-orig/raw": {
+   "R01": {
+    "answer_id": "X3e8abb4e",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "States '392,000 (392k)' and quotes the Table 1 caption on training-example counts.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 22.7,
+    "processes": 1,
+    "model_calls": 6,
+    "tool_calls": 5,
+    "failed_tool_calls": 1,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "search_collection",
+     "read_section",
+     "read_note"
+    ],
+    "tokens_in": 55853,
+    "tokens_cached": 46256,
+    "tokens_out": 936,
+    "curated": false,
+    "gold_first_shown": [
+     2,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "read_section",
+     "search_collection"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "R02": {
+    "answer_id": "X5ba175cc",
+    "verdict": "partial",
+    "score": 0.5,
+    "evidence_ok": true,
+    "reason": "Correct 3.23 from Table 6, but mislabels 3.54 as 'the 12/768/12 configuration' (it is 12/1024/16).",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 17.5,
+    "processes": 1,
+    "model_calls": 4,
+    "tool_calls": 4,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "read_document_info",
+     "search_collection",
+     "search_collection"
+    ],
+    "tokens_in": 29300,
+    "tokens_cached": 24912,
+    "tokens_out": 1032,
+    "curated": false,
+    "gold_first_shown": [
+     3,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "search_collection"
+    ],
+    "read_gold": false,
+    "read_gold_in_context": false,
+    "search_only": true,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "R03": {
+    "answer_id": "Xf138d46b",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Cites Table 3 'BERTLARGE (Single) shows Test F1 = 83.1' and the abstract.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 87.0,
+    "processes": 2,
+    "model_calls": 12,
+    "tool_calls": 11,
+    "failed_tool_calls": 1,
+    "tools": [
+     "list_documents",
+     "read_document",
+     "search_collection",
+     "list_blocks",
+     "read_section",
+     "read_section",
+     "search_collection",
+     "search_collection",
+     "read_section",
+     "create_note",
+     "create_note"
+    ],
+    "tokens_in": 136242,
+    "tokens_cached": 115467,
+    "tokens_out": 4481,
+    "curated": false,
+    "gold_first_shown": [
+     8,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "read_section",
+     "search_collection"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "R04": {
+    "answer_id": "X98bca685",
+    "verdict": "partial",
+    "score": 0.5,
+    "evidence_ok": true,
+    "reason": "BERT rows correct, but gives SQuAD 1.1 'Human performance: Dev EM 86.3 ... Test F1 89.5' (SQuAD 2.0 values) and claims surpassing humans.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 19.7,
+    "processes": 1,
+    "model_calls": 4,
+    "tool_calls": 4,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "read_document_info",
+     "search_collection",
+     "read_section"
+    ],
+    "tokens_in": 31180,
+    "tokens_cached": 25944,
+    "tokens_out": 1073,
+    "curated": false,
+    "gold_first_shown": [
+     4,
+     "read_section"
+    ],
+    "gold_shown_by": [
+     "read_section"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "R05": {
+    "answer_id": "X56958060",
+    "verdict": "partial",
+    "score": 0.5,
+    "evidence_ok": true,
+    "reason": "Right answer (24/1024/16, 87.8) but mislabels '12 layers, hidden size 768' as 'BERTLARGE's core settings'.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 33.4,
+    "processes": 1,
+    "model_calls": 3,
+    "tool_calls": 2,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection"
+    ],
+    "tokens_in": 22292,
+    "tokens_cached": 18684,
+    "tokens_out": 2189,
+    "curated": false,
+    "gold_first_shown": [
+     2,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "search_collection"
+    ],
+    "read_gold": false,
+    "read_gold_in_context": false,
+    "search_only": true,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "R06": {
+    "answer_id": "Xfc68cfaf",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Gives 79.6, 82.1 and '**2.5 points**'; side note wrongly says the table lists 80.5 (it is in prose).",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 19.5,
+    "processes": 1,
+    "model_calls": 3,
+    "tool_calls": 3,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "search_collection"
+    ],
+    "tokens_in": 23956,
+    "tokens_cached": 18684,
+    "tokens_out": 1037,
+    "curated": false,
+    "gold_first_shown": [
+     2,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "search_collection"
+    ],
+    "read_gold": false,
+    "read_gold_in_context": false,
+    "search_only": true,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "R07": {
+    "answer_id": "X18acfad8",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Table 8 feature-based column correct; '80% MASK / 10% SAME / 10% RND | **94.9** Best'.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 31.2,
+    "processes": 1,
+    "model_calls": 7,
+    "tool_calls": 6,
+    "failed_tool_calls": 1,
+    "tools": [
+     "list_documents",
+     "read_document_info",
+     "search_collection",
+     "read_section",
+     "navigate_document",
+     "read_section"
+    ],
+    "tokens_in": 52750,
+    "tokens_cached": 45441,
+    "tokens_out": 1903,
+    "curated": false,
+    "gold_first_shown": [
+     6,
+     "read_section"
+    ],
+    "gold_shown_by": [
+     "read_section"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "R08": {
+    "answer_id": "Xedfe609f",
+    "verdict": "partial",
+    "score": 0.5,
+    "evidence_ok": true,
+    "reason": "Right conclusion, but fine-tune 'NER F1 scores stay between 94.6 and 95.4' (fine-tune range is 94.8-95.4).",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 44.7,
+    "processes": 1,
+    "model_calls": 5,
+    "tool_calls": 4,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "read_document_info",
+     "search_collection",
+     "read_section"
+    ],
+    "tokens_in": 48700,
+    "tokens_cached": 37502,
+    "tokens_out": 2298,
+    "curated": false,
+    "gold_first_shown": [
+     3,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "read_section",
+     "search_collection"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "R09": {
+    "answer_id": "Xb65b072d",
+    "verdict": "partial",
+    "score": 0.5,
+    "evidence_ok": true,
+    "reason": "Right trend, but misreads T6: '80.6% (for #L=3)' (L=3 is 77.9) and '24 Layers ... 85.7%' (that is 12/1024/16).",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 30.6,
+    "processes": 1,
+    "model_calls": 4,
+    "tool_calls": 4,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "read_document_info",
+     "search_collection",
+     "search_collection"
+    ],
+    "tokens_in": 31095,
+    "tokens_cached": 24912,
+    "tokens_out": 1812,
+    "curated": false,
+    "gold_first_shown": [
+     3,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "search_collection"
+    ],
+    "read_gold": false,
+    "read_gold_in_context": false,
+    "search_only": true,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "R10": {
+    "answer_id": "Xd7a42b79",
+    "verdict": "partial",
+    "score": 0.5,
+    "evidence_ok": true,
+    "reason": "Locates Table 8 but mislabels columns: '80/10/10 ... yields a score of **94.9** on the MNLI dataset' (94.9 is feature-based NER).",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 18.5,
+    "processes": 1,
+    "model_calls": 3,
+    "tool_calls": 3,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "search_collection"
+    ],
+    "tokens_in": 21408,
+    "tokens_cached": 18684,
+    "tokens_out": 1234,
+    "curated": false,
+    "gold_first_shown": [
+     2,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "search_collection"
+    ],
+    "read_gold": false,
+    "read_gold_in_context": false,
+    "search_only": true,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "R11": {
+    "answer_id": "X86617ab3",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Yes: 'MIR-MRC (F-Net) at **78.0 F1**' vs 'BERT-LARGE (Single): **83.1 F1**' from Table 3.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 26.7,
+    "processes": 1,
+    "model_calls": 5,
+    "tool_calls": 4,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "read_document_info",
+     "search_collection",
+     "read_page"
+    ],
+    "tokens_in": 39532,
+    "tokens_cached": 32642,
+    "tokens_out": 1545,
+    "curated": false,
+    "gold_first_shown": [
+     3,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "read_page",
+     "search_collection"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "R12": {
+    "answer_id": "X699d8b58",
+    "verdict": "partial",
+    "score": 0.5,
+    "evidence_ok": true,
+    "reason": "Human F1s 91.2 / 89.5 right, but omits EMs and misstates SWAG: dev 86.6 'exceeding the expert human score of 85.0' and 88.0 on 'full test set'.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 134.3,
+    "processes": 2,
+    "model_calls": 12,
+    "tool_calls": 11,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "read_document_info",
+     "search_collection",
+     "read_section",
+     "list_sections",
+     "read_section",
+     "read_page",
+     "read_page",
+     "read_page",
+     "search_collection",
+     "read_page"
+    ],
+    "tokens_in": 141677,
+    "tokens_cached": 116399,
+    "tokens_out": 7056,
+    "curated": false,
+    "gold_first_shown": [
+     3,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "read_page",
+     "search_collection"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "R13": {
+    "answer_id": "X5a84a19d",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "GLUE test SST-2 large 94.9%, base 93.5%; dev 92.7% and 93.7% from ablations.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 36.9,
+    "processes": 1,
+    "model_calls": 7,
+    "tool_calls": 6,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "read_document_info",
+     "search_collection",
+     "search_collection",
+     "search_collection",
+     "search_collection"
+    ],
+    "tokens_in": 67674,
+    "tokens_cached": 56116,
+    "tokens_out": 1769,
+    "curated": false,
+    "gold_first_shown": [
+     3,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "search_collection"
+    ],
+    "read_gold": false,
+    "read_gold_in_context": false,
+    "search_only": true,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "N01": {
+    "answer_id": "X36387b2c",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "'According to Table 4' BERT-Large 'Test accuracy: 86.3%'.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 29.1,
+    "processes": 1,
+    "model_calls": 7,
+    "tool_calls": 6,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "read_section",
+     "list_sections",
+     "list_blocks",
+     "list_blocks"
+    ],
+    "tokens_in": 62557,
+    "tokens_cached": 52745,
+    "tokens_out": 1400,
+    "curated": false,
+    "gold_first_shown": [
+     2,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "search_collection"
+    ],
+    "read_gold": false,
+    "read_gold_in_context": false,
+    "search_only": true,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "N02": {
+    "answer_id": "X85726c3d",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Experts 85.0% from Table 4; quotes footnote 'Human performance is measured with 100 samples' (omits SWAG-paper attribution).",
+    "outcome": "answered",
+    "validation": "unverifiable",
+    "seconds": 34.0,
+    "processes": 1,
+    "model_calls": 4,
+    "tool_calls": 4,
+    "failed_tool_calls": 0,
+    "tools": [
+     "search_collection",
+     "search_collection",
+     "read_section",
+     "read_page"
+    ],
+    "tokens_in": 34918,
+    "tokens_cached": 27942,
+    "tokens_out": 1889,
+    "curated": false,
+    "gold_first_shown": [
+     2,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "read_page",
+     "search_collection"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "N03": {
+    "answer_id": "X55d08042",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Reproduces Table 7; 'Concat Last Four Hidden' 96.1, '0.3 behind' BERTBASE 96.4.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 29.3,
+    "processes": 1,
+    "model_calls": 5,
+    "tool_calls": 6,
+    "failed_tool_calls": 0,
+    "tools": [
+     "search_collection",
+     "list_documents",
+     "read_document_info",
+     "search_collection",
+     "read_section",
+     "read_section"
+    ],
+    "tokens_in": 46182,
+    "tokens_cached": 36891,
+    "tokens_out": 1489,
+    "curated": false,
+    "gold_first_shown": [
+     4,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "read_section",
+     "search_collection"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "N04": {
+    "answer_id": "X00744928",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "'Based on Table 7' embeddings-only 'Dev F1 of 91.0'.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 26.7,
+    "processes": 1,
+    "model_calls": 8,
+    "tool_calls": 7,
+    "failed_tool_calls": 1,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "list_feus",
+     "list_sections",
+     "list_sections",
+     "search_sections",
+     "read_section"
+    ],
+    "tokens_in": 69336,
+    "tokens_cached": 58625,
+    "tokens_out": 1137,
+    "curated": false,
+    "gold_first_shown": [
+     2,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "read_section",
+     "search_collection"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "N05": {
+    "answer_id": "Xa89e55c9",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Table 5: 'QNLI ... largest accuracy drop of **3.5 points**'.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 18.7,
+    "processes": 1,
+    "model_calls": 3,
+    "tool_calls": 2,
+    "failed_tool_calls": 0,
+    "tools": [
+     "search_collection",
+     "read_section"
+    ],
+    "tokens_in": 25481,
+    "tokens_cached": 19895,
+    "tokens_out": 997,
+    "curated": false,
+    "gold_first_shown": [
+     1,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "read_section",
+     "search_collection"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "N06": {
+    "answer_id": "X29ca648a",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Official 80.5 vs Table 1 82.1 excluding WNLI, quoting caption; adds unsupported WNLI-size rationale.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 25.1,
+    "processes": 1,
+    "model_calls": 3,
+    "tool_calls": 4,
+    "failed_tool_calls": 0,
+    "tools": [
+     "search_collection",
+     "search_collection",
+     "search_collection",
+     "search_collection"
+    ],
+    "tokens_in": 24839,
+    "tokens_cached": 18684,
+    "tokens_out": 1271,
+    "curated": false,
+    "gold_first_shown": [
+     3,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "search_collection"
+    ],
+    "read_gold": false,
+    "read_gold_in_context": false,
+    "search_only": true,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "N07": {
+    "answer_id": "X2ec36b6e",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "'**Spearman correlations** are reported for STS-B', quoting the Table 1 caption.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 13.3,
+    "processes": 1,
+    "model_calls": 2,
+    "tool_calls": 2,
+    "failed_tool_calls": 0,
+    "tools": [
+     "search_collection",
+     "search_collection"
+    ],
+    "tokens_in": 16318,
+    "tokens_cached": 12456,
+    "tokens_out": 657,
+    "curated": false,
+    "gold_first_shown": [
+     1,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "search_collection"
+    ],
+    "read_gold": false,
+    "read_gold_in_context": false,
+    "search_only": true,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "N08": {
+    "answer_id": "X44ee28dc",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Table 6: 'hidden size 768 with 12 attention heads ... **81.9**' vs 80.6.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 19.6,
+    "processes": 1,
+    "model_calls": 4,
+    "tool_calls": 3,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "read_document_info",
+     "search_collection"
+    ],
+    "tokens_in": 31199,
+    "tokens_cached": 24912,
+    "tokens_out": 1008,
+    "curated": false,
+    "gold_first_shown": [
+     3,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "search_collection"
+    ],
+    "read_gold": false,
+    "read_gold_in_context": false,
+    "search_only": true,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "N09": {
+    "answer_id": "Xb51431f1",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Table 2: '**88.5**, achieved by the **R.M. Reader (Ensemble)**'.",
+    "outcome": "answered",
+    "validation": "unverifiable",
+    "seconds": 46.4,
+    "processes": 1,
+    "model_calls": 2,
+    "tool_calls": 1,
+    "failed_tool_calls": 0,
+    "tools": [
+     "search_collection"
+    ],
+    "tokens_in": 20239,
+    "tokens_cached": 12456,
+    "tokens_out": 2731,
+    "curated": false,
+    "gold_first_shown": [
+     1,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "search_collection"
+    ],
+    "read_gold": false,
+    "read_gold_in_context": false,
+    "search_only": true,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "N10": {
+    "answer_id": "Xdf36c7ad",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Table 2: 'added **0.2 F1 points** ... 90.9 Dev F1 ... 91.1 Dev F1'.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 23.2,
+    "processes": 1,
+    "model_calls": 4,
+    "tool_calls": 3,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "search_collection"
+    ],
+    "tokens_in": 29649,
+    "tokens_cached": 24912,
+    "tokens_out": 1312,
+    "curated": false,
+    "gold_first_shown": [
+     3,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "search_collection"
+    ],
+    "read_gold": false,
+    "read_gold_in_context": false,
+    "search_only": true,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "N11": {
+    "answer_id": "X58343aec",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "'(0% [MASK], 0% SAME, 100% RND), it achieved a **83.6** Dev set accuracy on MNLI' from the C.2 ablation.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 41.0,
+    "processes": 1,
+    "model_calls": 8,
+    "tool_calls": 7,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "search_collection",
+     "search_collection",
+     "search_sections",
+     "search_sections",
+     "read_section"
+    ],
+    "tokens_in": 75685,
+    "tokens_cached": 63881,
+    "tokens_out": 2049,
+    "curated": false,
+    "gold_first_shown": [
+     7,
+     "read_section"
+    ],
+    "gold_shown_by": [
+     "read_section"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   }
+  },
+  "Q-new/base": {
+   "R01": {
+    "answer_id": "X5cc580cf",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Gives 'For MNLI-(m/mm), this table shows **392k**' with the T1 caption quoted.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 568.9,
+    "processes": 3,
+    "model_calls": 22,
+    "tool_calls": 21,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "search_collection",
+     "list_sections",
+     "list_sections",
+     "read_section",
+     "search_collection",
+     "read_section",
+     "search_collection",
+     "search_collection",
+     "search_collection",
+     "list_documents",
+     "search_collection",
+     "search_collection",
+     "search_collection",
+     "search_collection",
+     "search_collection",
+     "search_collection",
+     "list_blocks",
+     "read_event",
+     "read_section"
+    ],
+    "tokens_in": 290232,
+    "tokens_cached": 229584,
+    "tokens_out": 4805,
+    "curated": true,
+    "gold_first_shown": [
+     21,
+     "read_section"
+    ],
+    "gold_shown_by": [
+     "read_section"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "R02": {
+    "answer_id": "Xf1b1c162",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Based on Table 6, 'perplexity of the 24-layer BERT ... is **3.23**'.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 28.4,
+    "processes": 1,
+    "model_calls": 7,
+    "tool_calls": 6,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "read_document_info",
+     "search_collection",
+     "search_collection",
+     "read_page",
+     "read_page"
+    ],
+    "tokens_in": 63158,
+    "tokens_cached": 51642,
+    "tokens_out": 1236,
+    "curated": false,
+    "gold_first_shown": [
+     6,
+     "read_page"
+    ],
+    "gold_shown_by": [
+     "read_page"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "R03": {
+    "answer_id": "X4924bce9",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Quotes T3 row 'BERTLARGE (Single) | 78.7 | 81.9 | 80.0 | **83.1**'.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 43.0,
+    "processes": 1,
+    "model_calls": 8,
+    "tool_calls": 7,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "read_section",
+     "search_collection",
+     "search_sections",
+     "search_collection",
+     "read_page"
+    ],
+    "tokens_in": 87936,
+    "tokens_cached": 72206,
+    "tokens_out": 1958,
+    "curated": false,
+    "gold_first_shown": [
+     7,
+     "read_page"
+    ],
+    "gold_shown_by": [
+     "read_page"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "R04": {
+    "answer_id": "Xd0d5be70",
+    "verdict": "partial",
+    "score": 0.5,
+    "evidence_ok": true,
+    "reason": "BERT rows correct, but leaderboard table invents values: 'Human ... 86.3 | 89.0', 'nlnet | 84.5 | 90.5'.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 24.7,
+    "processes": 1,
+    "model_calls": 3,
+    "tool_calls": 2,
+    "failed_tool_calls": 0,
+    "tools": [
+     "search_collection",
+     "read_section"
+    ],
+    "tokens_in": 24198,
+    "tokens_cached": 19508,
+    "tokens_out": 1529,
+    "curated": false,
+    "gold_first_shown": [
+     2,
+     "read_section"
+    ],
+    "gold_shown_by": [
+     "read_section"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "R05": {
+    "answer_id": "Xc2311c80",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Gives '24 layers, 1024 hidden units, and 16 attention heads' with 'Dev Set accuracy of **87.8%**'.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 70.1,
+    "processes": 2,
+    "model_calls": 12,
+    "tool_calls": 11,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "search_sections",
+     "read_section",
+     "search_sections",
+     "search_collection",
+     "list_blocks",
+     "search_collection",
+     "list_blocks",
+     "read_page",
+     "read_page"
+    ],
+    "tokens_in": 135351,
+    "tokens_cached": 114045,
+    "tokens_out": 3243,
+    "curated": false,
+    "gold_first_shown": [
+     11,
+     "read_page"
+    ],
+    "gold_shown_by": [
+     "read_page"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "R06": {
+    "answer_id": "X26e0c569",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Gives 82.1 and 79.6, 'difference ... is **2.5 points**', noting WNLI exclusion.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 27.5,
+    "processes": 1,
+    "model_calls": 3,
+    "tool_calls": 2,
+    "failed_tool_calls": 0,
+    "tools": [
+     "search_collection",
+     "read_section"
+    ],
+    "tokens_in": 30154,
+    "tokens_cached": 22367,
+    "tokens_out": 1345,
+    "curated": false,
+    "gold_first_shown": [
+     2,
+     "read_section"
+    ],
+    "gold_shown_by": [
+     "read_section"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "R07": {
+    "answer_id": "X4437a298",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Names '80% MASK / 10% SAME / 10% RND' at '**94.9**' with all T8 feature-based values correct.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 35.0,
+    "processes": 1,
+    "model_calls": 5,
+    "tool_calls": 4,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "read_document_info",
+     "search_collection",
+     "read_section"
+    ],
+    "tokens_in": 38840,
+    "tokens_cached": 32463,
+    "tokens_out": 2055,
+    "curated": false,
+    "gold_first_shown": [
+     4,
+     "read_section"
+    ],
+    "gold_shown_by": [
+     "read_section"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "R08": {
+    "answer_id": "X2698eb4f",
+    "verdict": "partial",
+    "score": 0.5,
+    "evidence_ok": true,
+    "reason": "Right conclusion, but 'only RND ... MNLI accuracy drops from 84.2 to 83.7' (RND-only is 83.6).",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 35.1,
+    "processes": 1,
+    "model_calls": 6,
+    "tool_calls": 5,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "read_document_info",
+     "list_sections",
+     "read_section",
+     "read_section"
+    ],
+    "tokens_in": 48412,
+    "tokens_cached": 39568,
+    "tokens_out": 1845,
+    "curated": false,
+    "gold_first_shown": [
+     4,
+     "read_section"
+    ],
+    "gold_shown_by": [
+     "read_section"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "R09": {
+    "answer_id": "Xae6e1d25",
+    "verdict": "partial",
+    "score": 0.5,
+    "evidence_ok": true,
+    "reason": "Right trend, but 'scaling from 3 to 6 to 12 layers improved ... MNLI-m ... from 77.9% to 81.9%' (12 layers is 84.4) and adds SQuAD.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 65.4,
+    "processes": 2,
+    "model_calls": 10,
+    "tool_calls": 9,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "read_document_info",
+     "search_collection",
+     "list_sections",
+     "read_section",
+     "list_blocks",
+     "search_collection",
+     "read_page",
+     "read_page"
+    ],
+    "tokens_in": 104657,
+    "tokens_cached": 87680,
+    "tokens_out": 3325,
+    "curated": false,
+    "gold_first_shown": [
+     9,
+     "read_page"
+    ],
+    "gold_shown_by": [
+     "read_page"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "R10": {
+    "answer_id": "X1f3c0a86",
+    "verdict": "partial",
+    "score": 0.5,
+    "evidence_ok": true,
+    "reason": "Cites Table 8 and 94.9->94.0, but mislabels '100% RND (0% / 20% / 80%)'.",
+    "outcome": "answered",
+    "validation": "unverifiable",
+    "seconds": 48.6,
+    "processes": 1,
+    "model_calls": 6,
+    "tool_calls": 5,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "search_collection",
+     "search_sections",
+     "read_page"
+    ],
+    "tokens_in": 50137,
+    "tokens_cached": 41308,
+    "tokens_out": 2667,
+    "curated": false,
+    "gold_first_shown": [
+     5,
+     "read_page"
+    ],
+    "gold_shown_by": [
+     "read_page"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "R11": {
+    "answer_id": "X76ce948d",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Yes: 'BERT-LARGE (Single): Test F1 of 83.1' vs '#1 Leaderboard Single (MIR-MRC/F-Net): Test F1 of 78.0'.",
+    "outcome": "answered",
+    "validation": "unverifiable",
+    "seconds": 34.9,
+    "processes": 1,
+    "model_calls": 5,
+    "tool_calls": 4,
+    "failed_tool_calls": 0,
+    "tools": [
+     "search_collection",
+     "search_sections",
+     "read_section",
+     "read_page"
+    ],
+    "tokens_in": 47134,
+    "tokens_cached": 37793,
+    "tokens_out": 1668,
+    "curated": false,
+    "gold_first_shown": [
+     4,
+     "read_page"
+    ],
+    "gold_shown_by": [
+     "read_page"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "R12": {
+    "answer_id": "X757d77f8",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Human '82.3 ... EM and 91.2 F1' (T2) and '**86.9 EM** and **89.5 F1**' (T3).",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 68.8,
+    "processes": 2,
+    "model_calls": 10,
+    "tool_calls": 9,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "read_document_info",
+     "list_sections",
+     "read_section",
+     "read_section",
+     "read_section",
+     "read_page",
+     "search_sections",
+     "search_collection"
+    ],
+    "tokens_in": 104848,
+    "tokens_cached": 86997,
+    "tokens_out": 3296,
+    "curated": false,
+    "gold_first_shown": [
+     5,
+     "read_section"
+    ],
+    "gold_shown_by": [
+     "read_page",
+     "read_section"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "R13": {
+    "answer_id": "X9cbd0cf4",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": null,
+    "reason": "SST-2 test 'BERTLARGE: 94.9% accuracy', base 93.5%; no table named.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 49.2,
+    "processes": 1,
+    "model_calls": 8,
+    "tool_calls": 8,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "search_collection",
+     "search_collection",
+     "search_collection",
+     "read_section",
+     "read_section",
+     "read_section"
+    ],
+    "tokens_in": 83692,
+    "tokens_cached": 67712,
+    "tokens_out": 2102,
+    "curated": false,
+    "gold_first_shown": [
+     7,
+     "read_section"
+    ],
+    "gold_shown_by": [
+     "read_section"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "N01": {
+    "answer_id": "X372127da",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "'**86.3%** accuracy on the SWAG test set', reported in Table 4.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 20.7,
+    "processes": 1,
+    "model_calls": 5,
+    "tool_calls": 5,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "search_collection",
+     "read_section",
+     "read_section"
+    ],
+    "tokens_in": 51236,
+    "tokens_cached": 40286,
+    "tokens_out": 646,
+    "curated": false,
+    "gold_first_shown": [
+     5,
+     "read_section"
+    ],
+    "gold_shown_by": [
+     "read_section"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "N02": {
+    "answer_id": "Xd7e77e65",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": null,
+    "reason": "Expert '**85.0**'; 'calculated by testing on **100 samples**' (omits SWAG-paper attribution).",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 33.8,
+    "processes": 1,
+    "model_calls": 7,
+    "tool_calls": 6,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "read_section",
+     "search_collection",
+     "list_blocks",
+     "read_page"
+    ],
+    "tokens_in": 59496,
+    "tokens_cached": 49506,
+    "tokens_out": 1607,
+    "curated": false,
+    "gold_first_shown": [
+     6,
+     "read_page"
+    ],
+    "gold_shown_by": [
+     "read_page"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "N03": {
+    "answer_id": "X2d8cbf23",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Table 7: 'Concat Last Four Hidden | **96.1**' vs fine-tuning BERTBASE 96.4, '0.3 F1 behind'.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 22.9,
+    "processes": 1,
+    "model_calls": 6,
+    "tool_calls": 6,
+    "failed_tool_calls": 1,
+    "tools": [
+     "list_documents",
+     "read_document_info",
+     "search_collection",
+     "read_section",
+     "search_sections",
+     "read_section"
+    ],
+    "tokens_in": 50842,
+    "tokens_cached": 42553,
+    "tokens_out": 1012,
+    "curated": false,
+    "gold_first_shown": [
+     6,
+     "read_section"
+    ],
+    "gold_shown_by": [
+     "read_section"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "N04": {
+    "answer_id": "X0cd842a3",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "'Based on Table 7' embeddings-only '**91.0** Dev F1' under 'Feature-based approach (BERTBASE)'.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 22.6,
+    "processes": 1,
+    "model_calls": 3,
+    "tool_calls": 2,
+    "failed_tool_calls": 0,
+    "tools": [
+     "search_collection",
+     "read_section"
+    ],
+    "tokens_in": 29166,
+    "tokens_cached": 21920,
+    "tokens_out": 1055,
+    "curated": false,
+    "gold_first_shown": [
+     2,
+     "read_section"
+    ],
+    "gold_shown_by": [
+     "read_section"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "N05": {
+    "answer_id": "Xa62cf223",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Table 5: 'QNLI ... largest accuracy drop at **3.5 percentage points** (from 88.4 to 84.9)'.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 32.9,
+    "processes": 1,
+    "model_calls": 7,
+    "tool_calls": 8,
+    "failed_tool_calls": 0,
+    "tools": [
+     "search_collection",
+     "list_documents",
+     "search_sections",
+     "read_section",
+     "search_collection",
+     "list_blocks",
+     "search_collection",
+     "read_page"
+    ],
+    "tokens_in": 69415,
+    "tokens_cached": 56294,
+    "tokens_out": 1459,
+    "curated": false,
+    "gold_first_shown": [
+     8,
+     "read_page"
+    ],
+    "gold_shown_by": [
+     "read_page"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "N06": {
+    "answer_id": "Xfe13f1ee",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "80.5 'Official GLUE leaderboard'; 82.1 Table 1 average; caption 'we exclude the problematic WNLI set'.",
+    "outcome": "answered",
+    "validation": "unverifiable",
+    "seconds": 34.0,
+    "processes": 1,
+    "model_calls": 6,
+    "tool_calls": 7,
+    "failed_tool_calls": 0,
+    "tools": [
+     "search_collection",
+     "search_collection",
+     "search_collection",
+     "list_documents",
+     "search_collection",
+     "search_collection",
+     "read_section"
+    ],
+    "tokens_in": 62696,
+    "tokens_cached": 49665,
+    "tokens_out": 1453,
+    "curated": false,
+    "gold_first_shown": [
+     7,
+     "read_section"
+    ],
+    "gold_shown_by": [
+     "read_section"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "N07": {
+    "answer_id": "Xb8a04894",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "'**Spearman correlation**', quoting the Table 1 caption.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 27.5,
+    "processes": 1,
+    "model_calls": 7,
+    "tool_calls": 6,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "search_collection",
+     "search_collection",
+     "search_collection",
+     "read_document"
+    ],
+    "tokens_in": 69847,
+    "tokens_cached": 55506,
+    "tokens_out": 863,
+    "curated": false,
+    "gold_first_shown": [
+     6,
+     "read_document"
+    ],
+    "gold_shown_by": [
+     "read_document"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "N08": {
+    "answer_id": "X0aa89106",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Table 6 rows; 'hidden size 768 and 12 attention heads ... **81.9**' vs 80.6 with 3 heads.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 37.8,
+    "processes": 2,
+    "model_calls": 9,
+    "tool_calls": 9,
+    "failed_tool_calls": 1,
+    "tools": [
+     "list_documents",
+     "read_document_info",
+     "search_collection",
+     "read_section",
+     "list_sections",
+     "read_section",
+     "list_blocks",
+     "read_page",
+     "read_page"
+    ],
+    "tokens_in": 93455,
+    "tokens_cached": 77267,
+    "tokens_out": 1485,
+    "curated": false,
+    "gold_first_shown": [
+     9,
+     "read_page"
+    ],
+    "gold_shown_by": [
+     "read_page"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "N09": {
+    "answer_id": "X928c699a",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Table 2: 'R.M. Reader (Ensemble): ... **Test F1 88.5**' vs BiDAF+ELMo 85.8.",
+    "outcome": "answered",
+    "validation": "unverifiable",
+    "seconds": 58.8,
+    "processes": 1,
+    "model_calls": 5,
+    "tool_calls": 4,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "search_sections",
+     "read_section"
+    ],
+    "tokens_in": 58895,
+    "tokens_cached": 45817,
+    "tokens_out": 2995,
+    "curated": false,
+    "gold_first_shown": [
+     4,
+     "read_section"
+    ],
+    "gold_shown_by": [
+     "read_section"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "N10": {
+    "answer_id": "X1c9f8f61",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Table 2: Dev F1 90.9 vs 91.1; 'added **0.2 F1 points**'.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 23.2,
+    "processes": 1,
+    "model_calls": 5,
+    "tool_calls": 4,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "list_sections",
+     "read_section"
+    ],
+    "tokens_in": 42337,
+    "tokens_cached": 34613,
+    "tokens_out": 1076,
+    "curated": false,
+    "gold_first_shown": [
+     4,
+     "read_section"
+    ],
+    "gold_shown_by": [
+     "read_section"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "N11": {
+    "answer_id": "X876db3f6",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "'Table 8 ... 100% RND ... fine-tuned MNLI dev set accuracy of **83.6%**'.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 16.0,
+    "processes": 1,
+    "model_calls": 3,
+    "tool_calls": 2,
+    "failed_tool_calls": 0,
+    "tools": [
+     "search_collection",
+     "read_section"
+    ],
+    "tokens_in": 25373,
+    "tokens_cached": 20146,
+    "tokens_out": 698,
+    "curated": false,
+    "gold_first_shown": [
+     2,
+     "read_section"
+    ],
+    "gold_shown_by": [
+     "read_section"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   }
+  },
+  "Q-new/raw": {
+   "R01": {
+    "answer_id": "Xf2e0e876",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "States 'the MNLI dataset contains **392k**' citing Table 1's row below task names.",
+    "outcome": "answered",
+    "validation": "unverifiable",
+    "seconds": 12.6,
+    "processes": 1,
+    "model_calls": 4,
+    "tool_calls": 3,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "search_collection"
+    ],
+    "tokens_in": 29217,
+    "tokens_cached": 25045,
+    "tokens_out": 564,
+    "curated": false,
+    "gold_first_shown": [
+     2,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "search_collection"
+    ],
+    "read_gold": false,
+    "read_gold_in_context": false,
+    "search_only": true,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "R02": {
+    "answer_id": "X230fbb54",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Gives 3.23 from 'Table 6: Ablation over BERT model size' for the 24/1024/16 row.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 20.3,
+    "processes": 1,
+    "model_calls": 5,
+    "tool_calls": 4,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "read_document_info",
+     "search_collection",
+     "read_section"
+    ],
+    "tokens_in": 39957,
+    "tokens_cached": 33882,
+    "tokens_out": 943,
+    "curated": false,
+    "gold_first_shown": [
+     3,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "search_collection"
+    ],
+    "read_gold": false,
+    "read_gold_in_context": false,
+    "search_only": true,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "R03": {
+    "answer_id": "X500cf32a",
+    "verdict": "partial",
+    "score": 0.5,
+    "evidence_ok": true,
+    "reason": "Correct 83.1 from Table 3, but calls the previous best 'ESIM+ELMo with 78.0' (78.0 is MIR-MRC; ESIM+ELMo is SWAG).",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 21.7,
+    "processes": 1,
+    "model_calls": 5,
+    "tool_calls": 4,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "read_section",
+     "read_section"
+    ],
+    "tokens_in": 42816,
+    "tokens_cached": 35910,
+    "tokens_out": 1040,
+    "curated": false,
+    "gold_first_shown": [
+     2,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "read_section",
+     "search_collection"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "R04": {
+    "answer_id": "X304042cf",
+    "verdict": "partial",
+    "score": 0.5,
+    "evidence_ok": true,
+    "reason": "BERT rows correct, but lists 'Human Performance | 86.3 | 89.0 | 86.9 | 89.5', the SQuAD 2.0 row, in T2.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 33.7,
+    "processes": 1,
+    "model_calls": 5,
+    "tool_calls": 4,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "search_collection",
+     "read_section"
+    ],
+    "tokens_in": 39904,
+    "tokens_cached": 34093,
+    "tokens_out": 2021,
+    "curated": false,
+    "gold_first_shown": [
+     4,
+     "read_section"
+    ],
+    "gold_shown_by": [
+     "read_section"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "R05": {
+    "answer_id": "Xaf577a56",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Names 'L=24, H=1024, A=16' with 'Dev Set accuracy of 87.8 on MRPC', next 86.9.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 60.2,
+    "processes": 1,
+    "model_calls": 3,
+    "tool_calls": 2,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection"
+    ],
+    "tokens_in": 24221,
+    "tokens_cached": 19497,
+    "tokens_out": 3881,
+    "curated": false,
+    "gold_first_shown": [
+     2,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "search_collection"
+    ],
+    "read_gold": false,
+    "read_gold_in_context": false,
+    "search_only": true,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "R06": {
+    "answer_id": "Xcce406ed",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "From Table 1: base 79.6, large 82.1, 'difference ... is **2.5 points**'.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 10.1,
+    "processes": 1,
+    "model_calls": 3,
+    "tool_calls": 2,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection"
+    ],
+    "tokens_in": 22132,
+    "tokens_cached": 19497,
+    "tokens_out": 494,
+    "curated": false,
+    "gold_first_shown": [
+     2,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "search_collection"
+    ],
+    "read_gold": false,
+    "read_gold_in_context": false,
+    "search_only": true,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "R07": {
+    "answer_id": "X7a98281b",
+    "verdict": "partial",
+    "score": 0.5,
+    "evidence_ok": true,
+    "reason": "Correct 80/10/10 at 94.9, but invents rows 'Only SAME (0/100/0) 94.6' and 'Only RND (0/20/80)'.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 19.8,
+    "processes": 1,
+    "model_calls": 5,
+    "tool_calls": 4,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "read_document_info",
+     "search_collection",
+     "read_section"
+    ],
+    "tokens_in": 37933,
+    "tokens_cached": 33377,
+    "tokens_out": 1036,
+    "curated": false,
+    "gold_first_shown": [
+     3,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "read_section",
+     "search_collection"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "R08": {
+    "answer_id": "X0a8edb15",
+    "verdict": "partial",
+    "score": 0.5,
+    "evidence_ok": true,
+    "reason": "Right conclusion, but says feature-based NER dropped 'from **95.4** (standard mix)'; 95.4 is fine-tune, feature-based is 94.9.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 35.7,
+    "processes": 1,
+    "model_calls": 4,
+    "tool_calls": 3,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "search_collection"
+    ],
+    "tokens_in": 31477,
+    "tokens_cached": 26038,
+    "tokens_out": 2044,
+    "curated": false,
+    "gold_first_shown": [
+     3,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "search_collection"
+    ],
+    "read_gold": false,
+    "read_gold_in_context": false,
+    "search_only": true,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "R09": {
+    "answer_id": "X86ac1ba3",
+    "verdict": "partial",
+    "score": 0.5,
+    "evidence_ok": true,
+    "reason": "Right trend, but claims 12-layer H=768 to H=1024 'MNLI-m ... from 81.9% to 85.7%' (81.9 is the 6-layer row).",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 60.5,
+    "processes": 1,
+    "model_calls": 5,
+    "tool_calls": 4,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "read_page",
+     "read_page"
+    ],
+    "tokens_in": 50527,
+    "tokens_cached": 40616,
+    "tokens_out": 3350,
+    "curated": false,
+    "gold_first_shown": [
+     2,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "read_page",
+     "search_collection"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "R10": {
+    "answer_id": "X56abd2da",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Reproduces the full Table 8 correctly, e.g. '80% / 10% / 10% | 84.2 | 95.4 | 94.9'.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 29.3,
+    "processes": 1,
+    "model_calls": 2,
+    "tool_calls": 1,
+    "failed_tool_calls": 0,
+    "tools": [
+     "search_collection"
+    ],
+    "tokens_in": 14080,
+    "tokens_cached": 13082,
+    "tokens_out": 2075,
+    "curated": false,
+    "gold_first_shown": [
+     1,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "search_collection"
+    ],
+    "read_gold": false,
+    "read_gold_in_context": false,
+    "search_only": true,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "R11": {
+    "answer_id": "Xdaeee827",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Yes: 'F1 score of **83.1** on the test set ... +5.1 point F1 improvement' over previous best.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 13.2,
+    "processes": 1,
+    "model_calls": 2,
+    "tool_calls": 1,
+    "failed_tool_calls": 0,
+    "tools": [
+     "search_collection"
+    ],
+    "tokens_in": 17004,
+    "tokens_cached": 13082,
+    "tokens_out": 651,
+    "curated": false,
+    "gold_first_shown": [
+     1,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "search_collection"
+    ],
+    "read_gold": false,
+    "read_gold_in_context": false,
+    "search_only": true,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "R12": {
+    "answer_id": "X231baf7a",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Human 1.1 'Test F1 score of **91.2**'; 2.0 'Test F1 of **89.5** and ... EM ... **86.9**' (1.1 EM omitted).",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 85.9,
+    "processes": 1,
+    "model_calls": 8,
+    "tool_calls": 7,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "read_document_info",
+     "search_collection",
+     "search_collection",
+     "search_collection",
+     "read_section",
+     "read_section"
+    ],
+    "tokens_in": 92403,
+    "tokens_cached": 75996,
+    "tokens_out": 4486,
+    "curated": false,
+    "gold_first_shown": [
+     3,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "read_section",
+     "search_collection"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "R13": {
+    "answer_id": "X072f414a",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "SST-2 test 94.9% (large), 93.5% (base), dev 92.7% and 88.4-93.7% from ablations.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 23.4,
+    "processes": 1,
+    "model_calls": 5,
+    "tool_calls": 4,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "read_document_info",
+     "search_collection",
+     "search_collection"
+    ],
+    "tokens_in": 39564,
+    "tokens_cached": 32477,
+    "tokens_out": 1113,
+    "curated": false,
+    "gold_first_shown": [
+     3,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "search_collection"
+    ],
+    "read_gold": false,
+    "read_gold_in_context": false,
+    "search_only": true,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "N01": {
+    "answer_id": "Xf64bb918",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "'accuracy of **86.3%** on the SWAG test set', from 'Table 4: SWAG Dev and Test accuracies'.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 40.7,
+    "processes": 1,
+    "model_calls": 8,
+    "tool_calls": 7,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "read_section",
+     "read_section",
+     "search_sections",
+     "list_blocks",
+     "read_page"
+    ],
+    "tokens_in": 75112,
+    "tokens_cached": 62854,
+    "tokens_out": 1947,
+    "curated": false,
+    "gold_first_shown": [
+     2,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "read_page",
+     "search_collection"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "N02": {
+    "answer_id": "Xe83d653f",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Experts **85.0%**; 'measured using only a subset of **100 sampled data points**, as originally reported in the SWAG paper'.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 34.2,
+    "processes": 1,
+    "model_calls": 4,
+    "tool_calls": 3,
+    "failed_tool_calls": 0,
+    "tools": [
+     "search_collection",
+     "read_section",
+     "search_collection"
+    ],
+    "tokens_in": 38270,
+    "tokens_cached": 30558,
+    "tokens_out": 1787,
+    "curated": false,
+    "gold_first_shown": [
+     1,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "search_collection"
+    ],
+    "read_gold": false,
+    "read_gold_in_context": false,
+    "search_only": true,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "N03": {
+    "answer_id": "Xf4007e64",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Concat last four hidden 'Dev F1 of **96.1** \u2014 only **0.3 F1 behind**' BERT-Base 96.4.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 18.4,
+    "processes": 1,
+    "model_calls": 2,
+    "tool_calls": 1,
+    "failed_tool_calls": 0,
+    "tools": [
+     "search_collection"
+    ],
+    "tokens_in": 16356,
+    "tokens_cached": 12364,
+    "tokens_out": 1036,
+    "curated": false,
+    "gold_first_shown": [
+     1,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "search_collection"
+    ],
+    "read_gold": false,
+    "read_gold_in_context": false,
+    "search_only": true,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "N04": {
+    "answer_id": "X75c0ba6b",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": null,
+    "reason": "'obtained a **dev F1 of 91.0** on the NER (CoNLL-2003) task'.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 21.9,
+    "processes": 1,
+    "model_calls": 3,
+    "tool_calls": 2,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection"
+    ],
+    "tokens_in": 23839,
+    "tokens_cached": 18546,
+    "tokens_out": 1156,
+    "curated": false,
+    "gold_first_shown": [
+     2,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "search_collection"
+    ],
+    "read_gold": false,
+    "read_gold_in_context": false,
+    "search_only": true,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "N05": {
+    "answer_id": "X33211dd8",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Table 5: 'QNLI had the largest accuracy drop of **3.5 points** (from 88.4 to 84.9)'.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 25.6,
+    "processes": 1,
+    "model_calls": 6,
+    "tool_calls": 5,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "read_document_info",
+     "search_collection",
+     "search_collection",
+     "read_section"
+    ],
+    "tokens_in": 49614,
+    "tokens_cached": 40925,
+    "tokens_out": 1243,
+    "curated": false,
+    "gold_first_shown": [
+     3,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "read_section",
+     "search_collection"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "N06": {
+    "answer_id": "Xe384d986",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "'80.5 = Official GLUE leaderboard score'; '82.1 ... excluding WNLI', quoting the caption.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 27.0,
+    "processes": 1,
+    "model_calls": 7,
+    "tool_calls": 7,
+    "failed_tool_calls": 1,
+    "tools": [
+     "search_collection",
+     "search_collection",
+     "search_collection",
+     "read_section",
+     "list_sections",
+     "read_section",
+     "read_section"
+    ],
+    "tokens_in": 66432,
+    "tokens_cached": 55295,
+    "tokens_out": 1152,
+    "curated": false,
+    "gold_first_shown": [
+     3,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "read_section",
+     "search_collection"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "N07": {
+    "answer_id": "X5a4da751",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "'**Spearman correlation**', quoting the caption of Table 1.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 9.6,
+    "processes": 1,
+    "model_calls": 2,
+    "tool_calls": 2,
+    "failed_tool_calls": 0,
+    "tools": [
+     "search_collection",
+     "search_collection"
+    ],
+    "tokens_in": 16321,
+    "tokens_cached": 12364,
+    "tokens_out": 417,
+    "curated": false,
+    "gold_first_shown": [
+     1,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "search_collection"
+    ],
+    "read_gold": false,
+    "read_gold_in_context": false,
+    "search_only": true,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "N08": {
+    "answer_id": "Xf6b7d825",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Table 6: '12 attention heads gave better MNLI accuracy (**81.9**)' vs 80.6.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 20.2,
+    "processes": 1,
+    "model_calls": 5,
+    "tool_calls": 5,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "read_document_info",
+     "search_collection",
+     "read_section",
+     "read_section"
+    ],
+    "tokens_in": 44733,
+    "tokens_cached": 35998,
+    "tokens_out": 859,
+    "curated": false,
+    "gold_first_shown": [
+     3,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "read_section",
+     "search_collection"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "N09": {
+    "answer_id": "X64f83a6c",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Under 'Published': '**88.5** ... **R.M. Reader (Ensemble)**'; separately notes leaderboard 91.7.",
+    "outcome": "answered",
+    "validation": "unverifiable",
+    "seconds": 55.6,
+    "processes": 1,
+    "model_calls": 4,
+    "tool_calls": 3,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "read_section"
+    ],
+    "tokens_in": 33100,
+    "tokens_cached": 26291,
+    "tokens_out": 3514,
+    "curated": false,
+    "gold_first_shown": [
+     2,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "read_section",
+     "search_collection"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "N10": {
+    "answer_id": "X0613d0ec",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Table 2: 90.9 -> 91.1, 'TriviaQA fine-tuning added **+0.2 F1**'.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 20.3,
+    "processes": 1,
+    "model_calls": 6,
+    "tool_calls": 5,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "read_document_info",
+     "search_collection",
+     "search_collection",
+     "read_section"
+    ],
+    "tokens_in": 47271,
+    "tokens_cached": 39081,
+    "tokens_out": 899,
+    "curated": false,
+    "gold_first_shown": [
+     4,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "read_section",
+     "search_collection"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   },
+   "N11": {
+    "answer_id": "Xa5eac2f8",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "'Table 8 ... only random tokens (RND = 100%) ... MNLI ... **83.6%**'.",
+    "outcome": "answered",
+    "validation": "unverifiable",
+    "seconds": 28.3,
+    "processes": 1,
+    "model_calls": 6,
+    "tool_calls": 5,
+    "failed_tool_calls": 0,
+    "tools": [
+     "search_collection",
+     "search_collection",
+     "search_collection",
+     "list_sections",
+     "read_section"
+    ],
+    "tokens_in": 51526,
+    "tokens_cached": 42621,
+    "tokens_out": 1357,
+    "curated": false,
+    "gold_first_shown": [
+     5,
+     "read_section"
+    ],
+    "gold_shown_by": [
+     "read_section"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c"
+   }
+  },
+  "G-new/base": {
+   "R01": {
+    "answer_id": "X4b1f9853",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Says 'number of training examples in the MNLI-(m/mm) dataset is 392k', citing Table 1.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 211.4,
+    "processes": 1,
+    "model_calls": 8,
+    "tool_calls": 6,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "search_collection",
+     "search_collection",
+     "list_blocks",
+     "read_section"
+    ],
+    "tokens_in": 66727,
+    "tokens_cached": 49061,
+    "tokens_out": 1039,
+    "curated": false,
+    "gold_first_shown": [
+     6,
+     "read_section"
+    ],
+    "gold_shown_by": [
+     "read_section"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97"
+   },
+   "R02": {
+    "answer_id": "X1ee5707e",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Gives 3.23 with T6 caption wording 'masked LM perplexity of held-out training data'.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 142.6,
+    "processes": 1,
+    "model_calls": 8,
+    "tool_calls": 7,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "search_collection",
+     "read_section",
+     "search_collection",
+     "list_blocks",
+     "read_section"
+    ],
+    "tokens_in": 71302,
+    "tokens_cached": 63366,
+    "tokens_out": 1020,
+    "curated": false,
+    "gold_first_shown": [
+     7,
+     "read_section"
+    ],
+    "gold_shown_by": [
+     "read_section"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97"
+   },
+   "R03": {
+    "answer_id": "X0c64fa9c",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": null,
+    "reason": "States 'Test F1 score of 83.1 on the SQuAD 2.0 dataset' with bare citations.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 222.7,
+    "processes": 2,
+    "model_calls": 10,
+    "tool_calls": 9,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "search_collection",
+     "list_sections",
+     "read_section",
+     "search_collection",
+     "list_blocks",
+     "search_collection",
+     "read_section"
+    ],
+    "tokens_in": 99516,
+    "tokens_cached": 88653,
+    "tokens_out": 1770,
+    "curated": false,
+    "gold_first_shown": [
+     9,
+     "read_section"
+    ],
+    "gold_shown_by": [
+     "read_section"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97"
+   },
+   "R04": {
+    "answer_id": "X8da72ec6",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Reproduces all T2 BERT rows correctly, e.g. Ens.+TriviaQA '86.2 / 92.2 / 87.4 / 93.2'.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 138.0,
+    "processes": 1,
+    "model_calls": 5,
+    "tool_calls": 4,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "search_collection",
+     "read_section"
+    ],
+    "tokens_in": 36101,
+    "tokens_cached": 32155,
+    "tokens_out": 1529,
+    "curated": false,
+    "gold_first_shown": [
+     4,
+     "read_section"
+    ],
+    "gold_shown_by": [
+     "read_section"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97"
+   },
+   "R05": {
+    "answer_id": "Xf31a9747",
+    "verdict": "partial",
+    "score": 0.5,
+    "evidence_ok": false,
+    "reason": "Says BERT-Large but supports it with Table 1 test F1 'BERT-Large: 89.3' called accuracy; misses the T6 model-size ablation.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 357.7,
+    "processes": 2,
+    "model_calls": 9,
+    "tool_calls": 8,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "navigate_document",
+     "read_section",
+     "list_blocks",
+     "read_section",
+     "list_blocks",
+     "read_section"
+    ],
+    "tokens_in": 91805,
+    "tokens_cached": 76382,
+    "tokens_out": 2978,
+    "curated": false,
+    "gold_first_shown": null,
+    "gold_shown_by": [],
+    "read_gold": false,
+    "read_gold_in_context": false,
+    "search_only": false,
+    "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97"
+   },
+   "R06": {
+    "answer_id": "X9bf23fb5",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Based on Table 1: 79.6 and 82.1, difference '**2.5 points**'.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 114.1,
+    "processes": 1,
+    "model_calls": 7,
+    "tool_calls": 6,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "search_collection",
+     "search_collection",
+     "list_blocks",
+     "read_section"
+    ],
+    "tokens_in": 58949,
+    "tokens_cached": 52180,
+    "tokens_out": 797,
+    "curated": false,
+    "gold_first_shown": [
+     6,
+     "read_section"
+    ],
+    "gold_shown_by": [
+     "read_section"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97"
+   },
+   "R07": {
+    "answer_id": "X2b4ebeaa",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": false,
+    "reason": "Names the 80/10/10 mixed strategy as best but cites only prose ('problematic', 'much worse'), no T8 values.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 107.9,
+    "processes": 1,
+    "model_calls": 4,
+    "tool_calls": 3,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "search_collection"
+    ],
+    "tokens_in": 29374,
+    "tokens_cached": 25131,
+    "tokens_out": 1006,
+    "curated": false,
+    "gold_first_shown": null,
+    "gold_shown_by": [],
+    "read_gold": false,
+    "read_gold_in_context": false,
+    "search_only": false,
+    "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97"
+   },
+   "R08": {
+    "answer_id": "X507d41f0",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Fine-tuning 'surprisingly robust'; only MASK 'problematic' for feature-based NER; only RND 'significantly worse'.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 80.6,
+    "processes": 1,
+    "model_calls": 3,
+    "tool_calls": 2,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection"
+    ],
+    "tokens_in": 20500,
+    "tokens_cached": 17925,
+    "tokens_out": 866,
+    "curated": false,
+    "gold_first_shown": null,
+    "gold_shown_by": [],
+    "read_gold": false,
+    "read_gold_in_context": false,
+    "search_only": false,
+    "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97"
+   },
+   "R09": {
+    "answer_id": "X8bc59454",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "MNLI '77.9% (3 layers) to 81.9% (6 layers) ... 84.4% (12 layers)'; heads 3->12 gains correct.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 164.4,
+    "processes": 1,
+    "model_calls": 6,
+    "tool_calls": 5,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "read_section",
+     "list_blocks",
+     "read_document"
+    ],
+    "tokens_in": 45280,
+    "tokens_cached": 40208,
+    "tokens_out": 1805,
+    "curated": false,
+    "gold_first_shown": [
+     5,
+     "read_document"
+    ],
+    "gold_shown_by": [
+     "read_document"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97"
+   },
+   "R10": {
+    "answer_id": "X040d40b9",
+    "verdict": "partial",
+    "score": 0.5,
+    "evidence_ok": false,
+    "reason": "Explains the masking strategies from prose but never locates or reports Table 8's rates and results.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 147.2,
+    "processes": 1,
+    "model_calls": 5,
+    "tool_calls": 4,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "search_collection",
+     "read_page"
+    ],
+    "tokens_in": 37276,
+    "tokens_cached": 32605,
+    "tokens_out": 1507,
+    "curated": false,
+    "gold_first_shown": [
+     4,
+     "read_page"
+    ],
+    "gold_shown_by": [
+     "read_page"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97"
+   },
+   "R11": {
+    "answer_id": "Xdd7657dd",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Yes: 'Test F1 score of 83.1 ... 5.1 point absolute improvement over the previous best system'.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 114.7,
+    "processes": 1,
+    "model_calls": 6,
+    "tool_calls": 5,
+    "failed_tool_calls": 1,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "read_section",
+     "list_sections",
+     "read_section"
+    ],
+    "tokens_in": 44664,
+    "tokens_cached": 40087,
+    "tokens_out": 1083,
+    "curated": false,
+    "gold_first_shown": null,
+    "gold_shown_by": [],
+    "read_gold": false,
+    "read_gold_in_context": false,
+    "search_only": false,
+    "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97"
+   },
+   "R12": {
+    "answer_id": "X009baed6",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Humans 'EM of 82.3 and an F1 score of 91.2' (1.1) and 'EM of 86.9 and F1 of 89.5' (2.0).",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 202.4,
+    "processes": 1,
+    "model_calls": 7,
+    "tool_calls": 6,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "search_collection",
+     "search_collection",
+     "read_page",
+     "read_page"
+    ],
+    "tokens_in": 69825,
+    "tokens_cached": 59825,
+    "tokens_out": 1571,
+    "curated": false,
+    "gold_first_shown": [
+     6,
+     "read_page"
+    ],
+    "gold_shown_by": [
+     "read_page"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97"
+   },
+   "R13": {
+    "answer_id": "Xfddc2010",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "From GLUE results: SST-2 base 93.5%, large 94.9%, vs GPT 91.3% and others.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 180.1,
+    "processes": 1,
+    "model_calls": 8,
+    "tool_calls": 7,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "search_collection",
+     "search_collection",
+     "search_collection",
+     "search_collection",
+     "read_page"
+    ],
+    "tokens_in": 78704,
+    "tokens_cached": 67993,
+    "tokens_out": 1205,
+    "curated": false,
+    "gold_first_shown": [
+     7,
+     "read_page"
+    ],
+    "gold_shown_by": [
+     "read_page"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97"
+   },
+   "N01": {
+    "answer_id": "Xdc601569",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": null,
+    "reason": "'BERT-Large achieved an accuracy of 86.3 on the SWAG test set [S9]'.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 142.1,
+    "processes": 1,
+    "model_calls": 7,
+    "tool_calls": 6,
+    "failed_tool_calls": 0,
+    "tools": [
+     "search_collection",
+     "search_collection",
+     "read_section",
+     "list_blocks",
+     "navigate_document",
+     "read_document"
+    ],
+    "tokens_in": 57941,
+    "tokens_cached": 50341,
+    "tokens_out": 1068,
+    "curated": false,
+    "gold_first_shown": [
+     6,
+     "read_document"
+    ],
+    "gold_shown_by": [
+     "read_document"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97"
+   },
+   "N02": {
+    "answer_id": "X1f87a913",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Experts '**85.0%**'; 'measured using **100 samples**, as reported in the original SWAG paper'.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 217.9,
+    "processes": 2,
+    "model_calls": 10,
+    "tool_calls": 9,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "search_collection",
+     "navigate_document",
+     "read_section",
+     "list_sections",
+     "search_collection",
+     "list_blocks",
+     "read_page"
+    ],
+    "tokens_in": 93234,
+    "tokens_cached": 82824,
+    "tokens_out": 1623,
+    "curated": false,
+    "gold_first_shown": [
+     9,
+     "read_page"
+    ],
+    "gold_shown_by": [
+     "read_page"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97"
+   },
+   "N03": {
+    "answer_id": "X78f5e1af",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "'Concat Last Four Hidden' at 'Dev F1 score of 96.1 ... only 0.3 F1 behind' BERT-Base (96.4).",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 89.9,
+    "processes": 1,
+    "model_calls": 5,
+    "tool_calls": 4,
+    "failed_tool_calls": 1,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "read_section",
+     "read_section"
+    ],
+    "tokens_in": 34704,
+    "tokens_cached": 31634,
+    "tokens_out": 943,
+    "curated": false,
+    "gold_first_shown": [
+     4,
+     "read_section"
+    ],
+    "gold_shown_by": [
+     "read_section"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97"
+   },
+   "N04": {
+    "answer_id": "Xb1e40976",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": null,
+    "reason": "'embeddings-only feature-based approach (using BERTBASE) achieved a dev F1 of 91.0'.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 62.9,
+    "processes": 1,
+    "model_calls": 4,
+    "tool_calls": 3,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "read_section"
+    ],
+    "tokens_in": 27462,
+    "tokens_cached": 24701,
+    "tokens_out": 597,
+    "curated": false,
+    "gold_first_shown": [
+     3,
+     "read_section"
+    ],
+    "gold_shown_by": [
+     "read_section"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97"
+   },
+   "N05": {
+    "answer_id": "X75b4f911",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Table 5: 'QNLI ... from 88.4% ... to 84.9% ... drop of 3.5 percentage points'.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 200.2,
+    "processes": 2,
+    "model_calls": 9,
+    "tool_calls": 8,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "search_collection",
+     "search_collection",
+     "search_collection",
+     "read_section",
+     "list_blocks",
+     "read_document"
+    ],
+    "tokens_in": 92875,
+    "tokens_cached": 81333,
+    "tokens_out": 1398,
+    "curated": false,
+    "gold_first_shown": [
+     8,
+     "read_document"
+    ],
+    "gold_shown_by": [
+     "read_document"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97"
+   },
+   "N06": {
+    "answer_id": "X59f3261c",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "80.5 'official GLUE leaderboard'; Table 1 Average differs because authors 'excluded the WNLI set'.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 180.5,
+    "processes": 2,
+    "model_calls": 9,
+    "tool_calls": 8,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "search_collection",
+     "search_collection",
+     "search_collection",
+     "search_collection",
+     "list_blocks",
+     "read_section"
+    ],
+    "tokens_in": 88273,
+    "tokens_cached": 78061,
+    "tokens_out": 1272,
+    "curated": false,
+    "gold_first_shown": [
+     8,
+     "read_section"
+    ],
+    "gold_shown_by": [
+     "read_section"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97"
+   },
+   "N07": {
+    "answer_id": "Xb676460d",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": null,
+    "reason": "'the reported metric is Spearman correlations [S10]'.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 110.8,
+    "processes": 1,
+    "model_calls": 7,
+    "tool_calls": 6,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "search_collection",
+     "search_collection",
+     "list_blocks",
+     "read_section"
+    ],
+    "tokens_in": 63934,
+    "tokens_cached": 55709,
+    "tokens_out": 621,
+    "curated": false,
+    "gold_first_shown": [
+     6,
+     "read_section"
+    ],
+    "gold_shown_by": [
+     "read_section"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97"
+   },
+   "N08": {
+    "answer_id": "X36de79e1",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": null,
+    "reason": "'#H = 768 ... #A = 12 gave the better MNLI accuracy (81.9)' vs 80.6.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 128.9,
+    "processes": 1,
+    "model_calls": 8,
+    "tool_calls": 7,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "search_sections",
+     "read_section",
+     "list_blocks",
+     "read_page",
+     "read_page"
+    ],
+    "tokens_in": 68269,
+    "tokens_cached": 60669,
+    "tokens_out": 914,
+    "curated": false,
+    "gold_first_shown": [
+     7,
+     "read_page"
+    ],
+    "gold_shown_by": [
+     "read_page"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97"
+   },
+   "N09": {
+    "answer_id": "X64d1d70f",
+    "verdict": "partial",
+    "score": 0.5,
+    "evidence_ok": true,
+    "reason": "Leads with 'best test F1 among the published systems ... **93.2** ... BERTLARGE' (BERT is not 'Published'), then gives R.M. Reader 88.5.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 289.6,
+    "processes": 1,
+    "model_calls": 7,
+    "tool_calls": 6,
+    "failed_tool_calls": 1,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "search_collection",
+     "list_blocks",
+     "list_sections",
+     "read_section"
+    ],
+    "tokens_in": 58866,
+    "tokens_cached": 51688,
+    "tokens_out": 2981,
+    "curated": false,
+    "gold_first_shown": [
+     6,
+     "read_section"
+    ],
+    "gold_shown_by": [
+     "read_section"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97"
+   },
+   "N10": {
+    "answer_id": "X3232ddf4",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Table 2: 'added **0.2 F1** ... from **90.9** to **91.1**'.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 139.0,
+    "processes": 1,
+    "model_calls": 4,
+    "tool_calls": 3,
+    "failed_tool_calls": 0,
+    "tools": [
+     "search_collection",
+     "search_collection",
+     "read_document"
+    ],
+    "tokens_in": 32812,
+    "tokens_cached": 26410,
+    "tokens_out": 1338,
+    "curated": false,
+    "gold_first_shown": [
+     3,
+     "read_document"
+    ],
+    "gold_shown_by": [
+     "read_document"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97"
+   },
+   "N11": {
+    "answer_id": "X3c84f263",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": null,
+    "reason": "'0% for [MASK] and 0% for SAME, and 100% for RND ... MNLI accuracy of 83.6'.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 140.9,
+    "processes": 1,
+    "model_calls": 7,
+    "tool_calls": 6,
+    "failed_tool_calls": 1,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "search_collection",
+     "read_section",
+     "list_sections",
+     "read_section"
+    ],
+    "tokens_in": 56403,
+    "tokens_cached": 50882,
+    "tokens_out": 1333,
+    "curated": false,
+    "gold_first_shown": [
+     6,
+     "read_section"
+    ],
+    "gold_shown_by": [
+     "read_section"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97"
+   }
+  },
+  "G-new/raw": {
+   "R01": {
+    "answer_id": "X8fc47abe",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": null,
+    "reason": "Says 'The number of training examples in MNLI is 392k [S1]'; source not identifiable.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 30.5,
+    "processes": 1,
+    "model_calls": 3,
+    "tool_calls": 2,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection"
+    ],
+    "tokens_in": 19377,
+    "tokens_cached": 17870,
+    "tokens_out": 268,
+    "curated": false,
+    "gold_first_shown": [
+     2,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "search_collection"
+    ],
+    "read_gold": false,
+    "read_gold_in_context": false,
+    "search_only": true,
+    "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97"
+   },
+   "R02": {
+    "answer_id": "X798c2273",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Gives '3.23' and 'masked LM perplexity of held-out training data', the T6 caption wording.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 69.8,
+    "processes": 1,
+    "model_calls": 4,
+    "tool_calls": 3,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "search_collection"
+    ],
+    "tokens_in": 27017,
+    "tokens_cached": 24206,
+    "tokens_out": 699,
+    "curated": false,
+    "gold_first_shown": [
+     3,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "search_collection"
+    ],
+    "read_gold": false,
+    "read_gold_in_context": false,
+    "search_only": true,
+    "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97"
+   },
+   "R03": {
+    "answer_id": "X7fef0521",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": null,
+    "reason": "States 'test F1 score for BERT large on SQuAD 2.0 is 83.1' with bare citations.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 57.4,
+    "processes": 1,
+    "model_calls": 4,
+    "tool_calls": 3,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "search_collection"
+    ],
+    "tokens_in": 27337,
+    "tokens_cached": 24315,
+    "tokens_out": 461,
+    "curated": false,
+    "gold_first_shown": [
+     3,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "search_collection"
+    ],
+    "read_gold": false,
+    "read_gold_in_context": false,
+    "search_only": true,
+    "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97"
+   },
+   "R04": {
+    "answer_id": "X687103dd",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Reproduces all T2 rows including leaderboard and published systems with correct values.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 171.1,
+    "processes": 1,
+    "model_calls": 6,
+    "tool_calls": 5,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "search_collection",
+     "search_collection",
+     "search_collection"
+    ],
+    "tokens_in": 47998,
+    "tokens_cached": 41526,
+    "tokens_out": 1725,
+    "curated": false,
+    "gold_first_shown": [
+     5,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "search_collection"
+    ],
+    "read_gold": false,
+    "read_gold_in_context": false,
+    "search_only": true,
+    "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97"
+   },
+   "R05": {
+    "answer_id": "Xbdab01b0",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Names L=24, H=1024, A=16 with Table 6 'highest ... Dev Set accuracy for MRPC at **87.8%**'.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 205.0,
+    "processes": 1,
+    "model_calls": 4,
+    "tool_calls": 3,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "search_collection"
+    ],
+    "tokens_in": 31844,
+    "tokens_cached": 25272,
+    "tokens_out": 2269,
+    "curated": false,
+    "gold_first_shown": [
+     2,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "search_collection"
+    ],
+    "read_gold": false,
+    "read_gold_in_context": false,
+    "search_only": true,
+    "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97"
+   },
+   "R06": {
+    "answer_id": "X144457e0",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "From Table 1: 'BERTLARGE: 82.1', 'BERTBASE: 79.6', difference '**2.5 points**'.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 84.8,
+    "processes": 1,
+    "model_calls": 3,
+    "tool_calls": 2,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection"
+    ],
+    "tokens_in": 20694,
+    "tokens_cached": 17949,
+    "tokens_out": 825,
+    "curated": false,
+    "gold_first_shown": [
+     2,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "search_collection"
+    ],
+    "read_gold": false,
+    "read_gold_in_context": false,
+    "search_only": true,
+    "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97"
+   },
+   "R07": {
+    "answer_id": "X296d7928",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "States mixed 80/10/10 'achieved the highest result ... (94.9)' vs 94.0 MASK-only, 94.6 RND-only.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 80.9,
+    "processes": 1,
+    "model_calls": 3,
+    "tool_calls": 2,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection"
+    ],
+    "tokens_in": 20026,
+    "tokens_cached": 17851,
+    "tokens_out": 877,
+    "curated": false,
+    "gold_first_shown": [
+     2,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "search_collection"
+    ],
+    "read_gold": false,
+    "read_gold_in_context": false,
+    "search_only": true,
+    "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97"
+   },
+   "R08": {
+    "answer_id": "X782bac35",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Fine-tuning 'surprisingly robust'; MASK-only 'problematic' for NER feature-based (94.0 vs 94.9); RND-only worse.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 95.3,
+    "processes": 1,
+    "model_calls": 3,
+    "tool_calls": 2,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection"
+    ],
+    "tokens_in": 20218,
+    "tokens_cached": 17863,
+    "tokens_out": 1130,
+    "curated": false,
+    "gold_first_shown": [
+     2,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "search_collection"
+    ],
+    "read_gold": false,
+    "read_gold_in_context": false,
+    "search_only": true,
+    "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97"
+   },
+   "R09": {
+    "answer_id": "X0885cec0",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "States 'strict improvement in accuracy' with layers and heads (3 to 12) from Table 6.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 91.9,
+    "processes": 1,
+    "model_calls": 3,
+    "tool_calls": 2,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection"
+    ],
+    "tokens_in": 20689,
+    "tokens_cached": 17848,
+    "tokens_out": 1057,
+    "curated": false,
+    "gold_first_shown": [
+     2,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "search_collection"
+    ],
+    "read_gold": false,
+    "read_gold_in_context": false,
+    "search_only": true,
+    "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97"
+   },
+   "R10": {
+    "answer_id": "Xa6ebe035",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Points to 'The ablation results (Table 8)' and explains MASK/SAME/RND rates and fine-tune vs feature-based.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 153.9,
+    "processes": 1,
+    "model_calls": 6,
+    "tool_calls": 5,
+    "failed_tool_calls": 1,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "read_section",
+     "search_sections",
+     "read_section"
+    ],
+    "tokens_in": 43006,
+    "tokens_cached": 38812,
+    "tokens_out": 1743,
+    "curated": false,
+    "gold_first_shown": [
+     2,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "read_section",
+     "search_collection"
+    ],
+    "read_gold": true,
+    "read_gold_in_context": true,
+    "search_only": false,
+    "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97"
+   },
+   "R11": {
+    "answer_id": "Xb6b657f4",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Yes: 'MIR-MRC (F-Net) with a Test F1 score of 78.0' vs BERT 83.1.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 69.9,
+    "processes": 1,
+    "model_calls": 3,
+    "tool_calls": 2,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection"
+    ],
+    "tokens_in": 20071,
+    "tokens_cached": 17871,
+    "tokens_out": 756,
+    "curated": false,
+    "gold_first_shown": [
+     2,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "search_collection"
+    ],
+    "read_gold": false,
+    "read_gold_in_context": false,
+    "search_only": true,
+    "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97"
+   },
+   "R12": {
+    "answer_id": "Xc434c28f",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "1.1 human F1 '**91.2**' vs BERT 93.2; 2.0 human 'EM of **86.9** and ... F1 ... **89.5**' (1.1 EM omitted).",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 124.8,
+    "processes": 1,
+    "model_calls": 4,
+    "tool_calls": 3,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "search_collection"
+    ],
+    "tokens_in": 29464,
+    "tokens_cached": 25424,
+    "tokens_out": 1277,
+    "curated": false,
+    "gold_first_shown": [
+     2,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "search_collection"
+    ],
+    "read_gold": false,
+    "read_gold_in_context": false,
+    "search_only": true,
+    "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97"
+   },
+   "R13": {
+    "answer_id": "X30cb89d9",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": null,
+    "reason": "SST-2: 'BERT_LARGE: achieves an accuracy of **94.9%**', base 93.5%; source given only as [S8].",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 76.9,
+    "processes": 1,
+    "model_calls": 5,
+    "tool_calls": 4,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "search_collection",
+     "search_collection"
+    ],
+    "tokens_in": 36392,
+    "tokens_cached": 31982,
+    "tokens_out": 556,
+    "curated": false,
+    "gold_first_shown": [
+     3,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "search_collection"
+    ],
+    "read_gold": false,
+    "read_gold_in_context": false,
+    "search_only": true,
+    "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97"
+   },
+   "N01": {
+    "answer_id": "Xb3e3ff29",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": null,
+    "reason": "'BERT-Large achieved an accuracy of 86.3% on the SWAG test set [S1]'.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 78.3,
+    "processes": 1,
+    "model_calls": 4,
+    "tool_calls": 3,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "search_collection"
+    ],
+    "tokens_in": 27093,
+    "tokens_cached": 24142,
+    "tokens_out": 740,
+    "curated": false,
+    "gold_first_shown": [
+     3,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "search_collection"
+    ],
+    "read_gold": false,
+    "read_gold_in_context": false,
+    "search_only": true,
+    "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97"
+   },
+   "N02": {
+    "answer_id": "X9d842ddb",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": null,
+    "reason": "'85.0 on the SWAG test set ... measured using 100 samples, as reported in the original SWAG paper'.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 40.0,
+    "processes": 1,
+    "model_calls": 3,
+    "tool_calls": 2,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection"
+    ],
+    "tokens_in": 19660,
+    "tokens_cached": 17887,
+    "tokens_out": 363,
+    "curated": false,
+    "gold_first_shown": [
+     2,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "search_collection"
+    ],
+    "read_gold": false,
+    "read_gold_in_context": false,
+    "search_only": true,
+    "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97"
+   },
+   "N03": {
+    "answer_id": "X7353ed4a",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "'Concat Last Four Hidden ... Dev F1 score of **96.1**' vs BERT-BASE fine-tuning 96.4.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 150.0,
+    "processes": 1,
+    "model_calls": 4,
+    "tool_calls": 3,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "search_collection"
+    ],
+    "tokens_in": 28371,
+    "tokens_cached": 24663,
+    "tokens_out": 1734,
+    "curated": false,
+    "gold_first_shown": [
+     2,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "search_collection"
+    ],
+    "read_gold": false,
+    "read_gold_in_context": false,
+    "search_only": true,
+    "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97"
+   },
+   "N04": {
+    "answer_id": "X159ac1b3",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": null,
+    "reason": "'embeddings-only feature-based approach achieved a dev F1 of 91.0'.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 80.8,
+    "processes": 1,
+    "model_calls": 4,
+    "tool_calls": 3,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "search_collection"
+    ],
+    "tokens_in": 27738,
+    "tokens_cached": 24631,
+    "tokens_out": 791,
+    "curated": false,
+    "gold_first_shown": [
+     3,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "search_collection"
+    ],
+    "read_gold": false,
+    "read_gold_in_context": false,
+    "search_only": true,
+    "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97"
+   },
+   "N05": {
+    "answer_id": "Xa8722759",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Table 5: 'QNLI: 88.4 -> 84.9 (Drop of 3.5)', all other drops correct.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 73.7,
+    "processes": 1,
+    "model_calls": 3,
+    "tool_calls": 2,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection"
+    ],
+    "tokens_in": 21018,
+    "tokens_cached": 17916,
+    "tokens_out": 738,
+    "curated": false,
+    "gold_first_shown": [
+     2,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "search_collection"
+    ],
+    "read_gold": false,
+    "read_gold_in_context": false,
+    "search_only": true,
+    "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97"
+   },
+   "N06": {
+    "answer_id": "Xff13f8f4",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "80.5 'official GLUE score'; 82.1 Average 'excludes the \"problematic WNLI set\"'.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 111.9,
+    "processes": 1,
+    "model_calls": 3,
+    "tool_calls": 2,
+    "failed_tool_calls": 0,
+    "tools": [
+     "search_collection",
+     "search_collection"
+    ],
+    "tokens_in": 21038,
+    "tokens_cached": 18057,
+    "tokens_out": 1157,
+    "curated": false,
+    "gold_first_shown": [
+     2,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "search_collection"
+    ],
+    "read_gold": false,
+    "read_gold_in_context": false,
+    "search_only": true,
+    "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97"
+   },
+   "N07": {
+    "answer_id": "X71a39b24",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": null,
+    "reason": "'Spearman correlations [S1]' with no source identified.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 33.6,
+    "processes": 1,
+    "model_calls": 3,
+    "tool_calls": 2,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection"
+    ],
+    "tokens_in": 19865,
+    "tokens_cached": 17916,
+    "tokens_out": 280,
+    "curated": false,
+    "gold_first_shown": [
+     2,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "search_collection"
+    ],
+    "read_gold": false,
+    "read_gold_in_context": false,
+    "search_only": true,
+    "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97"
+   },
+   "N08": {
+    "answer_id": "X39382ecc",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": null,
+    "reason": "'hidden size of 768 and 12 attention heads ... (81.9 compared to 80.6 for 3 attention heads)'.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 40.7,
+    "processes": 1,
+    "model_calls": 3,
+    "tool_calls": 2,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection"
+    ],
+    "tokens_in": 19291,
+    "tokens_cached": 17940,
+    "tokens_out": 415,
+    "curated": false,
+    "gold_first_shown": [
+     2,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "search_collection"
+    ],
+    "read_gold": false,
+    "read_gold_in_context": false,
+    "search_only": true,
+    "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97"
+   },
+   "N09": {
+    "answer_id": "Xbddd2c70",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Table 2: 'best test F1 among the published systems is **88.5** ... **R.M. Reader (Ensemble)**'.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 231.5,
+    "processes": 1,
+    "model_calls": 4,
+    "tool_calls": 3,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "search_collection"
+    ],
+    "tokens_in": 29737,
+    "tokens_cached": 24963,
+    "tokens_out": 2616,
+    "curated": false,
+    "gold_first_shown": [
+     2,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "search_collection"
+    ],
+    "read_gold": false,
+    "read_gold_in_context": false,
+    "search_only": true,
+    "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97"
+   },
+   "N10": {
+    "answer_id": "X596546aa",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": true,
+    "reason": "Table 2: 90.9 and 91.1; 'TriviaQA fine-tuning added **0.2**'.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 106.6,
+    "processes": 1,
+    "model_calls": 3,
+    "tool_calls": 2,
+    "failed_tool_calls": 0,
+    "tools": [
+     "search_collection",
+     "search_collection"
+    ],
+    "tokens_in": 20871,
+    "tokens_cached": 18026,
+    "tokens_out": 1165,
+    "curated": false,
+    "gold_first_shown": [
+     2,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "search_collection"
+    ],
+    "read_gold": false,
+    "read_gold_in_context": false,
+    "search_only": true,
+    "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97"
+   },
+   "N11": {
+    "answer_id": "Xcf3cd2e4",
+    "verdict": "correct",
+    "score": 1.0,
+    "evidence_ok": null,
+    "reason": "'(0% [MASK], 0% SAME, 100% RND) ... fine-tuned MNLI accuracy of 83.6'.",
+    "outcome": "answered",
+    "validation": "valid",
+    "seconds": 112.3,
+    "processes": 1,
+    "model_calls": 4,
+    "tool_calls": 3,
+    "failed_tool_calls": 0,
+    "tools": [
+     "list_documents",
+     "search_collection",
+     "search_collection"
+    ],
+    "tokens_in": 26928,
+    "tokens_cached": 24321,
+    "tokens_out": 1356,
+    "curated": false,
+    "gold_first_shown": [
+     3,
+     "search_collection"
+    ],
+    "gold_shown_by": [
+     "search_collection"
+    ],
+    "read_gold": false,
+    "read_gold_in_context": false,
+    "search_only": true,
+    "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97"
+   }
+  }
+ }
+}

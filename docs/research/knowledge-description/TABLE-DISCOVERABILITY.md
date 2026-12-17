@@ -152,7 +152,7 @@ Agreed after the read-only audits of the investigator's experience
 | | Scope |
 |---|---|
 | Workstream A: generic investigator interface | First. FEUs are units of discovery derived from source blocks. Identification, provenance and navigation are generic, whatever the knowledge type: A1 knowledge identification, A2 navigation and provenance, A3 tool contracts and descriptions. No table-specific tools; expose existing information and correct existing behaviour. Plan proposed, awaiting review; no production change yet. Refined the same day: FEUs facilitate discovery, blocks reading and navigation; FEUs carry a concise content type (Text, Table, Image, Code), with no block keys, offsets or counts in search responses; no FEU-level navigation; reads from a split FEU enter its block at its position; `navigate_document` to take document-level structural references (plan revision 2). **Approved 2026-12-16** with final decisions: the content type in the FEU metadata line; navigation recovery for an FEU reference (explains, returns its first source block and preview, does not move); `read_section` and `read_document` keep FEU references, with split-FEU reads entering at the fragment (plan §11). **Implemented and evaluated 2026-12-16** (J-048; `eval/corpus/benchmark/evaluations/workstream-a-2026-12-16/REPORT.md`): accepted, retrieval unchanged, no regression in the local evaluation. **Closed 2026-12-16** (plan §13): implementation correctness verified; investigator benefit not demonstrated and unmeasured; remaining limitations recorded (DOCX offset labelling, limited investigator usage, an isolated Qwen3.8 context-growth observation). |
-| Workstream B: table retrieval and investigation research | After A (A closed 2026-12-16; B's scope to be discussed separately). How best to retrieve, understand and cite a discovered table. Discovery and investigation representations may differ. Candidates (indexed representation, structured representations, whole tables or portions, visual content, specialist models, combinations) are research candidates, not decisions. Not started. |
+| Workstream B: table retrieval and investigation research | After A (A closed 2026-12-16; B's scope to be discussed separately). How best to retrieve, understand and cite a discovered table. Discovery and investigation representations may differ. Candidates (indexed representation, structured representations, whole tables or portions, visual content, specialist models, combinations) are research candidates, not decisions. Not started. **To be re-examined (2026-12-17, J-053):** after the BERT repeat (J-052), the reviewers reframed the question as whether YADA can recognise and acquire sufficient table evidence, irrespective of how it is distributed across retrieval units. Objectives under review; a baseline on the current implementation comes first. |
 | Boundaries | Milestone 1 stays closed; embedding, ingestion and discoverability are not reopened without new evidence; no premature fragmentation tuning; no specialist tools or models before their necessity is evaluated; the 20-session pilot and the full table investigation evaluation are not started. |
 
 ## 2. The evidence, by line of work
@@ -182,6 +182,15 @@ added unit was checked within `num_ctx`, with its vector equal to a fresh embedd
     - a table was misplaced in the section structure;
     - invention not about tables.
   - **Better discoverability did not produce better answers on this document.**
+- **Repeated 2026-12-17** (`runs/bert/repeat-001/REPORT.md`, J-052). The analyser was re-run once with Qwen3.6
+  and once with Gemma 4, from the original code on copies of the libraries. All 144 table-question answers were
+  judged blind together.
+  - Raw − Base: run-001 re-judged −0.125; Qwen3.6 again −0.021; Gemma 4 +0.062 (Raw 24 of 24 correct, 23 of them
+    from search results only).
+  - The flat-text misassociation pattern recurred once with Qwen3.6, never with Gemma 4. Qwen3.6 also misassociated
+    in Base, after reading the section.
+  - **Accepted:** the Raw degradation did not reproduce at a comparable magnitude. Answering from raw table search
+    results can be both accurate and efficient.
 
 ### 2.2 Generated descriptors
 
@@ -415,7 +424,7 @@ Kept, under `eval/experiments/`:
 |---|---|
 | `table-semantics/research/` | The TER literature review (report and research notes) |
 | `table-ter/` | D/E generator (`generate.py`, docling-core 2.108.0 pinned), PGS/T03/T05 representations, `REVIEW.md`; `discovery-001/` (run-001 results); `discovery-002/` (proposal, parked) |
-| `table-raw-baseline/` | BERT run-001, descriptor-001 and descriptor-single-001; audits (`docx`, `sections`, `descriptors`, `expansion`); `expansion/` (inputs frozen in `inputs.json`, questions, labels, integrity, corrections); `runs/expansion-001/` (retrieval results, findings, the stopped analyser's 15 sessions, `ANALYSER-STOPPED.md`); `docx-ter/` and `runs/docx-ter-001/`; `docling-exports/` and `runs/docling-exports-001/` |
+| `table-raw-baseline/` | BERT run-001, descriptor-001 and descriptor-single-001; the BERT repeat (`runs/bert/repeat-001/`: criteria, run log, judging, analysis, report; sessions in `runs/bert/run-002-qwen3.6/` and `run-002-gemma4/`); audits (`docx`, `sections`, `descriptors`, `expansion`); `expansion/` (inputs frozen in `inputs.json`, questions, labels, integrity, corrections); `runs/expansion-001/` (retrieval results, findings, the stopped analyser's 15 sessions, `ANALYSER-STOPPED.md`); `docx-ter/` and `runs/docx-ter-001/`; `docling-exports/` and `runs/docling-exports-001/` |
 | `docling-docx/` | Docling standalone: `convert.py`, `pyproject.toml`, `uv.lock` (docling 2.154.0), `comparison.json`, `FINDINGS.md` |
 
 **Regenerable scratch, kept out of version control** (the `.gitignore` files in each experiment folder):

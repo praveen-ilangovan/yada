@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "bazd44icl9gv93eaql72o",
+   "BERT large test F1 on SQuAD 2.0"
+  ],
+  "exit_code": 0,
+  "seconds": 43.0,
+  "stdout": "Based on the provided document, **BERT-Large** achieves a test F1 score of **83.1** on SQuAD 2.0 [S17]. This result is also explicitly highlighted in the paper's abstract as one of the state-of-the-art results obtained by BERT [S4].\n\n| System | Dev EM | Dev F1 | Test EM | **Test F1** |\n| :--- | :---: | :---: | :---: | :---: |\n| BERTLARGE (Single) | 78.7 | 81.9 | 80.0 | **83.1** |\n\n*Source: Table 3, page 7 of document-001.pdf [S17]*\n\nSources\n  [S17] document-001.pdf > 4.2 SQuAD v1.1 · p.7\n  [S4] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > Abstract · p.1\n\nCitations: valid\n\nSession 1ef4oatc1gamkrc6w52zl  (follow up: yada ask -s 1ef4oatc1gamkrc6w52zl \"...\")\n",
+  "stderr": "Session 1ef4oatc1gamkrc6w52zl (collection bazd44icl9gv93eaql72o)\nAnalysing: BERT large test F1 on SQuAD 2.0\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ search_collection \"BERT large test F1 SQuAD 2.0\" (semantic): 53 FEU(s) in all; part 1: 10 returned (1-10), 10 not returned before in this turn; more follow\n  ✓ read_section [H3] 4.3 SQuAD v2.0 ([D1] document-001.pdf), part 1; no more\n  ✓ search_collection \"BERTLARGE test F1 SQuAD v2.0\" (lexical, match all, relevance): 0 FEU(s) in all (no FEU contains all of: bertlarge test f1 squad v2 0); part 1: 0 returned, 0 not returned before in this turn; no more\n  ✓ search_sections \"SQuAD v2.0\": 1 section(s) in all; part 1: 1 returned (1-1); no more\n  ✓ search_collection \"Table 3 SQuAD v2.0\" (lexical, match any, relevance): 24 FEU(s) in all; part 1: 5 returned (1-5), 0 not returned before in this turn; more follow\n  ✓ read_page [D1] document-001.pdf page 7, part 1; no more\nTokens for this question (all runs): model 87,936 in (72,206 cached), 1,958 out\nTokens for this session: model 87,936 in (72,206 cached), 1,958 out\n"
+ }
+]

@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "bazd44icl9gv93eaql72o",
+   "which masking strategy works best for feature-based NER"
+  ],
+  "exit_code": 0,
+  "seconds": 107.9,
+  "stdout": "For feature-based Named Entity Recognition (NER), the best-performing masking strategy is the mixed strategy used by BERT [S1]. \n\nThis mixed strategy replaces target tokens during pre-training with the following probabilities:\n*   **80%** are replaced with the **[MASK]** symbol [S1].\n*   **10%** are replaced with a **random token (RND)** [S1].\n*   **10%** are kept as the **same token (SAME)** [S1].\n\nThe document notes that while fine-tuning is relatively robust to different masking strategies, the feature-based approach is more sensitive; specifically, using only the MASK strategy is \"problematic\" and using only the RND strategy performs \"much worse\" than the mixed strategy [S1].\n\nSources\n  [S1] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > C Additional Ablation Studies > C.2 Ablation for Different Masking Procedures · p.16\n\nCitations: valid\n\nSession is1i4yxriwf2nb8czxlk5  (follow up: yada ask -s is1i4yxriwf2nb8czxlk5 \"...\")\n",
+  "stderr": "Session is1i4yxriwf2nb8czxlk5 (collection bazd44icl9gv93eaql72o)\nAnalysing: which masking strategy works best for feature-based NER\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ search_collection \"which masking strategy works best for feature-based NER\" (semantic): 53 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n  ✓ search_collection \"Table 8\" (lexical, match all, relevance): 3 FEU(s) in all; part 1: 3 returned (1-3), 2 not returned before in this turn; no more\nTokens for this question (all runs): model 29,374 in (25,131 cached), 1,006 out\nTokens for this session: model 29,374 in (25,131 cached), 1,006 out\n"
+ }
+]

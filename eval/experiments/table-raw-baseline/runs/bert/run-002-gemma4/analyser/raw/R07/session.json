@@ -1,0 +1,429 @@
+{
+  "session_id": "xpru9151z2ouddhydkpc1",
+  "question": "which masking strategy works best for feature-based NER",
+  "state": "finished",
+  "outcome": "answered",
+  "answer": "For feature-based Named Entity Recognition (NER), the best masking strategy is the mixed strategy used by BERT, which consists of the following probabilities during MLM pre-training:\n*   **80%**: The target token is replaced with the `[MASK]` symbol.\n*   **10%**: The target token is kept as is (`SAME`).\n*   **10%**: The target token is replaced with another random token (`RND`) [S1, S2].\n\nAccording to the ablation study in Table 8, this mixed strategy achieved the highest result for the feature-based approach to NER (94.9), compared to strategies using only `[MASK]` (94.0) or only `RND` (94.6) [S1]. The authors note that while fine-tuning is robust to different masking strategies, using only the `[MASK]` strategy was \"problematic\" for the feature-based approach, and using only the `RND` strategy performed significantly worse than the mixed strategy [S2].",
+  "citations": [
+    "S1",
+    "S2"
+  ],
+  "sources": [
+    {
+      "key": "S1",
+      "label": "document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > C Additional Ablation Studies > C.2 Ablation for Different Masking Procedures",
+      "document_id": "35dtjh198qlnctefvyazk",
+      "block_ids": [
+        "4jvjkfmxkdaww8qn98f9r"
+      ],
+      "pages": [
+        16
+      ],
+      "unit_id": "lzuk9meos79yvdd2vab9h"
+    },
+    {
+      "key": "S2",
+      "label": "document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > C Additional Ablation Studies > C.2 Ablation for Different Masking Procedures",
+      "document_id": "35dtjh198qlnctefvyazk",
+      "block_ids": [
+        "6t57w07n76xy6i2y4ajy5",
+        "0g183erxsmv0ywjoec4yi",
+        "0yoo13ep2s1o594onaav3"
+      ],
+      "pages": [
+        16
+      ],
+      "unit_id": "xajqbthfz4mqa0ioua73i"
+    }
+  ],
+  "validation": "valid",
+  "warnings": [],
+  "tool_calls": [
+    {
+      "name": "list_documents",
+      "arguments": {},
+      "failed": false,
+      "result": "list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n[D1] document-001.pdf (pdf)"
+    },
+    {
+      "name": "search_collection",
+      "arguments": {
+        "method": "semantic",
+        "query": "which masking strategy works best for feature-based NER?"
+      },
+      "failed": false,
+      "result": "search_collection \"which masking strategy works best for feature-based NER?\" (semantic): 61 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n\n[S1] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] C Additional Ablation Studies > [H3] C.2 Ablation for Different Masking Procedures · p.16 · score 0.78\nMasking Rates Dev Set Results\nMASK SAME RND MNLI NER Fine-tune Fine-tune Feature-based\n80% 10% 10% 84.2 95.4 94.9 100% 0% 0% 84.3 94.9 94.0 80% 0% 20% 84.1 95.2 94.6 80% 20% 0% 84.4 95.2 94.7 0% 20% 80% 83.7 94.8 94.6 0% 0% 100% 83.6 94.9 94.6\nTable 8: Ablation over different masking strategies.\n\n[S2] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] C Additional Ablation Studies > [H3] C.2 Ablation for Different Masking Procedures · p.16 · score 0.74\nThe results are presented in Table 8. In the table, MASK means that we replace the target token with the [MASK] symbol for MLM; SAME means that we keep the target token as is; RND means that we replace the target token with another random token.\n\nThe numbers in the left part of the table repre- sent the probabilities of the speciﬁc strategies used during MLM pre-training (BERT uses 80%, 10%, 10%). The right part of the paper represents the Dev set results. For the feature-based approach, we concatenate the last 4 layers of BERT as the features, which was shown to be the best approach in Section 5.3.\n\nFrom the table it can be seen that ﬁne-tuning is surprisingly robust to different masking strategies. However, as expected, using only the MASK strat- egy was problematic when applying the feature- based approach to NER. Interestingly, using only the RND strategy performs much worse than our strategy as well.\n\n[S3] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] C Additional Ablation Studies > [H3] C.2 Ablation for Different Masking Procedures · p.16 · score 0.67\nand ﬁne-tuning, as the [MASK] symbol never ap- pears during the ﬁne-tuning stage. We report the Dev results for both MNLI and NER. For NER, we report both ﬁne-tuning and feature-based ap- proaches, as we expect the mismatch will be am- pliﬁed for the feature-based approach as the model will not have the chance to adjust the representa- tions.\n\n[S4] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] C Additional Ablation Studies > [H3] C.2 Ablation for Different Masking Procedures · p.16 · score 0.58\nC.2 Ablation for Different Masking Procedures\n\nIn Section 3.1, we mention that BERT uses a mixed strategy for masking the target tokens when pre-training with the masked language model (MLM) objective. The following is an ablation study to evaluate the effect of different masking strategies.\n\nNote that the purpose of the masking strategies is to reduce the mismatch between pre-training\n\n[S5] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H4] 5 Ablation Studies > [H5] 5.3 Feature-based Approach with BERT · p.9 · score 0.52\n5.3 Feature-based Approach with BERT\n\nAll of the BERT results presented so far have used the ﬁne-tuning approach, where a simple classiﬁ- cation layer is added to the pre-trained model, and all parameters are jointly ﬁne-tuned on a down- stream task. However, the feature-based approach, where ﬁxed features are extracted from the pre- trained model, has certain advantages. First, not all tasks can be easily represented by a Trans- former encoder architecture, and therefore require a task-speciﬁc model architecture to be added. Second, there are major computational beneﬁts to pre-compute an expensive representation of the training data once and then run many experiments with cheaper models on top of this representation.\n\nIn this section, we compare the two approaches by applying BERT to the CoNLL-2003 Named Entity Recognition (NER) task (Tjong Kim Sang and De Meulder, 2003). In the input to BERT, we use a case-preserving WordPiece model, and we include the maximal document context provided by the data. Following standard practice, we for- mulate this as a tagging task but do not use a CRF\n\n(more: search_collection with the same arguments and part 2)"
+    }
+  ],
+  "model_calls": 3,
+  "tokens": {
+    "model": {
+      "input": 20026,
+      "output": 877,
+      "cached": 17851
+    },
+    "curator": {
+      "input": null,
+      "output": null,
+      "cached": null
+    }
+  },
+  "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+  "events": [
+    {
+      "type": "turn_started",
+      "question": "which masking strategy works best for feature-based NER",
+      "documents": "All docs (1 document(s))",
+      "changes": {
+        "refs": [],
+        "cursors": []
+      }
+    },
+    {
+      "type": "call_budgeted",
+      "step": 1,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_84syag46",
+            "name": "list_documents",
+            "arguments": {}
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "The user is asking about the \"best masking strategy for feature-based NER\". I need to search the documents to find information regarding \"masking strategy\" and \"feature-based NER\" (Named Entity Recognition).\n\nFirst, I will list the documents to see what I'm working with."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 6094,
+        "output": 73,
+        "cached": 5591
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "gemma4:31b",
+        "revision": "17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "gemma4",
+          "parameter_size": "30.7B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_84syag46",
+        "name": "list_documents",
+        "arguments": {}
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_84syag46",
+      "content": "list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n[D1] document-001.pdf (pdf)",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "D1",
+            "kind": "D",
+            "entity": "document",
+            "id": "35dtjh198qlnctefvyazk"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 2,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_xxurz9bb",
+            "name": "search_collection",
+            "arguments": {
+              "method": "semantic",
+              "query": "which masking strategy works best for feature-based NER?"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "Now I will search the document for \"masking strategy\" and \"feature-based NER\". I'll start with a semantic search for \"masking strategy feature-based NER\" and also a lexical search for \"masking strategy\"."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 6238,
+        "output": 81,
+        "cached": 6063
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "gemma4:31b",
+        "revision": "17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "gemma4",
+          "parameter_size": "30.7B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_xxurz9bb",
+        "name": "search_collection",
+        "arguments": {
+          "method": "semantic",
+          "query": "which masking strategy works best for feature-based NER?"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_xxurz9bb",
+      "content": "search_collection \"which masking strategy works best for feature-based NER?\" (semantic): 61 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n\n[S1] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] C Additional Ablation Studies > [H3] C.2 Ablation for Different Masking Procedures · p.16 · score 0.78\nMasking Rates Dev Set Results\nMASK SAME RND MNLI NER Fine-tune Fine-tune Feature-based\n80% 10% 10% 84.2 95.4 94.9 100% 0% 0% 84.3 94.9 94.0 80% 0% 20% 84.1 95.2 94.6 80% 20% 0% 84.4 95.2 94.7 0% 20% 80% 83.7 94.8 94.6 0% 0% 100% 83.6 94.9 94.6\nTable 8: Ablation over different masking strategies.\n\n[S2] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] C Additional Ablation Studies > [H3] C.2 Ablation for Different Masking Procedures · p.16 · score 0.74\nThe results are presented in Table 8. In the table, MASK means that we replace the target token with the [MASK] symbol for MLM; SAME means that we keep the target token as is; RND means that we replace the target token with another random token.\n\nThe numbers in the left part of the table repre- sent the probabilities of the speciﬁc strategies used during MLM pre-training (BERT uses 80%, 10%, 10%). The right part of the paper represents the Dev set results. For the feature-based approach, we concatenate the last 4 layers of BERT as the features, which was shown to be the best approach in Section 5.3.\n\nFrom the table it can be seen that ﬁne-tuning is surprisingly robust to different masking strategies. However, as expected, using only the MASK strat- egy was problematic when applying the feature- based approach to NER. Interestingly, using only the RND strategy performs much worse than our strategy as well.\n\n[S3] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] C Additional Ablation Studies > [H3] C.2 Ablation for Different Masking Procedures · p.16 · score 0.67\nand ﬁne-tuning, as the [MASK] symbol never ap- pears during the ﬁne-tuning stage. We report the Dev results for both MNLI and NER. For NER, we report both ﬁne-tuning and feature-based ap- proaches, as we expect the mismatch will be am- pliﬁed for the feature-based approach as the model will not have the chance to adjust the representa- tions.\n\n[S4] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] C Additional Ablation Studies > [H3] C.2 Ablation for Different Masking Procedures · p.16 · score 0.58\nC.2 Ablation for Different Masking Procedures\n\nIn Section 3.1, we mention that BERT uses a mixed strategy for masking the target tokens when pre-training with the masked language model (MLM) objective. The following is an ablation study to evaluate the effect of different masking strategies.\n\nNote that the purpose of the masking strategies is to reduce the mismatch between pre-training\n\n[S5] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H4] 5 Ablation Studies > [H5] 5.3 Feature-based Approach with BERT · p.9 · score 0.52\n5.3 Feature-based Approach with BERT\n\nAll of the BERT results presented so far have used the ﬁne-tuning approach, where a simple classiﬁ- cation layer is added to the pre-trained model, and all parameters are jointly ﬁne-tuned on a down- stream task. However, the feature-based approach, where ﬁxed features are extracted from the pre- trained model, has certain advantages. First, not all tasks can be easily represented by a Trans- former encoder architecture, and therefore require a task-speciﬁc model architecture to be added. Second, there are major computational beneﬁts to pre-compute an expensive representation of the training data once and then run many experiments with cheaper models on top of this representation.\n\nIn this section, we compare the two approaches by applying BERT to the CoNLL-2003 Named Entity Recognition (NER) task (Tjong Kim Sang and De Meulder, 2003). In the input to BERT, we use a case-preserving WordPiece model, and we include the maximal document context provided by the data. Following standard practice, we for- mulate this as a tagging task but do not use a CRF\n\n(more: search_collection with the same arguments and part 2)",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "H1",
+            "kind": "H",
+            "entity": "block",
+            "id": "bte80xg2r32x1jmhbbogk"
+          },
+          {
+            "key": "H2",
+            "kind": "H",
+            "entity": "block",
+            "id": "4rfm2d4zlxrh175id1swr"
+          },
+          {
+            "key": "H3",
+            "kind": "H",
+            "entity": "block",
+            "id": "5sfnnbf250ryupslp8juq"
+          },
+          {
+            "key": "S1",
+            "kind": "S",
+            "entity": "unit",
+            "id": "lzuk9meos79yvdd2vab9h"
+          },
+          {
+            "key": "S2",
+            "kind": "S",
+            "entity": "unit",
+            "id": "xajqbthfz4mqa0ioua73i"
+          },
+          {
+            "key": "S3",
+            "kind": "S",
+            "entity": "unit",
+            "id": "2e4hl2s5lctnjv6cfimzc"
+          },
+          {
+            "key": "S4",
+            "kind": "S",
+            "entity": "unit",
+            "id": "8gj94dzjxzteotyztmoj1"
+          },
+          {
+            "key": "H4",
+            "kind": "H",
+            "entity": "block",
+            "id": "udonimyqhbjl1kssssk0k"
+          },
+          {
+            "key": "H5",
+            "kind": "H",
+            "entity": "block",
+            "id": "ibky8jrk9wofkezr3d6k8"
+          },
+          {
+            "key": "S5",
+            "kind": "S",
+            "entity": "unit",
+            "id": "l5lh3vfxdr5uh75savea3"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "35dtjh198qlnctefvyazk",
+          "block_ids": [
+            "4jvjkfmxkdaww8qn98f9r"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "35dtjh198qlnctefvyazk",
+          "block_ids": [
+            "6t57w07n76xy6i2y4ajy5",
+            "0g183erxsmv0ywjoec4yi",
+            "0yoo13ep2s1o594onaav3"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "35dtjh198qlnctefvyazk",
+          "block_ids": [
+            "tmndiajmo24zhlm3yusha"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "35dtjh198qlnctefvyazk",
+          "block_ids": [
+            "5sfnnbf250ryupslp8juq",
+            "3jqs3x9mmaf1rc3aar59r",
+            "maf01cqzvn9qmma4witp7"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "35dtjh198qlnctefvyazk",
+          "block_ids": [
+            "ibky8jrk9wofkezr3d6k8",
+            "wa0hmp0vzgmzmkloumpn7",
+            "9xk2ffvkl9oarsqwycdlk"
+          ],
+          "extent": "complete"
+        }
+      ],
+      "retrieved": [
+        {
+          "document_id": "35dtjh198qlnctefvyazk",
+          "unit_ids": [
+            "lzuk9meos79yvdd2vab9h"
+          ]
+        },
+        {
+          "document_id": "35dtjh198qlnctefvyazk",
+          "unit_ids": [
+            "xajqbthfz4mqa0ioua73i"
+          ]
+        },
+        {
+          "document_id": "35dtjh198qlnctefvyazk",
+          "unit_ids": [
+            "2e4hl2s5lctnjv6cfimzc"
+          ]
+        },
+        {
+          "document_id": "35dtjh198qlnctefvyazk",
+          "unit_ids": [
+            "8gj94dzjxzteotyztmoj1"
+          ]
+        },
+        {
+          "document_id": "35dtjh198qlnctefvyazk",
+          "unit_ids": [
+            "l5lh3vfxdr5uh75savea3"
+          ]
+        }
+      ],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 3,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "For feature-based Named Entity Recognition (NER), the best masking strategy is the mixed strategy used by BERT, which consists of the following probabilities during MLM pre-training:\n*   **80%**: The target token is replaced with the `[MASK]` symbol.\n*   **10%**: The target token is kept as is (`SAME`).\n*   **10%**: The target token is replaced with another random token (`RND`) [S1, S2].\n\nAccording to the ablation study in Table 8, this mixed strategy achieved the highest result for the feature-based approach to NER (94.9), compared to strategies using only `[MASK]` (94.0) or only `RND` (94.6) [S1]. The authors note that while fine-tuning is robust to different masking strategies, using only the `[MASK]` strategy was \"problematic\" for the feature-based approach, and using only the `RND` strategy performed significantly worse than the mixed strategy [S2].",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "reasoning": "The search results provide a direct answer.\n\n[S1] contains Table 8: \"Ablation over different masking strategies.\"\nThe table shows results for MNLI and NER (both Fine-tune and Feature-based).\n\nFor NER Feature-based:\n- MASK 80%, SAME 10%, RND 10%: 94.9\n- MASK 100%, SAME 0%, RND 0%: 94.0\n- MASK 80%, SAME 0%, RND 20%: 94.6\n- MASK 80%, SAME 20%, RND 0%: 94.7\n- MASK 0%, SAME 20%, RND 80%: 94.6\n- MASK 0%, SAME 0%, RND 100%: 94.6\n\nComparing these values:\n94.9 (80%, 10%, 10%) is the highest.\n\n[S2] explicitly discusses this:\n\"From the table it can be seen that ﬁne-tuning is surprisingly robust to different masking strategies. However, as expected, using only the MASK strategy was problematic when applying the feature-based approach to NER. Interestingly, using only the RND strategy performs much worse than our strategy as well.\"\n\nThe \"our strategy\" refers to the BERT mixed strategy: 80% [MASK], 10% SAME, and 10% RND.\n\nI have sufficient information to answer the question.\n\nFinal check:\nThe question asks \"which masking strategy works best for feature-based NER\".\nEvidence:\n- Table 8 [S1] shows that the strategy with 80% [MASK], 10% SAME, and 10% RND yields the highest result (94.9) for feature-based NER.\n- Text [S2] states that using only the MASK strategy was problematic and using only the RND strategy performed much worse than BERT's mixed strategy.\n\nThe best strategy is the mixed one: 80% of the time the token is replaced with the [MASK] symbol, 10% of the time it is kept as is (SAME), and 10% of the time it is replaced with another random token (RND)."
+      },
+      "stop": "end",
+      "usage": {
+        "input": 7694,
+        "output": 723,
+        "cached": 6197
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "gemma4:31b",
+        "revision": "17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "gemma4",
+          "parameter_size": "30.7B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "turn_finished",
+      "answer": "For feature-based Named Entity Recognition (NER), the best masking strategy is the mixed strategy used by BERT, which consists of the following probabilities during MLM pre-training:\n*   **80%**: The target token is replaced with the `[MASK]` symbol.\n*   **10%**: The target token is kept as is (`SAME`).\n*   **10%**: The target token is replaced with another random token (`RND`) [S1, S2].\n\nAccording to the ablation study in Table 8, this mixed strategy achieved the highest result for the feature-based approach to NER (94.9), compared to strategies using only `[MASK]` (94.0) or only `RND` (94.6) [S1]. The authors note that while fine-tuning is robust to different masking strategies, using only the `[MASK]` strategy was \"problematic\" for the feature-based approach, and using only the `RND` strategy performed significantly worse than the mixed strategy [S2].",
+      "citations": [
+        "S1",
+        "S2"
+      ],
+      "sources": [
+        "S1",
+        "S2"
+      ],
+      "validation": "valid",
+      "warnings": []
+    }
+  ]
+}

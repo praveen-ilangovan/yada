@@ -1,0 +1,637 @@
+{
+  "session_id": "j4k9di4n5u4rcxvzjcuu9",
+  "question": "What dev F1 did the embeddings-only feature-based approach get on NER?",
+  "state": "finished",
+  "outcome": "answered",
+  "answer": "Based on Table 7 in the BERT paper (document-001.pdf), the embeddings-only feature-based approach achieved a **91.0** Dev F1 on the CoNLL-2003 NER task [S14]. This is listed under the \"Feature-based approach (BERTBASE)\" section of the table, comparing base embeddings against various hidden layer representations and combinations.",
+  "citations": [
+    "S14"
+  ],
+  "sources": [
+    {
+      "key": "S14",
+      "label": "document-001.pdf > 5.3 Feature-based Approach with BERT",
+      "document_id": "qu6dakxo9igjnnvbtgszs",
+      "block_ids": [
+        "bum8woxqahcg42yne91lg"
+      ],
+      "pages": [
+        9
+      ],
+      "unit_id": null
+    }
+  ],
+  "validation": "valid",
+  "warnings": [],
+  "tool_calls": [
+    {
+      "name": "search_collection",
+      "arguments": {
+        "query": "embeddings-only feature-based approach dev F1 NER",
+        "method": "semantic",
+        "limit": 10
+      },
+      "failed": false,
+      "result": "search_collection \"embeddings-only feature-based approach dev F1 NER\" (semantic): 53 FEU(s) in all; part 1: 10 returned (1-10), 10 not returned before in this turn; more follow\n\n[S1] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] C Additional Ablation Studies > [H3] C.2 Ablation for Different Masking Procedures · p.16 · score 0.64\nand ﬁne-tuning, as the [MASK] symbol never ap- pears during the ﬁne-tuning stage. We report the Dev results for both MNLI and NER. For NER, we report both ﬁne-tuning and feature-based ap- proaches, as we expect the mismatch will be am- pliﬁed for the feature-based approach as the model will not have the chance to adjust the representa- tions.\n\n[S2] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H4] 5 Ablation Studies > [H5] 5.3 Feature-based Approach with BERT · p.9 · score 0.64\n5.3 Feature-based Approach with BERT\n\nAll of the BERT results presented so far have used the ﬁne-tuning approach, where a simple classiﬁ- cation layer is added to the pre-trained model, and all parameters are jointly ﬁne-tuned on a down- stream task. However, the feature-based approach, where ﬁxed features are extracted from the pre- trained model, has certain advantages. First, not all tasks can be easily represented by a Trans- former encoder architecture, and therefore require a task-speciﬁc model architecture to be added. Second, there are major computational beneﬁts to pre-compute an expensive representation of the training data once and then run many experiments with cheaper models on top of this representation.\n\nIn this section, we compare the two approaches by applying BERT to the CoNLL-2003 Named Entity Recognition (NER) task (Tjong Kim Sang and De Meulder, 2003). In the input to BERT, we use a case-preserving WordPiece model, and we include the maximal document context provided by the data. Following standard practice, we for- mulate this as a tagging task but do not use a CRF\n\n[S3] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] C Additional Ablation Studies > [H3] C.2 Ablation for Different Masking Procedures · p.16 · score 0.61\nThe results are presented in Table 8. In the table, MASK means that we replace the target token with the [MASK] symbol for MLM; SAME means that we keep the target token as is; RND means that we replace the target token with another random token.\n\nThe numbers in the left part of the table repre- sent the probabilities of the speciﬁc strategies used during MLM pre-training (BERT uses 80%, 10%, 10%). The right part of the paper represents the Dev set results. For the feature-based approach, we concatenate the last 4 layers of BERT as the features, which was shown to be the best approach in Section 5.3.\n\nFrom the table it can be seen that ﬁne-tuning is surprisingly robust to different masking strategies. However, as expected, using only the MASK strat- egy was problematic when applying the feature- based approach to NER. Interestingly, using only the RND strategy performs much worse than our strategy as well.\n\n[S4] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H4] 5 Ablation Studies > [H5] 5.3 Feature-based Approach with BERT · p.9 · score 0.61\nlayer in the output. We use the representation of the ﬁrst sub-token as the input to the token-level classiﬁer over the NER label set.\n\nTo ablate the ﬁne-tuning approach, we apply the feature-based approach by extracting the activa- tions from one or more layers without ﬁne-tuning any parameters of BERT. These contextual em- beddings are used as input to a randomly initial- ized two-layer 768-dimensional BiLSTM before the classiﬁcation layer.\n\nResults are presented in Table 7. BERTLARGE performs competitively with state-of-the-art meth- ods. The best performing method concatenates the token representations from the top four hidden lay- ers of the pre-trained Transformer, which is only 0.3 F1 behind ﬁne-tuning the entire model. This demonstrates that BERT is effective for both ﬁne- tuning and feature-based approaches.\n\n[S5] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H6] 2 Related Work > [H7] 2.1 Unsupervised Feature-based Approaches · p.2 · score 0.60\nELMo and its predecessor (Peters et al., 2017, 2018a) generalize traditional word embedding re- search along a different dimension. They extract context-sensitive features from a left-to-right and a right-to-left language model. The contextual rep- resentation of each token is the concatenation of the left-to-right and right-to-left representations. When integrating contextual word embeddings with existing task-speciﬁc architectures, ELMo advances the state of the art for several major NLP benchmarks (Peters et al., 2018a) including ques- tion answering (Rajpurkar et al., 2016), sentiment analysis (Socher et al., 2013), and named entity recognition (Tjong Kim Sang and De Meulder, 2003). Melamud et al. (2016) proposed learning contextual representations through a task to pre- dict a single word from both left and right context using LSTMs. Similar to ELMo, their model is feature-based and not deeply bidirectional. Fedus et al. (2018) shows that the cloze task can be used to improve the robustness of text generation mod- els.\n\n[S6] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H6] 2 Related Work > [H7] 2.1 Unsupervised Feature-based Approaches · p.2 · score 0.59\n2.1 Unsupervised Feature-based Approaches\n\nLearning widely applicable representations of words has been an active area of research for decades, including non-neural (Brown et al., 1992; Ando and Zhang, 2005; Blitzer et al., 2006) and neural (Mikolov et al., 2013; Pennington et al., 2014) methods. Pre-trained word embeddings are an integral part of modern NLP systems, of- fering signiﬁcant improvements over embeddings learned from scratch (Turian et al., 2010). To pre- train word embedding vectors, left-to-right lan- guage modeling objectives have been used (Mnih and Hinton, 2009), as well as objectives to dis- criminate correct from incorrect words in left and right context (Mikolov et al., 2013).\n\nThese approaches have been generalized to coarser granularities, such as sentence embed- dings (Kiros et al., 2015; Logeswaran and Lee, 2018) or paragraph embeddings (Le and Mikolov, 2014). To train sentence representations, prior work has used objectives to rank candidate next sentences (Jernite et al., 2017; Logeswaran and Lee, 2018), left-to-right generation of next sen- tence words given a representation of the previous sentence (Kiros et al., 2015), or denoising auto- encoder derived objectives (Hill et al., 2016).\n\n[S7] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H8] References · p.10 · score 0.55\nReferences\n\nAlan Akbik, Duncan Blythe, and Roland Vollgraf.\n2018. Contextual string embeddings for sequence labeling. In Proceedings of the 27th International Conference on Computational Linguistics, pages 1638–1649.\n\nRami Al-Rfou, Dokook Choe, Noah Constant, Mandy\nGuo, and Llion Jones. 2018. Character-level lan- guage modeling with deeper self-attention. arXiv preprint arXiv:1808.04444.\n\nRie Kubota Ando and Tong Zhang. 2005. A framework\nfor learning predictive structures from multiple tasks and unlabeled data. Journal of Machine Learning Research, 6(Nov):1817–1853.\n\nLuisa Bentivogli, Bernardo Magnini, Ido Dagan, Hoa Trang Dang, and Danilo Giampiccolo. 2009. The ﬁfth PASCAL recognizing textual entailment challenge. In TAC. NIST.\n\nJohn Blitzer, Ryan McDonald, and Fernando Pereira.\n2006. Domain adaptation with structural correspon- dence learning. In Proceedings of the 2006 confer- ence on empirical methods in natural language pro- cessing, pages 120–128. Association for Computa- tional Linguistics.\n\nSamuel R. Bowman, Gabor Angeli, Christopher Potts,\nand Christopher D. Manning. 2015. A large anno- tated corpus for learning natural language inference. In EMNLP. Association for Computational Linguis- tics.\n\nPeter F Brown, Peter V Desouza, Robert L Mercer,\nVincent J Della Pietra, and Jenifer C Lai. 1992. Class-based n-gram models of natural language. Computational linguistics, 18(4):467–479.\n\nDaniel Cer, Mona Diab, Eneko Agirre, Inigo Lopez-\nGazpio, and Lucia Specia. 2017. Semeval-2017 task 1: Semantic textual similarity multilingual and crosslingual focused evaluation. In Proceedings of the 11th International Workshop on Semantic Evaluation (SemEval-2017), pages 1–14, Vancou- ver, Canada. Association for Computational Lin- guistics.\n\nCiprian Chelba, Tomas Mikolov, Mike Schuster, Qi Ge,\nThorsten Brants, Phillipp Koehn, and Tony Robin- son. 2013. One billion word benchmark for measur- ing progress in statistical language modeling. arXiv preprint arXiv:1312.3005.\n\n[S8] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H8] References · p.11-12 · score 0.54\nRichard Socher, Alex Perelygin, Jean Wu, Jason\nChuang, Christopher D Manning, Andrew Ng, and Christopher Potts. 2013. Recursive deep models for semantic compositionality over a sentiment tree- bank. In Proceedings of the 2013 conference on empirical methods in natural language processing, pages 1631–1642.\n\nFu Sun, Linyang Li, Xipeng Qiu, and Yang Liu.\n2018. U-net: Machine reading comprehension with unanswerable questions. arXiv preprint arXiv:1810.06638.\n\nWilson L Taylor. 1953. Cloze procedure: A new tool for measuring readability. Journalism Bulletin, 30(4):415–433.\n\nErik F Tjong Kim Sang and Fien De Meulder.\n2003. Introduction to the conll-2003 shared task: Language-independent named entity recognition. In CoNLL.\n\nJoseph Turian, Lev Ratinov, and Yoshua Bengio. 2010.\nWord representations: A simple and general method for semi-supervised learning. In Proceedings of the 48th Annual Meeting of the Association for Compu- tational Linguistics, ACL ’10, pages 384–394.\n\nAshish Vaswani, Noam Shazeer, Niki Parmar, Jakob\nUszkoreit, Llion Jones, Aidan N Gomez, Lukasz Kaiser, and Illia Polosukhin. 2017. Attention is all you need. In Advances in Neural Information Pro- cessing Systems, pages 6000–6010.\n\nPascal Vincent, Hugo Larochelle, Yoshua Bengio, and\nPierre-Antoine Manzagol. 2008. Extracting and composing robust features with denoising autoen- coders. In Proceedings of the 25th international conference on Machine learning, pages 1096–1103. ACM.\n\nAlex Wang, Amanpreet Singh, Julian Michael, Fe-\nlix Hill, Omer Levy, and Samuel Bowman. 2018a. Glue: A multi-task benchmark and analysis platform\n\nfor natural language understanding. In Proceedings of the 2018 EMNLP Workshop BlackboxNLP: An- alyzing and Interpreting Neural Networks for NLP, pages 353–355.\n\n[S9] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H9] 4 Experiments > [H10] 4.3 SQuAD v2.0 · p.7 · score 0.52\nˆ si,j = maxj≥iS·Ti + E·Tj. We predict a non-null answer when ˆ si,j > snull + τ, where the thresh- old τ is selected on the dev set to maximize F1. We did not use TriviaQA data for this model. We ﬁne-tuned for 2 epochs with a learning rate of 5e-5 and a batch size of 48.\n\nThe results compared to prior leaderboard en- tries and top published work (Sun et al., 2018; Wang et al., 2018b) are shown in Table 3, exclud- ing systems that use BERT as one of their com- ponents. We observe a +5.1 F1 improvement over the previous best system.\n\n[S10] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H6] 2 Related Work > [H11] 2.2 Unsupervised Fine-tuning Approaches · p.2 · score 0.52\n2.2 Unsupervised Fine-tuning Approaches\n\nAs with the feature-based approaches, the ﬁrst works in this direction only pre-trained word em- bedding parameters from unlabeled text (Col- lobert and Weston, 2008).\n\nMore recently, sentence or document encoders which produce contextual token representations have been pre-trained from unlabeled text and ﬁne-tuned for a supervised downstream task (Dai and Le, 2015; Howard and Ruder, 2018; Radford et al., 2018). The advantage of these approaches is that few parameters need to be learned from scratch. At least partly due to this advantage, OpenAI GPT (Radford et al., 2018) achieved pre- viously state-of-the-art results on many sentence- level tasks from the GLUE benchmark (Wang et al., 2018a). Left-to-right language model-\n\n(more: search_collection with the same arguments and part 2)"
+    },
+    {
+      "name": "read_section",
+      "arguments": {
+        "section": "H5",
+        "part": 1,
+        "chars": 6000
+      },
+      "failed": false,
+      "result": "read_section [H5] 5.3 Feature-based Approach with BERT ([D1] document-001.pdf), part 1; no more\n[H5] 5.3 Feature-based Approach with BERT\n  [S11] body · p.9\nAll of the BERT results presented so far have used the ﬁne-tuning approach, where a simple classiﬁ- cation layer is added to the pre-trained model, and all parameters are jointly ﬁne-tuned on a down- stream task. However, the feature-based approach, where ﬁxed features are extracted from the pre- trained model, has certain advantages. First, not all tasks can be easily represented by a Trans- former encoder architecture, and therefore require a task-speciﬁc model architecture to be added. Second, there are major computational beneﬁts to pre-compute an expensive representation of the training data once and then run many experiments with cheaper models on top of this representation.\n  [S12] body · p.9\nIn this section, we compare the two approaches by applying BERT to the CoNLL-2003 Named Entity Recognition (NER) task (Tjong Kim Sang and De Meulder, 2003). In the input to BERT, we use a case-preserving WordPiece model, and we include the maximal document context provided by the data. Following standard practice, we for- mulate this as a tagging task but do not use a CRF\n  [S13] table · p.9 (text/plain source)\nHyperparams Dev Set Accuracy\n#L #H #A LM (ppl) MNLI-m MRPC SST-2\n3 768 12 5.84 77.9 79.8 88.4 6 768 3 5.24 80.6 82.2 90.7 6 768 12 4.68 81.9 84.8 91.3 12 768 12 3.99 84.4 86.7 92.9 12 1024 16 3.54 85.7 86.9 93.3 24 1024 16 3.23 86.6 87.8 93.7\nTable 6: Ablation over BERT model size. #L = the number of layers; #H = hidden size; #A = number of at- tention heads. “LM (ppl)” is the masked LM perplexity of held-out training data.\n  [S14] table · p.9 (text/plain source)\nSystem Dev F1 Test F1\nELMo (Peters et al., 2018a) 95.7 92.2 CVT (Clark et al., 2018) - 92.6 CSE (Akbik et al., 2018) - 93.1\nFine-tuning approach\nBERTLARGE 96.6 92.8 BERTBASE 96.4 92.4\nFeature-based approach (BERTBASE)\nEmbeddings 91.0 - Second-to-Last Hidden 95.6 - Last Hidden 94.9 - Weighted Sum Last Four Hidden 95.9 - Concat Last Four Hidden 96.1 - Weighted Sum All 12 Layers 95.5 -\nTable 7: CoNLL-2003 Named Entity Recognition re- sults. Hyperparameters were selected using the Dev set. The reported Dev and Test scores are averaged over 5 random restarts using those hyperparameters.\n  [S15] body · p.9\nlayer in the output. We use the representation of the ﬁrst sub-token as the input to the token-level classiﬁer over the NER label set.\n  [S16] body · p.9\nTo ablate the ﬁne-tuning approach, we apply the feature-based approach by extracting the activa- tions from one or more layers without ﬁne-tuning any parameters of BERT. These contextual em- beddings are used as input to a randomly initial- ized two-layer 768-dimensional BiLSTM before the classiﬁcation layer.\n  [S17] body · p.9\nResults are presented in Table 7. BERTLARGE performs competitively with state-of-the-art meth- ods. The best performing method concatenates the token representations from the top four hidden lay- ers of the pre-trained Transformer, which is only 0.3 F1 behind ﬁne-tuning the entire model. This demonstrates that BERT is effective for both ﬁne- tuning and feature-based approaches."
+    }
+  ],
+  "model_calls": 3,
+  "tokens": {
+    "model": {
+      "input": 29166,
+      "output": 1055,
+      "cached": 21920
+    },
+    "curator": {
+      "input": null,
+      "output": null,
+      "cached": null
+    }
+  },
+  "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+  "events": [
+    {
+      "type": "turn_started",
+      "question": "What dev F1 did the embeddings-only feature-based approach get on NER?",
+      "documents": "All docs (1 document(s))",
+      "changes": {
+        "refs": [],
+        "cursors": []
+      }
+    },
+    {
+      "type": "call_budgeted",
+      "step": 1,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_nla2i4pu",
+            "name": "search_collection",
+            "arguments": {
+              "query": "embeddings-only feature-based approach dev F1 NER",
+              "method": "semantic",
+              "limit": 10
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "The user is asking about a specific metric (dev F1) for a specific method (\"embeddings-only feature-based approach\") on a specific task (NER).\n\nI need to search the collection for information about \"embeddings-only\" approaches and their performance on NER tasks.\n\nLet's start by searching for keywords like \"embeddings-only\", \"feature-based\", \"NER\", and \"F1\".\nFirst, I'll do a semantic search for the concept of embeddings-only approach and its NER performance. Then I can use lexical search if needed to pinpoint exact numbers.\nThe term might be \"embeddings-only feature-based approach\" or something similar.\n\nLet's try a semantic search first.\nQuery: \"embeddings-only feature-based approach dev F1 NER\"\n\nIf that doesn't yield specific results, I'll search for \"embeddings-only\" and \"NER\"."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 6601,
+        "output": 244,
+        "cached": 6182
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_nla2i4pu",
+        "name": "search_collection",
+        "arguments": {
+          "query": "embeddings-only feature-based approach dev F1 NER",
+          "method": "semantic",
+          "limit": 10
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_nla2i4pu",
+      "content": "search_collection \"embeddings-only feature-based approach dev F1 NER\" (semantic): 53 FEU(s) in all; part 1: 10 returned (1-10), 10 not returned before in this turn; more follow\n\n[S1] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] C Additional Ablation Studies > [H3] C.2 Ablation for Different Masking Procedures · p.16 · score 0.64\nand ﬁne-tuning, as the [MASK] symbol never ap- pears during the ﬁne-tuning stage. We report the Dev results for both MNLI and NER. For NER, we report both ﬁne-tuning and feature-based ap- proaches, as we expect the mismatch will be am- pliﬁed for the feature-based approach as the model will not have the chance to adjust the representa- tions.\n\n[S2] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H4] 5 Ablation Studies > [H5] 5.3 Feature-based Approach with BERT · p.9 · score 0.64\n5.3 Feature-based Approach with BERT\n\nAll of the BERT results presented so far have used the ﬁne-tuning approach, where a simple classiﬁ- cation layer is added to the pre-trained model, and all parameters are jointly ﬁne-tuned on a down- stream task. However, the feature-based approach, where ﬁxed features are extracted from the pre- trained model, has certain advantages. First, not all tasks can be easily represented by a Trans- former encoder architecture, and therefore require a task-speciﬁc model architecture to be added. Second, there are major computational beneﬁts to pre-compute an expensive representation of the training data once and then run many experiments with cheaper models on top of this representation.\n\nIn this section, we compare the two approaches by applying BERT to the CoNLL-2003 Named Entity Recognition (NER) task (Tjong Kim Sang and De Meulder, 2003). In the input to BERT, we use a case-preserving WordPiece model, and we include the maximal document context provided by the data. Following standard practice, we for- mulate this as a tagging task but do not use a CRF\n\n[S3] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] C Additional Ablation Studies > [H3] C.2 Ablation for Different Masking Procedures · p.16 · score 0.61\nThe results are presented in Table 8. In the table, MASK means that we replace the target token with the [MASK] symbol for MLM; SAME means that we keep the target token as is; RND means that we replace the target token with another random token.\n\nThe numbers in the left part of the table repre- sent the probabilities of the speciﬁc strategies used during MLM pre-training (BERT uses 80%, 10%, 10%). The right part of the paper represents the Dev set results. For the feature-based approach, we concatenate the last 4 layers of BERT as the features, which was shown to be the best approach in Section 5.3.\n\nFrom the table it can be seen that ﬁne-tuning is surprisingly robust to different masking strategies. However, as expected, using only the MASK strat- egy was problematic when applying the feature- based approach to NER. Interestingly, using only the RND strategy performs much worse than our strategy as well.\n\n[S4] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H4] 5 Ablation Studies > [H5] 5.3 Feature-based Approach with BERT · p.9 · score 0.61\nlayer in the output. We use the representation of the ﬁrst sub-token as the input to the token-level classiﬁer over the NER label set.\n\nTo ablate the ﬁne-tuning approach, we apply the feature-based approach by extracting the activa- tions from one or more layers without ﬁne-tuning any parameters of BERT. These contextual em- beddings are used as input to a randomly initial- ized two-layer 768-dimensional BiLSTM before the classiﬁcation layer.\n\nResults are presented in Table 7. BERTLARGE performs competitively with state-of-the-art meth- ods. The best performing method concatenates the token representations from the top four hidden lay- ers of the pre-trained Transformer, which is only 0.3 F1 behind ﬁne-tuning the entire model. This demonstrates that BERT is effective for both ﬁne- tuning and feature-based approaches.\n\n[S5] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H6] 2 Related Work > [H7] 2.1 Unsupervised Feature-based Approaches · p.2 · score 0.60\nELMo and its predecessor (Peters et al., 2017, 2018a) generalize traditional word embedding re- search along a different dimension. They extract context-sensitive features from a left-to-right and a right-to-left language model. The contextual rep- resentation of each token is the concatenation of the left-to-right and right-to-left representations. When integrating contextual word embeddings with existing task-speciﬁc architectures, ELMo advances the state of the art for several major NLP benchmarks (Peters et al., 2018a) including ques- tion answering (Rajpurkar et al., 2016), sentiment analysis (Socher et al., 2013), and named entity recognition (Tjong Kim Sang and De Meulder, 2003). Melamud et al. (2016) proposed learning contextual representations through a task to pre- dict a single word from both left and right context using LSTMs. Similar to ELMo, their model is feature-based and not deeply bidirectional. Fedus et al. (2018) shows that the cloze task can be used to improve the robustness of text generation mod- els.\n\n[S6] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H6] 2 Related Work > [H7] 2.1 Unsupervised Feature-based Approaches · p.2 · score 0.59\n2.1 Unsupervised Feature-based Approaches\n\nLearning widely applicable representations of words has been an active area of research for decades, including non-neural (Brown et al., 1992; Ando and Zhang, 2005; Blitzer et al., 2006) and neural (Mikolov et al., 2013; Pennington et al., 2014) methods. Pre-trained word embeddings are an integral part of modern NLP systems, of- fering signiﬁcant improvements over embeddings learned from scratch (Turian et al., 2010). To pre- train word embedding vectors, left-to-right lan- guage modeling objectives have been used (Mnih and Hinton, 2009), as well as objectives to dis- criminate correct from incorrect words in left and right context (Mikolov et al., 2013).\n\nThese approaches have been generalized to coarser granularities, such as sentence embed- dings (Kiros et al., 2015; Logeswaran and Lee, 2018) or paragraph embeddings (Le and Mikolov, 2014). To train sentence representations, prior work has used objectives to rank candidate next sentences (Jernite et al., 2017; Logeswaran and Lee, 2018), left-to-right generation of next sen- tence words given a representation of the previous sentence (Kiros et al., 2015), or denoising auto- encoder derived objectives (Hill et al., 2016).\n\n[S7] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H8] References · p.10 · score 0.55\nReferences\n\nAlan Akbik, Duncan Blythe, and Roland Vollgraf.\n2018. Contextual string embeddings for sequence labeling. In Proceedings of the 27th International Conference on Computational Linguistics, pages 1638–1649.\n\nRami Al-Rfou, Dokook Choe, Noah Constant, Mandy\nGuo, and Llion Jones. 2018. Character-level lan- guage modeling with deeper self-attention. arXiv preprint arXiv:1808.04444.\n\nRie Kubota Ando and Tong Zhang. 2005. A framework\nfor learning predictive structures from multiple tasks and unlabeled data. Journal of Machine Learning Research, 6(Nov):1817–1853.\n\nLuisa Bentivogli, Bernardo Magnini, Ido Dagan, Hoa Trang Dang, and Danilo Giampiccolo. 2009. The ﬁfth PASCAL recognizing textual entailment challenge. In TAC. NIST.\n\nJohn Blitzer, Ryan McDonald, and Fernando Pereira.\n2006. Domain adaptation with structural correspon- dence learning. In Proceedings of the 2006 confer- ence on empirical methods in natural language pro- cessing, pages 120–128. Association for Computa- tional Linguistics.\n\nSamuel R. Bowman, Gabor Angeli, Christopher Potts,\nand Christopher D. Manning. 2015. A large anno- tated corpus for learning natural language inference. In EMNLP. Association for Computational Linguis- tics.\n\nPeter F Brown, Peter V Desouza, Robert L Mercer,\nVincent J Della Pietra, and Jenifer C Lai. 1992. Class-based n-gram models of natural language. Computational linguistics, 18(4):467–479.\n\nDaniel Cer, Mona Diab, Eneko Agirre, Inigo Lopez-\nGazpio, and Lucia Specia. 2017. Semeval-2017 task 1: Semantic textual similarity multilingual and crosslingual focused evaluation. In Proceedings of the 11th International Workshop on Semantic Evaluation (SemEval-2017), pages 1–14, Vancou- ver, Canada. Association for Computational Lin- guistics.\n\nCiprian Chelba, Tomas Mikolov, Mike Schuster, Qi Ge,\nThorsten Brants, Phillipp Koehn, and Tony Robin- son. 2013. One billion word benchmark for measur- ing progress in statistical language modeling. arXiv preprint arXiv:1312.3005.\n\n[S8] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H8] References · p.11-12 · score 0.54\nRichard Socher, Alex Perelygin, Jean Wu, Jason\nChuang, Christopher D Manning, Andrew Ng, and Christopher Potts. 2013. Recursive deep models for semantic compositionality over a sentiment tree- bank. In Proceedings of the 2013 conference on empirical methods in natural language processing, pages 1631–1642.\n\nFu Sun, Linyang Li, Xipeng Qiu, and Yang Liu.\n2018. U-net: Machine reading comprehension with unanswerable questions. arXiv preprint arXiv:1810.06638.\n\nWilson L Taylor. 1953. Cloze procedure: A new tool for measuring readability. Journalism Bulletin, 30(4):415–433.\n\nErik F Tjong Kim Sang and Fien De Meulder.\n2003. Introduction to the conll-2003 shared task: Language-independent named entity recognition. In CoNLL.\n\nJoseph Turian, Lev Ratinov, and Yoshua Bengio. 2010.\nWord representations: A simple and general method for semi-supervised learning. In Proceedings of the 48th Annual Meeting of the Association for Compu- tational Linguistics, ACL ’10, pages 384–394.\n\nAshish Vaswani, Noam Shazeer, Niki Parmar, Jakob\nUszkoreit, Llion Jones, Aidan N Gomez, Lukasz Kaiser, and Illia Polosukhin. 2017. Attention is all you need. In Advances in Neural Information Pro- cessing Systems, pages 6000–6010.\n\nPascal Vincent, Hugo Larochelle, Yoshua Bengio, and\nPierre-Antoine Manzagol. 2008. Extracting and composing robust features with denoising autoen- coders. In Proceedings of the 25th international conference on Machine learning, pages 1096–1103. ACM.\n\nAlex Wang, Amanpreet Singh, Julian Michael, Fe-\nlix Hill, Omer Levy, and Samuel Bowman. 2018a. Glue: A multi-task benchmark and analysis platform\n\nfor natural language understanding. In Proceedings of the 2018 EMNLP Workshop BlackboxNLP: An- alyzing and Interpreting Neural Networks for NLP, pages 353–355.\n\n[S9] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H9] 4 Experiments > [H10] 4.3 SQuAD v2.0 · p.7 · score 0.52\nˆ si,j = maxj≥iS·Ti + E·Tj. We predict a non-null answer when ˆ si,j > snull + τ, where the thresh- old τ is selected on the dev set to maximize F1. We did not use TriviaQA data for this model. We ﬁne-tuned for 2 epochs with a learning rate of 5e-5 and a batch size of 48.\n\nThe results compared to prior leaderboard en- tries and top published work (Sun et al., 2018; Wang et al., 2018b) are shown in Table 3, exclud- ing systems that use BERT as one of their com- ponents. We observe a +5.1 F1 improvement over the previous best system.\n\n[S10] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H6] 2 Related Work > [H11] 2.2 Unsupervised Fine-tuning Approaches · p.2 · score 0.52\n2.2 Unsupervised Fine-tuning Approaches\n\nAs with the feature-based approaches, the ﬁrst works in this direction only pre-trained word em- bedding parameters from unlabeled text (Col- lobert and Weston, 2008).\n\nMore recently, sentence or document encoders which produce contextual token representations have been pre-trained from unlabeled text and ﬁne-tuned for a supervised downstream task (Dai and Le, 2015; Howard and Ruder, 2018; Radford et al., 2018). The advantage of these approaches is that few parameters need to be learned from scratch. At least partly due to this advantage, OpenAI GPT (Radford et al., 2018) achieved pre- viously state-of-the-art results on many sentence- level tasks from the GLUE benchmark (Wang et al., 2018a). Left-to-right language model-\n\n(more: search_collection with the same arguments and part 2)",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "D1",
+            "kind": "D",
+            "entity": "document",
+            "id": "qu6dakxo9igjnnvbtgszs"
+          },
+          {
+            "key": "H1",
+            "kind": "H",
+            "entity": "block",
+            "id": "034zf4rtym4nasali83st"
+          },
+          {
+            "key": "H2",
+            "kind": "H",
+            "entity": "block",
+            "id": "hsmlyflewc3y9nvh3k3u7"
+          },
+          {
+            "key": "H3",
+            "kind": "H",
+            "entity": "block",
+            "id": "rclo8tq7w5gnc4qtsp3tt"
+          },
+          {
+            "key": "S1",
+            "kind": "S",
+            "entity": "unit",
+            "id": "mjxinbvpx7z4uh7dccz6a"
+          },
+          {
+            "key": "H4",
+            "kind": "H",
+            "entity": "block",
+            "id": "szub2qvm8tdl1hk6nb1j3"
+          },
+          {
+            "key": "H5",
+            "kind": "H",
+            "entity": "block",
+            "id": "0w3dmi40vbd5q2kow1lto"
+          },
+          {
+            "key": "S2",
+            "kind": "S",
+            "entity": "unit",
+            "id": "3i2mq1rrwhcge6ht4cawc"
+          },
+          {
+            "key": "S3",
+            "kind": "S",
+            "entity": "unit",
+            "id": "d3ugsfkg7pn72p45k15ue"
+          },
+          {
+            "key": "S4",
+            "kind": "S",
+            "entity": "unit",
+            "id": "ev7yoyibd6meq1psezd2l"
+          },
+          {
+            "key": "H6",
+            "kind": "H",
+            "entity": "block",
+            "id": "rbtv8sfd58ruh41dn8gze"
+          },
+          {
+            "key": "H7",
+            "kind": "H",
+            "entity": "block",
+            "id": "4y41rtt2hcwslr9mqsyhv"
+          },
+          {
+            "key": "S5",
+            "kind": "S",
+            "entity": "unit",
+            "id": "cb9wqz50ioflqakc4i7vf"
+          },
+          {
+            "key": "S6",
+            "kind": "S",
+            "entity": "unit",
+            "id": "ju3uxqvudlafzut0del6w"
+          },
+          {
+            "key": "H8",
+            "kind": "H",
+            "entity": "block",
+            "id": "qt0stiixmhwo9uxot8hn3"
+          },
+          {
+            "key": "S7",
+            "kind": "S",
+            "entity": "unit",
+            "id": "oeulv5us4lazcx8eptxk8"
+          },
+          {
+            "key": "S8",
+            "kind": "S",
+            "entity": "unit",
+            "id": "ryu3itzp2zdbuqihjsmfi"
+          },
+          {
+            "key": "H9",
+            "kind": "H",
+            "entity": "block",
+            "id": "z8a6vbne6e0aw42rjnnd8"
+          },
+          {
+            "key": "H10",
+            "kind": "H",
+            "entity": "block",
+            "id": "a5ci0f0h3xw96ozx65una"
+          },
+          {
+            "key": "S9",
+            "kind": "S",
+            "entity": "unit",
+            "id": "i4ib166qr9i5vtb02flwx"
+          },
+          {
+            "key": "H11",
+            "kind": "H",
+            "entity": "block",
+            "id": "ozz9um7g55zditehhz8ov"
+          },
+          {
+            "key": "S10",
+            "kind": "S",
+            "entity": "unit",
+            "id": "q5udjhvokffvqcys81hdr"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "2gkesag0dcfuzjb4l0omf"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "0w3dmi40vbd5q2kow1lto",
+            "i77i8ykpzndhk5qo7c8sl",
+            "dassv03ztlaf8wcjip96m"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "fbclkoiybt9lcqquvdk4n",
+            "5fzdp99diuao7v5p138xx",
+            "g6l6gs3w90u3con1bsr3j"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "isgao5fz7fxjmkay0eu75",
+            "hcl3ktwm2jsyfv7hrs66z",
+            "ojphtx0fg0gfz4qxvrvne"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "l5ljwejot90qpz085xsqw"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "4y41rtt2hcwslr9mqsyhv",
+            "bhm9e19hm9popvgdz71i7",
+            "ixncgqb47knx8csz5qz97"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "qt0stiixmhwo9uxot8hn3",
+            "nt3lr8s6yrqcgk5pnpub9",
+            "4ymzhfprguzdpdfnuci35",
+            "8sgjunb11vzlzuomd2s5a",
+            "ffnjzr5ng8q001zkfato0",
+            "zqm618swwzbyj8uzq0tcj",
+            "p9jke1zt4fc12i5qvpjem",
+            "n9zk1fz64bln05r4hmr3n",
+            "y1zyirja2d5uhg7cgwuvr",
+            "bbh033rz434j7ezzsifjc"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "rkf21m9xya3gzz1wa3tsj",
+            "avv05ir0nvbggqd7ex9e4",
+            "nm2vbh9b5y1pszvkwrwe8",
+            "s7u5reg7a7vlo0crb6vz7",
+            "ycue7h6za1uvfv19d7w9d",
+            "quwphe3qh4sywmwa23mnz",
+            "wt5n93l5wftqmp7n136ho",
+            "zdutvp21s8ld5v5hpfp0l",
+            "fwvb34m6d8nb5ckc1zf1f"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "mm9u5ow4umecqqa65xjn8",
+            "87y5phqvxhmbjq5ff19aq"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "ozz9um7g55zditehhz8ov",
+            "7dxq8h1gbdfhd7rl3wmad",
+            "b22jqehgv27ime42rv8o5"
+          ],
+          "extent": "complete"
+        }
+      ],
+      "retrieved": [
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "mjxinbvpx7z4uh7dccz6a"
+          ]
+        },
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "3i2mq1rrwhcge6ht4cawc"
+          ]
+        },
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "d3ugsfkg7pn72p45k15ue"
+          ]
+        },
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "ev7yoyibd6meq1psezd2l"
+          ]
+        },
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "cb9wqz50ioflqakc4i7vf"
+          ]
+        },
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "ju3uxqvudlafzut0del6w"
+          ]
+        },
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "oeulv5us4lazcx8eptxk8"
+          ]
+        },
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "ryu3itzp2zdbuqihjsmfi"
+          ]
+        },
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "i4ib166qr9i5vtb02flwx"
+          ]
+        },
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "q5udjhvokffvqcys81hdr"
+          ]
+        }
+      ],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 2,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_kj5nx9re",
+            "name": "read_section",
+            "arguments": {
+              "section": "H5",
+              "part": 1,
+              "chars": 6000
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "The search results mention the \"feature-based approach\" and its performance on the CoNLL-2003 NER task. \nSpecifically, [S4] says:\n\"The best performing method concatenates the token representations from the top four hidden layers of the pre-trained Transformer, which is only 0.3 F1 behind ﬁne-tuning the entire model.\"\n\nHowever, the user specifically asked for \"embeddings-only feature-based approach\" on NER. Let me check [S4] and the surrounding text or Table 7 to see the exact numbers.\nI should read section 5.3 \"Feature-based Approach with BERT\" in document-001.pdf (Bert paper) to find Table 7 and the exact dev F1 for the embeddings-only feature-based approach.\n\nLet's use `read_section` on H4 (or H5, since H5 is under H4).\nWait, the section path for [S4] is: [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H4] 5 Ablation Studies > [H5] 5.3 Feature-based Approach with BERT.\nSo I can read H5 directly. Let's do that."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 10580,
+        "output": 318,
+        "cached": 6182
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_kj5nx9re",
+        "name": "read_section",
+        "arguments": {
+          "section": "H5",
+          "part": 1,
+          "chars": 6000
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_kj5nx9re",
+      "content": "read_section [H5] 5.3 Feature-based Approach with BERT ([D1] document-001.pdf), part 1; no more\n[H5] 5.3 Feature-based Approach with BERT\n  [S11] body · p.9\nAll of the BERT results presented so far have used the ﬁne-tuning approach, where a simple classiﬁ- cation layer is added to the pre-trained model, and all parameters are jointly ﬁne-tuned on a down- stream task. However, the feature-based approach, where ﬁxed features are extracted from the pre- trained model, has certain advantages. First, not all tasks can be easily represented by a Trans- former encoder architecture, and therefore require a task-speciﬁc model architecture to be added. Second, there are major computational beneﬁts to pre-compute an expensive representation of the training data once and then run many experiments with cheaper models on top of this representation.\n  [S12] body · p.9\nIn this section, we compare the two approaches by applying BERT to the CoNLL-2003 Named Entity Recognition (NER) task (Tjong Kim Sang and De Meulder, 2003). In the input to BERT, we use a case-preserving WordPiece model, and we include the maximal document context provided by the data. Following standard practice, we for- mulate this as a tagging task but do not use a CRF\n  [S13] table · p.9 (text/plain source)\nHyperparams Dev Set Accuracy\n#L #H #A LM (ppl) MNLI-m MRPC SST-2\n3 768 12 5.84 77.9 79.8 88.4 6 768 3 5.24 80.6 82.2 90.7 6 768 12 4.68 81.9 84.8 91.3 12 768 12 3.99 84.4 86.7 92.9 12 1024 16 3.54 85.7 86.9 93.3 24 1024 16 3.23 86.6 87.8 93.7\nTable 6: Ablation over BERT model size. #L = the number of layers; #H = hidden size; #A = number of at- tention heads. “LM (ppl)” is the masked LM perplexity of held-out training data.\n  [S14] table · p.9 (text/plain source)\nSystem Dev F1 Test F1\nELMo (Peters et al., 2018a) 95.7 92.2 CVT (Clark et al., 2018) - 92.6 CSE (Akbik et al., 2018) - 93.1\nFine-tuning approach\nBERTLARGE 96.6 92.8 BERTBASE 96.4 92.4\nFeature-based approach (BERTBASE)\nEmbeddings 91.0 - Second-to-Last Hidden 95.6 - Last Hidden 94.9 - Weighted Sum Last Four Hidden 95.9 - Concat Last Four Hidden 96.1 - Weighted Sum All 12 Layers 95.5 -\nTable 7: CoNLL-2003 Named Entity Recognition re- sults. Hyperparameters were selected using the Dev set. The reported Dev and Test scores are averaged over 5 random restarts using those hyperparameters.\n  [S15] body · p.9\nlayer in the output. We use the representation of the ﬁrst sub-token as the input to the token-level classiﬁer over the NER label set.\n  [S16] body · p.9\nTo ablate the ﬁne-tuning approach, we apply the feature-based approach by extracting the activa- tions from one or more layers without ﬁne-tuning any parameters of BERT. These contextual em- beddings are used as input to a randomly initial- ized two-layer 768-dimensional BiLSTM before the classiﬁcation layer.\n  [S17] body · p.9\nResults are presented in Table 7. BERTLARGE performs competitively with state-of-the-art meth- ods. The best performing method concatenates the token representations from the top four hidden lay- ers of the pre-trained Transformer, which is only 0.3 F1 behind ﬁne-tuning the entire model. This demonstrates that BERT is effective for both ﬁne- tuning and feature-based approaches.",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "S11",
+            "kind": "S",
+            "entity": "block",
+            "id": "i77i8ykpzndhk5qo7c8sl"
+          },
+          {
+            "key": "S12",
+            "kind": "S",
+            "entity": "block",
+            "id": "dassv03ztlaf8wcjip96m"
+          },
+          {
+            "key": "S13",
+            "kind": "S",
+            "entity": "block",
+            "id": "e93o91wsjy1tmefkffqwa"
+          },
+          {
+            "key": "S14",
+            "kind": "S",
+            "entity": "block",
+            "id": "bum8woxqahcg42yne91lg"
+          },
+          {
+            "key": "S15",
+            "kind": "S",
+            "entity": "block",
+            "id": "isgao5fz7fxjmkay0eu75"
+          },
+          {
+            "key": "S16",
+            "kind": "S",
+            "entity": "block",
+            "id": "hcl3ktwm2jsyfv7hrs66z"
+          },
+          {
+            "key": "S17",
+            "kind": "S",
+            "entity": "block",
+            "id": "ojphtx0fg0gfz4qxvrvne"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "e93o91wsjy1tmefkffqwa",
+            "bum8woxqahcg42yne91lg"
+          ],
+          "extent": "complete"
+        }
+      ],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 3,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "Based on Table 7 in the BERT paper (document-001.pdf), the embeddings-only feature-based approach achieved a **91.0** Dev F1 on the CoNLL-2003 NER task [S14]. This is listed under the \"Feature-based approach (BERTBASE)\" section of the table, comparing base embeddings against various hidden layer representations and combinations.",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "reasoning": "Looking at Table 7 in [S14], I see the results for the Feature-based approach (BERTBASE) on CoNLL-2003 NER:\n\nSystem | Dev F1\n---|---\nEmbeddings | 91.0\nSecond-to-Last Hidden | 95.6\nLast Hidden | 94.9\nWeighted Sum Last Four Hidden | 95.9\nConcat Last Four Hidden | 96.1\nWeighted Sum All 12 Layers | 95.5\n\nThe user asks for the \"embeddings-only feature-based approach\" dev F1 on NER. In the table, the row labeled \"Embeddings\" has a Dev F1 of 91.0.\n\nLet's double check what \"Embeddings\" refers to in this context. The text says: \"To ablate the fine-tuning approach, we apply the feature-based approach by extracting the activations from one or more layers without fine-tuning any parameters of BERT. These contextual embeddings are used as input to a randomly initialized two-layer 768-dimensional BiLSTM before the classification layer.\"\n\"Embeddings\" in Table 7 likely refers to the base word/context embeddings (perhaps ELMo-style or just the initial embeddings) compared against hidden layers. Wait, the paper is BERT. \"Embeddings\" usually means taking the initial input token embeddings without passing them through the transformer layers, or perhaps it's referring to a specific ablation where only the embedding layer features are used. The exact name in Table 7 is just \"Embeddings\".\n\nThe Dev F1 for \"Embeddings\" is 91.0.\n\nI will formulate the answer based on Table 7 from Section 5.3 of document-001.pdf (BERT).\nThe row labeled \"Embeddings\" under \"Feature-based approach (BERTBASE)\" shows a Dev F1 of 91.0."
+      },
+      "stop": "end",
+      "usage": {
+        "input": 11985,
+        "output": 493,
+        "cached": 9556
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "turn_finished",
+      "answer": "Based on Table 7 in the BERT paper (document-001.pdf), the embeddings-only feature-based approach achieved a **91.0** Dev F1 on the CoNLL-2003 NER task [S14]. This is listed under the \"Feature-based approach (BERTBASE)\" section of the table, comparing base embeddings against various hidden layer representations and combinations.",
+      "citations": [
+        "S14"
+      ],
+      "sources": [
+        "S14"
+      ],
+      "validation": "valid",
+      "warnings": []
+    }
+  ]
+}

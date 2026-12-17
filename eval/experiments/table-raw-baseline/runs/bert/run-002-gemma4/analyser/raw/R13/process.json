@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "5gai2pacfgft941l7q047",
+   "how accurately does BERT classify the sentiment of sentences"
+  ],
+  "exit_code": 0,
+  "seconds": 76.9,
+  "stdout": "Based on the provided documents, BERT's accuracy in classifying the sentiment of sentences—as measured by the **SST-2 (Stanford Sentiment Treebank)** benchmark, which consists of movie reviews [S7]—is as follows:\n\n*   **BERT$_{BASE}$**: achieves an accuracy of **93.5%** [S8].\n*   **BERT$_{LARGE}$**: achieves an accuracy of **94.9%** [S8].\n\nSources\n  [S7] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > B Detailed Experimental Setup > B.1 Detailed Descriptions for the GLUE Benchmark Experiments. · p.14\n  [S8] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 4 Experiments > 4.1 GLUE · p.6\n\nCitations: valid\n\nSession q9ba3zybumsxfw8utmles  (follow up: yada ask -s q9ba3zybumsxfw8utmles \"...\")\n",
+  "stderr": "Session q9ba3zybumsxfw8utmles (collection 5gai2pacfgft941l7q047)\nAnalysing: how accurately does BERT classify the sentiment of sentences\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ search_collection \"BERT sentiment accuracy\" (lexical, match all, relevance): 0 FEU(s) in all (no FEU contains all of: bert sentiment accuracy); part 1: 0 returned, 0 not returned before in this turn; no more\n  ✓ search_collection \"How accurately does BERT classify sentiment?\" (semantic): 61 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n  ✓ search_collection \"SST-2\" (lexical, match all, relevance): 4 FEU(s) in all; part 1: 4 returned (1-4), 3 not returned before in this turn; no more\nTokens for this question (all runs): model 36,392 in (31,982 cached), 556 out\nTokens for this session: model 36,392 in (31,982 cached), 556 out\n"
+ }
+]

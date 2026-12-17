@@ -1,0 +1,27 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "bazd44icl9gv93eaql72o",
+   "effect of the number of transformer layers and attention heads on accuracy"
+  ],
+  "exit_code": 0,
+  "seconds": 27.3,
+  "stdout": "The analysis paused: it reached the step limit (agent_max_steps).\n\nSession q3yt4mw5y3k2f5zmdrfz1  (continue: yada ask -s q3yt4mw5y3k2f5zmdrfz1)\n",
+  "stderr": "Session q3yt4mw5y3k2f5zmdrfz1 (collection bazd44icl9gv93eaql72o)\nAnalysing: effect of the number of transformer layers and attention heads on accuracy\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ read_document_info [D1] document-001.pdf\n  ✓ search_collection \"transformer layers attention heads accuracy\" (semantic): 53 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n  ✓ list_sections [D1] document-001.pdf: 33 section(s) in all; part 1: 33 returned (1-33); no more\n  ✓ read_section [H3] 5.2 Effect of Model Size ([D1] document-001.pdf), part 1; no more\n  ✓ list_blocks [H3] 5.2 Effect of Model Size (chart, image, table): 0 block(s) in all; part 1: 0 returned; no more\n  ✓ search_collection \"Table 6\" (lexical, match phrase, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 0 not returned before in this turn; no more\n  ✓ read_page [D1] document-001.pdf page 8, part 1; no more\nTokens for this question (all runs): model 75,591 in (63,659 cached), 1,001 out\nTokens for this session: model 75,591 in (63,659 cached), 1,001 out\n"
+ },
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-s",
+   "q3yt4mw5y3k2f5zmdrfz1"
+  ],
+  "exit_code": 0,
+  "seconds": 38.1,
+  "stdout": "Based on the ablation studies presented in **document-001.pdf** (specifically section **5.2 Effect of Model Size**), increasing the number of transformer layers and attention heads consistently leads to improvements in fine-tuning task accuracy across all evaluated datasets (MNLI, MRPC, SST-2, and SQuAD).\n\nThe specific effects are detailed in **Table 6** **[S21]**:\n\n*   **Effect of Increasing Layers:** When keeping hidden units and attention heads constant (at 768 and 12 respectively), increasing the number of layers strictly improves accuracy. For example, scaling from 3 to 6 to 12 layers improved the MNLI-m Dev accuracy from **77.9% to 81.9%**, and the SST-2 Dev accuracy from **88.4% to 92.9%** **[S21]**.\n*   **Effect of Increasing Attention Heads:** Increasing the number of attention heads improves performance when the model depth is held constant. Raising the head count from **3 to 12** (with 6 layers and a hidden size of 768) increased MNLI-m Dev accuracy from **80.6% to 81.9%** **[S21]**.\n*   **Overall Scaling:** The study demonstrates that larger models—combining more layers, larger hidden sizes, and more attention heads—yield the best results. The largest model tested (**BERTLARGE** with 24 layers, 1024 hidden units, and 16 heads) achieved the highest accuracies (e.g., **86.6%** on MNLI-m and **93.7%** on SST-2) compared to smaller baselines like BERTBASE **[S21]**.\n\nAs stated in the document, \"larger models lead to a strict accuracy improvement across all four datasets,\" highlighting that scaling these architectural components is directly beneficial for downstream task performance, even on tasks with relatively small amounts of labeled data **[S7]**.\n\nSources\n  [S21] document-001.pdf > 5.3 Feature-based Approach with BERT · p.9\n  [S7] document-001.pdf > 5.2 Effect of Model Size · p.8\n\nCitations: valid\n\nSession q3yt4mw5y3k2f5zmdrfz1  (follow up: yada ask -s q3yt4mw5y3k2f5zmdrfz1 \"...\")\n",
+  "stderr": "Session q3yt4mw5y3k2f5zmdrfz1 (collection bazd44icl9gv93eaql72o)\nResuming turn 1: effect of the number of transformer layers and attention heads on accuracy (8 tool result(s) kept)\n  ✓ read_page [D1] document-001.pdf page 9, part 1; no more\nTokens for this question (all runs): model 104,657 in (87,680 cached), 3,325 out\nTokens for this session: model 104,657 in (87,680 cached), 3,325 out\n"
+ }
+]

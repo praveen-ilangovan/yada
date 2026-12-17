@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "bazd44icl9gv93eaql72o",
+   "What accuracy did BERT-Large achieve on the SWAG test set?"
+  ],
+  "exit_code": 0,
+  "seconds": 142.1,
+  "stdout": "BERT-Large achieved an accuracy of 86.3 on the SWAG test set [S9].\n\nSources\n  [S9] document-001.pdf > 4.3 SQuAD v2.0 · p.7\n\nCitations: valid\n\nSession rr5ggrmhm4nbjuw4mwkpp  (follow up: yada ask -s rr5ggrmhm4nbjuw4mwkpp \"...\")\n",
+  "stderr": "Session rr5ggrmhm4nbjuw4mwkpp (collection bazd44icl9gv93eaql72o)\nAnalysing: What accuracy did BERT-Large achieve on the SWAG test set?\n  ✓ search_collection \"BERT-Large SWAG\" (lexical, match all, relevance): 0 FEU(s) in all (no FEU contains all of: bert large swag); part 1: 0 returned, 0 not returned before in this turn; no more\n  ✓ search_collection \"SWAG\" (lexical, match all, relevance): 2 FEU(s) in all; part 1: 2 returned (1-2), 2 not returned before in this turn; no more\n  ✓ read_section [H3] 4.4 SWAG ([D1] document-001.pdf), part 1; no more\n  ✓ list_blocks [D1] document-001.pdf (table): 8 block(s) in all; part 1: 8 returned (1-8); no more\n  ✓ navigate_document [H3] 4.4 SWAG to next_block: 1 block(s) in all; part 1: 1 returned (1-1); no more\n  ✓ read_document [D1] document-001.pdf from page 7, part 1; more follow\nTokens for this question (all runs): model 57,941 in (50,341 cached), 1,068 out\nTokens for this session: model 57,941 in (50,341 cached), 1,068 out\n"
+ }
+]

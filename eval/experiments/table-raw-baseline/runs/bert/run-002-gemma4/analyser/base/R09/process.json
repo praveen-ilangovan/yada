@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "bazd44icl9gv93eaql72o",
+   "effect of the number of transformer layers and attention heads on accuracy"
+  ],
+  "exit_code": 0,
+  "seconds": 164.4,
+  "stdout": "Based on the provided document, increasing the number of transformer layers and attention heads generally leads to a strict improvement in accuracy across the tasks tested [S3]. \n\nSpecific evidence from the ablation study (Table 6) shows the following:\n\n*   **Effect of Transformer Layers (#L):** Increasing the number of layers while keeping other hyperparameters constant leads to higher accuracy. For example, with a hidden size of 768 and 12 attention heads, accuracy on the MNLI-m task improved from **77.9%** (3 layers) to **81.9%** (6 layers) and further to **84.4%** (12 layers) [S8]. Similar upward trends were observed for the MRPC and SST-2 datasets [S8].\n*   **Effect of Attention Heads (#A):** Increasing the number of attention heads also improves performance. When comparing models with 6 layers and a hidden size of 768, increasing the number of attention heads from **3 to 12** resulted in accuracy gains across all reported tasks:\n    *   **MNLI-m:** 80.6% $\\rightarrow$ 81.9% [S8]\n    *   **MRPC:** 82.2% $\\rightarrow$ 84.8% [S8]\n    *   **SST-2:** 90.7% $\\rightarrow$ 91.3% [S8]\n\nOverall, the authors conclude that scaling to larger model sizes—including more layers and attention heads—results in significant improvements even on very small-scale tasks, provided the model has been sufficiently pre-trained [S3, S4].\n\nSources\n  [S3] document-001.pdf > 5.2 Effect of Model Size · p.8\n  [S8] document-001.pdf > 5.3 Feature-based Approach with BERT · p.9\n  [S4] document-001.pdf > 5.2 Effect of Model Size · p.8\n\nCitations: valid\n\nSession sddh9m97mb3d6gf51yda2  (follow up: yada ask -s sddh9m97mb3d6gf51yda2 \"...\")\n",
+  "stderr": "Session sddh9m97mb3d6gf51yda2 (collection bazd44icl9gv93eaql72o)\nAnalysing: effect of the number of transformer layers and attention heads on accuracy\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ search_collection \"transformer layers attention heads accuracy\" (lexical, match all, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 1 not returned before in this turn; no more\n  ✓ read_section [H3] 5.2 Effect of Model Size ([D1] document-001.pdf), the section of [S1], part 1; no more\n  ✓ list_blocks [H3] 5.2 Effect of Model Size (table): 0 block(s) in all; part 1: 0 returned; no more\n  ✓ read_document [D1] document-001.pdf from [S5], part 1; more follow\nTokens for this question (all runs): model 45,280 in (40,208 cached), 1,805 out\nTokens for this session: model 45,280 in (40,208 cached), 1,805 out\n"
+ }
+]

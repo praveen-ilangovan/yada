@@ -1,0 +1,1109 @@
+{
+  "session_id": "fv9ocpssx75r8x261awfn",
+  "question": "Which task's accuracy dropped most when next sentence prediction was removed?",
+  "state": "finished",
+  "outcome": "answered",
+  "answer": "Based on Table 5 in the BERT paper ([S17]), here are the accuracy drops when Next Sentence Prediction (NSP) was removed (\"No NSP\" vs \"BERTBASE\"):\n\n| Task | BERTBASE | No NSP | Drop |\n|------|----------|--------|------|\n| MNLI-m | 84.4 | 83.9 | **0.5** |\n| QNLI | 88.4 | 84.9 | **3.5** |\n| MRPC | 86.7 | 86.5 | **0.2** |\n| SST-2 | 92.7 | 92.6 | **0.1** |\n| SQuAD | 88.5 | 87.9 | **0.6** |\n\n**QNLI (Question NLI)** had the largest accuracy drop at **3.5 percentage points** (from 88.4 to 84.9) when NSP was removed.\n\nThis significant drop aligns with the paper's explanation that \"many important downstream tasks such as Question Answering (QA) and Natural Language Inference (NLI) are based on understanding the relationship between two sentences, which is not directly captured by language modeling\" — exactly what NSP trains the model to do [S2].",
+  "citations": [
+    "S17",
+    "S2"
+  ],
+  "sources": [
+    {
+      "key": "S17",
+      "label": "document-001.pdf > 5 Ablation Studies",
+      "document_id": "qu6dakxo9igjnnvbtgszs",
+      "block_ids": [
+        "opcm2elos4b1pabzmrooh"
+      ],
+      "pages": [
+        8
+      ],
+      "unit_id": null
+    },
+    {
+      "key": "S2",
+      "label": "document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 3 BERT > 3.1 Pre-training BERT",
+      "document_id": "qu6dakxo9igjnnvbtgszs",
+      "block_ids": [
+        "pne3m8jj62vrmwqdfne9d",
+        "d6epc9jhaiprok9isswr1"
+      ],
+      "pages": [
+        4
+      ],
+      "unit_id": "76d2uywahh4c0htbn174f"
+    }
+  ],
+  "validation": "valid",
+  "warnings": [],
+  "tool_calls": [
+    {
+      "name": "search_collection",
+      "arguments": {
+        "method": "semantic",
+        "query": "next sentence prediction accuracy task dropped"
+      },
+      "failed": false,
+      "result": "search_collection \"next sentence prediction accuracy task dropped\" (semantic): 53 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n\n[S1] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] A Additional Details for BERT > [H3] A.1 Illustration of the Pre-training Tasks · p.13 · score 0.69\nto converge. In Section C.1 we demonstrate that MLM does converge marginally slower than a left- to-right model (which predicts every token), but the empirical improvements of the MLM model far outweigh the increased training cost.\n\nNext Sentence Prediction The next sentence prediction task can be illustrated in the following examples.\n\nInput = [CLS] the man went to [MASK] store [SEP]\nhe bought a gallon [MASK] milk [SEP]\n\nLabel = IsNext\n\nInput = [CLS] the man [MASK] to the store [SEP]\npenguin [MASK] are flight ##less birds [SEP]\n\nLabel = NotNext\n\n[S2] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H4] 3 BERT > [H5] 3.1 Pre-training BERT · p.4 · score 0.61\nAlthough this allows us to obtain a bidirec- tional pre-trained model, a downside is that we are creating a mismatch between pre-training and ﬁne-tuning, since the [MASK] token does not ap- pear during ﬁne-tuning. To mitigate this, we do not always replace “masked” words with the ac- tual [MASK] token. The training data generator chooses 15% of the token positions at random for prediction. If the i-th token is chosen, we replace the i-th token with (1) the [MASK] token 80% of the time (2) a random token 10% of the time (3) the unchanged i-th token 10% of the time. Then, Ti will be used to predict the original token with cross entropy loss. We compare variations of this procedure in Appendix C.2.\n\nTask #2: Next Sentence Prediction (NSP) Many important downstream tasks such as Ques- tion Answering (QA) and Natural Language Infer- ence (NLI) are based on understanding the rela- tionship between two sentences, which is not di- rectly captured by language modeling. In order to train a model that understands sentence rela- tionships, we pre-train for a binarized next sen- tence prediction task that can be trivially gener- ated from any monolingual corpus. Speciﬁcally, when choosing the sentences A and B for each pre- training example, 50% of the time B is the actual next sentence that follows A (labeled as IsNext), and 50% of the time it is a random sentence from the corpus (labeled as NotNext). As we show in Figure 1, C is used for next sentence predic- tion (NSP).5 Despite its simplicity, we demon- strate in Section 5.1 that pre-training towards this task is very beneﬁcial to both QA and NLI. 6\n\n[S3] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H6] 5 Ablation Studies > [H7] 5.1 Effect of Pre-training Tasks · p.8 · score 0.57\n5.1 Effect of Pre-training Tasks\n\nWe demonstrate the importance of the deep bidi- rectionality of BERT by evaluating two pre- training objectives using exactly the same pre- training data, ﬁne-tuning scheme, and hyperpa- rameters as BERTBASE:\n\nNo NSP: A bidirectional model which is trained using the “masked LM” (MLM) but without the “next sentence prediction” (NSP) task.\n\nLTR & No NSP: A left-context-only model which is trained using a standard Left-to-Right (LTR) LM, rather than an MLM. The left-only constraint was also applied at ﬁne-tuning, because removing it introduced a pre-train/ﬁne-tune mismatch that degraded downstream performance. Additionally, this model was pre-trained without the NSP task. This is directly comparable to OpenAI GPT, but using our larger training dataset, our input repre- sentation, and our ﬁne-tuning scheme.\n\nWe ﬁrst examine the impact brought by the NSP task. In Table 5, we show that removing NSP hurts performance signiﬁcantly on QNLI, MNLI, and SQuAD 1.1. Next, we evaluate the impact of training bidirectional representations by com- paring “No NSP” to “LTR & No NSP”. The LTR model performs worse than the MLM model on all tasks, with large drops on MRPC and SQuAD.\n\nFor SQuAD it is intuitively clear that a LTR model will perform poorly at token predictions, since the token-level hidden states have no right- side context. In order to make a good faith at- tempt at strengthening the LTR system, we added a randomly initialized BiLSTM on top. This does signiﬁcantly improve results on SQuAD, but the\n\nresults are still far worse than those of the pre- trained bidirectional models. The BiLSTM hurts performance on the GLUE tasks.\n\n[S4] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding · p.1 · score 0.55\nBERT: Pre-training of Deep Bidirectional Transformers for Language Understanding\n\nJacob Devlin Ming-Wei Chang Kenton Lee Kristina Toutanova Google AI Language\n\n{jacobdevlin,mingweichang,kentonl,kristout}@google.com\n\n[S5] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H8] 4 Experiments > [H9] 4.3 SQuAD v2.0 · p.7 · score 0.53\nˆ si,j = maxj≥iS·Ti + E·Tj. We predict a non-null answer when ˆ si,j > snull + τ, where the thresh- old τ is selected on the dev set to maximize F1. We did not use TriviaQA data for this model. We ﬁne-tuned for 2 epochs with a learning rate of 5e-5 and a batch size of 48.\n\nThe results compared to prior leaderboard en- tries and top published work (Sun et al., 2018; Wang et al., 2018b) are shown in Table 3, exclud- ing systems that use BERT as one of their com- ponents. We observe a +5.1 F1 improvement over the previous best system.\n\n(more: search_collection with the same arguments and part 2)"
+    },
+    {
+      "name": "list_documents",
+      "arguments": {
+        "limit": 10
+      },
+      "failed": false,
+      "result": "list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n[D1] document-001.pdf (pdf)"
+    },
+    {
+      "name": "search_sections",
+      "arguments": {
+        "query": "Effect of Pre-training Tasks",
+        "scope": "D1"
+      },
+      "failed": false,
+      "result": "search_sections \"Effect of Pre-training Tasks\" in [D1] document-001.pdf: 1 section(s) in all; part 1: 1 returned (1-1); no more\n[D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H6] 5 Ablation Studies > [H7] 5.1 Effect of Pre-training Tasks · position 17 · p.8"
+    },
+    {
+      "name": "read_section",
+      "arguments": {
+        "section": "H7",
+        "chars": 6000
+      },
+      "failed": false,
+      "result": "read_section [H7] 5.1 Effect of Pre-training Tasks ([D1] document-001.pdf), part 1; no more\n[H7] 5.1 Effect of Pre-training Tasks\n  [S6] body · p.8\nWe demonstrate the importance of the deep bidi- rectionality of BERT by evaluating two pre- training objectives using exactly the same pre- training data, ﬁne-tuning scheme, and hyperpa- rameters as BERTBASE:\n  [S7] body · p.8\nNo NSP: A bidirectional model which is trained using the “masked LM” (MLM) but without the “next sentence prediction” (NSP) task.\n  [S8] body · p.8\nLTR & No NSP: A left-context-only model which is trained using a standard Left-to-Right (LTR) LM, rather than an MLM. The left-only constraint was also applied at ﬁne-tuning, because removing it introduced a pre-train/ﬁne-tune mismatch that degraded downstream performance. Additionally, this model was pre-trained without the NSP task. This is directly comparable to OpenAI GPT, but using our larger training dataset, our input repre- sentation, and our ﬁne-tuning scheme.\n  [S9] body · p.8\nWe ﬁrst examine the impact brought by the NSP task. In Table 5, we show that removing NSP hurts performance signiﬁcantly on QNLI, MNLI, and SQuAD 1.1. Next, we evaluate the impact of training bidirectional representations by com- paring “No NSP” to “LTR & No NSP”. The LTR model performs worse than the MLM model on all tasks, with large drops on MRPC and SQuAD.\n  [S10] body · p.8\nFor SQuAD it is intuitively clear that a LTR model will perform poorly at token predictions, since the token-level hidden states have no right- side context. In order to make a good faith at- tempt at strengthening the LTR system, we added a randomly initialized BiLSTM on top. This does signiﬁcantly improve results on SQuAD, but the\n  [S11] body · p.8\nresults are still far worse than those of the pre- trained bidirectional models. The BiLSTM hurts performance on the GLUE tasks.\n  [S12] body · p.8\nWe recognize that it would also be possible to train separate LTR and RTL models and represent each token as the concatenation of the two mod- els, as ELMo does. However: (a) this is twice as expensive as a single bidirectional model; (b) this is non-intuitive for tasks like QA, since the RTL model would not be able to condition the answer on the question; (c) this it is strictly less powerful than a deep bidirectional model, since it can use both left and right context at every layer."
+    },
+    {
+      "name": "search_collection",
+      "arguments": {
+        "method": "lexical",
+        "query": "Table 5",
+        "scope": "H7"
+      },
+      "failed": false,
+      "result": "search_collection \"Table 5\" (lexical, match all, relevance) in [H7] 5.1 Effect of Pre-training Tasks: 1 FEU(s) in all; part 1: 1 returned (1-1), 0 not returned before in this turn; no more\n\n[S3] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H6] 5 Ablation Studies > [H7] 5.1 Effect of Pre-training Tasks · p.8 · score 2.08 · 3 occurrence(s)\n5.1 Effect of Pre-training Tasks\n\nWe demonstrate the importance of the deep bidi- rectionality of BERT by evaluating two pre- training objectives using exactly the same pre- training data, ﬁne-tuning scheme, and hyperpa- rameters as BERTBASE:\n\nNo NSP: A bidirectional model which is trained using the “masked LM” (MLM) but without the “next sentence prediction” (NSP) task.\n\nLTR & No NSP: A left-context-only model which is trained using a standard Left-to-Right (LTR) LM, rather than an MLM. The left-only constraint was also applied at ﬁne-tuning, because removing it introduced a pre-train/ﬁne-tune mismatch that degraded downstream performance. Additionally, this model was pre-trained without the NSP task. This is directly comparable to OpenAI GPT, but using our larger training dataset, our input repre- sentation, and our ﬁne-tuning scheme.\n\nWe ﬁrst examine the impact brought by the NSP task. In Table 5, we show that removing NSP hurts performance signiﬁcantly on QNLI, MNLI, and SQuAD 1.1. Next, we evaluate the impact of training bidirectional representations by com- paring “No NSP” to “LTR & No NSP”. The LTR model performs worse than the MLM model on all tasks, with large drops on MRPC and SQuAD.\n\nFor SQuAD it is intuitively clear that a LTR model will perform poorly at token predictions, since the token-level hidden states have no right- side context. In order to make a good faith at- tempt at strengthening the LTR system, we added a randomly initialized BiLSTM on top. This does signiﬁcantly improve results on SQuAD, but the\n\nresults are still far worse than those of the pre- trained bidirectional models. The BiLSTM hurts performance on the GLUE tasks."
+    },
+    {
+      "name": "list_blocks",
+      "arguments": {
+        "scope": "H7",
+        "types": [
+          "table"
+        ]
+      },
+      "failed": false,
+      "result": "list_blocks [H7] 5.1 Effect of Pre-training Tasks (table): 0 block(s) in all; part 1: 0 returned; no more"
+    },
+    {
+      "name": "search_collection",
+      "arguments": {
+        "method": "lexical",
+        "query": "Table 5"
+      },
+      "failed": false,
+      "result": "search_collection \"Table 5\" (lexical, match all, relevance): 7 FEU(s) in all; part 1: 5 returned (1-5), 4 not returned before in this turn; more follow\n\n[S13] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H10] C Additional Ablation Studies > [H11] C.2 Ablation for Different Masking Procedures · p.16 · score 3.52 · 5 occurrence(s)\nThe results are presented in Table 8. In the table, MASK means that we replace the target token with the [MASK] symbol for MLM; SAME means that we keep the target token as is; RND means that we replace the target token with another random token.\n\nThe numbers in the left part of the table repre- sent the probabilities of the speciﬁc strategies used during MLM pre-training (BERT uses 80%, 10%, 10%). The right part of the paper represents the Dev set results. For the feature-based approach, we concatenate the last 4 layers of BERT as the features, which was shown to be the best approach in Section 5.3.\n\nFrom the table it can be seen that ﬁne-tuning is surprisingly robust to different masking strategies. However, as expected, using only the MASK strat- egy was problematic when applying the feature- based approach to NER. Interestingly, using only the RND strategy performs much worse than our strategy as well.\n\n[S14] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H6] 5 Ablation Studies > [H12] 5.2 Effect of Model Size · p.8 · score 3.03 · 5 occurrence(s)\n5.2 Effect of Model Size\n\nIn this section, we explore the effect of model size on ﬁne-tuning task accuracy. We trained a number of BERT models with a differing number of layers, hidden units, and attention heads, while otherwise using the same hyperparameters and training pro- cedure as described previously.\n\nResults on selected GLUE tasks are shown in Table 6. In this table, we report the average Dev Set accuracy from 5 random restarts of ﬁne-tuning. We can see that larger models lead to a strict ac- curacy improvement across all four datasets, even for MRPC which only has 3,600 labeled train- ing examples, and is substantially different from the pre-training tasks. It is also perhaps surpris- ing that we are able to achieve such signiﬁcant improvements on top of models which are al- ready quite large relative to the existing literature. For example, the largest Transformer explored in Vaswani et al. (2017) is (L=6, H=1024, A=16) with 100M parameters for the encoder, and the largest Transformer we have found in the literature is (L=64, H=512, A=2) with 235M parameters (Al-Rfou et al., 2018). By contrast, BERTBASE contains 110M parameters and BERTLARGE con- tains 340M parameters.\n\nIt has long been known that increasing the model size will lead to continual improvements on large-scale tasks such as machine translation and language modeling, which is demonstrated by the LM perplexity of held-out training data shown in Table 6. However, we believe that this is the ﬁrst work to demonstrate convinc- ingly that scaling to extreme model sizes also leads to large improvements on very small scale tasks, provided that the model has been sufﬁ- ciently pre-trained. Peters et al. (2018b) presented\n\n[S5] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H8] 4 Experiments > [H9] 4.3 SQuAD v2.0 · p.7 · score 2.96 · 3 occurrence(s)\nˆ si,j = maxj≥iS·Ti + E·Tj. We predict a non-null answer when ˆ si,j > snull + τ, where the thresh- old τ is selected on the dev set to maximize F1. We did not use TriviaQA data for this model. We ﬁne-tuned for 2 epochs with a learning rate of 5e-5 and a batch size of 48.\n\nThe results compared to prior leaderboard en- tries and top published work (Sun et al., 2018; Wang et al., 2018b) are shown in Table 3, exclud- ing systems that use BERT as one of their com- ponents. We observe a +5.1 F1 improvement over the previous best system.\n\n[S15] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H8] 4 Experiments > [H13] 4.1 GLUE · p.6 · score 2.64 · 8 occurrence(s)\nWe use a batch size of 32 and ﬁne-tune for 3 epochs over the data for all GLUE tasks. For each task, we selected the best ﬁne-tuning learning rate (among 5e-5, 4e-5, 3e-5, and 2e-5) on the Dev set. Additionally, for BERTLARGE we found that ﬁne- tuning was sometimes unstable on small datasets, so we ran several random restarts and selected the best model on the Dev set. With random restarts, we use the same pre-trained checkpoint but per- form different ﬁne-tuning data shufﬂing and clas- siﬁer layer initialization.9\n\nResults are presented in Table 1. Both BERTBASE and BERTLARGE outperform all sys- tems on all tasks by a substantial margin, obtaining 4.5% and 7.0% respective average accuracy im- provement over the prior state of the art. Note that BERTBASE and OpenAI GPT are nearly identical in terms of model architecture apart from the at- tention masking. For the largest and most widely reported GLUE task, MNLI, BERT obtains a 4.6% absolute accuracy improvement. On the ofﬁcial GLUE leaderboard10, BERTLARGE obtains a score of 80.5, compared to OpenAI GPT, which obtains 72.8 as of the date of writing.\n\nWe ﬁnd that BERTLARGE signiﬁcantly outper- forms BERTBASE across all tasks, especially those with very little training data. The effect of model size is explored more thoroughly in Section 5.2.\n\n[S16] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H8] 4 Experiments > [H14] 4.4 SWAG · p.7 · score 2.47 · 2 occurrence(s)\n4.4 SWAG\n\nThe Situations With Adversarial Generations (SWAG) dataset contains 113k sentence-pair com- pletion examples that evaluate grounded common- sense inference (Zellers et al., 2018). Given a sen- tence, the task is to choose the most plausible con- tinuation among four choices.\n\nWhen ﬁne-tuning on the SWAG dataset, we construct four input sequences, each containing the concatenation of the given sentence (sentence A) and a possible continuation (sentence B). The only task-speciﬁc parameters introduced is a vec- tor whose dot product with the [CLS] token rep- resentation C denotes a score for each choice which is normalized with a softmax layer.\n\nWe ﬁne-tune the model for 3 epochs with a learning rate of 2e-5 and a batch size of 16. Re- sults are presented in Table 4. BERTLARGE out- performs the authors’ baseline ESIM+ELMo sys- tem by +27.1% and OpenAI GPT by 8.3%.\n\n(more: search_collection with the same arguments and part 2)"
+    },
+    {
+      "name": "read_page",
+      "arguments": {
+        "document": "D1",
+        "page": 8
+      },
+      "failed": false,
+      "result": "read_page [D1] document-001.pdf page 8, part 1; no more\n(in [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H6] 5 Ablation Studies)\n[S17] table · p.8 (text/plain source)\nDev Set Tasks MNLI-m QNLI MRPC SST-2 SQuAD\n(Acc) (Acc) (Acc) (Acc) (F1)\nBERTBASE 84.4 88.4 86.7 92.7 88.5 No NSP 83.9 84.9 86.5 92.6 87.9 LTR & No NSP 82.1 84.3 77.5 92.1 77.8 + BiLSTM 82.1 84.1 75.7 91.6 84.9\nTable 5: Ablation over the pre-training tasks using the BERTBASE architecture. “No NSP” is trained without the next sentence prediction task. “LTR & No NSP” is trained as a left-to-right LM without the next sentence prediction, like OpenAI GPT. “+ BiLSTM” adds a ran- domly initialized BiLSTM on top of the “LTR + No NSP” model during ﬁne-tuning.\n[S18] body · p.8\nablation studies can be found in Appendix C.\n[H7] 5.1 Effect of Pre-training Tasks\n  [S6] body · p.8\nWe demonstrate the importance of the deep bidi- rectionality of BERT by evaluating two pre- training objectives using exactly the same pre- training data, ﬁne-tuning scheme, and hyperpa- rameters as BERTBASE:\n  [S7] body · p.8\nNo NSP: A bidirectional model which is trained using the “masked LM” (MLM) but without the “next sentence prediction” (NSP) task.\n  [S8] body · p.8\nLTR & No NSP: A left-context-only model which is trained using a standard Left-to-Right (LTR) LM, rather than an MLM. The left-only constraint was also applied at ﬁne-tuning, because removing it introduced a pre-train/ﬁne-tune mismatch that degraded downstream performance. Additionally, this model was pre-trained without the NSP task. This is directly comparable to OpenAI GPT, but using our larger training dataset, our input repre- sentation, and our ﬁne-tuning scheme.\n  [S9] body · p.8\nWe ﬁrst examine the impact brought by the NSP task. In Table 5, we show that removing NSP hurts performance signiﬁcantly on QNLI, MNLI, and SQuAD 1.1. Next, we evaluate the impact of training bidirectional representations by com- paring “No NSP” to “LTR & No NSP”. The LTR model performs worse than the MLM model on all tasks, with large drops on MRPC and SQuAD.\n  [S10] body · p.8\nFor SQuAD it is intuitively clear that a LTR model will perform poorly at token predictions, since the token-level hidden states have no right- side context. In order to make a good faith at- tempt at strengthening the LTR system, we added a randomly initialized BiLSTM on top. This does signiﬁcantly improve results on SQuAD, but the\n  [S11] body · p.8\nresults are still far worse than those of the pre- trained bidirectional models. The BiLSTM hurts performance on the GLUE tasks.\n  [S12] body · p.8\nWe recognize that it would also be possible to train separate LTR and RTL models and represent each token as the concatenation of the two mod- els, as ELMo does. However: (a) this is twice as expensive as a single bidirectional model; (b) this is non-intuitive for tasks like QA, since the RTL model would not be able to condition the answer on the question; (c) this it is strictly less powerful than a deep bidirectional model, since it can use both left and right context at every layer.\n[H12] 5.2 Effect of Model Size\n  [S19] body · p.8\nIn this section, we explore the effect of model size on ﬁne-tuning task accuracy. We trained a number of BERT models with a differing number of layers, hidden units, and attention heads, while otherwise using the same hyperparameters and training pro- cedure as described previously.\n  [S20] body · p.8\nResults on selected GLUE tasks are shown in Table 6. In this table, we report the average Dev Set accuracy from 5 random restarts of ﬁne-tuning. We can see that larger models lead to a strict ac- curacy improvement across all four datasets, even for MRPC which only has 3,600 labeled train- ing examples, and is substantially different from the pre-training tasks. It is also perhaps surpris- ing that we are able to achieve such signiﬁcant improvements on top of models which are al- ready quite large relative to the existing literature. For example, the largest Transformer explored in Vaswani et al. (2017) is (L=6, H=1024, A=16) with 100M parameters for the encoder, and the largest Transformer we have found in the literature is (L=64, H=512, A=2) with 235M parameters (Al-Rfou et al., 2018). By contrast, BERTBASE contains 110M parameters and BERTLARGE con- tains 340M parameters.\n  [S21] body · p.8\nIt has long been known that increasing the model size will lead to continual improvements on large-scale tasks such as machine translation and language modeling, which is demonstrated by the LM perplexity of held-out training data shown in Table 6. However, we believe that this is the ﬁrst work to demonstrate convinc- ingly that scaling to extreme model sizes also leads to large improvements on very small scale tasks, provided that the model has been sufﬁ- ciently pre-trained. Peters et al. (2018b) presented"
+    }
+  ],
+  "model_calls": 7,
+  "tokens": {
+    "model": {
+      "input": 69415,
+      "output": 1459,
+      "cached": 56294
+    },
+    "curator": {
+      "input": null,
+      "output": null,
+      "cached": null
+    }
+  },
+  "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+  "events": [
+    {
+      "type": "turn_started",
+      "question": "Which task's accuracy dropped most when next sentence prediction was removed?",
+      "documents": "All docs (1 document(s))",
+      "changes": {
+        "refs": [],
+        "cursors": []
+      }
+    },
+    {
+      "type": "call_budgeted",
+      "step": 1,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_cg12m8ug",
+            "name": "search_collection",
+            "arguments": {
+              "method": "semantic",
+              "query": "next sentence prediction accuracy task dropped"
+            }
+          },
+          {
+            "id": "call_2covi2lz",
+            "name": "list_documents",
+            "arguments": {
+              "limit": 10
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "The user is asking about a specific finding related to \"next sentence prediction\" and its impact on task accuracy. I need to search the collection for information about this topic.\n\nLet me start by searching the collection for relevant terms like \"next sentence prediction\", \"accuracy\", and \"task\"."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 6598,
+        "output": 130,
+        "cached": 6182
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_cg12m8ug",
+        "name": "search_collection",
+        "arguments": {
+          "method": "semantic",
+          "query": "next sentence prediction accuracy task dropped"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_cg12m8ug",
+      "content": "search_collection \"next sentence prediction accuracy task dropped\" (semantic): 53 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n\n[S1] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] A Additional Details for BERT > [H3] A.1 Illustration of the Pre-training Tasks · p.13 · score 0.69\nto converge. In Section C.1 we demonstrate that MLM does converge marginally slower than a left- to-right model (which predicts every token), but the empirical improvements of the MLM model far outweigh the increased training cost.\n\nNext Sentence Prediction The next sentence prediction task can be illustrated in the following examples.\n\nInput = [CLS] the man went to [MASK] store [SEP]\nhe bought a gallon [MASK] milk [SEP]\n\nLabel = IsNext\n\nInput = [CLS] the man [MASK] to the store [SEP]\npenguin [MASK] are flight ##less birds [SEP]\n\nLabel = NotNext\n\n[S2] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H4] 3 BERT > [H5] 3.1 Pre-training BERT · p.4 · score 0.61\nAlthough this allows us to obtain a bidirec- tional pre-trained model, a downside is that we are creating a mismatch between pre-training and ﬁne-tuning, since the [MASK] token does not ap- pear during ﬁne-tuning. To mitigate this, we do not always replace “masked” words with the ac- tual [MASK] token. The training data generator chooses 15% of the token positions at random for prediction. If the i-th token is chosen, we replace the i-th token with (1) the [MASK] token 80% of the time (2) a random token 10% of the time (3) the unchanged i-th token 10% of the time. Then, Ti will be used to predict the original token with cross entropy loss. We compare variations of this procedure in Appendix C.2.\n\nTask #2: Next Sentence Prediction (NSP) Many important downstream tasks such as Ques- tion Answering (QA) and Natural Language Infer- ence (NLI) are based on understanding the rela- tionship between two sentences, which is not di- rectly captured by language modeling. In order to train a model that understands sentence rela- tionships, we pre-train for a binarized next sen- tence prediction task that can be trivially gener- ated from any monolingual corpus. Speciﬁcally, when choosing the sentences A and B for each pre- training example, 50% of the time B is the actual next sentence that follows A (labeled as IsNext), and 50% of the time it is a random sentence from the corpus (labeled as NotNext). As we show in Figure 1, C is used for next sentence predic- tion (NSP).5 Despite its simplicity, we demon- strate in Section 5.1 that pre-training towards this task is very beneﬁcial to both QA and NLI. 6\n\n[S3] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H6] 5 Ablation Studies > [H7] 5.1 Effect of Pre-training Tasks · p.8 · score 0.57\n5.1 Effect of Pre-training Tasks\n\nWe demonstrate the importance of the deep bidi- rectionality of BERT by evaluating two pre- training objectives using exactly the same pre- training data, ﬁne-tuning scheme, and hyperpa- rameters as BERTBASE:\n\nNo NSP: A bidirectional model which is trained using the “masked LM” (MLM) but without the “next sentence prediction” (NSP) task.\n\nLTR & No NSP: A left-context-only model which is trained using a standard Left-to-Right (LTR) LM, rather than an MLM. The left-only constraint was also applied at ﬁne-tuning, because removing it introduced a pre-train/ﬁne-tune mismatch that degraded downstream performance. Additionally, this model was pre-trained without the NSP task. This is directly comparable to OpenAI GPT, but using our larger training dataset, our input repre- sentation, and our ﬁne-tuning scheme.\n\nWe ﬁrst examine the impact brought by the NSP task. In Table 5, we show that removing NSP hurts performance signiﬁcantly on QNLI, MNLI, and SQuAD 1.1. Next, we evaluate the impact of training bidirectional representations by com- paring “No NSP” to “LTR & No NSP”. The LTR model performs worse than the MLM model on all tasks, with large drops on MRPC and SQuAD.\n\nFor SQuAD it is intuitively clear that a LTR model will perform poorly at token predictions, since the token-level hidden states have no right- side context. In order to make a good faith at- tempt at strengthening the LTR system, we added a randomly initialized BiLSTM on top. This does signiﬁcantly improve results on SQuAD, but the\n\nresults are still far worse than those of the pre- trained bidirectional models. The BiLSTM hurts performance on the GLUE tasks.\n\n[S4] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding · p.1 · score 0.55\nBERT: Pre-training of Deep Bidirectional Transformers for Language Understanding\n\nJacob Devlin Ming-Wei Chang Kenton Lee Kristina Toutanova Google AI Language\n\n{jacobdevlin,mingweichang,kentonl,kristout}@google.com\n\n[S5] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H8] 4 Experiments > [H9] 4.3 SQuAD v2.0 · p.7 · score 0.53\nˆ si,j = maxj≥iS·Ti + E·Tj. We predict a non-null answer when ˆ si,j > snull + τ, where the thresh- old τ is selected on the dev set to maximize F1. We did not use TriviaQA data for this model. We ﬁne-tuned for 2 epochs with a learning rate of 5e-5 and a batch size of 48.\n\nThe results compared to prior leaderboard en- tries and top published work (Sun et al., 2018; Wang et al., 2018b) are shown in Table 3, exclud- ing systems that use BERT as one of their com- ponents. We observe a +5.1 F1 improvement over the previous best system.\n\n(more: search_collection with the same arguments and part 2)",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "D1",
+            "kind": "D",
+            "entity": "document",
+            "id": "qu6dakxo9igjnnvbtgszs"
+          },
+          {
+            "key": "H1",
+            "kind": "H",
+            "entity": "block",
+            "id": "034zf4rtym4nasali83st"
+          },
+          {
+            "key": "H2",
+            "kind": "H",
+            "entity": "block",
+            "id": "pb6speb8u8k40pi0fbfgz"
+          },
+          {
+            "key": "H3",
+            "kind": "H",
+            "entity": "block",
+            "id": "zuox76e7lvgry2b23f1xn"
+          },
+          {
+            "key": "S1",
+            "kind": "S",
+            "entity": "unit",
+            "id": "x904a07hb75dpb9nwwpru"
+          },
+          {
+            "key": "H4",
+            "kind": "H",
+            "entity": "block",
+            "id": "mhx3z06p1ulohm9bxw5b0"
+          },
+          {
+            "key": "H5",
+            "kind": "H",
+            "entity": "block",
+            "id": "tti9nwsa8f10bxxunosij"
+          },
+          {
+            "key": "S2",
+            "kind": "S",
+            "entity": "unit",
+            "id": "76d2uywahh4c0htbn174f"
+          },
+          {
+            "key": "H6",
+            "kind": "H",
+            "entity": "block",
+            "id": "szub2qvm8tdl1hk6nb1j3"
+          },
+          {
+            "key": "H7",
+            "kind": "H",
+            "entity": "block",
+            "id": "efwgq1xoi2nbky9gxzlsc"
+          },
+          {
+            "key": "S3",
+            "kind": "S",
+            "entity": "unit",
+            "id": "bkyvkzbl139aqu9b8vglg"
+          },
+          {
+            "key": "S4",
+            "kind": "S",
+            "entity": "unit",
+            "id": "fs764nf79p19mw5vvkarl"
+          },
+          {
+            "key": "H8",
+            "kind": "H",
+            "entity": "block",
+            "id": "z8a6vbne6e0aw42rjnnd8"
+          },
+          {
+            "key": "H9",
+            "kind": "H",
+            "entity": "block",
+            "id": "a5ci0f0h3xw96ozx65una"
+          },
+          {
+            "key": "S5",
+            "kind": "S",
+            "entity": "unit",
+            "id": "i4ib166qr9i5vtb02flwx"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "ietjtuxen72rt2jqxgujn",
+            "643923n2h1oob43bth96e",
+            "xlvffz1hgd8y2xpepdn5k",
+            "5zn0hwwf1rw8po7428m6q",
+            "7v0uj00wcj0ge3503nj4x",
+            "aj6ocxoq2iqavrwp38989"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "pne3m8jj62vrmwqdfne9d",
+            "d6epc9jhaiprok9isswr1"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "efwgq1xoi2nbky9gxzlsc",
+            "31qpiiw5tkyfsddb63co8",
+            "bxu2at6keah8szd7jnjv3",
+            "6czk1g3gq4dfvuzvvrpon",
+            "e5ejomz1aowcnaswfgtp5",
+            "ihxzcnemvk9ojs0vqqu79",
+            "1xf71hzdyik28ycomz2ev"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "034zf4rtym4nasali83st",
+            "7apyha7kybn4wkl13fljk",
+            "j6tnmnh8v3fzsblrixpr6"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "mm9u5ow4umecqqa65xjn8",
+            "87y5phqvxhmbjq5ff19aq"
+          ],
+          "extent": "complete"
+        }
+      ],
+      "retrieved": [
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "x904a07hb75dpb9nwwpru"
+          ]
+        },
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "76d2uywahh4c0htbn174f"
+          ]
+        },
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "bkyvkzbl139aqu9b8vglg"
+          ]
+        },
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "fs764nf79p19mw5vvkarl"
+          ]
+        },
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "i4ib166qr9i5vtb02flwx"
+          ]
+        }
+      ],
+      "read": null
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_2covi2lz",
+        "name": "list_documents",
+        "arguments": {
+          "limit": 10
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_2covi2lz",
+      "content": "list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n[D1] document-001.pdf (pdf)",
+      "failed": false,
+      "changes": {
+        "refs": [],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 2,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_ssowk7rt",
+            "name": "search_sections",
+            "arguments": {
+              "query": "Effect of Pre-training Tasks",
+              "scope": "D1"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "I found the BERT paper in the collection. The search returned several relevant results. Now I need to look at Section 5.1 which discusses the \"Effect of Pre-training Tasks\" and specifically talks about removing NSP (Next Sentence Prediction). Let me read Section 5.1 more closely and find Table 5 which should contain the comparison data.\n\nLet me navigate to Section 5.1 and read it in detail, including Table 5."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 8463,
+        "output": 138,
+        "cached": 6182
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_ssowk7rt",
+        "name": "search_sections",
+        "arguments": {
+          "query": "Effect of Pre-training Tasks",
+          "scope": "D1"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_ssowk7rt",
+      "content": "search_sections \"Effect of Pre-training Tasks\" in [D1] document-001.pdf: 1 section(s) in all; part 1: 1 returned (1-1); no more\n[D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H6] 5 Ablation Studies > [H7] 5.1 Effect of Pre-training Tasks · position 17 · p.8",
+      "failed": false,
+      "changes": {
+        "refs": [],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 3,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_c785a281",
+            "name": "read_section",
+            "arguments": {
+              "section": "H7",
+              "chars": 6000
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "Good. Section 5.1 is at [H7]. Let me read this section to find Table 5 and the specific accuracy drops when NSP was removed."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 8724,
+        "output": 79,
+        "cached": 7439
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_c785a281",
+        "name": "read_section",
+        "arguments": {
+          "section": "H7",
+          "chars": 6000
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_c785a281",
+      "content": "read_section [H7] 5.1 Effect of Pre-training Tasks ([D1] document-001.pdf), part 1; no more\n[H7] 5.1 Effect of Pre-training Tasks\n  [S6] body · p.8\nWe demonstrate the importance of the deep bidi- rectionality of BERT by evaluating two pre- training objectives using exactly the same pre- training data, ﬁne-tuning scheme, and hyperpa- rameters as BERTBASE:\n  [S7] body · p.8\nNo NSP: A bidirectional model which is trained using the “masked LM” (MLM) but without the “next sentence prediction” (NSP) task.\n  [S8] body · p.8\nLTR & No NSP: A left-context-only model which is trained using a standard Left-to-Right (LTR) LM, rather than an MLM. The left-only constraint was also applied at ﬁne-tuning, because removing it introduced a pre-train/ﬁne-tune mismatch that degraded downstream performance. Additionally, this model was pre-trained without the NSP task. This is directly comparable to OpenAI GPT, but using our larger training dataset, our input repre- sentation, and our ﬁne-tuning scheme.\n  [S9] body · p.8\nWe ﬁrst examine the impact brought by the NSP task. In Table 5, we show that removing NSP hurts performance signiﬁcantly on QNLI, MNLI, and SQuAD 1.1. Next, we evaluate the impact of training bidirectional representations by com- paring “No NSP” to “LTR & No NSP”. The LTR model performs worse than the MLM model on all tasks, with large drops on MRPC and SQuAD.\n  [S10] body · p.8\nFor SQuAD it is intuitively clear that a LTR model will perform poorly at token predictions, since the token-level hidden states have no right- side context. In order to make a good faith at- tempt at strengthening the LTR system, we added a randomly initialized BiLSTM on top. This does signiﬁcantly improve results on SQuAD, but the\n  [S11] body · p.8\nresults are still far worse than those of the pre- trained bidirectional models. The BiLSTM hurts performance on the GLUE tasks.\n  [S12] body · p.8\nWe recognize that it would also be possible to train separate LTR and RTL models and represent each token as the concatenation of the two mod- els, as ELMo does. However: (a) this is twice as expensive as a single bidirectional model; (b) this is non-intuitive for tasks like QA, since the RTL model would not be able to condition the answer on the question; (c) this it is strictly less powerful than a deep bidirectional model, since it can use both left and right context at every layer.",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "S6",
+            "kind": "S",
+            "entity": "block",
+            "id": "31qpiiw5tkyfsddb63co8"
+          },
+          {
+            "key": "S7",
+            "kind": "S",
+            "entity": "block",
+            "id": "bxu2at6keah8szd7jnjv3"
+          },
+          {
+            "key": "S8",
+            "kind": "S",
+            "entity": "block",
+            "id": "6czk1g3gq4dfvuzvvrpon"
+          },
+          {
+            "key": "S9",
+            "kind": "S",
+            "entity": "block",
+            "id": "e5ejomz1aowcnaswfgtp5"
+          },
+          {
+            "key": "S10",
+            "kind": "S",
+            "entity": "block",
+            "id": "ihxzcnemvk9ojs0vqqu79"
+          },
+          {
+            "key": "S11",
+            "kind": "S",
+            "entity": "block",
+            "id": "1xf71hzdyik28ycomz2ev"
+          },
+          {
+            "key": "S12",
+            "kind": "S",
+            "entity": "block",
+            "id": "sagh1pp05za2xvbwg6en6"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "sagh1pp05za2xvbwg6en6"
+          ],
+          "extent": "complete"
+        }
+      ],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 4,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_zztwjbsr",
+            "name": "search_collection",
+            "arguments": {
+              "method": "lexical",
+              "query": "Table 5",
+              "scope": "H7"
+            }
+          },
+          {
+            "id": "call_09ejkhlh",
+            "name": "list_blocks",
+            "arguments": {
+              "scope": "H7",
+              "types": [
+                "table"
+              ]
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "I found the text mentioning Table 5. Let me search for Table 5 to see the actual numbers showing the accuracy drops."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 9469,
+        "output": 122,
+        "cached": 7700
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_zztwjbsr",
+        "name": "search_collection",
+        "arguments": {
+          "method": "lexical",
+          "query": "Table 5",
+          "scope": "H7"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_zztwjbsr",
+      "content": "search_collection \"Table 5\" (lexical, match all, relevance) in [H7] 5.1 Effect of Pre-training Tasks: 1 FEU(s) in all; part 1: 1 returned (1-1), 0 not returned before in this turn; no more\n\n[S3] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H6] 5 Ablation Studies > [H7] 5.1 Effect of Pre-training Tasks · p.8 · score 2.08 · 3 occurrence(s)\n5.1 Effect of Pre-training Tasks\n\nWe demonstrate the importance of the deep bidi- rectionality of BERT by evaluating two pre- training objectives using exactly the same pre- training data, ﬁne-tuning scheme, and hyperpa- rameters as BERTBASE:\n\nNo NSP: A bidirectional model which is trained using the “masked LM” (MLM) but without the “next sentence prediction” (NSP) task.\n\nLTR & No NSP: A left-context-only model which is trained using a standard Left-to-Right (LTR) LM, rather than an MLM. The left-only constraint was also applied at ﬁne-tuning, because removing it introduced a pre-train/ﬁne-tune mismatch that degraded downstream performance. Additionally, this model was pre-trained without the NSP task. This is directly comparable to OpenAI GPT, but using our larger training dataset, our input repre- sentation, and our ﬁne-tuning scheme.\n\nWe ﬁrst examine the impact brought by the NSP task. In Table 5, we show that removing NSP hurts performance signiﬁcantly on QNLI, MNLI, and SQuAD 1.1. Next, we evaluate the impact of training bidirectional representations by com- paring “No NSP” to “LTR & No NSP”. The LTR model performs worse than the MLM model on all tasks, with large drops on MRPC and SQuAD.\n\nFor SQuAD it is intuitively clear that a LTR model will perform poorly at token predictions, since the token-level hidden states have no right- side context. In order to make a good faith at- tempt at strengthening the LTR system, we added a randomly initialized BiLSTM on top. This does signiﬁcantly improve results on SQuAD, but the\n\nresults are still far worse than those of the pre- trained bidirectional models. The BiLSTM hurts performance on the GLUE tasks.",
+      "failed": false,
+      "changes": {
+        "refs": [],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_09ejkhlh",
+        "name": "list_blocks",
+        "arguments": {
+          "scope": "H7",
+          "types": [
+            "table"
+          ]
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_09ejkhlh",
+      "content": "list_blocks [H7] 5.1 Effect of Pre-training Tasks (table): 0 block(s) in all; part 1: 0 returned; no more",
+      "failed": false,
+      "changes": {
+        "refs": [],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 5,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_62a6tf7l",
+            "name": "search_collection",
+            "arguments": {
+              "method": "lexical",
+              "query": "Table 5"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "Table 5 is not in section H7 directly - it's likely on a different page. Let me read the document around Section 5.1 to find Table 5. The text mentions page 8 for section 5.1 but Table 5 might be on a different page. Let me search for Table 5 in the whole document or look at what's nearby."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 10208,
+        "output": 119,
+        "cached": 8445
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_62a6tf7l",
+        "name": "search_collection",
+        "arguments": {
+          "method": "lexical",
+          "query": "Table 5"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_62a6tf7l",
+      "content": "search_collection \"Table 5\" (lexical, match all, relevance): 7 FEU(s) in all; part 1: 5 returned (1-5), 4 not returned before in this turn; more follow\n\n[S13] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H10] C Additional Ablation Studies > [H11] C.2 Ablation for Different Masking Procedures · p.16 · score 3.52 · 5 occurrence(s)\nThe results are presented in Table 8. In the table, MASK means that we replace the target token with the [MASK] symbol for MLM; SAME means that we keep the target token as is; RND means that we replace the target token with another random token.\n\nThe numbers in the left part of the table repre- sent the probabilities of the speciﬁc strategies used during MLM pre-training (BERT uses 80%, 10%, 10%). The right part of the paper represents the Dev set results. For the feature-based approach, we concatenate the last 4 layers of BERT as the features, which was shown to be the best approach in Section 5.3.\n\nFrom the table it can be seen that ﬁne-tuning is surprisingly robust to different masking strategies. However, as expected, using only the MASK strat- egy was problematic when applying the feature- based approach to NER. Interestingly, using only the RND strategy performs much worse than our strategy as well.\n\n[S14] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H6] 5 Ablation Studies > [H12] 5.2 Effect of Model Size · p.8 · score 3.03 · 5 occurrence(s)\n5.2 Effect of Model Size\n\nIn this section, we explore the effect of model size on ﬁne-tuning task accuracy. We trained a number of BERT models with a differing number of layers, hidden units, and attention heads, while otherwise using the same hyperparameters and training pro- cedure as described previously.\n\nResults on selected GLUE tasks are shown in Table 6. In this table, we report the average Dev Set accuracy from 5 random restarts of ﬁne-tuning. We can see that larger models lead to a strict ac- curacy improvement across all four datasets, even for MRPC which only has 3,600 labeled train- ing examples, and is substantially different from the pre-training tasks. It is also perhaps surpris- ing that we are able to achieve such signiﬁcant improvements on top of models which are al- ready quite large relative to the existing literature. For example, the largest Transformer explored in Vaswani et al. (2017) is (L=6, H=1024, A=16) with 100M parameters for the encoder, and the largest Transformer we have found in the literature is (L=64, H=512, A=2) with 235M parameters (Al-Rfou et al., 2018). By contrast, BERTBASE contains 110M parameters and BERTLARGE con- tains 340M parameters.\n\nIt has long been known that increasing the model size will lead to continual improvements on large-scale tasks such as machine translation and language modeling, which is demonstrated by the LM perplexity of held-out training data shown in Table 6. However, we believe that this is the ﬁrst work to demonstrate convinc- ingly that scaling to extreme model sizes also leads to large improvements on very small scale tasks, provided that the model has been sufﬁ- ciently pre-trained. Peters et al. (2018b) presented\n\n[S5] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H8] 4 Experiments > [H9] 4.3 SQuAD v2.0 · p.7 · score 2.96 · 3 occurrence(s)\nˆ si,j = maxj≥iS·Ti + E·Tj. We predict a non-null answer when ˆ si,j > snull + τ, where the thresh- old τ is selected on the dev set to maximize F1. We did not use TriviaQA data for this model. We ﬁne-tuned for 2 epochs with a learning rate of 5e-5 and a batch size of 48.\n\nThe results compared to prior leaderboard en- tries and top published work (Sun et al., 2018; Wang et al., 2018b) are shown in Table 3, exclud- ing systems that use BERT as one of their com- ponents. We observe a +5.1 F1 improvement over the previous best system.\n\n[S15] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H8] 4 Experiments > [H13] 4.1 GLUE · p.6 · score 2.64 · 8 occurrence(s)\nWe use a batch size of 32 and ﬁne-tune for 3 epochs over the data for all GLUE tasks. For each task, we selected the best ﬁne-tuning learning rate (among 5e-5, 4e-5, 3e-5, and 2e-5) on the Dev set. Additionally, for BERTLARGE we found that ﬁne- tuning was sometimes unstable on small datasets, so we ran several random restarts and selected the best model on the Dev set. With random restarts, we use the same pre-trained checkpoint but per- form different ﬁne-tuning data shufﬂing and clas- siﬁer layer initialization.9\n\nResults are presented in Table 1. Both BERTBASE and BERTLARGE outperform all sys- tems on all tasks by a substantial margin, obtaining 4.5% and 7.0% respective average accuracy im- provement over the prior state of the art. Note that BERTBASE and OpenAI GPT are nearly identical in terms of model architecture apart from the at- tention masking. For the largest and most widely reported GLUE task, MNLI, BERT obtains a 4.6% absolute accuracy improvement. On the ofﬁcial GLUE leaderboard10, BERTLARGE obtains a score of 80.5, compared to OpenAI GPT, which obtains 72.8 as of the date of writing.\n\nWe ﬁnd that BERTLARGE signiﬁcantly outper- forms BERTBASE across all tasks, especially those with very little training data. The effect of model size is explored more thoroughly in Section 5.2.\n\n[S16] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H8] 4 Experiments > [H14] 4.4 SWAG · p.7 · score 2.47 · 2 occurrence(s)\n4.4 SWAG\n\nThe Situations With Adversarial Generations (SWAG) dataset contains 113k sentence-pair com- pletion examples that evaluate grounded common- sense inference (Zellers et al., 2018). Given a sen- tence, the task is to choose the most plausible con- tinuation among four choices.\n\nWhen ﬁne-tuning on the SWAG dataset, we construct four input sequences, each containing the concatenation of the given sentence (sentence A) and a possible continuation (sentence B). The only task-speciﬁc parameters introduced is a vec- tor whose dot product with the [CLS] token rep- resentation C denotes a score for each choice which is normalized with a softmax layer.\n\nWe ﬁne-tune the model for 3 epochs with a learning rate of 2e-5 and a batch size of 16. Re- sults are presented in Table 4. BERTLARGE out- performs the authors’ baseline ESIM+ELMo sys- tem by +27.1% and OpenAI GPT by 8.3%.\n\n(more: search_collection with the same arguments and part 2)",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "H10",
+            "kind": "H",
+            "entity": "block",
+            "id": "hsmlyflewc3y9nvh3k3u7"
+          },
+          {
+            "key": "H11",
+            "kind": "H",
+            "entity": "block",
+            "id": "rclo8tq7w5gnc4qtsp3tt"
+          },
+          {
+            "key": "S13",
+            "kind": "S",
+            "entity": "unit",
+            "id": "d3ugsfkg7pn72p45k15ue"
+          },
+          {
+            "key": "H12",
+            "kind": "H",
+            "entity": "block",
+            "id": "7j94zyn12l0oz0u55zjsq"
+          },
+          {
+            "key": "S14",
+            "kind": "S",
+            "entity": "unit",
+            "id": "cj9s8quep6ybnybde1ohv"
+          },
+          {
+            "key": "H13",
+            "kind": "H",
+            "entity": "block",
+            "id": "rcfc3rkchv0z7hb9r1c4r"
+          },
+          {
+            "key": "S15",
+            "kind": "S",
+            "entity": "unit",
+            "id": "gfa5a5l3pphyh99ism7tc"
+          },
+          {
+            "key": "H14",
+            "kind": "H",
+            "entity": "block",
+            "id": "863n4oe3wz25o8w720yi2"
+          },
+          {
+            "key": "S16",
+            "kind": "S",
+            "entity": "unit",
+            "id": "t7o03szlc2jw1iipysr1o"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "fbclkoiybt9lcqquvdk4n",
+            "5fzdp99diuao7v5p138xx",
+            "g6l6gs3w90u3con1bsr3j"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "7j94zyn12l0oz0u55zjsq",
+            "9mts7l2itdvd73wzn5i2z",
+            "a4yke98xstx49yv4ub5cy",
+            "r5xynbc5zk687qgo96ggb"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "9og3w8d432unkzisv2a5p",
+            "pwqak04a53vystabz01c0",
+            "l1de9shouzfj7na0df1tb"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "863n4oe3wz25o8w720yi2",
+            "aakizzbk39772xmj2m579",
+            "frw91hiqhj29gdcm61wm4",
+            "71mniiueh6r478rcac1vm"
+          ],
+          "extent": "complete"
+        }
+      ],
+      "retrieved": [
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "d3ugsfkg7pn72p45k15ue"
+          ]
+        },
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "cj9s8quep6ybnybde1ohv"
+          ]
+        },
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "gfa5a5l3pphyh99ism7tc"
+          ]
+        },
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "t7o03szlc2jw1iipysr1o"
+          ]
+        }
+      ],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 6,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_43i6khi0",
+            "name": "read_page",
+            "arguments": {
+              "document": "D1",
+              "page": 8
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "Table 5 might not be in the search results as a block that can be searched. Let me read page 8 or look for it near Section 5.1. The text says \"In Table 5, we show that removing NSP hurts performance significantly on QNLI, MNLI, and SQuAD 1.1.\" But I need to see the actual numbers to determine which task had the most significant drop.\n\nLet me try reading page 8 where section 5.1 is located."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 12186,
+        "output": 146,
+        "cached": 9184
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_43i6khi0",
+        "name": "read_page",
+        "arguments": {
+          "document": "D1",
+          "page": 8
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_43i6khi0",
+      "content": "read_page [D1] document-001.pdf page 8, part 1; no more\n(in [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H6] 5 Ablation Studies)\n[S17] table · p.8 (text/plain source)\nDev Set Tasks MNLI-m QNLI MRPC SST-2 SQuAD\n(Acc) (Acc) (Acc) (Acc) (F1)\nBERTBASE 84.4 88.4 86.7 92.7 88.5 No NSP 83.9 84.9 86.5 92.6 87.9 LTR & No NSP 82.1 84.3 77.5 92.1 77.8 + BiLSTM 82.1 84.1 75.7 91.6 84.9\nTable 5: Ablation over the pre-training tasks using the BERTBASE architecture. “No NSP” is trained without the next sentence prediction task. “LTR & No NSP” is trained as a left-to-right LM without the next sentence prediction, like OpenAI GPT. “+ BiLSTM” adds a ran- domly initialized BiLSTM on top of the “LTR + No NSP” model during ﬁne-tuning.\n[S18] body · p.8\nablation studies can be found in Appendix C.\n[H7] 5.1 Effect of Pre-training Tasks\n  [S6] body · p.8\nWe demonstrate the importance of the deep bidi- rectionality of BERT by evaluating two pre- training objectives using exactly the same pre- training data, ﬁne-tuning scheme, and hyperpa- rameters as BERTBASE:\n  [S7] body · p.8\nNo NSP: A bidirectional model which is trained using the “masked LM” (MLM) but without the “next sentence prediction” (NSP) task.\n  [S8] body · p.8\nLTR & No NSP: A left-context-only model which is trained using a standard Left-to-Right (LTR) LM, rather than an MLM. The left-only constraint was also applied at ﬁne-tuning, because removing it introduced a pre-train/ﬁne-tune mismatch that degraded downstream performance. Additionally, this model was pre-trained without the NSP task. This is directly comparable to OpenAI GPT, but using our larger training dataset, our input repre- sentation, and our ﬁne-tuning scheme.\n  [S9] body · p.8\nWe ﬁrst examine the impact brought by the NSP task. In Table 5, we show that removing NSP hurts performance signiﬁcantly on QNLI, MNLI, and SQuAD 1.1. Next, we evaluate the impact of training bidirectional representations by com- paring “No NSP” to “LTR & No NSP”. The LTR model performs worse than the MLM model on all tasks, with large drops on MRPC and SQuAD.\n  [S10] body · p.8\nFor SQuAD it is intuitively clear that a LTR model will perform poorly at token predictions, since the token-level hidden states have no right- side context. In order to make a good faith at- tempt at strengthening the LTR system, we added a randomly initialized BiLSTM on top. This does signiﬁcantly improve results on SQuAD, but the\n  [S11] body · p.8\nresults are still far worse than those of the pre- trained bidirectional models. The BiLSTM hurts performance on the GLUE tasks.\n  [S12] body · p.8\nWe recognize that it would also be possible to train separate LTR and RTL models and represent each token as the concatenation of the two mod- els, as ELMo does. However: (a) this is twice as expensive as a single bidirectional model; (b) this is non-intuitive for tasks like QA, since the RTL model would not be able to condition the answer on the question; (c) this it is strictly less powerful than a deep bidirectional model, since it can use both left and right context at every layer.\n[H12] 5.2 Effect of Model Size\n  [S19] body · p.8\nIn this section, we explore the effect of model size on ﬁne-tuning task accuracy. We trained a number of BERT models with a differing number of layers, hidden units, and attention heads, while otherwise using the same hyperparameters and training pro- cedure as described previously.\n  [S20] body · p.8\nResults on selected GLUE tasks are shown in Table 6. In this table, we report the average Dev Set accuracy from 5 random restarts of ﬁne-tuning. We can see that larger models lead to a strict ac- curacy improvement across all four datasets, even for MRPC which only has 3,600 labeled train- ing examples, and is substantially different from the pre-training tasks. It is also perhaps surpris- ing that we are able to achieve such signiﬁcant improvements on top of models which are al- ready quite large relative to the existing literature. For example, the largest Transformer explored in Vaswani et al. (2017) is (L=6, H=1024, A=16) with 100M parameters for the encoder, and the largest Transformer we have found in the literature is (L=64, H=512, A=2) with 235M parameters (Al-Rfou et al., 2018). By contrast, BERTBASE contains 110M parameters and BERTLARGE con- tains 340M parameters.\n  [S21] body · p.8\nIt has long been known that increasing the model size will lead to continual improvements on large-scale tasks such as machine translation and language modeling, which is demonstrated by the LM perplexity of held-out training data shown in Table 6. However, we believe that this is the ﬁrst work to demonstrate convinc- ingly that scaling to extreme model sizes also leads to large improvements on very small scale tasks, provided that the model has been sufﬁ- ciently pre-trained. Peters et al. (2018b) presented",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "S17",
+            "kind": "S",
+            "entity": "block",
+            "id": "opcm2elos4b1pabzmrooh"
+          },
+          {
+            "key": "S18",
+            "kind": "S",
+            "entity": "block",
+            "id": "fpxt0n1n8faewt54cdtzm"
+          },
+          {
+            "key": "S19",
+            "kind": "S",
+            "entity": "block",
+            "id": "9mts7l2itdvd73wzn5i2z"
+          },
+          {
+            "key": "S20",
+            "kind": "S",
+            "entity": "block",
+            "id": "a4yke98xstx49yv4ub5cy"
+          },
+          {
+            "key": "S21",
+            "kind": "S",
+            "entity": "block",
+            "id": "r5xynbc5zk687qgo96ggb"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "opcm2elos4b1pabzmrooh",
+            "fpxt0n1n8faewt54cdtzm"
+          ],
+          "extent": "complete"
+        }
+      ],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 7,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "Based on Table 5 in the BERT paper ([S17]), here are the accuracy drops when Next Sentence Prediction (NSP) was removed (\"No NSP\" vs \"BERTBASE\"):\n\n| Task | BERTBASE | No NSP | Drop |\n|------|----------|--------|------|\n| MNLI-m | 84.4 | 83.9 | **0.5** |\n| QNLI | 88.4 | 84.9 | **3.5** |\n| MRPC | 86.7 | 86.5 | **0.2** |\n| SST-2 | 92.7 | 92.6 | **0.1** |\n| SQuAD | 88.5 | 87.9 | **0.6** |\n\n**QNLI (Question NLI)** had the largest accuracy drop at **3.5 percentage points** (from 88.4 to 84.9) when NSP was removed.\n\nThis significant drop aligns with the paper's explanation that \"many important downstream tasks such as Question Answering (QA) and Natural Language Inference (NLI) are based on understanding the relationship between two sentences, which is not directly captured by language modeling\" — exactly what NSP trains the model to do [S2].",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "reasoning": "I now have Table 5 from page 8. Let me analyze the accuracy drops when Next Sentence Prediction (NSP) was removed:\n\n**BERTBASE (with NSP):**\n- MNLI-m: 84.4\n- QNLI: 88.4\n- MRPC: 86.7\n- SST-2: 92.7\n- SQuAD: 88.5\n\n**No NSP (without next sentence prediction):**\n- MNLI-m: 83.9\n- QNLI: 84.9\n- MRPC: 86.5\n- SST-2: 92.6\n- SQuAD: 87.9\n\n**Accuracy drops when NSP was removed:**\n- MNLI-m: 84.4 - 83.9 = **0.5**\n- QNLI: 88.4 - 84.9 = **3.5**\n- MRPC: 86.7 - 86.5 = **0.2**\n- SST-2: 92.7 - 92.6 = **0.1**\n- SQuAD: 88.5 - 87.9 = **0.6**\n\nThe task with the largest accuracy drop when NSP was removed is **QNLI** (Question NLI), which dropped by 3.5 percentage points (from 88.4 to 84.9).\n\nThis makes intuitive sense because:\n1. QNLI is based on Question Answering which requires understanding relationships between sentences\n2. NSP specifically trains the model to understand sentence relationships\n3. The text mentions \"Many important downstream tasks such as Question Answering (QA) and Natural Language Inference (NLI) are based on understanding the relationship between two sentences, which is not directly captured by language modeling.\"\n\nThe answer is QNLI with a drop of 3.5 percentage points."
+      },
+      "stop": "end",
+      "usage": {
+        "input": 13767,
+        "output": 725,
+        "cached": 11162
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "turn_finished",
+      "answer": "Based on Table 5 in the BERT paper ([S17]), here are the accuracy drops when Next Sentence Prediction (NSP) was removed (\"No NSP\" vs \"BERTBASE\"):\n\n| Task | BERTBASE | No NSP | Drop |\n|------|----------|--------|------|\n| MNLI-m | 84.4 | 83.9 | **0.5** |\n| QNLI | 88.4 | 84.9 | **3.5** |\n| MRPC | 86.7 | 86.5 | **0.2** |\n| SST-2 | 92.7 | 92.6 | **0.1** |\n| SQuAD | 88.5 | 87.9 | **0.6** |\n\n**QNLI (Question NLI)** had the largest accuracy drop at **3.5 percentage points** (from 88.4 to 84.9) when NSP was removed.\n\nThis significant drop aligns with the paper's explanation that \"many important downstream tasks such as Question Answering (QA) and Natural Language Inference (NLI) are based on understanding the relationship between two sentences, which is not directly captured by language modeling\" — exactly what NSP trains the model to do [S2].",
+      "citations": [
+        "S17",
+        "S2"
+      ],
+      "sources": [
+        "S17",
+        "S2"
+      ],
+      "validation": "valid",
+      "warnings": []
+    }
+  ]
+}

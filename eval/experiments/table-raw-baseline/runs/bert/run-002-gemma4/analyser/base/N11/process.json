@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "bazd44icl9gv93eaql72o",
+   "What fine-tuned MNLI accuracy did BERT get when masking used only random tokens?"
+  ],
+  "exit_code": 0,
+  "seconds": 140.9,
+  "stdout": "When BERT used only random tokens for masking during pre-training (meaning a masking rate of 0% for [MASK] and 0% for SAME, and 100% for RND), it achieved a fine-tuned MNLI accuracy of 83.6 on the Dev set [S10].\n\nSources\n  [S10] document-001.pdf > C.2 Ablation for Different Masking Procedures · p.16\n\nCitations: valid\n\nSession qfm3trg2xa3sgkh8j09h1  (follow up: yada ask -s qfm3trg2xa3sgkh8j09h1 \"...\")\n",
+  "stderr": "Session qfm3trg2xa3sgkh8j09h1 (collection bazd44icl9gv93eaql72o)\nAnalysing: What fine-tuned MNLI accuracy did BERT get when masking used only random tokens?\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ search_collection \"MNLI random tokens\" (lexical, match all, relevance): 0 FEU(s) in all (no FEU contains all of: mnli random tokens); part 1: 0 returned, 0 not returned before in this turn; no more\n  ✓ search_collection \"BERT MNLI accuracy random tokens masking\" (semantic): 53 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n  ✗ read_section: '[H3] C.2 Ablation for Different Masking Procedures' is not a H# or S# key shown in this session\n  ✓ list_sections [D1] document-001.pdf: 33 section(s) in all; part 1: 33 returned (1-33); no more\n  ✓ read_section [H3] C.2 Ablation for Different Masking Procedures ([D1] document-001.pdf), part 1; no more\nTokens for this question (all runs): model 56,403 in (50,882 cached), 1,333 out\nTokens for this session: model 56,403 in (50,882 cached), 1,333 out\n"
+ }
+]

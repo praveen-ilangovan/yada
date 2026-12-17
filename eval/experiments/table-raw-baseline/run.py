@@ -20,7 +20,7 @@ the analyser (``yada ask`` with the benchmark's 32k profile) for every question 
 
 Usage (from the repository root):
     uv run python eval/experiments/table-raw-baseline/run.py <doc> [run-id] [--only build|precheck|retrieval|analyser]
-        [--questions R01 N03 ...]
+        [--questions R01 N03 ...] [--profile eval/profiles/<model>-32k.toml]
 """
 
 import argparse
@@ -399,12 +399,19 @@ def retrieval(condition: str, data_dir: Path, qs: list[dict[str, Any]]) -> dict[
 # --- 4. analyser ------------------------------------------------------------------------------------------------------
 
 
-def analyse(condition: str, data_dir: Path, library: dict[str, Any], qs: list[dict[str, Any]], out: Path) -> dict:
+def analyse(
+    condition: str,
+    data_dir: Path,
+    library: dict[str, Any],
+    qs: list[dict[str, Any]],
+    out: Path,
+    profile: Path = PROFILE,
+) -> dict:
     env = {
         **{k: v for k, v in os.environ.items() if not k.startswith("YADA_")},
         "YADA_DATA_DIR": str(data_dir),
         "YADA_STORAGE_PROVIDER": "local",
-        "YADA_LLM_PROFILE": str(PROFILE),
+        "YADA_LLM_PROFILE": str(profile),
         "PYTHONUNBUFFERED": "1",
     }
     os.environ.update({k: env[k] for k in ("YADA_DATA_DIR", "YADA_STORAGE_PROVIDER", "YADA_LLM_PROFILE")})
@@ -438,6 +445,7 @@ def main() -> None:
     parser.add_argument("--only", choices=("build", "precheck", "retrieval", "analyser"))
     parser.add_argument("--questions", nargs="*")
     parser.add_argument("--probe", default="SQuAD 2.0 results")
+    parser.add_argument("--profile", type=Path, default=PROFILE, help="the analyser's model profile")
     options = parser.parse_args()
     hashes = check_inputs(options.doc)
     out = HERE / "runs" / options.doc / options.run
@@ -512,7 +520,12 @@ def main() -> None:
         run.setdefault("analyser", {})
         for condition in CONDITIONS:
             summary = analyse(
-                condition, out / "libraries" / condition, run["libraries"][condition], qs, out / "analyser" / condition
+                condition,
+                out / "libraries" / condition,
+                run["libraries"][condition],
+                qs,
+                out / "analyser" / condition,
+                options.profile.resolve(),
             )
             previous = run["analyser"].get(condition, {"questions": {}})
             run["analyser"][condition] = {**summary, "questions": {**previous["questions"], **summary["questions"]}}

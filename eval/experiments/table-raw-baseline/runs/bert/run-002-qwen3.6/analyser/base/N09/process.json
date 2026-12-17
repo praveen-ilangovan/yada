@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "bazd44icl9gv93eaql72o",
+   "What was the best test F1 among the published systems on SQuAD 1.1?"
+  ],
+  "exit_code": 0,
+  "seconds": 58.8,
+  "stdout": "According to Table 2 in the document, the best test F1 score among the top published systems on SQuAD 1.1 was **88.5**, achieved by the **R.M. Reader (Ensemble)** system. \n\nThe table lists the following key results for published work:\n*   **R.M. Reader (Ensemble):** Test EM 82.3, **Test F1 88.5**\n*   **BiDAF+ELMo (Single):** Test F1 85.8\n\n[B26]\n\nCitations: unverifiable\n  - the answer cites no FEU or block keys (S#)\n\nSession 3crjwor10bbdzna0b60w3  (follow up: yada ask -s 3crjwor10bbdzna0b60w3 \"...\")\n",
+  "stderr": "Session 3crjwor10bbdzna0b60w3 (collection bazd44icl9gv93eaql72o)\nAnalysing: What was the best test F1 among the published systems on SQuAD 1.1?\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ search_collection \"SQuAD F1 published systems\" (semantic): 53 FEU(s) in all; part 1: 20 returned (1-20), 20 not returned before in this turn; more follow\n  ✓ search_sections \"4.2 SQuAD v1.1\" in [D1] document-001.pdf: 1 section(s) in all; part 1: 1 returned (1-1); no more\n  ✓ read_section [H3] 4.2 SQuAD v1.1 ([D1] document-001.pdf), part 1; no more\nTokens for this question (all runs): model 58,895 in (45,817 cached), 2,995 out\nTokens for this session: model 58,895 in (45,817 cached), 2,995 out\n"
+ }
+]

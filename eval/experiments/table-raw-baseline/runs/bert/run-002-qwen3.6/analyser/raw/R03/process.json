@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "5gai2pacfgft941l7q047",
+   "BERT large test F1 on SQuAD 2.0"
+  ],
+  "exit_code": 0,
+  "seconds": 21.7,
+  "stdout": "Based on the BERT paper (D1), Table 3 shows the results on SQuAD 2.0:\n\n| System | Dev EM | Dev F1 | Test EM | **Test F1** |\n|--------|--------|--------|---------|-------------|\n| **BERT-Large (Single)** | 78.7 | 81.9 | 80.0 | **83.1** |\n\nThe **BERT-large single model achieves an F1 score of 83.1 on the SQuAD 2.0 test set** [S17]. The paper notes this represents a +5.1 F1 improvement over the previous best system (ESIM+ELMo with 78.0) [S10, S17].\n\nSources\n  [S17] document-001.pdf > 4.2 SQuAD v1.1 · p.7\n  [S10] document-001.pdf > 4.3 SQuAD v2.0 · p.7\n\nCitations: valid\n\nSession nwf8c8v2c4t6itvu8zha2  (follow up: yada ask -s nwf8c8v2c4t6itvu8zha2 \"...\")\n",
+  "stderr": "Session nwf8c8v2c4t6itvu8zha2 (collection 5gai2pacfgft941l7q047)\nAnalysing: BERT large test F1 on SQuAD 2.0\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ search_collection \"BERT large model F1 score SQuAD 2.0 results\" (semantic): 61 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n  ✓ read_section [H4] 4.3 SQuAD v2.0 ([D1] document-001.pdf), part 1; no more\n  ✓ read_section [H3] 4.2 SQuAD v1.1 ([D1] document-001.pdf), part 1; no more\nTokens for this question (all runs): model 42,816 in (35,910 cached), 1,040 out\nTokens for this session: model 42,816 in (35,910 cached), 1,040 out\n"
+ }
+]

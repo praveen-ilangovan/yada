@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "bazd44icl9gv93eaql72o",
+   "difference in average GLUE score between BERT base and BERT large"
+  ],
+  "exit_code": 0,
+  "seconds": 114.1,
+  "stdout": "Based on Table 1 in the provided document, the average GLUE scores for BERT base and BERT large are as follows:\n\n*   **BERT base:** 79.6 [S10]\n*   **BERT large:** 82.1 [S10]\n\nThe difference in the average GLUE score between BERT large and BERT base is **2.5 points** [S10].\n\nSources\n  [S10] document-001.pdf > 4.1 GLUE · p.6\n\nCitations: valid\n\nSession oowlrrgdh4axgqq4q7r9z  (follow up: yada ask -s oowlrrgdh4axgqq4q7r9z \"...\")\n",
+  "stderr": "Session oowlrrgdh4axgqq4q7r9z (collection bazd44icl9gv93eaql72o)\nAnalysing: difference in average GLUE score between BERT base and BERT large\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ search_collection \"GLUE score BERT base BERT large\" (lexical, match all, relevance): 0 FEU(s) in all (no FEU contains all of: glue score bert base bert large); part 1: 0 returned, 0 not returned before in this turn; no more\n  ✓ search_collection \"GLUE score\" (lexical, match all, relevance): 3 FEU(s) in all; part 1: 3 returned (1-3), 3 not returned before in this turn; no more\n  ✓ search_collection \"Table 1\" (lexical, match all, relevance): 5 FEU(s) in all; part 1: 5 returned (1-5), 4 not returned before in this turn; no more\n  ✓ list_blocks [H5] 4.1 GLUE: 7 block(s) in all; part 1: 7 returned (1-7); no more\n  ✓ read_section [H5] 4.1 GLUE ([D1] document-001.pdf), the section of [S10], part 1; no more\nTokens for this question (all runs): model 58,949 in (52,180 cached), 797 out\nTokens for this session: model 58,949 in (52,180 cached), 797 out\n"
+ }
+]

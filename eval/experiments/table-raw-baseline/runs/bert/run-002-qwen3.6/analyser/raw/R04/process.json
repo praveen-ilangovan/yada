@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "5gai2pacfgft941l7q047",
+   "SQuAD v1.1 dev and test EM and F1 scores"
+  ],
+  "exit_code": 0,
+  "seconds": 33.7,
+  "stdout": "Based on the results reported in **Table 2** of the source document ([S11]), here are the Exact Match (EM) and F1 scores for the SQuAD v1.1 dev and test sets:\n\n| System | Dev EM | Dev F1 | Test EM | Test F1 |\n| :--- | :---: | :---: | :---: | :---: |\n| **Human Performance** | 86.3 | 89.0 | 86.9 | 89.5 |\n| R.M. Reader (Ensemble) | 81.2 | 87.9 | 82.3 | 88.5 |\n| **Ours BERTBASE (Single)** | 80.8 | 88.5 | — | — |\n| **Ours BERTLARGE (Single)** | 84.1 | 90.9 | — | — |\n| **Ours BERTLARGE (Ensemble)** | 85.8 | 91.8 | — | — |\n| **Ours BERTLARGE (Sgl.+TriviaQA)** | 84.2 | 91.1 | 85.1 | 91.8 |\n| **Ours BERTLARGE (Ens.+TriviaQA)** | **86.2** | **92.2** | **87.4** | **93.2** |\n\n*(Note: \"Ens.\" refers to the 7-system ensemble, and \"TriviaQA\" indicates pre-fine-tuning on the TriviaQA dataset before SQuAD fine-tuning. Scores marked with `—` were not reported for those splits in this table.)*\n\nSources\n  [S11] document-001.pdf > 4.2 SQuAD v1.1 · p.7\n\nCitations: valid\n\nSession nmdonkot53mwv6ckx77cc  (follow up: yada ask -s nmdonkot53mwv6ckx77cc \"...\")\n",
+  "stderr": "Session nmdonkot53mwv6ckx77cc (collection 5gai2pacfgft941l7q047)\nAnalysing: SQuAD v1.1 dev and test EM and F1 scores\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ search_collection \"SQuAD v1.1 dev F1 EM score\" (lexical, match all, relevance): 0 FEU(s) in all (no FEU contains all of: squad v1 1 dev f1 em score); part 1: 0 returned, 0 not returned before in this turn; no more\n  ✓ search_collection \"SQuAD\" (lexical, match all, relevance): 8 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n  ✓ read_section [H6] 4.2 SQuAD v1.1 ([D1] document-001.pdf), part 1; no more\nTokens for this question (all runs): model 39,904 in (34,093 cached), 2,021 out\nTokens for this session: model 39,904 in (34,093 cached), 2,021 out\n"
+ }
+]

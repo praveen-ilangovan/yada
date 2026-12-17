@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "5gai2pacfgft941l7q047",
+   "Which task's accuracy dropped most when next sentence prediction was removed?"
+  ],
+  "exit_code": 0,
+  "seconds": 73.7,
+  "stdout": "Based on the ablation studies presented in Table 5 [S3], the task that experienced the largest drop in accuracy when next sentence prediction (NSP) was removed was **QNLI**, which fell from 88.4 to 84.9 [S3]. \n\nThe comparisons for the \"No NSP\" model relative to BERT$_{BASE}$ are as follows:\n*   **QNLI:** 88.4 $\\rightarrow$ 84.9 (Drop of 3.5) [S3]\n*   **SQuAD:** 88.5 $\\rightarrow$ 87.9 (Drop of 0.6) [S3]\n*   **MNLI-m:** 84.4 $\\rightarrow$ 83.9 (Drop of 0.5) [S3]\n*   **MRPC:** 86.7 $\\rightarrow$ 86.5 (Drop of 0.2) [S3]\n*   **SST-2:** 92.7 $\\rightarrow$ 92.6 (Drop of 0.1) [S3]\n\nSources\n  [S3] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 5 Ablation Studies · p.8\n\nCitations: valid\n\nSession a7ohnhszoxhlk7nio3l1f  (follow up: yada ask -s a7ohnhszoxhlk7nio3l1f \"...\")\n",
+  "stderr": "Session a7ohnhszoxhlk7nio3l1f (collection 5gai2pacfgft941l7q047)\nAnalysing: Which task's accuracy dropped most when next sentence prediction was removed?\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ search_collection \"next sentence prediction\" (lexical, match all, relevance): 6 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\nTokens for this question (all runs): model 21,018 in (17,916 cached), 738 out\nTokens for this session: model 21,018 in (17,916 cached), 738 out\n"
+ }
+]

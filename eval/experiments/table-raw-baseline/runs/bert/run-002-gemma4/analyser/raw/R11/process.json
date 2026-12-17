@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "5gai2pacfgft941l7q047",
+   "did BERT beat the best leaderboard system on SQuAD 2.0"
+  ],
+  "exit_code": 0,
+  "seconds": 69.9,
+  "stdout": "Yes, BERT beat the best leaderboard system on SQuAD 2.0 [S2, S3]. According to the results for SQuAD 2.0, the top system on the leaderboard as of December 10th, 2018, was MIR-MRC (F-Net) with a Test F1 score of 78.0 [S2]. BERT$_{LARGE}$ (Single) achieved a Test F1 score of 83.1, representing a 5.1 point absolute improvement over the state-of-the-art [S2, S3].\n\nSources\n  [S2] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 4 Experiments > 4.2 SQuAD v1.1 · p.7\n  [S3] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > Abstract · p.1\n\nCitations: valid\n\nSession 2sb1ex1imto55y5ik2xt5  (follow up: yada ask -s 2sb1ex1imto55y5ik2xt5 \"...\")\n",
+  "stderr": "Session 2sb1ex1imto55y5ik2xt5 (collection 5gai2pacfgft941l7q047)\nAnalysing: did BERT beat the best leaderboard system on SQuAD 2.0\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ search_collection \"BERT SQuAD 2.0\" (lexical, match all, relevance): 4 FEU(s) in all; part 1: 4 returned (1-4), 4 not returned before in this turn; no more\nTokens for this question (all runs): model 20,071 in (17,871 cached), 756 out\nTokens for this session: model 20,071 in (17,871 cached), 756 out\n"
+ }
+]

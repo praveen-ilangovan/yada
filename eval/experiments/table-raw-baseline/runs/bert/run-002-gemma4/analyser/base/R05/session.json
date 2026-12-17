@@ -1,0 +1,1738 @@
+{
+  "session_id": "510lcpjaili1q0cg2i6rm",
+  "question": "which BERT model size gave the best MRPC accuracy",
+  "state": "finished",
+  "outcome": "answered",
+  "answer": "Based on the provided document, the **BERT-Large** model size gave the best MRPC accuracy [S6].\n\nAccording to Table 1, the MRPC accuracy for the two model sizes is as follows:\n*   **BERT-Base**: 88.9 [S6]\n*   **BERT-Large**: 89.3 [S6]\n\nThe authors note that larger models lead to a \"strict accuracy improvement across all four datasets,\" including MRPC [S4], and that BERT-Large significantly outperforms BERT-Base across all tasks, particularly those with very little training data [S70].",
+  "citations": [
+    "S6",
+    "S4",
+    "S70"
+  ],
+  "sources": [
+    {
+      "key": "S6",
+      "label": "document-001.pdf > 4.1 GLUE",
+      "document_id": "qu6dakxo9igjnnvbtgszs",
+      "block_ids": [
+        "e786lq0bo7texmx3k75ae"
+      ],
+      "pages": [
+        6
+      ],
+      "unit_id": null
+    },
+    {
+      "key": "S4",
+      "label": "document-001.pdf > 5.2 Effect of Model Size",
+      "document_id": "qu6dakxo9igjnnvbtgszs",
+      "block_ids": [
+        "a4yke98xstx49yv4ub5cy"
+      ],
+      "pages": [
+        8
+      ],
+      "unit_id": null
+    },
+    {
+      "key": "S70",
+      "label": "document-001.pdf > 4.1 GLUE",
+      "document_id": "qu6dakxo9igjnnvbtgszs",
+      "block_ids": [
+        "l1de9shouzfj7na0df1tb"
+      ],
+      "pages": [
+        6
+      ],
+      "unit_id": null
+    }
+  ],
+  "validation": "valid",
+  "warnings": [],
+  "tool_calls": [
+    {
+      "name": "list_documents",
+      "arguments": {},
+      "failed": false,
+      "result": "list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n[D1] document-001.pdf (pdf)"
+    },
+    {
+      "name": "search_collection",
+      "arguments": {
+        "method": "lexical",
+        "query": "BERT MRPC accuracy"
+      },
+      "failed": false,
+      "result": "search_collection \"BERT MRPC accuracy\" (lexical, match all, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 1 not returned before in this turn; no more\n\n[S1] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 5 Ablation Studies > [H3] 5.2 Effect of Model Size · p.8 · score 5.05 · 5 occurrence(s)\n5.2 Effect of Model Size\n\nIn this section, we explore the effect of model size on ﬁne-tuning task accuracy. We trained a number of BERT models with a differing number of layers, hidden units, and attention heads, while otherwise using the same hyperparameters and training pro- cedure as described previously.\n\nResults on selected GLUE tasks are shown in Table 6. In this table, we report the average Dev Set accuracy from 5 random restarts of ﬁne-tuning. We can see that larger models lead to a strict ac- curacy improvement across all four datasets, even for MRPC which only has 3,600 labeled train- ing examples, and is substantially different from the pre-training tasks. It is also perhaps surpris- ing that we are able to achieve such signiﬁcant improvements on top of models which are al- ready quite large relative to the existing literature. For example, the largest Transformer explored in Vaswani et al. (2017) is (L=6, H=1024, A=16) with 100M parameters for the encoder, and the largest Transformer we have found in the literature is (L=64, H=512, A=2) with 235M parameters (Al-Rfou et al., 2018). By contrast, BERTBASE contains 110M parameters and BERTLARGE con- tains 340M parameters.\n\nIt has long been known that increasing the model size will lead to continual improvements on large-scale tasks such as machine translation and language modeling, which is demonstrated by the LM perplexity of held-out training data shown in Table 6. However, we believe that this is the ﬁrst work to demonstrate convinc- ingly that scaling to extreme model sizes also leads to large improvements on very small scale tasks, provided that the model has been sufﬁ- ciently pre-trained. Peters et al. (2018b) presented"
+    },
+    {
+      "name": "navigate_document",
+      "arguments": {
+        "start": "S1",
+        "to": "next_block"
+      },
+      "failed": false,
+      "result": "navigate_document [S1] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 5 Ablation Studies > 5.2 Effect of Model Size to next_block: 1 block(s) in all; part 1: 1 returned (1-1); no more\n[S2] body · p.9: mixed results on the downstream task impact of increasing the pre-trained bi-LM size from two to four layers and Melamu…"
+    },
+    {
+      "name": "read_section",
+      "arguments": {
+        "section": "H3"
+      },
+      "failed": false,
+      "result": "read_section [H3] 5.2 Effect of Model Size ([D1] document-001.pdf), part 1; no more\n[H3] 5.2 Effect of Model Size\n  [S3] body · p.8\nIn this section, we explore the effect of model size on ﬁne-tuning task accuracy. We trained a number of BERT models with a differing number of layers, hidden units, and attention heads, while otherwise using the same hyperparameters and training pro- cedure as described previously.\n  [S4] body · p.8\nResults on selected GLUE tasks are shown in Table 6. In this table, we report the average Dev Set accuracy from 5 random restarts of ﬁne-tuning. We can see that larger models lead to a strict ac- curacy improvement across all four datasets, even for MRPC which only has 3,600 labeled train- ing examples, and is substantially different from the pre-training tasks. It is also perhaps surpris- ing that we are able to achieve such signiﬁcant improvements on top of models which are al- ready quite large relative to the existing literature. For example, the largest Transformer explored in Vaswani et al. (2017) is (L=6, H=1024, A=16) with 100M parameters for the encoder, and the largest Transformer we have found in the literature is (L=64, H=512, A=2) with 235M parameters (Al-Rfou et al., 2018). By contrast, BERTBASE contains 110M parameters and BERTLARGE con- tains 340M parameters.\n  [S5] body · p.8\nIt has long been known that increasing the model size will lead to continual improvements on large-scale tasks such as machine translation and language modeling, which is demonstrated by the LM perplexity of held-out training data shown in Table 6. However, we believe that this is the ﬁrst work to demonstrate convinc- ingly that scaling to extreme model sizes also leads to large improvements on very small scale tasks, provided that the model has been sufﬁ- ciently pre-trained. Peters et al. (2018b) presented\n  [S2] body · p.9\nmixed results on the downstream task impact of increasing the pre-trained bi-LM size from two to four layers and Melamud et al. (2016) men- tioned in passing that increasing hidden dimen- sion size from 200 to 600 helped, but increasing further to 1,000 did not bring further improve- ments. Both of these prior works used a feature- based approach — we hypothesize that when the model is ﬁne-tuned directly on the downstream tasks and uses only a very small number of ran- domly initialized additional parameters, the task- speciﬁc models can beneﬁt from the larger, more expressive pre-trained representations even when downstream task data is very small."
+    },
+    {
+      "name": "list_blocks",
+      "arguments": {
+        "scope": "D1",
+        "types": [
+          "table"
+        ]
+      },
+      "failed": false,
+      "result": "list_blocks [D1] document-001.pdf (table): 8 block(s) in all; part 1: 8 returned (1-8); no more\n  [S6] table · p.6 (in [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H4] 4 Experiments > [H5] 4.1 GLUE): System MNLI-(m/mm) QQP QNLI SST-2 CoLA STS-B MRPC RTE Average 392k 363k 108k 67k 8.5k 5.7k 3.5k 2.5k - Pre-OpenAI SOTA …\n  [S7] table · p.7 (in [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H4] 4 Experiments > [H6] 4.2 SQuAD v1.1): System Dev Test EM F1 EM F1 Top Leaderboard Systems (Dec 10th, 2018) Human - - 82.3 91.2 #1 Ensemble - nlnet - - 86.0 9…\n  [S8] table · p.7 (in [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H4] 4 Experiments > [H6] 4.2 SQuAD v1.1): System Dev Test EM F1 EM F1 Top Leaderboard Systems (Dec 10th, 2018) Human 86.3 89.0 86.9 89.5 #1 Single - MIR-MRC (F-N…\n  [S9] table · p.7 (in [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H4] 4 Experiments > [H7] 4.3 SQuAD v2.0): System Dev Test ESIM+GloVe 51.9 52.7 ESIM+ELMo 59.1 59.2 OpenAI GPT - 78.0 BERTBASE 81.6 - BERTLARGE 86.6 86.3 Human (e…\n[S10] table · p.8 (in [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 5 Ablation Studies): Dev Set Tasks MNLI-m QNLI MRPC SST-2 SQuAD (Acc) (Acc) (Acc) (Acc) (F1) BERTBASE 84.4 88.4 86.7 92.7 88.5 No NSP 83.9 8…\n  [S11] table · p.9 (in [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 5 Ablation Studies > [H8] 5.3 Feature-based Approach with BERT): Hyperparams Dev Set Accuracy #L #H #A LM (ppl) MNLI-m MRPC SST-2 3 768 12 5.84 77.9 79.8 88.4 6 768 3 5.24 80.6 82.2 90…\n  [S12] table · p.9 (in [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 5 Ablation Studies > [H8] 5.3 Feature-based Approach with BERT): System Dev F1 Test F1 ELMo (Peters et al., 2018a) 95.7 92.2 CVT (Clark et al., 2018) - 92.6 CSE (Akbik et al., 2018) - …\n  [S13] table · p.16 (in [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H9] C Additional Ablation Studies > [H10] C.2 Ablation for Different Masking Procedures): Masking Rates Dev Set Results MASK SAME RND MNLI NER Fine-tune Fine-tune Feature-based 80% 10% 10% 84.2 95.4 94.9 100% …"
+    },
+    {
+      "name": "read_section",
+      "arguments": {
+        "section": "S10"
+      },
+      "failed": false,
+      "result": "read_section [H2] 5 Ablation Studies ([D1] document-001.pdf), the section of [S10], part 1; more follow\n[H2] 5 Ablation Studies\n  [S14] body · p.7\nIn this section, we perform ablation experiments over a number of facets of BERT in order to better understand their relative importance. Additional\n  [S10] table · p.8 (text/plain source)\nDev Set Tasks MNLI-m QNLI MRPC SST-2 SQuAD\n(Acc) (Acc) (Acc) (Acc) (F1)\nBERTBASE 84.4 88.4 86.7 92.7 88.5 No NSP 83.9 84.9 86.5 92.6 87.9 LTR & No NSP 82.1 84.3 77.5 92.1 77.8 + BiLSTM 82.1 84.1 75.7 91.6 84.9\nTable 5: Ablation over the pre-training tasks using the BERTBASE architecture. “No NSP” is trained without the next sentence prediction task. “LTR & No NSP” is trained as a left-to-right LM without the next sentence prediction, like OpenAI GPT. “+ BiLSTM” adds a ran- domly initialized BiLSTM on top of the “LTR + No NSP” model during ﬁne-tuning.\n  [S15] body · p.8\nablation studies can be found in Appendix C.\n  [H11] 5.1 Effect of Pre-training Tasks\n    [S16] body · p.8\nWe demonstrate the importance of the deep bidi- rectionality of BERT by evaluating two pre- training objectives using exactly the same pre- training data, ﬁne-tuning scheme, and hyperpa- rameters as BERTBASE:\n    [S17] body · p.8\nNo NSP: A bidirectional model which is trained using the “masked LM” (MLM) but without the “next sentence prediction” (NSP) task.\n    [S18] body · p.8\nLTR & No NSP: A left-context-only model which is trained using a standard Left-to-Right (LTR) LM, rather than an MLM. The left-only constraint was also applied at ﬁne-tuning, because removing it introduced a pre-train/ﬁne-tune mismatch that degraded downstream performance. Additionally, this model was pre-trained without the NSP task. This is directly comparable to OpenAI GPT, but using our larger training dataset, our input repre- sentation, and our ﬁne-tuning scheme.\n    [S19] body · p.8\nWe ﬁrst examine the impact brought by the NSP task. In Table 5, we show that removing NSP hurts performance signiﬁcantly on QNLI, MNLI, and SQuAD 1.1. Next, we evaluate the impact of training bidirectional representations by com- paring “No NSP” to “LTR & No NSP”. The LTR model performs worse than the MLM model on all tasks, with large drops on MRPC and SQuAD.\n    [S20] body · p.8\nFor SQuAD it is intuitively clear that a LTR model will perform poorly at token predictions, since the token-level hidden states have no right- side context. In order to make a good faith at- tempt at strengthening the LTR system, we added a randomly initialized BiLSTM on top. This does signiﬁcantly improve results on SQuAD, but the\n    [S21] body · p.8\nresults are still far worse than those of the pre- trained bidirectional models. The BiLSTM hurts performance on the GLUE tasks.\n    [S22] body · p.8\nWe recognize that it would also be possible to train separate LTR and RTL models and represent each token as the concatenation of the two mod- els, as ELMo does. However: (a) this is twice as expensive as a single bidirectional model; (b) this is non-intuitive for tasks like QA, since the RTL model would not be able to condition the answer on the question; (c) this it is strictly less powerful than a deep bidirectional model, since it can use both left and right context at every layer.\n  [H3] 5.2 Effect of Model Size\n    [S3] body · p.8\nIn this section, we explore the effect of model size on ﬁne-tuning task accuracy. We trained a number of BERT models with a differing number of layers, hidden units, and attention heads, while otherwise using the same hyperparameters and training pro- cedure as described previously.\n    [S4] body · p.8\nResults on selected GLUE tasks are shown in Table 6. In this table, we report the average Dev Set accuracy from 5 random restarts of ﬁne-tuning. We can see that larger models lead to a strict ac- curacy improvement across all four datasets, even for MRPC which only has 3,600 labeled train- ing examples, and is substantially different from the pre-training tasks. It is also perhaps surpris- ing that we are able to achieve such signiﬁcant improvements on top of models which are al- ready quite large relative to the existing literature. For example, the largest Transformer explored in Vaswani et al. (2017) is (L=6, H=1024, A=16) with 100M parameters for the encoder, and the largest Transformer we have found in the literature is (L=64, H=512, A=2) with 235M parameters (Al-Rfou et al., 2018). By contrast, BERTBASE contains 110M parameters and BERTLARGE con- tains 340M parameters.\n    [S5] body · p.8\nIt has long been known that increasing the model size will lead to continual improvements on large-scale tasks such as machine translation and language modeling, which is demonstrated by the LM perplexity of held-out training data shown in Table 6. However, we believe that this is the ﬁrst work to demonstrate convinc- ingly that scaling to extreme model sizes also leads to large improvements on very small scale tasks, provided that the model has been sufﬁ- ciently pre-trained. Peters et al. (2018b) presented\n    [S2] body · p.9\nmixed results on the downstream task impact of increasing the pre-trained bi-LM size from two to four layers and Melamud et al. (2016) men- tioned in passing that increasing hidden dimen- sion size from 200 to 600 helped, but increasing further to 1,000 did not bring further improve- ments. Both of these prior works used a feature- based approach — we hypothesize that when the model is ﬁne-tuned directly on the downstream tasks and uses only a very small number of ran- domly initialized additional parameters, the task- speciﬁc models can beneﬁt from the larger, more expressive pre-trained representations even when downstream task data is very small.\n  [H8] 5.3 Feature-based Approach with BERT\n(more: read_section with the same arguments and part 2)"
+    },
+    {
+      "name": "list_blocks",
+      "arguments": {
+        "scope": "D1"
+      },
+      "failed": false,
+      "result": "list_blocks [D1] document-001.pdf: 239 block(s) in all; part 1: 120 returned (1-120); more follow\n[H1] section: BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding · p.1-16\n  [S23] body · p.1: Jacob Devlin Ming-Wei Chang Kenton Lee Kristina Toutanova Google AI Language\n  [S24] body · p.1: {jacobdevlin,mingweichang,kentonl,kristout}@google.com\n  [H12] section: Abstract · p.1\n    [S25] body · p.1: We introduce a new language representa- tion model called BERT, which stands for Bidirectional Encoder Representations …\n    [S26] body · p.1: BERT is conceptually simple and empirically powerful. It obtains new state-of-the-art re- sults on eleven natural langu…\n  [H13] section: 1 Introduction · p.1-2\n    [S27] body · p.1: Language model pre-training has been shown to be effective for improving many natural language processing tasks (Dai an…\n    [S28] body · p.1: There are two existing strategies for apply- ing pre-trained language representations to down- stream tasks: feature-ba…\n    [S29] body · p.1: We argue that current techniques restrict the power of the pre-trained representations, espe- cially for the ﬁne-tuning…\n    [S30] body · p.1: In this paper, we improve the ﬁne-tuning based approaches by proposing BERT: Bidirectional Encoder Representations from…\n    [S31] body · p.2: word based only on its context. Unlike left-to- right language model pre-training, the MLM ob- jective enables the repr…\n    [S32] body · p.2: • We demonstrate the importance of bidirectional pre-training for language representations. Un- like Radford et al. (20…\n    [S33] body · p.2: • We show that pre-trained representations reduce the need for many heavily-engineered task- speciﬁc architectures. BER…\n    [S34] body · p.2: • BERT advances the state of the art for eleven NLP tasks. The code and pre-trained mod- els are available at https://g…\n  [H14] section: 2 Related Work · p.2-3\n    [S35] body · p.2: There is a long history of pre-training general lan- guage representations, and we brieﬂy review the most widely-used a…\n    [H15] section: 2.1 Unsupervised Feature-based Approaches · p.2\n      [S36] body · p.2: Learning widely applicable representations of words has been an active area of research for decades, including non-neur…\n      [S37] body · p.2: These approaches have been generalized to coarser granularities, such as sentence embed- dings (Kiros et al., 2015; Log…\n      [S38] body · p.2: ELMo and its predecessor (Peters et al., 2017, 2018a) generalize traditional word embedding re- search along a differen…\n    [H16] section: 2.2 Unsupervised Fine-tuning Approaches · p.2-3\n      [S39] body · p.2: As with the feature-based approaches, the ﬁrst works in this direction only pre-trained word em- bedding parameters fro…\n      [S40] body · p.2: More recently, sentence or document encoders which produce contextual token representations have been pre-trained from …\n      [S41] image · p.3: (no text available)\n      [S42] body · p.3: ing and auto-encoder objectives have been used for pre-training such models (Howard and Ruder, 2018; Radford et al., 20…\n    [H17] section: 2.3 Transfer Learning from Supervised Data · p.3\n      [S43] body · p.3: There has also been work showing effective trans- fer from supervised tasks with large datasets, such as natural langua…\n  [H18] section: 3 BERT · p.3-5\n    [S44] body · p.3: We introduce BERT and its detailed implementa- tion in this section. There are two steps in our framework: pre-training…\n    [S45] body · p.3: A distinctive feature of BERT is its uniﬁed ar- chitecture across different tasks. There is mini-\n    [S46] body · p.3: mal difference between the pre-trained architec- ture and the ﬁnal downstream architecture.\n    [S47] body · p.3: Model Architecture BERT’s model architec- ture is a multi-layer bidirectional Transformer en- coder based on the origin…\n    [S48] body · p.3: In this work, we denote the number of layers (i.e., Transformer blocks) as L, the hidden size as H, and the number of s…\n    [S49] body · p.3: BERTBASE was chosen to have the same model size as OpenAI GPT for comparison purposes. Critically, however, the BERT Tr…\n    [S50] body · p.4: Input/Output Representations To make BERT handle a variety of down-stream tasks, our input representation is able to un…\n    [S51] body · p.4: We use WordPiece embeddings (Wu et al., 2016) with a 30,000 token vocabulary. The ﬁrst token of every sequence is alway…\n    [S52] body · p.4: For a given token, its input representation is constructed by summing the corresponding token, segment, and position em…\n    [H19] section: 3.1 Pre-training BERT · p.4-5\n      [S53] body · p.4: Unlike Peters et al. (2018a) and Radford et al. (2018), we do not use traditional left-to-right or right-to-left langua…\n      [S54] body · p.4: Task #1: Masked LM Intuitively, it is reason- able to believe that a deep bidirectional model is strictly more powerful…\n      [S55] body · p.4: In order to train a deep bidirectional representa- tion, we simply mask some percentage of the input tokens at random, …\n      [S56] body · p.4: Although this allows us to obtain a bidirec- tional pre-trained model, a downside is that we are creating a mismatch be…\n      [S57] body · p.4: Task #2: Next Sentence Prediction (NSP) Many important downstream tasks such as Ques- tion Answering (QA) and Natural L…\n      [S58] image · p.5: (no text available)\n      [S59] body · p.5: The NSP task is closely related to representation- learning objectives used in Jernite et al. (2017) and Logeswaran and…\n      [S60] body · p.5: Pre-training data The pre-training procedure largely follows the existing literature on language model pre-training. Fo…\n    [H20] section: 3.2 Fine-tuning BERT · p.5\n      [S61] body · p.5: Fine-tuning is straightforward since the self- attention mechanism in the Transformer al- lows BERT to model many downs…\n      [S62] body · p.5: For each task, we simply plug in the task- speciﬁc inputs and outputs into BERT and ﬁne- tune all the parameters end-to…\n      [S63] body · p.5: (4) a degenerate text-∅pair in text classiﬁcation or sequence tagging. At the output, the token rep- resentations are f…\n      [S64] body · p.5: Compared to pre-training, ﬁne-tuning is rela- tively inexpensive. All of the results in the pa- per can be replicated i…\n  [H4] section: 4 Experiments · p.5-7\n    [S65] body · p.5: In this section, we present BERT ﬁne-tuning re- sults on 11 NLP tasks.\n    [H5] section: 4.1 GLUE · p.5-6\n      [S66] body · p.5: The General Language Understanding Evaluation (GLUE) benchmark (Wang et al., 2018a) is a col- lection of diverse natura…\n      [S67] body · p.5: To ﬁne-tune on GLUE, we represent the input sequence (for single sentence or sentence pairs) as described in Section 3,…\n      [S6] table · p.6: System MNLI-(m/mm) QQP QNLI SST-2 CoLA STS-B MRPC RTE Average 392k 363k 108k 67k 8.5k 5.7k 3.5k 2.5k - Pre-OpenAI SOTA …\n      [S68] body · p.6: We use a batch size of 32 and ﬁne-tune for 3 epochs over the data for all GLUE tasks. For each task, we selected the be…\n      [S69] body · p.6: Results are presented in Table 1. Both BERTBASE and BERTLARGE outperform all sys- tems on all tasks by a substantial ma…\n      [S70] body · p.6: We ﬁnd that BERTLARGE signiﬁcantly outper- forms BERTBASE across all tasks, especially those with very little training …\n    [H6] section: 4.2 SQuAD v1.1 · p.6-7\n      [S71] body · p.6: The Stanford Question Answering Dataset (SQuAD v1.1) is a collection of 100k crowd- sourced question/answer pairs (Rajp…\n      [S72] body · p.6: Wikipedia containing the answer, the task is to predict the answer text span in the passage.\n      [S73] body · p.6: As shown in Figure 1, in the question answer- ing task, we represent the input question and pas- sage as a single packe…\n      [S74] body · p.6: Table 2 shows top leaderboard entries as well as results from top published systems (Seo et al., 2017; Clark and Gardne…\n      [S75] body · p.6: Our best performing system outperforms the top leaderboard system by +1.5 F1 in ensembling and +1.3 F1 as a single syst…\n      [S7] table · p.7: System Dev Test EM F1 EM F1 Top Leaderboard Systems (Dec 10th, 2018) Human - - 82.3 91.2 #1 Ensemble - nlnet - - 86.0 9…\n      [S8] table · p.7: System Dev Test EM F1 EM F1 Top Leaderboard Systems (Dec 10th, 2018) Human 86.3 89.0 86.9 89.5 #1 Single - MIR-MRC (F-N…\n      [S76] body · p.7: tuning data, we only lose 0.1-0.4 F1, still outper- forming all existing systems by a wide margin.12\n    [H7] section: 4.3 SQuAD v2.0 · p.7\n      [S77] body · p.7: The SQuAD 2.0 task extends the SQuAD 1.1 problem deﬁnition by allowing for the possibility that no short answer exists …\n      [S78] body · p.7: We use a simple approach to extend the SQuAD v1.1 BERT model for this task. We treat ques- tions that do not have an an…\n      [S9] table · p.7: System Dev Test ESIM+GloVe 51.9 52.7 ESIM+ELMo 59.1 59.2 OpenAI GPT - 78.0 BERTBASE 81.6 - BERTLARGE 86.6 86.3 Human (e…\n      [S79] body · p.7: ˆ si,j = maxj≥iS·Ti + E·Tj. We predict a non-null answer when ˆ si,j > snull + τ, where the thresh- old τ is selected o…\n      [S80] body · p.7: The results compared to prior leaderboard en- tries and top published work (Sun et al., 2018; Wang et al., 2018b) are s…\n    [H21] section: 4.4 SWAG · p.7\n      [S81] body · p.7: The Situations With Adversarial Generations (SWAG) dataset contains 113k sentence-pair com- pletion examples that evalu…\n      [S82] body · p.7: When ﬁne-tuning on the SWAG dataset, we construct four input sequences, each containing the concatenation of the given …\n      [S83] body · p.7: We ﬁne-tune the model for 3 epochs with a learning rate of 2e-5 and a batch size of 16. Re- sults are presented in Tabl…\n  [H2] section: 5 Ablation Studies · p.7-9\n    [S14] body · p.7: In this section, we perform ablation experiments over a number of facets of BERT in order to better understand their re…\n    [S10] table · p.8: Dev Set Tasks MNLI-m QNLI MRPC SST-2 SQuAD (Acc) (Acc) (Acc) (Acc) (F1) BERTBASE 84.4 88.4 86.7 92.7 88.5 No NSP 83.9 8…\n    [S15] body · p.8: ablation studies can be found in Appendix C.\n    [H11] section: 5.1 Effect of Pre-training Tasks · p.8\n      [S16] body · p.8: We demonstrate the importance of the deep bidi- rectionality of BERT by evaluating two pre- training objectives using e…\n      [S17] body · p.8: No NSP: A bidirectional model which is trained using the “masked LM” (MLM) but without the “next sentence prediction” (…\n      [S18] body · p.8: LTR & No NSP: A left-context-only model which is trained using a standard Left-to-Right (LTR) LM, rather than an MLM. T…\n      [S19] body · p.8: We ﬁrst examine the impact brought by the NSP task. In Table 5, we show that removing NSP hurts performance signiﬁcantl…\n      [S20] body · p.8: For SQuAD it is intuitively clear that a LTR model will perform poorly at token predictions, since the token-level hidd…\n      [S21] body · p.8: results are still far worse than those of the pre- trained bidirectional models. The BiLSTM hurts performance on the GL…\n      [S22] body · p.8: We recognize that it would also be possible to train separate LTR and RTL models and represent each token as the concat…\n    [H3] section: 5.2 Effect of Model Size · p.8-9\n      [S3] body · p.8: In this section, we explore the effect of model size on ﬁne-tuning task accuracy. We trained a number of BERT models wi…\n      [S4] body · p.8: Results on selected GLUE tasks are shown in Table 6. In this table, we report the average Dev Set accuracy from 5 rando…\n      [S5] body · p.8: It has long been known that increasing the model size will lead to continual improvements on large-scale tasks such as …\n      [S2] body · p.9: mixed results on the downstream task impact of increasing the pre-trained bi-LM size from two to four layers and Melamu…\n    [H8] section: 5.3 Feature-based Approach with BERT · p.9\n      [S84] body · p.9: All of the BERT results presented so far have used the ﬁne-tuning approach, where a simple classiﬁ- cation layer is add…\n      [S85] body · p.9: In this section, we compare the two approaches by applying BERT to the CoNLL-2003 Named Entity Recognition (NER) task (…\n      [S11] table · p.9: Hyperparams Dev Set Accuracy #L #H #A LM (ppl) MNLI-m MRPC SST-2 3 768 12 5.84 77.9 79.8 88.4 6 768 3 5.24 80.6 82.2 90…\n      [S12] table · p.9: System Dev F1 Test F1 ELMo (Peters et al., 2018a) 95.7 92.2 CVT (Clark et al., 2018) - 92.6 CSE (Akbik et al., 2018) - …\n      [S86] body · p.9: layer in the output. We use the representation of the ﬁrst sub-token as the input to the token-level classiﬁer over the…\n      [S87] body · p.9: To ablate the ﬁne-tuning approach, we apply the feature-based approach by extracting the activa- tions from one or more…\n      [S88] body · p.9: Results are presented in Table 7. BERTLARGE performs competitively with state-of-the-art meth- ods. The best performing…\n  [H22] section: 6 Conclusion · p.9\n    [S89] body · p.9: Recent empirical improvements due to transfer learning with language models have demonstrated that rich, unsupervised p…\n  [H23] section: References · p.10-12\n    [S90] body · p.10: Alan Akbik, Duncan Blythe, and Roland Vollgraf. 2018. Contextual string embeddings for sequence labeling. In Proceeding…\n    [S91] body · p.10: Rami Al-Rfou, Dokook Choe, Noah Constant, Mandy Guo, and Llion Jones. 2018. Character-level lan- guage modeling with de…\n    [S92] body · p.10: Rie Kubota Ando and Tong Zhang. 2005. A framework for learning predictive structures from multiple tasks and unlabeled …\n    [S93] body · p.10: Luisa Bentivogli, Bernardo Magnini, Ido Dagan, Hoa Trang Dang, and Danilo Giampiccolo. 2009. The ﬁfth PASCAL recognizin…\n    [S94] body · p.10: John Blitzer, Ryan McDonald, and Fernando Pereira. 2006. Domain adaptation with structural correspon- dence learning. I…\n    [S95] body · p.10: Samuel R. Bowman, Gabor Angeli, Christopher Potts, and Christopher D. Manning. 2015. A large anno- tated corpus for lea…\n    [S96] body · p.10: Peter F Brown, Peter V Desouza, Robert L Mercer, Vincent J Della Pietra, and Jenifer C Lai. 1992. Class-based n-gram mo…\n    [S97] body · p.10: Daniel Cer, Mona Diab, Eneko Agirre, Inigo Lopez- Gazpio, and Lucia Specia. 2017. Semeval-2017 task 1: Semantic textual…\n    [S98] body · p.10: Ciprian Chelba, Tomas Mikolov, Mike Schuster, Qi Ge, Thorsten Brants, Phillipp Koehn, and Tony Robin- son. 2013. One bi…\n    [S99] body · p.10: Z. Chen, H. Zhang, X. Zhang, and L. Zhao. 2018. Quora question pairs.\n    [S100] body · p.10: Christopher Clark and Matt Gardner. 2018. Simple and effective multi-paragraph reading comprehen- sion. In ACL.\n    [S101] body · p.10: Kevin Clark, Minh-Thang Luong, Christopher D Man- ning, and Quoc Le. 2018. Semi-supervised se- quence modeling with cro…\n(more: list_blocks with the same arguments and part 2)"
+    },
+    {
+      "name": "read_section",
+      "arguments": {
+        "section": "S6"
+      },
+      "failed": false,
+      "result": "read_section [H5] 4.1 GLUE ([D1] document-001.pdf), the section of [S6], part 1; no more\n[H5] 4.1 GLUE\n  [S66] body · p.5\nThe General Language Understanding Evaluation (GLUE) benchmark (Wang et al., 2018a) is a col- lection of diverse natural language understanding tasks. Detailed descriptions of GLUE datasets are included in Appendix B.1.\n  [S67] body · p.5\nTo ﬁne-tune on GLUE, we represent the input sequence (for single sentence or sentence pairs) as described in Section 3, and use the ﬁnal hid- den vector C ∈RH corresponding to the ﬁrst input token ([CLS]) as the aggregate representa- tion. The only new parameters introduced during ﬁne-tuning are classiﬁcation layer weights W ∈ RK×H, where K is the number of labels. We com- pute a standard classiﬁcation loss with C and W, i.e., log(softmax(CW T )).\n  [S6] table · p.6 (text/plain source)\nSystem MNLI-(m/mm) QQP QNLI SST-2 CoLA STS-B MRPC RTE Average 392k 363k 108k 67k 8.5k 5.7k 3.5k 2.5k - Pre-OpenAI SOTA 80.6/80.1 66.1 82.3 93.2 35.0 81.0 86.0 61.7 74.0 BiLSTM+ELMo+Attn 76.4/76.1 64.8 79.8 90.4 36.0 73.3 84.9 56.8 71.0 OpenAI GPT 82.1/81.4 70.3 87.4 91.3 45.4 80.0 82.3 56.0 75.1 BERTBASE 84.6/83.4 71.2 90.5 93.5 52.1 85.8 88.9 66.4 79.6 BERTLARGE 86.7/85.9 72.1 92.7 94.9 60.5 86.5 89.3 70.1 82.1\nTable 1: GLUE Test results, scored by the evaluation server (https://gluebenchmark.com/leaderboard). The number below each task denotes the number of training examples. The “Average” column is slightly different than the ofﬁcial GLUE score, since we exclude the problematic WNLI set.8 BERT and OpenAI GPT are single- model, single task. F1 scores are reported for QQP and MRPC, Spearman correlations are reported for STS-B, and accuracy scores are reported for the other tasks. We exclude entries that use BERT as one of their components.\n  [S68] body · p.6\nWe use a batch size of 32 and ﬁne-tune for 3 epochs over the data for all GLUE tasks. For each task, we selected the best ﬁne-tuning learning rate (among 5e-5, 4e-5, 3e-5, and 2e-5) on the Dev set. Additionally, for BERTLARGE we found that ﬁne- tuning was sometimes unstable on small datasets, so we ran several random restarts and selected the best model on the Dev set. With random restarts, we use the same pre-trained checkpoint but per- form different ﬁne-tuning data shufﬂing and clas- siﬁer layer initialization.9\n  [S69] body · p.6\nResults are presented in Table 1. Both BERTBASE and BERTLARGE outperform all sys- tems on all tasks by a substantial margin, obtaining 4.5% and 7.0% respective average accuracy im- provement over the prior state of the art. Note that BERTBASE and OpenAI GPT are nearly identical in terms of model architecture apart from the at- tention masking. For the largest and most widely reported GLUE task, MNLI, BERT obtains a 4.6% absolute accuracy improvement. On the ofﬁcial GLUE leaderboard10, BERTLARGE obtains a score of 80.5, compared to OpenAI GPT, which obtains 72.8 as of the date of writing.\n  [S70] body · p.6\nWe ﬁnd that BERTLARGE signiﬁcantly outper- forms BERTBASE across all tasks, especially those with very little training data. The effect of model size is explored more thoroughly in Section 5.2."
+    }
+  ],
+  "model_calls": 9,
+  "tokens": {
+    "model": {
+      "input": 91805,
+      "output": 2978,
+      "cached": 76382
+    },
+    "curator": {
+      "input": null,
+      "output": null,
+      "cached": null
+    }
+  },
+  "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+  "events": [
+    {
+      "type": "turn_started",
+      "question": "which BERT model size gave the best MRPC accuracy",
+      "documents": "All docs (1 document(s))",
+      "changes": {
+        "refs": [],
+        "cursors": []
+      }
+    },
+    {
+      "type": "call_budgeted",
+      "step": 1,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_lgyqujqw",
+            "name": "list_documents",
+            "arguments": {}
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "The user is asking for the BERT model size that provided the best MRPC accuracy. I need to find a document that discusses BERT model sizes and their performance on the MRPC dataset.\n\n1.  **List documents** to see what's available.\n2.  **Search for \"BERT\" and \"MRPC\"** in the collection to find the relevant sections or FEUs.\n3.  **Analyze the results** to identify the model sizes (e.g., BERT-Base, BERT-Large) and their corresponding accuracies on MRPC.\n4.  **Determine the best** (highest) accuracy and the corresponding model size."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 6094,
+        "output": 147,
+        "cached": 5586
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "gemma4:31b",
+        "revision": "17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "gemma4",
+          "parameter_size": "30.7B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_lgyqujqw",
+        "name": "list_documents",
+        "arguments": {}
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_lgyqujqw",
+      "content": "list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n[D1] document-001.pdf (pdf)",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "D1",
+            "kind": "D",
+            "entity": "document",
+            "id": "qu6dakxo9igjnnvbtgszs"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 2,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_ox4k7ezb",
+            "name": "search_collection",
+            "arguments": {
+              "method": "lexical",
+              "query": "BERT MRPC accuracy"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "I have one document: `document-001.pdf`. Now I will search for \"BERT\" and \"MRPC\" to find the performance data."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 6312,
+        "output": 59,
+        "cached": 6063
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "gemma4:31b",
+        "revision": "17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "gemma4",
+          "parameter_size": "30.7B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_ox4k7ezb",
+        "name": "search_collection",
+        "arguments": {
+          "method": "lexical",
+          "query": "BERT MRPC accuracy"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_ox4k7ezb",
+      "content": "search_collection \"BERT MRPC accuracy\" (lexical, match all, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 1 not returned before in this turn; no more\n\n[S1] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 5 Ablation Studies > [H3] 5.2 Effect of Model Size · p.8 · score 5.05 · 5 occurrence(s)\n5.2 Effect of Model Size\n\nIn this section, we explore the effect of model size on ﬁne-tuning task accuracy. We trained a number of BERT models with a differing number of layers, hidden units, and attention heads, while otherwise using the same hyperparameters and training pro- cedure as described previously.\n\nResults on selected GLUE tasks are shown in Table 6. In this table, we report the average Dev Set accuracy from 5 random restarts of ﬁne-tuning. We can see that larger models lead to a strict ac- curacy improvement across all four datasets, even for MRPC which only has 3,600 labeled train- ing examples, and is substantially different from the pre-training tasks. It is also perhaps surpris- ing that we are able to achieve such signiﬁcant improvements on top of models which are al- ready quite large relative to the existing literature. For example, the largest Transformer explored in Vaswani et al. (2017) is (L=6, H=1024, A=16) with 100M parameters for the encoder, and the largest Transformer we have found in the literature is (L=64, H=512, A=2) with 235M parameters (Al-Rfou et al., 2018). By contrast, BERTBASE contains 110M parameters and BERTLARGE con- tains 340M parameters.\n\nIt has long been known that increasing the model size will lead to continual improvements on large-scale tasks such as machine translation and language modeling, which is demonstrated by the LM perplexity of held-out training data shown in Table 6. However, we believe that this is the ﬁrst work to demonstrate convinc- ingly that scaling to extreme model sizes also leads to large improvements on very small scale tasks, provided that the model has been sufﬁ- ciently pre-trained. Peters et al. (2018b) presented",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "H1",
+            "kind": "H",
+            "entity": "block",
+            "id": "034zf4rtym4nasali83st"
+          },
+          {
+            "key": "H2",
+            "kind": "H",
+            "entity": "block",
+            "id": "szub2qvm8tdl1hk6nb1j3"
+          },
+          {
+            "key": "H3",
+            "kind": "H",
+            "entity": "block",
+            "id": "7j94zyn12l0oz0u55zjsq"
+          },
+          {
+            "key": "S1",
+            "kind": "S",
+            "entity": "unit",
+            "id": "cj9s8quep6ybnybde1ohv"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "7j94zyn12l0oz0u55zjsq",
+            "9mts7l2itdvd73wzn5i2z",
+            "a4yke98xstx49yv4ub5cy",
+            "r5xynbc5zk687qgo96ggb"
+          ],
+          "extent": "complete"
+        }
+      ],
+      "retrieved": [
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "cj9s8quep6ybnybde1ohv"
+          ]
+        }
+      ],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 3,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_3rj670t0",
+            "name": "navigate_document",
+            "arguments": {
+              "start": "S1",
+              "to": "next_block"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "The search result [S1] mentions Table 6, which contains the results for selected GLUE tasks, including MRPC. It states that \"larger models lead to a strict accuracy improvement across all four datasets, even for MRPC\". It also mentions BERT-Base (110M parameters) and BERT-Large (340M parameters).\n\nI need to see Table 6 to find the specific accuracy values and confirm which model size is the best. I will look for Table 6 in the vicinity of [S1]."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 7052,
+        "output": 136,
+        "cached": 6271
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "gemma4:31b",
+        "revision": "17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "gemma4",
+          "parameter_size": "30.7B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_3rj670t0",
+        "name": "navigate_document",
+        "arguments": {
+          "start": "S1",
+          "to": "next_block"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_3rj670t0",
+      "content": "navigate_document [S1] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 5 Ablation Studies > 5.2 Effect of Model Size to next_block: 1 block(s) in all; part 1: 1 returned (1-1); no more\n[S2] body · p.9: mixed results on the downstream task impact of increasing the pre-trained bi-LM size from two to four layers and Melamu…",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "S2",
+            "kind": "S",
+            "entity": "block",
+            "id": "6jg4jflozg1ugx2utaadf"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "6jg4jflozg1ugx2utaadf"
+          ],
+          "extent": "partial"
+        }
+      ],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 4,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_zmoxyvy1",
+            "name": "read_section",
+            "arguments": {
+              "section": "H3"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "The `next_block` [S2] doesn't seem to be the table. I'll use `list_blocks` or `read_section` for section [H3] \"5.2 Effect of Model Size\" to find Table 6."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 7316,
+        "output": 73,
+        "cached": 6898
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "gemma4:31b",
+        "revision": "17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "gemma4",
+          "parameter_size": "30.7B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_zmoxyvy1",
+        "name": "read_section",
+        "arguments": {
+          "section": "H3"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_zmoxyvy1",
+      "content": "read_section [H3] 5.2 Effect of Model Size ([D1] document-001.pdf), part 1; no more\n[H3] 5.2 Effect of Model Size\n  [S3] body · p.8\nIn this section, we explore the effect of model size on ﬁne-tuning task accuracy. We trained a number of BERT models with a differing number of layers, hidden units, and attention heads, while otherwise using the same hyperparameters and training pro- cedure as described previously.\n  [S4] body · p.8\nResults on selected GLUE tasks are shown in Table 6. In this table, we report the average Dev Set accuracy from 5 random restarts of ﬁne-tuning. We can see that larger models lead to a strict ac- curacy improvement across all four datasets, even for MRPC which only has 3,600 labeled train- ing examples, and is substantially different from the pre-training tasks. It is also perhaps surpris- ing that we are able to achieve such signiﬁcant improvements on top of models which are al- ready quite large relative to the existing literature. For example, the largest Transformer explored in Vaswani et al. (2017) is (L=6, H=1024, A=16) with 100M parameters for the encoder, and the largest Transformer we have found in the literature is (L=64, H=512, A=2) with 235M parameters (Al-Rfou et al., 2018). By contrast, BERTBASE contains 110M parameters and BERTLARGE con- tains 340M parameters.\n  [S5] body · p.8\nIt has long been known that increasing the model size will lead to continual improvements on large-scale tasks such as machine translation and language modeling, which is demonstrated by the LM perplexity of held-out training data shown in Table 6. However, we believe that this is the ﬁrst work to demonstrate convinc- ingly that scaling to extreme model sizes also leads to large improvements on very small scale tasks, provided that the model has been sufﬁ- ciently pre-trained. Peters et al. (2018b) presented\n  [S2] body · p.9\nmixed results on the downstream task impact of increasing the pre-trained bi-LM size from two to four layers and Melamud et al. (2016) men- tioned in passing that increasing hidden dimen- sion size from 200 to 600 helped, but increasing further to 1,000 did not bring further improve- ments. Both of these prior works used a feature- based approach — we hypothesize that when the model is ﬁne-tuned directly on the downstream tasks and uses only a very small number of ran- domly initialized additional parameters, the task- speciﬁc models can beneﬁt from the larger, more expressive pre-trained representations even when downstream task data is very small.",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "S3",
+            "kind": "S",
+            "entity": "block",
+            "id": "9mts7l2itdvd73wzn5i2z"
+          },
+          {
+            "key": "S4",
+            "kind": "S",
+            "entity": "block",
+            "id": "a4yke98xstx49yv4ub5cy"
+          },
+          {
+            "key": "S5",
+            "kind": "S",
+            "entity": "block",
+            "id": "r5xynbc5zk687qgo96ggb"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "6jg4jflozg1ugx2utaadf"
+          ],
+          "extent": "complete"
+        }
+      ],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 5,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_wycxcwhy",
+            "name": "list_blocks",
+            "arguments": {
+              "scope": "D1",
+              "types": [
+                "table"
+              ]
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "I've read the text of section 5.2, but I haven't seen Table 6 yet. Tables are often stored as separate blocks. I will use `list_blocks` for document `D1` to find Table 6."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 8067,
+        "output": 76,
+        "cached": 7162
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "gemma4:31b",
+        "revision": "17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "gemma4",
+          "parameter_size": "30.7B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_wycxcwhy",
+        "name": "list_blocks",
+        "arguments": {
+          "scope": "D1",
+          "types": [
+            "table"
+          ]
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_wycxcwhy",
+      "content": "list_blocks [D1] document-001.pdf (table): 8 block(s) in all; part 1: 8 returned (1-8); no more\n  [S6] table · p.6 (in [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H4] 4 Experiments > [H5] 4.1 GLUE): System MNLI-(m/mm) QQP QNLI SST-2 CoLA STS-B MRPC RTE Average 392k 363k 108k 67k 8.5k 5.7k 3.5k 2.5k - Pre-OpenAI SOTA …\n  [S7] table · p.7 (in [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H4] 4 Experiments > [H6] 4.2 SQuAD v1.1): System Dev Test EM F1 EM F1 Top Leaderboard Systems (Dec 10th, 2018) Human - - 82.3 91.2 #1 Ensemble - nlnet - - 86.0 9…\n  [S8] table · p.7 (in [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H4] 4 Experiments > [H6] 4.2 SQuAD v1.1): System Dev Test EM F1 EM F1 Top Leaderboard Systems (Dec 10th, 2018) Human 86.3 89.0 86.9 89.5 #1 Single - MIR-MRC (F-N…\n  [S9] table · p.7 (in [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H4] 4 Experiments > [H7] 4.3 SQuAD v2.0): System Dev Test ESIM+GloVe 51.9 52.7 ESIM+ELMo 59.1 59.2 OpenAI GPT - 78.0 BERTBASE 81.6 - BERTLARGE 86.6 86.3 Human (e…\n[S10] table · p.8 (in [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 5 Ablation Studies): Dev Set Tasks MNLI-m QNLI MRPC SST-2 SQuAD (Acc) (Acc) (Acc) (Acc) (F1) BERTBASE 84.4 88.4 86.7 92.7 88.5 No NSP 83.9 8…\n  [S11] table · p.9 (in [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 5 Ablation Studies > [H8] 5.3 Feature-based Approach with BERT): Hyperparams Dev Set Accuracy #L #H #A LM (ppl) MNLI-m MRPC SST-2 3 768 12 5.84 77.9 79.8 88.4 6 768 3 5.24 80.6 82.2 90…\n  [S12] table · p.9 (in [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 5 Ablation Studies > [H8] 5.3 Feature-based Approach with BERT): System Dev F1 Test F1 ELMo (Peters et al., 2018a) 95.7 92.2 CVT (Clark et al., 2018) - 92.6 CSE (Akbik et al., 2018) - …\n  [S13] table · p.16 (in [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H9] C Additional Ablation Studies > [H10] C.2 Ablation for Different Masking Procedures): Masking Rates Dev Set Results MASK SAME RND MNLI NER Fine-tune Fine-tune Feature-based 80% 10% 10% 84.2 95.4 94.9 100% …",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "H4",
+            "kind": "H",
+            "entity": "block",
+            "id": "z8a6vbne6e0aw42rjnnd8"
+          },
+          {
+            "key": "H5",
+            "kind": "H",
+            "entity": "block",
+            "id": "rcfc3rkchv0z7hb9r1c4r"
+          },
+          {
+            "key": "H6",
+            "kind": "H",
+            "entity": "block",
+            "id": "zl3ecvdxgyr5cwby7jkh8"
+          },
+          {
+            "key": "H7",
+            "kind": "H",
+            "entity": "block",
+            "id": "a5ci0f0h3xw96ozx65una"
+          },
+          {
+            "key": "H8",
+            "kind": "H",
+            "entity": "block",
+            "id": "0w3dmi40vbd5q2kow1lto"
+          },
+          {
+            "key": "H9",
+            "kind": "H",
+            "entity": "block",
+            "id": "hsmlyflewc3y9nvh3k3u7"
+          },
+          {
+            "key": "H10",
+            "kind": "H",
+            "entity": "block",
+            "id": "rclo8tq7w5gnc4qtsp3tt"
+          },
+          {
+            "key": "S6",
+            "kind": "S",
+            "entity": "block",
+            "id": "e786lq0bo7texmx3k75ae"
+          },
+          {
+            "key": "S7",
+            "kind": "S",
+            "entity": "block",
+            "id": "pkhclp2no9vmr2rt3v72i"
+          },
+          {
+            "key": "S8",
+            "kind": "S",
+            "entity": "block",
+            "id": "t2zfrb4elfj6q5r5oftpp"
+          },
+          {
+            "key": "S9",
+            "kind": "S",
+            "entity": "block",
+            "id": "cbosyyx7usdwsir9ox2u9"
+          },
+          {
+            "key": "S10",
+            "kind": "S",
+            "entity": "block",
+            "id": "opcm2elos4b1pabzmrooh"
+          },
+          {
+            "key": "S11",
+            "kind": "S",
+            "entity": "block",
+            "id": "e93o91wsjy1tmefkffqwa"
+          },
+          {
+            "key": "S12",
+            "kind": "S",
+            "entity": "block",
+            "id": "bum8woxqahcg42yne91lg"
+          },
+          {
+            "key": "S13",
+            "kind": "S",
+            "entity": "block",
+            "id": "zyj876b51b5x2wkcxw7jq"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "e786lq0bo7texmx3k75ae",
+            "pkhclp2no9vmr2rt3v72i",
+            "t2zfrb4elfj6q5r5oftpp",
+            "cbosyyx7usdwsir9ox2u9",
+            "opcm2elos4b1pabzmrooh",
+            "e93o91wsjy1tmefkffqwa",
+            "bum8woxqahcg42yne91lg",
+            "zyj876b51b5x2wkcxw7jq"
+          ],
+          "extent": "partial"
+        }
+      ],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 6,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_t0772jyz",
+            "name": "read_section",
+            "arguments": {
+              "section": "S10"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "I found the tables. [S10] seems to be Table 6 (though the key says it's in section [H2] 5 Ablation Studies, it contains the tasks MNLI-m, QNLI, MRPC, SST-2, SQuAD). Let's examine [S10] more closely.\n\nActually, wait. [S10] preview shows:\n`Dev Set Tasks MNLI-m QNLI MRPC SST-2 SQuAD (Acc) (Acc) (Acc) (Acc) (F1) BERTBASE 84.4 88.4 86.7 92.7 88.5 No NSP 83.9 8...`\n\nThis table shows the effect of the NSP task (BERTBASE vs No NSP). I need the effect of *model size*. Let me check the other tables or look for a table that compares BERT-Base and BERT-Large specifically for MRPC.\n\nLooking back at [S1], it says \"Results on selected GLUE tasks are shown in Table 6.\"\nThe preview of [S10] says `BERTBASE 84.4 88.4 86.7 92.7 88.5`.\nWait, is Table 6 the one that compares model sizes? The text says \"We trained a number of BERT models with a differing number of layers, hidden units, and attention heads... Results... are shown in Table 6.\"\n\nLet me read Table 6 (which I suspect is [S10] or possibly another one) in full. The preview of [S10] looks like it might be the ablation on NSP, but maybe the model size part is also in that table or another table on page 8.\n\nLet me check [S10] fully. If it's not the right table, I'll look for other tables.\nWait, the preview of [S10] says: `BERTBASE 84.4 88.4 86.7 92.7 88.5 No NSP 83.9 8...`\nThis looks like the comparison of BERTBASE with and without NSP.\n\nWait, the text in [S1] says: \"We trained a number of BERT models with a differing number of layers... Results on selected GLUE tasks are shown in Table 6.\"\nIs it possible Table 6 is not [S10]? Let me list the blocks around [S1] and [S4] again or check if there's a table I missed.\n\nLet me look at the table list again.\n[S6] p.6 - GLUE results (General)\n[S7, S8] p.7 - SQuAD v1.1\n[S9] p.7 - SQuAD v2.0\n[S10] p.8 - Ablation (Tasks MNLI-m, QNLI, MRPC, SST-2, SQuAD)\n[S11, S12] p.9 - Feature-based\n[S13] p.16 - Masking\n\nIf [S10] is Table 6, and it's about \"Effect of Model Size\", then it should list different sizes. Let's read [S10] in source/text mode.\nActually, the preview says `BERTBASE` then `No NSP`. This looks like the \"NSP\" ablation.\nBut the section is \"5.2 Effect of Model Size\".\nWait, if [S10] is in [H2] (5 Ablation Studies), it might be Table 6. But [H3] is \"5.2 Effect of Model Size\".\nIs it possible Table 6 is *after* the text in [S1]?\n[S1] is in [H3] 5.2 Effect of Model Size.\n[S10] is on p.8. [S1] is on p.8.\nLet me read [S10] carefully."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 9157,
+        "output": 899,
+        "cached": 7913
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "gemma4:31b",
+        "revision": "17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "gemma4",
+          "parameter_size": "30.7B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_t0772jyz",
+        "name": "read_section",
+        "arguments": {
+          "section": "S10"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_t0772jyz",
+      "content": "read_section [H2] 5 Ablation Studies ([D1] document-001.pdf), the section of [S10], part 1; more follow\n[H2] 5 Ablation Studies\n  [S14] body · p.7\nIn this section, we perform ablation experiments over a number of facets of BERT in order to better understand their relative importance. Additional\n  [S10] table · p.8 (text/plain source)\nDev Set Tasks MNLI-m QNLI MRPC SST-2 SQuAD\n(Acc) (Acc) (Acc) (Acc) (F1)\nBERTBASE 84.4 88.4 86.7 92.7 88.5 No NSP 83.9 84.9 86.5 92.6 87.9 LTR & No NSP 82.1 84.3 77.5 92.1 77.8 + BiLSTM 82.1 84.1 75.7 91.6 84.9\nTable 5: Ablation over the pre-training tasks using the BERTBASE architecture. “No NSP” is trained without the next sentence prediction task. “LTR & No NSP” is trained as a left-to-right LM without the next sentence prediction, like OpenAI GPT. “+ BiLSTM” adds a ran- domly initialized BiLSTM on top of the “LTR + No NSP” model during ﬁne-tuning.\n  [S15] body · p.8\nablation studies can be found in Appendix C.\n  [H11] 5.1 Effect of Pre-training Tasks\n    [S16] body · p.8\nWe demonstrate the importance of the deep bidi- rectionality of BERT by evaluating two pre- training objectives using exactly the same pre- training data, ﬁne-tuning scheme, and hyperpa- rameters as BERTBASE:\n    [S17] body · p.8\nNo NSP: A bidirectional model which is trained using the “masked LM” (MLM) but without the “next sentence prediction” (NSP) task.\n    [S18] body · p.8\nLTR & No NSP: A left-context-only model which is trained using a standard Left-to-Right (LTR) LM, rather than an MLM. The left-only constraint was also applied at ﬁne-tuning, because removing it introduced a pre-train/ﬁne-tune mismatch that degraded downstream performance. Additionally, this model was pre-trained without the NSP task. This is directly comparable to OpenAI GPT, but using our larger training dataset, our input repre- sentation, and our ﬁne-tuning scheme.\n    [S19] body · p.8\nWe ﬁrst examine the impact brought by the NSP task. In Table 5, we show that removing NSP hurts performance signiﬁcantly on QNLI, MNLI, and SQuAD 1.1. Next, we evaluate the impact of training bidirectional representations by com- paring “No NSP” to “LTR & No NSP”. The LTR model performs worse than the MLM model on all tasks, with large drops on MRPC and SQuAD.\n    [S20] body · p.8\nFor SQuAD it is intuitively clear that a LTR model will perform poorly at token predictions, since the token-level hidden states have no right- side context. In order to make a good faith at- tempt at strengthening the LTR system, we added a randomly initialized BiLSTM on top. This does signiﬁcantly improve results on SQuAD, but the\n    [S21] body · p.8\nresults are still far worse than those of the pre- trained bidirectional models. The BiLSTM hurts performance on the GLUE tasks.\n    [S22] body · p.8\nWe recognize that it would also be possible to train separate LTR and RTL models and represent each token as the concatenation of the two mod- els, as ELMo does. However: (a) this is twice as expensive as a single bidirectional model; (b) this is non-intuitive for tasks like QA, since the RTL model would not be able to condition the answer on the question; (c) this it is strictly less powerful than a deep bidirectional model, since it can use both left and right context at every layer.\n  [H3] 5.2 Effect of Model Size\n    [S3] body · p.8\nIn this section, we explore the effect of model size on ﬁne-tuning task accuracy. We trained a number of BERT models with a differing number of layers, hidden units, and attention heads, while otherwise using the same hyperparameters and training pro- cedure as described previously.\n    [S4] body · p.8\nResults on selected GLUE tasks are shown in Table 6. In this table, we report the average Dev Set accuracy from 5 random restarts of ﬁne-tuning. We can see that larger models lead to a strict ac- curacy improvement across all four datasets, even for MRPC which only has 3,600 labeled train- ing examples, and is substantially different from the pre-training tasks. It is also perhaps surpris- ing that we are able to achieve such signiﬁcant improvements on top of models which are al- ready quite large relative to the existing literature. For example, the largest Transformer explored in Vaswani et al. (2017) is (L=6, H=1024, A=16) with 100M parameters for the encoder, and the largest Transformer we have found in the literature is (L=64, H=512, A=2) with 235M parameters (Al-Rfou et al., 2018). By contrast, BERTBASE contains 110M parameters and BERTLARGE con- tains 340M parameters.\n    [S5] body · p.8\nIt has long been known that increasing the model size will lead to continual improvements on large-scale tasks such as machine translation and language modeling, which is demonstrated by the LM perplexity of held-out training data shown in Table 6. However, we believe that this is the ﬁrst work to demonstrate convinc- ingly that scaling to extreme model sizes also leads to large improvements on very small scale tasks, provided that the model has been sufﬁ- ciently pre-trained. Peters et al. (2018b) presented\n    [S2] body · p.9\nmixed results on the downstream task impact of increasing the pre-trained bi-LM size from two to four layers and Melamud et al. (2016) men- tioned in passing that increasing hidden dimen- sion size from 200 to 600 helped, but increasing further to 1,000 did not bring further improve- ments. Both of these prior works used a feature- based approach — we hypothesize that when the model is ﬁne-tuned directly on the downstream tasks and uses only a very small number of ran- domly initialized additional parameters, the task- speciﬁc models can beneﬁt from the larger, more expressive pre-trained representations even when downstream task data is very small.\n  [H8] 5.3 Feature-based Approach with BERT\n(more: read_section with the same arguments and part 2)",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "S14",
+            "kind": "S",
+            "entity": "block",
+            "id": "02neez8e5exevrqrgprgg"
+          },
+          {
+            "key": "S15",
+            "kind": "S",
+            "entity": "block",
+            "id": "fpxt0n1n8faewt54cdtzm"
+          },
+          {
+            "key": "H11",
+            "kind": "H",
+            "entity": "block",
+            "id": "efwgq1xoi2nbky9gxzlsc"
+          },
+          {
+            "key": "S16",
+            "kind": "S",
+            "entity": "block",
+            "id": "31qpiiw5tkyfsddb63co8"
+          },
+          {
+            "key": "S17",
+            "kind": "S",
+            "entity": "block",
+            "id": "bxu2at6keah8szd7jnjv3"
+          },
+          {
+            "key": "S18",
+            "kind": "S",
+            "entity": "block",
+            "id": "6czk1g3gq4dfvuzvvrpon"
+          },
+          {
+            "key": "S19",
+            "kind": "S",
+            "entity": "block",
+            "id": "e5ejomz1aowcnaswfgtp5"
+          },
+          {
+            "key": "S20",
+            "kind": "S",
+            "entity": "block",
+            "id": "ihxzcnemvk9ojs0vqqu79"
+          },
+          {
+            "key": "S21",
+            "kind": "S",
+            "entity": "block",
+            "id": "1xf71hzdyik28ycomz2ev"
+          },
+          {
+            "key": "S22",
+            "kind": "S",
+            "entity": "block",
+            "id": "sagh1pp05za2xvbwg6en6"
+          }
+        ],
+        "cursors": [
+          {
+            "key": "H2",
+            "page": 2,
+            "cursor": "eyJ2IjoyLCJkIjoicXU2ZGFreG85aWdqbm52YnRnc3pzIiwiciI6InN6dWIycXZtOHRkbDFoazZuYjFqMyIsImIiOiJpNzdpOHlrcHpuZGhrNXFvN2M4c2wiLCJvIjowLCJtIjoidGV4dCJ9"
+          }
+        ]
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "02neez8e5exevrqrgprgg",
+            "opcm2elos4b1pabzmrooh",
+            "fpxt0n1n8faewt54cdtzm",
+            "31qpiiw5tkyfsddb63co8",
+            "bxu2at6keah8szd7jnjv3",
+            "6czk1g3gq4dfvuzvvrpon",
+            "e5ejomz1aowcnaswfgtp5",
+            "ihxzcnemvk9ojs0vqqu79",
+            "1xf71hzdyik28ycomz2ev",
+            "sagh1pp05za2xvbwg6en6"
+          ],
+          "extent": "complete"
+        }
+      ],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 7,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_3fnq313v",
+            "name": "list_blocks",
+            "arguments": {
+              "scope": "D1"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "I've read Table 5 [S10], but it's about pre-training tasks. The text says Table 6 shows the results for model size.\nI looked at the table list [E21], but I don't see a \"Table 6\" explicitly named. Let me look at the table list again.\n[S6] p.6 - GLUE\n[S7] p.7 - SQuAD v1.1\n[S8] p.7 - SQuAD v1.1\n[S9] p.7 - SQuAD v2.0\n[S10] p.8 - Table 5 (Ablation)\n[S11] p.9 - Feature-based\n[S12] p.9 - Feature-based\n[S13] p.16 - Masking\n\nWhere is Table 6?\nWait, if Table 5 is on p.8, Table 6 should be on p.8 or p.9.\nThe `list_blocks` result for `types=[table]` showed 8 tables. I've checked [S6] through [S13].\nLet me double check if I missed any.\n[S6], [S7], [S8], [S9], [S10], [S11], [S12], [S13]. That's 8 tables.\nNone of them are explicitly called \"Table 6\" in the preview, but [S10] was Table 5.\nCould Table 6 be [S11] or [S12]?\n[S11] preview: `Hyperparams Dev Set Accuracy #L #H #A LM (ppl) MNLI-m MRPC SST-2 3 768 12 5.84 77.9 79.8 88.4 6 768 3...`\nThis table [S11] compares different hyperparameters (#L, #H, #A), which is essentially model size.\nBut [S11] is in section [H8] 5.3 Feature-based Approach.\nThe text in [S4] says \"Results on selected GLUE tasks are shown in Table 6\" in section [H3] 5.2 Effect of Model Size.\nMaybe Table 6 is not marked as a `table` block? Or maybe it's part of a `body` block?\nOr maybe I should check the `list_blocks` without the `types` filter to see everything on page 8 and 9."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 11705,
+        "output": 587,
+        "cached": 8644
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "gemma4:31b",
+        "revision": "17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "gemma4",
+          "parameter_size": "30.7B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_3fnq313v",
+        "name": "list_blocks",
+        "arguments": {
+          "scope": "D1"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_3fnq313v",
+      "content": "list_blocks [D1] document-001.pdf: 239 block(s) in all; part 1: 120 returned (1-120); more follow\n[H1] section: BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding · p.1-16\n  [S23] body · p.1: Jacob Devlin Ming-Wei Chang Kenton Lee Kristina Toutanova Google AI Language\n  [S24] body · p.1: {jacobdevlin,mingweichang,kentonl,kristout}@google.com\n  [H12] section: Abstract · p.1\n    [S25] body · p.1: We introduce a new language representa- tion model called BERT, which stands for Bidirectional Encoder Representations …\n    [S26] body · p.1: BERT is conceptually simple and empirically powerful. It obtains new state-of-the-art re- sults on eleven natural langu…\n  [H13] section: 1 Introduction · p.1-2\n    [S27] body · p.1: Language model pre-training has been shown to be effective for improving many natural language processing tasks (Dai an…\n    [S28] body · p.1: There are two existing strategies for apply- ing pre-trained language representations to down- stream tasks: feature-ba…\n    [S29] body · p.1: We argue that current techniques restrict the power of the pre-trained representations, espe- cially for the ﬁne-tuning…\n    [S30] body · p.1: In this paper, we improve the ﬁne-tuning based approaches by proposing BERT: Bidirectional Encoder Representations from…\n    [S31] body · p.2: word based only on its context. Unlike left-to- right language model pre-training, the MLM ob- jective enables the repr…\n    [S32] body · p.2: • We demonstrate the importance of bidirectional pre-training for language representations. Un- like Radford et al. (20…\n    [S33] body · p.2: • We show that pre-trained representations reduce the need for many heavily-engineered task- speciﬁc architectures. BER…\n    [S34] body · p.2: • BERT advances the state of the art for eleven NLP tasks. The code and pre-trained mod- els are available at https://g…\n  [H14] section: 2 Related Work · p.2-3\n    [S35] body · p.2: There is a long history of pre-training general lan- guage representations, and we brieﬂy review the most widely-used a…\n    [H15] section: 2.1 Unsupervised Feature-based Approaches · p.2\n      [S36] body · p.2: Learning widely applicable representations of words has been an active area of research for decades, including non-neur…\n      [S37] body · p.2: These approaches have been generalized to coarser granularities, such as sentence embed- dings (Kiros et al., 2015; Log…\n      [S38] body · p.2: ELMo and its predecessor (Peters et al., 2017, 2018a) generalize traditional word embedding re- search along a differen…\n    [H16] section: 2.2 Unsupervised Fine-tuning Approaches · p.2-3\n      [S39] body · p.2: As with the feature-based approaches, the ﬁrst works in this direction only pre-trained word em- bedding parameters fro…\n      [S40] body · p.2: More recently, sentence or document encoders which produce contextual token representations have been pre-trained from …\n      [S41] image · p.3: (no text available)\n      [S42] body · p.3: ing and auto-encoder objectives have been used for pre-training such models (Howard and Ruder, 2018; Radford et al., 20…\n    [H17] section: 2.3 Transfer Learning from Supervised Data · p.3\n      [S43] body · p.3: There has also been work showing effective trans- fer from supervised tasks with large datasets, such as natural langua…\n  [H18] section: 3 BERT · p.3-5\n    [S44] body · p.3: We introduce BERT and its detailed implementa- tion in this section. There are two steps in our framework: pre-training…\n    [S45] body · p.3: A distinctive feature of BERT is its uniﬁed ar- chitecture across different tasks. There is mini-\n    [S46] body · p.3: mal difference between the pre-trained architec- ture and the ﬁnal downstream architecture.\n    [S47] body · p.3: Model Architecture BERT’s model architec- ture is a multi-layer bidirectional Transformer en- coder based on the origin…\n    [S48] body · p.3: In this work, we denote the number of layers (i.e., Transformer blocks) as L, the hidden size as H, and the number of s…\n    [S49] body · p.3: BERTBASE was chosen to have the same model size as OpenAI GPT for comparison purposes. Critically, however, the BERT Tr…\n    [S50] body · p.4: Input/Output Representations To make BERT handle a variety of down-stream tasks, our input representation is able to un…\n    [S51] body · p.4: We use WordPiece embeddings (Wu et al., 2016) with a 30,000 token vocabulary. The ﬁrst token of every sequence is alway…\n    [S52] body · p.4: For a given token, its input representation is constructed by summing the corresponding token, segment, and position em…\n    [H19] section: 3.1 Pre-training BERT · p.4-5\n      [S53] body · p.4: Unlike Peters et al. (2018a) and Radford et al. (2018), we do not use traditional left-to-right or right-to-left langua…\n      [S54] body · p.4: Task #1: Masked LM Intuitively, it is reason- able to believe that a deep bidirectional model is strictly more powerful…\n      [S55] body · p.4: In order to train a deep bidirectional representa- tion, we simply mask some percentage of the input tokens at random, …\n      [S56] body · p.4: Although this allows us to obtain a bidirec- tional pre-trained model, a downside is that we are creating a mismatch be…\n      [S57] body · p.4: Task #2: Next Sentence Prediction (NSP) Many important downstream tasks such as Ques- tion Answering (QA) and Natural L…\n      [S58] image · p.5: (no text available)\n      [S59] body · p.5: The NSP task is closely related to representation- learning objectives used in Jernite et al. (2017) and Logeswaran and…\n      [S60] body · p.5: Pre-training data The pre-training procedure largely follows the existing literature on language model pre-training. Fo…\n    [H20] section: 3.2 Fine-tuning BERT · p.5\n      [S61] body · p.5: Fine-tuning is straightforward since the self- attention mechanism in the Transformer al- lows BERT to model many downs…\n      [S62] body · p.5: For each task, we simply plug in the task- speciﬁc inputs and outputs into BERT and ﬁne- tune all the parameters end-to…\n      [S63] body · p.5: (4) a degenerate text-∅pair in text classiﬁcation or sequence tagging. At the output, the token rep- resentations are f…\n      [S64] body · p.5: Compared to pre-training, ﬁne-tuning is rela- tively inexpensive. All of the results in the pa- per can be replicated i…\n  [H4] section: 4 Experiments · p.5-7\n    [S65] body · p.5: In this section, we present BERT ﬁne-tuning re- sults on 11 NLP tasks.\n    [H5] section: 4.1 GLUE · p.5-6\n      [S66] body · p.5: The General Language Understanding Evaluation (GLUE) benchmark (Wang et al., 2018a) is a col- lection of diverse natura…\n      [S67] body · p.5: To ﬁne-tune on GLUE, we represent the input sequence (for single sentence or sentence pairs) as described in Section 3,…\n      [S6] table · p.6: System MNLI-(m/mm) QQP QNLI SST-2 CoLA STS-B MRPC RTE Average 392k 363k 108k 67k 8.5k 5.7k 3.5k 2.5k - Pre-OpenAI SOTA …\n      [S68] body · p.6: We use a batch size of 32 and ﬁne-tune for 3 epochs over the data for all GLUE tasks. For each task, we selected the be…\n      [S69] body · p.6: Results are presented in Table 1. Both BERTBASE and BERTLARGE outperform all sys- tems on all tasks by a substantial ma…\n      [S70] body · p.6: We ﬁnd that BERTLARGE signiﬁcantly outper- forms BERTBASE across all tasks, especially those with very little training …\n    [H6] section: 4.2 SQuAD v1.1 · p.6-7\n      [S71] body · p.6: The Stanford Question Answering Dataset (SQuAD v1.1) is a collection of 100k crowd- sourced question/answer pairs (Rajp…\n      [S72] body · p.6: Wikipedia containing the answer, the task is to predict the answer text span in the passage.\n      [S73] body · p.6: As shown in Figure 1, in the question answer- ing task, we represent the input question and pas- sage as a single packe…\n      [S74] body · p.6: Table 2 shows top leaderboard entries as well as results from top published systems (Seo et al., 2017; Clark and Gardne…\n      [S75] body · p.6: Our best performing system outperforms the top leaderboard system by +1.5 F1 in ensembling and +1.3 F1 as a single syst…\n      [S7] table · p.7: System Dev Test EM F1 EM F1 Top Leaderboard Systems (Dec 10th, 2018) Human - - 82.3 91.2 #1 Ensemble - nlnet - - 86.0 9…\n      [S8] table · p.7: System Dev Test EM F1 EM F1 Top Leaderboard Systems (Dec 10th, 2018) Human 86.3 89.0 86.9 89.5 #1 Single - MIR-MRC (F-N…\n      [S76] body · p.7: tuning data, we only lose 0.1-0.4 F1, still outper- forming all existing systems by a wide margin.12\n    [H7] section: 4.3 SQuAD v2.0 · p.7\n      [S77] body · p.7: The SQuAD 2.0 task extends the SQuAD 1.1 problem deﬁnition by allowing for the possibility that no short answer exists …\n      [S78] body · p.7: We use a simple approach to extend the SQuAD v1.1 BERT model for this task. We treat ques- tions that do not have an an…\n      [S9] table · p.7: System Dev Test ESIM+GloVe 51.9 52.7 ESIM+ELMo 59.1 59.2 OpenAI GPT - 78.0 BERTBASE 81.6 - BERTLARGE 86.6 86.3 Human (e…\n      [S79] body · p.7: ˆ si,j = maxj≥iS·Ti + E·Tj. We predict a non-null answer when ˆ si,j > snull + τ, where the thresh- old τ is selected o…\n      [S80] body · p.7: The results compared to prior leaderboard en- tries and top published work (Sun et al., 2018; Wang et al., 2018b) are s…\n    [H21] section: 4.4 SWAG · p.7\n      [S81] body · p.7: The Situations With Adversarial Generations (SWAG) dataset contains 113k sentence-pair com- pletion examples that evalu…\n      [S82] body · p.7: When ﬁne-tuning on the SWAG dataset, we construct four input sequences, each containing the concatenation of the given …\n      [S83] body · p.7: We ﬁne-tune the model for 3 epochs with a learning rate of 2e-5 and a batch size of 16. Re- sults are presented in Tabl…\n  [H2] section: 5 Ablation Studies · p.7-9\n    [S14] body · p.7: In this section, we perform ablation experiments over a number of facets of BERT in order to better understand their re…\n    [S10] table · p.8: Dev Set Tasks MNLI-m QNLI MRPC SST-2 SQuAD (Acc) (Acc) (Acc) (Acc) (F1) BERTBASE 84.4 88.4 86.7 92.7 88.5 No NSP 83.9 8…\n    [S15] body · p.8: ablation studies can be found in Appendix C.\n    [H11] section: 5.1 Effect of Pre-training Tasks · p.8\n      [S16] body · p.8: We demonstrate the importance of the deep bidi- rectionality of BERT by evaluating two pre- training objectives using e…\n      [S17] body · p.8: No NSP: A bidirectional model which is trained using the “masked LM” (MLM) but without the “next sentence prediction” (…\n      [S18] body · p.8: LTR & No NSP: A left-context-only model which is trained using a standard Left-to-Right (LTR) LM, rather than an MLM. T…\n      [S19] body · p.8: We ﬁrst examine the impact brought by the NSP task. In Table 5, we show that removing NSP hurts performance signiﬁcantl…\n      [S20] body · p.8: For SQuAD it is intuitively clear that a LTR model will perform poorly at token predictions, since the token-level hidd…\n      [S21] body · p.8: results are still far worse than those of the pre- trained bidirectional models. The BiLSTM hurts performance on the GL…\n      [S22] body · p.8: We recognize that it would also be possible to train separate LTR and RTL models and represent each token as the concat…\n    [H3] section: 5.2 Effect of Model Size · p.8-9\n      [S3] body · p.8: In this section, we explore the effect of model size on ﬁne-tuning task accuracy. We trained a number of BERT models wi…\n      [S4] body · p.8: Results on selected GLUE tasks are shown in Table 6. In this table, we report the average Dev Set accuracy from 5 rando…\n      [S5] body · p.8: It has long been known that increasing the model size will lead to continual improvements on large-scale tasks such as …\n      [S2] body · p.9: mixed results on the downstream task impact of increasing the pre-trained bi-LM size from two to four layers and Melamu…\n    [H8] section: 5.3 Feature-based Approach with BERT · p.9\n      [S84] body · p.9: All of the BERT results presented so far have used the ﬁne-tuning approach, where a simple classiﬁ- cation layer is add…\n      [S85] body · p.9: In this section, we compare the two approaches by applying BERT to the CoNLL-2003 Named Entity Recognition (NER) task (…\n      [S11] table · p.9: Hyperparams Dev Set Accuracy #L #H #A LM (ppl) MNLI-m MRPC SST-2 3 768 12 5.84 77.9 79.8 88.4 6 768 3 5.24 80.6 82.2 90…\n      [S12] table · p.9: System Dev F1 Test F1 ELMo (Peters et al., 2018a) 95.7 92.2 CVT (Clark et al., 2018) - 92.6 CSE (Akbik et al., 2018) - …\n      [S86] body · p.9: layer in the output. We use the representation of the ﬁrst sub-token as the input to the token-level classiﬁer over the…\n      [S87] body · p.9: To ablate the ﬁne-tuning approach, we apply the feature-based approach by extracting the activa- tions from one or more…\n      [S88] body · p.9: Results are presented in Table 7. BERTLARGE performs competitively with state-of-the-art meth- ods. The best performing…\n  [H22] section: 6 Conclusion · p.9\n    [S89] body · p.9: Recent empirical improvements due to transfer learning with language models have demonstrated that rich, unsupervised p…\n  [H23] section: References · p.10-12\n    [S90] body · p.10: Alan Akbik, Duncan Blythe, and Roland Vollgraf. 2018. Contextual string embeddings for sequence labeling. In Proceeding…\n    [S91] body · p.10: Rami Al-Rfou, Dokook Choe, Noah Constant, Mandy Guo, and Llion Jones. 2018. Character-level lan- guage modeling with de…\n    [S92] body · p.10: Rie Kubota Ando and Tong Zhang. 2005. A framework for learning predictive structures from multiple tasks and unlabeled …\n    [S93] body · p.10: Luisa Bentivogli, Bernardo Magnini, Ido Dagan, Hoa Trang Dang, and Danilo Giampiccolo. 2009. The ﬁfth PASCAL recognizin…\n    [S94] body · p.10: John Blitzer, Ryan McDonald, and Fernando Pereira. 2006. Domain adaptation with structural correspon- dence learning. I…\n    [S95] body · p.10: Samuel R. Bowman, Gabor Angeli, Christopher Potts, and Christopher D. Manning. 2015. A large anno- tated corpus for lea…\n    [S96] body · p.10: Peter F Brown, Peter V Desouza, Robert L Mercer, Vincent J Della Pietra, and Jenifer C Lai. 1992. Class-based n-gram mo…\n    [S97] body · p.10: Daniel Cer, Mona Diab, Eneko Agirre, Inigo Lopez- Gazpio, and Lucia Specia. 2017. Semeval-2017 task 1: Semantic textual…\n    [S98] body · p.10: Ciprian Chelba, Tomas Mikolov, Mike Schuster, Qi Ge, Thorsten Brants, Phillipp Koehn, and Tony Robin- son. 2013. One bi…\n    [S99] body · p.10: Z. Chen, H. Zhang, X. Zhang, and L. Zhao. 2018. Quora question pairs.\n    [S100] body · p.10: Christopher Clark and Matt Gardner. 2018. Simple and effective multi-paragraph reading comprehen- sion. In ACL.\n    [S101] body · p.10: Kevin Clark, Minh-Thang Luong, Christopher D Man- ning, and Quoc Le. 2018. Semi-supervised se- quence modeling with cro…\n(more: list_blocks with the same arguments and part 2)",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "S23",
+            "kind": "S",
+            "entity": "block",
+            "id": "7apyha7kybn4wkl13fljk"
+          },
+          {
+            "key": "S24",
+            "kind": "S",
+            "entity": "block",
+            "id": "j6tnmnh8v3fzsblrixpr6"
+          },
+          {
+            "key": "H12",
+            "kind": "H",
+            "entity": "block",
+            "id": "8ubo4nxfvtjnue2hfvxp9"
+          },
+          {
+            "key": "S25",
+            "kind": "S",
+            "entity": "block",
+            "id": "sh2znaoqao0b6epuhdb5w"
+          },
+          {
+            "key": "S26",
+            "kind": "S",
+            "entity": "block",
+            "id": "zq1sd2nyromxp3v310ba6"
+          },
+          {
+            "key": "H13",
+            "kind": "H",
+            "entity": "block",
+            "id": "zrenhbwuwxegu6feesdmt"
+          },
+          {
+            "key": "S27",
+            "kind": "S",
+            "entity": "block",
+            "id": "d9dadjb5mnf21yunigzed"
+          },
+          {
+            "key": "S28",
+            "kind": "S",
+            "entity": "block",
+            "id": "jl4j7w4p19tjgpgh3ukkn"
+          },
+          {
+            "key": "S29",
+            "kind": "S",
+            "entity": "block",
+            "id": "s1qooxhtk80xmhf4n6f5x"
+          },
+          {
+            "key": "S30",
+            "kind": "S",
+            "entity": "block",
+            "id": "k1u4boo2r4xpspg4mwes0"
+          },
+          {
+            "key": "S31",
+            "kind": "S",
+            "entity": "block",
+            "id": "rjmsjka8g4bfmcloymlj2"
+          },
+          {
+            "key": "S32",
+            "kind": "S",
+            "entity": "block",
+            "id": "gzjg2r7ccyxwhengdai1y"
+          },
+          {
+            "key": "S33",
+            "kind": "S",
+            "entity": "block",
+            "id": "lw8cdxtoytgv174v27fqt"
+          },
+          {
+            "key": "S34",
+            "kind": "S",
+            "entity": "block",
+            "id": "7ehh0rf7i6m5a2hlbf9g6"
+          },
+          {
+            "key": "H14",
+            "kind": "H",
+            "entity": "block",
+            "id": "rbtv8sfd58ruh41dn8gze"
+          },
+          {
+            "key": "S35",
+            "kind": "S",
+            "entity": "block",
+            "id": "gex2wmkrl1q4067sv7hlb"
+          },
+          {
+            "key": "H15",
+            "kind": "H",
+            "entity": "block",
+            "id": "4y41rtt2hcwslr9mqsyhv"
+          },
+          {
+            "key": "S36",
+            "kind": "S",
+            "entity": "block",
+            "id": "bhm9e19hm9popvgdz71i7"
+          },
+          {
+            "key": "S37",
+            "kind": "S",
+            "entity": "block",
+            "id": "ixncgqb47knx8csz5qz97"
+          },
+          {
+            "key": "S38",
+            "kind": "S",
+            "entity": "block",
+            "id": "l5ljwejot90qpz085xsqw"
+          },
+          {
+            "key": "H16",
+            "kind": "H",
+            "entity": "block",
+            "id": "ozz9um7g55zditehhz8ov"
+          },
+          {
+            "key": "S39",
+            "kind": "S",
+            "entity": "block",
+            "id": "7dxq8h1gbdfhd7rl3wmad"
+          },
+          {
+            "key": "S40",
+            "kind": "S",
+            "entity": "block",
+            "id": "b22jqehgv27ime42rv8o5"
+          },
+          {
+            "key": "S41",
+            "kind": "S",
+            "entity": "block",
+            "id": "3j19pk9kqm08pzc2gdbip"
+          },
+          {
+            "key": "S42",
+            "kind": "S",
+            "entity": "block",
+            "id": "21vk0uudgjiia8pefxx1v"
+          },
+          {
+            "key": "H17",
+            "kind": "H",
+            "entity": "block",
+            "id": "f8jute9jok5pp2y7jybcw"
+          },
+          {
+            "key": "S43",
+            "kind": "S",
+            "entity": "block",
+            "id": "71mwo81ybbowz71yq0g1n"
+          },
+          {
+            "key": "H18",
+            "kind": "H",
+            "entity": "block",
+            "id": "mhx3z06p1ulohm9bxw5b0"
+          },
+          {
+            "key": "S44",
+            "kind": "S",
+            "entity": "block",
+            "id": "i9ml97i8nxdwffmvki8b8"
+          },
+          {
+            "key": "S45",
+            "kind": "S",
+            "entity": "block",
+            "id": "evjx4knk6omn00boz3xi6"
+          },
+          {
+            "key": "S46",
+            "kind": "S",
+            "entity": "block",
+            "id": "lkejnb2ry7orgq6146dya"
+          },
+          {
+            "key": "S47",
+            "kind": "S",
+            "entity": "block",
+            "id": "lywgjpaowlvjmhgczjuym"
+          },
+          {
+            "key": "S48",
+            "kind": "S",
+            "entity": "block",
+            "id": "h63hmibi8z5oudlpgtz8e"
+          },
+          {
+            "key": "S49",
+            "kind": "S",
+            "entity": "block",
+            "id": "7cyddkhq5r2qb9u1026r0"
+          },
+          {
+            "key": "S50",
+            "kind": "S",
+            "entity": "block",
+            "id": "vx478apmz51d32trfw1x3"
+          },
+          {
+            "key": "S51",
+            "kind": "S",
+            "entity": "block",
+            "id": "glh6rye6cciv36sqcuttt"
+          },
+          {
+            "key": "S52",
+            "kind": "S",
+            "entity": "block",
+            "id": "zqj1nyjrrxcpc3szza7pb"
+          },
+          {
+            "key": "H19",
+            "kind": "H",
+            "entity": "block",
+            "id": "tti9nwsa8f10bxxunosij"
+          },
+          {
+            "key": "S53",
+            "kind": "S",
+            "entity": "block",
+            "id": "2riea0hp1z955dj8nrlxf"
+          },
+          {
+            "key": "S54",
+            "kind": "S",
+            "entity": "block",
+            "id": "9bb0l7be4m7zcd4r9zb45"
+          },
+          {
+            "key": "S55",
+            "kind": "S",
+            "entity": "block",
+            "id": "z31lyd4ki5v3qb6ak240q"
+          },
+          {
+            "key": "S56",
+            "kind": "S",
+            "entity": "block",
+            "id": "pne3m8jj62vrmwqdfne9d"
+          },
+          {
+            "key": "S57",
+            "kind": "S",
+            "entity": "block",
+            "id": "d6epc9jhaiprok9isswr1"
+          },
+          {
+            "key": "S58",
+            "kind": "S",
+            "entity": "block",
+            "id": "nvd4tkzv9da0iuyt3od77"
+          },
+          {
+            "key": "S59",
+            "kind": "S",
+            "entity": "block",
+            "id": "xylmt388g7inzael0u7q4"
+          },
+          {
+            "key": "S60",
+            "kind": "S",
+            "entity": "block",
+            "id": "zhajqz3aalgcx72oojlnx"
+          },
+          {
+            "key": "H20",
+            "kind": "H",
+            "entity": "block",
+            "id": "4fbc8fao71ghn4rqcf50q"
+          },
+          {
+            "key": "S61",
+            "kind": "S",
+            "entity": "block",
+            "id": "nuru30ll18yccrucwtagz"
+          },
+          {
+            "key": "S62",
+            "kind": "S",
+            "entity": "block",
+            "id": "qk3ik4nfr131e4a1ooe1y"
+          },
+          {
+            "key": "S63",
+            "kind": "S",
+            "entity": "block",
+            "id": "gi00jswhazh4jvu6p8ixb"
+          },
+          {
+            "key": "S64",
+            "kind": "S",
+            "entity": "block",
+            "id": "f1bg8t52dm47pwhxgmp80"
+          },
+          {
+            "key": "S65",
+            "kind": "S",
+            "entity": "block",
+            "id": "np2k9puv11mwp4usvmn7u"
+          },
+          {
+            "key": "S66",
+            "kind": "S",
+            "entity": "block",
+            "id": "cwgdx6dyfnv6o4mkw6s5c"
+          },
+          {
+            "key": "S67",
+            "kind": "S",
+            "entity": "block",
+            "id": "2ugf8d2w2u9327js9n5tn"
+          },
+          {
+            "key": "S68",
+            "kind": "S",
+            "entity": "block",
+            "id": "9og3w8d432unkzisv2a5p"
+          },
+          {
+            "key": "S69",
+            "kind": "S",
+            "entity": "block",
+            "id": "pwqak04a53vystabz01c0"
+          },
+          {
+            "key": "S70",
+            "kind": "S",
+            "entity": "block",
+            "id": "l1de9shouzfj7na0df1tb"
+          },
+          {
+            "key": "S71",
+            "kind": "S",
+            "entity": "block",
+            "id": "a04jtck3t90iquv11par3"
+          },
+          {
+            "key": "S72",
+            "kind": "S",
+            "entity": "block",
+            "id": "rlfbz5ei9zpohsz4zfegg"
+          },
+          {
+            "key": "S73",
+            "kind": "S",
+            "entity": "block",
+            "id": "12len5fu217xkam5hs1uu"
+          },
+          {
+            "key": "S74",
+            "kind": "S",
+            "entity": "block",
+            "id": "1res37vfviwvx4d3nzl6m"
+          },
+          {
+            "key": "S75",
+            "kind": "S",
+            "entity": "block",
+            "id": "hr19e75nzc7d9zfn6idep"
+          },
+          {
+            "key": "S76",
+            "kind": "S",
+            "entity": "block",
+            "id": "10z3tut191weipcno732s"
+          },
+          {
+            "key": "S77",
+            "kind": "S",
+            "entity": "block",
+            "id": "oigqk6kwcpymoogwye29e"
+          },
+          {
+            "key": "S78",
+            "kind": "S",
+            "entity": "block",
+            "id": "0sgq92u0sf27cfjocdjtr"
+          },
+          {
+            "key": "S79",
+            "kind": "S",
+            "entity": "block",
+            "id": "mm9u5ow4umecqqa65xjn8"
+          },
+          {
+            "key": "S80",
+            "kind": "S",
+            "entity": "block",
+            "id": "87y5phqvxhmbjq5ff19aq"
+          },
+          {
+            "key": "H21",
+            "kind": "H",
+            "entity": "block",
+            "id": "863n4oe3wz25o8w720yi2"
+          },
+          {
+            "key": "S81",
+            "kind": "S",
+            "entity": "block",
+            "id": "aakizzbk39772xmj2m579"
+          },
+          {
+            "key": "S82",
+            "kind": "S",
+            "entity": "block",
+            "id": "frw91hiqhj29gdcm61wm4"
+          },
+          {
+            "key": "S83",
+            "kind": "S",
+            "entity": "block",
+            "id": "71mniiueh6r478rcac1vm"
+          },
+          {
+            "key": "S84",
+            "kind": "S",
+            "entity": "block",
+            "id": "i77i8ykpzndhk5qo7c8sl"
+          },
+          {
+            "key": "S85",
+            "kind": "S",
+            "entity": "block",
+            "id": "dassv03ztlaf8wcjip96m"
+          },
+          {
+            "key": "S86",
+            "kind": "S",
+            "entity": "block",
+            "id": "isgao5fz7fxjmkay0eu75"
+          },
+          {
+            "key": "S87",
+            "kind": "S",
+            "entity": "block",
+            "id": "hcl3ktwm2jsyfv7hrs66z"
+          },
+          {
+            "key": "S88",
+            "kind": "S",
+            "entity": "block",
+            "id": "ojphtx0fg0gfz4qxvrvne"
+          },
+          {
+            "key": "H22",
+            "kind": "H",
+            "entity": "block",
+            "id": "nobvqaq27fs0q1bqg90du"
+          },
+          {
+            "key": "S89",
+            "kind": "S",
+            "entity": "block",
+            "id": "k7k51hsu4g63764h87bon"
+          },
+          {
+            "key": "H23",
+            "kind": "H",
+            "entity": "block",
+            "id": "qt0stiixmhwo9uxot8hn3"
+          },
+          {
+            "key": "S90",
+            "kind": "S",
+            "entity": "block",
+            "id": "nt3lr8s6yrqcgk5pnpub9"
+          },
+          {
+            "key": "S91",
+            "kind": "S",
+            "entity": "block",
+            "id": "4ymzhfprguzdpdfnuci35"
+          },
+          {
+            "key": "S92",
+            "kind": "S",
+            "entity": "block",
+            "id": "8sgjunb11vzlzuomd2s5a"
+          },
+          {
+            "key": "S93",
+            "kind": "S",
+            "entity": "block",
+            "id": "ffnjzr5ng8q001zkfato0"
+          },
+          {
+            "key": "S94",
+            "kind": "S",
+            "entity": "block",
+            "id": "zqm618swwzbyj8uzq0tcj"
+          },
+          {
+            "key": "S95",
+            "kind": "S",
+            "entity": "block",
+            "id": "p9jke1zt4fc12i5qvpjem"
+          },
+          {
+            "key": "S96",
+            "kind": "S",
+            "entity": "block",
+            "id": "n9zk1fz64bln05r4hmr3n"
+          },
+          {
+            "key": "S97",
+            "kind": "S",
+            "entity": "block",
+            "id": "y1zyirja2d5uhg7cgwuvr"
+          },
+          {
+            "key": "S98",
+            "kind": "S",
+            "entity": "block",
+            "id": "bbh033rz434j7ezzsifjc"
+          },
+          {
+            "key": "S99",
+            "kind": "S",
+            "entity": "block",
+            "id": "iiljczx9kx94ipz52rnsb"
+          },
+          {
+            "key": "S100",
+            "kind": "S",
+            "entity": "block",
+            "id": "flpyabshw5a7pjhhowk3i"
+          },
+          {
+            "key": "S101",
+            "kind": "S",
+            "entity": "block",
+            "id": "znclmpdy6edtqpopxrnwl"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "7apyha7kybn4wkl13fljk",
+            "j6tnmnh8v3fzsblrixpr6",
+            "evjx4knk6omn00boz3xi6",
+            "lkejnb2ry7orgq6146dya",
+            "np2k9puv11mwp4usvmn7u",
+            "rlfbz5ei9zpohsz4zfegg",
+            "10z3tut191weipcno732s",
+            "iiljczx9kx94ipz52rnsb",
+            "flpyabshw5a7pjhhowk3i"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "sh2znaoqao0b6epuhdb5w",
+            "zq1sd2nyromxp3v310ba6",
+            "d9dadjb5mnf21yunigzed",
+            "jl4j7w4p19tjgpgh3ukkn",
+            "s1qooxhtk80xmhf4n6f5x",
+            "k1u4boo2r4xpspg4mwes0",
+            "rjmsjka8g4bfmcloymlj2",
+            "gzjg2r7ccyxwhengdai1y",
+            "lw8cdxtoytgv174v27fqt",
+            "7ehh0rf7i6m5a2hlbf9g6",
+            "gex2wmkrl1q4067sv7hlb",
+            "bhm9e19hm9popvgdz71i7",
+            "ixncgqb47knx8csz5qz97",
+            "l5ljwejot90qpz085xsqw",
+            "7dxq8h1gbdfhd7rl3wmad",
+            "b22jqehgv27ime42rv8o5",
+            "21vk0uudgjiia8pefxx1v",
+            "71mwo81ybbowz71yq0g1n",
+            "i9ml97i8nxdwffmvki8b8",
+            "lywgjpaowlvjmhgczjuym",
+            "h63hmibi8z5oudlpgtz8e",
+            "7cyddkhq5r2qb9u1026r0",
+            "vx478apmz51d32trfw1x3",
+            "glh6rye6cciv36sqcuttt",
+            "zqj1nyjrrxcpc3szza7pb",
+            "2riea0hp1z955dj8nrlxf",
+            "9bb0l7be4m7zcd4r9zb45",
+            "z31lyd4ki5v3qb6ak240q",
+            "pne3m8jj62vrmwqdfne9d",
+            "d6epc9jhaiprok9isswr1",
+            "xylmt388g7inzael0u7q4",
+            "zhajqz3aalgcx72oojlnx",
+            "nuru30ll18yccrucwtagz",
+            "qk3ik4nfr131e4a1ooe1y",
+            "gi00jswhazh4jvu6p8ixb",
+            "f1bg8t52dm47pwhxgmp80",
+            "cwgdx6dyfnv6o4mkw6s5c",
+            "2ugf8d2w2u9327js9n5tn",
+            "9og3w8d432unkzisv2a5p",
+            "pwqak04a53vystabz01c0",
+            "l1de9shouzfj7na0df1tb",
+            "a04jtck3t90iquv11par3",
+            "12len5fu217xkam5hs1uu",
+            "1res37vfviwvx4d3nzl6m",
+            "hr19e75nzc7d9zfn6idep",
+            "oigqk6kwcpymoogwye29e",
+            "0sgq92u0sf27cfjocdjtr",
+            "mm9u5ow4umecqqa65xjn8",
+            "87y5phqvxhmbjq5ff19aq",
+            "aakizzbk39772xmj2m579",
+            "frw91hiqhj29gdcm61wm4",
+            "71mniiueh6r478rcac1vm",
+            "i77i8ykpzndhk5qo7c8sl",
+            "dassv03ztlaf8wcjip96m",
+            "isgao5fz7fxjmkay0eu75",
+            "hcl3ktwm2jsyfv7hrs66z",
+            "ojphtx0fg0gfz4qxvrvne",
+            "k7k51hsu4g63764h87bon",
+            "nt3lr8s6yrqcgk5pnpub9",
+            "4ymzhfprguzdpdfnuci35",
+            "8sgjunb11vzlzuomd2s5a",
+            "ffnjzr5ng8q001zkfato0",
+            "zqm618swwzbyj8uzq0tcj",
+            "p9jke1zt4fc12i5qvpjem",
+            "n9zk1fz64bln05r4hmr3n",
+            "y1zyirja2d5uhg7cgwuvr",
+            "bbh033rz434j7ezzsifjc",
+            "znclmpdy6edtqpopxrnwl"
+          ],
+          "extent": "partial"
+        }
+      ],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 8,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_xk2mdjsw",
+            "name": "read_section",
+            "arguments": {
+              "section": "S6"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "I still haven't found Table 6. Let me look at the blocks in the \"5.2 Effect of Model Size\" section again.\nThe section is [H3]. It contains [S3], [S4], [S5], and [S2].\nNone of these are tables.\nBut wait, look at the `list_blocks` result [E29]. [S10] is a table on p.8.\nIs it possible Table 6 is *after* Table 5?\nTable 5 is [S10].\nLet me check the tables again.\n[S6] p.6\n[S7] p.7\n[S8] p.7\n[S9] p.7\n[S10] p.8\n[S11] p.9\n[S12] p.9\n[S13] p.16\n\nIf [S10] is Table 5, maybe Table 6 is missing from the `table` blocks? Or maybe it's called something else?\nWait, look at [S6]. It's a table on p.6. It has the column `MRPC`.\nLet's see the content of [S6].\nThe preview: `System MNLI-(m/mm) QQP QNLI SST-2 CoLA STS-B MRPC RTE Average 392k 363k 108k 67k 8.5k 5.7k 3.5k 2.5k - Pre-OpenAI SOTA …`\nThis table [S6] likely compares BERT-Base and BERT-Large against other systems.\nThe text in [S69] says \"Results are presented in Table 1. Both BERTBASE and BERTLARGE outperform all systems on all tasks...\".\nWait, [S69] says \"Table 1\". [S6] is likely Table 1.\nThen [S7], [S8] are Table 2.\n[S9] is Table 3.\n[S10] is Table 5.\nWait, where is Table 4? And Table 6?\nIf Table 1 is p.6, Table 2 is p.7, Table 3 is p.7, Table 5 is p.8... Table 4 and 6 must be somewhere.\n\nLet's look at [S6] first to see the MRPC accuracies for BERT-Base and BERT-Large.\nThe user asked: \"which BERT model size gave the best MRPC accuracy\".\nIf BERT-Large has higher accuracy than BERT-Base in Table 1, that's a strong candidate.\nBut the user might be asking about the specific ablation study (Table 6).\nHowever, usually, the main results table (Table 1) shows the best models.\nLet's read [S6] fully."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 17166,
+        "output": 653,
+        "cached": 11192
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "gemma4:31b",
+        "revision": "17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "gemma4",
+          "parameter_size": "30.7B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_xk2mdjsw",
+        "name": "read_section",
+        "arguments": {
+          "section": "S6"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_xk2mdjsw",
+      "content": "read_section [H5] 4.1 GLUE ([D1] document-001.pdf), the section of [S6], part 1; no more\n[H5] 4.1 GLUE\n  [S66] body · p.5\nThe General Language Understanding Evaluation (GLUE) benchmark (Wang et al., 2018a) is a col- lection of diverse natural language understanding tasks. Detailed descriptions of GLUE datasets are included in Appendix B.1.\n  [S67] body · p.5\nTo ﬁne-tune on GLUE, we represent the input sequence (for single sentence or sentence pairs) as described in Section 3, and use the ﬁnal hid- den vector C ∈RH corresponding to the ﬁrst input token ([CLS]) as the aggregate representa- tion. The only new parameters introduced during ﬁne-tuning are classiﬁcation layer weights W ∈ RK×H, where K is the number of labels. We com- pute a standard classiﬁcation loss with C and W, i.e., log(softmax(CW T )).\n  [S6] table · p.6 (text/plain source)\nSystem MNLI-(m/mm) QQP QNLI SST-2 CoLA STS-B MRPC RTE Average 392k 363k 108k 67k 8.5k 5.7k 3.5k 2.5k - Pre-OpenAI SOTA 80.6/80.1 66.1 82.3 93.2 35.0 81.0 86.0 61.7 74.0 BiLSTM+ELMo+Attn 76.4/76.1 64.8 79.8 90.4 36.0 73.3 84.9 56.8 71.0 OpenAI GPT 82.1/81.4 70.3 87.4 91.3 45.4 80.0 82.3 56.0 75.1 BERTBASE 84.6/83.4 71.2 90.5 93.5 52.1 85.8 88.9 66.4 79.6 BERTLARGE 86.7/85.9 72.1 92.7 94.9 60.5 86.5 89.3 70.1 82.1\nTable 1: GLUE Test results, scored by the evaluation server (https://gluebenchmark.com/leaderboard). The number below each task denotes the number of training examples. The “Average” column is slightly different than the ofﬁcial GLUE score, since we exclude the problematic WNLI set.8 BERT and OpenAI GPT are single- model, single task. F1 scores are reported for QQP and MRPC, Spearman correlations are reported for STS-B, and accuracy scores are reported for the other tasks. We exclude entries that use BERT as one of their components.\n  [S68] body · p.6\nWe use a batch size of 32 and ﬁne-tune for 3 epochs over the data for all GLUE tasks. For each task, we selected the best ﬁne-tuning learning rate (among 5e-5, 4e-5, 3e-5, and 2e-5) on the Dev set. Additionally, for BERTLARGE we found that ﬁne- tuning was sometimes unstable on small datasets, so we ran several random restarts and selected the best model on the Dev set. With random restarts, we use the same pre-trained checkpoint but per- form different ﬁne-tuning data shufﬂing and clas- siﬁer layer initialization.9\n  [S69] body · p.6\nResults are presented in Table 1. Both BERTBASE and BERTLARGE outperform all sys- tems on all tasks by a substantial margin, obtaining 4.5% and 7.0% respective average accuracy im- provement over the prior state of the art. Note that BERTBASE and OpenAI GPT are nearly identical in terms of model architecture apart from the at- tention masking. For the largest and most widely reported GLUE task, MNLI, BERT obtains a 4.6% absolute accuracy improvement. On the ofﬁcial GLUE leaderboard10, BERTLARGE obtains a score of 80.5, compared to OpenAI GPT, which obtains 72.8 as of the date of writing.\n  [S70] body · p.6\nWe ﬁnd that BERTLARGE signiﬁcantly outper- forms BERTBASE across all tasks, especially those with very little training data. The effect of model size is explored more thoroughly in Section 5.2.",
+      "failed": false,
+      "changes": {
+        "refs": [],
+        "cursors": []
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "cwgdx6dyfnv6o4mkw6s5c",
+            "2ugf8d2w2u9327js9n5tn",
+            "e786lq0bo7texmx3k75ae",
+            "9og3w8d432unkzisv2a5p",
+            "pwqak04a53vystabz01c0",
+            "l1de9shouzfj7na0df1tb"
+          ],
+          "extent": "complete"
+        }
+      ],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "turn_paused",
+      "outcome": "step_limit"
+    },
+    {
+      "type": "call_budgeted",
+      "step": 9,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "Based on the provided document, the **BERT-Large** model size gave the best MRPC accuracy [S6].\n\nAccording to Table 1, the MRPC accuracy for the two model sizes is as follows:\n*   **BERT-Base**: 88.9 [S6]\n*   **BERT-Large**: 89.3 [S6]\n\nThe authors note that larger models lead to a \"strict accuracy improvement across all four datasets,\" including MRPC [S4], and that BERT-Large significantly outperforms BERT-Base across all tasks, particularly those with very little training data [S70].",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "reasoning": "From Table 1 [S6], the MRPC results are:\n- BERTBASE: 88.9\n- BERTLARGE: 89.3\n\nBERTLARGE has the best MRPC accuracy.\n\nThe user asked \"which BERT model size gave the best MRPC accuracy\".\nBased on Table 1, BERTLARGE (the larger model) is the best.\nThe text in [S70] also confirms that \"BERTLARGE significantly outperforms BERTBASE across all tasks\".\nAnd in [S4], it says \"larger models lead to a strict accuracy improvement across all four datasets, even for MRPC\".\n\nI have sufficient evidence.\nBERT-Large gave the best MRPC accuracy.\nMRPC accuracy for BERT-Base: 88.9 [S6].\nMRPC accuracy for BERT-Large: 89.3 [S6].\nThe document also notes that larger models lead to strict accuracy improvement across all four datasets, including MRPC [S4]."
+      },
+      "stop": "end",
+      "usage": {
+        "input": 18936,
+        "output": 348,
+        "cached": 16653
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "gemma4:31b",
+        "revision": "17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "gemma4",
+          "parameter_size": "30.7B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "turn_finished",
+      "answer": "Based on the provided document, the **BERT-Large** model size gave the best MRPC accuracy [S6].\n\nAccording to Table 1, the MRPC accuracy for the two model sizes is as follows:\n*   **BERT-Base**: 88.9 [S6]\n*   **BERT-Large**: 89.3 [S6]\n\nThe authors note that larger models lead to a \"strict accuracy improvement across all four datasets,\" including MRPC [S4], and that BERT-Large significantly outperforms BERT-Base across all tasks, particularly those with very little training data [S70].",
+      "citations": [
+        "S6",
+        "S4",
+        "S70"
+      ],
+      "sources": [
+        "S6",
+        "S4",
+        "S70"
+      ],
+      "validation": "valid",
+      "warnings": []
+    }
+  ]
+}

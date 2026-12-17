@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "bazd44icl9gv93eaql72o",
+   "Which feature-based layer combination came closest to fine-tuning on CoNLL-2003 NER?"
+  ],
+  "exit_code": 0,
+  "seconds": 89.9,
+  "stdout": "Based on the results for the CoNLL-2003 Named Entity Recognition (NER) task, the feature-based layer combination that came closest to the fine-tuning approach was the **concatenation of the token representations from the top four hidden layers** (referred to as \"Concat Last Four Hidden\" in Table 7) [S5]. This method achieved a Dev F1 score of 96.1, which was only 0.3 F1 behind the fine-tuning of the entire BERT-BASE model (96.4) [S5, S8].\n\nSources\n  [S5] document-001.pdf > 5.3 Feature-based Approach with BERT · p.9\n  [S8] document-001.pdf > 5.3 Feature-based Approach with BERT · p.9\n\nCitations: valid\n\nSession 418utlob14bvpsvh1g222  (follow up: yada ask -s 418utlob14bvpsvh1g222 \"...\")\n",
+  "stderr": "Session 418utlob14bvpsvh1g222 (collection bazd44icl9gv93eaql72o)\nAnalysing: Which feature-based layer combination came closest to fine-tuning on CoNLL-2003 NER?\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ search_collection \"CoNLL-2003 fine-tuning\" (lexical, match all, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 1 not returned before in this turn; no more\n  ✗ read_section: '[H3] 5.3 Feature-based Approach with BERT' is not a H# or S# key shown in this session\n  ✓ read_section [H3] 5.3 Feature-based Approach with BERT ([D1] document-001.pdf), the section of [S1], part 1; no more\nTokens for this question (all runs): model 34,704 in (31,634 cached), 943 out\nTokens for this session: model 34,704 in (31,634 cached), 943 out\n"
+ }
+]

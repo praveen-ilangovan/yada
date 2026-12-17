@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "5gai2pacfgft941l7q047",
+   "BERT-Large's GLUE score is given as 80.5 in one place and 82.1 in another. Why?"
+  ],
+  "exit_code": 0,
+  "seconds": 111.9,
+  "stdout": "BERT-Large's GLUE score is reported as **80.5%** in the abstract [S5] and **82.1** in Table 1 [S1].\n\nThe discrepancy exists because the two figures represent different calculation methods:\n*   **80.5%** is the official GLUE score [S5].\n*   **82.1** is an \"Average\" score reported in the paper's results table [S1].\n\nThe authors explicitly state that the \"Average\" column in Table 1 is \"slightly different than the official GLUE score\" because it **excludes the \"problematic WNLI set\"** [S1].\n\nSources\n  [S5] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > Abstract · p.1\n  [S1] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 4 Experiments > 4.1 GLUE · p.6\n\nCitations: valid\n\nSession quf6kf3valrz6tep40ne3  (follow up: yada ask -s quf6kf3valrz6tep40ne3 \"...\")\n",
+  "stderr": "Session quf6kf3valrz6tep40ne3 (collection 5gai2pacfgft941l7q047)\nAnalysing: BERT-Large's GLUE score is given as 80.5 in one place and 82.1 in another. Why?\n  ✓ search_collection \"80.5 82.1 BERT-Large GLUE\" (lexical, match all, relevance): 0 FEU(s) in all (no FEU contains all of: 80 5 82 1 bert large glue); part 1: 0 returned, 0 not returned before in this turn; no more\n  ✓ search_collection \"80.5\" (lexical, match all, relevance): 9 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\nTokens for this question (all runs): model 21,038 in (18,057 cached), 1,157 out\nTokens for this session: model 21,038 in (18,057 cached), 1,157 out\n"
+ }
+]

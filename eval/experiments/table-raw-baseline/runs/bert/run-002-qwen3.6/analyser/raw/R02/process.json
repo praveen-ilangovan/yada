@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "5gai2pacfgft941l7q047",
+   "language model perplexity of the 24-layer BERT"
+  ],
+  "exit_code": 0,
+  "seconds": 20.3,
+  "stdout": "Based on the provided document (the original BERT paper), the **masked LM perplexity of the 24-layer BERT** is **3.23**.\n\nThis value comes from **Table 6: Ablation over BERT model size** (Section 5.2), which reports the average masked language modeling perplexity on held-out training data for different model architectures. The row corresponding to the largest model configuration—24 layers, hidden size of 1024, and 16 attention heads (known as **BERTLARGE**—shows an LM perplexity of **3.23** `[S1]`.\n\nAs noted in the paper, increasing the number of layers (from 2 to 24) consistently lowered the perplexity, reflecting the model's improved language modeling capability as it scales `[S3]`.\n\nSources\n  [S1] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 5 Ablation Studies > 5.3 Feature-based Approach with BERT · p.9\n  [S3] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 5 Ablation Studies > 5.2 Effect of Model Size · p.8\n\nCitations: valid\n\nSession jz3ddxsi8dv7rvcbvw3wp  (follow up: yada ask -s jz3ddxsi8dv7rvcbvw3wp \"...\")\n",
+  "stderr": "Session jz3ddxsi8dv7rvcbvw3wp (collection 5gai2pacfgft941l7q047)\nAnalysing: language model perplexity of the 24-layer BERT\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ read_document_info [D1] document-001.pdf\n  ✓ search_collection \"24-layer BERT perplexity\" (semantic): 61 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n  ✓ read_section [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding ([D1] document-001.pdf), part 1; more follow\nTokens for this question (all runs): model 39,957 in (33,882 cached), 943 out\nTokens for this session: model 39,957 in (33,882 cached), 943 out\n"
+ }
+]

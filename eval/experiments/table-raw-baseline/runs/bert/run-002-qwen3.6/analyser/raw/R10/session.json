@@ -1,0 +1,280 @@
+{
+  "session_id": "0k3fii1o1ud00hz6zy2of",
+  "question": "masking rates MASK SAME RND fine-tune feature-based",
+  "state": "finished",
+  "outcome": "answered",
+  "answer": "Based on the **BERT paper** (Section C.2 \"Ablation for Different Masking Procedures\" and Table 8), here is the breakdown of the masking strategies (\"MASK SAME RND\"), their standard rates, and their impact on fine-tuning versus feature-based approaches:\n\n### 1. Definition of Strategies\nDuring pre-training (Masked Language Model), different masking procedures were tested to replace tokens for prediction:\n*   **MASK**: The target token is replaced with the `[MASK]` symbol.\n*   **SAME**: The target token is kept as is.\n*   **RND**: The target token is replaced with another random token from the vocabulary.\n\n### 2. Masking Rates and Results\nThe standard BERT configuration uses rates of **80% MASK, 10% SAME, and 10% RND**. Table 8 compares how different combinations of these strategies (and their rates) affect performance on downstream tasks (MNLI, NER fine-tuning, and Feature-based models).\n\n| Masking Rates (MASK / SAME / RND) | MNLI (Dev) | NER Fine-tune | Feature-based |\n| :--- | :--- | :--- | :--- |\n| **80% / 10% / 10%** (Standard) | **84.2** | **95.4** | **94.9** |\n| 100% / 0% / 0% | 84.3 | 94.9 | 94.0 |\n| 80% / 0% / 20% | 84.1 | 95.2 | 94.6 |\n| 80% / 20% / 0% | 84.4 | 95.2 | 94.7 |\n| 0% / 20% / 80% | 83.7 | 94.8 | 94.6 |\n| 0% / 0% / 100% | 83.6 | 94.9 | 94.6 |\n\n### 3. Key Findings on Fine-tuning vs. Feature-Based\n*   **Robustness of Fine-tuning:** The paper notes that fine-tuning is \"surprisingly robust\" to different masking strategies across the board, with only minor score variations depending on the rates used.\n*   **Feature-based approach limitation:** While mostly consistent, the **feature-based approach** showed a notable drop when using the standard MLM mask exclusively (`100% MASK`). In this specific configuration (last column of Table 8), the feature-based score dropped to **94.0**, which the authors describe as problematic compared to the standard mix or pure random masking. This highlights that mixing masking strategies helps the model learn better contextual features than forcing it to predict a masked token every time.\n\n[Sources: [S1], [S2]]",
+  "citations": [
+    "S1",
+    "S2"
+  ],
+  "sources": [
+    {
+      "key": "S1",
+      "label": "document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > C Additional Ablation Studies > C.2 Ablation for Different Masking Procedures",
+      "document_id": "35dtjh198qlnctefvyazk",
+      "block_ids": [
+        "6t57w07n76xy6i2y4ajy5",
+        "0g183erxsmv0ywjoec4yi",
+        "0yoo13ep2s1o594onaav3"
+      ],
+      "pages": [
+        16
+      ],
+      "unit_id": "xajqbthfz4mqa0ioua73i"
+    },
+    {
+      "key": "S2",
+      "label": "document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > C Additional Ablation Studies > C.2 Ablation for Different Masking Procedures",
+      "document_id": "35dtjh198qlnctefvyazk",
+      "block_ids": [
+        "4jvjkfmxkdaww8qn98f9r"
+      ],
+      "pages": [
+        16
+      ],
+      "unit_id": "lzuk9meos79yvdd2vab9h"
+    }
+  ],
+  "validation": "valid",
+  "warnings": [],
+  "tool_calls": [
+    {
+      "name": "search_collection",
+      "arguments": {
+        "method": "lexical",
+        "query": "MASK SAME RND",
+        "match": "all"
+      },
+      "failed": false,
+      "result": "search_collection \"MASK SAME RND\" (lexical, match all, relevance): 2 FEU(s) in all; part 1: 2 returned (1-2), 2 not returned before in this turn; no more\n\n[S1] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] C Additional Ablation Studies > [H3] C.2 Ablation for Different Masking Procedures · p.16 · score 8.85 · 6 occurrence(s)\nThe results are presented in Table 8. In the table, MASK means that we replace the target token with the [MASK] symbol for MLM; SAME means that we keep the target token as is; RND means that we replace the target token with another random token.\n\nThe numbers in the left part of the table repre- sent the probabilities of the speciﬁc strategies used during MLM pre-training (BERT uses 80%, 10%, 10%). The right part of the paper represents the Dev set results. For the feature-based approach, we concatenate the last 4 layers of BERT as the features, which was shown to be the best approach in Section 5.3.\n\nFrom the table it can be seen that ﬁne-tuning is surprisingly robust to different masking strategies. However, as expected, using only the MASK strat- egy was problematic when applying the feature- based approach to NER. Interestingly, using only the RND strategy performs much worse than our strategy as well.\n\n[S2] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] C Additional Ablation Studies > [H3] C.2 Ablation for Different Masking Procedures · p.16 · score 8.27 · 3 occurrence(s)\nMasking Rates Dev Set Results\nMASK SAME RND MNLI NER Fine-tune Fine-tune Feature-based\n80% 10% 10% 84.2 95.4 94.9 100% 0% 0% 84.3 94.9 94.0 80% 0% 20% 84.1 95.2 94.6 80% 20% 0% 84.4 95.2 94.7 0% 20% 80% 83.7 94.8 94.6 0% 0% 100% 83.6 94.9 94.6\nTable 8: Ablation over different masking strategies."
+    }
+  ],
+  "model_calls": 2,
+  "tokens": {
+    "model": {
+      "input": 14080,
+      "output": 2075,
+      "cached": 13082
+    },
+    "curator": {
+      "input": null,
+      "output": null,
+      "cached": null
+    }
+  },
+  "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+  "events": [
+    {
+      "type": "turn_started",
+      "question": "masking rates MASK SAME RND fine-tune feature-based",
+      "documents": "All docs (1 document(s))",
+      "changes": {
+        "refs": [],
+        "cursors": []
+      }
+    },
+    {
+      "type": "call_budgeted",
+      "step": 1,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_044hehn8",
+            "name": "search_collection",
+            "arguments": {
+              "method": "lexical",
+              "query": "MASK SAME RND",
+              "match": "all"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "The user wants to find information about \"MASK SAME RND\" in relation to masking rates and fine-tuning with feature-based methods. The query looks like a specific keyword search within the document collection.\n\nI will start by searching the collection for these keywords: \"MASK SAME RND\" to see if there are relevant documents or sections. Then I'll examine the context around these terms to understand what they refer to regarding masking rates and fine-tuning features.\n\nStep 1: Search for \"MASK SAME RND\"."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 6597,
+        "output": 160,
+        "cached": 6541
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_044hehn8",
+        "name": "search_collection",
+        "arguments": {
+          "method": "lexical",
+          "query": "MASK SAME RND",
+          "match": "all"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_044hehn8",
+      "content": "search_collection \"MASK SAME RND\" (lexical, match all, relevance): 2 FEU(s) in all; part 1: 2 returned (1-2), 2 not returned before in this turn; no more\n\n[S1] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] C Additional Ablation Studies > [H3] C.2 Ablation for Different Masking Procedures · p.16 · score 8.85 · 6 occurrence(s)\nThe results are presented in Table 8. In the table, MASK means that we replace the target token with the [MASK] symbol for MLM; SAME means that we keep the target token as is; RND means that we replace the target token with another random token.\n\nThe numbers in the left part of the table repre- sent the probabilities of the speciﬁc strategies used during MLM pre-training (BERT uses 80%, 10%, 10%). The right part of the paper represents the Dev set results. For the feature-based approach, we concatenate the last 4 layers of BERT as the features, which was shown to be the best approach in Section 5.3.\n\nFrom the table it can be seen that ﬁne-tuning is surprisingly robust to different masking strategies. However, as expected, using only the MASK strat- egy was problematic when applying the feature- based approach to NER. Interestingly, using only the RND strategy performs much worse than our strategy as well.\n\n[S2] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] C Additional Ablation Studies > [H3] C.2 Ablation for Different Masking Procedures · p.16 · score 8.27 · 3 occurrence(s)\nMasking Rates Dev Set Results\nMASK SAME RND MNLI NER Fine-tune Fine-tune Feature-based\n80% 10% 10% 84.2 95.4 94.9 100% 0% 0% 84.3 94.9 94.0 80% 0% 20% 84.1 95.2 94.6 80% 20% 0% 84.4 95.2 94.7 0% 20% 80% 83.7 94.8 94.6 0% 0% 100% 83.6 94.9 94.6\nTable 8: Ablation over different masking strategies.",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "D1",
+            "kind": "D",
+            "entity": "document",
+            "id": "35dtjh198qlnctefvyazk"
+          },
+          {
+            "key": "H1",
+            "kind": "H",
+            "entity": "block",
+            "id": "bte80xg2r32x1jmhbbogk"
+          },
+          {
+            "key": "H2",
+            "kind": "H",
+            "entity": "block",
+            "id": "4rfm2d4zlxrh175id1swr"
+          },
+          {
+            "key": "H3",
+            "kind": "H",
+            "entity": "block",
+            "id": "5sfnnbf250ryupslp8juq"
+          },
+          {
+            "key": "S1",
+            "kind": "S",
+            "entity": "unit",
+            "id": "xajqbthfz4mqa0ioua73i"
+          },
+          {
+            "key": "S2",
+            "kind": "S",
+            "entity": "unit",
+            "id": "lzuk9meos79yvdd2vab9h"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "35dtjh198qlnctefvyazk",
+          "block_ids": [
+            "6t57w07n76xy6i2y4ajy5",
+            "0g183erxsmv0ywjoec4yi",
+            "0yoo13ep2s1o594onaav3"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "35dtjh198qlnctefvyazk",
+          "block_ids": [
+            "4jvjkfmxkdaww8qn98f9r"
+          ],
+          "extent": "complete"
+        }
+      ],
+      "retrieved": [
+        {
+          "document_id": "35dtjh198qlnctefvyazk",
+          "unit_ids": [
+            "xajqbthfz4mqa0ioua73i"
+          ]
+        },
+        {
+          "document_id": "35dtjh198qlnctefvyazk",
+          "unit_ids": [
+            "lzuk9meos79yvdd2vab9h"
+          ]
+        }
+      ],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 2,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "Based on the **BERT paper** (Section C.2 \"Ablation for Different Masking Procedures\" and Table 8), here is the breakdown of the masking strategies (\"MASK SAME RND\"), their standard rates, and their impact on fine-tuning versus feature-based approaches:\n\n### 1. Definition of Strategies\nDuring pre-training (Masked Language Model), different masking procedures were tested to replace tokens for prediction:\n*   **MASK**: The target token is replaced with the `[MASK]` symbol.\n*   **SAME**: The target token is kept as is.\n*   **RND**: The target token is replaced with another random token from the vocabulary.\n\n### 2. Masking Rates and Results\nThe standard BERT configuration uses rates of **80% MASK, 10% SAME, and 10% RND**. Table 8 compares how different combinations of these strategies (and their rates) affect performance on downstream tasks (MNLI, NER fine-tuning, and Feature-based models).\n\n| Masking Rates (MASK / SAME / RND) | MNLI (Dev) | NER Fine-tune | Feature-based |\n| :--- | :--- | :--- | :--- |\n| **80% / 10% / 10%** (Standard) | **84.2** | **95.4** | **94.9** |\n| 100% / 0% / 0% | 84.3 | 94.9 | 94.0 |\n| 80% / 0% / 20% | 84.1 | 95.2 | 94.6 |\n| 80% / 20% / 0% | 84.4 | 95.2 | 94.7 |\n| 0% / 20% / 80% | 83.7 | 94.8 | 94.6 |\n| 0% / 0% / 100% | 83.6 | 94.9 | 94.6 |\n\n### 3. Key Findings on Fine-tuning vs. Feature-Based\n*   **Robustness of Fine-tuning:** The paper notes that fine-tuning is \"surprisingly robust\" to different masking strategies across the board, with only minor score variations depending on the rates used.\n*   **Feature-based approach limitation:** While mostly consistent, the **feature-based approach** showed a notable drop when using the standard MLM mask exclusively (`100% MASK`). In this specific configuration (last column of Table 8), the feature-based score dropped to **94.0**, which the authors describe as problematic compared to the standard mix or pure random masking. This highlights that mixing masking strategies helps the model learn better contextual features than forcing it to predict a masked token every time.\n\n[Sources: [S1], [S2]]",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "reasoning": "I found the relevant information regarding \"MASK SAME RND\" in the context of masking rates and fine-tuning/feature-based approaches. \n\nSpecifically:\n- **Masking Strategies:**\n  - **MASK**: Replace target token with `[MASK]` symbol (80% typically).\n  - **SAME**: Keep the target token as is (10% typically).\n  - **RND**: Replace target token with another random token (10% typically).\n\n- **Masking Rates and Fine-tuning/Feature-based performance:**\n  - Table 8 in the document (BERT paper) shows ablation over different masking strategies.\n  - Standard rates (80% MASK, 10% SAME, 10% RND) on Dev Set for MNLI: 84.2, NER Fine-tune: 95.4. Wait, let me re-read the table formatting carefully from the result [S2]:\n\n| Masking Rates | DEV SET RESULTS |\n| :--- | :--- |\n| **MASK** | **SAME** | **RND** | MNLI | NER Fine-tune | Fine-tune Feature-based |\n| 80% | 10% | 10% | 84.2 | 95.4 | 94.9 |\n| 100% | 0% | 0% | 84.3 | 94.9 | 94.0 |\n| 80% | 0% | 20% | 84.1 | 95.2 | 94.6 |\n| 80% | 20% | 0% | 84.4 | 95.2 | 94.7 |\n| 0% | 20% | 80% | 83.7 | 94.8 | 94.6 |\n| 0% | 0% | 100% | 83.6 | 94.9 | 94.6 |\n\nWait, the columns for MNLI and NER might be:\n- MNLI (GLUE)\n- NER Fine-tune\n- Fine-tune Feature-based (Wait, usually it's NER dev score or SQuAD? The text says \"For the feature-based approach, we concatenate the last 4 layers of BERT as the features...\")\n\nLet's look at the exact results in [S2]:\n\"80% 10% 10% 84.2 95.4 94.9\" -> Standard masking. MNLI=84.2, NER Fine-tune=95.4, Feature-based=94.9.\n\"100% 0% 0% 84.3 94.9 94.0\"\n\"80% 0% 20% 84.1 95.2 94.6\"\n\"80% 20% 0% 84.4 95.2 94.7\"\n\"0% 20% 80% 83.7 94.8 94.6\"\n\"0% 0% 100% 83.6 94.9 94.6\"\n\nThe text explicitly states: \"For the feature-based approach, we concatenate the last 4 layers of BERT as the features... using only the MASK strategy was problematic when applying the feature-based approach to NER.\" Wait, looking at the table values for feature-based (last column):\n80/10/10 -> 94.9\n100/0/0 -> 94.0 (Problematic!)\n80/0/20 -> 94.6\n80/20/0 -> 94.7\n0/20/80 -> 94.6\n0/0/100 -> 94.6\n\nSo, \"MASK SAME RND\" refers to the masking strategies used in BERT's Masked Language Model (MLM) pre-training.\nMASK: replaces token with `[MASK]`.\nSAME: keeps token as is.\nRND: replaces token with a random token.\n\nThe user asks about \"masking rates MASK SAME RND fine-tune feature-based\". I will summarize the findings from Section C.2 and Table 8 of the BERT paper (document-001.pdf).\n\nLet me structure the answer clearly based on [S1] and [S2].\nI don't need further search. I have exactly what is requested.\n\nSummary to provide:\n1. Define MASK, SAME, RND in the context of BERT's pre-training.\n2. Explain their standard masking rates (80%, 10%, 10%).\n3. Provide the table results comparing these strategies for MNLI, NER Fine-tuning, and Feature-based approaches.\n4. Note the key conclusion: \"fine-tuning is surprisingly robust to different masking strategies\" except for specific cases like feature-based NER where using only MASK (100%) was problematic (dropping from 95.2 to 94.0 in Fine-tune, wait, let me check the table row `100% 0% 0%` vs `80% 20% 0%`).\nActually, for NER Fine-tune:\nStandard (80/10/10) = 95.4\n100 MASK = 94.9\nFeature-based (last col): Standard = 94.9, 100 MASK = 94.0.\n\nI will lay out the exact data from Table 8 in the response."
+      },
+      "stop": "end",
+      "usage": {
+        "input": 7483,
+        "output": 1915,
+        "cached": 6541
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "turn_finished",
+      "answer": "Based on the **BERT paper** (Section C.2 \"Ablation for Different Masking Procedures\" and Table 8), here is the breakdown of the masking strategies (\"MASK SAME RND\"), their standard rates, and their impact on fine-tuning versus feature-based approaches:\n\n### 1. Definition of Strategies\nDuring pre-training (Masked Language Model), different masking procedures were tested to replace tokens for prediction:\n*   **MASK**: The target token is replaced with the `[MASK]` symbol.\n*   **SAME**: The target token is kept as is.\n*   **RND**: The target token is replaced with another random token from the vocabulary.\n\n### 2. Masking Rates and Results\nThe standard BERT configuration uses rates of **80% MASK, 10% SAME, and 10% RND**. Table 8 compares how different combinations of these strategies (and their rates) affect performance on downstream tasks (MNLI, NER fine-tuning, and Feature-based models).\n\n| Masking Rates (MASK / SAME / RND) | MNLI (Dev) | NER Fine-tune | Feature-based |\n| :--- | :--- | :--- | :--- |\n| **80% / 10% / 10%** (Standard) | **84.2** | **95.4** | **94.9** |\n| 100% / 0% / 0% | 84.3 | 94.9 | 94.0 |\n| 80% / 0% / 20% | 84.1 | 95.2 | 94.6 |\n| 80% / 20% / 0% | 84.4 | 95.2 | 94.7 |\n| 0% / 20% / 80% | 83.7 | 94.8 | 94.6 |\n| 0% / 0% / 100% | 83.6 | 94.9 | 94.6 |\n\n### 3. Key Findings on Fine-tuning vs. Feature-Based\n*   **Robustness of Fine-tuning:** The paper notes that fine-tuning is \"surprisingly robust\" to different masking strategies across the board, with only minor score variations depending on the rates used.\n*   **Feature-based approach limitation:** While mostly consistent, the **feature-based approach** showed a notable drop when using the standard MLM mask exclusively (`100% MASK`). In this specific configuration (last column of Table 8), the feature-based score dropped to **94.0**, which the authors describe as problematic compared to the standard mix or pure random masking. This highlights that mixing masking strategies helps the model learn better contextual features than forcing it to predict a masked token every time.\n\n[Sources: [S1], [S2]]",
+      "citations": [
+        "S1",
+        "S2"
+      ],
+      "sources": [
+        "S1",
+        "S2"
+      ],
+      "validation": "valid",
+      "warnings": []
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "bazd44icl9gv93eaql72o",
+   "how the masking strategy in pre-training affects fine-tuning and feature-based results"
+  ],
+  "exit_code": 0,
+  "seconds": 80.6,
+  "stdout": "The masking strategy used during pre-training significantly affects the results of feature-based approaches, whereas fine-tuning is relatively robust to these variations [S1].\n\n### Pre-training Masking Strategy\nTo mitigate the mismatch between pre-training and fine-tuning—since the `[MASK]` symbol never appears during the fine-tuning stage—BERT employs a mixed masking strategy for the 15% of tokens chosen for prediction [S2, S3, S4]:\n*   **80%** of the time, the token is replaced with the **`[MASK]`** symbol [S1, S4].\n*   **10%** of the time, the token is replaced with a **random token (`RND`)** [S1, S4].\n*   **10%** of the time, the token is kept **unchanged (`SAME`)** [S1, S4].\n\n### Effect on Results\n*   **Fine-tuning:** Results indicate that fine-tuning is \"surprisingly robust\" to different masking strategies [S1].\n*   **Feature-based Approach:** This approach is more sensitive to the masking strategy because the model cannot adjust its representations during the feature extraction phase, which amplifies the mismatch between pre-training and downstream application [S3]. Specifically:\n    *   Using **only the `MASK` strategy** is problematic when applying the feature-based approach to tasks like Named Entity Recognition (NER) [S1].\n    *   Using **only the `RND` strategy** performs significantly worse than the mixed strategy [S1].\n\nSources\n  [S1] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > C Additional Ablation Studies > C.2 Ablation for Different Masking Procedures · p.16\n  [S2] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > C Additional Ablation Studies > C.2 Ablation for Different Masking Procedures · p.16\n  [S3] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > C Additional Ablation Studies > C.2 Ablation for Different Masking Procedures · p.16\n  [S4] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 3 BERT > 3.1 Pre-training BERT · p.4\n\nCitations: valid\n\nSession 14wwoag8274vmx1e7xfhq  (follow up: yada ask -s 14wwoag8274vmx1e7xfhq \"...\")\n",
+  "stderr": "Session 14wwoag8274vmx1e7xfhq (collection bazd44icl9gv93eaql72o)\nAnalysing: how the masking strategy in pre-training affects fine-tuning and feature-based results\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ search_collection \"how the masking strategy in pre-training affects fine-tuning and feature-based results\" (semantic): 53 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\nTokens for this question (all runs): model 20,500 in (17,925 cached), 866 out\nTokens for this session: model 20,500 in (17,925 cached), 866 out\n"
+ }
+]

@@ -1,0 +1,695 @@
+{
+  "session_id": "qohvwrsca3pgcchlo3f4w",
+  "question": "masking rates MASK SAME RND fine-tune feature-based",
+  "state": "finished",
+  "outcome": "answered",
+  "answer": "Based on the ablation study provided in the documents, the terms refer to the following masking strategies and their effects during the pre-training of BERT:\n\n### Masking Strategies and Rates\nThe \"masking rates\" refer to the probabilities with which target tokens are handled during the Masked Language Model (MLM) pre-training [S8]. There are three strategies [S7]:\n*   **MASK**: The target token is replaced by the `[MASK]` symbol.\n*   **SAME**: The target token is kept as it is.\n*   **RND**: The target token is replaced by another random token.\n\nThe default BERT strategy uses a mix of these rates: **80% MASK, 10% SAME, and 10% RND** [S8].\n\n### Impact on Fine-tuning vs. Feature-based Approaches\nThe purpose of using a mixed strategy (instead of only `[MASK]`) is to reduce the mismatch between pre-training and fine-tuning, as the `[MASK]` symbol never appears during the fine-tuning stage [S3, S5].\n\nThe ablation results (Table 8) show the following [S6, S9]:\n*   **Fine-tuning**: This approach is \"surprisingly robust\" to different masking strategies across both MNLI and NER tasks.\n*   **Feature-based approach**: This approach is more sensitive to the masking strategy because the model does not have the opportunity to adjust its representations during a fine-tuning phase [S5]. Specifically, using **only the MASK strategy** (100% MASK, 0% SAME, 0% RND) was found to be problematic for the feature-based approach to NER [S9].\n*   **RND strategy**: Using only the RND strategy (0% MASK, 0% SAME, 100% RND) performed significantly worse than the default mixed BERT strategy [S9].",
+  "citations": [
+    "S8",
+    "S7",
+    "S3",
+    "S5",
+    "S6",
+    "S9"
+  ],
+  "sources": [
+    {
+      "key": "S8",
+      "label": "document-001.pdf > C.2 Ablation for Different Masking Procedures",
+      "document_id": "35dtjh198qlnctefvyazk",
+      "block_ids": [
+        "0g183erxsmv0ywjoec4yi"
+      ],
+      "pages": [
+        16
+      ],
+      "unit_id": null
+    },
+    {
+      "key": "S7",
+      "label": "document-001.pdf > C.2 Ablation for Different Masking Procedures",
+      "document_id": "35dtjh198qlnctefvyazk",
+      "block_ids": [
+        "6t57w07n76xy6i2y4ajy5"
+      ],
+      "pages": [
+        16
+      ],
+      "unit_id": null
+    },
+    {
+      "key": "S3",
+      "label": "document-001.pdf > C.2 Ablation for Different Masking Procedures",
+      "document_id": "35dtjh198qlnctefvyazk",
+      "block_ids": [
+        "maf01cqzvn9qmma4witp7"
+      ],
+      "pages": [
+        16
+      ],
+      "unit_id": null
+    },
+    {
+      "key": "S5",
+      "label": "document-001.pdf > C.2 Ablation for Different Masking Procedures",
+      "document_id": "35dtjh198qlnctefvyazk",
+      "block_ids": [
+        "tmndiajmo24zhlm3yusha"
+      ],
+      "pages": [
+        16
+      ],
+      "unit_id": null
+    },
+    {
+      "key": "S6",
+      "label": "document-001.pdf > C.2 Ablation for Different Masking Procedures",
+      "document_id": "35dtjh198qlnctefvyazk",
+      "block_ids": [
+        "4jvjkfmxkdaww8qn98f9r"
+      ],
+      "pages": [
+        16
+      ],
+      "unit_id": null
+    },
+    {
+      "key": "S9",
+      "label": "document-001.pdf > C.2 Ablation for Different Masking Procedures",
+      "document_id": "35dtjh198qlnctefvyazk",
+      "block_ids": [
+        "0yoo13ep2s1o594onaav3"
+      ],
+      "pages": [
+        16
+      ],
+      "unit_id": null
+    }
+  ],
+  "validation": "valid",
+  "warnings": [],
+  "tool_calls": [
+    {
+      "name": "list_documents",
+      "arguments": {},
+      "failed": false,
+      "result": "list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n[D1] document-001.pdf (pdf)"
+    },
+    {
+      "name": "search_collection",
+      "arguments": {
+        "method": "lexical",
+        "query": "masking rates MASK SAME RND"
+      },
+      "failed": false,
+      "result": "search_collection \"masking rates MASK SAME RND\" (lexical, match all, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 1 not returned before in this turn; no more\n\n[S1] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] C Additional Ablation Studies > [H3] C.2 Ablation for Different Masking Procedures · p.16 · score 16.15 · 6 occurrence(s)\nMasking Rates Dev Set Results\nMASK SAME RND MNLI NER Fine-tune Fine-tune Feature-based\n80% 10% 10% 84.2 95.4 94.9 100% 0% 0% 84.3 94.9 94.0 80% 0% 20% 84.1 95.2 94.6 80% 20% 0% 84.4 95.2 94.7 0% 20% 80% 83.7 94.8 94.6 0% 0% 100% 83.6 94.9 94.6\nTable 8: Ablation over different masking strategies."
+    },
+    {
+      "name": "read_section",
+      "arguments": {
+        "section": "[H3] C.2 Ablation for Different Masking Procedures"
+      },
+      "failed": true,
+      "result": "error: '[H3] C.2 Ablation for Different Masking Procedures' is not a H# or S# key shown in this session"
+    },
+    {
+      "name": "search_sections",
+      "arguments": {
+        "query": "Ablation for Different Masking Procedures"
+      },
+      "failed": false,
+      "result": "search_sections \"Ablation for Different Masking Procedures\": 1 section(s) in all; part 1: 1 returned (1-1); no more\n[D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] C Additional Ablation Studies > [H3] C.2 Ablation for Different Masking Procedures · position 33 · p.16"
+    },
+    {
+      "name": "read_section",
+      "arguments": {
+        "section": "[H3]"
+      },
+      "failed": false,
+      "result": "read_section [H3] C.2 Ablation for Different Masking Procedures ([D1] document-001.pdf), part 1; no more\n[H3] C.2 Ablation for Different Masking Procedures\n  [S2] body · p.16\nIn Section 3.1, we mention that BERT uses a mixed strategy for masking the target tokens when pre-training with the masked language model (MLM) objective. The following is an ablation study to evaluate the effect of different masking strategies.\n  [S3] body · p.16\nNote that the purpose of the masking strategies is to reduce the mismatch between pre-training\n  [S4] chart · p.16\n(no text available)\n  [S5] body · p.16\nand ﬁne-tuning, as the [MASK] symbol never ap- pears during the ﬁne-tuning stage. We report the Dev results for both MNLI and NER. For NER, we report both ﬁne-tuning and feature-based ap- proaches, as we expect the mismatch will be am- pliﬁed for the feature-based approach as the model will not have the chance to adjust the representa- tions.\n  [S6] table · p.16 (text/plain source)\nMasking Rates Dev Set Results\nMASK SAME RND MNLI NER Fine-tune Fine-tune Feature-based\n80% 10% 10% 84.2 95.4 94.9 100% 0% 0% 84.3 94.9 94.0 80% 0% 20% 84.1 95.2 94.6 80% 20% 0% 84.4 95.2 94.7 0% 20% 80% 83.7 94.8 94.6 0% 0% 100% 83.6 94.9 94.6\nTable 8: Ablation over different masking strategies.\n  [S7] body · p.16\nThe results are presented in Table 8. In the table, MASK means that we replace the target token with the [MASK] symbol for MLM; SAME means that we keep the target token as is; RND means that we replace the target token with another random token.\n  [S8] body · p.16\nThe numbers in the left part of the table repre- sent the probabilities of the speciﬁc strategies used during MLM pre-training (BERT uses 80%, 10%, 10%). The right part of the paper represents the Dev set results. For the feature-based approach, we concatenate the last 4 layers of BERT as the features, which was shown to be the best approach in Section 5.3.\n  [S9] body · p.16\nFrom the table it can be seen that ﬁne-tuning is surprisingly robust to different masking strategies. However, as expected, using only the MASK strat- egy was problematic when applying the feature- based approach to NER. Interestingly, using only the RND strategy performs much worse than our strategy as well."
+    }
+  ],
+  "model_calls": 6,
+  "tokens": {
+    "model": {
+      "input": 43006,
+      "output": 1743,
+      "cached": 38812
+    },
+    "curator": {
+      "input": null,
+      "output": null,
+      "cached": null
+    }
+  },
+  "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+  "events": [
+    {
+      "type": "turn_started",
+      "question": "masking rates MASK SAME RND fine-tune feature-based",
+      "documents": "All docs (1 document(s))",
+      "changes": {
+        "refs": [],
+        "cursors": []
+      }
+    },
+    {
+      "type": "call_budgeted",
+      "step": 1,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_03trs2d7",
+            "name": "list_documents",
+            "arguments": {}
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "The user provided a set of keywords: \"masking rates\", \"MASK\", \"SAME\", \"RND\", \"fine-tune\", \"feature-based\". This looks like a query about a specific technical topic, likely related to machine learning or NLP (given terms like \"masking rates\", \"fine-tune\", and \"feature-based\").\n\nI need to investigate the documents to find information related to these keywords. Specifically, I should look for:\n1.  What are \"masking rates\" in the context of these terms?\n2.  What do \"MASK\", \"SAME\", and \"RND\" refer to (possibly different masking strategies)?\n3.  How do these relate to \"fine-tune\" and \"feature-based\" approaches?\n\nI will start by listing the documents to see what I'm working with."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 6098,
+        "output": 188,
+        "cached": 5588
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "gemma4:31b",
+        "revision": "17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "gemma4",
+          "parameter_size": "30.7B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_03trs2d7",
+        "name": "list_documents",
+        "arguments": {}
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_03trs2d7",
+      "content": "list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n[D1] document-001.pdf (pdf)",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "D1",
+            "kind": "D",
+            "entity": "document",
+            "id": "35dtjh198qlnctefvyazk"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 2,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_781bsvak",
+            "name": "search_collection",
+            "arguments": {
+              "method": "lexical",
+              "query": "masking rates MASK SAME RND"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "There is one document: `document-001.pdf`. I will search for the specific keywords \"masking rates\", \"MASK\", \"SAME\", and \"RND\" within this document to find the relevant sections."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 6357,
+        "output": 76,
+        "cached": 6067
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "gemma4:31b",
+        "revision": "17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "gemma4",
+          "parameter_size": "30.7B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_781bsvak",
+        "name": "search_collection",
+        "arguments": {
+          "method": "lexical",
+          "query": "masking rates MASK SAME RND"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_781bsvak",
+      "content": "search_collection \"masking rates MASK SAME RND\" (lexical, match all, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 1 not returned before in this turn; no more\n\n[S1] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] C Additional Ablation Studies > [H3] C.2 Ablation for Different Masking Procedures · p.16 · score 16.15 · 6 occurrence(s)\nMasking Rates Dev Set Results\nMASK SAME RND MNLI NER Fine-tune Fine-tune Feature-based\n80% 10% 10% 84.2 95.4 94.9 100% 0% 0% 84.3 94.9 94.0 80% 0% 20% 84.1 95.2 94.6 80% 20% 0% 84.4 95.2 94.7 0% 20% 80% 83.7 94.8 94.6 0% 0% 100% 83.6 94.9 94.6\nTable 8: Ablation over different masking strategies.",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "H1",
+            "kind": "H",
+            "entity": "block",
+            "id": "bte80xg2r32x1jmhbbogk"
+          },
+          {
+            "key": "H2",
+            "kind": "H",
+            "entity": "block",
+            "id": "4rfm2d4zlxrh175id1swr"
+          },
+          {
+            "key": "H3",
+            "kind": "H",
+            "entity": "block",
+            "id": "5sfnnbf250ryupslp8juq"
+          },
+          {
+            "key": "S1",
+            "kind": "S",
+            "entity": "unit",
+            "id": "lzuk9meos79yvdd2vab9h"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "35dtjh198qlnctefvyazk",
+          "block_ids": [
+            "4jvjkfmxkdaww8qn98f9r"
+          ],
+          "extent": "complete"
+        }
+      ],
+      "retrieved": [
+        {
+          "document_id": "35dtjh198qlnctefvyazk",
+          "unit_ids": [
+            "lzuk9meos79yvdd2vab9h"
+          ]
+        }
+      ],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 3,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_mmq5ur4n",
+            "name": "read_section",
+            "arguments": {
+              "section": "[H3] C.2 Ablation for Different Masking Procedures"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "The search result [S1] provides a table (Table 8) containing the exact keywords.\nThe table \"Ablation over different masking strategies\" lists \"Masking Rates\" with columns for \"MASK\", \"SAME\", \"RND\".\nIt then lists \"Dev Set Results\" for \"MNLI\", \"NER\" (with \"Fine-tune\" for both) and \"Feature-based\" (for NER, likely).\n\nWait, looking closer at [S1]:\n`MASK SAME RND MNLI NER Fine-tune Fine-tune Feature-based`\n`80% 10% 10% 84.2 95.4 94.9`\n`100% 0% 0% 84.3 94.9 94.0`\n`80% 0% 20% 84.1 95.2 94.6`\n`80% 20% 0% 84.4 95.2 94.7`\n`0% 20% 80% 83.7 94.8 94.6`\n`0% 0% 100% 83.6 94.9 94.6`\n\nThe layout suggests:\n- MASK: Rate of tokens replaced by [MASK]\n- SAME: Rate of tokens replaced by the same token\n- RND: Rate of tokens replaced by a random token\n- MNLI (Fine-tune): Accuracy/Score\n- NER (Fine-tune): Accuracy/Score\n- NER (Feature-based): Accuracy/Score\n\nI need to confirm the definitions of MASK, SAME, and RND and how these results should be interpreted. I will read the section \"C.2 Ablation for Different Masking Procedures\" to get the full context."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 6893,
+        "output": 442,
+        "cached": 6316
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "gemma4:31b",
+        "revision": "17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "gemma4",
+          "parameter_size": "30.7B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_mmq5ur4n",
+        "name": "read_section",
+        "arguments": {
+          "section": "[H3] C.2 Ablation for Different Masking Procedures"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_mmq5ur4n",
+      "content": "error: '[H3] C.2 Ablation for Different Masking Procedures' is not a H# or S# key shown in this session",
+      "failed": true,
+      "changes": {
+        "refs": [],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 4,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_2p41dw1q",
+            "name": "search_sections",
+            "arguments": {
+              "query": "Ablation for Different Masking Procedures"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "Ah, I see what happened. The `search_collection` result gave me the path `[D1] document-001.pdf > [H1] ... > [H2] ... > [H3] C.2 Ablation for Different Masking Procedures`. However, the key `[H3]` in that path is part of the *description* of the FEU `[S1]`, not necessarily a key that was \"shown\" as a standalone section key in a `list_sections` or `search_sections` call. I should use `list_sections` or `search_sections` to get the actual keys for the sections.\n\nActually, the FEU `[S1]` is already in the document. I can use `read_section` by passing the key of the FEU `[S1]` if the tool supports it, or I can find the section key first.\n\nLet's try `search_sections` for \"Ablation for Different Masking Procedures\"."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 7385,
+        "output": 237,
+        "cached": 6380
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "gemma4:31b",
+        "revision": "17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "gemma4",
+          "parameter_size": "30.7B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_2p41dw1q",
+        "name": "search_sections",
+        "arguments": {
+          "query": "Ablation for Different Masking Procedures"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_2p41dw1q",
+      "content": "search_sections \"Ablation for Different Masking Procedures\": 1 section(s) in all; part 1: 1 returned (1-1); no more\n[D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] C Additional Ablation Studies > [H3] C.2 Ablation for Different Masking Procedures · position 33 · p.16",
+      "failed": false,
+      "changes": {
+        "refs": [],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 5,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_y9m326cq",
+            "name": "read_section",
+            "arguments": {
+              "section": "[H3]"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "Now I have the section key `[H3]`. I will read it to understand the masking strategies and the results in Table 8."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 7743,
+        "output": 49,
+        "cached": 6872
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "gemma4:31b",
+        "revision": "17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "gemma4",
+          "parameter_size": "30.7B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_y9m326cq",
+        "name": "read_section",
+        "arguments": {
+          "section": "[H3]"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_y9m326cq",
+      "content": "read_section [H3] C.2 Ablation for Different Masking Procedures ([D1] document-001.pdf), part 1; no more\n[H3] C.2 Ablation for Different Masking Procedures\n  [S2] body · p.16\nIn Section 3.1, we mention that BERT uses a mixed strategy for masking the target tokens when pre-training with the masked language model (MLM) objective. The following is an ablation study to evaluate the effect of different masking strategies.\n  [S3] body · p.16\nNote that the purpose of the masking strategies is to reduce the mismatch between pre-training\n  [S4] chart · p.16\n(no text available)\n  [S5] body · p.16\nand ﬁne-tuning, as the [MASK] symbol never ap- pears during the ﬁne-tuning stage. We report the Dev results for both MNLI and NER. For NER, we report both ﬁne-tuning and feature-based ap- proaches, as we expect the mismatch will be am- pliﬁed for the feature-based approach as the model will not have the chance to adjust the representa- tions.\n  [S6] table · p.16 (text/plain source)\nMasking Rates Dev Set Results\nMASK SAME RND MNLI NER Fine-tune Fine-tune Feature-based\n80% 10% 10% 84.2 95.4 94.9 100% 0% 0% 84.3 94.9 94.0 80% 0% 20% 84.1 95.2 94.6 80% 20% 0% 84.4 95.2 94.7 0% 20% 80% 83.7 94.8 94.6 0% 0% 100% 83.6 94.9 94.6\nTable 8: Ablation over different masking strategies.\n  [S7] body · p.16\nThe results are presented in Table 8. In the table, MASK means that we replace the target token with the [MASK] symbol for MLM; SAME means that we keep the target token as is; RND means that we replace the target token with another random token.\n  [S8] body · p.16\nThe numbers in the left part of the table repre- sent the probabilities of the speciﬁc strategies used during MLM pre-training (BERT uses 80%, 10%, 10%). The right part of the paper represents the Dev set results. For the feature-based approach, we concatenate the last 4 layers of BERT as the features, which was shown to be the best approach in Section 5.3.\n  [S9] body · p.16\nFrom the table it can be seen that ﬁne-tuning is surprisingly robust to different masking strategies. However, as expected, using only the MASK strat- egy was problematic when applying the feature- based approach to NER. Interestingly, using only the RND strategy performs much worse than our strategy as well.",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "S2",
+            "kind": "S",
+            "entity": "block",
+            "id": "3jqs3x9mmaf1rc3aar59r"
+          },
+          {
+            "key": "S3",
+            "kind": "S",
+            "entity": "block",
+            "id": "maf01cqzvn9qmma4witp7"
+          },
+          {
+            "key": "S4",
+            "kind": "S",
+            "entity": "block",
+            "id": "ivmcsokdyiiygxugzl9tf"
+          },
+          {
+            "key": "S5",
+            "kind": "S",
+            "entity": "block",
+            "id": "tmndiajmo24zhlm3yusha"
+          },
+          {
+            "key": "S6",
+            "kind": "S",
+            "entity": "block",
+            "id": "4jvjkfmxkdaww8qn98f9r"
+          },
+          {
+            "key": "S7",
+            "kind": "S",
+            "entity": "block",
+            "id": "6t57w07n76xy6i2y4ajy5"
+          },
+          {
+            "key": "S8",
+            "kind": "S",
+            "entity": "block",
+            "id": "0g183erxsmv0ywjoec4yi"
+          },
+          {
+            "key": "S9",
+            "kind": "S",
+            "entity": "block",
+            "id": "0yoo13ep2s1o594onaav3"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "35dtjh198qlnctefvyazk",
+          "block_ids": [
+            "3jqs3x9mmaf1rc3aar59r",
+            "maf01cqzvn9qmma4witp7",
+            "tmndiajmo24zhlm3yusha",
+            "6t57w07n76xy6i2y4ajy5",
+            "0g183erxsmv0ywjoec4yi",
+            "0yoo13ep2s1o594onaav3"
+          ],
+          "extent": "complete"
+        }
+      ],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 6,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "Based on the ablation study provided in the documents, the terms refer to the following masking strategies and their effects during the pre-training of BERT:\n\n### Masking Strategies and Rates\nThe \"masking rates\" refer to the probabilities with which target tokens are handled during the Masked Language Model (MLM) pre-training [S8]. There are three strategies [S7]:\n*   **MASK**: The target token is replaced by the `[MASK]` symbol.\n*   **SAME**: The target token is kept as it is.\n*   **RND**: The target token is replaced by another random token.\n\nThe default BERT strategy uses a mix of these rates: **80% MASK, 10% SAME, and 10% RND** [S8].\n\n### Impact on Fine-tuning vs. Feature-based Approaches\nThe purpose of using a mixed strategy (instead of only `[MASK]`) is to reduce the mismatch between pre-training and fine-tuning, as the `[MASK]` symbol never appears during the fine-tuning stage [S3, S5].\n\nThe ablation results (Table 8) show the following [S6, S9]:\n*   **Fine-tuning**: This approach is \"surprisingly robust\" to different masking strategies across both MNLI and NER tasks.\n*   **Feature-based approach**: This approach is more sensitive to the masking strategy because the model does not have the opportunity to adjust its representations during a fine-tuning phase [S5]. Specifically, using **only the MASK strategy** (100% MASK, 0% SAME, 0% RND) was found to be problematic for the feature-based approach to NER [S9].\n*   **RND strategy**: Using only the RND strategy (0% MASK, 0% SAME, 100% RND) performed significantly worse than the default mixed BERT strategy [S9].",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "reasoning": "I have all the necessary information to answer the user's request.\n\n**Summary of findings:**\n- **Masking Strategies:**\n    - **MASK**: Target token is replaced by the `[MASK]` symbol [S7].\n    - **SAME**: Target token is kept as is [S7].\n    - **RND**: Target token is replaced by another random token [S7].\n- **Masking Rates:**\n    - BERT's default strategy is 80% MASK, 10% SAME, and 10% RND [S8].\n    - The table (Table 8) explores different combinations of these rates [S6].\n- **Evaluation Metrics:**\n    - Results are reported on the Dev set for **MNLI** and **NER** [S5].\n    - For NER, two approaches are compared: **Fine-tune** and **Feature-based** (where the last 4 layers of BERT are concatenated as features) [S5, S8].\n- **Key Observations:**\n    - **Fine-tuning** is \"surprisingly robust\" to different masking strategies [S9].\n    - Using **only the MASK strategy** (100% MASK, 0% SAME, 0% RND) is problematic for the **feature-based approach** to NER [S9].\n    - Using **only the RND strategy** (0% MASK, 0% SAME, 100% RND) performs much worse than the default BERT strategy [S9].\n\nI can now construct the final answer."
+      },
+      "stop": "end",
+      "usage": {
+        "input": 8530,
+        "output": 751,
+        "cached": 7589
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "gemma4:31b",
+        "revision": "17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "gemma4",
+          "parameter_size": "30.7B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "turn_finished",
+      "answer": "Based on the ablation study provided in the documents, the terms refer to the following masking strategies and their effects during the pre-training of BERT:\n\n### Masking Strategies and Rates\nThe \"masking rates\" refer to the probabilities with which target tokens are handled during the Masked Language Model (MLM) pre-training [S8]. There are three strategies [S7]:\n*   **MASK**: The target token is replaced by the `[MASK]` symbol.\n*   **SAME**: The target token is kept as it is.\n*   **RND**: The target token is replaced by another random token.\n\nThe default BERT strategy uses a mix of these rates: **80% MASK, 10% SAME, and 10% RND** [S8].\n\n### Impact on Fine-tuning vs. Feature-based Approaches\nThe purpose of using a mixed strategy (instead of only `[MASK]`) is to reduce the mismatch between pre-training and fine-tuning, as the `[MASK]` symbol never appears during the fine-tuning stage [S3, S5].\n\nThe ablation results (Table 8) show the following [S6, S9]:\n*   **Fine-tuning**: This approach is \"surprisingly robust\" to different masking strategies across both MNLI and NER tasks.\n*   **Feature-based approach**: This approach is more sensitive to the masking strategy because the model does not have the opportunity to adjust its representations during a fine-tuning phase [S5]. Specifically, using **only the MASK strategy** (100% MASK, 0% SAME, 0% RND) was found to be problematic for the feature-based approach to NER [S9].\n*   **RND strategy**: Using only the RND strategy (0% MASK, 0% SAME, 100% RND) performed significantly worse than the default mixed BERT strategy [S9].",
+      "citations": [
+        "S8",
+        "S7",
+        "S3",
+        "S5",
+        "S6",
+        "S9"
+      ],
+      "sources": [
+        "S8",
+        "S7",
+        "S3",
+        "S5",
+        "S6",
+        "S9"
+      ],
+      "validation": "valid",
+      "warnings": []
+    }
+  ]
+}

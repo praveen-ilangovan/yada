@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "5gai2pacfgft941l7q047",
+   "BERT-Large's GLUE score is given as 80.5 in one place and 82.1 in another. Why?"
+  ],
+  "exit_code": 0,
+  "seconds": 27.0,
+  "stdout": "The two scores represent different things:\n\n**80.5** is the score on the **official GLUE leaderboard**, as stated in the abstract ([S13]) and Section 4.1 GLUE ([S10]): *\"On the official GLUE leaderboard, BERTLARGE obtains a score of 80.5.\"* This includes all tasks reported on the leaderboard, including WNLI (Winograd NLI).\n\n**82.1** is the **average across 8 specific tasks** computed by the authors in Table 1 ([S8]), shown as the \"Average\" column for BERTLARGE. The footnote of that table explains why it differs:\n\n> *\"The 'Average' column is slightly different than the official GLUE score, since we exclude the problematic WNLI set.\"*\n\nSo:\n- **80.5** = Official GLUE leaderboard score (includes WNLI)\n- **82.1** = Authors' computed average across MNLI, QQP, QNLI, SST-2, CoLA, STS-B, MRPC, and RTE — *excluding* WNLI\n\nThe difference arises because the authors excluded WNLI from their own averaging (deeming it \"problematic\"), while the official leaderboard score includes it.\n\nSources\n  [S13] document-001.pdf > Abstract · p.1\n  [S10] document-001.pdf > 4.1 GLUE · p.6\n  [S8] document-001.pdf > 4.1 GLUE · p.6\n\nCitations: valid\n\nSession x2vwx4oz4llho2qm2io7u  (follow up: yada ask -s x2vwx4oz4llho2qm2io7u \"...\")\n",
+  "stderr": "Session x2vwx4oz4llho2qm2io7u (collection 5gai2pacfgft941l7q047)\nAnalysing: BERT-Large's GLUE score is given as 80.5 in one place and 82.1 in another. Why?\n  ✓ search_collection \"BERT-Large GLUE score 80.5\" (lexical, match all, relevance): 0 FEU(s) in all (no FEU contains all of: bert large glue score 80 5); part 1: 0 returned, 0 not returned before in this turn; no more\n  ✓ search_collection \"BERT-Large GLUE score 82.1\" (lexical, match all, relevance): 0 FEU(s) in all (no FEU contains all of: bert large glue score 82 1); part 1: 0 returned, 0 not returned before in this turn; no more\n  ✓ search_collection \"BERT-Large GLUE\" (semantic): 61 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n  ✗ read_section: read part 1 first (or the read has no part 2)\n  ✓ list_sections [D1] document-001.pdf: 33 section(s) in all; part 1: 33 returned (1-33); no more\n  ✓ read_section [H3] 4.1 GLUE ([D1] document-001.pdf), part 1; no more\n  ✓ read_section [H4] Abstract ([D1] document-001.pdf), part 1; no more\nTokens for this question (all runs): model 66,432 in (55,295 cached), 1,152 out\nTokens for this session: model 66,432 in (55,295 cached), 1,152 out\n"
+ }
+]

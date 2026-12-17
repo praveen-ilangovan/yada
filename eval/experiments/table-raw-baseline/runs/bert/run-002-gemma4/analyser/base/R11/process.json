@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "bazd44icl9gv93eaql72o",
+   "did BERT beat the best leaderboard system on SQuAD 2.0"
+  ],
+  "exit_code": 0,
+  "seconds": 114.7,
+  "stdout": "Yes, BERT beat the best leaderboard system on SQuAD 2.0. According to the document, BERT achieved a SQuAD v2.0 Test F1 score of 83.1, which represented a 5.1 point absolute improvement over the previous best system [S2, S7].\n\nSources\n  [S2] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > Abstract · p.1\n  [S7] document-001.pdf > 4.3 SQuAD v2.0 · p.7\n\nCitations: valid\n\nSession i1x8hix9z52emjvevdwct  (follow up: yada ask -s i1x8hix9z52emjvevdwct \"...\")\n",
+  "stderr": "Session i1x8hix9z52emjvevdwct (collection bazd44icl9gv93eaql72o)\nAnalysing: did BERT beat the best leaderboard system on SQuAD 2.0\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ search_collection \"BERT SQuAD 2.0\" (lexical, match all, relevance): 2 FEU(s) in all; part 1: 2 returned (1-2), 2 not returned before in this turn; no more\n  ✗ read_section: '[H3] 4.3 SQuAD v2.0' is not a H# or S# key shown in this session\n  ✓ list_sections [D1] document-001.pdf: 33 section(s) in all; part 1: 33 returned (1-33); no more\n  ✓ read_section [H3] 4.3 SQuAD v2.0 ([D1] document-001.pdf), part 1; no more\nTokens for this question (all runs): model 44,664 in (40,087 cached), 1,083 out\nTokens for this session: model 44,664 in (40,087 cached), 1,083 out\n"
+ }
+]

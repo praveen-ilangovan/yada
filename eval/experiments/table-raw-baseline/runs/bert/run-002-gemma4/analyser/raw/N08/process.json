@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "5gai2pacfgft941l7q047",
+   "With 6 layers, which hidden size and number of attention heads gave the better MNLI accuracy?"
+  ],
+  "exit_code": 0,
+  "seconds": 40.7,
+  "stdout": "For a model with 6 layers, the hidden size of 768 and 12 attention heads gave the better MNLI accuracy (81.9 compared to 80.6 for 3 attention heads) [S1].\n\nSources\n  [S1] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 5 Ablation Studies > 5.3 Feature-based Approach with BERT · p.9\n\nCitations: valid\n\nSession tcfzmjsx8adpyzp2lmsoe  (follow up: yada ask -s tcfzmjsx8adpyzp2lmsoe \"...\")\n",
+  "stderr": "Session tcfzmjsx8adpyzp2lmsoe (collection 5gai2pacfgft941l7q047)\nAnalysing: With 6 layers, which hidden size and number of attention heads gave the better MNLI accuracy?\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ search_collection \"MNLI accuracy 6 layers\" (lexical, match all, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 1 not returned before in this turn; no more\nTokens for this question (all runs): model 19,291 in (17,940 cached), 415 out\nTokens for this session: model 19,291 in (17,940 cached), 415 out\n"
+ }
+]

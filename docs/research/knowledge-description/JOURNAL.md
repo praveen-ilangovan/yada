@@ -1257,9 +1257,130 @@ Workstream B is not begun.
 
 ---
 
+## J-050 · 2026-12-17 · What the existing evaluations say about answering from tables
+
+- Kind: observation; understanding
+- Record: contemporaneous
+- Sources: reviewers' instruction of 2026-12-17; `eval/experiments/table-indexing/audit/EXISTING-EVIDENCE.md`
+
+A read-only review of the evidence already collected, before Workstream B. No session was run, nothing re-judged, no
+code changed.
+- **One evaluation** holds judged answers to table-dependent questions: the BERT raw-table baseline (J-025), 24
+  questions with a gold table, one model (Qwen3.6), one sample.
+- **On those 24 [measured]:** Base 24 correct; Raw 18 correct, 6 partial; none wrong.
+- **No judged answer exists** for Markdown or DOCX tables, for Docling-derived representations (D, E), or for
+  descriptors. No production or benchmark session has read a table block.
+
+**Interpretation (at the time):** a narrow comprehension problem, when the analyser answered from flattened PDF text
+in a search hit without the surrounding prose. The evidence could not separate representation from investigator
+behaviour. Revised by J-052.
+
+---
+
+## J-051 · 2026-12-17 · Local model selection; BERT Base vs Raw repeat approved
+
+- Kind: decision
+- Record: contemporaneous
+- Sources: reviewers' instructions of 2026-12-17; the benchmark reports cited in J-044 and J-048
+
+- **Existing evidence compared** (blind end-to-end means on the main evaluation):
+  - Qwen3.6 0.729–0.779;
+  - Gemma 4 0.843–0.884, with no failed tool calls in any run, at 2–3.4 times Qwen3.6's time;
+  - Qwen3.8 0.870–0.931, with 600-second timeouts, at 4–12 times Qwen3.6's time.
+- **Decision:** repeat the BERT Base vs Raw analyser once with Qwen3.6 and Gemma 4.
+  - Scope: the 24 table-dependent questions, one fresh session per question, condition and model (96 sessions).
+  - Code: from a separate checkout of the original implementation, on copies of the preserved libraries.
+  - Judging: blind, with run-001's 48 answers.
+  - No Qwen3.8.
+
+---
+
+## J-052 · 2026-12-17 · The Raw degradation did not reproduce; replication accepted
+
+- Kind: experiment; observation; decision
+- Record: contemporaneous
+- Revises: J-025's and J-050's interpretations
+- Sources: `eval/experiments/table-raw-baseline/runs/bert/repeat-001/` (`CRITERIA.md`, recorded before execution;
+  `RUN-LOG.md`, `REPORT.md`, `FAILURES.md`, `analysis.json`, `judging/`); `runs/bert/run-002-qwen3.6/`,
+  `runs/bert/run-002-gemma4/`; reviewers' acceptance of 2026-12-17
+
+- **Reproduction:**
+  - Code: checkout `cd5f07d`, whose `src/` and harness are identical to run-001's `2f86eef`.
+  - Libraries and settings: byte-identical copies of the libraries; agent settings equal to run-001's records; same
+    model digests.
+  - Answers: all 96 sessions answered.
+  - Runner change: `--profile` only.
+- **Judging:**
+  - One fresh agent judged all 144 answers blind, with run-001's prompt.
+  - It agreed with run-001's judge on 46 of 48.
+- **Answer quality, 24 questions [measured]:**
+
+  | Run | Base | Raw | Raw − Base | Questions Raw worse / equal / better |
+  |---|---|---|---|---|
+  | Qwen3.6, run-001 re-judged | 0.979 | 0.854 | −0.125 | 7 / 16 / 1 |
+  | Qwen3.6, new | 0.917 | 0.896 | −0.021 | 2 / 21 / 1 |
+  | Gemma 4, new | 0.938 | 1.000 | +0.062 | 0 / 21 / 3 |
+
+  No answer was wrong in any run.
+- **Failure patterns [measured; classes coded by one coder]:**
+  - **The original pattern** (a misassociation in an answer given from search results only): 4 in run-001, 1 in the
+    new Qwen3.6 run, 0 with Gemma 4.
+  - **Qwen3.6 misassociations:** 5 in each run. In the new run, 3 of them were in Base, after reading the section.
+  - **Gemma 4:** answered 23 of 24 Raw questions from search results only, all correct.
+- **Process [measured]:**
+  - Raw reached the table sooner (median call 2) for both models.
+  - Raw used fewer input tokens: about 45% fewer for Qwen3.6 and 56% for Gemma 4.
+- **Pre-set labels:** Qwen3.6 inconclusive; Gemma 4 not observed.
+- **Decision (reviewers):**
+  - The replication is accepted.
+  - The original Raw degradation has not reproduced at a comparable magnitude.
+  - Gemma 4 shows that answering directly from raw table search results can be both accurate and efficient.
+
+**Interpretation:**
+- run-001's gap is better described as run-to-run variation around a Qwen3.6 tendency to misalign values in
+  flattened PDF tables, in either condition.
+- Answering from a search hit is not by itself a cause of error.
+- One sample per cell; one PDF.
+
+---
+
+## J-053 · 2026-12-17 · Workstream B to be re-examined: sufficiency of table evidence
+
+- Kind: question; decision
+- Record: contemporaneous
+- Sources: reviewers' instruction of 2026-12-17
+
+**Decision:** the justification and objectives of Workstream B are to be revisited.
+
+**Framing:**
+- YADA is an investigative agent, not a table question-answering system. The ambition is closer to an accountant
+  investigating years of records for discrepancies than to answering isolated facts.
+- Factual retrieval stays important, and Raw's accuracy and efficiency are to be preserved.
+- The broader challenge is questions whose evidence lies beyond single retrieval units:
+  - rows far apart;
+  - reasoning across rows and columns;
+  - aggregations needing complete coverage;
+  - anomalies, inconsistencies and patterns;
+  - a table as a whole;
+  - relationships across tables and documents.
+- The investigator should set the depth and breadth of its investigation by the question.
+
+**Central research question:** *Can YADA recognise and acquire sufficient table evidence to answer a question,
+irrespective of how that evidence is distributed across retrieval units?*
+
+**Next steps, as instructed:**
+- Review Workstream B's objectives, the evaluation corpus and its coverage, and the gaps.
+- Propose a baseline on the current implementation.
+- Keep answer correctness apart from evidence sufficiency.
+- No assumption that the current implementation fails; no new tools, representations or prompts before the
+  baseline.
+- No experiments or implementation yet.
+
+---
+
 ## Hypothesis index
 
-Updated in place as an index; the entries above are the record. Entries J-021 to J-049 stated no new indexed
+Updated in place as an index; the entries above are the record. Entries J-021 to J-053 stated no new indexed
 hypotheses; their open questions are listed in [`TABLE-DISCOVERABILITY.md`](TABLE-DISCOVERABILITY.md) §6.
 
 | Id | Hypothesis | Stated | Status |

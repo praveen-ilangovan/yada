@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "bazd44icl9gv93eaql72o",
+   "how accurately does BERT classify the sentiment of sentences"
+  ],
+  "exit_code": 0,
+  "seconds": 49.2,
+  "stdout": "Based on the BERT research paper, the accuracy of BERT for classifying the sentiment of sentences can be measured using the **SST-2** (Stanford Sentiment Treebank) task from the GLUE benchmark. \n\nSST-2 is a binary classification task designed to determine whether sentences extracted from movie reviews are positive or negative. The paper reports the following test set accuracy results on this specific sentiment classification task:\n\n* **BERTBASE:** 93.5% accuracy\n* **BERTLARGE:** 94.9% accuracy \n\nCompared to prior state-of-the-art systems at the time, BERT significantly outperformed them on this task (e.g., OpenAI GPT achieved 91.3%, while the pre-OpenAI SOTA was 93.2%).\n\nThese figures represent the performance of a single model fine-tuned for the specific task without extensive ensembling or data augmentation [S24].\n\nSources\n  [S24] document-001.pdf > 4.1 GLUE · p.6\n\nCitations: valid\n\nSession r8wxe005fn1uvn1425495  (follow up: yada ask -s r8wxe005fn1uvn1425495 \"...\")\n",
+  "stderr": "Session r8wxe005fn1uvn1425495 (collection bazd44icl9gv93eaql72o)\nAnalysing: how accurately does BERT classify the sentiment of sentences\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ search_collection \"BERT sentiment classification accuracy performance\" (semantic): 53 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n  ✓ search_collection \"BERT sentiment\" (lexical, match all, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 1 not returned before in this turn; no more\n  ✓ search_collection \"SST-2 SST\" (lexical, match all, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 1 not returned before in this turn; no more\n  ✓ search_collection \"SST-2 accuracy table 1\" (lexical, match all, relevance): 0 FEU(s) in all (no FEU contains all of: sst 2 accuracy table 1); part 1: 0 returned, 0 not returned before in this turn; no more\n  ✓ read_section [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding ([D1] document-001.pdf), part 1; more follow\n  ✓ read_section [H2] 4 Experiments ([D1] document-001.pdf), part 1; more follow\n  ✓ read_section [H7] 4.1 GLUE ([D1] document-001.pdf), the section of [S24], part 1, original source; no more\nTokens for this question (all runs): model 83,692 in (67,712 cached), 2,102 out\nTokens for this session: model 83,692 in (67,712 cached), 2,102 out\n"
+ }
+]

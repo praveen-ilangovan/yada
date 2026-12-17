@@ -1,0 +1,1227 @@
+{
+  "session_id": "r8wxe005fn1uvn1425495",
+  "question": "how accurately does BERT classify the sentiment of sentences",
+  "state": "finished",
+  "outcome": "answered",
+  "answer": "Based on the BERT research paper, the accuracy of BERT for classifying the sentiment of sentences can be measured using the **SST-2** (Stanford Sentiment Treebank) task from the GLUE benchmark. \n\nSST-2 is a binary classification task designed to determine whether sentences extracted from movie reviews are positive or negative. The paper reports the following test set accuracy results on this specific sentiment classification task:\n\n* **BERTBASE:** 93.5% accuracy\n* **BERTLARGE:** 94.9% accuracy \n\nCompared to prior state-of-the-art systems at the time, BERT significantly outperformed them on this task (e.g., OpenAI GPT achieved 91.3%, while the pre-OpenAI SOTA was 93.2%).\n\nThese figures represent the performance of a single model fine-tuned for the specific task without extensive ensembling or data augmentation [S24].",
+  "citations": [
+    "S24"
+  ],
+  "sources": [
+    {
+      "key": "S24",
+      "label": "document-001.pdf > 4.1 GLUE",
+      "document_id": "qu6dakxo9igjnnvbtgszs",
+      "block_ids": [
+        "e786lq0bo7texmx3k75ae"
+      ],
+      "pages": [
+        6
+      ],
+      "unit_id": null
+    }
+  ],
+  "validation": "valid",
+  "warnings": [],
+  "tool_calls": [
+    {
+      "name": "list_documents",
+      "arguments": {},
+      "failed": false,
+      "result": "list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n[D1] document-001.pdf (pdf)"
+    },
+    {
+      "name": "search_collection",
+      "arguments": {
+        "query": "BERT sentiment classification accuracy performance",
+        "method": "semantic"
+      },
+      "failed": false,
+      "result": "search_collection \"BERT sentiment classification accuracy performance\" (semantic): 53 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n\n[S1] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 4 Experiments · p.5 · score 0.61\n4 Experiments\n\nIn this section, we present BERT ﬁne-tuning re- sults on 11 NLP tasks.\n\n[S2] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H3] Abstract · p.1 · score 0.60\nAbstract\n\nWe introduce a new language representa- tion model called BERT, which stands for Bidirectional Encoder Representations from Transformers. Unlike recent language repre- sentation models (Peters et al., 2018a; Rad- ford et al., 2018), BERT is designed to pre- train deep bidirectional representations from unlabeled text by jointly conditioning on both left and right context in all layers. As a re- sult, the pre-trained BERT model can be ﬁne- tuned with just one additional output layer to create state-of-the-art models for a wide range of tasks, such as question answering and language inference, without substantial task- speciﬁc architecture modiﬁcations.\n\nBERT is conceptually simple and empirically powerful. It obtains new state-of-the-art re- sults on eleven natural language processing tasks, including pushing the GLUE score to 80.5% (7.7% point absolute improvement), MultiNLI accuracy to 86.7% (4.6% absolute improvement), SQuAD v1.1 question answer- ing Test F1 to 93.2 (1.5 point absolute im- provement) and SQuAD v2.0 Test F1 to 83.1 (5.1 point absolute improvement).\n\n[S3] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H4] 3 BERT · p.4 · score 0.59\nInput/Output Representations To make BERT handle a variety of down-stream tasks, our input representation is able to unambiguously represent both a single sentence and a pair of sentences (e.g., ⟨Question, Answer ⟩) in one token sequence. Throughout this work, a “sentence” can be an arbi- trary span of contiguous text, rather than an actual linguistic sentence. A “sequence” refers to the in- put token sequence to BERT, which may be a sin- gle sentence or two sentences packed together.\n\nWe use WordPiece embeddings (Wu et al., 2016) with a 30,000 token vocabulary. The ﬁrst token of every sequence is always a special clas- siﬁcation token ([CLS]). The ﬁnal hidden state corresponding to this token is used as the ag- gregate sequence representation for classiﬁcation tasks. Sentence pairs are packed together into a single sequence. We differentiate the sentences in two ways. First, we separate them with a special token ([SEP]). Second, we add a learned embed- ding to every token indicating whether it belongs to sentence A or sentence B. As shown in Figure 1, we denote input embedding as E, the ﬁnal hidden vector of the special [CLS] token as C ∈RH, and the ﬁnal hidden vector for the ith input token as Ti ∈RH.\n\nFor a given token, its input representation is constructed by summing the corresponding token, segment, and position embeddings. A visualiza- tion of this construction can be seen in Figure 2.\n\n[S4] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H5] 5 Ablation Studies > [H6] 5.3 Feature-based Approach with BERT · p.9 · score 0.56\nlayer in the output. We use the representation of the ﬁrst sub-token as the input to the token-level classiﬁer over the NER label set.\n\nTo ablate the ﬁne-tuning approach, we apply the feature-based approach by extracting the activa- tions from one or more layers without ﬁne-tuning any parameters of BERT. These contextual em- beddings are used as input to a randomly initial- ized two-layer 768-dimensional BiLSTM before the classiﬁcation layer.\n\nResults are presented in Table 7. BERTLARGE performs competitively with state-of-the-art meth- ods. The best performing method concatenates the token representations from the top four hidden lay- ers of the pre-trained Transformer, which is only 0.3 F1 behind ﬁne-tuning the entire model. This demonstrates that BERT is effective for both ﬁne- tuning and feature-based approaches.\n\n[S5] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 4 Experiments > [H7] 4.1 GLUE · p.6 · score 0.56\nWe use a batch size of 32 and ﬁne-tune for 3 epochs over the data for all GLUE tasks. For each task, we selected the best ﬁne-tuning learning rate (among 5e-5, 4e-5, 3e-5, and 2e-5) on the Dev set. Additionally, for BERTLARGE we found that ﬁne- tuning was sometimes unstable on small datasets, so we ran several random restarts and selected the best model on the Dev set. With random restarts, we use the same pre-trained checkpoint but per- form different ﬁne-tuning data shufﬂing and clas- siﬁer layer initialization.9\n\nResults are presented in Table 1. Both BERTBASE and BERTLARGE outperform all sys- tems on all tasks by a substantial margin, obtaining 4.5% and 7.0% respective average accuracy im- provement over the prior state of the art. Note that BERTBASE and OpenAI GPT are nearly identical in terms of model architecture apart from the at- tention masking. For the largest and most widely reported GLUE task, MNLI, BERT obtains a 4.6% absolute accuracy improvement. On the ofﬁcial GLUE leaderboard10, BERTLARGE obtains a score of 80.5, compared to OpenAI GPT, which obtains 72.8 as of the date of writing.\n\nWe ﬁnd that BERTLARGE signiﬁcantly outper- forms BERTBASE across all tasks, especially those with very little training data. The effect of model size is explored more thoroughly in Section 5.2.\n\n(more: search_collection with the same arguments and part 2)"
+    },
+    {
+      "name": "search_collection",
+      "arguments": {
+        "query": "BERT sentiment",
+        "method": "lexical"
+      },
+      "failed": false,
+      "result": "search_collection \"BERT sentiment\" (lexical, match all, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 1 not returned before in this turn; no more\n\n[S6] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H4] 3 BERT > [H8] 3.2 Fine-tuning BERT · p.5 · score 1.79 · 5 occurrence(s)\n3.2 Fine-tuning BERT\n\nFine-tuning is straightforward since the self- attention mechanism in the Transformer al- lows BERT to model many downstream tasks— whether they involve single text or text pairs—by swapping out the appropriate inputs and outputs. For applications involving text pairs, a common pattern is to independently encode text pairs be- fore applying bidirectional cross attention, such as Parikh et al. (2016); Seo et al. (2017). BERT instead uses the self-attention mechanism to unify these two stages, as encoding a concatenated text pair with self-attention effectively includes bidi- rectional cross attention between two sentences.\n\nFor each task, we simply plug in the task- speciﬁc inputs and outputs into BERT and ﬁne- tune all the parameters end-to-end. At the in- put, sentence A and sentence B from pre-training are analogous to (1) sentence pairs in paraphras- ing, (2) hypothesis-premise pairs in entailment, (3) question-passage pairs in question answering, and\n\n(4) a degenerate text-∅pair in text classiﬁcation or sequence tagging. At the output, the token rep- resentations are fed into an output layer for token- level tasks, such as sequence tagging or question answering, and the [CLS] representation is fed into an output layer for classiﬁcation, such as en- tailment or sentiment analysis.\n\nCompared to pre-training, ﬁne-tuning is rela- tively inexpensive. All of the results in the pa- per can be replicated in at most 1 hour on a sin- gle Cloud TPU, or a few hours on a GPU, starting from the exact same pre-trained model.7 We de- scribe the task-speciﬁc details in the correspond- ing subsections of Section 4. More details can be found in Appendix A.5."
+    },
+    {
+      "name": "search_collection",
+      "arguments": {
+        "limit": 10,
+        "method": "lexical",
+        "query": "SST-2 SST"
+      },
+      "failed": false,
+      "result": "search_collection \"SST-2 SST\" (lexical, match all, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 1 not returned before in this turn; no more\n\n[S7] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H9] B Detailed Experimental Setup > [H10] B.1 Detailed Descriptions for the GLUE Benchmark Experiments. · p.14 · score 7.12 · 2 occurrence(s)\nB Detailed Experimental Setup\n\nB.1 Detailed Descriptions for the GLUE Benchmark Experiments.\n\nThe GLUE benchmark includes the following datasets, the descriptions of which were originally summarized in Wang et al. (2018a):\n\nMNLI Multi-Genre Natural Language Inference is a large-scale, crowdsourced entailment classiﬁ- cation task (Williams et al., 2018). Given a pair of sentences, the goal is to predict whether the sec- ond sentence is an entailment, contradiction, or neutral with respect to the ﬁrst one.\n\nQQP Quora Question Pairs is a binary classiﬁ- cation task where the goal is to determine if two questions asked on Quora are semantically equiv- alent (Chen et al., 2018).\n\nQNLI Question Natural Language Inference is a version of the Stanford Question Answering Dataset (Rajpurkar et al., 2016) which has been converted to a binary classiﬁcation task (Wang et al., 2018a). The positive examples are (ques- tion, sentence) pairs which do contain the correct answer, and the negative examples are (question, sentence) from the same paragraph which do not contain the answer.\n\nSST-2 The Stanford Sentiment Treebank is a binary single-sentence classiﬁcation task consist- ing of sentences extracted from movie reviews"
+    },
+    {
+      "name": "search_collection",
+      "arguments": {
+        "method": "lexical",
+        "query": "SST-2 accuracy table 1"
+      },
+      "failed": false,
+      "result": "search_collection \"SST-2 accuracy table 1\" (lexical, match all, relevance): 0 FEU(s) in all (no FEU contains all of: sst 2 accuracy table 1); part 1: 0 returned, 0 not returned before in this turn; no more"
+    },
+    {
+      "name": "read_section",
+      "arguments": {
+        "section": "H1",
+        "part": 1,
+        "chars": 6000
+      },
+      "failed": false,
+      "result": "read_section [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding ([D1] document-001.pdf), part 1; more follow\n[H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding\n  [S8] body · p.1\nJacob Devlin Ming-Wei Chang Kenton Lee Kristina Toutanova Google AI Language\n  [S9] body · p.1\n{jacobdevlin,mingweichang,kentonl,kristout}@google.com\n  [H3] Abstract\n    [S10] body · p.1\nWe introduce a new language representa- tion model called BERT, which stands for Bidirectional Encoder Representations from Transformers. Unlike recent language repre- sentation models (Peters et al., 2018a; Rad- ford et al., 2018), BERT is designed to pre- train deep bidirectional representations from unlabeled text by jointly conditioning on both left and right context in all layers. As a re- sult, the pre-trained BERT model can be ﬁne- tuned with just one additional output layer to create state-of-the-art models for a wide range of tasks, such as question answering and language inference, without substantial task- speciﬁc architecture modiﬁcations.\n    [S11] body · p.1\nBERT is conceptually simple and empirically powerful. It obtains new state-of-the-art re- sults on eleven natural language processing tasks, including pushing the GLUE score to 80.5% (7.7% point absolute improvement), MultiNLI accuracy to 86.7% (4.6% absolute improvement), SQuAD v1.1 question answer- ing Test F1 to 93.2 (1.5 point absolute im- provement) and SQuAD v2.0 Test F1 to 83.1 (5.1 point absolute improvement).\n  [H11] 1 Introduction\n    [S12] body · p.1\nLanguage model pre-training has been shown to be effective for improving many natural language processing tasks (Dai and Le, 2015; Peters et al., 2018a; Radford et al., 2018; Howard and Ruder, 2018). These include sentence-level tasks such as natural language inference (Bowman et al., 2015; Williams et al., 2018) and paraphrasing (Dolan and Brockett, 2005), which aim to predict the re- lationships between sentences by analyzing them holistically, as well as token-level tasks such as named entity recognition and question answering, where models are required to produce ﬁne-grained output at the token level (Tjong Kim Sang and De Meulder, 2003; Rajpurkar et al., 2016).\n    [S13] body · p.1\nThere are two existing strategies for apply- ing pre-trained language representations to down- stream tasks: feature-based and ﬁne-tuning. The feature-based approach, such as ELMo (Peters et al., 2018a), uses task-speciﬁc architectures that include the pre-trained representations as addi- tional features. The ﬁne-tuning approach, such as the Generative Pre-trained Transformer (OpenAI GPT) (Radford et al., 2018), introduces minimal task-speciﬁc parameters, and is trained on the downstream tasks by simply ﬁne-tuning all pre- trained parameters. The two approaches share the same objective function during pre-training, where they use unidirectional language models to learn general language representations.\n    [S14] body · p.1\nWe argue that current techniques restrict the power of the pre-trained representations, espe- cially for the ﬁne-tuning approaches. The ma- jor limitation is that standard language models are unidirectional, and this limits the choice of archi- tectures that can be used during pre-training. For example, in OpenAI GPT, the authors use a left-to- right architecture, where every token can only at- tend to previous tokens in the self-attention layers of the Transformer (Vaswani et al., 2017). Such re- strictions are sub-optimal for sentence-level tasks, and could be very harmful when applying ﬁne- tuning based approaches to token-level tasks such as question answering, where it is crucial to incor- porate context from both directions.\n    [S15] body · p.1\nIn this paper, we improve the ﬁne-tuning based approaches by proposing BERT: Bidirectional Encoder Representations from Transformers. BERT alleviates the previously mentioned unidi- rectionality constraint by using a “masked lan- guage model” (MLM) pre-training objective, in- spired by the Cloze task (Taylor, 1953). The masked language model randomly masks some of the tokens from the input, and the objective is to predict the original vocabulary id of the masked\n    [S16] body · p.2\nword based only on its context. Unlike left-to- right language model pre-training, the MLM ob- jective enables the representation to fuse the left and the right context, which allows us to pre- train a deep bidirectional Transformer. In addi- tion to the masked language model, we also use a “next sentence prediction” task that jointly pre- trains text-pair representations. The contributions of our paper are as follows:\n    [S17] body · p.2\n• We demonstrate the importance of bidirectional pre-training for language representations. Un- like Radford et al. (2018), which uses unidirec- tional language models for pre-training, BERT uses masked language models to enable pre- trained deep bidirectional representations. This is also in contrast to Peters et al. (2018a), which uses a shallow concatenation of independently trained left-to-right and right-to-left LMs.\n    [S18] body · p.2\n• We show that pre-trained representations reduce the need for many heavily-engineered task- speciﬁc architectures. BERT is the ﬁrst ﬁne- tuning based representation model that achieves state-of-the-art performance on a large suite of sentence-level and token-level tasks, outper- forming many task-speciﬁc architectures.\n    [S19] body · p.2\n• BERT advances the state of the art for eleven NLP tasks. The code and pre-trained mod- els are available at https://github.com/ google-research/bert.\n  [H12] 2 Related Work\n    [S20] body · p.2\nThere is a long history of pre-training general lan- guage representations, and we brieﬂy review the most widely-used approaches in this section.\n    [H13] 2.1 Unsupervised Feature-based Approaches\n(more: read_section with the same arguments and part 2)"
+    },
+    {
+      "name": "read_section",
+      "arguments": {
+        "section": "H2",
+        "part": 1,
+        "chars": 6000
+      },
+      "failed": false,
+      "result": "read_section [H2] 4 Experiments ([D1] document-001.pdf), part 1; more follow\n[H2] 4 Experiments\n  [S21] body · p.5\nIn this section, we present BERT ﬁne-tuning re- sults on 11 NLP tasks.\n  [H7] 4.1 GLUE\n    [S22] body · p.5\nThe General Language Understanding Evaluation (GLUE) benchmark (Wang et al., 2018a) is a col- lection of diverse natural language understanding tasks. Detailed descriptions of GLUE datasets are included in Appendix B.1.\n    [S23] body · p.5\nTo ﬁne-tune on GLUE, we represent the input sequence (for single sentence or sentence pairs) as described in Section 3, and use the ﬁnal hid- den vector C ∈RH corresponding to the ﬁrst input token ([CLS]) as the aggregate representa- tion. The only new parameters introduced during ﬁne-tuning are classiﬁcation layer weights W ∈ RK×H, where K is the number of labels. We com- pute a standard classiﬁcation loss with C and W, i.e., log(softmax(CW T )).\n    [S24] table · p.6 (text/plain source)\nSystem MNLI-(m/mm) QQP QNLI SST-2 CoLA STS-B MRPC RTE Average 392k 363k 108k 67k 8.5k 5.7k 3.5k 2.5k - Pre-OpenAI SOTA 80.6/80.1 66.1 82.3 93.2 35.0 81.0 86.0 61.7 74.0 BiLSTM+ELMo+Attn 76.4/76.1 64.8 79.8 90.4 36.0 73.3 84.9 56.8 71.0 OpenAI GPT 82.1/81.4 70.3 87.4 91.3 45.4 80.0 82.3 56.0 75.1 BERTBASE 84.6/83.4 71.2 90.5 93.5 52.1 85.8 88.9 66.4 79.6 BERTLARGE 86.7/85.9 72.1 92.7 94.9 60.5 86.5 89.3 70.1 82.1\nTable 1: GLUE Test results, scored by the evaluation server (https://gluebenchmark.com/leaderboard). The number below each task denotes the number of training examples. The “Average” column is slightly different than the ofﬁcial GLUE score, since we exclude the problematic WNLI set.8 BERT and OpenAI GPT are single- model, single task. F1 scores are reported for QQP and MRPC, Spearman correlations are reported for STS-B, and accuracy scores are reported for the other tasks. We exclude entries that use BERT as one of their components.\n    [S25] body · p.6\nWe use a batch size of 32 and ﬁne-tune for 3 epochs over the data for all GLUE tasks. For each task, we selected the best ﬁne-tuning learning rate (among 5e-5, 4e-5, 3e-5, and 2e-5) on the Dev set. Additionally, for BERTLARGE we found that ﬁne- tuning was sometimes unstable on small datasets, so we ran several random restarts and selected the best model on the Dev set. With random restarts, we use the same pre-trained checkpoint but per- form different ﬁne-tuning data shufﬂing and clas- siﬁer layer initialization.9\n    [S26] body · p.6\nResults are presented in Table 1. Both BERTBASE and BERTLARGE outperform all sys- tems on all tasks by a substantial margin, obtaining 4.5% and 7.0% respective average accuracy im- provement over the prior state of the art. Note that BERTBASE and OpenAI GPT are nearly identical in terms of model architecture apart from the at- tention masking. For the largest and most widely reported GLUE task, MNLI, BERT obtains a 4.6% absolute accuracy improvement. On the ofﬁcial GLUE leaderboard10, BERTLARGE obtains a score of 80.5, compared to OpenAI GPT, which obtains 72.8 as of the date of writing.\n    [S27] body · p.6\nWe ﬁnd that BERTLARGE signiﬁcantly outper- forms BERTBASE across all tasks, especially those with very little training data. The effect of model size is explored more thoroughly in Section 5.2.\n  [H14] 4.2 SQuAD v1.1\n    [S28] body · p.6\nThe Stanford Question Answering Dataset (SQuAD v1.1) is a collection of 100k crowd- sourced question/answer pairs (Rajpurkar et al., 2016). Given a question and a passage from\n    [S29] body · p.6\nWikipedia containing the answer, the task is to predict the answer text span in the passage.\n    [S30] body · p.6\nAs shown in Figure 1, in the question answer- ing task, we represent the input question and pas- sage as a single packed sequence, with the ques- tion using the A embedding and the passage using the B embedding. We only introduce a start vec- tor S ∈RH and an end vector E ∈RH during ﬁne-tuning. The probability of word i being the start of the answer span is computed as a dot prod- uct between Ti and S followed by a softmax over all of the words in the paragraph: Pi = eS·Ti P\nj eS·Tj .\nThe analogous formula is used for the end of the answer span. The score of a candidate span from position i to position j is deﬁned as S·Ti + E·Tj, and the maximum scoring span where j ≥i is used as a prediction. The training objective is the sum of the log-likelihoods of the correct start and end positions. We ﬁne-tune for 3 epochs with a learning rate of 5e-5 and a batch size of 32.\n    [S31] body · p.6\nTable 2 shows top leaderboard entries as well as results from top published systems (Seo et al., 2017; Clark and Gardner, 2018; Peters et al., 2018a; Hu et al., 2018). The top results from the SQuAD leaderboard do not have up-to-date public system descriptions available,11 and are allowed to use any public data when training their systems. We therefore use modest data augmentation in our system by ﬁrst ﬁne-tuning on TriviaQA (Joshi et al., 2017) befor ﬁne-tuning on SQuAD.\n    [S32] body · p.6\nOur best performing system outperforms the top leaderboard system by +1.5 F1 in ensembling and +1.3 F1 as a single system. In fact, our single BERT model outperforms the top ensemble sys- tem in terms of F1 score. Without TriviaQA ﬁne-\n    [S33] table · p.7 (text/plain source)\nSystem Dev Test EM F1 EM F1\nTop Leaderboard Systems (Dec 10th, 2018) Human - - 82.3 91.2 #1 Ensemble - nlnet - - 86.0 91.7 #2 Ensemble - QANet - - 84.5 90.5\nPublished BiDAF+ELMo (Single) - 85.6 - 85.8 R.M. Reader (Ensemble) 81.2 87.9 82.3 88.5\nOurs BERTBASE (Single) 80.8 88.5 - - BERTLARGE (Single) 84.1 90.9 - - BERTLARGE (Ensemble) 85.8 91.8 - - BERTLARGE (Sgl.+TriviaQA) 84.2 91.1 85.1 91.8 BERTLARGE (Ens.+TriviaQA) 86.2 92.2 87.4 93.2\nTable 2: SQuAD 1.1 results. The BERT ensemble is 7x systems which use different pre-training check- points and ﬁne-tuning seeds.\n    [S34] table · p.7 (text/plain source)\nSystem Dev Test EM F1 EM F1\nTop Leaderboard Systems (Dec 10th, 2018) Human 86.3 89.0 86.9 89.5 #1 Single - MIR-MRC (F-Net) - - 74.8 78.0 #2 Single - nlnet - - 74.2 77.1\nPublished unet (Ensemble) - - 71.4 74.9 SLQA+ (Single) - 71.4 74.4\nOurs BERTLARGE (Single) 78.7 81.9 80.0 83.1\nTable 3: SQuAD 2.0 results. We exclude entries that use BERT as one of their components.\n    [S35] body · p.7\ntuning data, we only lose 0.1-0.4 F1, still outper- forming all existing systems by a wide margin.12\n  [H15] 4.3 SQuAD v2.0\n(more: read_section with the same arguments and part 2)"
+    },
+    {
+      "name": "read_section",
+      "arguments": {
+        "section": "S24",
+        "mode": "source",
+        "part": 1,
+        "chars": 3000
+      },
+      "failed": false,
+      "result": "read_section [H7] 4.1 GLUE ([D1] document-001.pdf), the section of [S24], part 1, original source; no more\n[H7] 4.1 GLUE\n  [S22] body · p.5 (text/plain source)\nThe General Language Understanding Evaluation (GLUE) benchmark (Wang et al., 2018a) is a col- lection of diverse natural language understanding tasks. Detailed descriptions of GLUE datasets are included in Appendix B.1.\n  [S23] body · p.5 (text/plain source)\nTo ﬁne-tune on GLUE, we represent the input sequence (for single sentence or sentence pairs) as described in Section 3, and use the ﬁnal hid- den vector C ∈RH corresponding to the ﬁrst input token ([CLS]) as the aggregate representa- tion. The only new parameters introduced during ﬁne-tuning are classiﬁcation layer weights W ∈ RK×H, where K is the number of labels. We com- pute a standard classiﬁcation loss with C and W, i.e., log(softmax(CW T )).\n  [S24] table · p.6 (text/plain source)\nSystem MNLI-(m/mm) QQP QNLI SST-2 CoLA STS-B MRPC RTE Average 392k 363k 108k 67k 8.5k 5.7k 3.5k 2.5k - Pre-OpenAI SOTA 80.6/80.1 66.1 82.3 93.2 35.0 81.0 86.0 61.7 74.0 BiLSTM+ELMo+Attn 76.4/76.1 64.8 79.8 90.4 36.0 73.3 84.9 56.8 71.0 OpenAI GPT 82.1/81.4 70.3 87.4 91.3 45.4 80.0 82.3 56.0 75.1 BERTBASE 84.6/83.4 71.2 90.5 93.5 52.1 85.8 88.9 66.4 79.6 BERTLARGE 86.7/85.9 72.1 92.7 94.9 60.5 86.5 89.3 70.1 82.1\nTable 1: GLUE Test results, scored by the evaluation server (https://gluebenchmark.com/leaderboard). The number below each task denotes the number of training examples. The “Average” column is slightly different than the ofﬁcial GLUE score, since we exclude the problematic WNLI set.8 BERT and OpenAI GPT are single- model, single task. F1 scores are reported for QQP and MRPC, Spearman correlations are reported for STS-B, and accuracy scores are reported for the other tasks. We exclude entries that use BERT as one of their components.\n  [S25] body · p.6 (text/plain source)\nWe use a batch size of 32 and ﬁne-tune for 3 epochs over the data for all GLUE tasks. For each task, we selected the best ﬁne-tuning learning rate (among 5e-5, 4e-5, 3e-5, and 2e-5) on the Dev set. Additionally, for BERTLARGE we found that ﬁne- tuning was sometimes unstable on small datasets, so we ran several random restarts and selected the best model on the Dev set. With random restarts, we use the same pre-trained checkpoint but per- form different ﬁne-tuning data shufﬂing and clas- siﬁer layer initialization.9\n  [S26] body · p.6 (text/plain source)\nResults are presented in Table 1. Both BERTBASE and BERTLARGE outperform all sys- tems on all tasks by a substantial margin, obtaining 4.5% and 7.0% respective average accuracy im- provement over the prior state of the art. Note that BERTBASE and OpenAI GPT are nearly identical in terms of model architecture apart from the at- tention masking. For the largest and most widely reported GLUE task, MNLI, BERT obtains a 4.6% absolute accuracy improvement. On the ofﬁcial GLUE leaderboard10, BERTLARGE obtains a score of 80.5, compared to OpenAI GPT, which obtains 72.8 as of the date of writing.\n  [S27] body · p.6 (text/plain source)\nWe ﬁnd that BERTLARGE signiﬁcantly outper- forms BERTBASE across all tasks, especially those with very little training data. The effect of model size is explored more thoroughly in Section 5.2."
+    }
+  ],
+  "model_calls": 8,
+  "tokens": {
+    "model": {
+      "input": 83692,
+      "output": 2102,
+      "cached": 67712
+    },
+    "curator": {
+      "input": null,
+      "output": null,
+      "cached": null
+    }
+  },
+  "model": "qwen3.6:35b-a3b@a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+  "events": [
+    {
+      "type": "turn_started",
+      "question": "how accurately does BERT classify the sentiment of sentences",
+      "documents": "All docs (1 document(s))",
+      "changes": {
+        "refs": [],
+        "cursors": []
+      }
+    },
+    {
+      "type": "call_budgeted",
+      "step": 1,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_bou1tnor",
+            "name": "list_documents",
+            "arguments": {}
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "The user wants to know how accurately BERT classifies the sentiment of sentences. I need to look for documents in the collection that discuss BERT and its performance on sentiment classification tasks (likely GLUE or SuperGLUE benchmarks, SST-2, etc.).\n\nLet's first list the documents in the collection to see what is available.\nThen I will search for \"BERT\" and \"sentiment\" or \"classification\" within those documents.\nI will then extract the relevant performance metrics."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 6595,
+        "output": 117,
+        "cached": 6182
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_bou1tnor",
+        "name": "list_documents",
+        "arguments": {}
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_bou1tnor",
+      "content": "list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n[D1] document-001.pdf (pdf)",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "D1",
+            "kind": "D",
+            "entity": "document",
+            "id": "qu6dakxo9igjnnvbtgszs"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 2,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_03owuz6a",
+            "name": "search_collection",
+            "arguments": {
+              "query": "BERT sentiment classification accuracy performance",
+              "method": "semantic"
+            }
+          },
+          {
+            "id": "call_cumutp1m",
+            "name": "search_collection",
+            "arguments": {
+              "query": "BERT sentiment",
+              "method": "lexical"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "There is one document in the collection: D1 (document-001.pdf). I need to search this document for information about BERT's accuracy on sentiment classification. I'll do a semantic and lexical search."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 6768,
+        "output": 126,
+        "cached": 6182
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_03owuz6a",
+        "name": "search_collection",
+        "arguments": {
+          "query": "BERT sentiment classification accuracy performance",
+          "method": "semantic"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_03owuz6a",
+      "content": "search_collection \"BERT sentiment classification accuracy performance\" (semantic): 53 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n\n[S1] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 4 Experiments · p.5 · score 0.61\n4 Experiments\n\nIn this section, we present BERT ﬁne-tuning re- sults on 11 NLP tasks.\n\n[S2] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H3] Abstract · p.1 · score 0.60\nAbstract\n\nWe introduce a new language representa- tion model called BERT, which stands for Bidirectional Encoder Representations from Transformers. Unlike recent language repre- sentation models (Peters et al., 2018a; Rad- ford et al., 2018), BERT is designed to pre- train deep bidirectional representations from unlabeled text by jointly conditioning on both left and right context in all layers. As a re- sult, the pre-trained BERT model can be ﬁne- tuned with just one additional output layer to create state-of-the-art models for a wide range of tasks, such as question answering and language inference, without substantial task- speciﬁc architecture modiﬁcations.\n\nBERT is conceptually simple and empirically powerful. It obtains new state-of-the-art re- sults on eleven natural language processing tasks, including pushing the GLUE score to 80.5% (7.7% point absolute improvement), MultiNLI accuracy to 86.7% (4.6% absolute improvement), SQuAD v1.1 question answer- ing Test F1 to 93.2 (1.5 point absolute im- provement) and SQuAD v2.0 Test F1 to 83.1 (5.1 point absolute improvement).\n\n[S3] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H4] 3 BERT · p.4 · score 0.59\nInput/Output Representations To make BERT handle a variety of down-stream tasks, our input representation is able to unambiguously represent both a single sentence and a pair of sentences (e.g., ⟨Question, Answer ⟩) in one token sequence. Throughout this work, a “sentence” can be an arbi- trary span of contiguous text, rather than an actual linguistic sentence. A “sequence” refers to the in- put token sequence to BERT, which may be a sin- gle sentence or two sentences packed together.\n\nWe use WordPiece embeddings (Wu et al., 2016) with a 30,000 token vocabulary. The ﬁrst token of every sequence is always a special clas- siﬁcation token ([CLS]). The ﬁnal hidden state corresponding to this token is used as the ag- gregate sequence representation for classiﬁcation tasks. Sentence pairs are packed together into a single sequence. We differentiate the sentences in two ways. First, we separate them with a special token ([SEP]). Second, we add a learned embed- ding to every token indicating whether it belongs to sentence A or sentence B. As shown in Figure 1, we denote input embedding as E, the ﬁnal hidden vector of the special [CLS] token as C ∈RH, and the ﬁnal hidden vector for the ith input token as Ti ∈RH.\n\nFor a given token, its input representation is constructed by summing the corresponding token, segment, and position embeddings. A visualiza- tion of this construction can be seen in Figure 2.\n\n[S4] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H5] 5 Ablation Studies > [H6] 5.3 Feature-based Approach with BERT · p.9 · score 0.56\nlayer in the output. We use the representation of the ﬁrst sub-token as the input to the token-level classiﬁer over the NER label set.\n\nTo ablate the ﬁne-tuning approach, we apply the feature-based approach by extracting the activa- tions from one or more layers without ﬁne-tuning any parameters of BERT. These contextual em- beddings are used as input to a randomly initial- ized two-layer 768-dimensional BiLSTM before the classiﬁcation layer.\n\nResults are presented in Table 7. BERTLARGE performs competitively with state-of-the-art meth- ods. The best performing method concatenates the token representations from the top four hidden lay- ers of the pre-trained Transformer, which is only 0.3 F1 behind ﬁne-tuning the entire model. This demonstrates that BERT is effective for both ﬁne- tuning and feature-based approaches.\n\n[S5] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 4 Experiments > [H7] 4.1 GLUE · p.6 · score 0.56\nWe use a batch size of 32 and ﬁne-tune for 3 epochs over the data for all GLUE tasks. For each task, we selected the best ﬁne-tuning learning rate (among 5e-5, 4e-5, 3e-5, and 2e-5) on the Dev set. Additionally, for BERTLARGE we found that ﬁne- tuning was sometimes unstable on small datasets, so we ran several random restarts and selected the best model on the Dev set. With random restarts, we use the same pre-trained checkpoint but per- form different ﬁne-tuning data shufﬂing and clas- siﬁer layer initialization.9\n\nResults are presented in Table 1. Both BERTBASE and BERTLARGE outperform all sys- tems on all tasks by a substantial margin, obtaining 4.5% and 7.0% respective average accuracy im- provement over the prior state of the art. Note that BERTBASE and OpenAI GPT are nearly identical in terms of model architecture apart from the at- tention masking. For the largest and most widely reported GLUE task, MNLI, BERT obtains a 4.6% absolute accuracy improvement. On the ofﬁcial GLUE leaderboard10, BERTLARGE obtains a score of 80.5, compared to OpenAI GPT, which obtains 72.8 as of the date of writing.\n\nWe ﬁnd that BERTLARGE signiﬁcantly outper- forms BERTBASE across all tasks, especially those with very little training data. The effect of model size is explored more thoroughly in Section 5.2.\n\n(more: search_collection with the same arguments and part 2)",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "H1",
+            "kind": "H",
+            "entity": "block",
+            "id": "034zf4rtym4nasali83st"
+          },
+          {
+            "key": "H2",
+            "kind": "H",
+            "entity": "block",
+            "id": "z8a6vbne6e0aw42rjnnd8"
+          },
+          {
+            "key": "S1",
+            "kind": "S",
+            "entity": "unit",
+            "id": "fiz0gr684nxan5db7frto"
+          },
+          {
+            "key": "H3",
+            "kind": "H",
+            "entity": "block",
+            "id": "8ubo4nxfvtjnue2hfvxp9"
+          },
+          {
+            "key": "S2",
+            "kind": "S",
+            "entity": "unit",
+            "id": "blb853795t7g20fv6q5eq"
+          },
+          {
+            "key": "H4",
+            "kind": "H",
+            "entity": "block",
+            "id": "mhx3z06p1ulohm9bxw5b0"
+          },
+          {
+            "key": "S3",
+            "kind": "S",
+            "entity": "unit",
+            "id": "itatrat5k1mgat4ovlfno"
+          },
+          {
+            "key": "H5",
+            "kind": "H",
+            "entity": "block",
+            "id": "szub2qvm8tdl1hk6nb1j3"
+          },
+          {
+            "key": "H6",
+            "kind": "H",
+            "entity": "block",
+            "id": "0w3dmi40vbd5q2kow1lto"
+          },
+          {
+            "key": "S4",
+            "kind": "S",
+            "entity": "unit",
+            "id": "ev7yoyibd6meq1psezd2l"
+          },
+          {
+            "key": "H7",
+            "kind": "H",
+            "entity": "block",
+            "id": "rcfc3rkchv0z7hb9r1c4r"
+          },
+          {
+            "key": "S5",
+            "kind": "S",
+            "entity": "unit",
+            "id": "gfa5a5l3pphyh99ism7tc"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "z8a6vbne6e0aw42rjnnd8",
+            "np2k9puv11mwp4usvmn7u"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "8ubo4nxfvtjnue2hfvxp9",
+            "sh2znaoqao0b6epuhdb5w",
+            "zq1sd2nyromxp3v310ba6"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "vx478apmz51d32trfw1x3",
+            "glh6rye6cciv36sqcuttt",
+            "zqj1nyjrrxcpc3szza7pb"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "isgao5fz7fxjmkay0eu75",
+            "hcl3ktwm2jsyfv7hrs66z",
+            "ojphtx0fg0gfz4qxvrvne"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "9og3w8d432unkzisv2a5p",
+            "pwqak04a53vystabz01c0",
+            "l1de9shouzfj7na0df1tb"
+          ],
+          "extent": "complete"
+        }
+      ],
+      "retrieved": [
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "fiz0gr684nxan5db7frto"
+          ]
+        },
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "blb853795t7g20fv6q5eq"
+          ]
+        },
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "itatrat5k1mgat4ovlfno"
+          ]
+        },
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "ev7yoyibd6meq1psezd2l"
+          ]
+        },
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "gfa5a5l3pphyh99ism7tc"
+          ]
+        }
+      ],
+      "read": null
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_cumutp1m",
+        "name": "search_collection",
+        "arguments": {
+          "query": "BERT sentiment",
+          "method": "lexical"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_cumutp1m",
+      "content": "search_collection \"BERT sentiment\" (lexical, match all, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 1 not returned before in this turn; no more\n\n[S6] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H4] 3 BERT > [H8] 3.2 Fine-tuning BERT · p.5 · score 1.79 · 5 occurrence(s)\n3.2 Fine-tuning BERT\n\nFine-tuning is straightforward since the self- attention mechanism in the Transformer al- lows BERT to model many downstream tasks— whether they involve single text or text pairs—by swapping out the appropriate inputs and outputs. For applications involving text pairs, a common pattern is to independently encode text pairs be- fore applying bidirectional cross attention, such as Parikh et al. (2016); Seo et al. (2017). BERT instead uses the self-attention mechanism to unify these two stages, as encoding a concatenated text pair with self-attention effectively includes bidi- rectional cross attention between two sentences.\n\nFor each task, we simply plug in the task- speciﬁc inputs and outputs into BERT and ﬁne- tune all the parameters end-to-end. At the in- put, sentence A and sentence B from pre-training are analogous to (1) sentence pairs in paraphras- ing, (2) hypothesis-premise pairs in entailment, (3) question-passage pairs in question answering, and\n\n(4) a degenerate text-∅pair in text classiﬁcation or sequence tagging. At the output, the token rep- resentations are fed into an output layer for token- level tasks, such as sequence tagging or question answering, and the [CLS] representation is fed into an output layer for classiﬁcation, such as en- tailment or sentiment analysis.\n\nCompared to pre-training, ﬁne-tuning is rela- tively inexpensive. All of the results in the pa- per can be replicated in at most 1 hour on a sin- gle Cloud TPU, or a few hours on a GPU, starting from the exact same pre-trained model.7 We de- scribe the task-speciﬁc details in the correspond- ing subsections of Section 4. More details can be found in Appendix A.5.",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "H8",
+            "kind": "H",
+            "entity": "block",
+            "id": "4fbc8fao71ghn4rqcf50q"
+          },
+          {
+            "key": "S6",
+            "kind": "S",
+            "entity": "unit",
+            "id": "49749wuo2nixkf6uno4ia"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "4fbc8fao71ghn4rqcf50q",
+            "nuru30ll18yccrucwtagz",
+            "qk3ik4nfr131e4a1ooe1y",
+            "gi00jswhazh4jvu6p8ixb",
+            "f1bg8t52dm47pwhxgmp80"
+          ],
+          "extent": "complete"
+        }
+      ],
+      "retrieved": [
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "49749wuo2nixkf6uno4ia"
+          ]
+        }
+      ],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 3,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_ikbqhm3x",
+            "name": "search_collection",
+            "arguments": {
+              "limit": 10,
+              "method": "lexical",
+              "query": "SST-2 SST"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "The search results indicate there are mentions of sentiment analysis but might not give a specific accuracy number yet. I'll read the section on GLUE (Section 4.1) which lists the tasks and results. GLUE includes MNLI (Multi-Natural Language Inference), QQP, SST-2 (Stanford Sentiment Treebank), CoLA, etc. The prompt asks specifically about \"sentiment of sentences\", which usually refers to SST-2 in the GLUE benchmark context. I will get more details on the GLUE tasks and SST-2 accuracy. Let's do a lexical search for \"SST\" or read the GLUE section directly."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 9093,
+        "output": 191,
+        "cached": 6182
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_ikbqhm3x",
+        "name": "search_collection",
+        "arguments": {
+          "limit": 10,
+          "method": "lexical",
+          "query": "SST-2 SST"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_ikbqhm3x",
+      "content": "search_collection \"SST-2 SST\" (lexical, match all, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 1 not returned before in this turn; no more\n\n[S7] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H9] B Detailed Experimental Setup > [H10] B.1 Detailed Descriptions for the GLUE Benchmark Experiments. · p.14 · score 7.12 · 2 occurrence(s)\nB Detailed Experimental Setup\n\nB.1 Detailed Descriptions for the GLUE Benchmark Experiments.\n\nThe GLUE benchmark includes the following datasets, the descriptions of which were originally summarized in Wang et al. (2018a):\n\nMNLI Multi-Genre Natural Language Inference is a large-scale, crowdsourced entailment classiﬁ- cation task (Williams et al., 2018). Given a pair of sentences, the goal is to predict whether the sec- ond sentence is an entailment, contradiction, or neutral with respect to the ﬁrst one.\n\nQQP Quora Question Pairs is a binary classiﬁ- cation task where the goal is to determine if two questions asked on Quora are semantically equiv- alent (Chen et al., 2018).\n\nQNLI Question Natural Language Inference is a version of the Stanford Question Answering Dataset (Rajpurkar et al., 2016) which has been converted to a binary classiﬁcation task (Wang et al., 2018a). The positive examples are (ques- tion, sentence) pairs which do contain the correct answer, and the negative examples are (question, sentence) from the same paragraph which do not contain the answer.\n\nSST-2 The Stanford Sentiment Treebank is a binary single-sentence classiﬁcation task consist- ing of sentences extracted from movie reviews",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "H9",
+            "kind": "H",
+            "entity": "block",
+            "id": "p7uow8w69noimtf98h5t6"
+          },
+          {
+            "key": "H10",
+            "kind": "H",
+            "entity": "block",
+            "id": "prs4onkuveabm1s8nqxb0"
+          },
+          {
+            "key": "S7",
+            "kind": "S",
+            "entity": "unit",
+            "id": "g2rjrsqnkk9tfi0y1guoo"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "p7uow8w69noimtf98h5t6",
+            "prs4onkuveabm1s8nqxb0",
+            "akvaf354f9s5wqfxy62cv",
+            "a370kja7p1sco7xrttf22",
+            "zbr7kfyz89i0x6x4nub95",
+            "77zzba15d7wzs43212k9a",
+            "cf7vca9yfvv4bbbv4lmf0"
+          ],
+          "extent": "complete"
+        }
+      ],
+      "retrieved": [
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "g2rjrsqnkk9tfi0y1guoo"
+          ]
+        }
+      ],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 4,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_yt4ucxne",
+            "name": "search_collection",
+            "arguments": {
+              "method": "lexical",
+              "query": "SST-2 accuracy table 1"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "Ah! I see that the GLUE benchmark includes SST-2. I need to find the results for SST-2 in Table 1 or Section 4. Let me search for the actual accuracy numbers on SST-2 from BERT's results section."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 9725,
+        "output": 99,
+        "cached": 8069
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_yt4ucxne",
+        "name": "search_collection",
+        "arguments": {
+          "method": "lexical",
+          "query": "SST-2 accuracy table 1"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_yt4ucxne",
+      "content": "search_collection \"SST-2 accuracy table 1\" (lexical, match all, relevance): 0 FEU(s) in all (no FEU contains all of: sst 2 accuracy table 1); part 1: 0 returned, 0 not returned before in this turn; no more",
+      "failed": false,
+      "changes": {
+        "refs": [],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 5,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_j3np0a0m",
+            "name": "read_section",
+            "arguments": {
+              "section": "H1",
+              "part": 1,
+              "chars": 6000
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "I need to find the actual accuracy numbers for BERT on SST-2. I'll read the part of the document containing Table 1 or look for SST-2 results specifically in Section 4."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 9907,
+        "output": 98,
+        "cached": 8701
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_j3np0a0m",
+        "name": "read_section",
+        "arguments": {
+          "section": "H1",
+          "part": 1,
+          "chars": 6000
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_j3np0a0m",
+      "content": "read_section [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding ([D1] document-001.pdf), part 1; more follow\n[H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding\n  [S8] body · p.1\nJacob Devlin Ming-Wei Chang Kenton Lee Kristina Toutanova Google AI Language\n  [S9] body · p.1\n{jacobdevlin,mingweichang,kentonl,kristout}@google.com\n  [H3] Abstract\n    [S10] body · p.1\nWe introduce a new language representa- tion model called BERT, which stands for Bidirectional Encoder Representations from Transformers. Unlike recent language repre- sentation models (Peters et al., 2018a; Rad- ford et al., 2018), BERT is designed to pre- train deep bidirectional representations from unlabeled text by jointly conditioning on both left and right context in all layers. As a re- sult, the pre-trained BERT model can be ﬁne- tuned with just one additional output layer to create state-of-the-art models for a wide range of tasks, such as question answering and language inference, without substantial task- speciﬁc architecture modiﬁcations.\n    [S11] body · p.1\nBERT is conceptually simple and empirically powerful. It obtains new state-of-the-art re- sults on eleven natural language processing tasks, including pushing the GLUE score to 80.5% (7.7% point absolute improvement), MultiNLI accuracy to 86.7% (4.6% absolute improvement), SQuAD v1.1 question answer- ing Test F1 to 93.2 (1.5 point absolute im- provement) and SQuAD v2.0 Test F1 to 83.1 (5.1 point absolute improvement).\n  [H11] 1 Introduction\n    [S12] body · p.1\nLanguage model pre-training has been shown to be effective for improving many natural language processing tasks (Dai and Le, 2015; Peters et al., 2018a; Radford et al., 2018; Howard and Ruder, 2018). These include sentence-level tasks such as natural language inference (Bowman et al., 2015; Williams et al., 2018) and paraphrasing (Dolan and Brockett, 2005), which aim to predict the re- lationships between sentences by analyzing them holistically, as well as token-level tasks such as named entity recognition and question answering, where models are required to produce ﬁne-grained output at the token level (Tjong Kim Sang and De Meulder, 2003; Rajpurkar et al., 2016).\n    [S13] body · p.1\nThere are two existing strategies for apply- ing pre-trained language representations to down- stream tasks: feature-based and ﬁne-tuning. The feature-based approach, such as ELMo (Peters et al., 2018a), uses task-speciﬁc architectures that include the pre-trained representations as addi- tional features. The ﬁne-tuning approach, such as the Generative Pre-trained Transformer (OpenAI GPT) (Radford et al., 2018), introduces minimal task-speciﬁc parameters, and is trained on the downstream tasks by simply ﬁne-tuning all pre- trained parameters. The two approaches share the same objective function during pre-training, where they use unidirectional language models to learn general language representations.\n    [S14] body · p.1\nWe argue that current techniques restrict the power of the pre-trained representations, espe- cially for the ﬁne-tuning approaches. The ma- jor limitation is that standard language models are unidirectional, and this limits the choice of archi- tectures that can be used during pre-training. For example, in OpenAI GPT, the authors use a left-to- right architecture, where every token can only at- tend to previous tokens in the self-attention layers of the Transformer (Vaswani et al., 2017). Such re- strictions are sub-optimal for sentence-level tasks, and could be very harmful when applying ﬁne- tuning based approaches to token-level tasks such as question answering, where it is crucial to incor- porate context from both directions.\n    [S15] body · p.1\nIn this paper, we improve the ﬁne-tuning based approaches by proposing BERT: Bidirectional Encoder Representations from Transformers. BERT alleviates the previously mentioned unidi- rectionality constraint by using a “masked lan- guage model” (MLM) pre-training objective, in- spired by the Cloze task (Taylor, 1953). The masked language model randomly masks some of the tokens from the input, and the objective is to predict the original vocabulary id of the masked\n    [S16] body · p.2\nword based only on its context. Unlike left-to- right language model pre-training, the MLM ob- jective enables the representation to fuse the left and the right context, which allows us to pre- train a deep bidirectional Transformer. In addi- tion to the masked language model, we also use a “next sentence prediction” task that jointly pre- trains text-pair representations. The contributions of our paper are as follows:\n    [S17] body · p.2\n• We demonstrate the importance of bidirectional pre-training for language representations. Un- like Radford et al. (2018), which uses unidirec- tional language models for pre-training, BERT uses masked language models to enable pre- trained deep bidirectional representations. This is also in contrast to Peters et al. (2018a), which uses a shallow concatenation of independently trained left-to-right and right-to-left LMs.\n    [S18] body · p.2\n• We show that pre-trained representations reduce the need for many heavily-engineered task- speciﬁc architectures. BERT is the ﬁrst ﬁne- tuning based representation model that achieves state-of-the-art performance on a large suite of sentence-level and token-level tasks, outper- forming many task-speciﬁc architectures.\n    [S19] body · p.2\n• BERT advances the state of the art for eleven NLP tasks. The code and pre-trained mod- els are available at https://github.com/ google-research/bert.\n  [H12] 2 Related Work\n    [S20] body · p.2\nThere is a long history of pre-training general lan- guage representations, and we brieﬂy review the most widely-used approaches in this section.\n    [H13] 2.1 Unsupervised Feature-based Approaches\n(more: read_section with the same arguments and part 2)",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "S8",
+            "kind": "S",
+            "entity": "block",
+            "id": "7apyha7kybn4wkl13fljk"
+          },
+          {
+            "key": "S9",
+            "kind": "S",
+            "entity": "block",
+            "id": "j6tnmnh8v3fzsblrixpr6"
+          },
+          {
+            "key": "S10",
+            "kind": "S",
+            "entity": "block",
+            "id": "sh2znaoqao0b6epuhdb5w"
+          },
+          {
+            "key": "S11",
+            "kind": "S",
+            "entity": "block",
+            "id": "zq1sd2nyromxp3v310ba6"
+          },
+          {
+            "key": "H11",
+            "kind": "H",
+            "entity": "block",
+            "id": "zrenhbwuwxegu6feesdmt"
+          },
+          {
+            "key": "S12",
+            "kind": "S",
+            "entity": "block",
+            "id": "d9dadjb5mnf21yunigzed"
+          },
+          {
+            "key": "S13",
+            "kind": "S",
+            "entity": "block",
+            "id": "jl4j7w4p19tjgpgh3ukkn"
+          },
+          {
+            "key": "S14",
+            "kind": "S",
+            "entity": "block",
+            "id": "s1qooxhtk80xmhf4n6f5x"
+          },
+          {
+            "key": "S15",
+            "kind": "S",
+            "entity": "block",
+            "id": "k1u4boo2r4xpspg4mwes0"
+          },
+          {
+            "key": "S16",
+            "kind": "S",
+            "entity": "block",
+            "id": "rjmsjka8g4bfmcloymlj2"
+          },
+          {
+            "key": "S17",
+            "kind": "S",
+            "entity": "block",
+            "id": "gzjg2r7ccyxwhengdai1y"
+          },
+          {
+            "key": "S18",
+            "kind": "S",
+            "entity": "block",
+            "id": "lw8cdxtoytgv174v27fqt"
+          },
+          {
+            "key": "S19",
+            "kind": "S",
+            "entity": "block",
+            "id": "7ehh0rf7i6m5a2hlbf9g6"
+          },
+          {
+            "key": "H12",
+            "kind": "H",
+            "entity": "block",
+            "id": "rbtv8sfd58ruh41dn8gze"
+          },
+          {
+            "key": "S20",
+            "kind": "S",
+            "entity": "block",
+            "id": "gex2wmkrl1q4067sv7hlb"
+          },
+          {
+            "key": "H13",
+            "kind": "H",
+            "entity": "block",
+            "id": "4y41rtt2hcwslr9mqsyhv"
+          }
+        ],
+        "cursors": [
+          {
+            "key": "H1",
+            "page": 2,
+            "cursor": "eyJ2IjoyLCJkIjoicXU2ZGFreG85aWdqbm52YnRnc3pzIiwiciI6IjAzNHpmNHJ0eW00bmFzYWxpODNzdCIsImIiOiJiaG05ZTE5aG05cG9wdmdkejcxaTciLCJvIjowLCJtIjoidGV4dCJ9"
+          }
+        ]
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "7apyha7kybn4wkl13fljk",
+            "j6tnmnh8v3fzsblrixpr6",
+            "d9dadjb5mnf21yunigzed",
+            "jl4j7w4p19tjgpgh3ukkn",
+            "s1qooxhtk80xmhf4n6f5x",
+            "k1u4boo2r4xpspg4mwes0",
+            "rjmsjka8g4bfmcloymlj2",
+            "gzjg2r7ccyxwhengdai1y",
+            "lw8cdxtoytgv174v27fqt",
+            "7ehh0rf7i6m5a2hlbf9g6",
+            "gex2wmkrl1q4067sv7hlb"
+          ],
+          "extent": "complete"
+        }
+      ],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 6,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_35c3p0al",
+            "name": "read_section",
+            "arguments": {
+              "section": "H2",
+              "part": 1,
+              "chars": 6000
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "The results for SST-2 might be in Table 1 or further down the paper. Let me read Section 4 (Experiments) more carefully to find SST-2 accuracy numbers."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 11554,
+        "output": 95,
+        "cached": 8883
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_35c3p0al",
+        "name": "read_section",
+        "arguments": {
+          "section": "H2",
+          "part": 1,
+          "chars": 6000
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_35c3p0al",
+      "content": "read_section [H2] 4 Experiments ([D1] document-001.pdf), part 1; more follow\n[H2] 4 Experiments\n  [S21] body · p.5\nIn this section, we present BERT ﬁne-tuning re- sults on 11 NLP tasks.\n  [H7] 4.1 GLUE\n    [S22] body · p.5\nThe General Language Understanding Evaluation (GLUE) benchmark (Wang et al., 2018a) is a col- lection of diverse natural language understanding tasks. Detailed descriptions of GLUE datasets are included in Appendix B.1.\n    [S23] body · p.5\nTo ﬁne-tune on GLUE, we represent the input sequence (for single sentence or sentence pairs) as described in Section 3, and use the ﬁnal hid- den vector C ∈RH corresponding to the ﬁrst input token ([CLS]) as the aggregate representa- tion. The only new parameters introduced during ﬁne-tuning are classiﬁcation layer weights W ∈ RK×H, where K is the number of labels. We com- pute a standard classiﬁcation loss with C and W, i.e., log(softmax(CW T )).\n    [S24] table · p.6 (text/plain source)\nSystem MNLI-(m/mm) QQP QNLI SST-2 CoLA STS-B MRPC RTE Average 392k 363k 108k 67k 8.5k 5.7k 3.5k 2.5k - Pre-OpenAI SOTA 80.6/80.1 66.1 82.3 93.2 35.0 81.0 86.0 61.7 74.0 BiLSTM+ELMo+Attn 76.4/76.1 64.8 79.8 90.4 36.0 73.3 84.9 56.8 71.0 OpenAI GPT 82.1/81.4 70.3 87.4 91.3 45.4 80.0 82.3 56.0 75.1 BERTBASE 84.6/83.4 71.2 90.5 93.5 52.1 85.8 88.9 66.4 79.6 BERTLARGE 86.7/85.9 72.1 92.7 94.9 60.5 86.5 89.3 70.1 82.1\nTable 1: GLUE Test results, scored by the evaluation server (https://gluebenchmark.com/leaderboard). The number below each task denotes the number of training examples. The “Average” column is slightly different than the ofﬁcial GLUE score, since we exclude the problematic WNLI set.8 BERT and OpenAI GPT are single- model, single task. F1 scores are reported for QQP and MRPC, Spearman correlations are reported for STS-B, and accuracy scores are reported for the other tasks. We exclude entries that use BERT as one of their components.\n    [S25] body · p.6\nWe use a batch size of 32 and ﬁne-tune for 3 epochs over the data for all GLUE tasks. For each task, we selected the best ﬁne-tuning learning rate (among 5e-5, 4e-5, 3e-5, and 2e-5) on the Dev set. Additionally, for BERTLARGE we found that ﬁne- tuning was sometimes unstable on small datasets, so we ran several random restarts and selected the best model on the Dev set. With random restarts, we use the same pre-trained checkpoint but per- form different ﬁne-tuning data shufﬂing and clas- siﬁer layer initialization.9\n    [S26] body · p.6\nResults are presented in Table 1. Both BERTBASE and BERTLARGE outperform all sys- tems on all tasks by a substantial margin, obtaining 4.5% and 7.0% respective average accuracy im- provement over the prior state of the art. Note that BERTBASE and OpenAI GPT are nearly identical in terms of model architecture apart from the at- tention masking. For the largest and most widely reported GLUE task, MNLI, BERT obtains a 4.6% absolute accuracy improvement. On the ofﬁcial GLUE leaderboard10, BERTLARGE obtains a score of 80.5, compared to OpenAI GPT, which obtains 72.8 as of the date of writing.\n    [S27] body · p.6\nWe ﬁnd that BERTLARGE signiﬁcantly outper- forms BERTBASE across all tasks, especially those with very little training data. The effect of model size is explored more thoroughly in Section 5.2.\n  [H14] 4.2 SQuAD v1.1\n    [S28] body · p.6\nThe Stanford Question Answering Dataset (SQuAD v1.1) is a collection of 100k crowd- sourced question/answer pairs (Rajpurkar et al., 2016). Given a question and a passage from\n    [S29] body · p.6\nWikipedia containing the answer, the task is to predict the answer text span in the passage.\n    [S30] body · p.6\nAs shown in Figure 1, in the question answer- ing task, we represent the input question and pas- sage as a single packed sequence, with the ques- tion using the A embedding and the passage using the B embedding. We only introduce a start vec- tor S ∈RH and an end vector E ∈RH during ﬁne-tuning. The probability of word i being the start of the answer span is computed as a dot prod- uct between Ti and S followed by a softmax over all of the words in the paragraph: Pi = eS·Ti P\nj eS·Tj .\nThe analogous formula is used for the end of the answer span. The score of a candidate span from position i to position j is deﬁned as S·Ti + E·Tj, and the maximum scoring span where j ≥i is used as a prediction. The training objective is the sum of the log-likelihoods of the correct start and end positions. We ﬁne-tune for 3 epochs with a learning rate of 5e-5 and a batch size of 32.\n    [S31] body · p.6\nTable 2 shows top leaderboard entries as well as results from top published systems (Seo et al., 2017; Clark and Gardner, 2018; Peters et al., 2018a; Hu et al., 2018). The top results from the SQuAD leaderboard do not have up-to-date public system descriptions available,11 and are allowed to use any public data when training their systems. We therefore use modest data augmentation in our system by ﬁrst ﬁne-tuning on TriviaQA (Joshi et al., 2017) befor ﬁne-tuning on SQuAD.\n    [S32] body · p.6\nOur best performing system outperforms the top leaderboard system by +1.5 F1 in ensembling and +1.3 F1 as a single system. In fact, our single BERT model outperforms the top ensemble sys- tem in terms of F1 score. Without TriviaQA ﬁne-\n    [S33] table · p.7 (text/plain source)\nSystem Dev Test EM F1 EM F1\nTop Leaderboard Systems (Dec 10th, 2018) Human - - 82.3 91.2 #1 Ensemble - nlnet - - 86.0 91.7 #2 Ensemble - QANet - - 84.5 90.5\nPublished BiDAF+ELMo (Single) - 85.6 - 85.8 R.M. Reader (Ensemble) 81.2 87.9 82.3 88.5\nOurs BERTBASE (Single) 80.8 88.5 - - BERTLARGE (Single) 84.1 90.9 - - BERTLARGE (Ensemble) 85.8 91.8 - - BERTLARGE (Sgl.+TriviaQA) 84.2 91.1 85.1 91.8 BERTLARGE (Ens.+TriviaQA) 86.2 92.2 87.4 93.2\nTable 2: SQuAD 1.1 results. The BERT ensemble is 7x systems which use different pre-training check- points and ﬁne-tuning seeds.\n    [S34] table · p.7 (text/plain source)\nSystem Dev Test EM F1 EM F1\nTop Leaderboard Systems (Dec 10th, 2018) Human 86.3 89.0 86.9 89.5 #1 Single - MIR-MRC (F-Net) - - 74.8 78.0 #2 Single - nlnet - - 74.2 77.1\nPublished unet (Ensemble) - - 71.4 74.9 SLQA+ (Single) - 71.4 74.4\nOurs BERTLARGE (Single) 78.7 81.9 80.0 83.1\nTable 3: SQuAD 2.0 results. We exclude entries that use BERT as one of their components.\n    [S35] body · p.7\ntuning data, we only lose 0.1-0.4 F1, still outper- forming all existing systems by a wide margin.12\n  [H15] 4.3 SQuAD v2.0\n(more: read_section with the same arguments and part 2)",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "S21",
+            "kind": "S",
+            "entity": "block",
+            "id": "np2k9puv11mwp4usvmn7u"
+          },
+          {
+            "key": "S22",
+            "kind": "S",
+            "entity": "block",
+            "id": "cwgdx6dyfnv6o4mkw6s5c"
+          },
+          {
+            "key": "S23",
+            "kind": "S",
+            "entity": "block",
+            "id": "2ugf8d2w2u9327js9n5tn"
+          },
+          {
+            "key": "S24",
+            "kind": "S",
+            "entity": "block",
+            "id": "e786lq0bo7texmx3k75ae"
+          },
+          {
+            "key": "S25",
+            "kind": "S",
+            "entity": "block",
+            "id": "9og3w8d432unkzisv2a5p"
+          },
+          {
+            "key": "S26",
+            "kind": "S",
+            "entity": "block",
+            "id": "pwqak04a53vystabz01c0"
+          },
+          {
+            "key": "S27",
+            "kind": "S",
+            "entity": "block",
+            "id": "l1de9shouzfj7na0df1tb"
+          },
+          {
+            "key": "H14",
+            "kind": "H",
+            "entity": "block",
+            "id": "zl3ecvdxgyr5cwby7jkh8"
+          },
+          {
+            "key": "S28",
+            "kind": "S",
+            "entity": "block",
+            "id": "a04jtck3t90iquv11par3"
+          },
+          {
+            "key": "S29",
+            "kind": "S",
+            "entity": "block",
+            "id": "rlfbz5ei9zpohsz4zfegg"
+          },
+          {
+            "key": "S30",
+            "kind": "S",
+            "entity": "block",
+            "id": "12len5fu217xkam5hs1uu"
+          },
+          {
+            "key": "S31",
+            "kind": "S",
+            "entity": "block",
+            "id": "1res37vfviwvx4d3nzl6m"
+          },
+          {
+            "key": "S32",
+            "kind": "S",
+            "entity": "block",
+            "id": "hr19e75nzc7d9zfn6idep"
+          },
+          {
+            "key": "S33",
+            "kind": "S",
+            "entity": "block",
+            "id": "pkhclp2no9vmr2rt3v72i"
+          },
+          {
+            "key": "S34",
+            "kind": "S",
+            "entity": "block",
+            "id": "t2zfrb4elfj6q5r5oftpp"
+          },
+          {
+            "key": "S35",
+            "kind": "S",
+            "entity": "block",
+            "id": "10z3tut191weipcno732s"
+          },
+          {
+            "key": "H15",
+            "kind": "H",
+            "entity": "block",
+            "id": "a5ci0f0h3xw96ozx65una"
+          }
+        ],
+        "cursors": [
+          {
+            "key": "H2",
+            "page": 2,
+            "cursor": "eyJ2IjoyLCJkIjoicXU2ZGFreG85aWdqbm52YnRnc3pzIiwiciI6Ino4YTZ2Ym5lNmUwYXc0MnJqbm5kOCIsImIiOiJvaWdxazZrd2NweW1vb2d3eWUyOWUiLCJvIjowLCJtIjoidGV4dCJ9"
+          }
+        ]
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "cwgdx6dyfnv6o4mkw6s5c",
+            "2ugf8d2w2u9327js9n5tn",
+            "e786lq0bo7texmx3k75ae",
+            "a04jtck3t90iquv11par3",
+            "rlfbz5ei9zpohsz4zfegg",
+            "12len5fu217xkam5hs1uu",
+            "1res37vfviwvx4d3nzl6m",
+            "hr19e75nzc7d9zfn6idep",
+            "pkhclp2no9vmr2rt3v72i",
+            "t2zfrb4elfj6q5r5oftpp",
+            "10z3tut191weipcno732s"
+          ],
+          "extent": "complete"
+        }
+      ],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 7,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_8c4ig7x0",
+            "name": "read_section",
+            "arguments": {
+              "section": "S24",
+              "mode": "source",
+              "part": 1,
+              "chars": 3000
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "Ah! I found it in Table 1 (S24). \n\nFor SST-2 (Stanford Sentiment Treebank, a binary single-sentence classification task for movie review sentiment):\n- Pre-OpenAI SOTA: 93.2\n- BiLSTM+ELMo+Attn: 90.4\n- OpenAI GPT: 91.3\n- BERTBASE: 93.5\n- BERTLARGE: 94.9\n\nWait, I should check if the results are on Test or Dev. The table says \"GLUE Test results\". However, SST-2 is a small dataset (67k training examples according to the table header), let me double-check standard GLUE numbers. Wait, usually SST-2 test accuracy for BERT-large is around 93.5% and BERT-base is 91.8%, but wait! The table shows:\nSST-2 column under Test results:\nPre-OpenAI SOTA: 93.2\nBiLSTM+ELMo+Attn: 90.4\nOpenAI GPT: 91.3\nBERTBASE: 93.5\nBERTLARGE: 94.9\n\nWait, let me re-read the table carefully.\nTable 1 header: `System MNLI-(m/mm) QQP QNLI SST-2 CoLA STS-B MRPC RTE Average`\nRow 1 numbers below header (training examples): `392k 363k 108k 67k 8.5k 5.7k 3.5k 2.5k` - wait, SST-2 usually has around 67k training examples in GLUE. The table says: \"The number below each task denotes the number of training examples.\" So SST-2 has 67k training examples here.\n\nWait, standard BERT paper results for SST-2 test set are typically reported differently. Let's look closely at S24 table text.\nActually, let me read the exact values from Table 1 again:\nBERTBASE SST-2: 93.5\nBERTLARGE SST-2: 94.9\n\nWait, is this accuracy or F1? The caption says: \"F1 scores are reported for QQP and MRPC, Spearman correlations are reported for STS-B, and accuracy scores are reported for the other tasks.\" So SST-2 uses accuracy scores!\nThus, BERTBASE achieves 93.5% accuracy on SST-2 test set.\nBERTLARGE achieves 94.9% accuracy on SST-2 test set.\n\nLet me make sure there's no other sentiment dataset mentioned. The prompt asks \"how accurately does BERT classify the sentiment of sentences\". This refers to SST-2 accuracy in GLUE benchmark.\nWait, is there any other mention? I'll check the exact table values.\nBERTBASE: 93.5\nBERTLARGE: 94.9\n\nLet me re-read Table 1 carefully from S24.\nSystem MNLI-(m/mm) QQP QNLI SST-2 CoLA STS-B MRPC RTE Average\nPre-OpenAI SOTA ... 93.2 ... 74.0\nBiLSTM+ELMo+Attn ... 90.4 ... 71.0\nOpenAI GPT ... 91.3 ... 75.1\nBERTBASE ... 93.5 ... 79.6\nBERTLARGE ... 94.9 ... 82.1\n\nLet me read the table in source mode to be absolutely sure of the alignment."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 14007,
+        "output": 865,
+        "cached": 10530
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_8c4ig7x0",
+        "name": "read_section",
+        "arguments": {
+          "section": "S24",
+          "mode": "source",
+          "part": 1,
+          "chars": 3000
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_8c4ig7x0",
+      "content": "read_section [H7] 4.1 GLUE ([D1] document-001.pdf), the section of [S24], part 1, original source; no more\n[H7] 4.1 GLUE\n  [S22] body · p.5 (text/plain source)\nThe General Language Understanding Evaluation (GLUE) benchmark (Wang et al., 2018a) is a col- lection of diverse natural language understanding tasks. Detailed descriptions of GLUE datasets are included in Appendix B.1.\n  [S23] body · p.5 (text/plain source)\nTo ﬁne-tune on GLUE, we represent the input sequence (for single sentence or sentence pairs) as described in Section 3, and use the ﬁnal hid- den vector C ∈RH corresponding to the ﬁrst input token ([CLS]) as the aggregate representa- tion. The only new parameters introduced during ﬁne-tuning are classiﬁcation layer weights W ∈ RK×H, where K is the number of labels. We com- pute a standard classiﬁcation loss with C and W, i.e., log(softmax(CW T )).\n  [S24] table · p.6 (text/plain source)\nSystem MNLI-(m/mm) QQP QNLI SST-2 CoLA STS-B MRPC RTE Average 392k 363k 108k 67k 8.5k 5.7k 3.5k 2.5k - Pre-OpenAI SOTA 80.6/80.1 66.1 82.3 93.2 35.0 81.0 86.0 61.7 74.0 BiLSTM+ELMo+Attn 76.4/76.1 64.8 79.8 90.4 36.0 73.3 84.9 56.8 71.0 OpenAI GPT 82.1/81.4 70.3 87.4 91.3 45.4 80.0 82.3 56.0 75.1 BERTBASE 84.6/83.4 71.2 90.5 93.5 52.1 85.8 88.9 66.4 79.6 BERTLARGE 86.7/85.9 72.1 92.7 94.9 60.5 86.5 89.3 70.1 82.1\nTable 1: GLUE Test results, scored by the evaluation server (https://gluebenchmark.com/leaderboard). The number below each task denotes the number of training examples. The “Average” column is slightly different than the ofﬁcial GLUE score, since we exclude the problematic WNLI set.8 BERT and OpenAI GPT are single- model, single task. F1 scores are reported for QQP and MRPC, Spearman correlations are reported for STS-B, and accuracy scores are reported for the other tasks. We exclude entries that use BERT as one of their components.\n  [S25] body · p.6 (text/plain source)\nWe use a batch size of 32 and ﬁne-tune for 3 epochs over the data for all GLUE tasks. For each task, we selected the best ﬁne-tuning learning rate (among 5e-5, 4e-5, 3e-5, and 2e-5) on the Dev set. Additionally, for BERTLARGE we found that ﬁne- tuning was sometimes unstable on small datasets, so we ran several random restarts and selected the best model on the Dev set. With random restarts, we use the same pre-trained checkpoint but per- form different ﬁne-tuning data shufﬂing and clas- siﬁer layer initialization.9\n  [S26] body · p.6 (text/plain source)\nResults are presented in Table 1. Both BERTBASE and BERTLARGE outperform all sys- tems on all tasks by a substantial margin, obtaining 4.5% and 7.0% respective average accuracy im- provement over the prior state of the art. Note that BERTBASE and OpenAI GPT are nearly identical in terms of model architecture apart from the at- tention masking. For the largest and most widely reported GLUE task, MNLI, BERT obtains a 4.6% absolute accuracy improvement. On the ofﬁcial GLUE leaderboard10, BERTLARGE obtains a score of 80.5, compared to OpenAI GPT, which obtains 72.8 as of the date of writing.\n  [S27] body · p.6 (text/plain source)\nWe ﬁnd that BERTLARGE signiﬁcantly outper- forms BERTBASE across all tasks, especially those with very little training data. The effect of model size is explored more thoroughly in Section 5.2.",
+      "failed": false,
+      "changes": {
+        "refs": [],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 8,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "Based on the BERT research paper, the accuracy of BERT for classifying the sentiment of sentences can be measured using the **SST-2** (Stanford Sentiment Treebank) task from the GLUE benchmark. \n\nSST-2 is a binary classification task designed to determine whether sentences extracted from movie reviews are positive or negative. The paper reports the following test set accuracy results on this specific sentiment classification task:\n\n* **BERTBASE:** 93.5% accuracy\n* **BERTLARGE:** 94.9% accuracy \n\nCompared to prior state-of-the-art systems at the time, BERT significantly outperformed them on this task (e.g., OpenAI GPT achieved 91.3%, while the pre-OpenAI SOTA was 93.2%).\n\nThese figures represent the performance of a single model fine-tuned for the specific task without extensive ensembling or data augmentation [S24].",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "reasoning": "Perfect. I have exactly the information needed. The table S24 clearly reports GLUE Test results. For SST-2 (a binary single-sentence sentiment classification task), BERTBASE achieved 93.5% accuracy and BERTLARGE achieved 94.9% accuracy on the test set.\n\nLet's summarize the exact findings to answer the user's question \"how accurately does BERT classify the sentiment of sentences\":\n1. Identify the benchmark: GLUE (General Language Understanding Evaluation) benchmark, specifically the SST-2 dataset (Stanford Sentiment Treebank).\n2. SST-2 details: A binary single-sentence classification task consisting of sentences extracted from movie reviews.\n3. Accuracy results reported in Table 1 of the BERT paper ([S24]):\n   - Pre-OpenAI SOTA: 93.2% accuracy\n   - BiLSTM+ELMo+Attn: 90.4% accuracy\n   - OpenAI GPT: 91.3% accuracy\n   - BERTBASE: 93.5% accuracy\n   - BERTLARGE: 94.9% accuracy\n4. The paper notes that accuracy scores are reported for SST-2 (as opposed to F1 or Spearman correlation).\n\nI will formulate a precise answer based on this evidence. I'll cite the document and section/table where these results appear.\nNo further searching is needed. I'm ready to write the final response."
+      },
+      "stop": "end",
+      "usage": {
+        "input": 16043,
+        "output": 511,
+        "cached": 12983
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "qwen3.6:35b-a3b",
+        "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "qwen35moe",
+          "parameter_size": "35.5B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "turn_finished",
+      "answer": "Based on the BERT research paper, the accuracy of BERT for classifying the sentiment of sentences can be measured using the **SST-2** (Stanford Sentiment Treebank) task from the GLUE benchmark. \n\nSST-2 is a binary classification task designed to determine whether sentences extracted from movie reviews are positive or negative. The paper reports the following test set accuracy results on this specific sentiment classification task:\n\n* **BERTBASE:** 93.5% accuracy\n* **BERTLARGE:** 94.9% accuracy \n\nCompared to prior state-of-the-art systems at the time, BERT significantly outperformed them on this task (e.g., OpenAI GPT achieved 91.3%, while the pre-OpenAI SOTA was 93.2%).\n\nThese figures represent the performance of a single model fine-tuned for the specific task without extensive ensembling or data augmentation [S24].",
+      "citations": [
+        "S24"
+      ],
+      "sources": [
+        "S24"
+      ],
+      "validation": "valid",
+      "warnings": []
+    }
+  ]
+}

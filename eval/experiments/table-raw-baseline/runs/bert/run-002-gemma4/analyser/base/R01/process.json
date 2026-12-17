@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "bazd44icl9gv93eaql72o",
+   "number of training examples in MNLI"
+  ],
+  "exit_code": 0,
+  "seconds": 211.4,
+  "stdout": "Based on Table 1 in the provided document, the number of training examples in the MNLI-(m/mm) dataset is 392k [S7].\n\nSources\n  [S7] document-001.pdf > 4.1 GLUE · p.6\n\nCitations: valid\n\nSession 5y74hd5eawip7d7k2hrad  (follow up: yada ask -s 5y74hd5eawip7d7k2hrad \"...\")\n",
+  "stderr": "Session 5y74hd5eawip7d7k2hrad (collection bazd44icl9gv93eaql72o)\nAnalysing: number of training examples in MNLI\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ search_collection \"MNLI training examples\" (lexical, match all, relevance): 0 FEU(s) in all (no FEU contains all of: mnli training examples); part 1: 0 returned, 0 not returned before in this turn; no more\n  ✓ search_collection \"MNLI\" (lexical, match all, relevance): 6 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n  ✓ search_collection \"MNLI\" (lexical, match all, relevance): 6 FEU(s) in all; part 2: 1 returned (6-6), 1 not returned before in this turn; no more\n  Replied with neither text nor a tool call\n  ✓ list_blocks [D1] document-001.pdf (table): 8 block(s) in all; part 1: 8 returned (1-8); no more\n  ✓ read_section [H8] 4.1 GLUE ([D1] document-001.pdf), the section of [S7], part 1; no more\nTokens for this question (all runs): model 66,727 in (49,061 cached), 1,039 out\nTokens for this session: model 66,727 in (49,061 cached), 1,039 out\n"
+ }
+]

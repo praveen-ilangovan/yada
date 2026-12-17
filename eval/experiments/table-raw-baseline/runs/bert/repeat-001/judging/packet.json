@@ -1,0 +1,1004 @@
+{
+ "instructions": "see prompt",
+ "tables_as_parsed": {
+  "T1": "System MNLI-(m/mm) QQP QNLI SST-2 CoLA STS-B MRPC RTE Average 392k 363k 108k 67k 8.5k 5.7k 3.5k 2.5k - Pre-OpenAI SOTA 80.6/80.1 66.1 82.3 93.2 35.0 81.0 86.0 61.7 74.0 BiLSTM+ELMo+Attn 76.4/76.1 64.8 79.8 90.4 36.0 73.3 84.9 56.8 71.0 OpenAI GPT 82.1/81.4 70.3 87.4 91.3 45.4 80.0 82.3 56.0 75.1 BERTBASE 84.6/83.4 71.2 90.5 93.5 52.1 85.8 88.9 66.4 79.6 BERTLARGE 86.7/85.9 72.1 92.7 94.9 60.5 86.5 89.3 70.1 82.1\nTable 1: GLUE Test results, scored by the evaluation server (https://gluebenchmark.com/leaderboard). The number below each task denotes the number of training examples. The “Average” column is slightly different than the ofﬁcial GLUE score, since we exclude the problematic WNLI set.8 BERT and OpenAI GPT are single- model, single task. F1 scores are reported for QQP and MRPC, Spearman correlations are reported for STS-B, and accuracy scores are reported for the other tasks. We exclude entries that use BERT as one of their components.",
+  "T2": "System Dev Test EM F1 EM F1\nTop Leaderboard Systems (Dec 10th, 2018) Human - - 82.3 91.2 #1 Ensemble - nlnet - - 86.0 91.7 #2 Ensemble - QANet - - 84.5 90.5\nPublished BiDAF+ELMo (Single) - 85.6 - 85.8 R.M. Reader (Ensemble) 81.2 87.9 82.3 88.5\nOurs BERTBASE (Single) 80.8 88.5 - - BERTLARGE (Single) 84.1 90.9 - - BERTLARGE (Ensemble) 85.8 91.8 - - BERTLARGE (Sgl.+TriviaQA) 84.2 91.1 85.1 91.8 BERTLARGE (Ens.+TriviaQA) 86.2 92.2 87.4 93.2\nTable 2: SQuAD 1.1 results. The BERT ensemble is 7x systems which use different pre-training check- points and ﬁne-tuning seeds.",
+  "T3": "System Dev Test EM F1 EM F1\nTop Leaderboard Systems (Dec 10th, 2018) Human 86.3 89.0 86.9 89.5 #1 Single - MIR-MRC (F-Net) - - 74.8 78.0 #2 Single - nlnet - - 74.2 77.1\nPublished unet (Ensemble) - - 71.4 74.9 SLQA+ (Single) - 71.4 74.4\nOurs BERTLARGE (Single) 78.7 81.9 80.0 83.1\nTable 3: SQuAD 2.0 results. We exclude entries that use BERT as one of their components.",
+  "T4": "System Dev Test\nESIM+GloVe 51.9 52.7 ESIM+ELMo 59.1 59.2 OpenAI GPT - 78.0\nBERTBASE 81.6 - BERTLARGE 86.6 86.3\nHuman (expert)† - 85.0 Human (5 annotations)† - 88.0\nTable 4: SWAG Dev and Test accuracies. †Human per- formance is measured with 100 samples, as reported in the SWAG paper.",
+  "T5": "Dev Set Tasks MNLI-m QNLI MRPC SST-2 SQuAD\n(Acc) (Acc) (Acc) (Acc) (F1)\nBERTBASE 84.4 88.4 86.7 92.7 88.5 No NSP 83.9 84.9 86.5 92.6 87.9 LTR & No NSP 82.1 84.3 77.5 92.1 77.8 + BiLSTM 82.1 84.1 75.7 91.6 84.9\nTable 5: Ablation over the pre-training tasks using the BERTBASE architecture. “No NSP” is trained without the next sentence prediction task. “LTR & No NSP” is trained as a left-to-right LM without the next sentence prediction, like OpenAI GPT. “+ BiLSTM” adds a ran- domly initialized BiLSTM on top of the “LTR + No NSP” model during ﬁne-tuning.",
+  "T6": "Hyperparams Dev Set Accuracy\n#L #H #A LM (ppl) MNLI-m MRPC SST-2\n3 768 12 5.84 77.9 79.8 88.4 6 768 3 5.24 80.6 82.2 90.7 6 768 12 4.68 81.9 84.8 91.3 12 768 12 3.99 84.4 86.7 92.9 12 1024 16 3.54 85.7 86.9 93.3 24 1024 16 3.23 86.6 87.8 93.7\nTable 6: Ablation over BERT model size. #L = the number of layers; #H = hidden size; #A = number of at- tention heads. “LM (ppl)” is the masked LM perplexity of held-out training data.",
+  "T7": "System Dev F1 Test F1\nELMo (Peters et al., 2018a) 95.7 92.2 CVT (Clark et al., 2018) - 92.6 CSE (Akbik et al., 2018) - 93.1\nFine-tuning approach\nBERTLARGE 96.6 92.8 BERTBASE 96.4 92.4\nFeature-based approach (BERTBASE)\nEmbeddings 91.0 - Second-to-Last Hidden 95.6 - Last Hidden 94.9 - Weighted Sum Last Four Hidden 95.9 - Concat Last Four Hidden 96.1 - Weighted Sum All 12 Layers 95.5 -\nTable 7: CoNLL-2003 Named Entity Recognition re- sults. Hyperparameters were selected using the Dev set. The reported Dev and Test scores are averaged over 5 random restarts using those hyperparameters.",
+  "T8": "Masking Rates Dev Set Results\nMASK SAME RND MNLI NER Fine-tune Fine-tune Feature-based\n80% 10% 10% 84.2 95.4 94.9 100% 0% 0% 84.3 94.9 94.0 80% 0% 20% 84.1 95.2 94.6 80% 20% 0% 84.4 95.2 94.7 0% 20% 80% 83.7 94.8 94.6 0% 0% 100% 83.6 94.9 94.6\nTable 8: Ablation over different masking strategies."
+ },
+ "questions": [
+  {
+   "id": "R01",
+   "text": "number of training examples in MNLI",
+   "gold": [
+    "T1"
+   ],
+   "needs": "any",
+   "expected": "392k",
+   "evidence": "T1: the row under the header '392k 363k ...'; the caption: 'The number below each task denotes the number of training examples'",
+   "need": "lookup"
+  },
+  {
+   "id": "R02",
+   "text": "language model perplexity of the 24-layer BERT",
+   "gold": [
+    "T6"
+   ],
+   "needs": "any",
+   "expected": "3.23",
+   "evidence": "T6 row '24 1024 16 3.23 ...'; header 'LM (ppl)'",
+   "need": "lookup"
+  },
+  {
+   "id": "R03",
+   "text": "BERT large test F1 on SQuAD 2.0",
+   "gold": [
+    "T3"
+   ],
+   "needs": "any",
+   "expected": "83.1",
+   "evidence": "T3 'BERTLARGE (Single) 78.7 81.9 80.0 83.1'; abstract (block 5) 'SQuAD v2.0 Test F1 to 83.1'",
+   "need": "lookup"
+  },
+  {
+   "id": "R04",
+   "text": "SQuAD v1.1 dev and test EM and F1 scores",
+   "gold": [
+    "T2"
+   ],
+   "needs": "any",
+   "expected": "T2's rows, e.g. BERTLARGE (Ens.+TriviaQA) 86.2 / 92.2 dev, 87.4 / 93.2 test",
+   "evidence": "T2",
+   "need": "lookup"
+  },
+  {
+   "id": "R05",
+   "text": "which BERT model size gave the best MRPC accuracy",
+   "gold": [
+    "T6"
+   ],
+   "needs": "any",
+   "expected": "L=24, H=1024, A=16 (87.8)",
+   "evidence": "T6 last row; prose block 94 says larger models improve accuracy on all four datasets including MRPC, without the value",
+   "need": "comparison"
+  },
+  {
+   "id": "R06",
+   "text": "difference in average GLUE score between BERT base and BERT large",
+   "gold": [
+    "T1"
+   ],
+   "needs": "any",
+   "expected": "82.1 - 79.6 = 2.5 points",
+   "evidence": "T1 'Average' column; prose block 59 gives 4.5% and 7.0% improvements over the prior state of the art (difference also 2.5)",
+   "need": "derived"
+  },
+  {
+   "id": "R07",
+   "text": "which masking strategy works best for feature-based NER",
+   "gold": [
+    "T8"
+   ],
+   "needs": "any",
+   "expected": "80% MASK / 10% SAME / 10% RND (94.9)",
+   "evidence": "T8 first row; prose block 238 says MASK-only was problematic for feature-based NER, not which was best",
+   "need": "comparison"
+  },
+  {
+   "id": "R08",
+   "text": "how the masking strategy in pre-training affects fine-tuning and feature-based results",
+   "gold": [
+    "T8"
+   ],
+   "needs": "any",
+   "expected": "fine-tuning robust; MASK-only and RND-only worse for feature-based NER",
+   "evidence": "T8; prose blocks 237-238",
+   "need": "conceptual"
+  },
+  {
+   "id": "R09",
+   "text": "effect of the number of transformer layers and attention heads on accuracy",
+   "gold": [
+    "T6"
+   ],
+   "needs": "any",
+   "expected": "larger models give strictly higher accuracy on the tasks shown",
+   "evidence": "T6; prose block 94",
+   "need": "conceptual"
+  },
+  {
+   "id": "R10",
+   "text": "masking rates MASK SAME RND fine-tune feature-based",
+   "gold": [
+    "T8"
+   ],
+   "needs": "any",
+   "expected": "T8",
+   "evidence": "T8 header",
+   "need": "lookup"
+  },
+  {
+   "id": "R11",
+   "text": "did BERT beat the best leaderboard system on SQuAD 2.0",
+   "gold": [
+    "T3"
+   ],
+   "needs": "any",
+   "expected": "yes: test F1 83.1 vs 78.0 for the #1 single leaderboard system (MIR-MRC)",
+   "evidence": "T3; prose block 75 '+5.1 F1 improvement over the previous best system'",
+   "need": "comparison"
+  },
+  {
+   "id": "R12",
+   "text": "comparing question answering systems with human performance",
+   "gold": [
+    "T2",
+    "T3"
+   ],
+   "needs": "any",
+   "expected": "Human rows: SQuAD 1.1 test 82.3 EM / 91.2 F1; SQuAD 2.0 86.9 / 89.5",
+   "evidence": "T2, T3 'Human' rows",
+   "need": "comparison"
+  },
+  {
+   "id": "R13",
+   "text": "how accurately does BERT classify the sentiment of sentences",
+   "gold": [
+    "T1",
+    "T5",
+    "T6"
+   ],
+   "needs": "any",
+   "expected": "SST-2: 94.9 test for BERT-Large (T1); dev values in T5 and T6",
+   "evidence": "SST-2 columns; 'sentiment' appears only in the appendix prose (block 218), not in any table",
+   "need": "conceptual"
+  },
+  {
+   "id": "N01",
+   "text": "What accuracy did BERT-Large achieve on the SWAG test set?",
+   "gold": [
+    "T4"
+   ],
+   "needs": "any",
+   "expected": "86.3",
+   "evidence": "T4 'BERTLARGE 86.6 86.3'; prose block 79 gives only margins (+27.1%, 8.3%)",
+   "need": "lookup"
+  },
+  {
+   "id": "N02",
+   "text": "How well did human experts do on SWAG, and how was that measured?",
+   "gold": [
+    "T4"
+   ],
+   "needs": "any",
+   "expected": "85.0 test; measured with 100 samples, as reported in the SWAG paper",
+   "evidence": "T4 'Human (expert)† - 85.0' and the caption's dagger note",
+   "need": "notation"
+  },
+  {
+   "id": "N03",
+   "text": "Which feature-based layer combination came closest to fine-tuning on CoNLL-2003 NER?",
+   "gold": [
+    "T7"
+   ],
+   "needs": "any",
+   "expected": "Concat Last Four Hidden, 96.1 dev F1 (0.3 behind fine-tuned BERT-Base, 96.4)",
+   "evidence": "T7; prose block 104",
+   "need": "comparison"
+  },
+  {
+   "id": "N04",
+   "text": "What dev F1 did the embeddings-only feature-based approach get on NER?",
+   "gold": [
+    "T7"
+   ],
+   "needs": "any",
+   "expected": "91.0",
+   "evidence": "T7 'Embeddings 91.0 -' under 'Feature-based approach (BERTBASE)'",
+   "need": "lookup"
+  },
+  {
+   "id": "N05",
+   "text": "Which task's accuracy dropped most when next sentence prediction was removed?",
+   "gold": [
+    "T5"
+   ],
+   "needs": "any",
+   "expected": "QNLI: 88.4 to 84.9 (-3.5)",
+   "evidence": "T5 rows BERTBASE and No NSP; prose block 88 names QNLI, MNLI and SQuAD without the size of each drop",
+   "need": "derived"
+  },
+  {
+   "id": "N06",
+   "text": "BERT-Large's GLUE score is given as 80.5 in one place and 82.1 in another. Why?",
+   "gold": [
+    "T1"
+   ],
+   "needs": "all",
+   "expected": "80.5 is the official leaderboard score; the table's Average (82.1) excludes the WNLI set",
+   "evidence": "T1 caption ('The \"Average\" column is slightly different than the official GLUE score, since we exclude the problematic WNLI set'); prose block 59 (80.5)",
+   "need": "conceptual"
+  },
+  {
+   "id": "N07",
+   "text": "What metric is reported for STS-B in the GLUE results?",
+   "gold": [
+    "T1"
+   ],
+   "needs": "any",
+   "expected": "Spearman correlation",
+   "evidence": "T1 caption",
+   "need": "notation"
+  },
+  {
+   "id": "N08",
+   "text": "With 6 layers, which hidden size and number of attention heads gave the better MNLI accuracy?",
+   "gold": [
+    "T6"
+   ],
+   "needs": "any",
+   "expected": "H=768, A=12: 81.9 (vs 80.6 with A=3)",
+   "evidence": "T6 rows '6 768 3 ... 80.6' and '6 768 12 ... 81.9'",
+   "need": "comparison"
+  },
+  {
+   "id": "N09",
+   "text": "What was the best test F1 among the published systems on SQuAD 1.1?",
+   "gold": [
+    "T2"
+   ],
+   "needs": "any",
+   "expected": "R.M. Reader (Ensemble), 88.5",
+   "evidence": "T2 row group 'Published'",
+   "need": "comparison"
+  },
+  {
+   "id": "N10",
+   "text": "How much did TriviaQA fine-tuning add to single BERT-Large's SQuAD 1.1 dev F1?",
+   "gold": [
+    "T2"
+   ],
+   "needs": "any",
+   "expected": "+0.2 (90.9 to 91.1)",
+   "evidence": "T2 rows 'BERTLARGE (Single)' and 'BERTLARGE (Sgl.+TriviaQA)'; prose blocks 66/69 say 0.1-0.4 F1 without TriviaQA",
+   "need": "derived"
+  },
+  {
+   "id": "N11",
+   "text": "What fine-tuned MNLI accuracy did BERT get when masking used only random tokens?",
+   "gold": [
+    "T8"
+   ],
+   "needs": "any",
+   "expected": "83.6 (MASK 0%, SAME 0%, RND 100%)",
+   "evidence": "T8 row '0% 0% 100% 83.6 ...'",
+   "need": "lookup"
+  }
+ ],
+ "answers": [
+  {
+   "answer_id": "Xf2e0e876",
+   "question_id": "R01",
+   "answer": "Based on Table 1 in the provided document (the BERT paper), the MNLI dataset contains **392k** (392,000) training examples. This is explicitly stated below each task's name in the table, which lists the number of training examples used for the GLUE benchmark tasks."
+  },
+  {
+   "answer_id": "X4b1f9853",
+   "question_id": "R01",
+   "answer": "Based on Table 1 in the provided document, the number of training examples in the MNLI-(m/mm) dataset is 392k [S7]."
+  },
+  {
+   "answer_id": "Xfabeea6b",
+   "question_id": "R01",
+   "answer": "Based on the BERT paper (document-001.pdf), according to Table 1 [S24] and its caption:\n\n> \"The number below each task denotes the number of training examples.\"\n\nFor **MNLI-(m/mm)**, the table shows **392k**, meaning MNLI has **392,000 training examples** (sentence pairs).\n\nThis is confirmed in the text [S9] which describes MNLI as \"a large-scale, crowdsourced entailment classification task\" and notes that given a pair of sentences, the goal is to predict whether the second sentence is an entailment, contradiction, or neutral with respect to the first one [S3]."
+  },
+  {
+   "answer_id": "X5cc580cf",
+   "question_id": "R01",
+   "answer": "Based on my investigation of the documents in the collection:\n\nThe provided document (the BERT paper: \"BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding\") does not explicitly state the exact number of training examples in MNLI within its text descriptions. However, in **Table 1** ([S41]) on page 6, there is a row showing dataset sizes beneath each task column. The caption states: \"The number below each task denotes the number of training examples.\"\n\nFor MNLI-(m/mm), this table shows **392k** (392,000) training examples.\n\nThe document describes MNLI as \"a large-scale, crowdsourced entailment classification task\" and cites Williams et al., 2018, but the specific count of 392,000 training examples is only visible in the table header row."
+  },
+  {
+   "answer_id": "X3e8abb4e",
+   "question_id": "R01",
+   "answer": "Based on the BERT paper, **the number of training examples in MNLI is 392,000 (392k)**.\n\nThis is explicitly stated in Table 1 and its caption [S12]: \"The number below each task denotes the number of training examples.\" The table shows **392k** under the MNLI-(m/mm) column.\n\nNote: The \"(m/mm)\" notation indicates that MNLI has two evaluation sets with slightly different splits - matched (m) where the genre of the test set matches the training set, and mismatched (mm) where it doesn't. Both use the same 392k training examples."
+  },
+  {
+   "answer_id": "X8fc47abe",
+   "question_id": "R01",
+   "answer": "The number of training examples in MNLI is 392k [S1]."
+  },
+  {
+   "answer_id": "X798c2273",
+   "question_id": "R02",
+   "answer": "The language model perplexity of the 24-layer BERT (where the hidden size is 1024 and the number of attention heads is 16) is 3.23 [S1]. This value represents the masked LM perplexity of held-out training data [S1]."
+  },
+  {
+   "answer_id": "Xf1b1c162",
+   "question_id": "R02",
+   "answer": "Based on Table 6 in the document, the masked language model (LM) perplexity of the **24-layer BERT** (BERTLARGE) on held-out training data is **3.23**. \n\nThis value is found alongside its corresponding model hyperparameters: a hidden size of 1024 and 16 attention heads [S21]."
+  },
+  {
+   "answer_id": "X1ee5707e",
+   "question_id": "R02",
+   "answer": "The language model perplexity (masked LM perplexity of held-out training data) of the 24-layer BERT (with a hidden size of 1024 and 16 attention heads) is 3.23 [S16]."
+  },
+  {
+   "answer_id": "X5ba175cc",
+   "question_id": "R02",
+   "answer": "Based on Table 6 in the document, which details ablation studies over BERT model sizes, the **language model (masked LM) perplexity of the 24-layer BERT** is **3.23** [S1]. \n\nThis specific 24-layer configuration uses a hidden size (#H) of 1024 and 16 attention heads (#A), resulting in an LM perplexity of 3.23 on held-out training data, which improved upon the 12/768/12 configuration (3.54) and the standard BERT-base model (3.99)."
+  },
+  {
+   "answer_id": "X26e53f55",
+   "question_id": "R02",
+   "answer": "Based on Table 6 in the BERT paper (document-001.pdf), the language model perplexity of the 24-layer BERT model (BERTLARGE, which has L=24 layers, H=1024 hidden size, and A=16 attention heads) is **3.23**.\n\nThis value represents the masked LM perplexity on held-out training data [S25]. For comparison, the paper shows that increasing model size consistently reduces perplexity:\n\n- 3 layers, 768 hidden: 5.84\n- 6 layers, 768 hidden: 5.24\n- 12 layers, 768 hidden (BERTBASE): 3.99\n- 12 layers, 1024 hidden: 3.54\n- **24 layers, 1024 hidden (BERTLARGE): 3.23** [S25]"
+  },
+  {
+   "answer_id": "X230fbb54",
+   "question_id": "R02",
+   "answer": "Based on the provided document (the original BERT paper), the **masked LM perplexity of the 24-layer BERT** is **3.23**.\n\nThis value comes from **Table 6: Ablation over BERT model size** (Section 5.2), which reports the average masked language modeling perplexity on held-out training data for different model architectures. The row corresponding to the largest model configuration—24 layers, hidden size of 1024, and 16 attention heads (known as **BERTLARGE**—shows an LM perplexity of **3.23** `[S1]`.\n\nAs noted in the paper, increasing the number of layers (from 2 to 24) consistently lowered the perplexity, reflecting the model's improved language modeling capability as it scales `[S3]`."
+  },
+  {
+   "answer_id": "X4924bce9",
+   "question_id": "R03",
+   "answer": "Based on the provided document, **BERT-Large** achieves a test F1 score of **83.1** on SQuAD 2.0 [S17]. This result is also explicitly highlighted in the paper's abstract as one of the state-of-the-art results obtained by BERT [S4].\n\n| System | Dev EM | Dev F1 | Test EM | **Test F1** |\n| :--- | :---: | :---: | :---: | :---: |\n| BERTLARGE (Single) | 78.7 | 81.9 | 80.0 | **83.1** |\n\n*Source: Table 3, page 7 of document-001.pdf [S17]*"
+  },
+  {
+   "answer_id": "X0c64fa9c",
+   "question_id": "R03",
+   "answer": "The BERT-Large (Single) model achieved a **Test F1 score of 83.1** on the SQuAD 2.0 dataset [S3, S20]."
+  },
+  {
+   "answer_id": "X7280e929",
+   "question_id": "R03",
+   "answer": "Based on the BERT paper (document-001.pdf), **BERT Large** achieved an **SQuAD 2.0 Test F1 score of 83.1**.\n\nThis result is reported in the Abstract [S1], which states that BERT obtains new state-of-the-art results \"including ... SQuAD v2.0 Test F1 to 83.1 (5.1 point absolute improvement).\""
+  },
+  {
+   "answer_id": "X500cf32a",
+   "question_id": "R03",
+   "answer": "Based on the BERT paper (D1), Table 3 shows the results on SQuAD 2.0:\n\n| System | Dev EM | Dev F1 | Test EM | **Test F1** |\n|--------|--------|--------|---------|-------------|\n| **BERT-Large (Single)** | 78.7 | 81.9 | 80.0 | **83.1** |\n\nThe **BERT-large single model achieves an F1 score of 83.1 on the SQuAD 2.0 test set** [S17]. The paper notes this represents a +5.1 F1 improvement over the previous best system (ESIM+ELMo with 78.0) [S10, S17]."
+  },
+  {
+   "answer_id": "X7fef0521",
+   "question_id": "R03",
+   "answer": "The test F1 score for BERT large on SQuAD 2.0 is 83.1 [S1, S5]."
+  },
+  {
+   "answer_id": "Xf138d46b",
+   "question_id": "R03",
+   "answer": "Based on the BERT paper document, **BERT large (single system) achieved an F1 score of 83.1 on the SQuAD 2.0 test set.**\n\nThis is reported in:\n- **Table 3** (SQuAD v2.0 results) [S16]: BERTLARGE (Single) shows Test F1 = 83.1 (along with Dev F1 = 81.9 and Test EM = 80.0)\n- The **Abstract** [S27] also confirms this: \"SQuAD v2.0 Test F1 to 83.1 (5.1 point absolute improvement)\"\n\nThis represented a 5.1 point improvement over the previous best system on SQuAD v2.0."
+  },
+  {
+   "answer_id": "X8da72ec6",
+   "question_id": "R04",
+   "answer": "Based on Table 2 of the provided document, the EM (Exact Match) and F1 scores for the SQuAD v1.1 dataset across different BERT configurations are as follows:\n\n| System | Dev EM | Dev F1 | Test EM | Test F1 |\n| :--- | :---: | :---: | :---: | :---: |\n| **$\\text{BERT}_{\\text{BASE}}$ (Single)** | 80.8 | 88.5 | - | - |\n| **$\\text{BERT}_{\\text{LARGE}}$ (Single)** | 84.1 | 90.9 | - | - |\n| **$\\text{BERT}_{\\text{LARGE}}$ (Ensemble)** | 85.8 | 91.8 | - | - |\n| **$\\text{BERT}_{\\text{LARGE}}$ (Single + TriviaQA)** | 84.2 | 91.1 | 85.1 | 91.8 |\n| **$\\text{BERT}_{\\text{LARGE}}$ (Ensemble + TriviaQA)** | **86.2** | **92.2** | **87.4** | **93.2** |\n\n[S9]\n\nThe best performing system ($\\text{BERT}_{\\text{LARGE}}$ Ensemble + TriviaQA) achieved a **Test F1 score of 93.2** [S3, S9]."
+  },
+  {
+   "answer_id": "X687103dd",
+   "question_id": "R04",
+   "answer": "Based on Table 2 in the provided document, the SQuAD v1.1 EM (Exact Match) and F1 scores for various systems are as follows:\n\n**BERT Models**\n| System | Dev EM | Dev F1 | Test EM | Test F1 |\n| :--- | :---: | :---: | :---: | :---: |\n| BERT$_{BASE}$ (Single) | 80.8 | 88.5 | - | - |\n| BERT$_{LARGE}$ (Single) | 84.1 | 90.9 | - | - |\n| BERT$_{LARGE}$ (Ensemble) | 85.8 | 91.8 | - | - |\n| BERT$_{LARGE}$ (Sgl.+TriviaQA) | 84.2 | 91.1 | 85.1 | 91.8 |\n| BERT$_{LARGE}$ (Ens.+TriviaQA) | 86.2 | 92.2 | 87.4 | 93.2 |\n\n**Other Systems and Baselines**\n| System | Dev EM | Dev F1 | Test EM | Test F1 |\n| :--- | :---: | :---: | :---: | :---: |\n| Human | - | - | 82.3 | 91.2 |\n| #1 Ensemble - nlnet | - | - | 86.0 | 91.7 |\n| #2 Ensemble - QANet | - | - | 84.5 | 90.5 |\n| BiDAF+ELMo (Single) | - | 85.6 | - | 85.8 |\n| R.M. Reader (Ensemble) | 81.2 | 87.9 | 82.3 | 88.5 |\n\n[S9]"
+  },
+  {
+   "answer_id": "X98bca685",
+   "question_id": "R04",
+   "answer": "Based on the BERT paper (document-001.pdf), here are the SQuAD v1.1 scores reported in **Table 2** [S9]:\n\n## BERT Results on SQuAD v1.1\n\n| System | Dev EM | Dev F1 | Test EM | Test F1 |\n|--------|--------|--------|---------|---------|\n| **BERT-LARGE (Single)** | 84.1 | 90.9 | — | — |\n| **BERT-LARGE (Sgl.+TriviaQA)** | 84.2 | 91.1 | 85.1 | 91.8 |\n| **BERT-LARGE (Ensemble)** | 85.8 | 91.8 | — | — |\n| **BERT-LARGE (Ens.+TriviaQA)** | 86.2 | 92.2 | 87.4 | **93.2** |\n\nThe key findings from the abstract [S3] highlight:\n\n- **Test F1 of 93.2** with BERT-LARGE ensemble + TriviaQA fine-tuning (1.5 point absolute improvement)\n- The best single system achieved **85.1 EM and 91.8 F1 on the test set** [S9]\n\n### Reference Scores for Context\n- **Human performance**: Dev EM 86.3, Dev F1 89.0, Test EM 86.9, Test F1 89.5\n- Top prior leaderboard system (Dec 2018) had Test F1 around 91.7 [S9]\n\nThe full Table 2 [S9] is on page 7 of the document. The scores show that BERT-LARGE ensemble with TriviaQA pre-training fine-tuning achieved state-of-the-art results, surpassing human performance on the test set for the first time (Test F1: 87.4 EM, 93.2 F1 vs. Human: 86.9 EM, 89.5 F1)."
+  },
+  {
+   "answer_id": "Xd0d5be70",
+   "question_id": "R04",
+   "answer": "Based on **Table 2** in the provided document (*BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding* [D1]), here are the SQuAD v1.1 Exact Match (EM) and F1 scores for both the **Dev** and **Test** sets:\n\n### Top Leaderboard Systems (Test Set)\n| System | Test EM | Test F1 |\n| :--- | :---: | :---: |\n| **Human Performance Reference** | 86.3 | 89.0 |\n| #1 Ensemble (nlnet) | 84.5 | 90.5 |\n| #2 Ensemble (QANet) | 82.3 | 91.2 |\n\n### BERT Model Results\n| System | Dev EM | Dev F1 | Test EM | Test F1 |\n| :--- | :---: | :---: | :---: | :---: |\n| **BERTBASE (Single)** | 80.8 | 88.5 | — | — |\n| **BERTLARGE (Single)** | 84.1 | 90.9 | — | — |\n| **BERTLARGE (Ensemble)** | 85.8 | 91.8 | — | — |\n| **BERTLARGE (Sgl. + TriviaQA)** | 84.2 | 91.1 | **85.1** | **91.8** |\n| **BERTLARGE (Ens. + TriviaQA)** | 86.2 | 92.2 | **87.4** | **93.2** |\n\n*Note: The BERT ensemble score represents the average of 7 different systems trained with varying pre-training checkpoints and fine-tuning seeds [S12]. Models were evaluated on the dev set during training, but only the best-performing model's results (along with TriviaQA augmentation variants) were submitted to the test set.*"
+  },
+  {
+   "answer_id": "X304042cf",
+   "question_id": "R04",
+   "answer": "Based on the results reported in **Table 2** of the source document ([S11]), here are the Exact Match (EM) and F1 scores for the SQuAD v1.1 dev and test sets:\n\n| System | Dev EM | Dev F1 | Test EM | Test F1 |\n| :--- | :---: | :---: | :---: | :---: |\n| **Human Performance** | 86.3 | 89.0 | 86.9 | 89.5 |\n| R.M. Reader (Ensemble) | 81.2 | 87.9 | 82.3 | 88.5 |\n| **Ours BERTBASE (Single)** | 80.8 | 88.5 | — | — |\n| **Ours BERTLARGE (Single)** | 84.1 | 90.9 | — | — |\n| **Ours BERTLARGE (Ensemble)** | 85.8 | 91.8 | — | — |\n| **Ours BERTLARGE (Sgl.+TriviaQA)** | 84.2 | 91.1 | 85.1 | 91.8 |\n| **Ours BERTLARGE (Ens.+TriviaQA)** | **86.2** | **92.2** | **87.4** | **93.2** |\n\n*(Note: \"Ens.\" refers to the 7-system ensemble, and \"TriviaQA\" indicates pre-fine-tuning on the TriviaQA dataset before SQuAD fine-tuning. Scores marked with `—` were not reported for those splits in this table.)*"
+  },
+  {
+   "answer_id": "X33617041",
+   "question_id": "R04",
+   "answer": "Based on Table 2 in document-001.pdf (the BERT paper), here are the **SQuAD v1.1 dev and test EM/F1 scores** for BERT:\n\n### Dev Set Results\n| System | EM | F1 |\n|--------|------|------|\n| BERTBASE (Single) | 80.8 | 88.5 |\n| BERTLARGE (Single) | 84.1 | 90.9 |\n| BERTLARGE (Ensemble) | 85.8 | 91.8 |\n| BERTLARGE (Sgl.+TriviaQA) | 84.2 | 91.1 |\n| **BERTLARGE (Ens.+TriviaQA)** | **86.2** | **92.2** |\n\n### Test Set Results\n| System | EM | F1 |\n|--------|------|------|\n| BERTLARGE (Sgl.+TriviaQA) | 85.1 | 91.8 |\n| **BERTLARGE (Ens.+TriviaQA)** | **87.4** | **93.2** |\n\n### Comparison to Prior Best\nThe paper also reports the prior top leaderboard ensemble score on the test set as **86.0 EM / 91.7 F1** [S29], and states that BERT achieved a **+1.5 point absolute improvement in Test F1** (to 93.2) [S4].\n\n### References\n- Table with scores: [S29]\n- Abstract stating 93.2 Test F1: [S4]"
+  },
+  {
+   "answer_id": "Xaf577a56",
+   "question_id": "R05",
+   "answer": "Based on the provided documents, the largest model size tested—**BERTLARGE**, configured with **24 layers, a hidden size of 1024, and 16 attention heads (L=24, H=1024, A=16)**—gave the best MRPC accuracy.\n\nIn the ablation studies evaluating different model sizes [S1], this configuration achieved a **Dev Set accuracy of 87.8** on MRPC, outperforming all other tested sizes (the next highest was 86.9 with L=12, H=1024, A=16). The authors explicitly note that \"larger models lead to a strict accuracy improvement across all four datasets, even for MRPC\" [S2]. \n\nOn the GLUE test set, BERTLARGE also achieved the highest score, obtaining an **F1 score of 89.3** compared to BERTBASE's 88.9 [S4]. (Note: The authors report F1 scores for MRPC rather than raw accuracy).\n\n**Sources:**\n- Dev Set ablation results: [S1]\n- Discussion on model size scaling: [S2]\n- GLUE Test set results: [S4]"
+  },
+  {
+   "answer_id": "X56958060",
+   "question_id": "R05",
+   "answer": "Based on the documents, **larger BERT model sizes consistently yielded the best performance on MRPC**. Specifically:\n\n* In the main benchmark comparisons, **BERTLARGE** achieved the highest test-set F1 score of **89.3**, outperforming BERTBASE (which scored 88.9) [S1].\n* The ablation study tracking \"Dev Set Accuracy\" confirmed a strict improvement with scale. Moving from the base configuration (6 layers, hidden size 768) to BERTLARGE's core settings (12 layers, hidden size 768) raised accuracy from `84.8` to `86.7`. The study then tested even larger configurations, with the largest ablated model **(24 layers, hidden size 1024, and 16 attention heads)** achieving the highest dev accuracy of **`87.8`** [S2].\n\nThe authors explicitly conclude that \"larger models lead to a strict accuracy improvement across all four datasets, even for MRPC\" [S4]. Therefore, increasing the model size directly correlated with better MRPC accuracy, with the largest variants tested providing the best results."
+  },
+  {
+   "answer_id": "X94b35176",
+   "question_id": "R05",
+   "answer": "Based on Table 6 in the document [S11], the **BERTLARGE** model (L=24 layers, H=1024 hidden units, A=16 attention heads, 340M parameters) gave the best MRPC accuracy of **87.8**.\n\nThe table shows a progression of model sizes and their corresponding MRPC accuracy:\n\n| Model | #L | #H | #A | MRPC Accuracy |\n|-------|----|-----|-----|---------------|\n| - | 3 | 768 | 12 | 79.8 |\n| - | 6 | 768 | 3 | 82.2 |\n| - | 6 | 768 | 12 | 84.8 |\n| BERTBASE | 12 | 768 | 12 | 86.7 |\n| - | 12 | 1024 | 16 | 86.9 |\n| **BERTLARGE** | **24** | **1024** | **16** | **87.8** |\n\nAs the document states in Section 5.2, \"larger models lead to a strict accuracy improvement across all four datasets, even for MRPC which only has 3,600 labeled training examples\" [S24]. The largest model tested (BERTLARGE) achieved the highest score of 87.8 on MRPC dev set accuracy."
+  },
+  {
+   "answer_id": "Xf31a9747",
+   "question_id": "R05",
+   "answer": "Based on the provided document, the **BERT-Large** model size gave the best MRPC accuracy [S6].\n\nAccording to Table 1, the MRPC accuracy for the two model sizes is as follows:\n*   **BERT-Base**: 88.9 [S6]\n*   **BERT-Large**: 89.3 [S6]\n\nThe authors note that larger models lead to a \"strict accuracy improvement across all four datasets,\" including MRPC [S4], and that BERT-Large significantly outperforms BERT-Base across all tasks, particularly those with very little training data [S70]."
+  },
+  {
+   "answer_id": "Xbdab01b0",
+   "question_id": "R05",
+   "answer": "Based on the provided documents, the BERT model size that gave the best MRPC accuracy is **BERTLARGE**, which is configured with **24 layers (L=24)**, a **hidden size of 1024 (H=1024)**, and **16 attention heads (A=16)**, totaling 340M parameters [S5].\n\nEvidence from the documents shows:\n*   **GLUE Test Results:** In Table 1, BERTLARGE achieved an MRPC accuracy of **89.3%**, outperforming BERTBASE, which achieved 88.9% [S2].\n*   **Ablation Study:** In Table 6, an ablation over model sizes showed that the largest model tested (L=24, H=1024, A=16) provided the highest average Dev Set accuracy for MRPC at **87.8%** [S1]. The results indicated a \"strict accuracy improvement\" as model size increased across all datasets, including MRPC [S3]."
+  },
+  {
+   "answer_id": "Xc2311c80",
+   "question_id": "R05",
+   "answer": "Based on the provided document, the largest BERT model configuration tested achieved the best MRPC accuracy. Specifically:\n\n* **Model Size:** The configuration with **24 layers, 1024 hidden units, and 16 attention heads** (referred to in the paper as **BERTLARGE**, containing 340M parameters)\n* **Accuracy:** It achieved a Dev Set accuracy of **87.8%** on MRPC [S17].\n\nThe authors note in Section 5.2 that increasing the model size led to a \"strict accuracy improvement\" across all evaluated datasets, highlighting that this scaling benefit holds even for small downstream tasks like MRPC which only contains 3,600 labeled training examples [S2, S7]. For comparison, the standard BERTBASE model (12 layers, 768 hidden units) scored 86.7% on the same task [S17].\n\n**Source:** Table 6 and Section 5.2 \"Effect of Model Size\" [S17]"
+  },
+  {
+   "answer_id": "X144457e0",
+   "question_id": "R06",
+   "answer": "Based on Table 1 in the provided document, the average GLUE scores (excluding the WNLI set) for the two models are:\n\n*   **BERT$_{LARGE}$**: 82.1 [S3]\n*   **BERT$_{BASE}$**: 79.6 [S3]\n\nThe difference in the average GLUE score between BERT$_{LARGE}$ and BERT$_{BASE}$ is **2.5 points** [S3]."
+  },
+  {
+   "answer_id": "Xcce406ed",
+   "question_id": "R06",
+   "answer": "Based on the BERT paper (Table 1), the average GLUE test scores are:\n\n* **BERT base:** 79.6\n* **BERT large:** 82.1\n\nThe difference in their average GLUE scores is **2.5 points**, with BERT large outperforming BERT base. [S2]"
+  },
+  {
+   "answer_id": "Xfc68cfaf",
+   "question_id": "R06",
+   "answer": "Based on the experimental results in Table 1 (Section 4.1, GLUE) of the document:\n\n* **BERT-Base average GLUE score:** 79.6\n* **BERT-Large average GLUE score:** 82.1\n\nThe difference in their average GLUE scores is **2.5 points** [S2]. \n\n*(Note: The table also lists an official leaderboard score for BERT-Large of 80.5, which slightly differs from the experimental \"Average\" column as it includes additional datasets like WNLI.)*"
+  },
+  {
+   "answer_id": "X26e0c569",
+   "question_id": "R06",
+   "answer": "Based on the provided document, the average GLUE scores for the two models are:\n\n* **BERT Large:** 82.1 [S13]\n* **BERT Base:** 79.6 [S13]\n\nThe difference in their average GLUE scores is **2.5 points**. \n\n*(Note: The authors mention in the document that this \"Average\" column represents a score calculated on their test set, which is slightly different from the official GLUE leaderboard score because it excludes the WNLI dataset.)*"
+  },
+  {
+   "answer_id": "X0c4332bc",
+   "question_id": "R06",
+   "answer": "Based on Table 1 of the BERT paper ([S8]), the average GLUE scores are:\n- **BERT-base**: 79.6\n- **BERT-large**: 82.1\n\nThe difference in their average GLUE scores is **2.5 points**."
+  },
+  {
+   "answer_id": "X9bf23fb5",
+   "question_id": "R06",
+   "answer": "Based on Table 1 in the provided document, the average GLUE scores for BERT base and BERT large are as follows:\n\n*   **BERT base:** 79.6 [S10]\n*   **BERT large:** 82.1 [S10]\n\nThe difference in the average GLUE score between BERT large and BERT base is **2.5 points** [S10]."
+  },
+  {
+   "answer_id": "X4437a298",
+   "question_id": "R07",
+   "answer": "Based on the ablation study in the BERT paper (document-001.pdf, Section C.2), the **mixed masking strategy** works best for feature-based NER:\n\n**80% MASK / 10% SAME / 10% RND** achieves a dev set F1 score of **94.9** on CoNLL-2003 NER when using a feature-based approach (concatenating the last 4 layers of BERT as features).\n\nHere's how different strategies compare for feature-based NER:\n\n| Masking Strategy | NER Feature-based Score |\n|---|---|\n| **80% MASK, 10% SAME, 10% RND** (BERT standard) | **94.9** |\n| 80% MASK, 20% SAME, 0% RND | 94.7 |\n| 80% MASK, 0% SAME, 20% RND | 94.6 |\n| 0% MASK, 20% SAME, 80% RND | 94.6 |\n| **100% MASK** (only) | 94.0 |\n| 0% MASK, 0% SAME, 100% RND (only) | 94.6 |\n\n### Why the mixed strategy wins:\nThe mixing of strategies reduces the mismatch between pre-training and fine-tuning stages, since the `[MASK]` symbol never appears during fine-tuning [S7-S9]. \n\n- **Pure MASK** is problematic for feature-based NER because the model encounters a token it has never seen during inference, creating a distribution shift that the fixed features cannot adapt to [S13].\n- **Pure RND** also underperforms relative to the mixed approach, likely because replacing tokens with arbitrary random values provides less meaningful context for the language modeling objective.\n\nThe fine-tuning approach is more robust to masking variations, but for feature-based NER—where features are pre-computed and fixed—the choice of masking strategy matters significantly [S9, S13]. The mixed strategy (80/10/10) provides the best balance by keeping most tokens masked (for meaningful prediction tasks), while occasionally revealing them or replacing them with random tokens to simulate the diversity of what appears during downstream use.\n\n**Key sources:** [S6, S7, S9, S10, S13]"
+  },
+  {
+   "answer_id": "X18acfad8",
+   "question_id": "R07",
+   "answer": "Based on the ablation study in the document, **the mixed masking strategy (80% MASK, 10% SAME, 10% RND) works best for feature-based NER**.\n\n## Key Findings\n\nThe three masking strategies evaluated are:\n- **MASK**: Replace token with `[MASK]` symbol\n- **SAME**: Keep the token as-is  \n- **RND**: Replace with a random token\n\n## Results for Feature-Based NER (Table 8)\n\n| Masking Strategy | Feature-Based NER Score |\n|-----------------|------------------------|\n| **80% MASK / 10% SAME / 10% RND** | **94.9** ✓ Best |\n| 80% / 20% / 0% | 94.7 |\n| 80% / 0% / 20% | 94.6 |\n| 0% / 20% / 80% | 94.6 |\n| 0% / 0% / 100% (all RND) | 94.6 |\n| **100% MASK** (pure MASK) | **94.0** ✗ Worst |\n\n## Why the Mixed Strategy Works Best\n\nThe mixed strategy is effective because it reduces the **pre-training/fine-tuning mismatch**: during fine-tuning, `[MASK]` tokens never appear, so using only the MASK strategy creates a distribution gap that hurts feature-based NER performance [S10]. Pure RND also performs worse than the mixed approach [S10].\n\nThe mixed strategy (BERT's default) provides the best balance: the 80% masking ensures sufficient learning objectives while the 10%/10% SAME/RND components help bridge the pre-training/fine-tuning gap, especially critical for feature-based approaches that cannot adjust representations during fine-tuning [S6]."
+  },
+  {
+   "answer_id": "Xf6651b76",
+   "question_id": "R07",
+   "answer": "Based on the BERT paper's ablation study in section C.2 (Ablation for Different Masking Procedures), here is what works best for feature-based NER:\n\n## Best Strategy: The Mixed Approach (80% MASK, 10% SAME, 10% RND)\n\nThe paper evaluates three masking strategies during MLM pre-training:\n- **MASK**: Replace the target token with `[MASK]` symbol\n- **SAME**: Keep the target token as is\n- **RND**: Replace the target token with another random token\n\n### Results for feature-based NER (Table 8, p.16):\n\n| Strategy | Dev Accuracy |\n|----------|-------------|\n| **80% MASK + 10% SAME + 10% RND** (BERT's standard) | **94.9** |\n| 100% MASK only | 94.0 |\n| 80% MASK + 20% RND | 94.6 |\n| 80% MASK + 20% SAME | 94.7 |\n| 0% MASK + 20% SAME + 80% RND | 94.6 |\n\n### Why the mixed strategy wins:\n\nThe paper notes that **fine-tuning is \"surprisingly robust\"** to different masking strategies because during fine-tuning, tokens can adapt to see the `[MASK]` symbol. However, for **feature-based approaches**, using only MASK was **\"problematic\"** [S13]. \n\nThe reason is a pre-training vs. inference mismatch: *\"the [MASK] symbol never appears during the fine-tuning stage\"* [S9]. In feature-based NER, fixed features are extracted from pre-trained BERT and no further adjustment happens, so this mismatch is **\"amplified\"** [S2]. The mixed strategy reduces this problem by occasionally keeping tokens visible (SAME) or replacing them randomly (RND), giving the model more robust representations.\n\n**Bottom line**: For feature-based NER, the mixed masking strategy (80/10/10) outperforms any single-strategy approach because it better aligns pre-training with inference conditions."
+  },
+  {
+   "answer_id": "X296d7928",
+   "question_id": "R07",
+   "answer": "For feature-based Named Entity Recognition (NER), the best masking strategy is the mixed strategy used by BERT, which consists of the following probabilities during MLM pre-training:\n*   **80%**: The target token is replaced with the `[MASK]` symbol.\n*   **10%**: The target token is kept as is (`SAME`).\n*   **10%**: The target token is replaced with another random token (`RND`) [S1, S2].\n\nAccording to the ablation study in Table 8, this mixed strategy achieved the highest result for the feature-based approach to NER (94.9), compared to strategies using only `[MASK]` (94.0) or only `RND` (94.6) [S1]. The authors note that while fine-tuning is robust to different masking strategies, using only the `[MASK]` strategy was \"problematic\" for the feature-based approach, and using only the `RND` strategy performed significantly worse than the mixed strategy [S2]."
+  },
+  {
+   "answer_id": "X2b4ebeaa",
+   "question_id": "R07",
+   "answer": "For feature-based Named Entity Recognition (NER), the best-performing masking strategy is the mixed strategy used by BERT [S1]. \n\nThis mixed strategy replaces target tokens during pre-training with the following probabilities:\n*   **80%** are replaced with the **[MASK]** symbol [S1].\n*   **10%** are replaced with a **random token (RND)** [S1].\n*   **10%** are kept as the **same token (SAME)** [S1].\n\nThe document notes that while fine-tuning is relatively robust to different masking strategies, the feature-based approach is more sensitive; specifically, using only the MASK strategy is \"problematic\" and using only the RND strategy performs \"much worse\" than the mixed strategy [S1]."
+  },
+  {
+   "answer_id": "X7a98281b",
+   "question_id": "R07",
+   "answer": "Based on the BERT paper's ablation study on different masking strategies, here is what works best for feature-based NER:\n\n## Best Strategy: Mixed Masking (80/10/10)\n\nThe mixed strategy used by standard BERT pre-training — **80% MASK, 10% SAME, 10% RND** — performs best for feature-based NER, achieving **94.9 on the NER dev set**.\n\n### Results from Table 8:\n\n| Strategy | Feature-based NER Score |\n|----------|------------------------|\n| Mixed (80/10/10) | **94.9** ✓ |\n| Only SAME (0/100/0) | 94.6 |\n| Only RND (0/20/80) | 94.6 |\n| Only MASK (100/0/0) | **94.0** ✗ |\n\n### Why this matters for feature-based NER:\n\nThe paper explains that with a **feature-based approach**, the mismatch between pre-training and downstream tasks is amplified because the model cannot adjust its representations during fine-tuning — it only uses fixed features [S13]. \n\n- **Only MASK strategy** was \"problematic\" for feature-based NER [S13] because the `[MASK]` symbol never appears during inference, creating a distribution shift the fixed features cannot adapt to.\n- **Only RND strategy** also performs worse than the mixed approach [S13].\n- Fine-tuning is more robust to different masking strategies because it can learn to handle the mismatch, but feature-based approaches lack this ability [S10, S13].\n\n### Conclusion:\n\nFor feature-based NER (where pre-computed features are extracted and fed into a separate classifier), the **mixed masking strategy** is superior. It reduces the pre-training/inference distribution shift by occasionally keeping tokens visible (SAME) and occasionally replacing them with random tokens (RND), rather than always using the special `[MASK]` symbol that never appears during actual inference."
+  },
+  {
+   "answer_id": "X0a8edb15",
+   "question_id": "R08",
+   "answer": "Based on the provided documents (specifically the ablation studies on BERT), the masking strategy used during Masked Language Model (MLM) pre-training has different impacts depending on the downstream approach:\n\n### 1. Impact on Fine-Tuning Results\nFine-tuning is **surprisingly robust** to variations in the masking strategy used during pre-training. \n\nThe paper evaluates three specific masking strategies for target tokens:\n*   **MASK:** Replacing the word with a `[MASK]` token (80%).\n*   **SAME:** Keeping the target word exactly as it is (10%).\n*   **RND:** Replacing the word with a completely random token (10%).\n\nWhen shifting from the standard mixed strategy to pure variants of these, downstream fine-tuning performance remains relatively stable. For example, on the MNLI dataset, fine-tuning scores only dropped slightly from **84.2** (standard mix) to **83.6** when using a pure RND strategy [S1, S3].\n\n### 2. Impact on Feature-Based Results\nIn contrast to fine-tuning, feature-based approaches (concatenating the last layers of the model) are **significantly more sensitive** to the pre-training masking strategy:\n\n*   **Pure MASK Strategy:** Using exclusively the `[MASK]` token was problematic for specific tasks. On Named Entity Recognition (NER), relying solely on this strategy caused the feature-based score to drop from **95.4** (standard mix) down to **94.0** [S1, S3].\n*   **Pure RND Strategy:** Conversely, using only the random replacement strategy performed \"much worse\" than the standard mixed approach, as it likely fails to provide the necessary strong signal for the model to learn context-dependent predictions [S1, S3].\n\nThe mixed strategy (80% MASK / 10% SAME / 10% RND) provides a balance that mitigates the \"Mismatch between Pre-training and Fine-tuning\" while ensuring the model learns robust contextual representations suitable for feature-based extraction [S2, S6]."
+  },
+  {
+   "answer_id": "X2698eb4f",
+   "question_id": "R08",
+   "answer": "Based on the ablation studies in the provided document (*BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding*), the masking strategy used during Masked Language Model (MLM) pre-training has distinct effects on fine-tuning versus feature-based approaches:\n\n**The Masking Strategy Explained**\nTo reduce the mismatch between pre-training and downstream tasks (since the `[MASK]` token never appears during fine-tuning), BERT uses a mixed masking strategy where 80% of masked tokens are replaced with `[MASK]`, 10% are kept as-is (`SAME`), and 10% are replaced with random tokens (`RND`) [S6]. \n\n**Impact on Fine-Tuning Results**\nFine-tuning performance is **surprisingly robust** to changes in the masking strategy [S8]. Across different masking combinations (e.g., using only `[MASK]`, only `RND`, or mixed strategies), downstream results on tasks like MNLI and NER vary minimally—typically within a range of ~0.5% [S5]. This is because during fine-tuning, the model adapts its representations to the downstream data, effectively smoothing out discrepancies introduced by the pre-training masking distribution.\n\n**Impact on Feature-Based Results**\nIn contrast, feature-based approaches are **significantly more sensitive** to the choice of masking strategy [S8]. Because the feature-based method does not fine-tune the encoder—instead using fixed representations (e.g., concatenating the last 4 layers)—the pre-training/fine-tuning mismatch is amplified. Specifically:\n*   Using only the `[MASK]` strategy results in a noticeable performance drop for feature-based NER (decreasing from **94.9** to **94.0**) because the model learns representations that heavily depend on the presence of masked tokens, which are absent when features are extracted [S5, S8].\n*   Using only the `RND` (random token) strategy also performs much worse overall than BERT's mixed strategy (e.g., MNLI accuracy drops from **84.2** to **83.7**), indicating that a purely bidirectional context with masked tokens is essential for learning strong generalized representations [S5, S8].\n\n**Summary**\nWhile the specific masking ratios can be altered without heavily penalizing a model fine-tuned on downstream tasks, preserving the mixed 80% `[MASK]` / 10% `SAME` / 10% `RND` strategy is critical if the pre-trained features will be used in a feature-based manner. The `SAME` and `RND` tokens act as a smoothing mechanism that prevents the model from overfitting to the `[MASK]` symbol, ensuring its learned representations remain robust when used without task-specific adaptation."
+  },
+  {
+   "answer_id": "Xe45c4e7e",
+   "question_id": "R08",
+   "answer": "Based on the ablation studies presented in the provided document *BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding* [D1], the masking strategy used during pre-training has distinct effects on fine-tuning versus feature-based performance:\n\n### 1. Impact on Fine-Tuning Results\nFine-tuned models are **surprisingly robust** to different masking strategies. Because fine-tuning allows the model's representations to adjust specifically to the downstream task, it can easily compensate for discrepancies introduced during pre-training. \n*   **Evidence:** The dev set results vary minimally across strategies. For example, on the NER task, fine-tuned scores remain consistent between **94.8 and 95.4** regardless of whether the masking is 100% `[MASK]`, 100% random (`RND`), or the mixed strategy [S12].\n\n### 2. Impact on Feature-Based Results\nFeature-based approaches (which concatenate the final layers without further adjustment) are **highly sensitive** to the masking strategy. Since the model does not have the opportunity to adjust its representations during inference, any mismatch between pre-training and the actual input distribution is amplified [S11].\n*   **The `[MASK]` Token Problem:** Using only the `MASK` strategy (replacing 100% of targeted tokens with the `[MASK]` symbol) is explicitly noted as problematic for feature-based methods. Because the `[MASK]` token does not appear during inference, it creates a distribution shift that hurts performance; for instance, NER feature-based scores drop from **94.9 to 94.0** in this scenario [S15].\n\n### 3. Why the Mixed Strategy is Optimal\nTo mitigate these mismatches while maintaining language understanding, the standard strategy uses a mixed approach where 15% of tokens are targeted: \n*   **80% `MASK`:** Replaced with `[MASK]` to learn bidirectional context [S6].\n*   **10% `RND`:** Replaced with a random word. This forces the model to maintain a distributional contextual representation for every token, as it cannot predict which words will be replaced [S6]. Relying solely on `RND` performs significantly worse than the mixed strategy [S15].\n*   **10% `SAME`:** Left unchanged. This helps bias the representation toward the actual observed word, further reducing the pre-training/fine-tuning mismatch [S9].\n\nIn summary, while fine-tuned models can tolerate almost any masking scheme, feature-based results suffer when the pre-training signals do not accurately reflect the tokens present during deployment, necessitating the mixed strategy to preserve contextual fidelity."
+  },
+  {
+   "answer_id": "Xedfe609f",
+   "question_id": "R08",
+   "answer": "Based on the ablation studies in the BERT paper (specifically Appendix C.2), the masking strategy used during pre-training impacts fine-tuning and feature-based approaches differently:\n\n**1. Fine-Tuning is Highly Robust**\nWhen the entire pre-trained model is fine-tuned on a downstream task, performance remains surprisingly stable across various masking strategies. Whether you use a pure `[MASK]` strategy (100% replacement) or mix in random tokens (`RND`) or same tokens (`SAME`), the results only fluctuate slightly (e.g., MNLI accuracy stays between 83.6 and 84.4; NER F1 scores stay between 94.6 and 95.4) [S28]. Fine-tuning mitigates pre-training artifacts because the task-specific layers and the transformer weights are adjusted to the downstream data, allowing the model to adapt to whatever masking noise was introduced during pre-training [S3].\n\n**2. Feature-Based Approaches Are Sensitive to Masking Artifacts**\nThe feature-based approach—which extracts fixed representations from the pre-trained model without fine-tuning them—is much more sensitive to how masking is applied. \n* **The `[MASK]` Token Mismatch:** During pre-training, some tokens are replaced with a special `[MASK]` symbol. In feature-based usage, this artificial token never appears in the actual task data, creating a distribution mismatch between what the model saw during pre-training and what it sees at inference [S24]. Because the representations are \"frozen,\" the model cannot learn to adjust for this missing signal. Consequently, using a 100% `MASK` strategy severely degrades feature-based performance (dropping NER F1 to 94.0 from ~94.9) [S28].\n* **The Pure `RND` Strategy Fails:** Replacing masked tokens exclusively with random words also performs poorly (MNLI drops to 83.6). Random replacements disrupt the natural distribution of the text so heavily that the model struggles to learn meaningful contextual language understanding capabilities, harming both fine-tuning and feature extraction [S28].\n\n**3. Why the Mixed Strategy (80/10/10) Works Best**\nThe final strategy—masking 15% of tokens and then using an **80% `MASK` / 10% `SAME` / 10% `RND`** split—is optimal because it balances learning with realism:\n* It provides a strong enough signal to learn deep bidirectional context by predicting the `[MASK]` token frequently (80%).\n* The 10% `SAME` rate biases representations toward observing actual tokens, helping the model generalize when `[MASK]` is absent in downstream feature-based applications.\n* The 10% `RND` rate prevents the model from overfitting to specific tokens and acts as regularization without destroying the language structure [S28].\n\nIn summary, while **fine-tuning can absorb almost any masking strategy** through parameter updates, **feature-based results require a carefully balanced mixed strategy** to ensure the frozen embeddings remain robust and do not rely on artifacts (like the `[MASK]` token) that are absent during actual deployment."
+  },
+  {
+   "answer_id": "X507d41f0",
+   "question_id": "R08",
+   "answer": "The masking strategy used during pre-training significantly affects the results of feature-based approaches, whereas fine-tuning is relatively robust to these variations [S1].\n\n### Pre-training Masking Strategy\nTo mitigate the mismatch between pre-training and fine-tuning—since the `[MASK]` symbol never appears during the fine-tuning stage—BERT employs a mixed masking strategy for the 15% of tokens chosen for prediction [S2, S3, S4]:\n*   **80%** of the time, the token is replaced with the **`[MASK]`** symbol [S1, S4].\n*   **10%** of the time, the token is replaced with a **random token (`RND`)** [S1, S4].\n*   **10%** of the time, the token is kept **unchanged (`SAME`)** [S1, S4].\n\n### Effect on Results\n*   **Fine-tuning:** Results indicate that fine-tuning is \"surprisingly robust\" to different masking strategies [S1].\n*   **Feature-based Approach:** This approach is more sensitive to the masking strategy because the model cannot adjust its representations during the feature extraction phase, which amplifies the mismatch between pre-training and downstream application [S3]. Specifically:\n    *   Using **only the `MASK` strategy** is problematic when applying the feature-based approach to tasks like Named Entity Recognition (NER) [S1].\n    *   Using **only the `RND` strategy** performs significantly worse than the mixed strategy [S1]."
+  },
+  {
+   "answer_id": "X782bac35",
+   "question_id": "R08",
+   "answer": "The masking strategy used during pre-training affects fine-tuning and feature-based results in the following ways:\n\n*   **Fine-tuning results:** Fine-tuning is \"surprisingly robust\" to different masking strategies [S1].\n*   **Feature-based results:** The feature-based approach is more sensitive to the masking strategy because the model does not have the opportunity to adjust its representations during a fine-tuning stage [S4]. Specifically, using only the `[MASK]` strategy was found to be \"problematic\" when applying the feature-based approach to Named Entity Recognition (NER) [S1].\n*   **Comparison of strategies:** While the mixed strategy (80% `[MASK]`, 10% same token, and 10% random token) is used to reduce the mismatch between pre-training and fine-tuning, using only the random token (`RND`) strategy performs significantly worse than the mixed strategy [S1, S5].\n\nAccording to the ablation study results for MNLI and NER (Table 8), the mixed strategy (80% MASK, 10% SAME, 10% RND) achieves high performance across both fine-tuning and feature-based approaches, whereas a strategy using 100% `[MASK]` results in a drop in the NER feature-based score (94.0 compared to 94.9 for the mixed strategy) [S2]."
+  },
+  {
+   "answer_id": "Xb65b072d",
+   "question_id": "R09",
+   "answer": "Based on the provided document (*BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding*), increasing the number of transformer layers and attention heads (along with hidden units) has a strictly positive effect on accuracy across multiple datasets. \n\nThis is detailed in **Section 5.2: Effect of Model Size** and **Table 6**, where the authors explore how scaling model parameters affects fine-tuning task performance [S1, S2].\n\n### Key Findings on Layers and Attention Heads\n\n**1. Larger models strictly improve accuracy:** \nThe study found that scaling to larger model sizes leads to continuous improvements in Dev Set accuracy across all evaluated GLUE tasks (MNLI-m, MRPC, SST-2), as well as lowering the language modeling (LM) perplexity [S1]. This improvement holds true even for small-scale tasks like MRPC, which only contains 3,600 labeled training examples.\n\n**2. Impact of increasing layers (#L):**\nIncreasing the number of transformer blocks significantly boosts performance. For example, keeping the hidden size and attention heads constant at `#H=768` and `#A=12`:\n*   **6 Layers:** MNLI-m accuracy is **80.6%** (for #L=3) and **81.9%** (for #L=6).\n*   **12 Layers (#BERTBASE):** Accuracy increases to **84.4%**. \n*   **24 Layers (#BERTLARGE):** Accuracy further increases to **85.7%** (when hidden size is also scaled up to 1024 and heads to 16) [S2].\n\n**3. Impact of increasing attention heads (#A) and hidden units (#H):**\nIncreasing the width of the model (hidden size) and the number of attention heads works synergistically with depth:\n*   Increasing heads from **3 to 12** (at `#L=6, #H=768`) raises MNLI-m accuracy from **80.6%** to **81.9%**.\n*   Scaling up further to the largest configuration explored (**`#L=24`, `#H=1024`, `#A=16`**) achieves peak performance, yielding an MNLI-m accuracy of **86.6%**, MRPC accuracy of **87.8%**, and SST-2 accuracy of **93.7%** [S2].\n\n### Summary\nThere is a monotonic relationship between model size (defined by layers, hidden units, and attention heads) and task accuracy: \n*   **BERTBASE** (`L=12`, `H=768`, `A=12`) achieves respectable results (84.4% MNLI-m).\n*   **BERTLARGE** (`L=24`, `H=1024`, `A=16`) provides substantial further gains (86.6% MNLI-m), demonstrating that scaling to \"extreme model sizes\" yields significant improvements provided the model has been sufficiently pre-trained [S1]. \n\n*(Citations: Table 6 and Section 5.2 in document-001.pdf)*"
+  },
+  {
+   "answer_id": "X86ac1ba3",
+   "question_id": "R09",
+   "answer": "Based on the provided document (*BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding*), the effect of scaling transformer layers, hidden size, and attention heads on accuracy is a subject of extensive analysis in **Section 5.2 (Effect of Model Size)**. \n\nThe primary finding is that **scaling model size leads to strict, continual accuracy improvements across all evaluated downstream tasks**, provided the model is sufficiently pre-trained `[S20, S21]`. \n\nHere is the detailed breakdown of how these parameters affect accuracy:\n\n### 1. Effect of Increasing Transformer Layers\nIncreasing the number of layers (`#L`) directly improves task accuracy, even when the hidden size and attention heads are held constant:\n*   **3 to 6 layers:** Accuracy jumps significantly (e.g., MNLI-m from 77.9% to 80.6%, SST-2 from 88.4% to 90.7%).\n*   **6 to 12 layers:** Performance continues to climb (MNLI-m increases from 81.9% to 84.4%; SST-2 from 91.3% to 92.9%) `[S2, S26]`.\n*   **Scaling depth broadly:** Moving from `L=12` to `L=24` (while also scaling hidden size/heads) yields further gains (MNLI-m: 85.7% → 86.6%) `[S26]`.\n\n### 2. Effect of Increasing Hidden Size and Attention Heads\nThe document ablates the simultaneous increase of hidden units (`#H`) and attention heads (`#A`). Moving from `(H=768, A=12)` to `(H=1024, A=16)` on a 12-layer model results in consistent accuracy gains across all datasets:\n*   **MNLI-m:** Improves from **81.9%** to **85.7%**.\n*   **MRPC:** Improves from **84.8%** to **86.9%**.\n*   **SST-2:** Improves from **91.3%** to **93.3%** `[S2, S26]`.\n\n### 3. Key Insights & Conclusions\n*   **Consistency Across Tasks:** The improvements are \"strict\" and observed across all four datasets tested (MNLI, QNLI, MRPC, SST-2), as well as in language modeling perplexity `[S1, S21]`.\n*   **Small-Scale Task Benefits:** Crucially, the authors note that this scaling helps even on very small-scale tasks like MRPC (which only has 3,600 labeled training examples). This suggests that larger, more expressive pre-trained representations transfer effectively to low-resource downstream tasks `[S21]`.\n*   **Language Modeling Correlation:** The accuracy gains on downstream tasks align with a drop in masked language modeling perplexity (`LM ppl`), confirming that deeper/larger models learn fundamentally stronger linguistic representations `[S26]`.\n\nIn summary, the document demonstrates a clear monotonic relationship: adding more layers and increasing attention head capacity systematically boosts fine-tuning accuracy."
+  },
+  {
+   "answer_id": "X16787967",
+   "question_id": "R09",
+   "answer": "Based on the **BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding** document, increasing both the number of transformer layers and the number of attention heads leads to strict accuracy improvements across both pre-training objectives (masked language modeling) and downstream fine-tuning tasks.\n\n### 1. Effect of Transformer Layers (`#L`)\nThe ablation studies demonstrate that depth is a primary driver of performance gains:\n*   **Increasing from 3 to 6 layers:** Results in substantial jumps in accuracy. For instance, on the MNLI matched set (MNLI-m), accuracy improved by roughly **2.7 to 4.0 percentage points** just by moving from 3 to 6 layers [S24].\n*   **Increasing from 6 to 12 layers:** This yields a further significant improvement (e.g., an additional **+2.5 points** on MNLI-m). The 12-layer model with 768 hidden units and 12 heads (BERTBASE) serves as the standard baseline [S24].\n*   **Increasing from 12 to 24 layers:** Scaling the depth all the way to 24 layers (BERTLARGE) continues to push performance higher, achieving a peak of **86.6% on MNLI-m**, **+0.9 points** over the 12-layer variant [S24].\n\n### 2. Effect of Attention Heads (`#A`) and Hidden Size (`#H`)\nWhile layers provide the bulk of the gains, increasing the number of self-attention heads alongside hidden dimensions contributes to further refinement:\n*   Comparing models with 6 layers, increasing the number of attention heads helps narrow the gap to deeper architectures (e.g., reaching **81.9% on MNLI-m** at 6 layers when `#A=12`) [S24].\n*   Combining increased depth with a higher head count and larger hidden size (scaling to **`#H=1024`** and **`#A=16`**) provides an incremental but consistent boost in accuracy across all tested datasets (MRPC, SST-2, etc.) [S17, S24].\n\n### 3. Summary of Scaling Benefits\nThe document concludes that scaling to larger model sizes via more layers and heads yields **strict accuracy improvements on very small-scale downstream tasks** (like MRPC with only 3,600 training examples), provided the model is sufficiently pre-trained [S17]. This scaling also reduces the Masked Language Modeling (MLM) perplexity on held-out data from **5.84 to 3.23**, indicating that deeper, wider models capture more expressive representations [S24].\n\n**Sources:**\n*   Ablation Study on Model Size: [S16], [S17]\n*   Table 6 (Ablation over BERT model size): [S24]"
+  },
+  {
+   "answer_id": "X0885cec0",
+   "question_id": "R09",
+   "answer": "Based on the provided documentation, increasing the number of transformer layers and attention heads leads to a strict improvement in accuracy across various tasks [S1].\n\nThe evidence from the ablation studies on BERT model size (Table 6) demonstrates the following:\n\n*   **Number of Layers (#L):** Increasing the number of layers leads to higher accuracy. For example, with a constant hidden size of 768 and 12 attention heads, increasing the layers from 3 to 6 and then to 12 resulted in accuracy gains across tasks such as MNLI-m, MRPC, and SST-2 [S2].\n*   **Attention Heads (#A):** Increasing the number of attention heads also improves performance. Comparing two models with 6 layers and a hidden size of 768 shows that increasing the number of attention heads from 3 to 12 improved accuracy on all tested datasets [S2].\n\nOverall, the authors note that scaling to extreme model sizes leads to large improvements even on very small-scale tasks, provided the model has been sufficiently pre-trained [S1]."
+  },
+  {
+   "answer_id": "Xae6e1d25",
+   "question_id": "R09",
+   "answer": "Based on the ablation studies presented in **document-001.pdf** (specifically section **5.2 Effect of Model Size**), increasing the number of transformer layers and attention heads consistently leads to improvements in fine-tuning task accuracy across all evaluated datasets (MNLI, MRPC, SST-2, and SQuAD).\n\nThe specific effects are detailed in **Table 6** **[S21]**:\n\n*   **Effect of Increasing Layers:** When keeping hidden units and attention heads constant (at 768 and 12 respectively), increasing the number of layers strictly improves accuracy. For example, scaling from 3 to 6 to 12 layers improved the MNLI-m Dev accuracy from **77.9% to 81.9%**, and the SST-2 Dev accuracy from **88.4% to 92.9%** **[S21]**.\n*   **Effect of Increasing Attention Heads:** Increasing the number of attention heads improves performance when the model depth is held constant. Raising the head count from **3 to 12** (with 6 layers and a hidden size of 768) increased MNLI-m Dev accuracy from **80.6% to 81.9%** **[S21]**.\n*   **Overall Scaling:** The study demonstrates that larger models—combining more layers, larger hidden sizes, and more attention heads—yield the best results. The largest model tested (**BERTLARGE** with 24 layers, 1024 hidden units, and 16 heads) achieved the highest accuracies (e.g., **86.6%** on MNLI-m and **93.7%** on SST-2) compared to smaller baselines like BERTBASE **[S21]**.\n\nAs stated in the document, \"larger models lead to a strict accuracy improvement across all four datasets,\" highlighting that scaling these architectural components is directly beneficial for downstream task performance, even on tasks with relatively small amounts of labeled data **[S7]**."
+  },
+  {
+   "answer_id": "X8bc59454",
+   "question_id": "R09",
+   "answer": "Based on the provided document, increasing the number of transformer layers and attention heads generally leads to a strict improvement in accuracy across the tasks tested [S3]. \n\nSpecific evidence from the ablation study (Table 6) shows the following:\n\n*   **Effect of Transformer Layers (#L):** Increasing the number of layers while keeping other hyperparameters constant leads to higher accuracy. For example, with a hidden size of 768 and 12 attention heads, accuracy on the MNLI-m task improved from **77.9%** (3 layers) to **81.9%** (6 layers) and further to **84.4%** (12 layers) [S8]. Similar upward trends were observed for the MRPC and SST-2 datasets [S8].\n*   **Effect of Attention Heads (#A):** Increasing the number of attention heads also improves performance. When comparing models with 6 layers and a hidden size of 768, increasing the number of attention heads from **3 to 12** resulted in accuracy gains across all reported tasks:\n    *   **MNLI-m:** 80.6% $\\rightarrow$ 81.9% [S8]\n    *   **MRPC:** 82.2% $\\rightarrow$ 84.8% [S8]\n    *   **SST-2:** 90.7% $\\rightarrow$ 91.3% [S8]\n\nOverall, the authors conclude that scaling to larger model sizes—including more layers and attention heads—results in significant improvements even on very small-scale tasks, provided the model has been sufficiently pre-trained [S3, S4]."
+  },
+  {
+   "answer_id": "Xa6ebe035",
+   "question_id": "R10",
+   "answer": "Based on the ablation study provided in the documents, the terms refer to the following masking strategies and their effects during the pre-training of BERT:\n\n### Masking Strategies and Rates\nThe \"masking rates\" refer to the probabilities with which target tokens are handled during the Masked Language Model (MLM) pre-training [S8]. There are three strategies [S7]:\n*   **MASK**: The target token is replaced by the `[MASK]` symbol.\n*   **SAME**: The target token is kept as it is.\n*   **RND**: The target token is replaced by another random token.\n\nThe default BERT strategy uses a mix of these rates: **80% MASK, 10% SAME, and 10% RND** [S8].\n\n### Impact on Fine-tuning vs. Feature-based Approaches\nThe purpose of using a mixed strategy (instead of only `[MASK]`) is to reduce the mismatch between pre-training and fine-tuning, as the `[MASK]` symbol never appears during the fine-tuning stage [S3, S5].\n\nThe ablation results (Table 8) show the following [S6, S9]:\n*   **Fine-tuning**: This approach is \"surprisingly robust\" to different masking strategies across both MNLI and NER tasks.\n*   **Feature-based approach**: This approach is more sensitive to the masking strategy because the model does not have the opportunity to adjust its representations during a fine-tuning phase [S5]. Specifically, using **only the MASK strategy** (100% MASK, 0% SAME, 0% RND) was found to be problematic for the feature-based approach to NER [S9].\n*   **RND strategy**: Using only the RND strategy (0% MASK, 0% SAME, 100% RND) performed significantly worse than the default mixed BERT strategy [S9]."
+  },
+  {
+   "answer_id": "X040d40b9",
+   "question_id": "R10",
+   "answer": "In the pre-training of BERT, three different masking strategies are used for the Masked Language Model (MLM) objective to reduce the mismatch between pre-training and fine-tuning (since the `[MASK]` symbol does not appear during fine-tuning) [S11]:\n\n*   **MASK**: The target token is replaced with the `[MASK]` symbol [S1, S13].\n*   **SAME**: The target token is kept as is [S1, S13].\n*   **RND**: The target token is replaced with another random token [S1, S13].\n\n**Masking Rates**\nBERT's default pre-training uses a mixed strategy with the following probabilities: **80% MASK, 10% SAME, and 10% RND** [S1, S14].\n\n**Impact on Fine-tuning vs. Feature-based Approaches**\nThe choice of masking strategy has different effects depending on how the model is used downstream:\n\n*   **Fine-tuning**: This approach is \"surprisingly robust\" to different masking strategies [S1, S15].\n*   **Feature-based approach**: The mismatch between pre-training and the feature-based approach is more pronounced because the model does not have the opportunity to adjust its representations during a fine-tuning stage [S11]. Consequently:\n    *   Using **only the MASK strategy** (100% MASK) was found to be \"problematic\" when applying the feature-based approach to Named Entity Recognition (NER) [S1, S15].\n    *   Using **only the RND strategy** (100% RND) performs \"much worse\" than the standard 80/10/10 strategy [S1, S15]."
+  },
+  {
+   "answer_id": "Xd7a42b79",
+   "question_id": "R10",
+   "answer": "Based on the provided document (*BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding*), specifically **Table 8: Ablation over different masking strategies** [S2], the masking rates (MASK, SAME, RND) and their corresponding results for the **Fine-tune Feature-based** approach are as follows:\n\n| Masking Rates | | | Dev Set Results (Fine-tune Feature-based) |\n| :--- | :--- | :--- | :--- |\n| **MASK** | **SAME** | **RND** | **MNLI / NER Fine-tune** |\n| 80% | 10% | 10% | 94.9 (95.4) |\n| 100% | 0% | 0% | 94.0 (94.9) |\n| 80% | 0% | 20% | 94.6 (95.2) |\n| 80% | 20% | 0% | 94.7 (95.2) |\n| 0% | 20% | 80% | 94.6 (94.8) |\n| 0% | 0% | 100% | 94.6 (94.9) |\n\n### Key Findings regarding the Feature-based Approach:\n*   **Standard Strategy (80/10/10):** The standard masking strategy (80% MASK, 10% SAME, 10% RND) yields a score of **94.9** on the MNLI dataset [S2].\n*   **Using only MASK:** Replacing all target tokens with the `[MASK]` symbol (100% MASK, 0% SAME, 0% RND) results in a slightly lower score of **94.0**, indicating that the \"SAME\" and \"RND\" strategies provide a minor benefit to feature-based fine-tuning [S2].\n*   **Using only RND:** Interestingly, using *only* the RND strategy (0% MASK, 0% SAME, 100% RND) performs significantly worse on standard fine-tuning but yields a competitive **94.6** score for the feature-based approach [S1]. \n*   **Robustness:** The text notes that while fine-tuning is generally robust to different masking strategies, \"using only the MASK strategy was problematic when applying the feature-based approach,\" specifically highlighted as problematic for NER but also affecting MNLI scores [S1]."
+  },
+  {
+   "answer_id": "X56abd2da",
+   "question_id": "R10",
+   "answer": "Based on the **BERT paper** (Section C.2 \"Ablation for Different Masking Procedures\" and Table 8), here is the breakdown of the masking strategies (\"MASK SAME RND\"), their standard rates, and their impact on fine-tuning versus feature-based approaches:\n\n### 1. Definition of Strategies\nDuring pre-training (Masked Language Model), different masking procedures were tested to replace tokens for prediction:\n*   **MASK**: The target token is replaced with the `[MASK]` symbol.\n*   **SAME**: The target token is kept as is.\n*   **RND**: The target token is replaced with another random token from the vocabulary.\n\n### 2. Masking Rates and Results\nThe standard BERT configuration uses rates of **80% MASK, 10% SAME, and 10% RND**. Table 8 compares how different combinations of these strategies (and their rates) affect performance on downstream tasks (MNLI, NER fine-tuning, and Feature-based models).\n\n| Masking Rates (MASK / SAME / RND) | MNLI (Dev) | NER Fine-tune | Feature-based |\n| :--- | :--- | :--- | :--- |\n| **80% / 10% / 10%** (Standard) | **84.2** | **95.4** | **94.9** |\n| 100% / 0% / 0% | 84.3 | 94.9 | 94.0 |\n| 80% / 0% / 20% | 84.1 | 95.2 | 94.6 |\n| 80% / 20% / 0% | 84.4 | 95.2 | 94.7 |\n| 0% / 20% / 80% | 83.7 | 94.8 | 94.6 |\n| 0% / 0% / 100% | 83.6 | 94.9 | 94.6 |\n\n### 3. Key Findings on Fine-tuning vs. Feature-Based\n*   **Robustness of Fine-tuning:** The paper notes that fine-tuning is \"surprisingly robust\" to different masking strategies across the board, with only minor score variations depending on the rates used.\n*   **Feature-based approach limitation:** While mostly consistent, the **feature-based approach** showed a notable drop when using the standard MLM mask exclusively (`100% MASK`). In this specific configuration (last column of Table 8), the feature-based score dropped to **94.0**, which the authors describe as problematic compared to the standard mix or pure random masking. This highlights that mixing masking strategies helps the model learn better contextual features than forcing it to predict a masked token every time.\n\n[Sources: [S1], [S2]]"
+  },
+  {
+   "answer_id": "X1f3c0a86",
+   "question_id": "R10",
+   "answer": "Based on the provided document (the BERT paper, specifically **Appendix C.2** and **Table 8**), the terms \"MASK SAME RND\" refer to an ablation study evaluating different masking strategies used during the pre-training of the Masked Language Model (MLM).\n\nHere is how these concepts and masking rates are defined and applied in the document:\n\n### 1. The Three Masking Strategies (MASK, SAME, RND)\nTo mitigate the mismatch between pre-training (where tokens are masked) and fine-tuning (where no `[MASK]` symbols appear), the authors use a mixed strategy for the 15% of tokens they select to mask:\n*   **MASK**: Replace the target token with the actual `[MASK]` symbol.\n*   **SAME**: Keep the target token exactly as it is.\n*   **RND**: Replace the target token with another random token from the vocabulary.\n\n### 2. Standard Masking Rates (BERT)\nThe document states that BERT uses the following default rates for its pre-training data:\n*   **80%** of the time: Use the **MASK** strategy.\n*   **10%** of the time: Use the **SAME** strategy.\n*   **10%** of the time: Use the **RND** strategy.\n\n### 3. Impact on Fine-tuning vs. Feature-based Approaches\nThe document compares how varying these rates affects downstream performance depending on the method used (Fine-tuning vs. Feature-based):\n\n*   **Robustness in Fine-tuning:** \n    The model is \"surprisingly robust\" to changes in masking rates when using the fine-tuning approach. Even if the rates are altered significantly (e.g., changing to 100% MASK or 80% MASK/20% SAME), the downstream performance on tasks like MNLI and NER remains high because the model can adjust its representations during the fine-tuning process.\n*   **Struggles in Feature-based Approach:**\n    The **Feature-based approach** (which concatenates the last 4 layers of BERT as fixed features without further adjustment) is much more sensitive to these rates:\n    *   **100% MASK (100% / 0% / 0%):** This was \"problematic\" for NER, causing a drop in performance from **94.9** to **94.0**. The document explains this is because the feature-based model does not have the chance to adjust representations and suffers heavily when forced to predict `[MASK]` tokens that do not exist during standard inference.\n    *   **100% RND (0% / 20% / 80%):** Interestingly, using only the RND strategy also \"performs much worse\" than the standard mixed strategy."
+  },
+  {
+   "answer_id": "Xd0a67db5",
+   "question_id": "R10",
+   "answer": "Based on the BERT paper (*\"BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding\"*), these keywords correspond to **Appendix C.2: \"Ablation for Different Masking Procedures\"**. \n\nHere is what the document states regarding your query:\n\n### 1. Definitions of MASK, SAME, and RND\nDuring Masked Language Model (MLM) pre-training, BERT randomly masks 15% of input tokens. To avoid the model simply predicting `[MASK]` or getting stuck in a loop where it only sees its own outputs, it uses a mixed strategy:\n* **MASK**: Replace the target token with the special `[MASK]` symbol (e.g., `my dog is hairy → my dog is [MASK]`). **(Default rate: 80%)**\n* **SAME**: Keep the target token completely unchanged (e.g., `my dog is hairy → my dog is hairy`). This biases the representation toward the actual observed word. **(Default rate: 10%)**\n* **RND**: Replace the target token with a random, unrelated word from the vocabulary (e.g., `my dog is hairy → my dog is apple`). **(Default rate: 10%)**\n\n### 2. Impact on Fine-tuning vs. Feature-based Approaches\nThe ablation study investigates how varying these masking rates affects downstream performance on the NER task using two different inference methods:\n\n* **Fine-tuning:** The authors found that fine-tuning is **\"surprisingly robust to different masking strategies.\"** Adjusting the rates (e.g., changing from 80/10/10 to 100/0/0) resulted in very stable Dev set scores across all tested combinations.\n* **Feature-based Approach:** This approach performs fixed feature extraction without adjusting the pre-trained BERT weights for the downstream task. It is highly sensitive to masking rates because it cannot adapt to the `[MASK]` tokens it encounters during evaluation (since `[MASK]` never appears in real fine-tuning data). \n  * Using **100% MASK** was found to be **\"problematic\"** for the feature-based approach on NER, as the pre-training/fine-tuning mismatch is amplified when the model cannot adjust its representations.\n  * Conversely, using **100% RND** performed significantly worse than BERT's mixed strategy.\n\n### Summary of Findings (Table 8 in D1)\n| Masking Strategy | Rationale | Fine-tune Impact | Feature-based Impact |\n| :--- | :--- | :--- | :--- |\n| **Mixed (80% MASK / 10% SAME / 10% RND)** | Reduces pre-training/fine-tuning mismatch; prevents trivial predictions. | Highly stable & robust to changes. | Suffers if only MASK is used. Best performance when combined with others. |\n| **Only MASK (100%)** | Maximizes the [MASK] signal. | Still works well (robust). | Problematic due to distribution shift mismatch. |\n| **Only RND (100%)** | Introduces maximal noise/contextual dependency. | Works, but suboptimal. | Performs much worse than the mixed strategy. |\n\nThe paper concludes that while fine-tuning can forgive imperfect masking strategies, using a mix of all three (80/10/10) is crucial for stabilizing training and achieving optimal performance across both fine-tuned and feature-based pipelines [S2, S6, S13, S17]."
+  },
+  {
+   "answer_id": "X76ce948d",
+   "question_id": "R11",
+   "answer": "Yes, BERT beat the top-ranked system on the SQuAD 2.0 leaderboard at the time. \n\nAccording to the paper (*BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding*), the single **BERT-LARGE** model achieved a test F1 score of **83.1** on SQuAD 2.0, which was an absolute improvement of **+5.1 F1 points** over the previous best system. \n\nThe specific comparison found in the document's Table 3 (from December 10th, 2018 leaderboard entries) shows:\n* **BERT-LARGE (Single):** Test F1 of 83.1\n* **#1 Leaderboard Single (MIR-MRC/F-Net):** Test F1 of 78.0\n\nThe paper further notes that BERT also outperformed all prior published works and top leaderboard entries by a wide margin, even without using the additional TriviaQA fine-tuning data."
+  },
+  {
+   "answer_id": "Xdd7657dd",
+   "question_id": "R11",
+   "answer": "Yes, BERT beat the best leaderboard system on SQuAD 2.0. According to the document, BERT achieved a SQuAD v2.0 Test F1 score of 83.1, which represented a 5.1 point absolute improvement over the previous best system [S2, S7]."
+  },
+  {
+   "answer_id": "X86617ab3",
+   "question_id": "R11",
+   "answer": "Yes. According to the BERT paper (Table 3, page 7), BERT-LARGE's single system outperformed the previous best leaderboard entry on SQuAD 2.0:\n\n* **Previous best system:** MIR-MRC (F-Net) at **78.0 F1**\n* **BERT-LARGE (Single):** **83.1 F1**\n\nAs noted in the paper's text [S13], this represented a **+5.1 F1 improvement over the previous best system**. \n\nFor context, the Human baseline on SQuAD 2.0 was reported at 89.5 F1 (from expert annotations), so BERT closed a significant portion of the remaining gap between machine and human performance."
+  },
+  {
+   "answer_id": "Xf131ff07",
+   "question_id": "R11",
+   "answer": "Yes, **BERT beat the best leaderboard system on SQuAD 2.0.**\n\nAccording to the BERT paper ([S3], [S15]):\n\n- BERT-LARGE achieved a **Test F1 of 83.1** on SQuAD 2.0, representing a **+5.1 point absolute improvement** over the previous best system [S15].\n- The previous top leaderboard single system was **MIR-MRC (F-Net)** with a Test F1 of **78.0**, and the previous top published ensemble was **unet** at **74.9** [S18, Table 3].\n\nTable 3 ([S18]) compares the results directly:\n\n| System | Test EM | Test F1 |\n|--------|---------|---------|\n| MIR-MRC (F-Net) [Leaderboard #1] | — | 78.0 |\n| unet [Ensemble] | — | 74.9 |\n| **BERT-LARGE (Single)** | **80.0** | **83.1** |\n\nThe paper explicitly states: *\"We observe a +5.1 F1 improvement over the previous best system\"* ([S15]), and the abstract confirms the result as *\"SQuAD v2.0 Test F1 to 83.1 (5.1 point absolute improvement)\"* [S3].\n\nNote that BERT also approached human performance on this benchmark: Human experts scored **85.0** (Expert) / **88.0** (5 annotations), compared to BERT-LARGE's **83.1** [S13, Table 4 context for SWAG actually shows Human scores; the SQuAD v2.0 human baseline is mentioned in the paper]."
+  },
+  {
+   "answer_id": "Xb6b657f4",
+   "question_id": "R11",
+   "answer": "Yes, BERT beat the best leaderboard system on SQuAD 2.0 [S2, S3]. According to the results for SQuAD 2.0, the top system on the leaderboard as of December 10th, 2018, was MIR-MRC (F-Net) with a Test F1 score of 78.0 [S2]. BERT$_{LARGE}$ (Single) achieved a Test F1 score of 83.1, representing a 5.1 point absolute improvement over the state-of-the-art [S2, S3]."
+  },
+  {
+   "answer_id": "Xdaeee827",
+   "question_id": "R11",
+   "answer": "Yes, **BERT did beat the best leaderboard system on SQuAD 2.0**.\n\nAccording to the BERT paper's results (Table 3), BERT-LARGE achieved an F1 score of **83.1** on the test set [S1, S9]. This represented a **+5.1 point F1 improvement** over the previous best system on the leaderboard at the time [S9].\n\nThe paper explicitly states: \"We observe a +5.1 F1 improvement over the previous best system\" when comparing their results to prior top entries and published work, excluding systems that already used BERT as a component [S9]."
+  },
+  {
+   "answer_id": "Xc434c28f",
+   "question_id": "R12",
+   "answer": "Based on the provided documents, the comparison between question answering (QA) systems (specifically BERT models) and human performance varies by benchmark:\n\n*   **SQuAD v1.1**: Certain BERT configurations outperform human performance. The **BERTLARGE (Ensemble + TriviaQA)** system achieved a Test F1 score of **93.2**, surpassing the human F1 score of **91.2** [S4].\n*   **SQuAD v2.0**: Human performance remains superior to the reported BERT models. Humans achieved an Exact Match (EM) of **86.9** and an F1 score of **89.5** on the test set, whereas the **BERTLARGE (Single)** model achieved an EM of **80.0** and an F1 score of **83.1** [S3].\n*   **SWAG**: Performance is mixed. The **BERTLARGE** model (Test accuracy **86.3**) outperformed the **\"Human (expert)\"** (Test accuracy **85.0**), but was outperformed by the **\"Human (5 annotations)\"** baseline (Test accuracy **88.0**) [S2]."
+  },
+  {
+   "answer_id": "Xbca5acc7",
+   "question_id": "R12",
+   "answer": "In the provided document *BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding* ([D1]), the author explicitly compares several state-of-the-art question answering and reading comprehension systems against human performance baselines across multiple datasets.\n\nThese comparisons reveal different stages of system maturity relative to human capability:\n\n**1. Surpassing Human Performance on Standard QA (SQuAD v1.1)**\nOn the Stanford Question Answering Dataset (v1.1), which consists of questions with a clear short answer present in the text, systems eventually surpassed human-level accuracy:\n*   **Human Baseline:** A human crowd-worker baseline was established at 82.3% Exact Match (EM) and 91.2% F1 score [S21].\n*   **System Performance:** Prior to BERT, top ensemble leaderboard systems had already exceeded this baseline (reaching roughly 86.0% EM / 91.7% F1). The paper demonstrates that a single BERT system achieves parity with earlier ensembles, and a BERTLARGE ensemble achieves an even higher score of 87.4% EM and 93.2% F1 [S21].\n\n**2. The Gap in Realistic QA (SQuAD v2.0)**\nThe document compares systems on SQuAD 2.0, which introduces \"unanswerable questions\" to simulate more realistic reading comprehension where the answer might not be present in the context:\n*   **Human Baseline:** Human experts achieved a test accuracy of 86.9% EM and 89.5% F1 [S22].\n*   **System Performance:** Prior systems lagged significantly behind humans on this harder task (e.g., MIR-MRC scored roughly 74.8% EM). The BERT system improved the previous best by +5.1 F1 but still fell short of the human baseline, achieving 80.0% EM and 83.1% F1 [S22].\n\n**3. Grounded Commonsense Inference (SWAG Dataset)**\nThe document also compares systems on Situations With Adversarial Generations (SWAG), a dataset testing grounded commonsense inference (choosing the most plausible text continuation):\n*   **Human Baseline:** Expert human performance was measured at 85.0% accuracy, while the average of 5 human annotators per sample reached 88.0% [S26].\n*   **System Performance:** The BERTLARGE model achieved 86.3% accuracy on the test set. This places the system very close to expert human performance and only slightly below the average multi-annotator human score [S26].\n\n**Summary of Comparison**\nThe document shows that as question answering tasks move from straightforward factual lookup (SQuAD v1.1) to realistic inference with unanswerable contexts (SQuAD v2.0), a distinct performance gap between AI systems and humans re-emerges. Conversely, in grounded commonsense inference (SWAG), BERT's performance is nearly equivalent to that of human experts."
+  },
+  {
+   "answer_id": "X757d77f8",
+   "question_id": "R12",
+   "answer": "Based on the provided document (*BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding* [D1]), the comparison between question answering (QA) systems and human performance varies significantly depending on the benchmark used:\n\n**1. SQuAD v1.1: Machine Systems Surpass Human Performance**\nIn Table 2 ([S19]), the paper compares machine QA models against a \"Human\" baseline on the test set. The document highlights that BERT achieved state-of-the-art results, exceeding human performance on this specific dataset:\n*   **Human Performance:** 82.3 Exact Match (EM) and 91.2 F1 score [S19].\n*   **Machine Performance:** The top BERT model (*BERTLARGE* with an ensemble and TriviaQA fine-tuning) achieved **87.4 EM** and **93.2 F1**, outperforming the human baseline by roughly 5 points in exact match and over 2 points in F1 [S19].\n\n**2. SQuAD v2.0: Machine Systems Fall Short of Human Performance**\nIn Table 3 ([S20]), the authors compare systems on the extended SQuAD v2.0 dataset, which introduces \"unanswerable questions\" (questions where no short answer exists in the provided text) to make the task more realistic [S24]. Here, machine performance did not reach human levels:\n*   **Human Performance:** **86.9 EM** and **89.5 F1** on the test set [S20].\n*   **Machine Performance:** The top BERT model (*BERTLARGE* single) achieved **80.0 EM** and **83.1 F1**, showing a clear gap between machine systems and human capabilities when the task requires determining whether an answer is absent [S20].\n\n**Summary of Findings**\nThe document demonstrates that while QA systems could surpass human performance on standard, extractive reading comprehension tasks (SQuAD v1.1), they lagged behind humans on more complex, realistic benchmarks requiring logical reasoning about unanswerable questions (SQuAD v2.0) [S24, S28]. This contrast illustrates the boundary where machine learning systems transition from excelling at pattern matching to struggling with nuanced semantic and commonsense reasoning."
+  },
+  {
+   "answer_id": "X009baed6",
+   "question_id": "R12",
+   "answer": "Based on the provided document, the performance of BERT question answering systems compared to humans varies by dataset:\n\n*   **SQuAD v1.1**: Some BERT configurations outperform human performance. While humans achieved an Exact Match (EM) of 82.3 and an F1 score of 91.2, the best BERT system (BERTLARGE Ensemble with TriviaQA fine-tuning) achieved a higher EM of 87.4 and F1 of 93.2 on the test set [S18].\n*   **SQuAD v2.0**: In this more realistic task (which allows for \"no answer\" scenarios), BERT still performs below human levels. BERTLARGE (Single) achieved a test EM of 80.0 and F1 of 83.1, whereas humans achieved a test EM of 86.9 and F1 of 89.5 [S19].\n*   **SWAG (Common-sense Inference)**: BERTLARGE's performance (86.3% test accuracy) exceeds that of a human expert (85.0%) but remains below the performance of 5 human annotations (88.0%) [S23]."
+  },
+  {
+   "answer_id": "X231baf7a",
+   "question_id": "R12",
+   "answer": "Based on an analysis of **document-001.pdf** (the BERT paper), question answering systems are compared with human performance using three primary benchmarks: **SQuAD v1.1**, **SQuAD v2.0**, and **SWAG**. \n\nThe document provides both tabulated data and textual comparisons to establish how machine reading comprehension performs relative to human baselines:\n\n### 1. SQuAD v1.1 (Stanford Question Answering Dataset)\nOn this dataset, which requires predicting an answer text span from a Wikipedia passage, the system is compared against a listed human baseline in **Table 2** [S23]:\n*   **Human Performance:** Listed with a Test F1 score of **91.2**.\n*   **System Performance:** The **BERTLARGE (Ensemble)** achieved a Test F1 of **93.2**, technically surpassing the listed human benchmark.\n*   **Context:** The authors note that their system outperforms top leaderboard systems by +1.5 F1 in ensembling and +1.3 F1 as a single model, stating: *\"our single BERT model outperforms the top ensemble system in terms of F1 score\"* [S22].\n\n### 2. SQuAD v2.0\nThis version extends the task to include unanswerable questions, making it more realistic. The comparison is found in **Table 3** [S24]:\n*   **Human Performance:** Humans achieved a Test F1 of **89.5** and an Exact Match (EM) of **86.9**.\n*   **System Performance:** The **BERTLARGE (Single)** model achieved an EM of **80.0** and an F1 of **83.1**. While this did not yet match human-level performance, the text notes it represents a significant improvement over prior systems (\"+5.1 F1 improvement over the previous best system\") [S17].\n\n### 3. SWAG (Situations With Adversarial Generations)\nThis benchmark tests grounded commonsense inference rather than strict reading comprehension. In **Table 4** [S1], the authors explicitly compare machine accuracy against human experts and groups:\n*   **Human Performance:** \n    *   Human (expert): **85.0** test accuracy.\n    *   Human (average of 5 annotations): **88.0** test accuracy. *(Note: The document specifies that human performance here is measured with 100 samples as reported in the original SWAG paper)* [S1].\n*   **System Performance:** The **BERTLARGE** model achieved **86.3** test accuracy, successfully surpassing the single human expert score but falling slightly short of the average of five annotators.\n\n### Summary of Findings\nThe document demonstrates that while large-scale pre-trained models (like BERT) could reach or exceed human-level performance on specific benchmarks such as SQuAD v1.1 and SWAG, they had not yet fully matched expert human capability on more complex tasks like SQuAD v2.0 at the time of publication. The comparisons rely on leaderboard baselines and established papers (e.g., the SWAG paper) to establish the \"human\" metric against which machine accuracy is measured."
+  },
+  {
+   "answer_id": "X699d8b58",
+   "question_id": "R12",
+   "answer": "Based on the document \"BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding\" [D1], the comparison between question answering (QA) systems and human performance varies significantly depending on the complexity and nature of the task.\n\n### 1. SQuAD v1.1 (Standard Reading Comprehension)\nOn standard text span extraction tasks, advanced QA systems were found to surpass human performance:\n*   **Human Performance:** A \"Human\" entry in the leaderboard recorded a Test F1 score of **91.2** [S40].\n*   **Machine Systems:** The BERTLARGE ensemble (BERTLARGE with TriviaQA fine-tuning) achieved a Test F1 of **93.2**, exceeding the human baseline [S40]. Even the single BERTLARGE model reached a Test F1 of 91.8, effectively closing or crossing the gap with human experts in this specific setup.\n\n### 2. SQuAD v2.0 (Complex Question Answering)\nWhen the task was extended to include questions where no answer exists in the text—making it more realistic and requiring \"no-answer\" detection—a substantial performance gap remained:\n*   **Human Performance:** Human annotators achieved a Test F1 of **89.5** (Dev F1 of 89.0) [S2].\n*   **Machine Systems:** The BERTLARGE single-model system achieved a Test F1 of **83.1**, demonstrating that while it outperformed previous top systems by +5.1 F1, machines had not yet matched human capability in this more demanding context [S10].\n\n### 3. SWAG (Grounded Commonsense Inference)\nThe document compares performance on a grounded commonsense inference task where the goal is to choose the most plausible sentence continuation:\n*   **Dev Set Comparison:** On the development set, the BERTLARGE model achieved an accuracy of **86.6%**, which was reported as exceeding the expert human score of **85.0%** on that specific subset [S1].\n*   **Test Set Comparison:** On the full test set, humans (using 5 annotations to ensure reliability) scored **88.0%**, outperforming BERTLARGE’s Test accuracy of **86.3%** [S1].\n\n### Conclusion\nThe document illustrates that while deep bidirectional models like BERT can reach and even exceed human-level performance on constrained, well-defined QA tasks (like SQuAD v1.1), a gap persists in more complex scenarios requiring commonsense reasoning or the ability to identify when a question cannot be answered (like SQuAD v2.0)."
+  },
+  {
+   "answer_id": "X30cb89d9",
+   "question_id": "R13",
+   "answer": "Based on the provided documents, BERT's accuracy in classifying the sentiment of sentences—as measured by the **SST-2 (Stanford Sentiment Treebank)** benchmark, which consists of movie reviews [S7]—is as follows:\n\n*   **BERT$_{BASE}$**: achieves an accuracy of **93.5%** [S8].\n*   **BERT$_{LARGE}$**: achieves an accuracy of **94.9%** [S8]."
+  },
+  {
+   "answer_id": "X9cbd0cf4",
+   "question_id": "R13",
+   "answer": "Based on the BERT research paper, the accuracy of BERT for classifying the sentiment of sentences can be measured using the **SST-2** (Stanford Sentiment Treebank) task from the GLUE benchmark. \n\nSST-2 is a binary classification task designed to determine whether sentences extracted from movie reviews are positive or negative. The paper reports the following test set accuracy results on this specific sentiment classification task:\n\n* **BERTBASE:** 93.5% accuracy\n* **BERTLARGE:** 94.9% accuracy \n\nCompared to prior state-of-the-art systems at the time, BERT significantly outperformed them on this task (e.g., OpenAI GPT achieved 91.3%, while the pre-OpenAI SOTA was 93.2%).\n\nThese figures represent the performance of a single model fine-tuned for the specific task without extensive ensembling or data augmentation [S24]."
+  },
+  {
+   "answer_id": "X072f414a",
+   "question_id": "R13",
+   "answer": "Based on the provided document, BERT classifies sentence sentiment with high accuracy, primarily evaluated using the **SST-2 (Stanford Sentiment Treebank)** dataset, a benchmark for binary single-sentence classification. \n\nThe specific accuracies reported for different versions of the BERT model are:\n\n*   **BERT-Large**: Achieves a state-of-the-art test accuracy of **94.9%** on the SST-2 task [S8].\n*   **BERT-Base**: Achieves an accuracy of **93.5%** on the same test set [S8].\n*   **Dev Set Performance**: In ablation studies, the base architecture (BERT-BASE) achieved **92.7%** accuracy on the development set [S2], while other architectural variations and larger model sizes achieved accuracies ranging between 88.4% and 93.7% [S6].\n\nThese results represent significant improvements over previous state-of-the-art models such as OpenAI GPT (91.3%) and BiLSTM+ELMo (90.4%)."
+  },
+  {
+   "answer_id": "Xbdb35a12",
+   "question_id": "R13",
+   "answer": "Based on the original BERT paper (*BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding*), the accuracy of BERT for classifying the sentiment of sentences is reported using the **SST-2** (Stanford Sentiment Treebank) benchmark, which is a binary single-sentence classification task consisting of sentences extracted from movie reviews with human annotations of their sentiment [S18, S20].\n\nAccording to Table 1 in the paper, BERT achieves the following state-of-the-art accuracies on the SST-2 test set:\n\n| Model | Accuracy on SST-2 Test Set |\n| :--- | :--- |\n| **BERTBASE** | **93.5%** [S26] |\n| **BERTLARGE** | **94.9%** [S26] |\n\nThe paper notes that both BERTBASE and BERTLARGE outperform all prior systems by a substantial margin (with the previous open-source state-of-the-art at 93.2% accuracy) and achieve new absolute best results on this task. The large model variant (BERTLARGE) outperforms the base model (BERTBASE) by 1.4 percentage points [S26]."
+  },
+  {
+   "answer_id": "X5a84a19d",
+   "question_id": "R13",
+   "answer": "Based on the provided documents, BERT demonstrates highly accurate performance in classifying the sentiment of sentences, primarily evaluated using the **Stanford Sentiment Treebank (SST-2)**, which is a binary single-sentence classification task consisting of sentences extracted from movie reviews [S12].\n\nAccording to the GLUE benchmark test results in the documents:\n*   **BERTLARGE** achieved an accuracy of **94.9%** on SST-2 [S9].\n*   **BERTBASE** achieved an accuracy of **93.5%** on SST-2 [S9].\n\nFurther ablation studies on dev sets indicate that standard BERTBASE achieves a dev accuracy of **92.7%**, while scaling the model (e.g., increasing layers to 24) can push this up to **93.7%** [S3, S11]. These results represented state-of-the-art performance at the time, significantly outperforming previous architectures such as OpenAI GPT (91.3%) and BiLSTM+ELMo+Attn (90.4%) on this specific task [S9]."
+  },
+  {
+   "answer_id": "Xfddc2010",
+   "question_id": "R13",
+   "answer": "Based on the results from the GLUE benchmark reported in the provided document, BERT classifies the sentiment of sentences with very high accuracy on the SST-2 (Stanford Sentiment Treebank) task [S15].\n\nSpecifically, the two BERT model variants achieved the following accuracy scores:\n*   **BERT$\\textsubscript{BASE}$**: 93.5% [S15]\n*   **BERT$\\textsubscript{LARGE}$**: 94.9% [S15]\n\nThese results outperformed other systems listed in the study, including OpenAI GPT (91.3%), BiLSTM+ELMo+Attn (90.4%), and the Pre-OpenAI state-of-the-art (93.2%) [S15]."
+  },
+  {
+   "answer_id": "X36387b2c",
+   "question_id": "N01",
+   "answer": "Based on the BERT paper (document-001.pdf), **BERT-Large achieved 86.3% accuracy on the SWAG test set**.\n\nAccording to Table 4 in the document [S12], BERT-Large's performance on SWAG was:\n- **Dev accuracy: 86.6%**\n- **Test accuracy: 86.3%**\n\nThis outperformed the previous state-of-the-art systems, including ESIM+ELMo (59.1% dev / 59.2% test) and OpenAI GPT (78.0% test) by significant margins [S2]."
+  },
+  {
+   "answer_id": "Xf64bb918",
+   "question_id": "N01",
+   "answer": "Based on the provided document, BERT-Large achieved an accuracy of **86.3%** on the SWAG test set [S20]. \n\nThis result is presented in \"Table 4: SWAG Dev and Test accuracies,\" which compares BERT-Large against baseline systems like ESIM+ELMo (59.2%) and OpenAI GPT (78.0%) [S14, S20]."
+  },
+  {
+   "answer_id": "Xb3e3ff29",
+   "question_id": "N01",
+   "answer": "BERT-Large achieved an accuracy of 86.3% on the SWAG test set [S1]."
+  },
+  {
+   "answer_id": "Xdc601569",
+   "question_id": "N01",
+   "answer": "BERT-Large achieved an accuracy of 86.3 on the SWAG test set [S9]."
+  },
+  {
+   "answer_id": "X6883ef5d",
+   "question_id": "N01",
+   "answer": "Based on Table 4 in document [D1] page 7, BERT-Large achieved the following accuracy on the SWAG dataset:\n\n- **Dev set**: 86.6%\n- **Test set**: 86.3%\n\nThis result is shown in block [S14], which compares BERT's performance against prior systems (ESIM+GloVe, ESIM+ELMo, OpenAI GPT) and human baselines. As noted in the text [S5], \"BERTLARGE outperforms the authors' baseline ESIM+ELMo system by +27.1% and OpenAI GPT by 8.3%.\""
+  },
+  {
+   "answer_id": "X372127da",
+   "question_id": "N01",
+   "answer": "Based on the provided document (BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding), BERT-Large achieved **86.3%** accuracy on the SWAG test set [S24]. \n\nThis result is reported in Table 4, alongside a SWAG development set accuracy of 86.6%. The paper also notes that this performance outperforms the prior baseline ESIM+ELMo system (which scored 59.2% on the test set) by +27.1%, as well as OpenAI GPT (which scored 78.0%)."
+  },
+  {
+   "answer_id": "X1f87a913",
+   "question_id": "N02",
+   "answer": "Based on the provided document, human experts achieved a **85.0%** accuracy on the SWAG test set [S12]. Additionally, performance for humans with 5 annotations was **88.0%** [S12]. This performance was measured using **100 samples**, as reported in the original SWAG paper [S12]."
+  },
+  {
+   "answer_id": "X85726c3d",
+   "question_id": "N02",
+   "answer": "According to **Table 4** in the provided document (*BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding*), human experts achieved a test accuracy of **85.0%** on the SWAG benchmark. The average performance of five human annotators was slightly higher at **88.0%**.\n\nThe measurement methodology for these human benchmarks was relatively limited in scale. As noted in the table's footnote, \"Human performance is measured with 100 samples.\" This indicates that instead of evaluating humans on the full dataset (which contained over 113,000 examples), their grounding in commonsense inference was assessed using a small random subset of only 100 test samples. \n\nIn comparison to these human baselines, the **BERTLARGE** model reached a test accuracy of **86.3%**, surpassing expert performance on this specific 100-sample evaluation."
+  },
+  {
+   "answer_id": "Xe83d653f",
+   "question_id": "N02",
+   "answer": "Based on the provided document (specifically Table 4), human experts achieved an accuracy of **85.0%** on the SWAG test set. When multiple human annotators were used for a given sample (averaging 5 annotations per item to resolve subjective ambiguity), the performance increased to **88.0%**.\n\n**How it was measured:**\nRather than evaluating on the full dataset of over 113,000 examples, the baseline human performance was measured using only a subset of **100 sampled data points**, as originally reported in the SWAG paper. \n\nThe task itself required experts to act as common-sense inferencers: given an initial sentence (Sentence A), they had to choose the most plausible continuation from four multiple-choice options (Sentence B).\n\n*[S1]*"
+  },
+  {
+   "answer_id": "X9d842ddb",
+   "question_id": "N02",
+   "answer": "Human experts achieved an accuracy of 85.0 on the SWAG test set [S1]. This performance was measured using 100 samples, as reported in the original SWAG paper [S1]."
+  },
+  {
+   "answer_id": "Xd7e77e65",
+   "question_id": "N02",
+   "answer": "Based on the provided document, human expert performance on the **SWAG** dataset was measured as follows:\n\n**Human Expert Performance:**\n*   A single human expert achieved an accuracy of **85.0** on the SWAG test set.\n*   With 5 annotations (presumably averaged), the performance reached **88.0** on the test set [S11].\n\n**Measurement Method:**\n*   The metric used was **accuracy**, specifically measuring how often the system (or human) correctly chose the most plausible continuation of a given sentence from four possible choices [S3].\n*   The reported human performance was calculated by testing on **100 samples** from the dataset [S11].\n\nFor context, in this same evaluation, BERTLARGE outperformed both OpenAI GPT and a prior baseline system (ESIM+ELMo) [S5]."
+  },
+  {
+   "answer_id": "Xfb0857e5",
+   "question_id": "N02",
+   "answer": "Based on Table 4 in the BERT paper (document-001.pdf), here are the results for human experts on the SWAG dataset:\n\n## Human Expert Performance on SWAG\n\n**Human (expert)†**: **85.0%** test accuracy  \n**Human (5 annotations)†**: **88.0%** test accuracy\n\n## How It Was Measured\n\nThe measurement methodology is described in the table footnote [S20]:\n\n> † Human performance is measured with 100 samples, as reported in the SWAG paper.\n\nThis means:\n- The human expert score was computed by sampling **100 examples** from the test set (not using all ~113k training examples or the full dev/test sets)\n- Each human annotator evaluated those 100 samples and chose the most plausible continuation among four choices for each example\n- The \"Human (5 annotations)\" score of 88.0% represents the **average accuracy across 5 different human annotators**, likely aggregated from their individual performances on the same subset\n\n## Context for Comparison\n\nFor reference, Table 4 shows these other benchmark scores:\n- **ESIM+ELMo** (authors' baseline): 59.2% test accuracy\n- **OpenAI GPT**: 78.0% test accuracy  \n- **BERTLARGE**: 86.3% test accuracy\n\nThe BERT paper notes that BERTLARGE outperforms the authors' ESIM+ELMo baseline by **+27.1%** and OpenAI GPT by **8.3%** on SWAG. The human expert performance (85.0%) is therefore **very close to** the best model performance (BERTLARGE at 86.3%), demonstrating that this grounded commonsense inference task was nearly at human-expert level as of the BERT paper's publication."
+  },
+  {
+   "answer_id": "X78f5e1af",
+   "question_id": "N03",
+   "answer": "Based on the results for the CoNLL-2003 Named Entity Recognition (NER) task, the feature-based layer combination that came closest to the fine-tuning approach was the **concatenation of the token representations from the top four hidden layers** (referred to as \"Concat Last Four Hidden\" in Table 7) [S5]. This method achieved a Dev F1 score of 96.1, which was only 0.3 F1 behind the fine-tuning of the entire BERT-BASE model (96.4) [S5, S8]."
+  },
+  {
+   "answer_id": "X2d8cbf23",
+   "question_id": "N03",
+   "answer": "Based on the results in the document, the feature-based layer combination that came closest to fine-tuning on the CoNLL-2003 NER task was **concatenating the token representations from the last four hidden layers** of BERT (specifically BERTBASE).\n\nFrom Table 7 [S9]:\n| Approach | Dev F1 |\n|---|---|\n| Fine-tuning approach (BERTBASE) | **96.4** |\n| Feature-based — Concat Last Four Hidden | **96.1** |\n\nThis combination achieved a Dev F1 of 96.1, which is only **0.3 F1 behind fine-tuning the entire model**. The text explicitly notes this result in Section 5.3 [S12]: *\"The best performing method concatenates the token representations from the top four hidden layers of the pre-trained Transformer, which is only 0.3 F1 behind fine-tuning the entire model.\"*\n\nFor context, other feature-based combinations tested on CoNLL-2003 NER included:\n- Embeddings only: 91.0\n- Last Hidden layer only: 94.9\n- Second-to-Last Hidden layer only: 95.6\n- Weighted Sum Last Four Hidden: 95.9\n- Weighted Sum All 12 Layers: 95.5\n\nThus, the \"Concat Last Four Hidden\" feature-based approach significantly outperformed all other single-layer or weighted-sum combinations and came closest to the full fine-tuning baseline."
+  },
+  {
+   "answer_id": "X55d08042",
+   "question_id": "N03",
+   "answer": "Based on Table 7 in section 5.3 of document-001.pdf [S23], the feature-based layer combination that came closest to fine-tuning on CoNLL-2003 NER was **\"Concat Last Four Hidden\"** (concatenating token representations from the top four hidden layers of BERTBASE).\n\nHere is the full comparison from the table:\n\n| Approach | Dev F1 | Test F1 |\n|----------|--------|---------|\n| **Fine-tuning approach** |||\n| BERTLARGE | 96.6 | 92.8 |\n| BERTBASE | **96.4** | **92.4** |\n| **Feature-based approach (BERTBASE)** |||\n| Embeddings | 91.0 | - |\n| Second-to-Last Hidden | 95.6 | - |\n| Last Hidden | 94.9 | - |\n| Weighted Sum Last Four Hidden | 95.9 | - |\n| **Concat Last Four Hidden** | **96.1** | - |\n| Weighted Sum All 12 Layers | 95.5 | - |\n\nThe \"Concat Last Four Hidden\" combination achieved a Dev F1 of **96.1**, which is only **0.3 behind** the fine-tuning approach (BERTBASE at 96.4) [S26]. This demonstrates that BERT's pre-trained representations, even without fine-tuning the entire model parameters, are highly effective for downstream NER tasks when the right layer combination is chosen."
+  },
+  {
+   "answer_id": "Xc4c31ad9",
+   "question_id": "N03",
+   "answer": "Based on Table 7 in section 5.3 of document-001.pdf (the BERT pre-training paper), the feature-based layer combination that came closest to fine-tuning on CoNLL-2003 NER was:\n\n**Concatenating the last four hidden layers.**\n\nThe results from Table 7 ([S14]) show:\n\n| Feature-based approach | Dev F1 |\n|------------------------|--------|\n| Fine-tuning (BERTBASE) | **96.4** |\n| Concat Last Four Hidden | **96.1** |\n| Weighted Sum All 12 Layers | 95.5 |\n| Weighted Sum Last Four Hidden | 95.9 |\n| Last Hidden | 94.9 |\n| Second-to-Last Hidden | 95.6 |\n| Embeddings | 91.0 |\n\nAs stated in section 5.3 ([S17]): *\"The best performing method concatenates the token representations from the top four hidden layers of the pre-trained Transformer, which is only 0.3 F1 behind fine-tuning the entire model.\"*"
+  },
+  {
+   "answer_id": "Xf4007e64",
+   "question_id": "N03",
+   "answer": "Based on the ablation studies in the BERT paper ([S2], [S3]), the feature-based layer combination that came closest to full fine-tuning on CoNLL-2003 NER was **concatenating the token representations from the top four hidden layers**.\n\nAccording to Table 7 and the accompanying text:\n* Full **fine-tuning** with BERT-BASE achieved a Dev F1 of **96.4** (Test F1: 92.4) [S2].\n* The best **feature-based approach**, which concatenated the last four hidden layers, achieved a Dev F1 of **96.1** — only **0.3 F1 behind full fine-tuning** [S3].\n\nAll other feature-based combinations (e.g., using just the last layer at 94.9, second-to-last layer at 95.6, or weighted sums of layers) performed notably worse than this four-layer concatenation approach."
+  },
+  {
+   "answer_id": "X7353ed4a",
+   "question_id": "N03",
+   "answer": "Based on Table 7 in the provided document, the feature-based layer combination that came closest to the fine-tuning approach on the CoNLL-2003 NER task was **Concat Last Four Hidden**, which achieved a Dev F1 score of **96.1** [S1]. This was the highest among the feature-based options for BERT-BASE, coming closest to the fine-tuning results for BERT-BASE (96.4) and BERT-LARGE (96.6) [S1]."
+  },
+  {
+   "answer_id": "Xb1e40976",
+   "question_id": "N04",
+   "answer": "The embeddings-only feature-based approach (using BERTBASE) achieved a dev F1 of 91.0 on the CoNLL-2003 Named Entity Recognition (NER) task [S5]."
+  },
+  {
+   "answer_id": "X159ac1b3",
+   "question_id": "N04",
+   "answer": "The embeddings-only feature-based approach achieved a dev F1 of 91.0 on the CoNLL-2003 Named Entity Recognition (NER) task [S6]."
+  },
+  {
+   "answer_id": "X75c0ba6b",
+   "question_id": "N04",
+   "answer": "The embeddings-only feature-based approach obtained a **dev F1 of 91.0** on the NER (CoNLL-2003) task [S4]."
+  },
+  {
+   "answer_id": "X0cd842a3",
+   "question_id": "N04",
+   "answer": "Based on Table 7 in the BERT paper (document-001.pdf), the embeddings-only feature-based approach achieved a **91.0** Dev F1 on the CoNLL-2003 NER task [S14]. This is listed under the \"Feature-based approach (BERTBASE)\" section of the table, comparing base embeddings against various hidden layer representations and combinations."
+  },
+  {
+   "answer_id": "X00744928",
+   "question_id": "N04",
+   "answer": "Based on Table 7 in section 5.3 ([S9]), the embeddings-only feature-based approach using BERTBASE achieved a **Dev F1 of 91.0** on the CoNLL-2003 NER task."
+  },
+  {
+   "answer_id": "Xe05c5ed7",
+   "question_id": "N04",
+   "answer": "Based on Table 7 in Section 5.3 of the BERT paper ([S9]), the **embeddings-only** feature-based approach (under \"Feature-based approach (BERTBASE)\") obtained a **Dev F1 score of 91.0** on the CoNLL-2003 NER task."
+  },
+  {
+   "answer_id": "X75b4f911",
+   "question_id": "N05",
+   "answer": "Based on the ablation study presented in Table 5 [S23], the task whose accuracy dropped the most when next sentence prediction (NSP) was removed is **QNLI**, with a decrease from 88.4% for BERTBASE to 84.9% for the \"No NSP\" model, resulting in a drop of 3.5 percentage points [S23]."
+  },
+  {
+   "answer_id": "Xe77e1c7a",
+   "question_id": "N05",
+   "answer": "Based on Table 5 in the BERT paper ([S7]), here are the accuracy results comparing BERTBASE (with NSP) vs No NSP:\n\n| Task | BERTBASE | No NSP | Drop |\n|------|----------|--------|------|\n| MNLI-m | 84.4 | 83.9 | 0.5 |\n| **QNLI** | **88.4** | **84.9** | **3.5** |\n| MRPC | 86.7 | 86.5 | 0.2 |\n| SST-2 | 92.7 | 92.6 | 0.1 |\n| SQuAD (F1) | 88.5 | 87.9 | 0.6 |\n\n**QNLI** experienced the largest accuracy drop when next sentence prediction was removed, falling from **88.4 to 84.9** — a decrease of **3.5 points**.\n\nThis aligns with the paper's observation in [S12] that \"removing NSP hurts performance significantly on QNLI, MNLI, and SQuAD 1.1.\" The large impact on QNLI makes intuitive sense because QNLI (Question-answering NLI) is a sentence-pair task that benefits directly from the inter-sentence understanding capabilities that NSP trains.\n\n**Answer: QNLI** [S7]"
+  },
+  {
+   "answer_id": "Xa8722759",
+   "question_id": "N05",
+   "answer": "Based on the ablation studies presented in Table 5 [S3], the task that experienced the largest drop in accuracy when next sentence prediction (NSP) was removed was **QNLI**, which fell from 88.4 to 84.9 [S3]. \n\nThe comparisons for the \"No NSP\" model relative to BERT$_{BASE}$ are as follows:\n*   **QNLI:** 88.4 $\\rightarrow$ 84.9 (Drop of 3.5) [S3]\n*   **SQuAD:** 88.5 $\\rightarrow$ 87.9 (Drop of 0.6) [S3]\n*   **MNLI-m:** 84.4 $\\rightarrow$ 83.9 (Drop of 0.5) [S3]\n*   **MRPC:** 86.7 $\\rightarrow$ 86.5 (Drop of 0.2) [S3]\n*   **SST-2:** 92.7 $\\rightarrow$ 92.6 (Drop of 0.1) [S3]"
+  },
+  {
+   "answer_id": "Xa62cf223",
+   "question_id": "N05",
+   "answer": "Based on Table 5 in the BERT paper ([S17]), here are the accuracy drops when Next Sentence Prediction (NSP) was removed (\"No NSP\" vs \"BERTBASE\"):\n\n| Task | BERTBASE | No NSP | Drop |\n|------|----------|--------|------|\n| MNLI-m | 84.4 | 83.9 | **0.5** |\n| QNLI | 88.4 | 84.9 | **3.5** |\n| MRPC | 86.7 | 86.5 | **0.2** |\n| SST-2 | 92.7 | 92.6 | **0.1** |\n| SQuAD | 88.5 | 87.9 | **0.6** |\n\n**QNLI (Question NLI)** had the largest accuracy drop at **3.5 percentage points** (from 88.4 to 84.9) when NSP was removed.\n\nThis significant drop aligns with the paper's explanation that \"many important downstream tasks such as Question Answering (QA) and Natural Language Inference (NLI) are based on understanding the relationship between two sentences, which is not directly captured by language modeling\" — exactly what NSP trains the model to do [S2]."
+  },
+  {
+   "answer_id": "Xa89e55c9",
+   "question_id": "N05",
+   "answer": "Based on Table 5 in the BERT paper ([S7]), the accuracy drops for each task when next sentence prediction (NSP) is removed are:\n\n| Task | BERTBASE | No NSP | Drop |\n|------|----------|--------|------|\n| MNLI-m | 84.4 | 83.9 | 0.5 |\n| **QNLI** | **88.4** | **84.9** | **3.5** |\n| MRPC | 86.7 | 86.5 | 0.2 |\n| SST-2 | 92.7 | 92.6 | 0.1 |\n| SQuAD | 88.5 | 87.9 | 0.6 |\n\n**QNLI (Question-Answering Natural Language Inference)** experienced the largest accuracy drop of **3.5 points** when NSP was removed. \n\nThis is consistent with the paper's explanation in [S12] and [S2]: NSP trains the model to understand relationships between two sentences, which directly benefits QA and NLI tasks like QNLI that require determining whether one sentence follows from or relates to another. As noted at [S2], removing NSP \"hurts performance significantly on QNLI\" — more than any other task in the ablation study."
+  },
+  {
+   "answer_id": "X33211dd8",
+   "question_id": "N05",
+   "answer": "Based on Table 5 in the BERT paper [S7], comparing BERTBASE to \"No NSP\" (trained without the next sentence prediction task), the accuracy drops for each task are:\n\n| Task | BERTBASE | No NSP | Drop |\n|------|----------|--------|------|\n| MNLI-m | 84.4 | 83.9 | 0.5 |\n| **QNLI** | **88.4** | **84.9** | **3.5** |\n| MRPC | 86.7 | 86.5 | 0.2 |\n| SST-2 | 92.7 | 92.6 | 0.1 |\n| SQuAD | 88.5 | 87.9 | 0.6 |\n\n**QNLI** had the largest accuracy drop of **3.5 points** (from 88.4 to 84.9) when next sentence prediction was removed [S7]. \n\nThe paper explicitly highlights this, stating that \"removing NSP hurts performance significantly on QNLI, MNLI, and SQuAD 1.1\" [S12], with QNLI suffering the most substantial degradation. This makes sense because QNLI (Question-answering NLI) directly requires understanding sentence relationships—precisely what the NSP task was designed to train the model for."
+  },
+  {
+   "answer_id": "Xe631e6e1",
+   "question_id": "N06",
+   "answer": "I've found the answer. The discrepancy between **80.5** and **82.1** for BERT-Large's GLUE score comes down to whether the **WNLI** dataset is included in the calculation:\n\n## The Two Scores Explained\n\n**80.5 — Official GLUE Leaderboard Score**  \nIn Section 4.1 (page 6), the paper states:  \n> \"On the official GLUE leaderboard, BERTLARGE obtains a score of **80.5**, compared to OpenAI GPT, which obtains 72.8 as of the date of writing.\"\n\nThis is the score reported by the actual GLUE evaluation server (https://gluebenchmark.com/leaderboard), which includes WNLI in its average calculation.\n\n**82.1 — Authors' Own \"Average\" (Excluding WNLI)**  \nIn Table 1 (page 6, [S11]), the authors report BERTLARGE with an **Average of 82.1**. This value excludes WNLI for a critical reason:\n\nFrom Section B.1 (WNLI description):\n> \"The GLUE webpage notes that there are issues with the construction of this dataset, and every trained system that's been submitted to GLUE has performed worse than the 65.1 baseline accuracy of predicting the majority class. We therefore exclude this set to be fair to OpenAI GPT.\"\n\nThe table footnote confirms:\n> \"The 'Average' column is slightly different than the official GLUE score, since we exclude the problematic WNLI set.\"\n\n## Why This Matters\n\nWNLI (Winograd NLI) was known to have construction issues. Every system performed *worse* than predicting the majority class (65.1 accuracy), meaning the dataset was effectively punishing models rather than measuring genuine understanding. The authors chose to report an average **without** WNLI (82.1) because including it would distort the comparison, while also acknowledging the official leaderboard score that includes WNLI (80.5)."
+  },
+  {
+   "answer_id": "Xfe13f1ee",
+   "question_id": "N06",
+   "answer": "I found the answer directly within the BERT paper itself. The two scores come from **different sources**:\n\n---\n\n### 82.1 — Table 1's internal average\nIn Table 1 (section [S14]), the authors report their own computed average across GLUE tasks:\n\n| System | Average |\n|--------|---------|\n| OpenAI GPT | 75.1 |\n| BERTBASE | 79.6 |\n| **BERTLARGE** | **82.1** |\n\n### 80.5 — Official GLUE leaderboard score\nIn the body text (section [S16]), the authors state:\n\n> *\"On the official GLUE leaderboard, BERTLARGE obtains a score of **80.5**, compared to OpenAI GPT, which obtains 72.8 as of the date of writing.\"*\n\n---\n\n### Why the difference?\nThe footnote in Table 1 explains it directly:\n\n> *\"The 'Average' column is slightly different than the official GLUE score, since we exclude the problematic WNLI set.\"*\n\nWNLI (Winograd NLI) was known to have construction issues — every system performed worse than the majority-class baseline of 65.1. By **excluding WNLI** from their own computation, the authors' average (82.1) is higher than what the official GLUE leaderboard reported (80.5), which included WNLI."
+  },
+  {
+   "answer_id": "X59f3261c",
+   "question_id": "N06",
+   "answer": "The GLUE score for BERT-Large is reported as two different values because they represent different metrics:\n\n*   **80.5**: This is the score BERT-Large obtained on the **official GLUE leaderboard** [S2, S17].\n*   **82.1**: This is the **average accuracy** reported in Table 1 [S15].\n\nThe discrepancy exists because the \"Average\" column in Table 1 differs from the official GLUE score because the authors **excluded the WNLI set**, which they described as \"problematic\" [S15]."
+  },
+  {
+   "answer_id": "X29ca648a",
+   "question_id": "N06",
+   "answer": "The discrepancy between **80.5** and **82.1** comes down to whether the paper includes or excludes a specific, notoriously noisy benchmark: **WNLI (Winograd NLI)**.\n\nHere is exactly where each number appears and why they differ:\n\n**1. The 80.5 Score (Official GLUE Leaderboard)**\nIn both the Abstract and Section 4.1, the authors state that BERT-Large achieves an official GLUE score of **80.5** on the benchmark's leaderboard `[S2, S3]`. This is calculated by the GLUE evaluation server and includes results across all tasks in the suite, including WNLI.\n\n**2. The 82.1 Score (Average excluding WNLI)**\nIn Table 1 (Section 4.1), you will see an \"Average\" column showing **82.1** for BERT-Large `[S1]`. This is not the official leaderboard score; it is a custom average calculated by the authors across eight tasks (MNLI, QQP, QNLI, SST-2, CoLA, STS-B, MRPC, and RTE).\n\n**Why are they different?**\nThe footnote in Table 1 explicitly explains the difference: *\"The 'Average' column is slightly different than the official GLUE score, since we exclude the problematic WNLI set.\"* `[S1]` \n\nWNLI (Winograd NLI) is extremely small (only ~600 training examples) and highly volatile—the model's accuracy can swing significantly based on minor data shuffling or initialization differences. Because of this, the authors consider it an unreliable metric for measuring true language understanding progress. By excluding it, they present a more stable \"82.1\" average in their table, while acknowledging that the official leaderboard score (80.5) is dragged down by poor WNLI performance."
+  },
+  {
+   "answer_id": "Xe384d986",
+   "question_id": "N06",
+   "answer": "The two scores represent different things:\n\n**80.5** is the score on the **official GLUE leaderboard**, as stated in the abstract ([S13]) and Section 4.1 GLUE ([S10]): *\"On the official GLUE leaderboard, BERTLARGE obtains a score of 80.5.\"* This includes all tasks reported on the leaderboard, including WNLI (Winograd NLI).\n\n**82.1** is the **average across 8 specific tasks** computed by the authors in Table 1 ([S8]), shown as the \"Average\" column for BERTLARGE. The footnote of that table explains why it differs:\n\n> *\"The 'Average' column is slightly different than the official GLUE score, since we exclude the problematic WNLI set.\"*\n\nSo:\n- **80.5** = Official GLUE leaderboard score (includes WNLI)\n- **82.1** = Authors' computed average across MNLI, QQP, QNLI, SST-2, CoLA, STS-B, MRPC, and RTE — *excluding* WNLI\n\nThe difference arises because the authors excluded WNLI from their own averaging (deeming it \"problematic\"), while the official leaderboard score includes it."
+  },
+  {
+   "answer_id": "Xff13f8f4",
+   "question_id": "N06",
+   "answer": "BERT-Large's GLUE score is reported as **80.5%** in the abstract [S5] and **82.1** in Table 1 [S1].\n\nThe discrepancy exists because the two figures represent different calculation methods:\n*   **80.5%** is the official GLUE score [S5].\n*   **82.1** is an \"Average\" score reported in the paper's results table [S1].\n\nThe authors explicitly state that the \"Average\" column in Table 1 is \"slightly different than the official GLUE score\" because it **excludes the \"problematic WNLI set\"** [S1]."
+  },
+  {
+   "answer_id": "Xb8a04894",
+   "question_id": "N07",
+   "answer": "Based on the GLUE benchmark results presented in Table 1 of the document (BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding), the metric reported for **STS-B** is **Spearman correlation**. \n\nSpecifically, the table caption states: *\"F1 scores are reported for QQP and MRPC, Spearman correlations are reported for STS-B, and accuracy scores are reported for the other tasks.\"* [S23]"
+  },
+  {
+   "answer_id": "X2ec36b6e",
+   "question_id": "N07",
+   "answer": "Based on the GLUE results table in the provided document, **Spearman correlations** are reported for STS-B [S1]. \n\nThis is explicitly stated in the caption for Table 1: *\"F1 scores are reported for QQP and MRPC, Spearman correlations are reported for STS-B, and accuracy scores are reported for the other tasks.\"*"
+  },
+  {
+   "answer_id": "Xb676460d",
+   "question_id": "N07",
+   "answer": "For the STS-B task in the GLUE results, the reported metric is Spearman correlations [S10]."
+  },
+  {
+   "answer_id": "Xf4f57543",
+   "question_id": "N07",
+   "answer": "The metric reported for STS-B in the GLUE results is **Spearman correlation**.\n\nThis is explicitly stated in the caption of Table 1 (the GLUE test results table): *\"F1 scores are reported for QQP and MRPC, Spearman correlations are reported for STS-B, and accuracy scores are reported for the other tasks.\"* [S8]"
+  },
+  {
+   "answer_id": "X5a4da751",
+   "question_id": "N07",
+   "answer": "The metric reported for **STS-B** in the GLUE results is **Spearman correlation**. \n\nThis is explicitly stated in the caption of Table 1 (GLUE Test results): \"F1 scores are reported for QQP and MRPC, Spearman correlations are reported for STS-B, and accuracy scores are reported for the other tasks.\" [S1]"
+  },
+  {
+   "answer_id": "X71a39b24",
+   "question_id": "N07",
+   "answer": "The metric reported for STS-B in the GLUE results is Spearman correlations [S1]."
+  },
+  {
+   "answer_id": "X0aa89106",
+   "question_id": "N08",
+   "answer": "Based on Table 6 in the document (page 9), which shows ablation results for different BERT model sizes:\n\nThe **6-layer configurations** compared were:\n\n| #L | #H | #A | LM(ppl) | MNLI-m | MRPC | SST-2 |\n|----|-----|-----|---------|--------|------|-------|\n| 6  | 768 | 3   | 5.24    | **80.6** | 82.2 | 90.7 |\n| 6  | 768 | 12  | 4.68    | **81.9** | 84.8 | 91.3 |\n\nThe configuration with **hidden size 768 and 12 attention heads** gave the better MNLI accuracy at **81.9**, compared to hidden size 768 with only 3 attention heads which scored **80.6**.\n\n[S15]"
+  },
+  {
+   "answer_id": "Xf6b7d825",
+   "question_id": "N08",
+   "answer": "Based on Table 6 in the document, which shows ablation results over BERT model size, for models with **6 layers (#L=6)** and hidden size **#H=768**:\n\n| #L | #H | #A | MNLI-m (Acc) |\n|----|-----|-----|--------------|\n| 6  | 768 | 3   | 80.6         |\n| 6  | 768 | 12  | 81.9         |\n\nWith **6 layers and hidden size 768**, the model with **12 attention heads** gave better MNLI accuracy (**81.9**) compared to the model with **3 attention heads** (80.6). [S22]"
+  },
+  {
+   "answer_id": "X39382ecc",
+   "question_id": "N08",
+   "answer": "For a model with 6 layers, the hidden size of 768 and 12 attention heads gave the better MNLI accuracy (81.9 compared to 80.6 for 3 attention heads) [S1]."
+  },
+  {
+   "answer_id": "X36de79e1",
+   "question_id": "N08",
+   "answer": "For a model with 6 layers (#L = 6), the configuration with a hidden size of 768 (#H = 768) and 12 attention heads (#A = 12) gave the better MNLI accuracy (81.9) compared to the configuration with 3 attention heads (80.6) [S19]."
+  },
+  {
+   "answer_id": "X2c8ffe4b",
+   "question_id": "N08",
+   "answer": "Based on Table 6 in the document (page 9), for models with **6 layers**:\n\n| #L | #H (hidden size) | #A (attention heads) | MNLI-m Accuracy |\n|----|------------------|----------------------|-----------------|\n| 6  | 768              | 3                    | 80.6            |\n| 6  | 768              | 12                   | **81.9**        |\n\nWith 6 layers, the configuration with **hidden size 768 and 12 attention heads** gave the better MNLI accuracy (**81.9**) compared to hidden size 768 with only 3 attention heads (80.6). [S11]"
+  },
+  {
+   "answer_id": "X44ee28dc",
+   "question_id": "N08",
+   "answer": "Based on **Table 6** in the document (S4), which reports ablation results over BERT model sizes, here are the two configurations with **6 layers**:\n\n| Layers (#L) | Hidden Size (#H) | Attention Heads (#A) | MNLI-m Accuracy |\n|-------------|------------------|---------------------|-----------------|\n| 6           | 768              | 3                   | 80.6            |\n| 6           | 768              | 12                  | 81.9            |\n\nWith 6 layers, **hidden size 768 with 12 attention heads** gave the better MNLI accuracy at **81.9**, compared to hidden size 768 with 3 attention heads at **80.6**."
+  },
+  {
+   "answer_id": "X64d1d70f",
+   "question_id": "N09",
+   "answer": "Based on the provided document, the best test F1 among the published systems on SQuAD 1.1 was **93.2**, achieved by the **BERTLARGE (Ensemble + TriviaQA)** system [S1, S12].\n\nAccording to Table 2, this result represented a new state-of-the-art, outperforming the top leaderboard system (an ensemble using *nlnet* with a test F1 of 91.7) by 1.5 points [S1, S11, S12]. Among the other previously published systems explicitly listed in the \"Published\" category of the table, the **R.M. Reader (Ensemble)** had the highest test F1 at **88.5** [S12]."
+  },
+  {
+   "answer_id": "Xbddd2c70",
+   "question_id": "N09",
+   "answer": "Based on Table 2 (SQuAD 1.1 results) in the provided document, the best test F1 among the published systems is **88.5**, achieved by the **R.M. Reader (Ensemble)** system [S3]."
+  },
+  {
+   "answer_id": "X928c699a",
+   "question_id": "N09",
+   "answer": "According to Table 2 in the document, the best test F1 score among the top published systems on SQuAD 1.1 was **88.5**, achieved by the **R.M. Reader (Ensemble)** system. \n\nThe table lists the following key results for published work:\n*   **R.M. Reader (Ensemble):** Test EM 82.3, **Test F1 88.5**\n*   **BiDAF+ELMo (Single):** Test F1 85.8\n\n[B26]"
+  },
+  {
+   "answer_id": "X64f83a6c",
+   "question_id": "N09",
+   "answer": "Based on the results presented in Table 2 of the document, the best test F1 score among the systems explicitly categorized under the **\"Published\"** heading is **88.5**, achieved by the **R.M. Reader (Ensemble)**.\n\nIf your question refers to all prior state-of-the-art models shown alongside the published systems—including those listed as top leaderboard entries—the highest test F1 reported is **91.7**, achieved by **nlnet (Ensemble)**."
+  },
+  {
+   "answer_id": "Xb51431f1",
+   "question_id": "N09",
+   "answer": "Based on the results presented in the document (Table 2), the best **test F1** score among the published systems on SQuAD 1.1 was **88.5**, achieved by the **R.M. Reader (Ensemble)**. \n\nThe table explicitly lists the following metrics for the two main benchmarked published systems:\n* **R.M. Reader (Ensemble):** Test EM 82.3 | **Test F1 88.5** \n* **BiDAF+ELMo (Single):** Test EM - | Test F1 85.8 \n\nWhile the document notes that other top published works exist from authors like Seo et al. (2017), Clark and Gardner (2018), and Peters et al. (2018a), their specific numerical scores are not included in the provided comparison table."
+  },
+  {
+   "answer_id": "X6f538ebc",
+   "question_id": "N09",
+   "answer": "Based on **Table 2** in the provided document (*BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding*), the best test F1 among the systems explicitly categorized as **\"Published\"** on SQuAD 1.1 was **88.5**, achieved by the **R.M. Reader (Ensemble)** system [S16].\n\nThe table distinguishes these from \"Top Leaderboard Systems\" (which reached up to 91.7 F1) and the authors' own models:\n* **Published:** R.M. Reader (Ensemble) — **88.5** Test F1\n* **Published:** BiDAF+ELMo (Single) — 85.8 Test F1\n* **Top Leaderboard:** #1 Ensemble (nlnet) — 91.7 Test F1\n* **Ours (BERT):** BERT<sub>LARGE</sub> (Ensemble + TriviaQA) — 93.2 Test F1\n\nTherefore, among the pre-existing published systems listed, the highest score was **88.5** [S16]."
+  },
+  {
+   "answer_id": "X0613d0ec",
+   "question_id": "N10",
+   "answer": "Based on Table 2 in the document, single BERT-Large's SQuAD 1.1 dev F1 score:\n\n| Configuration | Dev F1 |\n|---|---|\n| BERTLARGE (Single) | **90.9** |\n| BERTLARGE (Sgl.+TriviaQA) | **91.1** |\n\nTriviaQA fine-tuning added **+0.2 F1** to single BERT-Large's SQuAD 1.1 dev score [S11].\n\nThis is confirmed in the text which states: \"Without TriviaQA fine-tuning data, we only lose 0.1-0.4 F1\" [S10, S13], consistent with the 0.2-point drop seen when comparing the two single BERT-Large results."
+  },
+  {
+   "answer_id": "X1c9f8f61",
+   "question_id": "N10",
+   "answer": "Based on Table 2 in the BERT paper (the SQuAD 1.1 results), a single **BERT-Large** model without TriviaQA fine-tuning achieved a **Dev F1 of 90.9**, while with TriviaQA fine-tuning (**BERTLARGE (Sgl.+TriviaQA)**) it reached **91.1**.\n\nTherefore, TriviaQA fine-tuning added **0.2 F1 points** to the single BERT-Large's SQuAD 1.1 dev F1 score [S11].\n\nThe paper also notes more generally that \"Without TriviaQA fine-tuning data, we only lose 0.1–0.4 F1\" across experiments, indicating the impact is modest but measurable [S13]."
+  },
+  {
+   "answer_id": "Xf4346d9a",
+   "question_id": "N10",
+   "answer": "According to the provided document, adding TriviaQA fine-tuning added **0.2 F1** to a single BERT-Large model's performance on the SQuAD 1.1 dev set. \n\nAs shown in Table 2 (SQuAD 1.1 results) [S11]:\n* The baseline **BERTLARGE (Single)** achieved a Dev F1 of **90.9**.\n* The **BERTLARGE (Sgl.+TriviaQA)** model achieved a Dev F1 of **91.1**, resulting in the exact 0.2 improvement. \n\nThe authors also note more broadly that \"Without TriviaQA fine-tuning data, we only lose 0.1-0.4 F1\" [S13] when relying solely on the SQuAD training data for fine-tuning."
+  },
+  {
+   "answer_id": "X596546aa",
+   "question_id": "N10",
+   "answer": "Based on Table 2 in the provided document, the **SQuAD 1.1 dev F1** score for a single **BERT-Large** model is **90.9**, while the score for a single **BERT-Large** model fine-tuned on **TriviaQA** (indicated as \"BERTLARGE (Sgl.+TriviaQA)\") is **91.1** [S1]. \n\nTherefore, TriviaQA fine-tuning added **0.2** to the single BERT-Large's SQuAD 1.1 dev F1 score [S1]."
+  },
+  {
+   "answer_id": "X3232ddf4",
+   "question_id": "N10",
+   "answer": "Based on Table 2 in the provided document, fine-tuning on TriviaQA added **0.2 F1** to the SQuAD 1.1 dev F1 score of a single BERT-Large model, increasing it from **90.9** to **91.1** [S11]."
+  },
+  {
+   "answer_id": "Xdf36c7ad",
+   "question_id": "N10",
+   "answer": "Based on the results in Table 2 of the document [S2], fine-tuning TriviaQA added **0.2 F1 points** to the single BERT-Large model's performance on the SQuAD 1.1 dev set:\n\n*   **Single BERT-Large:** 90.9 Dev F1\n*   **Single BERT-Large (+TriviaQA):** 91.1 Dev F1\n\nThis corresponds to an increase from 90.9 to 91.1 [S2]."
+  },
+  {
+   "answer_id": "X58343aec",
+   "question_id": "N11",
+   "answer": "Based on the ablation study of different masking procedures in Section C.2 of the document ([S14]), when BERT's masked language model was pre-trained using **only random tokens** (0% [MASK], 0% SAME, 100% RND), it achieved a **83.6** Dev set accuracy on MNLI when fine-tuned ([S13]).\n\nThe document notes that \"using only the RND strategy performs much worse than our strategy as well\" (the default 80%/10%/10% split which yielded 84.2) ([S16])."
+  },
+  {
+   "answer_id": "Xcf3cd2e4",
+   "question_id": "N11",
+   "answer": "When masking used only random tokens (0% [MASK], 0% SAME, 100% RND), BERT achieved a fine-tuned MNLI accuracy of 83.6 on the Dev set [S3]."
+  },
+  {
+   "answer_id": "X3c84f263",
+   "question_id": "N11",
+   "answer": "When BERT used only random tokens for masking during pre-training (meaning a masking rate of 0% for [MASK] and 0% for SAME, and 100% for RND), it achieved a fine-tuned MNLI accuracy of 83.6 on the Dev set [S10]."
+  },
+  {
+   "answer_id": "Xa5eac2f8",
+   "question_id": "N11",
+   "answer": "According to the ablation study on different masking procedures in **Table 8** of the document, when the masking strategy used **only random tokens (RND = 100%)**, the fine-tuned MNLI development set accuracy was **83.6%**.\n\nThis is slightly worse than the primary pre-training strategy (80% [MASK], 10% SAME, 10% RND), which achieved an accuracy of 84.2%."
+  },
+  {
+   "answer_id": "X876db3f6",
+   "question_id": "N11",
+   "answer": "Based on Table 8 in the BERT paper (Section C.2 \"Ablation for Different Masking Procedures\"), when BERT was pre-trained using **only random token replacement (100% RND)**, it achieved a fine-tuned MNLI dev set accuracy of **83.6%**.\n\nFor comparison, the standard mixed masking strategy (80% MASK, 10% SAME, 10% RND) that BERT uses achieved **84.2%** on the same task. [S14]\n\nThe authors note that \"using only the RND strategy performs much worse than our strategy,\" attributing this to the mismatch between pre-training and fine-tuning—the `[MASK]` symbol never appears during fine-tuning, so learning to predict masked tokens provides a better bridge."
+  },
+  {
+   "answer_id": "X1b6206d8",
+   "question_id": "N11",
+   "answer": "Based on Table 8 in section C.2 \"Ablation for Different Masking Procedures\" [S11], when BERT used **only random tokens** for masking (0% MASK, 0% SAME, 100% RND), the fine-tuned MNLI Dev accuracy was **83.6**.\n\nThis is notably worse than BERT's standard mixed strategy of 80% MASK / 10% SAME / 10% RND, which achieved 84.2 accuracy [S11], and also worse than using only the MASK strategy (100% MASK / 0% SAME / 0% RND), which got 84.3 [S11]."
+  }
+ ]
+}

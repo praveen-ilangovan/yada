@@ -1,0 +1,469 @@
+{
+  "session_id": "14wwoag8274vmx1e7xfhq",
+  "question": "how the masking strategy in pre-training affects fine-tuning and feature-based results",
+  "state": "finished",
+  "outcome": "answered",
+  "answer": "The masking strategy used during pre-training significantly affects the results of feature-based approaches, whereas fine-tuning is relatively robust to these variations [S1].\n\n### Pre-training Masking Strategy\nTo mitigate the mismatch between pre-training and fine-tuning—since the `[MASK]` symbol never appears during the fine-tuning stage—BERT employs a mixed masking strategy for the 15% of tokens chosen for prediction [S2, S3, S4]:\n*   **80%** of the time, the token is replaced with the **`[MASK]`** symbol [S1, S4].\n*   **10%** of the time, the token is replaced with a **random token (`RND`)** [S1, S4].\n*   **10%** of the time, the token is kept **unchanged (`SAME`)** [S1, S4].\n\n### Effect on Results\n*   **Fine-tuning:** Results indicate that fine-tuning is \"surprisingly robust\" to different masking strategies [S1].\n*   **Feature-based Approach:** This approach is more sensitive to the masking strategy because the model cannot adjust its representations during the feature extraction phase, which amplifies the mismatch between pre-training and downstream application [S3]. Specifically:\n    *   Using **only the `MASK` strategy** is problematic when applying the feature-based approach to tasks like Named Entity Recognition (NER) [S1].\n    *   Using **only the `RND` strategy** performs significantly worse than the mixed strategy [S1].",
+  "citations": [
+    "S1",
+    "S2",
+    "S3",
+    "S4"
+  ],
+  "sources": [
+    {
+      "key": "S1",
+      "label": "document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > C Additional Ablation Studies > C.2 Ablation for Different Masking Procedures",
+      "document_id": "qu6dakxo9igjnnvbtgszs",
+      "block_ids": [
+        "fbclkoiybt9lcqquvdk4n",
+        "5fzdp99diuao7v5p138xx",
+        "g6l6gs3w90u3con1bsr3j"
+      ],
+      "pages": [
+        16
+      ],
+      "unit_id": "d3ugsfkg7pn72p45k15ue"
+    },
+    {
+      "key": "S2",
+      "label": "document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > C Additional Ablation Studies > C.2 Ablation for Different Masking Procedures",
+      "document_id": "qu6dakxo9igjnnvbtgszs",
+      "block_ids": [
+        "rclo8tq7w5gnc4qtsp3tt",
+        "ig3e5zofkbw3ke6mhxb32",
+        "umgt7otkfsyebw68zo83l"
+      ],
+      "pages": [
+        16
+      ],
+      "unit_id": "m0t7lsqx0qiib187bq1dw"
+    },
+    {
+      "key": "S3",
+      "label": "document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > C Additional Ablation Studies > C.2 Ablation for Different Masking Procedures",
+      "document_id": "qu6dakxo9igjnnvbtgszs",
+      "block_ids": [
+        "2gkesag0dcfuzjb4l0omf"
+      ],
+      "pages": [
+        16
+      ],
+      "unit_id": "mjxinbvpx7z4uh7dccz6a"
+    },
+    {
+      "key": "S4",
+      "label": "document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 3 BERT > 3.1 Pre-training BERT",
+      "document_id": "qu6dakxo9igjnnvbtgszs",
+      "block_ids": [
+        "pne3m8jj62vrmwqdfne9d",
+        "d6epc9jhaiprok9isswr1"
+      ],
+      "pages": [
+        4
+      ],
+      "unit_id": "76d2uywahh4c0htbn174f"
+    }
+  ],
+  "validation": "valid",
+  "warnings": [],
+  "tool_calls": [
+    {
+      "name": "list_documents",
+      "arguments": {},
+      "failed": false,
+      "result": "list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n[D1] document-001.pdf (pdf)"
+    },
+    {
+      "name": "search_collection",
+      "arguments": {
+        "method": "semantic",
+        "query": "how the masking strategy in pre-training affects fine-tuning and feature-based results"
+      },
+      "failed": false,
+      "result": "search_collection \"how the masking strategy in pre-training affects fine-tuning and feature-based results\" (semantic): 53 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n\n[S1] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] C Additional Ablation Studies > [H3] C.2 Ablation for Different Masking Procedures · p.16 · score 0.77\nThe results are presented in Table 8. In the table, MASK means that we replace the target token with the [MASK] symbol for MLM; SAME means that we keep the target token as is; RND means that we replace the target token with another random token.\n\nThe numbers in the left part of the table repre- sent the probabilities of the speciﬁc strategies used during MLM pre-training (BERT uses 80%, 10%, 10%). The right part of the paper represents the Dev set results. For the feature-based approach, we concatenate the last 4 layers of BERT as the features, which was shown to be the best approach in Section 5.3.\n\nFrom the table it can be seen that ﬁne-tuning is surprisingly robust to different masking strategies. However, as expected, using only the MASK strat- egy was problematic when applying the feature- based approach to NER. Interestingly, using only the RND strategy performs much worse than our strategy as well.\n\n[S2] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] C Additional Ablation Studies > [H3] C.2 Ablation for Different Masking Procedures · p.16 · score 0.69\nC.2 Ablation for Different Masking Procedures\n\nIn Section 3.1, we mention that BERT uses a mixed strategy for masking the target tokens when pre-training with the masked language model (MLM) objective. The following is an ablation study to evaluate the effect of different masking strategies.\n\nNote that the purpose of the masking strategies is to reduce the mismatch between pre-training\n\n[S3] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] C Additional Ablation Studies > [H3] C.2 Ablation for Different Masking Procedures · p.16 · score 0.68\nand ﬁne-tuning, as the [MASK] symbol never ap- pears during the ﬁne-tuning stage. We report the Dev results for both MNLI and NER. For NER, we report both ﬁne-tuning and feature-based ap- proaches, as we expect the mismatch will be am- pliﬁed for the feature-based approach as the model will not have the chance to adjust the representa- tions.\n\n[S4] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H4] 3 BERT > [H5] 3.1 Pre-training BERT · p.4 · score 0.59\nAlthough this allows us to obtain a bidirec- tional pre-trained model, a downside is that we are creating a mismatch between pre-training and ﬁne-tuning, since the [MASK] token does not ap- pear during ﬁne-tuning. To mitigate this, we do not always replace “masked” words with the ac- tual [MASK] token. The training data generator chooses 15% of the token positions at random for prediction. If the i-th token is chosen, we replace the i-th token with (1) the [MASK] token 80% of the time (2) a random token 10% of the time (3) the unchanged i-th token 10% of the time. Then, Ti will be used to predict the original token with cross entropy loss. We compare variations of this procedure in Appendix C.2.\n\nTask #2: Next Sentence Prediction (NSP) Many important downstream tasks such as Ques- tion Answering (QA) and Natural Language Infer- ence (NLI) are based on understanding the rela- tionship between two sentences, which is not di- rectly captured by language modeling. In order to train a model that understands sentence rela- tionships, we pre-train for a binarized next sen- tence prediction task that can be trivially gener- ated from any monolingual corpus. Speciﬁcally, when choosing the sentences A and B for each pre- training example, 50% of the time B is the actual next sentence that follows A (labeled as IsNext), and 50% of the time it is a random sentence from the corpus (labeled as NotNext). As we show in Figure 1, C is used for next sentence predic- tion (NSP).5 Despite its simplicity, we demon- strate in Section 5.1 that pre-training towards this task is very beneﬁcial to both QA and NLI. 6\n\n[S5] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H6] 1 Introduction · p.1-2 · score 0.58\nWe argue that current techniques restrict the power of the pre-trained representations, espe- cially for the ﬁne-tuning approaches. The ma- jor limitation is that standard language models are unidirectional, and this limits the choice of archi- tectures that can be used during pre-training. For example, in OpenAI GPT, the authors use a left-to- right architecture, where every token can only at- tend to previous tokens in the self-attention layers of the Transformer (Vaswani et al., 2017). Such re- strictions are sub-optimal for sentence-level tasks, and could be very harmful when applying ﬁne- tuning based approaches to token-level tasks such as question answering, where it is crucial to incor- porate context from both directions.\n\nIn this paper, we improve the ﬁne-tuning based approaches by proposing BERT: Bidirectional Encoder Representations from Transformers. BERT alleviates the previously mentioned unidi- rectionality constraint by using a “masked lan- guage model” (MLM) pre-training objective, in- spired by the Cloze task (Taylor, 1953). The masked language model randomly masks some of the tokens from the input, and the objective is to predict the original vocabulary id of the masked\n\nword based only on its context. Unlike left-to- right language model pre-training, the MLM ob- jective enables the representation to fuse the left and the right context, which allows us to pre- train a deep bidirectional Transformer. In addi- tion to the masked language model, we also use a “next sentence prediction” task that jointly pre- trains text-pair representations. The contributions of our paper are as follows:\n\n(more: search_collection with the same arguments and part 2)"
+    }
+  ],
+  "model_calls": 3,
+  "tokens": {
+    "model": {
+      "input": 20500,
+      "output": 866,
+      "cached": 17925
+    },
+    "curator": {
+      "input": null,
+      "output": null,
+      "cached": null
+    }
+  },
+  "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+  "events": [
+    {
+      "type": "turn_started",
+      "question": "how the masking strategy in pre-training affects fine-tuning and feature-based results",
+      "documents": "All docs (1 document(s))",
+      "changes": {
+        "refs": [],
+        "cursors": []
+      }
+    },
+    {
+      "type": "call_budgeted",
+      "step": 1,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_b97mnja1",
+            "name": "list_documents",
+            "arguments": {}
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "The user wants to know how the masking strategy used during pre-training influences the outcomes of fine-tuning and feature-based approaches. I need to search the available documents for mentions of \"masking strategy\", \"pre-training\", \"fine-tuning\", and \"feature-based\" (or \"feature extraction\") to find the relationship between them.\n\nPlan:\n1. List documents to see what I have.\n2. Search for \"masking strategy\" and \"pre-training\" to identify relevant sections.\n3. Investigate the findings to see how these strategies impact fine-tuning and feature-based results."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 6101,
+        "output": 141,
+        "cached": 5583
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "gemma4:31b",
+        "revision": "17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "gemma4",
+          "parameter_size": "30.7B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_b97mnja1",
+        "name": "list_documents",
+        "arguments": {}
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_b97mnja1",
+      "content": "list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n[D1] document-001.pdf (pdf)",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "D1",
+            "kind": "D",
+            "entity": "document",
+            "id": "qu6dakxo9igjnnvbtgszs"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 2,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_lygi53i0",
+            "name": "search_collection",
+            "arguments": {
+              "method": "semantic",
+              "query": "how the masking strategy in pre-training affects fine-tuning and feature-based results"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "I have one document: `document-001.pdf`. I will search for \"masking strategy\", \"pre-training\", \"fine-tuning\", and \"feature-based\" to find the relevant information."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 6313,
+        "output": 84,
+        "cached": 6070
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "gemma4:31b",
+        "revision": "17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "gemma4",
+          "parameter_size": "30.7B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_lygi53i0",
+        "name": "search_collection",
+        "arguments": {
+          "method": "semantic",
+          "query": "how the masking strategy in pre-training affects fine-tuning and feature-based results"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_lygi53i0",
+      "content": "search_collection \"how the masking strategy in pre-training affects fine-tuning and feature-based results\" (semantic): 53 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n\n[S1] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] C Additional Ablation Studies > [H3] C.2 Ablation for Different Masking Procedures · p.16 · score 0.77\nThe results are presented in Table 8. In the table, MASK means that we replace the target token with the [MASK] symbol for MLM; SAME means that we keep the target token as is; RND means that we replace the target token with another random token.\n\nThe numbers in the left part of the table repre- sent the probabilities of the speciﬁc strategies used during MLM pre-training (BERT uses 80%, 10%, 10%). The right part of the paper represents the Dev set results. For the feature-based approach, we concatenate the last 4 layers of BERT as the features, which was shown to be the best approach in Section 5.3.\n\nFrom the table it can be seen that ﬁne-tuning is surprisingly robust to different masking strategies. However, as expected, using only the MASK strat- egy was problematic when applying the feature- based approach to NER. Interestingly, using only the RND strategy performs much worse than our strategy as well.\n\n[S2] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] C Additional Ablation Studies > [H3] C.2 Ablation for Different Masking Procedures · p.16 · score 0.69\nC.2 Ablation for Different Masking Procedures\n\nIn Section 3.1, we mention that BERT uses a mixed strategy for masking the target tokens when pre-training with the masked language model (MLM) objective. The following is an ablation study to evaluate the effect of different masking strategies.\n\nNote that the purpose of the masking strategies is to reduce the mismatch between pre-training\n\n[S3] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] C Additional Ablation Studies > [H3] C.2 Ablation for Different Masking Procedures · p.16 · score 0.68\nand ﬁne-tuning, as the [MASK] symbol never ap- pears during the ﬁne-tuning stage. We report the Dev results for both MNLI and NER. For NER, we report both ﬁne-tuning and feature-based ap- proaches, as we expect the mismatch will be am- pliﬁed for the feature-based approach as the model will not have the chance to adjust the representa- tions.\n\n[S4] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H4] 3 BERT > [H5] 3.1 Pre-training BERT · p.4 · score 0.59\nAlthough this allows us to obtain a bidirec- tional pre-trained model, a downside is that we are creating a mismatch between pre-training and ﬁne-tuning, since the [MASK] token does not ap- pear during ﬁne-tuning. To mitigate this, we do not always replace “masked” words with the ac- tual [MASK] token. The training data generator chooses 15% of the token positions at random for prediction. If the i-th token is chosen, we replace the i-th token with (1) the [MASK] token 80% of the time (2) a random token 10% of the time (3) the unchanged i-th token 10% of the time. Then, Ti will be used to predict the original token with cross entropy loss. We compare variations of this procedure in Appendix C.2.\n\nTask #2: Next Sentence Prediction (NSP) Many important downstream tasks such as Ques- tion Answering (QA) and Natural Language Infer- ence (NLI) are based on understanding the rela- tionship between two sentences, which is not di- rectly captured by language modeling. In order to train a model that understands sentence rela- tionships, we pre-train for a binarized next sen- tence prediction task that can be trivially gener- ated from any monolingual corpus. Speciﬁcally, when choosing the sentences A and B for each pre- training example, 50% of the time B is the actual next sentence that follows A (labeled as IsNext), and 50% of the time it is a random sentence from the corpus (labeled as NotNext). As we show in Figure 1, C is used for next sentence predic- tion (NSP).5 Despite its simplicity, we demon- strate in Section 5.1 that pre-training towards this task is very beneﬁcial to both QA and NLI. 6\n\n[S5] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H6] 1 Introduction · p.1-2 · score 0.58\nWe argue that current techniques restrict the power of the pre-trained representations, espe- cially for the ﬁne-tuning approaches. The ma- jor limitation is that standard language models are unidirectional, and this limits the choice of archi- tectures that can be used during pre-training. For example, in OpenAI GPT, the authors use a left-to- right architecture, where every token can only at- tend to previous tokens in the self-attention layers of the Transformer (Vaswani et al., 2017). Such re- strictions are sub-optimal for sentence-level tasks, and could be very harmful when applying ﬁne- tuning based approaches to token-level tasks such as question answering, where it is crucial to incor- porate context from both directions.\n\nIn this paper, we improve the ﬁne-tuning based approaches by proposing BERT: Bidirectional Encoder Representations from Transformers. BERT alleviates the previously mentioned unidi- rectionality constraint by using a “masked lan- guage model” (MLM) pre-training objective, in- spired by the Cloze task (Taylor, 1953). The masked language model randomly masks some of the tokens from the input, and the objective is to predict the original vocabulary id of the masked\n\nword based only on its context. Unlike left-to- right language model pre-training, the MLM ob- jective enables the representation to fuse the left and the right context, which allows us to pre- train a deep bidirectional Transformer. In addi- tion to the masked language model, we also use a “next sentence prediction” task that jointly pre- trains text-pair representations. The contributions of our paper are as follows:\n\n(more: search_collection with the same arguments and part 2)",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "H1",
+            "kind": "H",
+            "entity": "block",
+            "id": "034zf4rtym4nasali83st"
+          },
+          {
+            "key": "H2",
+            "kind": "H",
+            "entity": "block",
+            "id": "hsmlyflewc3y9nvh3k3u7"
+          },
+          {
+            "key": "H3",
+            "kind": "H",
+            "entity": "block",
+            "id": "rclo8tq7w5gnc4qtsp3tt"
+          },
+          {
+            "key": "S1",
+            "kind": "S",
+            "entity": "unit",
+            "id": "d3ugsfkg7pn72p45k15ue"
+          },
+          {
+            "key": "S2",
+            "kind": "S",
+            "entity": "unit",
+            "id": "m0t7lsqx0qiib187bq1dw"
+          },
+          {
+            "key": "S3",
+            "kind": "S",
+            "entity": "unit",
+            "id": "mjxinbvpx7z4uh7dccz6a"
+          },
+          {
+            "key": "H4",
+            "kind": "H",
+            "entity": "block",
+            "id": "mhx3z06p1ulohm9bxw5b0"
+          },
+          {
+            "key": "H5",
+            "kind": "H",
+            "entity": "block",
+            "id": "tti9nwsa8f10bxxunosij"
+          },
+          {
+            "key": "S4",
+            "kind": "S",
+            "entity": "unit",
+            "id": "76d2uywahh4c0htbn174f"
+          },
+          {
+            "key": "H6",
+            "kind": "H",
+            "entity": "block",
+            "id": "zrenhbwuwxegu6feesdmt"
+          },
+          {
+            "key": "S5",
+            "kind": "S",
+            "entity": "unit",
+            "id": "7r9visfqzfl89s8e1jp7v"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "fbclkoiybt9lcqquvdk4n",
+            "5fzdp99diuao7v5p138xx",
+            "g6l6gs3w90u3con1bsr3j"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "rclo8tq7w5gnc4qtsp3tt",
+            "ig3e5zofkbw3ke6mhxb32",
+            "umgt7otkfsyebw68zo83l"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "2gkesag0dcfuzjb4l0omf"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "pne3m8jj62vrmwqdfne9d",
+            "d6epc9jhaiprok9isswr1"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "s1qooxhtk80xmhf4n6f5x",
+            "k1u4boo2r4xpspg4mwes0",
+            "rjmsjka8g4bfmcloymlj2"
+          ],
+          "extent": "complete"
+        }
+      ],
+      "retrieved": [
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "d3ugsfkg7pn72p45k15ue"
+          ]
+        },
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "m0t7lsqx0qiib187bq1dw"
+          ]
+        },
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "mjxinbvpx7z4uh7dccz6a"
+          ]
+        },
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "76d2uywahh4c0htbn174f"
+          ]
+        },
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "7r9visfqzfl89s8e1jp7v"
+          ]
+        }
+      ],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 3,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "The masking strategy used during pre-training significantly affects the results of feature-based approaches, whereas fine-tuning is relatively robust to these variations [S1].\n\n### Pre-training Masking Strategy\nTo mitigate the mismatch between pre-training and fine-tuning—since the `[MASK]` symbol never appears during the fine-tuning stage—BERT employs a mixed masking strategy for the 15% of tokens chosen for prediction [S2, S3, S4]:\n*   **80%** of the time, the token is replaced with the **`[MASK]`** symbol [S1, S4].\n*   **10%** of the time, the token is replaced with a **random token (`RND`)** [S1, S4].\n*   **10%** of the time, the token is kept **unchanged (`SAME`)** [S1, S4].\n\n### Effect on Results\n*   **Fine-tuning:** Results indicate that fine-tuning is \"surprisingly robust\" to different masking strategies [S1].\n*   **Feature-based Approach:** This approach is more sensitive to the masking strategy because the model cannot adjust its representations during the feature extraction phase, which amplifies the mismatch between pre-training and downstream application [S3]. Specifically:\n    *   Using **only the `MASK` strategy** is problematic when applying the feature-based approach to tasks like Named Entity Recognition (NER) [S1].\n    *   Using **only the `RND` strategy** performs significantly worse than the mixed strategy [S1].",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "reasoning": "The search results provide a good overview of the masking strategy and its impact.\n\nKey findings:\n- **Masking Strategy**: BERT uses a mixed strategy for masking target tokens during MLM pre-training to reduce the mismatch between pre-training and fine-tuning (since `[MASK]` tokens don't appear during fine-tuning) [S2, S3].\n- **Specifics**: 15% of token positions are chosen for prediction. Of these:\n    - 80% are replaced with the `[MASK]` token [S4, S1].\n    - 10% are replaced with a random token (`RND`) [S4, S1].\n    - 10% are kept unchanged (`SAME`) [S4, S1].\n- **Impact on Fine-tuning**: Fine-tuning is \"surprisingly robust to different masking strategies\" [S1].\n- **Impact on Feature-based Approach**:\n    - Using only the `MASK` strategy was \"problematic when applying the feature-based approach to NER\" [S1].\n    - This is because the mismatch between pre-training and fine-tuning is amplified for feature-based approaches, as the model doesn't have the chance to adjust the representations [S3].\n    - Using only the `RND` strategy performs much worse than the mixed strategy [S1].\n\nI have enough information to answer the question. I will summarize these points."
+      },
+      "stop": "end",
+      "usage": {
+        "input": 8086,
+        "output": 641,
+        "cached": 6272
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "gemma4:31b",
+        "revision": "17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "gemma4",
+          "parameter_size": "30.7B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "turn_finished",
+      "answer": "The masking strategy used during pre-training significantly affects the results of feature-based approaches, whereas fine-tuning is relatively robust to these variations [S1].\n\n### Pre-training Masking Strategy\nTo mitigate the mismatch between pre-training and fine-tuning—since the `[MASK]` symbol never appears during the fine-tuning stage—BERT employs a mixed masking strategy for the 15% of tokens chosen for prediction [S2, S3, S4]:\n*   **80%** of the time, the token is replaced with the **`[MASK]`** symbol [S1, S4].\n*   **10%** of the time, the token is replaced with a **random token (`RND`)** [S1, S4].\n*   **10%** of the time, the token is kept **unchanged (`SAME`)** [S1, S4].\n\n### Effect on Results\n*   **Fine-tuning:** Results indicate that fine-tuning is \"surprisingly robust\" to different masking strategies [S1].\n*   **Feature-based Approach:** This approach is more sensitive to the masking strategy because the model cannot adjust its representations during the feature extraction phase, which amplifies the mismatch between pre-training and downstream application [S3]. Specifically:\n    *   Using **only the `MASK` strategy** is problematic when applying the feature-based approach to tasks like Named Entity Recognition (NER) [S1].\n    *   Using **only the `RND` strategy** performs significantly worse than the mixed strategy [S1].",
+      "citations": [
+        "S1",
+        "S2",
+        "S3",
+        "S4"
+      ],
+      "sources": [
+        "S1",
+        "S2",
+        "S3",
+        "S4"
+      ],
+      "validation": "valid",
+      "warnings": []
+    }
+  ]
+}

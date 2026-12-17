@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "5gai2pacfgft941l7q047",
+   "how accurately does BERT classify the sentiment of sentences"
+  ],
+  "exit_code": 0,
+  "seconds": 23.4,
+  "stdout": "Based on the provided document, BERT classifies sentence sentiment with high accuracy, primarily evaluated using the **SST-2 (Stanford Sentiment Treebank)** dataset, a benchmark for binary single-sentence classification. \n\nThe specific accuracies reported for different versions of the BERT model are:\n\n*   **BERT-Large**: Achieves a state-of-the-art test accuracy of **94.9%** on the SST-2 task [S8].\n*   **BERT-Base**: Achieves an accuracy of **93.5%** on the same test set [S8].\n*   **Dev Set Performance**: In ablation studies, the base architecture (BERT-BASE) achieved **92.7%** accuracy on the development set [S2], while other architectural variations and larger model sizes achieved accuracies ranging between 88.4% and 93.7% [S6].\n\nThese results represent significant improvements over previous state-of-the-art models such as OpenAI GPT (91.3%) and BiLSTM+ELMo (90.4%).\n\nSources\n  [S8] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 4 Experiments > 4.1 GLUE · p.6\n  [S2] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 5 Ablation Studies · p.8\n  [S6] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 5 Ablation Studies > 5.3 Feature-based Approach with BERT · p.9\n\nCitations: valid\n\nSession 1t7birnc6kxxxfc4s1j2g  (follow up: yada ask -s 1t7birnc6kxxxfc4s1j2g \"...\")\n",
+  "stderr": "Session 1t7birnc6kxxxfc4s1j2g (collection 5gai2pacfgft941l7q047)\nAnalysing: how accurately does BERT classify the sentiment of sentences\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ read_document_info [D1] document-001.pdf\n  ✓ search_collection \"BERT sentiment accuracy classification\" (semantic): 61 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n  ✓ search_collection \"SST\" (lexical, match all, relevance): 4 FEU(s) in all; part 1: 4 returned (1-4), 3 not returned before in this turn; no more\nTokens for this question (all runs): model 39,564 in (32,477 cached), 1,113 out\nTokens for this session: model 39,564 in (32,477 cached), 1,113 out\n"
+ }
+]

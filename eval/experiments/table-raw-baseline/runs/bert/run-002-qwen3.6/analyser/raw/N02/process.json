@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "5gai2pacfgft941l7q047",
+   "How well did human experts do on SWAG, and how was that measured?"
+  ],
+  "exit_code": 0,
+  "seconds": 34.2,
+  "stdout": "Based on the provided document (specifically Table 4), human experts achieved an accuracy of **85.0%** on the SWAG test set. When multiple human annotators were used for a given sample (averaging 5 annotations per item to resolve subjective ambiguity), the performance increased to **88.0%**.\n\n**How it was measured:**\nRather than evaluating on the full dataset of over 113,000 examples, the baseline human performance was measured using only a subset of **100 sampled data points**, as originally reported in the SWAG paper. \n\nThe task itself required experts to act as common-sense inferencers: given an initial sentence (Sentence A), they had to choose the most plausible continuation from four multiple-choice options (Sentence B).\n\n*[S1]*\n\nSources\n  [S1] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 4 Experiments > 4.3 SQuAD v2.0 · p.7\n\nCitations: valid\n\nSession o5k3yn9fw9mzw20xqq348  (follow up: yada ask -s o5k3yn9fw9mzw20xqq348 \"...\")\n",
+  "stderr": "Session o5k3yn9fw9mzw20xqq348 (collection 5gai2pacfgft941l7q047)\nAnalysing: How well did human experts do on SWAG, and how was that measured?\n  ✓ search_collection \"SWAG human experts performance\" (semantic): 61 FEU(s) in all; part 1: 10 returned (1-10), 10 not returned before in this turn; more follow\n  ✓ read_section [H4] 4.4 SWAG ([D1] document-001.pdf), part 1; no more\n  ✓ search_collection \"SWAG measured samples annotations\" (lexical, match all, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 0 not returned before in this turn; no more\nTokens for this question (all runs): model 38,270 in (30,558 cached), 1,787 out\nTokens for this session: model 38,270 in (30,558 cached), 1,787 out\n"
+ }
+]

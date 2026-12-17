@@ -1,0 +1,520 @@
+{
+  "session_id": "20qhw5lpv8meqygx3z682",
+  "question": "comparing question answering systems with human performance",
+  "state": "finished",
+  "outcome": "answered",
+  "answer": "Based on the provided documents, the comparison between question answering (QA) systems (specifically BERT models) and human performance varies by benchmark:\n\n*   **SQuAD v1.1**: Certain BERT configurations outperform human performance. The **BERTLARGE (Ensemble + TriviaQA)** system achieved a Test F1 score of **93.2**, surpassing the human F1 score of **91.2** [S4].\n*   **SQuAD v2.0**: Human performance remains superior to the reported BERT models. Humans achieved an Exact Match (EM) of **86.9** and an F1 score of **89.5** on the test set, whereas the **BERTLARGE (Single)** model achieved an EM of **80.0** and an F1 score of **83.1** [S3].\n*   **SWAG**: Performance is mixed. The **BERTLARGE** model (Test accuracy **86.3**) outperformed the **\"Human (expert)\"** (Test accuracy **85.0**), but was outperformed by the **\"Human (5 annotations)\"** baseline (Test accuracy **88.0**) [S2].",
+  "citations": [
+    "S4",
+    "S3",
+    "S2"
+  ],
+  "sources": [
+    {
+      "key": "S4",
+      "label": "document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 4 Experiments > 4.2 SQuAD v1.1",
+      "document_id": "35dtjh198qlnctefvyazk",
+      "block_ids": [
+        "jjvvvdb3152y1y573guom"
+      ],
+      "pages": [
+        7
+      ],
+      "unit_id": "z3dhfye4yk2rkux6a0o5s"
+    },
+    {
+      "key": "S3",
+      "label": "document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 4 Experiments > 4.2 SQuAD v1.1",
+      "document_id": "35dtjh198qlnctefvyazk",
+      "block_ids": [
+        "0qs4c3sgdacl5iakna4b1"
+      ],
+      "pages": [
+        7
+      ],
+      "unit_id": "6xut7l3b89hfdbmslf84l"
+    },
+    {
+      "key": "S2",
+      "label": "document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 4 Experiments > 4.3 SQuAD v2.0",
+      "document_id": "35dtjh198qlnctefvyazk",
+      "block_ids": [
+        "95piwqqfmy4q7icx4bwf4"
+      ],
+      "pages": [
+        7
+      ],
+      "unit_id": "3du6lq1xylsvtmfkycv7g"
+    }
+  ],
+  "validation": "valid",
+  "warnings": [],
+  "tool_calls": [
+    {
+      "name": "list_documents",
+      "arguments": {},
+      "failed": false,
+      "result": "list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n[D1] document-001.pdf (pdf)"
+    },
+    {
+      "name": "search_collection",
+      "arguments": {
+        "method": "semantic",
+        "query": "comparing question answering systems with human performance"
+      },
+      "failed": false,
+      "result": "search_collection \"comparing question answering systems with human performance\" (semantic): 61 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n\n[S1] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 4 Experiments > [H3] 4.2 SQuAD v1.1 · p.6 · score 0.58\n4.2 SQuAD v1.1\n\nThe Stanford Question Answering Dataset (SQuAD v1.1) is a collection of 100k crowd- sourced question/answer pairs (Rajpurkar et al., 2016). Given a question and a passage from\n\nWikipedia containing the answer, the task is to predict the answer text span in the passage.\n\nAs shown in Figure 1, in the question answer- ing task, we represent the input question and pas- sage as a single packed sequence, with the ques- tion using the A embedding and the passage using the B embedding. We only introduce a start vec- tor S ∈RH and an end vector E ∈RH during ﬁne-tuning. The probability of word i being the start of the answer span is computed as a dot prod- uct between Ti and S followed by a softmax over all of the words in the paragraph: Pi = eS·Ti P\nj eS·Tj .\nThe analogous formula is used for the end of the answer span. The score of a candidate span from position i to position j is deﬁned as S·Ti + E·Tj, and the maximum scoring span where j ≥i is used as a prediction. The training objective is the sum of the log-likelihoods of the correct start and end positions. We ﬁne-tune for 3 epochs with a learning rate of 5e-5 and a batch size of 32.\n\nTable 2 shows top leaderboard entries as well as results from top published systems (Seo et al., 2017; Clark and Gardner, 2018; Peters et al., 2018a; Hu et al., 2018). The top results from the SQuAD leaderboard do not have up-to-date public system descriptions available,11 and are allowed to use any public data when training their systems. We therefore use modest data augmentation in our system by ﬁrst ﬁne-tuning on TriviaQA (Joshi et al., 2017) befor ﬁne-tuning on SQuAD.\n\nOur best performing system outperforms the top leaderboard system by +1.5 F1 in ensembling and +1.3 F1 as a single system. In fact, our single BERT model outperforms the top ensemble sys- tem in terms of F1 score. Without TriviaQA ﬁne-\n\n[S2] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 4 Experiments > [H4] 4.3 SQuAD v2.0 · p.7 · score 0.58\nSystem Dev Test\nESIM+GloVe 51.9 52.7 ESIM+ELMo 59.1 59.2 OpenAI GPT - 78.0\nBERTBASE 81.6 - BERTLARGE 86.6 86.3\nHuman (expert)† - 85.0 Human (5 annotations)† - 88.0\nTable 4: SWAG Dev and Test accuracies. †Human per- formance is measured with 100 samples, as reported in the SWAG paper.\n\n[S3] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 4 Experiments > [H3] 4.2 SQuAD v1.1 · p.7 · score 0.54\nSystem Dev Test EM F1 EM F1\nTop Leaderboard Systems (Dec 10th, 2018) Human 86.3 89.0 86.9 89.5 #1 Single - MIR-MRC (F-Net) - - 74.8 78.0 #2 Single - nlnet - - 74.2 77.1\nPublished unet (Ensemble) - - 71.4 74.9 SLQA+ (Single) - 71.4 74.4\nOurs BERTLARGE (Single) 78.7 81.9 80.0 83.1\nTable 3: SQuAD 2.0 results. We exclude entries that use BERT as one of their components.\n\n[S4] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 4 Experiments > [H3] 4.2 SQuAD v1.1 · p.7 · score 0.53\nSystem Dev Test EM F1 EM F1\nTop Leaderboard Systems (Dec 10th, 2018) Human - - 82.3 91.2 #1 Ensemble - nlnet - - 86.0 91.7 #2 Ensemble - QANet - - 84.5 90.5\nPublished BiDAF+ELMo (Single) - 85.6 - 85.8 R.M. Reader (Ensemble) 81.2 87.9 82.3 88.5\nOurs BERTBASE (Single) 80.8 88.5 - - BERTLARGE (Single) 84.1 90.9 - - BERTLARGE (Ensemble) 85.8 91.8 - - BERTLARGE (Sgl.+TriviaQA) 84.2 91.1 85.1 91.8 BERTLARGE (Ens.+TriviaQA) 86.2 92.2 87.4 93.2\nTable 2: SQuAD 1.1 results. The BERT ensemble is 7x systems which use different pre-training check- points and ﬁne-tuning seeds.\n\n[S5] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 4 Experiments > [H4] 4.3 SQuAD v2.0 · p.7 · score 0.52\nˆ si,j = maxj≥iS·Ti + E·Tj. We predict a non-null answer when ˆ si,j > snull + τ, where the thresh- old τ is selected on the dev set to maximize F1. We did not use TriviaQA data for this model. We ﬁne-tuned for 2 epochs with a learning rate of 5e-5 and a batch size of 48.\n\nThe results compared to prior leaderboard en- tries and top published work (Sun et al., 2018; Wang et al., 2018b) are shown in Table 3, exclud- ing systems that use BERT as one of their com- ponents. We observe a +5.1 F1 improvement over the previous best system.\n\n(more: search_collection with the same arguments and part 2)"
+    },
+    {
+      "name": "search_collection",
+      "arguments": {
+        "method": "lexical",
+        "query": "human performance"
+      },
+      "failed": false,
+      "result": "search_collection \"human performance\" (lexical, match all, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 0 not returned before in this turn; no more\n\n[S2] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 4 Experiments > [H4] 4.3 SQuAD v2.0 · p.7 · score 7.74 · 4 occurrence(s)\nSystem Dev Test\nESIM+GloVe 51.9 52.7 ESIM+ELMo 59.1 59.2 OpenAI GPT - 78.0\nBERTBASE 81.6 - BERTLARGE 86.6 86.3\nHuman (expert)† - 85.0 Human (5 annotations)† - 88.0\nTable 4: SWAG Dev and Test accuracies. †Human per- formance is measured with 100 samples, as reported in the SWAG paper."
+    }
+  ],
+  "model_calls": 4,
+  "tokens": {
+    "model": {
+      "input": 29464,
+      "output": 1277,
+      "cached": 25424
+    },
+    "curator": {
+      "input": null,
+      "output": null,
+      "cached": null
+    }
+  },
+  "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+  "events": [
+    {
+      "type": "turn_started",
+      "question": "comparing question answering systems with human performance",
+      "documents": "All docs (1 document(s))",
+      "changes": {
+        "refs": [],
+        "cursors": []
+      }
+    },
+    {
+      "type": "call_budgeted",
+      "step": 1,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_kn7dx3w1",
+            "name": "list_documents",
+            "arguments": {}
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "The user wants a comparison between question answering (QA) systems and human performance. I need to investigate the documents in the collection to find evidence regarding this comparison.\n\nFirst, I will list the documents to see what I have."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 6091,
+        "output": 59,
+        "cached": 5586
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "gemma4:31b",
+        "revision": "17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "gemma4",
+          "parameter_size": "30.7B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_kn7dx3w1",
+        "name": "list_documents",
+        "arguments": {}
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_kn7dx3w1",
+      "content": "list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n[D1] document-001.pdf (pdf)",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "D1",
+            "kind": "D",
+            "entity": "document",
+            "id": "35dtjh198qlnctefvyazk"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 2,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_91dabw6s",
+            "name": "search_collection",
+            "arguments": {
+              "method": "semantic",
+              "query": "comparing question answering systems with human performance"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "I have one document: `document-001.pdf`. I will search for keywords like \"question answering\", \"human performance\", \"human vs system\", \"comparison\", \"benchmark\" to find relevant sections."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 6221,
+        "output": 73,
+        "cached": 6060
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "gemma4:31b",
+        "revision": "17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "gemma4",
+          "parameter_size": "30.7B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_91dabw6s",
+        "name": "search_collection",
+        "arguments": {
+          "method": "semantic",
+          "query": "comparing question answering systems with human performance"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_91dabw6s",
+      "content": "search_collection \"comparing question answering systems with human performance\" (semantic): 61 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n\n[S1] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 4 Experiments > [H3] 4.2 SQuAD v1.1 · p.6 · score 0.58\n4.2 SQuAD v1.1\n\nThe Stanford Question Answering Dataset (SQuAD v1.1) is a collection of 100k crowd- sourced question/answer pairs (Rajpurkar et al., 2016). Given a question and a passage from\n\nWikipedia containing the answer, the task is to predict the answer text span in the passage.\n\nAs shown in Figure 1, in the question answer- ing task, we represent the input question and pas- sage as a single packed sequence, with the ques- tion using the A embedding and the passage using the B embedding. We only introduce a start vec- tor S ∈RH and an end vector E ∈RH during ﬁne-tuning. The probability of word i being the start of the answer span is computed as a dot prod- uct between Ti and S followed by a softmax over all of the words in the paragraph: Pi = eS·Ti P\nj eS·Tj .\nThe analogous formula is used for the end of the answer span. The score of a candidate span from position i to position j is deﬁned as S·Ti + E·Tj, and the maximum scoring span where j ≥i is used as a prediction. The training objective is the sum of the log-likelihoods of the correct start and end positions. We ﬁne-tune for 3 epochs with a learning rate of 5e-5 and a batch size of 32.\n\nTable 2 shows top leaderboard entries as well as results from top published systems (Seo et al., 2017; Clark and Gardner, 2018; Peters et al., 2018a; Hu et al., 2018). The top results from the SQuAD leaderboard do not have up-to-date public system descriptions available,11 and are allowed to use any public data when training their systems. We therefore use modest data augmentation in our system by ﬁrst ﬁne-tuning on TriviaQA (Joshi et al., 2017) befor ﬁne-tuning on SQuAD.\n\nOur best performing system outperforms the top leaderboard system by +1.5 F1 in ensembling and +1.3 F1 as a single system. In fact, our single BERT model outperforms the top ensemble sys- tem in terms of F1 score. Without TriviaQA ﬁne-\n\n[S2] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 4 Experiments > [H4] 4.3 SQuAD v2.0 · p.7 · score 0.58\nSystem Dev Test\nESIM+GloVe 51.9 52.7 ESIM+ELMo 59.1 59.2 OpenAI GPT - 78.0\nBERTBASE 81.6 - BERTLARGE 86.6 86.3\nHuman (expert)† - 85.0 Human (5 annotations)† - 88.0\nTable 4: SWAG Dev and Test accuracies. †Human per- formance is measured with 100 samples, as reported in the SWAG paper.\n\n[S3] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 4 Experiments > [H3] 4.2 SQuAD v1.1 · p.7 · score 0.54\nSystem Dev Test EM F1 EM F1\nTop Leaderboard Systems (Dec 10th, 2018) Human 86.3 89.0 86.9 89.5 #1 Single - MIR-MRC (F-Net) - - 74.8 78.0 #2 Single - nlnet - - 74.2 77.1\nPublished unet (Ensemble) - - 71.4 74.9 SLQA+ (Single) - 71.4 74.4\nOurs BERTLARGE (Single) 78.7 81.9 80.0 83.1\nTable 3: SQuAD 2.0 results. We exclude entries that use BERT as one of their components.\n\n[S4] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 4 Experiments > [H3] 4.2 SQuAD v1.1 · p.7 · score 0.53\nSystem Dev Test EM F1 EM F1\nTop Leaderboard Systems (Dec 10th, 2018) Human - - 82.3 91.2 #1 Ensemble - nlnet - - 86.0 91.7 #2 Ensemble - QANet - - 84.5 90.5\nPublished BiDAF+ELMo (Single) - 85.6 - 85.8 R.M. Reader (Ensemble) 81.2 87.9 82.3 88.5\nOurs BERTBASE (Single) 80.8 88.5 - - BERTLARGE (Single) 84.1 90.9 - - BERTLARGE (Ensemble) 85.8 91.8 - - BERTLARGE (Sgl.+TriviaQA) 84.2 91.1 85.1 91.8 BERTLARGE (Ens.+TriviaQA) 86.2 92.2 87.4 93.2\nTable 2: SQuAD 1.1 results. The BERT ensemble is 7x systems which use different pre-training check- points and ﬁne-tuning seeds.\n\n[S5] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 4 Experiments > [H4] 4.3 SQuAD v2.0 · p.7 · score 0.52\nˆ si,j = maxj≥iS·Ti + E·Tj. We predict a non-null answer when ˆ si,j > snull + τ, where the thresh- old τ is selected on the dev set to maximize F1. We did not use TriviaQA data for this model. We ﬁne-tuned for 2 epochs with a learning rate of 5e-5 and a batch size of 48.\n\nThe results compared to prior leaderboard en- tries and top published work (Sun et al., 2018; Wang et al., 2018b) are shown in Table 3, exclud- ing systems that use BERT as one of their com- ponents. We observe a +5.1 F1 improvement over the previous best system.\n\n(more: search_collection with the same arguments and part 2)",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "H1",
+            "kind": "H",
+            "entity": "block",
+            "id": "bte80xg2r32x1jmhbbogk"
+          },
+          {
+            "key": "H2",
+            "kind": "H",
+            "entity": "block",
+            "id": "90g6qebdo39118r041u39"
+          },
+          {
+            "key": "H3",
+            "kind": "H",
+            "entity": "block",
+            "id": "a82zc35qdx0iblaje899d"
+          },
+          {
+            "key": "S1",
+            "kind": "S",
+            "entity": "unit",
+            "id": "7j53d06ir5mwo216s0ns4"
+          },
+          {
+            "key": "H4",
+            "kind": "H",
+            "entity": "block",
+            "id": "3tcswyctrxmi9s112tn4f"
+          },
+          {
+            "key": "S2",
+            "kind": "S",
+            "entity": "unit",
+            "id": "3du6lq1xylsvtmfkycv7g"
+          },
+          {
+            "key": "S3",
+            "kind": "S",
+            "entity": "unit",
+            "id": "6xut7l3b89hfdbmslf84l"
+          },
+          {
+            "key": "S4",
+            "kind": "S",
+            "entity": "unit",
+            "id": "z3dhfye4yk2rkux6a0o5s"
+          },
+          {
+            "key": "S5",
+            "kind": "S",
+            "entity": "unit",
+            "id": "aglgzqu6l3nj7grtwp7vk"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "35dtjh198qlnctefvyazk",
+          "block_ids": [
+            "a82zc35qdx0iblaje899d",
+            "h029ae7lr2jz9rpwe8ba8",
+            "ydljlks92kyf9dsnj5lxa",
+            "48pcsd3m7xv63f7hcy3yi",
+            "fo0m24hkeznx96mkbjj0h",
+            "fwc2aaccqhxy3qa0f2p6z"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "35dtjh198qlnctefvyazk",
+          "block_ids": [
+            "95piwqqfmy4q7icx4bwf4"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "35dtjh198qlnctefvyazk",
+          "block_ids": [
+            "0qs4c3sgdacl5iakna4b1"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "35dtjh198qlnctefvyazk",
+          "block_ids": [
+            "jjvvvdb3152y1y573guom"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "35dtjh198qlnctefvyazk",
+          "block_ids": [
+            "cf1wgy2hcqyejrcf5gh2o",
+            "7l1c5ztfgxy9o6a16b36k"
+          ],
+          "extent": "complete"
+        }
+      ],
+      "retrieved": [
+        {
+          "document_id": "35dtjh198qlnctefvyazk",
+          "unit_ids": [
+            "7j53d06ir5mwo216s0ns4"
+          ]
+        },
+        {
+          "document_id": "35dtjh198qlnctefvyazk",
+          "unit_ids": [
+            "3du6lq1xylsvtmfkycv7g"
+          ]
+        },
+        {
+          "document_id": "35dtjh198qlnctefvyazk",
+          "unit_ids": [
+            "6xut7l3b89hfdbmslf84l"
+          ]
+        },
+        {
+          "document_id": "35dtjh198qlnctefvyazk",
+          "unit_ids": [
+            "z3dhfye4yk2rkux6a0o5s"
+          ]
+        },
+        {
+          "document_id": "35dtjh198qlnctefvyazk",
+          "unit_ids": [
+            "aglgzqu6l3nj7grtwp7vk"
+          ]
+        }
+      ],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 3,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_n7bozdql",
+            "name": "search_collection",
+            "arguments": {
+              "method": "lexical",
+              "query": "human performance"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "The search results provide specific comparisons for the SQuAD (Stanford Question Answering Dataset) benchmarks.\n\nFor **SQuAD v1.1** (Table 2, [S4]):\n- Human performance: EM (Exact Match) - , F1 82.3 (Dev) / EM - , F1 91.2 (Test)\n- BERT systems:\n    - BERTBASE (Single): EM 80.8, F1 88.5 (Dev)\n    - BERTLARGE (Single): EM 84.1, F1 90.9 (Dev)\n    - BERTLARGE (Ensemble): EM 85.8, F1 91.8 (Dev)\n    - BERTLARGE (Sgl.+TriviaQA): EM 84.2, F1 91.1 (Dev) / EM 85.1, F1 91.8 (Test)\n    - BERTLARGE (Ens.+TriviaQA): EM 86.2, F1 92.2 (Dev) / EM 87.4, F1 93.2 (Test)\n- The BERTLARGE (Ens.+TriviaQA) system outperforms humans on both Dev and Test sets for SQuAD v1.1.\n\nFor **SQuAD v2.0** (Table 3, [S3]):\n- Human performance: EM 86.3, F1 89.0 (Dev) / EM 86.9, F1 89.5 (Test)\n- BERT systems:\n    - BERTLARGE (Single): EM 78.7, F1 81.9 (Dev) / EM 80.0, F1 83.1 (Test)\n- In SQuAD v2.0, the human performance is still higher than the BERT LARGE (Single) model reported in Table 3.\n\nAlso, there is a mention of SWAG (SQuAD is the main one for QA, but SWAG is also listed in [S2]):\n- SWAG accuracies:\n    - BERTBASE: 81.6 (Dev)\n    - BERTLARGE: 86.6 (Dev) / 86.3 (Test)\n    - Human (expert): - (Dev) / 85.0 (Test)\n    - Human (5 annotations): - (Dev) / 88.0 (Test)\n- BERTLARGE outperforms the expert human on SWAG Test (86.3 vs 85.0) but is lower than the 5-annotation human (88.0).\n\nI have enough specific data from the tables to provide a comparison. I will double check if there are other mentions of \"human performance\" or \"human\" in the document to see if there's any qualitative analysis."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 8111,
+        "output": 660,
+        "cached": 6180
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "gemma4:31b",
+        "revision": "17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "gemma4",
+          "parameter_size": "30.7B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_n7bozdql",
+        "name": "search_collection",
+        "arguments": {
+          "method": "lexical",
+          "query": "human performance"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_n7bozdql",
+      "content": "search_collection \"human performance\" (lexical, match all, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 0 not returned before in this turn; no more\n\n[S2] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 4 Experiments > [H4] 4.3 SQuAD v2.0 · p.7 · score 7.74 · 4 occurrence(s)\nSystem Dev Test\nESIM+GloVe 51.9 52.7 ESIM+ELMo 59.1 59.2 OpenAI GPT - 78.0\nBERTBASE 81.6 - BERTLARGE 86.6 86.3\nHuman (expert)† - 85.0 Human (5 annotations)† - 88.0\nTable 4: SWAG Dev and Test accuracies. †Human per- formance is measured with 100 samples, as reported in the SWAG paper.",
+      "failed": false,
+      "changes": {
+        "refs": [],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 4,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "Based on the provided documents, the comparison between question answering (QA) systems (specifically BERT models) and human performance varies by benchmark:\n\n*   **SQuAD v1.1**: Certain BERT configurations outperform human performance. The **BERTLARGE (Ensemble + TriviaQA)** system achieved a Test F1 score of **93.2**, surpassing the human F1 score of **91.2** [S4].\n*   **SQuAD v2.0**: Human performance remains superior to the reported BERT models. Humans achieved an Exact Match (EM) of **86.9** and an F1 score of **89.5** on the test set, whereas the **BERTLARGE (Single)** model achieved an EM of **80.0** and an F1 score of **83.1** [S3].\n*   **SWAG**: Performance is mixed. The **BERTLARGE** model (Test accuracy **86.3**) outperformed the **\"Human (expert)\"** (Test accuracy **85.0**), but was outperformed by the **\"Human (5 annotations)\"** baseline (Test accuracy **88.0**) [S2].",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "reasoning": "I have found specific numerical comparisons for the BERT system against human performance on three benchmarks: SQuAD v1.1, SQuAD v2.0, and SWAG.\n\n1. **SQuAD v1.1**: The BERTLARGE (Ensemble + TriviaQA) system outperforms humans, achieving a Test F1 score of 93.2 compared to the human F1 score of 91.2 [S4].\n2. **SQuAD v2.0**: Humans outperform the reported BERT system. Humans achieved EM 86.9 / F1 89.5 (Test), while BERTLARGE (Single) achieved EM 80.0 / F1 83.1 (Test) [S3].\n3. **SWAG**: BERTLARGE (86.3 Test) outperforms the \"Human (expert)\" (85.0 Test) but is outperformed by the \"Human (5 annotations)\" (88.0 Test) [S2].\n\nI will formulate the answer based on these findings."
+      },
+      "stop": "end",
+      "usage": {
+        "input": 9041,
+        "output": 485,
+        "cached": 7598
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "gemma4:31b",
+        "revision": "17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "gemma4",
+          "parameter_size": "30.7B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "turn_finished",
+      "answer": "Based on the provided documents, the comparison between question answering (QA) systems (specifically BERT models) and human performance varies by benchmark:\n\n*   **SQuAD v1.1**: Certain BERT configurations outperform human performance. The **BERTLARGE (Ensemble + TriviaQA)** system achieved a Test F1 score of **93.2**, surpassing the human F1 score of **91.2** [S4].\n*   **SQuAD v2.0**: Human performance remains superior to the reported BERT models. Humans achieved an Exact Match (EM) of **86.9** and an F1 score of **89.5** on the test set, whereas the **BERTLARGE (Single)** model achieved an EM of **80.0** and an F1 score of **83.1** [S3].\n*   **SWAG**: Performance is mixed. The **BERTLARGE** model (Test accuracy **86.3**) outperformed the **\"Human (expert)\"** (Test accuracy **85.0**), but was outperformed by the **\"Human (5 annotations)\"** baseline (Test accuracy **88.0**) [S2].",
+      "citations": [
+        "S4",
+        "S3",
+        "S2"
+      ],
+      "sources": [
+        "S4",
+        "S3",
+        "S2"
+      ],
+      "validation": "valid",
+      "warnings": []
+    }
+  ]
+}

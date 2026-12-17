@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "bazd44icl9gv93eaql72o",
+   "SQuAD v1.1 dev and test EM and F1 scores"
+  ],
+  "exit_code": 0,
+  "seconds": 24.7,
+  "stdout": "Based on **Table 2** in the provided document (*BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding* [D1]), here are the SQuAD v1.1 Exact Match (EM) and F1 scores for both the **Dev** and **Test** sets:\n\n### Top Leaderboard Systems (Test Set)\n| System | Test EM | Test F1 |\n| :--- | :---: | :---: |\n| **Human Performance Reference** | 86.3 | 89.0 |\n| #1 Ensemble (nlnet) | 84.5 | 90.5 |\n| #2 Ensemble (QANet) | 82.3 | 91.2 |\n\n### BERT Model Results\n| System | Dev EM | Dev F1 | Test EM | Test F1 |\n| :--- | :---: | :---: | :---: | :---: |\n| **BERTBASE (Single)** | 80.8 | 88.5 | — | — |\n| **BERTLARGE (Single)** | 84.1 | 90.9 | — | — |\n| **BERTLARGE (Ensemble)** | 85.8 | 91.8 | — | — |\n| **BERTLARGE (Sgl. + TriviaQA)** | 84.2 | 91.1 | **85.1** | **91.8** |\n| **BERTLARGE (Ens. + TriviaQA)** | 86.2 | 92.2 | **87.4** | **93.2** |\n\n*Note: The BERT ensemble score represents the average of 7 different systems trained with varying pre-training checkpoints and fine-tuning seeds [S12]. Models were evaluated on the dev set during training, but only the best-performing model's results (along with TriviaQA augmentation variants) were submitted to the test set.*\n\nSources\n  [S12] document-001.pdf > 4.2 SQuAD v1.1 · p.7\n\nCitations: valid\n\nSession 4qjo0lynpobl27zd4e7f3  (follow up: yada ask -s 4qjo0lynpobl27zd4e7f3 \"...\")\n",
+  "stderr": "Session 4qjo0lynpobl27zd4e7f3 (collection bazd44icl9gv93eaql72o)\nAnalysing: SQuAD v1.1 dev and test EM and F1 scores\n  ✓ search_collection \"SQuAD v1.1 dev test EM F1 scores\" (semantic): 53 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n  ✓ read_section [H4] 4.2 SQuAD v1.1 ([D1] document-001.pdf), part 1; no more\nTokens for this question (all runs): model 24,198 in (19,508 cached), 1,529 out\nTokens for this session: model 24,198 in (19,508 cached), 1,529 out\n"
+ }
+]

@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "5gai2pacfgft941l7q047",
+   "What fine-tuned MNLI accuracy did BERT get when masking used only random tokens?"
+  ],
+  "exit_code": 0,
+  "seconds": 112.3,
+  "stdout": "When masking used only random tokens (0% [MASK], 0% SAME, 100% RND), BERT achieved a fine-tuned MNLI accuracy of 83.6 on the Dev set [S3].\n\nSources\n  [S3] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > C Additional Ablation Studies > C.2 Ablation for Different Masking Procedures · p.16\n\nCitations: valid\n\nSession 08448uaj5ohlkuslyz9s9  (follow up: yada ask -s 08448uaj5ohlkuslyz9s9 \"...\")\n",
+  "stderr": "Session 08448uaj5ohlkuslyz9s9 (collection 5gai2pacfgft941l7q047)\nAnalysing: What fine-tuned MNLI accuracy did BERT get when masking used only random tokens?\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ search_collection \"MNLI \"random tokens\"\" (lexical, match all, relevance): 0 FEU(s) in all (no FEU contains all of: mnli random tokens); part 1: 0 returned, 0 not returned before in this turn; no more\n  ✓ search_collection \"MNLI\" (lexical, match all, relevance): 10 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\nTokens for this question (all runs): model 26,928 in (24,321 cached), 1,356 out\nTokens for this session: model 26,928 in (24,321 cached), 1,356 out\n"
+ }
+]

@@ -1,0 +1,27 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "bazd44icl9gv93eaql72o",
+   "BERT-Large's GLUE score is given as 80.5 in one place and 82.1 in another. Why?"
+  ],
+  "exit_code": 0,
+  "seconds": 147.0,
+  "stdout": "The analysis paused: it reached the step limit (agent_max_steps).\n\nSession hdg13ywnkr9bcd0gsyf7v  (continue: yada ask -s hdg13ywnkr9bcd0gsyf7v)\n",
+  "stderr": "Session hdg13ywnkr9bcd0gsyf7v (collection bazd44icl9gv93eaql72o)\nAnalysing: BERT-Large's GLUE score is given as 80.5 in one place and 82.1 in another. Why?\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ search_collection \"80.5 82.1 BERT-Large GLUE\" (lexical, match all, relevance): 0 FEU(s) in all (no FEU contains all of: 80 5 82 1 bert large glue); part 1: 0 returned, 0 not returned before in this turn; no more\n  ✓ search_collection \"80.5\" (lexical, match all, relevance): 5 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; no more\n  ✓ search_collection \"82.1\" (lexical, match all, relevance): 0 FEU(s) in all (no FEU contains all of: 82 1); part 1: 0 returned, 0 not returned before in this turn; no more\n  ✓ search_collection \"BERT-Large GLUE score 82.1\" (semantic): 53 FEU(s) in all; part 1: 5 returned (1-5), 3 not returned before in this turn; more follow\n  ✓ search_collection \"Table 1\" (lexical, match all, relevance): 5 FEU(s) in all; part 1: 5 returned (1-5), 4 not returned before in this turn; no more\n  ✓ list_blocks [H4] 4.1 GLUE: 7 block(s) in all; part 1: 7 returned (1-7); no more\n  ✓ read_section [H4] 4.1 GLUE ([D1] document-001.pdf), the section of [S15], part 1; no more\nTokens for this question (all runs): model 73,715 in (64,831 cached), 957 out\nTokens for this session: model 73,715 in (64,831 cached), 957 out\n"
+ },
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-s",
+   "hdg13ywnkr9bcd0gsyf7v"
+  ],
+  "exit_code": 0,
+  "seconds": 33.5,
+  "stdout": "The GLUE score for BERT-Large is reported as two different values because they represent different metrics:\n\n*   **80.5**: This is the score BERT-Large obtained on the **official GLUE leaderboard** [S2, S17].\n*   **82.1**: This is the **average accuracy** reported in Table 1 [S15].\n\nThe discrepancy exists because the \"Average\" column in Table 1 differs from the official GLUE score because the authors **excluded the WNLI set**, which they described as \"problematic\" [S15].\n\nSources\n  [S2] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 4 Experiments > 4.1 GLUE · p.6\n  [S17] document-001.pdf > 4.1 GLUE · p.6\n  [S15] document-001.pdf > 4.1 GLUE · p.6\n\nCitations: valid\n\nSession hdg13ywnkr9bcd0gsyf7v  (follow up: yada ask -s hdg13ywnkr9bcd0gsyf7v \"...\")\n",
+  "stderr": "Session hdg13ywnkr9bcd0gsyf7v (collection bazd44icl9gv93eaql72o)\nResuming turn 1: BERT-Large's GLUE score is given as 80.5 in one place and 82.1 in another. Why? (8 tool result(s) kept)\nTokens for this question (all runs): model 88,273 in (78,061 cached), 1,272 out\nTokens for this session: model 88,273 in (78,061 cached), 1,272 out\n"
+ }
+]

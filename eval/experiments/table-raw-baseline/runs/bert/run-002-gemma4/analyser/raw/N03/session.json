@@ -1,0 +1,420 @@
+{
+  "session_id": "pbfoukg4k6dfb5e1c17ts",
+  "question": "Which feature-based layer combination came closest to fine-tuning on CoNLL-2003 NER?",
+  "state": "finished",
+  "outcome": "answered",
+  "answer": "Based on Table 7 in the provided document, the feature-based layer combination that came closest to the fine-tuning approach on the CoNLL-2003 NER task was **Concat Last Four Hidden**, which achieved a Dev F1 score of **96.1** [S1]. This was the highest among the feature-based options for BERT-BASE, coming closest to the fine-tuning results for BERT-BASE (96.4) and BERT-LARGE (96.6) [S1].",
+  "citations": [
+    "S1"
+  ],
+  "sources": [
+    {
+      "key": "S1",
+      "label": "document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 5 Ablation Studies > 5.3 Feature-based Approach with BERT",
+      "document_id": "35dtjh198qlnctefvyazk",
+      "block_ids": [
+        "6x86h7xjusbwopltlvxs4"
+      ],
+      "pages": [
+        9
+      ],
+      "unit_id": "eq80ulglegfm75nez7adk"
+    }
+  ],
+  "validation": "valid",
+  "warnings": [],
+  "tool_calls": [
+    {
+      "name": "list_documents",
+      "arguments": {},
+      "failed": false,
+      "result": "list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n[D1] document-001.pdf (pdf)"
+    },
+    {
+      "name": "search_collection",
+      "arguments": {
+        "method": "lexical",
+        "query": "CoNLL-2003 fine-tuning"
+      },
+      "failed": false,
+      "result": "search_collection \"CoNLL-2003 fine-tuning\" (lexical, match all, relevance): 2 FEU(s) in all; part 1: 2 returned (1-2), 2 not returned before in this turn; no more\n\n[S1] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 5 Ablation Studies > [H3] 5.3 Feature-based Approach with BERT · p.9 · score 6.06 · 4 occurrence(s)\nSystem Dev F1 Test F1\nELMo (Peters et al., 2018a) 95.7 92.2 CVT (Clark et al., 2018) - 92.6 CSE (Akbik et al., 2018) - 93.1\nFine-tuning approach\nBERTLARGE 96.6 92.8 BERTBASE 96.4 92.4\nFeature-based approach (BERTBASE)\nEmbeddings 91.0 - Second-to-Last Hidden 95.6 - Last Hidden 94.9 - Weighted Sum Last Four Hidden 95.9 - Concat Last Four Hidden 96.1 - Weighted Sum All 12 Layers 95.5 -\nTable 7: CoNLL-2003 Named Entity Recognition re- sults. Hyperparameters were selected using the Dev set. The reported Dev and Test scores are averaged over 5 random restarts using those hyperparameters.\n\n[S2] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 5 Ablation Studies > [H3] 5.3 Feature-based Approach with BERT · p.9 · score 5.90 · 6 occurrence(s)\n5.3 Feature-based Approach with BERT\n\nAll of the BERT results presented so far have used the ﬁne-tuning approach, where a simple classiﬁ- cation layer is added to the pre-trained model, and all parameters are jointly ﬁne-tuned on a down- stream task. However, the feature-based approach, where ﬁxed features are extracted from the pre- trained model, has certain advantages. First, not all tasks can be easily represented by a Trans- former encoder architecture, and therefore require a task-speciﬁc model architecture to be added. Second, there are major computational beneﬁts to pre-compute an expensive representation of the training data once and then run many experiments with cheaper models on top of this representation.\n\nIn this section, we compare the two approaches by applying BERT to the CoNLL-2003 Named Entity Recognition (NER) task (Tjong Kim Sang and De Meulder, 2003). In the input to BERT, we use a case-preserving WordPiece model, and we include the maximal document context provided by the data. Following standard practice, we for- mulate this as a tagging task but do not use a CRF"
+    },
+    {
+      "name": "search_collection",
+      "arguments": {
+        "method": "lexical",
+        "query": "Concat Last Four Hidden"
+      },
+      "failed": false,
+      "result": "search_collection \"Concat Last Four Hidden\" (lexical, match all, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 0 not returned before in this turn; no more\n\n[S1] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 5 Ablation Studies > [H3] 5.3 Feature-based Approach with BERT · p.9 · score 16.30 · 11 occurrence(s)\nSystem Dev F1 Test F1\nELMo (Peters et al., 2018a) 95.7 92.2 CVT (Clark et al., 2018) - 92.6 CSE (Akbik et al., 2018) - 93.1\nFine-tuning approach\nBERTLARGE 96.6 92.8 BERTBASE 96.4 92.4\nFeature-based approach (BERTBASE)\nEmbeddings 91.0 - Second-to-Last Hidden 95.6 - Last Hidden 94.9 - Weighted Sum Last Four Hidden 95.9 - Concat Last Four Hidden 96.1 - Weighted Sum All 12 Layers 95.5 -\nTable 7: CoNLL-2003 Named Entity Recognition re- sults. Hyperparameters were selected using the Dev set. The reported Dev and Test scores are averaged over 5 random restarts using those hyperparameters."
+    }
+  ],
+  "model_calls": 4,
+  "tokens": {
+    "model": {
+      "input": 28371,
+      "output": 1734,
+      "cached": 24663
+    },
+    "curator": {
+      "input": null,
+      "output": null,
+      "cached": null
+    }
+  },
+  "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+  "events": [
+    {
+      "type": "turn_started",
+      "question": "Which feature-based layer combination came closest to fine-tuning on CoNLL-2003 NER?",
+      "documents": "All docs (1 document(s))",
+      "changes": {
+        "refs": [],
+        "cursors": []
+      }
+    },
+    {
+      "type": "call_budgeted",
+      "step": 1,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_71ijx0y3",
+            "name": "list_documents",
+            "arguments": {}
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "The user is asking for a specific feature-based layer combination that performed closest to fine-tuning on the CoNLL-2003 NER dataset.\n\nI need to:\n1.  Identify the document(s) in the collection.\n2.  Search for \"CoNLL-2003\", \"NER\", \"feature-based layer combination\", and \"fine-tuning\".\n3.  Find the results/performance metrics (e.g., F1 score) comparing feature-based approaches and fine-tuning.\n4.  Determine which combination was the closest to the fine-tuning baseline.\n\nLet's start by listing the documents."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 6107,
+        "output": 152,
+        "cached": 5587
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "gemma4:31b",
+        "revision": "17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "gemma4",
+          "parameter_size": "30.7B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_71ijx0y3",
+        "name": "list_documents",
+        "arguments": {}
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_71ijx0y3",
+      "content": "list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n[D1] document-001.pdf (pdf)",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "D1",
+            "kind": "D",
+            "entity": "document",
+            "id": "35dtjh198qlnctefvyazk"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 2,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_aibu8n28",
+            "name": "search_collection",
+            "arguments": {
+              "method": "lexical",
+              "query": "CoNLL-2003 fine-tuning"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "I have one document: `[D1] document-001.pdf`. I will search for \"CoNLL-2003\" and \"fine-tuning\" to find the relevant section."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 6330,
+        "output": 78,
+        "cached": 6076
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "gemma4:31b",
+        "revision": "17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "gemma4",
+          "parameter_size": "30.7B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_aibu8n28",
+        "name": "search_collection",
+        "arguments": {
+          "method": "lexical",
+          "query": "CoNLL-2003 fine-tuning"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_aibu8n28",
+      "content": "search_collection \"CoNLL-2003 fine-tuning\" (lexical, match all, relevance): 2 FEU(s) in all; part 1: 2 returned (1-2), 2 not returned before in this turn; no more\n\n[S1] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 5 Ablation Studies > [H3] 5.3 Feature-based Approach with BERT · p.9 · score 6.06 · 4 occurrence(s)\nSystem Dev F1 Test F1\nELMo (Peters et al., 2018a) 95.7 92.2 CVT (Clark et al., 2018) - 92.6 CSE (Akbik et al., 2018) - 93.1\nFine-tuning approach\nBERTLARGE 96.6 92.8 BERTBASE 96.4 92.4\nFeature-based approach (BERTBASE)\nEmbeddings 91.0 - Second-to-Last Hidden 95.6 - Last Hidden 94.9 - Weighted Sum Last Four Hidden 95.9 - Concat Last Four Hidden 96.1 - Weighted Sum All 12 Layers 95.5 -\nTable 7: CoNLL-2003 Named Entity Recognition re- sults. Hyperparameters were selected using the Dev set. The reported Dev and Test scores are averaged over 5 random restarts using those hyperparameters.\n\n[S2] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 5 Ablation Studies > [H3] 5.3 Feature-based Approach with BERT · p.9 · score 5.90 · 6 occurrence(s)\n5.3 Feature-based Approach with BERT\n\nAll of the BERT results presented so far have used the ﬁne-tuning approach, where a simple classiﬁ- cation layer is added to the pre-trained model, and all parameters are jointly ﬁne-tuned on a down- stream task. However, the feature-based approach, where ﬁxed features are extracted from the pre- trained model, has certain advantages. First, not all tasks can be easily represented by a Trans- former encoder architecture, and therefore require a task-speciﬁc model architecture to be added. Second, there are major computational beneﬁts to pre-compute an expensive representation of the training data once and then run many experiments with cheaper models on top of this representation.\n\nIn this section, we compare the two approaches by applying BERT to the CoNLL-2003 Named Entity Recognition (NER) task (Tjong Kim Sang and De Meulder, 2003). In the input to BERT, we use a case-preserving WordPiece model, and we include the maximal document context provided by the data. Following standard practice, we for- mulate this as a tagging task but do not use a CRF",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "H1",
+            "kind": "H",
+            "entity": "block",
+            "id": "bte80xg2r32x1jmhbbogk"
+          },
+          {
+            "key": "H2",
+            "kind": "H",
+            "entity": "block",
+            "id": "udonimyqhbjl1kssssk0k"
+          },
+          {
+            "key": "H3",
+            "kind": "H",
+            "entity": "block",
+            "id": "ibky8jrk9wofkezr3d6k8"
+          },
+          {
+            "key": "S1",
+            "kind": "S",
+            "entity": "unit",
+            "id": "eq80ulglegfm75nez7adk"
+          },
+          {
+            "key": "S2",
+            "kind": "S",
+            "entity": "unit",
+            "id": "l5lh3vfxdr5uh75savea3"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "35dtjh198qlnctefvyazk",
+          "block_ids": [
+            "6x86h7xjusbwopltlvxs4"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "35dtjh198qlnctefvyazk",
+          "block_ids": [
+            "ibky8jrk9wofkezr3d6k8",
+            "wa0hmp0vzgmzmkloumpn7",
+            "9xk2ffvkl9oarsqwycdlk"
+          ],
+          "extent": "complete"
+        }
+      ],
+      "retrieved": [
+        {
+          "document_id": "35dtjh198qlnctefvyazk",
+          "unit_ids": [
+            "eq80ulglegfm75nez7adk"
+          ]
+        },
+        {
+          "document_id": "35dtjh198qlnctefvyazk",
+          "unit_ids": [
+            "l5lh3vfxdr5uh75savea3"
+          ]
+        }
+      ],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 3,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_7trzy5in",
+            "name": "search_collection",
+            "arguments": {
+              "method": "lexical",
+              "query": "Concat Last Four Hidden"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "I have found Table 7 in [S1].\n\nTable 7 shows the results for CoNLL-2003 NER.\n\nFine-tuning approach:\n- BERT-LARGE: Dev 96.6, Test 92.8\n- BERT-BASE: Dev 96.4, Test 92.4\n\nFeature-based approach (BERT-BASE):\n- Embeddings: 91.0\n- Second-to-Last Hidden: 95.6\n- Last Hidden: 94.9\n- Weighted Sum Last Four Hidden: 95.9\n- Concat Last Four Hidden: 96.1\n- Weighted Sum All 12 Layers: 95.5\n\nThe question asks: \"Which feature-based layer combination came closest to fine-tuning on CoNLL-2003 NER?\"\n\nLooking at the Dev scores (since Test scores are not provided for the feature-based approach in the text snippet, though they might be in the original table - let me re-read [S1] carefully):\n[S1] says:\n\"Feature-based approach (BERTBASE)\nEmbeddings 91.0 - Second-to-Last Hidden 95.6 - Last Hidden 94.9 - Weighted Sum Last Four Hidden 95.9 - Concat Last Four Hidden 96.1 - Weighted Sum All 12 Layers 95.5 -\"\n\nThe fine-tuning results for BERTBASE Dev is 96.4.\nThe feature-based results for BERTBASE Dev are:\n- Embeddings: 91.0\n- Second-to-Last Hidden: 95.6\n- Last Hidden: 94.9\n- Weighted Sum Last Four Hidden: 95.9\n- Concat Last Four Hidden: 96.1\n- Weighted Sum All 12 Layers: 95.5\n\nThe closest value to 96.4 (Fine-tuning BERT-BASE) is 96.1, which corresponds to \"Concat Last Four Hidden\".\n\nWait, let me check if the \"Test\" scores for feature-based are there.\nThe table in [S1] seems to show \"System Dev F1 Test F1\".\nFor Fine-tuning:\nBERT-LARGE: Dev 96.6, Test 92.8\nBERT-BASE: Dev 96.4, Test 92.4\n\nFor Feature-based approach (BERT-BASE), only the first column of numbers (likely Dev F1) is listed:\nEmbeddings: 91.0\nSecond-to-Last Hidden: 95.6\nLast Hidden: 94.9\nWeighted Sum Last Four Hidden: 95.9\nConcat Last Four Hidden: 96.1\nWeighted Sum All 12 Layers: 95.5\n\nWait, let me look at the text of [S1] again.\n\"Feature-based approach (BERTBASE)\nEmbeddings 91.0 - Second-to-Last Hidden 95.6 - Last Hidden 94.9 - Weighted Sum Last Four Hidden 95.9 - Concat Last Four Hidden 96.1 - Weighted Sum All 12 Layers 95.5 -\"\nThe dashes \"-\" might indicate missing values for Test F1.\n\nLet's double check the fine-tuning values:\nBERT-LARGE: Dev 96.6, Test 92.8\nBERT-BASE: Dev 96.4, Test 92.4\n\nComparing 96.1 (Concat Last Four Hidden) to 96.4 (BERT-BASE fine-tuning), it is indeed the closest.\n\nI should verify if there are other combinations or if I missed anything.\nThe table says:\n\"Concat Last Four Hidden 96.1\"\n\"Weighted Sum Last Four Hidden 95.9\"\n\"Second-to-Last Hidden 95.6\"\n\"Weighted Sum All 12 Layers 95.5\"\n\"Last Hidden 94.9\"\n\"Embeddings 91.0\"\n\nThe Fine-tuning BERT-BASE is 96.4.\nThe difference for \"Concat Last Four Hidden\" is 0.3.\n\nIs there any other information?\nThe text in [S2] explains the context: \"In this section, we compare the two approaches by applying BERT to the CoNLL-2003 Named Entity Recognition (NER) task\".\n\nThe question asks for the \"feature-based layer combination\".\nThe combination is \"Concat Last Four Hidden\".\n\nI will formulate the answer.\nOne detail: the table lists \"Concat Last Four Hidden\" as 96.1. Fine-tuning BERT-BASE is 96.4.\nIs there any other combination mentioned elsewhere?\nI'll do a quick search for \"Concat Last Four Hidden\" or \"feature-based\" to see if there are other tables or mentions."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 7224,
+        "output": 1114,
+        "cached": 6289
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "gemma4:31b",
+        "revision": "17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "gemma4",
+          "parameter_size": "30.7B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_7trzy5in",
+        "name": "search_collection",
+        "arguments": {
+          "method": "lexical",
+          "query": "Concat Last Four Hidden"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_7trzy5in",
+      "content": "search_collection \"Concat Last Four Hidden\" (lexical, match all, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 0 not returned before in this turn; no more\n\n[S1] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] 5 Ablation Studies > [H3] 5.3 Feature-based Approach with BERT · p.9 · score 16.30 · 11 occurrence(s)\nSystem Dev F1 Test F1\nELMo (Peters et al., 2018a) 95.7 92.2 CVT (Clark et al., 2018) - 92.6 CSE (Akbik et al., 2018) - 93.1\nFine-tuning approach\nBERTLARGE 96.6 92.8 BERTBASE 96.4 92.4\nFeature-based approach (BERTBASE)\nEmbeddings 91.0 - Second-to-Last Hidden 95.6 - Last Hidden 94.9 - Weighted Sum Last Four Hidden 95.9 - Concat Last Four Hidden 96.1 - Weighted Sum All 12 Layers 95.5 -\nTable 7: CoNLL-2003 Named Entity Recognition re- sults. Hyperparameters were selected using the Dev set. The reported Dev and Test scores are averaged over 5 random restarts using those hyperparameters.",
+      "failed": false,
+      "changes": {
+        "refs": [],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 4,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "Based on Table 7 in the provided document, the feature-based layer combination that came closest to the fine-tuning approach on the CoNLL-2003 NER task was **Concat Last Four Hidden**, which achieved a Dev F1 score of **96.1** [S1]. This was the highest among the feature-based options for BERT-BASE, coming closest to the fine-tuning results for BERT-BASE (96.4) and BERT-LARGE (96.6) [S1].",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "reasoning": "The evidence from Table 7 [S1] is clear.\nFine-tuning BERT-BASE achieved a Dev F1 of 96.4.\nAmong the feature-based layer combinations for BERT-BASE, \"Concat Last Four Hidden\" achieved the highest Dev F1 of 96.1, which is the closest to the fine-tuning result.\n\nFinal check of the values:\nFine-tuning:\n- BERT-LARGE: 96.6 (Dev)\n- BERT-BASE: 96.4 (Dev)\n\nFeature-based (BERT-BASE):\n- Concat Last Four Hidden: 96.1 (Dev)\n- Weighted Sum Last Four Hidden: 95.9 (Dev)\n- Second-to-Last Hidden: 95.6 (Dev)\n- Weighted Sum All 12 Layers: 95.5 (Dev)\n- Last Hidden: 94.9 (Dev)\n- Embeddings: 91.0 (Dev)\n\n\"Concat Last Four Hidden\" (96.1) is closest to \"BERT-BASE\" fine-tuning (96.4).\nEven if compared to BERT-LARGE (96.6), it's still the closest feature-based combination.\n\nI have sufficient information."
+      },
+      "stop": "end",
+      "usage": {
+        "input": 8710,
+        "output": 390,
+        "cached": 6711
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "gemma4:31b",
+        "revision": "17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "gemma4",
+          "parameter_size": "30.7B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "turn_finished",
+      "answer": "Based on Table 7 in the provided document, the feature-based layer combination that came closest to the fine-tuning approach on the CoNLL-2003 NER task was **Concat Last Four Hidden**, which achieved a Dev F1 score of **96.1** [S1]. This was the highest among the feature-based options for BERT-BASE, coming closest to the fine-tuning results for BERT-BASE (96.4) and BERT-LARGE (96.6) [S1].",
+      "citations": [
+        "S1"
+      ],
+      "sources": [
+        "S1"
+      ],
+      "validation": "valid",
+      "warnings": []
+    }
+  ]
+}

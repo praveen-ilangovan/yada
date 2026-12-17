@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "5gai2pacfgft941l7q047",
+   "What accuracy did BERT-Large achieve on the SWAG test set?"
+  ],
+  "exit_code": 0,
+  "seconds": 40.7,
+  "stdout": "Based on the provided document, BERT-Large achieved an accuracy of **86.3%** on the SWAG test set [S20]. \n\nThis result is presented in \"Table 4: SWAG Dev and Test accuracies,\" which compares BERT-Large against baseline systems like ESIM+ELMo (59.2%) and OpenAI GPT (78.0%) [S14, S20].\n\nSources\n  [S20] document-001.pdf > 4.3 SQuAD v2.0 · p.7\n  [S14] document-001.pdf > 4.4 SWAG · p.7\n\nCitations: valid\n\nSession kbubw5e7q26hycr0hzie7  (follow up: yada ask -s kbubw5e7q26hycr0hzie7 \"...\")\n",
+  "stderr": "Session kbubw5e7q26hycr0hzie7 (collection 5gai2pacfgft941l7q047)\nAnalysing: What accuracy did BERT-Large achieve on the SWAG test set?\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ search_collection \"SWAG test set BERT-Large accuracy\" (semantic) in [D1] document-001.pdf: 61 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n  ✓ read_section [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding ([D1] document-001.pdf), part 1; more follow\n  ✓ read_section [H4] 4.4 SWAG ([D1] document-001.pdf), part 1; no more\n  ✓ search_sections \"SWAG\" in [D1] document-001.pdf: 1 section(s) in all; part 1: 1 returned (1-1); no more\n  ✓ list_blocks [H4] 4.4 SWAG (table): 0 block(s) in all; part 1: 0 returned; no more\n  ✓ read_page [D1] document-001.pdf page 7, part 1; no more\nTokens for this question (all runs): model 75,112 in (62,854 cached), 1,947 out\nTokens for this session: model 75,112 in (62,854 cached), 1,947 out\n"
+ }
+]

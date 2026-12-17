@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "bazd44icl9gv93eaql72o",
+   "With 6 layers, which hidden size and number of attention heads gave the better MNLI accuracy?"
+  ],
+  "exit_code": 0,
+  "seconds": 128.9,
+  "stdout": "For a model with 6 layers (#L = 6), the configuration with a hidden size of 768 (#H = 768) and 12 attention heads (#A = 12) gave the better MNLI accuracy (81.9) compared to the configuration with 3 attention heads (80.6) [S19].\n\nSources\n  [S19] document-001.pdf > 5.3 Feature-based Approach with BERT · p.9\n\nCitations: valid\n\nSession 9ogyigeoy60kkelonk1lk  (follow up: yada ask -s 9ogyigeoy60kkelonk1lk \"...\")\n",
+  "stderr": "Session 9ogyigeoy60kkelonk1lk (collection bazd44icl9gv93eaql72o)\nAnalysing: With 6 layers, which hidden size and number of attention heads gave the better MNLI accuracy?\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ search_collection \"MNLI accuracy\" (lexical, match all, relevance): 3 FEU(s) in all; part 1: 3 returned (1-3), 3 not returned before in this turn; no more\n  ✓ search_sections \"5.2\": 1 section(s) in all; part 1: 1 returned (1-1); no more\n  ✓ read_section [H9] 5.2 Effect of Model Size ([D1] document-001.pdf), part 1; no more\n  ✓ list_blocks [H9] 5.2 Effect of Model Size: 5 block(s) in all; part 1: 5 returned (1-5); no more\n  ✓ read_page [D1] document-001.pdf page 8, part 1; no more\n  ✓ read_page [D1] document-001.pdf page 9, part 1; no more\nTokens for this question (all runs): model 68,269 in (60,669 cached), 914 out\nTokens for this session: model 68,269 in (60,669 cached), 914 out\n"
+ }
+]

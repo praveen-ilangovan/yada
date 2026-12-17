@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "bazd44icl9gv93eaql72o",
+   "language model perplexity of the 24-layer BERT"
+  ],
+  "exit_code": 0,
+  "seconds": 28.4,
+  "stdout": "Based on Table 6 in the document, the masked language model (LM) perplexity of the **24-layer BERT** (BERTLARGE) on held-out training data is **3.23**. \n\nThis value is found alongside its corresponding model hyperparameters: a hidden size of 1024 and 16 attention heads [S21].\n\nSources\n  [S21] document-001.pdf > 5.3 Feature-based Approach with BERT · p.9\n\nCitations: valid\n\nSession 03kupc7zjqz0hzlxxy2fz  (follow up: yada ask -s 03kupc7zjqz0hzlxxy2fz \"...\")\n",
+  "stderr": "Session 03kupc7zjqz0hzlxxy2fz (collection bazd44icl9gv93eaql72o)\nAnalysing: language model perplexity of the 24-layer BERT\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ read_document_info [D1] document-001.pdf\n  ✓ search_collection \"24-layer BERT perplexity\" (semantic): 53 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n  ✓ search_collection \"perplexity\" (lexical, match all, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 0 not returned before in this turn; no more\n  ✓ read_page [D1] document-001.pdf page 8, part 1; no more\n  ✓ read_page [D1] document-001.pdf page 9, part 1; no more\nTokens for this question (all runs): model 63,158 in (51,642 cached), 1,236 out\nTokens for this session: model 63,158 in (51,642 cached), 1,236 out\n"
+ }
+]

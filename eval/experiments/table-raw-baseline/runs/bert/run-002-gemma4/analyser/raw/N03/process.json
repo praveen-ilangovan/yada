@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "5gai2pacfgft941l7q047",
+   "Which feature-based layer combination came closest to fine-tuning on CoNLL-2003 NER?"
+  ],
+  "exit_code": 0,
+  "seconds": 150.0,
+  "stdout": "Based on Table 7 in the provided document, the feature-based layer combination that came closest to the fine-tuning approach on the CoNLL-2003 NER task was **Concat Last Four Hidden**, which achieved a Dev F1 score of **96.1** [S1]. This was the highest among the feature-based options for BERT-BASE, coming closest to the fine-tuning results for BERT-BASE (96.4) and BERT-LARGE (96.6) [S1].\n\nSources\n  [S1] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 5 Ablation Studies > 5.3 Feature-based Approach with BERT · p.9\n\nCitations: valid\n\nSession pbfoukg4k6dfb5e1c17ts  (follow up: yada ask -s pbfoukg4k6dfb5e1c17ts \"...\")\n",
+  "stderr": "Session pbfoukg4k6dfb5e1c17ts (collection 5gai2pacfgft941l7q047)\nAnalysing: Which feature-based layer combination came closest to fine-tuning on CoNLL-2003 NER?\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ search_collection \"CoNLL-2003 fine-tuning\" (lexical, match all, relevance): 2 FEU(s) in all; part 1: 2 returned (1-2), 2 not returned before in this turn; no more\n  ✓ search_collection \"Concat Last Four Hidden\" (lexical, match all, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 0 not returned before in this turn; no more\nTokens for this question (all runs): model 28,371 in (24,663 cached), 1,734 out\nTokens for this session: model 28,371 in (24,663 cached), 1,734 out\n"
+ }
+]

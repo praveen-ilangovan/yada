@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "bazd44icl9gv93eaql72o",
+   "how accurately does BERT classify the sentiment of sentences"
+  ],
+  "exit_code": 0,
+  "seconds": 180.1,
+  "stdout": "Based on the results from the GLUE benchmark reported in the provided document, BERT classifies the sentiment of sentences with very high accuracy on the SST-2 (Stanford Sentiment Treebank) task [S15].\n\nSpecifically, the two BERT model variants achieved the following accuracy scores:\n*   **BERT$\\textsubscript{BASE}$**: 93.5% [S15]\n*   **BERT$\\textsubscript{LARGE}$**: 94.9% [S15]\n\nThese results outperformed other systems listed in the study, including OpenAI GPT (91.3%), BiLSTM+ELMo+Attn (90.4%), and the Pre-OpenAI state-of-the-art (93.2%) [S15].\n\nSources\n  [S15] document-001.pdf > 4.1 GLUE · p.6\n\nCitations: valid\n\nSession xlz7lso33qafoiyk1im3g  (follow up: yada ask -s xlz7lso33qafoiyk1im3g \"...\")\n",
+  "stderr": "Session xlz7lso33qafoiyk1im3g (collection bazd44icl9gv93eaql72o)\nAnalysing: how accurately does BERT classify the sentiment of sentences\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ search_collection \"how accurately does BERT classify the sentiment of sentences\" (semantic): 53 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n  ✓ search_collection \"sentiment accuracy\" (lexical, match all, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 0 not returned before in this turn; no more\n  ✓ search_collection \"SST-2\" (lexical, match all, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 1 not returned before in this turn; no more\n  ✓ search_collection \"Table\" (lexical, match all, relevance): 8 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n  ✓ search_collection \"GLUE results\" (lexical, match all, relevance): 5 FEU(s) in all; part 1: 5 returned (1-5), 3 not returned before in this turn; no more\n  ✓ read_page [D1] document-001.pdf page 6, part 1; no more\nTokens for this question (all runs): model 78,704 in (67,993 cached), 1,205 out\nTokens for this session: model 78,704 in (67,993 cached), 1,205 out\n"
+ }
+]

@@ -1,0 +1,27 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "bazd44icl9gv93eaql72o",
+   "How well did human experts do on SWAG, and how was that measured?"
+  ],
+  "exit_code": 0,
+  "seconds": 130.8,
+  "stdout": "The analysis paused: it reached the step limit (agent_max_steps).\n\nSession 57v84oom2e12qgtedkwrd  (continue: yada ask -s 57v84oom2e12qgtedkwrd)\n",
+  "stderr": "Session 57v84oom2e12qgtedkwrd (collection bazd44icl9gv93eaql72o)\nAnalysing: How well did human experts do on SWAG, and how was that measured?\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ search_collection \"SWAG human\" (lexical, match all, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 1 not returned before in this turn; no more\n  ✓ search_collection \"SWAG\" (lexical, match all, relevance): 2 FEU(s) in all; part 1: 2 returned (1-2), 1 not returned before in this turn; no more\n  ✓ navigate_document [S2] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 4 Experiments > 4.4 SWAG to next_block: 1 block(s) in all; part 1: 1 returned (1-1); no more\n  ✓ read_section [H4] 4.4 SWAG ([D1] document-001.pdf), part 1; no more\n  ✓ list_sections [D1] document-001.pdf: 33 section(s) in all; part 1: 33 returned (1-33); no more\n  ✓ search_collection \"Table 4\" (lexical, match all, relevance): 4 FEU(s) in all; part 1: 4 returned (1-4), 3 not returned before in this turn; no more\n  ✓ list_blocks [D1] document-001.pdf (table): 8 block(s) in all; part 1: 8 returned (1-8); no more\nTokens for this question (all runs): model 66,059 in (58,936 cached), 896 out\nTokens for this session: model 66,059 in (58,936 cached), 896 out\n"
+ },
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-s",
+   "57v84oom2e12qgtedkwrd"
+  ],
+  "exit_code": 0,
+  "seconds": 87.1,
+  "stdout": "Based on the provided document, human experts achieved a **85.0%** accuracy on the SWAG test set [S12]. Additionally, performance for humans with 5 annotations was **88.0%** [S12]. This performance was measured using **100 samples**, as reported in the original SWAG paper [S12].\n\nSources\n  [S12] document-001.pdf > 4.3 SQuAD v2.0 · p.7\n\nCitations: valid\n\nSession 57v84oom2e12qgtedkwrd  (follow up: yada ask -s 57v84oom2e12qgtedkwrd \"...\")\n",
+  "stderr": "Session 57v84oom2e12qgtedkwrd (collection bazd44icl9gv93eaql72o)\nResuming turn 1: How well did human experts do on SWAG, and how was that measured? (8 tool result(s) kept)\n  ✓ read_page [D1] document-001.pdf page 7, part 1; no more\nTokens for this question (all runs): model 93,234 in (82,824 cached), 1,623 out\nTokens for this session: model 93,234 in (82,824 cached), 1,623 out\n"
+ }
+]

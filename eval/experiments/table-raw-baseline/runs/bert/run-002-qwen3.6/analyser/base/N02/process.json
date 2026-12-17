@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "bazd44icl9gv93eaql72o",
+   "How well did human experts do on SWAG, and how was that measured?"
+  ],
+  "exit_code": 0,
+  "seconds": 33.8,
+  "stdout": "Based on the provided document, human expert performance on the **SWAG** dataset was measured as follows:\n\n**Human Expert Performance:**\n*   A single human expert achieved an accuracy of **85.0** on the SWAG test set.\n*   With 5 annotations (presumably averaged), the performance reached **88.0** on the test set [S11].\n\n**Measurement Method:**\n*   The metric used was **accuracy**, specifically measuring how often the system (or human) correctly chose the most plausible continuation of a given sentence from four possible choices [S3].\n*   The reported human performance was calculated by testing on **100 samples** from the dataset [S11].\n\nFor context, in this same evaluation, BERTLARGE outperformed both OpenAI GPT and a prior baseline system (ESIM+ELMo) [S5].\n\nSources\n  [S11] document-001.pdf > 4.3 SQuAD v2.0 · p.7\n  [S3] document-001.pdf > 4.4 SWAG · p.7\n  [S5] document-001.pdf > 4.4 SWAG · p.7\n\nCitations: valid\n\nSession 41kmrxko7ux0snmu2q35u  (follow up: yada ask -s 41kmrxko7ux0snmu2q35u \"...\")\n",
+  "stderr": "Session 41kmrxko7ux0snmu2q35u (collection bazd44icl9gv93eaql72o)\nAnalysing: How well did human experts do on SWAG, and how was that measured?\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ search_collection \"SWAG\" (lexical, match all, relevance): 2 FEU(s) in all; part 1: 2 returned (1-2), 2 not returned before in this turn; no more\n  ✓ read_section [H3] 4.4 SWAG ([D1] document-001.pdf), part 1; no more\n  ✓ search_collection \"Table 4 SWAG\" (lexical, match all, relevance) in [D1] document-001.pdf: 1 FEU(s) in all; part 1: 1 returned (1-1), 0 not returned before in this turn; no more\n  ✓ list_blocks [H3] 4.4 SWAG (table): 0 block(s) in all; part 1: 0 returned; no more\n  ✓ read_page [D1] document-001.pdf page 7, part 1; no more\nTokens for this question (all runs): model 59,496 in (49,506 cached), 1,607 out\nTokens for this session: model 59,496 in (49,506 cached), 1,607 out\n"
+ }
+]

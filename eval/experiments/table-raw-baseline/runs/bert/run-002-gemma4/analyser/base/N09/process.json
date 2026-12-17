@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "bazd44icl9gv93eaql72o",
+   "What was the best test F1 among the published systems on SQuAD 1.1?"
+  ],
+  "exit_code": 0,
+  "seconds": 289.6,
+  "stdout": "Based on the provided document, the best test F1 among the published systems on SQuAD 1.1 was **93.2**, achieved by the **BERTLARGE (Ensemble + TriviaQA)** system [S1, S12].\n\nAccording to Table 2, this result represented a new state-of-the-art, outperforming the top leaderboard system (an ensemble using *nlnet* with a test F1 of 91.7) by 1.5 points [S1, S11, S12]. Among the other previously published systems explicitly listed in the \"Published\" category of the table, the **R.M. Reader (Ensemble)** had the highest test F1 at **88.5** [S12].\n\nSources\n  [S1] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > Abstract · p.1\n  [S12] document-001.pdf > 4.2 SQuAD v1.1 · p.7\n  [S11] document-001.pdf > 4.2 SQuAD v1.1 · p.6\n\nCitations: valid\n\nSession r11q9tafvy04fz9wjk5bt  (follow up: yada ask -s r11q9tafvy04fz9wjk5bt \"...\")\n",
+  "stderr": "Session r11q9tafvy04fz9wjk5bt (collection bazd44icl9gv93eaql72o)\nAnalysing: What was the best test F1 among the published systems on SQuAD 1.1?\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ search_collection \"SQuAD 1.1 test F1\" (lexical, match all, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 1 not returned before in this turn; no more\n  ✓ search_collection \"SQuAD v1.1 results table published systems\" (semantic): 53 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n  ✗ list_blocks: '[H4] 4.2 SQuAD v1.1' is not a D# or H# key shown in this session\n  ✓ list_sections [D1] document-001.pdf: 33 section(s) in all; part 1: 33 returned (1-33); no more\n  ✓ read_section [H4] 4.2 SQuAD v1.1 ([D1] document-001.pdf), part 1; no more\nTokens for this question (all runs): model 58,866 in (51,688 cached), 2,981 out\nTokens for this session: model 58,866 in (51,688 cached), 2,981 out\n"
+ }
+]

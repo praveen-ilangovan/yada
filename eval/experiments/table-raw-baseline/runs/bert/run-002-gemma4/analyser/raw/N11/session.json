@@ -1,0 +1,501 @@
+{
+  "session_id": "08448uaj5ohlkuslyz9s9",
+  "question": "What fine-tuned MNLI accuracy did BERT get when masking used only random tokens?",
+  "state": "finished",
+  "outcome": "answered",
+  "answer": "When masking used only random tokens (0% [MASK], 0% SAME, 100% RND), BERT achieved a fine-tuned MNLI accuracy of 83.6 on the Dev set [S3].",
+  "citations": [
+    "S3"
+  ],
+  "sources": [
+    {
+      "key": "S3",
+      "label": "document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > C Additional Ablation Studies > C.2 Ablation for Different Masking Procedures",
+      "document_id": "35dtjh198qlnctefvyazk",
+      "block_ids": [
+        "4jvjkfmxkdaww8qn98f9r"
+      ],
+      "pages": [
+        16
+      ],
+      "unit_id": "lzuk9meos79yvdd2vab9h"
+    }
+  ],
+  "validation": "valid",
+  "warnings": [],
+  "tool_calls": [
+    {
+      "name": "list_documents",
+      "arguments": {},
+      "failed": false,
+      "result": "list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n[D1] document-001.pdf (pdf)"
+    },
+    {
+      "name": "search_collection",
+      "arguments": {
+        "method": "lexical",
+        "query": "MNLI \"random tokens\""
+      },
+      "failed": false,
+      "result": "search_collection \"MNLI \"random tokens\"\" (lexical, match all, relevance): 0 FEU(s) in all (no FEU contains all of: mnli random tokens); part 1: 0 returned, 0 not returned before in this turn; no more"
+    },
+    {
+      "name": "search_collection",
+      "arguments": {
+        "method": "lexical",
+        "query": "MNLI"
+      },
+      "failed": false,
+      "result": "search_collection \"MNLI\" (lexical, match all, relevance): 10 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n\n[S1] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] C Additional Ablation Studies > [H3] C.1 Effect of Number of Training Steps · p.16 · score 2.26 · 2 occurrence(s)\nC Additional Ablation Studies\n\nC.1 Effect of Number of Training Steps\n\nFigure 5 presents MNLI Dev accuracy after ﬁne- tuning from a checkpoint that has been pre-trained for k steps. This allows us to answer the following questions:\n\n1. Question: Does BERT really need such a large amount of pre-training (128,000 words/batch * 1,000,000 steps) to achieve high ﬁne-tuning accuracy?\n\nAnswer: Yes, BERTBASE achieves almost 1.0% additional accuracy on MNLI when trained on 1M steps compared to 500k steps.\n\n2. Question: Does MLM pre-training converge slower than LTR pre-training, since only 15% of words are predicted in each batch rather than every word? Answer: The MLM model does converge slightly slower than the LTR model. How- ever, in terms of absolute accuracy the MLM model begins to outperform the LTR model almost immediately.\n\n[S2] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] C Additional Ablation Studies > [H4] C.2 Ablation for Different Masking Procedures · p.16 · score 2.13 · 1 occurrence(s)\nand ﬁne-tuning, as the [MASK] symbol never ap- pears during the ﬁne-tuning stage. We report the Dev results for both MNLI and NER. For NER, we report both ﬁne-tuning and feature-based ap- proaches, as we expect the mismatch will be am- pliﬁed for the feature-based approach as the model will not have the chance to adjust the representa- tions.\n\n[S3] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] C Additional Ablation Studies > [H4] C.2 Ablation for Different Masking Procedures · p.16 · score 2.02 · 1 occurrence(s)\nMasking Rates Dev Set Results\nMASK SAME RND MNLI NER Fine-tune Fine-tune Feature-based\n80% 10% 10% 84.2 95.4 94.9 100% 0% 0% 84.3 94.9 94.0 80% 0% 20% 84.1 95.2 94.6 80% 20% 0% 84.4 95.2 94.7 0% 20% 80% 83.7 94.8 94.6 0% 0% 100% 83.6 94.9 94.6\nTable 8: Ablation over different masking strategies.\n\n[S4] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H5] 5 Ablation Studies > [H6] 5.3 Feature-based Approach with BERT · p.9 · score 1.81 · 1 occurrence(s)\nHyperparams Dev Set Accuracy\n#L #H #A LM (ppl) MNLI-m MRPC SST-2\n3 768 12 5.84 77.9 79.8 88.4 6 768 3 5.24 80.6 82.2 90.7 6 768 12 4.68 81.9 84.8 91.3 12 768 12 3.99 84.4 86.7 92.9 12 1024 16 3.54 85.7 86.9 93.3 24 1024 16 3.23 86.6 87.8 93.7\nTable 6: Ablation over BERT model size. #L = the number of layers; #H = hidden size; #A = number of at- tention heads. “LM (ppl)” is the masked LM perplexity of held-out training data.\n\n[S5] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H5] 5 Ablation Studies · p.8 · score 1.77 · 1 occurrence(s)\nDev Set Tasks MNLI-m QNLI MRPC SST-2 SQuAD\n(Acc) (Acc) (Acc) (Acc) (F1)\nBERTBASE 84.4 88.4 86.7 92.7 88.5 No NSP 83.9 84.9 86.5 92.6 87.9 LTR & No NSP 82.1 84.3 77.5 92.1 77.8 + BiLSTM 82.1 84.1 75.7 91.6 84.9\nTable 5: Ablation over the pre-training tasks using the BERTBASE architecture. “No NSP” is trained without the next sentence prediction task. “LTR & No NSP” is trained as a left-to-right LM without the next sentence prediction, like OpenAI GPT. “+ BiLSTM” adds a ran- domly initialized BiLSTM on top of the “LTR + No NSP” model during ﬁne-tuning.\n\n(more: search_collection with the same arguments and part 2)"
+    }
+  ],
+  "model_calls": 4,
+  "tokens": {
+    "model": {
+      "input": 26928,
+      "output": 1356,
+      "cached": 24321
+    },
+    "curator": {
+      "input": null,
+      "output": null,
+      "cached": null
+    }
+  },
+  "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+  "events": [
+    {
+      "type": "turn_started",
+      "question": "What fine-tuned MNLI accuracy did BERT get when masking used only random tokens?",
+      "documents": "All docs (1 document(s))",
+      "changes": {
+        "refs": [],
+        "cursors": []
+      }
+    },
+    {
+      "type": "call_budgeted",
+      "step": 1,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_qp2nszhd",
+            "name": "list_documents",
+            "arguments": {}
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "The user is asking for a specific piece of information: the fine-tuned MNLI accuracy of BERT when masking used only random tokens.\n\nI need to:\n1.  Identify the document(s) in the collection.\n2.  Search for \"BERT\", \"MNLI\", \"accuracy\", and \"random tokens\" (or \"masking\").\n3.  Locate the specific value for the MNLI accuracy under the condition of using only random tokens for masking.\n\nLet's start by listing the documents."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 6101,
+        "output": 121,
+        "cached": 5598
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "gemma4:31b",
+        "revision": "17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "gemma4",
+          "parameter_size": "30.7B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_qp2nszhd",
+        "name": "list_documents",
+        "arguments": {}
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_qp2nszhd",
+      "content": "list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n[D1] document-001.pdf (pdf)",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "D1",
+            "kind": "D",
+            "entity": "document",
+            "id": "35dtjh198qlnctefvyazk"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 2,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_ebhdxmxs",
+            "name": "search_collection",
+            "arguments": {
+              "method": "lexical",
+              "query": "MNLI \"random tokens\""
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "There is one document: `[D1] document-001.pdf`.\nI will search for \"MNLI\" and \"random tokens\" in this document to find the relevant section."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 6293,
+        "output": 69,
+        "cached": 6070
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "gemma4:31b",
+        "revision": "17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "gemma4",
+          "parameter_size": "30.7B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_ebhdxmxs",
+        "name": "search_collection",
+        "arguments": {
+          "method": "lexical",
+          "query": "MNLI \"random tokens\""
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_ebhdxmxs",
+      "content": "search_collection \"MNLI \"random tokens\"\" (lexical, match all, relevance): 0 FEU(s) in all (no FEU contains all of: mnli random tokens); part 1: 0 returned, 0 not returned before in this turn; no more",
+      "failed": false,
+      "changes": {
+        "refs": [],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 3,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_76afq2hx",
+            "name": "search_collection",
+            "arguments": {
+              "method": "lexical",
+              "query": "MNLI"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "The exact phrase \"random tokens\" combined with \"MNLI\" didn't return any results. I'll try searching for them separately or use a semantic search. I'll try searching for \"MNLI\" first to find the results table or section, and then look for the specific masking condition."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 6442,
+        "output": 87,
+        "cached": 6252
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "gemma4:31b",
+        "revision": "17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "gemma4",
+          "parameter_size": "30.7B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_76afq2hx",
+        "name": "search_collection",
+        "arguments": {
+          "method": "lexical",
+          "query": "MNLI"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_76afq2hx",
+      "content": "search_collection \"MNLI\" (lexical, match all, relevance): 10 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n\n[S1] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] C Additional Ablation Studies > [H3] C.1 Effect of Number of Training Steps · p.16 · score 2.26 · 2 occurrence(s)\nC Additional Ablation Studies\n\nC.1 Effect of Number of Training Steps\n\nFigure 5 presents MNLI Dev accuracy after ﬁne- tuning from a checkpoint that has been pre-trained for k steps. This allows us to answer the following questions:\n\n1. Question: Does BERT really need such a large amount of pre-training (128,000 words/batch * 1,000,000 steps) to achieve high ﬁne-tuning accuracy?\n\nAnswer: Yes, BERTBASE achieves almost 1.0% additional accuracy on MNLI when trained on 1M steps compared to 500k steps.\n\n2. Question: Does MLM pre-training converge slower than LTR pre-training, since only 15% of words are predicted in each batch rather than every word? Answer: The MLM model does converge slightly slower than the LTR model. How- ever, in terms of absolute accuracy the MLM model begins to outperform the LTR model almost immediately.\n\n[S2] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] C Additional Ablation Studies > [H4] C.2 Ablation for Different Masking Procedures · p.16 · score 2.13 · 1 occurrence(s)\nand ﬁne-tuning, as the [MASK] symbol never ap- pears during the ﬁne-tuning stage. We report the Dev results for both MNLI and NER. For NER, we report both ﬁne-tuning and feature-based ap- proaches, as we expect the mismatch will be am- pliﬁed for the feature-based approach as the model will not have the chance to adjust the representa- tions.\n\n[S3] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] C Additional Ablation Studies > [H4] C.2 Ablation for Different Masking Procedures · p.16 · score 2.02 · 1 occurrence(s)\nMasking Rates Dev Set Results\nMASK SAME RND MNLI NER Fine-tune Fine-tune Feature-based\n80% 10% 10% 84.2 95.4 94.9 100% 0% 0% 84.3 94.9 94.0 80% 0% 20% 84.1 95.2 94.6 80% 20% 0% 84.4 95.2 94.7 0% 20% 80% 83.7 94.8 94.6 0% 0% 100% 83.6 94.9 94.6\nTable 8: Ablation over different masking strategies.\n\n[S4] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H5] 5 Ablation Studies > [H6] 5.3 Feature-based Approach with BERT · p.9 · score 1.81 · 1 occurrence(s)\nHyperparams Dev Set Accuracy\n#L #H #A LM (ppl) MNLI-m MRPC SST-2\n3 768 12 5.84 77.9 79.8 88.4 6 768 3 5.24 80.6 82.2 90.7 6 768 12 4.68 81.9 84.8 91.3 12 768 12 3.99 84.4 86.7 92.9 12 1024 16 3.54 85.7 86.9 93.3 24 1024 16 3.23 86.6 87.8 93.7\nTable 6: Ablation over BERT model size. #L = the number of layers; #H = hidden size; #A = number of at- tention heads. “LM (ppl)” is the masked LM perplexity of held-out training data.\n\n[S5] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H5] 5 Ablation Studies · p.8 · score 1.77 · 1 occurrence(s)\nDev Set Tasks MNLI-m QNLI MRPC SST-2 SQuAD\n(Acc) (Acc) (Acc) (Acc) (F1)\nBERTBASE 84.4 88.4 86.7 92.7 88.5 No NSP 83.9 84.9 86.5 92.6 87.9 LTR & No NSP 82.1 84.3 77.5 92.1 77.8 + BiLSTM 82.1 84.1 75.7 91.6 84.9\nTable 5: Ablation over the pre-training tasks using the BERTBASE architecture. “No NSP” is trained without the next sentence prediction task. “LTR & No NSP” is trained as a left-to-right LM without the next sentence prediction, like OpenAI GPT. “+ BiLSTM” adds a ran- domly initialized BiLSTM on top of the “LTR + No NSP” model during ﬁne-tuning.\n\n(more: search_collection with the same arguments and part 2)",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "H1",
+            "kind": "H",
+            "entity": "block",
+            "id": "bte80xg2r32x1jmhbbogk"
+          },
+          {
+            "key": "H2",
+            "kind": "H",
+            "entity": "block",
+            "id": "4rfm2d4zlxrh175id1swr"
+          },
+          {
+            "key": "H3",
+            "kind": "H",
+            "entity": "block",
+            "id": "nxqqjr7z76z3q8qhn5rui"
+          },
+          {
+            "key": "S1",
+            "kind": "S",
+            "entity": "unit",
+            "id": "7ozv4kupde5xlb81sr02w"
+          },
+          {
+            "key": "H4",
+            "kind": "H",
+            "entity": "block",
+            "id": "5sfnnbf250ryupslp8juq"
+          },
+          {
+            "key": "S2",
+            "kind": "S",
+            "entity": "unit",
+            "id": "2e4hl2s5lctnjv6cfimzc"
+          },
+          {
+            "key": "S3",
+            "kind": "S",
+            "entity": "unit",
+            "id": "lzuk9meos79yvdd2vab9h"
+          },
+          {
+            "key": "H5",
+            "kind": "H",
+            "entity": "block",
+            "id": "udonimyqhbjl1kssssk0k"
+          },
+          {
+            "key": "H6",
+            "kind": "H",
+            "entity": "block",
+            "id": "ibky8jrk9wofkezr3d6k8"
+          },
+          {
+            "key": "S4",
+            "kind": "S",
+            "entity": "unit",
+            "id": "6jpd5o01q5jfo1z1pi6cv"
+          },
+          {
+            "key": "S5",
+            "kind": "S",
+            "entity": "unit",
+            "id": "n1c9fvnr9alvvuaeyg5o0"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "35dtjh198qlnctefvyazk",
+          "block_ids": [
+            "4rfm2d4zlxrh175id1swr",
+            "nxqqjr7z76z3q8qhn5rui",
+            "6j7fw14r66447kthley26",
+            "0urxz9h9oxc8lx62rrnl4",
+            "2650ipdc4vs5muxb9rc8q",
+            "6kz44f1xog9df4f4gcwdk"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "35dtjh198qlnctefvyazk",
+          "block_ids": [
+            "tmndiajmo24zhlm3yusha"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "35dtjh198qlnctefvyazk",
+          "block_ids": [
+            "4jvjkfmxkdaww8qn98f9r"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "35dtjh198qlnctefvyazk",
+          "block_ids": [
+            "41iveppsv31rvopizcm2e"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "35dtjh198qlnctefvyazk",
+          "block_ids": [
+            "lpduwjwedge0objc7nssd"
+          ],
+          "extent": "complete"
+        }
+      ],
+      "retrieved": [
+        {
+          "document_id": "35dtjh198qlnctefvyazk",
+          "unit_ids": [
+            "7ozv4kupde5xlb81sr02w"
+          ]
+        },
+        {
+          "document_id": "35dtjh198qlnctefvyazk",
+          "unit_ids": [
+            "2e4hl2s5lctnjv6cfimzc"
+          ]
+        },
+        {
+          "document_id": "35dtjh198qlnctefvyazk",
+          "unit_ids": [
+            "lzuk9meos79yvdd2vab9h"
+          ]
+        },
+        {
+          "document_id": "35dtjh198qlnctefvyazk",
+          "unit_ids": [
+            "6jpd5o01q5jfo1z1pi6cv"
+          ]
+        },
+        {
+          "document_id": "35dtjh198qlnctefvyazk",
+          "unit_ids": [
+            "n1c9fvnr9alvvuaeyg5o0"
+          ]
+        }
+      ],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 4,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "When masking used only random tokens (0% [MASK], 0% SAME, 100% RND), BERT achieved a fine-tuned MNLI accuracy of 83.6 on the Dev set [S3].",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "reasoning": "I see a table in `[S3]` titled \"Table 8: Ablation over different masking strategies.\"\nThe table columns seem to be:\n`Masking Rates` (which consists of `MASK`, `SAME`, `RND`)\n`Dev Set Results` (which consists of `MNLI` and `NER`)\nAnd `NER` has `Fine-tune` and `Feature-based`.\n\nWait, let me look at the text of `[S3]` carefully:\n`Masking Rates Dev Set Results`\n`MASK SAME RND MNLI NER Fine-tune Fine-tune Feature-based`\n`80% 10% 10% 84.2 95.4 94.9`\n`100% 0% 0% 84.3 94.9 94.0`\n`80% 0% 20% 84.1 95.2 94.6`\n`80% 20% 0% 84.4 95.2 94.7`\n`0% 20% 80% 83.7 94.8 94.6`\n`0% 0% 100% 83.6 94.9 94.6`\n\nThe user asks: \"What fine-tuned MNLI accuracy did BERT get when masking used only random tokens?\"\n\nLooking at the masking rates:\n- `MASK`: the [MASK] token\n- `SAME`: the same token\n- `RND`: a random token\n\n\"Masking used only random tokens\" means the `RND` column should be 100% and the others 0%.\nLooking at the last row:\n`0% 0% 100% 83.6 94.9 94.6`\n\nThe `MNLI` result for this row is `83.6`.\n\nLet me double check the column alignment.\nTable 8:\nRow 1: `80% 10% 10%` -> MNLI: `84.2`, NER Fine-tune: `95.4`, NER Feature-based: `94.9`\nRow 2: `100% 0% 0%` -> MNLI: `84.3`, NER Fine-tune: `94.9`, NER Feature-based: `94.0`\nRow 3: `80% 0% 20%` -> MNLI: `84.1`, NER Fine-tune: `95.2`, NER Feature-based: `94.6`\nRow 4: `80% 20% 0%` -> MNLI: `84.4`, NER Fine-tune: `95.2`, NER Feature-based: `94.7`\nRow 5: `0% 20% 80%` -> MNLI: `83.7`, NER Fine-tune: `94.8`, NER Feature-based: `94.6`\nRow 6: `0% 0% 100%` -> MNLI: `83.6`, NER Fine-tune: `94.9`, NER Feature-based: `94.6`\n\nThe case where masking used only random tokens is the last row (`0% 0% 100%`).\nThe MNLI accuracy for this case is `83.6`.\n\nI should check if there are other tables or mentions of this. `[S3]` seems to be exactly what I need. It's under \"C.2 Ablation for Different Masking Procedures\".\n\nI'll confirm if there's any ambiguity in \"fine-tuned MNLI accuracy\". The table shows \"Dev Set Results\" and the `MNLI` column. The `NER` column specifically splits into \"Fine-tune\" and \"Feature-based\", but `MNLI` only has one value. Given the context of BERT, this is likely the fine-tuned accuracy on the MNLI dev set.\n\nWait, let me look at `[S2]` again: \"We report the Dev results for both MNLI and NER. For NER, we report both fine-tuning and feature-based approaches...\". This implies MNLI is reported as a single value, which is traditionally the fine-tuned one.\n\nFinal check of the value:\nRow: `0% 0% 100%` (MASK, SAME, RND)\nMNLI: `83.6`\n\nThe answer is 83.6."
+      },
+      "stop": "end",
+      "usage": {
+        "input": 8092,
+        "output": 1079,
+        "cached": 6401
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "gemma4:31b",
+        "revision": "17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "gemma4",
+          "parameter_size": "30.7B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "turn_finished",
+      "answer": "When masking used only random tokens (0% [MASK], 0% SAME, 100% RND), BERT achieved a fine-tuned MNLI accuracy of 83.6 on the Dev set [S3].",
+      "citations": [
+        "S3"
+      ],
+      "sources": [
+        "S3"
+      ],
+      "validation": "valid",
+      "warnings": []
+    }
+  ]
+}

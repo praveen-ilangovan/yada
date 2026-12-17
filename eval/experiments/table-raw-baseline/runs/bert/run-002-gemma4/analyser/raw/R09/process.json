@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "5gai2pacfgft941l7q047",
+   "effect of the number of transformer layers and attention heads on accuracy"
+  ],
+  "exit_code": 0,
+  "seconds": 91.9,
+  "stdout": "Based on the provided documentation, increasing the number of transformer layers and attention heads leads to a strict improvement in accuracy across various tasks [S1].\n\nThe evidence from the ablation studies on BERT model size (Table 6) demonstrates the following:\n\n*   **Number of Layers (#L):** Increasing the number of layers leads to higher accuracy. For example, with a constant hidden size of 768 and 12 attention heads, increasing the layers from 3 to 6 and then to 12 resulted in accuracy gains across tasks such as MNLI-m, MRPC, and SST-2 [S2].\n*   **Attention Heads (#A):** Increasing the number of attention heads also improves performance. Comparing two models with 6 layers and a hidden size of 768 shows that increasing the number of attention heads from 3 to 12 improved accuracy on all tested datasets [S2].\n\nOverall, the authors note that scaling to extreme model sizes leads to large improvements even on very small-scale tasks, provided the model has been sufficiently pre-trained [S1].\n\nSources\n  [S1] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 5 Ablation Studies > 5.2 Effect of Model Size · p.8\n  [S2] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 5 Ablation Studies > 5.3 Feature-based Approach with BERT · p.9\n\nCitations: valid\n\nSession iumfbsiz3kwgse0tkhf5u  (follow up: yada ask -s iumfbsiz3kwgse0tkhf5u \"...\")\n",
+  "stderr": "Session iumfbsiz3kwgse0tkhf5u (collection 5gai2pacfgft941l7q047)\nAnalysing: effect of the number of transformer layers and attention heads on accuracy\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ search_collection \"effect of the number of transformer layers and attention heads on accuracy\" (semantic): 61 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\nTokens for this question (all runs): model 20,689 in (17,848 cached), 1,057 out\nTokens for this session: model 20,689 in (17,848 cached), 1,057 out\n"
+ }
+]

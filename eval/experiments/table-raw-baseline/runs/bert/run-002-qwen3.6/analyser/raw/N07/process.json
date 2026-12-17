@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "5gai2pacfgft941l7q047",
+   "What metric is reported for STS-B in the GLUE results?"
+  ],
+  "exit_code": 0,
+  "seconds": 9.6,
+  "stdout": "The metric reported for **STS-B** in the GLUE results is **Spearman correlation**. \n\nThis is explicitly stated in the caption of Table 1 (GLUE Test results): \"F1 scores are reported for QQP and MRPC, Spearman correlations are reported for STS-B, and accuracy scores are reported for the other tasks.\" [S1]\n\nSources\n  [S1] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 4 Experiments > 4.1 GLUE · p.6\n\nCitations: valid\n\nSession 09dlf8d04papxri9copat  (follow up: yada ask -s 09dlf8d04papxri9copat \"...\")\n",
+  "stderr": "Session 09dlf8d04papxri9copat (collection 5gai2pacfgft941l7q047)\nAnalysing: What metric is reported for STS-B in the GLUE results?\n  ✓ search_collection \"GLUE benchmark results STS-B metric\" (semantic): 61 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n  ✓ search_collection \"GLUE STS-B\" (lexical, match all, relevance): 2 FEU(s) in all; part 1: 2 returned (1-2), 0 not returned before in this turn; no more\nTokens for this question (all runs): model 16,321 in (12,364 cached), 417 out\nTokens for this session: model 16,321 in (12,364 cached), 417 out\n"
+ }
+]

@@ -1,0 +1,39 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "bazd44icl9gv93eaql72o",
+   "number of training examples in MNLI"
+  ],
+  "exit_code": 0,
+  "seconds": 63.6,
+  "stdout": "The analysis paused: it reached the step limit (agent_max_steps).\n\nSession d3u0cjbp9inbxbx7z2d6s  (continue: yada ask -s d3u0cjbp9inbxbx7z2d6s)\n",
+  "stderr": "Session d3u0cjbp9inbxbx7z2d6s (collection bazd44icl9gv93eaql72o)\nAnalysing: number of training examples in MNLI\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ search_collection \"MNLI training examples number size\" (semantic): 53 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n  ✓ search_collection \"MNLI\" (lexical, match all, relevance): 6 FEU(s) in all; part 1: 6 returned (1-6), 3 not returned before in this turn; no more\n  ✓ list_sections [D1] document-001.pdf: 33 section(s) in all; part 1: 20 returned (1-20); more follow\n  ✓ list_sections [D1] document-001.pdf: 33 section(s) in all; part 2: 13 returned (21-33); no more\n  ✓ read_section [H9] B.1 Detailed Descriptions for the GLUE Benchmark Experiments. ([D1] document-001.pdf), part 1; no more\n  ✓ search_collection \"MNLI training data train examples sentences pairs\" (lexical, match any, relevance): 41 FEU(s) in all; part 1: 10 returned (1-10), 6 not returned before in this turn; more follow\n  ✓ read_section [H7] 5.2 Effect of Model Size ([D1] document-001.pdf), part 1; no more\nTokens for this question (all runs): model 86,929 in (65,626 cached), 1,609 out\nTokens for this session: model 86,929 in (65,626 cached), 1,609 out\n"
+ },
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-s",
+   "d3u0cjbp9inbxbx7z2d6s"
+  ],
+  "exit_code": 0,
+  "seconds": 478.0,
+  "stdout": "The analysis paused: it reached the step limit (agent_max_steps).\n\nSession d3u0cjbp9inbxbx7z2d6s  (continue: yada ask -s d3u0cjbp9inbxbx7z2d6s)\n",
+  "stderr": "Session d3u0cjbp9inbxbx7z2d6s (collection bazd44icl9gv93eaql72o)\nResuming turn 1: number of training examples in MNLI (8 tool result(s) kept)\n  ✓ search_collection \"MNLI train data examples size large-scale crowdsourced\" (lexical, match any, relevance): 30 FEU(s) in all; part 1: 10 returned (1-10), 4 not returned before in this turn; more follow\n  ✓ search_collection \"MNLI 393 392 thousand\" (lexical, match any, relevance): 6 FEU(s) in all; part 1: 6 returned (1-6), 0 not returned before in this turn; no more\n  ✓ search_collection \"392 393 k K thousand\" (lexical, match any, relevance): 3 FEU(s) in all; part 1: 3 returned (1-3), 1 not returned before in this turn; no more\n  Curated the history (gemma4:31b, 2 step(s)): 34 of 46 log entries selected, 27621 tokens, condensed 1x: 63 of a 20443-token budget; 396s\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ search_collection \"MNLI training examples\" (lexical, match all, relevance): 0 FEU(s) in all (no FEU contains all of: mnli training examples); part 1: 0 returned, 0 not returned before in this turn; no more\n  ✓ search_collection \"MNLI dataset training data size number of examples\" (semantic): 53 FEU(s) in all; part 1: 5 returned (1-5), 0 not returned before in this turn; more follow\n  ✓ search_collection \"MNLI\" (lexical, match all, relevance): 6 FEU(s) in all; part 1: 5 returned (1-5), 0 not returned before in this turn; more follow\n  ✓ search_collection \"training data\" (lexical, match all, relevance): 11 FEU(s) in all; part 1: 5 returned (1-5), 3 not returned before in this turn; more follow\nTokens for this question (all runs): model 195,874 in (149,674 cached), 4,014 out; curator 36,864 in (1,141 cached), 2,003 out\nTokens for this session: model 195,874 in (149,674 cached), 4,014 out; curator 36,864 in (1,141 cached), 2,003 out\n"
+ },
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-s",
+   "d3u0cjbp9inbxbx7z2d6s"
+  ],
+  "exit_code": 0,
+  "seconds": 27.3,
+  "stdout": "Based on my investigation of the documents in the collection:\n\nThe provided document (the BERT paper: \"BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding\") does not explicitly state the exact number of training examples in MNLI within its text descriptions. However, in **Table 1** ([S41]) on page 6, there is a row showing dataset sizes beneath each task column. The caption states: \"The number below each task denotes the number of training examples.\"\n\nFor MNLI-(m/mm), this table shows **392k** (392,000) training examples.\n\nThe document describes MNLI as \"a large-scale, crowdsourced entailment classification task\" and cites Williams et al., 2018, but the specific count of 392,000 training examples is only visible in the table header row.\n\nSources\n  [S41] document-001.pdf > 4.1 GLUE · p.6\n\nCitations: valid\n\nSession d3u0cjbp9inbxbx7z2d6s  (follow up: yada ask -s d3u0cjbp9inbxbx7z2d6s \"...\")\n",
+  "stderr": "Session d3u0cjbp9inbxbx7z2d6s (collection bazd44icl9gv93eaql72o)\nResuming turn 1: number of training examples in MNLI (16 tool result(s) kept)\n  ✓ search_collection \"Williams 2018\" (lexical, match all, relevance): 3 FEU(s) in all; part 1: 3 returned (1-3), 2 not returned before in this turn; no more\n  ✓ search_collection \"GLUE datasets table size\" (lexical, match all, relevance): 2 FEU(s) in all; part 1: 2 returned (1-2), 0 not returned before in this turn; no more\n  ✓ list_blocks [D1] document-001.pdf (table): 8 block(s) in all; part 1: 8 returned (1-8); no more\n  ✓ read_event [E80]: characters 0-2391\n  ✓ read_section [H12] 4.1 GLUE ([D1] document-001.pdf), the section of [S41], part 1, original source; no more\nTokens for this question (all runs): model 290,232 in (229,584 cached), 4,805 out; curator 36,864 in (1,141 cached), 2,003 out\nTokens for this session: model 290,232 in (229,584 cached), 4,805 out; curator 36,864 in (1,141 cached), 2,003 out\n"
+ }
+]

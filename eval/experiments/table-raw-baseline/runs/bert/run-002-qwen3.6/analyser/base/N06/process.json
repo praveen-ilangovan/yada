@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "bazd44icl9gv93eaql72o",
+   "BERT-Large's GLUE score is given as 80.5 in one place and 82.1 in another. Why?"
+  ],
+  "exit_code": 0,
+  "seconds": 34.0,
+  "stdout": "I found the answer directly within the BERT paper itself. The two scores come from **different sources**:\n\n---\n\n### 82.1 — Table 1's internal average\nIn Table 1 (section [S14]), the authors report their own computed average across GLUE tasks:\n\n| System | Average |\n|--------|---------|\n| OpenAI GPT | 75.1 |\n| BERTBASE | 79.6 |\n| **BERTLARGE** | **82.1** |\n\n### 80.5 — Official GLUE leaderboard score\nIn the body text (section [S16]), the authors state:\n\n> *\"On the official GLUE leaderboard, BERTLARGE obtains a score of **80.5**, compared to OpenAI GPT, which obtains 72.8 as of the date of writing.\"*\n\n---\n\n### Why the difference?\nThe footnote in Table 1 explains it directly:\n\n> *\"The 'Average' column is slightly different than the official GLUE score, since we exclude the problematic WNLI set.\"*\n\nWNLI (Winograd NLI) was known to have construction issues — every system performed worse than the majority-class baseline of 65.1. By **excluding WNLI** from their own computation, the authors' average (82.1) is higher than what the official GLUE leaderboard reported (80.5), which included WNLI.\n\nCitations: unverifiable\n  - the answer cites no FEU or block keys (S#)\n\nSession ihzfzs9o66c3nfg65jxg7  (follow up: yada ask -s ihzfzs9o66c3nfg65jxg7 \"...\")\n",
+  "stderr": "Session ihzfzs9o66c3nfg65jxg7 (collection bazd44icl9gv93eaql72o)\nAnalysing: BERT-Large's GLUE score is given as 80.5 in one place and 82.1 in another. Why?\n  ✓ search_collection \"BERT Large GLUE score 80.5 82.1\" (semantic): 53 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n  ✓ search_collection \"BERT Large GLUE\" (lexical, match all, relevance): 2 FEU(s) in all; part 1: 2 returned (1-2), 1 not returned before in this turn; no more\n  ✓ search_collection \"82.1\" (lexical, match all, relevance): 0 FEU(s) in all (no FEU contains all of: 82 1); part 1: 0 returned, 0 not returned before in this turn; no more\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ search_collection \"GLUE leaderboard\" (lexical, match all, relevance): 0 FEU(s) in all (no FEU contains all of: glue leaderboard); part 1: 0 returned, 0 not returned before in this turn; no more\n  ✓ search_collection \"score\" (lexical, match all, relevance) in [D1] document-001.pdf: 6 FEU(s) in all; part 1: 5 returned (1-5), 4 not returned before in this turn; more follow\n  ✓ read_section [H2] 4 Experiments ([D1] document-001.pdf), part 1; more follow\nTokens for this question (all runs): model 62,696 in (49,665 cached), 1,453 out\nTokens for this session: model 62,696 in (49,665 cached), 1,453 out\n"
+ }
+]

@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "5gai2pacfgft941l7q047",
+   "which BERT model size gave the best MRPC accuracy"
+  ],
+  "exit_code": 0,
+  "seconds": 205.0,
+  "stdout": "Based on the provided documents, the BERT model size that gave the best MRPC accuracy is **BERTLARGE**, which is configured with **24 layers (L=24)**, a **hidden size of 1024 (H=1024)**, and **16 attention heads (A=16)**, totaling 340M parameters [S5].\n\nEvidence from the documents shows:\n*   **GLUE Test Results:** In Table 1, BERTLARGE achieved an MRPC accuracy of **89.3%**, outperforming BERTBASE, which achieved 88.9% [S2].\n*   **Ablation Study:** In Table 6, an ablation over model sizes showed that the largest model tested (L=24, H=1024, A=16) provided the highest average Dev Set accuracy for MRPC at **87.8%** [S1]. The results indicated a \"strict accuracy improvement\" as model size increased across all datasets, including MRPC [S3].\n\nSources\n  [S5] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 3 BERT · p.3\n  [S2] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 4 Experiments > 4.1 GLUE · p.6\n  [S1] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 5 Ablation Studies > 5.3 Feature-based Approach with BERT · p.9\n  [S3] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 5 Ablation Studies > 5.2 Effect of Model Size · p.8\n\nCitations: valid\n\nSession c8nhr3fnsh8i0vvndttgv  (follow up: yada ask -s c8nhr3fnsh8i0vvndttgv \"...\")\n",
+  "stderr": "Session c8nhr3fnsh8i0vvndttgv (collection 5gai2pacfgft941l7q047)\nAnalysing: which BERT model size gave the best MRPC accuracy\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ search_collection \"BERT MRPC accuracy\" (lexical, match all, relevance): 3 FEU(s) in all; part 1: 3 returned (1-3), 3 not returned before in this turn; no more\n  ✓ search_collection \"BERTBASE BERTLARGE size\" (lexical, match all, relevance): 4 FEU(s) in all; part 1: 4 returned (1-4), 3 not returned before in this turn; no more\nTokens for this question (all runs): model 31,844 in (25,272 cached), 2,269 out\nTokens for this session: model 31,844 in (25,272 cached), 2,269 out\n"
+ }
+]

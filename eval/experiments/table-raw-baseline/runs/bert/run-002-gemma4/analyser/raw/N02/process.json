@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "5gai2pacfgft941l7q047",
+   "How well did human experts do on SWAG, and how was that measured?"
+  ],
+  "exit_code": 0,
+  "seconds": 40.0,
+  "stdout": "Human experts achieved an accuracy of 85.0 on the SWAG test set [S1]. This performance was measured using 100 samples, as reported in the original SWAG paper [S1].\n\nSources\n  [S1] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 4 Experiments > 4.3 SQuAD v2.0 · p.7\n\nCitations: valid\n\nSession pfm4ex08d1ldh35l78mpi  (follow up: yada ask -s pfm4ex08d1ldh35l78mpi \"...\")\n",
+  "stderr": "Session pfm4ex08d1ldh35l78mpi (collection 5gai2pacfgft941l7q047)\nAnalysing: How well did human experts do on SWAG, and how was that measured?\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ search_collection \"SWAG human\" (lexical, match all, relevance): 2 FEU(s) in all; part 1: 2 returned (1-2), 2 not returned before in this turn; no more\nTokens for this question (all runs): model 19,660 in (17,887 cached), 363 out\nTokens for this session: model 19,660 in (17,887 cached), 363 out\n"
+ }
+]

@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "bazd44icl9gv93eaql72o",
+   "Which task's accuracy dropped most when next sentence prediction was removed?"
+  ],
+  "exit_code": 0,
+  "seconds": 32.9,
+  "stdout": "Based on Table 5 in the BERT paper ([S17]), here are the accuracy drops when Next Sentence Prediction (NSP) was removed (\"No NSP\" vs \"BERTBASE\"):\n\n| Task | BERTBASE | No NSP | Drop |\n|------|----------|--------|------|\n| MNLI-m | 84.4 | 83.9 | **0.5** |\n| QNLI | 88.4 | 84.9 | **3.5** |\n| MRPC | 86.7 | 86.5 | **0.2** |\n| SST-2 | 92.7 | 92.6 | **0.1** |\n| SQuAD | 88.5 | 87.9 | **0.6** |\n\n**QNLI (Question NLI)** had the largest accuracy drop at **3.5 percentage points** (from 88.4 to 84.9) when NSP was removed.\n\nThis significant drop aligns with the paper's explanation that \"many important downstream tasks such as Question Answering (QA) and Natural Language Inference (NLI) are based on understanding the relationship between two sentences, which is not directly captured by language modeling\" — exactly what NSP trains the model to do [S2].\n\nSources\n  [S17] document-001.pdf > 5 Ablation Studies · p.8\n  [S2] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 3 BERT > 3.1 Pre-training BERT · p.4\n\nCitations: valid\n\nSession fv9ocpssx75r8x261awfn  (follow up: yada ask -s fv9ocpssx75r8x261awfn \"...\")\n",
+  "stderr": "Session fv9ocpssx75r8x261awfn (collection bazd44icl9gv93eaql72o)\nAnalysing: Which task's accuracy dropped most when next sentence prediction was removed?\n  ✓ search_collection \"next sentence prediction accuracy task dropped\" (semantic): 53 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ search_sections \"Effect of Pre-training Tasks\" in [D1] document-001.pdf: 1 section(s) in all; part 1: 1 returned (1-1); no more\n  ✓ read_section [H7] 5.1 Effect of Pre-training Tasks ([D1] document-001.pdf), part 1; no more\n  ✓ search_collection \"Table 5\" (lexical, match all, relevance) in [H7] 5.1 Effect of Pre-training Tasks: 1 FEU(s) in all; part 1: 1 returned (1-1), 0 not returned before in this turn; no more\n  ✓ list_blocks [H7] 5.1 Effect of Pre-training Tasks (table): 0 block(s) in all; part 1: 0 returned; no more\n  ✓ search_collection \"Table 5\" (lexical, match all, relevance): 7 FEU(s) in all; part 1: 5 returned (1-5), 4 not returned before in this turn; more follow\n  ✓ read_page [D1] document-001.pdf page 8, part 1; no more\nTokens for this question (all runs): model 69,415 in (56,294 cached), 1,459 out\nTokens for this session: model 69,415 in (56,294 cached), 1,459 out\n"
+ }
+]

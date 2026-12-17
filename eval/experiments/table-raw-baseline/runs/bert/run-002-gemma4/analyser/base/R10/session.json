@@ -1,0 +1,707 @@
+{
+  "session_id": "k9g6cpt2nlpbhe1gbh1hd",
+  "question": "masking rates MASK SAME RND fine-tune feature-based",
+  "state": "finished",
+  "outcome": "answered",
+  "answer": "In the pre-training of BERT, three different masking strategies are used for the Masked Language Model (MLM) objective to reduce the mismatch between pre-training and fine-tuning (since the `[MASK]` symbol does not appear during fine-tuning) [S11]:\n\n*   **MASK**: The target token is replaced with the `[MASK]` symbol [S1, S13].\n*   **SAME**: The target token is kept as is [S1, S13].\n*   **RND**: The target token is replaced with another random token [S1, S13].\n\n**Masking Rates**\nBERT's default pre-training uses a mixed strategy with the following probabilities: **80% MASK, 10% SAME, and 10% RND** [S1, S14].\n\n**Impact on Fine-tuning vs. Feature-based Approaches**\nThe choice of masking strategy has different effects depending on how the model is used downstream:\n\n*   **Fine-tuning**: This approach is \"surprisingly robust\" to different masking strategies [S1, S15].\n*   **Feature-based approach**: The mismatch between pre-training and the feature-based approach is more pronounced because the model does not have the opportunity to adjust its representations during a fine-tuning stage [S11]. Consequently:\n    *   Using **only the MASK strategy** (100% MASK) was found to be \"problematic\" when applying the feature-based approach to Named Entity Recognition (NER) [S1, S15].\n    *   Using **only the RND strategy** (100% RND) performs \"much worse\" than the standard 80/10/10 strategy [S1, S15].",
+  "citations": [
+    "S11",
+    "S1",
+    "S13",
+    "S14",
+    "S15"
+  ],
+  "sources": [
+    {
+      "key": "S11",
+      "label": "document-001.pdf > C.2 Ablation for Different Masking Procedures",
+      "document_id": "qu6dakxo9igjnnvbtgszs",
+      "block_ids": [
+        "2gkesag0dcfuzjb4l0omf"
+      ],
+      "pages": [
+        16
+      ],
+      "unit_id": null
+    },
+    {
+      "key": "S1",
+      "label": "document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > C Additional Ablation Studies > C.2 Ablation for Different Masking Procedures",
+      "document_id": "qu6dakxo9igjnnvbtgszs",
+      "block_ids": [
+        "fbclkoiybt9lcqquvdk4n",
+        "5fzdp99diuao7v5p138xx",
+        "g6l6gs3w90u3con1bsr3j"
+      ],
+      "pages": [
+        16
+      ],
+      "unit_id": "d3ugsfkg7pn72p45k15ue"
+    },
+    {
+      "key": "S13",
+      "label": "document-001.pdf > C.2 Ablation for Different Masking Procedures",
+      "document_id": "qu6dakxo9igjnnvbtgszs",
+      "block_ids": [
+        "fbclkoiybt9lcqquvdk4n"
+      ],
+      "pages": [
+        16
+      ],
+      "unit_id": null
+    },
+    {
+      "key": "S14",
+      "label": "document-001.pdf > C.2 Ablation for Different Masking Procedures",
+      "document_id": "qu6dakxo9igjnnvbtgszs",
+      "block_ids": [
+        "5fzdp99diuao7v5p138xx"
+      ],
+      "pages": [
+        16
+      ],
+      "unit_id": null
+    },
+    {
+      "key": "S15",
+      "label": "document-001.pdf > C.2 Ablation for Different Masking Procedures",
+      "document_id": "qu6dakxo9igjnnvbtgszs",
+      "block_ids": [
+        "g6l6gs3w90u3con1bsr3j"
+      ],
+      "pages": [
+        16
+      ],
+      "unit_id": null
+    }
+  ],
+  "validation": "valid",
+  "warnings": [],
+  "tool_calls": [
+    {
+      "name": "list_documents",
+      "arguments": {},
+      "failed": false,
+      "result": "list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n[D1] document-001.pdf (pdf)"
+    },
+    {
+      "name": "search_collection",
+      "arguments": {
+        "method": "lexical",
+        "query": "MASK SAME RND"
+      },
+      "failed": false,
+      "result": "search_collection \"MASK SAME RND\" (lexical, match all, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 1 not returned before in this turn; no more\n\n[S1] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] C Additional Ablation Studies > [H3] C.2 Ablation for Different Masking Procedures · p.16 · score 9.43 · 6 occurrence(s)\nThe results are presented in Table 8. In the table, MASK means that we replace the target token with the [MASK] symbol for MLM; SAME means that we keep the target token as is; RND means that we replace the target token with another random token.\n\nThe numbers in the left part of the table repre- sent the probabilities of the speciﬁc strategies used during MLM pre-training (BERT uses 80%, 10%, 10%). The right part of the paper represents the Dev set results. For the feature-based approach, we concatenate the last 4 layers of BERT as the features, which was shown to be the best approach in Section 5.3.\n\nFrom the table it can be seen that ﬁne-tuning is surprisingly robust to different masking strategies. However, as expected, using only the MASK strat- egy was problematic when applying the feature- based approach to NER. Interestingly, using only the RND strategy performs much worse than our strategy as well."
+    },
+    {
+      "name": "search_collection",
+      "arguments": {
+        "method": "lexical",
+        "query": "Table 8"
+      },
+      "failed": false,
+      "result": "search_collection \"Table 8\" (lexical, match all, relevance): 3 FEU(s) in all; part 1: 3 returned (1-3), 2 not returned before in this turn; no more\n\n[S1] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] C Additional Ablation Studies > [H3] C.2 Ablation for Different Masking Procedures · p.16 · score 5.58 · 5 occurrence(s)\nThe results are presented in Table 8. In the table, MASK means that we replace the target token with the [MASK] symbol for MLM; SAME means that we keep the target token as is; RND means that we replace the target token with another random token.\n\nThe numbers in the left part of the table repre- sent the probabilities of the speciﬁc strategies used during MLM pre-training (BERT uses 80%, 10%, 10%). The right part of the paper represents the Dev set results. For the feature-based approach, we concatenate the last 4 layers of BERT as the features, which was shown to be the best approach in Section 5.3.\n\nFrom the table it can be seen that ﬁne-tuning is surprisingly robust to different masking strategies. However, as expected, using only the MASK strat- egy was problematic when applying the feature- based approach to NER. Interestingly, using only the RND strategy performs much worse than our strategy as well.\n\n[S2] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H4] 4 Experiments > [H5] 4.4 SWAG · p.7 · score 4.61 · 2 occurrence(s)\n4.4 SWAG\n\nThe Situations With Adversarial Generations (SWAG) dataset contains 113k sentence-pair com- pletion examples that evaluate grounded common- sense inference (Zellers et al., 2018). Given a sen- tence, the task is to choose the most plausible con- tinuation among four choices.\n\nWhen ﬁne-tuning on the SWAG dataset, we construct four input sequences, each containing the concatenation of the given sentence (sentence A) and a possible continuation (sentence B). The only task-speciﬁc parameters introduced is a vec- tor whose dot product with the [CLS] token rep- resentation C denotes a score for each choice which is normalized with a softmax layer.\n\nWe ﬁne-tune the model for 3 epochs with a learning rate of 2e-5 and a batch size of 16. Re- sults are presented in Table 4. BERTLARGE out- performs the authors’ baseline ESIM+ELMo sys- tem by +27.1% and OpenAI GPT by 8.3%.\n\n[S3] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H4] 4 Experiments > [H6] 4.1 GLUE · p.6 · score 3.80 · 2 occurrence(s)\nWe use a batch size of 32 and ﬁne-tune for 3 epochs over the data for all GLUE tasks. For each task, we selected the best ﬁne-tuning learning rate (among 5e-5, 4e-5, 3e-5, and 2e-5) on the Dev set. Additionally, for BERTLARGE we found that ﬁne- tuning was sometimes unstable on small datasets, so we ran several random restarts and selected the best model on the Dev set. With random restarts, we use the same pre-trained checkpoint but per- form different ﬁne-tuning data shufﬂing and clas- siﬁer layer initialization.9\n\nResults are presented in Table 1. Both BERTBASE and BERTLARGE outperform all sys- tems on all tasks by a substantial margin, obtaining 4.5% and 7.0% respective average accuracy im- provement over the prior state of the art. Note that BERTBASE and OpenAI GPT are nearly identical in terms of model architecture apart from the at- tention masking. For the largest and most widely reported GLUE task, MNLI, BERT obtains a 4.6% absolute accuracy improvement. On the ofﬁcial GLUE leaderboard10, BERTLARGE obtains a score of 80.5, compared to OpenAI GPT, which obtains 72.8 as of the date of writing.\n\nWe ﬁnd that BERTLARGE signiﬁcantly outper- forms BERTBASE across all tasks, especially those with very little training data. The effect of model size is explored more thoroughly in Section 5.2."
+    },
+    {
+      "name": "read_page",
+      "arguments": {
+        "document": "D1",
+        "page": 16
+      },
+      "failed": false,
+      "result": "read_page [D1] document-001.pdf page 16, part 1; no more\n(in [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding)\n[H2] C Additional Ablation Studies\n  [H7] C.1 Effect of Number of Training Steps\n    [S4] body · p.16\nFigure 5 presents MNLI Dev accuracy after ﬁne- tuning from a checkpoint that has been pre-trained for k steps. This allows us to answer the following questions:\n    [S5] body · p.16\n1. Question: Does BERT really need such a large amount of pre-training (128,000 words/batch * 1,000,000 steps) to achieve high ﬁne-tuning accuracy?\n    [S6] body · p.16\nAnswer: Yes, BERTBASE achieves almost 1.0% additional accuracy on MNLI when trained on 1M steps compared to 500k steps.\n    [S7] body · p.16\n2. Question: Does MLM pre-training converge slower than LTR pre-training, since only 15% of words are predicted in each batch rather than every word? Answer: The MLM model does converge slightly slower than the LTR model. How- ever, in terms of absolute accuracy the MLM model begins to outperform the LTR model almost immediately.\n  [H3] C.2 Ablation for Different Masking Procedures\n    [S8] body · p.16\nIn Section 3.1, we mention that BERT uses a mixed strategy for masking the target tokens when pre-training with the masked language model (MLM) objective. The following is an ablation study to evaluate the effect of different masking strategies.\n    [S9] body · p.16\nNote that the purpose of the masking strategies is to reduce the mismatch between pre-training\n    [S10] chart · p.16\n(no text available)\n    [S11] body · p.16\nand ﬁne-tuning, as the [MASK] symbol never ap- pears during the ﬁne-tuning stage. We report the Dev results for both MNLI and NER. For NER, we report both ﬁne-tuning and feature-based ap- proaches, as we expect the mismatch will be am- pliﬁed for the feature-based approach as the model will not have the chance to adjust the representa- tions.\n    [S12] table · p.16 (text/plain source)\nMasking Rates Dev Set Results\nMASK SAME RND MNLI NER Fine-tune Fine-tune Feature-based\n80% 10% 10% 84.2 95.4 94.9 100% 0% 0% 84.3 94.9 94.0 80% 0% 20% 84.1 95.2 94.6 80% 20% 0% 84.4 95.2 94.7 0% 20% 80% 83.7 94.8 94.6 0% 0% 100% 83.6 94.9 94.6\nTable 8: Ablation over different masking strategies.\n    [S13] body · p.16\nThe results are presented in Table 8. In the table, MASK means that we replace the target token with the [MASK] symbol for MLM; SAME means that we keep the target token as is; RND means that we replace the target token with another random token.\n    [S14] body · p.16\nThe numbers in the left part of the table repre- sent the probabilities of the speciﬁc strategies used during MLM pre-training (BERT uses 80%, 10%, 10%). The right part of the paper represents the Dev set results. For the feature-based approach, we concatenate the last 4 layers of BERT as the features, which was shown to be the best approach in Section 5.3.\n    [S15] body · p.16\nFrom the table it can be seen that ﬁne-tuning is surprisingly robust to different masking strategies. However, as expected, using only the MASK strat- egy was problematic when applying the feature- based approach to NER. Interestingly, using only the RND strategy performs much worse than our strategy as well."
+    }
+  ],
+  "model_calls": 5,
+  "tokens": {
+    "model": {
+      "input": 37276,
+      "output": 1507,
+      "cached": 32605
+    },
+    "curator": {
+      "input": null,
+      "output": null,
+      "cached": null
+    }
+  },
+  "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+  "events": [
+    {
+      "type": "turn_started",
+      "question": "masking rates MASK SAME RND fine-tune feature-based",
+      "documents": "All docs (1 document(s))",
+      "changes": {
+        "refs": [],
+        "cursors": []
+      }
+    },
+    {
+      "type": "call_budgeted",
+      "step": 1,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_qq7vp012",
+            "name": "list_documents",
+            "arguments": {}
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "The user provided a string of keywords: \"masking rates MASK SAME RND fine-tune feature-based\".\nThis looks like a request for information about masking rates, specifically concerning techniques like MASK, SAME, and RND, and how they relate to fine-tuning and feature-based methods.\n\nI need to investigate the provided document collection to find information on these terms.\n\nPlan:\n1.  List documents to see what I'm working with.\n2.  Search for the specific terms \"MASK\", \"SAME\", \"RND\", \"masking rates\", \"fine-tune\", and \"feature-based\" to find relevant FEUs.\n3.  Analyze the found FEUs to understand the relationship between these masking rates and the different training/extraction methods (fine-tuning vs feature-based).\n4.  Synthesize the answer."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 6098,
+        "output": 193,
+        "cached": 5587
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "gemma4:31b",
+        "revision": "17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "gemma4",
+          "parameter_size": "30.7B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_qq7vp012",
+        "name": "list_documents",
+        "arguments": {}
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_qq7vp012",
+      "content": "list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n[D1] document-001.pdf (pdf)",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "D1",
+            "kind": "D",
+            "entity": "document",
+            "id": "qu6dakxo9igjnnvbtgszs"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 2,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_ryty8xzi",
+            "name": "search_collection",
+            "arguments": {
+              "method": "lexical",
+              "query": "MASK SAME RND"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "I have one document: `document-001.pdf`.\nNow I will search for the keywords. I'll start with a semantic search for the core concepts and a lexical search for the specific acronyms."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 6362,
+        "output": 72,
+        "cached": 6067
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "gemma4:31b",
+        "revision": "17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "gemma4",
+          "parameter_size": "30.7B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_ryty8xzi",
+        "name": "search_collection",
+        "arguments": {
+          "method": "lexical",
+          "query": "MASK SAME RND"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_ryty8xzi",
+      "content": "search_collection \"MASK SAME RND\" (lexical, match all, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 1 not returned before in this turn; no more\n\n[S1] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] C Additional Ablation Studies > [H3] C.2 Ablation for Different Masking Procedures · p.16 · score 9.43 · 6 occurrence(s)\nThe results are presented in Table 8. In the table, MASK means that we replace the target token with the [MASK] symbol for MLM; SAME means that we keep the target token as is; RND means that we replace the target token with another random token.\n\nThe numbers in the left part of the table repre- sent the probabilities of the speciﬁc strategies used during MLM pre-training (BERT uses 80%, 10%, 10%). The right part of the paper represents the Dev set results. For the feature-based approach, we concatenate the last 4 layers of BERT as the features, which was shown to be the best approach in Section 5.3.\n\nFrom the table it can be seen that ﬁne-tuning is surprisingly robust to different masking strategies. However, as expected, using only the MASK strat- egy was problematic when applying the feature- based approach to NER. Interestingly, using only the RND strategy performs much worse than our strategy as well.",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "H1",
+            "kind": "H",
+            "entity": "block",
+            "id": "034zf4rtym4nasali83st"
+          },
+          {
+            "key": "H2",
+            "kind": "H",
+            "entity": "block",
+            "id": "hsmlyflewc3y9nvh3k3u7"
+          },
+          {
+            "key": "H3",
+            "kind": "H",
+            "entity": "block",
+            "id": "rclo8tq7w5gnc4qtsp3tt"
+          },
+          {
+            "key": "S1",
+            "kind": "S",
+            "entity": "unit",
+            "id": "d3ugsfkg7pn72p45k15ue"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "fbclkoiybt9lcqquvdk4n",
+            "5fzdp99diuao7v5p138xx",
+            "g6l6gs3w90u3con1bsr3j"
+          ],
+          "extent": "complete"
+        }
+      ],
+      "retrieved": [
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "d3ugsfkg7pn72p45k15ue"
+          ]
+        }
+      ],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 3,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_sbm2zo0f",
+            "name": "search_collection",
+            "arguments": {
+              "method": "lexical",
+              "query": "Table 8"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "The search result [S1] provides a lot of the requested information.\n\n- **Masking Strategies**:\n    - `MASK`: Target token is replaced with the `[MASK]` symbol.\n    - `SAME`: Target token is kept as is.\n    - `RND`: Target token is replaced with another random token.\n- **BERT's default rates**: 80% MASK, 10% SAME, 10% RND.\n- **Comparison (Fine-tuning vs Feature-based)**:\n    - **Fine-tuning**: \"surprisingly robust to different masking strategies.\"\n    - **Feature-based**: Using *only* the `MASK` strategy was \"problematic\" when applying it to NER (Named Entity Recognition).\n    - **RND**: Using *only* the `RND` strategy performs \"much worse\" than the default strategy (80/10/10).\n\nThe user mentioned \"masking rates\", \"MASK SAME RND\", \"fine-tune\", and \"feature-based\". [S1] covers all of these.\nIt mentions a \"Table 8\" which likely contains the specific numbers/results. While I have the textual description, it might be useful to see the table if I want to be more precise about *how* problematic it was or *how much* worse RND was. However, the text already gives the qualitative conclusions.\n\nLet's check if there are other mentions of \"masking rates\" or \"feature-based\" in other sections to ensure completeness, although [S1] seems very targeted.\n\nWait, [S1] specifically mentions \"The results are presented in Table 8.\"\nI should probably find Table 8 to see if there are specific rates mentioned other than the default 80/10/10."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 6904,
+        "output": 411,
+        "cached": 6321
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "gemma4:31b",
+        "revision": "17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "gemma4",
+          "parameter_size": "30.7B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_sbm2zo0f",
+        "name": "search_collection",
+        "arguments": {
+          "method": "lexical",
+          "query": "Table 8"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_sbm2zo0f",
+      "content": "search_collection \"Table 8\" (lexical, match all, relevance): 3 FEU(s) in all; part 1: 3 returned (1-3), 2 not returned before in this turn; no more\n\n[S1] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] C Additional Ablation Studies > [H3] C.2 Ablation for Different Masking Procedures · p.16 · score 5.58 · 5 occurrence(s)\nThe results are presented in Table 8. In the table, MASK means that we replace the target token with the [MASK] symbol for MLM; SAME means that we keep the target token as is; RND means that we replace the target token with another random token.\n\nThe numbers in the left part of the table repre- sent the probabilities of the speciﬁc strategies used during MLM pre-training (BERT uses 80%, 10%, 10%). The right part of the paper represents the Dev set results. For the feature-based approach, we concatenate the last 4 layers of BERT as the features, which was shown to be the best approach in Section 5.3.\n\nFrom the table it can be seen that ﬁne-tuning is surprisingly robust to different masking strategies. However, as expected, using only the MASK strat- egy was problematic when applying the feature- based approach to NER. Interestingly, using only the RND strategy performs much worse than our strategy as well.\n\n[S2] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H4] 4 Experiments > [H5] 4.4 SWAG · p.7 · score 4.61 · 2 occurrence(s)\n4.4 SWAG\n\nThe Situations With Adversarial Generations (SWAG) dataset contains 113k sentence-pair com- pletion examples that evaluate grounded common- sense inference (Zellers et al., 2018). Given a sen- tence, the task is to choose the most plausible con- tinuation among four choices.\n\nWhen ﬁne-tuning on the SWAG dataset, we construct four input sequences, each containing the concatenation of the given sentence (sentence A) and a possible continuation (sentence B). The only task-speciﬁc parameters introduced is a vec- tor whose dot product with the [CLS] token rep- resentation C denotes a score for each choice which is normalized with a softmax layer.\n\nWe ﬁne-tune the model for 3 epochs with a learning rate of 2e-5 and a batch size of 16. Re- sults are presented in Table 4. BERTLARGE out- performs the authors’ baseline ESIM+ELMo sys- tem by +27.1% and OpenAI GPT by 8.3%.\n\n[S3] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H4] 4 Experiments > [H6] 4.1 GLUE · p.6 · score 3.80 · 2 occurrence(s)\nWe use a batch size of 32 and ﬁne-tune for 3 epochs over the data for all GLUE tasks. For each task, we selected the best ﬁne-tuning learning rate (among 5e-5, 4e-5, 3e-5, and 2e-5) on the Dev set. Additionally, for BERTLARGE we found that ﬁne- tuning was sometimes unstable on small datasets, so we ran several random restarts and selected the best model on the Dev set. With random restarts, we use the same pre-trained checkpoint but per- form different ﬁne-tuning data shufﬂing and clas- siﬁer layer initialization.9\n\nResults are presented in Table 1. Both BERTBASE and BERTLARGE outperform all sys- tems on all tasks by a substantial margin, obtaining 4.5% and 7.0% respective average accuracy im- provement over the prior state of the art. Note that BERTBASE and OpenAI GPT are nearly identical in terms of model architecture apart from the at- tention masking. For the largest and most widely reported GLUE task, MNLI, BERT obtains a 4.6% absolute accuracy improvement. On the ofﬁcial GLUE leaderboard10, BERTLARGE obtains a score of 80.5, compared to OpenAI GPT, which obtains 72.8 as of the date of writing.\n\nWe ﬁnd that BERTLARGE signiﬁcantly outper- forms BERTBASE across all tasks, especially those with very little training data. The effect of model size is explored more thoroughly in Section 5.2.",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "H4",
+            "kind": "H",
+            "entity": "block",
+            "id": "z8a6vbne6e0aw42rjnnd8"
+          },
+          {
+            "key": "H5",
+            "kind": "H",
+            "entity": "block",
+            "id": "863n4oe3wz25o8w720yi2"
+          },
+          {
+            "key": "S2",
+            "kind": "S",
+            "entity": "unit",
+            "id": "t7o03szlc2jw1iipysr1o"
+          },
+          {
+            "key": "H6",
+            "kind": "H",
+            "entity": "block",
+            "id": "rcfc3rkchv0z7hb9r1c4r"
+          },
+          {
+            "key": "S3",
+            "kind": "S",
+            "entity": "unit",
+            "id": "gfa5a5l3pphyh99ism7tc"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "863n4oe3wz25o8w720yi2",
+            "aakizzbk39772xmj2m579",
+            "frw91hiqhj29gdcm61wm4",
+            "71mniiueh6r478rcac1vm"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "9og3w8d432unkzisv2a5p",
+            "pwqak04a53vystabz01c0",
+            "l1de9shouzfj7na0df1tb"
+          ],
+          "extent": "complete"
+        }
+      ],
+      "retrieved": [
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "t7o03szlc2jw1iipysr1o"
+          ]
+        },
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "gfa5a5l3pphyh99ism7tc"
+          ]
+        }
+      ],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 4,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_ah4yaa7f",
+            "name": "read_page",
+            "arguments": {
+              "document": "D1",
+              "page": 16
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "I've identified the definitions and the general impact of different masking rates. I'd like to see Table 8 to provide the actual rates and results if possible. [S1] describes Table 8. I can use `read_page` or `list_blocks` around [S1] to find the table. [S1] is on page 16."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 8393,
+        "output": 101,
+        "cached": 6391
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "gemma4:31b",
+        "revision": "17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "gemma4",
+          "parameter_size": "30.7B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_ah4yaa7f",
+        "name": "read_page",
+        "arguments": {
+          "document": "D1",
+          "page": 16
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_ah4yaa7f",
+      "content": "read_page [D1] document-001.pdf page 16, part 1; no more\n(in [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding)\n[H2] C Additional Ablation Studies\n  [H7] C.1 Effect of Number of Training Steps\n    [S4] body · p.16\nFigure 5 presents MNLI Dev accuracy after ﬁne- tuning from a checkpoint that has been pre-trained for k steps. This allows us to answer the following questions:\n    [S5] body · p.16\n1. Question: Does BERT really need such a large amount of pre-training (128,000 words/batch * 1,000,000 steps) to achieve high ﬁne-tuning accuracy?\n    [S6] body · p.16\nAnswer: Yes, BERTBASE achieves almost 1.0% additional accuracy on MNLI when trained on 1M steps compared to 500k steps.\n    [S7] body · p.16\n2. Question: Does MLM pre-training converge slower than LTR pre-training, since only 15% of words are predicted in each batch rather than every word? Answer: The MLM model does converge slightly slower than the LTR model. How- ever, in terms of absolute accuracy the MLM model begins to outperform the LTR model almost immediately.\n  [H3] C.2 Ablation for Different Masking Procedures\n    [S8] body · p.16\nIn Section 3.1, we mention that BERT uses a mixed strategy for masking the target tokens when pre-training with the masked language model (MLM) objective. The following is an ablation study to evaluate the effect of different masking strategies.\n    [S9] body · p.16\nNote that the purpose of the masking strategies is to reduce the mismatch between pre-training\n    [S10] chart · p.16\n(no text available)\n    [S11] body · p.16\nand ﬁne-tuning, as the [MASK] symbol never ap- pears during the ﬁne-tuning stage. We report the Dev results for both MNLI and NER. For NER, we report both ﬁne-tuning and feature-based ap- proaches, as we expect the mismatch will be am- pliﬁed for the feature-based approach as the model will not have the chance to adjust the representa- tions.\n    [S12] table · p.16 (text/plain source)\nMasking Rates Dev Set Results\nMASK SAME RND MNLI NER Fine-tune Fine-tune Feature-based\n80% 10% 10% 84.2 95.4 94.9 100% 0% 0% 84.3 94.9 94.0 80% 0% 20% 84.1 95.2 94.6 80% 20% 0% 84.4 95.2 94.7 0% 20% 80% 83.7 94.8 94.6 0% 0% 100% 83.6 94.9 94.6\nTable 8: Ablation over different masking strategies.\n    [S13] body · p.16\nThe results are presented in Table 8. In the table, MASK means that we replace the target token with the [MASK] symbol for MLM; SAME means that we keep the target token as is; RND means that we replace the target token with another random token.\n    [S14] body · p.16\nThe numbers in the left part of the table repre- sent the probabilities of the speciﬁc strategies used during MLM pre-training (BERT uses 80%, 10%, 10%). The right part of the paper represents the Dev set results. For the feature-based approach, we concatenate the last 4 layers of BERT as the features, which was shown to be the best approach in Section 5.3.\n    [S15] body · p.16\nFrom the table it can be seen that ﬁne-tuning is surprisingly robust to different masking strategies. However, as expected, using only the MASK strat- egy was problematic when applying the feature- based approach to NER. Interestingly, using only the RND strategy performs much worse than our strategy as well.",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "H7",
+            "kind": "H",
+            "entity": "block",
+            "id": "r4xbbh2ixq0et1up2vy2d"
+          },
+          {
+            "key": "S4",
+            "kind": "S",
+            "entity": "block",
+            "id": "cm3nnv1ptdyjvv8vo16xx"
+          },
+          {
+            "key": "S5",
+            "kind": "S",
+            "entity": "block",
+            "id": "ywpwfp0b7viiho1dlcejb"
+          },
+          {
+            "key": "S6",
+            "kind": "S",
+            "entity": "block",
+            "id": "h4dg3vquajutmtixhy4fg"
+          },
+          {
+            "key": "S7",
+            "kind": "S",
+            "entity": "block",
+            "id": "3p3maqj8a5h78hgybjvxp"
+          },
+          {
+            "key": "S8",
+            "kind": "S",
+            "entity": "block",
+            "id": "ig3e5zofkbw3ke6mhxb32"
+          },
+          {
+            "key": "S9",
+            "kind": "S",
+            "entity": "block",
+            "id": "umgt7otkfsyebw68zo83l"
+          },
+          {
+            "key": "S10",
+            "kind": "S",
+            "entity": "block",
+            "id": "7b0stc9wb971mulwozc5e"
+          },
+          {
+            "key": "S11",
+            "kind": "S",
+            "entity": "block",
+            "id": "2gkesag0dcfuzjb4l0omf"
+          },
+          {
+            "key": "S12",
+            "kind": "S",
+            "entity": "block",
+            "id": "zyj876b51b5x2wkcxw7jq"
+          },
+          {
+            "key": "S13",
+            "kind": "S",
+            "entity": "block",
+            "id": "fbclkoiybt9lcqquvdk4n"
+          },
+          {
+            "key": "S14",
+            "kind": "S",
+            "entity": "block",
+            "id": "5fzdp99diuao7v5p138xx"
+          },
+          {
+            "key": "S15",
+            "kind": "S",
+            "entity": "block",
+            "id": "g6l6gs3w90u3con1bsr3j"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "cm3nnv1ptdyjvv8vo16xx",
+            "ywpwfp0b7viiho1dlcejb",
+            "h4dg3vquajutmtixhy4fg",
+            "3p3maqj8a5h78hgybjvxp",
+            "ig3e5zofkbw3ke6mhxb32",
+            "umgt7otkfsyebw68zo83l",
+            "2gkesag0dcfuzjb4l0omf",
+            "zyj876b51b5x2wkcxw7jq"
+          ],
+          "extent": "complete"
+        }
+      ],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 5,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "In the pre-training of BERT, three different masking strategies are used for the Masked Language Model (MLM) objective to reduce the mismatch between pre-training and fine-tuning (since the `[MASK]` symbol does not appear during fine-tuning) [S11]:\n\n*   **MASK**: The target token is replaced with the `[MASK]` symbol [S1, S13].\n*   **SAME**: The target token is kept as is [S1, S13].\n*   **RND**: The target token is replaced with another random token [S1, S13].\n\n**Masking Rates**\nBERT's default pre-training uses a mixed strategy with the following probabilities: **80% MASK, 10% SAME, and 10% RND** [S1, S14].\n\n**Impact on Fine-tuning vs. Feature-based Approaches**\nThe choice of masking strategy has different effects depending on how the model is used downstream:\n\n*   **Fine-tuning**: This approach is \"surprisingly robust\" to different masking strategies [S1, S15].\n*   **Feature-based approach**: The mismatch between pre-training and the feature-based approach is more pronounced because the model does not have the opportunity to adjust its representations during a fine-tuning stage [S11]. Consequently:\n    *   Using **only the MASK strategy** (100% MASK) was found to be \"problematic\" when applying the feature-based approach to Named Entity Recognition (NER) [S1, S15].\n    *   Using **only the RND strategy** (100% RND) performs \"much worse\" than the standard 80/10/10 strategy [S1, S15].",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "reasoning": "I have all the information needed.\n\n- **Masking Strategies defined**:\n    - `MASK`: Target token replaced with `[MASK]` symbol [S1, S13].\n    - `SAME`: Target token kept as is [S1, S13].\n    - `RND`: Target token replaced with a random token [S1, S13].\n- **Standard BERT Rates**: 80% MASK, 10% SAME, 10% RND [S1, S14].\n- **Performance Observations**:\n    - **Fine-tuning**: Described as \"surprisingly robust to different masking strategies\" [S1, S15].\n    - **Feature-based approach**:\n        - Using only the `MASK` strategy (100% MASK, 0% SAME, 0% RND) was \"problematic\" for NER [S1, S15].\n        - The table [S12] shows that for NER, the feature-based approach drops from 94.9 (standard) to 94.0 (100% MASK).\n    - **RND**: Using only the `RND` strategy (0% MASK, 0% SAME, 100% RND) performs \"much worse\" than the standard strategy [S1, S15].\n        - Table [S12] shows MNLI Dev result for 100% RND is 83.6 compared to 84.2 for the standard strategy.\n\nI can now synthesize the final answer."
+      },
+      "stop": "end",
+      "usage": {
+        "input": 9519,
+        "output": 730,
+        "cached": 8239
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "gemma4:31b",
+        "revision": "17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "gemma4",
+          "parameter_size": "30.7B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "turn_finished",
+      "answer": "In the pre-training of BERT, three different masking strategies are used for the Masked Language Model (MLM) objective to reduce the mismatch between pre-training and fine-tuning (since the `[MASK]` symbol does not appear during fine-tuning) [S11]:\n\n*   **MASK**: The target token is replaced with the `[MASK]` symbol [S1, S13].\n*   **SAME**: The target token is kept as is [S1, S13].\n*   **RND**: The target token is replaced with another random token [S1, S13].\n\n**Masking Rates**\nBERT's default pre-training uses a mixed strategy with the following probabilities: **80% MASK, 10% SAME, and 10% RND** [S1, S14].\n\n**Impact on Fine-tuning vs. Feature-based Approaches**\nThe choice of masking strategy has different effects depending on how the model is used downstream:\n\n*   **Fine-tuning**: This approach is \"surprisingly robust\" to different masking strategies [S1, S15].\n*   **Feature-based approach**: The mismatch between pre-training and the feature-based approach is more pronounced because the model does not have the opportunity to adjust its representations during a fine-tuning stage [S11]. Consequently:\n    *   Using **only the MASK strategy** (100% MASK) was found to be \"problematic\" when applying the feature-based approach to Named Entity Recognition (NER) [S1, S15].\n    *   Using **only the RND strategy** (100% RND) performs \"much worse\" than the standard 80/10/10 strategy [S1, S15].",
+      "citations": [
+        "S11",
+        "S1",
+        "S13",
+        "S14",
+        "S15"
+      ],
+      "sources": [
+        "S11",
+        "S1",
+        "S13",
+        "S14",
+        "S15"
+      ],
+      "validation": "valid",
+      "warnings": []
+    }
+  ]
+}

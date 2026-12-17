@@ -1,0 +1,981 @@
+{
+  "session_id": "qfm3trg2xa3sgkh8j09h1",
+  "question": "What fine-tuned MNLI accuracy did BERT get when masking used only random tokens?",
+  "state": "finished",
+  "outcome": "answered",
+  "answer": "When BERT used only random tokens for masking during pre-training (meaning a masking rate of 0% for [MASK] and 0% for SAME, and 100% for RND), it achieved a fine-tuned MNLI accuracy of 83.6 on the Dev set [S10].",
+  "citations": [
+    "S10"
+  ],
+  "sources": [
+    {
+      "key": "S10",
+      "label": "document-001.pdf > C.2 Ablation for Different Masking Procedures",
+      "document_id": "qu6dakxo9igjnnvbtgszs",
+      "block_ids": [
+        "zyj876b51b5x2wkcxw7jq"
+      ],
+      "pages": [
+        16
+      ],
+      "unit_id": null
+    }
+  ],
+  "validation": "valid",
+  "warnings": [],
+  "tool_calls": [
+    {
+      "name": "list_documents",
+      "arguments": {},
+      "failed": false,
+      "result": "list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n[D1] document-001.pdf (pdf)"
+    },
+    {
+      "name": "search_collection",
+      "arguments": {
+        "method": "lexical",
+        "query": "MNLI random tokens"
+      },
+      "failed": false,
+      "result": "search_collection \"MNLI random tokens\" (lexical, match all, relevance): 0 FEU(s) in all (no FEU contains all of: mnli random tokens); part 1: 0 returned, 0 not returned before in this turn; no more"
+    },
+    {
+      "name": "search_collection",
+      "arguments": {
+        "method": "semantic",
+        "query": "BERT MNLI accuracy random tokens masking"
+      },
+      "failed": false,
+      "result": "search_collection \"BERT MNLI accuracy random tokens masking\" (semantic): 53 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n\n[S1] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] C Additional Ablation Studies > [H3] C.2 Ablation for Different Masking Procedures · p.16 · score 0.69\nC.2 Ablation for Different Masking Procedures\n\nIn Section 3.1, we mention that BERT uses a mixed strategy for masking the target tokens when pre-training with the masked language model (MLM) objective. The following is an ablation study to evaluate the effect of different masking strategies.\n\nNote that the purpose of the masking strategies is to reduce the mismatch between pre-training\n\n[S2] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] C Additional Ablation Studies > [H3] C.2 Ablation for Different Masking Procedures · p.16 · score 0.69\nThe results are presented in Table 8. In the table, MASK means that we replace the target token with the [MASK] symbol for MLM; SAME means that we keep the target token as is; RND means that we replace the target token with another random token.\n\nThe numbers in the left part of the table repre- sent the probabilities of the speciﬁc strategies used during MLM pre-training (BERT uses 80%, 10%, 10%). The right part of the paper represents the Dev set results. For the feature-based approach, we concatenate the last 4 layers of BERT as the features, which was shown to be the best approach in Section 5.3.\n\nFrom the table it can be seen that ﬁne-tuning is surprisingly robust to different masking strategies. However, as expected, using only the MASK strat- egy was problematic when applying the feature- based approach to NER. Interestingly, using only the RND strategy performs much worse than our strategy as well.\n\n[S3] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H4] A Additional Details for BERT > [H5] A.1 Illustration of the Pre-training Tasks · p.12 · score 0.68\nA Additional Details for BERT\n\nA.1 Illustration of the Pre-training Tasks\n\nWe provide examples of the pre-training tasks in the following.\n\nMasked LM and the Masking Procedure As- suming the unlabeled sentence is my dog is\nhairy, and during the random masking procedure we chose the 4-th token (which corresponding to\nhairy), our masking procedure can be further il- lustrated by\n\n• 80% of the time: Replace the word with the [MASK] token, e.g., my dog is hairy →\nmy dog is [MASK]\n\n• 10% of the time: Replace the word with a random word, e.g., my dog is hairy →my\ndog is apple\n\n• 10% of the time: Keep the word un- changed, e.g., my dog is hairy →my dog\nis hairy. The purpose of this is to bias the representation towards the actual observed word.\n\nThe advantage of this procedure is that the Transformer encoder does not know which words it will be asked to predict or which have been re- placed by random words, so it is forced to keep a distributional contextual representation of ev- ery input token. Additionally, because random replacement only occurs for 1.5% of all tokens (i.e., 10% of 15%), this does not seem to harm the model’s language understanding capability. In Section C.2, we evaluate the impact this proce- dure.\n\nCompared to standard langauge model training, the masked LM only make predictions on 15% of tokens in each batch, which suggests that more pre-training steps may be required for the model\n\n[S4] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H6] 3 BERT > [H7] 3.1 Pre-training BERT · p.4 · score 0.65\n3.1 Pre-training BERT\n\nUnlike Peters et al. (2018a) and Radford et al. (2018), we do not use traditional left-to-right or right-to-left language models to pre-train BERT. Instead, we pre-train BERT using two unsuper- vised tasks, described in this section. This step is presented in the left part of Figure 1.\n\nTask #1: Masked LM Intuitively, it is reason- able to believe that a deep bidirectional model is strictly more powerful than either a left-to-right model or the shallow concatenation of a left-to- right and a right-to-left model. Unfortunately, standard conditional language models can only be trained left-to-right or right-to-left, since bidirec- tional conditioning would allow each word to in- directly “see itself”, and the model could trivially predict the target word in a multi-layered context.\n\nIn order to train a deep bidirectional representa- tion, we simply mask some percentage of the input tokens at random, and then predict those masked tokens. We refer to this procedure as a “masked LM” (MLM), although it is often referred to as a Cloze task in the literature (Taylor, 1953). In this case, the ﬁnal hidden vectors corresponding to the mask tokens are fed into an output softmax over the vocabulary, as in a standard LM. In all of our experiments, we mask 15% of all WordPiece to- kens in each sequence at random. In contrast to denoising auto-encoders (Vincent et al., 2008), we only predict the masked words rather than recon- structing the entire input.\n\n[S5] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H4] A Additional Details for BERT > [H8] A.2 Pre-training Procedure · p.13 · score 0.63\nA.2 Pre-training Procedure\n\nTo generate each training input sequence, we sam- ple two spans of text from the corpus, which we refer to as “sentences” even though they are typ- ically much longer than single sentences (but can be shorter also). The ﬁrst sentence receives the A embedding and the second receives the B embed- ding. 50% of the time B is the actual next sentence that follows A and 50% of the time it is a random sentence, which is done for the “next sentence pre- diction” task. They are sampled such that the com- bined length is ≤512 tokens. The LM masking is applied after WordPiece tokenization with a uni- form masking rate of 15%, and no special consid- eration given to partial word pieces.\n\nWe train with batch size of 256 sequences (256 sequences * 512 tokens = 128,000 tokens/batch) for 1,000,000 steps, which is approximately 40\n\nepochs over the 3.3 billion word corpus. We use Adam with learning rate of 1e-4, β1 = 0.9, β2 = 0.999, L2 weight decay of 0.01, learning rate warmup over the ﬁrst 10,000 steps, and linear decay of the learning rate. We use a dropout prob- ability of 0.1 on all layers. We use a gelu acti- vation (Hendrycks and Gimpel, 2016) rather than the standard relu, following OpenAI GPT. The training loss is the sum of the mean masked LM likelihood and the mean next sentence prediction likelihood.\n\nTraining of BERTBASE was performed on 4 Cloud TPUs in Pod conﬁguration (16 TPU chips total).13 Training of BERTLARGE was performed on 16 Cloud TPUs (64 TPU chips total). Each pre- training took 4 days to complete.\n\nLonger sequences are disproportionately expen- sive because attention is quadratic to the sequence length. To speed up pretraing in our experiments, we pre-train the model with sequence length of 128 for 90% of the steps. Then, we train the rest 10% of the steps of sequence of 512 to learn the positional embeddings.\n\n(more: search_collection with the same arguments and part 2)"
+    },
+    {
+      "name": "read_section",
+      "arguments": {
+        "section": "[H3] C.2 Ablation for Different Masking Procedures"
+      },
+      "failed": true,
+      "result": "error: '[H3] C.2 Ablation for Different Masking Procedures' is not a H# or S# key shown in this session"
+    },
+    {
+      "name": "list_sections",
+      "arguments": {
+        "scope": "[D1]"
+      },
+      "failed": false,
+      "result": "list_sections [D1] document-001.pdf: 33 section(s) in all; part 1: 33 returned (1-33); no more\n1. [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding · p.1-16\n  2. [H9] Abstract · p.1\n  3. [H10] 1 Introduction · p.1-2\n  4. [H11] 2 Related Work · p.2-3\n    5. [H12] 2.1 Unsupervised Feature-based Approaches · p.2\n    6. [H13] 2.2 Unsupervised Fine-tuning Approaches · p.2-3\n    7. [H14] 2.3 Transfer Learning from Supervised Data · p.3\n  8. [H6] 3 BERT · p.3-5\n    9. [H7] 3.1 Pre-training BERT · p.4-5\n    10. [H15] 3.2 Fine-tuning BERT · p.5\n  11. [H16] 4 Experiments · p.5-7\n    12. [H17] 4.1 GLUE · p.5-6\n    13. [H18] 4.2 SQuAD v1.1 · p.6-7\n    14. [H19] 4.3 SQuAD v2.0 · p.7\n    15. [H20] 4.4 SWAG · p.7\n  16. [H21] 5 Ablation Studies · p.7-9\n    17. [H22] 5.1 Effect of Pre-training Tasks · p.8\n    18. [H23] 5.2 Effect of Model Size · p.8-9\n    19. [H24] 5.3 Feature-based Approach with BERT · p.9\n  20. [H25] 6 Conclusion · p.9\n  21. [H26] References · p.10-12\n  22. [H27] Appendix for “BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding” · p.12\n  23. [H4] A Additional Details for BERT · p.12-14\n    24. [H5] A.1 Illustration of the Pre-training Tasks · p.12-13\n    25. [H8] A.2 Pre-training Procedure · p.13\n    26. [H28] A.3 Fine-tuning Procedure · p.13-14\n    27. [H29] A.4 Comparison of BERT, ELMo ,and OpenAI GPT · p.14\n    28. [H30] A.5 Illustrations of Fine-tuning on Different Tasks · p.14\n  29. [H31] B Detailed Experimental Setup · p.14-15\n    30. [H32] B.1 Detailed Descriptions for the GLUE Benchmark Experiments. · p.14-15\n  31. [H2] C Additional Ablation Studies · p.16\n    32. [H33] C.1 Effect of Number of Training Steps · p.16\n    33. [H3] C.2 Ablation for Different Masking Procedures · p.16"
+    },
+    {
+      "name": "read_section",
+      "arguments": {
+        "section": "[H3]"
+      },
+      "failed": false,
+      "result": "read_section [H3] C.2 Ablation for Different Masking Procedures ([D1] document-001.pdf), part 1; no more\n[H3] C.2 Ablation for Different Masking Procedures\n  [S6] body · p.16\nIn Section 3.1, we mention that BERT uses a mixed strategy for masking the target tokens when pre-training with the masked language model (MLM) objective. The following is an ablation study to evaluate the effect of different masking strategies.\n  [S7] body · p.16\nNote that the purpose of the masking strategies is to reduce the mismatch between pre-training\n  [S8] chart · p.16\n(no text available)\n  [S9] body · p.16\nand ﬁne-tuning, as the [MASK] symbol never ap- pears during the ﬁne-tuning stage. We report the Dev results for both MNLI and NER. For NER, we report both ﬁne-tuning and feature-based ap- proaches, as we expect the mismatch will be am- pliﬁed for the feature-based approach as the model will not have the chance to adjust the representa- tions.\n  [S10] table · p.16 (text/plain source)\nMasking Rates Dev Set Results\nMASK SAME RND MNLI NER Fine-tune Fine-tune Feature-based\n80% 10% 10% 84.2 95.4 94.9 100% 0% 0% 84.3 94.9 94.0 80% 0% 20% 84.1 95.2 94.6 80% 20% 0% 84.4 95.2 94.7 0% 20% 80% 83.7 94.8 94.6 0% 0% 100% 83.6 94.9 94.6\nTable 8: Ablation over different masking strategies.\n  [S11] body · p.16\nThe results are presented in Table 8. In the table, MASK means that we replace the target token with the [MASK] symbol for MLM; SAME means that we keep the target token as is; RND means that we replace the target token with another random token.\n  [S12] body · p.16\nThe numbers in the left part of the table repre- sent the probabilities of the speciﬁc strategies used during MLM pre-training (BERT uses 80%, 10%, 10%). The right part of the paper represents the Dev set results. For the feature-based approach, we concatenate the last 4 layers of BERT as the features, which was shown to be the best approach in Section 5.3.\n  [S13] body · p.16\nFrom the table it can be seen that ﬁne-tuning is surprisingly robust to different masking strategies. However, as expected, using only the MASK strat- egy was problematic when applying the feature- based approach to NER. Interestingly, using only the RND strategy performs much worse than our strategy as well."
+    }
+  ],
+  "model_calls": 7,
+  "tokens": {
+    "model": {
+      "input": 56403,
+      "output": 1333,
+      "cached": 50882
+    },
+    "curator": {
+      "input": null,
+      "output": null,
+      "cached": null
+    }
+  },
+  "model": "gemma4:31b@17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+  "events": [
+    {
+      "type": "turn_started",
+      "question": "What fine-tuned MNLI accuracy did BERT get when masking used only random tokens?",
+      "documents": "All docs (1 document(s))",
+      "changes": {
+        "refs": [],
+        "cursors": []
+      }
+    },
+    {
+      "type": "call_budgeted",
+      "step": 1,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_82ykwsg2",
+            "name": "list_documents",
+            "arguments": {}
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "The user is asking for a specific accuracy value for BERT on the MNLI dataset under a specific condition: when masking used only random tokens.\n\nI need to:\n1. Find the document(s) in the collection.\n2. Search for \"MNLI\", \"BERT\", and \"masking\" or \"random tokens\" to find the relevant section.\n3. Extract the accuracy value.\n\nLet's start by listing the documents."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 6101,
+        "output": 105,
+        "cached": 5598
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "gemma4:31b",
+        "revision": "17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "gemma4",
+          "parameter_size": "30.7B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_82ykwsg2",
+        "name": "list_documents",
+        "arguments": {}
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_82ykwsg2",
+      "content": "list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n[D1] document-001.pdf (pdf)",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "D1",
+            "kind": "D",
+            "entity": "document",
+            "id": "qu6dakxo9igjnnvbtgszs"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 2,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_6ml6rgbb",
+            "name": "search_collection",
+            "arguments": {
+              "method": "lexical",
+              "query": "MNLI random tokens"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "Now I will search for the specific terms in [D1]. I'll use a lexical search for \"MNLI\" and \"random tokens\" or \"masking\"."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 6277,
+        "output": 62,
+        "cached": 6070
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "gemma4:31b",
+        "revision": "17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "gemma4",
+          "parameter_size": "30.7B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_6ml6rgbb",
+        "name": "search_collection",
+        "arguments": {
+          "method": "lexical",
+          "query": "MNLI random tokens"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_6ml6rgbb",
+      "content": "search_collection \"MNLI random tokens\" (lexical, match all, relevance): 0 FEU(s) in all (no FEU contains all of: mnli random tokens); part 1: 0 returned, 0 not returned before in this turn; no more",
+      "failed": false,
+      "changes": {
+        "refs": [],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 3,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_w7w8neuz",
+            "name": "search_collection",
+            "arguments": {
+              "method": "semantic",
+              "query": "BERT MNLI accuracy random tokens masking"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "The lexical search for \"MNLI random tokens\" failed. I'll try a semantic search for the same or separate lexical searches for \"MNLI\" and \"masking\" or \"random\"."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 6417,
+        "output": 69,
+        "cached": 6236
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "gemma4:31b",
+        "revision": "17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "gemma4",
+          "parameter_size": "30.7B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_w7w8neuz",
+        "name": "search_collection",
+        "arguments": {
+          "method": "semantic",
+          "query": "BERT MNLI accuracy random tokens masking"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_w7w8neuz",
+      "content": "search_collection \"BERT MNLI accuracy random tokens masking\" (semantic): 53 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n\n[S1] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] C Additional Ablation Studies > [H3] C.2 Ablation for Different Masking Procedures · p.16 · score 0.69\nC.2 Ablation for Different Masking Procedures\n\nIn Section 3.1, we mention that BERT uses a mixed strategy for masking the target tokens when pre-training with the masked language model (MLM) objective. The following is an ablation study to evaluate the effect of different masking strategies.\n\nNote that the purpose of the masking strategies is to reduce the mismatch between pre-training\n\n[S2] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] C Additional Ablation Studies > [H3] C.2 Ablation for Different Masking Procedures · p.16 · score 0.69\nThe results are presented in Table 8. In the table, MASK means that we replace the target token with the [MASK] symbol for MLM; SAME means that we keep the target token as is; RND means that we replace the target token with another random token.\n\nThe numbers in the left part of the table repre- sent the probabilities of the speciﬁc strategies used during MLM pre-training (BERT uses 80%, 10%, 10%). The right part of the paper represents the Dev set results. For the feature-based approach, we concatenate the last 4 layers of BERT as the features, which was shown to be the best approach in Section 5.3.\n\nFrom the table it can be seen that ﬁne-tuning is surprisingly robust to different masking strategies. However, as expected, using only the MASK strat- egy was problematic when applying the feature- based approach to NER. Interestingly, using only the RND strategy performs much worse than our strategy as well.\n\n[S3] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H4] A Additional Details for BERT > [H5] A.1 Illustration of the Pre-training Tasks · p.12 · score 0.68\nA Additional Details for BERT\n\nA.1 Illustration of the Pre-training Tasks\n\nWe provide examples of the pre-training tasks in the following.\n\nMasked LM and the Masking Procedure As- suming the unlabeled sentence is my dog is\nhairy, and during the random masking procedure we chose the 4-th token (which corresponding to\nhairy), our masking procedure can be further il- lustrated by\n\n• 80% of the time: Replace the word with the [MASK] token, e.g., my dog is hairy →\nmy dog is [MASK]\n\n• 10% of the time: Replace the word with a random word, e.g., my dog is hairy →my\ndog is apple\n\n• 10% of the time: Keep the word un- changed, e.g., my dog is hairy →my dog\nis hairy. The purpose of this is to bias the representation towards the actual observed word.\n\nThe advantage of this procedure is that the Transformer encoder does not know which words it will be asked to predict or which have been re- placed by random words, so it is forced to keep a distributional contextual representation of ev- ery input token. Additionally, because random replacement only occurs for 1.5% of all tokens (i.e., 10% of 15%), this does not seem to harm the model’s language understanding capability. In Section C.2, we evaluate the impact this proce- dure.\n\nCompared to standard langauge model training, the masked LM only make predictions on 15% of tokens in each batch, which suggests that more pre-training steps may be required for the model\n\n[S4] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H6] 3 BERT > [H7] 3.1 Pre-training BERT · p.4 · score 0.65\n3.1 Pre-training BERT\n\nUnlike Peters et al. (2018a) and Radford et al. (2018), we do not use traditional left-to-right or right-to-left language models to pre-train BERT. Instead, we pre-train BERT using two unsuper- vised tasks, described in this section. This step is presented in the left part of Figure 1.\n\nTask #1: Masked LM Intuitively, it is reason- able to believe that a deep bidirectional model is strictly more powerful than either a left-to-right model or the shallow concatenation of a left-to- right and a right-to-left model. Unfortunately, standard conditional language models can only be trained left-to-right or right-to-left, since bidirec- tional conditioning would allow each word to in- directly “see itself”, and the model could trivially predict the target word in a multi-layered context.\n\nIn order to train a deep bidirectional representa- tion, we simply mask some percentage of the input tokens at random, and then predict those masked tokens. We refer to this procedure as a “masked LM” (MLM), although it is often referred to as a Cloze task in the literature (Taylor, 1953). In this case, the ﬁnal hidden vectors corresponding to the mask tokens are fed into an output softmax over the vocabulary, as in a standard LM. In all of our experiments, we mask 15% of all WordPiece to- kens in each sequence at random. In contrast to denoising auto-encoders (Vincent et al., 2008), we only predict the masked words rather than recon- structing the entire input.\n\n[S5] [D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H4] A Additional Details for BERT > [H8] A.2 Pre-training Procedure · p.13 · score 0.63\nA.2 Pre-training Procedure\n\nTo generate each training input sequence, we sam- ple two spans of text from the corpus, which we refer to as “sentences” even though they are typ- ically much longer than single sentences (but can be shorter also). The ﬁrst sentence receives the A embedding and the second receives the B embed- ding. 50% of the time B is the actual next sentence that follows A and 50% of the time it is a random sentence, which is done for the “next sentence pre- diction” task. They are sampled such that the com- bined length is ≤512 tokens. The LM masking is applied after WordPiece tokenization with a uni- form masking rate of 15%, and no special consid- eration given to partial word pieces.\n\nWe train with batch size of 256 sequences (256 sequences * 512 tokens = 128,000 tokens/batch) for 1,000,000 steps, which is approximately 40\n\nepochs over the 3.3 billion word corpus. We use Adam with learning rate of 1e-4, β1 = 0.9, β2 = 0.999, L2 weight decay of 0.01, learning rate warmup over the ﬁrst 10,000 steps, and linear decay of the learning rate. We use a dropout prob- ability of 0.1 on all layers. We use a gelu acti- vation (Hendrycks and Gimpel, 2016) rather than the standard relu, following OpenAI GPT. The training loss is the sum of the mean masked LM likelihood and the mean next sentence prediction likelihood.\n\nTraining of BERTBASE was performed on 4 Cloud TPUs in Pod conﬁguration (16 TPU chips total).13 Training of BERTLARGE was performed on 16 Cloud TPUs (64 TPU chips total). Each pre- training took 4 days to complete.\n\nLonger sequences are disproportionately expen- sive because attention is quadratic to the sequence length. To speed up pretraing in our experiments, we pre-train the model with sequence length of 128 for 90% of the steps. Then, we train the rest 10% of the steps of sequence of 512 to learn the positional embeddings.\n\n(more: search_collection with the same arguments and part 2)",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "H1",
+            "kind": "H",
+            "entity": "block",
+            "id": "034zf4rtym4nasali83st"
+          },
+          {
+            "key": "H2",
+            "kind": "H",
+            "entity": "block",
+            "id": "hsmlyflewc3y9nvh3k3u7"
+          },
+          {
+            "key": "H3",
+            "kind": "H",
+            "entity": "block",
+            "id": "rclo8tq7w5gnc4qtsp3tt"
+          },
+          {
+            "key": "S1",
+            "kind": "S",
+            "entity": "unit",
+            "id": "m0t7lsqx0qiib187bq1dw"
+          },
+          {
+            "key": "S2",
+            "kind": "S",
+            "entity": "unit",
+            "id": "d3ugsfkg7pn72p45k15ue"
+          },
+          {
+            "key": "H4",
+            "kind": "H",
+            "entity": "block",
+            "id": "pb6speb8u8k40pi0fbfgz"
+          },
+          {
+            "key": "H5",
+            "kind": "H",
+            "entity": "block",
+            "id": "zuox76e7lvgry2b23f1xn"
+          },
+          {
+            "key": "S3",
+            "kind": "S",
+            "entity": "unit",
+            "id": "cbkd5uv5xntrxu9iigx8x"
+          },
+          {
+            "key": "H6",
+            "kind": "H",
+            "entity": "block",
+            "id": "mhx3z06p1ulohm9bxw5b0"
+          },
+          {
+            "key": "H7",
+            "kind": "H",
+            "entity": "block",
+            "id": "tti9nwsa8f10bxxunosij"
+          },
+          {
+            "key": "S4",
+            "kind": "S",
+            "entity": "unit",
+            "id": "3ckpiwsoktpqxwxudkd19"
+          },
+          {
+            "key": "H8",
+            "kind": "H",
+            "entity": "block",
+            "id": "6gts4la9cu9x9tphatzij"
+          },
+          {
+            "key": "S5",
+            "kind": "S",
+            "entity": "unit",
+            "id": "5sbwyh3qj2aigs1fzy2qn"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "rclo8tq7w5gnc4qtsp3tt",
+            "ig3e5zofkbw3ke6mhxb32",
+            "umgt7otkfsyebw68zo83l"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "fbclkoiybt9lcqquvdk4n",
+            "5fzdp99diuao7v5p138xx",
+            "g6l6gs3w90u3con1bsr3j"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "pb6speb8u8k40pi0fbfgz",
+            "zuox76e7lvgry2b23f1xn",
+            "8bkb0dx05lkmqg67rqekd",
+            "7ly46ff441m033j9u7kvh",
+            "jmgglah3uv1qljqh64idp",
+            "qwj6ln7n0f0ra2x4vnq8p",
+            "7lsyp2s5imxzxrxjqo1kt",
+            "12k8zuhklntaxng0usyr1",
+            "kcuxwuaqergarh9ze0nq6"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "tti9nwsa8f10bxxunosij",
+            "2riea0hp1z955dj8nrlxf",
+            "9bb0l7be4m7zcd4r9zb45",
+            "z31lyd4ki5v3qb6ak240q"
+          ],
+          "extent": "complete"
+        },
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "6gts4la9cu9x9tphatzij",
+            "lh1vxnc356ep72rlv43aa",
+            "93klv2rp7xweicmsaclwa",
+            "dphp7wglvihqmrocmb8vm",
+            "1tjj1ue47rwmumu1ybrgs",
+            "n1ds5wb7cttf9rw0dqp2u"
+          ],
+          "extent": "complete"
+        }
+      ],
+      "retrieved": [
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "m0t7lsqx0qiib187bq1dw"
+          ]
+        },
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "d3ugsfkg7pn72p45k15ue"
+          ]
+        },
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "cbkd5uv5xntrxu9iigx8x"
+          ]
+        },
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "3ckpiwsoktpqxwxudkd19"
+          ]
+        },
+        {
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "unit_ids": [
+            "5sbwyh3qj2aigs1fzy2qn"
+          ]
+        }
+      ],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 4,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_j976cto3",
+            "name": "read_section",
+            "arguments": {
+              "section": "[H3] C.2 Ablation for Different Masking Procedures"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "The search results point to section C.2 \"Ablation for Different Masking Procedures\" and Table 8. [S2] mentions that \"RND means that we replace the target token with another random token\" and that \"using only the RND strategy performs much worse than our strategy as well.\"\n\nI need to find Table 8 to see the specific MNLI accuracy for the \"RND\" (only random tokens) strategy.\n\nI will read section C.2 or use `list_blocks` or `navigate_document` to find Table 8."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 8553,
+        "output": 148,
+        "cached": 6376
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "gemma4:31b",
+        "revision": "17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "gemma4",
+          "parameter_size": "30.7B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_j976cto3",
+        "name": "read_section",
+        "arguments": {
+          "section": "[H3] C.2 Ablation for Different Masking Procedures"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_j976cto3",
+      "content": "error: '[H3] C.2 Ablation for Different Masking Procedures' is not a H# or S# key shown in this session",
+      "failed": true,
+      "changes": {
+        "refs": [],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 5,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_ezjxqf7p",
+            "name": "list_sections",
+            "arguments": {
+              "scope": "[D1]"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "Ah, I made a mistake. I tried to read [H3] but [H3] was mentioned in the search results as the path, but maybe the tool wants the actual key. Let's check the search results again.\n[S1] is in `[D1] document-001.pdf > [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > [H2] C Additional Ablation Studies > [H3] C.2 Ablation for Different Masking Procedures`.\n\nWait, the search result shows `[H3] C.2 Ablation for Different Masking Procedures`. I should be able to use it. Maybe I need to make sure I'm using the right key.\n\nActually, I'll try to `list_sections` for [D1] to see the keys clearly."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 8751,
+        "output": 200,
+        "cached": 8398
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "gemma4:31b",
+        "revision": "17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "gemma4",
+          "parameter_size": "30.7B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_ezjxqf7p",
+        "name": "list_sections",
+        "arguments": {
+          "scope": "[D1]"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_ezjxqf7p",
+      "content": "list_sections [D1] document-001.pdf: 33 section(s) in all; part 1: 33 returned (1-33); no more\n1. [H1] BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding · p.1-16\n  2. [H9] Abstract · p.1\n  3. [H10] 1 Introduction · p.1-2\n  4. [H11] 2 Related Work · p.2-3\n    5. [H12] 2.1 Unsupervised Feature-based Approaches · p.2\n    6. [H13] 2.2 Unsupervised Fine-tuning Approaches · p.2-3\n    7. [H14] 2.3 Transfer Learning from Supervised Data · p.3\n  8. [H6] 3 BERT · p.3-5\n    9. [H7] 3.1 Pre-training BERT · p.4-5\n    10. [H15] 3.2 Fine-tuning BERT · p.5\n  11. [H16] 4 Experiments · p.5-7\n    12. [H17] 4.1 GLUE · p.5-6\n    13. [H18] 4.2 SQuAD v1.1 · p.6-7\n    14. [H19] 4.3 SQuAD v2.0 · p.7\n    15. [H20] 4.4 SWAG · p.7\n  16. [H21] 5 Ablation Studies · p.7-9\n    17. [H22] 5.1 Effect of Pre-training Tasks · p.8\n    18. [H23] 5.2 Effect of Model Size · p.8-9\n    19. [H24] 5.3 Feature-based Approach with BERT · p.9\n  20. [H25] 6 Conclusion · p.9\n  21. [H26] References · p.10-12\n  22. [H27] Appendix for “BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding” · p.12\n  23. [H4] A Additional Details for BERT · p.12-14\n    24. [H5] A.1 Illustration of the Pre-training Tasks · p.12-13\n    25. [H8] A.2 Pre-training Procedure · p.13\n    26. [H28] A.3 Fine-tuning Procedure · p.13-14\n    27. [H29] A.4 Comparison of BERT, ELMo ,and OpenAI GPT · p.14\n    28. [H30] A.5 Illustrations of Fine-tuning on Different Tasks · p.14\n  29. [H31] B Detailed Experimental Setup · p.14-15\n    30. [H32] B.1 Detailed Descriptions for the GLUE Benchmark Experiments. · p.14-15\n  31. [H2] C Additional Ablation Studies · p.16\n    32. [H33] C.1 Effect of Number of Training Steps · p.16\n    33. [H3] C.2 Ablation for Different Masking Procedures · p.16",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "H9",
+            "kind": "H",
+            "entity": "block",
+            "id": "8ubo4nxfvtjnue2hfvxp9"
+          },
+          {
+            "key": "H10",
+            "kind": "H",
+            "entity": "block",
+            "id": "zrenhbwuwxegu6feesdmt"
+          },
+          {
+            "key": "H11",
+            "kind": "H",
+            "entity": "block",
+            "id": "rbtv8sfd58ruh41dn8gze"
+          },
+          {
+            "key": "H12",
+            "kind": "H",
+            "entity": "block",
+            "id": "4y41rtt2hcwslr9mqsyhv"
+          },
+          {
+            "key": "H13",
+            "kind": "H",
+            "entity": "block",
+            "id": "ozz9um7g55zditehhz8ov"
+          },
+          {
+            "key": "H14",
+            "kind": "H",
+            "entity": "block",
+            "id": "f8jute9jok5pp2y7jybcw"
+          },
+          {
+            "key": "H15",
+            "kind": "H",
+            "entity": "block",
+            "id": "4fbc8fao71ghn4rqcf50q"
+          },
+          {
+            "key": "H16",
+            "kind": "H",
+            "entity": "block",
+            "id": "z8a6vbne6e0aw42rjnnd8"
+          },
+          {
+            "key": "H17",
+            "kind": "H",
+            "entity": "block",
+            "id": "rcfc3rkchv0z7hb9r1c4r"
+          },
+          {
+            "key": "H18",
+            "kind": "H",
+            "entity": "block",
+            "id": "zl3ecvdxgyr5cwby7jkh8"
+          },
+          {
+            "key": "H19",
+            "kind": "H",
+            "entity": "block",
+            "id": "a5ci0f0h3xw96ozx65una"
+          },
+          {
+            "key": "H20",
+            "kind": "H",
+            "entity": "block",
+            "id": "863n4oe3wz25o8w720yi2"
+          },
+          {
+            "key": "H21",
+            "kind": "H",
+            "entity": "block",
+            "id": "szub2qvm8tdl1hk6nb1j3"
+          },
+          {
+            "key": "H22",
+            "kind": "H",
+            "entity": "block",
+            "id": "efwgq1xoi2nbky9gxzlsc"
+          },
+          {
+            "key": "H23",
+            "kind": "H",
+            "entity": "block",
+            "id": "7j94zyn12l0oz0u55zjsq"
+          },
+          {
+            "key": "H24",
+            "kind": "H",
+            "entity": "block",
+            "id": "0w3dmi40vbd5q2kow1lto"
+          },
+          {
+            "key": "H25",
+            "kind": "H",
+            "entity": "block",
+            "id": "nobvqaq27fs0q1bqg90du"
+          },
+          {
+            "key": "H26",
+            "kind": "H",
+            "entity": "block",
+            "id": "qt0stiixmhwo9uxot8hn3"
+          },
+          {
+            "key": "H27",
+            "kind": "H",
+            "entity": "block",
+            "id": "n8kpiu2rrl156e487ahhe"
+          },
+          {
+            "key": "H28",
+            "kind": "H",
+            "entity": "block",
+            "id": "0t4f5h1bg10f4ei510wzp"
+          },
+          {
+            "key": "H29",
+            "kind": "H",
+            "entity": "block",
+            "id": "bpiowc1z2glp3iaody17d"
+          },
+          {
+            "key": "H30",
+            "kind": "H",
+            "entity": "block",
+            "id": "aw0e8qtrdp0zi3h8igbfa"
+          },
+          {
+            "key": "H31",
+            "kind": "H",
+            "entity": "block",
+            "id": "p7uow8w69noimtf98h5t6"
+          },
+          {
+            "key": "H32",
+            "kind": "H",
+            "entity": "block",
+            "id": "prs4onkuveabm1s8nqxb0"
+          },
+          {
+            "key": "H33",
+            "kind": "H",
+            "entity": "block",
+            "id": "r4xbbh2ixq0et1up2vy2d"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 6,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_ukjt8fcq",
+            "name": "read_section",
+            "arguments": {
+              "section": "[H3]"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": "Now I can use `read_section` with `[H3]`."
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 9763,
+        "output": 36,
+        "cached": 8596
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "gemma4:31b",
+        "revision": "17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "gemma4",
+          "parameter_size": "30.7B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_ukjt8fcq",
+        "name": "read_section",
+        "arguments": {
+          "section": "[H3]"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_ukjt8fcq",
+      "content": "read_section [H3] C.2 Ablation for Different Masking Procedures ([D1] document-001.pdf), part 1; no more\n[H3] C.2 Ablation for Different Masking Procedures\n  [S6] body · p.16\nIn Section 3.1, we mention that BERT uses a mixed strategy for masking the target tokens when pre-training with the masked language model (MLM) objective. The following is an ablation study to evaluate the effect of different masking strategies.\n  [S7] body · p.16\nNote that the purpose of the masking strategies is to reduce the mismatch between pre-training\n  [S8] chart · p.16\n(no text available)\n  [S9] body · p.16\nand ﬁne-tuning, as the [MASK] symbol never ap- pears during the ﬁne-tuning stage. We report the Dev results for both MNLI and NER. For NER, we report both ﬁne-tuning and feature-based ap- proaches, as we expect the mismatch will be am- pliﬁed for the feature-based approach as the model will not have the chance to adjust the representa- tions.\n  [S10] table · p.16 (text/plain source)\nMasking Rates Dev Set Results\nMASK SAME RND MNLI NER Fine-tune Fine-tune Feature-based\n80% 10% 10% 84.2 95.4 94.9 100% 0% 0% 84.3 94.9 94.0 80% 0% 20% 84.1 95.2 94.6 80% 20% 0% 84.4 95.2 94.7 0% 20% 80% 83.7 94.8 94.6 0% 0% 100% 83.6 94.9 94.6\nTable 8: Ablation over different masking strategies.\n  [S11] body · p.16\nThe results are presented in Table 8. In the table, MASK means that we replace the target token with the [MASK] symbol for MLM; SAME means that we keep the target token as is; RND means that we replace the target token with another random token.\n  [S12] body · p.16\nThe numbers in the left part of the table repre- sent the probabilities of the speciﬁc strategies used during MLM pre-training (BERT uses 80%, 10%, 10%). The right part of the paper represents the Dev set results. For the feature-based approach, we concatenate the last 4 layers of BERT as the features, which was shown to be the best approach in Section 5.3.\n  [S13] body · p.16\nFrom the table it can be seen that ﬁne-tuning is surprisingly robust to different masking strategies. However, as expected, using only the MASK strat- egy was problematic when applying the feature- based approach to NER. Interestingly, using only the RND strategy performs much worse than our strategy as well.",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "S6",
+            "kind": "S",
+            "entity": "block",
+            "id": "ig3e5zofkbw3ke6mhxb32"
+          },
+          {
+            "key": "S7",
+            "kind": "S",
+            "entity": "block",
+            "id": "umgt7otkfsyebw68zo83l"
+          },
+          {
+            "key": "S8",
+            "kind": "S",
+            "entity": "block",
+            "id": "7b0stc9wb971mulwozc5e"
+          },
+          {
+            "key": "S9",
+            "kind": "S",
+            "entity": "block",
+            "id": "2gkesag0dcfuzjb4l0omf"
+          },
+          {
+            "key": "S10",
+            "kind": "S",
+            "entity": "block",
+            "id": "zyj876b51b5x2wkcxw7jq"
+          },
+          {
+            "key": "S11",
+            "kind": "S",
+            "entity": "block",
+            "id": "fbclkoiybt9lcqquvdk4n"
+          },
+          {
+            "key": "S12",
+            "kind": "S",
+            "entity": "block",
+            "id": "5fzdp99diuao7v5p138xx"
+          },
+          {
+            "key": "S13",
+            "kind": "S",
+            "entity": "block",
+            "id": "g6l6gs3w90u3con1bsr3j"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "qu6dakxo9igjnnvbtgszs",
+          "block_ids": [
+            "2gkesag0dcfuzjb4l0omf",
+            "zyj876b51b5x2wkcxw7jq"
+          ],
+          "extent": "complete"
+        }
+      ],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 7,
+      "prompt_tokens": 27648,
+      "output_tokens": 4096
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "When BERT used only random tokens for masking during pre-training (meaning a masking rate of 0% for [MASK] and 0% for SAME, and 100% for RND), it achieved a fine-tuned MNLI accuracy of 83.6 on the Dev set [S10].",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "reasoning": "I have Table 8 in [S10]. Let's analyze the data.\n\nTable 8 columns:\n- Masking Rates: MASK, SAME, RND\n- Dev Set Results: MNLI, NER Fine-tune, NER Feature-based\n\nRows for Masking Rates:\n1. 80% 10% 10% (This is the default BERT strategy) -> MNLI: 84.2\n2. 100% 0% 0% (Only MASK) -> MNLI: 84.3\n3. 80% 0% 20% -> MNLI: 84.1\n4. 80% 20% 0% -> MNLI: 84.4\n5. 0% 20% 80% -> MNLI: 83.7\n6. 0% 0% 100% (Only RND) -> MNLI: 83.6\n\nThe question asks: \"What fine-tuned MNLI accuracy did BERT get when masking used only random tokens?\"\n\n\"Only random tokens\" corresponds to the row where MASK=0%, SAME=0%, RND=100%.\nLooking at the table:\n`0% 0% 100% 83.6 94.9 94.6`\nThe first result under Dev Set Results (MNLI) for this row is 83.6.\n\nWait, let me double check the table alignment.\nColumns: `MASK SAME RND MNLI NER Fine-tune NER Feature-based` (implied by [S9] and [S10])\nRow `0% 0% 100%` has values `83.6 94.9 94.6`.\nMNLI is the first result column. So MNLI accuracy is 83.6.\n\nChecking the labels in [S10]:\n`Masking Rates Dev Set Results`\n`MASK SAME RND MNLI NER Fine-tune Fine-tune Feature-based`\nWait, the header is slightly confusing: `MNLI NER Fine-tune Fine-tune Feature-based`.\nActually it's probably:\nMNLI | NER Fine-tune | NER Feature-based.\nThis matches the text in [S9]: \"We report the Dev results for both MNLI and NER. For NER, we report both ﬁne-tuning and feature-based approaches\".\n\nSo the columns are:\n1. MASK %\n2. SAME %\n3. RND %\n4. MNLI\n5. NER Fine-tune\n6. NER Feature-based\n\nRow `0% 0% 100%` (only random tokens):\nMNLI = 83.6\nNER Fine-tune = 94.9\nNER Feature-based = 94.6\n\nThe answer is 83.6."
+      },
+      "stop": "end",
+      "usage": {
+        "input": 10541,
+        "output": 713,
+        "cached": 9608
+      },
+      "model": {
+        "provider": "ollama",
+        "name": "gemma4:31b",
+        "revision": "17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+        "context_tokens": 32768,
+        "capabilities": [
+          "completion",
+          "thinking",
+          "tools",
+          "vision"
+        ],
+        "properties": {
+          "family": "gemma4",
+          "parameter_size": "30.7B",
+          "quantization_level": "Q4_K_M",
+          "format": "gguf",
+          "native_context_tokens": "262144"
+        },
+        "max_output_tokens": 4096
+      }
+    },
+    {
+      "type": "turn_finished",
+      "answer": "When BERT used only random tokens for masking during pre-training (meaning a masking rate of 0% for [MASK] and 0% for SAME, and 100% for RND), it achieved a fine-tuned MNLI accuracy of 83.6 on the Dev set [S10].",
+      "citations": [
+        "S10"
+      ],
+      "sources": [
+        "S10"
+      ],
+      "validation": "valid",
+      "warnings": []
+    }
+  ]
+}

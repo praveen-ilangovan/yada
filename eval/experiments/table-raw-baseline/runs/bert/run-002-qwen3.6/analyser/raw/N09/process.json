@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "5gai2pacfgft941l7q047",
+   "What was the best test F1 among the published systems on SQuAD 1.1?"
+  ],
+  "exit_code": 0,
+  "seconds": 55.6,
+  "stdout": "Based on the results presented in Table 2 of the document, the best test F1 score among the systems explicitly categorized under the **\"Published\"** heading is **88.5**, achieved by the **R.M. Reader (Ensemble)**.\n\nIf your question refers to all prior state-of-the-art models shown alongside the published systems—including those listed as top leaderboard entries—the highest test F1 reported is **91.7**, achieved by **nlnet (Ensemble)**.\n\nCitations: unverifiable\n  - the answer cites no FEU or block keys (S#)\n\nSession jsjbr8ih3cinxx39d75fe  (follow up: yada ask -s jsjbr8ih3cinxx39d75fe \"...\")\n",
+  "stderr": "Session jsjbr8ih3cinxx39d75fe (collection 5gai2pacfgft941l7q047)\nAnalysing: What was the best test F1 among the published systems on SQuAD 1.1?\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ search_collection \"SQuAD 1.1 F1 test\" (semantic): 61 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n  ✓ read_section [H3] 4.2 SQuAD v1.1 ([D1] document-001.pdf), part 1; no more\nTokens for this question (all runs): model 33,100 in (26,291 cached), 3,514 out\nTokens for this session: model 33,100 in (26,291 cached), 3,514 out\n"
+ }
+]

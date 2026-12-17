@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "5gai2pacfgft941l7q047",
+   "BERT large test F1 on SQuAD 2.0"
+  ],
+  "exit_code": 0,
+  "seconds": 57.4,
+  "stdout": "The test F1 score for BERT large on SQuAD 2.0 is 83.1 [S1, S5].\n\nSources\n  [S1] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > 4 Experiments > 4.2 SQuAD v1.1 · p.7\n  [S5] document-001.pdf > BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding > Abstract · p.1\n\nCitations: valid\n\nSession 81kjbh8mvfk8bqg9g2vin  (follow up: yada ask -s 81kjbh8mvfk8bqg9g2vin \"...\")\n",
+  "stderr": "Session 81kjbh8mvfk8bqg9g2vin (collection 5gai2pacfgft941l7q047)\nAnalysing: BERT large test F1 on SQuAD 2.0\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ search_collection \"BERT large SQuAD 2.0 F1\" (lexical, match all, relevance): 0 FEU(s) in all (no FEU contains all of: bert large squad 2 0 f1); part 1: 0 returned, 0 not returned before in this turn; no more\n  ✓ search_collection \"BERT large F1 score SQuAD 2.0\" (semantic): 61 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\nTokens for this question (all runs): model 27,337 in (24,315 cached), 461 out\nTokens for this session: model 27,337 in (24,315 cached), 461 out\n"
+ }
+]

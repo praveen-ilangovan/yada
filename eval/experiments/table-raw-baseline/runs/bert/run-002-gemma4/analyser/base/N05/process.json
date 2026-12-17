@@ -1,0 +1,27 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "bazd44icl9gv93eaql72o",
+   "Which task's accuracy dropped most when next sentence prediction was removed?"
+  ],
+  "exit_code": 0,
+  "seconds": 140.3,
+  "stdout": "The analysis paused: it reached the step limit (agent_max_steps).\n\nSession k68lngd925je9lr5c0d2r  (continue: yada ask -s k68lngd925je9lr5c0d2r)\n",
+  "stderr": "Session k68lngd925je9lr5c0d2r (collection bazd44icl9gv93eaql72o)\nAnalysing: Which task's accuracy dropped most when next sentence prediction was removed?\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ search_collection \"next sentence prediction accuracy\" (lexical, match all, relevance): 0 FEU(s) in all (no FEU contains all of: next sentence prediction accuracy); part 1: 0 returned, 0 not returned before in this turn; no more\n  ✓ search_collection \"next sentence prediction\" (lexical, match all, relevance): 5 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; no more\n  ✓ search_collection \"Table 5\" (lexical, match all, relevance): 7 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n  ✓ search_collection \"Table 5\" (lexical, match all, relevance): 7 FEU(s) in all; part 2: 2 returned (6-7), 1 not returned before in this turn; no more\n  ✓ read_section [H8] 5.1 Effect of Pre-training Tasks ([D1] document-001.pdf), part 1; no more\n  ✓ list_blocks [D1] document-001.pdf (table): 8 block(s) in all; part 1: 8 returned (1-8); no more\n  ✓ read_document [D1] document-001.pdf from [S23], part 1; more follow\nTokens for this question (all runs): model 76,986 in (67,662 cached), 820 out\nTokens for this session: model 76,986 in (67,662 cached), 820 out\n"
+ },
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-s",
+   "k68lngd925je9lr5c0d2r"
+  ],
+  "exit_code": 0,
+  "seconds": 59.9,
+  "stdout": "Based on the ablation study presented in Table 5 [S23], the task whose accuracy dropped the most when next sentence prediction (NSP) was removed is **QNLI**, with a decrease from 88.4% for BERTBASE to 84.9% for the \"No NSP\" model, resulting in a drop of 3.5 percentage points [S23].\n\nSources\n  [S23] document-001.pdf > 5 Ablation Studies · p.8\n\nCitations: valid\n\nSession k68lngd925je9lr5c0d2r  (follow up: yada ask -s k68lngd925je9lr5c0d2r \"...\")\n",
+  "stderr": "Session k68lngd925je9lr5c0d2r (collection bazd44icl9gv93eaql72o)\nResuming turn 1: Which task's accuracy dropped most when next sentence prediction was removed? (8 tool result(s) kept)\nTokens for this question (all runs): model 92,875 in (81,333 cached), 1,398 out\nTokens for this session: model 92,875 in (81,333 cached), 1,398 out\n"
+ }
+]

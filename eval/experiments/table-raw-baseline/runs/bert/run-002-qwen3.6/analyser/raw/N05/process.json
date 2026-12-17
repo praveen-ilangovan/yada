@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "5gai2pacfgft941l7q047",
+   "Which task's accuracy dropped most when next sentence prediction was removed?"
+  ],
+  "exit_code": 0,
+  "seconds": 25.6,
+  "stdout": "Based on Table 5 in the BERT paper [S7], comparing BERTBASE to \"No NSP\" (trained without the next sentence prediction task), the accuracy drops for each task are:\n\n| Task | BERTBASE | No NSP | Drop |\n|------|----------|--------|------|\n| MNLI-m | 84.4 | 83.9 | 0.5 |\n| **QNLI** | **88.4** | **84.9** | **3.5** |\n| MRPC | 86.7 | 86.5 | 0.2 |\n| SST-2 | 92.7 | 92.6 | 0.1 |\n| SQuAD | 88.5 | 87.9 | 0.6 |\n\n**QNLI** had the largest accuracy drop of **3.5 points** (from 88.4 to 84.9) when next sentence prediction was removed [S7]. \n\nThe paper explicitly highlights this, stating that \"removing NSP hurts performance significantly on QNLI, MNLI, and SQuAD 1.1\" [S12], with QNLI suffering the most substantial degradation. This makes sense because QNLI (Question-answering NLI) directly requires understanding sentence relationships—precisely what the NSP task was designed to train the model for.\n\nSources\n  [S7] document-001.pdf > 5 Ablation Studies · p.8\n  [S12] document-001.pdf > 5.1 Effect of Pre-training Tasks · p.8\n\nCitations: valid\n\nSession nxbissl86ywyggy2wy8fq  (follow up: yada ask -s nxbissl86ywyggy2wy8fq \"...\")\n",
+  "stderr": "Session nxbissl86ywyggy2wy8fq (collection 5gai2pacfgft941l7q047)\nAnalysing: Which task's accuracy dropped most when next sentence prediction was removed?\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ read_document_info [D1] document-001.pdf\n  ✓ search_collection \"next sentence prediction accuracy removed dropped task\" (semantic): 61 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n  ✓ search_collection \"Table 5 Ablation pre-training tasks\" (lexical, match phrase, relevance): 0 FEU(s) in all (no FEU contains the phrase: table 5 ablation pre training tasks); part 1: 0 returned, 0 not returned before in this turn; no more\n  ✓ read_section [H4] 5 Ablation Studies ([D1] document-001.pdf), part 1; more follow\nTokens for this question (all runs): model 49,614 in (40,925 cached), 1,243 out\nTokens for this session: model 49,614 in (40,925 cached), 1,243 out\n"
+ }
+]
