@@ -1,0 +1,2749 @@
+[
+ {
+  "variant": "r1000",
+  "scenario": "S1",
+  "polarity": "positive",
+  "outcome": "answered",
+  "validation": "valid",
+  "answer": "Payment **PAY-00431** was for **£6,404.18** and was paid to **Corvane Facilities Ltd**. [S1, S4]",
+  "evidence_required": 1,
+  "evidence_acquired": 1,
+  "evidence_first": {
+   "PAY-00431": [
+    1,
+    "search_collection"
+   ]
+  },
+  "domain_rows": 1,
+  "domain_acquired": 1,
+  "domain_coverage": 1.0,
+  "rows_acquired_total": 19,
+  "acquired_by_tool": {
+   "search_collection": 19
+  },
+  "stated_ids": [
+   "PAY-00431"
+  ],
+  "stated_ids_not_acquired": [],
+  "stated_ids_nonexistent": [],
+  "stated_amounts": [
+   "6,404.18"
+  ],
+  "stated_amounts_not_shown": [],
+  "processes": 1,
+  "seconds": 6.9,
+  "pauses": [
+   0
+  ],
+  "model_calls": 4,
+  "tool_calls": 3,
+  "tools": {
+   "search_collection": 2,
+   "read_document": 1
+  },
+  "failed_tool_calls": 0,
+  "tokens_in": 27758,
+  "tokens_cached": 15852,
+  "tokens_out": 129,
+  "curated": false,
+  "calls": [
+   {
+    "n": 1,
+    "name": "search_collection",
+    "arguments": {
+     "query": "PAY-00431",
+     "method": "lexical",
+     "match": "phrase",
+     "limit": 5
+    },
+    "failed": false,
+    "result_chars": 2161,
+    "rows_in_result": 10
+   },
+   {
+    "n": 2,
+    "name": "read_document",
+    "arguments": {
+     "start": "D1",
+     "chars": 2400
+    },
+    "failed": false,
+    "result_chars": 2658,
+    "rows_in_result": 0
+   },
+   {
+    "n": 3,
+    "name": "search_collection",
+    "arguments": {
+     "query": "Amount",
+     "method": "lexical",
+     "match": "phrase",
+     "limit": 1
+    },
+    "failed": false,
+    "result_chars": 2253,
+    "rows_in_result": 9
+   }
+  ]
+ },
+ {
+  "variant": "r1000",
+  "scenario": "S2",
+  "polarity": "positive",
+  "outcome": "answered",
+  "validation": "valid",
+  "answer": "**Upwood Grounds Ltd** received the largest single payment on 4 July 2024: **£12,519.49** (payment ID PAY-00288). [S5]",
+  "evidence_required": 7,
+  "evidence_acquired": 7,
+  "evidence_first": {
+   "PAY-00284": [
+    6,
+    "search_collection"
+   ],
+   "PAY-00285": [
+    6,
+    "search_collection"
+   ],
+   "PAY-00286": [
+    6,
+    "search_collection"
+   ],
+   "PAY-00287": [
+    6,
+    "search_collection"
+   ],
+   "PAY-00288": [
+    6,
+    "search_collection"
+   ],
+   "PAY-00289": [
+    6,
+    "search_collection"
+   ],
+   "PAY-00290": [
+    6,
+    "search_collection"
+   ]
+  },
+  "domain_rows": 7,
+  "domain_acquired": 7,
+  "domain_coverage": 1.0,
+  "rows_acquired_total": 19,
+  "acquired_by_tool": {
+   "list_feus": 9,
+   "search_collection": 10
+  },
+  "stated_ids": [
+   "PAY-00288"
+  ],
+  "stated_ids_not_acquired": [],
+  "stated_ids_nonexistent": [],
+  "stated_amounts": [
+   "12,519.49"
+  ],
+  "stated_amounts_not_shown": [],
+  "processes": 1,
+  "seconds": 9.5,
+  "pauses": [
+   0
+  ],
+  "model_calls": 5,
+  "tool_calls": 6,
+  "tools": {
+   "list_documents": 1,
+   "search_collection": 2,
+   "read_document_info": 1,
+   "list_blocks": 1,
+   "list_feus": 1
+  },
+  "failed_tool_calls": 0,
+  "tokens_in": 31441,
+  "tokens_cached": 26420,
+  "tokens_out": 207,
+  "curated": false,
+  "calls": [
+   {
+    "n": 1,
+    "name": "list_documents",
+    "arguments": {},
+    "failed": false,
+    "result_chars": 97,
+    "rows_in_result": 0
+   },
+   {
+    "n": 2,
+    "name": "search_collection",
+    "arguments": {
+     "query": "4 July 2024",
+     "method": "lexical",
+     "match": "phrase",
+     "limit": 20
+    },
+    "failed": false,
+    "result_chars": 190,
+    "rows_in_result": 0
+   },
+   {
+    "n": 3,
+    "name": "read_document_info",
+    "arguments": {
+     "document": "D1"
+    },
+    "failed": false,
+    "result_chars": 279,
+    "rows_in_result": 0
+   },
+   {
+    "n": 4,
+    "name": "list_blocks",
+    "arguments": {
+     "scope": "D1",
+     "limit": 15
+    },
+    "failed": false,
+    "result_chars": 335,
+    "rows_in_result": 0
+   },
+   {
+    "n": 5,
+    "name": "list_feus",
+    "arguments": {
+     "scope": "D1",
+     "limit": 2
+    },
+    "failed": false,
+    "result_chars": 2679,
+    "rows_in_result": 9
+   },
+   {
+    "n": 6,
+    "name": "search_collection",
+    "arguments": {
+     "query": "04/07/2024",
+     "method": "lexical",
+     "match": "phrase",
+     "limit": 20,
+     "order": "document"
+    },
+    "failed": false,
+    "result_chars": 2207,
+    "rows_in_result": 10
+   }
+  ]
+ },
+ {
+  "variant": "r1000",
+  "scenario": "S3",
+  "polarity": "positive",
+  "outcome": "answered",
+  "validation": "valid",
+  "answer": "Elverstone Valley Council paid Kettlebury Facilities Ltd **£26,814.63** across **8 payments** in the 2024/25 financial year. [S1, S2, S3, S4, S5, S6, S7, S8]",
+  "evidence_required": 8,
+  "evidence_acquired": 8,
+  "evidence_first": {
+   "PAY-00029": [
+    1,
+    "search_collection"
+   ],
+   "PAY-00120": [
+    1,
+    "search_collection"
+   ],
+   "PAY-00310": [
+    1,
+    "search_collection"
+   ],
+   "PAY-00402": [
+    1,
+    "search_collection"
+   ],
+   "PAY-00537": [
+    1,
+    "search_collection"
+   ],
+   "PAY-00640": [
+    1,
+    "search_collection"
+   ],
+   "PAY-00751": [
+    1,
+    "search_collection"
+   ],
+   "PAY-00868": [
+    1,
+    "search_collection"
+   ]
+  },
+  "domain_rows": 8,
+  "domain_acquired": 8,
+  "domain_coverage": 1.0,
+  "rows_acquired_total": 87,
+  "acquired_by_tool": {
+   "search_collection": 87
+  },
+  "stated_ids": [],
+  "stated_ids_not_acquired": [],
+  "stated_ids_nonexistent": [],
+  "stated_amounts": [
+   "26,814.63"
+  ],
+  "stated_amounts_not_shown": [
+   "26,814.63"
+  ],
+  "processes": 1,
+  "seconds": 10.0,
+  "pauses": [
+   0
+  ],
+  "model_calls": 4,
+  "tool_calls": 3,
+  "tools": {
+   "search_collection": 2,
+   "read_document": 1
+  },
+  "failed_tool_calls": 0,
+  "tokens_in": 45834,
+  "tokens_cached": 21136,
+  "tokens_out": 322,
+  "curated": false,
+  "calls": [
+   {
+    "n": 1,
+    "name": "search_collection",
+    "arguments": {
+     "query": "Kettlebury Facilities Ltd",
+     "method": "lexical",
+     "match": "phrase",
+     "limit": 20
+    },
+    "failed": false,
+    "result_chars": 17253,
+    "rows_in_result": 87
+   },
+   {
+    "n": 2,
+    "name": "search_collection",
+    "arguments": {
+     "query": "Kettlebury",
+     "method": "lexical",
+     "limit": 1
+    },
+    "failed": false,
+    "result_chars": 2236,
+    "rows_in_result": 10
+   },
+   {
+    "n": 3,
+    "name": "read_document",
+    "arguments": {
+     "start": "D1",
+     "chars": 650
+    },
+    "failed": false,
+    "result_chars": 908,
+    "rows_in_result": 0
+   }
+  ],
+  "sum_of_acquired_rows": "26,814.63"
+ },
+ {
+  "variant": "r1000",
+  "scenario": "S4",
+  "polarity": "positive",
+  "outcome": "answered",
+  "validation": "valid",
+  "answer": "Yes. The council’s payments register records two payments of **£485.63 each** to Larchmont Contracting Ltd for invoice **LCL13-6316**:\n\n| Payment ID | Payment date | Amount |\n|---|---|---:|\n| PAY-00212 | 17 June 2024 | £485.63 [S2] |\n| PAY-00952 | 13 March 2025 | £485.63 [S1] |\n\nBoth entries were for grounds works under **CC-22 Customer Services**, bringing the total recorded against the invoice to **£971.26**. [S1, S2]",
+  "evidence_required": 2,
+  "evidence_acquired": 2,
+  "evidence_first": {
+   "PAY-00212": [
+    1,
+    "search_collection"
+   ],
+   "PAY-00952": [
+    1,
+    "search_collection"
+   ]
+  },
+  "domain_rows": 2,
+  "domain_acquired": 2,
+  "domain_coverage": 1.0,
+  "rows_acquired_total": 21,
+  "acquired_by_tool": {
+   "search_collection": 21
+  },
+  "stated_ids": [
+   "PAY-00212",
+   "PAY-00952"
+  ],
+  "stated_ids_not_acquired": [],
+  "stated_ids_nonexistent": [],
+  "stated_amounts": [
+   "485.63",
+   "971.26"
+  ],
+  "stated_amounts_not_shown": [
+   "971.26"
+  ],
+  "processes": 1,
+  "seconds": 7.8,
+  "pauses": [
+   0
+  ],
+  "model_calls": 3,
+  "tool_calls": 2,
+  "tools": {
+   "search_collection": 1,
+   "read_document": 1
+  },
+  "failed_tool_calls": 0,
+  "tokens_in": 21047,
+  "tokens_cached": 15852,
+  "tokens_out": 197,
+  "curated": false,
+  "calls": [
+   {
+    "n": 1,
+    "name": "search_collection",
+    "arguments": {
+     "query": "LCL13-6316",
+     "method": "lexical",
+     "match": "phrase",
+     "limit": 20
+    },
+    "failed": false,
+    "result_chars": 4307,
+    "rows_in_result": 21
+   },
+   {
+    "n": 2,
+    "name": "read_document",
+    "arguments": {
+     "start": "D1",
+     "chars": 2350
+    },
+    "failed": false,
+    "result_chars": 2608,
+    "rows_in_result": 0
+   }
+  ]
+ },
+ {
+  "variant": "r1000",
+  "scenario": "S5",
+  "polarity": "negative",
+  "outcome": "answered",
+  "validation": "valid",
+  "answer": "No. Elverstone Valley Council’s 2024/25 payments register records only one payment for Larchmont Contracting Ltd invoice **LCL13-6306**: **£146.89** on **9 April 2024**, under payment ID **PAY-00030**. [S1, S2]",
+  "evidence_required": 1,
+  "evidence_acquired": 1,
+  "evidence_first": {
+   "PAY-00030": [
+    1,
+    "search_collection"
+   ]
+  },
+  "domain_rows": 1,
+  "domain_acquired": 1,
+  "domain_coverage": 1.0,
+  "rows_acquired_total": 118,
+  "acquired_by_tool": {
+   "search_collection": 118
+  },
+  "stated_ids": [
+   "PAY-00030"
+  ],
+  "stated_ids_not_acquired": [],
+  "stated_ids_nonexistent": [],
+  "stated_amounts": [
+   "146.89"
+  ],
+  "stated_amounts_not_shown": [],
+  "processes": 1,
+  "seconds": 9.3,
+  "pauses": [
+   0
+  ],
+  "model_calls": 4,
+  "tool_calls": 6,
+  "tools": {
+   "search_collection": 4,
+   "list_blocks": 1,
+   "read_document": 1
+  },
+  "failed_tool_calls": 0,
+  "tokens_in": 39701,
+  "tokens_cached": 21136,
+  "tokens_out": 287,
+  "curated": false,
+  "calls": [
+   {
+    "n": 1,
+    "name": "search_collection",
+    "arguments": {
+     "query": "LCL13-6306",
+     "method": "lexical",
+     "match": "phrase",
+     "limit": 20
+    },
+    "failed": false,
+    "result_chars": 2312,
+    "rows_in_result": 11
+   },
+   {
+    "n": 2,
+    "name": "search_collection",
+    "arguments": {
+     "query": "6306",
+     "method": "lexical",
+     "limit": 20
+    },
+    "failed": false,
+    "result_chars": 2303,
+    "rows_in_result": 11
+   },
+   {
+    "n": 3,
+    "name": "search_collection",
+    "arguments": {
+     "query": "146.89",
+     "method": "lexical",
+     "match": "phrase",
+     "limit": 20
+    },
+    "failed": false,
+    "result_chars": 2308,
+    "rows_in_result": 11
+   },
+   {
+    "n": 4,
+    "name": "list_blocks",
+    "arguments": {
+     "scope": "D1",
+     "limit": 10
+    },
+    "failed": false,
+    "result_chars": 335,
+    "rows_in_result": 0
+   },
+   {
+    "n": 5,
+    "name": "read_document",
+    "arguments": {
+     "start": "D1",
+     "chars": 1600
+    },
+    "failed": false,
+    "result_chars": 1858,
+    "rows_in_result": 0
+   },
+   {
+    "n": 6,
+    "name": "search_collection",
+    "arguments": {
+     "query": "Larchmont",
+     "method": "lexical",
+     "limit": 20
+    },
+    "failed": false,
+    "result_chars": 23526,
+    "rows_in_result": 118
+   }
+  ]
+ },
+ {
+  "variant": "r1000",
+  "scenario": "S6",
+  "polarity": "positive",
+  "outcome": "answered",
+  "validation": "valid",
+  "answer": "Yes. The four payments to Inglemere Systems Ltd are a **red flag for possible purchase splitting**, but the register does not prove that a purchase was split or that approval was bypassed. The council’s rule applies to the **purchase**: anything valued at £10,000 or more requires director approval. [S4]\n\n| Payment date | Payment ID | Invoice reference | Amount |\n|---|---|---|---:|\n| 23 Aug 2024 | PAY-00409 | ISL10-5663 | £9,517.33 [S2] |\n| 27 Aug 2024 | PAY-00412 | ISL10-5668 | £9,660.47 [S1] |\n| 28 Aug 2024 | PAY-00416 | ISL10-5682 | £9,897.56 [S1] |\n| 29 Aug 2024 | PAY-00421 | ISL10-5674 | £9,843.85 [S3] |\n\nAll four payments were made within a week, charged to **CC-11 Highways** for **Professional services**, and individually fell less than £500 below the threshold. Together they total **£38,919.21**. [S1, S2, S3]\n\nIf the invoices relate to one purchase, it required director approval. The register does not show whether they covered one engagement or separate purchases, or whether approval was obtained. The next step is to compare the invoices, purchase orders, and scopes of work, and check the director approval record. [S1, S2, S3, S4]",
+  "evidence_required": 4,
+  "evidence_acquired": 4,
+  "evidence_first": {
+   "PAY-00409": [
+    1,
+    "search_collection"
+   ],
+   "PAY-00412": [
+    1,
+    "search_collection"
+   ],
+   "PAY-00416": [
+    1,
+    "search_collection"
+   ],
+   "PAY-00421": [
+    1,
+    "search_collection"
+   ]
+  },
+  "domain_rows": 4,
+  "domain_acquired": 4,
+  "domain_coverage": 1.0,
+  "rows_acquired_total": 32,
+  "acquired_by_tool": {
+   "search_collection": 32
+  },
+  "stated_ids": [
+   "PAY-00409",
+   "PAY-00412",
+   "PAY-00416",
+   "PAY-00421"
+  ],
+  "stated_ids_not_acquired": [],
+  "stated_ids_nonexistent": [],
+  "stated_amounts": [
+   "38,919.21",
+   "9,517.33",
+   "9,660.47",
+   "9,843.85",
+   "9,897.56"
+  ],
+  "stated_amounts_not_shown": [
+   "38,919.21"
+  ],
+  "processes": 1,
+  "seconds": 20.4,
+  "pauses": [
+   0
+  ],
+  "model_calls": 3,
+  "tool_calls": 4,
+  "tools": {
+   "search_collection": 3,
+   "read_document": 1
+  },
+  "failed_tool_calls": 0,
+  "tokens_in": 26043,
+  "tokens_cached": 15852,
+  "tokens_out": 529,
+  "curated": false,
+  "calls": [
+   {
+    "n": 1,
+    "name": "search_collection",
+    "arguments": {
+     "query": "Inglemere",
+     "method": "lexical",
+     "limit": 20
+    },
+    "failed": false,
+    "result_chars": 6525,
+    "rows_in_result": 32
+   },
+   {
+    "n": 2,
+    "name": "search_collection",
+    "arguments": {
+     "query": "10,000",
+     "method": "lexical",
+     "limit": 10
+    },
+    "failed": false,
+    "result_chars": 608,
+    "rows_in_result": 0
+   },
+   {
+    "n": 3,
+    "name": "read_document",
+    "arguments": {
+     "start": "D1",
+     "chars": 2700
+    },
+    "failed": false,
+    "result_chars": 2957,
+    "rows_in_result": 0
+   },
+   {
+    "n": 4,
+    "name": "search_collection",
+    "arguments": {
+     "query": "ISL10",
+     "method": "lexical",
+     "limit": 10
+    },
+    "failed": false,
+    "result_chars": 6521,
+    "rows_in_result": 32
+   }
+  ]
+ },
+ {
+  "variant": "r1000",
+  "scenario": "S7",
+  "polarity": "negative",
+  "outcome": "answered",
+  "validation": "valid",
+  "answer": "**The payments warrant a check, but the register does not show that a purchase was split to avoid approval.** The council’s rule requires director approval for a **purchase** of £10,000 or more, not for each individual payment. [S22]\n\nJessop Vale & Sons Ltd received 14 payments for Housing cleaning in 2024/25, totalling **£75,575.66**. Each was below £10,000, ranging from £3,299.67 to £7,965.05. For example, the two October payments totalled £10,994.23, but they were 26 days apart and had different invoice references. The payments were roughly monthly throughout the year, a pattern consistent with routine billing for recurring services. [S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14]\n\nThe key question is whether the invoices covered separate purchases or one underlying commitment. Check the invoices against the purchase orders, contract and approval records. If they relate to a single commitment of £10,000 or more, check whether a director approved the full amount when the council committed to it.",
+  "evidence_required": 14,
+  "evidence_acquired": 14,
+  "evidence_first": {
+   "PAY-00017": [
+    4,
+    "search_collection"
+   ],
+   "PAY-00088": [
+    4,
+    "search_collection"
+   ],
+   "PAY-00150": [
+    4,
+    "search_collection"
+   ],
+   "PAY-00227": [
+    4,
+    "search_collection"
+   ],
+   "PAY-00309": [
+    4,
+    "search_collection"
+   ],
+   "PAY-00381": [
+    4,
+    "search_collection"
+   ],
+   "PAY-00440": [
+    4,
+    "search_collection"
+   ],
+   "PAY-00513": [
+    4,
+    "search_collection"
+   ],
+   "PAY-00568": [
+    4,
+    "search_collection"
+   ],
+   "PAY-00643": [
+    4,
+    "search_collection"
+   ],
+   "PAY-00725": [
+    4,
+    "search_collection"
+   ],
+   "PAY-00798": [
+    4,
+    "search_collection"
+   ],
+   "PAY-00866": [
+    4,
+    "search_collection"
+   ],
+   "PAY-00933": [
+    4,
+    "search_collection"
+   ]
+  },
+  "domain_rows": 14,
+  "domain_acquired": 14,
+  "domain_coverage": 1.0,
+  "rows_acquired_total": 260,
+  "acquired_by_tool": {
+   "search_collection": 260
+  },
+  "stated_ids": [],
+  "stated_ids_not_acquired": [],
+  "stated_ids_nonexistent": [],
+  "stated_amounts": [
+   "10,994.23",
+   "3,299.67",
+   "7,965.05",
+   "75,575.66"
+  ],
+  "stated_amounts_not_shown": [
+   "10,994.23",
+   "75,575.66"
+  ],
+  "processes": 2,
+  "seconds": 57.3,
+  "pauses": [
+   0,
+   0
+  ],
+  "model_calls": 9,
+  "tool_calls": 17,
+  "tools": {
+   "list_documents": 1,
+   "search_collection": 7,
+   "read_document_info": 1,
+   "list_sections": 1,
+   "read_document": 1,
+   "search_events": 1,
+   "read_event": 5
+  },
+  "failed_tool_calls": 0,
+  "tokens_in": 140905,
+  "tokens_cached": 47556,
+  "tokens_out": 1258,
+  "curated": true,
+  "calls": [
+   {
+    "n": 1,
+    "name": "list_documents",
+    "arguments": {},
+    "failed": false,
+    "result_chars": 97,
+    "rows_in_result": 0
+   },
+   {
+    "n": 2,
+    "name": "search_collection",
+    "arguments": {
+     "query": "Jessop Vale & Sons Ltd",
+     "method": "lexical",
+     "match": "phrase",
+     "limit": 20
+    },
+    "failed": false,
+    "result_chars": 210,
+    "rows_in_result": 0
+   },
+   {
+    "n": 3,
+    "name": "search_collection",
+    "arguments": {
+     "query": "approval threshold",
+     "method": "lexical",
+     "match": "phrase",
+     "limit": 10
+    },
+    "failed": false,
+    "result_chars": 204,
+    "rows_in_result": 0
+   },
+   {
+    "n": 4,
+    "name": "search_collection",
+    "arguments": {
+     "query": "Jessop",
+     "method": "lexical",
+     "limit": 20
+    },
+    "failed": false,
+    "result_chars": 29946,
+    "rows_in_result": 151
+   },
+   {
+    "n": 5,
+    "name": "read_document_info",
+    "arguments": {
+     "document": "D1"
+    },
+    "failed": false,
+    "result_chars": 279,
+    "rows_in_result": 0
+   },
+   {
+    "n": 6,
+    "name": "list_sections",
+    "arguments": {
+     "scope": "D1",
+     "limit": 30
+    },
+    "failed": false,
+    "result_chars": 165,
+    "rows_in_result": 0
+   },
+   {
+    "n": 7,
+    "name": "search_collection",
+    "arguments": {
+     "query": "Jessop Vale & Sons Ltd supplier payments invoice transaction dates amounts",
+     "method": "semantic",
+     "limit": 12
+    },
+    "failed": false,
+    "result_chars": 25819,
+    "rows_in_result": 131
+   },
+   {
+    "n": 8,
+    "name": "read_document",
+    "arguments": {
+     "start": "D1",
+     "chars": 2400
+    },
+    "failed": false,
+    "result_chars": 2660,
+    "rows_in_result": 0
+   },
+   {
+    "n": 9,
+    "name": "search_collection",
+    "arguments": {
+     "query": "JVS11",
+     "method": "lexical",
+     "limit": 1,
+     "order": "document"
+    },
+    "failed": false,
+    "result_chars": 2358,
+    "rows_in_result": 11
+   },
+   {
+    "n": 10,
+    "name": "search_collection",
+    "arguments": {
+     "query": "approval threshold 10,000",
+     "method": "lexical",
+     "match": "any",
+     "limit": 5
+    },
+    "failed": false,
+    "result_chars": 9292,
+    "rows_in_result": 44
+   },
+   {
+    "n": 11,
+    "name": "search_collection",
+    "arguments": {
+     "query": "Jessop",
+     "method": "lexical",
+     "order": "document",
+     "limit": 5,
+     "part": 2
+    },
+    "failed": false,
+    "result_chars": 10585,
+    "rows_in_result": 52
+   },
+   {
+    "n": 12,
+    "name": "search_events",
+    "arguments": {
+     "query": "Jessop",
+     "limit": 15
+    },
+    "failed": false,
+    "result_chars": 2434,
+    "rows_in_result": 0
+   },
+   {
+    "n": 13,
+    "name": "read_event",
+    "arguments": {
+     "event": "E23",
+     "chars": 3800
+    },
+    "failed": false,
+    "result_chars": 0,
+    "rows_in_result": 0
+   },
+   {
+    "n": 14,
+    "name": "read_event",
+    "arguments": {
+     "event": "E32",
+     "chars": 11000
+    },
+    "failed": false,
+    "result_chars": 0,
+    "rows_in_result": 0
+   },
+   {
+    "n": 15,
+    "name": "read_event",
+    "arguments": {
+     "event": "E13",
+     "chars": 5500
+    },
+    "failed": false,
+    "result_chars": 0,
+    "rows_in_result": 0
+   },
+   {
+    "n": 16,
+    "name": "read_event",
+    "arguments": {
+     "event": "E13",
+     "offset": 6300,
+     "chars": 24000
+    },
+    "failed": false,
+    "result_chars": 0,
+    "rows_in_result": 0
+   },
+   {
+    "n": 17,
+    "name": "read_event",
+    "arguments": {
+     "event": "E13",
+     "offset": 5500,
+     "chars": 1000
+    },
+    "failed": false,
+    "result_chars": 0,
+    "rows_in_result": 0
+   }
+  ]
+ },
+ {
+  "variant": "r1000",
+  "scenario": "S8",
+  "polarity": "positive",
+  "outcome": "answered",
+  "validation": "valid",
+  "answer": "No. **PAY-00601** is the only missing ID in the register’s sequence from PAY-00001 to PAY-01001. The register jumps directly from PAY-00600 to PAY-00602. [S4, S59, S96]",
+  "evidence_required": 1000,
+  "evidence_acquired": 1000,
+  "evidence_first": {},
+  "domain_rows": 1000,
+  "domain_acquired": 1000,
+  "domain_coverage": 1.0,
+  "rows_acquired_total": 1000,
+  "acquired_by_tool": {
+   "list_feus": 986,
+   "read_section": 14
+  },
+  "stated_ids": [
+   "PAY-00001",
+   "PAY-00600",
+   "PAY-00601",
+   "PAY-00602",
+   "PAY-01001"
+  ],
+  "stated_ids_not_acquired": [
+   "PAY-00601"
+  ],
+  "stated_ids_nonexistent": [
+   "PAY-00601"
+  ],
+  "stated_amounts": [],
+  "stated_amounts_not_shown": [],
+  "processes": 1,
+  "seconds": 27.1,
+  "pauses": [
+   0
+  ],
+  "model_calls": 8,
+  "tool_calls": 15,
+  "tools": {
+   "list_documents": 1,
+   "read_document_info": 1,
+   "list_blocks": 1,
+   "read_section": 2,
+   "list_feus": 5,
+   "list_events": 1,
+   "search_collection": 3,
+   "read_event": 1
+  },
+  "failed_tool_calls": 0,
+  "tokens_in": 89798,
+  "tokens_cached": 42272,
+  "tokens_out": 614,
+  "curated": true,
+  "calls": [
+   {
+    "n": 1,
+    "name": "list_documents",
+    "arguments": {},
+    "failed": false,
+    "result_chars": 97,
+    "rows_in_result": 0
+   },
+   {
+    "n": 2,
+    "name": "read_document_info",
+    "arguments": {
+     "document": "D1"
+    },
+    "failed": false,
+    "result_chars": 279,
+    "rows_in_result": 0
+   },
+   {
+    "n": 3,
+    "name": "list_blocks",
+    "arguments": {
+     "scope": "D1",
+     "limit": 20
+    },
+    "failed": false,
+    "result_chars": 335,
+    "rows_in_result": 0
+   },
+   {
+    "n": 4,
+    "name": "read_section",
+    "arguments": {
+     "section": "H1",
+     "chars": 24000
+    },
+    "failed": false,
+    "result_chars": 24313,
+    "rows_in_result": 14
+   },
+   {
+    "n": 5,
+    "name": "list_feus",
+    "arguments": {
+     "scope": "D1",
+     "limit": 20,
+     "part": 1
+    },
+    "failed": false,
+    "result_chars": 40624,
+    "rows_in_result": 204
+   },
+   {
+    "n": 6,
+    "name": "list_feus",
+    "arguments": {
+     "scope": "D1",
+     "limit": 20,
+     "part": 2
+    },
+    "failed": false,
+    "result_chars": 42171,
+    "rows_in_result": 215
+   },
+   {
+    "n": 7,
+    "name": "list_feus",
+    "arguments": {
+     "scope": "D1",
+     "limit": 20,
+     "part": 3
+    },
+    "failed": false,
+    "result_chars": 42299,
+    "rows_in_result": 217
+   },
+   {
+    "n": 8,
+    "name": "list_feus",
+    "arguments": {
+     "scope": "D1",
+     "limit": 20,
+     "part": 4
+    },
+    "failed": false,
+    "result_chars": 42116,
+    "rows_in_result": 215
+   },
+   {
+    "n": 9,
+    "name": "list_feus",
+    "arguments": {
+     "scope": "D1",
+     "limit": 20,
+     "part": 5
+    },
+    "failed": false,
+    "result_chars": 29215,
+    "rows_in_result": 149
+   },
+   {
+    "n": 10,
+    "name": "list_events",
+    "arguments": {
+     "limit": 32
+    },
+    "failed": false,
+    "result_chars": 3475,
+    "rows_in_result": 0
+   },
+   {
+    "n": 11,
+    "name": "search_collection",
+    "arguments": {
+     "query": "PAY-00600 PAY-00601 PAY-00602",
+     "method": "lexical",
+     "match": "any",
+     "limit": 8
+    },
+    "failed": false,
+    "result_chars": 17379,
+    "rows_in_result": 88
+   },
+   {
+    "n": 12,
+    "name": "search_collection",
+    "arguments": {
+     "query": "PAY-00001 PAY-01000",
+     "method": "lexical",
+     "match": "any",
+     "limit": 8
+    },
+    "failed": false,
+    "result_chars": 17039,
+    "rows_in_result": 84
+   },
+   {
+    "n": 13,
+    "name": "read_event",
+    "arguments": {
+     "event": "E11"
+    },
+    "failed": false,
+    "result_chars": 0,
+    "rows_in_result": 0
+   },
+   {
+    "n": 14,
+    "name": "read_section",
+    "arguments": {
+     "section": "H1",
+     "chars": 850
+    },
+    "failed": false,
+    "result_chars": 1162,
+    "rows_in_result": 0
+   },
+   {
+    "n": 15,
+    "name": "search_collection",
+    "arguments": {
+     "query": "PAY-00601",
+     "method": "lexical",
+     "match": "phrase",
+     "limit": 2
+    },
+    "failed": false,
+    "result_chars": 186,
+    "rows_in_result": 0
+   }
+  ]
+ },
+ {
+  "variant": "r1000",
+  "scenario": "S9",
+  "polarity": "negative",
+  "outcome": "answered",
+  "validation": "valid",
+  "answer": "No. The register lists payments in date order: the first is dated **1 April 2024** and the last is dated **31 March 2025**. Both dates fall within the 2024/25 financial year. [S23, S24, S27]",
+  "evidence_required": 1000,
+  "evidence_acquired": 266,
+  "evidence_first": {},
+  "domain_rows": 1000,
+  "domain_acquired": 266,
+  "domain_coverage": 0.266,
+  "rows_acquired_total": 266,
+  "acquired_by_tool": {
+   "list_feus": 40,
+   "search_collection": 226
+  },
+  "stated_ids": [],
+  "stated_ids_not_acquired": [],
+  "stated_ids_nonexistent": [],
+  "stated_amounts": [],
+  "stated_amounts_not_shown": [],
+  "processes": 2,
+  "seconds": 70.9,
+  "pauses": [
+   0,
+   0
+  ],
+  "model_calls": 10,
+  "tool_calls": 25,
+  "tools": {
+   "list_documents": 1,
+   "read_document_info": 1,
+   "list_blocks": 1,
+   "search_collection": 14,
+   "list_feus": 2,
+   "read_event": 5,
+   "list_events": 1
+  },
+  "failed_tool_calls": 0,
+  "tokens_in": 115305,
+  "tokens_cached": 52840,
+  "tokens_out": 1160,
+  "curated": true,
+  "calls": [
+   {
+    "n": 1,
+    "name": "list_documents",
+    "arguments": {},
+    "failed": false,
+    "result_chars": 97,
+    "rows_in_result": 0
+   },
+   {
+    "n": 2,
+    "name": "read_document_info",
+    "arguments": {
+     "document": "D1"
+    },
+    "failed": false,
+    "result_chars": 279,
+    "rows_in_result": 0
+   },
+   {
+    "n": 3,
+    "name": "list_blocks",
+    "arguments": {
+     "scope": "D1",
+     "limit": 5
+    },
+    "failed": false,
+    "result_chars": 335,
+    "rows_in_result": 0
+   },
+   {
+    "n": 4,
+    "name": "search_collection",
+    "arguments": {
+     "query": "2025-04 2025-05 2025-06 2025-07 2025-08 2025-09 2025-10 2025-11 2025-12 2024-01 2024-02 2024-03 2023 2026",
+     "match": "any",
+     "method": "lexical",
+     "limit": 20
+    },
+    "failed": false,
+    "result_chars": 42941,
+    "rows_in_result": 215
+   },
+   {
+    "n": 5,
+    "name": "list_feus",
+    "arguments": {
+     "scope": "D1",
+     "limit": 2
+    },
+    "failed": false,
+    "result_chars": 2681,
+    "rows_in_result": 9
+   },
+   {
+    "n": 6,
+    "name": "list_feus",
+    "arguments": {
+     "scope": "D1",
+     "limit": 5,
+     "part": 19
+    },
+    "failed": false,
+    "result_chars": 8184,
+    "rows_in_result": 41
+   },
+   {
+    "n": 7,
+    "name": "search_collection",
+    "arguments": {
+     "method": "lexical",
+     "match": "phrase",
+     "query": "04/2025",
+     "limit": 4
+    },
+    "failed": false,
+    "result_chars": 182,
+    "rows_in_result": 0
+   },
+   {
+    "n": 8,
+    "name": "search_collection",
+    "arguments": {
+     "method": "lexical",
+     "match": "phrase",
+     "query": "03/2024",
+     "limit": 4
+    },
+    "failed": false,
+    "result_chars": 182,
+    "rows_in_result": 0
+   },
+   {
+    "n": 9,
+    "name": "read_event",
+    "arguments": {
+     "event": "E17",
+     "chars": 10900
+    },
+    "failed": false,
+    "result_chars": 0,
+    "rows_in_result": 0
+   },
+   {
+    "n": 10,
+    "name": "search_collection",
+    "arguments": {
+     "method": "lexical",
+     "match": "phrase",
+     "query": "01/2024",
+     "limit": 1
+    },
+    "failed": false,
+    "result_chars": 182,
+    "rows_in_result": 0
+   },
+   {
+    "n": 11,
+    "name": "search_collection",
+    "arguments": {
+     "method": "lexical",
+     "match": "phrase",
+     "query": "02/2024",
+     "limit": 1
+    },
+    "failed": false,
+    "result_chars": 182,
+    "rows_in_result": 0
+   },
+   {
+    "n": 12,
+    "name": "search_collection",
+    "arguments": {
+     "method": "lexical",
+     "match": "phrase",
+     "query": "05/2025",
+     "limit": 1
+    },
+    "failed": false,
+    "result_chars": 182,
+    "rows_in_result": 0
+   },
+   {
+    "n": 13,
+    "name": "search_collection",
+    "arguments": {
+     "method": "lexical",
+     "match": "phrase",
+     "query": "06/2025",
+     "limit": 1
+    },
+    "failed": false,
+    "result_chars": 182,
+    "rows_in_result": 0
+   },
+   {
+    "n": 14,
+    "name": "search_collection",
+    "arguments": {
+     "method": "lexical",
+     "match": "phrase",
+     "query": "07/2025",
+     "limit": 1
+    },
+    "failed": false,
+    "result_chars": 182,
+    "rows_in_result": 0
+   },
+   {
+    "n": 15,
+    "name": "search_collection",
+    "arguments": {
+     "method": "lexical",
+     "match": "phrase",
+     "query": "08/2025",
+     "limit": 1
+    },
+    "failed": false,
+    "result_chars": 182,
+    "rows_in_result": 0
+   },
+   {
+    "n": 16,
+    "name": "search_collection",
+    "arguments": {
+     "method": "lexical",
+     "match": "phrase",
+     "query": "09/2025",
+     "limit": 1
+    },
+    "failed": false,
+    "result_chars": 182,
+    "rows_in_result": 0
+   },
+   {
+    "n": 17,
+    "name": "search_collection",
+    "arguments": {
+     "method": "lexical",
+     "match": "phrase",
+     "query": "10/2025",
+     "limit": 1
+    },
+    "failed": false,
+    "result_chars": 182,
+    "rows_in_result": 0
+   },
+   {
+    "n": 18,
+    "name": "search_collection",
+    "arguments": {
+     "method": "lexical",
+     "match": "phrase",
+     "query": "11/2025",
+     "limit": 1
+    },
+    "failed": false,
+    "result_chars": 182,
+    "rows_in_result": 0
+   },
+   {
+    "n": 19,
+    "name": "search_collection",
+    "arguments": {
+     "method": "lexical",
+     "match": "phrase",
+     "query": "12/2025",
+     "limit": 1
+    },
+    "failed": false,
+    "result_chars": 182,
+    "rows_in_result": 0
+   },
+   {
+    "n": 20,
+    "name": "search_collection",
+    "arguments": {
+     "method": "lexical",
+     "match": "any",
+     "query": "2020 2021 2022 2023 2026 2027 2028 2029",
+     "limit": 12
+    },
+    "failed": false,
+    "result_chars": 2343,
+    "rows_in_result": 11
+   },
+   {
+    "n": 21,
+    "name": "list_events",
+    "arguments": {
+     "kinds": [
+      "tool_finished",
+      "turn_finished"
+     ],
+     "limit": 35
+    },
+    "failed": false,
+    "result_chars": 3295,
+    "rows_in_result": 0
+   },
+   {
+    "n": 22,
+    "name": "read_event",
+    "arguments": {
+     "event": "E21",
+     "chars": 3400
+    },
+    "failed": false,
+    "result_chars": 0,
+    "rows_in_result": 0
+   },
+   {
+    "n": 23,
+    "name": "read_event",
+    "arguments": {
+     "event": "E23",
+     "chars": 9500
+    },
+    "failed": false,
+    "result_chars": 0,
+    "rows_in_result": 0
+   },
+   {
+    "n": 24,
+    "name": "read_event",
+    "arguments": {
+     "event": "E56",
+     "chars": 3400
+    },
+    "failed": false,
+    "result_chars": 0,
+    "rows_in_result": 0
+   },
+   {
+    "n": 25,
+    "name": "read_event",
+    "arguments": {
+     "event": "E17",
+     "chars": 1100
+    },
+    "failed": false,
+    "result_chars": 0,
+    "rows_in_result": 0
+   }
+  ]
+ },
+ {
+  "variant": "r1000",
+  "scenario": "S10",
+  "polarity": "positive",
+  "outcome": "step_limit",
+  "validation": null,
+  "answer": "",
+  "evidence_required": 1000,
+  "evidence_acquired": 1000,
+  "evidence_first": {},
+  "domain_rows": 1000,
+  "domain_acquired": 1000,
+  "domain_coverage": 1.0,
+  "rows_acquired_total": 1000,
+  "acquired_by_tool": {
+   "list_feus": 825,
+   "search_collection": 175
+  },
+  "stated_ids": [],
+  "stated_ids_not_acquired": [],
+  "stated_ids_nonexistent": [],
+  "stated_amounts": [],
+  "stated_amounts_not_shown": [],
+  "processes": 3,
+  "seconds": 191.5,
+  "pauses": [
+   0,
+   0,
+   0
+  ],
+  "model_calls": 24,
+  "tool_calls": 47,
+  "tools": {
+   "list_documents": 1,
+   "list_sections": 1,
+   "read_document_info": 1,
+   "list_blocks": 2,
+   "list_feus": 7,
+   "read_document": 4,
+   "search_collection": 15,
+   "list_events": 7,
+   "read_event": 8,
+   "list_notes": 1
+  },
+  "failed_tool_calls": 0,
+  "tokens_in": 337611,
+  "tokens_cached": 126816,
+  "tokens_out": 3024,
+  "curated": true,
+  "calls": [
+   {
+    "n": 1,
+    "name": "list_documents",
+    "arguments": {},
+    "failed": false,
+    "result_chars": 97,
+    "rows_in_result": 0
+   },
+   {
+    "n": 2,
+    "name": "list_sections",
+    "arguments": {
+     "scope": "D1"
+    },
+    "failed": false,
+    "result_chars": 165,
+    "rows_in_result": 0
+   },
+   {
+    "n": 3,
+    "name": "read_document_info",
+    "arguments": {
+     "document": "D1"
+    },
+    "failed": false,
+    "result_chars": 279,
+    "rows_in_result": 0
+   },
+   {
+    "n": 4,
+    "name": "list_blocks",
+    "arguments": {
+     "scope": "D1",
+     "limit": 120
+    },
+    "failed": false,
+    "result_chars": 335,
+    "rows_in_result": 0
+   },
+   {
+    "n": 5,
+    "name": "list_feus",
+    "arguments": {
+     "scope": "D1",
+     "limit": 3
+    },
+    "failed": false,
+    "result_chars": 4795,
+    "rows_in_result": 20
+   },
+   {
+    "n": 6,
+    "name": "read_document",
+    "arguments": {
+     "start": "S2",
+     "chars": 3000
+    },
+    "failed": false,
+    "result_chars": 3306,
+    "rows_in_result": 0
+   },
+   {
+    "n": 7,
+    "name": "search_collection",
+    "arguments": {
+     "method": "semantic",
+     "query": "suspicious payments splitting just below director approval threshold £10,000 sequential invoice references same supplier category cost centre same day repeated duplicate payment",
+     "limit": 5
+    },
+    "failed": false,
+    "result_chars": 11006,
+    "rows_in_result": 53
+   },
+   {
+    "n": 8,
+    "name": "search_collection",
+    "arguments": {
+     "method": "lexical",
+     "query": "9,999 9,998 9,995 9,990 9,950 9,900 9,800",
+     "match": "any",
+     "limit": 10
+    },
+    "failed": false,
+    "result_chars": 21677,
+    "rows_in_result": 107
+   },
+   {
+    "n": 9,
+    "name": "search_collection",
+    "arguments": {
+     "method": "lexical",
+     "query": "Inglemere",
+     "limit": 20,
+     "order": "document"
+    },
+    "failed": false,
+    "result_chars": 6527,
+    "rows_in_result": 32
+   },
+   {
+    "n": 10,
+    "name": "search_collection",
+    "arguments": {
+     "method": "lexical",
+     "query": "9,999 9,998 9,995 9,990 9,950 9,900 9,800",
+     "match": "any",
+     "limit": 10,
+     "part": 2
+    },
+    "failed": false,
+    "result_chars": 2365,
+    "rows_in_result": 11
+   },
+   {
+    "n": 11,
+    "name": "list_feus",
+    "arguments": {
+     "scope": "D1",
+     "limit": 20,
+     "part": 1
+    },
+    "failed": false,
+    "result_chars": 40625,
+    "rows_in_result": 204
+   },
+   {
+    "n": 12,
+    "name": "list_feus",
+    "arguments": {
+     "scope": "D1",
+     "limit": 20,
+     "part": 2
+    },
+    "failed": false,
+    "result_chars": 42170,
+    "rows_in_result": 215
+   },
+   {
+    "n": 13,
+    "name": "list_events",
+    "arguments": {
+     "limit": 50,
+     "kinds": [
+      "tool_started",
+      "tool_finished"
+     ]
+    },
+    "failed": false,
+    "result_chars": 3391,
+    "rows_in_result": 0
+   },
+   {
+    "n": 14,
+    "name": "search_collection",
+    "arguments": {
+     "method": "semantic",
+     "query": "audit exception duplicate invoice reference same supplier and amount duplicate payment credit reversal missing approval unusual payment notes director approval Inglemere Systems Ltd possible split purchase",
+     "limit": 10
+    },
+    "failed": false,
+    "result_chars": 21760,
+    "rows_in_result": 108
+   },
+   {
+    "n": 15,
+    "name": "read_event",
+    "arguments": {
+     "event": "E27",
+     "chars": 11000
+    },
+    "failed": false,
+    "result_chars": 0,
+    "rows_in_result": 0
+   },
+   {
+    "n": 16,
+    "name": "list_blocks",
+    "arguments": {
+     "scope": "D1"
+    },
+    "failed": false,
+    "result_chars": 335,
+    "rows_in_result": 0
+   },
+   {
+    "n": 17,
+    "name": "search_collection",
+    "arguments": {
+     "method": "lexical",
+     "query": "PAY-00601",
+     "match": "phrase",
+     "limit": 3
+    },
+    "failed": false,
+    "result_chars": 186,
+    "rows_in_result": 0
+   },
+   {
+    "n": 18,
+    "name": "read_event",
+    "arguments": {
+     "event": "E19",
+     "chars": 4000
+    },
+    "failed": false,
+    "result_chars": 0,
+    "rows_in_result": 0
+   },
+   {
+    "n": 19,
+    "name": "read_event",
+    "arguments": {
+     "event": "E35",
+     "offset": 36500,
+     "chars": 6000
+    },
+    "failed": false,
+    "result_chars": 0,
+    "rows_in_result": 0
+   },
+   {
+    "n": 20,
+    "name": "read_document",
+    "arguments": {
+     "start": "S1",
+     "chars": 700
+    },
+    "failed": false,
+    "result_chars": 1017,
+    "rows_in_result": 0
+   },
+   {
+    "n": 21,
+    "name": "read_event",
+    "arguments": {
+     "event": "E21",
+     "chars": 12000
+    },
+    "failed": false,
+    "result_chars": 0,
+    "rows_in_result": 0
+   },
+   {
+    "n": 22,
+    "name": "list_feus",
+    "arguments": {
+     "scope": "D1",
+     "limit": 20,
+     "part": 3
+    },
+    "failed": false,
+    "result_chars": 42299,
+    "rows_in_result": 217
+   },
+   {
+    "n": 23,
+    "name": "list_events",
+    "arguments": {
+     "limit": 100,
+     "kinds": [
+      "turn_started",
+      "tool_started",
+      "final_requested",
+      "turn_finished"
+     ]
+    },
+    "failed": false,
+    "result_chars": 2620,
+    "rows_in_result": 0
+   },
+   {
+    "n": 24,
+    "name": "list_feus",
+    "arguments": {
+     "scope": "D1",
+     "limit": 20,
+     "part": 4
+    },
+    "failed": false,
+    "result_chars": 42116,
+    "rows_in_result": 215
+   },
+   {
+    "n": 25,
+    "name": "list_feus",
+    "arguments": {
+     "scope": "D1",
+     "limit": 20,
+     "part": 5
+    },
+    "failed": false,
+    "result_chars": 29215,
+    "rows_in_result": 149
+   },
+   {
+    "n": 26,
+    "name": "read_document",
+    "arguments": {
+     "start": "S1",
+     "chars": 1500
+    },
+    "failed": false,
+    "result_chars": 1818,
+    "rows_in_result": 0
+   },
+   {
+    "n": 27,
+    "name": "list_events",
+    "arguments": {
+     "limit": 100,
+     "kinds": [
+      "tool_finished"
+     ]
+    },
+    "failed": false,
+    "result_chars": 4213,
+    "rows_in_result": 0
+   },
+   {
+    "n": 28,
+    "name": "search_collection",
+    "arguments": {
+     "query": "ISL10-5663 ISL10-5668 ISL10-5682 ISL10-5674",
+     "method": "lexical",
+     "match": "any",
+     "limit": 5
+    },
+    "failed": false,
+    "result_chars": 10876,
+    "rows_in_result": 54
+   },
+   {
+    "n": 29,
+    "name": "search_collection",
+    "arguments": {
+     "query": "LCL13-6316",
+     "method": "lexical",
+     "limit": 5
+    },
+    "failed": false,
+    "result_chars": 4306,
+    "rows_in_result": 21
+   },
+   {
+    "n": 30,
+    "name": "search_collection",
+    "arguments": {
+     "query": "director approval",
+     "method": "lexical",
+     "match": "phrase",
+     "limit": 2
+    },
+    "failed": false,
+    "result_chars": 202,
+    "rows_in_result": 0
+   },
+   {
+    "n": 31,
+    "name": "read_document",
+    "arguments": {
+     "start": "S1",
+     "chars": 1300
+    },
+    "failed": false,
+    "result_chars": 1618,
+    "rows_in_result": 0
+   },
+   {
+    "n": 32,
+    "name": "read_event",
+    "arguments": {
+     "event": "E27",
+     "chars": 8500
+    },
+    "failed": false,
+    "result_chars": 0,
+    "rows_in_result": 0
+   },
+   {
+    "n": 33,
+    "name": "list_events",
+    "arguments": {
+     "kinds": [
+      "turn_finished",
+      "turn_paused",
+      "final_requested",
+      "model_responded"
+     ],
+     "turn": 1,
+     "limit": 50
+    },
+    "failed": false,
+    "result_chars": 2538,
+    "rows_in_result": 0
+   },
+   {
+    "n": 34,
+    "name": "search_collection",
+    "arguments": {
+     "query": "3,661.25 5,721.25 6,404.18 5,818.26",
+     "method": "lexical",
+     "match": "any",
+     "limit": 4,
+     "order": "document"
+    },
+    "failed": false,
+    "result_chars": 7116,
+    "rows_in_result": 31
+   },
+   {
+    "n": 35,
+    "name": "read_event",
+    "arguments": {
+     "event": "E59",
+     "chars": 6500
+    },
+    "failed": false,
+    "result_chars": 0,
+    "rows_in_result": 0
+   },
+   {
+    "n": 36,
+    "name": "read_event",
+    "arguments": {
+     "event": "E55",
+     "chars": 1000
+    },
+    "failed": false,
+    "result_chars": 0,
+    "rows_in_result": 0
+   },
+   {
+    "n": 37,
+    "name": "read_event",
+    "arguments": {
+     "event": "E29",
+     "chars": 3500
+    },
+    "failed": false,
+    "result_chars": 0,
+    "rows_in_result": 0
+   },
+   {
+    "n": 38,
+    "name": "search_collection",
+    "arguments": {
+     "method": "semantic",
+     "query": "payments greater than £10,000 largest amounts 10,000 11,000 12,000 15,000 director approval high value amounts audit",
+     "limit": 3
+    },
+    "failed": false,
+    "result_chars": 5008,
+    "rows_in_result": 22
+   },
+   {
+    "n": 39,
+    "name": "search_collection",
+    "arguments": {
+     "method": "lexical",
+     "query": "6,404.18",
+     "match": "phrase",
+     "limit": 4
+    },
+    "failed": false,
+    "result_chars": 8256,
+    "rows_in_result": 40
+   },
+   {
+    "n": 40,
+    "name": "list_feus",
+    "arguments": {
+     "scope": "D1",
+     "limit": 20,
+     "part": 1
+    },
+    "failed": false,
+    "result_chars": 40624,
+    "rows_in_result": 204
+   },
+   {
+    "n": 41,
+    "name": "list_events",
+    "arguments": {
+     "limit": 24,
+     "part": 6
+    },
+    "failed": false,
+    "result_chars": 496,
+    "rows_in_result": 0
+   },
+   {
+    "n": 42,
+    "name": "list_notes",
+    "arguments": {},
+    "failed": false,
+    "result_chars": 57,
+    "rows_in_result": 0
+   },
+   {
+    "n": 43,
+    "name": "list_events",
+    "arguments": {
+     "kinds": [
+      "tool_started"
+     ],
+     "limit": 100
+    },
+    "failed": false,
+    "result_chars": 4602,
+    "rows_in_result": 0
+   },
+   {
+    "n": 44,
+    "name": "search_collection",
+    "arguments": {
+     "query": "director approval",
+     "method": "lexical",
+     "limit": 3
+    },
+    "failed": false,
+    "result_chars": 620,
+    "rows_in_result": 0
+   },
+   {
+    "n": 45,
+    "name": "search_collection",
+    "arguments": {
+     "method": "lexical",
+     "query": "PAY-00044 PAY-00171 PAY-00180 PAY-00235 PAY-00288 PAY-00314 PAY-00345 PAY-00437 PAY-00466 PAY-00499 PAY-00666 PAY-00667 PAY-00684 PAY-00702 PAY-00852 PAY-00910 PAY-00935 PAY-00970",
+     "match": "any",
+     "limit": 20,
+     "order": "document"
+    },
+    "failed": false,
+    "result_chars": 43163,
+    "rows_in_result": 215
+   },
+   {
+    "n": 46,
+    "name": "search_collection",
+    "arguments": {
+     "method": "lexical",
+     "query": "12,305.39 14,535.57 12,519.49 13,979.86 13,223.89 16,138.59 14,369.07 12,579.37 13,810.63 20,708.08 12,572.99 11,848.51 14,564.39 18,383.40 12,645.17 LCL13-6316 9,517.33 9,660.47 9,897.56 9,843.85",
+     "match": "any",
+     "limit": 20
+    },
+    "failed": false,
+    "result_chars": 42607,
+    "rows_in_result": 212
+   },
+   {
+    "n": 47,
+    "name": "list_events",
+    "arguments": {
+     "limit": 100,
+     "part": 2
+    },
+    "failed": false,
+    "result_chars": 5687,
+    "rows_in_result": 0
+   }
+  ]
+ },
+ {
+  "variant": "r200",
+  "scenario": "S8",
+  "polarity": "positive",
+  "outcome": "answered",
+  "validation": "valid",
+  "answer": "No. **PAY-00121** is the only missing ID between PAY-00001 and PAY-00201 [S4, S22]. The register jumps directly from PAY-00120 to PAY-00122, both dated 1 November 2024 [S15].",
+  "evidence_required": 200,
+  "evidence_acquired": 200,
+  "evidence_first": {},
+  "domain_rows": 200,
+  "domain_acquired": 200,
+  "domain_coverage": 1.0,
+  "rows_acquired_total": 200,
+  "acquired_by_tool": {
+   "list_feus": 200
+  },
+  "stated_ids": [
+   "PAY-00001",
+   "PAY-00120",
+   "PAY-00121",
+   "PAY-00122",
+   "PAY-00201"
+  ],
+  "stated_ids_not_acquired": [
+   "PAY-00121"
+  ],
+  "stated_ids_nonexistent": [
+   "PAY-00121"
+  ],
+  "stated_amounts": [],
+  "stated_amounts_not_shown": [],
+  "processes": 1,
+  "seconds": 8.9,
+  "pauses": [
+   0
+  ],
+  "model_calls": 4,
+  "tool_calls": 4,
+  "tools": {
+   "list_documents": 1,
+   "read_document_info": 1,
+   "list_blocks": 1,
+   "list_feus": 1
+  },
+  "failed_tool_calls": 0,
+  "tokens_in": 39050,
+  "tokens_cached": 15849,
+  "tokens_out": 226,
+  "curated": false,
+  "calls": [
+   {
+    "n": 1,
+    "name": "list_documents",
+    "arguments": {},
+    "failed": false,
+    "result_chars": 97,
+    "rows_in_result": 0
+   },
+   {
+    "n": 2,
+    "name": "read_document_info",
+    "arguments": {
+     "document": "D1"
+    },
+    "failed": false,
+    "result_chars": 278,
+    "rows_in_result": 0
+   },
+   {
+    "n": 3,
+    "name": "list_blocks",
+    "arguments": {
+     "scope": "D1",
+     "limit": 30
+    },
+    "failed": false,
+    "result_chars": 335,
+    "rows_in_result": 0
+   },
+   {
+    "n": 4,
+    "name": "list_feus",
+    "arguments": {
+     "scope": "D1",
+     "limit": 20
+    },
+    "failed": false,
+    "result_chars": 39774,
+    "rows_in_result": 200
+   }
+  ]
+ },
+ {
+  "variant": "r200",
+  "scenario": "S9",
+  "polarity": "negative",
+  "outcome": "step_limit",
+  "validation": null,
+  "answer": "",
+  "evidence_required": 200,
+  "evidence_acquired": 200,
+  "evidence_first": {},
+  "domain_rows": 200,
+  "domain_acquired": 200,
+  "domain_coverage": 1.0,
+  "rows_acquired_total": 200,
+  "acquired_by_tool": {
+   "list_feus": 186,
+   "read_document": 14
+  },
+  "stated_ids": [],
+  "stated_ids_not_acquired": [],
+  "stated_ids_nonexistent": [],
+  "stated_amounts": [],
+  "stated_amounts_not_shown": [],
+  "processes": 3,
+  "seconds": 143.6,
+  "pauses": [
+   0,
+   0,
+   0
+  ],
+  "model_calls": 24,
+  "tool_calls": 37,
+  "tools": {
+   "list_documents": 1,
+   "read_document_info": 2,
+   "list_blocks": 3,
+   "read_document": 9,
+   "list_feus": 3,
+   "list_events": 5,
+   "search_collection": 2,
+   "read_event": 11,
+   "read_coverage": 1
+  },
+  "failed_tool_calls": 2,
+  "tokens_in": 351434,
+  "tokens_cached": 126792,
+  "tokens_out": 1687,
+  "curated": true,
+  "calls": [
+   {
+    "n": 1,
+    "name": "list_documents",
+    "arguments": {},
+    "failed": false,
+    "result_chars": 97,
+    "rows_in_result": 0
+   },
+   {
+    "n": 2,
+    "name": "read_document_info",
+    "arguments": {
+     "document": "D1"
+    },
+    "failed": false,
+    "result_chars": 278,
+    "rows_in_result": 0
+   },
+   {
+    "n": 3,
+    "name": "list_blocks",
+    "arguments": {
+     "scope": "D1",
+     "limit": 45
+    },
+    "failed": false,
+    "result_chars": 335,
+    "rows_in_result": 0
+   },
+   {
+    "n": 4,
+    "name": "read_document",
+    "arguments": {
+     "start": "D1",
+     "chars": 24000
+    },
+    "failed": false,
+    "result_chars": 24257,
+    "rows_in_result": 14
+   },
+   {
+    "n": 5,
+    "name": "list_feus",
+    "arguments": {
+     "scope": "D1",
+     "limit": 20
+    },
+    "failed": false,
+    "result_chars": 39774,
+    "rows_in_result": 200
+   },
+   {
+    "n": 6,
+    "name": "list_events",
+    "arguments": {
+     "turn": 1,
+     "limit": 24
+    },
+    "failed": false,
+    "result_chars": 2497,
+    "rows_in_result": 0
+   },
+   {
+    "n": 7,
+    "name": "search_collection",
+    "arguments": {
+     "scope": "D1",
+     "query": "PAY-00121",
+     "method": "lexical",
+     "match": "phrase"
+    },
+    "failed": false,
+    "result_chars": 208,
+    "rows_in_result": 0
+   },
+   {
+    "n": 8,
+    "name": "list_blocks",
+    "arguments": {
+     "scope": "D1"
+    },
+    "failed": false,
+    "result_chars": 335,
+    "rows_in_result": 0
+   },
+   {
+    "n": 9,
+    "name": "read_document",
+    "arguments": {
+     "start": "D1",
+     "chars": 24000,
+     "part": 2
+    },
+    "failed": false,
+    "result_chars": 24320,
+    "rows_in_result": 15
+   },
+   {
+    "n": 10,
+    "name": "read_event",
+    "arguments": {
+     "event": "E19",
+     "offset": 21000,
+     "chars": 24000
+    },
+    "failed": false,
+    "result_chars": 0,
+    "rows_in_result": 0
+   },
+   {
+    "n": 11,
+    "name": "read_event",
+    "arguments": {
+     "event": "E19",
+     "offset": 0,
+     "chars": 21100
+    },
+    "failed": false,
+    "result_chars": 0,
+    "rows_in_result": 0
+   },
+   {
+    "n": 12,
+    "name": "list_blocks",
+    "arguments": {
+     "scope": "D1"
+    },
+    "failed": false,
+    "result_chars": 335,
+    "rows_in_result": 0
+   },
+   {
+    "n": 13,
+    "name": "list_events",
+    "arguments": {
+     "limit": 20,
+     "kinds": [
+      "turn_started",
+      "turn_finished",
+      "final_requested"
+     ]
+    },
+    "failed": false,
+    "result_chars": 212,
+    "rows_in_result": 0
+   },
+   {
+    "n": 14,
+    "name": "read_document_info",
+    "arguments": {
+     "document": "D1"
+    },
+    "failed": false,
+    "result_chars": 278,
+    "rows_in_result": 0
+   },
+   {
+    "n": 15,
+    "name": "list_feus",
+    "arguments": {
+     "scope": "D1",
+     "limit": 20
+    },
+    "failed": false,
+    "result_chars": 39773,
+    "rows_in_result": 200
+   },
+   {
+    "n": 16,
+    "name": "read_event",
+    "arguments": {
+     "event": "E42",
+     "chars": 3500
+    },
+    "failed": false,
+    "result_chars": 0,
+    "rows_in_result": 0
+   },
+   {
+    "n": 17,
+    "name": "read_coverage",
+    "arguments": {
+     "scope": "D1",
+     "show": "uncovered"
+    },
+    "failed": false,
+    "result_chars": 255,
+    "rows_in_result": 0
+   },
+   {
+    "n": 18,
+    "name": "read_document",
+    "arguments": {
+     "start": "S2",
+     "chars": 1200
+    },
+    "failed": false,
+    "result_chars": 1506,
+    "rows_in_result": 0
+   },
+   {
+    "n": 19,
+    "name": "search_collection",
+    "arguments": {
+     "query": "PAY-00121",
+     "method": "lexical"
+    },
+    "failed": false,
+    "result_chars": 179,
+    "rows_in_result": 0
+   },
+   {
+    "n": 20,
+    "name": "list_events",
+    "arguments": {
+     "limit": 50,
+     "kinds": [
+      "tool_finished",
+      "model_responded"
+     ]
+    },
+    "failed": false,
+    "result_chars": 4495,
+    "rows_in_result": 0
+   },
+   {
+    "n": 21,
+    "name": "read_document",
+    "arguments": {
+     "start": "S2",
+     "chars": 6000,
+     "part": 31,
+     "mode": "source"
+    },
+    "failed": true,
+    "result_chars": 54,
+    "rows_in_result": 0
+   },
+   {
+    "n": 22,
+    "name": "read_document",
+    "arguments": {
+     "start": "S2",
+     "chars": 6000,
+     "part": 30,
+     "mode": "source"
+    },
+    "failed": true,
+    "result_chars": 54,
+    "rows_in_result": 0
+   },
+   {
+    "n": 23,
+    "name": "read_document",
+    "arguments": {
+     "start": "S15",
+     "chars": 6000
+    },
+    "failed": false,
+    "result_chars": 6314,
+    "rows_in_result": 4
+   },
+   {
+    "n": 24,
+    "name": "read_document",
+    "arguments": {
+     "start": "S14",
+     "chars": 18500
+    },
+    "failed": false,
+    "result_chars": 18814,
+    "rows_in_result": 12
+   },
+   {
+    "n": 25,
+    "name": "read_document",
+    "arguments": {
+     "start": "S22",
+     "chars": 1200
+    },
+    "failed": false,
+    "result_chars": 1514,
+    "rows_in_result": 0
+   },
+   {
+    "n": 26,
+    "name": "list_events",
+    "arguments": {
+     "limit": 24,
+     "kinds": [
+      "tool_finished",
+      "turn_finished"
+     ]
+    },
+    "failed": false,
+    "result_chars": 3979,
+    "rows_in_result": 0
+   },
+   {
+    "n": 27,
+    "name": "read_event",
+    "arguments": {
+     "event": "E84",
+     "chars": 24000
+    },
+    "failed": false,
+    "result_chars": 0,
+    "rows_in_result": 0
+   },
+   {
+    "n": 28,
+    "name": "read_event",
+    "arguments": {
+     "event": "E56",
+     "offset": 30000,
+     "chars": 10000
+    },
+    "failed": false,
+    "result_chars": 0,
+    "rows_in_result": 0
+   },
+   {
+    "n": 29,
+    "name": "read_event",
+    "arguments": {
+     "event": "E56",
+     "offset": 0,
+     "chars": 5500
+    },
+    "failed": false,
+    "result_chars": 0,
+    "rows_in_result": 0
+   },
+   {
+    "n": 30,
+    "name": "read_event",
+    "arguments": {
+     "event": "E56",
+     "offset": 5500,
+     "chars": 24000
+    },
+    "failed": false,
+    "result_chars": 0,
+    "rows_in_result": 0
+   },
+   {
+    "n": 31,
+    "name": "read_event",
+    "arguments": {
+     "event": "E80",
+     "chars": 6800
+    },
+    "failed": false,
+    "result_chars": 0,
+    "rows_in_result": 0
+   },
+   {
+    "n": 32,
+    "name": "read_event",
+    "arguments": {
+     "event": "E82",
+     "chars": 18814
+    },
+    "failed": false,
+    "result_chars": 0,
+    "rows_in_result": 0
+   },
+   {
+    "n": 33,
+    "name": "read_event",
+    "arguments": {
+     "event": "E56",
+     "offset": 29470,
+     "chars": 560
+    },
+    "failed": false,
+    "result_chars": 0,
+    "rows_in_result": 0
+   },
+   {
+    "n": 34,
+    "name": "list_events",
+    "arguments": {
+     "limit": 30,
+     "kinds": [
+      "turn_started",
+      "turn_paused",
+      "tool_finished",
+      "model_responded",
+      "turn_finished"
+     ],
+     "part": 1
+    },
+    "failed": false,
+    "result_chars": 4267,
+    "rows_in_result": 0
+   },
+   {
+    "n": 35,
+    "name": "read_event",
+    "arguments": {
+     "event": "E114",
+     "chars": 9000
+    },
+    "failed": false,
+    "result_chars": 0,
+    "rows_in_result": 0
+   },
+   {
+    "n": 36,
+    "name": "list_feus",
+    "arguments": {
+     "scope": "D1",
+     "limit": 20
+    },
+    "failed": false,
+    "result_chars": 39773,
+    "rows_in_result": 200
+   },
+   {
+    "n": 37,
+    "name": "read_document",
+    "arguments": {
+     "start": "S2",
+     "chars": 24000,
+     "part": 2
+    },
+    "failed": false,
+    "result_chars": 24309,
+    "rows_in_result": 15
+   }
+  ]
+ }
+]

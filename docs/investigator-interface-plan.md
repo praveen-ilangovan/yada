@@ -412,3 +412,7 @@ investigations.
 6. **Workstream B:** DOCX table reads return Word XML, and DOCX table previews are empty.
 
 Workstream B is not begun; its scope is to be discussed separately.
+
+**Update (2026-12-18):** Workstream B's objectives were revised and approved (Decision 1): see
+`docs/research/knowledge-description/TABLE-DISCOVERABILITY.md` §1.9 and `eval/experiments/table-evidence/REVIEW.md`
+§1.1. They supersede the scope in §0.

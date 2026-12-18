@@ -155,6 +155,57 @@ Agreed after the read-only audits of the investigator's experience
 | Workstream B: table retrieval and investigation research | After A (A closed 2026-12-16; B's scope to be discussed separately). How best to retrieve, understand and cite a discovered table. Discovery and investigation representations may differ. Candidates (indexed representation, structured representations, whole tables or portions, visual content, specialist models, combinations) are research candidates, not decisions. Not started. **To be re-examined (2026-12-17, J-053):** after the BERT repeat (J-052), the reviewers reframed the question as whether YADA can recognise and acquire sufficient table evidence, irrespective of how it is distributed across retrieval units. Objectives under review; a baseline on the current implementation comes first. |
 | Boundaries | Milestone 1 stays closed; embedding, ingestion and discoverability are not reopened without new evidence; no premature fragmentation tuning; no specialist tools or models before their necessity is evaluated; the 20-session pilot and the full table investigation evaluation are not started. |
 
+### 1.9 Workstream B objectives (Decision 1, approved 2026-12-18)
+
+Full text: `eval/experiments/table-evidence/REVIEW.md` §1.1 (J-055). This supersedes Workstream B's scope in §1.8 and
+in `docs/investigator-interface-plan.md` §0.
+
+| | Decision |
+|---|---|
+| Framing | YADA is fundamentally a researcher and investigator; tables are one form of evidence within that capability. B keeps tabular evidence as its immediate subject; its evaluation methodology applies to evidence of any kind |
+| Framework | Reuse and extend the text-investigation evaluation framework (`eval/experiments/table-evidence/TEXT-METHODOLOGY.md`): ground-truth schema, hybrid rubric, blind judging, trace measures. No separate framework for tables |
+| Comparator | Textual evidence is included, to establish whether differences in investigative performance are specific to tables or more fundamental |
+| Research question | Can YADA recognise and acquire sufficient evidence to answer a question, irrespective of how that evidence is distributed across retrieval units? |
+| Objectives | B-O1 investigative capability (baseline); B-O2 diagnosis (table-specific or shared); B-O3 investigative efficiency, only once capability is established; B-O4 research directions after diagnosis |
+| Distinctions | Evidence acquisition vs utilisation; evidence sufficiency vs exhaustive coverage (required evidence depends on the question); investigative capability vs efficiency |
+| Measures | Answer correctness, evidence acquisition, evidential support and investigative effort, separately measurable |
+| Not predetermined | Delegation, deterministic computation, specialist agents, alternative representations: potential directions after baseline failures are diagnosed |
+| Not decided | Corpus (Decision 2: §1.10), question count, models, sampling, production limits, replacing `table-indexing/PROPOSALS.md` A |
+
+### 1.10 Workstream B corpus (Decision 2, approved 2026-12-18)
+
+Options and trade-offs: `eval/experiments/table-evidence/CORPUS-OPTIONS.md` (J-056).
+
+| | Decision |
+|---|---|
+| D2.1 Staged corpus | Approved (Option 4): the existing corpus for continuity and comparison; constructed records for controlled investigation and precise ground truth; real-world multi-year records later, informed by the baseline |
+| D2.2 Constructed records | A coherent fictional organisation with an underlying history: consistent entities, transactions and events across documents and periods, not documents built around predetermined questions. It must support: discrepancies within a document; discrepancies only visible across individually consistent documents; evidence across documents, tables, prose and periods; conclusions requiring complete coverage; relationships to be discovered rather than supplied. Independently verifiable ground truth, including the evidence justifying each conclusion. Negative investigations, where no discrepancy exists, distinguishing justified absence from failure to discover. No artificial cues. Document types illustrative only |
+| D2.3 Prose-only twins | Approved. Evidential, not merely factual, equivalence: the prose keeps the records' evidence and complexity, without summarising or making conclusions more explicit. Equivalent representations are evaluated in separate libraries |
+| D2.4 Text comparator | Approved: the 10 ground-truth questions plus A3, F2 and N3 (complete coverage) |
+| D2.5 Privacy Act and Acts Interpretation Act | Verify; include only if meaningful and independently verifiable. Checked 2026-12-18 (`checks/ACTS-CROSS-DOCUMENT.md`): 14 shared amending Acts, consistent across both; recommended for inclusion after a manual check |
+| D2.6 NIST SP 800-53 | Deferred, until a capability is identified that the current corpus cannot cover |
+| Not approved | The constructed corpus's specific design, size and document inventory. No generation, experiments or production changes before the design is reviewed |
+
+### 1.11 Evaluation principle (reviewers, 2026-12-18; standing)
+
+| | Principle |
+|---|---|
+| Priority | The speed of the experimental feedback loop. A rich corpus is desirable, but not several-hour evaluations to validate individual hypotheses or minor changes |
+| Practice | Prefer deterministic verification; small, targeted evaluations for individual research questions; representative controls when validating interventions; full matrices only for baselines and significant regression checks; estimate runtime before proposing substantial runs |
+| Rule | The scope of an evaluation is proportionate to the decision it informs |
+| Constructed corpus, decided so far | Water utility acceptable subject to the real-data feasibility check (`eval/experiments/table-evidence/REAL-DATA-FEASIBILITY.md`, J-057); proposed size acceptable in principle if evaluation stays manageable; DOCX first; other design decisions pending |
+
+### 1.12 Immediate scope: single-table investigation (reviewers, 2026-12-18)
+
+| | Decision |
+|---|---|
+| Scope | One DOCX document, one large table (potentially thousands of rows), evidence across many production FEUs; current production implementation, tools, prompts, representations and limits; one model initially; a small scenario set |
+| Capabilities | Factual retrieval (control); relationships within one FEU; distant rows; discrepancies visible only from distributed evidence; complete coverage; negatives. Directed and open investigations |
+| Data | Simplest source supporting these with exact ground truth. Northumbrian Water checked (CC BY 4.0; largest table 454 populated rows × 50 columns): not suitable. A deterministic synthetic table is proposed (`eval/experiments/single-table/PROPOSAL.md`, J-058) |
+| Evaluation | Existing methodology where applicable; correctness, acquisition, support and effort kept separate; deterministic verification; sufficient evidence and its distribution over actual production FEUs established per scenario. The aim is to observe behaviour, not a comprehensive benchmark |
+| Deferred | Multi-document constructed corpus (§1.10, §1.11; designs kept). Progression: several tables; mixed table and prose; several documents; table-versus-prose and real-world investigations |
+
+
 ## 2. The evidence, by line of work
 
 All runs used the same embedder (`qwen3-embedding:0.6b`, `num_ctx` 2,048, YADA's query instruction), YADA's unit

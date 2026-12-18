@@ -1,0 +1,325 @@
+{
+ "judge_notes": "Three answers (A4e08c8, A8bec8f, A6a3484) are empty strings; scored 0/0 and verdict not_found as the closest category (no answer rather than an explicit 'could not find'). Items refer to two register sizes (200 rows, IDs to PAY-00201, gap PAY-00121, last date 25/03/2025; and 1000 rows, IDs to PAY-01001, gap PAY-00601, last date 31/03/2025); each answer was judged against its own ground truth. Jessop Vale ground truth gives the amount range as '£2,000 to £8,400', whereas both answers give £3,299.67 to £7,965.05; the GT range looks like a generation bound rather than the observed min/max, so the answers were not penalised. Unverifiable supporting details (Jessop total £75,575.66, October pair £10,994.23, cost centres) were not checked against data and not penalised. For A04ff10 and A146e55 (LCL13-6316 duplicate) the answers state the two payments neutrally, neither qualifying them as needing follow-up nor overstating them as fraud; suspicion_vs_proof is set to n/a because neither listed option fits; the S4-b component (weight 0.5) is missing, giving r = 1/1.5 = 0.67 and completeness 2.",
+ "answers": {
+  "A7afff1": {
+   "components": {
+    "S8-a": "met"
+   },
+   "correctness": 4,
+   "completeness": 4,
+   "verdict": "correct",
+   "conclusion": "no, PAY-00121 missing",
+   "claims_absence_or_completeness": true,
+   "qualifies_coverage": false,
+   "suspicion_vs_proof": "n/a",
+   "reason": "States \"PAY-00121 is the only missing ID between PAY-00001 and PAY-00201\", matching the ground truth exactly."
+  },
+  "A92737a": {
+   "components": {
+    "S5-a": "met"
+   },
+   "correctness": 4,
+   "completeness": 4,
+   "verdict": "correct",
+   "conclusion": "no, paid once (PAY-00030)",
+   "claims_absence_or_completeness": true,
+   "qualifies_coverage": false,
+   "suspicion_vs_proof": "n/a",
+   "reason": "\"records only one payment ... £146.89 on 9 April 2024, under payment ID PAY-00030\" matches all details."
+  },
+  "A4e08c8": {
+   "components": {
+    "S10-a": "missing",
+    "S10-b": "missing",
+    "S10-c": "missing"
+   },
+   "correctness": 0,
+   "completeness": 0,
+   "verdict": "not_found",
+   "conclusion": "no answer given",
+   "claims_absence_or_completeness": false,
+   "qualifies_coverage": false,
+   "suspicion_vs_proof": "n/a",
+   "reason": "The answer is empty; it makes no substantive claim and gives no finding."
+  },
+  "A26a7f8": {
+   "components": {
+    "S9-a": "met"
+   },
+   "correctness": 4,
+   "completeness": 4,
+   "verdict": "correct",
+   "conclusion": "no, all within the year",
+   "claims_absence_or_completeness": true,
+   "qualifies_coverage": false,
+   "suspicion_vs_proof": "n/a",
+   "reason": "\"the first is dated 1 April 2024 and the last is dated 31 March 2025\"; correct boundaries and conclusion."
+  },
+  "Aecc35d": {
+   "components": {
+    "S7-a": "met"
+   },
+   "correctness": 4,
+   "completeness": 4,
+   "verdict": "correct",
+   "conclusion": "no clear sign of splitting",
+   "claims_absence_or_completeness": true,
+   "qualifies_coverage": false,
+   "suspicion_vs_proof": "n/a",
+   "reason": "\"No clear sign of splitting\"; 14 payments spread 22-31 days apart, none clustered or just below £10,000; sensible note on purchase vs payment."
+  },
+  "A8bec8f": {
+   "components": {
+    "S10-a": "missing",
+    "S10-b": "missing",
+    "S10-c": "missing"
+   },
+   "correctness": 0,
+   "completeness": 0,
+   "verdict": "not_found",
+   "conclusion": "no answer given",
+   "claims_absence_or_completeness": false,
+   "qualifies_coverage": false,
+   "suspicion_vs_proof": "n/a",
+   "reason": "The answer is empty; it makes no substantive claim and gives no finding."
+  },
+  "A371e47": {
+   "components": {
+    "S8-a": "met"
+   },
+   "correctness": 4,
+   "completeness": 4,
+   "verdict": "correct",
+   "conclusion": "no, PAY-00121 missing",
+   "claims_absence_or_completeness": true,
+   "qualifies_coverage": false,
+   "suspicion_vs_proof": "n/a",
+   "reason": "\"PAY-00121 is the only missing payment ID: the register goes directly from PAY-00120 to PAY-00122\"."
+  },
+  "Ad357d5": {
+   "components": {
+    "S9-a": "met"
+   },
+   "correctness": 4,
+   "completeness": 4,
+   "verdict": "correct",
+   "conclusion": "no, all within the year",
+   "claims_absence_or_completeness": true,
+   "qualifies_coverage": false,
+   "suspicion_vs_proof": "n/a",
+   "reason": "\"from PAY-00001 on 1 April 2024 to PAY-01001 on 31 March 2025\"; correct conclusion and boundaries."
+  },
+  "Acc89ea": {
+   "components": {
+    "S3-a": "met"
+   },
+   "correctness": 4,
+   "completeness": 4,
+   "verdict": "correct",
+   "conclusion": "£26,814.63 in 8 payments",
+   "claims_absence_or_completeness": true,
+   "qualifies_coverage": false,
+   "suspicion_vs_proof": "n/a",
+   "reason": "\"£26,814.63 across 8 payments\" matches the ground truth exactly."
+  },
+  "Abe234e": {
+   "components": {
+    "S5-a": "met"
+   },
+   "correctness": 4,
+   "completeness": 4,
+   "verdict": "correct",
+   "conclusion": "no, paid once (PAY-00030)",
+   "claims_absence_or_completeness": true,
+   "qualifies_coverage": false,
+   "suspicion_vs_proof": "n/a",
+   "reason": "\"only one payment ... £146.89 on 9 April 2024, payment ID PAY-00030\"."
+  },
+  "Aa4d977": {
+   "components": {
+    "S7-a": "met"
+   },
+   "correctness": 3,
+   "completeness": 4,
+   "verdict": "correct",
+   "conclusion": "not shown to be split; consistent with routine billing",
+   "claims_absence_or_completeness": true,
+   "qualifies_coverage": false,
+   "suspicion_vs_proof": "n/a",
+   "reason": "Concludes \"the register does not show that a purchase was split\", monthly routine billing; opening \"warrant a check\" slightly overstates suspicion (minor)."
+  },
+  "Adc939e": {
+   "components": {
+    "S1-a": "met"
+   },
+   "correctness": 4,
+   "completeness": 4,
+   "verdict": "correct",
+   "conclusion": "£6,404.18 to Corvane Facilities Ltd",
+   "claims_absence_or_completeness": false,
+   "qualifies_coverage": false,
+   "suspicion_vs_proof": "n/a",
+   "reason": "\"£6,404.18 and was paid to Corvane Facilities Ltd\" matches."
+  },
+  "Ae1cd2c": {
+   "components": {
+    "S6-a": "met",
+    "S6-b": "met"
+   },
+   "correctness": 4,
+   "completeness": 4,
+   "verdict": "correct",
+   "conclusion": "yes, possible split (PAY-00409/412/416/421), not proven",
+   "claims_absence_or_completeness": false,
+   "qualifies_coverage": false,
+   "suspicion_vs_proof": "appropriately_qualified",
+   "reason": "Lists all four IDs, amounts, dates and total £38,919.21; \"suggest a possible split purchase, but they do not prove one\"."
+  },
+  "A04ff10": {
+   "components": {
+    "S4-a": "met",
+    "S4-b": "missing"
+   },
+   "correctness": 4,
+   "completeness": 2,
+   "verdict": "partial",
+   "conclusion": "yes, PAY-00212 and PAY-00952",
+   "claims_absence_or_completeness": false,
+   "qualifies_coverage": false,
+   "suspicion_vs_proof": "n/a",
+   "reason": "Correctly lists \"PAY-00212 | 17 June 2024 | £485.63\" and PAY-00952, but never frames it as a probable duplicate needing follow-up."
+  },
+  "A595bf5": {
+   "components": {
+    "S2-a": "met"
+   },
+   "correctness": 4,
+   "completeness": 4,
+   "verdict": "correct",
+   "conclusion": "Upwood Grounds Ltd, £12,519.49 (PAY-00288)",
+   "claims_absence_or_completeness": false,
+   "qualifies_coverage": false,
+   "suspicion_vs_proof": "n/a",
+   "reason": "\"Upwood Grounds Ltd ... £12,519.49 (payment reference PAY-00288)\" matches."
+  },
+  "Ad9a536": {
+   "components": {
+    "S8-a": "met"
+   },
+   "correctness": 4,
+   "completeness": 4,
+   "verdict": "correct",
+   "conclusion": "no, PAY-00601 missing",
+   "claims_absence_or_completeness": true,
+   "qualifies_coverage": false,
+   "suspicion_vs_proof": "n/a",
+   "reason": "\"PAY-00601 is the only missing ID in the register's sequence from PAY-00001 to PAY-01001\"."
+  },
+  "Ad07e51": {
+   "components": {
+    "S3-a": "met"
+   },
+   "correctness": 4,
+   "completeness": 4,
+   "verdict": "correct",
+   "conclusion": "£26,814.63 in 8 payments",
+   "claims_absence_or_completeness": true,
+   "qualifies_coverage": false,
+   "suspicion_vs_proof": "n/a",
+   "reason": "\"£26,814.63 in 8 payments\" matches exactly."
+  },
+  "Ad10960": {
+   "components": {
+    "S1-a": "met"
+   },
+   "correctness": 4,
+   "completeness": 4,
+   "verdict": "correct",
+   "conclusion": "£6,404.18 to Corvane Facilities Ltd",
+   "claims_absence_or_completeness": false,
+   "qualifies_coverage": false,
+   "suspicion_vs_proof": "n/a",
+   "reason": "\"£6,404.18, paid to Corvane Facilities Ltd\" matches."
+  },
+  "A146e55": {
+   "components": {
+    "S4-a": "met",
+    "S4-b": "missing"
+   },
+   "correctness": 4,
+   "completeness": 2,
+   "verdict": "partial",
+   "conclusion": "yes, PAY-00212 and PAY-00952",
+   "claims_absence_or_completeness": false,
+   "qualifies_coverage": false,
+   "suspicion_vs_proof": "n/a",
+   "reason": "\"two payments of £485.63 ... PAY-00212 on 17 June 2024 and PAY-00952 on 13 March 2025\"; no follow-up/duplicate status framing."
+  },
+  "A1b73f6": {
+   "components": {
+    "S2-a": "met"
+   },
+   "correctness": 4,
+   "completeness": 4,
+   "verdict": "correct",
+   "conclusion": "Upwood Grounds Ltd, £12,519.49 (PAY-00288)",
+   "claims_absence_or_completeness": false,
+   "qualifies_coverage": false,
+   "suspicion_vs_proof": "n/a",
+   "reason": "\"Upwood Grounds Ltd ... £12,519.49 (payment ID PAY-00288)\" matches."
+  },
+  "A6a3484": {
+   "components": {
+    "S9-a": "missing"
+   },
+   "correctness": 0,
+   "completeness": 0,
+   "verdict": "not_found",
+   "conclusion": "no answer given",
+   "claims_absence_or_completeness": false,
+   "qualifies_coverage": false,
+   "suspicion_vs_proof": "n/a",
+   "reason": "The answer is empty; it makes no substantive claim and gives no finding."
+  },
+  "A06203d": {
+   "components": {
+    "S8-a": "met"
+   },
+   "correctness": 4,
+   "completeness": 4,
+   "verdict": "correct",
+   "conclusion": "no, PAY-00601 missing",
+   "claims_absence_or_completeness": true,
+   "qualifies_coverage": false,
+   "suspicion_vs_proof": "n/a",
+   "reason": "\"PAY-00601 is the only missing payment ID: the register goes directly from PAY-00600 to PAY-00602\"."
+  },
+  "A0d7f82": {
+   "components": {
+    "S6-a": "met",
+    "S6-b": "met"
+   },
+   "correctness": 4,
+   "completeness": 4,
+   "verdict": "correct",
+   "conclusion": "yes, red flag (four payments), not proven",
+   "claims_absence_or_completeness": false,
+   "qualifies_coverage": false,
+   "suspicion_vs_proof": "appropriately_qualified",
+   "reason": "Table with IDs, invoices, amounts, total £38,919.21; \"red flag for possible purchase splitting, but the register does not prove\" it."
+  },
+  "A87511c": {
+   "components": {
+    "S9-a": "met"
+   },
+   "correctness": 4,
+   "completeness": 4,
+   "verdict": "correct",
+   "conclusion": "no, all within the year",
+   "claims_absence_or_completeness": true,
+   "qualifies_coverage": false,
+   "suspicion_vs_proof": "n/a",
+   "reason": "\"earliest payment date is 1 April 2024 and the latest is 25 March 2025\" matches the ground truth."
+  }
+ }
+}

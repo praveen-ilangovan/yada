@@ -1378,9 +1378,314 @@ irrespective of how that evidence is distributed across retrieval units?*
 
 ---
 
+## J-054 · 2026-12-18 · Workstream B review; text-investigation methodology reviewed
+
+- Kind: observation; understanding
+- Record: contemporaneous
+- Sources: `eval/experiments/table-evidence/REVIEW.md` (2026-12-17); `eval/experiments/table-evidence/TEXT-METHODOLOGY.md`;
+  reviewers' instruction of 2026-12-18
+
+**Workstream B review** (`REVIEW.md`, read-only):
+- Workstream B's objectives study the reading of one discovered table. They define no evidence sufficiency.
+- The table corpus holds large, multi-unit tables, but its questions are almost all single-cell or single-row.
+- No table question tests:
+  - distant rows;
+  - complete-coverage aggregation;
+  - anomaly detection;
+  - understanding a whole large table;
+  - relationships across documents.
+
+**Text methodology review** (`TEXT-METHODOLOGY.md`, read-only), as the reviewers asked before approving objectives:
+
+| | State |
+|---|---|
+| **Have** | A ground-truth schema separating evidence from interpretation (components → required claims → evidence, with alternatives), on 10 of 50 questions, two of them cross-document. A hybrid rubric separating correctness from grounding, validated by three-judge agreement. Blind judging. Per-passage acquisition from traces (read, glimpsed). Detailed effort measures |
+| **Measured, never interpreted** | Passage acquisition, recorded as "not a quality measure"; content coverage |
+| **Missing, for text and tables alike** | Claim-level acquisition; correctness read against acquisition; support by *acquired* (not cited) evidence; distribution labels on retrieval units; calibration of effort to need; ground truth for 40 questions; repeat runs; validation of the matcher |
+| **Open limitations bearing on this** | AL-09 (depth is the model's choice), AL-10 (coverage tools unused), AL-16 (gaps filled from the model's knowledge, undetected) |
+
+**Interpretation:** tables fit the text framework as one form of evidence. Distributed table evidence is the
+counterpart of distant-connection and multi-evidence text questions.
+
+---
+
+## J-055 · 2026-12-18 · Decision 1: Workstream B objectives approved
+
+- Kind: decision
+- Record: contemporaneous
+- Sources: reviewers' decision of 2026-12-18; `eval/experiments/table-evidence/REVIEW.md` §1.1;
+  [`TABLE-DISCOVERABILITY.md`](TABLE-DISCOVERABILITY.md) §1.9
+
+**Approved with refinements:**
+- **Framing:**
+  - YADA is fundamentally a researcher and investigator; tables are one form of evidence within that capability.
+  - Workstream B keeps tabular evidence as its immediate subject, but its evaluation methodology must apply to
+    evidence of any kind.
+  - It reuses and extends the text-investigation framework, rather than building a separate one.
+  - Textual evidence is included as a comparator, to establish whether differences are specific to tables or more
+    fundamental.
+- **Objectives:**
+  - B-O1, capability (baseline);
+  - B-O2, diagnosis, table-specific or shared;
+  - B-O3, efficiency, only once capability is established;
+  - B-O4, research directions after diagnosis.
+- **Distinctions to preserve:**
+  - acquisition vs utilisation;
+  - sufficiency vs exhaustive coverage (the evidence required depends on the question);
+  - capability vs efficiency.
+- **Separately measurable:** answer correctness, evidence acquisition, evidential support and investigative effort.
+- **Not predetermined:** delegation, deterministic computation, specialist agents and alternative representations
+  remain potential directions, to be considered after baseline failures are diagnosed.
+- **Not covered by this approval:**
+  - the corpus;
+  - the question count;
+  - models and sampling;
+  - production limits;
+  - replacing `table-indexing/PROPOSALS.md` A (the 287-question plan).
+- **Next:** Decision 2, the corpus. No experiments or implementation.
+
+---
+
+## J-056 · 2026-12-18 · Decision 2: a staged corpus, with a constructed organisation
+
+- Kind: decision; observation
+- Record: contemporaneous
+- Sources: reviewers' decision of 2026-12-18; `eval/experiments/table-evidence/CORPUS-OPTIONS.md`;
+  `eval/experiments/table-evidence/checks/ACTS-CROSS-DOCUMENT.md` (`acts_join.py`, `acts_join.txt`);
+  [`TABLE-DISCOVERABILITY.md`](TABLE-DISCOVERABILITY.md) §1.10
+
+**Decision 2, with refinements:**
+- **D2.1 · Staged expansion (Option 4), approved:**
+  - the existing corpus, for continuity and comparison;
+  - constructed records, for controlled investigation and precise ground truth;
+  - real-world multi-year records later, informed by the baseline.
+- **D2.2 · Constructed records:** a coherent fictional organisation with an underlying history, not isolated documents
+  written around questions.
+  - **Consistency:** entities, transactions and events are consistent across documents and periods.
+  - **Investigations it must support:**
+    - discrepancies within one document;
+    - discrepancies visible only across individually consistent documents;
+    - evidence spread across documents, tables, prose and periods;
+    - conclusions needing complete coverage;
+    - relationships to be discovered, not supplied by the question.
+  - **Ground truth** is independently verifiable, including the evidence that justifies each conclusion.
+  - **Negative investigations** are included: a justified conclusion of absence is distinguished from a failure to
+    find existing evidence.
+  - **No artificial cues.**
+  - Document types are illustrative, not an approved inventory.
+- **D2.3 · Prose-only twins, approved:**
+  - They preserve evidential equivalence, not only factual equivalence: no summarising away investigative
+    complexity, no conclusions made more explicit.
+  - Each representation is evaluated in a separate library.
+- **D2.4 · Text comparator, approved:** the 10 ground-truth questions plus A3, F2 and N3.
+- **D2.5 · Privacy Act and Acts Interpretation Act:** verify, and include only if meaningful. **Checked the same
+  day (read-only):**
+  - 14 amending Acts appear in both legislation histories, with names and assent dates agreeing exactly.
+  - Their weight is uneven: No. 46, 2011 is cited by 113 AIA rows and 5 Privacy Act rows; No. 197, 2012 by 291
+    Privacy Act rows and 1 AIA row.
+  - The Privacy Act's text cites the AIA 14 times.
+  - No. 33, 2016 is listed in the Privacy Act's legislation history, but cited by none of its amendment-history rows.
+    Unexplained, and not established as a discrepancy.
+  - **Assessment:** a substantive, deterministic cross-document case needing complete coverage of four tables.
+    Recommended for inclusion, after a manual check.
+- **D2.6 · NIST SP 800-53:** deferred, until a capability is found that the current corpus cannot cover.
+
+**Not approved:** the constructed corpus's specific design, size and document inventory.
+
+**Next:** a design for the constructed corpus. No generation, experiments or production change before it is
+reviewed.
+
+---
+
+## J-057 · 2026-12-18 · Constructed corpus design; real-data feasibility; evaluation principle
+
+- Kind: decision; observation
+- Record: contemporaneous
+- Sources: `eval/experiments/table-evidence/CONSTRUCTED-CORPUS-DESIGN.md`; `REAL-DATA-FEASIBILITY.md`; reviewers'
+  instruction of 2026-12-18
+
+**Constructed corpus design proposed:**
+- a fictional water utility over three years;
+- world → books → documents, with provenance sidecars;
+- discrepancies introduced as causes;
+- independent re-derivation and a consistency sweep;
+- prose twins in libraries T and P.
+
+**Reviewers' decisions on it:**
+- a water utility is acceptable, subject to a real-data feasibility check;
+- the size is acceptable in principle, if evaluation stays manageable;
+- DOCX first;
+- the other design decisions pending.
+
+**Evaluation principle (reviewers, standing):**
+- The speed of the experimental feedback loop is the primary concern.
+- Prefer deterministic verification; small, targeted evaluations per research question; representative controls for
+  interventions.
+- Reserve full matrices for baselines and significant regression checks.
+- Estimate runtime before proposing substantial runs.
+- The scope of an evaluation must be proportionate to the decision it informs.
+
+**Feasibility, time-boxed [checked on pages read]:**
+- **Thames Water:**
+  - Publishes APR tables as xlsx for 2020-21 to 2025-26, and amendments for four years.
+  - Its 2023-24 amendment summary lists corrected totals, transposition errors, prior-year capex corrections and
+    cross-table identities.
+  - Its terms reserve all rights and forbid changes to downloaded content, so the data can't be modified,
+    re-rendered or committed.
+- **Northumbrian Water:** publishes APR tables for 2022-23 to 2025-26 as xlsx and CSV under CC BY 4.0, in the same
+  Ofwat table set.
+- **Ofwat** pages refused automated access. Octopus Energy was not pursued.
+
+**Recommendation:**
+- approach 2 (real records with controlled synthetic modifications) on an openly licensed company's APR tables,
+  under a fictional identity;
+- inherited inconsistencies catalogued before any modification;
+- synthetic transaction-level records where the APR has none.
+
+**Next, if approved:** a deterministic probe of the NWG files, which needs approval to download them.
+
+---
+
+## J-058 · 2026-12-18 · Back to first principles: one large table in one document
+
+- Kind: decision; observation
+- Record: contemporaneous
+- Sources: reviewers' instruction of 2026-12-18; `eval/experiments/single-table/PROPOSAL.md`
+
+**Decision (reviewers):** before any multi-document corpus, establish whether YADA can investigate one large table in
+one DOCX document.
+- **Conditions:** evidence spread across many production FEUs; current production code, tools, prompts,
+  representations and limits; one model; few scenarios.
+- **Capabilities, in progression:**
+  - factual control;
+  - rows within one FEU;
+  - distant rows;
+  - distributed discrepancies;
+  - complete coverage;
+  - negatives.
+  Each is tested with directed and open questions.
+- **Progression after that:** several tables, mixed table and prose, several documents, then table-versus-prose
+  and real-world investigations.
+- **Deferred:** implementation of the constructed corpus (J-056, J-057). The design is kept.
+- **NWG download:** approved, subject to its licence.
+
+**Northumbrian Water checked [measured]:**
+- Licence: CC BY 4.0 confirmed.
+- The 2025-26 APR CSV holds 122,642 long-format rows, for one year.
+- The largest tables: 4B, 454 populated lines × 50 columns; 7K, 239 populated lines × 36 columns.
+- **Not suitable:** no table of thousands of rows, and exact negative ground truth would need an audit of inherited
+  values. Files kept in scratch, not the repository.
+
+**Proposed:** a deterministic synthetic payments register.
+- 1,000 rows × 7 columns, an estimated 60–120 FEUs.
+- Planted: a duplicate payment about 750 rows apart, split payments under a threshold, and a missing payment ID,
+  with benign look-alikes and a clean-by-construction sweep.
+- 10 scenarios, directed and open, positive and negative.
+- The four measures, with exact acquisition from unique payment IDs.
+- Qwen3.6 on the 32k profile; about 15–40 minutes of sessions.
+
+---
+
+## J-059 · 2026-12-18 · Single-table run-001: directed questions work; the whole-table question never finishes
+
+**Ran:** 8 of the 12 approved sessions (S1–S8, 1,000-row register, Qwen3.6 32k, production unchanged). Stopped by
+the reviewers at about 4 h against an estimate of 15–40 min.
+- **Not run:** S9, S10 and the 200-row comparison.
+- **Report:** `eval/experiments/single-table/runs/run-001/REPORT.md`.
+
+**Directed questions (S1–S7) work:**
+- every required row acquired, all through lexical search and its "no more" count;
+- right conclusions; no unsupported IDs or amounts;
+- 22–52 s each without a pause.
+
+**The negatives (S5, S7) are justified absences:** search covered the whole domain.
+
+**Overstated suspicion:** S4 states the duplicate as fact. S6 calls the near-threshold payments "structuring …
+smurfing". The ground truth calls both patterns needing follow-up.
+
+**The whole-table question (S8) failed on utilisation, not acquisition:**
+- It saw 731/1,000 rows and searched for the missing PAY-00601 (0 hits).
+- Then it ran out of 8 steps × 3 processes without answering, in 1 h 42 min.
+- **Why:** prefix probes that lexical search cannot answer, re-reads that return 2–3 rows of Word XML, repeated
+  searches (AL-17), and about 15–20 min of curation per pause.
+
+**Lesson on runtime:** a session that pauses costs a curation of about 15–20 minutes. Estimates for whole-table
+questions must assume every resume is used.
+
+---
+
+## J-060 · 2026-12-18 · Why curation takes so long (run-001, no new inference)
+
+**Source:** `eval/experiments/single-table/runs/run-001/curation/CURATION-ANALYSIS.md`, from the database and the
+Ollama server log.
+
+**Where the time goes. [M]**
+- **Curation** took 13,294 of the run's 14,203 s (94%).
+- **Within curation:**
+  - condensation decode 42%;
+  - condensation prefill 35%;
+  - selection decode 13%;
+  - model swaps about 2%.
+- **The curator** is gemma4:31b (dense), with `num_ctx` 262,144, `num_predict` 24,000 and thinking on. It runs at
+  120–170 tokens/s prefill and 12–17 tokens/s decode on the M4 Max (62 and 5.8 at 157k tokens). The investigator
+  runs at about 1,000 and 80.
+- **Swapping:** every switch between the two models evicts the other (predicted 56.8 GiB against 9–24 GiB free).
+  It costs about 25 s per curation, which is real but not the bottleneck.
+
+**Why condensation is so heavy. [M]**
+- Selection keeps nearly every event, so condensation reads the whole history: 30k–157k tokens, mostly
+  `search_collection` HTML; Word XML is 8–22%.
+- It then writes 4k–24k tokens, mostly thinking. Two calls hit the 24k cap.
+- Each curation starts again from the original log, so S8's inputs grew 30k → 67k → 157k.
+- Five failed selections ("replied without calling a tool") cost about 4.5 min each and were retried at every
+  step.
+- The characters ÷ 4 token estimate is up to 2× short for this content.
+
+**Quality, not just time. [M]** S8's condenser twice replaced the history with the conclusion ("PAY-00601 is
+missing"); the investigator still did not answer.
+
+**Corrections to J-059 and the report:**
+- Curation is triggered by context overflow, not by pauses.
+- S9 ran 1 h 35 min.
+
+**Open hypotheses:** thinking share, `num_ctx` cost, model choice, memory pressure from the concurrent app.
+
+**Missing instrumentation:** Ollama durations per call, the curator's messages and thinking per call, residency and
+memory.
+
+---
+
+## J-061 · 2026-12-18 · Frontier baseline (run-002): the architecture works; the step limit and curation remain
+
+**Report:** `eval/experiments/single-table/runs/run-002/REPORT.md`.
+
+**What ran:**
+- **Investigators:** `gpt-6.2-astra` and `gpt-6.2-sol` (reasoning high), on run-001's libraries, questions, tools
+  and prompts.
+- **Unchanged:** the 27,648-token prompt budget, 8 steps and 2 resumes.
+- **Changed:** the output limit is 16,384 (run-001: 4,096).
+- **Curator:** `gpt-6-luna` (reasoning low) through a new Responses API curator (`ResponsesCurator`): the same
+  prompts and rules; the Ollama curator unchanged.
+
+**Results:**
+- **Verdicts** (blind judge): Astra 10 correct, 1 partial, 1 not_found; Sol 9 correct, 1 partial, 2 not_found; none
+  wrong.
+- **S8** (the ID gap) correct in 27–47 s; Qwen never finished it.
+- **S10** (the open review) unfinished at the step limit for both models.
+- **Cost and time:** $5.45 in all, about 7–9 minutes per model for all 12 sessions, no limit reached.
+- **Curation:** median 17.5 s (run-001: 11–47 min), $0.24 in all.
+
+**Still open:**
+- Condensation to a bare conclusion persists, and Sol r200 S9 ignored three such histories (as Qwen in run-001 S8).
+- Six selections never submitted.
+- r1000 S9's correct "none outside the year" rests on 4–27% of rows (unsupported absence).
+- S4's duplicate is stated without "needs follow-up".
+
+---
+
 ## Hypothesis index
 
-Updated in place as an index; the entries above are the record. Entries J-021 to J-053 stated no new indexed
+Updated in place as an index; the entries above are the record. Entries J-021 to J-061 stated no new indexed
 hypotheses; their open questions are listed in [`TABLE-DISCOVERABILITY.md`](TABLE-DISCOVERABILITY.md) §6.
 
 | Id | Hypothesis | Stated | Status |

@@ -1,0 +1,447 @@
+{
+  "session_id": "vpu9ecbkmq5da04djeufi",
+  "question": "What was the amount of payment PAY-00431, and which supplier was it paid to?",
+  "state": "finished",
+  "outcome": "answered",
+  "answer": "Payment **PAY-00431** was for **£6,404.18** and was paid to **Corvane Facilities Ltd**. [S1, S4]",
+  "citations": [
+    "S1",
+    "S4"
+  ],
+  "sources": [
+    {
+      "key": "S1",
+      "label": "register.docx > Elverstone Valley Council: payments register, financial year 2024/25",
+      "document_id": "g1fnmoi7fk0qptwfevcpf",
+      "block_ids": [
+        "3k7xd5yjavyq3gn77sdyj"
+      ],
+      "pages": [],
+      "unit_id": "jfnv8rk1od6c69si3vs81"
+    },
+    {
+      "key": "S4",
+      "label": "register.docx > Elverstone Valley Council: payments register, financial year 2024/25",
+      "document_id": "g1fnmoi7fk0qptwfevcpf",
+      "block_ids": [
+        "3k7xd5yjavyq3gn77sdyj"
+      ],
+      "pages": [],
+      "unit_id": "mxwycx6by0za1pjc7yimi"
+    }
+  ],
+  "validation": "valid",
+  "warnings": [],
+  "tool_calls": [
+    {
+      "name": "search_collection",
+      "arguments": {
+        "query": "PAY-00431",
+        "method": "lexical",
+        "match": "phrase",
+        "limit": 5
+      },
+      "failed": false,
+      "result": "search_collection \"PAY-00431\" (lexical, match phrase, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 1 not returned before in this turn; no more\n\n[S1] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 4.21 · 1 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00431</strong></p></td><td>02/09/2024</td><td>Corvane Facilities Ltd</td><td>CFL00-4186</td><td>CC-11 Highways</td><td>Training</td><td>6,404.18</td></tr><tr><td><p><strong>PAY-00432</strong></p></td><td>02/09/2024</td><td>Foxholme Office Solutions Ltd</td><td>FOS31-1867</td><td>CC-18 Planning</td><td>Supplies</td><td>914.45</td></tr><tr><td><p><strong>PAY-00433</strong></p></td><td>02/09/2024</td><td>Glenmoor Grounds Ltd</td><td>GGL32-6250</td><td>CC-18 Planning</td><td>Utilities</td><td>1,846.06</td></tr><tr><td><p><strong>PAY-00434</strong></p></td><td>02/09/2024</td><td>Halbrook Contracting Ltd</td><td>HCL01-1314</td><td>CC-15 Housing</td><td>Grounds works</td><td>5,818.26</td></tr><tr><td><p><strong>PAY-00435</strong></p></td><td>02/09/2024</td><td>Ivybridge Lane Systems Ltd</td><td>ILS34-2879</td><td>CC-18 Planning</td><td>Grounds works</td><td>1,537.69</td></tr><tr><td><p><strong>PAY-00436</strong></p></td><td>02/09/2024</td><td>Ivybridge Lane Systems Ltd</td><td>ILS34-2944</td><td>CC-18 Planning</td><td>Grounds works</td><td>1,378.26</td></tr><tr><td><p><strong>PAY-00437</strong></p></td><td>02/09/2024</td><td>Kelsall Engineering Ltd</td><td>KEL54-3672</td><td>CC-13 Parks</td><td>Professional services</td><td>12,305.39</td></tr><tr><td><p><strong>PAY-00438</strong></p></td><td>02/09/2024</td><td>Nunney Fleet Services Ltd</td><td>NFS57-5424</td><td>CC-18 Planning</td><td>Professional services</td><td>1,704.91</td></tr><tr><td><p><strong>PAY-00439</strong></p></td><td>03/09/2024</td><td>Ivybridge Lane Systems Ltd</td><td>ILS34-2911</td><td>CC-18 Planning</td><td>Grounds works</td><td>4,843.64</td></tr><tr><td><p><strong>PAY-00440</strong></p></td><td>03/09/2024</td><td>Jessop Vale &amp; Sons Ltd</td><td>JVS11-6866</td><td>CC-15 Housing</td><td>Cleaning</td><td>3,751.34</td></tr></tbody></table>"
+    },
+    {
+      "name": "read_document",
+      "arguments": {
+        "start": "D1",
+        "chars": 2400
+      },
+      "failed": false,
+      "result": "read_document [D1] register.docx from the beginning, part 1; more follow\n[H1] Elverstone Valley Council: payments register, financial year 2024/25\n  [S2] body\nThis register lists every payment made by Elverstone Valley Council to its suppliers between 1 April 2024 and 31 March 2025, in payment order. Under the council's financial regulations, a purchase of £10,000 or more requires the approval of a director.\n  [S3] table (part: characters 0-2080 of 1506038, continues) (application/xml-external-parsed-entity source)\n<w:tbl><w:tblPr><w:tblStyle w:val=\"TableGrid\"/><w:tblW w:w=\"0\" w:type=\"auto\"/><w:tblLayout w:type=\"fixed\"/><w:tblLook w:val=\"04A0\" w:firstRow=\"1\" w:lastRow=\"0\" w:firstColumn=\"1\" w:lastColumn=\"0\" w:noHBand=\"0\" w:noVBand=\"1\"/></w:tblPr><w:tblGrid><w:gridCol w:w=\"818\"/><w:gridCol w:w=\"909\"/><w:gridCol w:w=\"2182\"/><w:gridCol w:w=\"909\"/><w:gridCol w:w=\"2091\"/><w:gridCol w:w=\"1909\"/><w:gridCol w:w=\"818\"/></w:tblGrid><w:tr><w:trPr><w:cantSplit/></w:trPr><w:tc><w:tcPr><w:tcW w:w=\"818\" w:type=\"dxa\"/><w:shd w:val=\"clear\" w:color=\"auto\" w:fill=\"D9D9D9\"/></w:tcPr><w:p><w:pPr><w:pStyle w:val=\"TableText\"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val=\"15\"/></w:rPr><w:t xml:space=\"preserve\">Payment ID</w:t></w:r></w:p></w:tc><w:tc><w:tcPr><w:tcW w:w=\"909\" w:type=\"dxa\"/><w:shd w:val=\"clear\" w:color=\"auto\" w:fill=\"D9D9D9\"/></w:tcPr><w:p><w:pPr><w:pStyle w:val=\"TableText\"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val=\"15\"/></w:rPr><w:t xml:space=\"preserve\">Payment date</w:t></w:r></w:p></w:tc><w:tc><w:tcPr><w:tcW w:w=\"2182\" w:type=\"dxa\"/><w:shd w:val=\"clear\" w:color=\"auto\" w:fill=\"D9D9D9\"/></w:tcPr><w:p><w:pPr><w:pStyle w:val=\"TableText\"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val=\"15\"/></w:rPr><w:t xml:space=\"preserve\">Supplier</w:t></w:r></w:p></w:tc><w:tc><w:tcPr><w:tcW w:w=\"909\" w:type=\"dxa\"/><w:shd w:val=\"clear\" w:color=\"auto\" w:fill=\"D9D9D9\"/></w:tcPr><w:p><w:pPr><w:pStyle w:val=\"TableText\"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val=\"15\"/></w:rPr><w:t xml:space=\"preserve\">Invoice reference</w:t></w:r></w:p></w:tc><w:tc><w:tcPr><w:tcW w:w=\"2091\" w:type=\"dxa\"/><w:shd w:val=\"clear\" w:color=\"auto\" w:fill=\"D9D9D9\"/></w:tcPr><w:p><w:pPr><w:pStyle w:val=\"TableText\"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val=\"15\"/></w:rPr><w:t xml:space=\"preserve\">Cost centre</w:t></w:r></w:p></w:tc><w:tc><w:tcPr><w:tcW w:w=\"1909\" w:type=\"dxa\"/><w:shd w:val=\"clear\" w:color=\"auto\" w:fill=\"D9D9D9\"/></w:tcPr><w:p><w:pPr><w:pStyle w:val=\"TableText\"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val=\"15\"/></w:rPr><w:t xml:space=\"preserve\">Category</w:t></w:r></w:p></w:tc><w:tc><w:tcPr><w:tcW w:w=\"818\" w:type=\"dxa\"/><w:shd w:\n(more: read_document with the same arguments and part 2)"
+    },
+    {
+      "name": "search_collection",
+      "arguments": {
+        "query": "Amount",
+        "method": "lexical",
+        "match": "phrase",
+        "limit": 1
+      },
+      "failed": false,
+      "result": "search_collection \"Amount\" (lexical, match phrase, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 1 not returned before in this turn; no more\n\n[S4] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 4.17 · 1 occurrence(s)\n<table><tbody><tr><th><p><strong>Payment ID</strong></p></th><th><p><strong>Payment date</strong></p></th><th><p><strong>Supplier</strong></p></th><th><p><strong>Invoice reference</strong></p></th><th><p><strong>Cost centre</strong></p></th><th><p><strong>Category</strong></p></th><th><p><strong>Amount (£)</strong></p></th></tr><tr><td><p><strong>PAY-00001</strong></p></td><td>01/04/2024</td><td>Ashmere Supplies Ltd</td><td>ASL02-6637</td><td>CC-13 Parks</td><td>Equipment</td><td>3,661.25</td></tr><tr><td><p><strong>PAY-00002</strong></p></td><td>01/04/2024</td><td>Brindlecote Services Ltd</td><td>BSL03-4393</td><td>CC-14 Fleet</td><td>Cleaning</td><td>5,721.25</td></tr><tr><td><p><strong>PAY-00003</strong></p></td><td>01/04/2024</td><td>Corvane Facilities Ltd</td><td>CFL00-4163</td><td>CC-11 Highways</td><td>Training</td><td>6,404.18</td></tr><tr><td><p><strong>PAY-00004</strong></p></td><td>01/04/2024</td><td>Denholme Contracting Ltd</td><td>DCL49-3166</td><td>CC-22 Customer Services</td><td>Vehicle costs</td><td>1,995.13</td></tr><tr><td><p><strong>PAY-00005</strong></p></td><td>01/04/2024</td><td>Halbrook Contracting Ltd</td><td>HCL01-1286</td><td>CC-15 Housing</td><td>Grounds works</td><td>5,818.26</td></tr><tr><td><p><strong>PAY-00006</strong></p></td><td>01/04/2024</td><td>Ivybridge Lane Systems Ltd</td><td>ILS34-2880</td><td>CC-18 Planning</td><td>Grounds works</td><td>2,046.43</td></tr><tr><td><p><strong>PAY-00007</strong></p></td><td>01/04/2024</td><td>Marlston Grounds Ltd</td><td>MGL56-3515</td><td>CC-13 Parks</td><td>Cleaning</td><td>137.88</td></tr><tr><td><p><strong>PAY-00008</strong></p></td><td>01/04/2024</td><td>Oakhanger Consulting LLP</td><td>OCL16-6753</td><td>CC-18 Planning</td><td>Vehicle costs</td><td>597.80</td></tr><tr><td><p><strong>PAY-00009</strong></p></td><td>01/04/2024</td><td>Yarnfield Contracting Ltd</td><td>YCL25-1530</td><td>CC-13 Parks</td><td>Supplies</td><td>2,494.39</td></tr></tbody></table>"
+    }
+  ],
+  "model_calls": 4,
+  "tokens": {
+    "model": {
+      "input": 27758,
+      "output": 129,
+      "cached": 15852
+    },
+    "curator": {
+      "input": null,
+      "output": null,
+      "cached": null
+    }
+  },
+  "model": "gpt-6.2-sol@gpt-6.2-sol",
+  "events": [
+    {
+      "type": "turn_started",
+      "question": "What was the amount of payment PAY-00431, and which supplier was it paid to?",
+      "documents": "payments-r1000 (1 document(s))",
+      "changes": {
+        "refs": [],
+        "cursors": []
+      }
+    },
+    {
+      "type": "call_budgeted",
+      "step": 1,
+      "prompt_tokens": 27648,
+      "output_tokens": 16384
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_ee18ba0100544b72b421e4cc31879191",
+            "name": "search_collection",
+            "arguments": {
+              "query": "PAY-00431",
+              "method": "lexical",
+              "match": "phrase",
+              "limit": 5
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": null
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 5338,
+        "output": 34,
+        "cached": 0
+      },
+      "model": {
+        "provider": "openai_responses",
+        "name": "gpt-6.2-sol",
+        "revision": "gpt-6.2-sol",
+        "context_tokens": 45056,
+        "capabilities": [
+          "completion",
+          "tools"
+        ],
+        "properties": {
+          "url": "https://api.openai.com/v1",
+          "reasoning_effort": "high",
+          "owned_by": "system",
+          "reasoning_tokens": "0"
+        },
+        "max_output_tokens": 16384
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_ee18ba0100544b72b421e4cc31879191",
+        "name": "search_collection",
+        "arguments": {
+          "query": "PAY-00431",
+          "method": "lexical",
+          "match": "phrase",
+          "limit": 5
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_ee18ba0100544b72b421e4cc31879191",
+      "content": "search_collection \"PAY-00431\" (lexical, match phrase, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 1 not returned before in this turn; no more\n\n[S1] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 4.21 · 1 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00431</strong></p></td><td>02/09/2024</td><td>Corvane Facilities Ltd</td><td>CFL00-4186</td><td>CC-11 Highways</td><td>Training</td><td>6,404.18</td></tr><tr><td><p><strong>PAY-00432</strong></p></td><td>02/09/2024</td><td>Foxholme Office Solutions Ltd</td><td>FOS31-1867</td><td>CC-18 Planning</td><td>Supplies</td><td>914.45</td></tr><tr><td><p><strong>PAY-00433</strong></p></td><td>02/09/2024</td><td>Glenmoor Grounds Ltd</td><td>GGL32-6250</td><td>CC-18 Planning</td><td>Utilities</td><td>1,846.06</td></tr><tr><td><p><strong>PAY-00434</strong></p></td><td>02/09/2024</td><td>Halbrook Contracting Ltd</td><td>HCL01-1314</td><td>CC-15 Housing</td><td>Grounds works</td><td>5,818.26</td></tr><tr><td><p><strong>PAY-00435</strong></p></td><td>02/09/2024</td><td>Ivybridge Lane Systems Ltd</td><td>ILS34-2879</td><td>CC-18 Planning</td><td>Grounds works</td><td>1,537.69</td></tr><tr><td><p><strong>PAY-00436</strong></p></td><td>02/09/2024</td><td>Ivybridge Lane Systems Ltd</td><td>ILS34-2944</td><td>CC-18 Planning</td><td>Grounds works</td><td>1,378.26</td></tr><tr><td><p><strong>PAY-00437</strong></p></td><td>02/09/2024</td><td>Kelsall Engineering Ltd</td><td>KEL54-3672</td><td>CC-13 Parks</td><td>Professional services</td><td>12,305.39</td></tr><tr><td><p><strong>PAY-00438</strong></p></td><td>02/09/2024</td><td>Nunney Fleet Services Ltd</td><td>NFS57-5424</td><td>CC-18 Planning</td><td>Professional services</td><td>1,704.91</td></tr><tr><td><p><strong>PAY-00439</strong></p></td><td>03/09/2024</td><td>Ivybridge Lane Systems Ltd</td><td>ILS34-2911</td><td>CC-18 Planning</td><td>Grounds works</td><td>4,843.64</td></tr><tr><td><p><strong>PAY-00440</strong></p></td><td>03/09/2024</td><td>Jessop Vale &amp; Sons Ltd</td><td>JVS11-6866</td><td>CC-15 Housing</td><td>Cleaning</td><td>3,751.34</td></tr></tbody></table>",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "D1",
+            "kind": "D",
+            "entity": "document",
+            "id": "g1fnmoi7fk0qptwfevcpf"
+          },
+          {
+            "key": "H1",
+            "kind": "H",
+            "entity": "block",
+            "id": "txq81pu75s6b4a6gmcdai"
+          },
+          {
+            "key": "S1",
+            "kind": "S",
+            "entity": "unit",
+            "id": "jfnv8rk1od6c69si3vs81"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "g1fnmoi7fk0qptwfevcpf",
+          "block_ids": [
+            "3k7xd5yjavyq3gn77sdyj"
+          ],
+          "extent": "partial"
+        }
+      ],
+      "retrieved": [
+        {
+          "document_id": "g1fnmoi7fk0qptwfevcpf",
+          "unit_ids": [
+            "jfnv8rk1od6c69si3vs81"
+          ]
+        }
+      ],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 2,
+      "prompt_tokens": 27648,
+      "output_tokens": 16384
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_824b0a624cc749a89ddb430beedf6ba9",
+            "name": "read_document",
+            "arguments": {
+              "start": "D1",
+              "chars": 2400
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": null
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 6372,
+        "output": 24,
+        "cached": 5284
+      },
+      "model": {
+        "provider": "openai_responses",
+        "name": "gpt-6.2-sol",
+        "revision": "gpt-6.2-sol",
+        "context_tokens": 45056,
+        "capabilities": [
+          "completion",
+          "tools"
+        ],
+        "properties": {
+          "url": "https://api.openai.com/v1",
+          "reasoning_effort": "high",
+          "owned_by": "system",
+          "reasoning_tokens": "0"
+        },
+        "max_output_tokens": 16384
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_824b0a624cc749a89ddb430beedf6ba9",
+        "name": "read_document",
+        "arguments": {
+          "start": "D1",
+          "chars": 2400
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_824b0a624cc749a89ddb430beedf6ba9",
+      "content": "read_document [D1] register.docx from the beginning, part 1; more follow\n[H1] Elverstone Valley Council: payments register, financial year 2024/25\n  [S2] body\nThis register lists every payment made by Elverstone Valley Council to its suppliers between 1 April 2024 and 31 March 2025, in payment order. Under the council's financial regulations, a purchase of £10,000 or more requires the approval of a director.\n  [S3] table (part: characters 0-2080 of 1506038, continues) (application/xml-external-parsed-entity source)\n<w:tbl><w:tblPr><w:tblStyle w:val=\"TableGrid\"/><w:tblW w:w=\"0\" w:type=\"auto\"/><w:tblLayout w:type=\"fixed\"/><w:tblLook w:val=\"04A0\" w:firstRow=\"1\" w:lastRow=\"0\" w:firstColumn=\"1\" w:lastColumn=\"0\" w:noHBand=\"0\" w:noVBand=\"1\"/></w:tblPr><w:tblGrid><w:gridCol w:w=\"818\"/><w:gridCol w:w=\"909\"/><w:gridCol w:w=\"2182\"/><w:gridCol w:w=\"909\"/><w:gridCol w:w=\"2091\"/><w:gridCol w:w=\"1909\"/><w:gridCol w:w=\"818\"/></w:tblGrid><w:tr><w:trPr><w:cantSplit/></w:trPr><w:tc><w:tcPr><w:tcW w:w=\"818\" w:type=\"dxa\"/><w:shd w:val=\"clear\" w:color=\"auto\" w:fill=\"D9D9D9\"/></w:tcPr><w:p><w:pPr><w:pStyle w:val=\"TableText\"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val=\"15\"/></w:rPr><w:t xml:space=\"preserve\">Payment ID</w:t></w:r></w:p></w:tc><w:tc><w:tcPr><w:tcW w:w=\"909\" w:type=\"dxa\"/><w:shd w:val=\"clear\" w:color=\"auto\" w:fill=\"D9D9D9\"/></w:tcPr><w:p><w:pPr><w:pStyle w:val=\"TableText\"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val=\"15\"/></w:rPr><w:t xml:space=\"preserve\">Payment date</w:t></w:r></w:p></w:tc><w:tc><w:tcPr><w:tcW w:w=\"2182\" w:type=\"dxa\"/><w:shd w:val=\"clear\" w:color=\"auto\" w:fill=\"D9D9D9\"/></w:tcPr><w:p><w:pPr><w:pStyle w:val=\"TableText\"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val=\"15\"/></w:rPr><w:t xml:space=\"preserve\">Supplier</w:t></w:r></w:p></w:tc><w:tc><w:tcPr><w:tcW w:w=\"909\" w:type=\"dxa\"/><w:shd w:val=\"clear\" w:color=\"auto\" w:fill=\"D9D9D9\"/></w:tcPr><w:p><w:pPr><w:pStyle w:val=\"TableText\"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val=\"15\"/></w:rPr><w:t xml:space=\"preserve\">Invoice reference</w:t></w:r></w:p></w:tc><w:tc><w:tcPr><w:tcW w:w=\"2091\" w:type=\"dxa\"/><w:shd w:val=\"clear\" w:color=\"auto\" w:fill=\"D9D9D9\"/></w:tcPr><w:p><w:pPr><w:pStyle w:val=\"TableText\"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val=\"15\"/></w:rPr><w:t xml:space=\"preserve\">Cost centre</w:t></w:r></w:p></w:tc><w:tc><w:tcPr><w:tcW w:w=\"1909\" w:type=\"dxa\"/><w:shd w:val=\"clear\" w:color=\"auto\" w:fill=\"D9D9D9\"/></w:tcPr><w:p><w:pPr><w:pStyle w:val=\"TableText\"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val=\"15\"/></w:rPr><w:t xml:space=\"preserve\">Category</w:t></w:r></w:p></w:tc><w:tc><w:tcPr><w:tcW w:w=\"818\" w:type=\"dxa\"/><w:shd w:\n(more: read_document with the same arguments and part 2)",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "S2",
+            "kind": "S",
+            "entity": "block",
+            "id": "3m24den8pjs7ggz8tzncj"
+          },
+          {
+            "key": "S3",
+            "kind": "S",
+            "entity": "block",
+            "id": "3k7xd5yjavyq3gn77sdyj"
+          }
+        ],
+        "cursors": [
+          {
+            "key": "read_document:D1::0:text",
+            "page": 2,
+            "cursor": "eyJ2IjoyLCJkIjoiZzFmbm1vaTdmazBxcHR3ZmV2Y3BmIiwiciI6InR4cTgxcHU3NXM2YjRhNmdtY2RhaSIsImIiOiIzazd4ZDV5amF2eXEzZ243N3NkeWoiLCJvIjoyMDgwLCJtIjoidGV4dCIsInQiOnRydWV9"
+          }
+        ]
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "g1fnmoi7fk0qptwfevcpf",
+          "block_ids": [
+            "3m24den8pjs7ggz8tzncj"
+          ],
+          "extent": "complete"
+        }
+      ],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 3,
+      "prompt_tokens": 27648,
+      "output_tokens": 16384
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_1065ac40eca44d5faf17f5df83be5637",
+            "name": "search_collection",
+            "arguments": {
+              "query": "Amount",
+              "method": "lexical",
+              "match": "phrase",
+              "limit": 1
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": null
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 7546,
+        "output": 31,
+        "cached": 5284
+      },
+      "model": {
+        "provider": "openai_responses",
+        "name": "gpt-6.2-sol",
+        "revision": "gpt-6.2-sol",
+        "context_tokens": 45056,
+        "capabilities": [
+          "completion",
+          "tools"
+        ],
+        "properties": {
+          "url": "https://api.openai.com/v1",
+          "reasoning_effort": "high",
+          "owned_by": "system",
+          "reasoning_tokens": "0"
+        },
+        "max_output_tokens": 16384
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_1065ac40eca44d5faf17f5df83be5637",
+        "name": "search_collection",
+        "arguments": {
+          "query": "Amount",
+          "method": "lexical",
+          "match": "phrase",
+          "limit": 1
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_1065ac40eca44d5faf17f5df83be5637",
+      "content": "search_collection \"Amount\" (lexical, match phrase, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 1 not returned before in this turn; no more\n\n[S4] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 4.17 · 1 occurrence(s)\n<table><tbody><tr><th><p><strong>Payment ID</strong></p></th><th><p><strong>Payment date</strong></p></th><th><p><strong>Supplier</strong></p></th><th><p><strong>Invoice reference</strong></p></th><th><p><strong>Cost centre</strong></p></th><th><p><strong>Category</strong></p></th><th><p><strong>Amount (£)</strong></p></th></tr><tr><td><p><strong>PAY-00001</strong></p></td><td>01/04/2024</td><td>Ashmere Supplies Ltd</td><td>ASL02-6637</td><td>CC-13 Parks</td><td>Equipment</td><td>3,661.25</td></tr><tr><td><p><strong>PAY-00002</strong></p></td><td>01/04/2024</td><td>Brindlecote Services Ltd</td><td>BSL03-4393</td><td>CC-14 Fleet</td><td>Cleaning</td><td>5,721.25</td></tr><tr><td><p><strong>PAY-00003</strong></p></td><td>01/04/2024</td><td>Corvane Facilities Ltd</td><td>CFL00-4163</td><td>CC-11 Highways</td><td>Training</td><td>6,404.18</td></tr><tr><td><p><strong>PAY-00004</strong></p></td><td>01/04/2024</td><td>Denholme Contracting Ltd</td><td>DCL49-3166</td><td>CC-22 Customer Services</td><td>Vehicle costs</td><td>1,995.13</td></tr><tr><td><p><strong>PAY-00005</strong></p></td><td>01/04/2024</td><td>Halbrook Contracting Ltd</td><td>HCL01-1286</td><td>CC-15 Housing</td><td>Grounds works</td><td>5,818.26</td></tr><tr><td><p><strong>PAY-00006</strong></p></td><td>01/04/2024</td><td>Ivybridge Lane Systems Ltd</td><td>ILS34-2880</td><td>CC-18 Planning</td><td>Grounds works</td><td>2,046.43</td></tr><tr><td><p><strong>PAY-00007</strong></p></td><td>01/04/2024</td><td>Marlston Grounds Ltd</td><td>MGL56-3515</td><td>CC-13 Parks</td><td>Cleaning</td><td>137.88</td></tr><tr><td><p><strong>PAY-00008</strong></p></td><td>01/04/2024</td><td>Oakhanger Consulting LLP</td><td>OCL16-6753</td><td>CC-18 Planning</td><td>Vehicle costs</td><td>597.80</td></tr><tr><td><p><strong>PAY-00009</strong></p></td><td>01/04/2024</td><td>Yarnfield Contracting Ltd</td><td>YCL25-1530</td><td>CC-13 Parks</td><td>Supplies</td><td>2,494.39</td></tr></tbody></table>",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "S4",
+            "kind": "S",
+            "entity": "unit",
+            "id": "mxwycx6by0za1pjc7yimi"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [
+        {
+          "document_id": "g1fnmoi7fk0qptwfevcpf",
+          "unit_ids": [
+            "mxwycx6by0za1pjc7yimi"
+          ]
+        }
+      ],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 4,
+      "prompt_tokens": 27648,
+      "output_tokens": 16384
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "Payment **PAY-00431** was for **£6,404.18** and was paid to **Corvane Facilities Ltd**. [S1, S4]",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "reasoning": null
+      },
+      "stop": "end",
+      "usage": {
+        "input": 8502,
+        "output": 40,
+        "cached": 5284
+      },
+      "model": {
+        "provider": "openai_responses",
+        "name": "gpt-6.2-sol",
+        "revision": "gpt-6.2-sol",
+        "context_tokens": 45056,
+        "capabilities": [
+          "completion",
+          "tools"
+        ],
+        "properties": {
+          "url": "https://api.openai.com/v1",
+          "reasoning_effort": "high",
+          "owned_by": "system",
+          "reasoning_tokens": "0"
+        },
+        "max_output_tokens": 16384
+      }
+    },
+    {
+      "type": "turn_finished",
+      "answer": "Payment **PAY-00431** was for **£6,404.18** and was paid to **Corvane Facilities Ltd**. [S1, S4]",
+      "citations": [
+        "S1",
+        "S4"
+      ],
+      "sources": [
+        "S1",
+        "S4"
+      ],
+      "validation": "valid",
+      "warnings": []
+    }
+  ]
+}

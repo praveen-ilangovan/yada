@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "laiobsjxs3azk67pcljsm",
+   "Which supplier received the largest single payment on 4 July 2024, and how much was it?"
+  ],
+  "exit_code": 0,
+  "seconds": 32.5,
+  "stdout": "Based on my search of the payments register, I found all seven payments made on **4 July 2024** (listed as \"04/07/2024\" in the document). Here are the payments on that date:\n\n| Payment ID | Supplier | Amount (£) |\n|------------|----------|------------|\n| PAY-00284 | Eastwick Moor Engineering Ltd | 178.48 |\n| PAY-00285 | Kingsferry & Sons Ltd | 1,002.20 |\n| PAY-00286 | Northcliffe Services Ltd | 1,681.43 |\n| PAY-00287 | Nunney Fleet Services Ltd | 683.12 |\n| **PAY-00288** | **Upwood Grounds Ltd** | **12,519.49** |\n| PAY-00289 | Westerleigh Facilities Ltd | 652.47 |\n| PAY-00290 | Wrayfield Fleet Services Ltd | 2,571.65 |\n\n**Answer:** The supplier that received the largest single payment on 4 July 2024 was **Upwood Grounds Ltd**, and the amount was **£12,519.49**.\n\n[S3]\n\nSources\n  [S3] register.docx > Elverstone Valley Council: payments register, financial year 2024/25\n\nCitations: valid\n\nSession 7mknzucc032bp4h0xvm7h  (follow up: yada ask -s 7mknzucc032bp4h0xvm7h \"...\")\n",
+  "stderr": "Session 7mknzucc032bp4h0xvm7h (collection laiobsjxs3azk67pcljsm)\nAnalysing: Which supplier received the largest single payment on 4 July 2024, and how much was it?\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ read_document_info [D1] register.docx\n  ✓ read_document [D1] register.docx from the beginning, part 1; more follow\n  ✓ search_collection \"04/07/2024\" (lexical, match all, relevance) in [D1] register.docx: 4 FEU(s) in all; part 1: 4 returned (1-4), 4 not returned before in this turn; no more\nTokens for this question (all runs): model 45,813 in (35,229 cached), 1,803 out\nTokens for this session: model 45,813 in (35,229 cached), 1,803 out\n"
+ }
+]

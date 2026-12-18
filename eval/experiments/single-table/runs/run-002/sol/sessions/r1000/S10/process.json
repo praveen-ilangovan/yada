@@ -1,0 +1,45 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "laiobsjxs3azk67pcljsm",
+   "Review the payments register as an auditor would. Which payments, if any, need follow-up, and what is the evidence?"
+  ],
+  "exit_code": 0,
+  "seconds": 44.5,
+  "stdout": "The analysis paused: it reached the step limit (agent_max_steps).\n\nSession m9f2zigx74n9vbu33u4nb  (continue: yada ask -s m9f2zigx74n9vbu33u4nb)\n",
+  "stderr": "Session m9f2zigx74n9vbu33u4nb (collection laiobsjxs3azk67pcljsm)\nAnalysing: Review the payments register as an auditor would. Which payments, if any, need follow-up, and what is the evidence?\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ list_sections [D1] register.docx: 1 section(s) in all; part 1: 1 returned (1-1); no more\n  ✓ read_document_info [D1] register.docx\n  ✓ list_blocks [D1] register.docx: 3 block(s) in all; part 1: 3 returned (1-3); no more\n  ✓ list_feus [D1] register.docx: 94 FEU(s) in all; part 1: 3 returned (1-3), 3 not returned before in this turn; more follow\n  ✓ read_document [D1] register.docx from [S2], part 1; more follow\n  ✓ search_collection \"suspicious payments splitting just below director approval threshold £10,000 sequential invoice references same supplier category cost centre same day repeated duplicate payment\" (semantic): 94 FEU(s) in all; part 1: 5 returned (1-5), 4 not returned before in this turn; more follow\n  ✓ search_collection \"9,999 9,998 9,995 9,990 9,950 9,900 9,800\" (lexical, match any, relevance): 11 FEU(s) in all; part 1: 10 returned (1-10), 9 not returned before in this turn; more follow\n  ✓ search_collection \"Inglemere\" (lexical, match all, document): 3 FEU(s) in all; part 1: 3 returned (1-3), 0 not returned before in this turn; no more\n  ✓ search_collection \"9,999 9,998 9,995 9,990 9,950 9,900 9,800\" (lexical, match any, relevance): 11 FEU(s) in all; part 2: 1 returned (11-11), 1 not returned before in this turn; no more\n  ✓ list_feus [D1] register.docx: 94 FEU(s) in all; part 1: 20 returned (1-20), 13 not returned before in this turn; more follow\n  ✓ list_feus [D1] register.docx: 94 FEU(s) in all; part 2: 20 returned (21-40), 15 not returned before in this turn; more follow\n  Curated the history (gpt-6-luna, 2 step(s)): 22 of 35 log entries selected, 51385 tokens, condensed 1x: 574 of a 18342-token budget; 9s\n  ✓ list_events: 25 event(s) in all; part 1: 25 returned (1-25); no more\n  ✓ search_collection \"audit exception duplicate invoice reference same supplier and amount duplicate payment credit reversal missing approval unusual payment notes director approval Inglemere Systems Ltd possible split purchase\" (semantic): 94 FEU(s) in all; part 1: 10 returned (1-10), 2 not returned before in this turn; more follow\n  ✓ read_event [E27]: characters 0-6527\nTokens for this question (all runs): model 98,628 in (42,272 cached), 1,223 out; curator 66,490 in, 1,099 out\nTokens for this session: model 98,628 in (42,272 cached), 1,223 out; curator 66,490 in, 1,099 out\n",
+  "limit": null,
+  "killed": false
+ },
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-s",
+   "m9f2zigx74n9vbu33u4nb"
+  ],
+  "exit_code": 0,
+  "seconds": 60.6,
+  "stdout": "The analysis paused: it reached the step limit (agent_max_steps).\n\nSession m9f2zigx74n9vbu33u4nb  (continue: yada ask -s m9f2zigx74n9vbu33u4nb)\n",
+  "stderr": "Session m9f2zigx74n9vbu33u4nb (collection laiobsjxs3azk67pcljsm)\nResuming turn 1: Review the payments register as an auditor would. Which payments, if any, need follow-up, and what is the evidence? (15 tool result(s) kept)\n  ✓ list_blocks [D1] register.docx: 3 block(s) in all; part 1: 3 returned (1-3); no more\n  ✓ search_collection \"PAY-00601\" (lexical, match phrase, relevance): 0 FEU(s) in all (no FEU contains the phrase: pay 00601); part 1: 0 returned, 0 not returned before in this turn; no more\n  ✓ read_event [E19]: characters 0-3306\n  ✓ read_event [E35]: characters 36500-42170\n  ✓ read_document [D1] register.docx from [S1], part 1; more follow\n  ✓ read_event [E21]: characters 0-11006\n  ✓ list_feus [D1] register.docx: 94 FEU(s) in all; part 3: 20 returned (41-60), 16 not returned before in this turn; more follow\n  Curated the history (gpt-6-luna, 8 step(s)): 10 of 66 log entries selected, 68299 tokens, condensed 1x: 570 of a 18714-token budget; 18s\n  ✓ list_events: 24 event(s) in all; part 1: 24 returned (1-24); no more\n  ✓ list_feus [D1] register.docx: 94 FEU(s) in all; part 4: 20 returned (61-80), 18 not returned before in this turn; more follow\n  ✓ list_feus [D1] register.docx: 94 FEU(s) in all; part 5: 14 returned (81-94), 13 not returned before in this turn; no more\n  ✓ read_document [D1] register.docx from [S1], part 1; more follow\n  Curated the history (gpt-6-luna, 8 step(s)): 12 of 80 log entries selected, 102624 tokens, condensed 1x: 498 of a 17922-token budget; 18s\n  ✓ list_events: 26 event(s) in all; part 1: 26 returned (1-26); no more\n  ✓ search_collection \"ISL10-5663 ISL10-5668 ISL10-5682 ISL10-5674\" (lexical, match any, relevance): 5 FEU(s) in all; part 1: 5 returned (1-5), 0 not returned before in this turn; no more\n  ✓ search_collection \"LCL13-6316\" (lexical, match all, relevance): 2 FEU(s) in all; part 1: 2 returned (1-2), 0 not returned before in this turn; no more\n  ✓ search_collection \"director approval\" (lexical, match phrase, relevance): 0 FEU(s) in all (no FEU contains the phrase: director approval); part 1: 0 returned, 0 not returned before in this turn; no more\n  ✓ read_document [D1] register.docx from [S1], part 1; more follow\nTokens for this question (all runs): model 218,922 in (84,544 cached), 1,961 out; curator 439,909 in (122,939 cached), 3,970 out\nTokens for this session: model 218,922 in (84,544 cached), 1,961 out; curator 439,909 in (122,939 cached), 3,970 out\n",
+  "limit": null,
+  "killed": false
+ },
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-s",
+   "m9f2zigx74n9vbu33u4nb"
+  ],
+  "exit_code": 0,
+  "seconds": 86.4,
+  "stdout": "The analysis paused: it reached the step limit (agent_max_steps).\n\nSession m9f2zigx74n9vbu33u4nb  (continue: yada ask -s m9f2zigx74n9vbu33u4nb)\n",
+  "stderr": "Session m9f2zigx74n9vbu33u4nb (collection laiobsjxs3azk67pcljsm)\nResuming turn 1: Review the payments register as an auditor would. Which payments, if any, need follow-up, and what is the evidence? (31 tool result(s) kept)\n  ✓ read_event [E27]: characters 0-6527\n  ✓ list_events turn 1: 19 event(s) in all; part 1: 19 returned (1-19); no more\n  ✓ search_collection \"3,661.25 5,721.25 6,404.18 5,818.26\" (lexical, match any, document): 94 FEU(s) in all; part 1: 4 returned (1-4), 0 not returned before in this turn; more follow\n  ✓ read_event [E59]: characters 0-47\n  ✓ read_event [E55]: characters 0-186\n  ✓ read_event [E29]: characters 0-2365\n  ✓ search_collection \"payments greater than £10,000 largest amounts 10,000 11,000 12,000 15,000 director approval high value amounts audit\" (semantic): 94 FEU(s) in all; part 1: 3 returned (1-3), 0 not returned before in this turn; more follow\n  ✓ search_collection \"6,404.18\" (lexical, match phrase, relevance): 12 FEU(s) in all; part 1: 4 returned (1-4), 0 not returned before in this turn; more follow\n  ✓ list_feus [D1] register.docx: 94 FEU(s) in all; part 1: 20 returned (1-20), 0 not returned before in this turn; more follow\n  Curated the history (gpt-6-luna, 3 step(s)): 22 of 121 log entries selected, 124104 tokens, condensed 1x: 811 of a 18542-token budget; 28s\n  ✓ list_events: 124 event(s) in all; part 6: 4 returned (121-124); no more\n  ✓ list_notes: 0 note(s) in all; part 1: 0 returned; no more\n  ✓ list_events: 43 event(s) in all; part 1: 43 returned (1-43); no more\n  ✓ search_collection \"director approval\" (lexical, match all, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 0 not returned before in this turn; no more\n  ✓ search_collection \"PAY-00044 PAY-00171 PAY-00180 PAY-00235 PAY-00288 PAY-00314 PAY-00345 PAY-00437 PAY-00466 PAY-00499 PAY-00666 PAY-00667 PAY-00684 PAY-00702 PAY-00852 PAY-00910 PAY-00935 PAY-00970\" (lexical, match any, document): 93 FEU(s) in all; part 1: 20 returned (1-20), 0 not returned before in this turn; more follow\n  ✓ search_collection \"12,305.39 14,535.57 12,519.49 13,979.86 13,223.89 16,138.59 14,369.07 12,579.37 13,810.63 20,708.08 12,572.99 11,848.51 14,564.39 18,383.40 12,645.17 LCL13-6316 9,517.33 9,660.47 9,897.56 9,843.85\" (lexical, match any, relevance): 93 FEU(s) in all; part 1: 20 returned (1-20), 0 not returned before in this turn; more follow\n  Curated the history (gpt-6-luna, 3 step(s)): 26 of 141 log entries selected, 153800 tokens, condensed 1x: 967 of a 18515-token budget; 27s\n  ✓ list_events: 144 event(s) in all; part 2: 44 returned (101-144); no more\nTokens for this question (all runs): model 337,611 in (126,816 cached), 3,024 out; curator 814,716 in (133,687 cached), 7,626 out\nTokens for this session: model 337,611 in (126,816 cached), 3,024 out; curator 814,716 in (133,687 cached), 7,626 out\n",
+  "limit": null,
+  "killed": false
+ }
+]

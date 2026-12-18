@@ -1,0 +1,17 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "laiobsjxs3azk67pcljsm",
+   "Which supplier received the largest single payment on 4 July 2024, and how much was it?"
+  ],
+  "exit_code": 0,
+  "seconds": 9.5,
+  "stdout": "**Upwood Grounds Ltd** received the largest single payment on 4 July 2024: **£12,519.49** (payment ID PAY-00288). [S5]\n\nSources\n  [S5] register.docx > Elverstone Valley Council: payments register, financial year 2024/25\n\nCitations: valid\n\nSession p2u2e0fdkg84ssxogotrx  (follow up: yada ask -s p2u2e0fdkg84ssxogotrx \"...\")\n",
+  "stderr": "Session p2u2e0fdkg84ssxogotrx (collection laiobsjxs3azk67pcljsm)\nAnalysing: Which supplier received the largest single payment on 4 July 2024, and how much was it?\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ search_collection \"4 July 2024\" (lexical, match phrase, relevance): 0 FEU(s) in all (no FEU contains the phrase: 4 july 2024); part 1: 0 returned, 0 not returned before in this turn; no more\n  ✓ read_document_info [D1] register.docx\n  ✓ list_blocks [D1] register.docx: 3 block(s) in all; part 1: 3 returned (1-3); no more\n  ✓ list_feus [D1] register.docx: 94 FEU(s) in all; part 1: 2 returned (1-2), 2 not returned before in this turn; more follow\n  ✓ search_collection \"04/07/2024\" (lexical, match phrase, document): 1 FEU(s) in all; part 1: 1 returned (1-1), 1 not returned before in this turn; no more\nTokens for this question (all runs): model 31,441 in (26,420 cached), 207 out\nTokens for this session: model 31,441 in (26,420 cached), 207 out\n",
+  "limit": null,
+  "killed": false
+ }
+]

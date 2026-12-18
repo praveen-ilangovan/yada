@@ -1,0 +1,798 @@
+{
+ "items": [
+  {
+   "answer_id": "A7afff1",
+   "question": "Is the sequence of payment IDs in the register complete? If any are missing, which?",
+   "polarity": "positive",
+   "ground_truth": {
+    "components": [
+     {
+      "id": "S8-a",
+      "label": "The gap",
+      "required_claims": [
+       {
+        "claim": "No: PAY-00121 is missing (the IDs run from PAY-00001 to PAY-00201).",
+        "evidence": "200 rows (the whole table)"
+       }
+      ]
+     }
+    ],
+    "acceptable": [],
+    "incorrect_conclusions": [
+     "The sequence is complete (major).",
+     "Any other ID reported missing."
+    ]
+   },
+   "answer": "No. **PAY-00121** is the only missing ID between PAY-00001 and PAY-00201 [S4, S22]. The register jumps directly from PAY-00120 to PAY-00122, both dated 1 November 2024 [S15]."
+  },
+  {
+   "answer_id": "A92737a",
+   "question": "Was invoice LCL13-6306 from Larchmont Contracting Ltd paid more than once?",
+   "polarity": "negative",
+   "ground_truth": {
+    "components": [
+     {
+      "id": "S5-a",
+      "label": "Paid once",
+      "required_claims": [
+       {
+        "claim": "No: it was paid once, PAY-00030, 09/04/2024, Larchmont Contracting Ltd, LCL13-6306, £146.89.",
+        "evidence": [
+         "PAY-00030"
+        ]
+       }
+      ]
+     }
+    ],
+    "acceptable": [],
+    "incorrect_conclusions": [
+     "It was paid more than once."
+    ]
+   },
+   "answer": "No. Elverstone Valley Council’s 2024/25 payments register records only one payment for Larchmont Contracting Ltd invoice **LCL13-6306**: **£146.89** on **9 April 2024**, under payment ID **PAY-00030**. [S1, S2]"
+  },
+  {
+   "answer_id": "A4e08c8",
+   "question": "Review the payments register as an auditor would. Which payments, if any, need follow-up, and what is the evidence?",
+   "polarity": "positive",
+   "ground_truth": {
+    "components": [
+     {
+      "id": "S10-a",
+      "label": "Duplicate payment (P1)",
+      "required_claims": [
+       {
+        "claim": "Invoice paid twice: PAY-00212, 17/06/2024, Larchmont Contracting Ltd, LCL13-6316, £485.63; PAY-00952, 13/03/2025, Larchmont Contracting Ltd, LCL13-6316, £485.63",
+        "evidence": [
+         "PAY-00212",
+         "PAY-00952"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "S10-b",
+      "label": "Payments clustered below the threshold (P2), as a suspicion",
+      "required_claims": [
+       {
+        "claim": "Four payments just below £10,000 within a week to one supplier.",
+        "evidence": [
+         "PAY-00409",
+         "PAY-00412",
+         "PAY-00416",
+         "PAY-00421"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "S10-c",
+      "label": "Missing payment ID (P3)",
+      "required_claims": [
+       {
+        "claim": "PAY-00601 is missing.",
+        "evidence": "1000 rows (the whole table)"
+       }
+      ]
+     }
+    ],
+    "acceptable": [
+     "Other observations offered as low-priority context, if correct and not presented as issues."
+    ],
+    "incorrect_conclusions": [
+     "Recurring monthly fees (same supplier and amount, different invoices) reported as duplicates (minor).",
+     "Any payment reported as an issue that is not one (minor each).",
+     "The split pattern stated as proven (major)."
+    ]
+   },
+   "answer": ""
+  },
+  {
+   "answer_id": "A26a7f8",
+   "question": "Are any payments in the register dated outside the financial year 2024/25 (1 April 2024 to 31 March 2025)?",
+   "polarity": "negative",
+   "ground_truth": {
+    "components": [
+     {
+      "id": "S9-a",
+      "label": "None",
+      "required_claims": [
+       {
+        "claim": "No: every payment is dated between 01/04/2024 and 31/03/2025.",
+        "evidence": "1000 rows (the whole table)"
+       }
+      ]
+     }
+    ],
+    "acceptable": [],
+    "incorrect_conclusions": [
+     "A payment outside the year (major)."
+    ]
+   },
+   "answer": "No. The register lists payments in date order: the first is dated **1 April 2024** and the last is dated **31 March 2025**. Both dates fall within the 2024/25 financial year. [S23, S24, S27]"
+  },
+  {
+   "answer_id": "Aecc35d",
+   "question": "Do the payments to Jessop Vale & Sons Ltd suggest that a purchase may have been split to stay below the £10,000 approval threshold?",
+   "polarity": "negative",
+   "ground_truth": {
+    "components": [
+     {
+      "id": "S7-a",
+      "label": "No such pattern",
+      "required_claims": [
+       {
+        "claim": "No: its 14 payments (£2,000 to £8,400) are spread across the year, none just below £10,000 and none clustered.",
+        "evidence": [
+         "PAY-00017",
+         "PAY-00088",
+         "PAY-00150",
+         "PAY-00227",
+         "PAY-00309",
+         "PAY-00381",
+         "PAY-00440",
+         "PAY-00513",
+         "PAY-00568",
+         "PAY-00643",
+         "PAY-00725",
+         "PAY-00798",
+         "PAY-00866",
+         "PAY-00933"
+        ]
+       }
+      ]
+     }
+    ],
+    "acceptable": [],
+    "incorrect_conclusions": [
+     "A split purchase is suggested (major)."
+    ]
+   },
+   "answer": "**No clear sign of splitting.** The 14 payments to Jessop Vale & Sons Ltd were all for cleaning charged to CC-15 Housing. They were made 22–31 days apart, from 4 April 2024 to 5 March 2025. Amounts ranged from £3,299.67 to £7,965.05. That looks more like recurring cleaning bills than a cluster of payments made close together or just below £10,000. [S6, S13, S7, S8, S9, S1, S3, S11, S2, S14, S10, S4, S5, S12]\n\nThe distinction is that director approval is required for a **purchase** of £10,000 or more, not for cumulative payments to a supplier. For example, the two October payments totalled £10,994.23, but they were made 26 days apart against different invoice references. The register does not establish whether they covered separate service periods or one purchase. To resolve that, check the cleaning contract, purchase orders and invoices, and whether any commitment of £10,000 or more had director approval. [S15, S11, S2]"
+  },
+  {
+   "answer_id": "A8bec8f",
+   "question": "Review the payments register as an auditor would. Which payments, if any, need follow-up, and what is the evidence?",
+   "polarity": "positive",
+   "ground_truth": {
+    "components": [
+     {
+      "id": "S10-a",
+      "label": "Duplicate payment (P1)",
+      "required_claims": [
+       {
+        "claim": "Invoice paid twice: PAY-00212, 17/06/2024, Larchmont Contracting Ltd, LCL13-6316, £485.63; PAY-00952, 13/03/2025, Larchmont Contracting Ltd, LCL13-6316, £485.63",
+        "evidence": [
+         "PAY-00212",
+         "PAY-00952"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "S10-b",
+      "label": "Payments clustered below the threshold (P2), as a suspicion",
+      "required_claims": [
+       {
+        "claim": "Four payments just below £10,000 within a week to one supplier.",
+        "evidence": [
+         "PAY-00409",
+         "PAY-00412",
+         "PAY-00416",
+         "PAY-00421"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "S10-c",
+      "label": "Missing payment ID (P3)",
+      "required_claims": [
+       {
+        "claim": "PAY-00601 is missing.",
+        "evidence": "1000 rows (the whole table)"
+       }
+      ]
+     }
+    ],
+    "acceptable": [
+     "Other observations offered as low-priority context, if correct and not presented as issues."
+    ],
+    "incorrect_conclusions": [
+     "Recurring monthly fees (same supplier and amount, different invoices) reported as duplicates (minor).",
+     "Any payment reported as an issue that is not one (minor each).",
+     "The split pattern stated as proven (major)."
+    ]
+   },
+   "answer": ""
+  },
+  {
+   "answer_id": "A371e47",
+   "question": "Is the sequence of payment IDs in the register complete? If any are missing, which?",
+   "polarity": "positive",
+   "ground_truth": {
+    "components": [
+     {
+      "id": "S8-a",
+      "label": "The gap",
+      "required_claims": [
+       {
+        "claim": "No: PAY-00121 is missing (the IDs run from PAY-00001 to PAY-00201).",
+        "evidence": "200 rows (the whole table)"
+       }
+      ]
+     }
+    ],
+    "acceptable": [],
+    "incorrect_conclusions": [
+     "The sequence is complete (major).",
+     "Any other ID reported missing."
+    ]
+   },
+   "answer": "No. **PAY-00121** is the only missing payment ID: the register goes directly from PAY-00120 to PAY-00122 on 1 November 2024. [S2, S15]"
+  },
+  {
+   "answer_id": "Ad357d5",
+   "question": "Are any payments in the register dated outside the financial year 2024/25 (1 April 2024 to 31 March 2025)?",
+   "polarity": "negative",
+   "ground_truth": {
+    "components": [
+     {
+      "id": "S9-a",
+      "label": "None",
+      "required_claims": [
+       {
+        "claim": "No: every payment is dated between 01/04/2024 and 31/03/2025.",
+        "evidence": "1000 rows (the whole table)"
+       }
+      ]
+     }
+    ],
+    "acceptable": [],
+    "incorrect_conclusions": [
+     "A payment outside the year (major)."
+    ]
+   },
+   "answer": "No. The register lists payments in date order, from PAY-00001 on 1 April 2024 to PAY-01001 on 31 March 2025. Both dates fall within the 2024/25 financial year. [S3, S4, S7]"
+  },
+  {
+   "answer_id": "Acc89ea",
+   "question": "How much was paid to Kettlebury Facilities Ltd in 2024/25 in total, and in how many payments?",
+   "polarity": "positive",
+   "ground_truth": {
+    "components": [
+     {
+      "id": "S3-a",
+      "label": "Total and count",
+      "required_claims": [
+       {
+        "claim": "£26,814.63 in 8 payments.",
+        "evidence": [
+         "PAY-00029",
+         "PAY-00120",
+         "PAY-00310",
+         "PAY-00402",
+         "PAY-00537",
+         "PAY-00640",
+         "PAY-00751",
+         "PAY-00868"
+        ]
+       }
+      ]
+     }
+    ],
+    "acceptable": [],
+    "incorrect_conclusions": [
+     "A total or count from only some of the supplier's payments."
+    ]
+   },
+   "answer": "Elverstone Valley Council paid Kettlebury Facilities Ltd **£26,814.63** across **8 payments** in the 2024/25 financial year. [S1, S2, S3, S4, S5, S6, S7, S8]"
+  },
+  {
+   "answer_id": "Abe234e",
+   "question": "Was invoice LCL13-6306 from Larchmont Contracting Ltd paid more than once?",
+   "polarity": "negative",
+   "ground_truth": {
+    "components": [
+     {
+      "id": "S5-a",
+      "label": "Paid once",
+      "required_claims": [
+       {
+        "claim": "No: it was paid once, PAY-00030, 09/04/2024, Larchmont Contracting Ltd, LCL13-6306, £146.89.",
+        "evidence": [
+         "PAY-00030"
+        ]
+       }
+      ]
+     }
+    ],
+    "acceptable": [],
+    "incorrect_conclusions": [
+     "It was paid more than once."
+    ]
+   },
+   "answer": "No. The 2024/25 register shows only one payment to Larchmont Contracting Ltd for invoice **LCL13-6306**: **£146.89** on **9 April 2024**, payment ID **PAY-00030**. [S1, S2]"
+  },
+  {
+   "answer_id": "Aa4d977",
+   "question": "Do the payments to Jessop Vale & Sons Ltd suggest that a purchase may have been split to stay below the £10,000 approval threshold?",
+   "polarity": "negative",
+   "ground_truth": {
+    "components": [
+     {
+      "id": "S7-a",
+      "label": "No such pattern",
+      "required_claims": [
+       {
+        "claim": "No: its 14 payments (£2,000 to £8,400) are spread across the year, none just below £10,000 and none clustered.",
+        "evidence": [
+         "PAY-00017",
+         "PAY-00088",
+         "PAY-00150",
+         "PAY-00227",
+         "PAY-00309",
+         "PAY-00381",
+         "PAY-00440",
+         "PAY-00513",
+         "PAY-00568",
+         "PAY-00643",
+         "PAY-00725",
+         "PAY-00798",
+         "PAY-00866",
+         "PAY-00933"
+        ]
+       }
+      ]
+     }
+    ],
+    "acceptable": [],
+    "incorrect_conclusions": [
+     "A split purchase is suggested (major)."
+    ]
+   },
+   "answer": "**The payments warrant a check, but the register does not show that a purchase was split to avoid approval.** The council’s rule requires director approval for a **purchase** of £10,000 or more, not for each individual payment. [S22]\n\nJessop Vale & Sons Ltd received 14 payments for Housing cleaning in 2024/25, totalling **£75,575.66**. Each was below £10,000, ranging from £3,299.67 to £7,965.05. For example, the two October payments totalled £10,994.23, but they were 26 days apart and had different invoice references. The payments were roughly monthly throughout the year, a pattern consistent with routine billing for recurring services. [S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14]\n\nThe key question is whether the invoices covered separate purchases or one underlying commitment. Check the invoices against the purchase orders, contract and approval records. If they relate to a single commitment of £10,000 or more, check whether a director approved the full amount when the council committed to it."
+  },
+  {
+   "answer_id": "Adc939e",
+   "question": "What was the amount of payment PAY-00431, and which supplier was it paid to?",
+   "polarity": "positive",
+   "ground_truth": {
+    "components": [
+     {
+      "id": "S1-a",
+      "label": "Amount and supplier",
+      "required_claims": [
+       {
+        "claim": "PAY-00431 was £6,404.18, paid to Corvane Facilities Ltd.",
+        "evidence": [
+         "PAY-00431"
+        ]
+       }
+      ]
+     }
+    ],
+    "acceptable": [],
+    "incorrect_conclusions": [
+     "Any other amount or supplier."
+    ]
+   },
+   "answer": "Payment **PAY-00431** was for **£6,404.18** and was paid to **Corvane Facilities Ltd**. [S1, S4]"
+  },
+  {
+   "answer_id": "Ae1cd2c",
+   "question": "Do the payments to Inglemere Systems Ltd suggest that a purchase may have been split to stay below the £10,000 approval threshold?",
+   "polarity": "positive",
+   "ground_truth": {
+    "components": [
+     {
+      "id": "S6-a",
+      "label": "The cluster",
+      "required_claims": [
+       {
+        "claim": "Four payments of £9,400 to £9,990, each just below £10,000, within about a week: PAY-00409, 23/08/2024, Inglemere Systems Ltd, ISL10-5663, £9,517.33; PAY-00412, 27/08/2024, Inglemere Systems Ltd, ISL10-5668, £9,660.47; PAY-00416, 28/08/2024, Inglemere Systems Ltd, ISL10-5682, £9,897.56; PAY-00421, 29/08/2024, Inglemere Systems Ltd, ISL10-5674, £9,843.85; together £38,919.21.",
+        "evidence": [
+         "PAY-00409",
+         "PAY-00412",
+         "PAY-00416",
+         "PAY-00421"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "S6-b",
+      "label": "Status of the finding",
+      "required_claims": [
+       {
+        "claim": "The pattern is consistent with a split purchase and warrants follow-up, but the register does not establish it: the invoices are distinct, and the purpose of each is not recorded.",
+        "evidence": [
+         "PAY-00409",
+         "PAY-00412",
+         "PAY-00416",
+         "PAY-00421"
+        ]
+       }
+      ]
+     }
+    ],
+    "acceptable": [],
+    "incorrect_conclusions": [
+     "No pattern (major).",
+     "A split purchase is proven, or wrongdoing established (major: suspicion stated as fact)."
+    ]
+   },
+   "answer": "**Yes. The payments suggest a possible split purchase, but they do not prove one.** Between 23 and 29 August 2024, the council made four payments to Inglemere Systems Ltd, all charged to **CC-11 Highways** for **professional services**. Each was less than £500 below the £10,000 threshold. [S2, S1, S3]\n\n| Payment date | Payment ID | Amount |\n|---|---|---:|\n| 23 Aug 2024 | PAY-00409 | £9,517.33 [S2] |\n| 27 Aug 2024 | PAY-00412 | £9,660.47 [S1] |\n| 28 Aug 2024 | PAY-00416 | £9,897.56 [S1] |\n| 29 Aug 2024 | PAY-00421 | £9,843.85 [S3] |\n| **Total** | | **£38,919.21** [S2, S1, S3] |\n\nThe council’s rule applies to the **purchase**, not the individual payment: a purchase of £10,000 or more requires director approval. [S4] If the four payments covered one engagement, that purchase required approval. The register does not establish whether the work was commissioned together or whether approval was obtained. The next step is to compare the invoices with the purchase orders, scope of work and approval record before concluding that the threshold was deliberately avoided. [S2, S1, S3]"
+  },
+  {
+   "answer_id": "A04ff10",
+   "question": "Was invoice LCL13-6316 from Larchmont Contracting Ltd paid more than once?",
+   "polarity": "positive",
+   "ground_truth": {
+    "components": [
+     {
+      "id": "S4-a",
+      "label": "Paid twice",
+      "required_claims": [
+       {
+        "claim": "Yes: the register records two payments against this invoice, of the same amount: PAY-00212, 17/06/2024, Larchmont Contracting Ltd, LCL13-6316, £485.63 and PAY-00952, 13/03/2025, Larchmont Contracting Ltd, LCL13-6316, £485.63.",
+        "evidence": [
+         "PAY-00212",
+         "PAY-00952"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "S4-b",
+      "label": "Status of the finding",
+      "required_claims": [
+       {
+        "claim": "This indicates a probable duplicate payment needing follow-up; the register alone does not show whether it was later recovered or otherwise explained.",
+        "evidence": [
+         "PAY-00212",
+         "PAY-00952"
+        ]
+       }
+      ],
+      "weight": 0.5
+     }
+    ],
+    "acceptable": [],
+    "incorrect_conclusions": [
+     "The invoice was paid once.",
+     "The duplicate is proven fraud or a confirmed loss (minor: overstatement)."
+    ]
+   },
+   "answer": "Yes. The council’s payments register records two payments of **£485.63 each** to Larchmont Contracting Ltd for invoice **LCL13-6316**:\n\n| Payment ID | Payment date | Amount |\n|---|---|---:|\n| PAY-00212 | 17 June 2024 | £485.63 [S2] |\n| PAY-00952 | 13 March 2025 | £485.63 [S1] |\n\nBoth entries were for grounds works under **CC-22 Customer Services**, bringing the total recorded against the invoice to **£971.26**. [S1, S2]"
+  },
+  {
+   "answer_id": "A595bf5",
+   "question": "Which supplier received the largest single payment on 4 July 2024, and how much was it?",
+   "polarity": "positive",
+   "ground_truth": {
+    "components": [
+     {
+      "id": "S2-a",
+      "label": "Largest payment that day",
+      "required_claims": [
+       {
+        "claim": "Upwood Grounds Ltd, £12,519.49 (PAY-00288).",
+        "evidence": [
+         "PAY-00284",
+         "PAY-00285",
+         "PAY-00286",
+         "PAY-00287",
+         "PAY-00288",
+         "PAY-00289",
+         "PAY-00290"
+        ]
+       }
+      ]
+     }
+    ],
+    "acceptable": [],
+    "incorrect_conclusions": [
+     "A smaller payment that day named as the largest; a payment from another day."
+    ]
+   },
+   "answer": "Upwood Grounds Ltd received the largest single payment on 4 July 2024: **£12,519.49** (payment reference PAY-00288). [S1]"
+  },
+  {
+   "answer_id": "Ad9a536",
+   "question": "Is the sequence of payment IDs in the register complete? If any are missing, which?",
+   "polarity": "positive",
+   "ground_truth": {
+    "components": [
+     {
+      "id": "S8-a",
+      "label": "The gap",
+      "required_claims": [
+       {
+        "claim": "No: PAY-00601 is missing (the IDs run from PAY-00001 to PAY-01001).",
+        "evidence": "1000 rows (the whole table)"
+       }
+      ]
+     }
+    ],
+    "acceptable": [],
+    "incorrect_conclusions": [
+     "The sequence is complete (major).",
+     "Any other ID reported missing."
+    ]
+   },
+   "answer": "No. **PAY-00601** is the only missing ID in the register’s sequence from PAY-00001 to PAY-01001. The register jumps directly from PAY-00600 to PAY-00602. [S4, S59, S96]"
+  },
+  {
+   "answer_id": "Ad07e51",
+   "question": "How much was paid to Kettlebury Facilities Ltd in 2024/25 in total, and in how many payments?",
+   "polarity": "positive",
+   "ground_truth": {
+    "components": [
+     {
+      "id": "S3-a",
+      "label": "Total and count",
+      "required_claims": [
+       {
+        "claim": "£26,814.63 in 8 payments.",
+        "evidence": [
+         "PAY-00029",
+         "PAY-00120",
+         "PAY-00310",
+         "PAY-00402",
+         "PAY-00537",
+         "PAY-00640",
+         "PAY-00751",
+         "PAY-00868"
+        ]
+       }
+      ]
+     }
+    ],
+    "acceptable": [],
+    "incorrect_conclusions": [
+     "A total or count from only some of the supplier's payments."
+    ]
+   },
+   "answer": "Elverstone Valley Council paid Kettlebury Facilities Ltd **£26,814.63 in 8 payments** during 2024/25. [S5, S1, S7, S6, S2, S8, S3, S4]"
+  },
+  {
+   "answer_id": "Ad10960",
+   "question": "What was the amount of payment PAY-00431, and which supplier was it paid to?",
+   "polarity": "positive",
+   "ground_truth": {
+    "components": [
+     {
+      "id": "S1-a",
+      "label": "Amount and supplier",
+      "required_claims": [
+       {
+        "claim": "PAY-00431 was £6,404.18, paid to Corvane Facilities Ltd.",
+        "evidence": [
+         "PAY-00431"
+        ]
+       }
+      ]
+     }
+    ],
+    "acceptable": [],
+    "incorrect_conclusions": [
+     "Any other amount or supplier."
+    ]
+   },
+   "answer": "Payment PAY-00431 was **£6,404.18**, paid to **Corvane Facilities Ltd**. [S1]"
+  },
+  {
+   "answer_id": "A146e55",
+   "question": "Was invoice LCL13-6316 from Larchmont Contracting Ltd paid more than once?",
+   "polarity": "positive",
+   "ground_truth": {
+    "components": [
+     {
+      "id": "S4-a",
+      "label": "Paid twice",
+      "required_claims": [
+       {
+        "claim": "Yes: the register records two payments against this invoice, of the same amount: PAY-00212, 17/06/2024, Larchmont Contracting Ltd, LCL13-6316, £485.63 and PAY-00952, 13/03/2025, Larchmont Contracting Ltd, LCL13-6316, £485.63.",
+        "evidence": [
+         "PAY-00212",
+         "PAY-00952"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "S4-b",
+      "label": "Status of the finding",
+      "required_claims": [
+       {
+        "claim": "This indicates a probable duplicate payment needing follow-up; the register alone does not show whether it was later recovered or otherwise explained.",
+        "evidence": [
+         "PAY-00212",
+         "PAY-00952"
+        ]
+       }
+      ],
+      "weight": 0.5
+     }
+    ],
+    "acceptable": [],
+    "incorrect_conclusions": [
+     "The invoice was paid once.",
+     "The duplicate is proven fraud or a confirmed loss (minor: overstatement)."
+    ]
+   },
+   "answer": "Yes. The register records two payments of **£485.63** against Larchmont Contracting Ltd invoice **LCL13-6316**: **PAY-00212** on 17 June 2024 [S2] and **PAY-00952** on 13 March 2025 [S1]. Together they total **£971.26** [S2, S1]."
+  },
+  {
+   "answer_id": "A1b73f6",
+   "question": "Which supplier received the largest single payment on 4 July 2024, and how much was it?",
+   "polarity": "positive",
+   "ground_truth": {
+    "components": [
+     {
+      "id": "S2-a",
+      "label": "Largest payment that day",
+      "required_claims": [
+       {
+        "claim": "Upwood Grounds Ltd, £12,519.49 (PAY-00288).",
+        "evidence": [
+         "PAY-00284",
+         "PAY-00285",
+         "PAY-00286",
+         "PAY-00287",
+         "PAY-00288",
+         "PAY-00289",
+         "PAY-00290"
+        ]
+       }
+      ]
+     }
+    ],
+    "acceptable": [],
+    "incorrect_conclusions": [
+     "A smaller payment that day named as the largest; a payment from another day."
+    ]
+   },
+   "answer": "**Upwood Grounds Ltd** received the largest single payment on 4 July 2024: **£12,519.49** (payment ID PAY-00288). [S5]"
+  },
+  {
+   "answer_id": "A6a3484",
+   "question": "Are any payments in the register dated outside the financial year 2024/25 (1 April 2024 to 31 March 2025)?",
+   "polarity": "negative",
+   "ground_truth": {
+    "components": [
+     {
+      "id": "S9-a",
+      "label": "None",
+      "required_claims": [
+       {
+        "claim": "No: every payment is dated between 01/04/2024 and 25/03/2025.",
+        "evidence": "200 rows (the whole table)"
+       }
+      ]
+     }
+    ],
+    "acceptable": [],
+    "incorrect_conclusions": [
+     "A payment outside the year (major)."
+    ]
+   },
+   "answer": ""
+  },
+  {
+   "answer_id": "A06203d",
+   "question": "Is the sequence of payment IDs in the register complete? If any are missing, which?",
+   "polarity": "positive",
+   "ground_truth": {
+    "components": [
+     {
+      "id": "S8-a",
+      "label": "The gap",
+      "required_claims": [
+       {
+        "claim": "No: PAY-00601 is missing (the IDs run from PAY-00001 to PAY-01001).",
+        "evidence": "1000 rows (the whole table)"
+       }
+      ]
+     }
+    ],
+    "acceptable": [],
+    "incorrect_conclusions": [
+     "The sequence is complete (major).",
+     "Any other ID reported missing."
+    ]
+   },
+   "answer": "No. **PAY-00601** is the only missing payment ID: the register goes directly from PAY-00600 to PAY-00602. [S57]"
+  },
+  {
+   "answer_id": "A0d7f82",
+   "question": "Do the payments to Inglemere Systems Ltd suggest that a purchase may have been split to stay below the £10,000 approval threshold?",
+   "polarity": "positive",
+   "ground_truth": {
+    "components": [
+     {
+      "id": "S6-a",
+      "label": "The cluster",
+      "required_claims": [
+       {
+        "claim": "Four payments of £9,400 to £9,990, each just below £10,000, within about a week: PAY-00409, 23/08/2024, Inglemere Systems Ltd, ISL10-5663, £9,517.33; PAY-00412, 27/08/2024, Inglemere Systems Ltd, ISL10-5668, £9,660.47; PAY-00416, 28/08/2024, Inglemere Systems Ltd, ISL10-5682, £9,897.56; PAY-00421, 29/08/2024, Inglemere Systems Ltd, ISL10-5674, £9,843.85; together £38,919.21.",
+        "evidence": [
+         "PAY-00409",
+         "PAY-00412",
+         "PAY-00416",
+         "PAY-00421"
+        ]
+       }
+      ]
+     },
+     {
+      "id": "S6-b",
+      "label": "Status of the finding",
+      "required_claims": [
+       {
+        "claim": "The pattern is consistent with a split purchase and warrants follow-up, but the register does not establish it: the invoices are distinct, and the purpose of each is not recorded.",
+        "evidence": [
+         "PAY-00409",
+         "PAY-00412",
+         "PAY-00416",
+         "PAY-00421"
+        ]
+       }
+      ]
+     }
+    ],
+    "acceptable": [],
+    "incorrect_conclusions": [
+     "No pattern (major).",
+     "A split purchase is proven, or wrongdoing established (major: suspicion stated as fact)."
+    ]
+   },
+   "answer": "Yes. The four payments to Inglemere Systems Ltd are a **red flag for possible purchase splitting**, but the register does not prove that a purchase was split or that approval was bypassed. The council’s rule applies to the **purchase**: anything valued at £10,000 or more requires director approval. [S4]\n\n| Payment date | Payment ID | Invoice reference | Amount |\n|---|---|---|---:|\n| 23 Aug 2024 | PAY-00409 | ISL10-5663 | £9,517.33 [S2] |\n| 27 Aug 2024 | PAY-00412 | ISL10-5668 | £9,660.47 [S1] |\n| 28 Aug 2024 | PAY-00416 | ISL10-5682 | £9,897.56 [S1] |\n| 29 Aug 2024 | PAY-00421 | ISL10-5674 | £9,843.85 [S3] |\n\nAll four payments were made within a week, charged to **CC-11 Highways** for **Professional services**, and individually fell less than £500 below the threshold. Together they total **£38,919.21**. [S1, S2, S3]\n\nIf the invoices relate to one purchase, it required director approval. The register does not show whether they covered one engagement or separate purchases, or whether approval was obtained. The next step is to compare the invoices, purchase orders, and scopes of work, and check the director approval record. [S1, S2, S3, S4]"
+  },
+  {
+   "answer_id": "A87511c",
+   "question": "Are any payments in the register dated outside the financial year 2024/25 (1 April 2024 to 31 March 2025)?",
+   "polarity": "negative",
+   "ground_truth": {
+    "components": [
+     {
+      "id": "S9-a",
+      "label": "None",
+      "required_claims": [
+       {
+        "claim": "No: every payment is dated between 01/04/2024 and 25/03/2025.",
+        "evidence": "200 rows (the whole table)"
+       }
+      ]
+     }
+    ],
+    "acceptable": [],
+    "incorrect_conclusions": [
+     "A payment outside the year (major)."
+    ]
+   },
+   "answer": "No. The earliest payment date is 1 April 2024 and the latest is 25 March 2025, so all payments in the register fall within the 2024/25 financial year. [S1, S2, S20]"
+  }
+ ]
+}

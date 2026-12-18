@@ -1,0 +1,17 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "zl6vku5zbci1scrc5qv3v",
+   "Is the sequence of payment IDs in the register complete? If any are missing, which?"
+  ],
+  "exit_code": 0,
+  "seconds": 82.2,
+  "stdout": "No. **PAY-00121** is the only missing payment ID: the register goes directly from PAY-00120 to PAY-00122 on 1 November 2024. [S2, S15]\n\nSources\n  [S2] register.docx > Elverstone Valley Council: payments register, financial year 2024/25\n  [S15] register.docx > Elverstone Valley Council: payments register, financial year 2024/25\n\nCitations: valid\n\nSession 008btjcjtfri211w92fgy  (follow up: yada ask -s 008btjcjtfri211w92fgy \"...\")\n",
+  "stderr": "Session 008btjcjtfri211w92fgy (collection zl6vku5zbci1scrc5qv3v)\nAnalysing: Is the sequence of payment IDs in the register complete? If any are missing, which?\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ read_document_info [D1] register.docx\n  ✓ read_document [D1] register.docx from the beginning, part 1; more follow\n  ✓ list_feus [D1] register.docx: 20 FEU(s) in all; part 1: 20 returned (1-20), 20 not returned before in this turn; no more\n  Curated the history (gpt-6-luna, 6 step(s)): 2 of 17 log entries selected, 23132 tokens, condensed 1x: 5934 of a 18681-token budget; 66s\n  ✓ list_blocks [D1] register.docx (body, table): 2 block(s) in all; part 1: 2 returned (1-2); no more\n  ✓ search_collection \"PAY-00120\" (lexical, match all, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 0 not returned before in this turn; no more\nTokens for this question (all runs): model 73,463 in (31,698 cached), 201 out; curator 113,585 in (51,526 cached), 7,778 out\nTokens for this session: model 73,463 in (31,698 cached), 201 out; curator 113,585 in (51,526 cached), 7,778 out\n",
+  "limit": null,
+  "killed": false
+ }
+]

@@ -1,0 +1,693 @@
+{
+  "session_id": "47f9gne00tqdima4meowi",
+  "question": "Was invoice LCL13-6306 from Larchmont Contracting Ltd paid more than once?",
+  "state": "finished",
+  "outcome": "answered",
+  "answer": "No. Elverstone Valley Council’s 2024/25 payments register records only one payment for Larchmont Contracting Ltd invoice **LCL13-6306**: **£146.89** on **9 April 2024**, under payment ID **PAY-00030**. [S1, S2]",
+  "citations": [
+    "S1",
+    "S2"
+  ],
+  "sources": [
+    {
+      "key": "S1",
+      "label": "register.docx > Elverstone Valley Council: payments register, financial year 2024/25",
+      "document_id": "g1fnmoi7fk0qptwfevcpf",
+      "block_ids": [
+        "3k7xd5yjavyq3gn77sdyj"
+      ],
+      "pages": [],
+      "unit_id": "nhuswnb9grwbcktajx64s"
+    },
+    {
+      "key": "S2",
+      "label": "register.docx > Elverstone Valley Council: payments register, financial year 2024/25",
+      "document_id": "g1fnmoi7fk0qptwfevcpf",
+      "block_ids": [
+        "3m24den8pjs7ggz8tzncj"
+      ],
+      "pages": [],
+      "unit_id": null
+    }
+  ],
+  "validation": "valid",
+  "warnings": [],
+  "tool_calls": [
+    {
+      "name": "search_collection",
+      "arguments": {
+        "query": "LCL13-6306",
+        "method": "lexical",
+        "match": "phrase",
+        "limit": 20
+      },
+      "failed": false,
+      "result": "search_collection \"LCL13-6306\" (lexical, match phrase, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 1 not returned before in this turn; no more\n\n[S1] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 4.08 · 1 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00021</strong></p></td><td>04/04/2024</td><td>Wrayfield Fleet Services Ltd</td><td>WFS45-2569</td><td>CC-14 Fleet</td><td>Vehicle costs</td><td>3,072.33</td></tr><tr><td><p><strong>PAY-00022</strong></p></td><td>04/04/2024</td><td>Yarnfield Contracting Ltd</td><td>YCL25-1495</td><td>CC-13 Parks</td><td>Supplies</td><td>1,698.58</td></tr><tr><td><p><strong>PAY-00023</strong></p></td><td>05/04/2024</td><td>Elmstead Supplies Ltd</td><td>ESL50-6796</td><td>CC-13 Parks</td><td>Utilities</td><td>643.51</td></tr><tr><td><p><strong>PAY-00024</strong></p></td><td>05/04/2024</td><td>Glenmoor Grounds Ltd</td><td>GGL32-6249</td><td>CC-18 Planning</td><td>Utilities</td><td>1,588.86</td></tr><tr><td><p><strong>PAY-00025</strong></p></td><td>08/04/2024</td><td>Kingsferry &amp; Sons Ltd</td><td>KSL35-6979</td><td>CC-17 Libraries</td><td>Supplies</td><td>2,089.40</td></tr><tr><td><p><strong>PAY-00026</strong></p></td><td>08/04/2024</td><td>Ulverdale Systems Ltd</td><td>USL22-3813</td><td>CC-21 Property</td><td>Utilities</td><td>713.97</td></tr><tr><td><p><strong>PAY-00027</strong></p></td><td>08/04/2024</td><td>Wrayfield Fleet Services Ltd</td><td>WFS45-2482</td><td>CC-14 Fleet</td><td>Vehicle costs</td><td>1,718.06</td></tr><tr><td><p><strong>PAY-00028</strong></p></td><td>09/04/2024</td><td>Ivybridge Lane Systems Ltd</td><td>ILS34-2963</td><td>CC-18 Planning</td><td>Grounds works</td><td>851.87</td></tr><tr><td><p><strong>PAY-00029</strong></p></td><td>09/04/2024</td><td>Kettlebury Facilities Ltd</td><td>KFL12-6681</td><td>CC-13 Parks</td><td>Training</td><td>4,925.64</td></tr><tr><td><p><strong>PAY-00030</strong></p></td><td>09/04/2024</td><td>Larchmont Contracting Ltd</td><td>LCL13-6306</td><td>CC-22 Customer Services</td><td>Grounds works</td><td>146.89</td></tr><tr><td><p><strong>PAY-00031</strong></p></td><td>09/04/2024</td><td>Oakhanger Consulting LLP</td><td>OCL16-6887</td><td>CC-18 Planning</td><td>Vehicle costs</td><td>3,125.15</td></tr></tbody></table>"
+    },
+    {
+      "name": "search_collection",
+      "arguments": {
+        "query": "6306",
+        "method": "lexical",
+        "limit": 20
+      },
+      "failed": false,
+      "result": "search_collection \"6306\" (lexical, match all, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 0 not returned before in this turn; no more\n\n[S1] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 4.08 · 1 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00021</strong></p></td><td>04/04/2024</td><td>Wrayfield Fleet Services Ltd</td><td>WFS45-2569</td><td>CC-14 Fleet</td><td>Vehicle costs</td><td>3,072.33</td></tr><tr><td><p><strong>PAY-00022</strong></p></td><td>04/04/2024</td><td>Yarnfield Contracting Ltd</td><td>YCL25-1495</td><td>CC-13 Parks</td><td>Supplies</td><td>1,698.58</td></tr><tr><td><p><strong>PAY-00023</strong></p></td><td>05/04/2024</td><td>Elmstead Supplies Ltd</td><td>ESL50-6796</td><td>CC-13 Parks</td><td>Utilities</td><td>643.51</td></tr><tr><td><p><strong>PAY-00024</strong></p></td><td>05/04/2024</td><td>Glenmoor Grounds Ltd</td><td>GGL32-6249</td><td>CC-18 Planning</td><td>Utilities</td><td>1,588.86</td></tr><tr><td><p><strong>PAY-00025</strong></p></td><td>08/04/2024</td><td>Kingsferry &amp; Sons Ltd</td><td>KSL35-6979</td><td>CC-17 Libraries</td><td>Supplies</td><td>2,089.40</td></tr><tr><td><p><strong>PAY-00026</strong></p></td><td>08/04/2024</td><td>Ulverdale Systems Ltd</td><td>USL22-3813</td><td>CC-21 Property</td><td>Utilities</td><td>713.97</td></tr><tr><td><p><strong>PAY-00027</strong></p></td><td>08/04/2024</td><td>Wrayfield Fleet Services Ltd</td><td>WFS45-2482</td><td>CC-14 Fleet</td><td>Vehicle costs</td><td>1,718.06</td></tr><tr><td><p><strong>PAY-00028</strong></p></td><td>09/04/2024</td><td>Ivybridge Lane Systems Ltd</td><td>ILS34-2963</td><td>CC-18 Planning</td><td>Grounds works</td><td>851.87</td></tr><tr><td><p><strong>PAY-00029</strong></p></td><td>09/04/2024</td><td>Kettlebury Facilities Ltd</td><td>KFL12-6681</td><td>CC-13 Parks</td><td>Training</td><td>4,925.64</td></tr><tr><td><p><strong>PAY-00030</strong></p></td><td>09/04/2024</td><td>Larchmont Contracting Ltd</td><td>LCL13-6306</td><td>CC-22 Customer Services</td><td>Grounds works</td><td>146.89</td></tr><tr><td><p><strong>PAY-00031</strong></p></td><td>09/04/2024</td><td>Oakhanger Consulting LLP</td><td>OCL16-6887</td><td>CC-18 Planning</td><td>Vehicle costs</td><td>3,125.15</td></tr></tbody></table>"
+    },
+    {
+      "name": "search_collection",
+      "arguments": {
+        "query": "146.89",
+        "method": "lexical",
+        "match": "phrase",
+        "limit": 20
+      },
+      "failed": false,
+      "result": "search_collection \"146.89\" (lexical, match phrase, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 0 not returned before in this turn; no more\n\n[S1] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 4.08 · 1 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00021</strong></p></td><td>04/04/2024</td><td>Wrayfield Fleet Services Ltd</td><td>WFS45-2569</td><td>CC-14 Fleet</td><td>Vehicle costs</td><td>3,072.33</td></tr><tr><td><p><strong>PAY-00022</strong></p></td><td>04/04/2024</td><td>Yarnfield Contracting Ltd</td><td>YCL25-1495</td><td>CC-13 Parks</td><td>Supplies</td><td>1,698.58</td></tr><tr><td><p><strong>PAY-00023</strong></p></td><td>05/04/2024</td><td>Elmstead Supplies Ltd</td><td>ESL50-6796</td><td>CC-13 Parks</td><td>Utilities</td><td>643.51</td></tr><tr><td><p><strong>PAY-00024</strong></p></td><td>05/04/2024</td><td>Glenmoor Grounds Ltd</td><td>GGL32-6249</td><td>CC-18 Planning</td><td>Utilities</td><td>1,588.86</td></tr><tr><td><p><strong>PAY-00025</strong></p></td><td>08/04/2024</td><td>Kingsferry &amp; Sons Ltd</td><td>KSL35-6979</td><td>CC-17 Libraries</td><td>Supplies</td><td>2,089.40</td></tr><tr><td><p><strong>PAY-00026</strong></p></td><td>08/04/2024</td><td>Ulverdale Systems Ltd</td><td>USL22-3813</td><td>CC-21 Property</td><td>Utilities</td><td>713.97</td></tr><tr><td><p><strong>PAY-00027</strong></p></td><td>08/04/2024</td><td>Wrayfield Fleet Services Ltd</td><td>WFS45-2482</td><td>CC-14 Fleet</td><td>Vehicle costs</td><td>1,718.06</td></tr><tr><td><p><strong>PAY-00028</strong></p></td><td>09/04/2024</td><td>Ivybridge Lane Systems Ltd</td><td>ILS34-2963</td><td>CC-18 Planning</td><td>Grounds works</td><td>851.87</td></tr><tr><td><p><strong>PAY-00029</strong></p></td><td>09/04/2024</td><td>Kettlebury Facilities Ltd</td><td>KFL12-6681</td><td>CC-13 Parks</td><td>Training</td><td>4,925.64</td></tr><tr><td><p><strong>PAY-00030</strong></p></td><td>09/04/2024</td><td>Larchmont Contracting Ltd</td><td>LCL13-6306</td><td>CC-22 Customer Services</td><td>Grounds works</td><td>146.89</td></tr><tr><td><p><strong>PAY-00031</strong></p></td><td>09/04/2024</td><td>Oakhanger Consulting LLP</td><td>OCL16-6887</td><td>CC-18 Planning</td><td>Vehicle costs</td><td>3,125.15</td></tr></tbody></table>"
+    },
+    {
+      "name": "list_blocks",
+      "arguments": {
+        "scope": "D1",
+        "limit": 10
+      },
+      "failed": false,
+      "result": "list_blocks [D1] register.docx: 3 block(s) in all; part 1: 3 returned (1-3); no more\n[H1] section: Elverstone Valley Council: payments register, financial year 2024/25\n  [S2] body: This register lists every payment made by Elverstone Valley Council to its suppliers between 1 April 2024 and 31 March …\n  [S3] table: (no text available)"
+    },
+    {
+      "name": "read_document",
+      "arguments": {
+        "start": "D1",
+        "chars": 1600
+      },
+      "failed": false,
+      "result": "read_document [D1] register.docx from the beginning, part 1; more follow\n[H1] Elverstone Valley Council: payments register, financial year 2024/25\n  [S2] body\nThis register lists every payment made by Elverstone Valley Council to its suppliers between 1 April 2024 and 31 March 2025, in payment order. Under the council's financial regulations, a purchase of £10,000 or more requires the approval of a director.\n  [S3] table (part: characters 0-1280 of 1506038, continues) (application/xml-external-parsed-entity source)\n<w:tbl><w:tblPr><w:tblStyle w:val=\"TableGrid\"/><w:tblW w:w=\"0\" w:type=\"auto\"/><w:tblLayout w:type=\"fixed\"/><w:tblLook w:val=\"04A0\" w:firstRow=\"1\" w:lastRow=\"0\" w:firstColumn=\"1\" w:lastColumn=\"0\" w:noHBand=\"0\" w:noVBand=\"1\"/></w:tblPr><w:tblGrid><w:gridCol w:w=\"818\"/><w:gridCol w:w=\"909\"/><w:gridCol w:w=\"2182\"/><w:gridCol w:w=\"909\"/><w:gridCol w:w=\"2091\"/><w:gridCol w:w=\"1909\"/><w:gridCol w:w=\"818\"/></w:tblGrid><w:tr><w:trPr><w:cantSplit/></w:trPr><w:tc><w:tcPr><w:tcW w:w=\"818\" w:type=\"dxa\"/><w:shd w:val=\"clear\" w:color=\"auto\" w:fill=\"D9D9D9\"/></w:tcPr><w:p><w:pPr><w:pStyle w:val=\"TableText\"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val=\"15\"/></w:rPr><w:t xml:space=\"preserve\">Payment ID</w:t></w:r></w:p></w:tc><w:tc><w:tcPr><w:tcW w:w=\"909\" w:type=\"dxa\"/><w:shd w:val=\"clear\" w:color=\"auto\" w:fill=\"D9D9D9\"/></w:tcPr><w:p><w:pPr><w:pStyle w:val=\"TableText\"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val=\"15\"/></w:rPr><w:t xml:space=\"preserve\">Payment date</w:t></w:r></w:p></w:tc><w:tc><w:tcPr><w:tcW w:w=\"2182\" w:type=\"dxa\"/><w:shd w:val=\"clear\" w:color=\"auto\" w:fill=\"D9D9D9\"/></w:tcPr><w:p><w:pPr><w:pStyle w:val=\"TableText\"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val=\"15\"/></w:rPr><w:t xml:space=\"preserve\">Supplier</w:t></w:r></w:p></w:tc><w:tc><w:tcPr><w:tcW w:w=\"909\" w:type=\"dxa\"/>\n(more: read_document with the same arguments and part 2)"
+    },
+    {
+      "name": "search_collection",
+      "arguments": {
+        "query": "Larchmont",
+        "method": "lexical",
+        "limit": 20
+      },
+      "failed": false,
+      "result": "search_collection \"Larchmont\" (lexical, match all, relevance): 11 FEU(s) in all; part 1: 11 returned (1-11), 10 not returned before in this turn; no more\n\n[S4] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 2.03 · 1 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00951</strong></p></td><td>13/03/2025</td><td>Garrowby Grounds Ltd</td><td>GGL08-6964</td><td>CC-16 Leisure</td><td>Training</td><td>398.29</td></tr><tr><td><p><strong>PAY-00952</strong></p></td><td>13/03/2025</td><td>Larchmont Contracting Ltd</td><td>LCL13-6316</td><td>CC-22 Customer Services</td><td>Grounds works</td><td>485.63</td></tr><tr><td><p><strong>PAY-00953</strong></p></td><td>14/03/2025</td><td>Bramcote &amp; Sons Ltd</td><td>BSL47-4328</td><td>CC-11 Highways</td><td>Software and licences</td><td>86.09</td></tr><tr><td><p><strong>PAY-00954</strong></p></td><td>14/03/2025</td><td>Northcliffe Services Ltd</td><td>NSL15-4843</td><td>CC-22 Customer Services</td><td>Vehicle costs</td><td>2,492.16</td></tr><tr><td><p><strong>PAY-00955</strong></p></td><td>14/03/2025</td><td>Ottery Bridge Systems Ltd</td><td>OBS58-3805</td><td>CC-17 Libraries</td><td>Maintenance</td><td>1,479.79</td></tr><tr><td><p><strong>PAY-00956</strong></p></td><td>17/03/2025</td><td>Hollinsend Fleet Services Ltd</td><td>HFS33-3370</td><td>CC-20 Finance</td><td>Supplies</td><td>1,970.73</td></tr><tr><td><p><strong>PAY-00957</strong></p></td><td>18/03/2025</td><td>Fairburn Services Ltd</td><td>FSL51-6959</td><td>CC-15 Housing</td><td>Professional services</td><td>2,978.05</td></tr><tr><td><p><strong>PAY-00958</strong></p></td><td>18/03/2025</td><td>Marlston Grounds Ltd</td><td>MGL56-3535</td><td>CC-13 Parks</td><td>Cleaning</td><td>666.42</td></tr><tr><td><p><strong>PAY-00959</strong></p></td><td>18/03/2025</td><td>Ottery Bridge Systems Ltd</td><td>OBS58-3845</td><td>CC-17 Libraries</td><td>Maintenance</td><td>1,639.68</td></tr><tr><td><p><strong>PAY-00960</strong></p></td><td>18/03/2025</td><td>Pellworth Plant Hire Ltd</td><td>PPH17-1126</td><td>CC-20 Finance</td><td>Cleaning</td><td>1,462.92</td></tr></tbody></table>\n\n[S5] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 2.03 · 1 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00118</strong></p></td><td>15/05/2024</td><td>Denholme Contracting Ltd</td><td>DCL49-3161</td><td>CC-22 Customer Services</td><td>Vehicle costs</td><td>2,426.46</td></tr><tr><td><p><strong>PAY-00119</strong></p></td><td>15/05/2024</td><td>Foxholme Office Solutions Ltd</td><td>FOS31-1973</td><td>CC-18 Planning</td><td>Supplies</td><td>2,823.17</td></tr><tr><td><p><strong>PAY-00120</strong></p></td><td>15/05/2024</td><td>Kettlebury Facilities Ltd</td><td>KFL12-6688</td><td>CC-13 Parks</td><td>Training</td><td>6,554.34</td></tr><tr><td><p><strong>PAY-00121</strong></p></td><td>15/05/2024</td><td>Nunney Fleet Services Ltd</td><td>NFS57-5444</td><td>CC-18 Planning</td><td>Professional services</td><td>1,178.07</td></tr><tr><td><p><strong>PAY-00122</strong></p></td><td>15/05/2024</td><td>Ottery Bridge Systems Ltd</td><td>OBS58-3836</td><td>CC-17 Libraries</td><td>Maintenance</td><td>1,994.41</td></tr><tr><td><p><strong>PAY-00123</strong></p></td><td>16/05/2024</td><td>Foxholme Office Solutions Ltd</td><td>FOS31-2031</td><td>CC-18 Planning</td><td>Supplies</td><td>1,451.70</td></tr><tr><td><p><strong>PAY-00124</strong></p></td><td>17/05/2024</td><td>Fairburn Services Ltd</td><td>FSL51-7070</td><td>CC-15 Housing</td><td>Professional services</td><td>1,356.77</td></tr><tr><td><p><strong>PAY-00125</strong></p></td><td>17/05/2024</td><td>Hawksworth Plant Hire Ltd</td><td>HPH53-5008</td><td>CC-21 Property</td><td>Equipment</td><td>627.32</td></tr><tr><td><p><strong>PAY-00126</strong></p></td><td>17/05/2024</td><td>Larchmont Contracting Ltd</td><td>LCL13-6310</td><td>CC-22 Customer Services</td><td>Grounds works</td><td>82.87</td></tr><tr><td><p><strong>PAY-00127</strong></p></td><td>17/05/2024</td><td>Pellworth Plant Hire Ltd</td><td>PPH17-1113</td><td>CC-20 Finance</td><td>Cleaning</td><td>406.50</td></tr></tbody></table>\n\n[S6] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 2.03 · 1 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00713</strong></p></td><td>17/12/2024</td><td>Larchmont Contracting Ltd</td><td>LCL13-6344</td><td>CC-22 Customer Services</td><td>Grounds works</td><td>120.57</td></tr><tr><td><p><strong>PAY-00714</strong></p></td><td>17/12/2024</td><td>Lowther Mill Facilities Ltd</td><td>LMF36-5643</td><td>CC-20 Finance</td><td>Professional services</td><td>8,952.05</td></tr><tr><td><p><strong>PAY-00715</strong></p></td><td>17/12/2024</td><td>Moorgate Fields Contracting Ltd</td><td>MFC37-6043</td><td>CC-20 Finance</td><td>Professional services</td><td>3,332.79</td></tr><tr><td><p><strong>PAY-00716</strong></p></td><td>17/12/2024</td><td>Stanbury Engineering Ltd</td><td>SEL42-4116</td><td>CC-13 Parks</td><td>Grounds works</td><td>979.75</td></tr><tr><td><p><strong>PAY-00717</strong></p></td><td>18/12/2024</td><td>Elmstead Supplies Ltd</td><td>ESL50-6756</td><td>CC-13 Parks</td><td>Utilities</td><td>1,432.36</td></tr><tr><td><p><strong>PAY-00718</strong></p></td><td>19/12/2024</td><td>Wrayfield Fleet Services Ltd</td><td>WFS45-2519</td><td>CC-14 Fleet</td><td>Vehicle costs</td><td>387.22</td></tr><tr><td><p><strong>PAY-00719</strong></p></td><td>20/12/2024</td><td>Hollinsend Fleet Services Ltd</td><td>HFS33-3384</td><td>CC-20 Finance</td><td>Supplies</td><td>783.63</td></tr><tr><td><p><strong>PAY-00720</strong></p></td><td>20/12/2024</td><td>Nunney Fleet Services Ltd</td><td>NFS57-5471</td><td>CC-18 Planning</td><td>Professional services</td><td>3,937.33</td></tr><tr><td><p><strong>PAY-00721</strong></p></td><td>20/12/2024</td><td>Penrose Consulting LLP</td><td>PCL40-5623</td><td>CC-20 Finance</td><td>Supplies</td><td>1,213.00</td></tr><tr><td><p><strong>PAY-00722</strong></p></td><td>20/12/2024</td><td>Pilsdon &amp; Sons Ltd</td><td>PSL59-3807</td><td>CC-19 ICT</td><td>Training</td><td>3,442.26</td></tr></tbody></table>\n\n[S7] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 1.97 · 1 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00205</strong></p></td><td>13/06/2024</td><td>Glenmoor Grounds Ltd</td><td>GGL32-6141</td><td>CC-18 Planning</td><td>Utilities</td><td>1,183.50</td></tr><tr><td><p><strong>PAY-00206</strong></p></td><td>13/06/2024</td><td>Netherby Supplies Ltd</td><td>NSL38-6000</td><td>CC-16 Leisure</td><td>Supplies</td><td>1,909.66</td></tr><tr><td><p><strong>PAY-00207</strong></p></td><td>13/06/2024</td><td>Ottery Bridge Systems Ltd</td><td>OBS58-3778</td><td>CC-17 Libraries</td><td>Maintenance</td><td>2,327.80</td></tr><tr><td><p><strong>PAY-00208</strong></p></td><td>13/06/2024</td><td>Ulverdale Systems Ltd</td><td>USL22-3798</td><td>CC-21 Property</td><td>Utilities</td><td>1,715.16</td></tr><tr><td><p><strong>PAY-00209</strong></p></td><td>14/06/2024</td><td>Garrowby Grounds Ltd</td><td>GGL08-6921</td><td>CC-16 Leisure</td><td>Training</td><td>328.57</td></tr><tr><td><p><strong>PAY-00210</strong></p></td><td>14/06/2024</td><td>Linthorpe Office Solutions Ltd</td><td>LOS55-4822</td><td>CC-19 ICT</td><td>Professional services</td><td>866.12</td></tr><tr><td><p><strong>PAY-00211</strong></p></td><td>17/06/2024</td><td>Coldridge Consulting LLP</td><td>CCL28-2754</td><td>CC-12 Waste</td><td>Supplies</td><td>1,827.57</td></tr><tr><td><p><strong>PAY-00212</strong></p></td><td>17/06/2024</td><td>Larchmont Contracting Ltd</td><td>LCL13-6316</td><td>CC-22 Customer Services</td><td>Grounds works</td><td>485.63</td></tr><tr><td><p><strong>PAY-00213</strong></p></td><td>18/06/2024</td><td>Abbotsley Systems Ltd</td><td>ASL46-1247</td><td>CC-12 Waste</td><td>Equipment</td><td>2,434.15</td></tr><tr><td><p><strong>PAY-00214</strong></p></td><td>18/06/2024</td><td>Bramcote &amp; Sons Ltd</td><td>BSL47-4291</td><td>CC-11 Highways</td><td>Software and licences</td><td>334.50</td></tr><tr><td><p><strong>PAY-00215</strong></p></td><td>18/06/2024</td><td>Glenmoor Grounds Ltd</td><td>GGL32-6219</td><td>CC-18 Planning</td><td>Utilities</td><td>354.51</td></tr></tbody></table>\n\n[S8] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 1.96 · 1 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00441</strong></p></td><td>03/09/2024</td><td>Larchmont Contracting Ltd</td><td>LCL13-6326</td><td>CC-22 Customer Services</td><td>Grounds works</td><td>138.40</td></tr><tr><td><p><strong>PAY-00442</strong></p></td><td>03/09/2024</td><td>Pellworth Plant Hire Ltd</td><td>PPH17-1029</td><td>CC-20 Finance</td><td>Cleaning</td><td>273.41</td></tr><tr><td><p><strong>PAY-00443</strong></p></td><td>04/09/2024</td><td>Harkstead Fleet Services Ltd</td><td>HFS09-1486</td><td>CC-16 Leisure</td><td>Professional services</td><td>4,987.03</td></tr><tr><td><p><strong>PAY-00444</strong></p></td><td>04/09/2024</td><td>Kingsferry &amp; Sons Ltd</td><td>KSL35-7022</td><td>CC-17 Libraries</td><td>Supplies</td><td>1,760.08</td></tr><tr><td><p><strong>PAY-00445</strong></p></td><td>05/09/2024</td><td>Foxholme Office Solutions Ltd</td><td>FOS31-1776</td><td>CC-18 Planning</td><td>Supplies</td><td>1,970.02</td></tr><tr><td><p><strong>PAY-00446</strong></p></td><td>05/09/2024</td><td>Wrayfield Fleet Services Ltd</td><td>WFS45-2456</td><td>CC-14 Fleet</td><td>Vehicle costs</td><td>556.38</td></tr><tr><td><p><strong>PAY-00447</strong></p></td><td>06/09/2024</td><td>Coldridge Consulting LLP</td><td>CCL28-2694</td><td>CC-12 Waste</td><td>Supplies</td><td>168.37</td></tr><tr><td><p><strong>PAY-00448</strong></p></td><td>06/09/2024</td><td>Garrowby Grounds Ltd</td><td>GGL08-6914</td><td>CC-16 Leisure</td><td>Training</td><td>1,804.56</td></tr><tr><td><p><strong>PAY-00449</strong></p></td><td>06/09/2024</td><td>Marlston Grounds Ltd</td><td>MGL56-3504</td><td>CC-13 Parks</td><td>Cleaning</td><td>881.19</td></tr><tr><td><p><strong>PAY-00450</strong></p></td><td>06/09/2024</td><td>Quarrendon Engineering Ltd</td><td>QEL18-1366</td><td>CC-20 Finance</td><td>Cleaning</td><td>7,623.19</td></tr><tr><td><p><strong>PAY-00451</strong></p></td><td>10/09/2024</td><td>Dunholt Plant Hire Ltd</td><td>DPH05-3200</td><td>CC-18 Planning</td><td>Training</td><td>2,194.83</td></tr></tbody></table>\n\n[S1] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 1.96 · 1 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00021</strong></p></td><td>04/04/2024</td><td>Wrayfield Fleet Services Ltd</td><td>WFS45-2569</td><td>CC-14 Fleet</td><td>Vehicle costs</td><td>3,072.33</td></tr><tr><td><p><strong>PAY-00022</strong></p></td><td>04/04/2024</td><td>Yarnfield Contracting Ltd</td><td>YCL25-1495</td><td>CC-13 Parks</td><td>Supplies</td><td>1,698.58</td></tr><tr><td><p><strong>PAY-00023</strong></p></td><td>05/04/2024</td><td>Elmstead Supplies Ltd</td><td>ESL50-6796</td><td>CC-13 Parks</td><td>Utilities</td><td>643.51</td></tr><tr><td><p><strong>PAY-00024</strong></p></td><td>05/04/2024</td><td>Glenmoor Grounds Ltd</td><td>GGL32-6249</td><td>CC-18 Planning</td><td>Utilities</td><td>1,588.86</td></tr><tr><td><p><strong>PAY-00025</strong></p></td><td>08/04/2024</td><td>Kingsferry &amp; Sons Ltd</td><td>KSL35-6979</td><td>CC-17 Libraries</td><td>Supplies</td><td>2,089.40</td></tr><tr><td><p><strong>PAY-00026</strong></p></td><td>08/04/2024</td><td>Ulverdale Systems Ltd</td><td>USL22-3813</td><td>CC-21 Property</td><td>Utilities</td><td>713.97</td></tr><tr><td><p><strong>PAY-00027</strong></p></td><td>08/04/2024</td><td>Wrayfield Fleet Services Ltd</td><td>WFS45-2482</td><td>CC-14 Fleet</td><td>Vehicle costs</td><td>1,718.06</td></tr><tr><td><p><strong>PAY-00028</strong></p></td><td>09/04/2024</td><td>Ivybridge Lane Systems Ltd</td><td>ILS34-2963</td><td>CC-18 Planning</td><td>Grounds works</td><td>851.87</td></tr><tr><td><p><strong>PAY-00029</strong></p></td><td>09/04/2024</td><td>Kettlebury Facilities Ltd</td><td>KFL12-6681</td><td>CC-13 Parks</td><td>Training</td><td>4,925.64</td></tr><tr><td><p><strong>PAY-00030</strong></p></td><td>09/04/2024</td><td>Larchmont Contracting Ltd</td><td>LCL13-6306</td><td>CC-22 Customer Services</td><td>Grounds works</td><td>146.89</td></tr><tr><td><p><strong>PAY-00031</strong></p></td><td>09/04/2024</td><td>Oakhanger Consulting LLP</td><td>OCL16-6887</td><td>CC-18 Planning</td><td>Vehicle costs</td><td>3,125.15</td></tr></tbody></table>\n\n[S9] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 1.96 · 1 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00799</strong></p></td><td>16/01/2025</td><td>Kingsferry &amp; Sons Ltd</td><td>KSL35-6930</td><td>CC-17 Libraries</td><td>Supplies</td><td>2,058.19</td></tr><tr><td><p><strong>PAY-00800</strong></p></td><td>17/01/2025</td><td>Ambleworth Supplies Ltd</td><td>ASL26-4872</td><td>CC-20 Finance</td><td>Equipment</td><td>8,315.34</td></tr><tr><td><p><strong>PAY-00801</strong></p></td><td>17/01/2025</td><td>Dunholt Plant Hire Ltd</td><td>DPH05-3211</td><td>CC-18 Planning</td><td>Training</td><td>733.90</td></tr><tr><td><p><strong>PAY-00802</strong></p></td><td>17/01/2025</td><td>Elmstead Supplies Ltd</td><td>ESL50-6684</td><td>CC-13 Parks</td><td>Utilities</td><td>716.27</td></tr><tr><td><p><strong>PAY-00803</strong></p></td><td>17/01/2025</td><td>Larchmont Contracting Ltd</td><td>LCL13-6352</td><td>CC-22 Customer Services</td><td>Grounds works</td><td>228.73</td></tr><tr><td><p><strong>PAY-00804</strong></p></td><td>17/01/2025</td><td>Oakhanger Consulting LLP</td><td>OCL16-6910</td><td>CC-18 Planning</td><td>Vehicle costs</td><td>1,107.45</td></tr><tr><td><p><strong>PAY-00805</strong></p></td><td>20/01/2025</td><td>Fenwright Office Solutions Ltd</td><td>FOS07-4302</td><td>CC-20 Finance</td><td>Training</td><td>2,642.56</td></tr><tr><td><p><strong>PAY-00806</strong></p></td><td>20/01/2025</td><td>Hollinsend Fleet Services Ltd</td><td>HFS33-3393</td><td>CC-20 Finance</td><td>Supplies</td><td>3,682.05</td></tr><tr><td><p><strong>PAY-00807</strong></p></td><td>20/01/2025</td><td>Nunney Fleet Services Ltd</td><td>NFS57-5418</td><td>CC-18 Planning</td><td>Professional services</td><td>1,223.43</td></tr><tr><td><p><strong>PAY-00808</strong></p></td><td>20/01/2025</td><td>Pellworth Plant Hire Ltd</td><td>PPH17-1057</td><td>CC-20 Finance</td><td>Cleaning</td><td>592.97</td></tr><tr><td><p><strong>PAY-00809</strong></p></td><td>21/01/2025</td><td>Ulverdale Systems Ltd</td><td>USL22-3782</td><td>CC-21 Property</td><td>Utilities</td><td>1,769.28</td></tr></tbody></table>\n\n[S10] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 1.96 · 1 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00605</strong></p></td><td>08/11/2024</td><td>Ulverdale Systems Ltd</td><td>USL22-3726</td><td>CC-21 Property</td><td>Utilities</td><td>907.46</td></tr><tr><td><p><strong>PAY-00606</strong></p></td><td>08/11/2024</td><td>Yarnfield Contracting Ltd</td><td>YCL25-1525</td><td>CC-13 Parks</td><td>Supplies</td><td>1,476.63</td></tr><tr><td><p><strong>PAY-00607</strong></p></td><td>11/11/2024</td><td>Fairburn Services Ltd</td><td>FSL51-6992</td><td>CC-15 Housing</td><td>Professional services</td><td>2,816.95</td></tr><tr><td><p><strong>PAY-00608</strong></p></td><td>11/11/2024</td><td>Gatcombe Consulting LLP</td><td>GCL52-2407</td><td>CC-13 Parks</td><td>Equipment</td><td>6,450.76</td></tr><tr><td><p><strong>PAY-00609</strong></p></td><td>11/11/2024</td><td>Ivybridge Lane Systems Ltd</td><td>ILS34-2904</td><td>CC-18 Planning</td><td>Grounds works</td><td>3,598.51</td></tr><tr><td><p><strong>PAY-00610</strong></p></td><td>11/11/2024</td><td>Kingsferry &amp; Sons Ltd</td><td>KSL35-6941</td><td>CC-17 Libraries</td><td>Supplies</td><td>307.92</td></tr><tr><td><p><strong>PAY-00611</strong></p></td><td>11/11/2024</td><td>Larchmont Contracting Ltd</td><td>LCL13-6336</td><td>CC-22 Customer Services</td><td>Grounds works</td><td>447.34</td></tr><tr><td><p><strong>PAY-00612</strong></p></td><td>12/11/2024</td><td>Bramcote &amp; Sons Ltd</td><td>BSL47-4329</td><td>CC-11 Highways</td><td>Software and licences</td><td>402.82</td></tr><tr><td><p><strong>PAY-00613</strong></p></td><td>12/11/2024</td><td>Fenwright Office Solutions Ltd</td><td>FOS07-4291</td><td>CC-20 Finance</td><td>Training</td><td>3,113.12</td></tr><tr><td><p><strong>PAY-00614</strong></p></td><td>12/11/2024</td><td>Penrose Consulting LLP</td><td>PCL40-5645</td><td>CC-20 Finance</td><td>Supplies</td><td>535.13</td></tr><tr><td><p><strong>PAY-00615</strong></p></td><td>13/11/2024</td><td>Lowther Mill Facilities Ltd</td><td>LMF36-5615</td><td>CC-20 Finance</td><td>Professional services</td><td>3,850.13</td></tr></tbody></table>\n\n[S11] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 1.96 · 1 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00324</strong></p></td><td>23/07/2024</td><td>Larchmont Contracting Ltd</td><td>LCL13-6318</td><td>CC-22 Customer Services</td><td>Grounds works</td><td>469.26</td></tr><tr><td><p><strong>PAY-00325</strong></p></td><td>23/07/2024</td><td>Oakhanger Consulting LLP</td><td>OCL16-6738</td><td>CC-18 Planning</td><td>Vehicle costs</td><td>319.32</td></tr><tr><td><p><strong>PAY-00326</strong></p></td><td>23/07/2024</td><td>Pellworth Plant Hire Ltd</td><td>PPH17-1036</td><td>CC-20 Finance</td><td>Cleaning</td><td>859.52</td></tr><tr><td><p><strong>PAY-00327</strong></p></td><td>23/07/2024</td><td>Pellworth Plant Hire Ltd</td><td>PPH17-1152</td><td>CC-20 Finance</td><td>Cleaning</td><td>1,077.98</td></tr><tr><td><p><strong>PAY-00328</strong></p></td><td>23/07/2024</td><td>Ulverdale Systems Ltd</td><td>USL22-3775</td><td>CC-21 Property</td><td>Utilities</td><td>554.02</td></tr><tr><td><p><strong>PAY-00329</strong></p></td><td>23/07/2024</td><td>Wrayfield Fleet Services Ltd</td><td>WFS45-2459</td><td>CC-14 Fleet</td><td>Vehicle costs</td><td>1,135.85</td></tr><tr><td><p><strong>PAY-00330</strong></p></td><td>24/07/2024</td><td>Denholme Contracting Ltd</td><td>DCL49-3103</td><td>CC-22 Customer Services</td><td>Vehicle costs</td><td>368.12</td></tr><tr><td><p><strong>PAY-00331</strong></p></td><td>24/07/2024</td><td>Foxholme Office Solutions Ltd</td><td>FOS31-1816</td><td>CC-18 Planning</td><td>Supplies</td><td>5,893.15</td></tr><tr><td><p><strong>PAY-00332</strong></p></td><td>24/07/2024</td><td>Ottery Bridge Systems Ltd</td><td>OBS58-3708</td><td>CC-17 Libraries</td><td>Maintenance</td><td>1,172.27</td></tr><tr><td><p><strong>PAY-00333</strong></p></td><td>24/07/2024</td><td>Pellworth Plant Hire Ltd</td><td>PPH17-1194</td><td>CC-20 Finance</td><td>Cleaning</td><td>732.31</td></tr><tr><td><p><strong>PAY-00334</strong></p></td><td>25/07/2024</td><td>Thornbury Hale Fleet Services Ltd</td><td>THF21-1852</td><td>CC-12 Waste</td><td>Grounds works</td><td>326.00</td></tr></tbody></table>\n\n[S12] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 1.96 · 1 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00506</strong></p></td><td>01/10/2024</td><td>Halbrook Contracting Ltd</td><td>HCL01-1315</td><td>CC-15 Housing</td><td>Grounds works</td><td>5,818.26</td></tr><tr><td><p><strong>PAY-00507</strong></p></td><td>01/10/2024</td><td>Marlston Grounds Ltd</td><td>MGL56-3580</td><td>CC-13 Parks</td><td>Cleaning</td><td>212.59</td></tr><tr><td><p><strong>PAY-00508</strong></p></td><td>01/10/2024</td><td>Oakhanger Consulting LLP</td><td>OCL16-6791</td><td>CC-18 Planning</td><td>Vehicle costs</td><td>99.74</td></tr><tr><td><p><strong>PAY-00509</strong></p></td><td>01/10/2024</td><td>Penrose Consulting LLP</td><td>PCL40-5609</td><td>CC-20 Finance</td><td>Supplies</td><td>1,947.67</td></tr><tr><td><p><strong>PAY-00510</strong></p></td><td>01/10/2024</td><td>Thornbury Hale Fleet Services Ltd</td><td>THF21-1937</td><td>CC-12 Waste</td><td>Grounds works</td><td>577.01</td></tr><tr><td><p><strong>PAY-00511</strong></p></td><td>01/10/2024</td><td>Thornbury Hale Fleet Services Ltd</td><td>THF21-1955</td><td>CC-12 Waste</td><td>Grounds works</td><td>650.88</td></tr><tr><td><p><strong>PAY-00512</strong></p></td><td>02/10/2024</td><td>Garrowby Grounds Ltd</td><td>GGL08-7020</td><td>CC-16 Leisure</td><td>Training</td><td>1,162.66</td></tr><tr><td><p><strong>PAY-00513</strong></p></td><td>02/10/2024</td><td>Jessop Vale &amp; Sons Ltd</td><td>JVS11-6870</td><td>CC-15 Housing</td><td>Cleaning</td><td>3,504.25</td></tr><tr><td><p><strong>PAY-00514</strong></p></td><td>02/10/2024</td><td>Larchmont Contracting Ltd</td><td>LCL13-6327</td><td>CC-22 Customer Services</td><td>Grounds works</td><td>1,470.07</td></tr><tr><td><p><strong>PAY-00515</strong></p></td><td>03/10/2024</td><td>Elmstead Supplies Ltd</td><td>ESL50-6706</td><td>CC-13 Parks</td><td>Utilities</td><td>1,208.67</td></tr><tr><td><p><strong>PAY-00516</strong></p></td><td>03/10/2024</td><td>Oakhanger Consulting LLP</td><td>OCL16-6916</td><td>CC-18 Planning</td><td>Vehicle costs</td><td>530.79</td></tr></tbody></table>\n\n[S13] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 1.95 · 1 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00929</strong></p></td><td>03/03/2025</td><td>Larchmont Contracting Ltd</td><td>LCL13-6359</td><td>CC-22 Customer Services</td><td>Grounds works</td><td>1,137.55</td></tr><tr><td><p><strong>PAY-00930</strong></p></td><td>04/03/2025</td><td>Foxholme Office Solutions Ltd</td><td>FOS31-1793</td><td>CC-18 Planning</td><td>Supplies</td><td>4,831.99</td></tr><tr><td><p><strong>PAY-00931</strong></p></td><td>04/03/2025</td><td>Foxholme Office Solutions Ltd</td><td>FOS31-2003</td><td>CC-18 Planning</td><td>Supplies</td><td>1,613.95</td></tr><tr><td><p><strong>PAY-00932</strong></p></td><td>04/03/2025</td><td>Gatcombe Consulting LLP</td><td>GCL52-2417</td><td>CC-13 Parks</td><td>Equipment</td><td>4,934.59</td></tr><tr><td><p><strong>PAY-00933</strong></p></td><td>05/03/2025</td><td>Jessop Vale &amp; Sons Ltd</td><td>JVS11-6907</td><td>CC-15 Housing</td><td>Cleaning</td><td>7,193.48</td></tr><tr><td><p><strong>PAY-00934</strong></p></td><td>05/03/2025</td><td>Ottery Bridge Systems Ltd</td><td>OBS58-3797</td><td>CC-17 Libraries</td><td>Maintenance</td><td>1,959.04</td></tr><tr><td><p><strong>PAY-00935</strong></p></td><td>05/03/2025</td><td>Quarrendon Engineering Ltd</td><td>QEL18-1373</td><td>CC-20 Finance</td><td>Cleaning</td><td>18,383.40</td></tr><tr><td><p><strong>PAY-00936</strong></p></td><td>06/03/2025</td><td>Garrowby Grounds Ltd</td><td>GGL08-6909</td><td>CC-16 Leisure</td><td>Training</td><td>231.74</td></tr><tr><td><p><strong>PAY-00937</strong></p></td><td>06/03/2025</td><td>Marlston Grounds Ltd</td><td>MGL56-3478</td><td>CC-13 Parks</td><td>Cleaning</td><td>598.03</td></tr><tr><td><p><strong>PAY-00938</strong></p></td><td>06/03/2025</td><td>Thornbury Hale Fleet Services Ltd</td><td>THF21-1857</td><td>CC-12 Waste</td><td>Grounds works</td><td>917.38</td></tr><tr><td><p><strong>PAY-00939</strong></p></td><td>06/03/2025</td><td>Vantry &amp; Sons Ltd</td><td>VSL23-6043</td><td>CC-22 Customer Services</td><td>Maintenance</td><td>6,314.57</td></tr></tbody></table>"
+    }
+  ],
+  "model_calls": 4,
+  "tokens": {
+    "model": {
+      "input": 39701,
+      "output": 287,
+      "cached": 21136
+    },
+    "curator": {
+      "input": null,
+      "output": null,
+      "cached": null
+    }
+  },
+  "model": "gpt-6.2-sol@gpt-6.2-sol",
+  "events": [
+    {
+      "type": "turn_started",
+      "question": "Was invoice LCL13-6306 from Larchmont Contracting Ltd paid more than once?",
+      "documents": "payments-r1000 (1 document(s))",
+      "changes": {
+        "refs": [],
+        "cursors": []
+      }
+    },
+    {
+      "type": "call_budgeted",
+      "step": 1,
+      "prompt_tokens": 27648,
+      "output_tokens": 16384
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_557c4d77654d4708bb172acd5832e7eb",
+            "name": "search_collection",
+            "arguments": {
+              "query": "LCL13-6306",
+              "method": "lexical",
+              "match": "phrase",
+              "limit": 20
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": null
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 5339,
+        "output": 36,
+        "cached": 5284
+      },
+      "model": {
+        "provider": "openai_responses",
+        "name": "gpt-6.2-sol",
+        "revision": "gpt-6.2-sol",
+        "context_tokens": 45056,
+        "capabilities": [
+          "completion",
+          "tools"
+        ],
+        "properties": {
+          "url": "https://api.openai.com/v1",
+          "reasoning_effort": "high",
+          "owned_by": "system",
+          "reasoning_tokens": "0"
+        },
+        "max_output_tokens": 16384
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_557c4d77654d4708bb172acd5832e7eb",
+        "name": "search_collection",
+        "arguments": {
+          "query": "LCL13-6306",
+          "method": "lexical",
+          "match": "phrase",
+          "limit": 20
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_557c4d77654d4708bb172acd5832e7eb",
+      "content": "search_collection \"LCL13-6306\" (lexical, match phrase, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 1 not returned before in this turn; no more\n\n[S1] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 4.08 · 1 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00021</strong></p></td><td>04/04/2024</td><td>Wrayfield Fleet Services Ltd</td><td>WFS45-2569</td><td>CC-14 Fleet</td><td>Vehicle costs</td><td>3,072.33</td></tr><tr><td><p><strong>PAY-00022</strong></p></td><td>04/04/2024</td><td>Yarnfield Contracting Ltd</td><td>YCL25-1495</td><td>CC-13 Parks</td><td>Supplies</td><td>1,698.58</td></tr><tr><td><p><strong>PAY-00023</strong></p></td><td>05/04/2024</td><td>Elmstead Supplies Ltd</td><td>ESL50-6796</td><td>CC-13 Parks</td><td>Utilities</td><td>643.51</td></tr><tr><td><p><strong>PAY-00024</strong></p></td><td>05/04/2024</td><td>Glenmoor Grounds Ltd</td><td>GGL32-6249</td><td>CC-18 Planning</td><td>Utilities</td><td>1,588.86</td></tr><tr><td><p><strong>PAY-00025</strong></p></td><td>08/04/2024</td><td>Kingsferry &amp; Sons Ltd</td><td>KSL35-6979</td><td>CC-17 Libraries</td><td>Supplies</td><td>2,089.40</td></tr><tr><td><p><strong>PAY-00026</strong></p></td><td>08/04/2024</td><td>Ulverdale Systems Ltd</td><td>USL22-3813</td><td>CC-21 Property</td><td>Utilities</td><td>713.97</td></tr><tr><td><p><strong>PAY-00027</strong></p></td><td>08/04/2024</td><td>Wrayfield Fleet Services Ltd</td><td>WFS45-2482</td><td>CC-14 Fleet</td><td>Vehicle costs</td><td>1,718.06</td></tr><tr><td><p><strong>PAY-00028</strong></p></td><td>09/04/2024</td><td>Ivybridge Lane Systems Ltd</td><td>ILS34-2963</td><td>CC-18 Planning</td><td>Grounds works</td><td>851.87</td></tr><tr><td><p><strong>PAY-00029</strong></p></td><td>09/04/2024</td><td>Kettlebury Facilities Ltd</td><td>KFL12-6681</td><td>CC-13 Parks</td><td>Training</td><td>4,925.64</td></tr><tr><td><p><strong>PAY-00030</strong></p></td><td>09/04/2024</td><td>Larchmont Contracting Ltd</td><td>LCL13-6306</td><td>CC-22 Customer Services</td><td>Grounds works</td><td>146.89</td></tr><tr><td><p><strong>PAY-00031</strong></p></td><td>09/04/2024</td><td>Oakhanger Consulting LLP</td><td>OCL16-6887</td><td>CC-18 Planning</td><td>Vehicle costs</td><td>3,125.15</td></tr></tbody></table>",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "D1",
+            "kind": "D",
+            "entity": "document",
+            "id": "g1fnmoi7fk0qptwfevcpf"
+          },
+          {
+            "key": "H1",
+            "kind": "H",
+            "entity": "block",
+            "id": "txq81pu75s6b4a6gmcdai"
+          },
+          {
+            "key": "S1",
+            "kind": "S",
+            "entity": "unit",
+            "id": "nhuswnb9grwbcktajx64s"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "g1fnmoi7fk0qptwfevcpf",
+          "block_ids": [
+            "3k7xd5yjavyq3gn77sdyj"
+          ],
+          "extent": "partial"
+        }
+      ],
+      "retrieved": [
+        {
+          "document_id": "g1fnmoi7fk0qptwfevcpf",
+          "unit_ids": [
+            "nhuswnb9grwbcktajx64s"
+          ]
+        }
+      ],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 2,
+      "prompt_tokens": 27648,
+      "output_tokens": 16384
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_3dd77e9eaf9f4d3aa7534126c5a02f7d",
+            "name": "search_collection",
+            "arguments": {
+              "query": "6306",
+              "method": "lexical",
+              "limit": 20
+            }
+          },
+          {
+            "id": "call_18fb5c4c69644029adb6d5a508cb5969",
+            "name": "search_collection",
+            "arguments": {
+              "query": "146.89",
+              "method": "lexical",
+              "match": "phrase",
+              "limit": 20
+            }
+          },
+          {
+            "id": "call_71448eb4953b47e1ac0aca4460f7a284",
+            "name": "list_blocks",
+            "arguments": {
+              "scope": "D1",
+              "limit": 10
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": null
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 6451,
+        "output": 92,
+        "cached": 5284
+      },
+      "model": {
+        "provider": "openai_responses",
+        "name": "gpt-6.2-sol",
+        "revision": "gpt-6.2-sol",
+        "context_tokens": 45056,
+        "capabilities": [
+          "completion",
+          "tools"
+        ],
+        "properties": {
+          "url": "https://api.openai.com/v1",
+          "reasoning_effort": "high",
+          "owned_by": "system",
+          "reasoning_tokens": "0"
+        },
+        "max_output_tokens": 16384
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_3dd77e9eaf9f4d3aa7534126c5a02f7d",
+        "name": "search_collection",
+        "arguments": {
+          "query": "6306",
+          "method": "lexical",
+          "limit": 20
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_3dd77e9eaf9f4d3aa7534126c5a02f7d",
+      "content": "search_collection \"6306\" (lexical, match all, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 0 not returned before in this turn; no more\n\n[S1] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 4.08 · 1 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00021</strong></p></td><td>04/04/2024</td><td>Wrayfield Fleet Services Ltd</td><td>WFS45-2569</td><td>CC-14 Fleet</td><td>Vehicle costs</td><td>3,072.33</td></tr><tr><td><p><strong>PAY-00022</strong></p></td><td>04/04/2024</td><td>Yarnfield Contracting Ltd</td><td>YCL25-1495</td><td>CC-13 Parks</td><td>Supplies</td><td>1,698.58</td></tr><tr><td><p><strong>PAY-00023</strong></p></td><td>05/04/2024</td><td>Elmstead Supplies Ltd</td><td>ESL50-6796</td><td>CC-13 Parks</td><td>Utilities</td><td>643.51</td></tr><tr><td><p><strong>PAY-00024</strong></p></td><td>05/04/2024</td><td>Glenmoor Grounds Ltd</td><td>GGL32-6249</td><td>CC-18 Planning</td><td>Utilities</td><td>1,588.86</td></tr><tr><td><p><strong>PAY-00025</strong></p></td><td>08/04/2024</td><td>Kingsferry &amp; Sons Ltd</td><td>KSL35-6979</td><td>CC-17 Libraries</td><td>Supplies</td><td>2,089.40</td></tr><tr><td><p><strong>PAY-00026</strong></p></td><td>08/04/2024</td><td>Ulverdale Systems Ltd</td><td>USL22-3813</td><td>CC-21 Property</td><td>Utilities</td><td>713.97</td></tr><tr><td><p><strong>PAY-00027</strong></p></td><td>08/04/2024</td><td>Wrayfield Fleet Services Ltd</td><td>WFS45-2482</td><td>CC-14 Fleet</td><td>Vehicle costs</td><td>1,718.06</td></tr><tr><td><p><strong>PAY-00028</strong></p></td><td>09/04/2024</td><td>Ivybridge Lane Systems Ltd</td><td>ILS34-2963</td><td>CC-18 Planning</td><td>Grounds works</td><td>851.87</td></tr><tr><td><p><strong>PAY-00029</strong></p></td><td>09/04/2024</td><td>Kettlebury Facilities Ltd</td><td>KFL12-6681</td><td>CC-13 Parks</td><td>Training</td><td>4,925.64</td></tr><tr><td><p><strong>PAY-00030</strong></p></td><td>09/04/2024</td><td>Larchmont Contracting Ltd</td><td>LCL13-6306</td><td>CC-22 Customer Services</td><td>Grounds works</td><td>146.89</td></tr><tr><td><p><strong>PAY-00031</strong></p></td><td>09/04/2024</td><td>Oakhanger Consulting LLP</td><td>OCL16-6887</td><td>CC-18 Planning</td><td>Vehicle costs</td><td>3,125.15</td></tr></tbody></table>",
+      "failed": false,
+      "changes": {
+        "refs": [],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_18fb5c4c69644029adb6d5a508cb5969",
+        "name": "search_collection",
+        "arguments": {
+          "query": "146.89",
+          "method": "lexical",
+          "match": "phrase",
+          "limit": 20
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_18fb5c4c69644029adb6d5a508cb5969",
+      "content": "search_collection \"146.89\" (lexical, match phrase, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 0 not returned before in this turn; no more\n\n[S1] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 4.08 · 1 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00021</strong></p></td><td>04/04/2024</td><td>Wrayfield Fleet Services Ltd</td><td>WFS45-2569</td><td>CC-14 Fleet</td><td>Vehicle costs</td><td>3,072.33</td></tr><tr><td><p><strong>PAY-00022</strong></p></td><td>04/04/2024</td><td>Yarnfield Contracting Ltd</td><td>YCL25-1495</td><td>CC-13 Parks</td><td>Supplies</td><td>1,698.58</td></tr><tr><td><p><strong>PAY-00023</strong></p></td><td>05/04/2024</td><td>Elmstead Supplies Ltd</td><td>ESL50-6796</td><td>CC-13 Parks</td><td>Utilities</td><td>643.51</td></tr><tr><td><p><strong>PAY-00024</strong></p></td><td>05/04/2024</td><td>Glenmoor Grounds Ltd</td><td>GGL32-6249</td><td>CC-18 Planning</td><td>Utilities</td><td>1,588.86</td></tr><tr><td><p><strong>PAY-00025</strong></p></td><td>08/04/2024</td><td>Kingsferry &amp; Sons Ltd</td><td>KSL35-6979</td><td>CC-17 Libraries</td><td>Supplies</td><td>2,089.40</td></tr><tr><td><p><strong>PAY-00026</strong></p></td><td>08/04/2024</td><td>Ulverdale Systems Ltd</td><td>USL22-3813</td><td>CC-21 Property</td><td>Utilities</td><td>713.97</td></tr><tr><td><p><strong>PAY-00027</strong></p></td><td>08/04/2024</td><td>Wrayfield Fleet Services Ltd</td><td>WFS45-2482</td><td>CC-14 Fleet</td><td>Vehicle costs</td><td>1,718.06</td></tr><tr><td><p><strong>PAY-00028</strong></p></td><td>09/04/2024</td><td>Ivybridge Lane Systems Ltd</td><td>ILS34-2963</td><td>CC-18 Planning</td><td>Grounds works</td><td>851.87</td></tr><tr><td><p><strong>PAY-00029</strong></p></td><td>09/04/2024</td><td>Kettlebury Facilities Ltd</td><td>KFL12-6681</td><td>CC-13 Parks</td><td>Training</td><td>4,925.64</td></tr><tr><td><p><strong>PAY-00030</strong></p></td><td>09/04/2024</td><td>Larchmont Contracting Ltd</td><td>LCL13-6306</td><td>CC-22 Customer Services</td><td>Grounds works</td><td>146.89</td></tr><tr><td><p><strong>PAY-00031</strong></p></td><td>09/04/2024</td><td>Oakhanger Consulting LLP</td><td>OCL16-6887</td><td>CC-18 Planning</td><td>Vehicle costs</td><td>3,125.15</td></tr></tbody></table>",
+      "failed": false,
+      "changes": {
+        "refs": [],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_71448eb4953b47e1ac0aca4460f7a284",
+        "name": "list_blocks",
+        "arguments": {
+          "scope": "D1",
+          "limit": 10
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_71448eb4953b47e1ac0aca4460f7a284",
+      "content": "list_blocks [D1] register.docx: 3 block(s) in all; part 1: 3 returned (1-3); no more\n[H1] section: Elverstone Valley Council: payments register, financial year 2024/25\n  [S2] body: This register lists every payment made by Elverstone Valley Council to its suppliers between 1 April 2024 and 31 March …\n  [S3] table: (no text available)",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "S2",
+            "kind": "S",
+            "entity": "block",
+            "id": "3m24den8pjs7ggz8tzncj"
+          },
+          {
+            "key": "S3",
+            "kind": "S",
+            "entity": "block",
+            "id": "3k7xd5yjavyq3gn77sdyj"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "g1fnmoi7fk0qptwfevcpf",
+          "block_ids": [
+            "3m24den8pjs7ggz8tzncj"
+          ],
+          "extent": "partial"
+        }
+      ],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 3,
+      "prompt_tokens": 27648,
+      "output_tokens": 16384
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_3e5346c9f8884f2788f6f857781e3c32",
+            "name": "read_document",
+            "arguments": {
+              "start": "D1",
+              "chars": 1600
+            }
+          },
+          {
+            "id": "call_da1848873c4a4dd89dba1a2ec6e514ee",
+            "name": "search_collection",
+            "arguments": {
+              "query": "Larchmont",
+              "method": "lexical",
+              "limit": 20
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": null
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 8608,
+        "output": 65,
+        "cached": 5284
+      },
+      "model": {
+        "provider": "openai_responses",
+        "name": "gpt-6.2-sol",
+        "revision": "gpt-6.2-sol",
+        "context_tokens": 45056,
+        "capabilities": [
+          "completion",
+          "tools"
+        ],
+        "properties": {
+          "url": "https://api.openai.com/v1",
+          "reasoning_effort": "high",
+          "owned_by": "system",
+          "reasoning_tokens": "0"
+        },
+        "max_output_tokens": 16384
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_3e5346c9f8884f2788f6f857781e3c32",
+        "name": "read_document",
+        "arguments": {
+          "start": "D1",
+          "chars": 1600
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_3e5346c9f8884f2788f6f857781e3c32",
+      "content": "read_document [D1] register.docx from the beginning, part 1; more follow\n[H1] Elverstone Valley Council: payments register, financial year 2024/25\n  [S2] body\nThis register lists every payment made by Elverstone Valley Council to its suppliers between 1 April 2024 and 31 March 2025, in payment order. Under the council's financial regulations, a purchase of £10,000 or more requires the approval of a director.\n  [S3] table (part: characters 0-1280 of 1506038, continues) (application/xml-external-parsed-entity source)\n<w:tbl><w:tblPr><w:tblStyle w:val=\"TableGrid\"/><w:tblW w:w=\"0\" w:type=\"auto\"/><w:tblLayout w:type=\"fixed\"/><w:tblLook w:val=\"04A0\" w:firstRow=\"1\" w:lastRow=\"0\" w:firstColumn=\"1\" w:lastColumn=\"0\" w:noHBand=\"0\" w:noVBand=\"1\"/></w:tblPr><w:tblGrid><w:gridCol w:w=\"818\"/><w:gridCol w:w=\"909\"/><w:gridCol w:w=\"2182\"/><w:gridCol w:w=\"909\"/><w:gridCol w:w=\"2091\"/><w:gridCol w:w=\"1909\"/><w:gridCol w:w=\"818\"/></w:tblGrid><w:tr><w:trPr><w:cantSplit/></w:trPr><w:tc><w:tcPr><w:tcW w:w=\"818\" w:type=\"dxa\"/><w:shd w:val=\"clear\" w:color=\"auto\" w:fill=\"D9D9D9\"/></w:tcPr><w:p><w:pPr><w:pStyle w:val=\"TableText\"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val=\"15\"/></w:rPr><w:t xml:space=\"preserve\">Payment ID</w:t></w:r></w:p></w:tc><w:tc><w:tcPr><w:tcW w:w=\"909\" w:type=\"dxa\"/><w:shd w:val=\"clear\" w:color=\"auto\" w:fill=\"D9D9D9\"/></w:tcPr><w:p><w:pPr><w:pStyle w:val=\"TableText\"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val=\"15\"/></w:rPr><w:t xml:space=\"preserve\">Payment date</w:t></w:r></w:p></w:tc><w:tc><w:tcPr><w:tcW w:w=\"2182\" w:type=\"dxa\"/><w:shd w:val=\"clear\" w:color=\"auto\" w:fill=\"D9D9D9\"/></w:tcPr><w:p><w:pPr><w:pStyle w:val=\"TableText\"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val=\"15\"/></w:rPr><w:t xml:space=\"preserve\">Supplier</w:t></w:r></w:p></w:tc><w:tc><w:tcPr><w:tcW w:w=\"909\" w:type=\"dxa\"/>\n(more: read_document with the same arguments and part 2)",
+      "failed": false,
+      "changes": {
+        "refs": [],
+        "cursors": [
+          {
+            "key": "read_document:D1::0:text",
+            "page": 2,
+            "cursor": "eyJ2IjoyLCJkIjoiZzFmbm1vaTdmazBxcHR3ZmV2Y3BmIiwiciI6InR4cTgxcHU3NXM2YjRhNmdtY2RhaSIsImIiOiIzazd4ZDV5amF2eXEzZ243N3NkeWoiLCJvIjoxMjgwLCJtIjoidGV4dCIsInQiOnRydWV9"
+          }
+        ]
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "g1fnmoi7fk0qptwfevcpf",
+          "block_ids": [
+            "3m24den8pjs7ggz8tzncj"
+          ],
+          "extent": "complete"
+        }
+      ],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_da1848873c4a4dd89dba1a2ec6e514ee",
+        "name": "search_collection",
+        "arguments": {
+          "query": "Larchmont",
+          "method": "lexical",
+          "limit": 20
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_da1848873c4a4dd89dba1a2ec6e514ee",
+      "content": "search_collection \"Larchmont\" (lexical, match all, relevance): 11 FEU(s) in all; part 1: 11 returned (1-11), 10 not returned before in this turn; no more\n\n[S4] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 2.03 · 1 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00951</strong></p></td><td>13/03/2025</td><td>Garrowby Grounds Ltd</td><td>GGL08-6964</td><td>CC-16 Leisure</td><td>Training</td><td>398.29</td></tr><tr><td><p><strong>PAY-00952</strong></p></td><td>13/03/2025</td><td>Larchmont Contracting Ltd</td><td>LCL13-6316</td><td>CC-22 Customer Services</td><td>Grounds works</td><td>485.63</td></tr><tr><td><p><strong>PAY-00953</strong></p></td><td>14/03/2025</td><td>Bramcote &amp; Sons Ltd</td><td>BSL47-4328</td><td>CC-11 Highways</td><td>Software and licences</td><td>86.09</td></tr><tr><td><p><strong>PAY-00954</strong></p></td><td>14/03/2025</td><td>Northcliffe Services Ltd</td><td>NSL15-4843</td><td>CC-22 Customer Services</td><td>Vehicle costs</td><td>2,492.16</td></tr><tr><td><p><strong>PAY-00955</strong></p></td><td>14/03/2025</td><td>Ottery Bridge Systems Ltd</td><td>OBS58-3805</td><td>CC-17 Libraries</td><td>Maintenance</td><td>1,479.79</td></tr><tr><td><p><strong>PAY-00956</strong></p></td><td>17/03/2025</td><td>Hollinsend Fleet Services Ltd</td><td>HFS33-3370</td><td>CC-20 Finance</td><td>Supplies</td><td>1,970.73</td></tr><tr><td><p><strong>PAY-00957</strong></p></td><td>18/03/2025</td><td>Fairburn Services Ltd</td><td>FSL51-6959</td><td>CC-15 Housing</td><td>Professional services</td><td>2,978.05</td></tr><tr><td><p><strong>PAY-00958</strong></p></td><td>18/03/2025</td><td>Marlston Grounds Ltd</td><td>MGL56-3535</td><td>CC-13 Parks</td><td>Cleaning</td><td>666.42</td></tr><tr><td><p><strong>PAY-00959</strong></p></td><td>18/03/2025</td><td>Ottery Bridge Systems Ltd</td><td>OBS58-3845</td><td>CC-17 Libraries</td><td>Maintenance</td><td>1,639.68</td></tr><tr><td><p><strong>PAY-00960</strong></p></td><td>18/03/2025</td><td>Pellworth Plant Hire Ltd</td><td>PPH17-1126</td><td>CC-20 Finance</td><td>Cleaning</td><td>1,462.92</td></tr></tbody></table>\n\n[S5] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 2.03 · 1 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00118</strong></p></td><td>15/05/2024</td><td>Denholme Contracting Ltd</td><td>DCL49-3161</td><td>CC-22 Customer Services</td><td>Vehicle costs</td><td>2,426.46</td></tr><tr><td><p><strong>PAY-00119</strong></p></td><td>15/05/2024</td><td>Foxholme Office Solutions Ltd</td><td>FOS31-1973</td><td>CC-18 Planning</td><td>Supplies</td><td>2,823.17</td></tr><tr><td><p><strong>PAY-00120</strong></p></td><td>15/05/2024</td><td>Kettlebury Facilities Ltd</td><td>KFL12-6688</td><td>CC-13 Parks</td><td>Training</td><td>6,554.34</td></tr><tr><td><p><strong>PAY-00121</strong></p></td><td>15/05/2024</td><td>Nunney Fleet Services Ltd</td><td>NFS57-5444</td><td>CC-18 Planning</td><td>Professional services</td><td>1,178.07</td></tr><tr><td><p><strong>PAY-00122</strong></p></td><td>15/05/2024</td><td>Ottery Bridge Systems Ltd</td><td>OBS58-3836</td><td>CC-17 Libraries</td><td>Maintenance</td><td>1,994.41</td></tr><tr><td><p><strong>PAY-00123</strong></p></td><td>16/05/2024</td><td>Foxholme Office Solutions Ltd</td><td>FOS31-2031</td><td>CC-18 Planning</td><td>Supplies</td><td>1,451.70</td></tr><tr><td><p><strong>PAY-00124</strong></p></td><td>17/05/2024</td><td>Fairburn Services Ltd</td><td>FSL51-7070</td><td>CC-15 Housing</td><td>Professional services</td><td>1,356.77</td></tr><tr><td><p><strong>PAY-00125</strong></p></td><td>17/05/2024</td><td>Hawksworth Plant Hire Ltd</td><td>HPH53-5008</td><td>CC-21 Property</td><td>Equipment</td><td>627.32</td></tr><tr><td><p><strong>PAY-00126</strong></p></td><td>17/05/2024</td><td>Larchmont Contracting Ltd</td><td>LCL13-6310</td><td>CC-22 Customer Services</td><td>Grounds works</td><td>82.87</td></tr><tr><td><p><strong>PAY-00127</strong></p></td><td>17/05/2024</td><td>Pellworth Plant Hire Ltd</td><td>PPH17-1113</td><td>CC-20 Finance</td><td>Cleaning</td><td>406.50</td></tr></tbody></table>\n\n[S6] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 2.03 · 1 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00713</strong></p></td><td>17/12/2024</td><td>Larchmont Contracting Ltd</td><td>LCL13-6344</td><td>CC-22 Customer Services</td><td>Grounds works</td><td>120.57</td></tr><tr><td><p><strong>PAY-00714</strong></p></td><td>17/12/2024</td><td>Lowther Mill Facilities Ltd</td><td>LMF36-5643</td><td>CC-20 Finance</td><td>Professional services</td><td>8,952.05</td></tr><tr><td><p><strong>PAY-00715</strong></p></td><td>17/12/2024</td><td>Moorgate Fields Contracting Ltd</td><td>MFC37-6043</td><td>CC-20 Finance</td><td>Professional services</td><td>3,332.79</td></tr><tr><td><p><strong>PAY-00716</strong></p></td><td>17/12/2024</td><td>Stanbury Engineering Ltd</td><td>SEL42-4116</td><td>CC-13 Parks</td><td>Grounds works</td><td>979.75</td></tr><tr><td><p><strong>PAY-00717</strong></p></td><td>18/12/2024</td><td>Elmstead Supplies Ltd</td><td>ESL50-6756</td><td>CC-13 Parks</td><td>Utilities</td><td>1,432.36</td></tr><tr><td><p><strong>PAY-00718</strong></p></td><td>19/12/2024</td><td>Wrayfield Fleet Services Ltd</td><td>WFS45-2519</td><td>CC-14 Fleet</td><td>Vehicle costs</td><td>387.22</td></tr><tr><td><p><strong>PAY-00719</strong></p></td><td>20/12/2024</td><td>Hollinsend Fleet Services Ltd</td><td>HFS33-3384</td><td>CC-20 Finance</td><td>Supplies</td><td>783.63</td></tr><tr><td><p><strong>PAY-00720</strong></p></td><td>20/12/2024</td><td>Nunney Fleet Services Ltd</td><td>NFS57-5471</td><td>CC-18 Planning</td><td>Professional services</td><td>3,937.33</td></tr><tr><td><p><strong>PAY-00721</strong></p></td><td>20/12/2024</td><td>Penrose Consulting LLP</td><td>PCL40-5623</td><td>CC-20 Finance</td><td>Supplies</td><td>1,213.00</td></tr><tr><td><p><strong>PAY-00722</strong></p></td><td>20/12/2024</td><td>Pilsdon &amp; Sons Ltd</td><td>PSL59-3807</td><td>CC-19 ICT</td><td>Training</td><td>3,442.26</td></tr></tbody></table>\n\n[S7] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 1.97 · 1 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00205</strong></p></td><td>13/06/2024</td><td>Glenmoor Grounds Ltd</td><td>GGL32-6141</td><td>CC-18 Planning</td><td>Utilities</td><td>1,183.50</td></tr><tr><td><p><strong>PAY-00206</strong></p></td><td>13/06/2024</td><td>Netherby Supplies Ltd</td><td>NSL38-6000</td><td>CC-16 Leisure</td><td>Supplies</td><td>1,909.66</td></tr><tr><td><p><strong>PAY-00207</strong></p></td><td>13/06/2024</td><td>Ottery Bridge Systems Ltd</td><td>OBS58-3778</td><td>CC-17 Libraries</td><td>Maintenance</td><td>2,327.80</td></tr><tr><td><p><strong>PAY-00208</strong></p></td><td>13/06/2024</td><td>Ulverdale Systems Ltd</td><td>USL22-3798</td><td>CC-21 Property</td><td>Utilities</td><td>1,715.16</td></tr><tr><td><p><strong>PAY-00209</strong></p></td><td>14/06/2024</td><td>Garrowby Grounds Ltd</td><td>GGL08-6921</td><td>CC-16 Leisure</td><td>Training</td><td>328.57</td></tr><tr><td><p><strong>PAY-00210</strong></p></td><td>14/06/2024</td><td>Linthorpe Office Solutions Ltd</td><td>LOS55-4822</td><td>CC-19 ICT</td><td>Professional services</td><td>866.12</td></tr><tr><td><p><strong>PAY-00211</strong></p></td><td>17/06/2024</td><td>Coldridge Consulting LLP</td><td>CCL28-2754</td><td>CC-12 Waste</td><td>Supplies</td><td>1,827.57</td></tr><tr><td><p><strong>PAY-00212</strong></p></td><td>17/06/2024</td><td>Larchmont Contracting Ltd</td><td>LCL13-6316</td><td>CC-22 Customer Services</td><td>Grounds works</td><td>485.63</td></tr><tr><td><p><strong>PAY-00213</strong></p></td><td>18/06/2024</td><td>Abbotsley Systems Ltd</td><td>ASL46-1247</td><td>CC-12 Waste</td><td>Equipment</td><td>2,434.15</td></tr><tr><td><p><strong>PAY-00214</strong></p></td><td>18/06/2024</td><td>Bramcote &amp; Sons Ltd</td><td>BSL47-4291</td><td>CC-11 Highways</td><td>Software and licences</td><td>334.50</td></tr><tr><td><p><strong>PAY-00215</strong></p></td><td>18/06/2024</td><td>Glenmoor Grounds Ltd</td><td>GGL32-6219</td><td>CC-18 Planning</td><td>Utilities</td><td>354.51</td></tr></tbody></table>\n\n[S8] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 1.96 · 1 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00441</strong></p></td><td>03/09/2024</td><td>Larchmont Contracting Ltd</td><td>LCL13-6326</td><td>CC-22 Customer Services</td><td>Grounds works</td><td>138.40</td></tr><tr><td><p><strong>PAY-00442</strong></p></td><td>03/09/2024</td><td>Pellworth Plant Hire Ltd</td><td>PPH17-1029</td><td>CC-20 Finance</td><td>Cleaning</td><td>273.41</td></tr><tr><td><p><strong>PAY-00443</strong></p></td><td>04/09/2024</td><td>Harkstead Fleet Services Ltd</td><td>HFS09-1486</td><td>CC-16 Leisure</td><td>Professional services</td><td>4,987.03</td></tr><tr><td><p><strong>PAY-00444</strong></p></td><td>04/09/2024</td><td>Kingsferry &amp; Sons Ltd</td><td>KSL35-7022</td><td>CC-17 Libraries</td><td>Supplies</td><td>1,760.08</td></tr><tr><td><p><strong>PAY-00445</strong></p></td><td>05/09/2024</td><td>Foxholme Office Solutions Ltd</td><td>FOS31-1776</td><td>CC-18 Planning</td><td>Supplies</td><td>1,970.02</td></tr><tr><td><p><strong>PAY-00446</strong></p></td><td>05/09/2024</td><td>Wrayfield Fleet Services Ltd</td><td>WFS45-2456</td><td>CC-14 Fleet</td><td>Vehicle costs</td><td>556.38</td></tr><tr><td><p><strong>PAY-00447</strong></p></td><td>06/09/2024</td><td>Coldridge Consulting LLP</td><td>CCL28-2694</td><td>CC-12 Waste</td><td>Supplies</td><td>168.37</td></tr><tr><td><p><strong>PAY-00448</strong></p></td><td>06/09/2024</td><td>Garrowby Grounds Ltd</td><td>GGL08-6914</td><td>CC-16 Leisure</td><td>Training</td><td>1,804.56</td></tr><tr><td><p><strong>PAY-00449</strong></p></td><td>06/09/2024</td><td>Marlston Grounds Ltd</td><td>MGL56-3504</td><td>CC-13 Parks</td><td>Cleaning</td><td>881.19</td></tr><tr><td><p><strong>PAY-00450</strong></p></td><td>06/09/2024</td><td>Quarrendon Engineering Ltd</td><td>QEL18-1366</td><td>CC-20 Finance</td><td>Cleaning</td><td>7,623.19</td></tr><tr><td><p><strong>PAY-00451</strong></p></td><td>10/09/2024</td><td>Dunholt Plant Hire Ltd</td><td>DPH05-3200</td><td>CC-18 Planning</td><td>Training</td><td>2,194.83</td></tr></tbody></table>\n\n[S1] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 1.96 · 1 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00021</strong></p></td><td>04/04/2024</td><td>Wrayfield Fleet Services Ltd</td><td>WFS45-2569</td><td>CC-14 Fleet</td><td>Vehicle costs</td><td>3,072.33</td></tr><tr><td><p><strong>PAY-00022</strong></p></td><td>04/04/2024</td><td>Yarnfield Contracting Ltd</td><td>YCL25-1495</td><td>CC-13 Parks</td><td>Supplies</td><td>1,698.58</td></tr><tr><td><p><strong>PAY-00023</strong></p></td><td>05/04/2024</td><td>Elmstead Supplies Ltd</td><td>ESL50-6796</td><td>CC-13 Parks</td><td>Utilities</td><td>643.51</td></tr><tr><td><p><strong>PAY-00024</strong></p></td><td>05/04/2024</td><td>Glenmoor Grounds Ltd</td><td>GGL32-6249</td><td>CC-18 Planning</td><td>Utilities</td><td>1,588.86</td></tr><tr><td><p><strong>PAY-00025</strong></p></td><td>08/04/2024</td><td>Kingsferry &amp; Sons Ltd</td><td>KSL35-6979</td><td>CC-17 Libraries</td><td>Supplies</td><td>2,089.40</td></tr><tr><td><p><strong>PAY-00026</strong></p></td><td>08/04/2024</td><td>Ulverdale Systems Ltd</td><td>USL22-3813</td><td>CC-21 Property</td><td>Utilities</td><td>713.97</td></tr><tr><td><p><strong>PAY-00027</strong></p></td><td>08/04/2024</td><td>Wrayfield Fleet Services Ltd</td><td>WFS45-2482</td><td>CC-14 Fleet</td><td>Vehicle costs</td><td>1,718.06</td></tr><tr><td><p><strong>PAY-00028</strong></p></td><td>09/04/2024</td><td>Ivybridge Lane Systems Ltd</td><td>ILS34-2963</td><td>CC-18 Planning</td><td>Grounds works</td><td>851.87</td></tr><tr><td><p><strong>PAY-00029</strong></p></td><td>09/04/2024</td><td>Kettlebury Facilities Ltd</td><td>KFL12-6681</td><td>CC-13 Parks</td><td>Training</td><td>4,925.64</td></tr><tr><td><p><strong>PAY-00030</strong></p></td><td>09/04/2024</td><td>Larchmont Contracting Ltd</td><td>LCL13-6306</td><td>CC-22 Customer Services</td><td>Grounds works</td><td>146.89</td></tr><tr><td><p><strong>PAY-00031</strong></p></td><td>09/04/2024</td><td>Oakhanger Consulting LLP</td><td>OCL16-6887</td><td>CC-18 Planning</td><td>Vehicle costs</td><td>3,125.15</td></tr></tbody></table>\n\n[S9] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 1.96 · 1 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00799</strong></p></td><td>16/01/2025</td><td>Kingsferry &amp; Sons Ltd</td><td>KSL35-6930</td><td>CC-17 Libraries</td><td>Supplies</td><td>2,058.19</td></tr><tr><td><p><strong>PAY-00800</strong></p></td><td>17/01/2025</td><td>Ambleworth Supplies Ltd</td><td>ASL26-4872</td><td>CC-20 Finance</td><td>Equipment</td><td>8,315.34</td></tr><tr><td><p><strong>PAY-00801</strong></p></td><td>17/01/2025</td><td>Dunholt Plant Hire Ltd</td><td>DPH05-3211</td><td>CC-18 Planning</td><td>Training</td><td>733.90</td></tr><tr><td><p><strong>PAY-00802</strong></p></td><td>17/01/2025</td><td>Elmstead Supplies Ltd</td><td>ESL50-6684</td><td>CC-13 Parks</td><td>Utilities</td><td>716.27</td></tr><tr><td><p><strong>PAY-00803</strong></p></td><td>17/01/2025</td><td>Larchmont Contracting Ltd</td><td>LCL13-6352</td><td>CC-22 Customer Services</td><td>Grounds works</td><td>228.73</td></tr><tr><td><p><strong>PAY-00804</strong></p></td><td>17/01/2025</td><td>Oakhanger Consulting LLP</td><td>OCL16-6910</td><td>CC-18 Planning</td><td>Vehicle costs</td><td>1,107.45</td></tr><tr><td><p><strong>PAY-00805</strong></p></td><td>20/01/2025</td><td>Fenwright Office Solutions Ltd</td><td>FOS07-4302</td><td>CC-20 Finance</td><td>Training</td><td>2,642.56</td></tr><tr><td><p><strong>PAY-00806</strong></p></td><td>20/01/2025</td><td>Hollinsend Fleet Services Ltd</td><td>HFS33-3393</td><td>CC-20 Finance</td><td>Supplies</td><td>3,682.05</td></tr><tr><td><p><strong>PAY-00807</strong></p></td><td>20/01/2025</td><td>Nunney Fleet Services Ltd</td><td>NFS57-5418</td><td>CC-18 Planning</td><td>Professional services</td><td>1,223.43</td></tr><tr><td><p><strong>PAY-00808</strong></p></td><td>20/01/2025</td><td>Pellworth Plant Hire Ltd</td><td>PPH17-1057</td><td>CC-20 Finance</td><td>Cleaning</td><td>592.97</td></tr><tr><td><p><strong>PAY-00809</strong></p></td><td>21/01/2025</td><td>Ulverdale Systems Ltd</td><td>USL22-3782</td><td>CC-21 Property</td><td>Utilities</td><td>1,769.28</td></tr></tbody></table>\n\n[S10] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 1.96 · 1 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00605</strong></p></td><td>08/11/2024</td><td>Ulverdale Systems Ltd</td><td>USL22-3726</td><td>CC-21 Property</td><td>Utilities</td><td>907.46</td></tr><tr><td><p><strong>PAY-00606</strong></p></td><td>08/11/2024</td><td>Yarnfield Contracting Ltd</td><td>YCL25-1525</td><td>CC-13 Parks</td><td>Supplies</td><td>1,476.63</td></tr><tr><td><p><strong>PAY-00607</strong></p></td><td>11/11/2024</td><td>Fairburn Services Ltd</td><td>FSL51-6992</td><td>CC-15 Housing</td><td>Professional services</td><td>2,816.95</td></tr><tr><td><p><strong>PAY-00608</strong></p></td><td>11/11/2024</td><td>Gatcombe Consulting LLP</td><td>GCL52-2407</td><td>CC-13 Parks</td><td>Equipment</td><td>6,450.76</td></tr><tr><td><p><strong>PAY-00609</strong></p></td><td>11/11/2024</td><td>Ivybridge Lane Systems Ltd</td><td>ILS34-2904</td><td>CC-18 Planning</td><td>Grounds works</td><td>3,598.51</td></tr><tr><td><p><strong>PAY-00610</strong></p></td><td>11/11/2024</td><td>Kingsferry &amp; Sons Ltd</td><td>KSL35-6941</td><td>CC-17 Libraries</td><td>Supplies</td><td>307.92</td></tr><tr><td><p><strong>PAY-00611</strong></p></td><td>11/11/2024</td><td>Larchmont Contracting Ltd</td><td>LCL13-6336</td><td>CC-22 Customer Services</td><td>Grounds works</td><td>447.34</td></tr><tr><td><p><strong>PAY-00612</strong></p></td><td>12/11/2024</td><td>Bramcote &amp; Sons Ltd</td><td>BSL47-4329</td><td>CC-11 Highways</td><td>Software and licences</td><td>402.82</td></tr><tr><td><p><strong>PAY-00613</strong></p></td><td>12/11/2024</td><td>Fenwright Office Solutions Ltd</td><td>FOS07-4291</td><td>CC-20 Finance</td><td>Training</td><td>3,113.12</td></tr><tr><td><p><strong>PAY-00614</strong></p></td><td>12/11/2024</td><td>Penrose Consulting LLP</td><td>PCL40-5645</td><td>CC-20 Finance</td><td>Supplies</td><td>535.13</td></tr><tr><td><p><strong>PAY-00615</strong></p></td><td>13/11/2024</td><td>Lowther Mill Facilities Ltd</td><td>LMF36-5615</td><td>CC-20 Finance</td><td>Professional services</td><td>3,850.13</td></tr></tbody></table>\n\n[S11] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 1.96 · 1 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00324</strong></p></td><td>23/07/2024</td><td>Larchmont Contracting Ltd</td><td>LCL13-6318</td><td>CC-22 Customer Services</td><td>Grounds works</td><td>469.26</td></tr><tr><td><p><strong>PAY-00325</strong></p></td><td>23/07/2024</td><td>Oakhanger Consulting LLP</td><td>OCL16-6738</td><td>CC-18 Planning</td><td>Vehicle costs</td><td>319.32</td></tr><tr><td><p><strong>PAY-00326</strong></p></td><td>23/07/2024</td><td>Pellworth Plant Hire Ltd</td><td>PPH17-1036</td><td>CC-20 Finance</td><td>Cleaning</td><td>859.52</td></tr><tr><td><p><strong>PAY-00327</strong></p></td><td>23/07/2024</td><td>Pellworth Plant Hire Ltd</td><td>PPH17-1152</td><td>CC-20 Finance</td><td>Cleaning</td><td>1,077.98</td></tr><tr><td><p><strong>PAY-00328</strong></p></td><td>23/07/2024</td><td>Ulverdale Systems Ltd</td><td>USL22-3775</td><td>CC-21 Property</td><td>Utilities</td><td>554.02</td></tr><tr><td><p><strong>PAY-00329</strong></p></td><td>23/07/2024</td><td>Wrayfield Fleet Services Ltd</td><td>WFS45-2459</td><td>CC-14 Fleet</td><td>Vehicle costs</td><td>1,135.85</td></tr><tr><td><p><strong>PAY-00330</strong></p></td><td>24/07/2024</td><td>Denholme Contracting Ltd</td><td>DCL49-3103</td><td>CC-22 Customer Services</td><td>Vehicle costs</td><td>368.12</td></tr><tr><td><p><strong>PAY-00331</strong></p></td><td>24/07/2024</td><td>Foxholme Office Solutions Ltd</td><td>FOS31-1816</td><td>CC-18 Planning</td><td>Supplies</td><td>5,893.15</td></tr><tr><td><p><strong>PAY-00332</strong></p></td><td>24/07/2024</td><td>Ottery Bridge Systems Ltd</td><td>OBS58-3708</td><td>CC-17 Libraries</td><td>Maintenance</td><td>1,172.27</td></tr><tr><td><p><strong>PAY-00333</strong></p></td><td>24/07/2024</td><td>Pellworth Plant Hire Ltd</td><td>PPH17-1194</td><td>CC-20 Finance</td><td>Cleaning</td><td>732.31</td></tr><tr><td><p><strong>PAY-00334</strong></p></td><td>25/07/2024</td><td>Thornbury Hale Fleet Services Ltd</td><td>THF21-1852</td><td>CC-12 Waste</td><td>Grounds works</td><td>326.00</td></tr></tbody></table>\n\n[S12] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 1.96 · 1 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00506</strong></p></td><td>01/10/2024</td><td>Halbrook Contracting Ltd</td><td>HCL01-1315</td><td>CC-15 Housing</td><td>Grounds works</td><td>5,818.26</td></tr><tr><td><p><strong>PAY-00507</strong></p></td><td>01/10/2024</td><td>Marlston Grounds Ltd</td><td>MGL56-3580</td><td>CC-13 Parks</td><td>Cleaning</td><td>212.59</td></tr><tr><td><p><strong>PAY-00508</strong></p></td><td>01/10/2024</td><td>Oakhanger Consulting LLP</td><td>OCL16-6791</td><td>CC-18 Planning</td><td>Vehicle costs</td><td>99.74</td></tr><tr><td><p><strong>PAY-00509</strong></p></td><td>01/10/2024</td><td>Penrose Consulting LLP</td><td>PCL40-5609</td><td>CC-20 Finance</td><td>Supplies</td><td>1,947.67</td></tr><tr><td><p><strong>PAY-00510</strong></p></td><td>01/10/2024</td><td>Thornbury Hale Fleet Services Ltd</td><td>THF21-1937</td><td>CC-12 Waste</td><td>Grounds works</td><td>577.01</td></tr><tr><td><p><strong>PAY-00511</strong></p></td><td>01/10/2024</td><td>Thornbury Hale Fleet Services Ltd</td><td>THF21-1955</td><td>CC-12 Waste</td><td>Grounds works</td><td>650.88</td></tr><tr><td><p><strong>PAY-00512</strong></p></td><td>02/10/2024</td><td>Garrowby Grounds Ltd</td><td>GGL08-7020</td><td>CC-16 Leisure</td><td>Training</td><td>1,162.66</td></tr><tr><td><p><strong>PAY-00513</strong></p></td><td>02/10/2024</td><td>Jessop Vale &amp; Sons Ltd</td><td>JVS11-6870</td><td>CC-15 Housing</td><td>Cleaning</td><td>3,504.25</td></tr><tr><td><p><strong>PAY-00514</strong></p></td><td>02/10/2024</td><td>Larchmont Contracting Ltd</td><td>LCL13-6327</td><td>CC-22 Customer Services</td><td>Grounds works</td><td>1,470.07</td></tr><tr><td><p><strong>PAY-00515</strong></p></td><td>03/10/2024</td><td>Elmstead Supplies Ltd</td><td>ESL50-6706</td><td>CC-13 Parks</td><td>Utilities</td><td>1,208.67</td></tr><tr><td><p><strong>PAY-00516</strong></p></td><td>03/10/2024</td><td>Oakhanger Consulting LLP</td><td>OCL16-6916</td><td>CC-18 Planning</td><td>Vehicle costs</td><td>530.79</td></tr></tbody></table>\n\n[S13] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 1.95 · 1 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00929</strong></p></td><td>03/03/2025</td><td>Larchmont Contracting Ltd</td><td>LCL13-6359</td><td>CC-22 Customer Services</td><td>Grounds works</td><td>1,137.55</td></tr><tr><td><p><strong>PAY-00930</strong></p></td><td>04/03/2025</td><td>Foxholme Office Solutions Ltd</td><td>FOS31-1793</td><td>CC-18 Planning</td><td>Supplies</td><td>4,831.99</td></tr><tr><td><p><strong>PAY-00931</strong></p></td><td>04/03/2025</td><td>Foxholme Office Solutions Ltd</td><td>FOS31-2003</td><td>CC-18 Planning</td><td>Supplies</td><td>1,613.95</td></tr><tr><td><p><strong>PAY-00932</strong></p></td><td>04/03/2025</td><td>Gatcombe Consulting LLP</td><td>GCL52-2417</td><td>CC-13 Parks</td><td>Equipment</td><td>4,934.59</td></tr><tr><td><p><strong>PAY-00933</strong></p></td><td>05/03/2025</td><td>Jessop Vale &amp; Sons Ltd</td><td>JVS11-6907</td><td>CC-15 Housing</td><td>Cleaning</td><td>7,193.48</td></tr><tr><td><p><strong>PAY-00934</strong></p></td><td>05/03/2025</td><td>Ottery Bridge Systems Ltd</td><td>OBS58-3797</td><td>CC-17 Libraries</td><td>Maintenance</td><td>1,959.04</td></tr><tr><td><p><strong>PAY-00935</strong></p></td><td>05/03/2025</td><td>Quarrendon Engineering Ltd</td><td>QEL18-1373</td><td>CC-20 Finance</td><td>Cleaning</td><td>18,383.40</td></tr><tr><td><p><strong>PAY-00936</strong></p></td><td>06/03/2025</td><td>Garrowby Grounds Ltd</td><td>GGL08-6909</td><td>CC-16 Leisure</td><td>Training</td><td>231.74</td></tr><tr><td><p><strong>PAY-00937</strong></p></td><td>06/03/2025</td><td>Marlston Grounds Ltd</td><td>MGL56-3478</td><td>CC-13 Parks</td><td>Cleaning</td><td>598.03</td></tr><tr><td><p><strong>PAY-00938</strong></p></td><td>06/03/2025</td><td>Thornbury Hale Fleet Services Ltd</td><td>THF21-1857</td><td>CC-12 Waste</td><td>Grounds works</td><td>917.38</td></tr><tr><td><p><strong>PAY-00939</strong></p></td><td>06/03/2025</td><td>Vantry &amp; Sons Ltd</td><td>VSL23-6043</td><td>CC-22 Customer Services</td><td>Maintenance</td><td>6,314.57</td></tr></tbody></table>",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "S4",
+            "kind": "S",
+            "entity": "unit",
+            "id": "zv51ud0b8v432wvh0qfpe"
+          },
+          {
+            "key": "S5",
+            "kind": "S",
+            "entity": "unit",
+            "id": "11ty7bluw9wfprg6muw66"
+          },
+          {
+            "key": "S6",
+            "kind": "S",
+            "entity": "unit",
+            "id": "5wkdg9vklszdvstyfepi7"
+          },
+          {
+            "key": "S7",
+            "kind": "S",
+            "entity": "unit",
+            "id": "y1bqs57xn9drgoehyzqba"
+          },
+          {
+            "key": "S8",
+            "kind": "S",
+            "entity": "unit",
+            "id": "4l4463mxck332k3b45fnf"
+          },
+          {
+            "key": "S9",
+            "kind": "S",
+            "entity": "unit",
+            "id": "m6souo6az94z060kjyyge"
+          },
+          {
+            "key": "S10",
+            "kind": "S",
+            "entity": "unit",
+            "id": "nga4zwr1ptq1t3t9qyre4"
+          },
+          {
+            "key": "S11",
+            "kind": "S",
+            "entity": "unit",
+            "id": "85x5sgff18pytheosyrfa"
+          },
+          {
+            "key": "S12",
+            "kind": "S",
+            "entity": "unit",
+            "id": "w42iapbffq0u3pigq3a7f"
+          },
+          {
+            "key": "S13",
+            "kind": "S",
+            "entity": "unit",
+            "id": "sf66ic37f58mh0idqg46i"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [
+        {
+          "document_id": "g1fnmoi7fk0qptwfevcpf",
+          "unit_ids": [
+            "zv51ud0b8v432wvh0qfpe"
+          ]
+        },
+        {
+          "document_id": "g1fnmoi7fk0qptwfevcpf",
+          "unit_ids": [
+            "11ty7bluw9wfprg6muw66"
+          ]
+        },
+        {
+          "document_id": "g1fnmoi7fk0qptwfevcpf",
+          "unit_ids": [
+            "5wkdg9vklszdvstyfepi7"
+          ]
+        },
+        {
+          "document_id": "g1fnmoi7fk0qptwfevcpf",
+          "unit_ids": [
+            "y1bqs57xn9drgoehyzqba"
+          ]
+        },
+        {
+          "document_id": "g1fnmoi7fk0qptwfevcpf",
+          "unit_ids": [
+            "4l4463mxck332k3b45fnf"
+          ]
+        },
+        {
+          "document_id": "g1fnmoi7fk0qptwfevcpf",
+          "unit_ids": [
+            "m6souo6az94z060kjyyge"
+          ]
+        },
+        {
+          "document_id": "g1fnmoi7fk0qptwfevcpf",
+          "unit_ids": [
+            "nga4zwr1ptq1t3t9qyre4"
+          ]
+        },
+        {
+          "document_id": "g1fnmoi7fk0qptwfevcpf",
+          "unit_ids": [
+            "85x5sgff18pytheosyrfa"
+          ]
+        },
+        {
+          "document_id": "g1fnmoi7fk0qptwfevcpf",
+          "unit_ids": [
+            "w42iapbffq0u3pigq3a7f"
+          ]
+        },
+        {
+          "document_id": "g1fnmoi7fk0qptwfevcpf",
+          "unit_ids": [
+            "sf66ic37f58mh0idqg46i"
+          ]
+        }
+      ],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 4,
+      "prompt_tokens": 27648,
+      "output_tokens": 16384
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "No. Elverstone Valley Council’s 2024/25 payments register records only one payment for Larchmont Contracting Ltd invoice **LCL13-6306**: **£146.89** on **9 April 2024**, under payment ID **PAY-00030**. [S1, S2]",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "reasoning": ""
+      },
+      "stop": "end",
+      "usage": {
+        "input": 19303,
+        "output": 94,
+        "cached": 5284
+      },
+      "model": {
+        "provider": "openai_responses",
+        "name": "gpt-6.2-sol",
+        "revision": "gpt-6.2-sol",
+        "context_tokens": 45056,
+        "capabilities": [
+          "completion",
+          "tools"
+        ],
+        "properties": {
+          "url": "https://api.openai.com/v1",
+          "reasoning_effort": "high",
+          "owned_by": "system",
+          "reasoning_tokens": "21"
+        },
+        "max_output_tokens": 16384
+      }
+    },
+    {
+      "type": "turn_finished",
+      "answer": "No. Elverstone Valley Council’s 2024/25 payments register records only one payment for Larchmont Contracting Ltd invoice **LCL13-6306**: **£146.89** on **9 April 2024**, under payment ID **PAY-00030**. [S1, S2]",
+      "citations": [
+        "S1",
+        "S2"
+      ],
+      "sources": [
+        "S1",
+        "S2"
+      ],
+      "validation": "valid",
+      "warnings": []
+    }
+  ]
+}

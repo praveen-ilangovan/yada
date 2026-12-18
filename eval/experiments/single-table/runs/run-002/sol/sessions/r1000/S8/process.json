@@ -1,0 +1,17 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "laiobsjxs3azk67pcljsm",
+   "Is the sequence of payment IDs in the register complete? If any are missing, which?"
+  ],
+  "exit_code": 0,
+  "seconds": 27.1,
+  "stdout": "No. **PAY-00601** is the only missing ID in the register’s sequence from PAY-00001 to PAY-01001. The register jumps directly from PAY-00600 to PAY-00602. [S4, S59, S96]\n\nSources\n  [S4] register.docx > Elverstone Valley Council: payments register, financial year 2024/25\n  [S59] register.docx > Elverstone Valley Council: payments register, financial year 2024/25\n  [S96] register.docx > Elverstone Valley Council: payments register, financial year 2024/25\n\nCitations: valid\n\nSession ck7mwi2cfk9lk24ev0vhz  (follow up: yada ask -s ck7mwi2cfk9lk24ev0vhz \"...\")\n",
+  "stderr": "Session ck7mwi2cfk9lk24ev0vhz (collection laiobsjxs3azk67pcljsm)\nAnalysing: Is the sequence of payment IDs in the register complete? If any are missing, which?\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ read_document_info [D1] register.docx\n  ✓ list_blocks [D1] register.docx: 3 block(s) in all; part 1: 3 returned (1-3); no more\n  ✓ read_section [H1] Elverstone Valley Council: payments register, financial year 2024/25 ([D1] register.docx), part 1; more follow\n  ✓ list_feus [D1] register.docx: 94 FEU(s) in all; part 1: 20 returned (1-20), 20 not returned before in this turn; more follow\n  ✓ list_feus [D1] register.docx: 94 FEU(s) in all; part 2: 20 returned (21-40), 20 not returned before in this turn; more follow\n  ✓ list_feus [D1] register.docx: 94 FEU(s) in all; part 3: 20 returned (41-60), 20 not returned before in this turn; more follow\n  ✓ list_feus [D1] register.docx: 94 FEU(s) in all; part 4: 20 returned (61-80), 20 not returned before in this turn; more follow\n  ✓ list_feus [D1] register.docx: 94 FEU(s) in all; part 5: 14 returned (81-94), 14 not returned before in this turn; no more\n  Curated the history (gpt-6-luna, 2 step(s)): 7 of 27 log entries selected, 79500 tokens, condensed 1x: 27 of a 18661-token budget; 8s\n  ✓ list_events: 30 event(s) in all; part 1: 30 returned (1-30); no more\n  ✓ search_collection \"PAY-00600 PAY-00601 PAY-00602\" (lexical, match any, relevance): 93 FEU(s) in all; part 1: 8 returned (1-8), 0 not returned before in this turn; more follow\n  ✓ search_collection \"PAY-00001 PAY-01000\" (lexical, match any, relevance): 93 FEU(s) in all; part 1: 8 returned (1-8), 0 not returned before in this turn; more follow\n  ✓ read_event [E11]: characters 0-335\n  ✓ read_section [H1] Elverstone Valley Council: payments register, financial year 2024/25 ([D1] register.docx), part 1; more follow\n  ✓ search_collection \"PAY-00601\" (lexical, match phrase, relevance): 0 FEU(s) in all (no FEU contains the phrase: pay 00601); part 1: 0 returned, 0 not returned before in this turn; no more\nTokens for this question (all runs): model 89,798 in (42,272 cached), 614 out; curator 105,930 in, 258 out\nTokens for this session: model 89,798 in (42,272 cached), 614 out; curator 105,930 in, 258 out\n",
+  "limit": null,
+  "killed": false
+ }
+]

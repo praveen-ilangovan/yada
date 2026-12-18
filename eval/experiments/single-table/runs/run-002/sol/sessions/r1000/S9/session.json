@@ -1,0 +1,2063 @@
+{
+  "session_id": "ahqh8c8fejppyfiu9hd2n",
+  "question": "Are any payments in the register dated outside the financial year 2024/25 (1 April 2024 to 31 March 2025)?",
+  "state": "finished",
+  "outcome": "answered",
+  "answer": "No. The register lists payments in date order: the first is dated **1 April 2024** and the last is dated **31 March 2025**. Both dates fall within the 2024/25 financial year. [S23, S24, S27]",
+  "citations": [
+    "S23",
+    "S24",
+    "S27"
+  ],
+  "sources": [
+    {
+      "key": "S23",
+      "label": "register.docx > Elverstone Valley Council: payments register, financial year 2024/25",
+      "document_id": "g1fnmoi7fk0qptwfevcpf",
+      "block_ids": [
+        "txq81pu75s6b4a6gmcdai",
+        "3m24den8pjs7ggz8tzncj"
+      ],
+      "pages": [],
+      "unit_id": "jznyq8rm45u9xjol4vce7"
+    },
+    {
+      "key": "S24",
+      "label": "register.docx > Elverstone Valley Council: payments register, financial year 2024/25",
+      "document_id": "g1fnmoi7fk0qptwfevcpf",
+      "block_ids": [
+        "3k7xd5yjavyq3gn77sdyj"
+      ],
+      "pages": [],
+      "unit_id": "mxwycx6by0za1pjc7yimi"
+    },
+    {
+      "key": "S27",
+      "label": "register.docx > Elverstone Valley Council: payments register, financial year 2024/25",
+      "document_id": "g1fnmoi7fk0qptwfevcpf",
+      "block_ids": [
+        "3k7xd5yjavyq3gn77sdyj"
+      ],
+      "pages": [],
+      "unit_id": "1wl01z62h3b66hmabt42p"
+    }
+  ],
+  "validation": "valid",
+  "warnings": [],
+  "tool_calls": [
+    {
+      "name": "list_documents",
+      "arguments": {},
+      "failed": false,
+      "result": "list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n[D1] register.docx (docx)"
+    },
+    {
+      "name": "read_document_info",
+      "arguments": {
+        "document": "D1"
+      },
+      "failed": false,
+      "result": "read_document_info [D1] register.docx\nfile type docx; source file; added 2026-12-18\nno source pages; 3 block(s): 1 section, 1 body, 1 table\n94 FEU(s) of up to 512 tokens: 1 Text, 93 Table\nlexical search: available; semantic search: available\ncollections: All docs, payments-r1000"
+    },
+    {
+      "name": "list_blocks",
+      "arguments": {
+        "scope": "D1",
+        "limit": 5
+      },
+      "failed": false,
+      "result": "list_blocks [D1] register.docx: 3 block(s) in all; part 1: 3 returned (1-3); no more\n[H1] section: Elverstone Valley Council: payments register, financial year 2024/25\n  [S1] body: This register lists every payment made by Elverstone Valley Council to its suppliers between 1 April 2024 and 31 March …\n  [S2] table: (no text available)"
+    },
+    {
+      "name": "search_collection",
+      "arguments": {
+        "query": "2025-04 2025-05 2025-06 2025-07 2025-08 2025-09 2025-10 2025-11 2025-12 2024-01 2024-02 2024-03 2023 2026",
+        "match": "any",
+        "method": "lexical",
+        "limit": 20
+      },
+      "failed": false,
+      "result": "search_collection \"2025-04 2025-05 2025-06 2025-07 2025-08 2025-09 2025-10 2025-11 2025-12 2024-01 2024-02 2024-03 2023 2026\" (lexical, match any, relevance): 94 FEU(s) in all; part 1: 20 returned (1-20), 20 not returned before in this turn; more follow\n\n[S3] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 26.21 · 36 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00777</strong></p></td><td>07/01/2025</td><td>Saltmarsh Grounds Ltd</td><td>SGL20-1625</td><td>CC-11 Highways</td><td>Training</td><td>136.02</td></tr><tr><td><p><strong>PAY-00778</strong></p></td><td>07/01/2025</td><td>Ulverdale Systems Ltd</td><td>USL22-3723</td><td>CC-21 Property</td><td>Utilities</td><td>381.31</td></tr><tr><td><p><strong>PAY-00779</strong></p></td><td>08/01/2025</td><td>Calderway Consulting LLP</td><td>CCL04-3363</td><td>CC-15 Housing</td><td>Professional services</td><td>399.56</td></tr><tr><td><p><strong>PAY-00780</strong></p></td><td>08/01/2025</td><td>Dunholt Plant Hire Ltd</td><td>DPH05-3197</td><td>CC-18 Planning</td><td>Training</td><td>888.66</td></tr><tr><td><p><strong>PAY-00781</strong></p></td><td>08/01/2025</td><td>Nunney Fleet Services Ltd</td><td>NFS57-5405</td><td>CC-18 Planning</td><td>Professional services</td><td>872.50</td></tr><tr><td><p><strong>PAY-00782</strong></p></td><td>08/01/2025</td><td>Nunney Fleet Services Ltd</td><td>NFS57-5485</td><td>CC-18 Planning</td><td>Professional services</td><td>2,330.53</td></tr><tr><td><p><strong>PAY-00783</strong></p></td><td>08/01/2025</td><td>Pellworth Plant Hire Ltd</td><td>PPH17-1140</td><td>CC-20 Finance</td><td>Cleaning</td><td>451.87</td></tr><tr><td><p><strong>PAY-00784</strong></p></td><td>08/01/2025</td><td>Quarrendon Engineering Ltd</td><td>QEL18-1327</td><td>CC-20 Finance</td><td>Cleaning</td><td>3,900.94</td></tr><tr><td><p><strong>PAY-00785</strong></p></td><td>10/01/2025</td><td>Bramcote &amp; Sons Ltd</td><td>BSL47-4312</td><td>CC-11 Highways</td><td>Software and licences</td><td>313.14</td></tr><tr><td><p><strong>PAY-00786</strong></p></td><td>10/01/2025</td><td>Calderway Consulting LLP</td><td>CCL04-3384</td><td>CC-15 Housing</td><td>Professional services</td><td>669.93</td></tr><tr><td><p><strong>PAY-00787</strong></p></td><td>10/01/2025</td><td>Fenwright Office Solutions Ltd</td><td>FOS07-4348</td><td>CC-20 Finance</td><td>Training</td><td>1,578.38</td></tr></tbody></table>\n\n[S4] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 26.15 · 36 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00766</strong></p></td><td>03/01/2025</td><td>Denholme Contracting Ltd</td><td>DCL49-3196</td><td>CC-22 Customer Services</td><td>Vehicle costs</td><td>2,085.51</td></tr><tr><td><p><strong>PAY-00767</strong></p></td><td>03/01/2025</td><td>Fenwright Office Solutions Ltd</td><td>FOS07-4288</td><td>CC-20 Finance</td><td>Training</td><td>650.33</td></tr><tr><td><p><strong>PAY-00768</strong></p></td><td>03/01/2025</td><td>Foxholme Office Solutions Ltd</td><td>FOS31-1967</td><td>CC-18 Planning</td><td>Supplies</td><td>5,434.96</td></tr><tr><td><p><strong>PAY-00769</strong></p></td><td>03/01/2025</td><td>Foxholme Office Solutions Ltd</td><td>FOS31-1989</td><td>CC-18 Planning</td><td>Supplies</td><td>2,443.10</td></tr><tr><td><p><strong>PAY-00770</strong></p></td><td>03/01/2025</td><td>Moorgate Fields Contracting Ltd</td><td>MFC37-6051</td><td>CC-20 Finance</td><td>Professional services</td><td>1,833.33</td></tr><tr><td><p><strong>PAY-00771</strong></p></td><td>03/01/2025</td><td>Pellworth Plant Hire Ltd</td><td>PPH17-1173</td><td>CC-20 Finance</td><td>Cleaning</td><td>2,684.05</td></tr><tr><td><p><strong>PAY-00772</strong></p></td><td>06/01/2025</td><td>Drayford Plant Hire Ltd</td><td>DPH29-4858</td><td>CC-21 Property</td><td>Grounds works</td><td>1,914.55</td></tr><tr><td><p><strong>PAY-00773</strong></p></td><td>06/01/2025</td><td>Marlston Grounds Ltd</td><td>MGL56-3555</td><td>CC-13 Parks</td><td>Cleaning</td><td>541.00</td></tr><tr><td><p><strong>PAY-00774</strong></p></td><td>06/01/2025</td><td>Oakhanger Consulting LLP</td><td>OCL16-6911</td><td>CC-18 Planning</td><td>Vehicle costs</td><td>243.45</td></tr><tr><td><p><strong>PAY-00775</strong></p></td><td>07/01/2025</td><td>Penrose Consulting LLP</td><td>PCL40-5593</td><td>CC-20 Finance</td><td>Supplies</td><td>1,007.63</td></tr><tr><td><p><strong>PAY-00776</strong></p></td><td>07/01/2025</td><td>Ravenscar Office Solutions Ltd</td><td>ROS19-5259</td><td>CC-12 Waste</td><td>Maintenance</td><td>919.41</td></tr></tbody></table>\n\n[S5] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 24.93 · 32 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00853</strong></p></td><td>04/02/2025</td><td>Linthorpe Office Solutions Ltd</td><td>LOS55-4826</td><td>CC-19 ICT</td><td>Professional services</td><td>4,244.78</td></tr><tr><td><p><strong>PAY-00854</strong></p></td><td>04/02/2025</td><td>Oakhanger Consulting LLP</td><td>OCL16-6856</td><td>CC-18 Planning</td><td>Vehicle costs</td><td>322.66</td></tr><tr><td><p><strong>PAY-00855</strong></p></td><td>04/02/2025</td><td>Pilsdon &amp; Sons Ltd</td><td>PSL59-3795</td><td>CC-19 ICT</td><td>Training</td><td>3,105.53</td></tr><tr><td><p><strong>PAY-00856</strong></p></td><td>05/02/2025</td><td>Glenmoor Grounds Ltd</td><td>GGL32-6127</td><td>CC-18 Planning</td><td>Utilities</td><td>2,267.34</td></tr><tr><td><p><strong>PAY-00857</strong></p></td><td>06/02/2025</td><td>Harkstead Fleet Services Ltd</td><td>HFS09-1503</td><td>CC-16 Leisure</td><td>Professional services</td><td>2,803.21</td></tr><tr><td><p><strong>PAY-00858</strong></p></td><td>06/02/2025</td><td>Thornbury Hale Fleet Services Ltd</td><td>THF21-2005</td><td>CC-12 Waste</td><td>Grounds works</td><td>936.48</td></tr><tr><td><p><strong>PAY-00859</strong></p></td><td>07/02/2025</td><td>Harkstead Fleet Services Ltd</td><td>HFS09-1484</td><td>CC-16 Leisure</td><td>Professional services</td><td>4,338.28</td></tr><tr><td><p><strong>PAY-00860</strong></p></td><td>07/02/2025</td><td>Hawksworth Plant Hire Ltd</td><td>HPH53-4994</td><td>CC-21 Property</td><td>Equipment</td><td>1,496.75</td></tr><tr><td><p><strong>PAY-00861</strong></p></td><td>07/02/2025</td><td>Ottery Bridge Systems Ltd</td><td>OBS58-3773</td><td>CC-17 Libraries</td><td>Maintenance</td><td>1,440.48</td></tr><tr><td><p><strong>PAY-00862</strong></p></td><td>07/02/2025</td><td>Westerleigh Facilities Ltd</td><td>WFL24-2737</td><td>CC-22 Customer Services</td><td>Software and licences</td><td>1,539.07</td></tr></tbody></table>\n\n[S6] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 23.84 · 36 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00929</strong></p></td><td>03/03/2025</td><td>Larchmont Contracting Ltd</td><td>LCL13-6359</td><td>CC-22 Customer Services</td><td>Grounds works</td><td>1,137.55</td></tr><tr><td><p><strong>PAY-00930</strong></p></td><td>04/03/2025</td><td>Foxholme Office Solutions Ltd</td><td>FOS31-1793</td><td>CC-18 Planning</td><td>Supplies</td><td>4,831.99</td></tr><tr><td><p><strong>PAY-00931</strong></p></td><td>04/03/2025</td><td>Foxholme Office Solutions Ltd</td><td>FOS31-2003</td><td>CC-18 Planning</td><td>Supplies</td><td>1,613.95</td></tr><tr><td><p><strong>PAY-00932</strong></p></td><td>04/03/2025</td><td>Gatcombe Consulting LLP</td><td>GCL52-2417</td><td>CC-13 Parks</td><td>Equipment</td><td>4,934.59</td></tr><tr><td><p><strong>PAY-00933</strong></p></td><td>05/03/2025</td><td>Jessop Vale &amp; Sons Ltd</td><td>JVS11-6907</td><td>CC-15 Housing</td><td>Cleaning</td><td>7,193.48</td></tr><tr><td><p><strong>PAY-00934</strong></p></td><td>05/03/2025</td><td>Ottery Bridge Systems Ltd</td><td>OBS58-3797</td><td>CC-17 Libraries</td><td>Maintenance</td><td>1,959.04</td></tr><tr><td><p><strong>PAY-00935</strong></p></td><td>05/03/2025</td><td>Quarrendon Engineering Ltd</td><td>QEL18-1373</td><td>CC-20 Finance</td><td>Cleaning</td><td>18,383.40</td></tr><tr><td><p><strong>PAY-00936</strong></p></td><td>06/03/2025</td><td>Garrowby Grounds Ltd</td><td>GGL08-6909</td><td>CC-16 Leisure</td><td>Training</td><td>231.74</td></tr><tr><td><p><strong>PAY-00937</strong></p></td><td>06/03/2025</td><td>Marlston Grounds Ltd</td><td>MGL56-3478</td><td>CC-13 Parks</td><td>Cleaning</td><td>598.03</td></tr><tr><td><p><strong>PAY-00938</strong></p></td><td>06/03/2025</td><td>Thornbury Hale Fleet Services Ltd</td><td>THF21-1857</td><td>CC-12 Waste</td><td>Grounds works</td><td>917.38</td></tr><tr><td><p><strong>PAY-00939</strong></p></td><td>06/03/2025</td><td>Vantry &amp; Sons Ltd</td><td>VSL23-6043</td><td>CC-22 Customer Services</td><td>Maintenance</td><td>6,314.57</td></tr></tbody></table>\n\n[S7] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 23.26 · 32 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00756</strong></p></td><td>01/01/2025</td><td>Corvane Facilities Ltd</td><td>CFL00-4198</td><td>CC-11 Highways</td><td>Training</td><td>6,404.18</td></tr><tr><td><p><strong>PAY-00757</strong></p></td><td>01/01/2025</td><td>Denholme Contracting Ltd</td><td>DCL49-3151</td><td>CC-22 Customer Services</td><td>Vehicle costs</td><td>1,275.18</td></tr><tr><td><p><strong>PAY-00758</strong></p></td><td>01/01/2025</td><td>Halbrook Contracting Ltd</td><td>HCL01-1329</td><td>CC-15 Housing</td><td>Grounds works</td><td>5,818.26</td></tr><tr><td><p><strong>PAY-00759</strong></p></td><td>01/01/2025</td><td>Ivybridge Lane Systems Ltd</td><td>ILS34-2881</td><td>CC-18 Planning</td><td>Grounds works</td><td>980.70</td></tr><tr><td><p><strong>PAY-00760</strong></p></td><td>01/01/2025</td><td>Ivybridge Lane Systems Ltd</td><td>ILS34-2955</td><td>CC-18 Planning</td><td>Grounds works</td><td>2,674.63</td></tr><tr><td><p><strong>PAY-00761</strong></p></td><td>02/01/2025</td><td>Foxholme Office Solutions Ltd</td><td>FOS31-1981</td><td>CC-18 Planning</td><td>Supplies</td><td>2,056.13</td></tr><tr><td><p><strong>PAY-00762</strong></p></td><td>02/01/2025</td><td>Marlston Grounds Ltd</td><td>MGL56-3472</td><td>CC-13 Parks</td><td>Cleaning</td><td>507.07</td></tr><tr><td><p><strong>PAY-00763</strong></p></td><td>02/01/2025</td><td>Netherby Supplies Ltd</td><td>NSL38-6066</td><td>CC-16 Leisure</td><td>Supplies</td><td>824.99</td></tr><tr><td><p><strong>PAY-00764</strong></p></td><td>03/01/2025</td><td>Calderway Consulting LLP</td><td>CCL04-3403</td><td>CC-15 Housing</td><td>Professional services</td><td>545.63</td></tr><tr><td><p><strong>PAY-00765</strong></p></td><td>03/01/2025</td><td>Denholme Contracting Ltd</td><td>DCL49-3118</td><td>CC-22 Customer Services</td><td>Vehicle costs</td><td>518.47</td></tr></tbody></table>\n\n[S8] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 22.84 · 25 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00832</strong></p></td><td>30/01/2025</td><td>Fenwright Office Solutions Ltd</td><td>FOS07-4337</td><td>CC-20 Finance</td><td>Training</td><td>1,057.91</td></tr><tr><td><p><strong>PAY-00833</strong></p></td><td>30/01/2025</td><td>Ivybridge Lane Systems Ltd</td><td>ILS34-2927</td><td>CC-18 Planning</td><td>Grounds works</td><td>6,249.92</td></tr><tr><td><p><strong>PAY-00834</strong></p></td><td>30/01/2025</td><td>Oakhanger Consulting LLP</td><td>OCL16-6755</td><td>CC-18 Planning</td><td>Vehicle costs</td><td>707.61</td></tr><tr><td><p><strong>PAY-00835</strong></p></td><td>30/01/2025</td><td>Wrayfield Fleet Services Ltd</td><td>WFS45-2547</td><td>CC-14 Fleet</td><td>Vehicle costs</td><td>1,396.77</td></tr><tr><td><p><strong>PAY-00836</strong></p></td><td>31/01/2025</td><td>Fairburn Services Ltd</td><td>FSL51-6947</td><td>CC-15 Housing</td><td>Professional services</td><td>530.93</td></tr><tr><td><p><strong>PAY-00837</strong></p></td><td>31/01/2025</td><td>Foxholme Office Solutions Ltd</td><td>FOS31-1777</td><td>CC-18 Planning</td><td>Supplies</td><td>2,370.86</td></tr><tr><td><p><strong>PAY-00838</strong></p></td><td>31/01/2025</td><td>Foxholme Office Solutions Ltd</td><td>FOS31-1889</td><td>CC-18 Planning</td><td>Supplies</td><td>2,901.18</td></tr><tr><td><p><strong>PAY-00839</strong></p></td><td>31/01/2025</td><td>Kelsall Engineering Ltd</td><td>KEL54-3661</td><td>CC-13 Parks</td><td>Professional services</td><td>4,709.66</td></tr><tr><td><p><strong>PAY-00840</strong></p></td><td>31/01/2025</td><td>Penrose Consulting LLP</td><td>PCL40-5699</td><td>CC-20 Finance</td><td>Supplies</td><td>8,509.05</td></tr><tr><td><p><strong>PAY-00841</strong></p></td><td>03/02/2025</td><td>Ambleworth Supplies Ltd</td><td>ASL26-4887</td><td>CC-20 Finance</td><td>Equipment</td><td>5,897.26</td></tr><tr><td><p><strong>PAY-00842</strong></p></td><td>03/02/2025</td><td>Ashmere Supplies Ltd</td><td>ASL02-6690</td><td>CC-13 Parks</td><td>Equipment</td><td>3,661.25</td></tr></tbody></table>\n\n[S9] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 22.80 · 30 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00863</strong></p></td><td>10/02/2025</td><td>Abbotsley Systems Ltd</td><td>ASL46-1254</td><td>CC-12 Waste</td><td>Equipment</td><td>4,166.43</td></tr><tr><td><p><strong>PAY-00864</strong></p></td><td>10/02/2025</td><td>Nunney Fleet Services Ltd</td><td>NFS57-5416</td><td>CC-18 Planning</td><td>Professional services</td><td>2,285.09</td></tr><tr><td><p><strong>PAY-00865</strong></p></td><td>10/02/2025</td><td>Saltmarsh Grounds Ltd</td><td>SGL20-1611</td><td>CC-11 Highways</td><td>Training</td><td>826.00</td></tr><tr><td><p><strong>PAY-00866</strong></p></td><td>11/02/2025</td><td>Jessop Vale &amp; Sons Ltd</td><td>JVS11-6899</td><td>CC-15 Housing</td><td>Cleaning</td><td>7,965.05</td></tr><tr><td><p><strong>PAY-00867</strong></p></td><td>13/02/2025</td><td>Elmstead Supplies Ltd</td><td>ESL50-6788</td><td>CC-13 Parks</td><td>Utilities</td><td>480.25</td></tr><tr><td><p><strong>PAY-00868</strong></p></td><td>13/02/2025</td><td>Kettlebury Facilities Ltd</td><td>KFL12-6711</td><td>CC-13 Parks</td><td>Training</td><td>2,570.84</td></tr><tr><td><p><strong>PAY-00869</strong></p></td><td>13/02/2025</td><td>Marlston Grounds Ltd</td><td>MGL56-3564</td><td>CC-13 Parks</td><td>Cleaning</td><td>509.51</td></tr><tr><td><p><strong>PAY-00870</strong></p></td><td>13/02/2025</td><td>Ulverdale Systems Ltd</td><td>USL22-3712</td><td>CC-21 Property</td><td>Utilities</td><td>1,238.34</td></tr><tr><td><p><strong>PAY-00871</strong></p></td><td>13/02/2025</td><td>Ulverdale Systems Ltd</td><td>USL22-3793</td><td>CC-21 Property</td><td>Utilities</td><td>607.75</td></tr><tr><td><p><strong>PAY-00872</strong></p></td><td>14/02/2025</td><td>Foxholme Office Solutions Ltd</td><td>FOS31-1808</td><td>CC-18 Planning</td><td>Supplies</td><td>7,496.77</td></tr><tr><td><p><strong>PAY-00873</strong></p></td><td>14/02/2025</td><td>Moorgate Fields Contracting Ltd</td><td>MFC37-6042</td><td>CC-20 Finance</td><td>Professional services</td><td>1,900.30</td></tr></tbody></table>\n\n[S10] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 22.76 · 34 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00843</strong></p></td><td>03/02/2025</td><td>Brindlecote Services Ltd</td><td>BSL03-4456</td><td>CC-14 Fleet</td><td>Cleaning</td><td>5,721.25</td></tr><tr><td><p><strong>PAY-00844</strong></p></td><td>03/02/2025</td><td>Corvane Facilities Ltd</td><td>CFL00-4201</td><td>CC-11 Highways</td><td>Training</td><td>6,404.18</td></tr><tr><td><p><strong>PAY-00845</strong></p></td><td>03/02/2025</td><td>Denholme Contracting Ltd</td><td>DCL49-3124</td><td>CC-22 Customer Services</td><td>Vehicle costs</td><td>1,341.16</td></tr><tr><td><p><strong>PAY-00846</strong></p></td><td>03/02/2025</td><td>Fairburn Services Ltd</td><td>FSL51-6942</td><td>CC-15 Housing</td><td>Professional services</td><td>1,072.97</td></tr><tr><td><p><strong>PAY-00847</strong></p></td><td>03/02/2025</td><td>Foxholme Office Solutions Ltd</td><td>FOS31-1940</td><td>CC-18 Planning</td><td>Supplies</td><td>4,274.86</td></tr><tr><td><p><strong>PAY-00848</strong></p></td><td>03/02/2025</td><td>Halbrook Contracting Ltd</td><td>HCL01-1338</td><td>CC-15 Housing</td><td>Grounds works</td><td>5,818.26</td></tr><tr><td><p><strong>PAY-00849</strong></p></td><td>03/02/2025</td><td>Linthorpe Office Solutions Ltd</td><td>LOS55-4799</td><td>CC-19 ICT</td><td>Professional services</td><td>1,061.06</td></tr><tr><td><p><strong>PAY-00850</strong></p></td><td>03/02/2025</td><td>Marlston Grounds Ltd</td><td>MGL56-3547</td><td>CC-13 Parks</td><td>Cleaning</td><td>590.63</td></tr><tr><td><p><strong>PAY-00851</strong></p></td><td>04/02/2025</td><td>Fairburn Services Ltd</td><td>FSL51-6975</td><td>CC-15 Housing</td><td>Professional services</td><td>1,175.11</td></tr><tr><td><p><strong>PAY-00852</strong></p></td><td>04/02/2025</td><td>Foxholme Office Solutions Ltd</td><td>FOS31-1949</td><td>CC-18 Planning</td><td>Supplies</td><td>11,848.51</td></tr></tbody></table>\n\n[S11] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 22.59 · 33 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00940</strong></p></td><td>07/03/2025</td><td>Coldridge Consulting LLP</td><td>CCL28-2772</td><td>CC-12 Waste</td><td>Supplies</td><td>2,038.73</td></tr><tr><td><p><strong>PAY-00941</strong></p></td><td>07/03/2025</td><td>Orchardleigh Services Ltd</td><td>OSL39-5720</td><td>CC-15 Housing</td><td>Maintenance</td><td>392.51</td></tr><tr><td><p><strong>PAY-00942</strong></p></td><td>07/03/2025</td><td>Ottery Bridge Systems Ltd</td><td>OBS58-3748</td><td>CC-17 Libraries</td><td>Maintenance</td><td>3,801.92</td></tr><tr><td><p><strong>PAY-00943</strong></p></td><td>07/03/2025</td><td>Wrayfield Fleet Services Ltd</td><td>WFS45-2418</td><td>CC-14 Fleet</td><td>Vehicle costs</td><td>1,226.43</td></tr><tr><td><p><strong>PAY-00944</strong></p></td><td>10/03/2025</td><td>Ambleworth Supplies Ltd</td><td>ASL26-4896</td><td>CC-20 Finance</td><td>Equipment</td><td>2,064.43</td></tr><tr><td><p><strong>PAY-00945</strong></p></td><td>11/03/2025</td><td>Upwood Grounds Ltd</td><td>UGL44-3799</td><td>CC-18 Planning</td><td>Vehicle costs</td><td>8,219.47</td></tr><tr><td><p><strong>PAY-00946</strong></p></td><td>12/03/2025</td><td>Foxholme Office Solutions Ltd</td><td>FOS31-2052</td><td>CC-18 Planning</td><td>Supplies</td><td>4,847.04</td></tr><tr><td><p><strong>PAY-00947</strong></p></td><td>12/03/2025</td><td>Oakhanger Consulting LLP</td><td>OCL16-6932</td><td>CC-18 Planning</td><td>Vehicle costs</td><td>1,808.33</td></tr><tr><td><p><strong>PAY-00948</strong></p></td><td>12/03/2025</td><td>Pellworth Plant Hire Ltd</td><td>PPH17-1203</td><td>CC-20 Finance</td><td>Cleaning</td><td>325.28</td></tr><tr><td><p><strong>PAY-00949</strong></p></td><td>13/03/2025</td><td>Calderway Consulting LLP</td><td>CCL04-3446</td><td>CC-15 Housing</td><td>Professional services</td><td>399.52</td></tr><tr><td><p><strong>PAY-00950</strong></p></td><td>13/03/2025</td><td>Denholme Contracting Ltd</td><td>DCL49-3156</td><td>CC-22 Customer Services</td><td>Vehicle costs</td><td>1,828.86</td></tr></tbody></table>\n\n[S12] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 22.17 · 33 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00918</strong></p></td><td>27/02/2025</td><td>Thornbury Hale Fleet Services Ltd</td><td>THF21-1963</td><td>CC-12 Waste</td><td>Grounds works</td><td>1,542.10</td></tr><tr><td><p><strong>PAY-00919</strong></p></td><td>28/02/2025</td><td>Cresswell Park Facilities Ltd</td><td>CPF48-3445</td><td>CC-21 Property</td><td>Maintenance</td><td>5,629.62</td></tr><tr><td><p><strong>PAY-00920</strong></p></td><td>28/02/2025</td><td>Marlston Grounds Ltd</td><td>MGL56-3468</td><td>CC-13 Parks</td><td>Cleaning</td><td>336.71</td></tr><tr><td><p><strong>PAY-00921</strong></p></td><td>28/02/2025</td><td>Oakhanger Consulting LLP</td><td>OCL16-6801</td><td>CC-18 Planning</td><td>Vehicle costs</td><td>1,275.47</td></tr><tr><td><p><strong>PAY-00922</strong></p></td><td>03/03/2025</td><td>Ashmere Supplies Ltd</td><td>ASL02-6697</td><td>CC-13 Parks</td><td>Equipment</td><td>3,661.25</td></tr><tr><td><p><strong>PAY-00923</strong></p></td><td>03/03/2025</td><td>Brindlecote Services Ltd</td><td>BSL03-4463</td><td>CC-14 Fleet</td><td>Cleaning</td><td>5,721.25</td></tr><tr><td><p><strong>PAY-00924</strong></p></td><td>03/03/2025</td><td>Corvane Facilities Ltd</td><td>CFL00-4202</td><td>CC-11 Highways</td><td>Training</td><td>6,404.18</td></tr><tr><td><p><strong>PAY-00925</strong></p></td><td>03/03/2025</td><td>Foxholme Office Solutions Ltd</td><td>FOS31-2011</td><td>CC-18 Planning</td><td>Supplies</td><td>803.57</td></tr><tr><td><p><strong>PAY-00926</strong></p></td><td>03/03/2025</td><td>Garrowby Grounds Ltd</td><td>GGL08-7034</td><td>CC-16 Leisure</td><td>Training</td><td>255.26</td></tr><tr><td><p><strong>PAY-00927</strong></p></td><td>03/03/2025</td><td>Halbrook Contracting Ltd</td><td>HCL01-1339</td><td>CC-15 Housing</td><td>Grounds works</td><td>5,818.26</td></tr><tr><td><p><strong>PAY-00928</strong></p></td><td>03/03/2025</td><td>Kingsferry &amp; Sons Ltd</td><td>KSL35-6934</td><td>CC-17 Libraries</td><td>Supplies</td><td>3,940.06</td></tr></tbody></table>\n\n[S13] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 21.54 · 25 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00810</strong></p></td><td>21/01/2025</td><td>Yarnfield Contracting Ltd</td><td>YCL25-1480</td><td>CC-13 Parks</td><td>Supplies</td><td>1,183.41</td></tr><tr><td><p><strong>PAY-00811</strong></p></td><td>22/01/2025</td><td>Calderway Consulting LLP</td><td>CCL04-3405</td><td>CC-15 Housing</td><td>Professional services</td><td>1,563.86</td></tr><tr><td><p><strong>PAY-00812</strong></p></td><td>22/01/2025</td><td>Elmstead Supplies Ltd</td><td>ESL50-6774</td><td>CC-13 Parks</td><td>Utilities</td><td>499.79</td></tr><tr><td><p><strong>PAY-00813</strong></p></td><td>22/01/2025</td><td>Fenwright Office Solutions Ltd</td><td>FOS07-4298</td><td>CC-20 Finance</td><td>Training</td><td>1,640.54</td></tr><tr><td><p><strong>PAY-00814</strong></p></td><td>22/01/2025</td><td>Foxholme Office Solutions Ltd</td><td>FOS31-1801</td><td>CC-18 Planning</td><td>Supplies</td><td>2,051.99</td></tr><tr><td><p><strong>PAY-00815</strong></p></td><td>22/01/2025</td><td>Ottery Bridge Systems Ltd</td><td>OBS58-3867</td><td>CC-17 Libraries</td><td>Maintenance</td><td>2,521.02</td></tr><tr><td><p><strong>PAY-00816</strong></p></td><td>23/01/2025</td><td>Ellacombe Engineering Ltd</td><td>EEL06-2152</td><td>CC-19 ICT</td><td>Training</td><td>190.63</td></tr><tr><td><p><strong>PAY-00817</strong></p></td><td>23/01/2025</td><td>Fairburn Services Ltd</td><td>FSL51-6993</td><td>CC-15 Housing</td><td>Professional services</td><td>1,264.72</td></tr><tr><td><p><strong>PAY-00818</strong></p></td><td>23/01/2025</td><td>Kingsferry &amp; Sons Ltd</td><td>KSL35-7010</td><td>CC-17 Libraries</td><td>Supplies</td><td>321.61</td></tr><tr><td><p><strong>PAY-00819</strong></p></td><td>23/01/2025</td><td>Stanbury Engineering Ltd</td><td>SEL42-4123</td><td>CC-13 Parks</td><td>Grounds works</td><td>1,387.03</td></tr><tr><td><p><strong>PAY-00820</strong></p></td><td>23/01/2025</td><td>Thornbury Hale Fleet Services Ltd</td><td>THF21-1928</td><td>CC-12 Waste</td><td>Grounds works</td><td>542.90</td></tr></tbody></table>\n\n[S14] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 21.29 · 24 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00821</strong></p></td><td>23/01/2025</td><td>Wrayfield Fleet Services Ltd</td><td>WFS45-2528</td><td>CC-14 Fleet</td><td>Vehicle costs</td><td>542.73</td></tr><tr><td><p><strong>PAY-00822</strong></p></td><td>24/01/2025</td><td>Fairburn Services Ltd</td><td>FSL51-6950</td><td>CC-15 Housing</td><td>Professional services</td><td>2,923.18</td></tr><tr><td><p><strong>PAY-00823</strong></p></td><td>24/01/2025</td><td>Glenmoor Grounds Ltd</td><td>GGL32-6177</td><td>CC-18 Planning</td><td>Utilities</td><td>2,823.72</td></tr><tr><td><p><strong>PAY-00824</strong></p></td><td>24/01/2025</td><td>Pellworth Plant Hire Ltd</td><td>PPH17-1148</td><td>CC-20 Finance</td><td>Cleaning</td><td>353.26</td></tr><tr><td><p><strong>PAY-00825</strong></p></td><td>27/01/2025</td><td>Marlston Grounds Ltd</td><td>MGL56-3553</td><td>CC-13 Parks</td><td>Cleaning</td><td>1,858.49</td></tr><tr><td><p><strong>PAY-00826</strong></p></td><td>27/01/2025</td><td>Northcliffe Services Ltd</td><td>NSL15-4898</td><td>CC-22 Customer Services</td><td>Vehicle costs</td><td>2,187.74</td></tr><tr><td><p><strong>PAY-00827</strong></p></td><td>28/01/2025</td><td>Foxholme Office Solutions Ltd</td><td>FOS31-1823</td><td>CC-18 Planning</td><td>Supplies</td><td>2,947.01</td></tr><tr><td><p><strong>PAY-00828</strong></p></td><td>28/01/2025</td><td>Kelsall Engineering Ltd</td><td>KEL54-3650</td><td>CC-13 Parks</td><td>Professional services</td><td>2,326.43</td></tr><tr><td><p><strong>PAY-00829</strong></p></td><td>28/01/2025</td><td>Nunney Fleet Services Ltd</td><td>NFS57-5491</td><td>CC-18 Planning</td><td>Professional services</td><td>2,429.35</td></tr><tr><td><p><strong>PAY-00830</strong></p></td><td>28/01/2025</td><td>Upwood Grounds Ltd</td><td>UGL44-3783</td><td>CC-18 Planning</td><td>Vehicle costs</td><td>6,052.58</td></tr><tr><td><p><strong>PAY-00831</strong></p></td><td>29/01/2025</td><td>Ottery Bridge Systems Ltd</td><td>OBS58-3765</td><td>CC-17 Libraries</td><td>Maintenance</td><td>1,105.04</td></tr></tbody></table>\n\n[S15] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 21.18 · 23 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00799</strong></p></td><td>16/01/2025</td><td>Kingsferry &amp; Sons Ltd</td><td>KSL35-6930</td><td>CC-17 Libraries</td><td>Supplies</td><td>2,058.19</td></tr><tr><td><p><strong>PAY-00800</strong></p></td><td>17/01/2025</td><td>Ambleworth Supplies Ltd</td><td>ASL26-4872</td><td>CC-20 Finance</td><td>Equipment</td><td>8,315.34</td></tr><tr><td><p><strong>PAY-00801</strong></p></td><td>17/01/2025</td><td>Dunholt Plant Hire Ltd</td><td>DPH05-3211</td><td>CC-18 Planning</td><td>Training</td><td>733.90</td></tr><tr><td><p><strong>PAY-00802</strong></p></td><td>17/01/2025</td><td>Elmstead Supplies Ltd</td><td>ESL50-6684</td><td>CC-13 Parks</td><td>Utilities</td><td>716.27</td></tr><tr><td><p><strong>PAY-00803</strong></p></td><td>17/01/2025</td><td>Larchmont Contracting Ltd</td><td>LCL13-6352</td><td>CC-22 Customer Services</td><td>Grounds works</td><td>228.73</td></tr><tr><td><p><strong>PAY-00804</strong></p></td><td>17/01/2025</td><td>Oakhanger Consulting LLP</td><td>OCL16-6910</td><td>CC-18 Planning</td><td>Vehicle costs</td><td>1,107.45</td></tr><tr><td><p><strong>PAY-00805</strong></p></td><td>20/01/2025</td><td>Fenwright Office Solutions Ltd</td><td>FOS07-4302</td><td>CC-20 Finance</td><td>Training</td><td>2,642.56</td></tr><tr><td><p><strong>PAY-00806</strong></p></td><td>20/01/2025</td><td>Hollinsend Fleet Services Ltd</td><td>HFS33-3393</td><td>CC-20 Finance</td><td>Supplies</td><td>3,682.05</td></tr><tr><td><p><strong>PAY-00807</strong></p></td><td>20/01/2025</td><td>Nunney Fleet Services Ltd</td><td>NFS57-5418</td><td>CC-18 Planning</td><td>Professional services</td><td>1,223.43</td></tr><tr><td><p><strong>PAY-00808</strong></p></td><td>20/01/2025</td><td>Pellworth Plant Hire Ltd</td><td>PPH17-1057</td><td>CC-20 Finance</td><td>Cleaning</td><td>592.97</td></tr><tr><td><p><strong>PAY-00809</strong></p></td><td>21/01/2025</td><td>Ulverdale Systems Ltd</td><td>USL22-3782</td><td>CC-21 Property</td><td>Utilities</td><td>1,769.28</td></tr></tbody></table>\n\n[S16] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 21.03 · 23 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00951</strong></p></td><td>13/03/2025</td><td>Garrowby Grounds Ltd</td><td>GGL08-6964</td><td>CC-16 Leisure</td><td>Training</td><td>398.29</td></tr><tr><td><p><strong>PAY-00952</strong></p></td><td>13/03/2025</td><td>Larchmont Contracting Ltd</td><td>LCL13-6316</td><td>CC-22 Customer Services</td><td>Grounds works</td><td>485.63</td></tr><tr><td><p><strong>PAY-00953</strong></p></td><td>14/03/2025</td><td>Bramcote &amp; Sons Ltd</td><td>BSL47-4328</td><td>CC-11 Highways</td><td>Software and licences</td><td>86.09</td></tr><tr><td><p><strong>PAY-00954</strong></p></td><td>14/03/2025</td><td>Northcliffe Services Ltd</td><td>NSL15-4843</td><td>CC-22 Customer Services</td><td>Vehicle costs</td><td>2,492.16</td></tr><tr><td><p><strong>PAY-00955</strong></p></td><td>14/03/2025</td><td>Ottery Bridge Systems Ltd</td><td>OBS58-3805</td><td>CC-17 Libraries</td><td>Maintenance</td><td>1,479.79</td></tr><tr><td><p><strong>PAY-00956</strong></p></td><td>17/03/2025</td><td>Hollinsend Fleet Services Ltd</td><td>HFS33-3370</td><td>CC-20 Finance</td><td>Supplies</td><td>1,970.73</td></tr><tr><td><p><strong>PAY-00957</strong></p></td><td>18/03/2025</td><td>Fairburn Services Ltd</td><td>FSL51-6959</td><td>CC-15 Housing</td><td>Professional services</td><td>2,978.05</td></tr><tr><td><p><strong>PAY-00958</strong></p></td><td>18/03/2025</td><td>Marlston Grounds Ltd</td><td>MGL56-3535</td><td>CC-13 Parks</td><td>Cleaning</td><td>666.42</td></tr><tr><td><p><strong>PAY-00959</strong></p></td><td>18/03/2025</td><td>Ottery Bridge Systems Ltd</td><td>OBS58-3845</td><td>CC-17 Libraries</td><td>Maintenance</td><td>1,639.68</td></tr><tr><td><p><strong>PAY-00960</strong></p></td><td>18/03/2025</td><td>Pellworth Plant Hire Ltd</td><td>PPH17-1126</td><td>CC-20 Finance</td><td>Cleaning</td><td>1,462.92</td></tr></tbody></table>\n\n[S17] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 21.03 · 26 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00961</strong></p></td><td>18/03/2025</td><td>Thornbury Hale Fleet Services Ltd</td><td>THF21-1943</td><td>CC-12 Waste</td><td>Grounds works</td><td>532.04</td></tr><tr><td><p><strong>PAY-00962</strong></p></td><td>19/03/2025</td><td>Calderway Consulting LLP</td><td>CCL04-3415</td><td>CC-15 Housing</td><td>Professional services</td><td>522.43</td></tr><tr><td><p><strong>PAY-00963</strong></p></td><td>19/03/2025</td><td>Cresswell Park Facilities Ltd</td><td>CPF48-3422</td><td>CC-21 Property</td><td>Maintenance</td><td>4,015.66</td></tr><tr><td><p><strong>PAY-00964</strong></p></td><td>19/03/2025</td><td>Fenwright Office Solutions Ltd</td><td>FOS07-4313</td><td>CC-20 Finance</td><td>Training</td><td>738.02</td></tr><tr><td><p><strong>PAY-00965</strong></p></td><td>19/03/2025</td><td>Foxholme Office Solutions Ltd</td><td>FOS31-1903</td><td>CC-18 Planning</td><td>Supplies</td><td>4,483.37</td></tr><tr><td><p><strong>PAY-00966</strong></p></td><td>19/03/2025</td><td>Glenmoor Grounds Ltd</td><td>GGL32-6132</td><td>CC-18 Planning</td><td>Utilities</td><td>1,438.51</td></tr><tr><td><p><strong>PAY-00967</strong></p></td><td>19/03/2025</td><td>Nunney Fleet Services Ltd</td><td>NFS57-5468</td><td>CC-18 Planning</td><td>Professional services</td><td>3,305.67</td></tr><tr><td><p><strong>PAY-00968</strong></p></td><td>19/03/2025</td><td>Pellworth Plant Hire Ltd</td><td>PPH17-1077</td><td>CC-20 Finance</td><td>Cleaning</td><td>2,180.04</td></tr><tr><td><p><strong>PAY-00969</strong></p></td><td>19/03/2025</td><td>Wrayfield Fleet Services Ltd</td><td>WFS45-2473</td><td>CC-14 Fleet</td><td>Vehicle costs</td><td>1,045.78</td></tr><tr><td><p><strong>PAY-00970</strong></p></td><td>20/03/2025</td><td>Abbotsley Systems Ltd</td><td>ASL46-1252</td><td>CC-12 Waste</td><td>Equipment</td><td>12,645.17</td></tr></tbody></table>\n\n[S18] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 20.80 · 26 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00885</strong></p></td><td>18/02/2025</td><td>Eastwick Moor Engineering Ltd</td><td>EME30-1997</td><td>CC-15 Housing</td><td>Professional services</td><td>256.70</td></tr><tr><td><p><strong>PAY-00886</strong></p></td><td>18/02/2025</td><td>Ravenscar Office Solutions Ltd</td><td>ROS19-5242</td><td>CC-12 Waste</td><td>Maintenance</td><td>2,110.59</td></tr><tr><td><p><strong>PAY-00887</strong></p></td><td>18/02/2025</td><td>Thornbury Hale Fleet Services Ltd</td><td>THF21-1841</td><td>CC-12 Waste</td><td>Grounds works</td><td>690.03</td></tr><tr><td><p><strong>PAY-00888</strong></p></td><td>18/02/2025</td><td>Ulverdale Systems Ltd</td><td>USL22-3705</td><td>CC-21 Property</td><td>Utilities</td><td>2,064.72</td></tr><tr><td><p><strong>PAY-00889</strong></p></td><td>18/02/2025</td><td>Ulverdale Systems Ltd</td><td>USL22-3767</td><td>CC-21 Property</td><td>Utilities</td><td>289.27</td></tr><tr><td><p><strong>PAY-00890</strong></p></td><td>19/02/2025</td><td>Garrowby Grounds Ltd</td><td>GGL08-6999</td><td>CC-16 Leisure</td><td>Training</td><td>267.52</td></tr><tr><td><p><strong>PAY-00891</strong></p></td><td>19/02/2025</td><td>Glenmoor Grounds Ltd</td><td>GGL32-6268</td><td>CC-18 Planning</td><td>Utilities</td><td>5,486.04</td></tr><tr><td><p><strong>PAY-00892</strong></p></td><td>19/02/2025</td><td>Harkstead Fleet Services Ltd</td><td>HFS09-1499</td><td>CC-16 Leisure</td><td>Professional services</td><td>6,131.62</td></tr><tr><td><p><strong>PAY-00893</strong></p></td><td>19/02/2025</td><td>Hollinsend Fleet Services Ltd</td><td>HFS33-3349</td><td>CC-20 Finance</td><td>Supplies</td><td>3,985.32</td></tr><tr><td><p><strong>PAY-00894</strong></p></td><td>19/02/2025</td><td>Oakhanger Consulting LLP</td><td>OCL16-6897</td><td>CC-18 Planning</td><td>Vehicle costs</td><td>546.74</td></tr><tr><td><p><strong>PAY-00895</strong></p></td><td>19/02/2025</td><td>Ottery Bridge Systems Ltd</td><td>OBS58-3742</td><td>CC-17 Libraries</td><td>Maintenance</td><td>1,822.96</td></tr></tbody></table>\n\n[S19] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 20.33 · 23 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00788</strong></p></td><td>13/01/2025</td><td>Glenmoor Grounds Ltd</td><td>GGL32-6189</td><td>CC-18 Planning</td><td>Utilities</td><td>2,721.48</td></tr><tr><td><p><strong>PAY-00789</strong></p></td><td>13/01/2025</td><td>Netherby Supplies Ltd</td><td>NSL38-6016</td><td>CC-16 Leisure</td><td>Supplies</td><td>672.75</td></tr><tr><td><p><strong>PAY-00790</strong></p></td><td>13/01/2025</td><td>Yarnfield Contracting Ltd</td><td>YCL25-1529</td><td>CC-13 Parks</td><td>Supplies</td><td>1,312.97</td></tr><tr><td><p><strong>PAY-00791</strong></p></td><td>14/01/2025</td><td>Elmstead Supplies Ltd</td><td>ESL50-6789</td><td>CC-13 Parks</td><td>Utilities</td><td>2,917.18</td></tr><tr><td><p><strong>PAY-00792</strong></p></td><td>14/01/2025</td><td>Fairburn Services Ltd</td><td>FSL51-7033</td><td>CC-15 Housing</td><td>Professional services</td><td>3,110.14</td></tr><tr><td><p><strong>PAY-00793</strong></p></td><td>14/01/2025</td><td>Fairburn Services Ltd</td><td>FSL51-7102</td><td>CC-15 Housing</td><td>Professional services</td><td>538.58</td></tr><tr><td><p><strong>PAY-00794</strong></p></td><td>14/01/2025</td><td>Glenmoor Grounds Ltd</td><td>GGL32-6176</td><td>CC-18 Planning</td><td>Utilities</td><td>2,607.73</td></tr><tr><td><p><strong>PAY-00795</strong></p></td><td>14/01/2025</td><td>Linthorpe Office Solutions Ltd</td><td>LOS55-4779</td><td>CC-19 ICT</td><td>Professional services</td><td>1,036.01</td></tr><tr><td><p><strong>PAY-00796</strong></p></td><td>15/01/2025</td><td>Garrowby Grounds Ltd</td><td>GGL08-6929</td><td>CC-16 Leisure</td><td>Training</td><td>470.80</td></tr><tr><td><p><strong>PAY-00797</strong></p></td><td>16/01/2025</td><td>Calderway Consulting LLP</td><td>CCL04-3346</td><td>CC-15 Housing</td><td>Professional services</td><td>380.88</td></tr><tr><td><p><strong>PAY-00798</strong></p></td><td>16/01/2025</td><td>Jessop Vale &amp; Sons Ltd</td><td>JVS11-6892</td><td>CC-15 Housing</td><td>Cleaning</td><td>7,814.44</td></tr></tbody></table>\n\n[S20] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 20.18 · 23 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00874</strong></p></td><td>14/02/2025</td><td>Netherby Supplies Ltd</td><td>NSL38-6098</td><td>CC-16 Leisure</td><td>Supplies</td><td>1,985.40</td></tr><tr><td><p><strong>PAY-00875</strong></p></td><td>14/02/2025</td><td>Ottery Bridge Systems Ltd</td><td>OBS58-3727</td><td>CC-17 Libraries</td><td>Maintenance</td><td>4,596.37</td></tr><tr><td><p><strong>PAY-00876</strong></p></td><td>14/02/2025</td><td>Penrose Consulting LLP</td><td>PCL40-5547</td><td>CC-20 Finance</td><td>Supplies</td><td>2,182.49</td></tr><tr><td><p><strong>PAY-00877</strong></p></td><td>14/02/2025</td><td>Ulverdale Systems Ltd</td><td>USL22-3744</td><td>CC-21 Property</td><td>Utilities</td><td>359.29</td></tr><tr><td><p><strong>PAY-00878</strong></p></td><td>17/02/2025</td><td>Glenmoor Grounds Ltd</td><td>GGL32-6259</td><td>CC-18 Planning</td><td>Utilities</td><td>1,472.83</td></tr><tr><td><p><strong>PAY-00879</strong></p></td><td>17/02/2025</td><td>Lowther Mill Facilities Ltd</td><td>LMF36-5614</td><td>CC-20 Finance</td><td>Professional services</td><td>2,157.10</td></tr><tr><td><p><strong>PAY-00880</strong></p></td><td>17/02/2025</td><td>Orchardleigh Services Ltd</td><td>OSL39-5713</td><td>CC-15 Housing</td><td>Maintenance</td><td>2,151.52</td></tr><tr><td><p><strong>PAY-00881</strong></p></td><td>17/02/2025</td><td>Stanbury Engineering Ltd</td><td>SEL42-4138</td><td>CC-13 Parks</td><td>Grounds works</td><td>3,286.29</td></tr><tr><td><p><strong>PAY-00882</strong></p></td><td>17/02/2025</td><td>Wrayfield Fleet Services Ltd</td><td>WFS45-2461</td><td>CC-14 Fleet</td><td>Vehicle costs</td><td>2,789.88</td></tr><tr><td><p><strong>PAY-00883</strong></p></td><td>18/02/2025</td><td>Cresswell Park Facilities Ltd</td><td>CPF48-3429</td><td>CC-21 Property</td><td>Maintenance</td><td>890.27</td></tr><tr><td><p><strong>PAY-00884</strong></p></td><td>18/02/2025</td><td>Drayford Plant Hire Ltd</td><td>DPH29-4838</td><td>CC-21 Property</td><td>Grounds works</td><td>2,351.16</td></tr></tbody></table>\n\n[S21] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 19.27 · 24 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00896</strong></p></td><td>20/02/2025</td><td>Coldridge Consulting LLP</td><td>CCL28-2759</td><td>CC-12 Waste</td><td>Supplies</td><td>575.59</td></tr><tr><td><p><strong>PAY-00897</strong></p></td><td>20/02/2025</td><td>Fenwright Office Solutions Ltd</td><td>FOS07-4369</td><td>CC-20 Finance</td><td>Training</td><td>1,660.73</td></tr><tr><td><p><strong>PAY-00898</strong></p></td><td>20/02/2025</td><td>Garrowby Grounds Ltd</td><td>GGL08-6948</td><td>CC-16 Leisure</td><td>Training</td><td>1,279.45</td></tr><tr><td><p><strong>PAY-00899</strong></p></td><td>20/02/2025</td><td>Penrose Consulting LLP</td><td>PCL40-5668</td><td>CC-20 Finance</td><td>Supplies</td><td>1,981.17</td></tr><tr><td><p><strong>PAY-00900</strong></p></td><td>20/02/2025</td><td>Stanbury Engineering Ltd</td><td>SEL42-4135</td><td>CC-13 Parks</td><td>Grounds works</td><td>3,138.65</td></tr><tr><td><p><strong>PAY-00901</strong></p></td><td>21/02/2025</td><td>Oakhanger Consulting LLP</td><td>OCL16-6892</td><td>CC-18 Planning</td><td>Vehicle costs</td><td>678.35</td></tr><tr><td><p><strong>PAY-00902</strong></p></td><td>21/02/2025</td><td>Pellworth Plant Hire Ltd</td><td>PPH17-1137</td><td>CC-20 Finance</td><td>Cleaning</td><td>920.83</td></tr><tr><td><p><strong>PAY-00903</strong></p></td><td>21/02/2025</td><td>Quarrendon Engineering Ltd</td><td>QEL18-1357</td><td>CC-20 Finance</td><td>Cleaning</td><td>5,216.93</td></tr><tr><td><p><strong>PAY-00904</strong></p></td><td>24/02/2025</td><td>Saltmarsh Grounds Ltd</td><td>SGL20-1620</td><td>CC-11 Highways</td><td>Training</td><td>527.26</td></tr><tr><td><p><strong>PAY-00905</strong></p></td><td>25/02/2025</td><td>Oakhanger Consulting LLP</td><td>OCL16-6863</td><td>CC-18 Planning</td><td>Vehicle costs</td><td>372.92</td></tr><tr><td><p><strong>PAY-00906</strong></p></td><td>25/02/2025</td><td>Orchardleigh Services Ltd</td><td>OSL39-5697</td><td>CC-15 Housing</td><td>Maintenance</td><td>1,444.55</td></tr></tbody></table>\n\n[S22] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 19.25 · 24 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00907</strong></p></td><td>25/02/2025</td><td>Penrose Consulting LLP</td><td>PCL40-5549</td><td>CC-20 Finance</td><td>Supplies</td><td>3,751.39</td></tr><tr><td><p><strong>PAY-00908</strong></p></td><td>25/02/2025</td><td>Thornbury Hale Fleet Services Ltd</td><td>THF21-1970</td><td>CC-12 Waste</td><td>Grounds works</td><td>725.42</td></tr><tr><td><p><strong>PAY-00909</strong></p></td><td>26/02/2025</td><td>Elmstead Supplies Ltd</td><td>ESL50-6725</td><td>CC-13 Parks</td><td>Utilities</td><td>376.90</td></tr><tr><td><p><strong>PAY-00910</strong></p></td><td>26/02/2025</td><td>Ivybridge Lane Systems Ltd</td><td>ILS34-2893</td><td>CC-18 Planning</td><td>Grounds works</td><td>14,564.39</td></tr><tr><td><p><strong>PAY-00911</strong></p></td><td>26/02/2025</td><td>Marlston Grounds Ltd</td><td>MGL56-3486</td><td>CC-13 Parks</td><td>Cleaning</td><td>410.88</td></tr><tr><td><p><strong>PAY-00912</strong></p></td><td>26/02/2025</td><td>Oakhanger Consulting LLP</td><td>OCL16-6823</td><td>CC-18 Planning</td><td>Vehicle costs</td><td>544.70</td></tr><tr><td><p><strong>PAY-00913</strong></p></td><td>26/02/2025</td><td>Orchardleigh Services Ltd</td><td>OSL39-5733</td><td>CC-15 Housing</td><td>Maintenance</td><td>484.97</td></tr><tr><td><p><strong>PAY-00914</strong></p></td><td>26/02/2025</td><td>Stanbury Engineering Ltd</td><td>SEL42-4140</td><td>CC-13 Parks</td><td>Grounds works</td><td>3,694.88</td></tr><tr><td><p><strong>PAY-00915</strong></p></td><td>26/02/2025</td><td>Thornbury Hale Fleet Services Ltd</td><td>THF21-1975</td><td>CC-12 Waste</td><td>Grounds works</td><td>483.27</td></tr><tr><td><p><strong>PAY-00916</strong></p></td><td>27/02/2025</td><td>Calderway Consulting LLP</td><td>CCL04-3393</td><td>CC-15 Housing</td><td>Professional services</td><td>1,883.90</td></tr><tr><td><p><strong>PAY-00917</strong></p></td><td>27/02/2025</td><td>Dunholt Plant Hire Ltd</td><td>DPH05-3189</td><td>CC-18 Planning</td><td>Training</td><td>367.60</td></tr></tbody></table>\n\n(more: search_collection with the same arguments and part 2)"
+    },
+    {
+      "name": "list_feus",
+      "arguments": {
+        "scope": "D1",
+        "limit": 2
+      },
+      "failed": false,
+      "result": "list_feus [D1] register.docx: 94 FEU(s) in all; part 1: 2 returned (1-2), 2 not returned before in this turn; more follow\n\n[S23] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Text\nElverstone Valley Council: payments register, financial year 2024/25\n\nThis register lists every payment made by Elverstone Valley Council to its suppliers between 1 April 2024 and 31 March 2025, in payment order. Under the council's financial regulations, a purchase of £10,000 or more requires the approval of a director.\n\n[S24] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table\n<table><tbody><tr><th><p><strong>Payment ID</strong></p></th><th><p><strong>Payment date</strong></p></th><th><p><strong>Supplier</strong></p></th><th><p><strong>Invoice reference</strong></p></th><th><p><strong>Cost centre</strong></p></th><th><p><strong>Category</strong></p></th><th><p><strong>Amount (£)</strong></p></th></tr><tr><td><p><strong>PAY-00001</strong></p></td><td>01/04/2024</td><td>Ashmere Supplies Ltd</td><td>ASL02-6637</td><td>CC-13 Parks</td><td>Equipment</td><td>3,661.25</td></tr><tr><td><p><strong>PAY-00002</strong></p></td><td>01/04/2024</td><td>Brindlecote Services Ltd</td><td>BSL03-4393</td><td>CC-14 Fleet</td><td>Cleaning</td><td>5,721.25</td></tr><tr><td><p><strong>PAY-00003</strong></p></td><td>01/04/2024</td><td>Corvane Facilities Ltd</td><td>CFL00-4163</td><td>CC-11 Highways</td><td>Training</td><td>6,404.18</td></tr><tr><td><p><strong>PAY-00004</strong></p></td><td>01/04/2024</td><td>Denholme Contracting Ltd</td><td>DCL49-3166</td><td>CC-22 Customer Services</td><td>Vehicle costs</td><td>1,995.13</td></tr><tr><td><p><strong>PAY-00005</strong></p></td><td>01/04/2024</td><td>Halbrook Contracting Ltd</td><td>HCL01-1286</td><td>CC-15 Housing</td><td>Grounds works</td><td>5,818.26</td></tr><tr><td><p><strong>PAY-00006</strong></p></td><td>01/04/2024</td><td>Ivybridge Lane Systems Ltd</td><td>ILS34-2880</td><td>CC-18 Planning</td><td>Grounds works</td><td>2,046.43</td></tr><tr><td><p><strong>PAY-00007</strong></p></td><td>01/04/2024</td><td>Marlston Grounds Ltd</td><td>MGL56-3515</td><td>CC-13 Parks</td><td>Cleaning</td><td>137.88</td></tr><tr><td><p><strong>PAY-00008</strong></p></td><td>01/04/2024</td><td>Oakhanger Consulting LLP</td><td>OCL16-6753</td><td>CC-18 Planning</td><td>Vehicle costs</td><td>597.80</td></tr><tr><td><p><strong>PAY-00009</strong></p></td><td>01/04/2024</td><td>Yarnfield Contracting Ltd</td><td>YCL25-1530</td><td>CC-13 Parks</td><td>Supplies</td><td>2,494.39</td></tr></tbody></table>\n\n(more: list_feus with the same arguments and part 2)"
+    },
+    {
+      "name": "list_feus",
+      "arguments": {
+        "scope": "D1",
+        "limit": 5,
+        "part": 19
+      },
+      "failed": false,
+      "result": "list_feus [D1] register.docx: 94 FEU(s) in all; part 19: 4 returned (91-94), 3 not returned before in this turn; no more\n\n[S17] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table\n<table><tbody><tr><td><p><strong>PAY-00961</strong></p></td><td>18/03/2025</td><td>Thornbury Hale Fleet Services Ltd</td><td>THF21-1943</td><td>CC-12 Waste</td><td>Grounds works</td><td>532.04</td></tr><tr><td><p><strong>PAY-00962</strong></p></td><td>19/03/2025</td><td>Calderway Consulting LLP</td><td>CCL04-3415</td><td>CC-15 Housing</td><td>Professional services</td><td>522.43</td></tr><tr><td><p><strong>PAY-00963</strong></p></td><td>19/03/2025</td><td>Cresswell Park Facilities Ltd</td><td>CPF48-3422</td><td>CC-21 Property</td><td>Maintenance</td><td>4,015.66</td></tr><tr><td><p><strong>PAY-00964</strong></p></td><td>19/03/2025</td><td>Fenwright Office Solutions Ltd</td><td>FOS07-4313</td><td>CC-20 Finance</td><td>Training</td><td>738.02</td></tr><tr><td><p><strong>PAY-00965</strong></p></td><td>19/03/2025</td><td>Foxholme Office Solutions Ltd</td><td>FOS31-1903</td><td>CC-18 Planning</td><td>Supplies</td><td>4,483.37</td></tr><tr><td><p><strong>PAY-00966</strong></p></td><td>19/03/2025</td><td>Glenmoor Grounds Ltd</td><td>GGL32-6132</td><td>CC-18 Planning</td><td>Utilities</td><td>1,438.51</td></tr><tr><td><p><strong>PAY-00967</strong></p></td><td>19/03/2025</td><td>Nunney Fleet Services Ltd</td><td>NFS57-5468</td><td>CC-18 Planning</td><td>Professional services</td><td>3,305.67</td></tr><tr><td><p><strong>PAY-00968</strong></p></td><td>19/03/2025</td><td>Pellworth Plant Hire Ltd</td><td>PPH17-1077</td><td>CC-20 Finance</td><td>Cleaning</td><td>2,180.04</td></tr><tr><td><p><strong>PAY-00969</strong></p></td><td>19/03/2025</td><td>Wrayfield Fleet Services Ltd</td><td>WFS45-2473</td><td>CC-14 Fleet</td><td>Vehicle costs</td><td>1,045.78</td></tr><tr><td><p><strong>PAY-00970</strong></p></td><td>20/03/2025</td><td>Abbotsley Systems Ltd</td><td>ASL46-1252</td><td>CC-12 Waste</td><td>Equipment</td><td>12,645.17</td></tr></tbody></table>\n\n[S25] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table\n<table><tbody><tr><td><p><strong>PAY-00971</strong></p></td><td>20/03/2025</td><td>Fairburn Services Ltd</td><td>FSL51-7089</td><td>CC-15 Housing</td><td>Professional services</td><td>1,103.17</td></tr><tr><td><p><strong>PAY-00972</strong></p></td><td>20/03/2025</td><td>Foxholme Office Solutions Ltd</td><td>FOS31-1895</td><td>CC-18 Planning</td><td>Supplies</td><td>1,180.94</td></tr><tr><td><p><strong>PAY-00973</strong></p></td><td>20/03/2025</td><td>Ivybridge Lane Systems Ltd</td><td>ILS34-2884</td><td>CC-18 Planning</td><td>Grounds works</td><td>2,600.39</td></tr><tr><td><p><strong>PAY-00974</strong></p></td><td>20/03/2025</td><td>Marlston Grounds Ltd</td><td>MGL56-3548</td><td>CC-13 Parks</td><td>Cleaning</td><td>1,101.65</td></tr><tr><td><p><strong>PAY-00975</strong></p></td><td>20/03/2025</td><td>Upwood Grounds Ltd</td><td>UGL44-3813</td><td>CC-18 Planning</td><td>Vehicle costs</td><td>4,161.35</td></tr><tr><td><p><strong>PAY-00976</strong></p></td><td>21/03/2025</td><td>Dunholt Plant Hire Ltd</td><td>DPH05-3150</td><td>CC-18 Planning</td><td>Training</td><td>421.23</td></tr><tr><td><p><strong>PAY-00977</strong></p></td><td>21/03/2025</td><td>Ottery Bridge Systems Ltd</td><td>OBS58-3906</td><td>CC-17 Libraries</td><td>Maintenance</td><td>1,883.00</td></tr><tr><td><p><strong>PAY-00978</strong></p></td><td>21/03/2025</td><td>Vantry &amp; Sons Ltd</td><td>VSL23-6033</td><td>CC-22 Customer Services</td><td>Maintenance</td><td>1,241.71</td></tr><tr><td><p><strong>PAY-00979</strong></p></td><td>21/03/2025</td><td>Wrayfield Fleet Services Ltd</td><td>WFS45-2444</td><td>CC-14 Fleet</td><td>Vehicle costs</td><td>1,015.40</td></tr><tr><td><p><strong>PAY-00980</strong></p></td><td>24/03/2025</td><td>Coldridge Consulting LLP</td><td>CCL28-2761</td><td>CC-12 Waste</td><td>Supplies</td><td>4,358.14</td></tr><tr><td><p><strong>PAY-00981</strong></p></td><td>24/03/2025</td><td>Dunholt Plant Hire Ltd</td><td>DPH05-3185</td><td>CC-18 Planning</td><td>Training</td><td>3,013.49</td></tr></tbody></table>\n\n[S26] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table\n<table><tbody><tr><td><p><strong>PAY-00982</strong></p></td><td>24/03/2025</td><td>Fenwright Office Solutions Ltd</td><td>FOS07-4361</td><td>CC-20 Finance</td><td>Training</td><td>1,169.12</td></tr><tr><td><p><strong>PAY-00983</strong></p></td><td>24/03/2025</td><td>Ottery Bridge Systems Ltd</td><td>OBS58-3880</td><td>CC-17 Libraries</td><td>Maintenance</td><td>2,122.39</td></tr><tr><td><p><strong>PAY-00984</strong></p></td><td>24/03/2025</td><td>Thornbury Hale Fleet Services Ltd</td><td>THF21-1913</td><td>CC-12 Waste</td><td>Grounds works</td><td>524.79</td></tr><tr><td><p><strong>PAY-00985</strong></p></td><td>24/03/2025</td><td>Ulverdale Systems Ltd</td><td>USL22-3821</td><td>CC-21 Property</td><td>Utilities</td><td>2,477.93</td></tr><tr><td><p><strong>PAY-00986</strong></p></td><td>24/03/2025</td><td>Yarnfield Contracting Ltd</td><td>YCL25-1485</td><td>CC-13 Parks</td><td>Supplies</td><td>976.59</td></tr><tr><td><p><strong>PAY-00987</strong></p></td><td>25/03/2025</td><td>Fenwright Office Solutions Ltd</td><td>FOS07-4275</td><td>CC-20 Finance</td><td>Training</td><td>359.29</td></tr><tr><td><p><strong>PAY-00988</strong></p></td><td>25/03/2025</td><td>Ottery Bridge Systems Ltd</td><td>OBS58-3911</td><td>CC-17 Libraries</td><td>Maintenance</td><td>2,951.77</td></tr><tr><td><p><strong>PAY-00989</strong></p></td><td>25/03/2025</td><td>Pellworth Plant Hire Ltd</td><td>PPH17-1089</td><td>CC-20 Finance</td><td>Cleaning</td><td>3,460.11</td></tr><tr><td><p><strong>PAY-00990</strong></p></td><td>26/03/2025</td><td>Glenmoor Grounds Ltd</td><td>GGL32-6210</td><td>CC-18 Planning</td><td>Utilities</td><td>7,576.67</td></tr><tr><td><p><strong>PAY-00991</strong></p></td><td>26/03/2025</td><td>Glenmoor Grounds Ltd</td><td>GGL32-6260</td><td>CC-18 Planning</td><td>Utilities</td><td>3,600.98</td></tr><tr><td><p><strong>PAY-00992</strong></p></td><td>26/03/2025</td><td>Hollinsend Fleet Services Ltd</td><td>HFS33-3396</td><td>CC-20 Finance</td><td>Supplies</td><td>1,852.00</td></tr></tbody></table>\n\n[S27] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table\n<table><tbody><tr><td><p><strong>PAY-00993</strong></p></td><td>26/03/2025</td><td>Nunney Fleet Services Ltd</td><td>NFS57-5478</td><td>CC-18 Planning</td><td>Professional services</td><td>3,577.14</td></tr><tr><td><p><strong>PAY-00994</strong></p></td><td>26/03/2025</td><td>Tollerton Office Solutions Ltd</td><td>TOS43-4094</td><td>CC-15 Housing</td><td>Equipment</td><td>1,835.95</td></tr><tr><td><p><strong>PAY-00995</strong></p></td><td>27/03/2025</td><td>Elmstead Supplies Ltd</td><td>ESL50-6730</td><td>CC-13 Parks</td><td>Utilities</td><td>1,011.60</td></tr><tr><td><p><strong>PAY-00996</strong></p></td><td>27/03/2025</td><td>Foxholme Office Solutions Ltd</td><td>FOS31-1957</td><td>CC-18 Planning</td><td>Supplies</td><td>751.15</td></tr><tr><td><p><strong>PAY-00997</strong></p></td><td>28/03/2025</td><td>Lowther Mill Facilities Ltd</td><td>LMF36-5621</td><td>CC-20 Finance</td><td>Professional services</td><td>2,536.72</td></tr><tr><td><p><strong>PAY-00998</strong></p></td><td>28/03/2025</td><td>Moorgate Fields Contracting Ltd</td><td>MFC37-6050</td><td>CC-20 Finance</td><td>Professional services</td><td>2,515.35</td></tr><tr><td><p><strong>PAY-00999</strong></p></td><td>28/03/2025</td><td>Ottery Bridge Systems Ltd</td><td>OBS58-3754</td><td>CC-17 Libraries</td><td>Maintenance</td><td>2,721.42</td></tr><tr><td><p><strong>PAY-01000</strong></p></td><td>28/03/2025</td><td>Tollerton Office Solutions Ltd</td><td>TOS43-4066</td><td>CC-15 Housing</td><td>Equipment</td><td>2,407.36</td></tr><tr><td><p><strong>PAY-01001</strong></p></td><td>31/03/2025</td><td>Vantry &amp; Sons Ltd</td><td>VSL23-6026</td><td>CC-22 Customer Services</td><td>Maintenance</td><td>4,401.83</td></tr></tbody></table>"
+    },
+    {
+      "name": "search_collection",
+      "arguments": {
+        "method": "lexical",
+        "match": "phrase",
+        "query": "04/2025",
+        "limit": 4
+      },
+      "failed": false,
+      "result": "search_collection \"04/2025\" (lexical, match phrase, relevance): 0 FEU(s) in all (no FEU contains the phrase: 04 2025); part 1: 0 returned, 0 not returned before in this turn; no more"
+    },
+    {
+      "name": "search_collection",
+      "arguments": {
+        "method": "lexical",
+        "match": "phrase",
+        "query": "03/2024",
+        "limit": 4
+      },
+      "failed": false,
+      "result": "search_collection \"03/2024\" (lexical, match phrase, relevance): 0 FEU(s) in all (no FEU contains the phrase: 03 2024); part 1: 0 returned, 0 not returned before in this turn; no more"
+    },
+    {
+      "name": "read_event",
+      "arguments": {
+        "event": "E17",
+        "chars": 10900
+      },
+      "failed": false,
+      "result": ""
+    },
+    {
+      "name": "search_collection",
+      "arguments": {
+        "method": "lexical",
+        "match": "phrase",
+        "query": "01/2024",
+        "limit": 1
+      },
+      "failed": false,
+      "result": "search_collection \"01/2024\" (lexical, match phrase, relevance): 0 FEU(s) in all (no FEU contains the phrase: 01 2024); part 1: 0 returned, 0 not returned before in this turn; no more"
+    },
+    {
+      "name": "search_collection",
+      "arguments": {
+        "method": "lexical",
+        "match": "phrase",
+        "query": "02/2024",
+        "limit": 1
+      },
+      "failed": false,
+      "result": "search_collection \"02/2024\" (lexical, match phrase, relevance): 0 FEU(s) in all (no FEU contains the phrase: 02 2024); part 1: 0 returned, 0 not returned before in this turn; no more"
+    },
+    {
+      "name": "search_collection",
+      "arguments": {
+        "method": "lexical",
+        "match": "phrase",
+        "query": "05/2025",
+        "limit": 1
+      },
+      "failed": false,
+      "result": "search_collection \"05/2025\" (lexical, match phrase, relevance): 0 FEU(s) in all (no FEU contains the phrase: 05 2025); part 1: 0 returned, 0 not returned before in this turn; no more"
+    },
+    {
+      "name": "search_collection",
+      "arguments": {
+        "method": "lexical",
+        "match": "phrase",
+        "query": "06/2025",
+        "limit": 1
+      },
+      "failed": false,
+      "result": "search_collection \"06/2025\" (lexical, match phrase, relevance): 0 FEU(s) in all (no FEU contains the phrase: 06 2025); part 1: 0 returned, 0 not returned before in this turn; no more"
+    },
+    {
+      "name": "search_collection",
+      "arguments": {
+        "method": "lexical",
+        "match": "phrase",
+        "query": "07/2025",
+        "limit": 1
+      },
+      "failed": false,
+      "result": "search_collection \"07/2025\" (lexical, match phrase, relevance): 0 FEU(s) in all (no FEU contains the phrase: 07 2025); part 1: 0 returned, 0 not returned before in this turn; no more"
+    },
+    {
+      "name": "search_collection",
+      "arguments": {
+        "method": "lexical",
+        "match": "phrase",
+        "query": "08/2025",
+        "limit": 1
+      },
+      "failed": false,
+      "result": "search_collection \"08/2025\" (lexical, match phrase, relevance): 0 FEU(s) in all (no FEU contains the phrase: 08 2025); part 1: 0 returned, 0 not returned before in this turn; no more"
+    },
+    {
+      "name": "search_collection",
+      "arguments": {
+        "method": "lexical",
+        "match": "phrase",
+        "query": "09/2025",
+        "limit": 1
+      },
+      "failed": false,
+      "result": "search_collection \"09/2025\" (lexical, match phrase, relevance): 0 FEU(s) in all (no FEU contains the phrase: 09 2025); part 1: 0 returned, 0 not returned before in this turn; no more"
+    },
+    {
+      "name": "search_collection",
+      "arguments": {
+        "method": "lexical",
+        "match": "phrase",
+        "query": "10/2025",
+        "limit": 1
+      },
+      "failed": false,
+      "result": "search_collection \"10/2025\" (lexical, match phrase, relevance): 0 FEU(s) in all (no FEU contains the phrase: 10 2025); part 1: 0 returned, 0 not returned before in this turn; no more"
+    },
+    {
+      "name": "search_collection",
+      "arguments": {
+        "method": "lexical",
+        "match": "phrase",
+        "query": "11/2025",
+        "limit": 1
+      },
+      "failed": false,
+      "result": "search_collection \"11/2025\" (lexical, match phrase, relevance): 0 FEU(s) in all (no FEU contains the phrase: 11 2025); part 1: 0 returned, 0 not returned before in this turn; no more"
+    },
+    {
+      "name": "search_collection",
+      "arguments": {
+        "method": "lexical",
+        "match": "phrase",
+        "query": "12/2025",
+        "limit": 1
+      },
+      "failed": false,
+      "result": "search_collection \"12/2025\" (lexical, match phrase, relevance): 0 FEU(s) in all (no FEU contains the phrase: 12 2025); part 1: 0 returned, 0 not returned before in this turn; no more"
+    },
+    {
+      "name": "search_collection",
+      "arguments": {
+        "method": "lexical",
+        "match": "any",
+        "query": "2020 2021 2022 2023 2026 2027 2028 2029",
+        "limit": 12
+      },
+      "failed": false,
+      "result": "search_collection \"2020 2021 2022 2023 2026 2027 2028 2029\" (lexical, match any, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 1 not returned before in this turn; no more\n\n[S28] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 4.07 · 1 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00086</strong></p></td><td>01/05/2024</td><td>Foxholme Office Solutions Ltd</td><td>FOS31-2021</td><td>CC-18 Planning</td><td>Supplies</td><td>1,660.67</td></tr><tr><td><p><strong>PAY-00087</strong></p></td><td>01/05/2024</td><td>Halbrook Contracting Ltd</td><td>HCL01-1293</td><td>CC-15 Housing</td><td>Grounds works</td><td>5,818.26</td></tr><tr><td><p><strong>PAY-00088</strong></p></td><td>01/05/2024</td><td>Jessop Vale &amp; Sons Ltd</td><td>JVS11-6840</td><td>CC-15 Housing</td><td>Cleaning</td><td>5,832.71</td></tr><tr><td><p><strong>PAY-00089</strong></p></td><td>01/05/2024</td><td>Pellworth Plant Hire Ltd</td><td>PPH17-1188</td><td>CC-20 Finance</td><td>Cleaning</td><td>1,013.20</td></tr><tr><td><p><strong>PAY-00090</strong></p></td><td>01/05/2024</td><td>Thornbury Hale Fleet Services Ltd</td><td>THF21-2008</td><td>CC-12 Waste</td><td>Grounds works</td><td>1,126.85</td></tr><tr><td><p><strong>PAY-00091</strong></p></td><td>02/05/2024</td><td>Ambleworth Supplies Ltd</td><td>ASL26-4905</td><td>CC-20 Finance</td><td>Equipment</td><td>978.40</td></tr><tr><td><p><strong>PAY-00092</strong></p></td><td>02/05/2024</td><td>Foxholme Office Solutions Ltd</td><td>FOS31-1956</td><td>CC-18 Planning</td><td>Supplies</td><td>3,389.45</td></tr><tr><td><p><strong>PAY-00093</strong></p></td><td>02/05/2024</td><td>Saltmarsh Grounds Ltd</td><td>SGL20-1640</td><td>CC-11 Highways</td><td>Training</td><td>238.71</td></tr><tr><td><p><strong>PAY-00094</strong></p></td><td>02/05/2024</td><td>Stanbury Engineering Ltd</td><td>SEL42-4143</td><td>CC-13 Parks</td><td>Grounds works</td><td>1,387.87</td></tr><tr><td><p><strong>PAY-00095</strong></p></td><td>02/05/2024</td><td>Vantry &amp; Sons Ltd</td><td>VSL23-6009</td><td>CC-22 Customer Services</td><td>Maintenance</td><td>2,034.85</td></tr><tr><td><p><strong>PAY-00096</strong></p></td><td>03/05/2024</td><td>Garrowby Grounds Ltd</td><td>GGL08-6992</td><td>CC-16 Leisure</td><td>Training</td><td>1,764.73</td></tr></tbody></table>"
+    },
+    {
+      "name": "list_events",
+      "arguments": {
+        "kinds": [
+          "tool_finished",
+          "turn_finished"
+        ],
+        "limit": 35
+      },
+      "failed": false,
+      "result": "list_events: 20 event(s) in all; part 1: 20 returned (1-20); no more\n[E5] turn 1 · tool_finished · 97 chars: list_documents {} → list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more [D1] register.docx (docx)\n[E9] turn 1 · tool_finished · 279 chars: read_document_info {\"document\": \"D1\"} → read_document_info [D1] register.docx file type docx; source file; added 2026-1…\n[E13] turn 1 · tool_finished · 335 chars: list_blocks {\"scope\": \"D1\", \"limit\": 5} → list_blocks [D1] register.docx: 3 block(s) in all; part 1: 3 returned (1-3); …\n[E17] turn 1 · tool_finished · 42941 chars: search_collection {\"query\": \"2025-04 2025-05 2025-06 2025-07 2025-08 2025-09 2025-10 2025-11 2025-12 2024-01 2024-02 20…\n[E21] turn 1 · tool_finished · 2681 chars: list_feus {\"scope\": \"D1\", \"limit\": 2} → list_feus [D1] register.docx: 94 FEU(s) in all; part 1: 2 returned (1-2), 2 not…\n[E23] turn 1 · tool_finished · 8184 chars: list_feus {\"scope\": \"D1\", \"limit\": 5, \"part\": 19} → list_feus [D1] register.docx: 94 FEU(s) in all; part 19: 4 returned…\n[E25] turn 1 · tool_finished · 182 chars: search_collection {\"method\": \"lexical\", \"match\": \"phrase\", \"query\": \"04/2025\", \"limit\": 4} → search_collection \"04/2025…\n[E27] turn 1 · tool_finished · 182 chars: search_collection {\"method\": \"lexical\", \"match\": \"phrase\", \"query\": \"03/2024\", \"limit\": 4} → search_collection \"03/2024…\n[E32] turn 1 · tool_finished · 43 chars: read_event {\"event\": \"E17\", \"chars\": 10900} → (characters 0-10900 of [E17], not repeated)\n[E36] turn 1 · tool_finished · 182 chars: search_collection {\"method\": \"lexical\", \"match\": \"phrase\", \"query\": \"01/2024\", \"limit\": 1} → search_collection \"01/2024…\n[E38] turn 1 · tool_finished · 182 chars: search_collection {\"method\": \"lexical\", \"match\": \"phrase\", \"query\": \"02/2024\", \"limit\": 1} → search_collection \"02/2024…\n[E40] turn 1 · tool_finished · 182 chars: search_collection {\"method\": \"lexical\", \"match\": \"phrase\", \"query\": \"05/2025\", \"limit\": 1} → search_collection \"05/2025…\n[E42] turn 1 · tool_finished · 182 chars: search_collection {\"method\": \"lexical\", \"match\": \"phrase\", \"query\": \"06/2025\", \"limit\": 1} → search_collection \"06/2025…\n[E44] turn 1 · tool_finished · 182 chars: search_collection {\"method\": \"lexical\", \"match\": \"phrase\", \"query\": \"07/2025\", \"limit\": 1} → search_collection \"07/2025…\n[E46] turn 1 · tool_finished · 182 chars: search_collection {\"method\": \"lexical\", \"match\": \"phrase\", \"query\": \"08/2025\", \"limit\": 1} → search_collection \"08/2025…\n[E48] turn 1 · tool_finished · 182 chars: search_collection {\"method\": \"lexical\", \"match\": \"phrase\", \"query\": \"09/2025\", \"limit\": 1} → search_collection \"09/2025…\n[E50] turn 1 · tool_finished · 182 chars: search_collection {\"method\": \"lexical\", \"match\": \"phrase\", \"query\": \"10/2025\", \"limit\": 1} → search_collection \"10/2025…\n[E52] turn 1 · tool_finished · 182 chars: search_collection {\"method\": \"lexical\", \"match\": \"phrase\", \"query\": \"11/2025\", \"limit\": 1} → search_collection \"11/2025…\n[E54] turn 1 · tool_finished · 182 chars: search_collection {\"method\": \"lexical\", \"match\": \"phrase\", \"query\": \"12/2025\", \"limit\": 1} → search_collection \"12/2025…\n[E56] turn 1 · tool_finished · 2343 chars: search_collection {\"method\": \"lexical\", \"match\": \"any\", \"query\": \"2020 2021 2022 2023 2026 2027 2028 2029\", \"limit\": 12…"
+    },
+    {
+      "name": "read_event",
+      "arguments": {
+        "event": "E21",
+        "chars": 3400
+      },
+      "failed": false,
+      "result": ""
+    },
+    {
+      "name": "read_event",
+      "arguments": {
+        "event": "E23",
+        "chars": 9500
+      },
+      "failed": false,
+      "result": ""
+    },
+    {
+      "name": "read_event",
+      "arguments": {
+        "event": "E56",
+        "chars": 3400
+      },
+      "failed": false,
+      "result": ""
+    },
+    {
+      "name": "read_event",
+      "arguments": {
+        "event": "E17",
+        "chars": 1100
+      },
+      "failed": false,
+      "result": ""
+    }
+  ],
+  "model_calls": 10,
+  "tokens": {
+    "model": {
+      "input": 115305,
+      "output": 1160,
+      "cached": 52840
+    },
+    "curator": {
+      "input": 92271,
+      "output": 918,
+      "cached": 47055
+    }
+  },
+  "model": "gpt-6.2-sol@gpt-6.2-sol",
+  "events": [
+    {
+      "type": "turn_started",
+      "question": "Are any payments in the register dated outside the financial year 2024/25 (1 April 2024 to 31 March 2025)?",
+      "documents": "payments-r1000 (1 document(s))",
+      "changes": {
+        "refs": [],
+        "cursors": []
+      }
+    },
+    {
+      "type": "call_budgeted",
+      "step": 1,
+      "prompt_tokens": 27648,
+      "output_tokens": 16384
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_eb0ab3d15faf4f5588283bc9c1c22312",
+            "name": "list_documents",
+            "arguments": {}
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": null
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 5349,
+        "output": 14,
+        "cached": 5284
+      },
+      "model": {
+        "provider": "openai_responses",
+        "name": "gpt-6.2-sol",
+        "revision": "gpt-6.2-sol",
+        "context_tokens": 45056,
+        "capabilities": [
+          "completion",
+          "tools"
+        ],
+        "properties": {
+          "url": "https://api.openai.com/v1",
+          "reasoning_effort": "high",
+          "owned_by": "system",
+          "reasoning_tokens": "0"
+        },
+        "max_output_tokens": 16384
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_eb0ab3d15faf4f5588283bc9c1c22312",
+        "name": "list_documents",
+        "arguments": {}
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_eb0ab3d15faf4f5588283bc9c1c22312",
+      "content": "list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n[D1] register.docx (docx)",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "D1",
+            "kind": "D",
+            "entity": "document",
+            "id": "g1fnmoi7fk0qptwfevcpf"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 2,
+      "prompt_tokens": 27648,
+      "output_tokens": 16384
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_d8bafe2ea3654db381d2124eafe8caf4",
+            "name": "read_document_info",
+            "arguments": {
+              "document": "D1"
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": null
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 5413,
+        "output": 20,
+        "cached": 5284
+      },
+      "model": {
+        "provider": "openai_responses",
+        "name": "gpt-6.2-sol",
+        "revision": "gpt-6.2-sol",
+        "context_tokens": 45056,
+        "capabilities": [
+          "completion",
+          "tools"
+        ],
+        "properties": {
+          "url": "https://api.openai.com/v1",
+          "reasoning_effort": "high",
+          "owned_by": "system",
+          "reasoning_tokens": "0"
+        },
+        "max_output_tokens": 16384
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_d8bafe2ea3654db381d2124eafe8caf4",
+        "name": "read_document_info",
+        "arguments": {
+          "document": "D1"
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_d8bafe2ea3654db381d2124eafe8caf4",
+      "content": "read_document_info [D1] register.docx\nfile type docx; source file; added 2026-12-18\nno source pages; 3 block(s): 1 section, 1 body, 1 table\n94 FEU(s) of up to 512 tokens: 1 Text, 93 Table\nlexical search: available; semantic search: available\ncollections: All docs, payments-r1000",
+      "failed": false,
+      "changes": {
+        "refs": [],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 3,
+      "prompt_tokens": 27648,
+      "output_tokens": 16384
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_1a6952abcab7464cbe39233dc993ebc1",
+            "name": "list_blocks",
+            "arguments": {
+              "scope": "D1",
+              "limit": 5
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": null
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 5537,
+        "output": 23,
+        "cached": 5284
+      },
+      "model": {
+        "provider": "openai_responses",
+        "name": "gpt-6.2-sol",
+        "revision": "gpt-6.2-sol",
+        "context_tokens": 45056,
+        "capabilities": [
+          "completion",
+          "tools"
+        ],
+        "properties": {
+          "url": "https://api.openai.com/v1",
+          "reasoning_effort": "high",
+          "owned_by": "system",
+          "reasoning_tokens": "0"
+        },
+        "max_output_tokens": 16384
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_1a6952abcab7464cbe39233dc993ebc1",
+        "name": "list_blocks",
+        "arguments": {
+          "scope": "D1",
+          "limit": 5
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_1a6952abcab7464cbe39233dc993ebc1",
+      "content": "list_blocks [D1] register.docx: 3 block(s) in all; part 1: 3 returned (1-3); no more\n[H1] section: Elverstone Valley Council: payments register, financial year 2024/25\n  [S1] body: This register lists every payment made by Elverstone Valley Council to its suppliers between 1 April 2024 and 31 March …\n  [S2] table: (no text available)",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "H1",
+            "kind": "H",
+            "entity": "block",
+            "id": "txq81pu75s6b4a6gmcdai"
+          },
+          {
+            "key": "S1",
+            "kind": "S",
+            "entity": "block",
+            "id": "3m24den8pjs7ggz8tzncj"
+          },
+          {
+            "key": "S2",
+            "kind": "S",
+            "entity": "block",
+            "id": "3k7xd5yjavyq3gn77sdyj"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "g1fnmoi7fk0qptwfevcpf",
+          "block_ids": [
+            "3m24den8pjs7ggz8tzncj"
+          ],
+          "extent": "partial"
+        }
+      ],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 4,
+      "prompt_tokens": 27648,
+      "output_tokens": 16384
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_744a3990abec4e96b0bc38cdc780e203",
+            "name": "search_collection",
+            "arguments": {
+              "query": "2025-04 2025-05 2025-06 2025-07 2025-08 2025-09 2025-10 2025-11 2025-12 2024-01 2024-02 2024-03 2023 2026",
+              "match": "any",
+              "method": "lexical",
+              "limit": 20
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": null
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 5772,
+        "output": 95,
+        "cached": 5284
+      },
+      "model": {
+        "provider": "openai_responses",
+        "name": "gpt-6.2-sol",
+        "revision": "gpt-6.2-sol",
+        "context_tokens": 45056,
+        "capabilities": [
+          "completion",
+          "tools"
+        ],
+        "properties": {
+          "url": "https://api.openai.com/v1",
+          "reasoning_effort": "high",
+          "owned_by": "system",
+          "reasoning_tokens": "0"
+        },
+        "max_output_tokens": 16384
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_744a3990abec4e96b0bc38cdc780e203",
+        "name": "search_collection",
+        "arguments": {
+          "query": "2025-04 2025-05 2025-06 2025-07 2025-08 2025-09 2025-10 2025-11 2025-12 2024-01 2024-02 2024-03 2023 2026",
+          "match": "any",
+          "method": "lexical",
+          "limit": 20
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_744a3990abec4e96b0bc38cdc780e203",
+      "content": "search_collection \"2025-04 2025-05 2025-06 2025-07 2025-08 2025-09 2025-10 2025-11 2025-12 2024-01 2024-02 2024-03 2023 2026\" (lexical, match any, relevance): 94 FEU(s) in all; part 1: 20 returned (1-20), 20 not returned before in this turn; more follow\n\n[S3] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 26.21 · 36 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00777</strong></p></td><td>07/01/2025</td><td>Saltmarsh Grounds Ltd</td><td>SGL20-1625</td><td>CC-11 Highways</td><td>Training</td><td>136.02</td></tr><tr><td><p><strong>PAY-00778</strong></p></td><td>07/01/2025</td><td>Ulverdale Systems Ltd</td><td>USL22-3723</td><td>CC-21 Property</td><td>Utilities</td><td>381.31</td></tr><tr><td><p><strong>PAY-00779</strong></p></td><td>08/01/2025</td><td>Calderway Consulting LLP</td><td>CCL04-3363</td><td>CC-15 Housing</td><td>Professional services</td><td>399.56</td></tr><tr><td><p><strong>PAY-00780</strong></p></td><td>08/01/2025</td><td>Dunholt Plant Hire Ltd</td><td>DPH05-3197</td><td>CC-18 Planning</td><td>Training</td><td>888.66</td></tr><tr><td><p><strong>PAY-00781</strong></p></td><td>08/01/2025</td><td>Nunney Fleet Services Ltd</td><td>NFS57-5405</td><td>CC-18 Planning</td><td>Professional services</td><td>872.50</td></tr><tr><td><p><strong>PAY-00782</strong></p></td><td>08/01/2025</td><td>Nunney Fleet Services Ltd</td><td>NFS57-5485</td><td>CC-18 Planning</td><td>Professional services</td><td>2,330.53</td></tr><tr><td><p><strong>PAY-00783</strong></p></td><td>08/01/2025</td><td>Pellworth Plant Hire Ltd</td><td>PPH17-1140</td><td>CC-20 Finance</td><td>Cleaning</td><td>451.87</td></tr><tr><td><p><strong>PAY-00784</strong></p></td><td>08/01/2025</td><td>Quarrendon Engineering Ltd</td><td>QEL18-1327</td><td>CC-20 Finance</td><td>Cleaning</td><td>3,900.94</td></tr><tr><td><p><strong>PAY-00785</strong></p></td><td>10/01/2025</td><td>Bramcote &amp; Sons Ltd</td><td>BSL47-4312</td><td>CC-11 Highways</td><td>Software and licences</td><td>313.14</td></tr><tr><td><p><strong>PAY-00786</strong></p></td><td>10/01/2025</td><td>Calderway Consulting LLP</td><td>CCL04-3384</td><td>CC-15 Housing</td><td>Professional services</td><td>669.93</td></tr><tr><td><p><strong>PAY-00787</strong></p></td><td>10/01/2025</td><td>Fenwright Office Solutions Ltd</td><td>FOS07-4348</td><td>CC-20 Finance</td><td>Training</td><td>1,578.38</td></tr></tbody></table>\n\n[S4] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 26.15 · 36 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00766</strong></p></td><td>03/01/2025</td><td>Denholme Contracting Ltd</td><td>DCL49-3196</td><td>CC-22 Customer Services</td><td>Vehicle costs</td><td>2,085.51</td></tr><tr><td><p><strong>PAY-00767</strong></p></td><td>03/01/2025</td><td>Fenwright Office Solutions Ltd</td><td>FOS07-4288</td><td>CC-20 Finance</td><td>Training</td><td>650.33</td></tr><tr><td><p><strong>PAY-00768</strong></p></td><td>03/01/2025</td><td>Foxholme Office Solutions Ltd</td><td>FOS31-1967</td><td>CC-18 Planning</td><td>Supplies</td><td>5,434.96</td></tr><tr><td><p><strong>PAY-00769</strong></p></td><td>03/01/2025</td><td>Foxholme Office Solutions Ltd</td><td>FOS31-1989</td><td>CC-18 Planning</td><td>Supplies</td><td>2,443.10</td></tr><tr><td><p><strong>PAY-00770</strong></p></td><td>03/01/2025</td><td>Moorgate Fields Contracting Ltd</td><td>MFC37-6051</td><td>CC-20 Finance</td><td>Professional services</td><td>1,833.33</td></tr><tr><td><p><strong>PAY-00771</strong></p></td><td>03/01/2025</td><td>Pellworth Plant Hire Ltd</td><td>PPH17-1173</td><td>CC-20 Finance</td><td>Cleaning</td><td>2,684.05</td></tr><tr><td><p><strong>PAY-00772</strong></p></td><td>06/01/2025</td><td>Drayford Plant Hire Ltd</td><td>DPH29-4858</td><td>CC-21 Property</td><td>Grounds works</td><td>1,914.55</td></tr><tr><td><p><strong>PAY-00773</strong></p></td><td>06/01/2025</td><td>Marlston Grounds Ltd</td><td>MGL56-3555</td><td>CC-13 Parks</td><td>Cleaning</td><td>541.00</td></tr><tr><td><p><strong>PAY-00774</strong></p></td><td>06/01/2025</td><td>Oakhanger Consulting LLP</td><td>OCL16-6911</td><td>CC-18 Planning</td><td>Vehicle costs</td><td>243.45</td></tr><tr><td><p><strong>PAY-00775</strong></p></td><td>07/01/2025</td><td>Penrose Consulting LLP</td><td>PCL40-5593</td><td>CC-20 Finance</td><td>Supplies</td><td>1,007.63</td></tr><tr><td><p><strong>PAY-00776</strong></p></td><td>07/01/2025</td><td>Ravenscar Office Solutions Ltd</td><td>ROS19-5259</td><td>CC-12 Waste</td><td>Maintenance</td><td>919.41</td></tr></tbody></table>\n\n[S5] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 24.93 · 32 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00853</strong></p></td><td>04/02/2025</td><td>Linthorpe Office Solutions Ltd</td><td>LOS55-4826</td><td>CC-19 ICT</td><td>Professional services</td><td>4,244.78</td></tr><tr><td><p><strong>PAY-00854</strong></p></td><td>04/02/2025</td><td>Oakhanger Consulting LLP</td><td>OCL16-6856</td><td>CC-18 Planning</td><td>Vehicle costs</td><td>322.66</td></tr><tr><td><p><strong>PAY-00855</strong></p></td><td>04/02/2025</td><td>Pilsdon &amp; Sons Ltd</td><td>PSL59-3795</td><td>CC-19 ICT</td><td>Training</td><td>3,105.53</td></tr><tr><td><p><strong>PAY-00856</strong></p></td><td>05/02/2025</td><td>Glenmoor Grounds Ltd</td><td>GGL32-6127</td><td>CC-18 Planning</td><td>Utilities</td><td>2,267.34</td></tr><tr><td><p><strong>PAY-00857</strong></p></td><td>06/02/2025</td><td>Harkstead Fleet Services Ltd</td><td>HFS09-1503</td><td>CC-16 Leisure</td><td>Professional services</td><td>2,803.21</td></tr><tr><td><p><strong>PAY-00858</strong></p></td><td>06/02/2025</td><td>Thornbury Hale Fleet Services Ltd</td><td>THF21-2005</td><td>CC-12 Waste</td><td>Grounds works</td><td>936.48</td></tr><tr><td><p><strong>PAY-00859</strong></p></td><td>07/02/2025</td><td>Harkstead Fleet Services Ltd</td><td>HFS09-1484</td><td>CC-16 Leisure</td><td>Professional services</td><td>4,338.28</td></tr><tr><td><p><strong>PAY-00860</strong></p></td><td>07/02/2025</td><td>Hawksworth Plant Hire Ltd</td><td>HPH53-4994</td><td>CC-21 Property</td><td>Equipment</td><td>1,496.75</td></tr><tr><td><p><strong>PAY-00861</strong></p></td><td>07/02/2025</td><td>Ottery Bridge Systems Ltd</td><td>OBS58-3773</td><td>CC-17 Libraries</td><td>Maintenance</td><td>1,440.48</td></tr><tr><td><p><strong>PAY-00862</strong></p></td><td>07/02/2025</td><td>Westerleigh Facilities Ltd</td><td>WFL24-2737</td><td>CC-22 Customer Services</td><td>Software and licences</td><td>1,539.07</td></tr></tbody></table>\n\n[S6] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 23.84 · 36 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00929</strong></p></td><td>03/03/2025</td><td>Larchmont Contracting Ltd</td><td>LCL13-6359</td><td>CC-22 Customer Services</td><td>Grounds works</td><td>1,137.55</td></tr><tr><td><p><strong>PAY-00930</strong></p></td><td>04/03/2025</td><td>Foxholme Office Solutions Ltd</td><td>FOS31-1793</td><td>CC-18 Planning</td><td>Supplies</td><td>4,831.99</td></tr><tr><td><p><strong>PAY-00931</strong></p></td><td>04/03/2025</td><td>Foxholme Office Solutions Ltd</td><td>FOS31-2003</td><td>CC-18 Planning</td><td>Supplies</td><td>1,613.95</td></tr><tr><td><p><strong>PAY-00932</strong></p></td><td>04/03/2025</td><td>Gatcombe Consulting LLP</td><td>GCL52-2417</td><td>CC-13 Parks</td><td>Equipment</td><td>4,934.59</td></tr><tr><td><p><strong>PAY-00933</strong></p></td><td>05/03/2025</td><td>Jessop Vale &amp; Sons Ltd</td><td>JVS11-6907</td><td>CC-15 Housing</td><td>Cleaning</td><td>7,193.48</td></tr><tr><td><p><strong>PAY-00934</strong></p></td><td>05/03/2025</td><td>Ottery Bridge Systems Ltd</td><td>OBS58-3797</td><td>CC-17 Libraries</td><td>Maintenance</td><td>1,959.04</td></tr><tr><td><p><strong>PAY-00935</strong></p></td><td>05/03/2025</td><td>Quarrendon Engineering Ltd</td><td>QEL18-1373</td><td>CC-20 Finance</td><td>Cleaning</td><td>18,383.40</td></tr><tr><td><p><strong>PAY-00936</strong></p></td><td>06/03/2025</td><td>Garrowby Grounds Ltd</td><td>GGL08-6909</td><td>CC-16 Leisure</td><td>Training</td><td>231.74</td></tr><tr><td><p><strong>PAY-00937</strong></p></td><td>06/03/2025</td><td>Marlston Grounds Ltd</td><td>MGL56-3478</td><td>CC-13 Parks</td><td>Cleaning</td><td>598.03</td></tr><tr><td><p><strong>PAY-00938</strong></p></td><td>06/03/2025</td><td>Thornbury Hale Fleet Services Ltd</td><td>THF21-1857</td><td>CC-12 Waste</td><td>Grounds works</td><td>917.38</td></tr><tr><td><p><strong>PAY-00939</strong></p></td><td>06/03/2025</td><td>Vantry &amp; Sons Ltd</td><td>VSL23-6043</td><td>CC-22 Customer Services</td><td>Maintenance</td><td>6,314.57</td></tr></tbody></table>\n\n[S7] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 23.26 · 32 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00756</strong></p></td><td>01/01/2025</td><td>Corvane Facilities Ltd</td><td>CFL00-4198</td><td>CC-11 Highways</td><td>Training</td><td>6,404.18</td></tr><tr><td><p><strong>PAY-00757</strong></p></td><td>01/01/2025</td><td>Denholme Contracting Ltd</td><td>DCL49-3151</td><td>CC-22 Customer Services</td><td>Vehicle costs</td><td>1,275.18</td></tr><tr><td><p><strong>PAY-00758</strong></p></td><td>01/01/2025</td><td>Halbrook Contracting Ltd</td><td>HCL01-1329</td><td>CC-15 Housing</td><td>Grounds works</td><td>5,818.26</td></tr><tr><td><p><strong>PAY-00759</strong></p></td><td>01/01/2025</td><td>Ivybridge Lane Systems Ltd</td><td>ILS34-2881</td><td>CC-18 Planning</td><td>Grounds works</td><td>980.70</td></tr><tr><td><p><strong>PAY-00760</strong></p></td><td>01/01/2025</td><td>Ivybridge Lane Systems Ltd</td><td>ILS34-2955</td><td>CC-18 Planning</td><td>Grounds works</td><td>2,674.63</td></tr><tr><td><p><strong>PAY-00761</strong></p></td><td>02/01/2025</td><td>Foxholme Office Solutions Ltd</td><td>FOS31-1981</td><td>CC-18 Planning</td><td>Supplies</td><td>2,056.13</td></tr><tr><td><p><strong>PAY-00762</strong></p></td><td>02/01/2025</td><td>Marlston Grounds Ltd</td><td>MGL56-3472</td><td>CC-13 Parks</td><td>Cleaning</td><td>507.07</td></tr><tr><td><p><strong>PAY-00763</strong></p></td><td>02/01/2025</td><td>Netherby Supplies Ltd</td><td>NSL38-6066</td><td>CC-16 Leisure</td><td>Supplies</td><td>824.99</td></tr><tr><td><p><strong>PAY-00764</strong></p></td><td>03/01/2025</td><td>Calderway Consulting LLP</td><td>CCL04-3403</td><td>CC-15 Housing</td><td>Professional services</td><td>545.63</td></tr><tr><td><p><strong>PAY-00765</strong></p></td><td>03/01/2025</td><td>Denholme Contracting Ltd</td><td>DCL49-3118</td><td>CC-22 Customer Services</td><td>Vehicle costs</td><td>518.47</td></tr></tbody></table>\n\n[S8] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 22.84 · 25 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00832</strong></p></td><td>30/01/2025</td><td>Fenwright Office Solutions Ltd</td><td>FOS07-4337</td><td>CC-20 Finance</td><td>Training</td><td>1,057.91</td></tr><tr><td><p><strong>PAY-00833</strong></p></td><td>30/01/2025</td><td>Ivybridge Lane Systems Ltd</td><td>ILS34-2927</td><td>CC-18 Planning</td><td>Grounds works</td><td>6,249.92</td></tr><tr><td><p><strong>PAY-00834</strong></p></td><td>30/01/2025</td><td>Oakhanger Consulting LLP</td><td>OCL16-6755</td><td>CC-18 Planning</td><td>Vehicle costs</td><td>707.61</td></tr><tr><td><p><strong>PAY-00835</strong></p></td><td>30/01/2025</td><td>Wrayfield Fleet Services Ltd</td><td>WFS45-2547</td><td>CC-14 Fleet</td><td>Vehicle costs</td><td>1,396.77</td></tr><tr><td><p><strong>PAY-00836</strong></p></td><td>31/01/2025</td><td>Fairburn Services Ltd</td><td>FSL51-6947</td><td>CC-15 Housing</td><td>Professional services</td><td>530.93</td></tr><tr><td><p><strong>PAY-00837</strong></p></td><td>31/01/2025</td><td>Foxholme Office Solutions Ltd</td><td>FOS31-1777</td><td>CC-18 Planning</td><td>Supplies</td><td>2,370.86</td></tr><tr><td><p><strong>PAY-00838</strong></p></td><td>31/01/2025</td><td>Foxholme Office Solutions Ltd</td><td>FOS31-1889</td><td>CC-18 Planning</td><td>Supplies</td><td>2,901.18</td></tr><tr><td><p><strong>PAY-00839</strong></p></td><td>31/01/2025</td><td>Kelsall Engineering Ltd</td><td>KEL54-3661</td><td>CC-13 Parks</td><td>Professional services</td><td>4,709.66</td></tr><tr><td><p><strong>PAY-00840</strong></p></td><td>31/01/2025</td><td>Penrose Consulting LLP</td><td>PCL40-5699</td><td>CC-20 Finance</td><td>Supplies</td><td>8,509.05</td></tr><tr><td><p><strong>PAY-00841</strong></p></td><td>03/02/2025</td><td>Ambleworth Supplies Ltd</td><td>ASL26-4887</td><td>CC-20 Finance</td><td>Equipment</td><td>5,897.26</td></tr><tr><td><p><strong>PAY-00842</strong></p></td><td>03/02/2025</td><td>Ashmere Supplies Ltd</td><td>ASL02-6690</td><td>CC-13 Parks</td><td>Equipment</td><td>3,661.25</td></tr></tbody></table>\n\n[S9] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 22.80 · 30 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00863</strong></p></td><td>10/02/2025</td><td>Abbotsley Systems Ltd</td><td>ASL46-1254</td><td>CC-12 Waste</td><td>Equipment</td><td>4,166.43</td></tr><tr><td><p><strong>PAY-00864</strong></p></td><td>10/02/2025</td><td>Nunney Fleet Services Ltd</td><td>NFS57-5416</td><td>CC-18 Planning</td><td>Professional services</td><td>2,285.09</td></tr><tr><td><p><strong>PAY-00865</strong></p></td><td>10/02/2025</td><td>Saltmarsh Grounds Ltd</td><td>SGL20-1611</td><td>CC-11 Highways</td><td>Training</td><td>826.00</td></tr><tr><td><p><strong>PAY-00866</strong></p></td><td>11/02/2025</td><td>Jessop Vale &amp; Sons Ltd</td><td>JVS11-6899</td><td>CC-15 Housing</td><td>Cleaning</td><td>7,965.05</td></tr><tr><td><p><strong>PAY-00867</strong></p></td><td>13/02/2025</td><td>Elmstead Supplies Ltd</td><td>ESL50-6788</td><td>CC-13 Parks</td><td>Utilities</td><td>480.25</td></tr><tr><td><p><strong>PAY-00868</strong></p></td><td>13/02/2025</td><td>Kettlebury Facilities Ltd</td><td>KFL12-6711</td><td>CC-13 Parks</td><td>Training</td><td>2,570.84</td></tr><tr><td><p><strong>PAY-00869</strong></p></td><td>13/02/2025</td><td>Marlston Grounds Ltd</td><td>MGL56-3564</td><td>CC-13 Parks</td><td>Cleaning</td><td>509.51</td></tr><tr><td><p><strong>PAY-00870</strong></p></td><td>13/02/2025</td><td>Ulverdale Systems Ltd</td><td>USL22-3712</td><td>CC-21 Property</td><td>Utilities</td><td>1,238.34</td></tr><tr><td><p><strong>PAY-00871</strong></p></td><td>13/02/2025</td><td>Ulverdale Systems Ltd</td><td>USL22-3793</td><td>CC-21 Property</td><td>Utilities</td><td>607.75</td></tr><tr><td><p><strong>PAY-00872</strong></p></td><td>14/02/2025</td><td>Foxholme Office Solutions Ltd</td><td>FOS31-1808</td><td>CC-18 Planning</td><td>Supplies</td><td>7,496.77</td></tr><tr><td><p><strong>PAY-00873</strong></p></td><td>14/02/2025</td><td>Moorgate Fields Contracting Ltd</td><td>MFC37-6042</td><td>CC-20 Finance</td><td>Professional services</td><td>1,900.30</td></tr></tbody></table>\n\n[S10] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 22.76 · 34 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00843</strong></p></td><td>03/02/2025</td><td>Brindlecote Services Ltd</td><td>BSL03-4456</td><td>CC-14 Fleet</td><td>Cleaning</td><td>5,721.25</td></tr><tr><td><p><strong>PAY-00844</strong></p></td><td>03/02/2025</td><td>Corvane Facilities Ltd</td><td>CFL00-4201</td><td>CC-11 Highways</td><td>Training</td><td>6,404.18</td></tr><tr><td><p><strong>PAY-00845</strong></p></td><td>03/02/2025</td><td>Denholme Contracting Ltd</td><td>DCL49-3124</td><td>CC-22 Customer Services</td><td>Vehicle costs</td><td>1,341.16</td></tr><tr><td><p><strong>PAY-00846</strong></p></td><td>03/02/2025</td><td>Fairburn Services Ltd</td><td>FSL51-6942</td><td>CC-15 Housing</td><td>Professional services</td><td>1,072.97</td></tr><tr><td><p><strong>PAY-00847</strong></p></td><td>03/02/2025</td><td>Foxholme Office Solutions Ltd</td><td>FOS31-1940</td><td>CC-18 Planning</td><td>Supplies</td><td>4,274.86</td></tr><tr><td><p><strong>PAY-00848</strong></p></td><td>03/02/2025</td><td>Halbrook Contracting Ltd</td><td>HCL01-1338</td><td>CC-15 Housing</td><td>Grounds works</td><td>5,818.26</td></tr><tr><td><p><strong>PAY-00849</strong></p></td><td>03/02/2025</td><td>Linthorpe Office Solutions Ltd</td><td>LOS55-4799</td><td>CC-19 ICT</td><td>Professional services</td><td>1,061.06</td></tr><tr><td><p><strong>PAY-00850</strong></p></td><td>03/02/2025</td><td>Marlston Grounds Ltd</td><td>MGL56-3547</td><td>CC-13 Parks</td><td>Cleaning</td><td>590.63</td></tr><tr><td><p><strong>PAY-00851</strong></p></td><td>04/02/2025</td><td>Fairburn Services Ltd</td><td>FSL51-6975</td><td>CC-15 Housing</td><td>Professional services</td><td>1,175.11</td></tr><tr><td><p><strong>PAY-00852</strong></p></td><td>04/02/2025</td><td>Foxholme Office Solutions Ltd</td><td>FOS31-1949</td><td>CC-18 Planning</td><td>Supplies</td><td>11,848.51</td></tr></tbody></table>\n\n[S11] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 22.59 · 33 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00940</strong></p></td><td>07/03/2025</td><td>Coldridge Consulting LLP</td><td>CCL28-2772</td><td>CC-12 Waste</td><td>Supplies</td><td>2,038.73</td></tr><tr><td><p><strong>PAY-00941</strong></p></td><td>07/03/2025</td><td>Orchardleigh Services Ltd</td><td>OSL39-5720</td><td>CC-15 Housing</td><td>Maintenance</td><td>392.51</td></tr><tr><td><p><strong>PAY-00942</strong></p></td><td>07/03/2025</td><td>Ottery Bridge Systems Ltd</td><td>OBS58-3748</td><td>CC-17 Libraries</td><td>Maintenance</td><td>3,801.92</td></tr><tr><td><p><strong>PAY-00943</strong></p></td><td>07/03/2025</td><td>Wrayfield Fleet Services Ltd</td><td>WFS45-2418</td><td>CC-14 Fleet</td><td>Vehicle costs</td><td>1,226.43</td></tr><tr><td><p><strong>PAY-00944</strong></p></td><td>10/03/2025</td><td>Ambleworth Supplies Ltd</td><td>ASL26-4896</td><td>CC-20 Finance</td><td>Equipment</td><td>2,064.43</td></tr><tr><td><p><strong>PAY-00945</strong></p></td><td>11/03/2025</td><td>Upwood Grounds Ltd</td><td>UGL44-3799</td><td>CC-18 Planning</td><td>Vehicle costs</td><td>8,219.47</td></tr><tr><td><p><strong>PAY-00946</strong></p></td><td>12/03/2025</td><td>Foxholme Office Solutions Ltd</td><td>FOS31-2052</td><td>CC-18 Planning</td><td>Supplies</td><td>4,847.04</td></tr><tr><td><p><strong>PAY-00947</strong></p></td><td>12/03/2025</td><td>Oakhanger Consulting LLP</td><td>OCL16-6932</td><td>CC-18 Planning</td><td>Vehicle costs</td><td>1,808.33</td></tr><tr><td><p><strong>PAY-00948</strong></p></td><td>12/03/2025</td><td>Pellworth Plant Hire Ltd</td><td>PPH17-1203</td><td>CC-20 Finance</td><td>Cleaning</td><td>325.28</td></tr><tr><td><p><strong>PAY-00949</strong></p></td><td>13/03/2025</td><td>Calderway Consulting LLP</td><td>CCL04-3446</td><td>CC-15 Housing</td><td>Professional services</td><td>399.52</td></tr><tr><td><p><strong>PAY-00950</strong></p></td><td>13/03/2025</td><td>Denholme Contracting Ltd</td><td>DCL49-3156</td><td>CC-22 Customer Services</td><td>Vehicle costs</td><td>1,828.86</td></tr></tbody></table>\n\n[S12] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 22.17 · 33 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00918</strong></p></td><td>27/02/2025</td><td>Thornbury Hale Fleet Services Ltd</td><td>THF21-1963</td><td>CC-12 Waste</td><td>Grounds works</td><td>1,542.10</td></tr><tr><td><p><strong>PAY-00919</strong></p></td><td>28/02/2025</td><td>Cresswell Park Facilities Ltd</td><td>CPF48-3445</td><td>CC-21 Property</td><td>Maintenance</td><td>5,629.62</td></tr><tr><td><p><strong>PAY-00920</strong></p></td><td>28/02/2025</td><td>Marlston Grounds Ltd</td><td>MGL56-3468</td><td>CC-13 Parks</td><td>Cleaning</td><td>336.71</td></tr><tr><td><p><strong>PAY-00921</strong></p></td><td>28/02/2025</td><td>Oakhanger Consulting LLP</td><td>OCL16-6801</td><td>CC-18 Planning</td><td>Vehicle costs</td><td>1,275.47</td></tr><tr><td><p><strong>PAY-00922</strong></p></td><td>03/03/2025</td><td>Ashmere Supplies Ltd</td><td>ASL02-6697</td><td>CC-13 Parks</td><td>Equipment</td><td>3,661.25</td></tr><tr><td><p><strong>PAY-00923</strong></p></td><td>03/03/2025</td><td>Brindlecote Services Ltd</td><td>BSL03-4463</td><td>CC-14 Fleet</td><td>Cleaning</td><td>5,721.25</td></tr><tr><td><p><strong>PAY-00924</strong></p></td><td>03/03/2025</td><td>Corvane Facilities Ltd</td><td>CFL00-4202</td><td>CC-11 Highways</td><td>Training</td><td>6,404.18</td></tr><tr><td><p><strong>PAY-00925</strong></p></td><td>03/03/2025</td><td>Foxholme Office Solutions Ltd</td><td>FOS31-2011</td><td>CC-18 Planning</td><td>Supplies</td><td>803.57</td></tr><tr><td><p><strong>PAY-00926</strong></p></td><td>03/03/2025</td><td>Garrowby Grounds Ltd</td><td>GGL08-7034</td><td>CC-16 Leisure</td><td>Training</td><td>255.26</td></tr><tr><td><p><strong>PAY-00927</strong></p></td><td>03/03/2025</td><td>Halbrook Contracting Ltd</td><td>HCL01-1339</td><td>CC-15 Housing</td><td>Grounds works</td><td>5,818.26</td></tr><tr><td><p><strong>PAY-00928</strong></p></td><td>03/03/2025</td><td>Kingsferry &amp; Sons Ltd</td><td>KSL35-6934</td><td>CC-17 Libraries</td><td>Supplies</td><td>3,940.06</td></tr></tbody></table>\n\n[S13] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 21.54 · 25 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00810</strong></p></td><td>21/01/2025</td><td>Yarnfield Contracting Ltd</td><td>YCL25-1480</td><td>CC-13 Parks</td><td>Supplies</td><td>1,183.41</td></tr><tr><td><p><strong>PAY-00811</strong></p></td><td>22/01/2025</td><td>Calderway Consulting LLP</td><td>CCL04-3405</td><td>CC-15 Housing</td><td>Professional services</td><td>1,563.86</td></tr><tr><td><p><strong>PAY-00812</strong></p></td><td>22/01/2025</td><td>Elmstead Supplies Ltd</td><td>ESL50-6774</td><td>CC-13 Parks</td><td>Utilities</td><td>499.79</td></tr><tr><td><p><strong>PAY-00813</strong></p></td><td>22/01/2025</td><td>Fenwright Office Solutions Ltd</td><td>FOS07-4298</td><td>CC-20 Finance</td><td>Training</td><td>1,640.54</td></tr><tr><td><p><strong>PAY-00814</strong></p></td><td>22/01/2025</td><td>Foxholme Office Solutions Ltd</td><td>FOS31-1801</td><td>CC-18 Planning</td><td>Supplies</td><td>2,051.99</td></tr><tr><td><p><strong>PAY-00815</strong></p></td><td>22/01/2025</td><td>Ottery Bridge Systems Ltd</td><td>OBS58-3867</td><td>CC-17 Libraries</td><td>Maintenance</td><td>2,521.02</td></tr><tr><td><p><strong>PAY-00816</strong></p></td><td>23/01/2025</td><td>Ellacombe Engineering Ltd</td><td>EEL06-2152</td><td>CC-19 ICT</td><td>Training</td><td>190.63</td></tr><tr><td><p><strong>PAY-00817</strong></p></td><td>23/01/2025</td><td>Fairburn Services Ltd</td><td>FSL51-6993</td><td>CC-15 Housing</td><td>Professional services</td><td>1,264.72</td></tr><tr><td><p><strong>PAY-00818</strong></p></td><td>23/01/2025</td><td>Kingsferry &amp; Sons Ltd</td><td>KSL35-7010</td><td>CC-17 Libraries</td><td>Supplies</td><td>321.61</td></tr><tr><td><p><strong>PAY-00819</strong></p></td><td>23/01/2025</td><td>Stanbury Engineering Ltd</td><td>SEL42-4123</td><td>CC-13 Parks</td><td>Grounds works</td><td>1,387.03</td></tr><tr><td><p><strong>PAY-00820</strong></p></td><td>23/01/2025</td><td>Thornbury Hale Fleet Services Ltd</td><td>THF21-1928</td><td>CC-12 Waste</td><td>Grounds works</td><td>542.90</td></tr></tbody></table>\n\n[S14] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 21.29 · 24 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00821</strong></p></td><td>23/01/2025</td><td>Wrayfield Fleet Services Ltd</td><td>WFS45-2528</td><td>CC-14 Fleet</td><td>Vehicle costs</td><td>542.73</td></tr><tr><td><p><strong>PAY-00822</strong></p></td><td>24/01/2025</td><td>Fairburn Services Ltd</td><td>FSL51-6950</td><td>CC-15 Housing</td><td>Professional services</td><td>2,923.18</td></tr><tr><td><p><strong>PAY-00823</strong></p></td><td>24/01/2025</td><td>Glenmoor Grounds Ltd</td><td>GGL32-6177</td><td>CC-18 Planning</td><td>Utilities</td><td>2,823.72</td></tr><tr><td><p><strong>PAY-00824</strong></p></td><td>24/01/2025</td><td>Pellworth Plant Hire Ltd</td><td>PPH17-1148</td><td>CC-20 Finance</td><td>Cleaning</td><td>353.26</td></tr><tr><td><p><strong>PAY-00825</strong></p></td><td>27/01/2025</td><td>Marlston Grounds Ltd</td><td>MGL56-3553</td><td>CC-13 Parks</td><td>Cleaning</td><td>1,858.49</td></tr><tr><td><p><strong>PAY-00826</strong></p></td><td>27/01/2025</td><td>Northcliffe Services Ltd</td><td>NSL15-4898</td><td>CC-22 Customer Services</td><td>Vehicle costs</td><td>2,187.74</td></tr><tr><td><p><strong>PAY-00827</strong></p></td><td>28/01/2025</td><td>Foxholme Office Solutions Ltd</td><td>FOS31-1823</td><td>CC-18 Planning</td><td>Supplies</td><td>2,947.01</td></tr><tr><td><p><strong>PAY-00828</strong></p></td><td>28/01/2025</td><td>Kelsall Engineering Ltd</td><td>KEL54-3650</td><td>CC-13 Parks</td><td>Professional services</td><td>2,326.43</td></tr><tr><td><p><strong>PAY-00829</strong></p></td><td>28/01/2025</td><td>Nunney Fleet Services Ltd</td><td>NFS57-5491</td><td>CC-18 Planning</td><td>Professional services</td><td>2,429.35</td></tr><tr><td><p><strong>PAY-00830</strong></p></td><td>28/01/2025</td><td>Upwood Grounds Ltd</td><td>UGL44-3783</td><td>CC-18 Planning</td><td>Vehicle costs</td><td>6,052.58</td></tr><tr><td><p><strong>PAY-00831</strong></p></td><td>29/01/2025</td><td>Ottery Bridge Systems Ltd</td><td>OBS58-3765</td><td>CC-17 Libraries</td><td>Maintenance</td><td>1,105.04</td></tr></tbody></table>\n\n[S15] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 21.18 · 23 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00799</strong></p></td><td>16/01/2025</td><td>Kingsferry &amp; Sons Ltd</td><td>KSL35-6930</td><td>CC-17 Libraries</td><td>Supplies</td><td>2,058.19</td></tr><tr><td><p><strong>PAY-00800</strong></p></td><td>17/01/2025</td><td>Ambleworth Supplies Ltd</td><td>ASL26-4872</td><td>CC-20 Finance</td><td>Equipment</td><td>8,315.34</td></tr><tr><td><p><strong>PAY-00801</strong></p></td><td>17/01/2025</td><td>Dunholt Plant Hire Ltd</td><td>DPH05-3211</td><td>CC-18 Planning</td><td>Training</td><td>733.90</td></tr><tr><td><p><strong>PAY-00802</strong></p></td><td>17/01/2025</td><td>Elmstead Supplies Ltd</td><td>ESL50-6684</td><td>CC-13 Parks</td><td>Utilities</td><td>716.27</td></tr><tr><td><p><strong>PAY-00803</strong></p></td><td>17/01/2025</td><td>Larchmont Contracting Ltd</td><td>LCL13-6352</td><td>CC-22 Customer Services</td><td>Grounds works</td><td>228.73</td></tr><tr><td><p><strong>PAY-00804</strong></p></td><td>17/01/2025</td><td>Oakhanger Consulting LLP</td><td>OCL16-6910</td><td>CC-18 Planning</td><td>Vehicle costs</td><td>1,107.45</td></tr><tr><td><p><strong>PAY-00805</strong></p></td><td>20/01/2025</td><td>Fenwright Office Solutions Ltd</td><td>FOS07-4302</td><td>CC-20 Finance</td><td>Training</td><td>2,642.56</td></tr><tr><td><p><strong>PAY-00806</strong></p></td><td>20/01/2025</td><td>Hollinsend Fleet Services Ltd</td><td>HFS33-3393</td><td>CC-20 Finance</td><td>Supplies</td><td>3,682.05</td></tr><tr><td><p><strong>PAY-00807</strong></p></td><td>20/01/2025</td><td>Nunney Fleet Services Ltd</td><td>NFS57-5418</td><td>CC-18 Planning</td><td>Professional services</td><td>1,223.43</td></tr><tr><td><p><strong>PAY-00808</strong></p></td><td>20/01/2025</td><td>Pellworth Plant Hire Ltd</td><td>PPH17-1057</td><td>CC-20 Finance</td><td>Cleaning</td><td>592.97</td></tr><tr><td><p><strong>PAY-00809</strong></p></td><td>21/01/2025</td><td>Ulverdale Systems Ltd</td><td>USL22-3782</td><td>CC-21 Property</td><td>Utilities</td><td>1,769.28</td></tr></tbody></table>\n\n[S16] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 21.03 · 23 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00951</strong></p></td><td>13/03/2025</td><td>Garrowby Grounds Ltd</td><td>GGL08-6964</td><td>CC-16 Leisure</td><td>Training</td><td>398.29</td></tr><tr><td><p><strong>PAY-00952</strong></p></td><td>13/03/2025</td><td>Larchmont Contracting Ltd</td><td>LCL13-6316</td><td>CC-22 Customer Services</td><td>Grounds works</td><td>485.63</td></tr><tr><td><p><strong>PAY-00953</strong></p></td><td>14/03/2025</td><td>Bramcote &amp; Sons Ltd</td><td>BSL47-4328</td><td>CC-11 Highways</td><td>Software and licences</td><td>86.09</td></tr><tr><td><p><strong>PAY-00954</strong></p></td><td>14/03/2025</td><td>Northcliffe Services Ltd</td><td>NSL15-4843</td><td>CC-22 Customer Services</td><td>Vehicle costs</td><td>2,492.16</td></tr><tr><td><p><strong>PAY-00955</strong></p></td><td>14/03/2025</td><td>Ottery Bridge Systems Ltd</td><td>OBS58-3805</td><td>CC-17 Libraries</td><td>Maintenance</td><td>1,479.79</td></tr><tr><td><p><strong>PAY-00956</strong></p></td><td>17/03/2025</td><td>Hollinsend Fleet Services Ltd</td><td>HFS33-3370</td><td>CC-20 Finance</td><td>Supplies</td><td>1,970.73</td></tr><tr><td><p><strong>PAY-00957</strong></p></td><td>18/03/2025</td><td>Fairburn Services Ltd</td><td>FSL51-6959</td><td>CC-15 Housing</td><td>Professional services</td><td>2,978.05</td></tr><tr><td><p><strong>PAY-00958</strong></p></td><td>18/03/2025</td><td>Marlston Grounds Ltd</td><td>MGL56-3535</td><td>CC-13 Parks</td><td>Cleaning</td><td>666.42</td></tr><tr><td><p><strong>PAY-00959</strong></p></td><td>18/03/2025</td><td>Ottery Bridge Systems Ltd</td><td>OBS58-3845</td><td>CC-17 Libraries</td><td>Maintenance</td><td>1,639.68</td></tr><tr><td><p><strong>PAY-00960</strong></p></td><td>18/03/2025</td><td>Pellworth Plant Hire Ltd</td><td>PPH17-1126</td><td>CC-20 Finance</td><td>Cleaning</td><td>1,462.92</td></tr></tbody></table>\n\n[S17] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 21.03 · 26 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00961</strong></p></td><td>18/03/2025</td><td>Thornbury Hale Fleet Services Ltd</td><td>THF21-1943</td><td>CC-12 Waste</td><td>Grounds works</td><td>532.04</td></tr><tr><td><p><strong>PAY-00962</strong></p></td><td>19/03/2025</td><td>Calderway Consulting LLP</td><td>CCL04-3415</td><td>CC-15 Housing</td><td>Professional services</td><td>522.43</td></tr><tr><td><p><strong>PAY-00963</strong></p></td><td>19/03/2025</td><td>Cresswell Park Facilities Ltd</td><td>CPF48-3422</td><td>CC-21 Property</td><td>Maintenance</td><td>4,015.66</td></tr><tr><td><p><strong>PAY-00964</strong></p></td><td>19/03/2025</td><td>Fenwright Office Solutions Ltd</td><td>FOS07-4313</td><td>CC-20 Finance</td><td>Training</td><td>738.02</td></tr><tr><td><p><strong>PAY-00965</strong></p></td><td>19/03/2025</td><td>Foxholme Office Solutions Ltd</td><td>FOS31-1903</td><td>CC-18 Planning</td><td>Supplies</td><td>4,483.37</td></tr><tr><td><p><strong>PAY-00966</strong></p></td><td>19/03/2025</td><td>Glenmoor Grounds Ltd</td><td>GGL32-6132</td><td>CC-18 Planning</td><td>Utilities</td><td>1,438.51</td></tr><tr><td><p><strong>PAY-00967</strong></p></td><td>19/03/2025</td><td>Nunney Fleet Services Ltd</td><td>NFS57-5468</td><td>CC-18 Planning</td><td>Professional services</td><td>3,305.67</td></tr><tr><td><p><strong>PAY-00968</strong></p></td><td>19/03/2025</td><td>Pellworth Plant Hire Ltd</td><td>PPH17-1077</td><td>CC-20 Finance</td><td>Cleaning</td><td>2,180.04</td></tr><tr><td><p><strong>PAY-00969</strong></p></td><td>19/03/2025</td><td>Wrayfield Fleet Services Ltd</td><td>WFS45-2473</td><td>CC-14 Fleet</td><td>Vehicle costs</td><td>1,045.78</td></tr><tr><td><p><strong>PAY-00970</strong></p></td><td>20/03/2025</td><td>Abbotsley Systems Ltd</td><td>ASL46-1252</td><td>CC-12 Waste</td><td>Equipment</td><td>12,645.17</td></tr></tbody></table>\n\n[S18] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 20.80 · 26 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00885</strong></p></td><td>18/02/2025</td><td>Eastwick Moor Engineering Ltd</td><td>EME30-1997</td><td>CC-15 Housing</td><td>Professional services</td><td>256.70</td></tr><tr><td><p><strong>PAY-00886</strong></p></td><td>18/02/2025</td><td>Ravenscar Office Solutions Ltd</td><td>ROS19-5242</td><td>CC-12 Waste</td><td>Maintenance</td><td>2,110.59</td></tr><tr><td><p><strong>PAY-00887</strong></p></td><td>18/02/2025</td><td>Thornbury Hale Fleet Services Ltd</td><td>THF21-1841</td><td>CC-12 Waste</td><td>Grounds works</td><td>690.03</td></tr><tr><td><p><strong>PAY-00888</strong></p></td><td>18/02/2025</td><td>Ulverdale Systems Ltd</td><td>USL22-3705</td><td>CC-21 Property</td><td>Utilities</td><td>2,064.72</td></tr><tr><td><p><strong>PAY-00889</strong></p></td><td>18/02/2025</td><td>Ulverdale Systems Ltd</td><td>USL22-3767</td><td>CC-21 Property</td><td>Utilities</td><td>289.27</td></tr><tr><td><p><strong>PAY-00890</strong></p></td><td>19/02/2025</td><td>Garrowby Grounds Ltd</td><td>GGL08-6999</td><td>CC-16 Leisure</td><td>Training</td><td>267.52</td></tr><tr><td><p><strong>PAY-00891</strong></p></td><td>19/02/2025</td><td>Glenmoor Grounds Ltd</td><td>GGL32-6268</td><td>CC-18 Planning</td><td>Utilities</td><td>5,486.04</td></tr><tr><td><p><strong>PAY-00892</strong></p></td><td>19/02/2025</td><td>Harkstead Fleet Services Ltd</td><td>HFS09-1499</td><td>CC-16 Leisure</td><td>Professional services</td><td>6,131.62</td></tr><tr><td><p><strong>PAY-00893</strong></p></td><td>19/02/2025</td><td>Hollinsend Fleet Services Ltd</td><td>HFS33-3349</td><td>CC-20 Finance</td><td>Supplies</td><td>3,985.32</td></tr><tr><td><p><strong>PAY-00894</strong></p></td><td>19/02/2025</td><td>Oakhanger Consulting LLP</td><td>OCL16-6897</td><td>CC-18 Planning</td><td>Vehicle costs</td><td>546.74</td></tr><tr><td><p><strong>PAY-00895</strong></p></td><td>19/02/2025</td><td>Ottery Bridge Systems Ltd</td><td>OBS58-3742</td><td>CC-17 Libraries</td><td>Maintenance</td><td>1,822.96</td></tr></tbody></table>\n\n[S19] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 20.33 · 23 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00788</strong></p></td><td>13/01/2025</td><td>Glenmoor Grounds Ltd</td><td>GGL32-6189</td><td>CC-18 Planning</td><td>Utilities</td><td>2,721.48</td></tr><tr><td><p><strong>PAY-00789</strong></p></td><td>13/01/2025</td><td>Netherby Supplies Ltd</td><td>NSL38-6016</td><td>CC-16 Leisure</td><td>Supplies</td><td>672.75</td></tr><tr><td><p><strong>PAY-00790</strong></p></td><td>13/01/2025</td><td>Yarnfield Contracting Ltd</td><td>YCL25-1529</td><td>CC-13 Parks</td><td>Supplies</td><td>1,312.97</td></tr><tr><td><p><strong>PAY-00791</strong></p></td><td>14/01/2025</td><td>Elmstead Supplies Ltd</td><td>ESL50-6789</td><td>CC-13 Parks</td><td>Utilities</td><td>2,917.18</td></tr><tr><td><p><strong>PAY-00792</strong></p></td><td>14/01/2025</td><td>Fairburn Services Ltd</td><td>FSL51-7033</td><td>CC-15 Housing</td><td>Professional services</td><td>3,110.14</td></tr><tr><td><p><strong>PAY-00793</strong></p></td><td>14/01/2025</td><td>Fairburn Services Ltd</td><td>FSL51-7102</td><td>CC-15 Housing</td><td>Professional services</td><td>538.58</td></tr><tr><td><p><strong>PAY-00794</strong></p></td><td>14/01/2025</td><td>Glenmoor Grounds Ltd</td><td>GGL32-6176</td><td>CC-18 Planning</td><td>Utilities</td><td>2,607.73</td></tr><tr><td><p><strong>PAY-00795</strong></p></td><td>14/01/2025</td><td>Linthorpe Office Solutions Ltd</td><td>LOS55-4779</td><td>CC-19 ICT</td><td>Professional services</td><td>1,036.01</td></tr><tr><td><p><strong>PAY-00796</strong></p></td><td>15/01/2025</td><td>Garrowby Grounds Ltd</td><td>GGL08-6929</td><td>CC-16 Leisure</td><td>Training</td><td>470.80</td></tr><tr><td><p><strong>PAY-00797</strong></p></td><td>16/01/2025</td><td>Calderway Consulting LLP</td><td>CCL04-3346</td><td>CC-15 Housing</td><td>Professional services</td><td>380.88</td></tr><tr><td><p><strong>PAY-00798</strong></p></td><td>16/01/2025</td><td>Jessop Vale &amp; Sons Ltd</td><td>JVS11-6892</td><td>CC-15 Housing</td><td>Cleaning</td><td>7,814.44</td></tr></tbody></table>\n\n[S20] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 20.18 · 23 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00874</strong></p></td><td>14/02/2025</td><td>Netherby Supplies Ltd</td><td>NSL38-6098</td><td>CC-16 Leisure</td><td>Supplies</td><td>1,985.40</td></tr><tr><td><p><strong>PAY-00875</strong></p></td><td>14/02/2025</td><td>Ottery Bridge Systems Ltd</td><td>OBS58-3727</td><td>CC-17 Libraries</td><td>Maintenance</td><td>4,596.37</td></tr><tr><td><p><strong>PAY-00876</strong></p></td><td>14/02/2025</td><td>Penrose Consulting LLP</td><td>PCL40-5547</td><td>CC-20 Finance</td><td>Supplies</td><td>2,182.49</td></tr><tr><td><p><strong>PAY-00877</strong></p></td><td>14/02/2025</td><td>Ulverdale Systems Ltd</td><td>USL22-3744</td><td>CC-21 Property</td><td>Utilities</td><td>359.29</td></tr><tr><td><p><strong>PAY-00878</strong></p></td><td>17/02/2025</td><td>Glenmoor Grounds Ltd</td><td>GGL32-6259</td><td>CC-18 Planning</td><td>Utilities</td><td>1,472.83</td></tr><tr><td><p><strong>PAY-00879</strong></p></td><td>17/02/2025</td><td>Lowther Mill Facilities Ltd</td><td>LMF36-5614</td><td>CC-20 Finance</td><td>Professional services</td><td>2,157.10</td></tr><tr><td><p><strong>PAY-00880</strong></p></td><td>17/02/2025</td><td>Orchardleigh Services Ltd</td><td>OSL39-5713</td><td>CC-15 Housing</td><td>Maintenance</td><td>2,151.52</td></tr><tr><td><p><strong>PAY-00881</strong></p></td><td>17/02/2025</td><td>Stanbury Engineering Ltd</td><td>SEL42-4138</td><td>CC-13 Parks</td><td>Grounds works</td><td>3,286.29</td></tr><tr><td><p><strong>PAY-00882</strong></p></td><td>17/02/2025</td><td>Wrayfield Fleet Services Ltd</td><td>WFS45-2461</td><td>CC-14 Fleet</td><td>Vehicle costs</td><td>2,789.88</td></tr><tr><td><p><strong>PAY-00883</strong></p></td><td>18/02/2025</td><td>Cresswell Park Facilities Ltd</td><td>CPF48-3429</td><td>CC-21 Property</td><td>Maintenance</td><td>890.27</td></tr><tr><td><p><strong>PAY-00884</strong></p></td><td>18/02/2025</td><td>Drayford Plant Hire Ltd</td><td>DPH29-4838</td><td>CC-21 Property</td><td>Grounds works</td><td>2,351.16</td></tr></tbody></table>\n\n[S21] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 19.27 · 24 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00896</strong></p></td><td>20/02/2025</td><td>Coldridge Consulting LLP</td><td>CCL28-2759</td><td>CC-12 Waste</td><td>Supplies</td><td>575.59</td></tr><tr><td><p><strong>PAY-00897</strong></p></td><td>20/02/2025</td><td>Fenwright Office Solutions Ltd</td><td>FOS07-4369</td><td>CC-20 Finance</td><td>Training</td><td>1,660.73</td></tr><tr><td><p><strong>PAY-00898</strong></p></td><td>20/02/2025</td><td>Garrowby Grounds Ltd</td><td>GGL08-6948</td><td>CC-16 Leisure</td><td>Training</td><td>1,279.45</td></tr><tr><td><p><strong>PAY-00899</strong></p></td><td>20/02/2025</td><td>Penrose Consulting LLP</td><td>PCL40-5668</td><td>CC-20 Finance</td><td>Supplies</td><td>1,981.17</td></tr><tr><td><p><strong>PAY-00900</strong></p></td><td>20/02/2025</td><td>Stanbury Engineering Ltd</td><td>SEL42-4135</td><td>CC-13 Parks</td><td>Grounds works</td><td>3,138.65</td></tr><tr><td><p><strong>PAY-00901</strong></p></td><td>21/02/2025</td><td>Oakhanger Consulting LLP</td><td>OCL16-6892</td><td>CC-18 Planning</td><td>Vehicle costs</td><td>678.35</td></tr><tr><td><p><strong>PAY-00902</strong></p></td><td>21/02/2025</td><td>Pellworth Plant Hire Ltd</td><td>PPH17-1137</td><td>CC-20 Finance</td><td>Cleaning</td><td>920.83</td></tr><tr><td><p><strong>PAY-00903</strong></p></td><td>21/02/2025</td><td>Quarrendon Engineering Ltd</td><td>QEL18-1357</td><td>CC-20 Finance</td><td>Cleaning</td><td>5,216.93</td></tr><tr><td><p><strong>PAY-00904</strong></p></td><td>24/02/2025</td><td>Saltmarsh Grounds Ltd</td><td>SGL20-1620</td><td>CC-11 Highways</td><td>Training</td><td>527.26</td></tr><tr><td><p><strong>PAY-00905</strong></p></td><td>25/02/2025</td><td>Oakhanger Consulting LLP</td><td>OCL16-6863</td><td>CC-18 Planning</td><td>Vehicle costs</td><td>372.92</td></tr><tr><td><p><strong>PAY-00906</strong></p></td><td>25/02/2025</td><td>Orchardleigh Services Ltd</td><td>OSL39-5697</td><td>CC-15 Housing</td><td>Maintenance</td><td>1,444.55</td></tr></tbody></table>\n\n[S22] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 19.25 · 24 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00907</strong></p></td><td>25/02/2025</td><td>Penrose Consulting LLP</td><td>PCL40-5549</td><td>CC-20 Finance</td><td>Supplies</td><td>3,751.39</td></tr><tr><td><p><strong>PAY-00908</strong></p></td><td>25/02/2025</td><td>Thornbury Hale Fleet Services Ltd</td><td>THF21-1970</td><td>CC-12 Waste</td><td>Grounds works</td><td>725.42</td></tr><tr><td><p><strong>PAY-00909</strong></p></td><td>26/02/2025</td><td>Elmstead Supplies Ltd</td><td>ESL50-6725</td><td>CC-13 Parks</td><td>Utilities</td><td>376.90</td></tr><tr><td><p><strong>PAY-00910</strong></p></td><td>26/02/2025</td><td>Ivybridge Lane Systems Ltd</td><td>ILS34-2893</td><td>CC-18 Planning</td><td>Grounds works</td><td>14,564.39</td></tr><tr><td><p><strong>PAY-00911</strong></p></td><td>26/02/2025</td><td>Marlston Grounds Ltd</td><td>MGL56-3486</td><td>CC-13 Parks</td><td>Cleaning</td><td>410.88</td></tr><tr><td><p><strong>PAY-00912</strong></p></td><td>26/02/2025</td><td>Oakhanger Consulting LLP</td><td>OCL16-6823</td><td>CC-18 Planning</td><td>Vehicle costs</td><td>544.70</td></tr><tr><td><p><strong>PAY-00913</strong></p></td><td>26/02/2025</td><td>Orchardleigh Services Ltd</td><td>OSL39-5733</td><td>CC-15 Housing</td><td>Maintenance</td><td>484.97</td></tr><tr><td><p><strong>PAY-00914</strong></p></td><td>26/02/2025</td><td>Stanbury Engineering Ltd</td><td>SEL42-4140</td><td>CC-13 Parks</td><td>Grounds works</td><td>3,694.88</td></tr><tr><td><p><strong>PAY-00915</strong></p></td><td>26/02/2025</td><td>Thornbury Hale Fleet Services Ltd</td><td>THF21-1975</td><td>CC-12 Waste</td><td>Grounds works</td><td>483.27</td></tr><tr><td><p><strong>PAY-00916</strong></p></td><td>27/02/2025</td><td>Calderway Consulting LLP</td><td>CCL04-3393</td><td>CC-15 Housing</td><td>Professional services</td><td>1,883.90</td></tr><tr><td><p><strong>PAY-00917</strong></p></td><td>27/02/2025</td><td>Dunholt Plant Hire Ltd</td><td>DPH05-3189</td><td>CC-18 Planning</td><td>Training</td><td>367.60</td></tr></tbody></table>\n\n(more: search_collection with the same arguments and part 2)",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "S3",
+            "kind": "S",
+            "entity": "unit",
+            "id": "kg34tcfr1spj4ncyxqcga"
+          },
+          {
+            "key": "S4",
+            "kind": "S",
+            "entity": "unit",
+            "id": "0gqd6nwzb9g0txrkkp1hn"
+          },
+          {
+            "key": "S5",
+            "kind": "S",
+            "entity": "unit",
+            "id": "hmmo8lu7p62ks0chq0n9a"
+          },
+          {
+            "key": "S6",
+            "kind": "S",
+            "entity": "unit",
+            "id": "sf66ic37f58mh0idqg46i"
+          },
+          {
+            "key": "S7",
+            "kind": "S",
+            "entity": "unit",
+            "id": "51zio5o0jng014lpd8veu"
+          },
+          {
+            "key": "S8",
+            "kind": "S",
+            "entity": "unit",
+            "id": "hz3is9mn5fdc0yd5l5yk9"
+          },
+          {
+            "key": "S9",
+            "kind": "S",
+            "entity": "unit",
+            "id": "swycceon1trtenqzp518d"
+          },
+          {
+            "key": "S10",
+            "kind": "S",
+            "entity": "unit",
+            "id": "3kui7htepmcq5tug5v7a5"
+          },
+          {
+            "key": "S11",
+            "kind": "S",
+            "entity": "unit",
+            "id": "p2xu1i8u6efu0zyjbo9zy"
+          },
+          {
+            "key": "S12",
+            "kind": "S",
+            "entity": "unit",
+            "id": "bhloejy42uyl9yb0mjo7c"
+          },
+          {
+            "key": "S13",
+            "kind": "S",
+            "entity": "unit",
+            "id": "euv1i8bj76dszy4mnecot"
+          },
+          {
+            "key": "S14",
+            "kind": "S",
+            "entity": "unit",
+            "id": "1z3uupe7w11uk0p5y700e"
+          },
+          {
+            "key": "S15",
+            "kind": "S",
+            "entity": "unit",
+            "id": "m6souo6az94z060kjyyge"
+          },
+          {
+            "key": "S16",
+            "kind": "S",
+            "entity": "unit",
+            "id": "zv51ud0b8v432wvh0qfpe"
+          },
+          {
+            "key": "S17",
+            "kind": "S",
+            "entity": "unit",
+            "id": "8ijqbz1k3rkv95vp7zzlj"
+          },
+          {
+            "key": "S18",
+            "kind": "S",
+            "entity": "unit",
+            "id": "rstvejz06zr1jfwzctni4"
+          },
+          {
+            "key": "S19",
+            "kind": "S",
+            "entity": "unit",
+            "id": "hkuayz4thtrotthe0likn"
+          },
+          {
+            "key": "S20",
+            "kind": "S",
+            "entity": "unit",
+            "id": "95zc2xv232busvquv03z4"
+          },
+          {
+            "key": "S21",
+            "kind": "S",
+            "entity": "unit",
+            "id": "jkmqk5u5iurvgppe1o5qk"
+          },
+          {
+            "key": "S22",
+            "kind": "S",
+            "entity": "unit",
+            "id": "lguipiy4ef3kmb9ekj3fz"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "g1fnmoi7fk0qptwfevcpf",
+          "block_ids": [
+            "3k7xd5yjavyq3gn77sdyj"
+          ],
+          "extent": "partial"
+        }
+      ],
+      "retrieved": [
+        {
+          "document_id": "g1fnmoi7fk0qptwfevcpf",
+          "unit_ids": [
+            "kg34tcfr1spj4ncyxqcga"
+          ]
+        },
+        {
+          "document_id": "g1fnmoi7fk0qptwfevcpf",
+          "unit_ids": [
+            "0gqd6nwzb9g0txrkkp1hn"
+          ]
+        },
+        {
+          "document_id": "g1fnmoi7fk0qptwfevcpf",
+          "unit_ids": [
+            "hmmo8lu7p62ks0chq0n9a"
+          ]
+        },
+        {
+          "document_id": "g1fnmoi7fk0qptwfevcpf",
+          "unit_ids": [
+            "sf66ic37f58mh0idqg46i"
+          ]
+        },
+        {
+          "document_id": "g1fnmoi7fk0qptwfevcpf",
+          "unit_ids": [
+            "51zio5o0jng014lpd8veu"
+          ]
+        },
+        {
+          "document_id": "g1fnmoi7fk0qptwfevcpf",
+          "unit_ids": [
+            "hz3is9mn5fdc0yd5l5yk9"
+          ]
+        },
+        {
+          "document_id": "g1fnmoi7fk0qptwfevcpf",
+          "unit_ids": [
+            "swycceon1trtenqzp518d"
+          ]
+        },
+        {
+          "document_id": "g1fnmoi7fk0qptwfevcpf",
+          "unit_ids": [
+            "3kui7htepmcq5tug5v7a5"
+          ]
+        },
+        {
+          "document_id": "g1fnmoi7fk0qptwfevcpf",
+          "unit_ids": [
+            "p2xu1i8u6efu0zyjbo9zy"
+          ]
+        },
+        {
+          "document_id": "g1fnmoi7fk0qptwfevcpf",
+          "unit_ids": [
+            "bhloejy42uyl9yb0mjo7c"
+          ]
+        },
+        {
+          "document_id": "g1fnmoi7fk0qptwfevcpf",
+          "unit_ids": [
+            "euv1i8bj76dszy4mnecot"
+          ]
+        },
+        {
+          "document_id": "g1fnmoi7fk0qptwfevcpf",
+          "unit_ids": [
+            "1z3uupe7w11uk0p5y700e"
+          ]
+        },
+        {
+          "document_id": "g1fnmoi7fk0qptwfevcpf",
+          "unit_ids": [
+            "m6souo6az94z060kjyyge"
+          ]
+        },
+        {
+          "document_id": "g1fnmoi7fk0qptwfevcpf",
+          "unit_ids": [
+            "zv51ud0b8v432wvh0qfpe"
+          ]
+        },
+        {
+          "document_id": "g1fnmoi7fk0qptwfevcpf",
+          "unit_ids": [
+            "8ijqbz1k3rkv95vp7zzlj"
+          ]
+        },
+        {
+          "document_id": "g1fnmoi7fk0qptwfevcpf",
+          "unit_ids": [
+            "rstvejz06zr1jfwzctni4"
+          ]
+        },
+        {
+          "document_id": "g1fnmoi7fk0qptwfevcpf",
+          "unit_ids": [
+            "hkuayz4thtrotthe0likn"
+          ]
+        },
+        {
+          "document_id": "g1fnmoi7fk0qptwfevcpf",
+          "unit_ids": [
+            "95zc2xv232busvquv03z4"
+          ]
+        },
+        {
+          "document_id": "g1fnmoi7fk0qptwfevcpf",
+          "unit_ids": [
+            "jkmqk5u5iurvgppe1o5qk"
+          ]
+        },
+        {
+          "document_id": "g1fnmoi7fk0qptwfevcpf",
+          "unit_ids": [
+            "lguipiy4ef3kmb9ekj3fz"
+          ]
+        }
+      ],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 5,
+      "prompt_tokens": 27648,
+      "output_tokens": 16384
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_1153d49f8da64bd8a1ae5b29ff591b8a",
+            "name": "list_feus",
+            "arguments": {
+              "scope": "D1",
+              "limit": 2
+            }
+          },
+          {
+            "id": "call_0750ee977cf7445290db9d1df21b8e4a",
+            "name": "list_feus",
+            "arguments": {
+              "scope": "D1",
+              "limit": 5,
+              "part": 19
+            }
+          },
+          {
+            "id": "call_48e75bdba4624b968d44914fd630bef6",
+            "name": "search_collection",
+            "arguments": {
+              "method": "lexical",
+              "match": "phrase",
+              "query": "04/2025",
+              "limit": 4
+            }
+          },
+          {
+            "id": "call_2fdd3ab65a0f4c5fb8e10bd4200bbfe5",
+            "name": "search_collection",
+            "arguments": {
+              "method": "lexical",
+              "match": "phrase",
+              "query": "03/2024",
+              "limit": 4
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": null
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 23842,
+        "output": 124,
+        "cached": 5284
+      },
+      "model": {
+        "provider": "openai_responses",
+        "name": "gpt-6.2-sol",
+        "revision": "gpt-6.2-sol",
+        "context_tokens": 45056,
+        "capabilities": [
+          "completion",
+          "tools"
+        ],
+        "properties": {
+          "url": "https://api.openai.com/v1",
+          "reasoning_effort": "high",
+          "owned_by": "system",
+          "reasoning_tokens": "0"
+        },
+        "max_output_tokens": 16384
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_1153d49f8da64bd8a1ae5b29ff591b8a",
+        "name": "list_feus",
+        "arguments": {
+          "scope": "D1",
+          "limit": 2
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_1153d49f8da64bd8a1ae5b29ff591b8a",
+      "content": "list_feus [D1] register.docx: 94 FEU(s) in all; part 1: 2 returned (1-2), 2 not returned before in this turn; more follow\n\n[S23] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Text\nElverstone Valley Council: payments register, financial year 2024/25\n\nThis register lists every payment made by Elverstone Valley Council to its suppliers between 1 April 2024 and 31 March 2025, in payment order. Under the council's financial regulations, a purchase of £10,000 or more requires the approval of a director.\n\n[S24] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table\n<table><tbody><tr><th><p><strong>Payment ID</strong></p></th><th><p><strong>Payment date</strong></p></th><th><p><strong>Supplier</strong></p></th><th><p><strong>Invoice reference</strong></p></th><th><p><strong>Cost centre</strong></p></th><th><p><strong>Category</strong></p></th><th><p><strong>Amount (£)</strong></p></th></tr><tr><td><p><strong>PAY-00001</strong></p></td><td>01/04/2024</td><td>Ashmere Supplies Ltd</td><td>ASL02-6637</td><td>CC-13 Parks</td><td>Equipment</td><td>3,661.25</td></tr><tr><td><p><strong>PAY-00002</strong></p></td><td>01/04/2024</td><td>Brindlecote Services Ltd</td><td>BSL03-4393</td><td>CC-14 Fleet</td><td>Cleaning</td><td>5,721.25</td></tr><tr><td><p><strong>PAY-00003</strong></p></td><td>01/04/2024</td><td>Corvane Facilities Ltd</td><td>CFL00-4163</td><td>CC-11 Highways</td><td>Training</td><td>6,404.18</td></tr><tr><td><p><strong>PAY-00004</strong></p></td><td>01/04/2024</td><td>Denholme Contracting Ltd</td><td>DCL49-3166</td><td>CC-22 Customer Services</td><td>Vehicle costs</td><td>1,995.13</td></tr><tr><td><p><strong>PAY-00005</strong></p></td><td>01/04/2024</td><td>Halbrook Contracting Ltd</td><td>HCL01-1286</td><td>CC-15 Housing</td><td>Grounds works</td><td>5,818.26</td></tr><tr><td><p><strong>PAY-00006</strong></p></td><td>01/04/2024</td><td>Ivybridge Lane Systems Ltd</td><td>ILS34-2880</td><td>CC-18 Planning</td><td>Grounds works</td><td>2,046.43</td></tr><tr><td><p><strong>PAY-00007</strong></p></td><td>01/04/2024</td><td>Marlston Grounds Ltd</td><td>MGL56-3515</td><td>CC-13 Parks</td><td>Cleaning</td><td>137.88</td></tr><tr><td><p><strong>PAY-00008</strong></p></td><td>01/04/2024</td><td>Oakhanger Consulting LLP</td><td>OCL16-6753</td><td>CC-18 Planning</td><td>Vehicle costs</td><td>597.80</td></tr><tr><td><p><strong>PAY-00009</strong></p></td><td>01/04/2024</td><td>Yarnfield Contracting Ltd</td><td>YCL25-1530</td><td>CC-13 Parks</td><td>Supplies</td><td>2,494.39</td></tr></tbody></table>\n\n(more: list_feus with the same arguments and part 2)",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "S23",
+            "kind": "S",
+            "entity": "unit",
+            "id": "jznyq8rm45u9xjol4vce7"
+          },
+          {
+            "key": "S24",
+            "kind": "S",
+            "entity": "unit",
+            "id": "mxwycx6by0za1pjc7yimi"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [
+        {
+          "type": "shown",
+          "document_id": "g1fnmoi7fk0qptwfevcpf",
+          "block_ids": [
+            "txq81pu75s6b4a6gmcdai",
+            "3m24den8pjs7ggz8tzncj"
+          ],
+          "extent": "complete"
+        }
+      ],
+      "retrieved": [
+        {
+          "document_id": "g1fnmoi7fk0qptwfevcpf",
+          "unit_ids": [
+            "jznyq8rm45u9xjol4vce7"
+          ]
+        },
+        {
+          "document_id": "g1fnmoi7fk0qptwfevcpf",
+          "unit_ids": [
+            "mxwycx6by0za1pjc7yimi"
+          ]
+        }
+      ],
+      "read": null
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_0750ee977cf7445290db9d1df21b8e4a",
+        "name": "list_feus",
+        "arguments": {
+          "scope": "D1",
+          "limit": 5,
+          "part": 19
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_0750ee977cf7445290db9d1df21b8e4a",
+      "content": "list_feus [D1] register.docx: 94 FEU(s) in all; part 19: 4 returned (91-94), 3 not returned before in this turn; no more\n\n[S17] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table\n<table><tbody><tr><td><p><strong>PAY-00961</strong></p></td><td>18/03/2025</td><td>Thornbury Hale Fleet Services Ltd</td><td>THF21-1943</td><td>CC-12 Waste</td><td>Grounds works</td><td>532.04</td></tr><tr><td><p><strong>PAY-00962</strong></p></td><td>19/03/2025</td><td>Calderway Consulting LLP</td><td>CCL04-3415</td><td>CC-15 Housing</td><td>Professional services</td><td>522.43</td></tr><tr><td><p><strong>PAY-00963</strong></p></td><td>19/03/2025</td><td>Cresswell Park Facilities Ltd</td><td>CPF48-3422</td><td>CC-21 Property</td><td>Maintenance</td><td>4,015.66</td></tr><tr><td><p><strong>PAY-00964</strong></p></td><td>19/03/2025</td><td>Fenwright Office Solutions Ltd</td><td>FOS07-4313</td><td>CC-20 Finance</td><td>Training</td><td>738.02</td></tr><tr><td><p><strong>PAY-00965</strong></p></td><td>19/03/2025</td><td>Foxholme Office Solutions Ltd</td><td>FOS31-1903</td><td>CC-18 Planning</td><td>Supplies</td><td>4,483.37</td></tr><tr><td><p><strong>PAY-00966</strong></p></td><td>19/03/2025</td><td>Glenmoor Grounds Ltd</td><td>GGL32-6132</td><td>CC-18 Planning</td><td>Utilities</td><td>1,438.51</td></tr><tr><td><p><strong>PAY-00967</strong></p></td><td>19/03/2025</td><td>Nunney Fleet Services Ltd</td><td>NFS57-5468</td><td>CC-18 Planning</td><td>Professional services</td><td>3,305.67</td></tr><tr><td><p><strong>PAY-00968</strong></p></td><td>19/03/2025</td><td>Pellworth Plant Hire Ltd</td><td>PPH17-1077</td><td>CC-20 Finance</td><td>Cleaning</td><td>2,180.04</td></tr><tr><td><p><strong>PAY-00969</strong></p></td><td>19/03/2025</td><td>Wrayfield Fleet Services Ltd</td><td>WFS45-2473</td><td>CC-14 Fleet</td><td>Vehicle costs</td><td>1,045.78</td></tr><tr><td><p><strong>PAY-00970</strong></p></td><td>20/03/2025</td><td>Abbotsley Systems Ltd</td><td>ASL46-1252</td><td>CC-12 Waste</td><td>Equipment</td><td>12,645.17</td></tr></tbody></table>\n\n[S25] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table\n<table><tbody><tr><td><p><strong>PAY-00971</strong></p></td><td>20/03/2025</td><td>Fairburn Services Ltd</td><td>FSL51-7089</td><td>CC-15 Housing</td><td>Professional services</td><td>1,103.17</td></tr><tr><td><p><strong>PAY-00972</strong></p></td><td>20/03/2025</td><td>Foxholme Office Solutions Ltd</td><td>FOS31-1895</td><td>CC-18 Planning</td><td>Supplies</td><td>1,180.94</td></tr><tr><td><p><strong>PAY-00973</strong></p></td><td>20/03/2025</td><td>Ivybridge Lane Systems Ltd</td><td>ILS34-2884</td><td>CC-18 Planning</td><td>Grounds works</td><td>2,600.39</td></tr><tr><td><p><strong>PAY-00974</strong></p></td><td>20/03/2025</td><td>Marlston Grounds Ltd</td><td>MGL56-3548</td><td>CC-13 Parks</td><td>Cleaning</td><td>1,101.65</td></tr><tr><td><p><strong>PAY-00975</strong></p></td><td>20/03/2025</td><td>Upwood Grounds Ltd</td><td>UGL44-3813</td><td>CC-18 Planning</td><td>Vehicle costs</td><td>4,161.35</td></tr><tr><td><p><strong>PAY-00976</strong></p></td><td>21/03/2025</td><td>Dunholt Plant Hire Ltd</td><td>DPH05-3150</td><td>CC-18 Planning</td><td>Training</td><td>421.23</td></tr><tr><td><p><strong>PAY-00977</strong></p></td><td>21/03/2025</td><td>Ottery Bridge Systems Ltd</td><td>OBS58-3906</td><td>CC-17 Libraries</td><td>Maintenance</td><td>1,883.00</td></tr><tr><td><p><strong>PAY-00978</strong></p></td><td>21/03/2025</td><td>Vantry &amp; Sons Ltd</td><td>VSL23-6033</td><td>CC-22 Customer Services</td><td>Maintenance</td><td>1,241.71</td></tr><tr><td><p><strong>PAY-00979</strong></p></td><td>21/03/2025</td><td>Wrayfield Fleet Services Ltd</td><td>WFS45-2444</td><td>CC-14 Fleet</td><td>Vehicle costs</td><td>1,015.40</td></tr><tr><td><p><strong>PAY-00980</strong></p></td><td>24/03/2025</td><td>Coldridge Consulting LLP</td><td>CCL28-2761</td><td>CC-12 Waste</td><td>Supplies</td><td>4,358.14</td></tr><tr><td><p><strong>PAY-00981</strong></p></td><td>24/03/2025</td><td>Dunholt Plant Hire Ltd</td><td>DPH05-3185</td><td>CC-18 Planning</td><td>Training</td><td>3,013.49</td></tr></tbody></table>\n\n[S26] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table\n<table><tbody><tr><td><p><strong>PAY-00982</strong></p></td><td>24/03/2025</td><td>Fenwright Office Solutions Ltd</td><td>FOS07-4361</td><td>CC-20 Finance</td><td>Training</td><td>1,169.12</td></tr><tr><td><p><strong>PAY-00983</strong></p></td><td>24/03/2025</td><td>Ottery Bridge Systems Ltd</td><td>OBS58-3880</td><td>CC-17 Libraries</td><td>Maintenance</td><td>2,122.39</td></tr><tr><td><p><strong>PAY-00984</strong></p></td><td>24/03/2025</td><td>Thornbury Hale Fleet Services Ltd</td><td>THF21-1913</td><td>CC-12 Waste</td><td>Grounds works</td><td>524.79</td></tr><tr><td><p><strong>PAY-00985</strong></p></td><td>24/03/2025</td><td>Ulverdale Systems Ltd</td><td>USL22-3821</td><td>CC-21 Property</td><td>Utilities</td><td>2,477.93</td></tr><tr><td><p><strong>PAY-00986</strong></p></td><td>24/03/2025</td><td>Yarnfield Contracting Ltd</td><td>YCL25-1485</td><td>CC-13 Parks</td><td>Supplies</td><td>976.59</td></tr><tr><td><p><strong>PAY-00987</strong></p></td><td>25/03/2025</td><td>Fenwright Office Solutions Ltd</td><td>FOS07-4275</td><td>CC-20 Finance</td><td>Training</td><td>359.29</td></tr><tr><td><p><strong>PAY-00988</strong></p></td><td>25/03/2025</td><td>Ottery Bridge Systems Ltd</td><td>OBS58-3911</td><td>CC-17 Libraries</td><td>Maintenance</td><td>2,951.77</td></tr><tr><td><p><strong>PAY-00989</strong></p></td><td>25/03/2025</td><td>Pellworth Plant Hire Ltd</td><td>PPH17-1089</td><td>CC-20 Finance</td><td>Cleaning</td><td>3,460.11</td></tr><tr><td><p><strong>PAY-00990</strong></p></td><td>26/03/2025</td><td>Glenmoor Grounds Ltd</td><td>GGL32-6210</td><td>CC-18 Planning</td><td>Utilities</td><td>7,576.67</td></tr><tr><td><p><strong>PAY-00991</strong></p></td><td>26/03/2025</td><td>Glenmoor Grounds Ltd</td><td>GGL32-6260</td><td>CC-18 Planning</td><td>Utilities</td><td>3,600.98</td></tr><tr><td><p><strong>PAY-00992</strong></p></td><td>26/03/2025</td><td>Hollinsend Fleet Services Ltd</td><td>HFS33-3396</td><td>CC-20 Finance</td><td>Supplies</td><td>1,852.00</td></tr></tbody></table>\n\n[S27] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table\n<table><tbody><tr><td><p><strong>PAY-00993</strong></p></td><td>26/03/2025</td><td>Nunney Fleet Services Ltd</td><td>NFS57-5478</td><td>CC-18 Planning</td><td>Professional services</td><td>3,577.14</td></tr><tr><td><p><strong>PAY-00994</strong></p></td><td>26/03/2025</td><td>Tollerton Office Solutions Ltd</td><td>TOS43-4094</td><td>CC-15 Housing</td><td>Equipment</td><td>1,835.95</td></tr><tr><td><p><strong>PAY-00995</strong></p></td><td>27/03/2025</td><td>Elmstead Supplies Ltd</td><td>ESL50-6730</td><td>CC-13 Parks</td><td>Utilities</td><td>1,011.60</td></tr><tr><td><p><strong>PAY-00996</strong></p></td><td>27/03/2025</td><td>Foxholme Office Solutions Ltd</td><td>FOS31-1957</td><td>CC-18 Planning</td><td>Supplies</td><td>751.15</td></tr><tr><td><p><strong>PAY-00997</strong></p></td><td>28/03/2025</td><td>Lowther Mill Facilities Ltd</td><td>LMF36-5621</td><td>CC-20 Finance</td><td>Professional services</td><td>2,536.72</td></tr><tr><td><p><strong>PAY-00998</strong></p></td><td>28/03/2025</td><td>Moorgate Fields Contracting Ltd</td><td>MFC37-6050</td><td>CC-20 Finance</td><td>Professional services</td><td>2,515.35</td></tr><tr><td><p><strong>PAY-00999</strong></p></td><td>28/03/2025</td><td>Ottery Bridge Systems Ltd</td><td>OBS58-3754</td><td>CC-17 Libraries</td><td>Maintenance</td><td>2,721.42</td></tr><tr><td><p><strong>PAY-01000</strong></p></td><td>28/03/2025</td><td>Tollerton Office Solutions Ltd</td><td>TOS43-4066</td><td>CC-15 Housing</td><td>Equipment</td><td>2,407.36</td></tr><tr><td><p><strong>PAY-01001</strong></p></td><td>31/03/2025</td><td>Vantry &amp; Sons Ltd</td><td>VSL23-6026</td><td>CC-22 Customer Services</td><td>Maintenance</td><td>4,401.83</td></tr></tbody></table>",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "S25",
+            "kind": "S",
+            "entity": "unit",
+            "id": "85b0a7r35l83p1spfkrnx"
+          },
+          {
+            "key": "S26",
+            "kind": "S",
+            "entity": "unit",
+            "id": "9a90ejvmqwrgr65i18ax0"
+          },
+          {
+            "key": "S27",
+            "kind": "S",
+            "entity": "unit",
+            "id": "1wl01z62h3b66hmabt42p"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [
+        {
+          "document_id": "g1fnmoi7fk0qptwfevcpf",
+          "unit_ids": [
+            "85b0a7r35l83p1spfkrnx"
+          ]
+        },
+        {
+          "document_id": "g1fnmoi7fk0qptwfevcpf",
+          "unit_ids": [
+            "9a90ejvmqwrgr65i18ax0"
+          ]
+        },
+        {
+          "document_id": "g1fnmoi7fk0qptwfevcpf",
+          "unit_ids": [
+            "1wl01z62h3b66hmabt42p"
+          ]
+        }
+      ],
+      "read": null
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_48e75bdba4624b968d44914fd630bef6",
+        "name": "search_collection",
+        "arguments": {
+          "method": "lexical",
+          "match": "phrase",
+          "query": "04/2025",
+          "limit": 4
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_48e75bdba4624b968d44914fd630bef6",
+      "content": "search_collection \"04/2025\" (lexical, match phrase, relevance): 0 FEU(s) in all (no FEU contains the phrase: 04 2025); part 1: 0 returned, 0 not returned before in this turn; no more",
+      "failed": false,
+      "changes": {
+        "refs": [],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_2fdd3ab65a0f4c5fb8e10bd4200bbfe5",
+        "name": "search_collection",
+        "arguments": {
+          "method": "lexical",
+          "match": "phrase",
+          "query": "03/2024",
+          "limit": 4
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_2fdd3ab65a0f4c5fb8e10bd4200bbfe5",
+      "content": "search_collection \"03/2024\" (lexical, match phrase, relevance): 0 FEU(s) in all (no FEU contains the phrase: 03 2024); part 1: 0 returned, 0 not returned before in this turn; no more",
+      "failed": false,
+      "changes": {
+        "refs": [],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 6,
+      "prompt_tokens": 27648,
+      "output_tokens": 16384
+    },
+    {
+      "type": "curation_failed",
+      "reason": "no selection submitted within 8 steps",
+      "context_tokens": 27778,
+      "entries": 27,
+      "model": "gpt-6-luna",
+      "selection_steps": 8,
+      "select_seconds": 5.7,
+      "condense_seconds": 0.0,
+      "usage": {
+        "input": 34694,
+        "output": 176,
+        "cached": 27153
+      },
+      "provider": "openai_responses",
+      "revision": "gpt-6-luna"
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_c7715a190a3147c4af4113d54917f598",
+            "name": "read_event",
+            "arguments": {
+              "event": "E17",
+              "chars": 10900
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": null
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 10576,
+        "output": 24,
+        "cached": 5284
+      },
+      "model": {
+        "provider": "openai_responses",
+        "name": "gpt-6.2-sol",
+        "revision": "gpt-6.2-sol",
+        "context_tokens": 45056,
+        "capabilities": [
+          "completion",
+          "tools"
+        ],
+        "properties": {
+          "url": "https://api.openai.com/v1",
+          "reasoning_effort": "high",
+          "owned_by": "system",
+          "reasoning_tokens": "0"
+        },
+        "max_output_tokens": 16384
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_c7715a190a3147c4af4113d54917f598",
+        "name": "read_event",
+        "arguments": {
+          "event": "E17",
+          "chars": 10900
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_c7715a190a3147c4af4113d54917f598",
+      "content": "",
+      "failed": false,
+      "changes": {
+        "refs": [],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": {
+        "event": "E17",
+        "start": 0,
+        "end": 10900,
+        "mode": "text"
+      }
+    },
+    {
+      "type": "call_budgeted",
+      "step": 7,
+      "prompt_tokens": 27648,
+      "output_tokens": 16384
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_637b4eb6e869456ca7c7fdd4ca6a47ab",
+            "name": "search_collection",
+            "arguments": {
+              "method": "lexical",
+              "match": "phrase",
+              "query": "01/2024",
+              "limit": 1
+            }
+          },
+          {
+            "id": "call_9de5980f4a9b45a3bfba72cf986f0dc1",
+            "name": "search_collection",
+            "arguments": {
+              "method": "lexical",
+              "match": "phrase",
+              "query": "02/2024",
+              "limit": 1
+            }
+          },
+          {
+            "id": "call_dd1da7e876f24f5cb35d236fa3574207",
+            "name": "search_collection",
+            "arguments": {
+              "method": "lexical",
+              "match": "phrase",
+              "query": "05/2025",
+              "limit": 1
+            }
+          },
+          {
+            "id": "call_1bdec4ff15354055acf46d774d0d7fb4",
+            "name": "search_collection",
+            "arguments": {
+              "method": "lexical",
+              "match": "phrase",
+              "query": "06/2025",
+              "limit": 1
+            }
+          },
+          {
+            "id": "call_1627229a7f82406c9b04308f79f1229e",
+            "name": "search_collection",
+            "arguments": {
+              "method": "lexical",
+              "match": "phrase",
+              "query": "07/2025",
+              "limit": 1
+            }
+          },
+          {
+            "id": "call_61301ab1ac6f4c60976542dee21f4b87",
+            "name": "search_collection",
+            "arguments": {
+              "method": "lexical",
+              "match": "phrase",
+              "query": "08/2025",
+              "limit": 1
+            }
+          },
+          {
+            "id": "call_01a899acf4ab41bdbebb006e4c491b40",
+            "name": "search_collection",
+            "arguments": {
+              "method": "lexical",
+              "match": "phrase",
+              "query": "09/2025",
+              "limit": 1
+            }
+          },
+          {
+            "id": "call_2a5d7e6ded3e4f71908f6832f2ce6947",
+            "name": "search_collection",
+            "arguments": {
+              "method": "lexical",
+              "match": "phrase",
+              "query": "10/2025",
+              "limit": 1
+            }
+          },
+          {
+            "id": "call_b6855eabebd040309c7d9dd8960194f0",
+            "name": "search_collection",
+            "arguments": {
+              "method": "lexical",
+              "match": "phrase",
+              "query": "11/2025",
+              "limit": 1
+            }
+          },
+          {
+            "id": "call_bdc72f618dc14c67a6f667fdfa35d6da",
+            "name": "search_collection",
+            "arguments": {
+              "method": "lexical",
+              "match": "phrase",
+              "query": "12/2025",
+              "limit": 1
+            }
+          },
+          {
+            "id": "call_5fc4b56b2f5c400c94b2c5bcd270e458",
+            "name": "search_collection",
+            "arguments": {
+              "method": "lexical",
+              "match": "any",
+              "query": "2020 2021 2022 2023 2026 2027 2028 2029",
+              "limit": 12
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": ""
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 33283,
+        "output": 567,
+        "cached": 5284
+      },
+      "model": {
+        "provider": "openai_responses",
+        "name": "gpt-6.2-sol",
+        "revision": "gpt-6.2-sol",
+        "context_tokens": 45056,
+        "capabilities": [
+          "completion",
+          "tools"
+        ],
+        "properties": {
+          "url": "https://api.openai.com/v1",
+          "reasoning_effort": "high",
+          "owned_by": "system",
+          "reasoning_tokens": "196"
+        },
+        "max_output_tokens": 16384
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_637b4eb6e869456ca7c7fdd4ca6a47ab",
+        "name": "search_collection",
+        "arguments": {
+          "method": "lexical",
+          "match": "phrase",
+          "query": "01/2024",
+          "limit": 1
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_637b4eb6e869456ca7c7fdd4ca6a47ab",
+      "content": "search_collection \"01/2024\" (lexical, match phrase, relevance): 0 FEU(s) in all (no FEU contains the phrase: 01 2024); part 1: 0 returned, 0 not returned before in this turn; no more",
+      "failed": false,
+      "changes": {
+        "refs": [],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_9de5980f4a9b45a3bfba72cf986f0dc1",
+        "name": "search_collection",
+        "arguments": {
+          "method": "lexical",
+          "match": "phrase",
+          "query": "02/2024",
+          "limit": 1
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_9de5980f4a9b45a3bfba72cf986f0dc1",
+      "content": "search_collection \"02/2024\" (lexical, match phrase, relevance): 0 FEU(s) in all (no FEU contains the phrase: 02 2024); part 1: 0 returned, 0 not returned before in this turn; no more",
+      "failed": false,
+      "changes": {
+        "refs": [],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_dd1da7e876f24f5cb35d236fa3574207",
+        "name": "search_collection",
+        "arguments": {
+          "method": "lexical",
+          "match": "phrase",
+          "query": "05/2025",
+          "limit": 1
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_dd1da7e876f24f5cb35d236fa3574207",
+      "content": "search_collection \"05/2025\" (lexical, match phrase, relevance): 0 FEU(s) in all (no FEU contains the phrase: 05 2025); part 1: 0 returned, 0 not returned before in this turn; no more",
+      "failed": false,
+      "changes": {
+        "refs": [],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_1bdec4ff15354055acf46d774d0d7fb4",
+        "name": "search_collection",
+        "arguments": {
+          "method": "lexical",
+          "match": "phrase",
+          "query": "06/2025",
+          "limit": 1
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_1bdec4ff15354055acf46d774d0d7fb4",
+      "content": "search_collection \"06/2025\" (lexical, match phrase, relevance): 0 FEU(s) in all (no FEU contains the phrase: 06 2025); part 1: 0 returned, 0 not returned before in this turn; no more",
+      "failed": false,
+      "changes": {
+        "refs": [],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_1627229a7f82406c9b04308f79f1229e",
+        "name": "search_collection",
+        "arguments": {
+          "method": "lexical",
+          "match": "phrase",
+          "query": "07/2025",
+          "limit": 1
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_1627229a7f82406c9b04308f79f1229e",
+      "content": "search_collection \"07/2025\" (lexical, match phrase, relevance): 0 FEU(s) in all (no FEU contains the phrase: 07 2025); part 1: 0 returned, 0 not returned before in this turn; no more",
+      "failed": false,
+      "changes": {
+        "refs": [],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_61301ab1ac6f4c60976542dee21f4b87",
+        "name": "search_collection",
+        "arguments": {
+          "method": "lexical",
+          "match": "phrase",
+          "query": "08/2025",
+          "limit": 1
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_61301ab1ac6f4c60976542dee21f4b87",
+      "content": "search_collection \"08/2025\" (lexical, match phrase, relevance): 0 FEU(s) in all (no FEU contains the phrase: 08 2025); part 1: 0 returned, 0 not returned before in this turn; no more",
+      "failed": false,
+      "changes": {
+        "refs": [],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_01a899acf4ab41bdbebb006e4c491b40",
+        "name": "search_collection",
+        "arguments": {
+          "method": "lexical",
+          "match": "phrase",
+          "query": "09/2025",
+          "limit": 1
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_01a899acf4ab41bdbebb006e4c491b40",
+      "content": "search_collection \"09/2025\" (lexical, match phrase, relevance): 0 FEU(s) in all (no FEU contains the phrase: 09 2025); part 1: 0 returned, 0 not returned before in this turn; no more",
+      "failed": false,
+      "changes": {
+        "refs": [],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_2a5d7e6ded3e4f71908f6832f2ce6947",
+        "name": "search_collection",
+        "arguments": {
+          "method": "lexical",
+          "match": "phrase",
+          "query": "10/2025",
+          "limit": 1
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_2a5d7e6ded3e4f71908f6832f2ce6947",
+      "content": "search_collection \"10/2025\" (lexical, match phrase, relevance): 0 FEU(s) in all (no FEU contains the phrase: 10 2025); part 1: 0 returned, 0 not returned before in this turn; no more",
+      "failed": false,
+      "changes": {
+        "refs": [],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_b6855eabebd040309c7d9dd8960194f0",
+        "name": "search_collection",
+        "arguments": {
+          "method": "lexical",
+          "match": "phrase",
+          "query": "11/2025",
+          "limit": 1
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_b6855eabebd040309c7d9dd8960194f0",
+      "content": "search_collection \"11/2025\" (lexical, match phrase, relevance): 0 FEU(s) in all (no FEU contains the phrase: 11 2025); part 1: 0 returned, 0 not returned before in this turn; no more",
+      "failed": false,
+      "changes": {
+        "refs": [],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_bdc72f618dc14c67a6f667fdfa35d6da",
+        "name": "search_collection",
+        "arguments": {
+          "method": "lexical",
+          "match": "phrase",
+          "query": "12/2025",
+          "limit": 1
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_bdc72f618dc14c67a6f667fdfa35d6da",
+      "content": "search_collection \"12/2025\" (lexical, match phrase, relevance): 0 FEU(s) in all (no FEU contains the phrase: 12 2025); part 1: 0 returned, 0 not returned before in this turn; no more",
+      "failed": false,
+      "changes": {
+        "refs": [],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_5fc4b56b2f5c400c94b2c5bcd270e458",
+        "name": "search_collection",
+        "arguments": {
+          "method": "lexical",
+          "match": "any",
+          "query": "2020 2021 2022 2023 2026 2027 2028 2029",
+          "limit": 12
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_5fc4b56b2f5c400c94b2c5bcd270e458",
+      "content": "search_collection \"2020 2021 2022 2023 2026 2027 2028 2029\" (lexical, match any, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 1 not returned before in this turn; no more\n\n[S28] [D1] register.docx > [H1] Elverstone Valley Council: payments register, financial year 2024/25 · Table · score 4.07 · 1 occurrence(s)\n<table><tbody><tr><td><p><strong>PAY-00086</strong></p></td><td>01/05/2024</td><td>Foxholme Office Solutions Ltd</td><td>FOS31-2021</td><td>CC-18 Planning</td><td>Supplies</td><td>1,660.67</td></tr><tr><td><p><strong>PAY-00087</strong></p></td><td>01/05/2024</td><td>Halbrook Contracting Ltd</td><td>HCL01-1293</td><td>CC-15 Housing</td><td>Grounds works</td><td>5,818.26</td></tr><tr><td><p><strong>PAY-00088</strong></p></td><td>01/05/2024</td><td>Jessop Vale &amp; Sons Ltd</td><td>JVS11-6840</td><td>CC-15 Housing</td><td>Cleaning</td><td>5,832.71</td></tr><tr><td><p><strong>PAY-00089</strong></p></td><td>01/05/2024</td><td>Pellworth Plant Hire Ltd</td><td>PPH17-1188</td><td>CC-20 Finance</td><td>Cleaning</td><td>1,013.20</td></tr><tr><td><p><strong>PAY-00090</strong></p></td><td>01/05/2024</td><td>Thornbury Hale Fleet Services Ltd</td><td>THF21-2008</td><td>CC-12 Waste</td><td>Grounds works</td><td>1,126.85</td></tr><tr><td><p><strong>PAY-00091</strong></p></td><td>02/05/2024</td><td>Ambleworth Supplies Ltd</td><td>ASL26-4905</td><td>CC-20 Finance</td><td>Equipment</td><td>978.40</td></tr><tr><td><p><strong>PAY-00092</strong></p></td><td>02/05/2024</td><td>Foxholme Office Solutions Ltd</td><td>FOS31-1956</td><td>CC-18 Planning</td><td>Supplies</td><td>3,389.45</td></tr><tr><td><p><strong>PAY-00093</strong></p></td><td>02/05/2024</td><td>Saltmarsh Grounds Ltd</td><td>SGL20-1640</td><td>CC-11 Highways</td><td>Training</td><td>238.71</td></tr><tr><td><p><strong>PAY-00094</strong></p></td><td>02/05/2024</td><td>Stanbury Engineering Ltd</td><td>SEL42-4143</td><td>CC-13 Parks</td><td>Grounds works</td><td>1,387.87</td></tr><tr><td><p><strong>PAY-00095</strong></p></td><td>02/05/2024</td><td>Vantry &amp; Sons Ltd</td><td>VSL23-6009</td><td>CC-22 Customer Services</td><td>Maintenance</td><td>2,034.85</td></tr><tr><td><p><strong>PAY-00096</strong></p></td><td>03/05/2024</td><td>Garrowby Grounds Ltd</td><td>GGL08-6992</td><td>CC-16 Leisure</td><td>Training</td><td>1,764.73</td></tr></tbody></table>",
+      "failed": false,
+      "changes": {
+        "refs": [
+          {
+            "key": "S28",
+            "kind": "S",
+            "entity": "unit",
+            "id": "3g77t2pei425yho8duoyx"
+          }
+        ],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [
+        {
+          "document_id": "g1fnmoi7fk0qptwfevcpf",
+          "unit_ids": [
+            "3g77t2pei425yho8duoyx"
+          ]
+        }
+      ],
+      "read": null
+    },
+    {
+      "type": "call_budgeted",
+      "step": 8,
+      "prompt_tokens": 27648,
+      "output_tokens": 16384
+    },
+    {
+      "type": "curated",
+      "covers": 27,
+      "history": "No. The register covers payments from 1 April 2024 to 31 March 2025, and no payment dates outside that financial year were found. A “2021” in one invoice reference is not a payment date.",
+      "references": [
+        "E1",
+        "E5",
+        "E13",
+        "E17",
+        "E21",
+        "E23",
+        "E25",
+        "E27",
+        "E32",
+        "E36",
+        "E38",
+        "E40",
+        "E42",
+        "E44",
+        "E46",
+        "E48",
+        "E50",
+        "E52",
+        "E54",
+        "E56"
+      ],
+      "budget": 18050,
+      "condensed": 1,
+      "selected_tokens": 23959,
+      "history_tokens": 67,
+      "context_tokens": 35319,
+      "entries": 55,
+      "unknown": [],
+      "model": "gpt-6-luna",
+      "selection_steps": 6,
+      "select_seconds": 27.2,
+      "condense_seconds": 5.2,
+      "usage": {
+        "input": 57577,
+        "output": 742,
+        "cached": 19902
+      },
+      "provider": "openai_responses",
+      "revision": "gpt-6-luna"
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_7d91fc0569e4497dbe13b2e01f791a70",
+            "name": "list_events",
+            "arguments": {
+              "kinds": [
+                "tool_finished",
+                "turn_finished"
+              ],
+              "limit": 35
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": null
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 5609,
+        "output": 28,
+        "cached": 5284
+      },
+      "model": {
+        "provider": "openai_responses",
+        "name": "gpt-6.2-sol",
+        "revision": "gpt-6.2-sol",
+        "context_tokens": 45056,
+        "capabilities": [
+          "completion",
+          "tools"
+        ],
+        "properties": {
+          "url": "https://api.openai.com/v1",
+          "reasoning_effort": "high",
+          "owned_by": "system",
+          "reasoning_tokens": "0"
+        },
+        "max_output_tokens": 16384
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_7d91fc0569e4497dbe13b2e01f791a70",
+        "name": "list_events",
+        "arguments": {
+          "kinds": [
+            "tool_finished",
+            "turn_finished"
+          ],
+          "limit": 35
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_7d91fc0569e4497dbe13b2e01f791a70",
+      "content": "list_events: 20 event(s) in all; part 1: 20 returned (1-20); no more\n[E5] turn 1 · tool_finished · 97 chars: list_documents {} → list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more [D1] register.docx (docx)\n[E9] turn 1 · tool_finished · 279 chars: read_document_info {\"document\": \"D1\"} → read_document_info [D1] register.docx file type docx; source file; added 2026-1…\n[E13] turn 1 · tool_finished · 335 chars: list_blocks {\"scope\": \"D1\", \"limit\": 5} → list_blocks [D1] register.docx: 3 block(s) in all; part 1: 3 returned (1-3); …\n[E17] turn 1 · tool_finished · 42941 chars: search_collection {\"query\": \"2025-04 2025-05 2025-06 2025-07 2025-08 2025-09 2025-10 2025-11 2025-12 2024-01 2024-02 20…\n[E21] turn 1 · tool_finished · 2681 chars: list_feus {\"scope\": \"D1\", \"limit\": 2} → list_feus [D1] register.docx: 94 FEU(s) in all; part 1: 2 returned (1-2), 2 not…\n[E23] turn 1 · tool_finished · 8184 chars: list_feus {\"scope\": \"D1\", \"limit\": 5, \"part\": 19} → list_feus [D1] register.docx: 94 FEU(s) in all; part 19: 4 returned…\n[E25] turn 1 · tool_finished · 182 chars: search_collection {\"method\": \"lexical\", \"match\": \"phrase\", \"query\": \"04/2025\", \"limit\": 4} → search_collection \"04/2025…\n[E27] turn 1 · tool_finished · 182 chars: search_collection {\"method\": \"lexical\", \"match\": \"phrase\", \"query\": \"03/2024\", \"limit\": 4} → search_collection \"03/2024…\n[E32] turn 1 · tool_finished · 43 chars: read_event {\"event\": \"E17\", \"chars\": 10900} → (characters 0-10900 of [E17], not repeated)\n[E36] turn 1 · tool_finished · 182 chars: search_collection {\"method\": \"lexical\", \"match\": \"phrase\", \"query\": \"01/2024\", \"limit\": 1} → search_collection \"01/2024…\n[E38] turn 1 · tool_finished · 182 chars: search_collection {\"method\": \"lexical\", \"match\": \"phrase\", \"query\": \"02/2024\", \"limit\": 1} → search_collection \"02/2024…\n[E40] turn 1 · tool_finished · 182 chars: search_collection {\"method\": \"lexical\", \"match\": \"phrase\", \"query\": \"05/2025\", \"limit\": 1} → search_collection \"05/2025…\n[E42] turn 1 · tool_finished · 182 chars: search_collection {\"method\": \"lexical\", \"match\": \"phrase\", \"query\": \"06/2025\", \"limit\": 1} → search_collection \"06/2025…\n[E44] turn 1 · tool_finished · 182 chars: search_collection {\"method\": \"lexical\", \"match\": \"phrase\", \"query\": \"07/2025\", \"limit\": 1} → search_collection \"07/2025…\n[E46] turn 1 · tool_finished · 182 chars: search_collection {\"method\": \"lexical\", \"match\": \"phrase\", \"query\": \"08/2025\", \"limit\": 1} → search_collection \"08/2025…\n[E48] turn 1 · tool_finished · 182 chars: search_collection {\"method\": \"lexical\", \"match\": \"phrase\", \"query\": \"09/2025\", \"limit\": 1} → search_collection \"09/2025…\n[E50] turn 1 · tool_finished · 182 chars: search_collection {\"method\": \"lexical\", \"match\": \"phrase\", \"query\": \"10/2025\", \"limit\": 1} → search_collection \"10/2025…\n[E52] turn 1 · tool_finished · 182 chars: search_collection {\"method\": \"lexical\", \"match\": \"phrase\", \"query\": \"11/2025\", \"limit\": 1} → search_collection \"11/2025…\n[E54] turn 1 · tool_finished · 182 chars: search_collection {\"method\": \"lexical\", \"match\": \"phrase\", \"query\": \"12/2025\", \"limit\": 1} → search_collection \"12/2025…\n[E56] turn 1 · tool_finished · 2343 chars: search_collection {\"method\": \"lexical\", \"match\": \"any\", \"query\": \"2020 2021 2022 2023 2026 2027 2028 2029\", \"limit\": 12…",
+      "failed": false,
+      "changes": {
+        "refs": [],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": null
+    },
+    {
+      "type": "turn_paused",
+      "outcome": "step_limit"
+    },
+    {
+      "type": "call_budgeted",
+      "step": 9,
+      "prompt_tokens": 27648,
+      "output_tokens": 16384
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_afadd26289a04d1f85161bd87361650f",
+            "name": "read_event",
+            "arguments": {
+              "event": "E21",
+              "chars": 3400
+            }
+          },
+          {
+            "id": "call_0b83771b36e14c2d93d9166e2e377ebf",
+            "name": "read_event",
+            "arguments": {
+              "event": "E23",
+              "chars": 9500
+            }
+          },
+          {
+            "id": "call_5a69318be8504db9b6aa73b932a44dd7",
+            "name": "read_event",
+            "arguments": {
+              "event": "E56",
+              "chars": 3400
+            }
+          },
+          {
+            "id": "call_cab49eb640264851ade020bca3277951",
+            "name": "read_event",
+            "arguments": {
+              "event": "E17",
+              "chars": 1100
+            }
+          }
+        ],
+        "tool_call_id": null,
+        "reasoning": null
+      },
+      "stop": "tool_calls",
+      "usage": {
+        "input": 6800,
+        "output": 100,
+        "cached": 5284
+      },
+      "model": {
+        "provider": "openai_responses",
+        "name": "gpt-6.2-sol",
+        "revision": "gpt-6.2-sol",
+        "context_tokens": 45056,
+        "capabilities": [
+          "completion",
+          "tools"
+        ],
+        "properties": {
+          "url": "https://api.openai.com/v1",
+          "reasoning_effort": "high",
+          "owned_by": "system",
+          "reasoning_tokens": "0"
+        },
+        "max_output_tokens": 16384
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_afadd26289a04d1f85161bd87361650f",
+        "name": "read_event",
+        "arguments": {
+          "event": "E21",
+          "chars": 3400
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_afadd26289a04d1f85161bd87361650f",
+      "content": "",
+      "failed": false,
+      "changes": {
+        "refs": [],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": {
+        "event": "E21",
+        "start": 0,
+        "end": 2681,
+        "mode": "text"
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_0b83771b36e14c2d93d9166e2e377ebf",
+        "name": "read_event",
+        "arguments": {
+          "event": "E23",
+          "chars": 9500
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_0b83771b36e14c2d93d9166e2e377ebf",
+      "content": "",
+      "failed": false,
+      "changes": {
+        "refs": [],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": {
+        "event": "E23",
+        "start": 0,
+        "end": 8184,
+        "mode": "text"
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_5a69318be8504db9b6aa73b932a44dd7",
+        "name": "read_event",
+        "arguments": {
+          "event": "E56",
+          "chars": 3400
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_5a69318be8504db9b6aa73b932a44dd7",
+      "content": "",
+      "failed": false,
+      "changes": {
+        "refs": [],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": {
+        "event": "E56",
+        "start": 0,
+        "end": 2343,
+        "mode": "text"
+      }
+    },
+    {
+      "type": "tool_started",
+      "call": {
+        "id": "call_cab49eb640264851ade020bca3277951",
+        "name": "read_event",
+        "arguments": {
+          "event": "E17",
+          "chars": 1100
+        }
+      }
+    },
+    {
+      "type": "tool_finished",
+      "call_id": "call_cab49eb640264851ade020bca3277951",
+      "content": "",
+      "failed": false,
+      "changes": {
+        "refs": [],
+        "cursors": []
+      },
+      "notes": [],
+      "retrieved": [],
+      "read": {
+        "event": "E17",
+        "start": 0,
+        "end": 1100,
+        "mode": "text"
+      }
+    },
+    {
+      "type": "call_budgeted",
+      "step": 10,
+      "prompt_tokens": 27648,
+      "output_tokens": 16384
+    },
+    {
+      "type": "model_responded",
+      "message": {
+        "role": "assistant",
+        "content": "No. The register lists payments in date order: the first is dated **1 April 2024** and the last is dated **31 March 2025**. Both dates fall within the 2024/25 financial year. [S23, S24, S27]",
+        "tool_calls": [],
+        "tool_call_id": null,
+        "reasoning": ""
+      },
+      "stop": "end",
+      "usage": {
+        "input": 13124,
+        "output": 165,
+        "cached": 5284
+      },
+      "model": {
+        "provider": "openai_responses",
+        "name": "gpt-6.2-sol",
+        "revision": "gpt-6.2-sol",
+        "context_tokens": 45056,
+        "capabilities": [
+          "completion",
+          "tools"
+        ],
+        "properties": {
+          "url": "https://api.openai.com/v1",
+          "reasoning_effort": "high",
+          "owned_by": "system",
+          "reasoning_tokens": "102"
+        },
+        "max_output_tokens": 16384
+      }
+    },
+    {
+      "type": "turn_finished",
+      "answer": "No. The register lists payments in date order: the first is dated **1 April 2024** and the last is dated **31 March 2025**. Both dates fall within the 2024/25 financial year. [S23, S24, S27]",
+      "citations": [
+        "S23",
+        "S24",
+        "S27"
+      ],
+      "sources": [
+        "S23",
+        "S24",
+        "S27"
+      ],
+      "validation": "valid",
+      "warnings": []
+    }
+  ]
+}

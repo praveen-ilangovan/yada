@@ -1,0 +1,39 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "laiobsjxs3azk67pcljsm",
+   "Is the sequence of payment IDs in the register complete? If any are missing, which?"
+  ],
+  "exit_code": 0,
+  "seconds": 760.4,
+  "stdout": "The analysis paused: it reached the step limit (agent_max_steps).\n\nSession y339h0ka5yz9ppr00gh2j  (continue: yada ask -s y339h0ka5yz9ppr00gh2j)\n",
+  "stderr": "Session y339h0ka5yz9ppr00gh2j (collection laiobsjxs3azk67pcljsm)\nAnalysing: Is the sequence of payment IDs in the register complete? If any are missing, which?\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ read_document_info [D1] register.docx\n  ✓ read_document [D1] register.docx from the beginning, part 1; more follow\n  ✓ search_collection \"PAY-\" (lexical, match all, document) in [D1] register.docx: 93 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n  ✓ search_collection \"PAY-\" (lexical, match all, document) in [D1] register.docx: 93 FEU(s) in all; part 19: 3 returned (91-93), 3 not returned before in this turn; no more\n  ✓ search_collection \"PAY-\" (lexical, match all, document) in [D1] register.docx: 93 FEU(s) in all; part 6: 10 returned (51-60), 10 not returned before in this turn; more follow\n  Curated the history (gemma4:31b, 2 step(s)): 19 of 25 log entries selected, 22754 tokens, condensed 1x: 813 of a 17941-token budget; 677s\n  ✓ search_collection \"PAY-00601\" (lexical, match all, relevance) in [D1] register.docx: 0 FEU(s) in all (no FEU contains all of: pay 00601); part 1: 0 returned, 0 not returned before in this turn; no more\n  ✓ read_document [D1] register.docx from the beginning, part 1; more follow\nTokens for this question (all runs): model 83,307 in (58,015 cached), 3,605 out; curator 33,246 in (1,152 cached), 5,289 out\nTokens for this session: model 83,307 in (58,015 cached), 3,605 out; curator 33,246 in (1,152 cached), 5,289 out\n"
+ },
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-s",
+   "y339h0ka5yz9ppr00gh2j"
+  ],
+  "exit_code": 0,
+  "seconds": 1080.1,
+  "stdout": "The analysis paused: it reached the step limit (agent_max_steps).\n\nSession y339h0ka5yz9ppr00gh2j  (continue: yada ask -s y339h0ka5yz9ppr00gh2j)\n",
+  "stderr": "Session y339h0ka5yz9ppr00gh2j (collection laiobsjxs3azk67pcljsm)\nResuming turn 1: Is the sequence of payment IDs in the register complete? If any are missing, which? (8 tool result(s) kept)\n  ✗ read_document: read part 29 first (or the read has no part 30)\n  ✓ search_collection \"PAY-0099\" (lexical, match all, relevance) in [D1] register.docx: 0 FEU(s) in all (no FEU contains all of: pay 0099); part 1: 0 returned, 0 not returned before in this turn; no more\n  ✓ search_collection \"PAY-0100\" (lexical, match all, relevance) in [D1] register.docx: 0 FEU(s) in all (no FEU contains all of: pay 0100); part 1: 0 returned, 0 not returned before in this turn; no more\n  ✓ search_collection \"PAY-0060\" (lexical, match any, relevance) in [D1] register.docx: 93 FEU(s) in all; part 1: 5 returned (1-5), 4 not returned before in this turn; more follow\n  ✓ search_collection \"PAY-0059\" (lexical, match any, relevance) in [D1] register.docx: 93 FEU(s) in all; part 1: 20 returned (1-20), 12 not returned before in this turn; more follow\n  Curated the history (gemma4:31b, 2 step(s)): 38 of 54 log entries selected, 49750 tokens, condensed 1x: 33 of a 18197-token budget; 997s\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ read_document [D1] register.docx from the beginning, part 1; more follow\n  ✓ read_document [D1] register.docx from the beginning, part 2; more follow\nTokens for this question (all runs): model 177,716 in (126,821 cached), 6,074 out; curator 105,636 in (2,304 cached), 7,836 out\nTokens for this session: model 177,716 in (126,821 cached), 6,074 out; curator 105,636 in (2,304 cached), 7,836 out\n"
+ },
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-s",
+   "y339h0ka5yz9ppr00gh2j"
+  ],
+  "exit_code": 0,
+  "seconds": 4299.0,
+  "stdout": "The analysis paused: it reached the step limit (agent_max_steps).\n\nSession y339h0ka5yz9ppr00gh2j  (continue: yada ask -s y339h0ka5yz9ppr00gh2j)\n",
+  "stderr": "Session y339h0ka5yz9ppr00gh2j (collection laiobsjxs3azk67pcljsm)\nResuming turn 1: Is the sequence of payment IDs in the register complete? If any are missing, which? (16 tool result(s) kept)\n  ✓ search_collection \"PAY-\" (lexical, match all, relevance) in [D1] register.docx: 93 FEU(s) in all; part 1: 20 returned (1-20), 0 not returned before in this turn; more follow\n  Curation failed (replied without calling a tool): compacted instead\n  ✓ search_collection \"PAY-\" (lexical, match all, relevance) in [D1] register.docx: 93 FEU(s) in all; part 2: 20 returned (21-40), 17 not returned before in this turn; more follow\n  Curation failed (replied without calling a tool): compacted instead\n  A response was cut off at the output limit (its calls not run): asked once more\n  Curation failed (replied without calling a tool): compacted instead\n  ✓ search_collection \"PAY-\" (lexical, match all, relevance) in [D1] register.docx: 93 FEU(s) in all; part 3: 20 returned (41-60), 16 not returned before in this turn; more follow\n  Curation failed (replied without calling a tool): compacted instead\n  ✓ search_collection \"PAY-0000\" (lexical, match any, relevance) in [D1] register.docx: 93 FEU(s) in all; part 1: 20 returned (1-20), 0 not returned before in this turn; more follow\n  Curation failed (replied without calling a tool): compacted instead\n  ✓ read_document [D1] register.docx from the beginning, part 1; more follow\n  Curated the history (gemma4:31b, 2 step(s)): 39 of 90 log entries selected, 78984 tokens, condensed 1x: 21 of a 20853-token budget; 2795s\n  ✓ search_collection \"PAY\" (lexical, match any, relevance) in [D1] register.docx: 93 FEU(s) in all; part 1: 20 returned (1-20), 0 not returned before in this turn; more follow\n  ✓ search_collection \"PAY-\" (lexical, match any, relevance) in [D1] register.docx: 93 FEU(s) in all; part 2: 20 returned (21-40), 0 not returned before in this turn; more follow\nTokens for this question (all runs): model 318,069 in (142,303 cached), 8,958 out; curator 304,427 in (11,570 cached), 27,195 out\nTokens for this session: model 318,069 in (142,303 cached), 8,958 out; curator 304,427 in (11,570 cached), 27,195 out\n"
+ }
+]

@@ -1,0 +1,52 @@
+{
+ "duplicate_invoices": {
+  "Larchmont Contracting Ltd | LCL13-6316": [
+   "PAY-00212",
+   "PAY-00952"
+  ]
+ },
+ "near_threshold_clusters": [
+  {
+   "supplier": "Inglemere Systems Ltd",
+   "ids": [
+    "PAY-00409",
+    "PAY-00412",
+    "PAY-00416",
+    "PAY-00421"
+   ]
+  },
+  {
+   "supplier": "Inglemere Systems Ltd",
+   "ids": [
+    "PAY-00412",
+    "PAY-00416",
+    "PAY-00421"
+   ]
+  },
+  {
+   "supplier": "Inglemere Systems Ltd",
+   "ids": [
+    "PAY-00416",
+    "PAY-00421"
+   ]
+  }
+ ],
+ "near_threshold_rows": [
+  "PAY-00409",
+  "PAY-00412",
+  "PAY-00416",
+  "PAY-00421"
+ ],
+ "id_gaps": [
+  "PAY-00601"
+ ],
+ "out_of_year": [],
+ "chronological": true,
+ "checks": {
+  "only P1 is a duplicate invoice": true,
+  "only P2 is near the threshold": true,
+  "only P3 is a gap": true,
+  "no date outside the year": true,
+  "chronological": true
+ }
+}

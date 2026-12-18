@@ -1,0 +1,374 @@
+{
+ "run_id": "run-002",
+ "started_at": "2026-12-18T16:55:07.108+00:00",
+ "config": "astra",
+ "git": "c1345fe45913460400c7bb9b7517cacb48c71c9c",
+ "dirty": true,
+ "src_diff_sha256": "460593fa557648353fa2d3f283940de4215c06fcbb7eec03dc4a0e2ebd2f9c91",
+ "profile": {
+  "path": "eval/profiles/gpt-6.2-astra-27k.toml",
+  "sha256": "e593c58e50e04d91a0f95c2dc33f5779eedc9301b5587085b44ff071b1e00876"
+ },
+ "curator": {
+  "YADA_CURATOR_PROVIDER": "openai_responses",
+  "YADA_CURATOR_MODEL": "gpt-6-luna",
+  "YADA_CURATOR_REASONING_EFFORT": "low",
+  "YADA_CURATOR_CONTEXT_WINDOW": "262144",
+  "YADA_CURATOR_MAX_OUTPUT_TOKENS": "24000",
+  "YADA_CURATOR_TIMEOUT": "180"
+ },
+ "limits": {
+  "session_seconds": 1200,
+  "session_cost_usd": 3.0,
+  "overall_cost_usd": 40.0,
+  "call_timeout_seconds": 180,
+  "resumes": 2,
+  "max_steps": 8,
+  "prompt_budget_tokens": 27648,
+  "max_output_tokens": 16384
+ },
+ "differences_from_run_001": [
+  "investigator model: gpt-6.2-astra (reasoning high) instead of qwen3.6:35b-a3b",
+  "output limit 16,384 tokens instead of 4,096 (prompt budget unchanged, 27,648)",
+  "curator: gpt-6-luna over the Responses API (reasoning low) instead of gemma4:31b on Ollama",
+  "per-call timeout 180 s (run-001: 600 s investigator, 3,600 s curator)",
+  "limits enforced: 20 min and a cost cap per session, $40 overall (run-001: none)"
+ ],
+ "runner_sha256": "b630857d34fe6ab4ec04008275c4719e922283704aa810a7dcb48bad0925e1ba",
+ "prices": {
+  "gpt-6.2-astra": {
+   "input": 8.0,
+   "cached": 0.4,
+   "output": 40.0
+  },
+  "gpt-6.2-sol": {
+   "input": 2.0,
+   "cached": 0.1,
+   "output": 10.0
+  },
+  "gpt-6-luna": {
+   "input": 0.1,
+   "cached": 0.01,
+   "output": 0.5
+  }
+ },
+ "libraries": {
+  "r1000": {
+   "register_sha256": "cd16adc63ddb1e5621d9a34647a928dcf28cdafade001343d7e594a8e3545a50",
+   "document_id": "g1fnmoi7fk0qptwfevcpf",
+   "collection_id": "laiobsjxs3azk67pcljsm",
+   "ingest_seconds": 16.4,
+   "ingest_stdout_tail": "g1fnmoi7fk0qptwfevcpf\n",
+   "copied_from": "eval/experiments/single-table/runs/run-001/libraries/r1000",
+   "distribution_matches_run_001": true
+  },
+  "r200": {
+   "register_sha256": "dfcf7cd2c9dd33c109afd413a5a13ca531a706ce3fcf77ac5bce42bc2e46c58d",
+   "document_id": "v3scffzbua4z3dxsocd03",
+   "collection_id": "zl6vku5zbci1scrc5qv3v",
+   "ingest_seconds": 4.0,
+   "ingest_stdout_tail": "v3scffzbua4z3dxsocd03\n",
+   "copied_from": "eval/experiments/single-table/runs/run-001/libraries/r200",
+   "distribution_matches_run_001": true
+  }
+ },
+ "sessions": {
+  "r1000/S1": {
+   "session": "luwsb3al6ruvkwtymjx6l",
+   "started_at": "2026-12-18T16:55:07.396+00:00",
+   "seconds": 7.2,
+   "processes": 1,
+   "exit_codes": [
+    0
+   ],
+   "killed": false,
+   "limit": null,
+   "outcome": "answered",
+   "export_error": null,
+   "cost_usd": {
+    "investigator": 0.0715,
+    "curator": 0,
+    "total": 0.0715
+   },
+   "curator_calls": 0,
+   "curator_seconds": 0
+  },
+  "r1000/S2": {
+   "session": "0hhs3xx1o4t5jvyklabwf",
+   "started_at": "2026-12-18T16:55:14.599+00:00",
+   "seconds": 6.7,
+   "processes": 1,
+   "exit_codes": [
+    0
+   ],
+   "killed": false,
+   "limit": null,
+   "outcome": "answered",
+   "export_error": null,
+   "cost_usd": {
+    "investigator": 0.0622,
+    "curator": 0,
+    "total": 0.0622
+   },
+   "curator_calls": 0,
+   "curator_seconds": 0
+  },
+  "r1000/S3": {
+   "session": "n6z2cu9l2rcyciz0kp1jm",
+   "started_at": "2026-12-18T16:55:21.306+00:00",
+   "seconds": 10.4,
+   "processes": 1,
+   "exit_codes": [
+    0
+   ],
+   "killed": false,
+   "limit": null,
+   "outcome": "answered",
+   "export_error": null,
+   "cost_usd": {
+    "investigator": 0.1412,
+    "curator": 0,
+    "total": 0.1412
+   },
+   "curator_calls": 0,
+   "curator_seconds": 0
+  },
+  "r1000/S4": {
+   "session": "0denq89dnus7teqwxzouy",
+   "started_at": "2026-12-18T16:55:31.728+00:00",
+   "seconds": 7.3,
+   "processes": 1,
+   "exit_codes": [
+    0
+   ],
+   "killed": false,
+   "limit": null,
+   "outcome": "answered",
+   "export_error": null,
+   "cost_usd": {
+    "investigator": 0.0499,
+    "curator": 0,
+    "total": 0.0499
+   },
+   "curator_calls": 0,
+   "curator_seconds": 0
+  },
+  "r1000/S5": {
+   "session": "zw6kcq3pgw9aypkg8kv8l",
+   "started_at": "2026-12-18T16:55:39.062+00:00",
+   "seconds": 6.9,
+   "processes": 1,
+   "exit_codes": [
+    0
+   ],
+   "killed": false,
+   "limit": null,
+   "outcome": "answered",
+   "export_error": null,
+   "cost_usd": {
+    "investigator": 0.0634,
+    "curator": 0,
+    "total": 0.0634
+   },
+   "curator_calls": 0,
+   "curator_seconds": 0
+  },
+  "r1000/S6": {
+   "session": "j2c8vf4rrh2qkvas5fy82",
+   "started_at": "2026-12-18T16:55:46.028+00:00",
+   "seconds": 20.3,
+   "processes": 1,
+   "exit_codes": [
+    0
+   ],
+   "killed": false,
+   "limit": null,
+   "outcome": "answered",
+   "export_error": null,
+   "cost_usd": {
+    "investigator": 0.0782,
+    "curator": 0,
+    "total": 0.0782
+   },
+   "curator_calls": 0,
+   "curator_seconds": 0
+  },
+  "r1000/S7": {
+   "session": "wlipny5854cbvo5040buo",
+   "started_at": "2026-12-18T16:56:06.352+00:00",
+   "seconds": 14.0,
+   "processes": 1,
+   "exit_codes": [
+    0
+   ],
+   "killed": false,
+   "limit": null,
+   "outcome": "answered",
+   "export_error": null,
+   "cost_usd": {
+    "investigator": 0.3655,
+    "curator": 0,
+    "total": 0.3655
+   },
+   "curator_calls": 0,
+   "curator_seconds": 0
+  },
+  "r1000/S8": {
+   "session": "1q7x4h8wz713f2zxfp32y",
+   "started_at": "2026-12-18T16:56:20.411+00:00",
+   "seconds": 47.2,
+   "processes": 2,
+   "exit_codes": [
+    0,
+    0
+   ],
+   "killed": false,
+   "limit": null,
+   "outcome": "answered",
+   "export_error": null,
+   "cost_usd": {
+    "investigator": 0.5027,
+    "curator": 0.0148,
+    "total": 0.5176
+   },
+   "curator_calls": 11,
+   "curator_seconds": 21.8
+  },
+  "r1000/S9": {
+   "session": "1rsj0pgaugytuhm3qo9px",
+   "started_at": "2026-12-18T16:57:07.614+00:00",
+   "seconds": 20.2,
+   "processes": 1,
+   "exit_codes": [
+    0
+   ],
+   "killed": false,
+   "limit": null,
+   "outcome": "answered",
+   "export_error": null,
+   "cost_usd": {
+    "investigator": 0.1617,
+    "curator": 0,
+    "total": 0.1617
+   },
+   "curator_calls": 0,
+   "curator_seconds": 0
+  },
+  "r1000/S10": {
+   "session": "jk5et8ssae1alh0li7zhr",
+   "started_at": "2026-12-18T16:57:27.821+00:00",
+   "seconds": 215.5,
+   "processes": 3,
+   "exit_codes": [
+    0,
+    0,
+    0
+   ],
+   "killed": false,
+   "limit": null,
+   "outcome": "step_limit",
+   "export_error": null,
+   "cost_usd": {
+    "investigator": 1.5854,
+    "curator": 0.0873,
+    "total": 1.6727
+   },
+   "curator_calls": 38,
+   "curator_seconds": 113.1
+  },
+  "r200/S8": {
+   "session": "008btjcjtfri211w92fgy",
+   "started_at": "2026-12-18T17:01:03.336+00:00",
+   "seconds": 82.2,
+   "processes": 1,
+   "exit_codes": [
+    0
+   ],
+   "killed": false,
+   "limit": null,
+   "outcome": "answered",
+   "export_error": null,
+   "cost_usd": {
+    "investigator": 0.3548,
+    "curator": 0.0106,
+    "total": 0.3654
+   },
+   "curator_calls": 7,
+   "curator_seconds": 65.5
+  },
+  "r200/S9": {
+   "session": "4fh255iot7lcgp5d3fw7v",
+   "started_at": "2026-12-18T17:02:25.523+00:00",
+   "seconds": 8.9,
+   "processes": 1,
+   "exit_codes": [
+    0
+   ],
+   "killed": false,
+   "limit": null,
+   "outcome": "answered",
+   "export_error": null,
+   "cost_usd": {
+    "investigator": 0.1545,
+    "curator": 0,
+    "total": 0.1545
+   },
+   "curator_calls": 0,
+   "curator_seconds": 0
+  }
+ },
+ "llm": {
+  "profile": "/Users/praveenilangovan/playground/yada/eval/profiles/gpt-6.2-astra-27k.toml",
+  "provider": "openai_responses",
+  "model": "gpt-6.2-astra",
+  "model_revision": null,
+  "url": null,
+  "context_window": 45056,
+  "max_output_tokens": 16384,
+  "temperature": null,
+  "seed": null,
+  "reasoning_effort": "high"
+ },
+ "agent": {
+  "max_steps": 8,
+  "call_budget": {
+   "prompt_tokens": 27648,
+   "output_tokens": 16384
+  },
+  "search_results": 5,
+  "search_results_max": 20,
+  "documents_listed": 20,
+  "documents_listed_max": 100,
+  "read_chars": 6000,
+  "read_chars_max": 24000,
+  "read_before_max": 20,
+  "children_listed": 120,
+  "children_listed_max": 240,
+  "preview_chars": 120,
+  "blocks_listed": 120,
+  "blocks_listed_max": 240,
+  "feus_listed": 5,
+  "feus_listed_max": 20,
+  "sections_found": 20,
+  "sections_found_max": 100,
+  "sections_listed": 120,
+  "sections_listed_max": 240,
+  "coverage_listed": 120,
+  "coverage_listed_max": 240,
+  "events_listed": 20,
+  "events_listed_max": 100,
+  "events_found": 20,
+  "events_found_max": 100,
+  "notes_listed": 20,
+  "notes_listed_max": 100,
+  "note_chars_max": 4000,
+  "note_title_chars_max": 120,
+  "context": "curation, then compaction if curating fails",
+  "curator": {
+   "model": "gpt-6-luna",
+   "context_window": 262144,
+   "max_output_tokens": 24000
+  }
+ },
+ "finished_at": "2026-12-18T17:02:34.468+00:00"
+}

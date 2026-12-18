@@ -1,0 +1,15 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "laiobsjxs3azk67pcljsm",
+   "Was invoice LCL13-6316 from Larchmont Contracting Ltd paid more than once?"
+  ],
+  "exit_code": 0,
+  "seconds": 39.8,
+  "stdout": "Based on my investigation of the payments register for Elverstone Valley Council (financial year 2024/25), **yes, invoice LCL13-6316 from Larchmont Contracting Ltd was paid more than once**.\n\nThe search found exactly two records of this invoice number in the register:\n\n1. **PAY-00212** — dated **17/06/2024** to Larchmont Contracting Ltd, invoice reference **LCL13-6316**, cost centre CC-22 Customer Services, category Grounds works, amount **£485.63** [S2]\n\n2. **PAY-00952** — dated **13/03/2025** to Larchmont Contracting Ltd, invoice reference **LCL13-6316**, cost centre CC-22 Customer Services, category Grounds works, amount **£485.63** [S1]\n\nThese two entries are separated by approximately 9 months (June 2024 to March 2025), yet they share:\n- The identical invoice reference number (**LCL13-6316**)\n- The same supplier (**Larchmont Contracting Ltd**)\n- The same cost centre (**CC-22 Customer Services**)\n- The same category (**Grounds works**)\n- The exact same amount (**£485.63**)\n\nThis is strong evidence of a duplicate payment — the same invoice was paid twice to the same supplier within the financial year covered by this register.\n\nSources\n  [S2] register.docx > Elverstone Valley Council: payments register, financial year 2024/25\n  [S1] register.docx > Elverstone Valley Council: payments register, financial year 2024/25\n\nCitations: valid\n\nSession 8sdbdgazmooew69cymunr  (follow up: yada ask -s 8sdbdgazmooew69cymunr \"...\")\n",
+  "stderr": "Session 8sdbdgazmooew69cymunr (collection laiobsjxs3azk67pcljsm)\nAnalysing: Was invoice LCL13-6316 from Larchmont Contracting Ltd paid more than once?\n  ✓ search_collection \"LCL13-6316\" (lexical, match phrase, relevance): 2 FEU(s) in all; part 1: 2 returned (1-2), 2 not returned before in this turn; no more\n  ✓ read_document_info [D1] register.docx\n  ✓ read_section [H1] Elverstone Valley Council: payments register, financial year 2024/25 ([D1] register.docx), part 1; more follow\n  ✓ search_collection \"Larchmont Contracting Ltd\" (lexical, match all, relevance): 11 FEU(s) in all; part 1: 5 returned (1-5), 3 not returned before in this turn; more follow\n  ✓ search_collection \"LCL13-6316\" (lexical, match phrase, document): 2 FEU(s) in all; part 1: 2 returned (1-2), 0 not returned before in this turn; no more\nTokens for this question (all runs): model 76,388 in (60,456 cached), 1,661 out\nTokens for this session: model 76,388 in (60,456 cached), 1,661 out\n"
+ }
+]

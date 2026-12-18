@@ -1,0 +1,11 @@
+# gpt-6.2-sol (reasoning high) at run-001's prompt budget, for the single-table frontier baseline (run-002, 2026-12-18).
+# Prompt budget = context_window - max_output_tokens - 1,024 = 45,056 - 16,384 - 1,024 = 27,648 tokens, the same as
+# qwen3.6-35b-a3b-32k (run-001). The output limit is 16,384, not run-001's 4,096 (reviewers' decision, 2026-12-18), so
+# that high reasoning is not cut short. 180 s per call.
+provider = "openai_responses"
+provider_name = "OpenAI"
+name = "gpt-6.2-sol"
+context_window = 45_056
+max_output_tokens = 16_384
+reasoning_effort = "high"
+timeout_seconds = 180

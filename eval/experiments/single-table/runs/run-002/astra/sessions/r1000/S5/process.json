@@ -1,0 +1,17 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "laiobsjxs3azk67pcljsm",
+   "Was invoice LCL13-6306 from Larchmont Contracting Ltd paid more than once?"
+  ],
+  "exit_code": 0,
+  "seconds": 6.9,
+  "stdout": "No. The 2024/25 register shows only one payment to Larchmont Contracting Ltd for invoice **LCL13-6306**: **£146.89** on **9 April 2024**, payment ID **PAY-00030**. [S1, S2]\n\nSources\n  [S1] register.docx > Elverstone Valley Council: payments register, financial year 2024/25\n  [S2] register.docx > Elverstone Valley Council: payments register, financial year 2024/25\n\nCitations: valid\n\nSession zw6kcq3pgw9aypkg8kv8l  (follow up: yada ask -s zw6kcq3pgw9aypkg8kv8l \"...\")\n",
+  "stderr": "Session zw6kcq3pgw9aypkg8kv8l (collection laiobsjxs3azk67pcljsm)\nAnalysing: Was invoice LCL13-6306 from Larchmont Contracting Ltd paid more than once?\n  ✓ search_collection \"LCL13-6306\" (lexical, match all, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 1 not returned before in this turn; no more\n  ✓ search_collection \"6306\" (lexical, match all, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 0 not returned before in this turn; no more\n  ✓ search_collection \"146.89\" (lexical, match phrase, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 0 not returned before in this turn; no more\n  ✓ read_document [D1] register.docx from the beginning, part 1; more follow\nTokens for this question (all runs): model 21,951 in (15,852 cached), 206 out\nTokens for this session: model 21,951 in (15,852 cached), 206 out\n",
+  "limit": null,
+  "killed": false
+ }
+]

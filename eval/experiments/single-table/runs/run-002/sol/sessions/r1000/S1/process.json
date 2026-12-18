@@ -1,0 +1,17 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "laiobsjxs3azk67pcljsm",
+   "What was the amount of payment PAY-00431, and which supplier was it paid to?"
+  ],
+  "exit_code": 0,
+  "seconds": 6.9,
+  "stdout": "Payment **PAY-00431** was for **£6,404.18** and was paid to **Corvane Facilities Ltd**. [S1, S4]\n\nSources\n  [S1] register.docx > Elverstone Valley Council: payments register, financial year 2024/25\n  [S4] register.docx > Elverstone Valley Council: payments register, financial year 2024/25\n\nCitations: valid\n\nSession vpu9ecbkmq5da04djeufi  (follow up: yada ask -s vpu9ecbkmq5da04djeufi \"...\")\n",
+  "stderr": "Session vpu9ecbkmq5da04djeufi (collection laiobsjxs3azk67pcljsm)\nAnalysing: What was the amount of payment PAY-00431, and which supplier was it paid to?\n  ✓ search_collection \"PAY-00431\" (lexical, match phrase, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 1 not returned before in this turn; no more\n  ✓ read_document [D1] register.docx from the beginning, part 1; more follow\n  ✓ search_collection \"Amount\" (lexical, match phrase, relevance): 1 FEU(s) in all; part 1: 1 returned (1-1), 1 not returned before in this turn; no more\nTokens for this question (all runs): model 27,758 in (15,852 cached), 129 out\nTokens for this session: model 27,758 in (15,852 cached), 129 out\n",
+  "limit": null,
+  "killed": false
+ }
+]
