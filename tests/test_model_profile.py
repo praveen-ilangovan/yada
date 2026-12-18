@@ -113,17 +113,56 @@ def test_a_curator_table_holds_only_what_it_states(tmp_path: Path) -> None:
     assert curator.options() == {"num_ctx": 8192, "num_predict": 2048}  # no sampling unless stated
 
 
+RESPONSES_CURATOR = (
+    '[curator]\nprovider = "openai_responses"\nname = "gpt-y"\ncontext_window = 8192\nmax_output_tokens = 2048\n'
+    'reasoning_effort = "low"\n'
+)
+
+
+def test_any_profile_may_declare_a_curator_on_the_responses_api(tmp_path: Path) -> None:
+    write(tmp_path, HOSTED + RESPONSES_CURATOR)
+
+    curator = load_model_profile("m", tmp_path).curator
+
+    assert curator is not None
+    assert (curator.provider.value, curator.name, curator.url, curator.reasoning_effort) == (
+        "openai_responses", "gpt-y", None, "low",
+    )  # fmt: skip
+    assert curator.recorded()["provider"] == "openai_responses"
+
+
+def test_an_ollama_curator_is_recorded_as_before(tmp_path: Path) -> None:
+    write(tmp_path, HOSTED + CURATOR)  # a hosted profile may name an Ollama curator too
+
+    curator = load_model_profile("m", tmp_path).curator
+
+    assert curator is not None
+    assert "provider" not in curator.recorded() and "reasoning_effort" not in curator.recorded()
+    assert curator.recorded()["url"] == "http://localhost:11434/"
+
+
 @pytest.mark.parametrize(
     ("text", "message"),
     [
-        (HOSTED + CURATOR, "curator: only an Ollama model can curate; this profile's provider is openai_responses"),
+        (VALID + CURATOR + 'provider = "openai_compatible"\n', "a curator is run over ollama or openai_responses"),
+        (VALID + CURATOR + 'reasoning_effort = "low"\n', "only an openai_responses curator takes it"),
+        (HOSTED + RESPONSES_CURATOR + "top_k = 20\n", "an openai_responses curator takes no such sampling"),
         (VALID + CURATOR + 'token = "t"\n', "never holds a secret"),
         (VALID + CURATOR + "top_n = 3\n", "curator.top_n: Extra inputs are not permitted"),
         (VALID + CURATOR.replace("2048", "8192"), r"max_output_tokens \(8192\) must be less than context_window"),
         (VALID + CURATOR.replace('name = "m:7b"\n', ""), "curator.name: Field required"),
         (VALID + CURATOR + "top_p = 1.5\n", "curator.top_p"),
     ],
-    ids=["hosted", "secret", "unknown-field", "output-not-within-window", "no-name", "top-p-out-of-range"],
+    ids=[
+        "chat-completions",
+        "ollama-reasoning",
+        "responses-top-k",
+        "secret",
+        "unknown-field",
+        "output-not-within-window",
+        "no-name",
+        "top-p-out-of-range",
+    ],
 )
 def test_an_invalid_curator_table_is_refused_with_what_is_wrong(tmp_path: Path, text: str, message: str) -> None:
     write(tmp_path, text)

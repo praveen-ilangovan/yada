@@ -24,6 +24,7 @@ condensing. A curation that does not finish within them fails (``CurationFailure
 The log is never changed: curating changes what the model sees, not what is kept.
 """
 
+import datetime as dt
 import json
 import time
 from collections.abc import Callable, Mapping, Sequence
@@ -31,9 +32,10 @@ from dataclasses import dataclass
 from typing import Any, Protocol
 
 from yada.agent.eventlog import EventLog, specs, unknown_tool
-from yada.llm import NO_USAGE, ToolSpec, Usage
+from yada.llm import NO_USAGE, ChatResponse, Llm, LlmError, Message, Role, ToolSpec, Usage
 from yada.model_profile import CURATOR_PROVIDER, DEFAULT_OLLAMA_URL
 from yada.providers.ollama import OllamaClient, OllamaError, Transport
+from yada.settings import LlmProvider
 
 SELECT_SYSTEM_PROMPT = """## Role and responsibility
 
@@ -350,3 +352,130 @@ class OllamaCurator:
 def _count(data: Mapping[str, Any], name: str) -> int | None:
     value = data.get(name)
     return value if isinstance(value, int) and not isinstance(value, bool) else None
+
+
+# --- on OpenAI's Responses API ---------------------------------------------------------------------------------
+
+CallRecord = Callable[[dict[str, Any]], None]
+"""Receives one record per curator model call (``ResponsesCurator``), to assess curation apart from investigation."""
+
+
+class ResponsesCurator:
+    """A ``Curator`` on a model behind OpenAI's Responses API (``llm``: ``OpenAiResponsesLlm``), with the same prompts,
+    tools and rules as ``OllamaCurator``: the selection a loop of tool calls over the log, ended by
+    ``submit_selection``, a reply without a tool call ending it unsubmitted; the condensation one call without tools.
+
+    With ``record``, every model call is reported as it ends (``CallRecord``): when it started, its stage and step,
+    how long it took, the tokens the service reported (reasoning included), why it stopped, and what it returned (its
+    text, reasoning summary and tool calls), or the error that ended it."""
+
+    provider = LlmProvider.OPENAI_RESPONSES.value
+
+    def __init__(self, llm: Llm, model: str, record: CallRecord | None = None) -> None:
+        self.llm = llm
+        self.model = model
+        self.record = record
+        self.task = ""
+
+    def revision(self) -> str | None:
+        """The model as the service lists it; ``None`` when it cannot tell."""
+        try:
+            return self.llm.model().revision
+        except LlmError:
+            return None
+
+    def select(self, task: str, tools: EventLog, max_steps: int) -> Selection:
+        self.task = task
+        first = tools.events[0].key if tools.events else "-"
+        last = tools.events[-1].key if tools.events else "-"
+        user = SELECT_USER_TEMPLATE.format(task=task, count=len(tools.events), first=first, last=last)
+        messages = [Message(Role.SYSTEM, SELECT_SYSTEM_PROMPT), Message(Role.USER, user)]
+        offered = [*specs(tools.limits), SUBMIT_SPEC]
+        names = [spec.name for spec in offered]
+        usage = NO_USAGE
+        for step in range(1, max_steps + 1):
+            response = self._chat("select", step, messages, offered)
+            usage += response.usage
+            calls = response.message.tool_calls
+            if not calls:
+                return Selection(None, step, "replied without calling a tool", usage)
+            messages.append(response.message)
+            for call in calls:
+                if call.name not in names:
+                    content = unknown_tool(call.name, names)
+                elif call.name == SUBMIT:
+                    selected = call.arguments.get("events")
+                    if isinstance(selected, list):
+                        return Selection(tuple(str(r) for r in selected), step, usage=usage)
+                    content = "error: 'events' must be a list of event keys (E#)"
+                else:
+                    content = tools.run(call.name, call.arguments)
+                messages.append(Message(Role.TOOL, content, tool_call_id=call.id))
+        return Selection(None, max_steps, f"no selection submitted within {max_steps} steps", usage)
+
+    def condense(self, content: str, budget: int, chars: int) -> Condensed:
+        user = CONDENSE_USER_TEMPLATE.format(budget=budget, chars=chars, content=content)
+        response = self._chat("condense", 1, [Message(Role.SYSTEM, CONDENSE_SYSTEM_PROMPT), Message(Role.USER, user)])
+        return Condensed(response.message.content, response.usage)
+
+    def _chat(self, stage: str, step: int, messages: Sequence[Message], tools: Sequence[ToolSpec] = ()) -> ChatResponse:
+        started_at = dt.datetime.now(dt.UTC).isoformat(timespec="milliseconds")
+        started = time.monotonic()
+        try:
+            response = self.llm.chat(messages, tools)
+        except LlmError as error:
+            self._report(stage, step, started_at, started, messages, error=f"{type(error).__name__}: {error}")
+            raise
+        self._report(stage, step, started_at, started, messages, response=response)
+        return response
+
+    def _report(
+        self,
+        stage: str,
+        step: int,
+        started_at: str,
+        started: float,
+        messages: Sequence[Message],
+        response: ChatResponse | None = None,
+        error: str | None = None,
+    ) -> None:
+        if self.record is None:
+            return
+        entry: dict[str, Any] = {
+            "started_at": started_at,
+            "seconds": round(time.monotonic() - started, 3),
+            "stage": stage,
+            "step": step,
+            "task": self.task,
+            "model": self.model,
+            "messages": len(messages),
+            "input_chars": sum(len(m.content) for m in messages),
+        }
+        if response is not None:
+            reasoning = response.model.properties.get("reasoning_tokens")
+            entry |= {
+                "revision": response.model.revision,
+                "stop": response.stop.value,
+                "usage": {
+                    "input": response.usage.input_tokens,
+                    "cached": response.usage.cached_input_tokens,
+                    "output": response.usage.output_tokens,
+                    "reasoning": int(reasoning) if reasoning is not None else None,
+                },
+                "content": response.message.content,
+                "reasoning_summary": response.message.reasoning,
+                "tool_calls": [{"name": c.name, "arguments": c.arguments} for c in response.message.tool_calls],
+            }
+        if error is not None:
+            entry["error"] = error
+        self.record(entry)
+
+
+def call_log(path: Any) -> CallRecord:
+    """A ``CallRecord`` appending each record to the file at ``path``, one JSON object per line."""
+
+    def record(entry: dict[str, Any]) -> None:
+        with open(path, "a", encoding="utf-8") as f:
+            f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+
+    return record

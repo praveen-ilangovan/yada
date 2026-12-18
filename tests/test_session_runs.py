@@ -193,7 +193,7 @@ def test_a_snapshot_keeps_no_credentials_from_a_url() -> None:
         "source": "profile",
         "profile": "gemma4-31b",
         "provider": "ollama",
-        "configuration": gemma.curator.model_dump(mode="json"),
+        "configuration": gemma.curator.recorded(),  # as recorded before curators could run over another protocol
     }
 
 

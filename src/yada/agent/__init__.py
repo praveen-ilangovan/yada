@@ -16,9 +16,10 @@ uses it through its interface, and records its changes in the log.
 """
 
 from collections.abc import Callable
+from pathlib import Path
 
 from yada.agent.budget import FixedBudget
-from yada.agent.curation import Curator, OllamaCurator
+from yada.agent.curation import Curator, OllamaCurator, ResponsesCurator, call_log
 from yada.agent.eventlog import EventLimits
 from yada.agent.harness import Agent, AgentLimits, Observer, no_notices
 from yada.agent.toolbox import CollectionToolbox, ToolLimits
@@ -39,7 +40,7 @@ from yada.services.navigation_service import NavigationService
 from yada.services.reading_service import ReadingService, ReadLimits
 from yada.services.retrieval_service import create_retrieval_service
 from yada.services.unit_service import create_unit_service
-from yada.settings import Settings
+from yada.settings import LlmProvider, Settings
 
 
 def tool_limits(settings: Settings, prompt_tokens: int | None = None) -> ToolLimits:
@@ -170,18 +171,36 @@ def create_agent(
         limits,
         observer,
         lambda: create_investigation_memory(settings),
-        curator_for_profile(models.curator),
+        curator_for_profile(models.curator, key, settings.curator_call_log),
     )
 
 
 def create_curator(settings: Settings) -> Curator:
     """The context curator configured in ``settings``: every agent has one (``context``). Described as a curator
     profile (``run_configuration.settings_curator``), so that it is built, and recorded, as a profile's is."""
-    return curator_for_profile(settings_curator(settings))
+    key = settings.llm_api_key.get_secret_value() if settings.llm_api_key is not None else None
+    return curator_for_profile(settings_curator(settings), key, settings.curator_call_log)
 
 
-def curator_for_profile(curator: CuratorProfile) -> Curator:
-    """The context curator a curator profile describes: a model profile's ``curator`` table (product decision of
-    2026-12-05), or the settings' curator. The one way a curator is made."""
+def curator_for_profile(curator: CuratorProfile, api_key: str | None = None, calls: Path | None = None) -> Curator:
+    """The context curator a curator profile describes: a model profile's ``curator`` table (product decisions of
+    2026-12-05 and 2026-12-18), or the settings' curator. The one way a curator is made: an Ollama model
+    (``OllamaCurator``), or one behind OpenAI's Responses API (``ResponsesCurator``, called with ``api_key``, each of
+    its model calls appended to ``calls`` when given)."""
+    if curator.provider is LlmProvider.OPENAI_RESPONSES:
+        from yada.providers.llm.openai_compatible import DEFAULT_URL
+        from yada.providers.llm.openai_responses import OpenAiResponsesLlm
+
+        llm = OpenAiResponsesLlm(
+            curator.name,
+            url=str(curator.url) if curator.url is not None else DEFAULT_URL,
+            api_key=api_key,
+            context_tokens=curator.context_window,
+            max_output_tokens=curator.max_output_tokens,
+            temperature=curator.temperature,
+            timeout=curator.timeout_seconds,
+            reasoning_effort=curator.reasoning_effort,
+        )
+        return ResponsesCurator(llm, curator.name, call_log(calls) if calls is not None else None)
     transport = http_transport(str(curator.url).rstrip("/"), curator.timeout_seconds, "curator_url")
     return OllamaCurator(transport, curator.name, curator.options())

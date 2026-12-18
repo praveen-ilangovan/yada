@@ -231,12 +231,25 @@ class Settings(BaseSettings):
     """The most model calls one run of an investigation makes; at the limit it pauses, resumable (each resumed run has
     the same allowance). Raise it for long investigations, e.g. reading whole documents."""
 
+    curator_provider: LlmProvider = LlmProvider.OLLAMA
+    """The protocol the curator is run over: ``ollama`` (the default) or ``openai_responses`` (called with
+    ``llm_api_key``)."""
+
     curator_model: str = "gemma4:31b"
-    """The model (served by Ollama at ``curator_url``) that curates the history when the model's context does not hold
-    it (``yada.agent.context``: the one context workflow; compaction only if curating fails)."""
+    """The model (served by Ollama at ``curator_url``, or by ``curator_provider``) that curates the history when the
+    model's context does not hold it (``yada.agent.context``: the one context workflow; compaction only if curating
+    fails)."""
 
     curator_url: str = "http://localhost:11434"
-    """The Ollama server the curator model is served by."""
+    """The Ollama server the curator model is served by; for ``openai_responses``, used only when set (OpenAI's API
+    otherwise)."""
+
+    curator_reasoning_effort: LlmReasoningEffort | None = None
+    """For an ``openai_responses`` curator: how much it reasons (the model's default when unset)."""
+
+    curator_call_log: Path | None = None
+    """When set, every curator call of an ``openai_responses`` curator is appended to this file, one JSON object per
+    line (its stage, step, timing, tokens and output), so that curation can be assessed apart from investigation."""
 
     curator_context_window: PositiveInt = 262_144
     """The context window the curator model is loaded with (Ollama's ``num_ctx``)."""

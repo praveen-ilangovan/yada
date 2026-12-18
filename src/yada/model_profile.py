@@ -10,9 +10,9 @@ Profiles live in ``config/models/<name>.toml`` (``llm_profiles_dir``); ``llm_pro
 profile is independent of how it is used and never holds a secret: an API key is a setting (``llm_api_key``, from
 the environment), and a profile naming one is refused.
 
-A profile may also declare, in a ``curator`` table of its own, how its model is run as the context curator
-(``CuratorProfile``): only for an Ollama model, with every value stated there. Nothing is taken from the profile's
-other fields, and nothing is merged (product decision of 2026-12-05).
+A profile may also declare, in a ``curator`` table of its own, how a model is run as the context curator
+(``CuratorProfile``): an Ollama model, or one behind OpenAI's Responses API, with every value stated there. Nothing is
+taken from the profile's other fields, and nothing is merged (product decisions of 2026-12-05 and 2026-12-18).
 """
 
 import tomllib
@@ -56,26 +56,39 @@ DEFAULT_OLLAMA_URL = "http://localhost:11434"
 
 
 CURATOR_PROVIDER = "ollama"
-"""The protocol every curator is run over (``CuratorProfile``: an Ollama model; ``OllamaCurator``)."""
+"""The protocol a curator is run over when its table names none (``OllamaCurator``)."""
+
+CURATOR_PROVIDERS = frozenset({LlmProvider.OLLAMA, LlmProvider.OPENAI_RESPONSES})
+"""The protocols a curator can be run over: Ollama (``OllamaCurator``) and OpenAI's Responses API
+(``ResponsesCurator``)."""
 
 
 class CuratorProfile(BaseModel):
-    """How a profile's model is run as the context curator (``yada.agent.curation.OllamaCurator``): an Ollama model,
-    every value stated in the profile's ``curator`` table, none taken from the profile's other fields."""
+    """How a model is run as the context curator (``yada.agent.curation``): every value stated in a profile's
+    ``curator`` table, none taken from the profile's other fields. ``provider`` says how: an Ollama model
+    (``OllamaCurator``, the default) or one behind OpenAI's Responses API (``ResponsesCurator``)."""
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    name: str
-    """The model as Ollama names it."""
+    provider: LlmProvider = LlmProvider.OLLAMA
+    """The protocol the curator is run over: ``ollama`` (the default) or ``openai_responses``."""
 
-    url: AnyHttpUrl = AnyHttpUrl(DEFAULT_OLLAMA_URL)
-    """The Ollama server the curator is served by; Ollama's own address when omitted (never the profile's ``url``)."""
+    name: str
+    """The model as its provider names it."""
+
+    url: AnyHttpUrl | None = None
+    """The server the curator is served by: for Ollama, Ollama's own address when omitted (never the profile's
+    ``url``); for the Responses API, OpenAI's API when omitted."""
 
     context_window: PositiveInt
-    """The context window the curator is loaded with (Ollama's ``num_ctx``)."""
+    """The most tokens one curator call may hold (for Ollama, the window the model is loaded with: ``num_ctx``)."""
 
     max_output_tokens: PositiveInt
-    """The most tokens one curator call may generate, its thinking included (Ollama's ``num_predict``)."""
+    """The most tokens one curator call may generate, its reasoning included (Ollama's ``num_predict``)."""
+
+    reasoning_effort: LlmReasoningEffort | None = None
+    """For ``openai_responses`` only: how much the curator reasons; the model's default when omitted. An Ollama curator
+    always thinks."""
 
     temperature: float | None = Field(default=None, ge=0)
     """Sampling temperature; sent only when set."""
@@ -95,18 +108,41 @@ class CuratorProfile(BaseModel):
     @model_validator(mode="before")
     @classmethod
     def _no_secrets(cls, data: Any) -> Any:
-        return _refuse_secrets(data)
+        data = _refuse_secrets(data)
+        if isinstance(data, dict) and data.get("provider", CURATOR_PROVIDER) == CURATOR_PROVIDER:
+            data = {**data, "url": data.get("url") or DEFAULT_OLLAMA_URL}  # Ollama's own address when omitted
+        return data
 
     @model_validator(mode="after")
     def _check(self) -> Self:
         if not self.name.strip():
             raise ValueError("name must name a model")
+        if self.provider not in CURATOR_PROVIDERS:
+            raise ValueError(
+                f"provider: a curator is run over {' or '.join(sorted(p.value for p in CURATOR_PROVIDERS))}, "
+                f"not {self.provider.value}"
+            )
         if self.max_output_tokens >= self.context_window:
             raise ValueError(
                 f"max_output_tokens ({self.max_output_tokens}) must be less than context_window "
                 f"({self.context_window}): a call holds the prompt too"
             )
+        if self.provider is LlmProvider.OLLAMA and self.reasoning_effort is not None:
+            raise ValueError("reasoning_effort: only an openai_responses curator takes it (an Ollama curator thinks)")
+        if self.provider is LlmProvider.OPENAI_RESPONSES:
+            unused = [n for n in ("top_p", "top_k", "seed") if getattr(self, n) is not None]
+            if unused:
+                raise ValueError(f"{', '.join(unused)}: an openai_responses curator takes no such sampling")
         return self
+
+    def recorded(self) -> dict[str, Any]:
+        """The configuration as a run records it: an Ollama curator's exactly as it was before curators could be run
+        over another protocol (no ``provider`` or ``reasoning_effort``), any other's in full."""
+        dumped = self.model_dump(mode="json")
+        if self.provider is LlmProvider.OLLAMA:
+            dumped.pop("provider")
+            dumped.pop("reasoning_effort")
+        return dumped
 
     def options(self) -> dict[str, Any]:
         """The Ollama options a curator call is made with: the window and output limit, and each sampling value set."""
@@ -179,8 +215,8 @@ class ModelProfile(BaseModel):
     is retried."""
 
     curator: CuratorProfile | None = None
-    """How this model is run as the context curator, if it may be: the profile's ``curator`` table, only for an
-    ``ollama`` profile. Omitted, the profile does not curate."""
+    """How a model is run as the context curator, if this profile may curate: the profile's ``curator`` table, which
+    states its own provider (any profile may declare one). Omitted, the profile does not curate."""
 
     @model_validator(mode="before")
     @classmethod
@@ -203,10 +239,6 @@ class ModelProfile(BaseModel):
             raise ValueError(
                 f"max_output_tokens ({self.max_output_tokens}) must be less than context_window "
                 f"({self.context_window}): a call holds the prompt too"
-            )
-        if self.curator is not None and self.provider is not LlmProvider.OLLAMA:
-            raise ValueError(
-                f"curator: only an Ollama model can curate; this profile's provider is {self.provider.value}"
             )
         return self
 

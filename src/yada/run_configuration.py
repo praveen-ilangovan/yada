@@ -21,14 +21,13 @@ from pydantic import ValidationError
 
 from yada.exceptions import YadaException
 from yada.model_profile import (
-    CURATOR_PROVIDER,
     CuratorProfile,
     ModelProfile,
     ModelProfileError,
     configured_profile,
     load_model_profile,
 )
-from yada.settings import Settings
+from yada.settings import LlmProvider, Settings
 
 CURATOR_SAMPLING: dict[str, Any] = {"temperature": 0.6, "top_p": 0.95, "top_k": 20, "seed": 0}
 """The sampling a curator configured by settings is run with (the command line's and the benchmark's curator)."""
@@ -200,14 +199,26 @@ def resolve_settings(settings: Settings) -> ResolvedModels:
 
 
 def settings_curator(settings: Settings) -> CuratorProfile:
-    """The curator ``settings`` configure (``YADA_CURATOR_*``, with the fixed sampling), as a curator profile."""
+    """The curator ``settings`` configure (``YADA_CURATOR_*``), as a curator profile: an Ollama curator with the fixed
+    sampling (``CURATOR_SAMPLING``), or one behind OpenAI's Responses API (``curator_provider``) with the reasoning
+    effort set (``curator_reasoning_effort``), on OpenAI's API unless ``curator_url`` is set."""
+    if settings.curator_provider is LlmProvider.OLLAMA:
+        return CuratorProfile(
+            name=settings.curator_model,
+            url=settings.curator_url,
+            context_window=settings.curator_context_window,
+            max_output_tokens=settings.curator_max_output_tokens,
+            timeout_seconds=settings.curator_timeout,
+            **CURATOR_SAMPLING,
+        )
     return CuratorProfile(
+        provider=settings.curator_provider,
         name=settings.curator_model,
-        url=settings.curator_url,
+        url=settings.curator_url if "curator_url" in settings.model_fields_set else None,
         context_window=settings.curator_context_window,
         max_output_tokens=settings.curator_max_output_tokens,
+        reasoning_effort=settings.curator_reasoning_effort,
         timeout_seconds=settings.curator_timeout,
-        **CURATOR_SAMPLING,
     )
 
 
@@ -231,13 +242,13 @@ def execution_configuration(investigator: Mapping[str, Any]) -> dict[str, Any]:
 
 def curator_snapshot(curator: CuratorProfile, profile: str | None, shown: CuratorShown | None = None) -> dict[str, Any]:
     """The curator ``curator``, from profile ``profile`` (``None``: from settings), without any credentials; with the
-    protocol it is run over (``provider``: the curator implementation's, ``CURATOR_PROVIDER``) and how its profile shows
+    protocol it is run over (``provider``: the curator implementation's) and how its profile shows
     it (``shown``), when known."""
     snapshot: dict[str, Any] = {
         "source": "settings" if profile is None else "profile",
         "profile": profile,
-        "provider": CURATOR_PROVIDER,
-        "configuration": _without_credentials(curator.model_dump(mode="json")),
+        "provider": curator.provider.value,
+        "configuration": _without_credentials(curator.recorded()),
     }
     if shown is not None:
         snapshot["display_name"] = shown.display_name
