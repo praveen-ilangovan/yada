@@ -55,6 +55,16 @@ class EmbeddingProvider(StrEnum):
     """A local (or reachable) Ollama server; ``embedding_url`` defaults to ``http://localhost:11434``."""
 
 
+class CurationMethod(StrEnum):
+    """How a curated history is made to fit, once the curator has selected the relevant events."""
+
+    CONDENSATION = "condensation"
+    """The default: the selected events, as stored, condensed by the curator's model while they exceed the budget."""
+    ASSEMBLY = "assembly"
+    """Experimental (2026-12-19): the selected events, verbatim, the most recent that fit, and a directory of the rest
+    (``yada.agent.assembly``); no model call."""
+
+
 class LlmProvider(StrEnum):
     """What runs the language model YADA reasons with."""
 
@@ -250,6 +260,10 @@ class Settings(BaseSettings):
     curator_call_log: Path | None = None
     """When set, every curator call of an ``openai_responses`` curator is appended to this file, one JSON object per
     line (its stage, step, timing, tokens and output), so that curation can be assessed apart from investigation."""
+
+    curation_method: CurationMethod = CurationMethod.CONDENSATION
+    """How a curated history is made to fit: ``condensation`` (the default) or ``assembly`` (experimental: verbatim
+    events and a directory, ``yada.agent.assembly``). Selection is the same for both."""
 
     curator_context_window: PositiveInt = 262_144
     """The context window the curator model is loaded with (Ollama's ``num_ctx``)."""

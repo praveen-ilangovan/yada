@@ -210,6 +210,11 @@ class Curated:
     revision: str | None = None
     """The revision of ``model`` its provider served when curating began (``Curator.revision``); ``None``: not
     recorded (before 2026-12-10), or the provider could not tell."""
+    assembled: bool = False
+    """``history`` was assembled from the selected events (``assembly``), not condensed: it is the whole view the
+    model is shown, and ``condensed`` is 0."""
+    omitted: tuple[str, ...] = ()
+    """For an assembled history: the selected events it lists in its directory instead of showing them."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -368,6 +373,7 @@ def to_json(event: TurnEvent) -> dict[str, Any]:
                 "usage": _usage(event.usage),
                 "provider": event.provider,
                 "revision": event.revision,
+                **({"assembled": True, "omitted": list(event.omitted)} if event.assembled else {}),
             }
         case CurationFailed():
             return {
@@ -464,6 +470,8 @@ def from_json(data: dict[str, Any]) -> TurnEvent:
                 _read_usage(data.get("usage")),  # not recorded before 2026-11-28
                 data.get("provider"),  # not recorded before 2026-12-10
                 data.get("revision"),
+                data.get("assembled", False),  # recorded only for an assembled history
+                tuple(data.get("omitted", ())),
             )
         if kind == "curation_failed":
             return CurationFailed(

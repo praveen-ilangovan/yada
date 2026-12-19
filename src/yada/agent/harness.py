@@ -80,7 +80,7 @@ from yada.agent.budget import BudgetPolicy, BudgetRequest, CallBudget, FixedBudg
 from yada.agent.compaction import MAX_STUBS, compact
 from yada.agent.context import Context, CuratedView, History, Reduction, history, turn_messages, validate
 from yada.agent.context import assemble as assemble_context
-from yada.agent.curation import Curation, Curator, curate, present
+from yada.agent.curation import Curation, Curator, curate, present, presented
 from yada.agent.eventlog import (
     EVENT_TOOLS,
     READ_EVENT,
@@ -123,6 +123,7 @@ from yada.investigation import (
     create_investigation_memory,
 )
 from yada.llm import NO_USAGE, Llm, LlmGenerationError, LlmModel, StopReason, ToolCall, ToolSpec, Usage
+from yada.settings import CurationMethod
 from yada.units import approximate_tokens
 
 STEPS = "[Investigation steps, kept by YADA: {used} of this run's {limit} used, {remaining} remaining]"
@@ -146,6 +147,8 @@ class AgentLimits:
     """The event tools' limits (``eventlog``)."""
     max_stubs: int = MAX_STUBS
     """The most stubs of left-out results a call's context keeps (``context``)."""
+    curation: CurationMethod = CurationMethod.CONDENSATION
+    """How a curated history is made to fit (``curation``): condensed (the default) or assembled (experimental)."""
 
     def __post_init__(self) -> None:
         if self.max_steps < 1:
@@ -410,7 +413,7 @@ class _Run:
         latest, _ = self.curation(events)
         if latest is None:
             return None
-        return CuratedView(latest.covers, present(latest.history, latest.references))
+        return CuratedView(latest.covers, presented(latest.history, latest.references, latest.assembled))
 
     def history(self, events: Sequence[TurnEvent], curated: CuratedView | None) -> History:
         """The complete eligible history: every earlier turn and this turn's messages, ``curated`` shown if given."""
@@ -452,17 +455,21 @@ class _Run:
         def measure(text: str) -> int:
             return round(approximate_tokens(text) * calibration)
 
+        method = self.agent._limits.curation
+
         def budget_for(references: Sequence[str]) -> int:
+            if method is CurationMethod.ASSEMBLY:  # the assembled view is shown as it is, its header its own
+                return prompt_tokens - others
             return prompt_tokens - others - measure(present("", references))
 
         limit = self.agent._limits.max_steps
         try:
-            outcome = curate(curator, started.question, log, budget_for, measure, limit)
+            outcome = curate(curator, started.question, log, budget_for, measure, limit, method)
         except YadaException as error:  # the curator's model unavailable or failing
             outcome = None
             failure = f"{type(error).__name__}: {error}"
         if isinstance(outcome, Curation):
-            view = CuratedView(covers, present(outcome.history, outcome.references))
+            view = CuratedView(covers, presented(outcome.history, outcome.references, outcome.assembled))
             context = self.assemble(events, prompt, self.history(events, view))
             problems = validate(context, prompt_tokens)
             if not problems:
@@ -484,6 +491,8 @@ class _Run:
                     outcome.usage,
                     curator.provider,
                     revision,
+                    outcome.assembled,
+                    outcome.omitted,
                 )
                 self.agent._record(self.log, curated)
                 numbered = _numbered([*(turn.events for turn in self.earlier), self.log.events()])

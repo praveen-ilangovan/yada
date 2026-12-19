@@ -19,6 +19,10 @@ Curating takes two stages:
    text (``CONDENSE_SYSTEM_PROMPT``), again (on its own output) while it still exceeds it; it is never told the
    references, which the harness keeps.
 
+With ``CurationMethod.ASSEMBLY`` (experimental, 2026-12-19), the second stage is replaced: the selected events are
+assembled deterministically (``assembly``: verbatim, the most recent that fit, the rest in a directory), whether or
+not they fit; no model is called after selection, and the assembled view is shown as it is (not ``present``-ed).
+
 Both stages are bounded by the agent's execution limit (``max_steps``): model calls of the selection, attempts at
 condensing. A curation that does not finish within them fails (``CurationFailure``); the harness then compacts.
 The log is never changed: curating changes what the model sees, not what is kept.
@@ -31,11 +35,12 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any, Protocol
 
+from yada.agent.assembly import assemble
 from yada.agent.eventlog import EventLog, specs, unknown_tool
 from yada.llm import NO_USAGE, ChatResponse, Llm, LlmError, Message, Role, ToolSpec, Usage
 from yada.model_profile import CURATOR_PROVIDER, DEFAULT_OLLAMA_URL
 from yada.providers.ollama import OllamaClient, OllamaError, Transport
-from yada.settings import LlmProvider
+from yada.settings import CurationMethod, LlmProvider
 
 SELECT_SYSTEM_PROMPT = """## Role and responsibility
 
@@ -190,6 +195,10 @@ class Curation:
     condense_seconds: float
     usage: Usage = NO_USAGE
     """The tokens the curator's model calls used, selecting and condensing, as reported."""
+    assembled: bool = False
+    """``history`` was assembled (``assembly``): the whole view, shown as it is."""
+    omitted: tuple[str, ...] = ()
+    """For an assembled history: the selected events listed in its directory instead of shown."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -209,10 +218,12 @@ def curate(
     budget_for: Callable[[Sequence[str]], int],
     measure: Callable[[str], int],
     max_steps: int,
+    method: CurationMethod = CurationMethod.CONDENSATION,
 ) -> Curation | CurationFailure:
     """Curate the session's events (``log``) for ``task``: select (at most ``max_steps`` model calls), retrieve the
     selected events' stored form unchanged, and condense it only if it exceeds the budget (``budget_for`` the selected
-    references, as ``measure`` counts), again while it does, at most ``max_steps`` times."""
+    references, as ``measure`` counts), again while it does, at most ``max_steps`` times. With ``ASSEMBLY``, assemble
+    the selected events within the budget instead (``budget_for`` is then the room for the whole view)."""
     started = time.monotonic()
     selection = curator.select(task, log, max_steps)
     select_seconds = time.monotonic() - started
@@ -227,6 +238,27 @@ def curate(
     budget = budget_for(references)
     content = "\n\n".join(e.source for e in selected)
     selected_tokens = measure(content) if content else 0
+    if method is CurationMethod.ASSEMBLY:
+        started = time.monotonic()
+        assembled = assemble(selected, log, budget, measure)
+        if assembled is None:
+            reason = f"the directory of the {len(selected)} selected event(s) alone exceeds the budget of {budget}"
+            return CurationFailure(reason, selection.steps, select_seconds, time.monotonic() - started, selection.usage)
+        return Curation(
+            assembled.history,
+            references,
+            budget,
+            0,
+            selected_tokens,
+            assembled.tokens,
+            unknown,
+            selection.steps,
+            select_seconds,
+            0.0,
+            selection.usage,
+            assembled=True,
+            omitted=assembled.omitted,
+        )
     history, size, condensed, usage = content, selected_tokens, 0, selection.usage
     started = time.monotonic()
     while size > budget:
@@ -258,6 +290,12 @@ def present(history: str, references: Sequence[str]) -> str:
     events it was drawn from, then the history."""
     drawn = f"Drawn from events: {', '.join(references)}." if references else "No event was selected."
     return f"{NOTICE}\n{ACCESS}\n{drawn}\n\n{history}".rstrip()
+
+
+def presented(history: str, references: Sequence[str], assembled: bool) -> str:
+    """A curated history as the investigating model is shown it: an assembled one as it is (its header and directory
+    its own), a condensed one ``present``-ed."""
+    return history if assembled else present(history, references)
 
 
 # --- on Ollama -------------------------------------------------------------------------------------------------

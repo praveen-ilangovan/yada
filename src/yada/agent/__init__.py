@@ -163,6 +163,7 @@ def create_agent(
         settings.agent_max_steps,
         budget,
         events=event_limits(settings, tools),
+        curation=settings.curation_method,
     )
     key = settings.llm_api_key.get_secret_value() if settings.llm_api_key is not None else None
     return Agent(

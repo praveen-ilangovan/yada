@@ -603,6 +603,8 @@ class _AskProgress:
             typer.echo("  A response was cut off at the output limit (its calls not run): asked once more", err=True)
         elif isinstance(notice, Curated):
             how = f"condensed {notice.condensed}x" if notice.condensed else "unchanged"
+            if notice.assembled:
+                how = f"assembled, {len(notice.references) - len(notice.omitted)} shown, {len(notice.omitted)} listed"
             typer.echo(
                 f"  Curated the history ({notice.model}, {notice.selection_steps} step(s)): "
                 f"{len(notice.references)} of {notice.entries} log entries selected, {notice.selected_tokens} tokens, "

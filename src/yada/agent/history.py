@@ -160,10 +160,11 @@ def shown_again(event: TurnEvent, whole: bool) -> tuple[Shown, ...]:
 
 def curated_shown(curated: Curated, events: Mapping[str, TurnEvent]) -> tuple[MemoryEntry, ...]:
     """What a curated history showed again: the content of the events it was drawn from (``events``, by key), whole
-    when it was not condensed, partially when it was."""
+    when it was not condensed, partially when it was; for an assembled history, only the events it shows, whole."""
+    omitted = set(curated.omitted)
     return tuple(
         entry
         for key in curated.references
-        if (event := events.get(key)) is not None
+        if key not in omitted and (event := events.get(key)) is not None
         for entry in shown_again(event, curated.condensed == 0)
     )
