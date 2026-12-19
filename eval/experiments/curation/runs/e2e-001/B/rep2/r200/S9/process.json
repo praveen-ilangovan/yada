@@ -1,0 +1,17 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "zl6vku5zbci1scrc5qv3v",
+   "Are any payments in the register dated outside the financial year 2024/25 (1 April 2024 to 31 March 2025)?"
+  ],
+  "exit_code": 0,
+  "seconds": 14.4,
+  "stdout": "No. The earliest payment date in the register is **1 April 2024** [S2], and the latest is **25 March 2025** [S20]. All listed payments fall within the 2024/25 financial year.\n\nSources\n  [S2] register.docx > Elverstone Valley Council: payments register, financial year 2024/25\n  [S20] register.docx > Elverstone Valley Council: payments register, financial year 2024/25\n\nCitations: valid\n\nSession jucnk2pxqoxs8a33bpkyw  (follow up: yada ask -s jucnk2pxqoxs8a33bpkyw \"...\")\n",
+  "stderr": "Session jucnk2pxqoxs8a33bpkyw (collection zl6vku5zbci1scrc5qv3v)\nAnalysing: Are any payments in the register dated outside the financial year 2024/25 (1 April 2024 to 31 March 2025)?\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ read_document_info [D1] register.docx\n  ✓ search_collection \"2023 2026\" (lexical, match any, relevance) in [D1] register.docx: 0 FEU(s) in all (no FEU contains any of: 2023 2026); part 1: 0 returned, 0 not returned before in this turn; no more\n  ✓ list_feus [D1] register.docx: 20 FEU(s) in all; part 1: 4 returned (1-4), 4 not returned before in this turn; more follow\n  ✓ list_feus [D1] register.docx: 20 FEU(s) in all; part 1: 5 returned (1-5), 1 not returned before in this turn; more follow\n  ✓ list_feus [D1] register.docx: 20 FEU(s) in all; part 2: 5 returned (6-10), 5 not returned before in this turn; more follow\n  ✓ list_feus [D1] register.docx: 20 FEU(s) in all; part 3: 5 returned (11-15), 5 not returned before in this turn; more follow\n  ✓ list_feus [D1] register.docx: 20 FEU(s) in all; part 4: 5 returned (16-20), 5 not returned before in this turn; no more\n  ✓ list_blocks [D1] register.docx: 3 block(s) in all; part 1: 3 returned (1-3); no more\n  ✓ read_document [D1] register.docx from [S20], part 1; more follow\nTokens for this question (all runs): model 98,278 in (31,886 cached), 739 out\nTokens for this session: model 98,278 in (31,886 cached), 739 out\n",
+  "limit": null,
+  "killed": false
+ }
+]

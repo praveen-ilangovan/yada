@@ -1,0 +1,45 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "zl6vku5zbci1scrc5qv3v",
+   "Are any payments in the register dated outside the financial year 2024/25 (1 April 2024 to 31 March 2025)?"
+  ],
+  "exit_code": 0,
+  "seconds": 40.5,
+  "stdout": "The analysis paused: it reached the step limit (agent_max_steps).\n\nSession 26tvno7syaerqtqjsx0jc  (continue: yada ask -s 26tvno7syaerqtqjsx0jc)\n",
+  "stderr": "Session 26tvno7syaerqtqjsx0jc (collection zl6vku5zbci1scrc5qv3v)\nAnalysing: Are any payments in the register dated outside the financial year 2024/25 (1 April 2024 to 31 March 2025)?\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ read_document_info [D1] register.docx\n  ✓ list_blocks [D1] register.docx: 3 block(s) in all; part 1: 3 returned (1-3); no more\n  ✓ search_collection \"2023 2026\" (lexical, match any, relevance): 0 FEU(s) in all (no FEU contains any of: 2023 2026); part 1: 0 returned, 0 not returned before in this turn; no more\n  ✓ list_feus [D1] register.docx: 20 FEU(s) in all; part 1: 20 returned (1-20), 20 not returned before in this turn; no more\n  ✓ read_document [D1] register.docx from [S22], part 1; more follow\n  ✓ search_collection \"PAY-00121\" (lexical, match phrase, relevance): 0 FEU(s) in all (no FEU contains the phrase: pay 00121); part 1: 0 returned, 0 not returned before in this turn; no more\n  ✓ read_coverage [D1] register.docx, uncovered, this turn: 1 stretch(es) in all; part 1: 1 returned (1-1); no more\n  ✓ read_document [D1] register.docx from [S22], part 1; no more\n  ✓ read_document [D1] register.docx from [S15], part 1; more follow\n  Curation failed (no selection submitted within 8 steps): compacted instead\n  ✓ search_collection \"01/2024 02/2024 03/2024 04/2025 05/2025 06/2025 07/2025 08/2025 09/2025 10/2025 11/2025 12/2025\" (lexical, match any, relevance): 20 FEU(s) in all; part 1: 4 returned (1-4), 0 not returned before in this turn; more follow\n  Curated the history (gpt-6-luna, 7 step(s)): 11 of 35 log entries selected, 25111 tokens, assembled, 10 shown, 1 listed: 10243 of a 19142-token budget; 7s\n  ✓ read_event [E17]: characters 0-20000\n  ✓ read_event [E17]: characters 20000-39774\n  Curated the history (gpt-6-luna, 7 step(s)): 10 of 41 log entries selected, 26067 tokens, assembled, 9 shown, 1 listed: 10620 of a 18719-token budget; 8s\n  ✓ read_event [E17]: characters 0-24000\nTokens for this question (all runs): model 119,767 in (42,452 cached), 608 out; curator 211,245 in (159,244 cached), 935 out\nTokens for this session: model 119,767 in (42,452 cached), 608 out; curator 211,245 in (159,244 cached), 935 out\n",
+  "limit": null,
+  "killed": false
+ },
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-s",
+   "26tvno7syaerqtqjsx0jc"
+  ],
+  "exit_code": 0,
+  "seconds": 36.3,
+  "stdout": "The analysis paused: it reached the step limit (agent_max_steps).\n\nSession 26tvno7syaerqtqjsx0jc  (continue: yada ask -s 26tvno7syaerqtqjsx0jc)\n",
+  "stderr": "Session 26tvno7syaerqtqjsx0jc (collection zl6vku5zbci1scrc5qv3v)\nResuming turn 1: Are any payments in the register dated outside the financial year 2024/25 (1 April 2024 to 31 March 2025)? (14 tool result(s) kept)\n  ✓ read_event [E17]: characters 24000-39774\n  Curated the history (gpt-6-luna, 6 step(s)): 9 of 50 log entries selected, 27860 tokens, assembled, 8 shown, 1 listed: 11302 of a 18058-token budget; 7s\n  ✓ read_event [E17]: characters 0-20000\n  ✓ read_event [E17]: characters 20000-39774\n  Curated the history (gpt-6-luna, 5 step(s)): 10 of 58 log entries selected, 27734 tokens, assembled, 9 shown, 1 listed: 11247 of a 18146-token budget; 4s\n  ✓ read_event [E17]: characters 0-24000\n  ✓ read_event [E17]: characters 24000-39774\n  Curated the history (gpt-6-luna, 5 step(s)): 4 of 66 log entries selected, 19028 tokens, assembled, 4 shown, 0 listed: 17716 of a 18054-token budget; 9s\n  ✓ search_collection \"PAY-00121\" (lexical, match phrase, relevance) in [D1] register.docx: 0 FEU(s) in all (no FEU contains the phrase: pay 00121); part 1: 0 returned, 0 not returned before in this turn; no more\n  ✓ list_events: 36 event(s) in all; part 1: 30 returned (1-30); more follow\n  ✓ read_event [E31]: characters 0-5764\nTokens for this question (all runs): model 325,899 in (84,716 cached), 1,288 out; curator 362,799 in (258,120 cached), 1,731 out\nTokens for this session: model 325,899 in (84,716 cached), 1,288 out; curator 362,799 in (258,120 cached), 1,731 out\n",
+  "limit": null,
+  "killed": false
+ },
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-s",
+   "26tvno7syaerqtqjsx0jc"
+  ],
+  "exit_code": 0,
+  "seconds": 40.0,
+  "stdout": "No. The earliest payment date in the register is **1 April 2024** and the latest is **25 March 2025**. All listed payments fall within the 2024/25 financial year. [S3, S4, S22]\n\nSources\n  [S3] register.docx > Elverstone Valley Council: payments register, financial year 2024/25\n  [S4] register.docx > Elverstone Valley Council: payments register, financial year 2024/25\n  [S22] register.docx > Elverstone Valley Council: payments register, financial year 2024/25\n\nCitations: valid\n\nSession 26tvno7syaerqtqjsx0jc  (follow up: yada ask -s 26tvno7syaerqtqjsx0jc \"...\")\n",
+  "stderr": "Session 26tvno7syaerqtqjsx0jc (collection zl6vku5zbci1scrc5qv3v)\nResuming turn 1: Are any payments in the register dated outside the financial year 2024/25 (1 April 2024 to 31 March 2025)? (22 tool result(s) kept)\n  ✓ read_event [E29]: characters 8000-9279\n  Curated the history (gpt-6-luna, 4 step(s)): 9 of 83 log entries selected, 27368 tokens, assembled, 8 shown, 1 listed: 11102 of a 18227-token budget; 8s\n  ✓ read_event [E17]: characters 0-22000\n  ✓ read_event [E17]: characters 22000-39774\n  Curated the history (gpt-6-luna, 4 step(s)): 10 of 91 log entries selected, 28747 tokens, assembled, 9 shown, 1 listed: 12375 of a 18098-token budget; 5s\n  ✓ read_event [E17]: characters 0-14000\n  ✓ read_event [E17]: characters 14000-28000\n  ✓ read_event [E17]: characters 28000-39774\n  Curated the history (gpt-6-luna, 2 step(s)): 10 of 99 log entries selected, 25937 tokens, assembled, 9 shown, 1 listed: 10617 of a 18664-token budget; 2s\n  ✓ read_event [E17]: characters 0-20500\n  ✓ read_event [E17]: characters 20500-39774\n  Curation failed (no selection submitted within 8 steps): compacted instead\nTokens for this question (all runs): model 495,791 in (135,882 cached), 1,659 out; curator 513,409 in (341,475 cached), 2,688 out\nTokens for this session: model 495,791 in (135,882 cached), 1,659 out; curator 513,409 in (341,475 cached), 2,688 out\n",
+  "limit": null,
+  "killed": false
+ }
+]

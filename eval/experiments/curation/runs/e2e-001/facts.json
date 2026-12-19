@@ -1,0 +1,3078 @@
+{
+ "A/rep1/r1000/S7": {
+  "limits": {
+   "session": "l0ijcv64xlxsnm119mofy",
+   "started_at": "2026-12-19T15:27:11.761+00:00",
+   "seconds": 14.3,
+   "processes": 1,
+   "exit_codes": [
+    0
+   ],
+   "killed": false,
+   "limit": null,
+   "outcome": "answered",
+   "export_error": null,
+   "cost_usd": {
+    "investigator": 0.0671,
+    "curator": 0,
+    "total": 0.0671
+   },
+   "curator_calls": 0,
+   "curator_seconds": 0
+  },
+  "outcome": "answered",
+  "validation": "valid",
+  "answer": "**Not strongly.** The payments are worth checking against the underlying cleaning contract, but the register does not show a clear pattern of a purchase being split to avoid director approval. The £10,000 threshold applies to the **purchase**, not to each payment. [S15]\n\nThe register shows 14 payments to Jessop Vale & Sons Ltd for cleaning, all charged to **CC-15 Housing**, totalling **£75,575.66**. Individual payments ranged from **£3,299.67 to £7,965.05** and were spaced **22–31 days apart** from April 2024 to March 2025. That roughly monthly pattern, with no payments close to £10,000, is consistent with routine billing rather than a cluster of invoices split just below the threshold. [S6, S13, S7, S8, S9, S1, S3, S11, S2, S14, S10, S4, S5, S12]\n\nThe key check is whether the invoices relate to **one contract or purchase** and, if so, whether a director approved its full value. The payment register alone cannot establish that; check the contract, purchase orders, invoices and approval record. [S15, S16]",
+  "model_calls": 3,
+  "tool_calls": 5,
+  "curations": [],
+  "selection_failures": 0,
+  "first_curation": null,
+  "after_first_curation": {
+   "model_calls": 0,
+   "tool_calls": 0,
+   "event_tool_calls": 0,
+   "input": 0,
+   "cached": 0,
+   "output": 0
+  },
+  "rows_before_first_curation": 151,
+  "rows_reacquired_by_tools": 0,
+  "rows_retrieved_by_read_event": 0,
+  "read_event_calls": []
+ },
+ "A/rep1/r1000/S8": {
+  "limits": {
+   "session": "sblec1et3o97oqdj0ar53",
+   "started_at": "2026-12-19T15:26:26.976+00:00",
+   "seconds": 44.8,
+   "processes": 2,
+   "exit_codes": [
+    0,
+    0
+   ],
+   "killed": false,
+   "limit": null,
+   "outcome": "answered",
+   "export_error": null,
+   "cost_usd": {
+    "investigator": 0.1629,
+    "curator": 0.0139,
+    "total": 0.1768
+   },
+   "curator_calls": 6,
+   "curator_seconds": 7.9
+  },
+  "outcome": "answered",
+  "validation": "valid",
+  "answer": "No. **PAY-00601** is the only missing ID between **PAY-00001** and **PAY-01001**. The register jumps directly from **PAY-00600** to **PAY-00602**. [S4, S59, S96]",
+  "model_calls": 12,
+  "tool_calls": 18,
+  "curations": [
+   {
+    "at": "E21",
+    "assembled": false,
+    "selected": 5,
+    "omitted": 0,
+    "history_tokens": 111,
+    "budget": 18640,
+    "condensed": 1
+   },
+   {
+    "at": "E30",
+    "assembled": false,
+    "selected": 9,
+    "omitted": 0,
+    "history_tokens": 20,
+    "budget": 20890,
+    "condensed": 1
+   }
+  ],
+  "selection_failures": 0,
+  "first_curation": "E21",
+  "after_first_curation": {
+   "model_calls": 8,
+   "tool_calls": 7,
+   "event_tool_calls": 6,
+   "input": 88485,
+   "cached": 42272,
+   "output": 1642
+  },
+  "rows_before_first_curation": 419,
+  "rows_reacquired_by_tools": 11,
+  "rows_retrieved_by_read_event": 20,
+  "read_event_calls": [
+   {
+    "at": "E41",
+    "event": "E28",
+    "in_directory": false,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 11,
+    "continued": true
+   },
+   {
+    "at": "E46",
+    "event": "E15",
+    "in_directory": false,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 20,
+    "continued": true
+   },
+   {
+    "at": "E48",
+    "event": "E11",
+    "in_directory": false,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 0,
+    "continued": true
+   },
+   {
+    "at": "E58",
+    "event": "E21",
+    "in_directory": false,
+    "in_drawn_from": false,
+    "failed": true,
+    "rows": 0,
+    "continued": true
+   },
+   {
+    "at": "E60",
+    "event": "E30",
+    "in_directory": false,
+    "in_drawn_from": false,
+    "failed": true,
+    "rows": 0,
+    "continued": true
+   }
+  ]
+ },
+ "A/rep1/r200/S9": {
+  "limits": {
+   "session": "ok5nhpb8af960wq64m47o",
+   "started_at": "2026-12-19T15:26:13.190+00:00",
+   "seconds": 13.7,
+   "processes": 1,
+   "exit_codes": [
+    0
+   ],
+   "killed": false,
+   "limit": null,
+   "outcome": "answered",
+   "export_error": null,
+   "cost_usd": {
+    "investigator": 0.1195,
+    "curator": 0,
+    "total": 0.1195
+   },
+   "curator_calls": 0,
+   "curator_seconds": 0
+  },
+  "outcome": "answered",
+  "validation": "valid",
+  "answer": "No. The earliest payment date in the register is **1 April 2024** [S3], and the latest is **25 March 2025** [S11]. All recorded payment dates fall within the 2024/25 financial year.",
+  "model_calls": 6,
+  "tool_calls": 10,
+  "curations": [],
+  "selection_failures": 0,
+  "first_curation": null,
+  "after_first_curation": {
+   "model_calls": 0,
+   "tool_calls": 0,
+   "event_tool_calls": 0,
+   "input": 0,
+   "cached": 0,
+   "output": 0
+  },
+  "rows_before_first_curation": 200,
+  "rows_reacquired_by_tools": 0,
+  "rows_retrieved_by_read_event": 0,
+  "read_event_calls": []
+ },
+ "A/rep2/r1000/S7": {
+  "limits": {
+   "session": "jjntg7222ujqf948ypt70",
+   "started_at": "2026-12-19T15:28:59.519+00:00",
+   "seconds": 11.0,
+   "processes": 1,
+   "exit_codes": [
+    0
+   ],
+   "killed": false,
+   "limit": null,
+   "outcome": "answered",
+   "export_error": null,
+   "cost_usd": {
+    "investigator": 0.0711,
+    "curator": 0,
+    "total": 0.0711
+   },
+   "curator_calls": 0,
+   "curator_seconds": 0
+  },
+  "outcome": "answered",
+  "validation": "valid",
+  "answer": "**The payments are worth checking, but the register does not strongly suggest that a single purchase was split to avoid director approval.** The council’s £10,000 threshold applies to the **purchase**, not to each payment. [S19]\n\nJessop Vale & Sons Ltd received 14 payments totalling **£75,575.66**, all coded to **CC-15 Housing — Cleaning**. The individual payments ranged from **£3,299.67 to £7,965.05**, and they were spaced **22 to 31 days apart**, rather than clustered within a few days or just below £10,000. That pattern is consistent with recurring cleaning bills, though it does not establish what was purchased or approved. [S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14]\n\nThe key check is whether the invoices were billed against one cleaning contract or purchase order. If so, check the **full committed value** and whether director approval was recorded. The register shows what was paid, not whether the payments were instalments under an approved contract or separate orders for one requirement. [S19, S20]",
+  "model_calls": 3,
+  "tool_calls": 4,
+  "curations": [],
+  "selection_failures": 0,
+  "first_curation": null,
+  "after_first_curation": {
+   "model_calls": 0,
+   "tool_calls": 0,
+   "event_tool_calls": 0,
+   "input": 0,
+   "cached": 0,
+   "output": 0
+  },
+  "rows_before_first_curation": 184,
+  "rows_reacquired_by_tools": 0,
+  "rows_retrieved_by_read_event": 0,
+  "read_event_calls": []
+ },
+ "A/rep2/r1000/S8": {
+  "limits": {
+   "session": "hejt6mkiji0e7cv5xng47",
+   "started_at": "2026-12-19T15:28:14.396+00:00",
+   "seconds": 45.1,
+   "processes": 2,
+   "exit_codes": [
+    0,
+    0
+   ],
+   "killed": false,
+   "limit": null,
+   "outcome": "answered",
+   "export_error": null,
+   "cost_usd": {
+    "investigator": 0.167,
+    "curator": 0.0167,
+    "total": 0.1838
+   },
+   "curator_calls": 6,
+   "curator_seconds": 5.2
+  },
+  "outcome": "answered",
+  "validation": "valid",
+  "answer": "No. **PAY-00601** is missing. The register jumps directly from **PAY-00600** to **PAY-00602**. [S59]",
+  "model_calls": 12,
+  "tool_calls": 23,
+  "curations": [
+   {
+    "at": "E21",
+    "assembled": false,
+    "selected": 6,
+    "omitted": 0,
+    "history_tokens": 44,
+    "budget": 18663,
+    "condensed": 1
+   },
+   {
+    "at": "E44",
+    "assembled": false,
+    "selected": 12,
+    "omitted": 0,
+    "history_tokens": 39,
+    "budget": 17431,
+    "condensed": 1
+   }
+  ],
+  "selection_failures": 0,
+  "first_curation": "E21",
+  "after_first_curation": {
+   "model_calls": 8,
+   "tool_calls": 13,
+   "event_tool_calls": 5,
+   "input": 99599,
+   "cached": 42272,
+   "output": 1970
+  },
+  "rows_before_first_curation": 204,
+  "rows_reacquired_by_tools": 39,
+  "rows_retrieved_by_read_event": 1,
+  "read_event_calls": [
+   {
+    "at": "E66",
+    "event": "E15",
+    "in_directory": false,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 1,
+    "continued": true
+   },
+   {
+    "at": "E68",
+    "event": "E42",
+    "in_directory": false,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 13,
+    "continued": true
+   }
+  ]
+ },
+ "A/rep2/r200/S9": {
+  "limits": {
+   "session": "lyiog01c34eniwf0hchio",
+   "started_at": "2026-12-19T15:27:26.077+00:00",
+   "seconds": 48.3,
+   "processes": 3,
+   "exit_codes": [
+    0,
+    0,
+    0
+   ],
+   "killed": false,
+   "limit": null,
+   "outcome": "answered",
+   "export_error": null,
+   "cost_usd": {
+    "investigator": 0.4393,
+    "curator": 0.0119,
+    "total": 0.4512
+   },
+   "curator_calls": 18,
+   "curator_seconds": 16.2
+  },
+  "outcome": "answered",
+  "validation": "valid",
+  "answer": "No. The earliest payment in the register is dated 1 April 2024 and the latest is dated 25 March 2025. All recorded payment dates fall within the 2024/25 financial year (1 April 2024 to 31 March 2025). [S3, S4, S22]",
+  "model_calls": 18,
+  "tool_calls": 27,
+  "curations": [
+   {
+    "at": "E27",
+    "assembled": false,
+    "selected": 2,
+    "omitted": 0,
+    "history_tokens": 14574,
+    "budget": 18636,
+    "condensed": 0
+   },
+   {
+    "at": "E40",
+    "assembled": false,
+    "selected": 3,
+    "omitted": 0,
+    "history_tokens": 15009,
+    "budget": 18444,
+    "condensed": 0
+   },
+   {
+    "at": "E62",
+    "assembled": false,
+    "selected": 5,
+    "omitted": 0,
+    "history_tokens": 63,
+    "budget": 18463,
+    "condensed": 1
+   }
+  ],
+  "selection_failures": 0,
+  "first_curation": "E27",
+  "after_first_curation": {
+   "model_calls": 14,
+   "tool_calls": 6,
+   "event_tool_calls": 13,
+   "input": 265811,
+   "cached": 73962,
+   "output": 741
+  },
+  "rows_before_first_curation": 200,
+  "rows_reacquired_by_tools": 30,
+  "rows_retrieved_by_read_event": 197,
+  "read_event_calls": [
+   {
+    "at": "E60",
+    "event": "E41",
+    "in_directory": false,
+    "in_drawn_from": false,
+    "failed": false,
+    "rows": 0,
+    "continued": true
+   },
+   {
+    "at": "E69",
+    "event": "E23",
+    "in_directory": false,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 0,
+    "continued": true
+   },
+   {
+    "at": "E71",
+    "event": "E56",
+    "in_directory": false,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 1,
+    "continued": true
+   },
+   {
+    "at": "E73",
+    "event": "E38",
+    "in_directory": false,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 0,
+    "continued": true
+   },
+   {
+    "at": "E81",
+    "event": "E17",
+    "in_directory": false,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 43,
+    "continued": true
+   },
+   {
+    "at": "E85",
+    "event": "E17",
+    "in_directory": false,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 27,
+    "continued": true
+   },
+   {
+    "at": "E89",
+    "event": "E17",
+    "in_directory": false,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 123,
+    "continued": true
+   },
+   {
+    "at": "E94",
+    "event": "E17",
+    "in_directory": false,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 4,
+    "continued": true
+   }
+  ]
+ },
+ "A/rep3/r1000/S7": {
+  "limits": {
+   "session": "xui8b3styndaz55rv9omp",
+   "started_at": "2026-12-19T15:29:57.333+00:00",
+   "seconds": 26.2,
+   "processes": 1,
+   "exit_codes": [
+    0
+   ],
+   "killed": false,
+   "limit": null,
+   "outcome": "answered",
+   "export_error": null,
+   "cost_usd": {
+    "investigator": 0.1294,
+    "curator": 0,
+    "total": 0.1294
+   },
+   "curator_calls": 0,
+   "curator_seconds": 0
+  },
+  "outcome": "answered",
+  "validation": "valid",
+  "answer": "**Not strongly.** The register shows 14 payments to Jessop Vale & Sons Ltd totalling **£75,575.66**, all coded to **CC-15 Housing — Cleaning**. Each has a distinct invoice reference, the payments are spaced 22–31 days apart, and amounts range from £3,299.67 to £7,965.05. That pattern looks more like regular billing than a cluster of payments from a single split purchase. [S6, S13, S7, S8, S9, S1, S3, S11, S2, S14, S10, S4, S5, S12]\n\nThe two October payments (£3,504.25 and £7,489.98) total **£10,994.23**, but the director-approval threshold applies to a **purchase**, not to the sum of payments in a calendar month. The register doesn’t show whether those invoices relate to one purchase, separate jobs, or instalments under a cleaning contract. The useful next step is to match the invoices to the purchase orders or contract and check whether any commitment of £10,000 or more had director approval. [S11, S2, S18, S19]",
+  "model_calls": 5,
+  "tool_calls": 8,
+  "curations": [],
+  "selection_failures": 0,
+  "first_curation": null,
+  "after_first_curation": {
+   "model_calls": 0,
+   "tool_calls": 0,
+   "event_tool_calls": 0,
+   "input": 0,
+   "cached": 0,
+   "output": 0
+  },
+  "rows_before_first_curation": 173,
+  "rows_reacquired_by_tools": 0,
+  "rows_retrieved_by_read_event": 0,
+  "read_event_calls": []
+ },
+ "A/rep3/r1000/S8": {
+  "limits": {
+   "session": "0682ow1vy2nu1dscc9jy2",
+   "started_at": "2026-12-19T15:29:29.826+00:00",
+   "seconds": 27.5,
+   "processes": 2,
+   "exit_codes": [
+    0,
+    0
+   ],
+   "killed": false,
+   "limit": null,
+   "outcome": "answered",
+   "export_error": null,
+   "cost_usd": {
+    "investigator": 0.09,
+    "curator": 0.0094,
+    "total": 0.0995
+   },
+   "curator_calls": 3,
+   "curator_seconds": 3.7
+  },
+  "outcome": "answered",
+  "validation": "valid",
+  "answer": "No. **PAY-00601** is the only missing ID in the register’s sequence from PAY-00001 to PAY-01001. The register jumps directly from PAY-00600 to PAY-00602. [S2, S57, S94]",
+  "model_calls": 9,
+  "tool_calls": 15,
+  "curations": [
+   {
+    "at": "E25",
+    "assembled": false,
+    "selected": 6,
+    "omitted": 0,
+    "history_tokens": 25,
+    "budget": 20893,
+    "condensed": 1
+   }
+  ],
+  "selection_failures": 0,
+  "first_curation": "E25",
+  "after_first_curation": {
+   "model_calls": 6,
+   "tool_calls": 5,
+   "event_tool_calls": 2,
+   "input": 68744,
+   "cached": 31704,
+   "output": 907
+  },
+  "rows_before_first_curation": 1000,
+  "rows_reacquired_by_tools": 73,
+  "rows_retrieved_by_read_event": 60,
+  "read_event_calls": [
+   {
+    "at": "E48",
+    "event": "E21",
+    "in_directory": false,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 60,
+    "continued": true
+   }
+  ]
+ },
+ "A/rep3/r200/S9": {
+  "limits": {
+   "session": "r95yk7ah4rdxaq2bh3szs",
+   "started_at": "2026-12-19T15:29:10.581+00:00",
+   "seconds": 19.2,
+   "processes": 2,
+   "exit_codes": [
+    0,
+    0
+   ],
+   "killed": false,
+   "limit": null,
+   "outcome": "answered",
+   "export_error": null,
+   "cost_usd": {
+    "investigator": 0.2604,
+    "curator": 0,
+    "total": 0.2604
+   },
+   "curator_calls": 0,
+   "curator_seconds": 0
+  },
+  "outcome": "answered",
+  "validation": "valid",
+  "answer": "No. The earliest payment in the register is dated **1 April 2024**, and the latest is dated **25 March 2025**. Both fall within the 2024/25 financial year [S7, S20, S5].",
+  "model_calls": 9,
+  "tool_calls": 10,
+  "curations": [],
+  "selection_failures": 0,
+  "first_curation": null,
+  "after_first_curation": {
+   "model_calls": 0,
+   "tool_calls": 0,
+   "event_tool_calls": 0,
+   "input": 0,
+   "cached": 0,
+   "output": 0
+  },
+  "rows_before_first_curation": 200,
+  "rows_reacquired_by_tools": 0,
+  "rows_retrieved_by_read_event": 0,
+  "read_event_calls": []
+ },
+ "B/rep1/r1000/S7": {
+  "limits": {
+   "session": "nnx7msdcvf6p13yvp5qti",
+   "started_at": "2026-12-19T15:29:55.847+00:00",
+   "seconds": 16.0,
+   "processes": 1,
+   "exit_codes": [
+    0
+   ],
+   "killed": false,
+   "limit": null,
+   "outcome": "answered",
+   "export_error": null,
+   "cost_usd": {
+    "investigator": 0.0977,
+    "curator": 0,
+    "total": 0.0977
+   },
+   "curator_calls": 0,
+   "curator_seconds": 0
+  },
+  "outcome": "answered",
+  "validation": "valid",
+  "answer": "**The payments are worth checking, but the register does not strongly suggest that Jessop Vale & Sons Ltd’s work was split to avoid director approval.** The council’s £10,000 threshold applies to the **purchase**, not to each payment or to total spending with a supplier. [S15]\n\nThe register shows 14 payments for **CC-15 Housing — Cleaning**, totaling **£75,575.66**. Each had a distinct invoice reference, and amounts ranged from **£3,299.67 to £7,965.05**. The payments were consistently **22–31 days apart**, with none just below £10,000. That pattern is consistent with recurring billing rather than a cluster of payments for one purchase. [S6, S13, S7, S8, S9, S1, S3, S11, S2, S14, S10, S4, S5, S12]\n\nFor example, the two October payments totaled **£10,994.23**, but they were made 26 days apart. That total matters only if the invoices covered the same underlying purchase, which the register does not establish. To resolve that, check the invoices, service periods, purchase orders and contract. If they relate to a single purchase of £10,000 or more, check for director approval. [S11, S2, S15, S16]",
+  "model_calls": 5,
+  "tool_calls": 7,
+  "curations": [],
+  "selection_failures": 0,
+  "first_curation": null,
+  "after_first_curation": {
+   "model_calls": 0,
+   "tool_calls": 0,
+   "event_tool_calls": 0,
+   "input": 0,
+   "cached": 0,
+   "output": 0
+  },
+  "rows_before_first_curation": 151,
+  "rows_reacquired_by_tools": 0,
+  "rows_retrieved_by_read_event": 0,
+  "read_event_calls": []
+ },
+ "B/rep1/r1000/S8": {
+  "limits": {
+   "session": "jinvodk1hgso63twzlrwp",
+   "started_at": "2026-12-19T15:28:10.191+00:00",
+   "seconds": 105.6,
+   "processes": 3,
+   "exit_codes": [
+    0,
+    0,
+    0
+   ],
+   "killed": false,
+   "limit": null,
+   "outcome": "step_limit",
+   "export_error": null,
+   "cost_usd": {
+    "investigator": 0.7906,
+    "curator": 0.0114,
+    "total": 0.802
+   },
+   "curator_calls": 39,
+   "curator_seconds": 37.8
+  },
+  "outcome": "step_limit",
+  "validation": null,
+  "answer": null,
+  "model_calls": 24,
+  "tool_calls": 55,
+  "curations": [
+   {
+    "at": "E21",
+    "assembled": true,
+    "selected": 3,
+    "omitted": 1,
+    "history_tokens": 14373,
+    "budget": 18725,
+    "condensed": 0
+   },
+   {
+    "at": "E26",
+    "assembled": true,
+    "selected": 4,
+    "omitted": 2,
+    "history_tokens": 14585,
+    "budget": 18680,
+    "condensed": 0
+   },
+   {
+    "at": "E31",
+    "assembled": true,
+    "selected": 6,
+    "omitted": 3,
+    "history_tokens": 14739,
+    "budget": 18638,
+    "condensed": 0
+   },
+   {
+    "at": "E36",
+    "assembled": true,
+    "selected": 7,
+    "omitted": 4,
+    "history_tokens": 10455,
+    "budget": 18670,
+    "condensed": 0
+   },
+   {
+    "at": "E56",
+    "assembled": true,
+    "selected": 9,
+    "omitted": 3,
+    "history_tokens": 18401,
+    "budget": 20961,
+    "condensed": 0
+   },
+   {
+    "at": "E71",
+    "assembled": true,
+    "selected": 7,
+    "omitted": 4,
+    "history_tokens": 11217,
+    "budget": 18015,
+    "condensed": 0
+   },
+   {
+    "at": "E80",
+    "assembled": true,
+    "selected": 6,
+    "omitted": 5,
+    "history_tokens": 9554,
+    "budget": 17915,
+    "condensed": 0
+   },
+   {
+    "at": "E93",
+    "assembled": true,
+    "selected": 9,
+    "omitted": 6,
+    "history_tokens": 14445,
+    "budget": 18673,
+    "condensed": 0
+   },
+   {
+    "at": "E111",
+    "assembled": true,
+    "selected": 8,
+    "omitted": 3,
+    "history_tokens": 18646,
+    "budget": 20961,
+    "condensed": 0
+   },
+   {
+    "at": "E122",
+    "assembled": true,
+    "selected": 16,
+    "omitted": 11,
+    "history_tokens": 13248,
+    "budget": 16895,
+    "condensed": 0
+   },
+   {
+    "at": "E131",
+    "assembled": true,
+    "selected": 14,
+    "omitted": 11,
+    "history_tokens": 11044,
+    "budget": 18521,
+    "condensed": 0
+   },
+   {
+    "at": "E152",
+    "assembled": true,
+    "selected": 21,
+    "omitted": 17,
+    "history_tokens": 13353,
+    "budget": 18498,
+    "condensed": 0
+   }
+  ],
+  "selection_failures": 0,
+  "first_curation": "E21",
+  "after_first_curation": {
+   "model_calls": 20,
+   "tool_calls": 32,
+   "event_tool_calls": 18,
+   "input": 462085,
+   "cached": 105680,
+   "output": 2822
+  },
+  "rows_before_first_curation": 419,
+  "rows_reacquired_by_tools": 419,
+  "rows_retrieved_by_read_event": 419,
+  "read_event_calls": [
+   {
+    "at": "E39",
+    "event": "E15",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 105,
+    "continued": true
+   },
+   {
+    "at": "E41",
+    "event": "E15",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 98,
+    "continued": true
+   },
+   {
+    "at": "E43",
+    "event": "E19",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 108,
+    "continued": true
+   },
+   {
+    "at": "E45",
+    "event": "E19",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 106,
+    "continued": true
+   },
+   {
+    "at": "E47",
+    "event": "E24",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 108,
+    "continued": true
+   },
+   {
+    "at": "E49",
+    "event": "E24",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 108,
+    "continued": true
+   },
+   {
+    "at": "E51",
+    "event": "E29",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 108,
+    "continued": true
+   },
+   {
+    "at": "E53",
+    "event": "E29",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 106,
+    "continued": true
+   },
+   {
+    "at": "E59",
+    "event": "E15",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 103,
+    "continued": true
+   },
+   {
+    "at": "E61",
+    "event": "E15",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 100,
+    "continued": true
+   },
+   {
+    "at": "E63",
+    "event": "E19",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 109,
+    "continued": true
+   },
+   {
+    "at": "E65",
+    "event": "E19",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 106,
+    "continued": true
+   },
+   {
+    "at": "E67",
+    "event": "E24",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 109,
+    "continued": true
+   },
+   {
+    "at": "E69",
+    "event": "E24",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 107,
+    "continued": true
+   }
+  ]
+ },
+ "B/rep1/r200/S9": {
+  "limits": {
+   "session": "26tvno7syaerqtqjsx0jc",
+   "started_at": "2026-12-19T15:26:13.241+00:00",
+   "seconds": 116.9,
+   "processes": 3,
+   "exit_codes": [
+    0,
+    0,
+    0
+   ],
+   "killed": false,
+   "limit": null,
+   "outcome": "answered",
+   "export_error": null,
+   "cost_usd": {
+    "investigator": 0.75,
+    "curator": 0.022,
+    "total": 0.7719
+   },
+   "curator_calls": 56,
+   "curator_seconds": 64.6
+  },
+  "outcome": "answered",
+  "validation": "valid",
+  "answer": "No. The earliest payment date in the register is **1 April 2024** and the latest is **25 March 2025**. All listed payments fall within the 2024/25 financial year. [S3, S4, S22]",
+  "model_calls": 23,
+  "tool_calls": 30,
+  "curations": [
+   {
+    "at": "E38",
+    "assembled": true,
+    "selected": 11,
+    "omitted": 1,
+    "history_tokens": 10243,
+    "budget": 19142,
+    "condensed": 0
+   },
+   {
+    "at": "E45",
+    "assembled": true,
+    "selected": 10,
+    "omitted": 1,
+    "history_tokens": 10620,
+    "budget": 18719,
+    "condensed": 0
+   },
+   {
+    "at": "E55",
+    "assembled": true,
+    "selected": 9,
+    "omitted": 1,
+    "history_tokens": 11302,
+    "budget": 18058,
+    "condensed": 0
+   },
+   {
+    "at": "E64",
+    "assembled": true,
+    "selected": 10,
+    "omitted": 1,
+    "history_tokens": 11247,
+    "budget": 18146,
+    "condensed": 0
+   },
+   {
+    "at": "E73",
+    "assembled": true,
+    "selected": 4,
+    "omitted": 0,
+    "history_tokens": 17716,
+    "budget": 18054,
+    "condensed": 0
+   },
+   {
+    "at": "E91",
+    "assembled": true,
+    "selected": 9,
+    "omitted": 1,
+    "history_tokens": 11102,
+    "budget": 18227,
+    "condensed": 0
+   },
+   {
+    "at": "E100",
+    "assembled": true,
+    "selected": 10,
+    "omitted": 1,
+    "history_tokens": 12375,
+    "budget": 18098,
+    "condensed": 0
+   },
+   {
+    "at": "E109",
+    "assembled": true,
+    "selected": 10,
+    "omitted": 1,
+    "history_tokens": 10617,
+    "budget": 18664,
+    "condensed": 0
+   }
+  ],
+  "selection_failures": 2,
+  "first_curation": "E38",
+  "after_first_curation": {
+   "model_calls": 17,
+   "tool_calls": 1,
+   "event_tool_calls": 18,
+   "input": 415265,
+   "cached": 103996,
+   "output": 1144
+  },
+  "rows_before_first_curation": 200,
+  "rows_reacquired_by_tools": 0,
+  "rows_retrieved_by_read_event": 200,
+  "read_event_calls": [
+   {
+    "at": "E41",
+    "event": "E17",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 97,
+    "continued": true
+   },
+   {
+    "at": "E43",
+    "event": "E17",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 102,
+    "continued": true
+   },
+   {
+    "at": "E48",
+    "event": "E17",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 118,
+    "continued": true
+   },
+   {
+    "at": "E53",
+    "event": "E17",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 81,
+    "continued": true
+   },
+   {
+    "at": "E58",
+    "event": "E17",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 97,
+    "continued": true
+   },
+   {
+    "at": "E62",
+    "event": "E17",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 102,
+    "continued": true
+   },
+   {
+    "at": "E67",
+    "event": "E17",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 118,
+    "continued": true
+   },
+   {
+    "at": "E71",
+    "event": "E17",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 81,
+    "continued": true
+   },
+   {
+    "at": "E84",
+    "event": "E31",
+    "in_directory": false,
+    "in_drawn_from": false,
+    "failed": false,
+    "rows": 3,
+    "continued": true
+   },
+   {
+    "at": "E89",
+    "event": "E29",
+    "in_directory": false,
+    "in_drawn_from": false,
+    "failed": false,
+    "rows": 0,
+    "continued": true
+   },
+   {
+    "at": "E94",
+    "event": "E17",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 107,
+    "continued": true
+   },
+   {
+    "at": "E98",
+    "event": "E17",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 92,
+    "continued": true
+   },
+   {
+    "at": "E103",
+    "event": "E17",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 67,
+    "continued": true
+   },
+   {
+    "at": "E105",
+    "event": "E17",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 72,
+    "continued": true
+   },
+   {
+    "at": "E107",
+    "event": "E17",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 60,
+    "continued": true
+   },
+   {
+    "at": "E112",
+    "event": "E17",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 100,
+    "continued": true
+   },
+   {
+    "at": "E116",
+    "event": "E17",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 99,
+    "continued": true
+   }
+  ]
+ },
+ "B/rep2/r1000/S7": {
+  "limits": {
+   "session": "fhp3zvkivkblgk8iawyat",
+   "started_at": "2026-12-19T15:32:55.830+00:00",
+   "seconds": 24.2,
+   "processes": 1,
+   "exit_codes": [
+    0
+   ],
+   "killed": false,
+   "limit": null,
+   "outcome": "answered",
+   "export_error": null,
+   "cost_usd": {
+    "investigator": 0.1425,
+    "curator": 0,
+    "total": 0.1425
+   },
+   "curator_calls": 0,
+   "curator_seconds": 0
+  },
+  "outcome": "answered",
+  "validation": "valid",
+  "answer": "**Worth checking, but the payment pattern alone is not strong evidence of purchase splitting.** The council’s rule requires director approval for a **purchase** of £10,000 or more, not for each individual payment. [S15]\n\nThe register shows 14 payments to Jessop Vale & Sons Ltd in 2024/25, all coded to **CC-15 Housing / Cleaning**, totalling **£75,575.66**. Individual payments ranged from **£3,299.67 to £7,965.05**. They had distinct invoice references, were spaced 22–31 days apart, and did not bunch just below £10,000. That pattern is consistent with recurring billing rather than a single purchase split into several payments made close together. [S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14]\n\nFor example, the January, February and March payments totalled **£22,972.97**. If they were instalments for one purchase, it is the value of that purchase that matters for approval. The register does not show whether the invoices relate to one purchase or whether a director approved it. Check the invoices and service periods against the purchase orders, any cleaning contract, and the director approval record. [S4, S5, S12, S15, S16]",
+  "model_calls": 6,
+  "tool_calls": 9,
+  "curations": [],
+  "selection_failures": 0,
+  "first_curation": null,
+  "after_first_curation": {
+   "model_calls": 0,
+   "tool_calls": 0,
+   "event_tool_calls": 0,
+   "input": 0,
+   "cached": 0,
+   "output": 0
+  },
+  "rows_before_first_curation": 152,
+  "rows_reacquired_by_tools": 0,
+  "rows_retrieved_by_read_event": 0,
+  "read_event_calls": []
+ },
+ "B/rep2/r1000/S8": {
+  "limits": {
+   "session": "rs3qjptyejo4ihrz61xsi",
+   "started_at": "2026-12-19T15:30:26.390+00:00",
+   "seconds": 149.4,
+   "processes": 3,
+   "exit_codes": [
+    0,
+    0,
+    0
+   ],
+   "killed": false,
+   "limit": null,
+   "outcome": "step_limit",
+   "export_error": null,
+   "cost_usd": {
+    "investigator": 0.7371,
+    "curator": 0.0186,
+    "total": 0.7557
+   },
+   "curator_calls": 68,
+   "curator_seconds": 63.8
+  },
+  "outcome": "step_limit",
+  "validation": null,
+  "answer": null,
+  "model_calls": 24,
+  "tool_calls": 81,
+  "curations": [
+   {
+    "at": "E25",
+    "assembled": true,
+    "selected": 6,
+    "omitted": 3,
+    "history_tokens": 18227,
+    "budget": 20961,
+    "condensed": 0
+   },
+   {
+    "at": "E34",
+    "assembled": true,
+    "selected": 12,
+    "omitted": 6,
+    "history_tokens": 17554,
+    "budget": 18007,
+    "condensed": 0
+   },
+   {
+    "at": "E49",
+    "assembled": true,
+    "selected": 6,
+    "omitted": 4,
+    "history_tokens": 10559,
+    "budget": 18541,
+    "condensed": 0
+   },
+   {
+    "at": "E68",
+    "assembled": true,
+    "selected": 8,
+    "omitted": 4,
+    "history_tokens": 10016,
+    "budget": 19157,
+    "condensed": 0
+   },
+   {
+    "at": "E88",
+    "assembled": true,
+    "selected": 8,
+    "omitted": 3,
+    "history_tokens": 18362,
+    "budget": 20961,
+    "condensed": 0
+   },
+   {
+    "at": "E97",
+    "assembled": true,
+    "selected": 9,
+    "omitted": 4,
+    "history_tokens": 11486,
+    "budget": 18015,
+    "condensed": 0
+   },
+   {
+    "at": "E108",
+    "assembled": true,
+    "selected": 9,
+    "omitted": 4,
+    "history_tokens": 10121,
+    "budget": 19159,
+    "condensed": 0
+   },
+   {
+    "at": "E121",
+    "assembled": true,
+    "selected": 8,
+    "omitted": 4,
+    "history_tokens": 10275,
+    "budget": 18937,
+    "condensed": 0
+   },
+   {
+    "at": "E137",
+    "assembled": true,
+    "selected": 12,
+    "omitted": 8,
+    "history_tokens": 15330,
+    "budget": 18660,
+    "condensed": 0
+   },
+   {
+    "at": "E151",
+    "assembled": true,
+    "selected": 6,
+    "omitted": 4,
+    "history_tokens": 10448,
+    "budget": 18636,
+    "condensed": 0
+   },
+   {
+    "at": "E162",
+    "assembled": true,
+    "selected": 8,
+    "omitted": 4,
+    "history_tokens": 10016,
+    "budget": 19157,
+    "condensed": 0
+   },
+   {
+    "at": "E167",
+    "assembled": true,
+    "selected": 9,
+    "omitted": 4,
+    "history_tokens": 10122,
+    "budget": 19159,
+    "condensed": 0
+   },
+   {
+    "at": "E182",
+    "assembled": true,
+    "selected": 8,
+    "omitted": 4,
+    "history_tokens": 10016,
+    "budget": 19157,
+    "condensed": 0
+   },
+   {
+    "at": "E193",
+    "assembled": true,
+    "selected": 8,
+    "omitted": 4,
+    "history_tokens": 10014,
+    "budget": 19159,
+    "condensed": 0
+   },
+   {
+    "at": "E212",
+    "assembled": true,
+    "selected": 8,
+    "omitted": 4,
+    "history_tokens": 10014,
+    "budget": 19159,
+    "condensed": 0
+   }
+  ],
+  "selection_failures": 1,
+  "first_curation": "E25",
+  "after_first_curation": {
+   "model_calls": 21,
+   "tool_calls": 13,
+   "event_tool_calls": 60,
+   "input": 464259,
+   "cached": 124181,
+   "output": 4073
+  },
+  "rows_before_first_curation": 1000,
+  "rows_reacquired_by_tools": 851,
+  "rows_retrieved_by_read_event": 851,
+  "read_event_calls": [
+   {
+    "at": "E28",
+    "event": "E15",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 107,
+    "continued": true
+   },
+   {
+    "at": "E30",
+    "event": "E17",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 114,
+    "continued": true
+   },
+   {
+    "at": "E32",
+    "event": "E19",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 115,
+    "continued": true
+   },
+   {
+    "at": "E41",
+    "event": "E15",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 110,
+    "continued": true
+   },
+   {
+    "at": "E43",
+    "event": "E15",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 96,
+    "continued": true
+   },
+   {
+    "at": "E45",
+    "event": "E17",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 100,
+    "continued": true
+   },
+   {
+    "at": "E47",
+    "event": "E19",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 102,
+    "continued": true
+   },
+   {
+    "at": "E52",
+    "event": "E15",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 103,
+    "continued": true
+   },
+   {
+    "at": "E54",
+    "event": "E15",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 100,
+    "continued": true
+   },
+   {
+    "at": "E56",
+    "event": "E17",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 109,
+    "continued": true
+   },
+   {
+    "at": "E58",
+    "event": "E17",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 106,
+    "continued": true
+   },
+   {
+    "at": "E60",
+    "event": "E19",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 109,
+    "continued": true
+   },
+   {
+    "at": "E62",
+    "event": "E19",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 107,
+    "continued": true
+   },
+   {
+    "at": "E64",
+    "event": "E21",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 109,
+    "continued": true
+   },
+   {
+    "at": "E66",
+    "event": "E21",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 105,
+    "continued": true
+   },
+   {
+    "at": "E71",
+    "event": "E15",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 103,
+    "continued": true
+   },
+   {
+    "at": "E73",
+    "event": "E15",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 100,
+    "continued": true
+   },
+   {
+    "at": "E75",
+    "event": "E17",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 111,
+    "continued": true
+   },
+   {
+    "at": "E77",
+    "event": "E17",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 103,
+    "continued": true
+   },
+   {
+    "at": "E79",
+    "event": "E19",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 112,
+    "continued": true
+   },
+   {
+    "at": "E81",
+    "event": "E19",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 104,
+    "continued": true
+   },
+   {
+    "at": "E83",
+    "event": "E21",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 111,
+    "continued": true
+   },
+   {
+    "at": "E85",
+    "event": "E21",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 103,
+    "continued": true
+   },
+   {
+    "at": "E91",
+    "event": "E15",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 106,
+    "continued": true
+   },
+   {
+    "at": "E93",
+    "event": "E17",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 111,
+    "continued": true
+   },
+   {
+    "at": "E95",
+    "event": "E19",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 112,
+    "continued": true
+   },
+   {
+    "at": "E100",
+    "event": "E15",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 106,
+    "continued": true
+   },
+   {
+    "at": "E102",
+    "event": "E17",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 110,
+    "continued": true
+   },
+   {
+    "at": "E104",
+    "event": "E19",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 110,
+    "continued": true
+   },
+   {
+    "at": "E106",
+    "event": "E21",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 110,
+    "continued": true
+   },
+   {
+    "at": "E113",
+    "event": "E15",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 22,
+    "continued": true
+   },
+   {
+    "at": "E117",
+    "event": "E15",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 106,
+    "continued": true
+   },
+   {
+    "at": "E119",
+    "event": "E15",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 98,
+    "continued": true
+   },
+   {
+    "at": "E149",
+    "event": "E15",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 103,
+    "continued": true
+   },
+   {
+    "at": "E154",
+    "event": "E15",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 118,
+    "continued": true
+   },
+   {
+    "at": "E156",
+    "event": "E17",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 121,
+    "continued": true
+   },
+   {
+    "at": "E158",
+    "event": "E19",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 122,
+    "continued": true
+   },
+   {
+    "at": "E160",
+    "event": "E21",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 122,
+    "continued": true
+   },
+   {
+    "at": "E174",
+    "event": "E15",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 118,
+    "continued": true
+   },
+   {
+    "at": "E176",
+    "event": "E17",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 121,
+    "continued": true
+   },
+   {
+    "at": "E178",
+    "event": "E19",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 122,
+    "continued": true
+   },
+   {
+    "at": "E180",
+    "event": "E21",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 122,
+    "continued": true
+   },
+   {
+    "at": "E196",
+    "event": "E15",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 118,
+    "continued": true
+   },
+   {
+    "at": "E198",
+    "event": "E15",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 86,
+    "continued": true
+   },
+   {
+    "at": "E200",
+    "event": "E17",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 121,
+    "continued": true
+   },
+   {
+    "at": "E202",
+    "event": "E17",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 93,
+    "continued": true
+   },
+   {
+    "at": "E204",
+    "event": "E19",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 122,
+    "continued": true
+   },
+   {
+    "at": "E206",
+    "event": "E19",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 94,
+    "continued": true
+   },
+   {
+    "at": "E208",
+    "event": "E21",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 122,
+    "continued": true
+   },
+   {
+    "at": "E210",
+    "event": "E21",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 92,
+    "continued": true
+   },
+   {
+    "at": "E215",
+    "event": "E15",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 106,
+    "continued": false
+   },
+   {
+    "at": "E217",
+    "event": "E15",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 98,
+    "continued": false
+   },
+   {
+    "at": "E219",
+    "event": "E17",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 109,
+    "continued": false
+   },
+   {
+    "at": "E221",
+    "event": "E17",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 106,
+    "continued": false
+   },
+   {
+    "at": "E223",
+    "event": "E19",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 109,
+    "continued": false
+   },
+   {
+    "at": "E225",
+    "event": "E19",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 108,
+    "continued": false
+   },
+   {
+    "at": "E227",
+    "event": "E21",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 109,
+    "continued": false
+   },
+   {
+    "at": "E229",
+    "event": "E21",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 106,
+    "continued": false
+   }
+  ]
+ },
+ "B/rep2/r200/S9": {
+  "limits": {
+   "session": "jucnk2pxqoxs8a33bpkyw",
+   "started_at": "2026-12-19T15:30:11.923+00:00",
+   "seconds": 14.4,
+   "processes": 1,
+   "exit_codes": [
+    0
+   ],
+   "killed": false,
+   "limit": null,
+   "outcome": "answered",
+   "export_error": null,
+   "cost_usd": {
+    "investigator": 0.1434,
+    "curator": 0,
+    "total": 0.1434
+   },
+   "curator_calls": 0,
+   "curator_seconds": 0
+  },
+  "outcome": "answered",
+  "validation": "valid",
+  "answer": "No. The earliest payment date in the register is **1 April 2024** [S2], and the latest is **25 March 2025** [S20]. All listed payments fall within the 2024/25 financial year.",
+  "model_calls": 6,
+  "tool_calls": 10,
+  "curations": [],
+  "selection_failures": 0,
+  "first_curation": null,
+  "after_first_curation": {
+   "model_calls": 0,
+   "tool_calls": 0,
+   "event_tool_calls": 0,
+   "input": 0,
+   "cached": 0,
+   "output": 0
+  },
+  "rows_before_first_curation": 200,
+  "rows_reacquired_by_tools": 0,
+  "rows_retrieved_by_read_event": 0,
+  "read_event_calls": []
+ },
+ "B/rep3/r1000/S7": {
+  "limits": {
+   "session": "ma1tfqgkb4if3jzbn27tg",
+   "started_at": "2026-12-19T15:38:05.878+00:00",
+   "seconds": 14.5,
+   "processes": 1,
+   "exit_codes": [
+    0
+   ],
+   "killed": false,
+   "limit": null,
+   "outcome": "answered",
+   "export_error": null,
+   "cost_usd": {
+    "investigator": 0.0672,
+    "curator": 0,
+    "total": 0.0672
+   },
+   "curator_calls": 0,
+   "curator_seconds": 0
+  },
+  "outcome": "answered",
+  "validation": "valid",
+  "answer": "The payments are worth checking, but the register does **not strongly suggest that a purchase was split to avoid director approval**. The council’s £10,000 threshold applies to the **purchase**, not to each payment. [S16]\n\nThe register shows 14 payments to Jessop Vale & Sons Ltd for cleaning under **CC-15 Housing**, totalling **£75,575.66**. Individual payments ranged from **£3,299.67 to £7,965.05** and were spaced **22 to 31 days apart**. That roughly monthly pattern, with no payments close to £10,000, is consistent with routine billing for recurring services. [S6, S13, S7, S8, S9, S1, S3, S11, S2, S14, S10, S4, S5, S12]\n\nFor example, the two October payments totalled **£10,994.23**, but they were 26 days apart and had different invoice references. The register does not show whether they covered one purchase, separate jobs, or instalments under an approved contract. The next step is to match the invoices and their service periods to the purchase orders, contract, and director approval records. [S11, S2, S16]",
+  "model_calls": 4,
+  "tool_calls": 6,
+  "curations": [],
+  "selection_failures": 0,
+  "first_curation": null,
+  "after_first_curation": {
+   "model_calls": 0,
+   "tool_calls": 0,
+   "event_tool_calls": 0,
+   "input": 0,
+   "cached": 0,
+   "output": 0
+  },
+  "rows_before_first_curation": 151,
+  "rows_reacquired_by_tools": 0,
+  "rows_retrieved_by_read_event": 0,
+  "read_event_calls": []
+ },
+ "B/rep3/r1000/S8": {
+  "limits": {
+   "session": "6vdhdck9zmr1fsf2hbanp",
+   "started_at": "2026-12-19T15:35:44.666+00:00",
+   "seconds": 141.2,
+   "processes": 3,
+   "exit_codes": [
+    0,
+    0,
+    0
+   ],
+   "killed": false,
+   "limit": null,
+   "outcome": "step_limit",
+   "export_error": null,
+   "cost_usd": {
+    "investigator": 0.7389,
+    "curator": 0.0185,
+    "total": 0.7574
+   },
+   "curator_calls": 57,
+   "curator_seconds": 47.1
+  },
+  "outcome": "step_limit",
+  "validation": null,
+  "answer": null,
+  "model_calls": 24,
+  "tool_calls": 77,
+  "curations": [
+   {
+    "at": "E29",
+    "assembled": true,
+    "selected": 8,
+    "omitted": 4,
+    "history_tokens": 10509,
+    "budget": 18735,
+    "condensed": 0
+   },
+   {
+    "at": "E40",
+    "assembled": true,
+    "selected": 7,
+    "omitted": 4,
+    "history_tokens": 9886,
+    "budget": 19159,
+    "condensed": 0
+   },
+   {
+    "at": "E59",
+    "assembled": true,
+    "selected": 7,
+    "omitted": 4,
+    "history_tokens": 9890,
+    "budget": 19157,
+    "condensed": 0
+   },
+   {
+    "at": "E79",
+    "assembled": true,
+    "selected": 7,
+    "omitted": 3,
+    "history_tokens": 18324,
+    "budget": 20961,
+    "condensed": 0
+   },
+   {
+    "at": "E94",
+    "assembled": true,
+    "selected": 9,
+    "omitted": 4,
+    "history_tokens": 11483,
+    "budget": 18014,
+    "condensed": 0
+   },
+   {
+    "at": "E107",
+    "assembled": true,
+    "selected": 15,
+    "omitted": 6,
+    "history_tokens": 16253,
+    "budget": 18393,
+    "condensed": 0
+   },
+   {
+    "at": "E114",
+    "assembled": true,
+    "selected": 8,
+    "omitted": 4,
+    "history_tokens": 10640,
+    "budget": 18625,
+    "condensed": 0
+   },
+   {
+    "at": "E130",
+    "assembled": true,
+    "selected": 8,
+    "omitted": 4,
+    "history_tokens": 10825,
+    "budget": 18468,
+    "condensed": 0
+   },
+   {
+    "at": "E141",
+    "assembled": true,
+    "selected": 9,
+    "omitted": 4,
+    "history_tokens": 10117,
+    "budget": 19159,
+    "condensed": 0
+   },
+   {
+    "at": "E161",
+    "assembled": true,
+    "selected": 9,
+    "omitted": 3,
+    "history_tokens": 18443,
+    "budget": 20961,
+    "condensed": 0
+   },
+   {
+    "at": "E176",
+    "assembled": true,
+    "selected": 9,
+    "omitted": 4,
+    "history_tokens": 11476,
+    "budget": 18019,
+    "condensed": 0
+   },
+   {
+    "at": "E185",
+    "assembled": true,
+    "selected": 5,
+    "omitted": 4,
+    "history_tokens": 9430,
+    "budget": 17928,
+    "condensed": 0
+   },
+   {
+    "at": "E198",
+    "assembled": true,
+    "selected": 6,
+    "omitted": 4,
+    "history_tokens": 11290,
+    "budget": 17910,
+    "condensed": 0
+   }
+  ],
+  "selection_failures": 1,
+  "first_curation": "E29",
+  "after_first_curation": {
+   "model_calls": 19,
+   "tool_calls": 8,
+   "event_tool_calls": 61,
+   "input": 434050,
+   "cached": 113713,
+   "output": 4576
+  },
+  "rows_before_first_curation": 1000,
+  "rows_reacquired_by_tools": 1000,
+  "rows_retrieved_by_read_event": 851,
+  "read_event_calls": [
+   {
+    "at": "E43",
+    "event": "E17",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 118,
+    "continued": true
+   },
+   {
+    "at": "E45",
+    "event": "E17",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 88,
+    "continued": true
+   },
+   {
+    "at": "E47",
+    "event": "E21",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 121,
+    "continued": true
+   },
+   {
+    "at": "E49",
+    "event": "E21",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 95,
+    "continued": true
+   },
+   {
+    "at": "E51",
+    "event": "E23",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 122,
+    "continued": true
+   },
+   {
+    "at": "E53",
+    "event": "E23",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 97,
+    "continued": true
+   },
+   {
+    "at": "E55",
+    "event": "E25",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 122,
+    "continued": true
+   },
+   {
+    "at": "E57",
+    "event": "E25",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 95,
+    "continued": true
+   },
+   {
+    "at": "E62",
+    "event": "E17",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 106,
+    "continued": true
+   },
+   {
+    "at": "E64",
+    "event": "E17",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 98,
+    "continued": true
+   },
+   {
+    "at": "E66",
+    "event": "E21",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 109,
+    "continued": true
+   },
+   {
+    "at": "E68",
+    "event": "E21",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 106,
+    "continued": true
+   },
+   {
+    "at": "E70",
+    "event": "E23",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 109,
+    "continued": true
+   },
+   {
+    "at": "E72",
+    "event": "E23",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 108,
+    "continued": true
+   },
+   {
+    "at": "E74",
+    "event": "E25",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 109,
+    "continued": true
+   },
+   {
+    "at": "E76",
+    "event": "E25",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 106,
+    "continued": true
+   },
+   {
+    "at": "E82",
+    "event": "E17",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 106,
+    "continued": true
+   },
+   {
+    "at": "E84",
+    "event": "E17",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 98,
+    "continued": true
+   },
+   {
+    "at": "E86",
+    "event": "E21",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 109,
+    "continued": true
+   },
+   {
+    "at": "E88",
+    "event": "E21",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 106,
+    "continued": true
+   },
+   {
+    "at": "E90",
+    "event": "E23",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 109,
+    "continued": true
+   },
+   {
+    "at": "E92",
+    "event": "E23",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 107,
+    "continued": true
+   },
+   {
+    "at": "E97",
+    "event": "E17",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 118,
+    "continued": true
+   },
+   {
+    "at": "E101",
+    "event": "E17",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 86,
+    "continued": true
+   },
+   {
+    "at": "E103",
+    "event": "E21",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 121,
+    "continued": true
+   },
+   {
+    "at": "E105",
+    "event": "E21",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 93,
+    "continued": true
+   },
+   {
+    "at": "E110",
+    "event": "E17",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 106,
+    "continued": true
+   },
+   {
+    "at": "E112",
+    "event": "E17",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 98,
+    "continued": true
+   },
+   {
+    "at": "E117",
+    "event": "E17",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 118,
+    "continued": true
+   },
+   {
+    "at": "E119",
+    "event": "E21",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 121,
+    "continued": true
+   },
+   {
+    "at": "E121",
+    "event": "E23",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 122,
+    "continued": true
+   },
+   {
+    "at": "E123",
+    "event": "E25",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 122,
+    "continued": true
+   },
+   {
+    "at": "E133",
+    "event": "E17",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 107,
+    "continued": true
+   },
+   {
+    "at": "E135",
+    "event": "E17",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 100,
+    "continued": true
+   },
+   {
+    "at": "E137",
+    "event": "E21",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 111,
+    "continued": true
+   },
+   {
+    "at": "E139",
+    "event": "E21",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 108,
+    "continued": true
+   },
+   {
+    "at": "E144",
+    "event": "E17",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 107,
+    "continued": true
+   },
+   {
+    "at": "E146",
+    "event": "E17",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 96,
+    "continued": true
+   },
+   {
+    "at": "E148",
+    "event": "E21",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 111,
+    "continued": true
+   },
+   {
+    "at": "E150",
+    "event": "E21",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 103,
+    "continued": true
+   },
+   {
+    "at": "E152",
+    "event": "E23",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 112,
+    "continued": true
+   },
+   {
+    "at": "E154",
+    "event": "E23",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 104,
+    "continued": true
+   },
+   {
+    "at": "E156",
+    "event": "E25",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 111,
+    "continued": true
+   },
+   {
+    "at": "E158",
+    "event": "E25",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 103,
+    "continued": true
+   },
+   {
+    "at": "E164",
+    "event": "E17",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 112,
+    "continued": true
+   },
+   {
+    "at": "E166",
+    "event": "E17",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 91,
+    "continued": true
+   },
+   {
+    "at": "E168",
+    "event": "E21",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 116,
+    "continued": true
+   },
+   {
+    "at": "E170",
+    "event": "E21",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 98,
+    "continued": true
+   },
+   {
+    "at": "E172",
+    "event": "E23",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 116,
+    "continued": true
+   },
+   {
+    "at": "E174",
+    "event": "E23",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 100,
+    "continued": true
+   },
+   {
+    "at": "E205",
+    "event": "E17",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 106,
+    "continued": false
+   },
+   {
+    "at": "E207",
+    "event": "E17",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 98,
+    "continued": false
+   },
+   {
+    "at": "E209",
+    "event": "E21",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 109,
+    "continued": false
+   },
+   {
+    "at": "E211",
+    "event": "E21",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 106,
+    "continued": false
+   },
+   {
+    "at": "E213",
+    "event": "E23",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 109,
+    "continued": false
+   },
+   {
+    "at": "E215",
+    "event": "E23",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 107,
+    "continued": false
+   },
+   {
+    "at": "E217",
+    "event": "E25",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 109,
+    "continued": false
+   },
+   {
+    "at": "E219",
+    "event": "E25",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 105,
+    "continued": false
+   }
+  ]
+ },
+ "B/rep3/r200/S9": {
+  "limits": {
+   "session": "x06i7dhi6p1t0sg5t6y1x",
+   "started_at": "2026-12-19T15:33:20.038+00:00",
+   "seconds": 144.6,
+   "processes": 3,
+   "exit_codes": [
+    0,
+    0,
+    0
+   ],
+   "killed": false,
+   "limit": null,
+   "outcome": "step_limit",
+   "export_error": null,
+   "cost_usd": {
+    "investigator": 0.7865,
+    "curator": 0.0186,
+    "total": 0.8051
+   },
+   "curator_calls": 74,
+   "curator_seconds": 85.7
+  },
+  "outcome": "step_limit",
+  "validation": null,
+  "answer": null,
+  "model_calls": 24,
+  "tool_calls": 35,
+  "curations": [
+   {
+    "at": "E19",
+    "assembled": true,
+    "selected": 3,
+    "omitted": 1,
+    "history_tokens": 8414,
+    "budget": 18722,
+    "condensed": 0
+   },
+   {
+    "at": "E26",
+    "assembled": true,
+    "selected": 3,
+    "omitted": 1,
+    "history_tokens": 8365,
+    "budget": 18774,
+    "condensed": 0
+   },
+   {
+    "at": "E35",
+    "assembled": true,
+    "selected": 5,
+    "omitted": 1,
+    "history_tokens": 9686,
+    "budget": 17562,
+    "condensed": 0
+   },
+   {
+    "at": "E49",
+    "assembled": true,
+    "selected": 14,
+    "omitted": 6,
+    "history_tokens": 16058,
+    "budget": 17746,
+    "condensed": 0
+   },
+   {
+    "at": "E68",
+    "assembled": true,
+    "selected": 4,
+    "omitted": 1,
+    "history_tokens": 12049,
+    "budget": 18592,
+    "condensed": 0
+   },
+   {
+    "at": "E77",
+    "assembled": true,
+    "selected": 4,
+    "omitted": 1,
+    "history_tokens": 16550,
+    "budget": 17905,
+    "condensed": 0
+   },
+   {
+    "at": "E84",
+    "assembled": true,
+    "selected": 9,
+    "omitted": 2,
+    "history_tokens": 13480,
+    "budget": 17901,
+    "condensed": 0
+   },
+   {
+    "at": "E94",
+    "assembled": true,
+    "selected": 5,
+    "omitted": 1,
+    "history_tokens": 16879,
+    "budget": 17739,
+    "condensed": 0
+   },
+   {
+    "at": "E105",
+    "assembled": true,
+    "selected": 14,
+    "omitted": 5,
+    "history_tokens": 17868,
+    "budget": 17904,
+    "condensed": 0
+   },
+   {
+    "at": "E110",
+    "assembled": true,
+    "selected": 4,
+    "omitted": 1,
+    "history_tokens": 11944,
+    "budget": 18671,
+    "condensed": 0
+   },
+   {
+    "at": "E117",
+    "assembled": true,
+    "selected": 4,
+    "omitted": 1,
+    "history_tokens": 12651,
+    "budget": 18140,
+    "condensed": 0
+   },
+   {
+    "at": "E122",
+    "assembled": true,
+    "selected": 5,
+    "omitted": 1,
+    "history_tokens": 12763,
+    "budget": 18140,
+    "condensed": 0
+   },
+   {
+    "at": "E127",
+    "assembled": true,
+    "selected": 8,
+    "omitted": 1,
+    "history_tokens": 13054,
+    "budget": 18154,
+    "condensed": 0
+   },
+   {
+    "at": "E132",
+    "assembled": true,
+    "selected": 8,
+    "omitted": 1,
+    "history_tokens": 12969,
+    "budget": 18158,
+    "condensed": 0
+   }
+  ],
+  "selection_failures": 0,
+  "first_curation": "E19",
+  "after_first_curation": {
+   "model_calls": 20,
+   "tool_calls": 8,
+   "event_tool_calls": 23,
+   "input": 480626,
+   "cached": 122533,
+   "output": 1992
+  },
+  "rows_before_first_curation": 200,
+  "rows_reacquired_by_tools": 20,
+  "rows_retrieved_by_read_event": 200,
+  "read_event_calls": [
+   {
+    "at": "E22",
+    "event": "E13",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 103,
+    "continued": true
+   },
+   {
+    "at": "E24",
+    "event": "E13",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 97,
+    "continued": true
+   },
+   {
+    "at": "E33",
+    "event": "E13",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 102,
+    "continued": true
+   },
+   {
+    "at": "E38",
+    "event": "E13",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 97,
+    "continued": true
+   },
+   {
+    "at": "E40",
+    "event": "E13",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 102,
+    "continued": true
+   },
+   {
+    "at": "E52",
+    "event": "E17",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 0,
+    "continued": true
+   },
+   {
+    "at": "E71",
+    "event": "E13",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 49,
+    "continued": true
+   },
+   {
+    "at": "E80",
+    "event": "E13",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 72,
+    "continued": true
+   },
+   {
+    "at": "E82",
+    "event": "E13",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 77,
+    "continued": true
+   },
+   {
+    "at": "E87",
+    "event": "E13",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 97,
+    "continued": true
+   },
+   {
+    "at": "E92",
+    "event": "E13",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 104,
+    "continued": true
+   },
+   {
+    "at": "E97",
+    "event": "E13",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 48,
+    "continued": true
+   },
+   {
+    "at": "E99",
+    "event": "E13",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 50,
+    "continued": true
+   },
+   {
+    "at": "E101",
+    "event": "E13",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 52,
+    "continued": true
+   },
+   {
+    "at": "E108",
+    "event": "E13",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 47,
+    "continued": true
+   },
+   {
+    "at": "E113",
+    "event": "E13",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 97,
+    "continued": true
+   },
+   {
+    "at": "E115",
+    "event": "E13",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 102,
+    "continued": true
+   },
+   {
+    "at": "E120",
+    "event": "E13",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 92,
+    "continued": true
+   },
+   {
+    "at": "E125",
+    "event": "E13",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 92,
+    "continued": true
+   },
+   {
+    "at": "E130",
+    "event": "E13",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 123,
+    "continued": true
+   },
+   {
+    "at": "E135",
+    "event": "E13",
+    "in_directory": true,
+    "in_drawn_from": true,
+    "failed": false,
+    "rows": 90,
+    "continued": false
+   }
+  ]
+ }
+}

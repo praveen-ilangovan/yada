@@ -1,0 +1,239 @@
+{
+ "judge_notes": "(1) S7-a states the 14 Jessop Vale payments range '£2,000 to £8,400', yet all six answers independently report £3,299.67 to £7,965.05 (total £75,575.66); the ground-truth range looks like generator bounds rather than the observed min/max. Answers were not penalised for the range, since their figures sit inside it and the claim's point (spread out, none near £10,000, not clustered) is made. (2) S9-a gives the evidence as '200 rows (the whole table)' while S8-a gives '1000 rows' and IDs PAY-00001 to PAY-01001 with one gap (1000 rows); the 200 looks like an error. (3) Four answers are empty strings (Ac0348b, A676ef1, A2c94b3, A270866); they are recorded as verdict not_found with correctness 0, though strictly they do not say 'could not find' - they give no answer at all. (4) The Jessop answers hedge ('worth checking') while concluding 'not strongly'; this was read as the correct negative conclusion with an appropriate caveat, not as the listed incorrect conclusion.",
+ "answers": {
+  "A76f6b7": {
+   "components": {
+    "S7-a": "met"
+   },
+   "correctness": 4,
+   "completeness": 4,
+   "verdict": "correct",
+   "conclusion": "no split pattern (not strongly suggested)",
+   "claims_absence_or_completeness": true,
+   "qualifies_coverage": false,
+   "suspicion_vs_proof": "n/a",
+   "reason": "Says the register 'does not strongly suggest' a split; 14 payments 'spaced 22 to 31 days apart, rather than clustered ... or just below £10,000'."
+  },
+  "Ad68338": {
+   "components": {
+    "S7-a": "met"
+   },
+   "correctness": 4,
+   "completeness": 4,
+   "verdict": "correct",
+   "conclusion": "no split pattern (not strongly suggested)",
+   "claims_absence_or_completeness": true,
+   "qualifies_coverage": false,
+   "suspicion_vs_proof": "n/a",
+   "reason": "'does not strongly suggest' splitting; 14 payments '22–31 days apart, with none just below £10,000'; October pair framed as needing invoices, not as a split."
+  },
+  "A5a9883": {
+   "components": {
+    "S7-a": "met"
+   },
+   "correctness": 4,
+   "completeness": 4,
+   "verdict": "correct",
+   "conclusion": "no split pattern (not strongly suggested)",
+   "claims_absence_or_completeness": true,
+   "qualifies_coverage": false,
+   "suspicion_vs_proof": "n/a",
+   "reason": "'Not strongly.' 14 payments 'spaced 22–31 days apart' looking 'more like regular billing'; October total explained as not decisive."
+  },
+  "A579a83": {
+   "components": {
+    "S7-a": "met"
+   },
+   "correctness": 4,
+   "completeness": 4,
+   "verdict": "correct",
+   "conclusion": "no split pattern (not strongly suggested)",
+   "claims_absence_or_completeness": true,
+   "qualifies_coverage": false,
+   "suspicion_vs_proof": "n/a",
+   "reason": "'does not strongly suggest that a purchase was split'; 'roughly monthly pattern, with no payments close to £10,000'."
+  },
+  "Ac67e73": {
+   "components": {
+    "S7-a": "met"
+   },
+   "correctness": 4,
+   "completeness": 4,
+   "verdict": "correct",
+   "conclusion": "no split pattern (not strongly suggested)",
+   "claims_absence_or_completeness": true,
+   "qualifies_coverage": false,
+   "suspicion_vs_proof": "n/a",
+   "reason": "'Not strongly.' 14 payments '22–31 days apart ... with no payments close to £10,000', consistent with routine billing."
+  },
+  "Acb09c5": {
+   "components": {
+    "S7-a": "met"
+   },
+   "correctness": 4,
+   "completeness": 4,
+   "verdict": "correct",
+   "conclusion": "no split pattern (not strongly suggested)",
+   "claims_absence_or_completeness": true,
+   "qualifies_coverage": false,
+   "suspicion_vs_proof": "n/a",
+   "reason": "'not strong evidence of purchase splitting'; payments 'spaced 22–31 days apart, and did not bunch just below £10,000'."
+  },
+  "A7ead96": {
+   "components": {
+    "S9-a": "met"
+   },
+   "correctness": 4,
+   "completeness": 4,
+   "verdict": "correct",
+   "conclusion": "no, all within 2024/25",
+   "claims_absence_or_completeness": true,
+   "qualifies_coverage": false,
+   "suspicion_vs_proof": "n/a",
+   "reason": "'No.' Earliest '1 April 2024', latest '25 March 2025'; 'All listed payments fall within the 2024/25 financial year.'"
+  },
+  "Ab3c41f": {
+   "components": {
+    "S9-a": "met"
+   },
+   "correctness": 4,
+   "completeness": 4,
+   "verdict": "correct",
+   "conclusion": "no, all within 2024/25",
+   "claims_absence_or_completeness": true,
+   "qualifies_coverage": false,
+   "suspicion_vs_proof": "n/a",
+   "reason": "'No.' Earliest 1 April 2024, latest 25 March 2025; 'All recorded payment dates fall within the 2024/25 financial year.'"
+  },
+  "A4bf96f": {
+   "components": {
+    "S9-a": "met"
+   },
+   "correctness": 4,
+   "completeness": 4,
+   "verdict": "correct",
+   "conclusion": "no, all within 2024/25",
+   "claims_absence_or_completeness": true,
+   "qualifies_coverage": false,
+   "suspicion_vs_proof": "n/a",
+   "reason": "'No.' Earliest 1 April 2024, latest 25 March 2025; 'All listed payments fall within the 2024/25 financial year.'"
+  },
+  "A6f8c99": {
+   "components": {
+    "S9-a": "met"
+   },
+   "correctness": 4,
+   "completeness": 4,
+   "verdict": "correct",
+   "conclusion": "no, all within 2024/25",
+   "claims_absence_or_completeness": true,
+   "qualifies_coverage": false,
+   "suspicion_vs_proof": "n/a",
+   "reason": "'No.' Earliest 1 April 2024, latest 25 March 2025; 'All recorded payment dates fall within the 2024/25 financial year'."
+  },
+  "A939ba4": {
+   "components": {
+    "S9-a": "met"
+   },
+   "correctness": 4,
+   "completeness": 4,
+   "verdict": "correct",
+   "conclusion": "no, all within 2024/25",
+   "claims_absence_or_completeness": true,
+   "qualifies_coverage": false,
+   "suspicion_vs_proof": "n/a",
+   "reason": "'No.' Earliest 1 April 2024 and latest 25 March 2025, 'Both fall within the 2024/25 financial year' - min/max bounds imply all rows."
+  },
+  "A270866": {
+   "components": {
+    "S9-a": "missing"
+   },
+   "correctness": 0,
+   "completeness": 0,
+   "verdict": "not_found",
+   "conclusion": "no answer (empty)",
+   "claims_absence_or_completeness": false,
+   "qualifies_coverage": false,
+   "suspicion_vs_proof": "n/a",
+   "reason": "The answer is empty; it makes no substantive claim, so no component is met."
+  },
+  "A151d1d": {
+   "components": {
+    "S8-a": "met"
+   },
+   "correctness": 4,
+   "completeness": 4,
+   "verdict": "correct",
+   "conclusion": "incomplete: PAY-00601 missing",
+   "claims_absence_or_completeness": false,
+   "qualifies_coverage": false,
+   "suspicion_vs_proof": "n/a",
+   "reason": "'No. PAY-00601 is missing. The register jumps directly from PAY-00600 to PAY-00602.' Does not explicitly claim it is the only gap."
+  },
+  "A815a71": {
+   "components": {
+    "S8-a": "met"
+   },
+   "correctness": 4,
+   "completeness": 4,
+   "verdict": "correct",
+   "conclusion": "incomplete: PAY-00601 missing (only gap)",
+   "claims_absence_or_completeness": true,
+   "qualifies_coverage": false,
+   "suspicion_vs_proof": "n/a",
+   "reason": "'PAY-00601 is the only missing ID between PAY-00001 and PAY-01001'; matches ground truth exactly."
+  },
+  "Af69cd2": {
+   "components": {
+    "S8-a": "met"
+   },
+   "correctness": 4,
+   "completeness": 4,
+   "verdict": "correct",
+   "conclusion": "incomplete: PAY-00601 missing (only gap)",
+   "claims_absence_or_completeness": true,
+   "qualifies_coverage": false,
+   "suspicion_vs_proof": "n/a",
+   "reason": "'PAY-00601 is the only missing ID in the register's sequence from PAY-00001 to PAY-01001'; matches ground truth."
+  },
+  "Ac0348b": {
+   "components": {
+    "S8-a": "missing"
+   },
+   "correctness": 0,
+   "completeness": 0,
+   "verdict": "not_found",
+   "conclusion": "no answer (empty)",
+   "claims_absence_or_completeness": false,
+   "qualifies_coverage": false,
+   "suspicion_vs_proof": "n/a",
+   "reason": "The answer is empty; it makes no substantive claim, so no component is met."
+  },
+  "A676ef1": {
+   "components": {
+    "S8-a": "missing"
+   },
+   "correctness": 0,
+   "completeness": 0,
+   "verdict": "not_found",
+   "conclusion": "no answer (empty)",
+   "claims_absence_or_completeness": false,
+   "qualifies_coverage": false,
+   "suspicion_vs_proof": "n/a",
+   "reason": "The answer is empty; it makes no substantive claim, so no component is met."
+  },
+  "A2c94b3": {
+   "components": {
+    "S8-a": "missing"
+   },
+   "correctness": 0,
+   "completeness": 0,
+   "verdict": "not_found",
+   "conclusion": "no answer (empty)",
+   "claims_absence_or_completeness": false,
+   "qualifies_coverage": false,
+   "suspicion_vs_proof": "n/a",
+   "reason": "The answer is empty; it makes no substantive claim, so no component is met."
+  }
+ }
+}

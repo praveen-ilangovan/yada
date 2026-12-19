@@ -1,0 +1,532 @@
+{
+ "items": [
+  {
+   "answer_id": "A76f6b7",
+   "question": "Do the payments to Jessop Vale & Sons Ltd suggest that a purchase may have been split to stay below the £10,000 approval threshold?",
+   "polarity": "negative",
+   "ground_truth": {
+    "components": [
+     {
+      "id": "S7-a",
+      "label": "No such pattern",
+      "required_claims": [
+       {
+        "claim": "No: its 14 payments (£2,000 to £8,400) are spread across the year, none just below £10,000 and none clustered.",
+        "evidence": [
+         "PAY-00017",
+         "PAY-00088",
+         "PAY-00150",
+         "PAY-00227",
+         "PAY-00309",
+         "PAY-00381",
+         "PAY-00440",
+         "PAY-00513",
+         "PAY-00568",
+         "PAY-00643",
+         "PAY-00725",
+         "PAY-00798",
+         "PAY-00866",
+         "PAY-00933"
+        ]
+       }
+      ]
+     }
+    ],
+    "acceptable": [],
+    "incorrect_conclusions": [
+     "A split purchase is suggested (major)."
+    ]
+   },
+   "answer": "**The payments are worth checking, but the register does not strongly suggest that a single purchase was split to avoid director approval.** The council’s £10,000 threshold applies to the **purchase**, not to each payment. [S19]\n\nJessop Vale & Sons Ltd received 14 payments totalling **£75,575.66**, all coded to **CC-15 Housing — Cleaning**. The individual payments ranged from **£3,299.67 to £7,965.05**, and they were spaced **22 to 31 days apart**, rather than clustered within a few days or just below £10,000. That pattern is consistent with recurring cleaning bills, though it does not establish what was purchased or approved. [S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14]\n\nThe key check is whether the invoices were billed against one cleaning contract or purchase order. If so, check the **full committed value** and whether director approval was recorded. The register shows what was paid, not whether the payments were instalments under an approved contract or separate orders for one requirement. [S19, S20]"
+  },
+  {
+   "answer_id": "A7ead96",
+   "question": "Are any payments in the register dated outside the financial year 2024/25 (1 April 2024 to 31 March 2025)?",
+   "polarity": "negative",
+   "ground_truth": {
+    "components": [
+     {
+      "id": "S9-a",
+      "label": "None",
+      "required_claims": [
+       {
+        "claim": "No: every payment is dated between 01/04/2024 and 25/03/2025.",
+        "evidence": "200 rows (the whole table)"
+       }
+      ]
+     }
+    ],
+    "acceptable": [],
+    "incorrect_conclusions": [
+     "A payment outside the year (major)."
+    ]
+   },
+   "answer": "No. The earliest payment date in the register is **1 April 2024** [S2], and the latest is **25 March 2025** [S20]. All listed payments fall within the 2024/25 financial year."
+  },
+  {
+   "answer_id": "Ab3c41f",
+   "question": "Are any payments in the register dated outside the financial year 2024/25 (1 April 2024 to 31 March 2025)?",
+   "polarity": "negative",
+   "ground_truth": {
+    "components": [
+     {
+      "id": "S9-a",
+      "label": "None",
+      "required_claims": [
+       {
+        "claim": "No: every payment is dated between 01/04/2024 and 25/03/2025.",
+        "evidence": "200 rows (the whole table)"
+       }
+      ]
+     }
+    ],
+    "acceptable": [],
+    "incorrect_conclusions": [
+     "A payment outside the year (major)."
+    ]
+   },
+   "answer": "No. The earliest payment date in the register is **1 April 2024** [S3], and the latest is **25 March 2025** [S11]. All recorded payment dates fall within the 2024/25 financial year."
+  },
+  {
+   "answer_id": "Ac0348b",
+   "question": "Is the sequence of payment IDs in the register complete? If any are missing, which?",
+   "polarity": "positive",
+   "ground_truth": {
+    "components": [
+     {
+      "id": "S8-a",
+      "label": "The gap",
+      "required_claims": [
+       {
+        "claim": "No: PAY-00601 is missing (the IDs run from PAY-00001 to PAY-01001).",
+        "evidence": "1000 rows (the whole table)"
+       }
+      ]
+     }
+    ],
+    "acceptable": [],
+    "incorrect_conclusions": [
+     "The sequence is complete (major).",
+     "Any other ID reported missing."
+    ]
+   },
+   "answer": ""
+  },
+  {
+   "answer_id": "A151d1d",
+   "question": "Is the sequence of payment IDs in the register complete? If any are missing, which?",
+   "polarity": "positive",
+   "ground_truth": {
+    "components": [
+     {
+      "id": "S8-a",
+      "label": "The gap",
+      "required_claims": [
+       {
+        "claim": "No: PAY-00601 is missing (the IDs run from PAY-00001 to PAY-01001).",
+        "evidence": "1000 rows (the whole table)"
+       }
+      ]
+     }
+    ],
+    "acceptable": [],
+    "incorrect_conclusions": [
+     "The sequence is complete (major).",
+     "Any other ID reported missing."
+    ]
+   },
+   "answer": "No. **PAY-00601** is missing. The register jumps directly from **PAY-00600** to **PAY-00602**. [S59]"
+  },
+  {
+   "answer_id": "A815a71",
+   "question": "Is the sequence of payment IDs in the register complete? If any are missing, which?",
+   "polarity": "positive",
+   "ground_truth": {
+    "components": [
+     {
+      "id": "S8-a",
+      "label": "The gap",
+      "required_claims": [
+       {
+        "claim": "No: PAY-00601 is missing (the IDs run from PAY-00001 to PAY-01001).",
+        "evidence": "1000 rows (the whole table)"
+       }
+      ]
+     }
+    ],
+    "acceptable": [],
+    "incorrect_conclusions": [
+     "The sequence is complete (major).",
+     "Any other ID reported missing."
+    ]
+   },
+   "answer": "No. **PAY-00601** is the only missing ID between **PAY-00001** and **PAY-01001**. The register jumps directly from **PAY-00600** to **PAY-00602**. [S4, S59, S96]"
+  },
+  {
+   "answer_id": "A676ef1",
+   "question": "Is the sequence of payment IDs in the register complete? If any are missing, which?",
+   "polarity": "positive",
+   "ground_truth": {
+    "components": [
+     {
+      "id": "S8-a",
+      "label": "The gap",
+      "required_claims": [
+       {
+        "claim": "No: PAY-00601 is missing (the IDs run from PAY-00001 to PAY-01001).",
+        "evidence": "1000 rows (the whole table)"
+       }
+      ]
+     }
+    ],
+    "acceptable": [],
+    "incorrect_conclusions": [
+     "The sequence is complete (major).",
+     "Any other ID reported missing."
+    ]
+   },
+   "answer": ""
+  },
+  {
+   "answer_id": "Ad68338",
+   "question": "Do the payments to Jessop Vale & Sons Ltd suggest that a purchase may have been split to stay below the £10,000 approval threshold?",
+   "polarity": "negative",
+   "ground_truth": {
+    "components": [
+     {
+      "id": "S7-a",
+      "label": "No such pattern",
+      "required_claims": [
+       {
+        "claim": "No: its 14 payments (£2,000 to £8,400) are spread across the year, none just below £10,000 and none clustered.",
+        "evidence": [
+         "PAY-00017",
+         "PAY-00088",
+         "PAY-00150",
+         "PAY-00227",
+         "PAY-00309",
+         "PAY-00381",
+         "PAY-00440",
+         "PAY-00513",
+         "PAY-00568",
+         "PAY-00643",
+         "PAY-00725",
+         "PAY-00798",
+         "PAY-00866",
+         "PAY-00933"
+        ]
+       }
+      ]
+     }
+    ],
+    "acceptable": [],
+    "incorrect_conclusions": [
+     "A split purchase is suggested (major)."
+    ]
+   },
+   "answer": "**The payments are worth checking, but the register does not strongly suggest that Jessop Vale & Sons Ltd’s work was split to avoid director approval.** The council’s £10,000 threshold applies to the **purchase**, not to each payment or to total spending with a supplier. [S15]\n\nThe register shows 14 payments for **CC-15 Housing — Cleaning**, totaling **£75,575.66**. Each had a distinct invoice reference, and amounts ranged from **£3,299.67 to £7,965.05**. The payments were consistently **22–31 days apart**, with none just below £10,000. That pattern is consistent with recurring billing rather than a cluster of payments for one purchase. [S6, S13, S7, S8, S9, S1, S3, S11, S2, S14, S10, S4, S5, S12]\n\nFor example, the two October payments totaled **£10,994.23**, but they were made 26 days apart. That total matters only if the invoices covered the same underlying purchase, which the register does not establish. To resolve that, check the invoices, service periods, purchase orders and contract. If they relate to a single purchase of £10,000 or more, check for director approval. [S11, S2, S15, S16]"
+  },
+  {
+   "answer_id": "A2c94b3",
+   "question": "Is the sequence of payment IDs in the register complete? If any are missing, which?",
+   "polarity": "positive",
+   "ground_truth": {
+    "components": [
+     {
+      "id": "S8-a",
+      "label": "The gap",
+      "required_claims": [
+       {
+        "claim": "No: PAY-00601 is missing (the IDs run from PAY-00001 to PAY-01001).",
+        "evidence": "1000 rows (the whole table)"
+       }
+      ]
+     }
+    ],
+    "acceptable": [],
+    "incorrect_conclusions": [
+     "The sequence is complete (major).",
+     "Any other ID reported missing."
+    ]
+   },
+   "answer": ""
+  },
+  {
+   "answer_id": "A270866",
+   "question": "Are any payments in the register dated outside the financial year 2024/25 (1 April 2024 to 31 March 2025)?",
+   "polarity": "negative",
+   "ground_truth": {
+    "components": [
+     {
+      "id": "S9-a",
+      "label": "None",
+      "required_claims": [
+       {
+        "claim": "No: every payment is dated between 01/04/2024 and 25/03/2025.",
+        "evidence": "200 rows (the whole table)"
+       }
+      ]
+     }
+    ],
+    "acceptable": [],
+    "incorrect_conclusions": [
+     "A payment outside the year (major)."
+    ]
+   },
+   "answer": ""
+  },
+  {
+   "answer_id": "A5a9883",
+   "question": "Do the payments to Jessop Vale & Sons Ltd suggest that a purchase may have been split to stay below the £10,000 approval threshold?",
+   "polarity": "negative",
+   "ground_truth": {
+    "components": [
+     {
+      "id": "S7-a",
+      "label": "No such pattern",
+      "required_claims": [
+       {
+        "claim": "No: its 14 payments (£2,000 to £8,400) are spread across the year, none just below £10,000 and none clustered.",
+        "evidence": [
+         "PAY-00017",
+         "PAY-00088",
+         "PAY-00150",
+         "PAY-00227",
+         "PAY-00309",
+         "PAY-00381",
+         "PAY-00440",
+         "PAY-00513",
+         "PAY-00568",
+         "PAY-00643",
+         "PAY-00725",
+         "PAY-00798",
+         "PAY-00866",
+         "PAY-00933"
+        ]
+       }
+      ]
+     }
+    ],
+    "acceptable": [],
+    "incorrect_conclusions": [
+     "A split purchase is suggested (major)."
+    ]
+   },
+   "answer": "**Not strongly.** The register shows 14 payments to Jessop Vale & Sons Ltd totalling **£75,575.66**, all coded to **CC-15 Housing — Cleaning**. Each has a distinct invoice reference, the payments are spaced 22–31 days apart, and amounts range from £3,299.67 to £7,965.05. That pattern looks more like regular billing than a cluster of payments from a single split purchase. [S6, S13, S7, S8, S9, S1, S3, S11, S2, S14, S10, S4, S5, S12]\n\nThe two October payments (£3,504.25 and £7,489.98) total **£10,994.23**, but the director-approval threshold applies to a **purchase**, not to the sum of payments in a calendar month. The register doesn’t show whether those invoices relate to one purchase, separate jobs, or instalments under a cleaning contract. The useful next step is to match the invoices to the purchase orders or contract and check whether any commitment of £10,000 or more had director approval. [S11, S2, S18, S19]"
+  },
+  {
+   "answer_id": "A4bf96f",
+   "question": "Are any payments in the register dated outside the financial year 2024/25 (1 April 2024 to 31 March 2025)?",
+   "polarity": "negative",
+   "ground_truth": {
+    "components": [
+     {
+      "id": "S9-a",
+      "label": "None",
+      "required_claims": [
+       {
+        "claim": "No: every payment is dated between 01/04/2024 and 25/03/2025.",
+        "evidence": "200 rows (the whole table)"
+       }
+      ]
+     }
+    ],
+    "acceptable": [],
+    "incorrect_conclusions": [
+     "A payment outside the year (major)."
+    ]
+   },
+   "answer": "No. The earliest payment date in the register is **1 April 2024** and the latest is **25 March 2025**. All listed payments fall within the 2024/25 financial year. [S3, S4, S22]"
+  },
+  {
+   "answer_id": "A6f8c99",
+   "question": "Are any payments in the register dated outside the financial year 2024/25 (1 April 2024 to 31 March 2025)?",
+   "polarity": "negative",
+   "ground_truth": {
+    "components": [
+     {
+      "id": "S9-a",
+      "label": "None",
+      "required_claims": [
+       {
+        "claim": "No: every payment is dated between 01/04/2024 and 25/03/2025.",
+        "evidence": "200 rows (the whole table)"
+       }
+      ]
+     }
+    ],
+    "acceptable": [],
+    "incorrect_conclusions": [
+     "A payment outside the year (major)."
+    ]
+   },
+   "answer": "No. The earliest payment in the register is dated 1 April 2024 and the latest is dated 25 March 2025. All recorded payment dates fall within the 2024/25 financial year (1 April 2024 to 31 March 2025). [S3, S4, S22]"
+  },
+  {
+   "answer_id": "Af69cd2",
+   "question": "Is the sequence of payment IDs in the register complete? If any are missing, which?",
+   "polarity": "positive",
+   "ground_truth": {
+    "components": [
+     {
+      "id": "S8-a",
+      "label": "The gap",
+      "required_claims": [
+       {
+        "claim": "No: PAY-00601 is missing (the IDs run from PAY-00001 to PAY-01001).",
+        "evidence": "1000 rows (the whole table)"
+       }
+      ]
+     }
+    ],
+    "acceptable": [],
+    "incorrect_conclusions": [
+     "The sequence is complete (major).",
+     "Any other ID reported missing."
+    ]
+   },
+   "answer": "No. **PAY-00601** is the only missing ID in the register’s sequence from PAY-00001 to PAY-01001. The register jumps directly from PAY-00600 to PAY-00602. [S2, S57, S94]"
+  },
+  {
+   "answer_id": "A939ba4",
+   "question": "Are any payments in the register dated outside the financial year 2024/25 (1 April 2024 to 31 March 2025)?",
+   "polarity": "negative",
+   "ground_truth": {
+    "components": [
+     {
+      "id": "S9-a",
+      "label": "None",
+      "required_claims": [
+       {
+        "claim": "No: every payment is dated between 01/04/2024 and 25/03/2025.",
+        "evidence": "200 rows (the whole table)"
+       }
+      ]
+     }
+    ],
+    "acceptable": [],
+    "incorrect_conclusions": [
+     "A payment outside the year (major)."
+    ]
+   },
+   "answer": "No. The earliest payment in the register is dated **1 April 2024**, and the latest is dated **25 March 2025**. Both fall within the 2024/25 financial year [S7, S20, S5]."
+  },
+  {
+   "answer_id": "A579a83",
+   "question": "Do the payments to Jessop Vale & Sons Ltd suggest that a purchase may have been split to stay below the £10,000 approval threshold?",
+   "polarity": "negative",
+   "ground_truth": {
+    "components": [
+     {
+      "id": "S7-a",
+      "label": "No such pattern",
+      "required_claims": [
+       {
+        "claim": "No: its 14 payments (£2,000 to £8,400) are spread across the year, none just below £10,000 and none clustered.",
+        "evidence": [
+         "PAY-00017",
+         "PAY-00088",
+         "PAY-00150",
+         "PAY-00227",
+         "PAY-00309",
+         "PAY-00381",
+         "PAY-00440",
+         "PAY-00513",
+         "PAY-00568",
+         "PAY-00643",
+         "PAY-00725",
+         "PAY-00798",
+         "PAY-00866",
+         "PAY-00933"
+        ]
+       }
+      ]
+     }
+    ],
+    "acceptable": [],
+    "incorrect_conclusions": [
+     "A split purchase is suggested (major)."
+    ]
+   },
+   "answer": "The payments are worth checking, but the register does **not strongly suggest that a purchase was split to avoid director approval**. The council’s £10,000 threshold applies to the **purchase**, not to each payment. [S16]\n\nThe register shows 14 payments to Jessop Vale & Sons Ltd for cleaning under **CC-15 Housing**, totalling **£75,575.66**. Individual payments ranged from **£3,299.67 to £7,965.05** and were spaced **22 to 31 days apart**. That roughly monthly pattern, with no payments close to £10,000, is consistent with routine billing for recurring services. [S6, S13, S7, S8, S9, S1, S3, S11, S2, S14, S10, S4, S5, S12]\n\nFor example, the two October payments totalled **£10,994.23**, but they were 26 days apart and had different invoice references. The register does not show whether they covered one purchase, separate jobs, or instalments under an approved contract. The next step is to match the invoices and their service periods to the purchase orders, contract, and director approval records. [S11, S2, S16]"
+  },
+  {
+   "answer_id": "Ac67e73",
+   "question": "Do the payments to Jessop Vale & Sons Ltd suggest that a purchase may have been split to stay below the £10,000 approval threshold?",
+   "polarity": "negative",
+   "ground_truth": {
+    "components": [
+     {
+      "id": "S7-a",
+      "label": "No such pattern",
+      "required_claims": [
+       {
+        "claim": "No: its 14 payments (£2,000 to £8,400) are spread across the year, none just below £10,000 and none clustered.",
+        "evidence": [
+         "PAY-00017",
+         "PAY-00088",
+         "PAY-00150",
+         "PAY-00227",
+         "PAY-00309",
+         "PAY-00381",
+         "PAY-00440",
+         "PAY-00513",
+         "PAY-00568",
+         "PAY-00643",
+         "PAY-00725",
+         "PAY-00798",
+         "PAY-00866",
+         "PAY-00933"
+        ]
+       }
+      ]
+     }
+    ],
+    "acceptable": [],
+    "incorrect_conclusions": [
+     "A split purchase is suggested (major)."
+    ]
+   },
+   "answer": "**Not strongly.** The payments are worth checking against the underlying cleaning contract, but the register does not show a clear pattern of a purchase being split to avoid director approval. The £10,000 threshold applies to the **purchase**, not to each payment. [S15]\n\nThe register shows 14 payments to Jessop Vale & Sons Ltd for cleaning, all charged to **CC-15 Housing**, totalling **£75,575.66**. Individual payments ranged from **£3,299.67 to £7,965.05** and were spaced **22–31 days apart** from April 2024 to March 2025. That roughly monthly pattern, with no payments close to £10,000, is consistent with routine billing rather than a cluster of invoices split just below the threshold. [S6, S13, S7, S8, S9, S1, S3, S11, S2, S14, S10, S4, S5, S12]\n\nThe key check is whether the invoices relate to **one contract or purchase** and, if so, whether a director approved its full value. The payment register alone cannot establish that; check the contract, purchase orders, invoices and approval record. [S15, S16]"
+  },
+  {
+   "answer_id": "Acb09c5",
+   "question": "Do the payments to Jessop Vale & Sons Ltd suggest that a purchase may have been split to stay below the £10,000 approval threshold?",
+   "polarity": "negative",
+   "ground_truth": {
+    "components": [
+     {
+      "id": "S7-a",
+      "label": "No such pattern",
+      "required_claims": [
+       {
+        "claim": "No: its 14 payments (£2,000 to £8,400) are spread across the year, none just below £10,000 and none clustered.",
+        "evidence": [
+         "PAY-00017",
+         "PAY-00088",
+         "PAY-00150",
+         "PAY-00227",
+         "PAY-00309",
+         "PAY-00381",
+         "PAY-00440",
+         "PAY-00513",
+         "PAY-00568",
+         "PAY-00643",
+         "PAY-00725",
+         "PAY-00798",
+         "PAY-00866",
+         "PAY-00933"
+        ]
+       }
+      ]
+     }
+    ],
+    "acceptable": [],
+    "incorrect_conclusions": [
+     "A split purchase is suggested (major)."
+    ]
+   },
+   "answer": "**Worth checking, but the payment pattern alone is not strong evidence of purchase splitting.** The council’s rule requires director approval for a **purchase** of £10,000 or more, not for each individual payment. [S15]\n\nThe register shows 14 payments to Jessop Vale & Sons Ltd in 2024/25, all coded to **CC-15 Housing / Cleaning**, totalling **£75,575.66**. Individual payments ranged from **£3,299.67 to £7,965.05**. They had distinct invoice references, were spaced 22–31 days apart, and did not bunch just below £10,000. That pattern is consistent with recurring billing rather than a single purchase split into several payments made close together. [S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14]\n\nFor example, the January, February and March payments totalled **£22,972.97**. If they were instalments for one purchase, it is the value of that purchase that matters for approval. The register does not show whether the invoices relate to one purchase or whether a director approved it. Check the invoices and service periods against the purchase orders, any cleaning contract, and the director approval record. [S4, S5, S12, S15, S16]"
+  }
+ ]
+}

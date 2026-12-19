@@ -1,0 +1,45 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "laiobsjxs3azk67pcljsm",
+   "Is the sequence of payment IDs in the register complete? If any are missing, which?"
+  ],
+  "exit_code": 0,
+  "seconds": 29.3,
+  "stdout": "The analysis paused: it reached the step limit (agent_max_steps).\n\nSession jinvodk1hgso63twzlrwp  (continue: yada ask -s jinvodk1hgso63twzlrwp)\n",
+  "stderr": "Session jinvodk1hgso63twzlrwp (collection laiobsjxs3azk67pcljsm)\nAnalysing: Is the sequence of payment IDs in the register complete? If any are missing, which?\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ read_document_info [D1] register.docx\n  ✓ list_sections [D1] register.docx: 1 section(s) in all; part 1: 1 returned (1-1); no more\n  ✓ list_feus [D1] register.docx: 94 FEU(s) in all; part 1: 20 returned (1-20), 20 not returned before in this turn; more follow\n  ✓ list_feus [D1] register.docx: 94 FEU(s) in all; part 2: 20 returned (21-40), 20 not returned before in this turn; more follow\n  Curated the history (gpt-6-luna, 2 step(s)): 3 of 19 log entries selected, 30067 tokens, assembled, 2 shown, 1 listed: 14373 of a 18725-token budget; 1s\n  ✓ list_feus [D1] register.docx: 94 FEU(s) in all; part 3: 20 returned (41-60), 20 not returned before in this turn; more follow\n  Curated the history (gpt-6-luna, 3 step(s)): 4 of 23 log entries selected, 45549 tokens, assembled, 2 shown, 2 listed: 14585 of a 18680-token budget; 4s\n  ✓ list_feus [D1] register.docx: 94 FEU(s) in all; part 4: 20 returned (61-80), 20 not returned before in this turn; more follow\n  Curated the history (gpt-6-luna, 3 step(s)): 6 of 27 log entries selected, 61232 tokens, assembled, 3 shown, 3 listed: 14739 of a 18638-token budget; 4s\n  ✓ list_feus [D1] register.docx: 94 FEU(s) in all; part 5: 14 returned (81-94), 14 not returned before in this turn; no more\n  Curated the history (gpt-6-luna, 2 step(s)): 7 of 31 log entries selected, 71648 tokens, assembled, 3 shown, 4 listed: 10455 of a 18670-token budget; 2s\n  ✓ read_event [E15]: characters 0-21400\n  ✓ read_event [E15]: characters 21400-40622\n  ✓ read_event [E19]: characters 0-21400\n  ✓ read_event [E19]: characters 21400-42171\n  ✓ read_event [E24]: characters 0-21400\n  ✓ read_event [E24]: characters 21400-42299\n  ✓ read_event [E29]: characters 0-21400\n  ✓ read_event [E29]: characters 21400-42116\nTokens for this question (all runs): model 128,263 in (42,436 cached), 805 out; curator 18,749 in (4,037 cached), 555 out\nTokens for this session: model 128,263 in (42,436 cached), 805 out; curator 18,749 in (4,037 cached), 555 out\n",
+  "limit": null,
+  "killed": false
+ },
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-s",
+   "jinvodk1hgso63twzlrwp"
+  ],
+  "exit_code": 0,
+  "seconds": 37.1,
+  "stdout": "The analysis paused: it reached the step limit (agent_max_steps).\n\nSession jinvodk1hgso63twzlrwp  (continue: yada ask -s jinvodk1hgso63twzlrwp)\n",
+  "stderr": "Session jinvodk1hgso63twzlrwp (collection laiobsjxs3azk67pcljsm)\nResuming turn 1: Is the sequence of payment IDs in the register complete? If any are missing, which? (16 tool result(s) kept)\n  Curated the history (gpt-6-luna, 2 step(s)): 9 of 50 log entries selected, 53593 tokens, assembled, 6 shown, 3 listed: 18401 of a 20961-token budget; 2s\n  ✓ read_event [E15]: characters 0-21000\n  ✓ read_event [E15]: characters 21000-40622\n  ✓ read_event [E19]: characters 0-21500\n  ✓ read_event [E19]: characters 21500-42171\n  ✓ read_event [E24]: characters 0-21500\n  ✓ read_event [E24]: characters 21500-42299\n  Curated the history (gpt-6-luna, 2 step(s)): 7 of 64 log entries selected, 76872 tokens, assembled, 3 shown, 4 listed: 11217 of a 18015-token budget; 2s\n  ✓ read_document [D1] register.docx from the beginning, part 1; more follow\n  ✓ list_events: 12 event(s) in all; part 1: 12 returned (1-12); no more\n  Curated the history (gpt-6-luna, 4 step(s)): 6 of 72 log entries selected, 86926 tokens, assembled, 1 shown, 5 listed: 9554 of a 17915-token budget; 3s\n  ✓ list_notes: 0 note(s) in all; part 1: 0 returned; no more\n  ✓ list_events: 39 event(s) in all; part 1: 39 returned (1-39); no more\n  ✓ list_feus [D1] register.docx: 94 FEU(s) in all; part 1: 20 returned (1-20), 0 not returned before in this turn; more follow\n  Curated the history (gpt-6-luna, 5 step(s)): 9 of 84 log entries selected, 94065 tokens, assembled, 3 shown, 6 listed: 14445 of a 18673-token budget; 4s\n  ✓ list_notes: 0 note(s) in all; part 1: 0 returned; no more\n  ✓ read_document [D1] register.docx from the beginning, part 2; more follow\n  ✓ read_document [D1] register.docx from the beginning, part 3; more follow\n  ✓ read_document [D1] register.docx from the beginning, part 4; more follow\n  ✓ read_document [D1] register.docx from the beginning, part 5; more follow\n  ✓ read_document [D1] register.docx from the beginning, part 6; more follow\nTokens for this question (all runs): model 314,007 in (84,708 cached), 1,907 out; curator 119,235 in (60,729 cached), 1,339 out\nTokens for this session: model 314,007 in (84,708 cached), 1,907 out; curator 119,235 in (60,729 cached), 1,339 out\n",
+  "limit": null,
+  "killed": false
+ },
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-s",
+   "jinvodk1hgso63twzlrwp"
+  ],
+  "exit_code": 0,
+  "seconds": 39.3,
+  "stdout": "The analysis paused: it reached the step limit (agent_max_steps).\n\nSession jinvodk1hgso63twzlrwp  (continue: yada ask -s jinvodk1hgso63twzlrwp)\n",
+  "stderr": "Session jinvodk1hgso63twzlrwp (collection laiobsjxs3azk67pcljsm)\nResuming turn 1: Is the sequence of payment IDs in the register complete? If any are missing, which? (33 tool result(s) kept)\n  Curated the history (gpt-6-luna, 7 step(s)): 8 of 101 log entries selected, 39015 tokens, assembled, 5 shown, 3 listed: 18646 of a 20961-token budget; 7s\n  ✓ read_document_info [D1] register.docx\n  ✓ search_collection \"PAY\" (lexical, match all, relevance): 93 FEU(s) in all; part 1: 2 returned (1-2), 0 not returned before in this turn; more follow\n  ✓ list_notes: 0 note(s) in all; part 1: 0 returned; no more\n  ✗ read_document: read part 63 first (or the read has no part 64)\n  Curated the history (gpt-6-luna, 3 step(s)): 16 of 111 log entries selected, 166917 tokens, assembled, 5 shown, 11 listed: 13248 of a 16895-token budget; 2s\n  ✓ list_notes: 0 note(s) in all; part 1: 0 returned; no more\n  ✓ list_feus [D1] register.docx: 94 FEU(s) in all; part 1: 20 returned (1-20), 0 not returned before in this turn; more follow\n  Curated the history (gpt-6-luna, 3 step(s)): 14 of 119 log entries selected, 141318 tokens, assembled, 3 shown, 11 listed: 11044 of a 18521-token budget; 2s\n  ✓ list_notes: 0 note(s) in all; part 1: 0 returned; no more\n  ✓ list_events: 23 event(s) in all; part 1: 23 returned (1-23); no more\n  ✓ list_feus [D1] register.docx: 94 FEU(s) in all; part 1: 20 returned (1-20), 0 not returned before in this turn; more follow\n  ✓ list_feus [D1] register.docx: 94 FEU(s) in all; part 2: 20 returned (21-40), 0 not returned before in this turn; more follow\n  ✓ list_feus [D1] register.docx: 94 FEU(s) in all; part 3: 20 returned (41-60), 0 not returned before in this turn; more follow\n  ✓ list_feus [D1] register.docx: 94 FEU(s) in all; part 4: 20 returned (61-80), 0 not returned before in this turn; more follow\n  ✓ list_feus [D1] register.docx: 94 FEU(s) in all; part 5: 14 returned (81-94), 0 not returned before in this turn; no more\n  Curated the history (gpt-6-luna, 3 step(s)): 21 of 139 log entries selected, 223401 tokens, assembled, 4 shown, 17 listed: 13353 of a 18498-token budget; 3s\n  ✓ list_events: 25 event(s) in all; part 1: 25 returned (1-25); no more\n  ✓ read_document [D1] register.docx from the beginning, part 1; more follow\n  ✓ read_document [D1] register.docx from the beginning, part 2; more follow\n  ✓ read_document [D1] register.docx from the beginning, part 3; more follow\n  ✓ read_document [D1] register.docx from the beginning, part 4; more follow\n  ✓ read_document [D1] register.docx from the beginning, part 5; more follow\n  ✓ read_document [D1] register.docx from the beginning, part 6; more follow\n  ✓ read_document [D1] register.docx from the beginning, part 7; more follow\n  ✓ read_document [D1] register.docx from the beginning, part 8; more follow\nTokens for this question (all runs): model 501,226 in (126,980 cached), 2,943 out; curator 203,013 in (111,637 cached), 2,325 out\nTokens for this session: model 501,226 in (126,980 cached), 2,943 out; curator 203,013 in (111,637 cached), 2,325 out\n",
+  "limit": null,
+  "killed": false
+ }
+]

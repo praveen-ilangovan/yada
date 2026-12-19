@@ -1683,9 +1683,25 @@ memory.
 
 ---
 
+## J-062 · 2026-12-19 · Curation: deterministic assembly tried end to end; worse than condensation on whole-table questions
+
+**Record:** `eval/experiments/curation/JOURNAL.md` (C-001, C-002); report `eval/experiments/curation/runs/e2e-001/REPORT.md`.
+
+**What ran:**
+- **Implementation:** deterministic assembly, an experimental alternative to condensation (b526ad9; default
+  unchanged).
+- **Evaluation:** A (condensation) against B (assembly), 18 Sol and Luna sessions over S9 r200, S8 r1000 and S7.
+
+**Results:**
+- **Overall:** A 9/9 correct; B 5/9.
+- **Curated sessions:** A 4/4 correct, B 1/5.
+- **B's failures:** a re-retrieval loop on table pages larger than the room. $5.90 in all.
+
+---
+
 ## Hypothesis index
 
-Updated in place as an index; the entries above are the record. Entries J-021 to J-061 stated no new indexed
+Updated in place as an index; the entries above are the record. Entries J-021 to J-062 stated no new indexed
 hypotheses; their open questions are listed in [`TABLE-DISCOVERABILITY.md`](TABLE-DISCOVERABILITY.md) §6.
 
 | Id | Hypothesis | Stated | Status |

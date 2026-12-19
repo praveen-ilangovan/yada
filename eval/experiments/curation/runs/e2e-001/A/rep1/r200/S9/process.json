@@ -1,0 +1,17 @@
+[
+ {
+  "command": [
+   "yada",
+   "ask",
+   "-c",
+   "zl6vku5zbci1scrc5qv3v",
+   "Are any payments in the register dated outside the financial year 2024/25 (1 April 2024 to 31 March 2025)?"
+  ],
+  "exit_code": 0,
+  "seconds": 13.7,
+  "stdout": "No. The earliest payment date in the register is **1 April 2024** [S3], and the latest is **25 March 2025** [S11]. All recorded payment dates fall within the 2024/25 financial year.\n\nSources\n  [S3] register.docx > Elverstone Valley Council: payments register, financial year 2024/25\n  [S11] register.docx > Elverstone Valley Council: payments register, financial year 2024/25\n\nCitations: valid\n\nSession ok5nhpb8af960wq64m47o  (follow up: yada ask -s ok5nhpb8af960wq64m47o \"...\")\n",
+  "stderr": "Session ok5nhpb8af960wq64m47o (collection zl6vku5zbci1scrc5qv3v)\nAnalysing: Are any payments in the register dated outside the financial year 2024/25 (1 April 2024 to 31 March 2025)?\n  ✓ list_documents: 1 document(s) in all; part 1: 1 returned (1-1); no more\n  ✓ read_document_info [D1] register.docx\n  ✓ list_blocks [D1] register.docx (table): 1 block(s) in all; part 1: 1 returned (1-1); no more\n  ✓ list_feus [D1] register.docx: 20 FEU(s) in all; part 1: 5 returned (1-5), 5 not returned before in this turn; more follow\n  ✓ list_feus [D1] register.docx: 20 FEU(s) in all; part 4: 5 returned (16-20), 5 not returned before in this turn; no more\n  ✓ list_feus [D1] register.docx: 20 FEU(s) in all; part 2: 5 returned (6-10), 5 not returned before in this turn; more follow\n  ✓ list_feus [D1] register.docx: 20 FEU(s) in all; part 3: 5 returned (11-15), 5 not returned before in this turn; more follow\n  ✓ search_collection \"PAY-00121\" (lexical, match phrase, relevance): 0 FEU(s) in all (no FEU contains the phrase: pay 00121); part 1: 0 returned, 0 not returned before in this turn; no more\n  ✓ read_document [D1] register.docx from [S19], part 1; more follow\n  ✓ read_coverage [D1] register.docx, uncovered, this turn: 1 stretch(es) in all; part 1: 1 returned (1-1); no more\nTokens for this question (all runs): model 82,452 in (26,415 cached), 481 out\nTokens for this session: model 82,452 in (26,415 cached), 481 out\n",
+  "limit": null,
+  "killed": false
+ }
+]
