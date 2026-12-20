@@ -170,8 +170,9 @@ def test_concurrent_sessions_have_independent_containers() -> None:
         ids = [s.container for s in sessions]
         assert None not in ids and len(set(ids)) == 3
         first, second, third = (str(i) for i in ids)
-        assert run_in(first, "echo mine > /home/lab/note").returncode == 0
-        assert run_in(second, "test -e /home/lab/note").returncode == 1  # nothing shared
+        # /workspace, the writable area since Experiment 004 (the home directory is now read-only)
+        assert run_in(first, "echo mine > /workspace/note").returncode == 0
+        assert run_in(second, "test -e /workspace/note").returncode == 1  # nothing shared
 
         sessions[0].close()
 

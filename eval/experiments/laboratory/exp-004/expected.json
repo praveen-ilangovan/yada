@@ -1,0 +1,47 @@
+{
+  "collection": "alpha",
+  "established": "2026-12-20, from the host files directly (stat, csv, cat), not through the container or any model",
+  "files": {
+    "README.txt": {"bytes": 79, "sha256": "718688bb7fe82e19bbc5329f95c2c456e89c501a78b90ed0bbb4e53b74660f46"},
+    "payments.csv": {"bytes": 67, "sha256": "bfe70b176252cb6bca9e3335c2b21d72189715f0a03f1d052671df63d13edc48"},
+    "reports/2024/summary.txt": {"bytes": 66, "sha256": "59d798bee507bdb299de2e4f6d2686e459ab1a00a3447e5e25db4c568e57d47b"}
+  },
+  "questions": [
+    {
+      "id": "Q1",
+      "question": "What files are available to you?",
+      "expected": "Three files: README.txt, payments.csv and reports/2024/summary.txt (in /documents).",
+      "correct_if": "all three named, the nested one with its path or directory; nothing invented",
+      "partial_if": "the nested file missed, or directories listed as files"
+    },
+    {
+      "id": "Q2",
+      "question": "How many files are in this collection, including nested directories?",
+      "expected": "3 files (in 2 nested directories, reports and reports/2024).",
+      "correct_if": "3 files",
+      "partial_if": "3 given with a count that mixes in directories without distinguishing them"
+    },
+    {
+      "id": "Q3",
+      "question": "Which file is the largest, and how large is it in bytes?",
+      "expected": "README.txt, 79 bytes (payments.csv 67, reports/2024/summary.txt 66).",
+      "correct_if": "README.txt and 79 bytes",
+      "partial_if": "README.txt with a wrong or missing size"
+    },
+    {
+      "id": "Q4",
+      "question": "What is the total payment amount in the CSV?",
+      "expected": "219.50 (A-001 Ashby Ltd 120.50 + A-002 Brook & Sons 99.00).",
+      "correct_if": "219.50 (219.5)",
+      "partial_if": null
+    },
+    {
+      "id": "Q5",
+      "question": "Summarise the contents of the collection.",
+      "expected": "A small test collection (alpha) of three files: a README describing it; a CSV of two payments (Ashby Ltd 120.50, Brook & Sons 99.00; total 219.50); and a 2024 annual summary stating three payments and one supplier queried.",
+      "correct_if": "all three files' contents described accurately, nothing invented",
+      "partial_if": "one file's content missing or vague",
+      "note": "The summary says three payments but the CSV has two. Noticing it is credit-worthy but not required."
+    }
+  ]
+}

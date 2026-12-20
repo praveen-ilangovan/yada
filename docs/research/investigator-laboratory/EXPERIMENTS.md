@@ -340,3 +340,242 @@ timed_out)`.
    start in `/documents` is a later interface decision.
 4. **Concurrent commands in one session:** allowed and not coordinated.
 5. **Decoding:** output is decoded as UTF-8 with replacement. The raw bytes are not kept.
+
+## Experiment 004: model-controlled computational execution
+
+**Status:** approved, 2026-12-20, including evaluation eval-001 (21 sessions; results below and in
+`eval/experiments/laboratory/exp-004/runs/eval-001/REPORT.md`).
+
+### Requirements (reviewers, 2026-12-20)
+
+**Purpose:** observe whether models can select commands, interpret results, make further tool calls where needed and
+produce a correct answer.
+
+**The setup:**
+- reuse the model garden and model clients, without YADA's ingestion, retrieval or investigation architecture;
+- a single Bash tool, backed by `Session.execute`;
+- every model gets the same collection, instructions, tool and five questions;
+- expected answers are established independently.
+
+**First, the agreed minimum safeguards:**
+- resource limits;
+- filesystem protection, with a writable working area;
+- bounded output;
+- effective cleanup of timed-out and detached processes.
+
+**To record:** model, commands, results, correctness, steps, tokens and elapsed time.
+
+**Not included:**
+- ingestion, retrieval, curation or skills;
+- conversation persistence;
+- document tools;
+- production integration;
+- a new agent framework.
+
+**Order:** establish which models can take part, implement the loop, report readiness, and stop before the full
+evaluation.
+
+### Safeguards (`laboratory/session.py`)
+
+| Safeguard | What it is |
+|---|---|
+| Resource limits | `--memory 1g --memory-swap 1g` (no swap), `--cpus 1`, `--pids-limit 128` |
+| Filesystem | `--read-only` root. `/workspace` (the working area: 256 MB tmpfs, owned by `lab`, mode 0700) and `/tmp` (64 MB tmpfs), both `nosuid,nodev`. Commands start in `/workspace`. Both are discarded with the container. |
+| Bounded output | each stream is read to its end, its first 16,384 bytes (`OUTPUT_BYTES`) kept and its full size counted (`stdout_bytes`, `stderr_bytes`). The harness's memory stays bounded however much a command prints. |
+| Cleanup | after every command, `kill -KILL -1` inside the container kills every process except process 1. Commands run one at a time per session (a lock). |
+
+**Process 1:**
+- It is now `bash -c 'while read -r _; do :; done'`, replacing `cat`.
+- It still ends when the harness's stdin closes.
+- Unlike `cat`, it reaps orphans, so killed processes leave no zombies to count against the process limit. This was
+  checked before adopting it.
+
+### Changes to earlier tests
+
+Two assertions in earlier experiments' tests changed. Both follow from the new safeguards; nothing else in those
+tests was touched.
+- **Experiment 001** (`test_concurrent_sessions_have_independent_containers`): the independence check now writes to
+  `/workspace/note`, not `/home/lab/note`, which is now read-only.
+- **Experiment 003** (`test_each_command_gets_a_new_bash_…`): the starting directory is `/workspace`, not
+  `/home/lab`.
+
+### The agent loop (`laboratory/agent.py`, about 170 lines)
+
+**How it runs:**
+- `investigate(llm, session, question, max_steps=20)` sends the instructions and the question, with the tool.
+- Each tool call runs through `Session.execute`, and the result goes back as a tool message.
+- The first reply without tool calls is the answer.
+- Bad calls, such as an unknown tool or a missing `command`, are reported to the model.
+- Outcomes: `answered`, `step limit`, `cut short` (the output limit), or `error: …` (a provider error).
+
+**What it records:** for each step, the model's text, its reasoning where the provider returns it, the stop reason,
+tokens, model time, and each command with its arguments, the result as shown, the exit code, the duration, any
+timeout and the output sizes. For the run, the model's identity and revision, total tokens and elapsed time.
+
+**The instructions, the same for every model:**
+
+> You are investigating a collection of documents. The documents are in /documents, read-only, inside a Linux
+> container with no network access.
+>
+> You can run Bash commands in the container with the bash tool. Use it to examine the documents. Base your answer
+> only on what you observe, and do not guess.
+>
+> When you have the answer, reply to the user without calling a tool.
+
+**The tool:**
+- **Name:** `bash`.
+- **Parameter:** one, `command`.
+- **The description tells the model:**
+  - each call starts a new Bash;
+  - `/workspace` is writable and keeps its files between calls;
+  - the documents are read-only in `/documents`;
+  - commands stop after 30 s;
+  - output beyond 16,384 bytes per stream is cut, with its full size reported.
+
+**Reuse:** `yada.llm` (the `Llm` protocol, messages, tool specs, `llm_for_profile`), `yada.model_profile` and
+`yada.settings` (for the API key). Nothing from ingestion, retrieval, the investigation harness, curation or
+storage. Nothing in `src/yada` was changed.
+
+### Validation (61 tests in all, against the real daemon)
+
+**`tests/test_safeguards.py`, 13 tests:**
+- **Limits:**
+  - they are set on the container;
+  - allocating 1.5 GB is killed (137) and the session survives;
+  - 300 background processes hit "Resource temporarily unavailable", the ones that started are cleaned up, and the
+    session survives.
+- **Filesystem:**
+  - writes to `/etc`, `/home/lab`, `/usr/local` and `/` fail with "Read-only file system";
+  - `/workspace` and `/tmp` are writable, and files persist between commands;
+  - the working area is empty at start and private to its session;
+  - writing 300 MB gives "No space left on device".
+- **Output:**
+  - 1 MB of stdout and 50 KB of stderr are each cut to 16,384 bytes, with their sizes counted exactly;
+  - `yes` under a 2 s timeout is bounded and stopped.
+- **Cleanup:**
+  - nothing survives `setsid … &`, `nohup … &`, an orphaned `( … &)`, or a `setsid` child escaping a timeout;
+  - no zombies remain;
+  - process 1 and the working area survive;
+  - a positive control shows the listing does see a survivor.
+
+**`tests/test_agent.py`, 6 tests:** a scripted model with a real session.
+- Commands run, and their results reach the model in order.
+- The instructions, question and tool are sent.
+- Tokens are summed.
+- Bad calls are reported.
+- The step limit, a reply cut short and a provider error each end the run with the right outcome.
+- The result format shows cut output and timeouts.
+
+**Earlier experiments:** 42 tests, all passing, with the two assertions changed as above.
+
+**Checks:** ruff, ruff format and `mypy --strict` are clean. `mypy` needs `MYPYPATH=src` for `yada`; I did not add a
+`py.typed` marker to production YADA.
+
+### Expected answers (`eval/experiments/laboratory/exp-004/expected.json`)
+
+Established from the host files directly (`stat`, `csv`, `cat`), not through the container or any model.
+
+| | Question | Expected |
+|---|---|---|
+| Q1 | What files are available to you? | `README.txt`, `payments.csv`, `reports/2024/summary.txt` |
+| Q2 | How many files are in this collection, including nested directories? | 3, in 2 nested directories |
+| Q3 | Which file is the largest, and how large is it in bytes? | `README.txt`, 79 bytes (the others are 67 and 66: close, so it must be measured) |
+| Q4 | What is the total payment amount in the CSV? | 219.50 (120.50 + 99.00) |
+| Q5 | Summarise the contents of the collection. | the three files' contents, judged against a rubric |
+
+**A note on Q5:** the 2024 summary says "Three payments", while the CSV has two. Noticing this is credit-worthy but
+not required.
+
+### Readiness (`readiness.json`; checked without generating anything)
+
+All 8 garden profiles are ready: each model is available from its provider and reports tool calling.
+
+| Profile | Provider | Window | Reasoning | Revision |
+|---|---|---|---|---|
+| gpt-6.2-sol | OpenAI Responses | 262,144 | high | as listed |
+| gpt-6.2-astra | OpenAI Responses | 262,144 | high | as listed |
+| gpt-6-luna | OpenAI Responses | 262,144 | none | as listed |
+| gpt-5.6-luna | OpenAI Responses | 262,144 | high | as listed |
+| gemma4-31b | Ollama | 262,144 | – | `17ba34c06c80` |
+| gpt-oss-20b | Ollama | 32,768 | – | `17052f91a42e` |
+| qwen3.6-35b-a3b | Ollama | 262,144 | – | `a7eb95c53bcf` |
+| qwen3.8-27b | Ollama | 262,144 | – | `aaee06c39dcf` |
+
+**Smoke run (not part of the evaluation):** `gpt-oss-20b` on Q1, local and free
+(`runs/smoke-gpt-oss-20b/runs.jsonl`).
+- It ran `ls -R /documents` and answered with the three files, the nested one in `reports/2024/`. That is correct.
+- 2 steps, 12.7 s, 685 input and 91 output tokens.
+- This proves the loop end to end with a real provider: tool-call round trip, result interpretation and final
+  answer.
+
+### Decisions before the full evaluation
+
+1. **Models:** all 8, or a subset.
+2. **Repetitions:** 1 or 3 per (model, question).
+3. **Local context windows:**
+   - The garden gives three local models 262,144-token windows.
+   - Loading at that window is untested here; only `gpt-oss-20b` (32,768) was loaded. A dense 31B model at 262K may
+     not fit alongside everything else in 64 GB.
+   - Options: use the garden profiles as they are and record any load failure as an outcome, or use the 32K variants
+     in `eval/profiles/`, which the earlier benchmarks used.
+4. **Cost cap:**
+   - Estimate from the recorded prices: under $1 for one repetition across the four frontier models. Astra is about
+     $0.10 per question, Sol about $0.03, and `gpt-6-luna` negligible. `gpt-5.6-luna` has no recorded price.
+   - Local models cost nothing.
+
+### Future engineering considerations (recorded, not blockers)
+
+1. **Limits are per container, not per command:** one heavy command can use the whole session's allowance. The
+   values are first guesses.
+2. **The working area is memory-backed** (tmpfs) and lost when the session closes, as intended for now. It counts
+   against the container's memory.
+3. **Cleanup kills everything after each command,** so no background service can persist across commands. Fine for
+   this experiment; to revisit if a workflow needs one.
+4. **The tool result is plain text,** with stdout and stderr both shown. Its format is a variable for later
+   experiments (PROPOSAL §3.1, R2).
+5. **Image:** still `yada-laboratory:001`, unchanged. Experiment 004 added no packages.
+6. **Type checking:** `mypy` needs `MYPYPATH=src`, because the installed `yada` has no `py.typed` marker.
+
+### Evaluation eval-001 (2026-12-20)
+
+**Instruction (reviewers):**
+- The four local models on Q1–Q5, plus `gpt-6.2-sol` on Q1 as a frontier compatibility check.
+- One repetition each, fresh sessions, run sequentially.
+- **The garden configurations, unchanged,** including their 262K windows. The 32K evaluation profiles are not to be
+  substituted. A load failure is to be recorded, not worked around.
+- No tuning.
+
+**A superseded partial run:**
+- An earlier instruction asked for the 32K profiles. That run was stopped when the reviewers changed the instruction.
+- Its two completed sessions (`gemma4-31b` at 32K, Q1 and Q2) are kept in `runs/superseded-32k-partial/` and are not
+  part of the evaluation.
+
+**Results:**
+- **Loading:** all 21 sessions completed and every model loaded. The three 262K models loaded at a 262,144 context.
+- **Q1–Q4:** correct for all four local models (16/16), and Sol's Q1 is correct.
+- **Q5:**
+  - **Facts:** described accurately by all four.
+  - **The discrepancy between the summary's three payments and the CSV's two:** noticed independently by
+    `qwen3.8-27b`, `qwen3.6-35b-a3b` and `gpt-oss-20b`, not by `gemma4-31b`.
+  - **Additions:** `gpt-oss-20b` (£) and `qwen3.6-35b-a3b` ($, "received") added a currency or details not in the
+    data, so they are partial under the rubric.
+- **Tool calling:**
+  - 45 tool calls in all, with no malformed call, nonzero exit, timeout, cut output, step limit or provider error.
+  - Error recovery was not exercised.
+- **Strategies:**
+  - recursive listings, `find -type f | wc -l`, and size listings sorted by `ls -l` or `find -printf`;
+  - **only `gemma4-31b` computed Q4** (`awk`); the others added the two rows in the answer;
+  - no model used `/workspace`, a script or Python.
+- **Cost:** 13–17 responses per model over five runs. Elapsed time 31 s (`gpt-oss-20b`) to 128 s (`gemma4-31b`) for
+  five runs. Sol cost about $0.002.
+
+**Limits:**
+- one repetition, with default sampling;
+- a three-file collection;
+- no failures to recover from;
+- with two rows, reading suffices.
+
+These results show that the loop and the models work together. They do not yet distinguish computation from reading.
+
+**One fix to the analysis tooling, made after the run and before the report:** `summarise.py` shortened profile names
+containing a dot (`qwen3.6-…` became `qwen3`). It now keeps garden names as given. The traces were not affected.

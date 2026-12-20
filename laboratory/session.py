@@ -3,6 +3,7 @@
 - Experiment 001: the lifecycle.
 - Experiment 002: a collection's documents.
 - Experiment 003: Bash commands.
+- Experiment 004: the safeguards needed before a model controls execution.
 
 One session has one container. The container is created eagerly when the session starts, stays running while the
 session is open, and is stopped and removed when the session closes::
@@ -15,21 +16,29 @@ session is open, and is stopped and removed when the session closes::
 - has no network (``--network none``);
 - has no capabilities (``--cap-drop ALL``) and no privilege escalation (``no-new-privileges``);
 - has no host mounts;
-- is never pulled (``--pull never``) and runs natively on arm64.
+- is never pulled (``--pull never``) and runs natively on arm64;
+- has a read-only root filesystem. The writable areas are ``/workspace`` (the working area) and ``/tmp``, both
+  ``tmpfs``, size-limited, ``nosuid`` and ``nodev``, and discarded with the container;
+- is limited to 1 GB of memory (no swap), one CPU and 128 processes.
 
 **A collection's documents.** A session may name a collection. That is a real directory directly inside the
 collections directory (``laboratory/collections/`` by default), not a symbolic link. It is mounted read-only at
 ``/documents``, and nothing else from the host is mounted. A name is a single path component, so selection cannot
 leave the collections directory.
 
-**Commands.** ``session.execute(command)`` runs ``command`` with a new ``bash -c`` in the session's container. It runs
-as the container's user, in its home directory, with no stdin. The result carries stdout, stderr, the exit code and
-the duration. The command runs under coreutils ``timeout`` inside the container: on expiry, its whole process group
-gets ``SIGTERM``, then ``SIGKILL`` two seconds later.
+**Commands.** ``session.execute(command)`` runs ``command`` with a new ``bash -c`` in the session's container:
+- as the container's user, in ``/workspace``, with no stdin;
+- under coreutils ``timeout`` inside the container. On expiry, the command's process group gets ``SIGTERM``, then
+  ``SIGKILL`` two seconds later;
+- one command at a time per session.
 
-**Tied to the harness process.** The container's only process is ``cat``, reading the stdin that the harness holds
-open. If the harness dies without closing the session, even through ``SIGKILL``, the stdin reaches end of file, the
-container exits, and ``--rm`` removes it.
+The result carries stdout and stderr (each kept up to ``OUTPUT_BYTES``, with its full size counted), the exit code
+and the duration. After every command, every process in the container except process 1 is killed, so nothing a
+command started outlives it, detached or not.
+
+**Tied to the harness process.** Process 1 is a Bash loop that reads the stdin the harness holds open, and reaps
+orphaned processes. If the harness dies without closing the session, even through ``SIGKILL``, the stdin reaches end
+of file, the loop ends, and ``--rm`` removes the container.
 
 The Docker CLI is called directly; there are no new dependencies.
 """
@@ -38,11 +47,13 @@ from __future__ import annotations
 
 import re
 import subprocess
+import threading
 import time
 import uuid
 from dataclasses import dataclass
 from pathlib import Path
 from types import TracebackType
+from typing import IO
 
 IMAGE = "yada-laboratory:001"
 LABEL = "org.yada.laboratory.session"
@@ -52,6 +63,16 @@ DOCUMENTS = "/documents"
 TIMEOUT_SECONDS = 30.0
 KILL_AFTER_SECONDS = 2.0  # after SIGTERM, a command that has not stopped gets SIGKILL
 TIMED_OUT = (124, 137)  # coreutils timeout's statuses: stopped by SIGTERM, or by SIGKILL
+WORKSPACE = "/workspace"
+OUTPUT_BYTES = 16_384  # of each stream, kept per command; the rest is counted and discarded
+LIMITS = [
+    "--read-only",
+    "--tmpfs", f"{WORKSPACE}:rw,nosuid,nodev,size=256m,uid=10001,gid=10001,mode=0700",
+    "--tmpfs", "/tmp:rw,nosuid,nodev,size=64m",
+    "--memory", "1g", "--memory-swap", "1g", "--cpus", "1", "--pids-limit", "128",
+]  # fmt: skip
+KEEPALIVE = "while read -r _; do :; done"  # process 1: ends at the end of stdin, and reaps orphans meanwhile
+CLEANUP = "kill -KILL -1 2>/dev/null; true"  # every process but process 1 and the caller
 NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")  # one path component: no separators, never "." or ".."
 
 
@@ -93,6 +114,19 @@ class Execution:
     exit_code: int
     seconds: float
     timed_out: bool
+    stdout_bytes: int
+    """The size of the command's whole stdout; more than ``OUTPUT_BYTES`` means ``stdout`` was cut."""
+    stderr_bytes: int
+
+
+def _drain(stream: IO[bytes], limit: int, into: list[tuple[bytes, int]]) -> None:
+    """Read ``stream`` to its end, keeping its first ``limit`` bytes and counting all of them."""
+    kept, total = bytearray(), 0
+    while chunk := stream.read(65_536):
+        total += len(chunk)
+        if len(kept) < limit:
+            kept += chunk[: limit - len(kept)]
+    into.append((bytes(kept), total))
 
 
 class Session:
@@ -105,6 +139,7 @@ class Session:
         self.collections = collections
         self.container: str | None = None  # the container's full ID while the session is open
         self._process: subprocess.Popen[bytes] | None = None
+        self._executing = threading.Lock()  # one command at a time: the cleanup after each kills everything
 
     def __enter__(self) -> Session:
         self.start()
@@ -136,7 +171,7 @@ class Session:
                     "docker", "run", "--interactive", "--rm", "--pull", "never", "--platform", "linux/arm64",
                     "--name", f"yada-lab-{self.id}", "--label", f"{LABEL}={self.id}",
                     "--network", "none", "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
-                    *mount, self.image, "cat",
+                    *LIMITS, *mount, self.image, "bash", "-c", KEEPALIVE,
                 ],
                 stdin=subprocess.PIPE,
                 stdout=subprocess.DEVNULL,
@@ -160,29 +195,47 @@ class Session:
 
     def execute(self, command: str, timeout: float = TIMEOUT_SECONDS) -> Execution:
         """Run ``command`` with a new ``bash -c`` in the session's container, and return its result."""
-        if self.container is None:
-            raise SessionError(f"session {self.id} is not open")
-        started = time.monotonic()
-        try:
-            done = subprocess.run(
-                ["docker", "exec", self.container, "timeout", f"--kill-after={KILL_AFTER_SECONDS}", str(timeout),
-                 "bash", "-c", command],
-                capture_output=True,
-                check=False,
-                timeout=timeout + KILL_AFTER_SECONDS + 10,  # only if Docker itself stops responding
+        with self._executing:
+            if self.container is None:
+                raise SessionError(f"session {self.id} is not open")
+            started = time.monotonic()
+            process = subprocess.Popen(
+                ["docker", "exec", "--workdir", WORKSPACE, self.container,
+                 "timeout", f"--kill-after={KILL_AFTER_SECONDS}", str(timeout), "bash", "-c", command],
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
             )  # fmt: skip
-        except subprocess.TimeoutExpired as error:
-            raise SessionError(f"session {self.id}: docker exec did not return") from error
-        seconds = time.monotonic() - started
-        if done.returncode != 0 and not self._mine("--filter", "status=running"):
-            raise SessionError(f"session {self.id}: the container is not running: {done.stderr.decode().strip()}")
-        return Execution(
-            stdout=done.stdout.decode(errors="replace"),
-            stderr=done.stderr.decode(errors="replace"),
-            exit_code=done.returncode,
-            seconds=seconds,
-            timed_out=done.returncode in TIMED_OUT and seconds >= timeout,
-        )
+            out: list[tuple[bytes, int]] = []
+            err: list[tuple[bytes, int]] = []
+            readers = [
+                threading.Thread(target=_drain, args=(process.stdout, OUTPUT_BYTES, out)),
+                threading.Thread(target=_drain, args=(process.stderr, OUTPUT_BYTES, err)),
+            ]
+            for reader in readers:
+                reader.start()
+            try:
+                exit_code = process.wait(timeout=timeout + KILL_AFTER_SECONDS + 10)  # only if Docker stops responding
+            except subprocess.TimeoutExpired as error:
+                process.kill()
+                raise SessionError(f"session {self.id}: docker exec did not return") from error
+            finally:
+                for reader in readers:
+                    reader.join()
+            seconds = time.monotonic() - started
+            _docker("exec", self.container, "bash", "-c", CLEANUP)
+            (stdout, stdout_bytes), (stderr, stderr_bytes) = out[0], err[0]
+            if exit_code != 0 and not self._mine("--filter", "status=running"):
+                raise SessionError(f"session {self.id}: the container is not running: {stderr.decode().strip()}")
+            return Execution(
+                stdout=stdout.decode(errors="replace"),
+                stderr=stderr.decode(errors="replace"),
+                exit_code=exit_code,
+                seconds=seconds,
+                timed_out=exit_code in TIMED_OUT and seconds >= timeout,
+                stdout_bytes=stdout_bytes,
+                stderr_bytes=stderr_bytes,
+            )
 
     def close(self) -> None:
         """Stop and remove the session's container. Closing a closed session does nothing."""

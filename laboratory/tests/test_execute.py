@@ -181,7 +181,7 @@ def test_each_command_gets_a_new_bash_as_the_container_user_without_stdin(alpha:
     alpha.execute("export SETTING=1; cd /documents")
 
     assert first.stdout != second.stdout
-    assert alpha.execute("echo ${SETTING:-unset} $PWD").stdout == "unset /home/lab\n"
+    assert alpha.execute("echo ${SETTING:-unset} $PWD").stdout == "unset /workspace\n"  # Experiment 004's start
     assert alpha.execute("id -un").stdout == "lab\n"
     assert alpha.execute("cat").stdout == ""  # no stdin: returns at once rather than waiting
 
