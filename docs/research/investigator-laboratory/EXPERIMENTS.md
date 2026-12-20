@@ -156,3 +156,101 @@ be addressed before model-controlled execution.
 7. **Test placement:** the laboratory's tests run separately (`uv run pytest laboratory/tests`), not in `make test`.
    Should they join `make check`, or get their own target?
 8. **Concurrency:** the number of simultaneous sessions is not bounded.
+
+## Experiment 002: collection mounting
+
+**Status:** approved, 2026-12-20. The implementation is kept as it is.
+- **Collection selection:** the reviewers confirmed it is by name, within the collections directory. Arbitrary host
+  paths are not wanted.
+- **The future engineering considerations below** are not blockers.
+
+**Scope:** a session can be given a collection of source documents, mounted read-only at `/documents`.
+
+**Not included:**
+- collection management;
+- ingestion;
+- writable workspace mounts;
+- models;
+- document-processing utilities;
+- new agent capabilities.
+
+### Requirements (reviewers, 2026-12-20)
+
+1. **The original brief:** the human supplies a local directory of documents when creating a session. The harness
+   mounts it read-only at `/documents`.
+2. **The refinement, which takes precedence:**
+   - a dedicated collections directory inside the laboratory, with one subdirectory per collection;
+   - two small test collections, with distinguishable files and nested directories;
+   - a session selects a collection, and only that directory is mounted;
+   - selection cannot leave the collections directory, including through symlinks;
+   - plain files only: no database, registry, ingestion or management interface;
+   - the capability belongs to the laboratory alone. It may come to production YADA later.
+
+**How the two are reconciled:** the human supplies a collection *name*, which selects a directory inside the
+collections directory. The collections directory can be passed as a parameter, which is how the tests use scratch
+collections. An arbitrary host path cannot be mounted.
+
+### Implementation
+
+**`laboratory/collections/`:**
+- **`alpha`:** `README.txt`, `payments.csv`, `reports/2024/summary.txt`.
+- **`beta`:** `NOTES.md`, `letters/letter-01.txt`, `letters/archive/1999-entry.txt`.
+- No file name is shared between them. Each has a marker line ("Collection alpha:" or "Collection beta:").
+
+**`laboratory/session.py`** (40 lines added):
+- `Session(collection=None, collections=COLLECTIONS)`. Without a collection, nothing is mounted, as in Experiment 001.
+- `collection_path(name, collections)` accepts only:
+  - a name that is one path component of letters, digits, `.`, `_` and `-`, starting with a letter or digit. That
+    excludes separators, `.`, `..`, absolute paths and commas.
+  - an entry that is not a symbolic link and is a directory directly inside the resolved collections directory.
+- The selection is checked before any container exists.
+- The collection is mounted with `--mount type=bind,source=<path>,target=/documents,readonly`. It is the only mount.
+
+### Validation (`laboratory/tests/test_collections.py`, 7 tests; with Experiment 001's 14, 21 tests in all)
+
+| Requirement | Test | Result |
+|---|---|---|
+| Files and nested directories are visible; names, contents and sizes match | scratch collection with two nested levels, spaces in names, a composed `é` in a name, an empty file and binary content: the container's listing (kind, size, SHA-256) equals the host's | pass |
+| Only the selected collection is mounted, read-only | inspection shows exactly one mount: bind, `/documents`, `RW false`, source `…/laboratory/collections/alpha`. `/proc/mounts` shows `ro`. | pass |
+| Two sessions see only their own collections | `alpha` and `beta` started concurrently: each sees exactly its own tree. A search of the whole container filesystem for the other collection's marker line finds nothing. The same search finds the session's own marker under `/documents`. | pass |
+| Documents cannot be modified, created or deleted | 12 attempts on a scratch collection: create a file or directory, append, truncate, overwrite a nested file, delete a file or directory, rename, chmod, touch, create a link, write from Python. Each fails with "Read-only file system". | pass ×12 |
+| The collection is unchanged after closing | a snapshot (listing, mode, modification time) before and after; also `alpha` and `beta` around the concurrent test | pass |
+| Symlinks inside a collection do not reach the host | absolute, relative and directory links to a host file outside the collection: none yields its content. All 4 reads fail with "No such file or directory", because links resolve inside the container. | pass |
+| Invalid selections fail clearly, with no container | 13 cases, each with its own message: missing, empty, `.`, `..`, `../outside`, `sample/level-1`, an absolute path, a hidden name, a comma, a file, a symlink out of the directory, a symlink to another collection, a missing collections directory. No container is created, and the host's containers are unchanged. | pass |
+| Experiment 001 still passes | 14 tests, unchanged | pass |
+
+**Checks:** ruff, ruff format and `mypy --strict laboratory` are clean. Three consecutive runs passed, about 9 s each.
+No containers remained afterwards.
+
+**One check corrected before it counted:**
+- My first version of "the other collection's files exist nowhere" passed `find -name` a path containing `/`, so it
+  could never match anything.
+- Searching by file name instead was not informative either: the image's Python installation also has `README.txt`
+  files.
+- The test now searches file contents for each collection's marker line. It asserts both that the other's marker is
+  absent and that the session's own marker is found.
+
+### Observed behaviour
+
+- **Docker Desktop presents mounted files as owned by the reading user.**
+  - Inside the container, `/documents` appears owned by uid 10001, `lab`. On the host the owner is 501.
+  - The filesystem is Docker Desktop's `fakeowner` share, mounted `ro,nosuid,nodev`.
+  - Without the read-only flag, the container user would appear to own the documents and could write to them.
+  - Protection comes from the mount flag, not from permissions. The "Read-only file system" errors confirm this.
+- **Names and paths:** the composed `é` (NFC) and names with spaces come through unchanged. Scratch collections under
+  macOS's temporary directory (`/private/var/folders/…`) mount without any extra file-sharing configuration.
+- **The mount source** is the host path itself, with propagation `rprivate`.
+
+### Future engineering considerations (recorded, not blockers)
+
+1. **Check-then-mount race:** the selection is checked, then Docker resolves the path when it mounts. If someone
+   replaced the directory with a symlink in between, Docker would follow it. Acceptable for a locally operated
+   harness.
+2. **Linux hosts:** without Docker Desktop's `fakeowner`, files keep their host owners and modes. The container user
+   may then be unable to read documents not readable by "others". That needs handling if the laboratory runs on
+   Linux.
+3. **Collection size and content:** there is no limit and no check on what a collection holds.
+4. **Names:** collection names are restricted to a conservative character set. Wider names would need the `--mount`
+   value escaped.
+5. **Symlinks inside collections:** they are mounted as links that resolve inside the container, where they mostly
+   point nowhere. Whether collections should be allowed to contain them at all is open.

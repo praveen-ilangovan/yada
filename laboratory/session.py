@@ -1,4 +1,4 @@
-"""A research session and its container (Experiment 001: the container lifecycle only).
+"""A research session and its container (Experiment 001: the lifecycle; Experiment 002: a collection's documents).
 
 One session has one container. The container is created eagerly when the session starts, stays running while the
 session is open, and is stopped and removed when the session closes::
@@ -13,6 +13,11 @@ session is open, and is stopped and removed when the session closes::
 - has no host mounts;
 - is never pulled (``--pull never``) and runs natively on arm64.
 
+**A collection's documents.** A session may name a collection. That is a real directory directly inside the
+collections directory (``laboratory/collections/`` by default), not a symbolic link. It is mounted read-only at
+``/documents``, and nothing else from the host is mounted. A name is a single path component, so selection cannot
+leave the collections directory.
+
 **Tied to the harness process.** The container's only process is ``cat``, reading the stdin that the harness holds
 open. If the harness dies without closing the session, even through ``SIGKILL``, the stdin reaches end of file, the
 container exits, and ``--rm`` removes it.
@@ -22,14 +27,19 @@ The Docker CLI is called directly; there are no new dependencies.
 
 from __future__ import annotations
 
+import re
 import subprocess
 import time
 import uuid
+from pathlib import Path
 from types import TracebackType
 
 IMAGE = "yada-laboratory:001"
 LABEL = "org.yada.laboratory.session"
 STARTUP_SECONDS = 30.0
+COLLECTIONS = Path(__file__).resolve().parent / "collections"
+DOCUMENTS = "/documents"
+NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")  # one path component: no separators, never "." or ".."
 
 
 class SessionError(RuntimeError):
@@ -40,12 +50,35 @@ def _docker(*args: str) -> subprocess.CompletedProcess[str]:
     return subprocess.run(["docker", *args], capture_output=True, text=True, check=False)
 
 
+def collection_path(name: str, collections: Path = COLLECTIONS) -> Path:
+    """The directory of collection ``name``: a real directory directly inside ``collections``, never a symlink."""
+    if not NAME.fullmatch(name):
+        raise SessionError(
+            f"invalid collection name {name!r}: one name, of letters, digits, '.', '_' and '-', starting with a letter"
+            " or digit"
+        )
+    try:
+        root = collections.resolve(strict=True)
+    except OSError as error:
+        raise SessionError(f"the collections directory {collections} does not exist") from error
+    path = root / name
+    if path.is_symlink():
+        raise SessionError(f"collection {name!r} is a symbolic link; collections must be real directories")
+    if not path.is_dir():
+        raise SessionError(f"no collection {name!r} in {root}")
+    if path.resolve().parent != root or "," in str(path):  # defensive; a comma would break the --mount option
+        raise SessionError(f"collection {name!r} cannot be mounted from {path}")
+    return path
+
+
 class Session:
     """One research session and its one container."""
 
-    def __init__(self, image: str = IMAGE) -> None:
+    def __init__(self, image: str = IMAGE, collection: str | None = None, collections: Path = COLLECTIONS) -> None:
         self.id = uuid.uuid4().hex[:12]
         self.image = image
+        self.collection = collection  # mounted read-only at /documents; None mounts nothing
+        self.collections = collections
         self.container: str | None = None  # the container's full ID while the session is open
         self._process: subprocess.Popen[bytes] | None = None
 
@@ -69,13 +102,17 @@ class Session:
         """Create and start the session's container, and return once it is running."""
         if self._process is not None:
             raise SessionError(f"session {self.id} has already started")
+        mount = []
+        if self.collection is not None:  # checked before any container exists
+            source = collection_path(self.collection, self.collections)
+            mount = ["--mount", f"type=bind,source={source},target={DOCUMENTS},readonly"]
         try:
             self._process = subprocess.Popen(
                 [
                     "docker", "run", "--interactive", "--rm", "--pull", "never", "--platform", "linux/arm64",
                     "--name", f"yada-lab-{self.id}", "--label", f"{LABEL}={self.id}",
                     "--network", "none", "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
-                    self.image, "cat",
+                    *mount, self.image, "cat",
                 ],
                 stdin=subprocess.PIPE,
                 stdout=subprocess.DEVNULL,
