@@ -1,0 +1,35 @@
+{
+ "source": "eval/experiments/single-table/data/r1000/register.docx",
+ "source_sha256": "cd16adc63ddb1e5621d9a34647a928dcf28cdafade001343d7e594a8e3545a50",
+ "collection": "laboratory/collections/payments-r1000-with-context",
+ "files": {
+  "register.csv": {
+   "sha256": "625742c44938a01efc99cafd5c452ed865d1dd632eeb7b15e55888430c008bec",
+   "bytes": 93855
+  },
+  "context.txt": {
+   "sha256": "fe87c5550dc404130dd32fd04df880350ada3b4a25785987855dc75bff88720a",
+   "bytes": 324
+  }
+ },
+ "context_txt": [
+  "Elverstone Valley Council: payments register, financial year 2024/25",
+  "This register lists every payment made by Elverstone Valley Council to its suppliers between 1 April 2024 and 31 March 2025, in payment order. Under the council's financial regulations, a purchase of £10,000 or more requires the approval of a director."
+ ],
+ "checks": {
+  "register.csv: bytes equal Experiment 005's CSV": true,
+  "register.csv: SHA-256 equals the one recorded in exp-005/conversion.json": true,
+  "register.csv: equals the document's table read by python-docx": true,
+  "register.csv: rows (header included)": 1001,
+  "register.csv: columns in every row": [
+   7
+  ],
+  "context.txt: paragraphs": 2,
+  "context.txt: equals python-docx's paragraphs, in order": true,
+  "context.txt: equals the generator's heading and context_before": true,
+  "context.txt: every text run outside the table is in it": true,
+  "document: headers and footers hold no text": true,
+  "payments-r1000: unchanged (SHA-256 as recorded)": true,
+  "payments-r1000: holds only register.csv": true
+ }
+}

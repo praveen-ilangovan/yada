@@ -672,3 +672,86 @@ containing a dot (`qwen3.6-…` became `qwen3`). It now keeps garden names as gi
    collection's format can be mistaken for its content.
 4. **Image ID:** the reported ID of `yada-laboratory:001` differs from Experiment 001's record, although the build
    (creation time, size, packages) is the same. To be understood before relying on image IDs for reproducibility.
+
+## Experiment 006: discovering contextual knowledge and applying it computationally (local models)
+
+**Status:** approved, 2026-12-20, including evaluation eval-001 and the scoped Ruff exclusion for run artefacts. Record:
+`eval/experiments/laboratory/exp-006/runs/eval-001/REPORT.md`.
+
+### Requirements (reviewers, 2026-12-20)
+
+**Objective:** whether the investigator independently discovers contextual knowledge and applies it to a
+computational investigation.
+
+**Collection `payments-r1000-with-context`:**
+- `register.csv`, identical to Experiment 005's;
+- `context.txt`, the DOCX's surrounding non-table text, wording and order preserved;
+- both validated against their sources;
+- no highlighting of the threshold, no hints, and `payments-r1000` unmodified.
+
+**Evaluation:** Experiment 005's exact Q2, the four local models, one repetition each, fresh sessions, sequential,
+garden configurations unchanged, no frontier model. Everything else unchanged: image and utilities, tool and
+instructions, loop and response limit, resource limits and output policy. No new tools or skills.
+
+**Observe:** whether each model:
+- discovers and reads the context;
+- recognises the approval threshold;
+- turns it into a computation;
+- identifies and qualifies P2;
+- still identifies P1, P3 and other supported findings.
+
+Compare against Experiment 005, distinguishing observed differences from causal conclusions.
+
+### Preparation
+
+- **`build.py` and `build.json`:**
+  - `register.csv` is a byte copy of Experiment 005's, and equal to python-docx's reading of the table;
+  - `context.txt` holds the document's two body paragraphs outside the table (heading, introduction), one per line
+    with a blank line between. It equals python-docx's paragraphs and the generator's heading and `context_before`;
+  - no text in the document is dropped, and the document has no headers or footers;
+  - `payments-r1000` is unchanged.
+- **`expected.json`:** Experiment 005's facts, which still hold since the CSV is identical, plus what `context.txt`
+  adds and the observation criteria. P2 is appropriately qualified if presented as a pattern consistent with a split
+  purchase, warranting review, not as an established breach.
+- **`run.py`:** Experiment 005's runner, with only the collection changed and Q2 read from `exp-005/expected.json`.
+
+### Results (eval-001)
+
+- **Context:** all four models read `context.txt`, recognised the £10,000 rule and computed against it, but only for
+  amounts at or above the threshold.
+- **P2:** no model identified it, and no trace mentions amounts just below the threshold or splitting.
+- **P1 and P3:**
+  - `qwen3.6-35b-a3b` and `qwen3.8-27b` answered with both;
+  - `gemma4-31b` found both, then hit the step limit without answering;
+  - `gpt-oss-20b` found neither.
+- **The rule in the answers:**
+  - `qwen3.8-27b` reported 19 payments "with no director approval recorded" (appropriately qualified);
+  - `qwen3.6-35b-a3b` called them a "violation" (an overclaim) and counted 20 for the 19 it listed.
+- **False statements:**
+  - `gpt-oss-20b`: no payment of £10,000 or more (a silent `awk` comma-split bug), and no gaps (it read uniqueness
+    as continuity);
+  - `qwen3.8-27b`: the ID range given as ending at PAY-01000.
+- **Against Experiment 005:** no model ran a threshold computation there; all four did here, each quoting the rule
+  first. The other differences (`qwen3.6`'s P1, `gpt-oss`'s path, `qwen3.8`'s shorter run) are within what one
+  repetition cannot separate from run-to-run variation.
+
+### Observed finding: rule-based compliance checking against hypothesis-driven investigation
+
+Recorded at the reviewers' request, as an observation from these single runs:
+- **What every model did: explicit rule-based compliance checking.** Each model turned the stated rule directly into
+  a test of the rule's own condition (amount ≥ £10,000) and reported the matches.
+- **What no model did: hypothesis-driven investigation.** None formed a hypothesis about how the rule might be
+  circumvented, for example purchases split into payments just below the threshold, and then tested it against the
+  data.
+- **P2:** it depends on the second kind, and no model found it.
+
+**What this does not show.** The runs do not establish that the local models lack financial auditing knowledge.
+Each model had one run at default sampling, with an open prompt that did not ask about circumvention. Whether the
+models hold that knowledge, and under what conditions they apply it, is untested.
+
+### Future engineering considerations (recorded, not blockers)
+
+1. Naive `awk -F,` splitting of quoted CSV fields appeared in three models. It is silent when it yields an empty
+   result.
+2. The image ID reported by Docker's containerd store has changed again (`8fe567ea…`) with the same creation time and
+   size. Root-filesystem layer digests are now recorded (`image.json`).

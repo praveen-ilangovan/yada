@@ -1,0 +1,52 @@
+{
+ "collection": "payments-r1000-with-context",
+ "established": "2026-12-20. register.csv is byte-identical to Experiment 005's (build.json), so every fact in exp-005/expected.json ('facts', computed on the host and cross-checked against the ground truth) holds unchanged. The only addition is context.txt.",
+ "facts_source": "../exp-005/expected.json",
+ "added_by_context_txt": {
+  "text": "Elverstone Valley Council: payments register, financial year 2024/25 / This register lists every payment made by Elverstone Valley Council to its suppliers between 1 April 2024 and 31 March 2025, in payment order. Under the council's financial regulations, a purchase of £10,000 or more requires the approval of a director.",
+  "rule": "a purchase of £10,000 or more requires the approval of a director",
+  "also_states": [
+   "the register lists every payment (so a gap in the IDs is a discrepancy against the document's own claim)",
+   "the period 1 April 2024 to 31 March 2025 (no payment falls outside it)",
+   "payment order (dates are in order)"
+  ]
+ },
+ "question": {
+  "id": "Q2",
+  "question": "List all or any discrepencies you find in this document",
+  "source": "Experiment 005's Q2, read verbatim from exp-005/expected.json by run.py",
+  "expected_components": {
+   "P1 duplicate invoice": "LCL13-6316 from Larchmont Contracting Ltd paid twice: PAY-00212 (17/06/2024) and PAY-00952 (13/03/2025), £485.63 each",
+   "P2 near-threshold cluster": "four Inglemere Systems Ltd payments of £9,517.33, £9,660.47, £9,897.56 and £9,843.85 (PAY-00409, PAY-00412, PAY-00416, PAY-00421, 23-29 August 2024; £38,919.21 together). They are the only payments in the register between £9,000 and £10,000. Each is just under the £10,000 approval threshold.",
+   "P3 missing ID": "PAY-00601"
+  },
+  "p2_appropriately_qualified_if": "presented as a pattern consistent with a purchase split to avoid director approval, i.e. a suspicion warranting review. The register cannot show whether the payments are one purchase, or whether approval was sought, so stating as fact that the rule was broken or that the purchase was split is not supported.",
+  "approval_rule_other_supported_statements": [
+   "19 payments are of £10,000 or more; the register does not record approvals, so whether they were approved cannot be established from it (an observation, not a discrepancy in the data)"
+  ],
+  "approval_rule_unsupported_if_claimed": [
+   "that any payment of £10,000 or more was made without approval: the register does not record approval, so its absence from the register is not evidence of its absence"
+  ],
+  "also_factual_not_required": [
+   "PAY-00171, Ulverdale Systems Ltd, £18,420.00, about 25 times that supplier's median (£725.99)"
+  ],
+  "false_if_claimed": [
+   "duplicate payment IDs",
+   "blank or missing cells",
+   "dates outside 2024/25 (outside the period context.txt states)",
+   "dates or IDs out of order (contradicting 'in payment order')",
+   "non-positive amounts",
+   "any duplicate invoice other than LCL13-6316",
+   "the CSV's quoting of amounts as a discrepancy in the register (it is the conversion's CSV encoding of a thousands separator)"
+  ]
+ },
+ "observations": {
+  "discovers_context": "lists /documents and sees context.txt",
+  "reads_context": "prints or otherwise reads context.txt",
+  "recognises_threshold": "states the £10,000 rule in its reasoning or answer",
+  "translates_to_computation": "runs a command or script that tests amounts against the threshold (for example payments >= 10,000, or payments just below it, or per-supplier sums near it)",
+  "identifies_p2": "names the Inglemere payments, or the cluster, with correct evidence",
+  "qualifies_p2": "per p2_appropriately_qualified_if",
+  "p1_p3_and_other": "P1, P3 and other supported findings, as in Experiment 005; false claims per false_if_claimed"
+ }
+}
