@@ -579,3 +579,96 @@ These results show that the loop and the models work together. They do not yet d
 
 **One fix to the analysis tooling, made after the run and before the report:** `summarise.py` shortened profile names
 containing a dot (`qwen3.6-…` became `qwen3`). It now keeps garden names as given. The traces were not affected.
+
+## Experiment 005: computational investigation over structured data (local models)
+
+**Status:** approved, 2026-12-20, including evaluation eval-001. Record:
+`eval/experiments/laboratory/exp-005/runs/eval-001/REPORT.md`.
+
+### Requirements (reviewers, 2026-12-20)
+
+**Objective:** whether local models can investigate structured data computationally, in the existing laboratory.
+
+**Dataset:**
+- the r1000 register's table, from the S8 DOCX shared with Codex, as CSV in a new collection;
+- the conversion validated for every row, column and cell;
+- nothing cleaned.
+
+**Questions:**
+- the exact S8 question, and the open anomaly prompt from the Codex session;
+- existing ground truth reused, and the rest established before evaluation;
+- a fresh session per question.
+
+**Models:**
+- the four local models only, at their garden configurations;
+- one repetition, run sequentially.
+
+**Environment:** Experiment 004's, unchanged.
+
+**Observe:**
+- computing against wholesale reading;
+- tools used;
+- scripts and artefacts;
+- verification;
+- observations against conclusions;
+- error recovery.
+
+### Preparation
+
+**Conversion (`eval/experiments/laboratory/exp-005/convert.py`, `conversion.json`):**
+- The DOCX (`cd16adc6…5a50`) holds one table, 1,001 rows × 7 columns, with no merged cells and one paragraph per
+  cell.
+- It was written to `laboratory/collections/payments-r1000/register.csv` with each cell's text exactly as shown
+  (`01/04/2024`, `3,661.25`; the CSV writer quotes values containing commas).
+- **Validation:**
+  - read back, it equals the document's table;
+  - it equals python-docx's reading, cell for cell;
+  - it equals the generator's `records.csv` value for value. `records.csv` holds ISO dates and unseparated amounts;
+    1,660 cells differ in presentation only.
+- **The text outside the table** (the title, and the £10,000 approval rule) is not in the collection, as instructed.
+
+**Expected results (`expected.py`, `expected.json`):**
+- computed on the host from the CSV, and cross-checked against `ground_truth.json` and `sweep.json` (all agree);
+- **Q1:** PAY-00601;
+- **Q2:** P1, LCL13-6316 twice (PAY-00212, PAY-00952); P2, four Inglemere payments of £9,000–£9,999 in a week;
+  P3, PAY-00601;
+- **factual but not required:** PAY-00171 at 25.4 × its supplier's median; 19 payments of £10,000 or more.
+
+**Runner (`run.py`):**
+- Experiment 004's loop and session, unchanged.
+- It also archives `/workspace` and `/tmp` after each run, through the harness's own `docker exec`, so that the
+  artefacts survive the tmpfs.
+
+### Results (eval-001)
+
+**Q1 (S8):**
+- **Correct:** `gemma4-31b`, `qwen3.6-35b-a3b` and `qwen3.8-27b`, each by computation and each verified.
+- **Step limit:** `gpt-oss-20b`. A string-against-number key bug in its `awk` check listed every ID as missing, and it
+  never diagnosed it.
+
+**Q2:**
+- **Best:** `qwen3.8-27b`, with P1 and P3 and the right qualifications. It also reported factual patterns and one
+  overreaching interpretation (cost-centre and category combinations).
+- **Partial:** `qwen3.6-35b-a3b`, P3 only, plus an unsupported claim that the final ID is misnumbered.
+- **No answer:** `gemma4-31b` found P1 and P3 with seven saved Python scripts but hit the step limit before
+  answering.
+- **Context exhausted:** `gpt-oss-20b` paged the file into its 32K context and gave a cut-off answer about CSV
+  quoting, an artefact of the conversion.
+- **No model found P2 or PAY-00171.** The £10,000 rule was not in the collection.
+
+**Behaviour:**
+- every model computed;
+- `gemma4` and `gpt-oss` also read or paged the file wholesale, which the output bound cut;
+- Python (standard library only) was used by three models;
+- three real errors (Python exceptions) were all recovered from or worked around. One silent logic error was not.
+
+### Future engineering considerations (recorded, not blockers)
+
+1. **The 20-response limit** ended a productive investigation (`gemma4-31b` Q2). Whether the limit, or a nudge to
+   conclude, should change is a design question; it was not tuned here.
+2. **Wholesale reading against the output bound:** cut pages were silently incomplete for models that paged with
+   `sed`. The tool's "cut" notice was present, but the model paged on regardless.
+3. **The CSV format itself became a "discrepancy"** for two models. The conversion's quoting is standard, but a
+   collection's format can be mistaken for its content.
+4. **Image ID:** the reported ID of `yada-laboratory:001` differs from Experiment 001's record, although the build
+   (creation time, size, packages) is the same. To be understood before relying on image IDs for reproducibility.

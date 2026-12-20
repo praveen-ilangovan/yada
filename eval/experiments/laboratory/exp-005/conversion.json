@@ -1,0 +1,28 @@
+{
+ "source": "eval/experiments/single-table/data/r1000/register.docx",
+ "source_sha256": "cd16adc63ddb1e5621d9a34647a928dcf28cdafade001343d7e594a8e3545a50",
+ "target": "laboratory/collections/payments-r1000/register.csv",
+ "target_sha256": "625742c44938a01efc99cafd5c452ed865d1dd632eeb7b15e55888430c008bec",
+ "target_bytes": 93855,
+ "header": [
+  "Payment ID",
+  "Payment date",
+  "Supplier",
+  "Invoice reference",
+  "Cost centre",
+  "Category",
+  "Amount (£)"
+ ],
+ "checks": {
+  "rows (header included)": 1001,
+  "columns in every row": [
+   7
+  ],
+  "the CSV read back equals the document's table": true,
+  "python-docx reads the same table": true,
+  "the generator's records.csv is the same table, value for value": true,
+  "cells differing from python-docx": 0,
+  "cells differing from records.csv by value": 0,
+  "cells whose text differs from records.csv (dates and separated amounts)": 1660
+ }
+}

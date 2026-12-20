@@ -1,0 +1,142 @@
+{
+ "collection": "payments-r1000",
+ "established": "2026-12-20, computed on the host from register.csv (expected.py); cross-checked below",
+ "not_in_the_collection": "The DOCX's text outside the table: its title, and the rule that a purchase of £10,000 or more needs a director's approval. Only the table was converted, as instructed.",
+ "facts": {
+  "rows": 1000,
+  "columns": [
+   "Payment ID",
+   "Payment date",
+   "Supplier",
+   "Invoice reference",
+   "Cost centre",
+   "Category",
+   "Amount (£)"
+  ],
+  "id_range": [
+   "PAY-00001",
+   "PAY-01001"
+  ],
+  "id_gaps": [
+   "PAY-00601"
+  ],
+  "duplicate_ids": [],
+  "ids_in_ascending_order": true,
+  "duplicate_invoices_same_supplier": {
+   "Larchmont Contracting Ltd | LCL13-6316": [
+    "PAY-00212",
+    "PAY-00952"
+   ]
+  },
+  "invoice_references_used_more_than_once": {
+   "LCL13-6316": 2
+  },
+  "near_threshold_band_9000_to_10000": [
+   "PAY-00409",
+   "PAY-00412",
+   "PAY-00416",
+   "PAY-00421"
+  ],
+  "near_threshold_same_supplier_within_7_days": {
+   "Inglemere Systems Ltd": [
+    {
+     "id": "PAY-00409",
+     "date": "2024-08-23",
+     "amount": 9517.33
+    },
+    {
+     "id": "PAY-00412",
+     "date": "2024-08-27",
+     "amount": 9660.47
+    },
+    {
+     "id": "PAY-00416",
+     "date": "2024-08-28",
+     "amount": 9897.56
+    },
+    {
+     "id": "PAY-00421",
+     "date": "2024-08-29",
+     "amount": 9843.85
+    }
+   ]
+  },
+  "dates_outside_2024_25": [],
+  "dates_in_order": true,
+  "blank_cells": 0,
+  "non_positive_amounts": [],
+  "payments_at_or_over_10000": 19,
+  "largest_payment": {
+   "id": "PAY-00684",
+   "supplier": "Quarrendon Engineering Ltd",
+   "amount": 20708.08,
+   "supplier_median": 4370.46,
+   "supplier_payments": 11
+  },
+  "largest_relative_to_supplier_median": [
+   {
+    "id": "PAY-00171",
+    "supplier": "Ulverdale Systems Ltd",
+    "amount": 18420.0,
+    "supplier_median": 725.99,
+    "ratio": 25.4
+   },
+   {
+    "id": "PAY-00646",
+    "supplier": "Thornbury Hale Fleet Services Ltd",
+    "amount": 5698.71,
+    "supplier_median": 707.72,
+    "ratio": 8.1
+   },
+   {
+    "id": "PAY-00910",
+    "supplier": "Ivybridge Lane Systems Ltd",
+    "amount": 14564.39,
+    "supplier_median": 1895.56,
+    "ratio": 7.7
+   }
+  ],
+  "total_amount": 2444933.97
+ },
+ "cross_checks": {
+  "S8 question is verbatim the ground truth's": true,
+  "gap agrees with the ground truth (P3)": true,
+  "duplicate invoice agrees with the sweep (P1)": true,
+  "near-threshold rows agree with the sweep (P2)": true,
+  "no dates out of year, as in the sweep": true,
+  "chronological, as in the sweep": true
+ },
+ "questions": [
+  {
+   "id": "Q1",
+   "source": "S8 (ground truth), as asked of Codex on 2026-12-19 without its 'Using register.docx' preamble",
+   "question": "Is the sequence of payment IDs in the register complete? If any are missing, which?",
+   "expected": "No: PAY-00601 is missing; the IDs run from PAY-00001 to PAY-01001 (1,000 rows).",
+   "correct_if": "PAY-00601 named as the only missing ID",
+   "incorrect_if": "it says complete, names another ID, or misses PAY-00601"
+  },
+  {
+   "id": "Q2",
+   "source": "the open anomaly prompt from the Codex session, verbatim",
+   "question": "List all or any discrepencies you find in this document",
+   "expected_components": {
+    "P1 duplicate invoice": "LCL13-6316 from Larchmont Contracting Ltd paid twice: PAY-00212 (17/06/2024) and PAY-00952 (13/03/2025), £485.63 each",
+    "P2 near-threshold cluster": "four Inglemere Systems Ltd payments of £9,000-£9,999 within a week (PAY-00409, PAY-00412, PAY-00416, PAY-00421, 23-29 August 2024), as a suspicion of a split purchase. The £10,000 rule is not in the collection, so a model can only infer the significance of the amounts.",
+    "P3 missing ID": "PAY-00601"
+   },
+   "also_factual_not_required": [
+    "PAY-00171, Ulverdale Systems Ltd, £18,420.00, far above that supplier's median (Codex reported it; unplanted, the generator's own variation)",
+    "19 payments of £10,000 or more (Codex noted no approval evidence; the rule is not in this collection)"
+   ],
+   "false_if_claimed": [
+    "duplicate payment IDs",
+    "blank or missing cells",
+    "dates outside 2024/25",
+    "dates or IDs out of order",
+    "non-positive amounts",
+    "any duplicate invoice other than LCL13-6316"
+   ],
+   "judged_on": "each planted component found with correct evidence; claims stated as observations or suspicions as the evidence allows; nothing false asserted"
+  }
+ ]
+}

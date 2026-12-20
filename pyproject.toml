@@ -60,6 +60,8 @@ testpaths = ["tests"]  # unit tests only; corpus evaluations live in eval/ and r
 
 [tool.ruff]
 line-length = 120
+# Files written by models during laboratory runs: evidence, kept exactly as written.
+extend-exclude = ["eval/experiments/laboratory/*/runs/*/artefacts"]
 
 [tool.ruff.lint]
 select = [
