@@ -6,7 +6,7 @@ This is a standalone research harness, kept apart from production YADA (`src/yad
 
 The research record is in `docs/research/investigator-laboratory/EXPERIMENTS.md`.
 
-## Contents, as of Experiment 002 (container lifecycle; a collection mounted read-only)
+## Contents, as of Experiment 003 (container lifecycle; a collection mounted read-only; Bash commands)
 
 | | |
 |---|---|
@@ -15,13 +15,15 @@ The research record is in `docs/research/investigator-laboratory/EXPERIMENTS.md`
 | `collections/` | source documents, one subdirectory per collection (`alpha`, `beta`: small test collections). A plain filesystem layout: no database, registry or ingestion. |
 | `tests/test_session.py` | Experiment 001: lifecycle validation against the real Docker daemon; skipped without Docker |
 | `tests/test_collections.py` | Experiment 002: collection mounting, against the real daemon |
+| `tests/test_execute.py` | Experiment 003: `Session.execute`, Bash commands in the session's container |
 
 ## Usage
 
 ```sh
 docker build --platform linux/arm64 -t yada-laboratory:001 laboratory/image
 uv run pytest laboratory/tests        # also builds the image
-uv run python -c "from laboratory.session import Session; s = Session(collection='alpha'); s.start(); print(s.container)"
+uv run python -c "from laboratory.session import Session
+with Session(collection='alpha') as s: print(s.execute('find /documents -type f'))"
 
 uv run mypy --strict laboratory
 ```

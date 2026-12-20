@@ -1,4 +1,8 @@
-"""A research session and its container (Experiment 001: the lifecycle; Experiment 002: a collection's documents).
+"""A research session and its container.
+
+- Experiment 001: the lifecycle.
+- Experiment 002: a collection's documents.
+- Experiment 003: Bash commands.
 
 One session has one container. The container is created eagerly when the session starts, stays running while the
 session is open, and is stopped and removed when the session closes::
@@ -18,6 +22,11 @@ collections directory (``laboratory/collections/`` by default), not a symbolic l
 ``/documents``, and nothing else from the host is mounted. A name is a single path component, so selection cannot
 leave the collections directory.
 
+**Commands.** ``session.execute(command)`` runs ``command`` with a new ``bash -c`` in the session's container. It runs
+as the container's user, in its home directory, with no stdin. The result carries stdout, stderr, the exit code and
+the duration. The command runs under coreutils ``timeout`` inside the container: on expiry, its whole process group
+gets ``SIGTERM``, then ``SIGKILL`` two seconds later.
+
 **Tied to the harness process.** The container's only process is ``cat``, reading the stdin that the harness holds
 open. If the harness dies without closing the session, even through ``SIGKILL``, the stdin reaches end of file, the
 container exits, and ``--rm`` removes it.
@@ -31,6 +40,7 @@ import re
 import subprocess
 import time
 import uuid
+from dataclasses import dataclass
 from pathlib import Path
 from types import TracebackType
 
@@ -39,6 +49,9 @@ LABEL = "org.yada.laboratory.session"
 STARTUP_SECONDS = 30.0
 COLLECTIONS = Path(__file__).resolve().parent / "collections"
 DOCUMENTS = "/documents"
+TIMEOUT_SECONDS = 30.0
+KILL_AFTER_SECONDS = 2.0  # after SIGTERM, a command that has not stopped gets SIGKILL
+TIMED_OUT = (124, 137)  # coreutils timeout's statuses: stopped by SIGTERM, or by SIGKILL
 NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")  # one path component: no separators, never "." or ".."
 
 
@@ -69,6 +82,17 @@ def collection_path(name: str, collections: Path = COLLECTIONS) -> Path:
     if path.resolve().parent != root or "," in str(path):  # defensive; a comma would break the --mount option
         raise SessionError(f"collection {name!r} cannot be mounted from {path}")
     return path
+
+
+@dataclass(frozen=True)
+class Execution:
+    """One command's result. Output is decoded as UTF-8, with undecodable bytes replaced."""
+
+    stdout: str
+    stderr: str
+    exit_code: int
+    seconds: float
+    timed_out: bool
 
 
 class Session:
@@ -133,6 +157,32 @@ class Session:
         except BaseException:  # a failure or an interruption during startup leaves nothing behind
             self._abandon()
             raise
+
+    def execute(self, command: str, timeout: float = TIMEOUT_SECONDS) -> Execution:
+        """Run ``command`` with a new ``bash -c`` in the session's container, and return its result."""
+        if self.container is None:
+            raise SessionError(f"session {self.id} is not open")
+        started = time.monotonic()
+        try:
+            done = subprocess.run(
+                ["docker", "exec", self.container, "timeout", f"--kill-after={KILL_AFTER_SECONDS}", str(timeout),
+                 "bash", "-c", command],
+                capture_output=True,
+                check=False,
+                timeout=timeout + KILL_AFTER_SECONDS + 10,  # only if Docker itself stops responding
+            )  # fmt: skip
+        except subprocess.TimeoutExpired as error:
+            raise SessionError(f"session {self.id}: docker exec did not return") from error
+        seconds = time.monotonic() - started
+        if done.returncode != 0 and not self._mine("--filter", "status=running"):
+            raise SessionError(f"session {self.id}: the container is not running: {done.stderr.decode().strip()}")
+        return Execution(
+            stdout=done.stdout.decode(errors="replace"),
+            stderr=done.stderr.decode(errors="replace"),
+            exit_code=done.returncode,
+            seconds=seconds,
+            timed_out=done.returncode in TIMED_OUT and seconds >= timeout,
+        )
 
     def close(self) -> None:
         """Stop and remove the session's container. Closing a closed session does nothing."""

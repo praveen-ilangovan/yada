@@ -254,3 +254,89 @@ No containers remained afterwards.
    value escaped.
 5. **Symlinks inside collections:** they are mounted as links that resolve inside the container, where they mostly
    point nowhere. Whether collections should be allowed to contain them at all is open.
+
+## Experiment 003: Bash command execution
+
+**Status:** approved, 2026-12-20.
+
+**Scope:** the harness runs a Bash command in the session's container and gets its result back. We supply the
+commands ourselves, standing in for the agent.
+
+**Not included:**
+- models or a conversation;
+- persistence of executions;
+- streaming;
+- an interactive terminal;
+- writable workspace mounts;
+- other tools.
+
+### Implementation
+
+`laboratory/session.py` (51 lines added).
+
+**The call:** `session.execute(command, timeout=30.0)` returns an `Execution(stdout, stderr, exit_code, seconds,
+timed_out)`.
+
+**How a command runs:**
+- **A new Bash each time:** `docker exec <container> timeout --kill-after=2 <timeout> bash -c <command>`. It runs as
+  `lab`, in `/home/lab`, with no stdin.
+- **Pipes, redirects and chaining** are Bash's own.
+
+**Timeout:**
+- coreutils `timeout` runs inside the container and signals the command's whole process group: `SIGTERM`, then
+  `SIGKILL` two seconds later.
+- `timed_out` is true when the status is 124 (stopped by `SIGTERM`) or 137 (`SIGKILL`) *and* the timeout has
+  elapsed. A command that exits 124 by itself is not a timeout.
+
+**Results:**
+- **Failures:** a command's failure is a result, not an exception.
+- **Exceptions:** `SessionError` is raised only when the session is not open or its container is no longer running.
+  A failing command and a Docker error both exit with 1, so the container is checked after a nonzero status.
+- **Output** is decoded as UTF-8; undecodable bytes are replaced.
+
+### Validation (`laboratory/tests/test_execute.py`, 21 tests; 42 in all with Experiments 001 and 002)
+
+| Requirement | Test | Result |
+|---|---|---|
+| List the mounted collection | `ls /documents` matches the host; exit 0, no stderr, a duration recorded | pass |
+| Discover nested files | `find /documents -type f \| sort` equals the host's file list | pass |
+| Read contents | `cat` of a nested file equals the host file exactly | pass |
+| Sizes and types | `find -printf '%s %p'` equals host sizes. `file --mime-type` gives `text/plain`, `text/csv` and `inode/directory`. | pass |
+| Run Python | the CSV is parsed with Python: 2 rows, total 219.5, Python 3.12 | pass |
+| Pipes, redirects, chaining | a pipeline of `tail`, `cut` and `awk` gives 219.5. Separate stdout and stderr. `2>&1`. `>` to `/tmp` then `&&`. `\|\|`, `;` and `$?`. | pass |
+| Unsuccessful commands | `false` (1), `exit 7`, a missing file (1, stderr), an unknown command (127), a syntax error (2), output before a failure kept | pass ×6 |
+| Timeouts stop the command inside the container | timeout 1 s on: `sleep`; a pipeline; a background child with `wait`; a command ignoring `SIGTERM` (137, after 3 s). For each: `timed_out`, earlier output kept, no matching process left (from `/proc`), the session still usable. | pass ×4 |
+| Exit 124 is not always a timeout | `exit 124` gives `timed_out` false | pass |
+| Commands run in the session's own container | two sessions: `hostname` equals each container's ID, each sees its own collection, a file in one's `/tmp` is absent from the other, and Docker sees the file in the right container | pass |
+| A new Bash each time | `$$` differs between calls; `export` and `cd` do not carry over; the user is `lab`; `cat` without stdin returns at once | pass |
+| Output that is not UTF-8 | `\377` arrives as U+FFFD | pass |
+| No open container | before `start`, after `close`, and with the container removed from outside: `SessionError` | pass |
+| Earlier experiments | 21 tests, unchanged | pass |
+
+**Checks:**
+- **Repeated runs:** three consecutive runs, 42/42 each, about 19 s each.
+- **Static checks:** ruff, ruff format and `mypy --strict laboratory` are clean.
+- **Afterwards:** no containers remained.
+- **Positive control for the leftover check:** a `sleep` started separately with `docker exec -d` is found by it.
+
+### Observed behaviour
+
+- **Timing:** a trivial command's round trip is 0.05 s (median of 20; maximum 0.06 s).
+- **Output size:** 50 MB of stdout came back whole, in 0.26 s.
+- **Processes that leave their process group or outlive the command are not stopped:**
+  - A child started with `setsid` survived a timeout, still running afterwards.
+  - So did a `nohup … &` detached on purpose, which outlived a successful command.
+  - Both end when the session closes, because the container is removed.
+  - This is the limit of the basic timeout, which acts on one process group.
+
+### Future engineering considerations (recorded, not blockers)
+
+1. **Stopping everything a command started** (`setsid`, detached background): needs per-command process tracking
+   (for example a cgroup per execution, or a process-tree kill). Required before model-controlled execution, along
+   with the resource limits already noted.
+2. **Output bounds:** output is unbounded (50 MB came back whole). A model-facing interface needs a size policy
+   (PROPOSAL §3.1, R2).
+3. **Working directory and environment:** fixed at `/home/lab` and the image's environment. Whether commands should
+   start in `/documents` is a later interface decision.
+4. **Concurrent commands in one session:** allowed and not coordinated.
+5. **Decoding:** output is decoded as UTF-8 with replacement. The raw bytes are not kept.
