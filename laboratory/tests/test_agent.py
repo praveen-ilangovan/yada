@@ -7,7 +7,9 @@ What is ours to test:
 - the first reply without tool calls is the answer;
 - bad calls are reported to the model, not raised;
 - the step limit, an output-cut reply and a model error end the run with that outcome;
-- tokens are summed and each step is recorded.
+- tokens are summed and each step is recorded;
+- planning (Experiment 007): asked after the question with no tool, kept in the conversation, recorded apart from
+  the investigation's steps, and followed by the unchanged loop; without the prompts, no planning at all.
 """
 
 from __future__ import annotations
@@ -140,3 +142,46 @@ def test_the_result_shows_cut_output_and_timeouts() -> None:
     assert shown.startswith("exit_code: 124\ntimed out: the command was stopped after 30 seconds\n")
     assert f"stdout (cut: first {OUTPUT_BYTES} of 99999 bytes):\n" in shown
     assert shown.endswith("stderr: (empty)")
+
+
+def test_without_planning_prompts_the_conversation_is_unchanged(session: Session) -> None:
+    llm = Scripted(says("Done."))
+
+    run = investigate(llm, session, "q")
+
+    assert [(m.role, m.content) for m in llm.seen[0]] == [(Role.SYSTEM, INSTRUCTIONS), (Role.USER, "q")]
+    assert list(llm.tools[0]) == [BASH]
+    assert run.plan is None
+
+
+def test_planning_comes_first_without_tools_and_stays_in_the_conversation(session: Session) -> None:
+    llm = Scripted(says("First I would list the files."), calls("ls /documents"), says("Three files."))
+
+    run = investigate(llm, session, "q", max_steps=2, plan_prompt="How?", proceed_prompt="Go.")
+
+    assert [(m.role, m.content) for m in llm.seen[0]] == [
+        (Role.SYSTEM, INSTRUCTIONS), (Role.USER, "q"), (Role.USER, "How?"),
+    ]  # fmt: skip
+    assert list(llm.tools[0]) == []
+    assert [(m.role, m.content) for m in llm.seen[1][3:]] == [
+        (Role.ASSISTANT, "First I would list the files."), (Role.USER, "Go."),
+    ]  # fmt: skip
+    assert all(list(tools) == [BASH] for tools in llm.tools[1:])
+    assert run.plan is not None and (run.plan.number, run.plan.text) == (0, "First I would list the files.")
+    assert run.plan.usage == Usage(100, 10, 50)
+    assert (run.outcome, run.answer, len(run.steps)) == ("answered", "Three files.", 2)  # the full step limit
+    assert run.usage == Usage(200, 20, 100)
+
+
+def test_planning_needs_both_prompts(session: Session) -> None:
+    with pytest.raises(ValueError):
+        investigate(Scripted(), session, "q", plan_prompt="How?")
+
+
+def test_a_model_error_while_planning_ends_the_run(session: Session) -> None:
+    llm = Scripted(LlmError("the provider is unavailable"))
+
+    run = investigate(llm, session, "q", plan_prompt="How?", proceed_prompt="Go.")
+
+    assert run.outcome == "error while planning: the provider is unavailable"
+    assert (run.plan, run.steps) == (None, [])

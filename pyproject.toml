@@ -60,8 +60,17 @@ testpaths = ["tests"]  # unit tests only; corpus evaluations live in eval/ and r
 
 [tool.ruff]
 line-length = 120
-# Files written by models during laboratory runs: evidence, kept exactly as written.
-extend-exclude = ["eval/experiments/laboratory/*/runs/*/artefacts"]
+# Generated laboratory evidence, kept exactly as produced: files the models wrote, their raw responses, and
+# transcripts and plans generated from the traces. Runners, summarisers, harness code and authored documentation
+# (REPORT.md, README.md) stay checked.
+extend-exclude = [
+    "eval/experiments/laboratory/*/runs/*/artefacts",
+    "eval/experiments/laboratory/*/runs/*/transcript.md",
+    "eval/experiments/laboratory/*/runs/*/plans.md",
+    "eval/experiments/laboratory/diagnostic-*/runs/*/gemma*.md",
+    "eval/experiments/laboratory/diagnostic-*/runs/*/gpt-oss*.md",
+    "eval/experiments/laboratory/diagnostic-*/runs/*/qwen*.md",
+]
 
 [tool.ruff.lint]
 select = [

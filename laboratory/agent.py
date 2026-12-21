@@ -7,6 +7,11 @@ YADA is used. Each question gets a fresh conversation:
 2. each tool call runs through ``Session.execute``, and its result goes back;
 3. the model's first reply without tool calls is its answer.
 
+**Planning (Experiment 007), optional.** Given ``plan_prompt`` and ``proceed_prompt``, the model is first asked
+``plan_prompt`` in the same conversation, after the question and with no tool offered; its reply (the plan) is kept in
+the conversation and recorded as ``Run.plan``. Then ``proceed_prompt`` is sent and the loop above runs unchanged, with
+its full step limit. Without them, the loop is exactly Experiment 004's.
+
 There is no persistence, curation, retrieval or other tool. Every step is recorded: the model's text, its tool
 calls, each command's result, tokens and time.
 """
@@ -100,6 +105,7 @@ class Run:
     usage: Usage = NO_USAGE
     seconds: float = 0.0
     model: dict[str, Any] = field(default_factory=dict)
+    plan: Step | None = None  # the planning response, when asked for; not counted in steps, usage or seconds
 
 
 def _run_call(session: Session, call: ToolCall) -> Command:
@@ -121,11 +127,39 @@ def _run_call(session: Session, call: ToolCall) -> Command:
     )
 
 
-def investigate(llm: Llm, session: Session, question: str, max_steps: int = MAX_STEPS) -> Run:
-    """Let the model answer ``question`` using ``bash`` in ``session``'s container."""
+def _plan(llm: Llm, messages: list[Message], plan_prompt: str, proceed_prompt: str) -> Step:
+    """Ask for the plan with no tool offered, keep it in ``messages``, then add ``proceed_prompt``."""
+    messages.append(Message.user(plan_prompt))
+    asked = time.monotonic()
+    response = llm.chat(messages)
+    message = response.message
+    step = Step(0, response.stop.value, message.content, message.reasoning, response.usage, time.monotonic() - asked)
+    messages.append(message)
+    messages.append(Message.user(proceed_prompt))
+    return step
+
+
+def investigate(
+    llm: Llm,
+    session: Session,
+    question: str,
+    max_steps: int = MAX_STEPS,
+    plan_prompt: str | None = None,
+    proceed_prompt: str | None = None,
+) -> Run:
+    """Let the model answer ``question`` using ``bash`` in ``session``'s container, after planning when the two
+    prompts are given. ``Run.steps``, ``usage`` and ``seconds`` cover the investigation; ``Run.plan`` the planning."""
+    if (plan_prompt is None) != (proceed_prompt is None):
+        raise ValueError("planning needs both plan_prompt and proceed_prompt")
     run = Run(question)
-    started = time.monotonic()
     messages = [Message.system(INSTRUCTIONS), Message.user(question)]
+    if plan_prompt is not None and proceed_prompt is not None:
+        try:
+            run.plan = _plan(llm, messages, plan_prompt, proceed_prompt)
+        except LlmError as error:
+            run.outcome = f"error while planning: {error}"
+            return run
+    started = time.monotonic()
     try:
         for number in range(1, max_steps + 1):
             asked = time.monotonic()

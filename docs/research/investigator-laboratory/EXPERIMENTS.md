@@ -755,3 +755,106 @@ models hold that knowledge, and under what conditions they apply it, is untested
    result.
 2. The image ID reported by Docker's containerd store has changed again (`8fe567ea…`) with the same creation time and
    size. Root-filesystem layer digests are now recorded (`image.json`).
+
+## Experiment 007: an explicit planning stage (local models)
+
+**Status:** approved, 2026-12-21, including evaluation eval-001 (all eight runs kept exactly as observed) and a
+narrowly scoped Ruff exclusion for generated evidence. Record: `eval/experiments/laboratory/exp-007/runs/eval-001/REPORT.md`.
+
+### Requirements (reviewers, 2026-12-21)
+
+**Objective:** whether an explicit planning stage improves investigative behaviour.
+
+**Lifecycle, in the same model and conversation:**
+1. **Planning:** "Read the user's question. How would you go about investigating it?"
+2. **Investigation:** "Now carry out the investigation."
+3. **Conclusion:** the existing completion mechanism.
+
+**Prompts:** domain-independent and reusable.
+
+**Kept from Experiment 006:** the collection, Q2, the four profiles, the tools, the inference settings and the
+system instructions.
+
+**Not introduced:** skills, a separate planner, plan validation, checklists or replanning.
+
+**Baseline:** the non-planning path is kept as the baseline and rerun in the same sitting. Changes stay in the
+laboratory.
+
+**Decisions (2026-12-21):**
+- no tool during planning;
+- planning is additional to the 20-response limit;
+- the question and the planning prompt are separate user messages;
+- all four baselines are rerun;
+- a straight apostrophe in the prompt.
+
+### Implementation
+
+- **`laboratory/agent.py`:** `investigate()` takes two optional prompts.
+  - With them, the model first answers `plan_prompt` with no tool offered.
+  - The reply stays in the conversation and is recorded as `Run.plan`.
+  - Then `proceed_prompt` starts the unchanged loop.
+  - Without them, the path is Experiment 006's.
+  - Four new tests; 65 in all pass.
+- **`eval/experiments/laboratory/exp-007/`:**
+  - `run.py`: Experiment 006's runner with a `--conditions` loop;
+  - `summarise.py`: planning, investigation and combined metrics, and `plans.md`;
+  - `expected.json`: points to Experiment 006's.
+
+### Results (eval-001)
+
+- **Plans:** written before any file was seen, they were generic.
+  - `gemma4`: four cross-referencing steps.
+  - Both Qwen models: their first commands written as text.
+  - `gpt-oss`: no plan. It made a tool call that Ollama parsed although no tool was offered. The call was not
+    recorded.
+  - No plan mentions amounts, thresholds or splitting.
+- **P2:** found once in eight runs, by the **`qwen3.8-27b` baseline**. It tested same-day splits and the
+  £9,000–£10,000 band, and qualified the finding as unconfirmable from the data. Its Experiment 006 run, in the same
+  condition, did not test for splitting.
+- **P1 and P3:** per model, the same in both conditions, except `gpt-oss`, whose baseline ended at response 9 on a
+  malformed tool call (provider error).
+- **Step limit:** `gemma4` reached it in both conditions, and `gpt-oss` in planning.
+- **Investigation size:** planning used fewer investigation input tokens than the baseline for `gemma4`, `qwen3.6` and
+  `qwen3.8`.
+- **One run per cell:** no difference between conditions can be separated from run-to-run variation. The P2 result
+  itself shows that variation within one configuration.
+
+### Interpretation (reviewers, 2026-12-21)
+
+- **Two different planning conditions:**
+  - **The planning diagnostic** (`eval/experiments/laboratory/diagnostic-planning-001/`): the models knew the document
+    type, the columns and the approval rule, with no data and no tools. Three of four proposed split detection.
+  - **Experiment 007's planning stage:** planning came before the models had acquired any of that, so the plans were
+    generic.
+  - The two conditions are not comparable.
+- **Qwen3.8's discovery of P2** (Experiment 007 baseline): it shows the model *can* discover the anomaly without
+  specialist guidance, by forming and testing its own hypothesis. It does not show consistent performance: the same
+  configuration missed it in Experiment 006 and in Experiment 007's planning condition.
+- **Sample size:** with one run per model and condition, planning effects cannot be distinguished from ordinary
+  run-to-run variation.
+
+### Harness and model interaction issues (`gpt-oss-20b`; separate issues)
+
+1. **An unexpected tool call at the planning stage.**
+   - Ollama returned a tool call although no tool was offered.
+   - The planning step records no tool calls, so the call was discarded from the record, and it stayed unanswered in
+     the conversation.
+   - The run has no plan.
+2. **A malformed tool call during investigation.**
+   - In the baseline, a stray `]` in the call's JSON made Ollama return error 500. The loop ended the run as a model
+     error, at response 9.
+   - The model was not told.
+
+**Principle for later experiments:** model output is not to be silently discarded. The harness was not changed
+retrospectively for this experiment.
+
+**Ruff exclusion:**
+- **Narrowed to generated evidence:** model-written artefacts, the diagnostic's raw responses, and the transcripts and
+  plans generated from traces.
+- **Still checked:** runners, summarisers, harness code and authored reports and READMEs.
+
+### Future engineering considerations (recorded, not blockers)
+
+1. **Tool calls returned during planning,** with no tool offered, are not recorded, and stay unanswered in the
+   conversation.
+2. **A malformed tool call ends a run** as a provider error. It is not reported back to the model.
