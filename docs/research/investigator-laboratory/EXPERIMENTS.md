@@ -984,3 +984,36 @@ environment.
 
 1. **Familiarisation compliance is low:** 3 of 6 C and D stages investigated.
 2. **A follow-up should interleave all four conditions** in one sitting.
+
+## Analysis: comparative trace analysis of six familiarisation sessions (2026-12-21)
+
+**Status:** approved, 2026-12-21. Record:
+`eval/experiments/laboratory/analysis-familiarisation-001/ANALYSIS.md`, with `extract.py` and `events.json` (a
+reproducible index of trace locations).
+
+**Scope:**
+- Experiment 008's C1–C3 and Experiment 009's D1–D3, with Experiment 007's `qwen3.8-27b` baseline (E7) for contrast.
+- Existing evidence only: no runs, and no prompt or harness changes.
+- Explicit planning research is parked (reviewers, 2026-12-21).
+
+**Observed:**
+- All six read the £10,000 rule at the second familiarisation response, and restated it.
+- No session considered splits during familiarisation. The four successes first considered them after
+  familiarisation: in the plan (C1, C2) or the first investigation response (D2 in code, D3 in reasoning). E7 did so
+  late in its investigation.
+- Each success then ran a near-threshold amount check. The two failures never considered splits; C3 believed for
+  most of its run that no payment reached £10,000 (an awk misreading), and D1 closed its set of "planted
+  inconsistencies" early.
+- **Not distinguishing:** reasoning about the missing approval column, the amount acquired or computed in
+  familiarisation, premature investigation, and planning. Each appears in successes and failures alike.
+
+**Assessment of the three explanations:**
+- **Improved understanding:** not distinguished; the rule was understood in every session.
+- **Extra computation:** not supported within these six.
+- **A renewed investigation after the transition:** partly. Every success's split idea appears at a fresh enumeration
+  of checks, but the failures had such points too.
+
+**Hypothesis, not established:** run-to-run variation in whether a post-orientation enumeration includes the split
+check.
+
+**Limits:** six sessions; reasoning text as evidence; pattern matching; truncated outputs; separate sittings.
