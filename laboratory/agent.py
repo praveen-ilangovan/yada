@@ -12,18 +12,31 @@ YADA is used. Each question gets a fresh conversation:
 the conversation and recorded as ``Run.plan``. Then ``proceed_prompt`` is sent and the loop above runs unchanged, with
 its full step limit. Without them, the loop is exactly Experiment 004's.
 
+**Familiarisation and structured planning (Experiment 008), optional.**
+- Given ``familiarise_prompt`` (which needs planning), the model is first asked it after the question, with ``bash``
+  offered, for up to ``familiarise_steps`` responses. Its tool calls run as in the loop. The stage ends at the first
+  reply without tool calls, or at the limit (the last response's calls still run, so every call has its result).
+- Given ``plan_schema``, the planning call asks for JSON of that shape (the client's ``response_schema``), and the
+  harness checks only its structure: a ``steps`` list with one or more non-empty strings.
+- **A planning-stage failure ends the run** (no retry, no investigation): a plan reply with tool calls, or, with
+  ``plan_schema``, one that is not a structurally valid plan. The reply is recorded in full, tool calls included.
+
+Every response's tool calls are recorded as returned (``Step.tool_calls``), whether or not they ran.
+
 There is no persistence, curation, retrieval or other tool. Every step is recorded: the model's text, its tool
 calls, each command's result, tokens and time.
 """
 
 from __future__ import annotations
 
+import json
 import time
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
 from laboratory.session import DOCUMENTS, OUTPUT_BYTES, TIMEOUT_SECONDS, WORKSPACE, Execution, Session
-from yada.llm import NO_USAGE, Llm, LlmError, Message, StopReason, ToolCall, ToolSpec, Usage
+from yada.llm import NO_USAGE, ChatResponse, Llm, LlmError, Message, StopReason, ToolCall, ToolSpec, Usage
 
 MAX_STEPS = 20  # model responses per question
 
@@ -92,6 +105,7 @@ class Step:
     usage: Usage
     model_seconds: float
     commands: list[Command] = field(default_factory=list)
+    tool_calls: list[dict[str, Any]] = field(default_factory=list)  # as returned by the model, run or not
 
 
 @dataclass
@@ -106,6 +120,10 @@ class Run:
     seconds: float = 0.0
     model: dict[str, Any] = field(default_factory=dict)
     plan: Step | None = None  # the planning response, when asked for; not counted in steps, usage or seconds
+    plan_steps: list[str] | None = None  # the structured plan's steps, when a plan_schema was given and it is valid
+    familiarisation: list[Step] = field(default_factory=list)  # not counted in steps, usage or seconds
+    familiarisation_ended: str | None = None  # "replied" or "limit"
+    familiarisation_seconds: float = 0.0
 
 
 def _run_call(session: Session, call: ToolCall) -> Command:
@@ -127,16 +145,80 @@ def _run_call(session: Session, call: ToolCall) -> Command:
     )
 
 
-def _plan(llm: Llm, messages: list[Message], plan_prompt: str, proceed_prompt: str) -> Step:
-    """Ask for the plan with no tool offered, keep it in ``messages``, then add ``proceed_prompt``."""
+PLAN_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "properties": {"steps": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}},
+    "required": ["steps"],
+    "additionalProperties": False,
+}
+"""A plan: one or more non-empty steps. Their content is the model's; nothing about them is prescribed."""
+
+
+class PlanningFailure(Exception):
+    """The planning stage produced no usable plan; the run ends."""
+
+
+def _step(number: int, response: ChatResponse, seconds: float) -> Step:
+    message = response.message
+    calls = [{"id": c.id, "name": c.name, "arguments": c.arguments} for c in message.tool_calls]
+    return Step(number, response.stop.value, message.content, message.reasoning, response.usage, seconds, [], calls)
+
+
+def _act(session: Session, step: Step, calls: Sequence[ToolCall], messages: list[Message]) -> None:
+    for call in calls:
+        command = _run_call(session, call)
+        step.commands.append(command)
+        messages.append(Message.tool_result(call, command.result))
+
+
+def plan_steps(text: str) -> list[str]:
+    """The steps of a structured plan, or ``PlanningFailure`` if ``text`` is not one: JSON with a ``steps`` list of one
+    or more strings, none blank."""
+    try:
+        plan = json.loads(text)
+    except ValueError as error:
+        raise PlanningFailure(f"the plan is not JSON: {error}") from None
+    steps = plan.get("steps") if isinstance(plan, dict) else None
+    if not isinstance(steps, list) or not steps:
+        raise PlanningFailure("the plan has no steps")
+    if not all(isinstance(s, str) and s.strip() for s in steps):
+        raise PlanningFailure("the plan has a step that is empty or not text")
+    return steps
+
+
+def _familiarise(llm: Llm, session: Session, messages: list[Message], prompt: str, limit: int, run: Run) -> None:
+    """Ask ``prompt`` with ``bash`` offered, for up to ``limit`` responses; run every call."""
+    started = time.monotonic()
+    messages.append(Message.user(prompt))
+    run.familiarisation_ended = "limit"
+    for number in range(1, limit + 1):
+        asked = time.monotonic()
+        response = llm.chat(messages, tools=[BASH])
+        step = _step(number, response, time.monotonic() - asked)
+        run.familiarisation.append(step)
+        messages.append(response.message)
+        if not response.message.tool_calls:
+            run.familiarisation_ended = "replied"
+            break
+        _act(session, step, response.message.tool_calls, messages)
+    run.familiarisation_seconds = time.monotonic() - started
+
+
+def _plan(
+    llm: Llm, messages: list[Message], plan_prompt: str, proceed_prompt: str, schema: Mapping[str, Any] | None, run: Run
+) -> None:
+    """Ask for the plan with no tool offered; record it; keep it in ``messages`` and add ``proceed_prompt``. Raises
+    ``PlanningFailure`` (with the reply recorded) for tool calls or, with ``schema``, a structurally invalid plan."""
     messages.append(Message.user(plan_prompt))
     asked = time.monotonic()
-    response = llm.chat(messages)
-    message = response.message
-    step = Step(0, response.stop.value, message.content, message.reasoning, response.usage, time.monotonic() - asked)
-    messages.append(message)
+    response = llm.chat(messages, response_schema=schema)
+    run.plan = _step(0, response, time.monotonic() - asked)
+    if response.message.tool_calls:
+        raise PlanningFailure("the plan reply has tool calls")
+    if schema is not None:
+        run.plan_steps = plan_steps(response.message.content)
+    messages.append(response.message)
     messages.append(Message.user(proceed_prompt))
-    return step
 
 
 def investigate(
@@ -146,18 +228,32 @@ def investigate(
     max_steps: int = MAX_STEPS,
     plan_prompt: str | None = None,
     proceed_prompt: str | None = None,
+    familiarise_prompt: str | None = None,
+    familiarise_steps: int = 5,
+    plan_schema: Mapping[str, Any] | None = None,
 ) -> Run:
     """Let the model answer ``question`` using ``bash`` in ``session``'s container, after planning when the two
     prompts are given. ``Run.steps``, ``usage`` and ``seconds`` cover the investigation; ``Run.plan`` the planning."""
     if (plan_prompt is None) != (proceed_prompt is None):
         raise ValueError("planning needs both plan_prompt and proceed_prompt")
+    if (familiarise_prompt is not None or plan_schema is not None) and plan_prompt is None:
+        raise ValueError("familiarisation and a plan schema need planning")
     run = Run(question)
     messages = [Message.system(INSTRUCTIONS), Message.user(question)]
+    if familiarise_prompt is not None:
+        try:
+            _familiarise(llm, session, messages, familiarise_prompt, familiarise_steps, run)
+        except LlmError as error:
+            run.outcome = f"error while familiarising: {error}"
+            return run
     if plan_prompt is not None and proceed_prompt is not None:
         try:
-            run.plan = _plan(llm, messages, plan_prompt, proceed_prompt)
+            _plan(llm, messages, plan_prompt, proceed_prompt, plan_schema, run)
         except LlmError as error:
             run.outcome = f"error while planning: {error}"
+            return run
+        except PlanningFailure as failure:
+            run.outcome = f"planning failure: {failure}"
             return run
     started = time.monotonic()
     try:
@@ -165,10 +261,7 @@ def investigate(
             asked = time.monotonic()
             response = llm.chat(messages, tools=[BASH])
             message = response.message
-            step = Step(
-                number, response.stop.value, message.content, message.reasoning, response.usage,
-                time.monotonic() - asked,
-            )  # fmt: skip
+            step = _step(number, response, time.monotonic() - asked)
             run.steps.append(step)
             run.usage += response.usage
             run.model = {"provider": response.model.provider, "name": response.model.name,
@@ -178,10 +271,7 @@ def investigate(
                 run.outcome = "cut short" if response.stop is StopReason.LENGTH else "answered"
                 run.answer = message.content
                 break
-            for call in message.tool_calls:
-                command = _run_call(session, call)
-                step.commands.append(command)
-                messages.append(Message.tool_result(call, command.result))
+            _act(session, step, message.tool_calls, messages)
     except LlmError as error:
         run.outcome = f"error: {error}"
     run.seconds = time.monotonic() - started

@@ -9,7 +9,10 @@ What is ours to test:
 - the step limit, an output-cut reply and a model error end the run with that outcome;
 - tokens are summed and each step is recorded;
 - planning (Experiment 007): asked after the question with no tool, kept in the conversation, recorded apart from
-  the investigation's steps, and followed by the unchanged loop; without the prompts, no planning at all.
+  the investigation's steps, and followed by the unchanged loop; without the prompts, no planning at all;
+- familiarisation (Experiment 008): with bash, limited, every call run, then planning; a structured plan is asked for
+  with the schema and checked for structure only; a tool call or invalid plan is a planning failure, recorded in full,
+  with no investigation; every response's tool calls are recorded.
 """
 
 from __future__ import annotations
@@ -19,7 +22,7 @@ from typing import Any
 
 import pytest
 
-from laboratory.agent import BASH, INSTRUCTIONS, investigate, tool_result
+from laboratory.agent import BASH, INSTRUCTIONS, PLAN_SCHEMA, PlanningFailure, investigate, plan_steps, tool_result
 from laboratory.session import OUTPUT_BYTES, Execution, Session
 from laboratory.tests.test_session import image
 from yada.llm import ChatResponse, LlmError, LlmModel, Message, Role, StopReason, ToolCall, ToolSpec, Usage
@@ -36,6 +39,7 @@ class Scripted:
         self.responses = list(responses)
         self.seen: list[list[Message]] = []
         self.tools: list[Sequence[ToolSpec]] = []
+        self.schemas: list[Mapping[str, Any] | None] = []
 
     def model(self) -> LlmModel:
         return MODEL
@@ -49,6 +53,7 @@ class Scripted:
     ) -> ChatResponse:
         self.seen.append(list(messages))
         self.tools.append(tools)
+        self.schemas.append(response_schema)
         response = self.responses.pop(0)
         if isinstance(response, LlmError):
             raise response
@@ -185,3 +190,83 @@ def test_a_model_error_while_planning_ends_the_run(session: Session) -> None:
 
     assert run.outcome == "error while planning: the provider is unavailable"
     assert (run.plan, run.steps) == (None, [])
+
+
+PLAN = '{"steps": ["List the files.", "Read each file."]}'
+STAGES: dict[str, Any] = {
+    "familiarise_prompt": "Look.",
+    "plan_prompt": "Plan.",
+    "proceed_prompt": "Go.",
+    "plan_schema": PLAN_SCHEMA,
+}
+
+
+def test_familiarisation_then_a_structured_plan_then_the_full_investigation(session: Session) -> None:
+    llm = Scripted(calls("ls /documents"), says("Seen."), says(PLAN), calls("true"), says("Done."))
+
+    run = investigate(llm, session, "q", max_steps=2, **STAGES)
+
+    roles = [(m.role, m.content) for m in llm.seen[0]]
+    assert roles == [(Role.SYSTEM, INSTRUCTIONS), (Role.USER, "q"), (Role.USER, "Look.")]
+    assert [list(t) for t in llm.tools] == [[BASH], [BASH], [], [BASH], [BASH]]
+    assert llm.schemas == [None, None, PLAN_SCHEMA, None, None]
+    assert [(m.role, m.content) for m in llm.seen[2][-2:]] == [(Role.ASSISTANT, "Seen."), (Role.USER, "Plan.")]
+    assert [(m.role, m.content) for m in llm.seen[3][-2:]] == [(Role.ASSISTANT, PLAN), (Role.USER, "Go.")]
+    assert run.familiarisation_ended == "replied" and len(run.familiarisation) == 2
+    assert run.familiarisation[0].commands[0].result.startswith("exit_code: 0\nstdout:\nREADME.txt")
+    assert run.familiarisation[0].tool_calls == [
+        {"id": "c0", "name": "bash", "arguments": {"command": "ls /documents"}}
+    ]
+    assert run.plan_steps == ["List the files.", "Read each file."]
+    assert (run.outcome, run.answer, len(run.steps)) == ("answered", "Done.", 2)  # the full investigation budget
+
+
+def test_familiarisation_stops_at_its_limit_after_running_the_last_calls(session: Session) -> None:
+    llm = Scripted(calls("true"), calls("false"), says(PLAN), says("Done."))
+
+    run = investigate(llm, session, "q", familiarise_steps=2, **STAGES)
+
+    assert run.familiarisation_ended == "limit" and len(run.familiarisation) == 2
+    assert run.familiarisation[1].commands[0].exit_code == 1
+    assert llm.seen[2][-2].role is Role.TOOL  # the last call's result precedes the planning prompt
+    assert run.outcome == "answered"
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [calls("ls"), says("Here is my plan: list the files."), says('{"steps": []}'), says('{"steps": ["ok", " "]}')],
+)
+def test_a_tool_call_or_invalid_plan_is_a_planning_failure_recorded_in_full(session: Session, reply: Message) -> None:
+    llm = Scripted(says("Seen."), reply)
+
+    run = investigate(llm, session, "q", **STAGES)
+
+    assert run.outcome.startswith("planning failure: ")
+    assert run.plan is not None and (run.plan.text, run.plan.tool_calls) == (
+        reply.content, [{"id": c.id, "name": c.name, "arguments": c.arguments} for c in reply.tool_calls],
+    )  # fmt: skip
+    assert run.steps == [] and run.plan_steps is None and len(llm.seen) == 2  # no retry, no investigation
+
+
+def test_planning_without_familiarisation_asks_for_the_structured_plan_first(session: Session) -> None:
+    llm = Scripted(says(PLAN), says("Done."))
+
+    run = investigate(llm, session, "q", plan_prompt="Plan.", proceed_prompt="Go.", plan_schema=PLAN_SCHEMA)
+
+    assert [(m.role, m.content) for m in llm.seen[0]][1:] == [(Role.USER, "q"), (Role.USER, "Plan.")]
+    assert (llm.schemas[0], list(llm.tools[0])) == (PLAN_SCHEMA, [])
+    assert run.familiarisation == [] and run.plan_steps == ["List the files.", "Read each file."]
+
+
+def test_familiarisation_or_a_schema_needs_planning(session: Session) -> None:
+    with pytest.raises(ValueError):
+        investigate(Scripted(), session, "q", familiarise_prompt="Look.")
+    with pytest.raises(ValueError):
+        investigate(Scripted(), session, "q", plan_schema=PLAN_SCHEMA)
+
+
+def test_plan_steps_checks_structure_only() -> None:
+    assert plan_steps('{"steps": ["anything at all"]}') == ["anything at all"]
+    for bad in ("not json", "[]", '{"plan": ["a"]}', '{"steps": "a"}', '{"steps": [1]}'):
+        with pytest.raises(PlanningFailure):
+            plan_steps(bad)

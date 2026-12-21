@@ -858,3 +858,74 @@ retrospectively for this experiment.
 1. **Tool calls returned during planning,** with no tool offered, are not recorded, and stay unanswered in the
    conversation.
 2. **A malformed tool call ends a run** as a provider error. It is not reported back to the model.
+
+## Experiment 008: informed against uninformed planning (qwen3.8-27b)
+
+**Status:** approved, 2026-12-21, including evaluation eval-001. At review the report's cost statement was corrected:
+the input tokens of C and A overlap (C1 < A1), while C took longer than A in every round. Protocol:
+`eval/experiments/laboratory/exp-008/PROTOCOL.md`. Record: `eval/experiments/laboratory/exp-008/runs/eval-001/REPORT.md`.
+
+### Requirements (reviewers, 2026-12-21)
+
+**Hypothesis:** planning explicitly after familiarisation produces a better plan and improves execution.
+
+**Conditions, with `qwen3.8-27b` only:**
+- **A:** the baseline.
+- **B:** a mandatory plan before familiarisation.
+- **C:** familiarisation with `bash` (up to 5 responses), then a mandatory plan with no tools.
+
+**Sessions:** three runs per condition, nine in all. The collection, question, profile and 20-response investigation
+budget are the same in every session.
+
+**The plan:**
+- **Structured:** one or more non-empty steps, checked for structure only.
+- **On failure:** a tool call or an invalid plan is recorded as a planning-stage failure, with no retry.
+
+**Not introduced:** audit guidance, hints, plan correction, enforced execution or replanning.
+
+**Confound acknowledged:** C has extra tool-enabled responses.
+
+### Implementation
+
+- **`laboratory/agent.py`:**
+  - optional familiarisation (`familiarise_prompt`, `familiarise_steps`);
+  - a structured plan (`plan_schema`, `PLAN_SCHEMA`, `plan_steps()`);
+  - planning-stage failure as an outcome;
+  - every response's tool calls recorded (`Step.tool_calls`).
+  - **A behaviour change for later runs:** a planning reply with tool calls now ends the run on either planning path.
+    Experiment 007's evidence is unaffected.
+  - 74 tests pass.
+- **`eval/experiments/laboratory/exp-008/`:**
+  - `PROTOCOL.md`, written before the runs;
+  - `probe/structured-output.json`, the structured-output check;
+  - `run.py`, `summarise.py` and `expected.json`;
+  - `runs/smoke-C`, validation only;
+  - `runs/eval-001`.
+
+### Results (eval-001)
+
+- **Completion:** all nine sessions answered, with no planning-stage failures.
+- **P1 and P3:** found in all nine.
+- **P2:**
+  - **C: 2 of 3** (C1, C2);
+  - **A: 0 of 3**;
+  - **B: 0 of 3.** B3 found the unplanted Glenmoor same-day pair through an unplanned check.
+- **Plans:**
+  - **B:** generic, written for prose documents, and naming no check that mattered.
+  - **C:** specific to the register. C1 and C2 proposed a near-threshold split check and found P2. C3 did not
+    propose one and missed it.
+- **Premature investigation:** C3 investigated during familiarisation and found P3 before planning; C2 was
+  borderline.
+- **Unsupported claims:**
+  - C1 asserted intent ("deliberately");
+  - B3 asserted Glenmoor as a clear discrepancy;
+  - A1 presented the shared prefixes as a discrepancy;
+  - B1 gave a wrong ID range.
+- **Not established:** with three runs per condition, and C's familiarisation budget and prior sight of the rule,
+  the result is consistent in direction with the hypothesis but does not show that planning, rather than
+  familiarisation, caused the difference.
+
+### Future engineering considerations (recorded, not blockers)
+
+1. **The familiarisation instruction is not reliably followed:** C3, and the smoke run, investigated during it.
+2. **A familiarisation-only condition** would be needed to separate familiarisation from planning.

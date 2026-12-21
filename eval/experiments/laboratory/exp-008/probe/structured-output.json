@@ -1,0 +1,36 @@
+{
+ "profile": "qwen3.8-27b",
+ "capabilities": [
+  "completion",
+  "thinking",
+  "tools",
+  "vision"
+ ],
+ "schema": {
+  "type": "object",
+  "properties": {
+   "steps": {
+    "type": "array",
+    "minItems": 1,
+    "items": {
+     "type": "string",
+     "minLength": 1
+    }
+   }
+  },
+  "required": [
+   "steps"
+  ],
+  "additionalProperties": false
+ },
+ "prompt": "Produce a plan for making a cup of tea. Do not make it yet.",
+ "stop": "end",
+ "content": "{\n  \"steps\": [\n    \"Boil water in a kettle or on the stove (aim for ~200°F / 93°C for most teas; use 170°F / 77°C for green or white teas).\",\n    \"While the water heats, rinse a clean cup or mug with a small splash of hot water to warm it, then discard the water.\",\n    \"Place one tea bag (or 1–2 teaspoons of loose leaf in an infuser) into the warm cup.\",\n    \"Once the water is at the correct temperature, pour it over the tea, fully submerging the bag or leaves.\",\n    \"Steep: black tea 3–5 min, oolong 3–5 min, green 2–3 min, white 3–5 min, herbal 5–7 min. Adjust to taste.\",\n    \"Remove the tea bag or infuser. Gently squeeze the bag (if desired) for a stronger cup, or skip it to avoid bitterness.\",\n    \"Taste the brew. Adjust by letting it steep a bit longer or adding more hot water if it's too weak.\",\n    \"Add optional extras to preference: milk, sugar, honey, lemon, or a splash of cream.\",\n    \"Stir well if additives were used. Allow the cup to cool for 30–60 seconds before sipping.\",\n    \"Dispose of the used tea bag or rinse the infuser. Wipe the counter and put the kettle away.\"\n  ]\n}",
+ "reasoning": "The user wants me to create a plan for making a cup of tea, but explicitly says not to actually make it. They want the steps laid out as a plan. Let me think about what makes a good, clear plan for tea-making. I'll structure it as a step-by-step plan that covers preparation, execution, and finishing. I'll keep it practical and organized.",
+ "tool_calls": [],
+ "usage": [
+  27,
+  407
+ ],
+ "seconds": 42.3
+}
