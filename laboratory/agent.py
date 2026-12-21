@@ -23,6 +23,9 @@ its full step limit. Without them, the loop is exactly Experiment 004's.
 
 Every response's tool calls are recorded as returned (``Step.tool_calls``), whether or not they ran.
 
+**Familiarisation without planning (Experiment 009), optional.** Given ``familiarise_prompt`` and ``proceed_prompt``
+but no ``plan_prompt``, ``proceed_prompt`` follows familiarisation directly, and the loop runs unchanged.
+
 There is no persistence, curation, retrieval or other tool. Every step is recorded: the model's text, its tool
 calls, each command's result, tokens and time.
 """
@@ -234,10 +237,14 @@ def investigate(
 ) -> Run:
     """Let the model answer ``question`` using ``bash`` in ``session``'s container, after planning when the two
     prompts are given. ``Run.steps``, ``usage`` and ``seconds`` cover the investigation; ``Run.plan`` the planning."""
-    if (plan_prompt is None) != (proceed_prompt is None):
+    if plan_prompt is not None and proceed_prompt is None:
         raise ValueError("planning needs both plan_prompt and proceed_prompt")
-    if (familiarise_prompt is not None or plan_schema is not None) and plan_prompt is None:
-        raise ValueError("familiarisation and a plan schema need planning")
+    if familiarise_prompt is not None and proceed_prompt is None:
+        raise ValueError("familiarisation needs proceed_prompt")
+    if proceed_prompt is not None and plan_prompt is None and familiarise_prompt is None:
+        raise ValueError("proceed_prompt follows familiarisation or planning")
+    if plan_schema is not None and plan_prompt is None:
+        raise ValueError("a plan schema needs planning")
     run = Run(question)
     messages = [Message.system(INSTRUCTIONS), Message.user(question)]
     if familiarise_prompt is not None:
@@ -255,6 +262,8 @@ def investigate(
         except PlanningFailure as failure:
             run.outcome = f"planning failure: {failure}"
             return run
+    elif proceed_prompt is not None:  # familiarisation without planning (Experiment 009)
+        messages.append(Message.user(proceed_prompt))
     started = time.monotonic()
     try:
         for number in range(1, max_steps + 1):

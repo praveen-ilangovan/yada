@@ -929,3 +929,58 @@ budget are the same in every session.
 
 1. **The familiarisation instruction is not reliably followed:** C3, and the smoke run, investigated during it.
 2. **A familiarisation-only condition** would be needed to separate familiarisation from planning.
+
+## Experiment 009: familiarisation without explicit planning (qwen3.8-27b)
+
+**Status:** approved, 2026-12-21, including evaluation eval-001 and the correction to Experiment 008's evaluation.
+**Reviewers' conclusion:** the exploratory results support further investigation of familiarisation, but do not
+demonstrate an additional benefit from explicit planning. Explicit planning research is parked. Protocol:
+`eval/experiments/laboratory/exp-009/PROTOCOL.md`. Record: `eval/experiments/laboratory/exp-009/runs/eval-001/REPORT.md`.
+
+### Requirements (reviewers, 2026-12-21)
+
+**Hypothesis:** explicit planning after familiarisation improves performance beyond familiarisation alone.
+
+**Condition D only:**
+1. familiarisation with Experiment 008's prompt (`bash`, up to 5 responses);
+2. no planning stage;
+3. the transition prompt;
+4. the 20-response investigation.
+
+**Kept from Experiment 008:** `qwen3.8-27b`, three runs, and the same collection, question, settings and
+environment.
+
+**Not introduced:** new prompts, guidance, further restrictions on familiarisation, or unrelated harness changes.
+
+### Implementation
+
+- **`laboratory/agent.py`:** with `familiarise_prompt` and `proceed_prompt` but no `plan_prompt`, the transition
+  follows familiarisation directly. One new test, and the combination test updated; 75 pass.
+- **`eval/experiments/laboratory/exp-009/`:**
+  - `PROTOCOL.md`, written before the runs;
+  - `run.py`, which imports its prompts and setup from `exp-008/run.py`;
+  - `expected.json`;
+  - `runs/smoke-D`, validation only;
+  - `runs/eval-001`.
+
+### Results (eval-001)
+
+- **Completion:** all three answered, with P1 and P3.
+- **P2: D 2 of 3** (D2, D3), the same as C (2 of 3). A and B had 0 of 3.
+- **How D found P2:** both successes ran an unplanned £9,000–£9,999 band check (D3 also a 7-day window). D1 ran
+  neither.
+- **Premature investigation:** D1 and D2 investigated during familiarisation, and D2 found P1 and P3 there. D3
+  complied.
+- **Unsupported or false statements:**
+  - D1: "double payment of £971.26", and "strictly" chronological;
+  - D3: intent asserted for P2; a false "no other supplier+amount pairs"; a miscounted bank-holiday list.
+- **Inference:** not supporting the hypothesis. The improvement over A and B is associated with familiarisation, not
+  with the plan.
+- **Limits:** exploratory (n = 3). C has one extra response. The conditions ran in separate sittings.
+- **Correction to Experiment 008:** C3's "min £1.12" is false (the minimum is £69.98). It should have been recorded
+  as an unsupported statement. Experiment 008's evidence and P1–P3 results are unchanged.
+
+### Future engineering considerations (recorded, not blockers)
+
+1. **Familiarisation compliance is low:** 3 of 6 C and D stages investigated.
+2. **A follow-up should interleave all four conditions** in one sitting.

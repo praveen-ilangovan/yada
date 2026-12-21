@@ -12,7 +12,8 @@ What is ours to test:
   the investigation's steps, and followed by the unchanged loop; without the prompts, no planning at all;
 - familiarisation (Experiment 008): with bash, limited, every call run, then planning; a structured plan is asked for
   with the schema and checked for structure only; a tool call or invalid plan is a planning failure, recorded in full,
-  with no investigation; every response's tool calls are recorded.
+  with no investigation; every response's tool calls are recorded;
+- familiarisation without planning (Experiment 009): familiarisation, then the transition prompt and the loop.
 """
 
 from __future__ import annotations
@@ -258,11 +259,28 @@ def test_planning_without_familiarisation_asks_for_the_structured_plan_first(ses
     assert run.familiarisation == [] and run.plan_steps == ["List the files.", "Read each file."]
 
 
-def test_familiarisation_or_a_schema_needs_planning(session: Session) -> None:
-    with pytest.raises(ValueError):
-        investigate(Scripted(), session, "q", familiarise_prompt="Look.")
-    with pytest.raises(ValueError):
-        investigate(Scripted(), session, "q", plan_schema=PLAN_SCHEMA)
+def test_prompts_must_combine_into_a_lifecycle(session: Session) -> None:
+    for prompts in (
+        {"plan_prompt": "Plan."},
+        {"familiarise_prompt": "Look."},
+        {"proceed_prompt": "Go."},
+        {"plan_schema": PLAN_SCHEMA, "familiarise_prompt": "Look.", "proceed_prompt": "Go."},
+    ):
+        with pytest.raises(ValueError):
+            investigate(Scripted(), session, "q", **prompts)
+
+
+def test_familiarisation_without_planning_goes_straight_to_the_investigation(session: Session) -> None:
+    llm = Scripted(calls("ls /documents"), says("Seen."), calls("true"), says("Done."))
+
+    run = investigate(llm, session, "q", max_steps=2, familiarise_prompt="Look.", proceed_prompt="Go.")
+
+    assert [list(t) for t in llm.tools] == [[BASH]] * 4
+    assert llm.schemas == [None] * 4
+    assert [(m.role, m.content) for m in llm.seen[2][-2:]] == [(Role.ASSISTANT, "Seen."), (Role.USER, "Go.")]
+    assert run.familiarisation_ended == "replied" and len(run.familiarisation) == 2
+    assert run.plan is None and run.plan_steps is None
+    assert (run.outcome, run.answer, len(run.steps)) == ("answered", "Done.", 2)  # the full investigation budget
 
 
 def test_plan_steps_checks_structure_only() -> None:
