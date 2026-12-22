@@ -99,3 +99,11 @@ introduce skills into the experimental environment. No combined investigator ski
 - LGPL-3.0 is copyleft.
 - Sources with no licence, and proprietary sources (including the Codex bundled skills), are reference reading
   only.
+
+## Correction (2026-12-22)
+
+`REPORT.md` and `notes/community_collections.md` describe alirezarezvani's `deepread` as derived from xiehuan123's
+`dsh-deepread`, with the direction inferred from dates and textual similarity rather than stated attribution. A
+follow-up found that the original author submitted it there (PR #965), and that the repository's `plugin.json` names
+the author. The original text above is preserved; the correction and its evidence are in
+`deepread-rlm/FINDINGS.md`.

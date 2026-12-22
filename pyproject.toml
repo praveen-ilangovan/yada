@@ -70,6 +70,8 @@ extend-exclude = [
     "eval/experiments/laboratory/diagnostic-*/runs/*/gemma*.md",
     "eval/experiments/laboratory/diagnostic-*/runs/*/gpt-oss*.md",
     "eval/experiments/laboratory/diagnostic-*/runs/*/qwen*.md",
+    # Third-party files preserved verbatim as research sources (each with its licence); not YADA code.
+    "docs/research/**/sources",
 ]
 
 [tool.ruff.lint]

@@ -1044,3 +1044,18 @@ check.
 **Proposed:** a controlled comparison that changes only the tool set (retrieval, computation, optionally both),
 with one model, the same questions, document information and budget, interleaved runs, and n ≥ 3. Its open decisions
 are listed in the review. Not started.
+
+## Decision: skill evaluation deferred until a document-access baseline exists (2026-12-22)
+
+**Decision (reviewers):** before introducing DeepRead, RLM or additional document-processing capabilities, establish
+what the local models can achieve by themselves in the existing laboratory: how they discover and use a
+general-purpose computational environment to access documents in different formats.
+
+**Skill evaluation is deferred** until that document-access baseline exists.
+
+**The DeepRead and RLM research remains relevant and is preserved:** `docs/research/agent-skills/deepread-rlm/`
+(findings, the proposed evaluation design, notes and source copies).
+
+**Next:** Experiment 010 (proposed), document access across PDF, DOCX, Markdown and XLSX:
+`eval/experiments/laboratory/exp-010/PROPOSAL.md`. It is not started. The request called it "Experiment 006"; that
+number is taken.
