@@ -1155,3 +1155,51 @@ Record: `eval/experiments/laboratory/exp-011/runs/eval-001/REPORT.md`.
 - **Limits:** one session per cell, in a separate sitting. The discovery effect is large and consistent; the access
   and marker changes are within single-run variation.
 
+
+## Experiment 012: the enriched environment (local models)
+
+**Status:** accepted, 2026-12-22, including evaluation eval-001. Protocol: `eval/experiments/laboratory/exp-012/PROTOCOL.md`.
+Record: `eval/experiments/laboratory/exp-012/runs/eval-001/REPORT.md`.
+
+**Design:**
+- **The changes from Experiment 011:** the image `yada-laboratory:002` (`laboratory/image-002/`), and the environment
+  description updated for it.
+- **Unchanged:** the same documents, models, profiles, prompt, isolation and limits; 16 sessions.
+- **The original image's definition** and `yada-laboratory:001` are kept.
+
+**The image:**
+- **Python packages:** PyMuPDF 2.1 (with its required onnxruntime and layout dependencies), python-docx 1.2.0,
+  openpyxl 3.1.5, pandas 3.1.1, NumPy 2.3.5, Beautiful Soup 4.15.0, lxml 6.2.1 and Pillow 13.0.0. Hash-pinned,
+  following YADA's `uv.lock` where it has the package.
+- **Utilities:** unzip, ripgrep, jq and strings (binutils), pinned to bookworm versions.
+- **Size:** 742 MB against 221 MB.
+- **Validated** in a real session, with a manifest (`exp-012/image-manifest.json`).
+- **Licensing:** PyMuPDF is AGPL-3.0; it is already a YADA dependency.
+
+**Harness:** no change. `Session` already takes an image.
+
+**Results against Experiments 010 and 011 (16 sessions each):**
+
+| | Exp 010 | Exp 011 | Exp 012 |
+|---|---|---|---|
+| Full access | 12 | 13 | 15 |
+| Content markers (of 160) | 101 | 111 | 122 |
+| Responses | 118 | 85 | 59 |
+| Tool calls | 103 | 71 | 44 |
+| Nonzero exits | 25 | 6 | 1 |
+| Cut outputs | 8 | 6 | 0 |
+| Absent-tool attempts | 47 | 4 | 0 |
+| Input tokens | 364K | 382K | 94K |
+| Time | 2,122 s | 1,861 s | 674 s |
+
+- **Library selection:** every session that reached content used the library for its format at once (PyMuPDF,
+  python-docx, openpyxl or pandas). There was no `zipfile` or `zlib` fallback, and no use of bs4, lxml, Pillow,
+  ripgrep, jq or strings.
+- **gpt-oss-20b:** its PDF and DOCX reached full access for the first time.
+- **The £ sign** was kept in every answer.
+- **The remaining failure** is gpt-oss-20b's malformed tool call (on the XLSX).
+- **Limits:**
+  - the capabilities and the description changed together;
+  - one session per cell;
+  - the same small, friendly document.
+
