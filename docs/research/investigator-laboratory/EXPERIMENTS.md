@@ -1059,3 +1059,48 @@ general-purpose computational environment to access documents in different forma
 **Next:** Experiment 010 (proposed), document access across PDF, DOCX, Markdown and XLSX:
 `eval/experiments/laboratory/exp-010/PROPOSAL.md`. It is not started. The request called it "Experiment 006"; that
 number is taken.
+
+## Experiment 010: document access across four formats (local models)
+
+**Status:** accepted, 2026-12-22, including evaluation eval-001. Protocol:
+`eval/experiments/laboratory/exp-010/PROTOCOL.md` (the broader `PROPOSAL.md` is kept for the record). Record:
+`eval/experiments/laboratory/exp-010/runs/eval-001/REPORT.md`.
+
+**Design (reviewers' simplification):**
+- **Document:** A1, table-semantics `t04`, in PDF, DOCX, Markdown and a new XLSX rendering that keeps the merged group
+  rows.
+- **Collections:** each format alone in its own collection, as `document.<ext>`.
+- **Prompt:** "Read the document in the collection and summarise its contents."
+- **Sessions:** the four garden models, one fresh session per model and format (16).
+- **Unchanged:** the environment.
+- **Deferred:** A2 and Set B.
+
+**Results:**
+- **Access by format:**
+  - **Markdown:** full in 4 of 4.
+  - **DOCX:** full in 3; partial in 1, gpt-oss, which answered from output cut at 16 KB and acknowledged it.
+  - **XLSX:** full in 3; misread in 1, gpt-oss, which took string indexes for values and described a nonexistent
+    structure.
+  - **PDF:** full in 2 (qwen3.8; gemma4, which lost the £ sign to UTF-8 decoding); partial in 1 (qwen3.6, from cut
+    output); none in 1 (gpt-oss, ended by a malformed tool call).
+- **No format needed additional tooling:** the standard library sufficed (`zipfile`, `xml.etree` or regex, `zlib`
+  with hex decoding).
+- **Discovery was by trial and error.** Every non-Markdown session first tried absent tools such as `pdftotext`,
+  `unzip`, `pandoc` or `pandas`. qwen3.6 tried `pip3 install` (blocked: no network) and `apt-get` (blocked: read-only
+  filesystem).
+- **Failures were in execution and acknowledgement, not access:** a wrong shared-string mapping, answers from
+  truncated output, a lossy decode, and a malformed tool call.
+- **Genuine access:** 13 of the 15 answers show genuine access to the content; one is a confident misdescription.
+  qwen3.8-27b included all 10 content markers in every format.
+
+**Limits:**
+- the PDF is unusually easy (base-14 fonts, WinAnsi, hex text);
+- one session per cell;
+- one small document;
+- no scoring beyond the markers and a reading for invented content.
+
+### Future engineering considerations (recorded, not blockers)
+
+1. **The 16 KB output bound shaped two answers:** both answered from truncated output without re-reading the rest,
+   though the cut is reported in the tool result.
+2. **The malformed tool call from gpt-oss-20b recurs** (Experiment 007, now here) and ends runs.
