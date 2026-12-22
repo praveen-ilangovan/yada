@@ -1104,3 +1104,54 @@ number is taken.
 1. **The 16 KB output bound shaped two answers:** both answered from truncated output without re-reading the rest,
    though the cut is reported in the tool result.
 2. **The malformed tool call from gpt-oss-20b recurs** (Experiment 007, now here) and ends runs.
+
+## Architectural direction for the investigator environment (2026-12-22)
+
+Recorded at the reviewers' direction: `docs/research/investigator-laboratory/ENVIRONMENT-DIRECTION.md`.
+
+**Objective:** a computational environment rich in capabilities but constrained in permissions. Investigators are not
+expected to implement their own document parsers when established libraries can provide reliable access.
+
+**Permanent principles:**
+- read-only source documents;
+- isolated session workspaces;
+- reproducible runtimes;
+- controlled execution permissions.
+
+**Configurable constraints:** network access, CPU, memory, execution time, and tool output limits.
+
+**Temporary experimental restrictions:**
+- standard-library-only Python;
+- no specialised document utilities;
+- no skills;
+- no programmatic model invocation.
+
+## Experiment 011: environment awareness (local models)
+
+**Status:** accepted, 2026-12-22, including evaluation eval-001. Protocol: `eval/experiments/laboratory/exp-011/PROTOCOL.md`.
+Record: `eval/experiments/laboratory/exp-011/runs/eval-001/REPORT.md`.
+
+**Design:**
+- **The one change from Experiment 010:** a factual description of the execution environment, appended to the system
+  instructions (`exp-011/environment.txt`).
+- **Unchanged:** the same four documents, models, profiles, environment and summary prompt; 16 sessions.
+- **Harness:** `investigate()` gains an optional `instructions` argument, with an unchanged default; 76 tests pass.
+
+**Results against Experiment 010:**
+- **Discovery:**
+  - attempts at absent tools and libraries fell from 47 to 4 (all four were `which` checks of tools the description
+    names as absent);
+  - installs fell from 2 to 0;
+  - nonzero exits fell from 25 to 6;
+  - responses fell from 118 to 85, and tool calls from 103 to 71.
+- **Truncation:** no session answered from truncated output (2 did in Experiment 010); every cut was followed by a
+  compact re-extraction.
+- **Access:** full in 13 of 16 (12 in Experiment 010). qwen3.6's PDF went from partial to full. gpt-oss-20b's DOCX was
+  lost to a malformed tool call.
+- **Persistent errors in execution:** gemma4's lossy UTF-8 decode of the PDF (£ lost); gpt-oss-20b's misread shared
+  strings, again unacknowledged; and gpt-oss-20b's malformed tool calls, now two.
+- **Cost:** input tokens 382K against 364K (the description adds about 500 tokens per prompt), output tokens 31K
+  against 38K, and time 1,861 s against 2,122 s.
+- **Limits:** one session per cell, in a separate sitting. The discovery effect is large and consistent; the access
+  and marker changes are within single-run variation.
+

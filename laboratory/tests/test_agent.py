@@ -13,7 +13,8 @@ What is ours to test:
 - familiarisation (Experiment 008): with bash, limited, every call run, then planning; a structured plan is asked for
   with the schema and checked for structure only; a tool call or invalid plan is a planning failure, recorded in full,
   with no investigation; every response's tool calls are recorded;
-- familiarisation without planning (Experiment 009): familiarisation, then the transition prompt and the loop.
+- familiarisation without planning (Experiment 009): familiarisation, then the transition prompt and the loop;
+- system instructions (Experiment 011): given instructions replace the default system message; by default unchanged.
 """
 
 from __future__ import annotations
@@ -288,3 +289,14 @@ def test_plan_steps_checks_structure_only() -> None:
     for bad in ("not json", "[]", '{"plan": ["a"]}', '{"steps": "a"}', '{"steps": [1]}'):
         with pytest.raises(PlanningFailure):
             plan_steps(bad)
+
+
+def test_given_instructions_replace_the_system_message(session: Session) -> None:
+    default, custom = Scripted(says("Done.")), Scripted(says("Done."))
+
+    investigate(default, session, "q")
+    investigate(custom, session, "q", instructions=INSTRUCTIONS + "\n\nEnvironment: facts.")
+
+    assert default.seen[0][0].content == INSTRUCTIONS
+    assert custom.seen[0][0].content == INSTRUCTIONS + "\n\nEnvironment: facts."
+    assert custom.seen[0][1].content == "q"

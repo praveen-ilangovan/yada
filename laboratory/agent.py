@@ -23,6 +23,9 @@ its full step limit. Without them, the loop is exactly Experiment 004's.
 
 Every response's tool calls are recorded as returned (``Step.tool_calls``), whether or not they ran.
 
+**System instructions (Experiment 011), optional.** ``instructions`` replaces the system message; by default it is
+``INSTRUCTIONS``, unchanged.
+
 **Familiarisation without planning (Experiment 009), optional.** Given ``familiarise_prompt`` and ``proceed_prompt``
 but no ``plan_prompt``, ``proceed_prompt`` follows familiarisation directly, and the loop runs unchanged.
 
@@ -234,6 +237,7 @@ def investigate(
     familiarise_prompt: str | None = None,
     familiarise_steps: int = 5,
     plan_schema: Mapping[str, Any] | None = None,
+    instructions: str = INSTRUCTIONS,
 ) -> Run:
     """Let the model answer ``question`` using ``bash`` in ``session``'s container, after planning when the two
     prompts are given. ``Run.steps``, ``usage`` and ``seconds`` cover the investigation; ``Run.plan`` the planning."""
@@ -246,7 +250,7 @@ def investigate(
     if plan_schema is not None and plan_prompt is None:
         raise ValueError("a plan schema needs planning")
     run = Run(question)
-    messages = [Message.system(INSTRUCTIONS), Message.user(question)]
+    messages = [Message.system(instructions), Message.user(question)]
     if familiarise_prompt is not None:
         try:
             _familiarise(llm, session, messages, familiarise_prompt, familiarise_steps, run)
