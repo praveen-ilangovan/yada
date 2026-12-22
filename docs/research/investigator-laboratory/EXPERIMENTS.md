@@ -1017,3 +1017,30 @@ reproducible index of trace locations).
 check.
 
 **Limits:** six sessions; reasoning text as evidence; pattern matching; truncated outputs; separate sittings.
+
+## Review: the r1000 investigation with and without a computational environment (2026-12-21)
+
+**Status:** completed 2026-12-21; committed at the reviewers' request, 2026-12-22. Record:
+`eval/experiments/laboratory/review-s8-computation-001/REVIEW.md`.
+
+**Scope:** existing results only. Sources:
+- single-table run-001 (qwen3.6, YADA retrieval);
+- run-002 (Astra and Sol, YADA retrieval);
+- the exploratory Codex session (computation);
+- laboratory Experiments 005–009 (computation).
+
+**Findings:**
+- **No controlled comparison exists.** Every with/without pair also changes the model, the representation, the
+  tools, the budget or the question; the open-ended runs without computation used S10, and those with computation
+  used Q2.
+- **S8:**
+  - with computation, Codex and 3 of 4 local models (Exp 005) answered correctly;
+  - without it, run-001's qwen3.6 did not answer, while Astra and Sol did, by paging every unit.
+- **Open-ended without computation:** only run-002 S10. Astra and Sol held P1, P2 and P3 in their curated histories
+  and hit the step limit without answering: a reporting failure, not a discovery failure.
+- **Failure types differ by setting:** without computation, *lacking the means* and *reporting*; with computation,
+  *not considering* the near-threshold check and *executing incorrectly* (naive CSV splitting, logic errors).
+
+**Proposed:** a controlled comparison that changes only the tool set (retrieval, computation, optionally both),
+with one model, the same questions, document information and budget, interleaved runs, and n ≥ 3. Its open decisions
+are listed in the review. Not started.
