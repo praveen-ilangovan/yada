@@ -57,7 +57,7 @@ def main() -> None:
                 collection = f"exp010-a1-{fmt}"
                 started = dt.datetime.now(dt.UTC).isoformat()
                 with Session(image=IMAGE_012, collection=collection) as session:
-                    run = investigate(llm, session, exp010.PROMPT, instructions=SYSTEM)
+                    run = investigate(llm, session, exp010.PROMPT, max_steps=20, instructions=SYSTEM)
                     artefacts = exp010.keep_artefacts(session, out / "artefacts" / name / fmt)
                 record = {"profile": name, "format": fmt, "question_id": f"A1-{fmt}", "started_at": started,
                           "collection": collection, "image": IMAGE_012, "instructions": SYSTEM,

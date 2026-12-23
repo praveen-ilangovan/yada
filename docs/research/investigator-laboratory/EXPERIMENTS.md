@@ -1243,3 +1243,50 @@ Record: `eval/experiments/laboratory/exp-013/runs/eval-001/REPORT.md`.
   - no model approached a context limit, so behaviour near one is untested.
 
 **Records not committed:** the raw traces and artefacts are kept locally (`.gitignore`; `eval/corpus/benchmark/EXCLUDED.md`).
+
+## Experiment 014: response budget awareness (diagnostic, qwen3.8-27b)
+
+**Status:** accepted, 2026-12-23, including evaluation eval-001 and its limitations. Protocol: `eval/experiments/laboratory/exp-014/PROTOCOL.md`.
+Record: `eval/experiments/laboratory/exp-014/runs/eval-001/REPORT.md`.
+
+**Design:**
+- qwen3.8-27b on W3, with Experiment 013's setup.
+- **A:** 20 responses, not disclosed. This is Experiment 013's session, reused.
+- **B:** 20, disclosed.
+- **C:** 100, not disclosed.
+- **D:** 100, disclosed.
+- **Disclosure:** the total in the system instructions, plus a status message after each response's tool results.
+
+**Harness:** `investigate(..., disclose_budget=True)`, off by default, with 2 tests.
+
+**Results:**
+
+| | A | B | C | D |
+|---|---|---|---|---|
+| Outcome | response limit | response limit | answered at 35 | answered at 46 |
+| Evidence acquired (of 14) | 10 | 9 | 14 | 13 |
+| Answer quality | — | — | 0.79 | 0.85 |
+| Peak prompt | 10% | 13% | 24% | 33% |
+| Time | 710 s | 783 s | 2,265 s | 3,962 s |
+
+- **The first three stages** were found by response 10 in every condition; the final illness took until responses
+  25–37.
+- **No reference to the budget** appears in B's or D's reasoning.
+- **A diagnostic probe:** the countdown message is rendered, but the model did not read it. It used the system
+  sentence instead.
+- **The conclusion** followed finding the evidence, not the budget.
+- **No truncation** occurred.
+- **Limits:** one session per condition; one judge, unblinded.
+
+**Decisions (2026-12-23):**
+- **No further budget-disclosure experiments.** The results do not establish whether effective budget awareness would
+  improve behaviour.
+- **The laboratory's default response limit is now 100** (`laboratory/agent.py`, `MAX_STEPS`). It may be revisited
+  and reduced later. The runners of Experiments 004–013 now state their 20 explicitly, so they reproduce as run.
+- **Kept:**
+  - the context observability (`laboratory/context.py`);
+  - the optional budget disclosure (`disclose_budget`), off by default.
+- **Repository exclusions:** the local traces are excluded, as approved.
+- **The baseline this establishes:** a capable local model, qwen3.8-27b, can investigate a large, unindexed document
+  with a computational environment alone, though inefficiently. That is the starting point for the next direction,
+  investigator skills.

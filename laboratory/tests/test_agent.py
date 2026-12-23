@@ -14,7 +14,9 @@ What is ours to test:
   with the schema and checked for structure only; a tool call or invalid plan is a planning failure, recorded in full,
   with no investigation; every response's tool calls are recorded;
 - familiarisation without planning (Experiment 009): familiarisation, then the transition prompt and the loop;
-- system instructions (Experiment 011): given instructions replace the default system message; by default unchanged.
+- system instructions (Experiment 011): given instructions replace the default system message; by default unchanged;
+- budget disclosure (Experiment 014): the budget is stated in the system instructions and counted down after each
+  response's tool results; without disclosure, nothing about it is sent.
 """
 
 from __future__ import annotations
@@ -24,7 +26,17 @@ from typing import Any
 
 import pytest
 
-from laboratory.agent import BASH, INSTRUCTIONS, PLAN_SCHEMA, PlanningFailure, investigate, plan_steps, tool_result
+from laboratory.agent import (
+    BASH,
+    INSTRUCTIONS,
+    PLAN_SCHEMA,
+    PlanningFailure,
+    budget_instruction,
+    budget_status,
+    investigate,
+    plan_steps,
+    tool_result,
+)
 from laboratory.session import OUTPUT_BYTES, Execution, Session
 from laboratory.tests.test_session import image
 from yada.llm import ChatResponse, LlmError, LlmModel, Message, Role, StopReason, ToolCall, ToolSpec, Usage
@@ -300,3 +312,27 @@ def test_given_instructions_replace_the_system_message(session: Session) -> None
     assert default.seen[0][0].content == INSTRUCTIONS
     assert custom.seen[0][0].content == INSTRUCTIONS + "\n\nEnvironment: facts."
     assert custom.seen[0][1].content == "q"
+
+
+def test_a_disclosed_budget_is_stated_and_counted_down(session: Session) -> None:
+    llm = Scripted(calls("true"), calls("true", "true"), calls("true"))
+
+    run = investigate(llm, session, "q", max_steps=3, disclose_budget=True)
+
+    assert run.outcome == "step limit"
+    assert llm.seen[0][0].content == INSTRUCTIONS + "\n\n" + budget_instruction(3)
+    assert "at most 3 responses" in llm.seen[0][0].content
+    assert llm.seen[1][-1] == Message.state(budget_status(1, 3))
+    assert llm.seen[1][-1].content == "Response budget: 1 of 3 responses used; 2 remaining."
+    assert [m.role for m in llm.seen[2][-3:]] == [Role.TOOL, Role.TOOL, Role.STATE]  # after all of a response's results
+    assert llm.seen[2][-1].content.endswith("2 of 3 responses used; 1 remaining.")
+    assert sum(m.role is Role.STATE for m in llm.seen[2]) == 2
+
+
+def test_without_disclosure_nothing_about_the_budget_is_sent(session: Session) -> None:
+    llm = Scripted(calls("true"), says("Done."))
+
+    investigate(llm, session, "q", max_steps=3)
+
+    assert llm.seen[0][0].content == INSTRUCTIONS
+    assert all(m.role is not Role.STATE for seen in llm.seen for m in seen)

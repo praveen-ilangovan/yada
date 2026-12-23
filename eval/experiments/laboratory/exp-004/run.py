@@ -80,7 +80,7 @@ def evaluate(models: list[str], questions: list[str], out: Path) -> None:
             for qid in questions:
                 started = dt.datetime.now(dt.UTC).isoformat()
                 with Session(collection=COLLECTION) as session:
-                    run = investigate(llm, session, QUESTIONS[qid])
+                    run = investigate(llm, session, QUESTIONS[qid], max_steps=20)
                 record = {"profile": name, "question_id": qid, "started_at": started, "collection": COLLECTION,
                           "image": IMAGE, "instructions": INSTRUCTIONS,
                           "settings": profile.model_dump(mode="json", exclude_none=True),

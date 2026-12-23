@@ -59,7 +59,7 @@ def main() -> None:
                 for qid, question in exp008.QUESTIONS.items():
                     started = dt.datetime.now(dt.UTC).isoformat()
                     with Session(collection=exp008.COLLECTION) as session:
-                        run = investigate(llm, session, question, **stages)
+                        run = investigate(llm, session, question, max_steps=20, **stages)
                         artefacts = exp008.keep_artefacts(session, out / "artefacts" / condition / str(round_) / qid)
                     record = {"condition": condition, "round": round_, "profile": exp008.PROFILE, "question_id": qid,
                               "started_at": started, "collection": exp008.COLLECTION, "image": IMAGE,

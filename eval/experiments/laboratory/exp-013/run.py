@@ -109,7 +109,7 @@ def main() -> None:
             observed = ObservedLlm(llm_for_profile(profile), profile.context_window, profile.max_output_tokens)
             started = dt.datetime.now(dt.UTC).isoformat()
             with Session(image=IMAGE, collection=COLLECTION) as session:
-                run = investigate(observed, session, text, instructions=SYSTEM)
+                run = investigate(observed, session, text, max_steps=20, instructions=SYSTEM)
                 artefacts = exp010.keep_artefacts(session, out / "artefacts" / name)
             verified_at = dt.datetime.now(dt.UTC).isoformat()
             verify(observed, profile.name)

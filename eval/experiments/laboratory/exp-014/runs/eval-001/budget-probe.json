@@ -1,0 +1,15 @@
+{
+ "date": "2026-12-23",
+ "purpose": "Diagnostic, outside the sessions: whether qwen3.8-27b receives and reads the budget status message (Message.state, sent by Ollama as a tool message named investigation_state).",
+ "rendering": {
+  "method": "Same short conversation (system with budget line, W3, one ls tool call and its result) sent with and without the status message 'Response budget: 1 of 100 responses used; 99 remaining.', num_predict 1",
+  "prompt_tokens_without": 1342,
+  "prompt_tokens_with": 1365,
+  "finding": "The message is rendered into the prompt (+23 tokens)."
+ },
+ "reading": {
+  "method": "The same conversation with status '37 of 100 responses used; 63 remaining.', then a user message asking, without tools, how many responses had been used and remain, and where it read it",
+  "reply_summary": "It quoted the system instructions' budget line and computed 2 used, 98 left from the visible exchange; it did not use the status message's 37/63.",
+  "finding": "In this probe the model read the total from the system instructions but did not take in the countdown."
+ }
+}

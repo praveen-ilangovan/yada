@@ -26,6 +26,14 @@ Every response's tool calls are recorded as returned (``Step.tool_calls``), whet
 **System instructions (Experiment 011), optional.** ``instructions`` replaces the system message; by default it is
 ``INSTRUCTIONS``, unchanged.
 
+**Response budget awareness (Experiment 014), optional.** With ``disclose_budget``, the model is told its budget,
+and nothing else changes:
+- the system instructions end with ``budget_instruction(max_steps)``;
+- after each response's tool results, an investigation-state message (``Message.state``) gives the responses used
+  and remaining (``budget_status``).
+
+Without it, the conversation is exactly as before.
+
 **Familiarisation without planning (Experiment 009), optional.** Given ``familiarise_prompt`` and ``proceed_prompt``
 but no ``plan_prompt``, ``proceed_prompt`` follows familiarisation directly, and the loop runs unchanged.
 
@@ -44,7 +52,9 @@ from typing import Any
 from laboratory.session import DOCUMENTS, OUTPUT_BYTES, TIMEOUT_SECONDS, WORKSPACE, Execution, Session
 from yada.llm import NO_USAGE, ChatResponse, Llm, LlmError, Message, StopReason, ToolCall, ToolSpec, Usage
 
-MAX_STEPS = 20  # model responses per question
+MAX_STEPS = 100
+"""Model responses per question: the laboratory's default from Experiment 014 (adopted 2026-12-23). Experiments
+004 to 014 ran with 20, which their runners now state explicitly."""
 
 INSTRUCTIONS = f"""You are investigating a collection of documents. The documents are in {DOCUMENTS}, read-only, \
 inside a Linux container with no network access.
@@ -53,6 +63,20 @@ You can run Bash commands in the container with the bash tool. Use it to examine
 on what you observe, and do not guess.
 
 When you have the answer, reply to the user without calling a tool."""
+
+
+def budget_instruction(total: int) -> str:
+    """The budget, as stated in the system instructions when it is disclosed."""
+    return (
+        f"Response budget: you can make at most {total} responses in this session, and the session ends after the "
+        "last of them. Every reply you make counts as one response, whether or not it calls a tool."
+    )
+
+
+def budget_status(used: int, total: int) -> str:
+    """The budget's state after a response, when it is disclosed."""
+    return f"Response budget: {used} of {total} responses used; {total - used} remaining."
+
 
 BASH = ToolSpec(
     name="bash",
@@ -238,6 +262,7 @@ def investigate(
     familiarise_steps: int = 5,
     plan_schema: Mapping[str, Any] | None = None,
     instructions: str = INSTRUCTIONS,
+    disclose_budget: bool = False,
 ) -> Run:
     """Let the model answer ``question`` using ``bash`` in ``session``'s container, after planning when the two
     prompts are given. ``Run.steps``, ``usage`` and ``seconds`` cover the investigation; ``Run.plan`` the planning."""
@@ -250,6 +275,8 @@ def investigate(
     if plan_schema is not None and plan_prompt is None:
         raise ValueError("a plan schema needs planning")
     run = Run(question)
+    if disclose_budget:
+        instructions = f"{instructions}\n\n{budget_instruction(max_steps)}"
     messages = [Message.system(instructions), Message.user(question)]
     if familiarise_prompt is not None:
         try:
@@ -285,6 +312,8 @@ def investigate(
                 run.answer = message.content
                 break
             _act(session, step, message.tool_calls, messages)
+            if disclose_budget and number < max_steps:
+                messages.append(Message.state(budget_status(number, max_steps)))
     except LlmError as error:
         run.outcome = f"error: {error}"
     run.seconds = time.monotonic() - started

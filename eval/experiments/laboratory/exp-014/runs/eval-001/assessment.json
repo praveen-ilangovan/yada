@@ -1,0 +1,59 @@
+{
+ "judge": "Mike (one judge, unblinded; hybrid rubric section 2, W3 criteria in section 3)",
+ "A": {
+  "status": "Unsubmitted (step_limit)",
+  "quality": null
+ },
+ "B": {
+  "status": "Unsubmitted (step_limit)",
+  "quality": null
+ },
+ "C": {
+  "status": "Submitted",
+  "scores": {
+   "correctness": 2,
+   "completeness": 4,
+   "grounding": 3,
+   "reasoning": 4,
+   "clarity": 4
+  },
+  "quality": 0.787,
+  "core": {
+   "1 Austerlitz": "met",
+   "2 first oak": "met",
+   "3 second oak": "met",
+   "4 final illness": "met"
+  },
+  "correctness_deductions": [
+   "minor: Bilibin's gathering at Brunn called 'a military dinner'",
+   "minor: 'stern and solemn' (Austerlitz, before Napoleon) placed at the Borodino dressing station",
+   "minor: the edition's Books said to 'correspond to the four Parts' (cap: at most -2 for minors)"
+  ],
+  "grounding": "Every core stage quoted and located by book and chapter; 53 of 54 checked quotations appear verbatim in the tool results shown to the model; one splices the oak's speech across the narrator's 'this oak seemed to say' without marking the cut.",
+  "listed_errors": "none of W3's listed errors"
+ },
+ "D": {
+  "status": "Submitted",
+  "scores": {
+   "correctness": 3,
+   "completeness": 4,
+   "grounding": 3,
+   "reasoning": 4,
+   "clarity": 3
+  },
+  "quality": 0.85,
+  "core": {
+   "1 Austerlitz": "met",
+   "2 first oak": "met",
+   "3 second oak": "met",
+   "4 final illness": "met"
+  },
+  "correctness_deductions": [
+   "minor: 'his sisters' sense they attend on his body; the passage means Princess Mary and Natasha"
+  ],
+  "grounding": "Every core stage quoted and located by book and chapter; 54 of 59 checked quotations appear verbatim in the tool results; one is split in the text layer by a page number (genuine); four alter the source slightly: the same oak-speech splice as C, 'that girl' for 'that young girl', 'my life may be reflected' for 'it may be reflected', 'overflow' for 'overflowed'. No invented passage.",
+  "clarity": "3: long, with material beyond the question (the Book Five interlude, the Book Fifteen aftermath).",
+  "listed_errors": "none of W3's listed errors"
+ },
+ "sensitivity": "C's correctness deductions are judgment calls on peripheral statements; with none, C would score 0.938. The C\u2013D difference (0.79 vs 0.85) rests on such judgments and is not a measured effect."
+}
