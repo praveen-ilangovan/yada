@@ -1,0 +1,65 @@
+[
+    {
+        "Id": "sha256:ccdb58930ebdcac6a97e99990133ffc9155c4357a02f698355ffc767abae7bd9",
+        "RepoTags": [
+            "yada-laboratory:003"
+        ],
+        "RepoDigests": [
+            "yada-laboratory@sha256:ccdb58930ebdcac6a97e99990133ffc9155c4357a02f698355ffc767abae7bd9"
+        ],
+        "Parent": "",
+        "Comment": "buildkit.dockerfile.v0",
+        "Created": "2026-12-23T13:25:23.928721217Z",
+        "DockerVersion": "",
+        "Author": "",
+        "Architecture": "arm64",
+        "Os": "linux",
+        "Size": 192148574,
+        "GraphDriver": {
+            "Data": null,
+            "Name": "overlayfs"
+        },
+        "RootFS": {
+            "Type": "layers",
+            "Layers": [
+                "sha256:e190899ff2103984cdf33e14b1584bff1cd30442db39125a0dd16780cd59f0bf",
+                "sha256:c58ef027a8e3b73e7721dabf882186e363310b88f0185c858862fe94600831c3",
+                "sha256:21587159c0e6c295a6ee8fa6cf612d9a70b33691a53637c892f02c8cb5c0e04e",
+                "sha256:28ab38fd88c2eba77ceea6a7f58d698d21eb42f706d3d21bb6f5695a6c7dc813",
+                "sha256:3056d834022e5d35554a52def72452fc8ef6caacec288a129a7e068e3aaf9abc",
+                "sha256:334e93a236422ab1377568b7ea04abb90e7d1f6ecec63ca3164e275b5303da51",
+                "sha256:06dd7a25311236a111e7113714e79108f9b8873083f0f805543f41ff216de2ce",
+                "sha256:8872d53cf21323d0cd39361433af48a8b3468e46a48635829572c6a415af72e1",
+                "sha256:fd79b5ccc924ec484eeda6416e3d1aadf8a1e3751f62e7a55f798b07e09345e0",
+                "sha256:898204baace07dd87f9f5755166b97a0750bf43129ece4b1956ef5c7e1d7e405",
+                "sha256:5f70bf18a086007016e948b04aed3b82103a36bea41755b6cddfaf10ace3c6ef"
+            ]
+        },
+        "Metadata": {
+            "LastTagTime": "2026-12-23T15:52:53.889155128Z"
+        },
+        "Descriptor": {
+            "mediaType": "application/vnd.oci.image.index.v1+json",
+            "digest": "sha256:ccdb58930ebdcac6a97e99990133ffc9155c4357a02f698355ffc767abae7bd9",
+            "size": 856
+        },
+        "Config": {
+            "Cmd": [
+                "python3"
+            ],
+            "Entrypoint": null,
+            "Env": [
+                "PATH=/usr/local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+                "LANG=C.UTF-8",
+                "GPG_KEY=7169605F62C751356D054A26A821E680E5FA6305",
+                "PYTHON_VERSION=3.12.16",
+                "PYTHON_SHA256=b5796915dc45ff745cfb4e990a7e7c93d6f546328a102ce31448d69ebc37575c"
+            ],
+            "Labels": null,
+            "OnBuild": null,
+            "User": "lab",
+            "Volumes": null,
+            "WorkingDir": "/home/lab"
+        }
+    }
+]

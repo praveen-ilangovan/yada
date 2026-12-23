@@ -1339,3 +1339,45 @@ tokens/s, writing at 12–15 tokens/s), it was raised to 3,600 s, and the per-ex
 **Recorded finding (reviewers, 2026-12-23):** exposing persistent Python and programmatic model invocation did not
 lead qwen3.8-27b to adopt them on W3. **Next:** evaluate RLM itself (paper-era, with `rlm-minimal` as the reference),
 reusing the persistent kernel, the `llm_query` bridge and the observability (`RLM-PROPOSAL.md`).
+
+## Experiment 016: the paper-era RLM methodology (rlm-minimal), exploratory (qwen3.8-27b)
+
+**Status:** accepted, 2026-12-23. Protocol: `eval/experiments/laboratory/exp-016/PROTOCOL.md`.
+Record: `eval/experiments/laboratory/exp-016/runs/eval-001/REPORT.md`.
+
+**Implementation (`laboratory/rlm/`):**
+- **Vendored from `rlm-minimal` (`973f8d4`, MIT), unchanged:**
+  - the prompts;
+  - the parsing and feedback functions;
+  - `REPLResult` and `REPLEnv`.
+
+  The one change is `Sub_RLM`, which calls the kernel's `llm_query`.
+- **The loop** follows `RLM_REPL.completion`, quirks included.
+- **Reused from Experiment 015:** the persistent kernel, the stdio bridge, the broker and the observability.
+- **Tests:** 6 new, which check fidelity to the preserved reference.
+- **Deviations:** 11, recorded in the protocol.
+
+**Validation:**
+- host and image extraction are identical;
+- a real sub-call through `REPLEnv` returned "pong";
+- `rlm-minimal`'s own magic-number example, scaled down, was solved (`FINAL`) in 4 iterations.
+
+**The exploratory session:**
+
+| | |
+|---|---|
+| Outcome | `FINAL_VAR` at iteration 38 |
+| Code blocks | 38 |
+| `llm_query` calls | 1 |
+| `context` passed to sub-models | 0% |
+| Passages seen by the root | 10 of 14 |
+| Answer quality | 0.85, or 0.79 if Core 4 is judged partly met |
+| Time | 2,845 s |
+
+- **The root searched `context` with code,** as the `bash` investigator does, with memory-led searches.
+- **It used the sub-model once:** to write the final essay from its own compiled passages, without locations.
+- **The paper's strategy was not followed:** no chunked sub-model reading, and no coverage of the context.
+- **Not shown:** behaviour on an aggregation task, or the variation between sessions.
+
+**Decision (reviewers, 2026-12-23):** accepted. Next: Experiment 017, an overnight comparison of Experiment 015 C
+and the paper-era RLM across the four local models and a representative question set.

@@ -372,8 +372,11 @@ class Session:
     def _cleanup_command(self) -> str:
         return _cleanup(self._kernel.pid if self._kernel is not None else None)
 
-    def execute_python(self, code: str, on_llm_query: LlmQueryHandler, timeout: float) -> PythonExecution:
-        """Run ``code`` in the session's Python kernel, answering its ``llm_query`` calls with ``on_llm_query``."""
+    def execute_python(
+        self, code: str, on_llm_query: LlmQueryHandler, timeout: float, limit: int = OUTPUT_BYTES
+    ) -> PythonExecution:
+        """Run ``code`` in the session's Python kernel, answering its ``llm_query`` calls with ``on_llm_query``.
+        ``limit`` is how much of each output stream is kept (Experiment 016's RLM loop keeps more than the default)."""
         with self._executing:
             if self.container is None:
                 raise SessionError(f"session {self.id} is not open")
@@ -383,7 +386,7 @@ class Session:
             deadline = started + timeout
             queries = 0
             kernel = self._kernel
-            kernel.send({"type": "execute", "code": code, "limit": OUTPUT_BYTES})
+            kernel.send({"type": "execute", "code": code, "limit": limit})
             interrupted_at: float | None = None
             result: dict[str, Any] | None = None
             note: str | None = None

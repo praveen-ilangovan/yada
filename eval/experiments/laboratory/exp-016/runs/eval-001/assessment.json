@@ -1,0 +1,26 @@
+{
+ "judge": "Mike (one judge, unblinded; hybrid rubric section 2, W3 criteria in section 3), as in Experiments 014 and 015",
+ "status": "Submitted (FINAL_VAR)",
+ "scores": {
+  "correctness": 3,
+  "completeness": 4,
+  "grounding": 3,
+  "reasoning": 4,
+  "clarity": 3
+ },
+ "quality": 0.85,
+ "core": {
+  "1 Austerlitz": "met (the lofty sky on regaining consciousness, Napoleon made small; the field passage E1/E2 is not used)",
+  "2 first oak": "met",
+  "3 second oak": "met",
+  "4 final illness": "met through death as an awakening and detachment; the love passages (E11, E12) are absent"
+ },
+ "correctness_deductions": [
+  "minor: 'Death does not break through' \u2014 the text has death 'breaking in' through the door"
+ ],
+ "grounding": "27 quotations, every one in REPL output the root saw and none invented; one altered ('to be brought back to life' for 'bring him back to life'), one splices the oak's speech; no book or chapter locations in the answer (the sub-model, which wrote it, had them only in the prompt headings).",
+ "clarity": "3: an essay with material beyond the question (Tolstoy's biography, symbolic readings).",
+ "sensitivity": "If Core 4 is judged partly met for lacking love (the rubric's 'and/or' allows death as awakening alone), completeness falls to 3 and quality to 0.787.",
+ "listed_errors": "none of W3's listed errors",
+ "authorship": "The answer is the sub-model's reply (llm_query at iteration 37), returned by FINAL_VAR(answer); the sub-model saw only the root's 5,313-character compilation of passages."
+}
