@@ -1203,3 +1203,43 @@ Record: `eval/experiments/laboratory/exp-012/runs/eval-001/REPORT.md`.
   - one session per cell;
   - the same small, friendly document.
 
+
+## Experiment 013: W3 on War and Peace, with context observability (local models)
+
+**Status:** accepted, 2026-12-23, including evaluation eval-001 (repository exclusions approved). Protocol: `eval/experiments/laboratory/exp-013/PROTOCOL.md`.
+Record: `eval/experiments/laboratory/exp-013/runs/eval-001/REPORT.md`.
+
+**Design:**
+- **The collection:** only the benchmark's War and Peace PDF: 2,043 pages, about 826K tokens.
+- **The question:** benchmark question W3, verbatim, with no hints.
+- **As in Experiment 012:** image 002, its environment description, the 4 models at their profiles, and 20 responses.
+- **Sessions:** 4, one per model.
+
+**Harness:** `laboratory/context.py`, which observes only (7 tests).
+- **Recorded for each response:** occupancy and estimated remaining capacity, output tokens and stop reasons.
+- **Suspected truncation:** a falling prompt.
+- **Confirmed truncation:** a replay of each request with Ollama's `truncate: false`, after the session.
+- `agent.py` and YADA are unchanged.
+
+**Results:**
+- **No answers:**
+  - gemma4-31b, qwen3.6-35b-a3b and qwen3.8-27b hit the 20-response limit while still searching;
+  - gpt-oss-20b failed at response 2 with a malformed tool call.
+- **Context:**
+  - the prompts peaked at 7–10% of the 262K windows, and 3% for gpt-oss-20b;
+  - no truncation was suspected, and every replay fitted.
+- **Evidence acquired** (of 14 passages):
+  - qwen3.8-27b 10: three stages in full, and E11 of the final illness;
+  - gemma4-31b 7: two stages, and the Austerlitz aftermath;
+  - qwen3.6-35b-a3b 1;
+  - gpt-oss-20b 0.
+- **Strategy:** qwen3.8-27b alone extracted the whole text to `/workspace` and used `grep` and `sed`; the others
+  re-scanned the PDF in each command. Searches followed the models' memory of the book, and went astray where memory
+  was wrong.
+- **Against the production agent's W3 scores** (0.66–1.00 for the three larger models): not comparable. That agent
+  had an index, search tools, citations and resumes.
+- **Limits:**
+  - one session per model;
+  - no model approached a context limit, so behaviour near one is untested.
+
+**Records not committed:** the raw traces and artefacts are kept locally (`.gitignore`; `eval/corpus/benchmark/EXCLUDED.md`).
