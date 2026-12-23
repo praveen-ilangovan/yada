@@ -182,3 +182,15 @@ def test_the_repl_env_source_runs_standalone() -> None:
     result = env.code_execution("y = context.upper()\ny")
     assert result.stdout == "'ABC'\n" and env.locals["y"] == "ABC"
     assert env.sub_rlm.completion("p") == "ok"
+
+
+def test_a_dict_context_is_loaded_as_the_reference_loads_json(repl: KernelREPL) -> None:
+    """Experiment 017: several documents as {file name: text}, which the reference passes as ``context_json``."""
+    context = {"a.txt": "first £ document", "b.csv": "x,y\n1,2\n"}
+    root = Root(BLOCK.format("names = sorted(context)\nprint(names, context['a.txt'])") + "\nFINAL_VAR(names)")
+
+    run = completion(root, repl, context, "q", max_iterations=2)
+
+    assert run.iterations[0].blocks[0].result.startswith("\n['a.txt', 'b.csv'] first £ document")
+    assert (run.outcome, run.answer) == ("FINAL_VAR", "['a.txt', 'b.csv']")
+    assert run.context_chars == len("first £ document") + len("x,y\n1,2\n")

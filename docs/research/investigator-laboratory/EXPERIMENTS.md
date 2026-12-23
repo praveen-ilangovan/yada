@@ -1381,3 +1381,54 @@ Record: `eval/experiments/laboratory/exp-016/runs/eval-001/REPORT.md`.
 
 **Decision (reviewers, 2026-12-23):** accepted. Next: Experiment 017, an overnight comparison of Experiment 015 C
 and the paper-era RLM across the four local models and a representative question set.
+
+## Experiment 017: three investigation conditions, four local models, four questions (exploratory)
+
+**Status:** implemented, validated without models, and committed, 2026-12-23. Awaiting approval to run (no local
+model has run). Protocol: `eval/experiments/laboratory/exp-017/PROTOCOL.md`.
+
+**Design (reviewers' decisions, 2026-12-23):**
+- **Conditions:**
+  - A: Experiment 015 C, with the extra capabilities and the mechanics skill;
+  - B: the paper-era RLM;
+  - C: A plus `web_search` and `web_read`.
+- **Models:** the four garden models.
+- **Questions:** four, one per category, all reused: S10 (anomaly), S3 (exhaustive aggregation, table), W3
+  (distributed synthesis), C8 (targeted retrieval).
+- **The matrix:** 48 sessions, question-first, with the conditions rotating.
+- **Limits:**
+  - 100 root responses;
+  - a four-hour wall-clock limit per session;
+  - each model's name, window and output limit in A's and C's texts, with no speed figures;
+  - nothing blocked or regenerated for contamination: it is recorded.
+
+**Implementation:**
+- **`laboratory/web.py`:** host-side tools; the container keeps no network.
+  - `web_search`: Tavily's API in basic mode (1 credit a search; the official SDK; the key from the macOS Keychain,
+    never recorded; keyless refused). Each request's credit cost is recorded.
+  - `web_read`: the provenance chain; safe fetching (public addresses only, connecting to the checked address,
+    redirects checked, 20 s, 5 MB, `robots.txt`).
+  - Budgets: 30 searches and 60 reads per session.
+  - Pacing: 5 s between searches, and a doubling pause after throttling.
+  - Labelled results and full records.
+- **`investigate()`** gains optional `host_tools` (default none).
+- **`KernelREPL`** accepts dict contexts.
+- **The runner** is resumable, for three rotating conditions.
+- **The analysis** adds a web reader and contamination markers.
+- **Dependencies:** `ddgs` and `tavily-python`, in the `dev` group only.
+
+**The search provider:**
+- **Brave** was not subscribed to.
+- **DuckDuckGo through `ddgs`** was implemented and validated offline, but live it answered HTTP 202 to every
+  automated search, including ddgs's own call. It was not worked around, and is kept unused.
+- **Tavily** was validated standalone: four searches with usable titles, URLs and snippets, each reporting 1 credit.
+  - **Limitation:** Tavily's account usage counter still read 0 of 1,000 after the searches. To be rechecked.
+
+**Validation, no model run:**
+- 48 offline web tests;
+- live reads and refusals;
+- the Docker smoke test, before and after Tavily;
+- the analysis and blinding run on scripted sessions (one fault fixed: the question ID);
+- 161 laboratory tests pass.
+
+**Estimate:** 10.1 hours central (6.0 to 20.1); at most 480 search credits.

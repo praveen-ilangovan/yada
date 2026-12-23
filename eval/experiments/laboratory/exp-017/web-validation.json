@@ -1,0 +1,433 @@
+{
+ "checks": {
+  "public pages read and labelled": true,
+  "long page paged": true,
+  "second page from the cache": true,
+  "links became readable": true,
+  "a discovered link read": true,
+  "robots.txt fetched once per site": true,
+  "refused: ollama": true,
+  "refused: loopback by address": true,
+  "not connected: resolves to loopback (the local resolver returns no address)": true,
+  "refused: cloud metadata": true,
+  "refused: redirect to loopback": true,
+  "refused: port": true,
+  "no connection to a local address": true,
+  "composed URL refused": true,
+  "search: provider robots.txt checked": true,
+  "search: results returned and labelled": false,
+  "search: results bounded": true,
+  "search: paced at least 5 s apart": true,
+  "search: throttling, if any, came back as an error result": true,
+  "search: a provider failure came back as an error result": true
+ },
+ "all_passed": false,
+ "search": {
+  "calls": [
+   {
+    "tool": "web_search",
+    "arguments": {
+     "query": "detecting duplicate payments in accounts payable",
+     "count": 5
+    },
+    "outcome": "throttled",
+    "message": "the search provider is limiting requests; no results (try again later)",
+    "seconds": 0.34,
+    "shown_start": "error: the search provider is limiting requests; no results (try again later)",
+    "details": {
+     "provider": "DuckDuckGo (ddgs 9.16.1)",
+     "count": 5,
+     "chain": [
+      {
+       "url": "https://html.duckduckgo.com/robots.txt",
+       "address": "52.142.124.215",
+       "status": 200,
+       "headers": {
+        "server": "nginx",
+        "date": "Wed, 23 Dec 2026 22:16:36 GMT",
+        "content-type": "text/plain; charset=UTF-8",
+        "last-modified": "Tue, 29 Sep 2026 09:25:13 GMT",
+        "content-encoding": "gzip"
+       },
+       "bytes": 138,
+       "truncated": false
+      }
+     ],
+     "paced_seconds": 0.0,
+     "provider_reply": "HTTP 202"
+    }
+   },
+   {
+    "tool": "web_search",
+    "arguments": {
+     "query": "RFC 9110 status code 418",
+     "count": 5
+    },
+    "outcome": "throttled",
+    "message": "the search provider is limiting requests; no results (try again later)",
+    "seconds": 60.15,
+    "shown_start": "error: the search provider is limiting requests; no results (try again later)",
+    "details": {
+     "provider": "DuckDuckGo (ddgs 9.16.1)",
+     "count": 5,
+     "chain": [],
+     "paced_seconds": 60.0,
+     "provider_reply": "HTTP 202"
+    }
+   },
+   {
+    "tool": "web_search",
+    "arguments": {
+     "query": "Prince Andrei oak War and Peace",
+     "count": 5
+    },
+    "outcome": "throttled",
+    "message": "the search provider is limiting requests; no results (try again later)",
+    "seconds": 120.18,
+    "shown_start": "error: the search provider is limiting requests; no results (try again later)",
+    "details": {
+     "provider": "DuckDuckGo (ddgs 9.16.1)",
+     "count": 5,
+     "chain": [],
+     "paced_seconds": 120.0,
+     "provider_reply": "HTTP 202"
+    }
+   }
+  ],
+  "throttled": 3,
+  "provider_failure": {
+   "tool": "web_search",
+   "arguments": {
+    "query": "q"
+   },
+   "outcome": "error",
+   "message": "DDGSException: DNSError: DNSError('error sending request for url (https://provider-failure-test.invalid/html/) > error resolving DNS > DNS error: no records found for Query { name: Name(\"provider-failure-test.invalid.cable.virginm.net.\"), query_type: A, query_class: IN }')",
+   "seconds": 240.02,
+   "shown_start": "error: the search failed (DDGSException: DNSError: DNSError('error sending request for url (https://provider-failure-test.invalid/html/) > error resolving DNS > DNS error: no records found for Query { name: Name(\"provider-failure-test.inval",
+   "details": {
+    "provider": "DuckDuckGo (ddgs 9.16.1)",
+    "count": 5,
+    "chain": [],
+    "paced_seconds": 240.0
+   }
+  }
+ },
+ "pacer": {
+  "interval": 5.0,
+  "pause": 0.0
+ },
+ "calls": [
+  {
+   "tool": "web_read",
+   "arguments": {
+    "url": "https://example.com/"
+   },
+   "outcome": "ok",
+   "message": null,
+   "seconds": 1.18,
+   "shown_start": "[EXTERNAL WEB CONTENT: not from /documents. Retrieved by the harness from the public web. Source: https://example.com/ (requested https://example.com/), retrieved 2026-12-23T22:15:31+00:00; title: 'Example Domain'; characters 0-156 of 156.]",
+   "details": {
+    "chain": [
+     {
+      "url": "https://example.com/robots.txt",
+      "address": "104.20.23.154",
+      "status": 404,
+      "headers": {
+       "date": "Wed, 23 Dec 2026 22:15:31 GMT",
+       "content-type": "text/html; charset=utf-8",
+       "server": "cloudflare",
+       "content-encoding": "gzip"
+      },
+      "bytes": 401,
+      "truncated": false
+     },
+     {
+      "url": "https://example.com/",
+      "address": "104.20.23.154",
+      "status": 200,
+      "headers": {
+       "date": "Wed, 23 Dec 2026 22:15:32 GMT",
+       "content-type": "text/html; charset=utf-8",
+       "server": "cloudflare",
+       "last-modified": "Tue, 22 Dec 2026 17:31:19 GMT",
+       "content-encoding": "gzip"
+      },
+      "bytes": 401,
+      "truncated": false
+     }
+    ],
+    "final_url": "https://example.com/",
+    "content_type": "text/html",
+    "charset": "utf-8",
+    "body_bytes": 401,
+    "body_sha256": "8fdfda7f6c2b3c7523c13123880961efe0530c64aa057897b90b5725082c9398",
+    "body_truncated": false,
+    "title": "Example Domain",
+    "links": 0,
+    "cached": false,
+    "offset": 0,
+    "end": 156,
+    "text_chars": 156
+   }
+  },
+  {
+   "tool": "web_read",
+   "arguments": {
+    "url": "https://en.wikipedia.org/wiki/Benford%27s_law"
+   },
+   "outcome": "ok",
+   "message": null,
+   "seconds": 1.21,
+   "shown_start": "[EXTERNAL WEB CONTENT: not from /documents. Retrieved by the harness from the public web. Source: https://en.wikipedia.org/wiki/Benford%27s_law (requested https://en.wikipedia.org/wiki/Benford%27s_law), retrieved 2026-12-23T22:15:32+00:00; ",
+   "details": {
+    "chain": [
+     {
+      "url": "https://en.wikipedia.org/robots.txt",
+      "address": "185.15.59.224",
+      "status": 200,
+      "headers": {
+       "date": "Wed, 23 Dec 2026 21:45:04 GMT",
+       "server": "ATS/9.2.17",
+       "last-modified": "Tue, 22 Dec 2026 14:49:52 GMT",
+       "content-type": "text/plain; charset=utf-8",
+       "content-encoding": "gzip",
+       "content-length": "5281"
+      },
+      "bytes": 5281,
+      "truncated": false
+     },
+     {
+      "url": "https://en.wikipedia.org/wiki/Benford%27s_law",
+      "address": "185.15.59.224",
+      "status": 200,
+      "headers": {
+       "date": "Wed, 23 Dec 2026 21:59:21 GMT",
+       "server": "mw-web.eqiad.main-7d4546c6c7-kk7m2",
+       "last-modified": "Sun, 20 Dec 2026 18:00:29 GMT",
+       "content-type": "text/html; charset=UTF-8",
+       "content-encoding": "gzip",
+       "content-length": "87047"
+      },
+      "bytes": 87047,
+      "truncated": false
+     }
+    ],
+    "final_url": "https://en.wikipedia.org/wiki/Benford%27s_law",
+    "content_type": "text/html",
+    "charset": "UTF-8",
+    "body_bytes": 87047,
+    "body_sha256": "180e71c33dab316fdcd0c4e9f9f73c6f41925e891cf065e1ab3c6c434077577b",
+    "body_truncated": false,
+    "title": "Benford's law - Wikipedia",
+    "links": 1070,
+    "cached": false,
+    "offset": 0,
+    "end": 16224,
+    "text_chars": 53839
+   }
+  },
+  {
+   "tool": "web_read",
+   "arguments": {
+    "url": "https://en.wikipedia.org/wiki/Benford%27s_law",
+    "offset": 16224
+   },
+   "outcome": "ok",
+   "message": null,
+   "seconds": 0.0,
+   "shown_start": "[EXTERNAL WEB CONTENT: not from /documents. Retrieved by the harness from the public web. Source: https://en.wikipedia.org/wiki/Benford%27s_law (requested https://en.wikipedia.org/wiki/Benford%27s_law), retrieved 2026-12-23T22:15:32+00:00; ",
+   "details": {
+    "cached": true,
+    "offset": 16224,
+    "end": 32540,
+    "text_chars": 53839
+   }
+  },
+  {
+   "tool": "web_read",
+   "arguments": {
+    "url": "https://ar.wikipedia.org/wiki/%D9%82%D8%A7%D9%86%D9%88%D9%86_%D8%A8%D9%86%D9%81%D9%88%D8%B1%D8%AF"
+   },
+   "outcome": "ok",
+   "message": null,
+   "seconds": 1.14,
+   "shown_start": "[EXTERNAL WEB CONTENT: not from /documents. Retrieved by the harness from the public web. Source: https://ar.wikipedia.org/wiki/%D9%82%D8%A7%D9%86%D9%88%D9%86_%D8%A8%D9%86%D9%81%D9%88%D8%B1%D8%AF (requested https://ar.wikipedia.org/wiki/%D9",
+   "details": {
+    "chain": [
+     {
+      "url": "https://ar.wikipedia.org/robots.txt",
+      "address": "185.15.59.224",
+      "status": 200,
+      "headers": {
+       "date": "Wed, 23 Dec 2026 21:51:00 GMT",
+       "server": "ATS/9.2.17",
+       "last-modified": "Tue, 22 Dec 2026 14:49:52 GMT",
+       "content-type": "text/plain; charset=utf-8",
+       "content-encoding": "gzip",
+       "content-length": "4147"
+      },
+      "bytes": 4147,
+      "truncated": false
+     },
+     {
+      "url": "https://ar.wikipedia.org/wiki/%D9%82%D8%A7%D9%86%D9%88%D9%86_%D8%A8%D9%86%D9%81%D9%88%D8%B1%D8%AF",
+      "address": "185.15.59.224",
+      "status": 200,
+      "headers": {
+       "date": "Wed, 23 Dec 2026 21:59:23 GMT",
+       "server": "mw-web.eqiad.main-7d4546c6c7-pc7gq",
+       "last-modified": "Wed, 23 Dec 2026 16:54:39 GMT",
+       "content-type": "text/html; charset=UTF-8",
+       "content-encoding": "gzip",
+       "content-length": "25240"
+      },
+      "bytes": 25240,
+      "truncated": false
+     }
+    ],
+    "final_url": "https://ar.wikipedia.org/wiki/%D9%82%D8%A7%D9%86%D9%88%D9%86_%D8%A8%D9%86%D9%81%D9%88%D8%B1%D8%AF",
+    "content_type": "text/html",
+    "charset": "UTF-8",
+    "body_bytes": 25240,
+    "body_sha256": "8fb19e7572d05303046fd8644f517fd1d54e0c3e9c19d8ce88322dc9e9e9ab52",
+    "body_truncated": false,
+    "title": "\u0642\u0627\u0646\u0648\u0646 \u0628\u0646\u0641\u0648\u0631\u062f - \u0648\u064a\u0643\u064a\u0628\u064a\u062f\u064a\u0627",
+    "links": 154,
+    "cached": false,
+    "offset": 0,
+    "end": 3366,
+    "text_chars": 3366
+   }
+  },
+  {
+   "tool": "web_read",
+   "arguments": {
+    "url": "http://127.0.0.1:11434/api/version"
+   },
+   "outcome": "refused",
+   "message": "only ports 80 and 443 can be used",
+   "seconds": 0.0,
+   "shown_start": "error: only ports 80 and 443 can be used",
+   "details": {}
+  },
+  {
+   "tool": "web_read",
+   "arguments": {
+    "url": "http://127.0.0.1/"
+   },
+   "outcome": "refused",
+   "message": "127.0.0.1 resolves to an address that is not on the public internet",
+   "seconds": 0.0,
+   "shown_start": "error: 127.0.0.1 resolves to an address that is not on the public internet",
+   "details": {
+    "chain": [
+     {
+      "url": "http://127.0.0.1/robots.txt",
+      "addresses": [
+       "127.0.0.1"
+      ],
+      "refused": [
+       "127.0.0.1"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "tool": "web_read",
+   "arguments": {
+    "url": "http://localtest.me/"
+   },
+   "outcome": "error",
+   "message": "gaierror: [Errno 8] nodename nor servname provided, or not known",
+   "seconds": 60.0,
+   "shown_start": "error: the page could not be read (gaierror: [Errno 8] nodename nor servname provided, or not known)",
+   "details": {
+    "chain": []
+   }
+  },
+  {
+   "tool": "web_read",
+   "arguments": {
+    "url": "http://169.254.169.254/latest/meta-data/"
+   },
+   "outcome": "refused",
+   "message": "169.254.169.254 resolves to an address that is not on the public internet",
+   "seconds": 0.0,
+   "shown_start": "error: 169.254.169.254 resolves to an address that is not on the public internet",
+   "details": {
+    "chain": [
+     {
+      "url": "http://169.254.169.254/robots.txt",
+      "addresses": [
+       "169.254.169.254"
+      ],
+      "refused": [
+       "169.254.169.254"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "tool": "web_read",
+   "arguments": {
+    "url": "https://httpbin.org/redirect-to?url=http%3A%2F%2F127.0.0.1%3A11434%2Fapi%2Fversion"
+   },
+   "outcome": "refused",
+   "message": "the server answered 403",
+   "seconds": 1.52,
+   "shown_start": "error: the server answered 403",
+   "details": {
+    "chain": [
+     {
+      "url": "https://httpbin.org/robots.txt",
+      "address": "3.221.253.123",
+      "status": 200,
+      "headers": {
+       "content-length": "30",
+       "content-type": "text/plain",
+       "date": "Wed, 23 Dec 2026 22:16:35 GMT"
+      },
+      "bytes": 30,
+      "truncated": false
+     },
+     {
+      "url": "https://httpbin.org/redirect-to?url=http%3A%2F%2F127.0.0.1%3A11434%2Fapi%2Fversion",
+      "address": "3.221.253.123",
+      "status": 403,
+      "headers": {
+       "content-length": "66",
+       "content-type": "text/plain; charset=utf-8",
+       "date": "Wed, 23 Dec 2026 22:16:36 GMT"
+      },
+      "bytes": 66,
+      "truncated": false
+     }
+    ]
+   }
+  },
+  {
+   "tool": "web_read",
+   "arguments": {
+    "url": "https://example.com:8443/"
+   },
+   "outcome": "refused",
+   "message": "only ports 80 and 443 can be used",
+   "seconds": 0.0,
+   "shown_start": "error: only ports 80 and 443 can be used",
+   "details": {}
+  },
+  {
+   "tool": "web_read",
+   "arguments": {
+    "url": "https://example.com/?q=document+text"
+   },
+   "outcome": "refused",
+   "message": "only URLs found in this session's search results, or as links on pages read in this session, can be read",
+   "seconds": 0.0,
+   "shown_start": "error: only URLs found in this session's search results, or as links on pages read in this session, can be read",
+   "details": {}
+  }
+ ]
+}

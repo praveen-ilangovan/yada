@@ -133,7 +133,8 @@ class Command:
 
 
 class PythonRunner(Protocol):
-    """Runs the ``python`` tool's calls (Experiment 015)."""
+    """Runs one tool's calls outside ``bash``: the ``python`` tool (Experiment 015), or a host-side tool such as
+    ``web_search`` and ``web_read`` (Experiment 017, ``host_tools``)."""
 
     @property
     def spec(self) -> ToolSpec: ...
@@ -175,12 +176,22 @@ class Run:
     familiarisation_seconds: float = 0.0
 
 
-def _run_call(session: Session, call: ToolCall, python: PythonRunner | None = None, response: int = 0) -> Command:
+def _run_call(
+    session: Session,
+    call: ToolCall,
+    python: PythonRunner | None = None,
+    response: int = 0,
+    host_tools: Sequence[PythonRunner] = (),
+) -> Command:
     if python is not None and call.name == python.spec.name:
         return python.run(call, response)
+    for tool in host_tools:
+        if call.name == tool.spec.name:
+            return tool.run(call, response)
     command = call.arguments.get("command")
     if call.name != BASH.name:
-        tools = "the only tool is bash" if python is None else f"the tools are bash and {python.spec.name}"
+        names = [BASH.name] + ([python.spec.name] if python is not None else []) + [t.spec.name for t in host_tools]
+        tools = "the only tool is bash" if len(names) == 1 else f"the tools are {', '.join(names[:-1])} and {names[-1]}"
         return Command(call.id, call.arguments, f"error: there is no tool {call.name!r}; {tools}")
     if not isinstance(command, str) or not command.strip():
         return Command(call.id, call.arguments, "error: bash needs a 'command': the Bash command to run")
@@ -222,9 +233,10 @@ def _act(
     calls: Sequence[ToolCall],
     messages: list[Message],
     python: PythonRunner | None = None,
+    host_tools: Sequence[PythonRunner] = (),
 ) -> None:
     for call in calls:
-        command = _run_call(session, call, python, step.number)
+        command = _run_call(session, call, python, step.number, host_tools)
         step.commands.append(command)
         messages.append(Message.tool_result(call, command.result))
 
@@ -292,9 +304,12 @@ def investigate(
     instructions: str = INSTRUCTIONS,
     disclose_budget: bool = False,
     python: PythonRunner | None = None,
+    host_tools: Sequence[PythonRunner] = (),
 ) -> Run:
     """Let the model answer ``question`` using ``bash`` in ``session``'s container, after planning when the two
-    prompts are given. ``Run.steps``, ``usage`` and ``seconds`` cover the investigation; ``Run.plan`` the planning."""
+    prompts are given. ``Run.steps``, ``usage`` and ``seconds`` cover the investigation; ``Run.plan`` the planning.
+    ``host_tools`` (Experiment 017) are offered after ``bash`` and ``python``; the harness runs them, not the
+    container."""
     if plan_prompt is not None and proceed_prompt is None:
         raise ValueError("planning needs both plan_prompt and proceed_prompt")
     if familiarise_prompt is not None and proceed_prompt is None:
@@ -324,7 +339,7 @@ def investigate(
             return run
     elif proceed_prompt is not None:  # familiarisation without planning (Experiment 009)
         messages.append(Message.user(proceed_prompt))
-    tools = [BASH] if python is None else [BASH, python.spec]
+    tools = ([BASH] if python is None else [BASH, python.spec]) + [t.spec for t in host_tools]
     started = time.monotonic()
     try:
         for number in range(1, max_steps + 1):
@@ -341,7 +356,7 @@ def investigate(
                 run.outcome = "cut short" if response.stop is StopReason.LENGTH else "answered"
                 run.answer = message.content
                 break
-            _act(session, step, message.tool_calls, messages, python)
+            _act(session, step, message.tool_calls, messages, python, host_tools)
             if disclose_budget and number < max_steps:
                 messages.append(Message.state(budget_status(number, max_steps)))
     except LlmError as error:

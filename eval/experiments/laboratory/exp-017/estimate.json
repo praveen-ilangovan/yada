@@ -1,0 +1,104 @@
+{
+ "sessions": 48,
+ "central_hours": 10.1,
+ "range_hours": [
+  6.0,
+  20.1
+ ],
+ "hours_by_model": {
+  "qwen3.6-35b-a3b": 0.91,
+  "gpt-oss-20b": 1.1,
+  "gemma4-31b": 4.39,
+  "qwen3.8-27b": 3.66
+ },
+ "by_question": [
+  {
+   "question": "S10",
+   "qwen3.8_minutes": {
+    "A": 12,
+    "B": 15,
+    "C": 15.0
+   },
+   "basis": "Exp 005/006: open review of the register, 356-668 s at up to 20 responses",
+   "minutes_by_model": {
+    "qwen3.6-35b-a3b": 11.6,
+    "gpt-oss-20b": 13.9,
+    "gemma4-31b": 55.4,
+    "qwen3.8-27b": 46.2
+   },
+   "minutes": 127.1,
+   "cumulative_hours": 2.12
+  },
+  {
+   "question": "S3",
+   "qwen3.8_minutes": {
+    "A": 5,
+    "B": 6,
+    "C": 6.2
+   },
+   "basis": "Exp 005: 78 s for a whole-register computation, at most a few responses more",
+   "minutes_by_model": {
+    "qwen3.6-35b-a3b": 4.7,
+    "gpt-oss-20b": 5.7,
+    "gemma4-31b": 22.8,
+    "qwen3.8-27b": 19.0
+   },
+   "minutes": 52.2,
+   "cumulative_hours": 2.99
+  },
+  {
+   "question": "W3",
+   "qwen3.8_minutes": {
+    "A": 29,
+    "B": 47,
+    "C": 36.2
+   },
+   "basis": "measured: Exp 015 C 1,755 s; Exp 016 RLM 2,845 s",
+   "minutes_by_model": {
+    "qwen3.6-35b-a3b": 30.9,
+    "gpt-oss-20b": 37.0,
+    "gemma4-31b": 148.2,
+    "qwen3.8-27b": 123.5
+   },
+   "minutes": 339.6,
+   "cumulative_hours": 8.65
+  },
+  {
+   "question": "C8",
+   "qwen3.8_minutes": {
+    "A": 8,
+    "B": 10,
+    "C": 10.0
+   },
+   "basis": "assumed: one section, found by keyword",
+   "minutes_by_model": {
+    "qwen3.6-35b-a3b": 7.7,
+    "gpt-oss-20b": 9.2,
+    "gemma4-31b": 37.0,
+    "qwen3.8-27b": 30.8
+   },
+   "minutes": 84.7,
+   "cumulative_hours": 10.06
+  }
+ ],
+ "ratios": {
+  "qwen3.6-35b-a3b": {
+   "ratio": 0.25,
+   "measured": "Exp 005 0.19, Exp 010 0.51, Exp 011 0.26, Exp 012 0.30, Exp 013 0.17"
+  },
+  "gpt-oss-20b": {
+   "ratio": 0.3,
+   "measured": "Exp 005 0.29, Exp 010 0.23, Exp 011 0.20, Exp 012 0.30; often ends early (malformed tool calls)"
+  },
+  "gemma4-31b": {
+   "ratio": 1.2,
+   "measured": "Exp 005 0.89, Exp 010 2.26, Exp 011 2.08, Exp 012 1.19, Exp 013 0.71 (median 1.19)"
+  },
+  "qwen3.8-27b": {
+   "ratio": 1.0,
+   "measured": "the reference"
+  }
+ },
+ "overhead": 0.1,
+ "web_factor": 1.25
+}

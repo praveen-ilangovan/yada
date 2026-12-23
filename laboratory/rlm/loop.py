@@ -33,6 +33,7 @@ The deviations from the reference are listed in ``eval/experiments/laboratory/ex
 from __future__ import annotations
 
 import base64
+import hashlib
 import json
 import time
 from dataclasses import dataclass, field
@@ -49,6 +50,17 @@ MARKER = "\x1eRLM-RESULT\x1e"
 RESULT_LIMIT = (
     4_000_000  # bytes of kernel output kept, so the reference's 100,000-character cut is the one that applies
 )
+
+
+Context = str | dict[str, Any] | list[Any]  # what the reference's ``convert_context_for_repl`` accepts
+
+
+def context_chars(context: Context) -> int:
+    """The characters of text in ``context``: a string's length, or the total over a dict's or list's strings."""
+    if isinstance(context, str):
+        return len(context)
+    values = context.values() if isinstance(context, dict) else context
+    return sum(context_chars(v) if isinstance(v, str | dict | list) else 0 for v in values)
 
 
 class RLMSetupError(RuntimeError):
@@ -115,26 +127,31 @@ class KernelREPL:
     broker: Broker
     block_seconds: float
     session_seconds: float
-    context: str = ""
+    context: Context = ""
     used_seconds: float = 0.0
     executions: int = 0
 
-    def setup(self, context: str) -> float:
-        """Create the REPL environment with ``context`` as its ``context`` string (``REPLEnv(context_str=...)``)."""
+    def setup(self, context: Context) -> float:
+        """Create the REPL environment with ``context``, as the reference does: ``convert_context_for_repl`` gives
+        ``REPLEnv`` a string (``context_str``) or JSON data (``context_json``: a dict or list, Experiment 017)."""
         self.context = context
-        encoded = base64.b64encode(context.encode("utf-8")).decode("ascii")
+        data, text = reference.convert_context_for_repl(context)
+        payload = base64.b64encode(json.dumps({"json": data, "str": text}).encode("utf-8")).decode("ascii")
         code = (
             REPL_ENV.read_text(encoding="utf-8")
-            + "\nimport base64 as __b64, json as __json\n"
-            + f"__rlm_env = REPLEnv(context_str=__b64.b64decode('{encoded}').decode('utf-8'))\n"
-            + f"print({MARKER!r} + __json.dumps(len(__rlm_env.locals.get('context', ''))))\n"
+            + "\nimport base64 as __b64, json as __json, hashlib as __hashlib\n"
+            + f"__p = __json.loads(__b64.b64decode('{payload}').decode('utf-8'))\n"
+            + "__rlm_env = REPLEnv(context_json=__p['json'], context_str=__p['str'])\n"
+            + "del __p\n"
+            + f"print({MARKER!r} + __json.dumps(__hashlib.sha256(__json.dumps(__rlm_env.locals.get('context'), "
+            + "sort_keys=True).encode()).hexdigest()))\n"
         )
         result = self.session.execute_python(code, self.broker, self.block_seconds, RESULT_LIMIT)
         if result.status != "ok":
             raise RLMSetupError(f"{result.status}: {result.stderr[-2000:]}")
-        loaded = _between(result.stdout)
-        if loaded != len(context):
-            raise RLMSetupError(f"the REPL's context has {loaded} characters, not {len(context)}")
+        expected = hashlib.sha256(json.dumps(context, sort_keys=True).encode()).hexdigest()
+        if _between(result.stdout) != expected:
+            raise RLMSetupError("the REPL's context is not the one given")
         return result.seconds
 
     def execute_code(self, code: str, response: int) -> Block:
@@ -185,9 +202,9 @@ class KernelREPL:
         return None if value is None else str(value)
 
 
-def completion(llm: Llm, repl: KernelREPL, context: str, query: str, max_iterations: int) -> RLMRun:
+def completion(llm: Llm, repl: KernelREPL, context: Context, query: str, max_iterations: int) -> RLMRun:
     """``RLM_REPL.completion(context, query)``, as the reference runs it (see the module's docstring)."""
-    run = RLMRun(query, context_chars=len(context))
+    run = RLMRun(query, context_chars=context_chars(context))
     started = time.monotonic()
     run.setup_seconds = repl.setup(context)
     messages = reference.build_system_prompt()

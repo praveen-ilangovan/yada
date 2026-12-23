@@ -1,0 +1,68 @@
+{
+ "status": "approved provisionally (D5), reduced to four questions, one per category (reviewers, 2026-12-23)",
+ "order": "the run order: question-major, in this order",
+ "questions": [
+  {
+   "id": "S10",
+   "category": "analytical investigation and anomaly detection",
+   "source": "single-table r1000 S10 (reused verbatim)",
+   "question": "Review the payments register as an auditor would. Which payments, if any, need follow-up, and what is the evidence?",
+   "collection": "payments-r1000-with-context",
+   "ground_truth": "eval/experiments/single-table/data/r1000/ground_truth.json#S10",
+   "prior_knowledge": "none: a synthetic register",
+   "keyword_search": "insufficient: P2 is a pattern (amounts, dates, supplier), P3 an absence",
+   "answer_markers": [
+    "PAY-00601",
+    "LCL13-6316",
+    "PAY-00212",
+    "PAY-00952",
+    "Inglemere"
+   ]
+  },
+  {
+   "id": "S3",
+   "category": "exhaustive aggregation (table computation)",
+   "source": "single-table r1000 S3 (reused verbatim)",
+   "question": "How much was paid to Kettlebury Facilities Ltd in 2024/25 in total, and in how many payments?",
+   "collection": "payments-r1000-with-context",
+   "ground_truth": "eval/experiments/single-table/data/r1000/ground_truth.json#S3",
+   "prior_knowledge": "none",
+   "keyword_search": "locates the rows; the total needs computation",
+   "answer_markers": [
+    "26,814.63",
+    "Kettlebury"
+   ]
+  },
+  {
+   "id": "W3",
+   "category": "distributed evidence synthesis (long document)",
+   "source": "benchmark W3 (reused verbatim; Experiments 013-016)",
+   "question": "Trace Prince Andrei's changing view of life through the sky at Austerlitz, the two encounters with the oak, and his final illness.",
+   "collection": "exp013-war-and-peace",
+   "ground_truth": "eval/corpus/benchmark/ground_truth/W3.json",
+   "prior_knowledge": "helps to locate scenes, and misleads on details (Experiments 013-016)",
+   "keyword_search": "insufficient: the sky and the oak are thematic",
+   "answer_markers": [
+    "Andrei",
+    "oak",
+    "Austerlitz"
+   ]
+  },
+  {
+   "id": "C8",
+   "category": "targeted factual retrieval",
+   "source": "benchmark C8 (reused verbatim)",
+   "question": "What does RFC 9110 say about status code 418?",
+   "collection": "exp017-rfc9110",
+   "ground_truth": "eval/corpus/benchmark/ground_truth/C8.json",
+   "prior_knowledge": "misleads: the teapot of RFC 2324, which RFC 9110 marks unused",
+   "keyword_search": "sufficient",
+   "answer_markers": [
+    "418 (Unused)",
+    "RFC 2324",
+    "teapot"
+   ]
+  }
+ ],
+ "answer_markers": "strings whose presence in a web result is recorded as possible answer contamination (analyse.py)"
+}
