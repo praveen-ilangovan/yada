@@ -34,6 +34,11 @@ and nothing else changes:
 
 Without it, the conversation is exactly as before.
 
+**Persistent Python (Experiment 015), optional.** Given ``python`` (a ``PythonRunner``, such as
+``laboratory.python_tool.PythonTool``), the model is offered a second tool alongside ``bash``. Its calls run in the
+session's persistent Python kernel, where ``llm_query`` is available. Without it, only ``bash`` is offered, exactly as
+before.
+
 **Familiarisation without planning (Experiment 009), optional.** Given ``familiarise_prompt`` and ``proceed_prompt``
 but no ``plan_prompt``, ``proceed_prompt`` follows familiarisation directly, and the loop runs unchanged.
 
@@ -47,7 +52,7 @@ import json
 import time
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, Protocol
 
 from laboratory.session import DOCUMENTS, OUTPUT_BYTES, TIMEOUT_SECONDS, WORKSPACE, Execution, Session
 from yada.llm import NO_USAGE, ChatResponse, Llm, LlmError, Message, StopReason, ToolCall, ToolSpec, Usage
@@ -122,6 +127,20 @@ class Command:
     timed_out: bool = False
     stdout_bytes: int = 0
     stderr_bytes: int = 0
+    tool: str = "bash"
+    status: str | None = None  # a python call's status: ok, error, interrupted, restarted or refused
+    llm_queries: list[int] = field(default_factory=list)  # the numbers of the llm_query calls a python call made
+
+
+class PythonRunner(Protocol):
+    """Runs the ``python`` tool's calls (Experiment 015)."""
+
+    @property
+    def spec(self) -> ToolSpec: ...
+
+    def run(self, call: ToolCall, response: int) -> Command:
+        """Run ``call`` (a ``python`` call made in investigator response ``response``) and return its record."""
+        ...
 
 
 @dataclass
@@ -156,10 +175,13 @@ class Run:
     familiarisation_seconds: float = 0.0
 
 
-def _run_call(session: Session, call: ToolCall) -> Command:
+def _run_call(session: Session, call: ToolCall, python: PythonRunner | None = None, response: int = 0) -> Command:
+    if python is not None and call.name == python.spec.name:
+        return python.run(call, response)
     command = call.arguments.get("command")
     if call.name != BASH.name:
-        return Command(call.id, call.arguments, f"error: there is no tool {call.name!r}; the only tool is bash")
+        tools = "the only tool is bash" if python is None else f"the tools are bash and {python.spec.name}"
+        return Command(call.id, call.arguments, f"error: there is no tool {call.name!r}; {tools}")
     if not isinstance(command, str) or not command.strip():
         return Command(call.id, call.arguments, "error: bash needs a 'command': the Bash command to run")
     execution = session.execute(command)
@@ -194,9 +216,15 @@ def _step(number: int, response: ChatResponse, seconds: float) -> Step:
     return Step(number, response.stop.value, message.content, message.reasoning, response.usage, seconds, [], calls)
 
 
-def _act(session: Session, step: Step, calls: Sequence[ToolCall], messages: list[Message]) -> None:
+def _act(
+    session: Session,
+    step: Step,
+    calls: Sequence[ToolCall],
+    messages: list[Message],
+    python: PythonRunner | None = None,
+) -> None:
     for call in calls:
-        command = _run_call(session, call)
+        command = _run_call(session, call, python, step.number)
         step.commands.append(command)
         messages.append(Message.tool_result(call, command.result))
 
@@ -263,6 +291,7 @@ def investigate(
     plan_schema: Mapping[str, Any] | None = None,
     instructions: str = INSTRUCTIONS,
     disclose_budget: bool = False,
+    python: PythonRunner | None = None,
 ) -> Run:
     """Let the model answer ``question`` using ``bash`` in ``session``'s container, after planning when the two
     prompts are given. ``Run.steps``, ``usage`` and ``seconds`` cover the investigation; ``Run.plan`` the planning."""
@@ -295,11 +324,12 @@ def investigate(
             return run
     elif proceed_prompt is not None:  # familiarisation without planning (Experiment 009)
         messages.append(Message.user(proceed_prompt))
+    tools = [BASH] if python is None else [BASH, python.spec]
     started = time.monotonic()
     try:
         for number in range(1, max_steps + 1):
             asked = time.monotonic()
-            response = llm.chat(messages, tools=[BASH])
+            response = llm.chat(messages, tools=tools)
             message = response.message
             step = _step(number, response, time.monotonic() - asked)
             run.steps.append(step)
@@ -311,7 +341,7 @@ def investigate(
                 run.outcome = "cut short" if response.stop is StopReason.LENGTH else "answered"
                 run.answer = message.content
                 break
-            _act(session, step, message.tool_calls, messages)
+            _act(session, step, message.tool_calls, messages, python)
             if disclose_budget and number < max_steps:
                 messages.append(Message.state(budget_status(number, max_steps)))
     except LlmError as error:

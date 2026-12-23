@@ -1290,3 +1290,52 @@ Record: `eval/experiments/laboratory/exp-014/runs/eval-001/REPORT.md`.
 - **The baseline this establishes:** a capable local model, qwen3.8-27b, can investigate a large, unindexed document
   with a computational environment alone, though inefficiently. That is the starting point for the next direction,
   investigator skills.
+
+## Experiment 015: persistent Python and programmatic model invocation (qwen3.8-27b)
+
+**Status:** completed and accepted, 2026-12-23, including evaluation eval-001. Design:
+`docs/research/investigator-laboratory/CAPABILITIES-PROPOSAL.md`. Protocol: `eval/experiments/laboratory/exp-015/PROTOCOL.md`.
+Record: `eval/experiments/laboratory/exp-015/runs/eval-001/REPORT.md`.
+
+**Built:**
+- **Image 003:** image 002 plus a persistent Python kernel.
+- **In the session:** `kernel=True`, `execute_python`, read-only `skills`, and a cleanup that exempts the kernel.
+- **The `llm_query` broker:** over the kernel's stdio; `truncate: false`; limits and records.
+- **The `python` tool:** optional in `investigate()`.
+- **The skill:** `persistent-python`, independently reviewed.
+- **Tests:** 106 laboratory tests pass.
+
+**Validated in real sessions:**
+- isolation;
+- persistence;
+- cleanup;
+- `llm_query` round trip, loop, over-window refusal, budget and timeout;
+- end to end.
+
+**The per-call limit failed:** a 525K-character prompt timed out at 600 s. On measurement (reading at about 200
+tokens/s, writing at 12–15 tokens/s), it was raised to 3,600 s, and the per-execution limit to 7,200 s.
+
+**Results (one session per arm; A is Experiment 014's condition C):**
+
+| | A | B (capabilities) | C (capabilities and skill) |
+|---|---|---|---|
+| Answered at response | 35 | 17 | 31 |
+| `python` / `llm_query` calls | – | 1 / 0 | 1 / 0 |
+| Skill read | – | – | no |
+| Passages acquired (of 14) | 14 | 10 | 12 |
+| Answer quality | 0.79 | 0.79 | 0.79 |
+| Time | 2,265 s | 1,143 s | 1,755 s |
+
+- **The capabilities were not taken up:**
+  - the one `python` call in each arm extracted the text to a file;
+  - the namespace was never reused;
+  - `llm_query` was never called;
+  - the catalogued skill was never read;
+  - the reasoning never mentions them.
+- **The strategy was the baseline's,** memory-led searching included.
+- **B's speed** came from reaching the final illness early, not from a capability.
+- **Not shown:** whether the capabilities or the skill help when used.
+
+**Recorded finding (reviewers, 2026-12-23):** exposing persistent Python and programmatic model invocation did not
+lead qwen3.8-27b to adopt them on W3. **Next:** evaluate RLM itself (paper-era, with `rlm-minimal` as the reference),
+reusing the persistent kernel, the `llm_query` bridge and the observability (`RLM-PROPOSAL.md`).
