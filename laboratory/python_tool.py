@@ -15,7 +15,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from laboratory.agent import Command
-from laboratory.llm_query import Broker
+from laboratory.llm_query import QueryBroker
 from laboratory.session import OUTPUT_BYTES, PythonExecution, Session
 from yada.llm import ToolCall, ToolSpec
 
@@ -69,7 +69,7 @@ class PythonTool:
     """The ``python`` tool over ``session``'s kernel, with ``llm_query`` answered by ``broker``."""
 
     session: Session
-    broker: Broker
+    broker: QueryBroker
     execution_seconds: float = EXECUTION_SECONDS
     session_seconds: float = SESSION_SECONDS
     executions: int = 0

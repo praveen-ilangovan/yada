@@ -40,7 +40,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from laboratory.llm_query import Broker
+from laboratory.llm_query import QueryBroker
 from laboratory.rlm import reference
 from laboratory.session import Session
 from yada.llm import Llm, LlmError, Message, Role
@@ -124,7 +124,7 @@ class KernelREPL:
     """The reference's ``REPLEnv``, held in ``session``'s kernel, with ``llm_query`` answered by ``broker``."""
 
     session: Session
-    broker: Broker
+    broker: QueryBroker
     block_seconds: float
     session_seconds: float
     context: Context = ""

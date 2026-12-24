@@ -28,7 +28,7 @@ import urllib.error
 import urllib.request
 from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
-from typing import Any
+from typing import Any, Protocol
 
 from laboratory.context import _exceeded
 
@@ -63,9 +63,14 @@ class SubCall:
     reasoning: str | None = None
     input_tokens: int | None = None
     output_tokens: int | None = None
-    full_prompt_tokens: int | None = None  # when refused: the prompt's size as Ollama counted it
+    full_prompt_tokens: int | None = None  # when refused: the prompt's size as Ollama (or OpenAI's count) counted it
     seconds: float = 0.0
     message: str | None = None
+    # OpenAI only (Experiment 018, ``laboratory.openai_lab``); None for Ollama
+    cached_input_tokens: int | None = None
+    reasoning_tokens: int | None = None
+    cost_usd: float | None = None
+    snapshot: str | None = None  # the model snapshot that answered
 
     def as_record(self, prompt: bool = True) -> dict[str, Any]:
         record = asdict(self)
@@ -74,6 +79,15 @@ class SubCall:
             record.pop("reply")
             record.pop("reasoning")
         return record
+
+
+class QueryBroker(Protocol):
+    """What answers ``llm_query`` calls: ``Broker`` (Ollama) or ``laboratory.openai_lab.OpenAiBroker`` (OpenAI)."""
+
+    records: list[SubCall]
+    origin: tuple[int | None, int | None]
+
+    def __call__(self, prompt: str, remaining: float) -> dict[str, Any]: ...
 
 
 @dataclass

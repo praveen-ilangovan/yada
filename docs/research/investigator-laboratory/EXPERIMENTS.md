@@ -1384,8 +1384,9 @@ and the paper-era RLM across the four local models and a representative question
 
 ## Experiment 017: three investigation conditions, four local models, four questions (exploratory)
 
-**Status:** implemented, validated without models, and committed, 2026-12-23. Awaiting approval to run (no local
-model has run). Protocol: `eval/experiments/laboratory/exp-017/PROTOCOL.md`.
+**Status:** implemented, validated without models, and committed, 2026-12-23 (`78be1dc`). Run as eval-001 on
+2026-12-24: 48 of 48 sessions, blind-judged. Two judge disagreements await the reviewers' adjudication, and the
+results are not yet committed. Protocol: `eval/experiments/laboratory/exp-017/PROTOCOL.md`.
 
 **Design (reviewers' decisions, 2026-12-23):**
 - **Conditions:**
@@ -1432,3 +1433,34 @@ model has run). Protocol: `eval/experiments/laboratory/exp-017/PROTOCOL.md`.
 - 161 laboratory tests pass.
 
 **Estimate:** 10.1 hours central (6.0 to 20.1); at most 480 search credits.
+
+## Experiment 018: gpt-6.2-sol and gpt-6-luna under Experiment 017's condition C (OpenAI API, exploratory)
+
+**Status:** implemented, probed (stages A and B, 2026-12-24) and committed as the run's baseline. The eight-session
+run is approved (2026-12-24). Proposal, stage records and the final configuration:
+`eval/experiments/laboratory/exp-018/PROPOSAL.md`.
+
+**Design (reviewers' decisions, 2026-12-24):**
+- **Models:** `gpt-6.2-sol` and `gpt-6-luna`, through our OpenAI API account (not Codex), both at `high` effort.
+- **Condition:** Experiment 017's condition C, unchanged. The same `run_session`, loop, instructions, tools,
+  Docker environment, skill, web tools and budgets; only the model client and the `llm_query` backend differ.
+- **Questions:** S10, S3, W3 and C8, one session per model, eight in all.
+- **Bounds:** the common bounds, a 262,144-token window and 16,384 output. The window is enforced before each
+  request with OpenAI's own token count, which equalled the bill in every probe.
+- **Spending:** a $25 run-level ceiling, recursive calls included. Prices rechecked 2026-12-24; estimate $3–6.
+- **Judging:** pooled with Experiment 017's condition C answers, two blind judges per question.
+- **Web use:** classified automatically as method, answer discovery or verification. The reviewers read every web
+  query in its context before drawing conclusions, because methodological research can name question-specific
+  terms.
+
+**Laboratory changes (production YADA unchanged):**
+- `laboratory/openai_lab.py`: the pre-request window guard, the cost ledger (cache writes included) and ceiling,
+  and the OpenAI `llm_query` broker;
+- `laboratory/profiles/`: the laboratory's own copies of the two model profiles;
+- a `QueryBroker` protocol in `laboratory/llm_query.py`, and four optional sub-call record fields.
+
+**Probe findings:**
+- cache writes are billed automatically, at 1.25 times the input rate;
+- both models reason little at `high` on simple steps;
+- Sol sometimes declines a tool it is offered.
+

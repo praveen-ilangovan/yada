@@ -1,0 +1,1359 @@
+{
+ "results": {
+  "gpt-6.2-sol": {
+   "profile_effort": "high",
+   "first": {
+    "stop": "tool_calls",
+    "calls": [
+     [
+      "bash",
+      {
+       "command": "echo probe-ok"
+      }
+     ]
+    ],
+    "snapshot": "gpt-6.2-sol",
+    "reasoning_tokens": "0",
+    "summary": null
+   },
+   "second": {
+    "stop": "end",
+    "text": "`probe-ok`",
+    "snapshot": "gpt-6.2-sol"
+   },
+   "counts": [
+    {
+     "number": 1,
+     "at": "2026-12-24T15:24:59.803038+00:00",
+     "method": "input_tokens",
+     "tokens": 80,
+     "window": 262144,
+     "output_limit": 1000,
+     "refused": false,
+     "billed_input_tokens": 80,
+     "error": null
+    },
+    {
+     "number": 2,
+     "at": "2026-12-24T15:25:03.260115+00:00",
+     "method": "input_tokens",
+     "tokens": 114,
+     "window": 262144,
+     "output_limit": 1000,
+     "refused": false,
+     "billed_input_tokens": 114,
+     "error": null
+    }
+   ],
+   "llm_query": {
+    "reply": {
+     "type": "llm_reply",
+     "text": "pong"
+    },
+    "record": {
+     "number": 1,
+     "at": "2026-12-24T15:25:04.340115+00:00",
+     "response": null,
+     "execution": null,
+     "prompt": "Reply with exactly the word: pong",
+     "prompt_chars": 33,
+     "prompt_sha256": "106fce11011af81fa16e27c4180e2dc4cb4f67eb6e77082c732bbe925ecb7432",
+     "outcome": "ok",
+     "reply": "pong",
+     "reasoning": null,
+     "input_tokens": 13,
+     "output_tokens": 5,
+     "full_prompt_tokens": null,
+     "seconds": 2.8914412499871105,
+     "message": null,
+     "cached_input_tokens": 0,
+     "reasoning_tokens": 0,
+     "cost_usd": 7.6e-05,
+     "snapshot": "gpt-6.2-sol"
+    },
+    "counts": [
+     {
+      "number": 1,
+      "at": "2026-12-24T15:25:04.926990+00:00",
+      "method": "input_tokens",
+      "tokens": 13,
+      "window": 262144,
+      "output_limit": 1000,
+      "refused": false,
+      "billed_input_tokens": 13,
+      "error": null
+     }
+    ]
+   },
+   "cost_usd": 0.0007440000000000001
+  },
+  "gpt-6-luna": {
+   "profile_effort": "high",
+   "first": {
+    "stop": "tool_calls",
+    "calls": [
+     [
+      "bash",
+      {
+       "command": "echo probe-ok"
+      }
+     ]
+    ],
+    "snapshot": "gpt-6-luna",
+    "reasoning_tokens": "0",
+    "summary": null
+   },
+   "second": {
+    "stop": "end",
+    "text": "probe-ok",
+    "snapshot": "gpt-6-luna"
+   },
+   "counts": [
+    {
+     "number": 1,
+     "at": "2026-12-24T15:25:07.773217+00:00",
+     "method": "input_tokens",
+     "tokens": 80,
+     "window": 262144,
+     "output_limit": 1000,
+     "refused": false,
+     "billed_input_tokens": 80,
+     "error": null
+    },
+    {
+     "number": 2,
+     "at": "2026-12-24T15:25:10.278872+00:00",
+     "method": "input_tokens",
+     "tokens": 114,
+     "window": 262144,
+     "output_limit": 1000,
+     "refused": false,
+     "billed_input_tokens": 114,
+     "error": null
+    }
+   ],
+   "llm_query": {
+    "reply": {
+     "type": "llm_reply",
+     "text": "pong"
+    },
+    "record": {
+     "number": 1,
+     "at": "2026-12-24T15:25:11.239843+00:00",
+     "response": null,
+     "execution": null,
+     "prompt": "Reply with exactly the word: pong",
+     "prompt_chars": 33,
+     "prompt_sha256": "106fce11011af81fa16e27c4180e2dc4cb4f67eb6e77082c732bbe925ecb7432",
+     "outcome": "ok",
+     "reply": "pong",
+     "reasoning": null,
+     "input_tokens": 13,
+     "output_tokens": 5,
+     "full_prompt_tokens": null,
+     "seconds": 2.410670541925356,
+     "message": null,
+     "cached_input_tokens": 0,
+     "reasoning_tokens": 0,
+     "cost_usd": 3.7999999999999996e-06,
+     "snapshot": "gpt-6-luna"
+    },
+    "counts": [
+     {
+      "number": 1,
+      "at": "2026-12-24T15:25:11.813557+00:00",
+      "method": "input_tokens",
+      "tokens": 13,
+      "window": 262144,
+      "output_limit": 1000,
+      "refused": false,
+      "billed_input_tokens": 13,
+      "error": null
+     }
+    ]
+   },
+   "cost_usd": 3.62e-05
+  }
+ },
+ "total_cost_usd": 0.0007802,
+ "exchanges": [
+  {
+   "model_asked": "gpt-6.2-sol",
+   "path": "/responses/input_tokens",
+   "request": {
+    "model": "gpt-6.2-sol",
+    "input": [
+     {
+      "role": "system",
+      "content": "You are testing a tool connection. Use the bash tool when asked."
+     },
+     {
+      "role": "user",
+      "content": "Call the bash tool once with the command: echo probe-ok. Then report its output."
+     }
+    ],
+    "tools": [
+     {
+      "type": "function",
+      "name": "bash",
+      "description": "Run a shell command and return its output.",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      },
+      "strict": false
+     }
+    ],
+    "reasoning": {
+     "effort": "high"
+    }
+   },
+   "response": {
+    "object": "response.input_tokens",
+    "input_tokens": 80
+   },
+   "seconds": 1.3
+  },
+  {
+   "model_asked": "gpt-6.2-sol",
+   "path": "/responses",
+   "request": {
+    "model": "gpt-6.2-sol",
+    "input": [
+     {
+      "role": "system",
+      "content": "You are testing a tool connection. Use the bash tool when asked."
+     },
+     {
+      "role": "user",
+      "content": "Call the bash tool once with the command: echo probe-ok. Then report its output."
+     }
+    ],
+    "max_output_tokens": 1000,
+    "store": false,
+    "reasoning": {
+     "effort": "high",
+     "summary": "auto"
+    },
+    "include": [
+     "reasoning.encrypted_content"
+    ],
+    "tools": [
+     {
+      "type": "function",
+      "name": "bash",
+      "description": "Run a shell command and return its output.",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      },
+      "strict": false
+     }
+    ]
+   },
+   "response": {
+    "access_programs": {
+     "cyber": "standard"
+    },
+    "background": false,
+    "billing": {
+     "payer": "developer"
+    },
+    "completed_at": 1798125902,
+    "created_at": 1798125901,
+    "error": null,
+    "frequency_penalty": 0.0,
+    "id": "resp_0f529c6828a74565016b2d394dc89087d1856975249319ab93",
+    "image": {
+     "context_compression": "disabled"
+    },
+    "incomplete_details": null,
+    "input_transformations": [],
+    "instructions": null,
+    "max_output_tokens": 1000,
+    "max_tool_calls": null,
+    "model": "gpt-6.2-sol",
+    "moderation": null,
+    "object": "response",
+    "output": [
+     {
+      "arguments": "{\"command\":\"echo probe-ok\"}",
+      "call_id": "call_b8082fe442ec4122a8c753d921124a6e",
+      "id": "fc_0f529c6828a74565016b2d394e8eb887d18e91e059d5fbe9ac",
+      "name": "bash",
+      "status": "completed",
+      "type": "function_call"
+     }
+    ],
+    "parallel_tool_calls": true,
+    "presence_penalty": 0.0,
+    "previous_response_id": null,
+    "prompt_cache_key": null,
+    "prompt_cache_retention": "24h",
+    "reasoning": {
+     "context": "all_turns",
+     "effort": "high",
+     "mode": "standard",
+     "summary": "detailed"
+    },
+    "safety_identifier": null,
+    "service_tier": "default",
+    "status": "completed",
+    "store": false,
+    "temperature": 1.0,
+    "text": {
+     "format": {
+      "type": "text"
+     },
+     "verbosity": "medium"
+    },
+    "tool_choice": "auto",
+    "tool_usage": {
+     "image_gen": {
+      "input_tokens": 0,
+      "input_tokens_details": {
+       "image_tokens": 0,
+       "text_tokens": 0
+      },
+      "output_tokens": 0,
+      "output_tokens_details": {
+       "image_tokens": 0,
+       "text_tokens": 0
+      },
+      "total_tokens": 0
+     },
+     "web_search": {
+      "num_requests": 0
+     }
+    },
+    "tools": [
+     {
+      "description": "Run a shell command and return its output.",
+      "name": "bash",
+      "output_schema": null,
+      "parameters": {
+       "properties": {
+        "command": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ],
+       "type": "object"
+      },
+      "strict": false,
+      "type": "function"
+     }
+    ],
+    "top_logprobs": 0,
+    "top_p": 1.0,
+    "truncation": "disabled",
+    "usage": {
+     "input_tokens": 80,
+     "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+     },
+     "output_tokens": 20,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 100
+    },
+    "user": null,
+    "metadata": {}
+   },
+   "seconds": 1.46
+  },
+  {
+   "model_asked": "gpt-6.2-sol",
+   "path": "/responses/input_tokens",
+   "request": {
+    "model": "gpt-6.2-sol",
+    "input": [
+     {
+      "role": "system",
+      "content": "You are testing a tool connection. Use the bash tool when asked."
+     },
+     {
+      "role": "user",
+      "content": "Call the bash tool once with the command: echo probe-ok. Then report its output."
+     },
+     {
+      "type": "function_call",
+      "call_id": "call_b8082fe442ec4122a8c753d921124a6e",
+      "name": "bash",
+      "arguments": "{\"command\": \"echo probe-ok\"}"
+     },
+     {
+      "type": "function_call_output",
+      "call_id": "call_b8082fe442ec4122a8c753d921124a6e",
+      "output": "probe-ok\n"
+     }
+    ],
+    "tools": [
+     {
+      "type": "function",
+      "name": "bash",
+      "description": "Run a shell command and return its output.",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      },
+      "strict": false
+     }
+    ],
+    "reasoning": {
+     "effort": "high"
+    }
+   },
+   "response": {
+    "object": "response.input_tokens",
+    "input_tokens": 114
+   },
+   "seconds": 0.62
+  },
+  {
+   "model_asked": "gpt-6.2-sol",
+   "path": "/responses",
+   "request": {
+    "model": "gpt-6.2-sol",
+    "input": [
+     {
+      "role": "system",
+      "content": "You are testing a tool connection. Use the bash tool when asked."
+     },
+     {
+      "role": "user",
+      "content": "Call the bash tool once with the command: echo probe-ok. Then report its output."
+     },
+     {
+      "type": "function_call",
+      "call_id": "call_b8082fe442ec4122a8c753d921124a6e",
+      "name": "bash",
+      "arguments": "{\"command\": \"echo probe-ok\"}"
+     },
+     {
+      "type": "function_call_output",
+      "call_id": "call_b8082fe442ec4122a8c753d921124a6e",
+      "output": "probe-ok\n"
+     }
+    ],
+    "max_output_tokens": 1000,
+    "store": false,
+    "reasoning": {
+     "effort": "high",
+     "summary": "auto"
+    },
+    "include": [
+     "reasoning.encrypted_content"
+    ],
+    "tools": [
+     {
+      "type": "function",
+      "name": "bash",
+      "description": "Run a shell command and return its output.",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      },
+      "strict": false
+     }
+    ]
+   },
+   "response": {
+    "access_programs": {
+     "cyber": "standard"
+    },
+    "background": false,
+    "billing": {
+     "payer": "developer"
+    },
+    "completed_at": 1798125904,
+    "created_at": 1798125904,
+    "error": null,
+    "frequency_penalty": 0.0,
+    "id": "resp_001157c50237fc76016b2d394fe5a487d1bdc251e012dad533",
+    "image": {
+     "context_compression": "disabled"
+    },
+    "incomplete_details": null,
+    "input_transformations": [],
+    "instructions": null,
+    "max_output_tokens": 1000,
+    "max_tool_calls": null,
+    "model": "gpt-6.2-sol",
+    "moderation": null,
+    "object": "response",
+    "output": [
+     {
+      "content": [
+       {
+        "annotations": [],
+        "logprobs": [],
+        "text": "`probe-ok`",
+        "type": "output_text"
+       }
+      ],
+      "id": "msg_001157c50237fc76016b2d3950489487d184c21b7fcf2fcc56",
+      "phase": "final_answer",
+      "role": "assistant",
+      "status": "completed",
+      "type": "message"
+     }
+    ],
+    "parallel_tool_calls": true,
+    "presence_penalty": 0.0,
+    "previous_response_id": null,
+    "prompt_cache_key": null,
+    "prompt_cache_retention": "24h",
+    "reasoning": {
+     "context": "all_turns",
+     "effort": "high",
+     "mode": "standard",
+     "summary": "detailed"
+    },
+    "safety_identifier": null,
+    "service_tier": "default",
+    "status": "completed",
+    "store": false,
+    "temperature": 1.0,
+    "text": {
+     "format": {
+      "type": "text"
+     },
+     "verbosity": "medium"
+    },
+    "tool_choice": "auto",
+    "tool_usage": {
+     "image_gen": {
+      "input_tokens": 0,
+      "input_tokens_details": {
+       "image_tokens": 0,
+       "text_tokens": 0
+      },
+      "output_tokens": 0,
+      "output_tokens_details": {
+       "image_tokens": 0,
+       "text_tokens": 0
+      },
+      "total_tokens": 0
+     },
+     "web_search": {
+      "num_requests": 0
+     }
+    },
+    "tools": [
+     {
+      "description": "Run a shell command and return its output.",
+      "name": "bash",
+      "output_schema": null,
+      "parameters": {
+       "properties": {
+        "command": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ],
+       "type": "object"
+      },
+      "strict": false,
+      "type": "function"
+     }
+    ],
+    "top_logprobs": 0,
+    "top_p": 1.0,
+    "truncation": "disabled",
+    "usage": {
+     "input_tokens": 114,
+     "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+     },
+     "output_tokens": 8,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 122
+    },
+    "user": null,
+    "metadata": {}
+   },
+   "seconds": 1.08
+  },
+  {
+   "model_asked": "gpt-6.2-sol",
+   "path": "/responses/input_tokens",
+   "request": {
+    "model": "gpt-6.2-sol",
+    "input": [
+     {
+      "role": "user",
+      "content": "Reply with exactly the word: pong"
+     }
+    ],
+    "reasoning": {
+     "effort": "high"
+    }
+   },
+   "response": {
+    "object": "response.input_tokens",
+    "input_tokens": 13
+   },
+   "seconds": 0.59
+  },
+  {
+   "model_asked": "gpt-6.2-sol",
+   "path": "/responses",
+   "request": {
+    "model": "gpt-6.2-sol",
+    "input": [
+     {
+      "role": "user",
+      "content": "Reply with exactly the word: pong"
+     }
+    ],
+    "max_output_tokens": 1000,
+    "store": false,
+    "reasoning": {
+     "effort": "high",
+     "summary": "auto"
+    },
+    "include": [
+     "reasoning.encrypted_content"
+    ]
+   },
+   "response": {
+    "access_programs": {
+     "cyber": "standard"
+    },
+    "background": false,
+    "billing": {
+     "payer": "developer"
+    },
+    "completed_at": 1798125907,
+    "created_at": 1798125906,
+    "error": null,
+    "frequency_penalty": 0.0,
+    "id": "resp_04f5e511f9fa7394016b2d3952a97087d1aa7516211072af06",
+    "image": {
+     "context_compression": "disabled"
+    },
+    "incomplete_details": null,
+    "input_transformations": [],
+    "instructions": null,
+    "max_output_tokens": 1000,
+    "max_tool_calls": null,
+    "model": "gpt-6.2-sol",
+    "moderation": null,
+    "object": "response",
+    "output": [
+     {
+      "content": [
+       {
+        "annotations": [],
+        "logprobs": [],
+        "text": "pong",
+        "type": "output_text"
+       }
+      ],
+      "id": "msg_04f5e511f9fa7394016b2d3953180c87d18f91906773549252",
+      "phase": "final_answer",
+      "role": "assistant",
+      "status": "completed",
+      "type": "message"
+     }
+    ],
+    "parallel_tool_calls": true,
+    "presence_penalty": 0.0,
+    "previous_response_id": null,
+    "prompt_cache_key": null,
+    "prompt_cache_retention": "24h",
+    "reasoning": {
+     "context": "all_turns",
+     "effort": "high",
+     "mode": "standard",
+     "summary": "detailed"
+    },
+    "safety_identifier": null,
+    "service_tier": "default",
+    "status": "completed",
+    "store": false,
+    "temperature": 1.0,
+    "text": {
+     "format": {
+      "type": "text"
+     },
+     "verbosity": "medium"
+    },
+    "tool_choice": "auto",
+    "tool_usage": {
+     "image_gen": {
+      "input_tokens": 0,
+      "input_tokens_details": {
+       "image_tokens": 0,
+       "text_tokens": 0
+      },
+      "output_tokens": 0,
+      "output_tokens_details": {
+       "image_tokens": 0,
+       "text_tokens": 0
+      },
+      "total_tokens": 0
+     },
+     "web_search": {
+      "num_requests": 0
+     }
+    },
+    "tools": [],
+    "top_logprobs": 0,
+    "top_p": 1.0,
+    "truncation": "disabled",
+    "usage": {
+     "input_tokens": 13,
+     "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+     },
+     "output_tokens": 5,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18
+    },
+    "user": null,
+    "metadata": {}
+   },
+   "seconds": 1.22
+  },
+  {
+   "model_asked": "gpt-6-luna",
+   "path": "/responses/input_tokens",
+   "request": {
+    "model": "gpt-6-luna",
+    "input": [
+     {
+      "role": "system",
+      "content": "You are testing a tool connection. Use the bash tool when asked."
+     },
+     {
+      "role": "user",
+      "content": "Call the bash tool once with the command: echo probe-ok. Then report its output."
+     }
+    ],
+    "tools": [
+     {
+      "type": "function",
+      "name": "bash",
+      "description": "Run a shell command and return its output.",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      },
+      "strict": false
+     }
+    ],
+    "reasoning": {
+     "effort": "high"
+    }
+   },
+   "response": {
+    "object": "response.input_tokens",
+    "input_tokens": 80
+   },
+   "seconds": 0.54
+  },
+  {
+   "model_asked": "gpt-6-luna",
+   "path": "/responses",
+   "request": {
+    "model": "gpt-6-luna",
+    "input": [
+     {
+      "role": "system",
+      "content": "You are testing a tool connection. Use the bash tool when asked."
+     },
+     {
+      "role": "user",
+      "content": "Call the bash tool once with the command: echo probe-ok. Then report its output."
+     }
+    ],
+    "max_output_tokens": 1000,
+    "store": false,
+    "reasoning": {
+     "effort": "high",
+     "summary": "auto"
+    },
+    "include": [
+     "reasoning.encrypted_content"
+    ],
+    "tools": [
+     {
+      "type": "function",
+      "name": "bash",
+      "description": "Run a shell command and return its output.",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      },
+      "strict": false
+     }
+    ]
+   },
+   "response": {
+    "access_programs": null,
+    "background": false,
+    "billing": {
+     "payer": "developer"
+    },
+    "completed_at": 1798125909,
+    "created_at": 1798125909,
+    "error": null,
+    "frequency_penalty": 0.0,
+    "id": "resp_0cabe8ef1cde6df3016b2d395571f887d1bd5d797f5fbab57c",
+    "image": {
+     "context_compression": "disabled"
+    },
+    "incomplete_details": null,
+    "input_transformations": [],
+    "instructions": null,
+    "max_output_tokens": 1000,
+    "max_tool_calls": null,
+    "model": "gpt-6-luna",
+    "moderation": null,
+    "object": "response",
+    "output": [
+     {
+      "arguments": "{\"command\":\"echo probe-ok\"}",
+      "call_id": "call_89b11839f5e9447bacbc4d19e3998067",
+      "id": "fc_0cabe8ef1cde6df3016b2d3955b31887d180a0a405b02f765b",
+      "name": "bash",
+      "status": "completed",
+      "type": "function_call"
+     }
+    ],
+    "parallel_tool_calls": true,
+    "presence_penalty": 0.0,
+    "previous_response_id": null,
+    "prompt_cache_key": null,
+    "prompt_cache_retention": "24h",
+    "reasoning": {
+     "context": "all_turns",
+     "effort": "high",
+     "mode": "standard",
+     "summary": "detailed"
+    },
+    "safety_identifier": null,
+    "service_tier": "default",
+    "status": "completed",
+    "store": false,
+    "temperature": 1.0,
+    "text": {
+     "format": {
+      "type": "text"
+     },
+     "verbosity": "medium"
+    },
+    "tool_choice": "auto",
+    "tool_usage": {
+     "image_gen": {
+      "input_tokens": 0,
+      "input_tokens_details": {
+       "image_tokens": 0,
+       "text_tokens": 0
+      },
+      "output_tokens": 0,
+      "output_tokens_details": {
+       "image_tokens": 0,
+       "text_tokens": 0
+      },
+      "total_tokens": 0
+     },
+     "web_search": {
+      "num_requests": 0
+     }
+    },
+    "tools": [
+     {
+      "description": "Run a shell command and return its output.",
+      "name": "bash",
+      "output_schema": null,
+      "parameters": {
+       "properties": {
+        "command": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ],
+       "type": "object"
+      },
+      "strict": false,
+      "type": "function"
+     }
+    ],
+    "top_logprobs": 0,
+    "top_p": 0.98,
+    "truncation": "disabled",
+    "usage": {
+     "input_tokens": 80,
+     "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+     },
+     "output_tokens": 20,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 100
+    },
+    "user": null,
+    "metadata": {}
+   },
+   "seconds": 0.92
+  },
+  {
+   "model_asked": "gpt-6-luna",
+   "path": "/responses/input_tokens",
+   "request": {
+    "model": "gpt-6-luna",
+    "input": [
+     {
+      "role": "system",
+      "content": "You are testing a tool connection. Use the bash tool when asked."
+     },
+     {
+      "role": "user",
+      "content": "Call the bash tool once with the command: echo probe-ok. Then report its output."
+     },
+     {
+      "type": "function_call",
+      "call_id": "call_89b11839f5e9447bacbc4d19e3998067",
+      "name": "bash",
+      "arguments": "{\"command\": \"echo probe-ok\"}"
+     },
+     {
+      "type": "function_call_output",
+      "call_id": "call_89b11839f5e9447bacbc4d19e3998067",
+      "output": "probe-ok\n"
+     }
+    ],
+    "tools": [
+     {
+      "type": "function",
+      "name": "bash",
+      "description": "Run a shell command and return its output.",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      },
+      "strict": false
+     }
+    ],
+    "reasoning": {
+     "effort": "high"
+    }
+   },
+   "response": {
+    "object": "response.input_tokens",
+    "input_tokens": 114
+   },
+   "seconds": 0.55
+  },
+  {
+   "model_asked": "gpt-6-luna",
+   "path": "/responses",
+   "request": {
+    "model": "gpt-6-luna",
+    "input": [
+     {
+      "role": "system",
+      "content": "You are testing a tool connection. Use the bash tool when asked."
+     },
+     {
+      "role": "user",
+      "content": "Call the bash tool once with the command: echo probe-ok. Then report its output."
+     },
+     {
+      "type": "function_call",
+      "call_id": "call_89b11839f5e9447bacbc4d19e3998067",
+      "name": "bash",
+      "arguments": "{\"command\": \"echo probe-ok\"}"
+     },
+     {
+      "type": "function_call_output",
+      "call_id": "call_89b11839f5e9447bacbc4d19e3998067",
+      "output": "probe-ok\n"
+     }
+    ],
+    "max_output_tokens": 1000,
+    "store": false,
+    "reasoning": {
+     "effort": "high",
+     "summary": "auto"
+    },
+    "include": [
+     "reasoning.encrypted_content"
+    ],
+    "tools": [
+     {
+      "type": "function",
+      "name": "bash",
+      "description": "Run a shell command and return its output.",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "command": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ]
+      },
+      "strict": false
+     }
+    ]
+   },
+   "response": {
+    "access_programs": null,
+    "background": false,
+    "billing": {
+     "payer": "developer"
+    },
+    "completed_at": 1798125911,
+    "created_at": 1798125911,
+    "error": null,
+    "frequency_penalty": 0.0,
+    "id": "resp_0c6081ca807ef63c016b2d3956e80887d18fa5f3f7bda6bfe8",
+    "image": {
+     "context_compression": "disabled"
+    },
+    "incomplete_details": null,
+    "input_transformations": [],
+    "instructions": null,
+    "max_output_tokens": 1000,
+    "max_tool_calls": null,
+    "model": "gpt-6-luna",
+    "moderation": null,
+    "object": "response",
+    "output": [
+     {
+      "content": [
+       {
+        "annotations": [],
+        "logprobs": [],
+        "text": "probe-ok",
+        "type": "output_text"
+       }
+      ],
+      "id": "msg_0c6081ca807ef63c016b2d3957166c87d1b19e8eb4c30116bf",
+      "phase": "final_answer",
+      "role": "assistant",
+      "status": "completed",
+      "type": "message"
+     }
+    ],
+    "parallel_tool_calls": true,
+    "presence_penalty": 0.0,
+    "previous_response_id": null,
+    "prompt_cache_key": null,
+    "prompt_cache_retention": "24h",
+    "reasoning": {
+     "context": "all_turns",
+     "effort": "high",
+     "mode": "standard",
+     "summary": "detailed"
+    },
+    "safety_identifier": null,
+    "service_tier": "default",
+    "status": "completed",
+    "store": false,
+    "temperature": 1.0,
+    "text": {
+     "format": {
+      "type": "text"
+     },
+     "verbosity": "medium"
+    },
+    "tool_choice": "auto",
+    "tool_usage": {
+     "image_gen": {
+      "input_tokens": 0,
+      "input_tokens_details": {
+       "image_tokens": 0,
+       "text_tokens": 0
+      },
+      "output_tokens": 0,
+      "output_tokens_details": {
+       "image_tokens": 0,
+       "text_tokens": 0
+      },
+      "total_tokens": 0
+     },
+     "web_search": {
+      "num_requests": 0
+     }
+    },
+    "tools": [
+     {
+      "description": "Run a shell command and return its output.",
+      "name": "bash",
+      "output_schema": null,
+      "parameters": {
+       "properties": {
+        "command": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "command"
+       ],
+       "type": "object"
+      },
+      "strict": false,
+      "type": "function"
+     }
+    ],
+    "top_logprobs": 0,
+    "top_p": 0.98,
+    "truncation": "disabled",
+    "usage": {
+     "input_tokens": 114,
+     "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+     },
+     "output_tokens": 6,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 120
+    },
+    "user": null,
+    "metadata": {}
+   },
+   "seconds": 0.96
+  },
+  {
+   "model_asked": "gpt-6-luna",
+   "path": "/responses/input_tokens",
+   "request": {
+    "model": "gpt-6-luna",
+    "input": [
+     {
+      "role": "user",
+      "content": "Reply with exactly the word: pong"
+     }
+    ],
+    "reasoning": {
+     "effort": "high"
+    }
+   },
+   "response": {
+    "object": "response.input_tokens",
+    "input_tokens": 13
+   },
+   "seconds": 0.57
+  },
+  {
+   "model_asked": "gpt-6-luna",
+   "path": "/responses",
+   "request": {
+    "model": "gpt-6-luna",
+    "input": [
+     {
+      "role": "user",
+      "content": "Reply with exactly the word: pong"
+     }
+    ],
+    "max_output_tokens": 1000,
+    "store": false,
+    "reasoning": {
+     "effort": "high",
+     "summary": "auto"
+    },
+    "include": [
+     "reasoning.encrypted_content"
+    ]
+   },
+   "response": {
+    "access_programs": null,
+    "background": false,
+    "billing": {
+     "payer": "developer"
+    },
+    "completed_at": 1798125913,
+    "created_at": 1798125913,
+    "error": null,
+    "frequency_penalty": 0.0,
+    "id": "resp_0de5bdd7d7ebce36016b2d39595f7087d1b2fddb6c38bf7cea",
+    "image": {
+     "context_compression": "disabled"
+    },
+    "incomplete_details": null,
+    "input_transformations": [],
+    "instructions": null,
+    "max_output_tokens": 1000,
+    "max_tool_calls": null,
+    "model": "gpt-6-luna",
+    "moderation": null,
+    "object": "response",
+    "output": [
+     {
+      "content": [
+       {
+        "annotations": [],
+        "logprobs": [],
+        "text": "pong",
+        "type": "output_text"
+       }
+      ],
+      "id": "msg_0de5bdd7d7ebce36016b2d3959ad8887d195e89278f236edc7",
+      "phase": "final_answer",
+      "role": "assistant",
+      "status": "completed",
+      "type": "message"
+     }
+    ],
+    "parallel_tool_calls": true,
+    "presence_penalty": 0.0,
+    "previous_response_id": null,
+    "prompt_cache_key": null,
+    "prompt_cache_retention": "24h",
+    "reasoning": {
+     "context": "all_turns",
+     "effort": "high",
+     "mode": "standard",
+     "summary": "detailed"
+    },
+    "safety_identifier": null,
+    "service_tier": "default",
+    "status": "completed",
+    "store": false,
+    "temperature": 1.0,
+    "text": {
+     "format": {
+      "type": "text"
+     },
+     "verbosity": "medium"
+    },
+    "tool_choice": "auto",
+    "tool_usage": {
+     "image_gen": {
+      "input_tokens": 0,
+      "input_tokens_details": {
+       "image_tokens": 0,
+       "text_tokens": 0
+      },
+      "output_tokens": 0,
+      "output_tokens_details": {
+       "image_tokens": 0,
+       "text_tokens": 0
+      },
+      "total_tokens": 0
+     },
+     "web_search": {
+      "num_requests": 0
+     }
+    },
+    "tools": [],
+    "top_logprobs": 0,
+    "top_p": 0.98,
+    "truncation": "disabled",
+    "usage": {
+     "input_tokens": 13,
+     "input_tokens_details": {
+      "cache_write_tokens": 0,
+      "cache_write_tokens_details": {
+       "ttl_12h_tokens": 0,
+       "ttl_30m_tokens": 0
+      },
+      "cached_tokens": 0
+     },
+     "output_tokens": 5,
+     "output_tokens_details": {
+      "reasoning_tokens": 0
+     },
+     "total_tokens": 18
+    },
+    "user": null,
+    "metadata": {}
+   },
+   "seconds": 0.91
+  }
+ ]
+}
