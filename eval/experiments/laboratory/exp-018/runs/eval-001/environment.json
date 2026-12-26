@@ -1,0 +1,28 @@
+{
+ "prices": {
+  "read_at": "2026-12-24",
+  "source": "OpenAI list prices, Standard tier, short context (requests up to 272,000 input tokens, cached included; every Experiment 018 request is under 262,144), USD per million tokens. https://developers.openai.com/api/docs/pricing and the model pages https://developers.openai.com/api/docs/models/gpt-6.2-sol and https://developers.openai.com/api/docs/models/gpt-6-luna, read 2026-12-24. Unchanged from the run-006 prices of 2026-11-26. Cache writes are priced by retention (30 minutes, 12 hours); the API's default retention is 24 hours (prompt_cache_retention in every probe response), which the list does not price, and usage reports writes as ttl_30m_tokens and ttl_12h_tokens. A write the ledger cannot place is charged at the highest listed rate.",
+  "recheck_confirmed": true,
+  "models": {
+   "gpt-6.2-sol": {
+    "input": 2.0,
+    "cached": 0.1,
+    "output": 10.0,
+    "cache_write_30m": 2.5,
+    "cache_write_12h": 5.0
+   },
+   "gpt-6-luna": {
+    "input": 0.1,
+    "cached": 0.01,
+    "output": 0.5,
+    "cache_write_30m": 0.125,
+    "cache_write_12h": 0.25
+   }
+  }
+ },
+ "profiles": {
+  "gpt-6.2-sol": "a320311ad98b1e615910007b8de8c2d446e0329992879b6ad8bda2cbf124a6d3",
+  "gpt-6-luna": "dff084b4ead1dadf9ddac52dce6fcf38e9755849c7477371cfb5de64f96570d4"
+ },
+ "commit": "0e401ca504547f82f3258195ab9335a49d567b3d"
+}

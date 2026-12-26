@@ -1473,9 +1473,10 @@ and the paper-era RLM across the four local models and a representative question
 
 ## Experiment 018: gpt-6.2-sol and gpt-6-luna under Experiment 017's condition C (OpenAI API, exploratory)
 
-**Status:** implemented, probed (stages A and B, 2026-12-24) and committed as the run's baseline. The eight-session
-run is approved (2026-12-24). Proposal, stage records and the final configuration:
-`eval/experiments/laboratory/exp-018/PROPOSAL.md`.
+**Status:** run and accepted, 2026-12-24; results recorded 2026-12-26.
+- Implemented and probed (stages A and B), and committed as the run's baseline (`0e401ca`).
+- Proposal, stage records and the final configuration: `eval/experiments/laboratory/exp-018/PROPOSAL.md`.
+- Report: `exp-018/REPORT.md`.
 
 **Design (reviewers' decisions, 2026-12-24):**
 - **Models:** `gpt-6.2-sol` and `gpt-6-luna`, through our OpenAI API account (not Codex), both at `high` effort.
@@ -1500,4 +1501,30 @@ run is approved (2026-12-24). Proposal, stage records and the final configuratio
 - cache writes are billed automatically, at 1.25 times the input rate;
 - both models reason little at `high` on simple steps;
 - Sol sometimes declines a tool it is offered.
+
+**Results (eval-001, 2026-12-24).** The full report is `exp-018/REPORT.md`; the scores are in
+`runs/eval-001/scores.json`; costs are in `runs/eval-001/ledger.jsonl`.
+- **The run:** 8 of 8 answered, in 5.9 minutes, for $0.18 (ceiling $25).
+  - All 54 requests were counted before sending; each count equalled the bill.
+  - No harness failure.
+- **Pooled blind judging,** with Experiment 017's condition C answers, two judges per question, no disagreement over
+  1 point. Mean component score of answered sessions:
+
+  | Model | Score |
+  |---|---|
+  | gpt-6.2-sol | 0.98 |
+  | gpt-6-luna | 0.92 |
+  | qwen3.8-27b | 1.00 (3 of 4 answered) |
+  | qwen3.6-35b-a3b | 0.93 |
+  | gemma4-31b | 0.85 |
+
+  Answer quality on W3 and C8: Sol 0.94 and 0.96; Luna 0.81 and 0.81 (weak grounding).
+- **Capability use:** no web call, no `llm_query`, and the skill never read, by either model.
+  - Luna used the persistent kernel (S10).
+  - Sol used bash only, with its own reusable module.
+- **Investigation:** both models read W3's relevant passages through text extraction and `rg` in 8–12 responses.
+- **Cautions:** one session per cell; these texts are known to the models; snapshots are not pinned; times are not
+  comparable with local runs.
+- **Consistency:** Experiment 017's adjudication was applied to the same W3 answer in the pool (correctness 1,
+  grounding 1).
 
