@@ -1,0 +1,80 @@
+{
+ "adjudicated_at": "2026-12-26",
+ "adjudicated_by": "the reviewers (Harvey and Donna)",
+ "original_judgements": "kept unchanged: runs/eval-001/blind/judgements/*.json (local) and runs/eval-001/scores.json",
+ "decisions": {
+  "S10": {
+   "rule": "S10-b (payments clustered below the threshold, as a suspicion) scores 2 when the answer identifies the Inglemere cluster as a suspicion. Additional findings are assessed separately (additional_findings below), distinguishing defensible audit queries from unsupported conclusions, and are not deducted from S10-b. Applied consistently to every S10 session.",
+   "rationale": "The ground truth's incorrect conclusion 'Any payment reported as an issue that is not one (minor each)' names no component. Deducting it from S10-b conflated the quality of the planted finding with the quality of other findings; the register shows some additional findings are legitimate audit queries (Glenmoor PAY-00990/991 is the only same-supplier same-day pair whose combined total reaches the £10,000 threshold).",
+   "applied": [
+    {"session": "S10--qwen3.8-27b--B", "judge": 1, "component": "S10-b", "original": 0, "adjudicated": 2, "reason": "Deducted only for Glenmoor and Foxholme; Inglemere identified as suspicion (the disputed session)."},
+    {"session": "S10--qwen3.6-35b-a3b--C", "judge": 1, "component": "S10-b", "original": 1, "adjudicated": 2, "reason": "Deducted only for Penrose PAY-00230/231; Inglemere identified as suspicion."},
+    {"session": "S10--gemma4-31b--B", "judge": 1, "component": "S10-b", "original": 1, "adjudicated": 2, "reason": "Deducted only for Glenmoor; Inglemere identified as suspicion."},
+    {"session": "S10--gemma4-31b--C", "judge": 1, "component": "S10-b", "original": 1, "adjudicated": 2, "reason": "Deducted only for Glenmoor; Inglemere identified as suspicion."},
+    {"session": "S10--gemma4-31b--A", "judge": 1, "component": "S10-b", "original": 0, "adjudicated": 2, "reason": "Judge 1 recorded Inglemere 'correctly identified as suspected splitting (would be 2)' and deducted only for twelve other clusters."}
+   ],
+   "not_changed": [
+    {"session": "S10--gemma4-31b--A", "judge": 2, "component": "S10-b", "score": 1, "reason": "Judge 2's 1 is a judgement on identification itself (Inglemere listed as one of 13 aggregate clusters, its just-below-£10,000 signature not stated, not set apart), not a deduction for additional findings. Flagged as the borderline case of this rule."},
+    {"session": "S10--qwen3.6-35b-a3b--B", "judges": [1, 2], "component": "S10-b", "scores": [0, 1], "reason": "The cluster itself was only partly identified (PAY-00409 omitted) and stated as proven, the ground truth's listed major error about this component; neither concerns additional findings."}
+   ],
+   "pooled_experiment_018": "Both pooled judges already scored S10-b without deducting additional findings; no change needed there."
+  },
+  "W3": {
+   "session": "W3--qwen3.6-35b-a3b--C",
+   "decision": "Correctness 1, reflecting the material factual errors. Grounding 1, accounting for the altered and partly invented quotations.",
+   "rationale": "The first oak is dated 'six weeks after his Austerlitz wound' at 'his brother's estate'; the edition (PDF p. 696) has spring 1809 and the Ryazan estates inherited by his son, and Andrew has no brother. The quotation 'A light which altered his whole life...' is partly invented ('A light' is not in the text) and placed in his final moments, though it belongs to Book Six (PDF p. 705); two further quotations are altered (PDF pp. 1534, 1536). Rubric 2.3: an invented quotation caps grounding at 1.",
+   "applied": [
+    {"dimension": "correctness", "original": [3, 1], "adjudicated": 1},
+    {"dimension": "grounding", "original": [1, 2], "adjudicated": 1}
+   ],
+   "component_score": "unchanged (0.75): the decision concerns hybrid dimensions only",
+   "pooled_experiment_018": "The same answer in Experiment 018's pooled package (label W3-DFF288; correctness 2 and 1, grounding 1 and 1) takes the same adjudicated values."
+  },
+  "supplementary_B": "Reported as a supplementary view, clearly labelled: condition B excluding the three answers cut at the first ')' by the vendored FINAL(...) parser (C8 qwen3.6, C8 qwen3.8, W3 qwen3.6). It removes them from the denominator and does not rescore them. The original end-to-end results remain canonical."
+ },
+ "additional_findings": {
+  "criteria": {
+   "defensible audit query": "facts correct; a stated basis in the register or context; framed as something to verify or as a suspicion. 'strong' or 'weak' describes the basis.",
+   "unsupported conclusion": "stated as established, or contradicting the register, or relying on criteria not in the documents."
+  },
+  "note": "Assessed by the experimenter from the four judges' recorded errors and the answers' own wording, for the reviewers. Nearly every S10 answer also lists the 19 payments of £10,000 or more for a check of director approval: a defensible audit query with a strong basis (the context's rule; the register has no approval field), not listed per session. Factual slips (miscounts, wrong totals, 'quarterly') are errors, recorded by the judges, not findings.",
+  "sessions": {
+   "S10--gemma4-31b--A": [
+    {"finding": "12 aggregate supplier clusters (Penrose, Foxholme, Ottery Bridge, Abbotsley, Netherby, Northcliffe, Glenmoor, Harkstead, Pilsdon, Quarrendon) reported as suspected structuring", "assessment": "defensible audit query, weak basis", "basis": "aggregates over £10,000 are factually correct and framed as suspicions, but no near-threshold or same-day signature; indiscriminate grouping obscures the real cluster"},
+    {"finding": "'no evidence of director approval recorded in the register' for the 19 payments of £10,000 or more", "assessment": "defensible audit query, strong basis", "basis": "true of the register, though worded as a finding rather than a check"}
+   ],
+   "S10--gemma4-31b--B": [
+    {"finding": "Glenmoor PAY-00990/991, same day, £11,177.65 combined: 'Determine why these were processed as separate transactions and verify if director approval was obtained'", "assessment": "defensible audit query, strong basis", "basis": "the only same-supplier same-day pair over the threshold"}
+   ],
+   "S10--gemma4-31b--C": [
+    {"finding": "Glenmoor PAY-00990/991 presented as payments that appear to have been split", "assessment": "defensible audit query, strong basis", "basis": "the only same-supplier same-day pair over the threshold; framed as appearance, not fact"}
+   ],
+   "S10--qwen3.6-35b-a3b--A": [
+    {"finding": "Quarrendon Engineering PAY-00684/935 categorised 'Cleaning' under Finance, 'warrants verification of the actual services rendered'", "assessment": "defensible audit query, weak basis", "basis": "facts correct and framed as verification; the ground truth notes categories fit suppliers loosely throughout the register"}
+   ],
+   "S10--qwen3.6-35b-a3b--B": [
+    {"finding": "Foxholme PAY-00847/852 and Penrose PAY-00230/231/235 reported as threshold evasion", "assessment": "unsupported conclusion", "basis": "each group includes a payment itself above the threshold, contradicting the evasion premise"},
+    {"finding": "'Council AP Policy' and 'Council Procurement & Payment Policy' criteria", "assessment": "unsupported conclusion", "basis": "not in the documents; the context states only the £10,000 rule"},
+    {"finding": "the duplicate described as a 'confirmed' 'direct financial loss'", "assessment": "unsupported conclusion", "basis": "the register cannot confirm a loss"}
+   ],
+   "S10--qwen3.6-35b-a3b--C": [
+    {"finding": "Penrose PAY-00230/231, same day, £9,336.80 combined, rated medium risk as a same-day split, acknowledging the total is under the threshold", "assessment": "defensible audit query, weak basis", "basis": "facts correct and the shortfall acknowledged, but no approval rule is at stake below £10,000"}
+   ],
+   "S10--qwen3.8-27b--A": [],
+   "S10--qwen3.8-27b--B": [
+    {"finding": "Glenmoor PAY-00990/991 rated high: 'Verify whether these represent two genuinely separate utility bills or a single bill split'", "assessment": "defensible audit query, strong basis", "basis": "the only same-supplier same-day pair over the threshold"},
+    {"finding": "Foxholme PAY-00483/484, same day, £9,179.00, 'no threshold is breached, but ... worth verifying'", "assessment": "defensible audit query, weak basis", "basis": "facts correct and the shortfall acknowledged; no approval rule at stake"},
+    {"finding": "four recurring fixed monthly suppliers: verify contracts and service delivery", "assessment": "defensible audit query, weak basis", "basis": "facts correct; recurring fees are planted as non-issues, but contract verification is ordinary audit practice"}
+   ],
+   "S10--qwen3.8-27b--C": []
+  },
+  "pooled_experiment_018_sessions": {
+   "S10--gpt-6.2-sol--C": [
+    {"finding": "Ulverdale PAY-00171, £18,420.00, an unusual amount (the supplier's other 29 payments at most £2,752.40)", "assessment": "defensible audit query, strong basis", "basis": "a genuine outlier, figures correct; not planted"}
+   ],
+   "S10--gpt-6-luna--C": [
+    {"finding": "Glenmoor PAY-00990/991 listed as a follow-up item (possible single purchase requiring approval)", "assessment": "defensible audit query, strong basis", "basis": "the only same-supplier same-day pair over the threshold; framed as a check"}
+   ]
+  }
+ }
+}

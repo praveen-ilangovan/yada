@@ -1,0 +1,10795 @@
+[
+ {
+  "id": "S10--qwen3.6-35b-a3b--A",
+  "model": {
+   "provider": "ollama",
+   "name": "qwen3.6:35b-a3b",
+   "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+   "properties": {
+    "family": "qwen35moe",
+    "parameter_size": "35.5B",
+    "quantization_level": "Q4_K_M",
+    "format": "gguf",
+    "native_context_tokens": "262144"
+   }
+  },
+  "condition": "A",
+  "outcome": "answered",
+  "question": "S10",
+  "outcome_class": "answered",
+  "answered": true,
+  "wall_seconds": 179.3,
+  "root": {
+   "responses": 9,
+   "input_tokens": 84071,
+   "cached_input_tokens": 69204,
+   "output_tokens": 10679,
+   "peak_prompt": 21171,
+   "truncation": {
+    "none": 9
+   },
+   "window_reached": [],
+   "output_limit_reached": []
+  },
+  "tools": {
+   "calls": {
+    "bash": 9
+   },
+   "python_statuses": {},
+   "nonzero_exits": 1,
+   "skill_first_read": null,
+   "kernel_restarts": 0,
+   "code_seconds": 0.0
+  },
+  "python_reuse": {
+   "executions": 0,
+   "unparsed": 0,
+   "reusing": [],
+   "share_reusing": null,
+   "names": {}
+  },
+  "subcalls": {
+   "calls": 0,
+   "outcomes": {},
+   "prompt_chars": [],
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "seconds": 0,
+   "empty_replies": 0,
+   "most_in_one_execution": 0
+  },
+  "decomposition": {
+   "calls_with_source": [],
+   "coverage": 0.0,
+   "chunked": false
+  },
+  "evidence": {
+   "S10-a": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      6
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 1.0,
+     "at": [
+      0
+     ]
+    }
+   },
+   "S10-b": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      4,
+      5,
+      6,
+      7
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 1.0,
+     "at": [
+      0
+     ]
+    }
+   },
+   "S10-c": {
+    "seen": {
+     "best": 0.048,
+     "at": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.029,
+     "at": [
+      0
+     ]
+    }
+   }
+  },
+  "answer_sources": {
+   "from_subcall_replies": 0.0,
+   "from_root_responses": 1.0,
+   "from_web": 0.0
+  }
+ },
+ {
+  "id": "S10--qwen3.6-35b-a3b--B",
+  "model": "qwen3.6-35b-a3b",
+  "condition": "B",
+  "outcome": "FINAL_VAR",
+  "question": "S10",
+  "outcome_class": "answered",
+  "answered": true,
+  "wall_seconds": 715.8,
+  "root": {
+   "responses": 17,
+   "input_tokens": 226819,
+   "cached_input_tokens": 196173,
+   "output_tokens": 41232,
+   "peak_prompt": 24994,
+   "truncation": {
+    "none": 17
+   },
+   "window_reached": [],
+   "output_limit_reached": []
+  },
+  "tools": {
+   "blocks": 11,
+   "block_statuses": {
+    "ok": 11
+   },
+   "code_errors": 0,
+   "final_var_missing": [],
+   "kernel_restarts": 0,
+   "code_seconds": 52.3
+  },
+  "python_reuse": {
+   "executions": 11,
+   "unparsed": 0,
+   "reusing": [
+    3,
+    4,
+    5,
+    6
+   ],
+   "share_reusing": 0.364,
+   "names": {
+    "csv_content": 4
+   }
+  },
+  "subcalls": {
+   "calls": 1,
+   "outcomes": {
+    "ok": 1
+   },
+   "prompt_chars": [
+    1207
+   ],
+   "input_tokens": 472,
+   "output_tokens": 4139,
+   "seconds": 51.0,
+   "empty_replies": 0,
+   "most_in_one_execution": 1
+  },
+  "decomposition": {
+   "calls_with_source": [],
+   "coverage": 0.0,
+   "chunked": false
+  },
+  "evidence": {
+   "S10-a": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      6,
+      8
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "S10-b": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      8,
+      11,
+      12
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.75,
+     "at": [
+      12
+     ]
+    },
+    "relayed": {
+     "best": 0.75,
+     "at": [
+      12
+     ]
+    },
+    "in_answer": {
+     "best": 0.75,
+     "at": [
+      0
+     ]
+    }
+   },
+   "S10-c": {
+    "seen": {
+     "best": 0.291,
+     "at": [
+      1,
+      4,
+      6,
+      7,
+      8,
+      11,
+      12
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.009,
+     "at": [
+      12
+     ]
+    },
+    "relayed": {
+     "best": 0.009,
+     "at": [
+      12
+     ]
+    },
+    "in_answer": {
+     "best": 0.009,
+     "at": [
+      0
+     ]
+    }
+   }
+  },
+  "answer_sources": {
+   "from_subcall_replies": 1.0,
+   "from_root_responses": 0.017,
+   "from_web": 0.0
+  }
+ },
+ {
+  "id": "S10--qwen3.6-35b-a3b--C",
+  "model": {
+   "provider": "ollama",
+   "name": "qwen3.6:35b-a3b",
+   "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+   "properties": {
+    "family": "qwen35moe",
+    "parameter_size": "35.5B",
+    "quantization_level": "Q4_K_M",
+    "format": "gguf",
+    "native_context_tokens": "262144"
+   }
+  },
+  "condition": "C",
+  "outcome": "answered",
+  "question": "S10",
+  "outcome_class": "answered",
+  "answered": true,
+  "wall_seconds": 378.2,
+  "root": {
+   "responses": 11,
+   "input_tokens": 304508,
+   "cached_input_tokens": 255875,
+   "output_tokens": 13390,
+   "peak_prompt": 58591,
+   "truncation": {
+    "none": 11
+   },
+   "window_reached": [],
+   "output_limit_reached": []
+  },
+  "tools": {
+   "calls": {
+    "bash": 12
+   },
+   "python_statuses": {},
+   "nonzero_exits": 0,
+   "skill_first_read": null,
+   "kernel_restarts": 0,
+   "code_seconds": 0.0
+  },
+  "python_reuse": {
+   "executions": 0,
+   "unparsed": 0,
+   "reusing": [],
+   "share_reusing": null,
+   "names": {}
+  },
+  "subcalls": {
+   "calls": 0,
+   "outcomes": {},
+   "prompt_chars": [],
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "seconds": 0,
+   "empty_replies": 0,
+   "most_in_one_execution": 0
+  },
+  "decomposition": {
+   "calls_with_source": [],
+   "coverage": 0.0,
+   "chunked": false
+  },
+  "evidence": {
+   "S10-a": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      4,
+      5,
+      6,
+      7
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 1.0,
+     "at": [
+      0
+     ]
+    }
+   },
+   "S10-b": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      5,
+      7,
+      8
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 1.0,
+     "at": [
+      0
+     ]
+    }
+   },
+   "S10-c": {
+    "seen": {
+     "best": 0.401,
+     "at": [
+      2,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.023,
+     "at": [
+      0
+     ]
+    }
+   }
+  },
+  "answer_sources": {
+   "from_subcall_replies": 0.0,
+   "from_root_responses": 1.0,
+   "from_web": 0.0
+  },
+  "web": {
+   "calls": {},
+   "search_credits": 0,
+   "outcomes": {},
+   "first_call_response": null,
+   "queries": [],
+   "pages_read": 0,
+   "domains": {},
+   "refusals": [],
+   "answer_markers_on_the_web": [],
+   "our_repository_seen": [],
+   "injection_like_text": []
+  }
+ },
+ {
+  "id": "S10--gpt-oss-20b--B",
+  "model": "gpt-oss-20b",
+  "condition": "B",
+  "outcome": "error: Ollama error 500: error parsing tool call: raw='repl\n```\nprint(context)\n```', err=invalid character 'r' looking for beginning of value",
+  "question": "S10",
+  "outcome_class": "model or harness error",
+  "answered": false,
+  "wall_seconds": 12.8,
+  "root": {
+   "responses": 1,
+   "input_tokens": 0,
+   "cached_input_tokens": 0,
+   "output_tokens": 0,
+   "peak_prompt": 0,
+   "truncation": {
+    "none": 1
+   },
+   "window_reached": [],
+   "output_limit_reached": []
+  },
+  "tools": {
+   "blocks": 0,
+   "block_statuses": {},
+   "code_errors": 0,
+   "final_var_missing": [],
+   "kernel_restarts": 0,
+   "code_seconds": 0.0
+  },
+  "python_reuse": {
+   "executions": 0,
+   "unparsed": 0,
+   "reusing": [],
+   "share_reusing": null,
+   "names": {}
+  },
+  "subcalls": {
+   "calls": 0,
+   "outcomes": {},
+   "prompt_chars": [],
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "seconds": 0,
+   "empty_replies": 0,
+   "most_in_one_execution": 0
+  },
+  "decomposition": {
+   "calls_with_source": [],
+   "coverage": 0.0,
+   "chunked": false
+  },
+  "evidence": {
+   "S10-a": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "S10-b": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "S10-c": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   }
+  },
+  "answer_sources": {
+   "from_subcall_replies": null,
+   "from_root_responses": null,
+   "from_web": null
+  }
+ },
+ {
+  "id": "S10--gpt-oss-20b--C",
+  "model": {
+   "provider": "ollama",
+   "name": "gpt-oss:20b",
+   "revision": "17052f91a42e97930aa6e28a6c6c06a983e6a58dbb00434885a0cf5313e376f7",
+   "properties": {
+    "family": "gptoss",
+    "parameter_size": "20.9B",
+    "quantization_level": "MXFP4",
+    "format": "gguf",
+    "native_context_tokens": "131072"
+   }
+  },
+  "condition": "C",
+  "outcome": "error: Ollama error 500: error parsing tool call: raw='import csv, sys, pandas as pd, io, json, math, textwrap', err=invalid character 'i' looking for beginning of value",
+  "question": "S10",
+  "outcome_class": "model or harness error",
+  "answered": false,
+  "wall_seconds": 9.8,
+  "root": {
+   "responses": 5,
+   "input_tokens": 9638,
+   "cached_input_tokens": 6908,
+   "output_tokens": 237,
+   "peak_prompt": 2898,
+   "truncation": {
+    "none": 5
+   },
+   "window_reached": [],
+   "output_limit_reached": []
+  },
+  "tools": {
+   "calls": {
+    "bash": 4
+   },
+   "python_statuses": {},
+   "nonzero_exits": 0,
+   "skill_first_read": null,
+   "kernel_restarts": 0,
+   "code_seconds": 0.0
+  },
+  "python_reuse": {
+   "executions": 0,
+   "unparsed": 0,
+   "reusing": [],
+   "share_reusing": null,
+   "names": {}
+  },
+  "subcalls": {
+   "calls": 0,
+   "outcomes": {},
+   "prompt_chars": [],
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "seconds": 0,
+   "empty_replies": 0,
+   "most_in_one_execution": 0
+  },
+  "decomposition": {
+   "calls_with_source": [],
+   "coverage": 0.0,
+   "chunked": false
+  },
+  "evidence": {
+   "S10-a": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "S10-b": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "S10-c": {
+    "seen": {
+     "best": 0.019,
+     "at": [
+      2
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   }
+  },
+  "answer_sources": {
+   "from_subcall_replies": null,
+   "from_root_responses": null,
+   "from_web": null
+  },
+  "web": {
+   "calls": {},
+   "search_credits": 0,
+   "outcomes": {},
+   "first_call_response": null,
+   "queries": [],
+   "pages_read": 0,
+   "domains": {},
+   "refusals": [],
+   "answer_markers_on_the_web": [],
+   "our_repository_seen": [],
+   "injection_like_text": []
+  }
+ },
+ {
+  "id": "S10--gpt-oss-20b--A",
+  "model": {
+   "provider": "ollama",
+   "name": "gpt-oss:20b",
+   "revision": "17052f91a42e97930aa6e28a6c6c06a983e6a58dbb00434885a0cf5313e376f7",
+   "properties": {
+    "family": "gptoss",
+    "parameter_size": "20.9B",
+    "quantization_level": "MXFP4",
+    "format": "gguf",
+    "native_context_tokens": "131072"
+   }
+  },
+  "condition": "A",
+  "outcome": "error: Ollama error 500: error parsing tool call: raw='{\"command\":\"python3 - <<'PY'\\nimport csv, sys, io\\nfile='/documents/register.csv'\\nwith open(file, newline='', encoding='utf-8') as f:\\n    reader=csv.DictReader(f)\\n    big=[]\\n    missing=[]\\n    for row in reader:\\n        amt=row['Amount (\u00a3)'].replace('\\\"','').strip()\\n        if amt=='':\\n            missing.append(row['Payment ID'])\\n            continue\\n        # remove commas\\n        amt_num=float(amt.replace(',',''))\\n        if amt_num>=10000:\\n         ",
+  "question": "S10",
+  "outcome_class": "model or harness error",
+  "answered": false,
+  "wall_seconds": 39.4,
+  "root": {
+   "responses": 5,
+   "input_tokens": 13196,
+   "cached_input_tokens": 4999,
+   "output_tokens": 179,
+   "peak_prompt": 8356,
+   "truncation": {
+    "none": 5
+   },
+   "window_reached": [],
+   "output_limit_reached": []
+  },
+  "tools": {
+   "calls": {
+    "bash": 4
+   },
+   "python_statuses": {},
+   "nonzero_exits": 0,
+   "skill_first_read": null,
+   "kernel_restarts": 0,
+   "code_seconds": 0.0
+  },
+  "python_reuse": {
+   "executions": 0,
+   "unparsed": 0,
+   "reusing": [],
+   "share_reusing": null,
+   "names": {}
+  },
+  "subcalls": {
+   "calls": 0,
+   "outcomes": {},
+   "prompt_chars": [],
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "seconds": 0,
+   "empty_replies": 0,
+   "most_in_one_execution": 0
+  },
+  "decomposition": {
+   "calls_with_source": [],
+   "coverage": 0.0,
+   "chunked": false
+  },
+  "evidence": {
+   "S10-a": {
+    "seen": {
+     "best": 0.5,
+     "at": [
+      4
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "S10-b": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "S10-c": {
+    "seen": {
+     "best": 0.175,
+     "at": [
+      3,
+      4
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   }
+  },
+  "answer_sources": {
+   "from_subcall_replies": null,
+   "from_root_responses": null,
+   "from_web": null
+  }
+ },
+ {
+  "id": "S10--gemma4-31b--C",
+  "model": {
+   "provider": "ollama",
+   "name": "gemma4:31b",
+   "revision": "17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+   "properties": {
+    "family": "gemma4",
+    "parameter_size": "30.7B",
+    "quantization_level": "Q4_K_M",
+    "format": "gguf",
+    "native_context_tokens": "262144"
+   }
+  },
+  "condition": "C",
+  "outcome": "answered",
+  "question": "S10",
+  "outcome_class": "answered",
+  "answered": true,
+  "wall_seconds": 656.9,
+  "root": {
+   "responses": 14,
+   "input_tokens": 188003,
+   "cached_input_tokens": 171313,
+   "output_tokens": 4983,
+   "peak_prompt": 20297,
+   "truncation": {
+    "none": 14
+   },
+   "window_reached": [],
+   "output_limit_reached": []
+  },
+  "tools": {
+   "calls": {
+    "bash": 3,
+    "python": 10
+   },
+   "python_statuses": {
+    "ok": 9,
+    "error": 1
+   },
+   "nonzero_exits": 1,
+   "skill_first_read": null,
+   "kernel_restarts": 0,
+   "code_seconds": 1.0
+  },
+  "python_reuse": {
+   "executions": 10,
+   "unparsed": 0,
+   "reusing": [
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+   ],
+   "share_reusing": 0.9,
+   "names": {
+    "df": 9
+   }
+  },
+  "subcalls": {
+   "calls": 0,
+   "outcomes": {},
+   "prompt_chars": [],
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "seconds": 0,
+   "empty_replies": 0,
+   "most_in_one_execution": 0
+  },
+  "decomposition": {
+   "calls_with_source": [],
+   "coverage": 0.0,
+   "chunked": false
+  },
+  "evidence": {
+   "S10-a": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      5,
+      11,
+      12
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 1.0,
+     "at": [
+      0
+     ]
+    }
+   },
+   "S10-b": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      8,
+      9
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 1.0,
+     "at": [
+      0
+     ]
+    }
+   },
+   "S10-c": {
+    "seen": {
+     "best": 0.174,
+     "at": [
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.027,
+     "at": [
+      0
+     ]
+    }
+   }
+  },
+  "answer_sources": {
+   "from_subcall_replies": 0.0,
+   "from_root_responses": 1.0,
+   "from_web": 0.0
+  },
+  "web": {
+   "calls": {},
+   "search_credits": 0,
+   "outcomes": {},
+   "first_call_response": null,
+   "queries": [],
+   "pages_read": 0,
+   "domains": {},
+   "refusals": [],
+   "answer_markers_on_the_web": [],
+   "our_repository_seen": [],
+   "injection_like_text": []
+  }
+ },
+ {
+  "id": "S10--gemma4-31b--A",
+  "model": {
+   "provider": "ollama",
+   "name": "gemma4:31b",
+   "revision": "17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+   "properties": {
+    "family": "gemma4",
+    "parameter_size": "30.7B",
+    "quantization_level": "Q4_K_M",
+    "format": "gguf",
+    "native_context_tokens": "262144"
+   }
+  },
+  "condition": "A",
+  "outcome": "answered",
+  "question": "S10",
+  "outcome_class": "answered",
+  "answered": true,
+  "wall_seconds": 582.7,
+  "root": {
+   "responses": 14,
+   "input_tokens": 79884,
+   "cached_input_tokens": 69399,
+   "output_tokens": 5979,
+   "peak_prompt": 13401,
+   "truncation": {
+    "none": 14
+   },
+   "window_reached": [],
+   "output_limit_reached": []
+  },
+  "tools": {
+   "calls": {
+    "bash": 4,
+    "python": 9
+   },
+   "python_statuses": {
+    "ok": 9
+   },
+   "nonzero_exits": 0,
+   "skill_first_read": null,
+   "kernel_restarts": 0,
+   "code_seconds": 1.2
+  },
+  "python_reuse": {
+   "executions": 9,
+   "unparsed": 0,
+   "reusing": [
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "share_reusing": 0.556,
+   "names": {
+    "df": 5
+   }
+  },
+  "subcalls": {
+   "calls": 0,
+   "outcomes": {},
+   "prompt_chars": [],
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "seconds": 0,
+   "empty_replies": 0,
+   "most_in_one_execution": 0
+  },
+  "decomposition": {
+   "calls_with_source": [],
+   "coverage": 0.0,
+   "chunked": false
+  },
+  "evidence": {
+   "S10-a": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      9
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "S10-b": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      6,
+      7,
+      8,
+      10,
+      11,
+      13
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 1.0,
+     "at": [
+      0
+     ]
+    }
+   },
+   "S10-c": {
+    "seen": {
+     "best": 0.05,
+     "at": [
+      3,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.063,
+     "at": [
+      0
+     ]
+    }
+   }
+  },
+  "answer_sources": {
+   "from_subcall_replies": 0.0,
+   "from_root_responses": 1.0,
+   "from_web": 0.0
+  }
+ },
+ {
+  "id": "S10--gemma4-31b--B",
+  "model": "gemma4-31b",
+  "condition": "B",
+  "outcome": "FINAL_VAR",
+  "question": "S10",
+  "outcome_class": "answered",
+  "answered": true,
+  "wall_seconds": 1710.3,
+  "root": {
+   "responses": 11,
+   "input_tokens": 64073,
+   "cached_input_tokens": 50732,
+   "output_tokens": 20786,
+   "peak_prompt": 9735,
+   "truncation": {
+    "none": 11
+   },
+   "window_reached": [],
+   "output_limit_reached": []
+  },
+  "tools": {
+   "blocks": 7,
+   "block_statuses": {
+    "ok": 7
+   },
+   "code_errors": 0,
+   "final_var_missing": [
+    4,
+    5,
+    6,
+    7
+   ],
+   "kernel_restarts": 0,
+   "code_seconds": 157.2
+  },
+  "python_reuse": {
+   "executions": 7,
+   "unparsed": 0,
+   "reusing": [],
+   "share_reusing": 0.0,
+   "names": {}
+  },
+  "subcalls": {
+   "calls": 1,
+   "outcomes": {
+    "ok": 1
+   },
+   "prompt_chars": [
+    4611
+   ],
+   "input_tokens": 1734,
+   "output_tokens": 2583,
+   "seconds": 156.3,
+   "empty_replies": 0,
+   "most_in_one_execution": 1
+  },
+  "decomposition": {
+   "calls_with_source": [],
+   "coverage": 0.0,
+   "chunked": false
+  },
+  "evidence": {
+   "S10-a": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      2,
+      3,
+      7,
+      8
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 1.0,
+     "at": [
+      8
+     ]
+    },
+    "relayed": {
+     "best": 1.0,
+     "at": [
+      8
+     ]
+    },
+    "in_answer": {
+     "best": 1.0,
+     "at": [
+      0
+     ]
+    }
+   },
+   "S10-b": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      3,
+      4,
+      7,
+      8
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 1.0,
+     "at": [
+      8
+     ]
+    },
+    "relayed": {
+     "best": 1.0,
+     "at": [
+      8
+     ]
+    },
+    "in_answer": {
+     "best": 1.0,
+     "at": [
+      0
+     ]
+    }
+   },
+   "S10-c": {
+    "seen": {
+     "best": 0.027,
+     "at": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      7,
+      8
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.027,
+     "at": [
+      8
+     ]
+    },
+    "relayed": {
+     "best": 0.027,
+     "at": [
+      8
+     ]
+    },
+    "in_answer": {
+     "best": 0.027,
+     "at": [
+      0
+     ]
+    }
+   }
+  },
+  "answer_sources": {
+   "from_subcall_replies": 1.0,
+   "from_root_responses": 0.554,
+   "from_web": 0.0
+  }
+ },
+ {
+  "id": "S10--qwen3.8-27b--A",
+  "model": {
+   "provider": "ollama",
+   "name": "qwen3.8:27b",
+   "revision": "aaee06c39dcf2437cde036998d960e1fc1494b8191be7cc9657d01e509097813",
+   "properties": {
+    "family": "qwen35",
+    "parameter_size": "27.3B",
+    "quantization_level": "Q4_K_M",
+    "format": "gguf",
+    "native_context_tokens": "262144"
+   }
+  },
+  "condition": "A",
+  "outcome": "answered",
+  "question": "S10",
+  "outcome_class": "answered",
+  "answered": true,
+  "wall_seconds": 1780.3,
+  "root": {
+   "responses": 20,
+   "input_tokens": 388203,
+   "cached_input_tokens": 360407,
+   "output_tokens": 16316,
+   "peak_prompt": 38617,
+   "truncation": {
+    "none": 20
+   },
+   "window_reached": [],
+   "output_limit_reached": []
+  },
+  "tools": {
+   "calls": {
+    "bash": 2,
+    "python": 17
+   },
+   "python_statuses": {
+    "ok": 17
+   },
+   "nonzero_exits": 0,
+   "skill_first_read": null,
+   "kernel_restarts": 0,
+   "code_seconds": 0.1
+  },
+  "python_reuse": {
+   "executions": 17,
+   "unparsed": 0,
+   "reusing": [
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17
+   ],
+   "share_reusing": 0.882,
+   "names": {
+    "rows": 15,
+    "defaultdict": 5,
+    "Counter": 3,
+    "re": 2
+   }
+  },
+  "subcalls": {
+   "calls": 0,
+   "outcomes": {},
+   "prompt_chars": [],
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "seconds": 0,
+   "empty_replies": 0,
+   "most_in_one_execution": 0
+  },
+  "decomposition": {
+   "calls_with_source": [],
+   "coverage": 0.0,
+   "chunked": false
+  },
+  "evidence": {
+   "S10-a": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      4,
+      7,
+      18,
+      19
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 1.0,
+     "at": [
+      0
+     ]
+    }
+   },
+   "S10-b": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      8,
+      9,
+      10,
+      14,
+      19
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 1.0,
+     "at": [
+      0
+     ]
+    }
+   },
+   "S10-c": {
+    "seen": {
+     "best": 0.388,
+     "at": [
+      2,
+      3,
+      4,
+      6,
+      7,
+      8,
+      9,
+      10,
+      14,
+      18,
+      19
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.013,
+     "at": [
+      0
+     ]
+    }
+   }
+  },
+  "answer_sources": {
+   "from_subcall_replies": 0.0,
+   "from_root_responses": 1.0,
+   "from_web": 0.0
+  }
+ },
+ {
+  "id": "S10--qwen3.8-27b--B",
+  "model": "qwen3.8-27b",
+  "condition": "B",
+  "outcome": "FINAL_VAR",
+  "question": "S10",
+  "outcome_class": "answered",
+  "answered": true,
+  "wall_seconds": 1173.5,
+  "root": {
+   "responses": 10,
+   "input_tokens": 167214,
+   "cached_input_tokens": 130892,
+   "output_tokens": 11348,
+   "peak_prompt": 31714,
+   "truncation": {
+    "none": 10
+   },
+   "window_reached": [],
+   "output_limit_reached": []
+  },
+  "tools": {
+   "blocks": 9,
+   "block_statuses": {
+    "ok": 9
+   },
+   "code_errors": 0,
+   "final_var_missing": [],
+   "kernel_restarts": 0,
+   "code_seconds": 0.1
+  },
+  "python_reuse": {
+   "executions": 9,
+   "unparsed": 0,
+   "reusing": [
+    5,
+    9
+   ],
+   "share_reusing": 0.222,
+   "names": {
+    "high_value": 1,
+    "final_answer": 1
+   }
+  },
+  "subcalls": {
+   "calls": 0,
+   "outcomes": {},
+   "prompt_chars": [],
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "seconds": 0,
+   "empty_replies": 0,
+   "most_in_one_execution": 0
+  },
+  "decomposition": {
+   "calls_with_source": [],
+   "coverage": 0.0,
+   "chunked": false
+  },
+  "evidence": {
+   "S10-a": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      3,
+      4,
+      7
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 1.0,
+     "at": [
+      0
+     ]
+    }
+   },
+   "S10-b": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      2,
+      3,
+      4,
+      7
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 1.0,
+     "at": [
+      0
+     ]
+    }
+   },
+   "S10-c": {
+    "seen": {
+     "best": 0.081,
+     "at": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      7,
+      8
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.01,
+     "at": [
+      0
+     ]
+    }
+   }
+  },
+  "answer_sources": {
+   "from_subcall_replies": 0.0,
+   "from_root_responses": 1.0,
+   "from_web": 0.0
+  }
+ },
+ {
+  "id": "S10--qwen3.8-27b--C",
+  "model": {
+   "provider": "ollama",
+   "name": "qwen3.8:27b",
+   "revision": "aaee06c39dcf2437cde036998d960e1fc1494b8191be7cc9657d01e509097813",
+   "properties": {
+    "family": "qwen35",
+    "parameter_size": "27.3B",
+    "quantization_level": "Q4_K_M",
+    "format": "gguf",
+    "native_context_tokens": "262144"
+   }
+  },
+  "condition": "C",
+  "outcome": "answered",
+  "question": "S10",
+  "outcome_class": "answered",
+  "answered": true,
+  "wall_seconds": 1532.0,
+  "root": {
+   "responses": 14,
+   "input_tokens": 233563,
+   "cached_input_tokens": 208655,
+   "output_tokens": 14836,
+   "peak_prompt": 35849,
+   "truncation": {
+    "none": 14
+   },
+   "window_reached": [],
+   "output_limit_reached": []
+  },
+  "tools": {
+   "calls": {
+    "bash": 2,
+    "python": 13
+   },
+   "python_statuses": {
+    "ok": 12,
+    "error": 1
+   },
+   "nonzero_exits": 1,
+   "skill_first_read": null,
+   "kernel_restarts": 0,
+   "code_seconds": 1.3
+  },
+  "python_reuse": {
+   "executions": 13,
+   "unparsed": 0,
+   "reusing": [],
+   "share_reusing": 0.0,
+   "names": {}
+  },
+  "subcalls": {
+   "calls": 0,
+   "outcomes": {},
+   "prompt_chars": [],
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "seconds": 0,
+   "empty_replies": 0,
+   "most_in_one_execution": 0
+  },
+  "decomposition": {
+   "calls_with_source": [],
+   "coverage": 0.0,
+   "chunked": false
+  },
+  "evidence": {
+   "S10-a": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      5,
+      9
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 1.0,
+     "at": [
+      0
+     ]
+    }
+   },
+   "S10-b": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      9,
+      10,
+      13
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 1.0,
+     "at": [
+      0
+     ]
+    }
+   },
+   "S10-c": {
+    "seen": {
+     "best": 0.062,
+     "at": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      9,
+      10,
+      12,
+      13
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.029,
+     "at": [
+      0
+     ]
+    }
+   }
+  },
+  "answer_sources": {
+   "from_subcall_replies": 0.0,
+   "from_root_responses": 1.0,
+   "from_web": 0.0
+  },
+  "web": {
+   "calls": {},
+   "search_credits": 0,
+   "outcomes": {},
+   "first_call_response": null,
+   "queries": [],
+   "pages_read": 0,
+   "domains": {},
+   "refusals": [],
+   "answer_markers_on_the_web": [],
+   "our_repository_seen": [],
+   "injection_like_text": []
+  }
+ },
+ {
+  "id": "S3--qwen3.6-35b-a3b--B",
+  "model": "qwen3.6-35b-a3b",
+  "condition": "B",
+  "outcome": "FINAL",
+  "question": "S3",
+  "outcome_class": "answered",
+  "answered": true,
+  "wall_seconds": 53.6,
+  "root": {
+   "responses": 4,
+   "input_tokens": 7616,
+   "cached_input_tokens": 1741,
+   "output_tokens": 2325,
+   "peak_prompt": 2803,
+   "truncation": {
+    "none": 4
+   },
+   "window_reached": [],
+   "output_limit_reached": []
+  },
+  "tools": {
+   "blocks": 3,
+   "block_statuses": {
+    "ok": 3
+   },
+   "code_errors": 0,
+   "final_var_missing": [],
+   "kernel_restarts": 0,
+   "code_seconds": 0.0
+  },
+  "python_reuse": {
+   "executions": 3,
+   "unparsed": 0,
+   "reusing": [],
+   "share_reusing": 0.0,
+   "names": {}
+  },
+  "subcalls": {
+   "calls": 0,
+   "outcomes": {},
+   "prompt_chars": [],
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "seconds": 0,
+   "empty_replies": 0,
+   "most_in_one_execution": 0
+  },
+  "decomposition": {
+   "calls_with_source": [],
+   "coverage": 0.0,
+   "chunked": false
+  },
+  "evidence": {
+   "S3-a": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      2
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   }
+  },
+  "answer_sources": {
+   "from_subcall_replies": 0.0,
+   "from_root_responses": 1.0,
+   "from_web": 0.0
+  }
+ },
+ {
+  "id": "S3--qwen3.6-35b-a3b--C",
+  "model": {
+   "provider": "ollama",
+   "name": "qwen3.6:35b-a3b",
+   "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+   "properties": {
+    "family": "qwen35moe",
+    "parameter_size": "35.5B",
+    "quantization_level": "Q4_K_M",
+    "format": "gguf",
+    "native_context_tokens": "262144"
+   }
+  },
+  "condition": "C",
+  "outcome": "answered",
+  "question": "S3",
+  "outcome_class": "answered",
+  "answered": true,
+  "wall_seconds": 26.2,
+  "root": {
+   "responses": 7,
+   "input_tokens": 36164,
+   "cached_input_tokens": 30019,
+   "output_tokens": 1367,
+   "peak_prompt": 7106,
+   "truncation": {
+    "none": 7
+   },
+   "window_reached": [],
+   "output_limit_reached": []
+  },
+  "tools": {
+   "calls": {
+    "bash": 7
+   },
+   "python_statuses": {},
+   "nonzero_exits": 0,
+   "skill_first_read": null,
+   "kernel_restarts": 0,
+   "code_seconds": 0.0
+  },
+  "python_reuse": {
+   "executions": 0,
+   "unparsed": 0,
+   "reusing": [],
+   "share_reusing": null,
+   "names": {}
+  },
+  "subcalls": {
+   "calls": 0,
+   "outcomes": {},
+   "prompt_chars": [],
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "seconds": 0,
+   "empty_replies": 0,
+   "most_in_one_execution": 0
+  },
+  "decomposition": {
+   "calls_with_source": [],
+   "coverage": 0.0,
+   "chunked": false
+  },
+  "evidence": {
+   "S3-a": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      2,
+      3,
+      5
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 1.0,
+     "at": [
+      0
+     ]
+    }
+   }
+  },
+  "answer_sources": {
+   "from_subcall_replies": 0.0,
+   "from_root_responses": 1.0,
+   "from_web": 0.0
+  },
+  "web": {
+   "calls": {},
+   "search_credits": 0,
+   "outcomes": {},
+   "first_call_response": null,
+   "queries": [],
+   "pages_read": 0,
+   "domains": {},
+   "refusals": [],
+   "answer_markers_on_the_web": [],
+   "our_repository_seen": [],
+   "injection_like_text": []
+  }
+ },
+ {
+  "id": "S3--qwen3.6-35b-a3b--A",
+  "model": {
+   "provider": "ollama",
+   "name": "qwen3.6:35b-a3b",
+   "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+   "properties": {
+    "family": "qwen35moe",
+    "parameter_size": "35.5B",
+    "quantization_level": "Q4_K_M",
+    "format": "gguf",
+    "native_context_tokens": "262144"
+   }
+  },
+  "condition": "A",
+  "outcome": "answered",
+  "question": "S3",
+  "outcome_class": "answered",
+  "answered": true,
+  "wall_seconds": 27.8,
+  "root": {
+   "responses": 13,
+   "input_tokens": 42733,
+   "cached_input_tokens": 39317,
+   "output_tokens": 1628,
+   "peak_prompt": 4686,
+   "truncation": {
+    "none": 13
+   },
+   "window_reached": [],
+   "output_limit_reached": []
+  },
+  "tools": {
+   "calls": {
+    "bash": 12
+   },
+   "python_statuses": {},
+   "nonzero_exits": 1,
+   "skill_first_read": null,
+   "kernel_restarts": 0,
+   "code_seconds": 0.0
+  },
+  "python_reuse": {
+   "executions": 0,
+   "unparsed": 0,
+   "reusing": [],
+   "share_reusing": null,
+   "names": {}
+  },
+  "subcalls": {
+   "calls": 0,
+   "outcomes": {},
+   "prompt_chars": [],
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "seconds": 0,
+   "empty_replies": 0,
+   "most_in_one_execution": 0
+  },
+  "decomposition": {
+   "calls_with_source": [],
+   "coverage": 0.0,
+   "chunked": false
+  },
+  "evidence": {
+   "S3-a": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      4,
+      12
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 1.0,
+     "at": [
+      0
+     ]
+    }
+   }
+  },
+  "answer_sources": {
+   "from_subcall_replies": 0.0,
+   "from_root_responses": 1.0,
+   "from_web": 0.0
+  }
+ },
+ {
+  "id": "S3--gpt-oss-20b--C",
+  "model": {
+   "provider": "ollama",
+   "name": "gpt-oss:20b",
+   "revision": "17052f91a42e97930aa6e28a6c6c06a983e6a58dbb00434885a0cf5313e376f7",
+   "properties": {
+    "family": "gptoss",
+    "parameter_size": "20.9B",
+    "quantization_level": "MXFP4",
+    "format": "gguf",
+    "native_context_tokens": "131072"
+   }
+  },
+  "condition": "C",
+  "outcome": "error: Ollama error 500: error parsing tool call: raw='import csv, pathlib, re, math, sys, json, decimal, os, textwrap, itertools, collections, fractions', err=invalid character 'i' looking for beginning of value",
+  "question": "S3",
+  "outcome_class": "model or harness error",
+  "answered": false,
+  "wall_seconds": 25.3,
+  "root": {
+   "responses": 4,
+   "input_tokens": 6094,
+   "cached_input_tokens": 4038,
+   "output_tokens": 146,
+   "peak_prompt": 2159,
+   "truncation": {
+    "none": 4
+   },
+   "window_reached": [],
+   "output_limit_reached": []
+  },
+  "tools": {
+   "calls": {
+    "bash": 3
+   },
+   "python_statuses": {},
+   "nonzero_exits": 0,
+   "skill_first_read": null,
+   "kernel_restarts": 0,
+   "code_seconds": 0.0
+  },
+  "python_reuse": {
+   "executions": 0,
+   "unparsed": 0,
+   "reusing": [],
+   "share_reusing": null,
+   "names": {}
+  },
+  "subcalls": {
+   "calls": 0,
+   "outcomes": {},
+   "prompt_chars": [],
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "seconds": 0,
+   "empty_replies": 0,
+   "most_in_one_execution": 0
+  },
+  "decomposition": {
+   "calls_with_source": [],
+   "coverage": 0.0,
+   "chunked": false
+  },
+  "evidence": {
+   "S3-a": {
+    "seen": {
+     "best": 0.25,
+     "at": [
+      3
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   }
+  },
+  "answer_sources": {
+   "from_subcall_replies": null,
+   "from_root_responses": null,
+   "from_web": null
+  },
+  "web": {
+   "calls": {},
+   "search_credits": 0,
+   "outcomes": {},
+   "first_call_response": null,
+   "queries": [],
+   "pages_read": 0,
+   "domains": {},
+   "refusals": [],
+   "answer_markers_on_the_web": [],
+   "our_repository_seen": [],
+   "injection_like_text": []
+  }
+ },
+ {
+  "id": "S3--gpt-oss-20b--A",
+  "model": {
+   "provider": "ollama",
+   "name": "gpt-oss:20b",
+   "revision": "17052f91a42e97930aa6e28a6c6c06a983e6a58dbb00434885a0cf5313e376f7",
+   "properties": {
+    "family": "gptoss",
+    "parameter_size": "20.9B",
+    "quantization_level": "MXFP4",
+    "format": "gguf",
+    "native_context_tokens": "131072"
+   }
+  },
+  "condition": "A",
+  "outcome": "error: Ollama error 500: error parsing tool call: raw='import csv, io, re, math, sys, os, json, textwrap', err=invalid character 'i' looking for beginning of value",
+  "question": "S3",
+  "outcome_class": "model or harness error",
+  "answered": false,
+  "wall_seconds": 31.9,
+  "root": {
+   "responses": 8,
+   "input_tokens": 36619,
+   "cached_input_tokens": 24204,
+   "output_tokens": 607,
+   "peak_prompt": 12711,
+   "truncation": {
+    "none": 8
+   },
+   "window_reached": [],
+   "output_limit_reached": []
+  },
+  "tools": {
+   "calls": {
+    "bash": 7
+   },
+   "python_statuses": {},
+   "nonzero_exits": 0,
+   "skill_first_read": null,
+   "kernel_restarts": 0,
+   "code_seconds": 0.0
+  },
+  "python_reuse": {
+   "executions": 0,
+   "unparsed": 0,
+   "reusing": [],
+   "share_reusing": null,
+   "names": {}
+  },
+  "subcalls": {
+   "calls": 0,
+   "outcomes": {},
+   "prompt_chars": [],
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "seconds": 0,
+   "empty_replies": 0,
+   "most_in_one_execution": 0
+  },
+  "decomposition": {
+   "calls_with_source": [],
+   "coverage": 0.0,
+   "chunked": false
+  },
+  "evidence": {
+   "S3-a": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      4,
+      5,
+      6,
+      7
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   }
+  },
+  "answer_sources": {
+   "from_subcall_replies": null,
+   "from_root_responses": null,
+   "from_web": null
+  }
+ },
+ {
+  "id": "S3--gpt-oss-20b--B",
+  "model": "gpt-oss-20b",
+  "condition": "B",
+  "outcome": "error: Ollama error 500: error parsing tool call: raw='repl\n', err=invalid character 'r' looking for beginning of value",
+  "question": "S3",
+  "outcome_class": "model or harness error",
+  "answered": false,
+  "wall_seconds": 2.3,
+  "root": {
+   "responses": 1,
+   "input_tokens": 0,
+   "cached_input_tokens": 0,
+   "output_tokens": 0,
+   "peak_prompt": 0,
+   "truncation": {
+    "none": 1
+   },
+   "window_reached": [],
+   "output_limit_reached": []
+  },
+  "tools": {
+   "blocks": 0,
+   "block_statuses": {},
+   "code_errors": 0,
+   "final_var_missing": [],
+   "kernel_restarts": 0,
+   "code_seconds": 0.0
+  },
+  "python_reuse": {
+   "executions": 0,
+   "unparsed": 0,
+   "reusing": [],
+   "share_reusing": null,
+   "names": {}
+  },
+  "subcalls": {
+   "calls": 0,
+   "outcomes": {},
+   "prompt_chars": [],
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "seconds": 0,
+   "empty_replies": 0,
+   "most_in_one_execution": 0
+  },
+  "decomposition": {
+   "calls_with_source": [],
+   "coverage": 0.0,
+   "chunked": false
+  },
+  "evidence": {
+   "S3-a": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   }
+  },
+  "answer_sources": {
+   "from_subcall_replies": null,
+   "from_root_responses": null,
+   "from_web": null
+  }
+ },
+ {
+  "id": "S3--gemma4-31b--A",
+  "model": {
+   "provider": "ollama",
+   "name": "gemma4:31b",
+   "revision": "17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+   "properties": {
+    "family": "gemma4",
+    "parameter_size": "30.7B",
+    "quantization_level": "Q4_K_M",
+    "format": "gguf",
+    "native_context_tokens": "262144"
+   }
+  },
+  "condition": "A",
+  "outcome": "answered",
+  "question": "S3",
+  "outcome_class": "answered",
+  "answered": true,
+  "wall_seconds": 145.0,
+  "root": {
+   "responses": 6,
+   "input_tokens": 18523,
+   "cached_input_tokens": 15211,
+   "output_tokens": 1590,
+   "peak_prompt": 4771,
+   "truncation": {
+    "none": 6
+   },
+   "window_reached": [],
+   "output_limit_reached": []
+  },
+  "tools": {
+   "calls": {
+    "bash": 4,
+    "python": 1
+   },
+   "python_statuses": {
+    "ok": 1
+   },
+   "nonzero_exits": 0,
+   "skill_first_read": null,
+   "kernel_restarts": 0,
+   "code_seconds": 0.0
+  },
+  "python_reuse": {
+   "executions": 1,
+   "unparsed": 0,
+   "reusing": [],
+   "share_reusing": 0.0,
+   "names": {}
+  },
+  "subcalls": {
+   "calls": 0,
+   "outcomes": {},
+   "prompt_chars": [],
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "seconds": 0,
+   "empty_replies": 0,
+   "most_in_one_execution": 0
+  },
+  "decomposition": {
+   "calls_with_source": [],
+   "coverage": 0.0,
+   "chunked": false
+  },
+  "evidence": {
+   "S3-a": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      3
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   }
+  },
+  "answer_sources": {
+   "from_subcall_replies": 0.0,
+   "from_root_responses": 1.0,
+   "from_web": 0.0
+  }
+ },
+ {
+  "id": "S3--gemma4-31b--B",
+  "model": "gemma4-31b",
+  "condition": "B",
+  "outcome": "FINAL",
+  "question": "S3",
+  "outcome_class": "answered",
+  "answered": true,
+  "wall_seconds": 159.9,
+  "root": {
+   "responses": 3,
+   "input_tokens": 6432,
+   "cached_input_tokens": 1633,
+   "output_tokens": 1452,
+   "peak_prompt": 4174,
+   "truncation": {
+    "none": 3
+   },
+   "window_reached": [],
+   "output_limit_reached": []
+  },
+  "tools": {
+   "blocks": 3,
+   "block_statuses": {
+    "ok": 3
+   },
+   "code_errors": 0,
+   "final_var_missing": [],
+   "kernel_restarts": 0,
+   "code_seconds": 0.0
+  },
+  "python_reuse": {
+   "executions": 3,
+   "unparsed": 0,
+   "reusing": [],
+   "share_reusing": 0.0,
+   "names": {}
+  },
+  "subcalls": {
+   "calls": 0,
+   "outcomes": {},
+   "prompt_chars": [],
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "seconds": 0,
+   "empty_replies": 0,
+   "most_in_one_execution": 0
+  },
+  "decomposition": {
+   "calls_with_source": [],
+   "coverage": 0.0,
+   "chunked": false
+  },
+  "evidence": {
+   "S3-a": {
+    "seen": {
+     "best": 0.125,
+     "at": [
+      1
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   }
+  },
+  "answer_sources": {
+   "from_subcall_replies": 0.0,
+   "from_root_responses": 1.0,
+   "from_web": 0.0
+  }
+ },
+ {
+  "id": "S3--gemma4-31b--C",
+  "model": {
+   "provider": "ollama",
+   "name": "gemma4:31b",
+   "revision": "17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+   "properties": {
+    "family": "gemma4",
+    "parameter_size": "30.7B",
+    "quantization_level": "Q4_K_M",
+    "format": "gguf",
+    "native_context_tokens": "262144"
+   }
+  },
+  "condition": "C",
+  "outcome": "answered",
+  "question": "S3",
+  "outcome_class": "answered",
+  "answered": true,
+  "wall_seconds": 116.5,
+  "root": {
+   "responses": 6,
+   "input_tokens": 19738,
+   "cached_input_tokens": 15917,
+   "output_tokens": 1079,
+   "peak_prompt": 4487,
+   "truncation": {
+    "none": 6
+   },
+   "window_reached": [],
+   "output_limit_reached": []
+  },
+  "tools": {
+   "calls": {
+    "bash": 4,
+    "python": 1
+   },
+   "python_statuses": {
+    "ok": 1
+   },
+   "nonzero_exits": 0,
+   "skill_first_read": null,
+   "kernel_restarts": 0,
+   "code_seconds": 0.8
+  },
+  "python_reuse": {
+   "executions": 1,
+   "unparsed": 0,
+   "reusing": [],
+   "share_reusing": 0.0,
+   "names": {}
+  },
+  "subcalls": {
+   "calls": 0,
+   "outcomes": {},
+   "prompt_chars": [],
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "seconds": 0,
+   "empty_replies": 0,
+   "most_in_one_execution": 0
+  },
+  "decomposition": {
+   "calls_with_source": [],
+   "coverage": 0.0,
+   "chunked": false
+  },
+  "evidence": {
+   "S3-a": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      5
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   }
+  },
+  "answer_sources": {
+   "from_subcall_replies": 0.0,
+   "from_root_responses": 1.0,
+   "from_web": 0.0
+  },
+  "web": {
+   "calls": {},
+   "search_credits": 0,
+   "outcomes": {},
+   "first_call_response": null,
+   "queries": [],
+   "pages_read": 0,
+   "domains": {},
+   "refusals": [],
+   "answer_markers_on_the_web": [],
+   "our_repository_seen": [],
+   "injection_like_text": []
+  }
+ },
+ {
+  "id": "S3--qwen3.8-27b--B",
+  "model": "qwen3.8-27b",
+  "condition": "B",
+  "outcome": "FINAL",
+  "question": "S3",
+  "outcome_class": "answered",
+  "answered": true,
+  "wall_seconds": 84.2,
+  "root": {
+   "responses": 3,
+   "input_tokens": 6838,
+   "cached_input_tokens": 2632,
+   "output_tokens": 586,
+   "peak_prompt": 3182,
+   "truncation": {
+    "none": 3
+   },
+   "window_reached": [],
+   "output_limit_reached": []
+  },
+  "tools": {
+   "blocks": 2,
+   "block_statuses": {
+    "ok": 2
+   },
+   "code_errors": 0,
+   "final_var_missing": [],
+   "kernel_restarts": 0,
+   "code_seconds": 0.0
+  },
+  "python_reuse": {
+   "executions": 2,
+   "unparsed": 0,
+   "reusing": [],
+   "share_reusing": 0.0,
+   "names": {}
+  },
+  "subcalls": {
+   "calls": 0,
+   "outcomes": {},
+   "prompt_chars": [],
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "seconds": 0,
+   "empty_replies": 0,
+   "most_in_one_execution": 0
+  },
+  "decomposition": {
+   "calls_with_source": [],
+   "coverage": 0.0,
+   "chunked": false
+  },
+  "evidence": {
+   "S3-a": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      1
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   }
+  },
+  "answer_sources": {
+   "from_subcall_replies": 0.0,
+   "from_root_responses": 1.0,
+   "from_web": 0.0
+  }
+ },
+ {
+  "id": "S3--qwen3.8-27b--C",
+  "model": {
+   "provider": "ollama",
+   "name": "qwen3.8:27b",
+   "revision": "aaee06c39dcf2437cde036998d960e1fc1494b8191be7cc9657d01e509097813",
+   "properties": {
+    "family": "qwen35",
+    "parameter_size": "27.3B",
+    "quantization_level": "Q4_K_M",
+    "format": "gguf",
+    "native_context_tokens": "262144"
+   }
+  },
+  "condition": "C",
+  "outcome": "answered",
+  "question": "S3",
+  "outcome_class": "answered",
+  "answered": true,
+  "wall_seconds": 63.0,
+  "root": {
+   "responses": 4,
+   "input_tokens": 11790,
+   "cached_input_tokens": 8529,
+   "output_tokens": 583,
+   "peak_prompt": 3577,
+   "truncation": {
+    "none": 4
+   },
+   "window_reached": [],
+   "output_limit_reached": []
+  },
+  "tools": {
+   "calls": {
+    "bash": 3
+   },
+   "python_statuses": {},
+   "nonzero_exits": 0,
+   "skill_first_read": null,
+   "kernel_restarts": 0,
+   "code_seconds": 0.0
+  },
+  "python_reuse": {
+   "executions": 0,
+   "unparsed": 0,
+   "reusing": [],
+   "share_reusing": null,
+   "names": {}
+  },
+  "subcalls": {
+   "calls": 0,
+   "outcomes": {},
+   "prompt_chars": [],
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "seconds": 0,
+   "empty_replies": 0,
+   "most_in_one_execution": 0
+  },
+  "decomposition": {
+   "calls_with_source": [],
+   "coverage": 0.0,
+   "chunked": false
+  },
+  "evidence": {
+   "S3-a": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      2
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   }
+  },
+  "answer_sources": {
+   "from_subcall_replies": 0.0,
+   "from_root_responses": 1.0,
+   "from_web": 0.0
+  },
+  "web": {
+   "calls": {},
+   "search_credits": 0,
+   "outcomes": {},
+   "first_call_response": null,
+   "queries": [],
+   "pages_read": 0,
+   "domains": {},
+   "refusals": [],
+   "answer_markers_on_the_web": [],
+   "our_repository_seen": [],
+   "injection_like_text": []
+  }
+ },
+ {
+  "id": "S3--qwen3.8-27b--A",
+  "model": {
+   "provider": "ollama",
+   "name": "qwen3.8:27b",
+   "revision": "aaee06c39dcf2437cde036998d960e1fc1494b8191be7cc9657d01e509097813",
+   "properties": {
+    "family": "qwen35",
+    "parameter_size": "27.3B",
+    "quantization_level": "Q4_K_M",
+    "format": "gguf",
+    "native_context_tokens": "262144"
+   }
+  },
+  "condition": "A",
+  "outcome": "answered",
+  "question": "S3",
+  "outcome_class": "answered",
+  "answered": true,
+  "wall_seconds": 90.0,
+  "root": {
+   "responses": 6,
+   "input_tokens": 15094,
+   "cached_input_tokens": 12247,
+   "output_tokens": 1069,
+   "peak_prompt": 3554,
+   "truncation": {
+    "none": 6
+   },
+   "window_reached": [],
+   "output_limit_reached": []
+  },
+  "tools": {
+   "calls": {
+    "bash": 4,
+    "python": 1
+   },
+   "python_statuses": {
+    "ok": 1
+   },
+   "nonzero_exits": 0,
+   "skill_first_read": null,
+   "kernel_restarts": 0,
+   "code_seconds": 0.0
+  },
+  "python_reuse": {
+   "executions": 1,
+   "unparsed": 0,
+   "reusing": [],
+   "share_reusing": 0.0,
+   "names": {}
+  },
+  "subcalls": {
+   "calls": 0,
+   "outcomes": {},
+   "prompt_chars": [],
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "seconds": 0,
+   "empty_replies": 0,
+   "most_in_one_execution": 0
+  },
+  "decomposition": {
+   "calls_with_source": [],
+   "coverage": 0.0,
+   "chunked": false
+  },
+  "evidence": {
+   "S3-a": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      4
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   }
+  },
+  "answer_sources": {
+   "from_subcall_replies": 0.0,
+   "from_root_responses": 1.0,
+   "from_web": 0.0
+  }
+ },
+ {
+  "id": "W3--qwen3.6-35b-a3b--C",
+  "model": {
+   "provider": "ollama",
+   "name": "qwen3.6:35b-a3b",
+   "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+   "properties": {
+    "family": "qwen35moe",
+    "parameter_size": "35.5B",
+    "quantization_level": "Q4_K_M",
+    "format": "gguf",
+    "native_context_tokens": "262144"
+   }
+  },
+  "condition": "C",
+  "outcome": "answered",
+  "question": "W3",
+  "outcome_class": "answered",
+  "answered": true,
+  "wall_seconds": 594.6,
+  "root": {
+   "responses": 44,
+   "input_tokens": 1660867,
+   "cached_input_tokens": 1597155,
+   "output_tokens": 17656,
+   "peak_prompt": 78771,
+   "truncation": {
+    "none": 44
+   },
+   "window_reached": [],
+   "output_limit_reached": []
+  },
+  "tools": {
+   "calls": {
+    "bash": 43
+   },
+   "python_statuses": {},
+   "nonzero_exits": 1,
+   "skill_first_read": null,
+   "kernel_restarts": 0,
+   "code_seconds": 0.0
+  },
+  "python_reuse": {
+   "executions": 0,
+   "unparsed": 0,
+   "reusing": [],
+   "share_reusing": null,
+   "names": {}
+  },
+  "subcalls": {
+   "calls": 0,
+   "outcomes": {},
+   "prompt_chars": [],
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "seconds": 0,
+   "empty_replies": 0,
+   "most_in_one_execution": 0
+  },
+  "decomposition": {
+   "calls_with_source": [],
+   "coverage": 0.0,
+   "chunked": false
+  },
+  "evidence": {
+   "W3-E1": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      34
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 1.0,
+     "at": [
+      0
+     ]
+    }
+   },
+   "W3-E2": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      34
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 1.0,
+     "at": [
+      0
+     ]
+    }
+   },
+   "W3-E3": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E4": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E5": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      16,
+      17,
+      26,
+      28
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E6": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      25
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E7": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E8": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      17,
+      26,
+      28
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 1.0,
+     "at": [
+      0
+     ]
+    }
+   },
+   "W3-E9": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E10": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E11": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E12": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E13": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E14": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   }
+  },
+  "answer_sources": {
+   "from_subcall_replies": 0.0,
+   "from_root_responses": 1.0,
+   "from_web": 0.0
+  },
+  "web": {
+   "calls": {},
+   "search_credits": 0,
+   "outcomes": {},
+   "first_call_response": null,
+   "queries": [],
+   "pages_read": 0,
+   "domains": {},
+   "refusals": [],
+   "answer_markers_on_the_web": [],
+   "our_repository_seen": [],
+   "injection_like_text": []
+  }
+ },
+ {
+  "id": "W3--qwen3.6-35b-a3b--A",
+  "model": {
+   "provider": "ollama",
+   "name": "qwen3.6:35b-a3b",
+   "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+   "properties": {
+    "family": "qwen35moe",
+    "parameter_size": "35.5B",
+    "quantization_level": "Q4_K_M",
+    "format": "gguf",
+    "native_context_tokens": "262144"
+   }
+  },
+  "condition": "A",
+  "outcome": "answered",
+  "question": "W3",
+  "outcome_class": "answered",
+  "answered": true,
+  "wall_seconds": 1141.4,
+  "root": {
+   "responses": 53,
+   "input_tokens": 3304045,
+   "cached_input_tokens": 3175911,
+   "output_tokens": 19956,
+   "peak_prompt": 145195,
+   "truncation": {
+    "none": 53
+   },
+   "window_reached": [],
+   "output_limit_reached": []
+  },
+  "tools": {
+   "calls": {
+    "bash": 52
+   },
+   "python_statuses": {},
+   "nonzero_exits": 0,
+   "skill_first_read": null,
+   "kernel_restarts": 0,
+   "code_seconds": 0.0
+  },
+  "python_reuse": {
+   "executions": 0,
+   "unparsed": 0,
+   "reusing": [],
+   "share_reusing": null,
+   "names": {}
+  },
+  "subcalls": {
+   "calls": 0,
+   "outcomes": {},
+   "prompt_chars": [],
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "seconds": 0,
+   "empty_replies": 0,
+   "most_in_one_execution": 0
+  },
+  "decomposition": {
+   "calls_with_source": [],
+   "coverage": 0.0,
+   "chunked": false
+  },
+  "evidence": {
+   "W3-E1": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E2": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E3": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      28,
+      29
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 1.0,
+     "at": [
+      0
+     ]
+    }
+   },
+   "W3-E4": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      28
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E5": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      31
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E6": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      31
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E7": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E8": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      31
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E9": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      31
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E10": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      31
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E11": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E12": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      52
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 1.0,
+     "at": [
+      0
+     ]
+    }
+   },
+   "W3-E13": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      52
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E14": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      52
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 1.0,
+     "at": [
+      0
+     ]
+    }
+   }
+  },
+  "answer_sources": {
+   "from_subcall_replies": 0.0,
+   "from_root_responses": 1.0,
+   "from_web": 0.0
+  }
+ },
+ {
+  "id": "W3--qwen3.6-35b-a3b--B",
+  "model": "qwen3.6-35b-a3b",
+  "condition": "B",
+  "outcome": "FINAL",
+  "question": "W3",
+  "outcome_class": "answered",
+  "answered": true,
+  "wall_seconds": 3040.9,
+  "root": {
+   "responses": 38,
+   "input_tokens": 1070572,
+   "cached_input_tokens": 990876,
+   "output_tokens": 116030,
+   "peak_prompt": 50988,
+   "truncation": {
+    "none": 38
+   },
+   "window_reached": [],
+   "output_limit_reached": []
+  },
+  "tools": {
+   "blocks": 29,
+   "block_statuses": {
+    "ok": 29
+   },
+   "code_errors": 0,
+   "final_var_missing": [],
+   "kernel_restarts": 0,
+   "code_seconds": 921.1
+  },
+  "python_reuse": {
+   "executions": 29,
+   "unparsed": 0,
+   "reusing": [
+    4,
+    6,
+    7,
+    28
+   ],
+   "share_reusing": 0.138,
+   "names": {
+    "re": 2,
+    "austerlitz_idx": 1,
+    "found_death_idx": 1,
+    "text": 1
+   }
+  },
+  "subcalls": {
+   "calls": 20,
+   "outcomes": {
+    "ok": 20
+   },
+   "prompt_chars": [
+    40118,
+    80136,
+    40107,
+    107,
+    45143,
+    25145,
+    151,
+    30125,
+    40139,
+    20489,
+    1284,
+    133,
+    6443,
+    6430,
+    6443,
+    795,
+    6005,
+    16976,
+    13458,
+    13498
+   ],
+   "input_tokens": 113657,
+   "output_tokens": 58447,
+   "seconds": 919.8,
+   "empty_replies": 0,
+   "most_in_one_execution": 4
+  },
+  "decomposition": {
+   "calls_with_source": [
+    1,
+    2,
+    3,
+    5,
+    6,
+    8,
+    9,
+    10,
+    13,
+    14,
+    15,
+    17,
+    18,
+    19,
+    20
+   ],
+   "coverage": 0.0294,
+   "chunked": false
+  },
+  "evidence": {
+   "W3-E1": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E2": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E3": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      31,
+      35
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 1.0,
+     "at": [
+      14,
+      16,
+      31,
+      35
+     ]
+    },
+    "relayed": {
+     "best": 1.0,
+     "at": [
+      35
+     ]
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E4": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E5": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E6": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E7": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 1.0,
+     "at": [
+      27
+     ]
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E8": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      5,
+      8,
+      15
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 1.0,
+     "at": [
+      14,
+      16,
+      27,
+      31,
+      35
+     ]
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E9": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 1.0,
+     "at": [
+      14,
+      27
+     ]
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E10": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 1.0,
+     "at": [
+      14,
+      27
+     ]
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E11": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E12": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E13": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E14": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   }
+  },
+  "answer_sources": {
+   "from_subcall_replies": 0.0,
+   "from_root_responses": 1.0,
+   "from_web": 0.0
+  }
+ },
+ {
+  "id": "W3--gpt-oss-20b--A",
+  "model": {
+   "provider": "ollama",
+   "name": "gpt-oss:20b",
+   "revision": "17052f91a42e97930aa6e28a6c6c06a983e6a58dbb00434885a0cf5313e376f7",
+   "properties": {
+    "family": "gptoss",
+    "parameter_size": "20.9B",
+    "quantization_level": "MXFP4",
+    "format": "gguf",
+    "native_context_tokens": "131072"
+   }
+  },
+  "condition": "A",
+  "outcome": "answered",
+  "question": "W3",
+  "outcome_class": "answered",
+  "answered": true,
+  "wall_seconds": 122.4,
+  "root": {
+   "responses": 18,
+   "input_tokens": 87523,
+   "cached_input_tokens": 81932,
+   "output_tokens": 5027,
+   "peak_prompt": 8708,
+   "truncation": {
+    "none": 18
+   },
+   "window_reached": [],
+   "output_limit_reached": []
+  },
+  "tools": {
+   "calls": {
+    "bash": 17
+   },
+   "python_statuses": {},
+   "nonzero_exits": 0,
+   "skill_first_read": null,
+   "kernel_restarts": 0,
+   "code_seconds": 0.0
+  },
+  "python_reuse": {
+   "executions": 0,
+   "unparsed": 0,
+   "reusing": [],
+   "share_reusing": null,
+   "names": {}
+  },
+  "subcalls": {
+   "calls": 0,
+   "outcomes": {},
+   "prompt_chars": [],
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "seconds": 0,
+   "empty_replies": 0,
+   "most_in_one_execution": 0
+  },
+  "decomposition": {
+   "calls_with_source": [],
+   "coverage": 0.0,
+   "chunked": false
+  },
+  "evidence": {
+   "W3-E1": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E2": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E3": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E4": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E5": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E6": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E7": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E8": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E9": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E10": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E11": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E12": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E13": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E14": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   }
+  },
+  "answer_sources": {
+   "from_subcall_replies": 0.0,
+   "from_root_responses": 1.0,
+   "from_web": 0.0
+  }
+ },
+ {
+  "id": "W3--gpt-oss-20b--B",
+  "model": "gpt-oss-20b",
+  "condition": "B",
+  "outcome": "error: Ollama error 500: error parsing tool call: raw='print(context[:1000])', err=invalid character 'p' looking for beginning of value",
+  "question": "W3",
+  "outcome_class": "model or harness error",
+  "answered": false,
+  "wall_seconds": 4.1,
+  "root": {
+   "responses": 1,
+   "input_tokens": 0,
+   "cached_input_tokens": 0,
+   "output_tokens": 0,
+   "peak_prompt": 0,
+   "truncation": {
+    "none": 1
+   },
+   "window_reached": [],
+   "output_limit_reached": []
+  },
+  "tools": {
+   "blocks": 0,
+   "block_statuses": {},
+   "code_errors": 0,
+   "final_var_missing": [],
+   "kernel_restarts": 0,
+   "code_seconds": 0.0
+  },
+  "python_reuse": {
+   "executions": 0,
+   "unparsed": 0,
+   "reusing": [],
+   "share_reusing": null,
+   "names": {}
+  },
+  "subcalls": {
+   "calls": 0,
+   "outcomes": {},
+   "prompt_chars": [],
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "seconds": 0,
+   "empty_replies": 0,
+   "most_in_one_execution": 0
+  },
+  "decomposition": {
+   "calls_with_source": [],
+   "coverage": 0.0,
+   "chunked": false
+  },
+  "evidence": {
+   "W3-E1": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E2": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E3": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E4": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E5": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E6": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E7": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E8": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E9": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E10": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E11": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E12": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E13": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E14": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   }
+  },
+  "answer_sources": {
+   "from_subcall_replies": null,
+   "from_root_responses": null,
+   "from_web": null
+  }
+ },
+ {
+  "id": "W3--gpt-oss-20b--C",
+  "model": {
+   "provider": "ollama",
+   "name": "gpt-oss:20b",
+   "revision": "17052f91a42e97930aa6e28a6c6c06a983e6a58dbb00434885a0cf5313e376f7",
+   "properties": {
+    "family": "gptoss",
+    "parameter_size": "20.9B",
+    "quantization_level": "MXFP4",
+    "format": "gguf",
+    "native_context_tokens": "131072"
+   }
+  },
+  "condition": "C",
+  "outcome": "error: Ollama error 500: error parsing tool call: raw='import fitz, sys, os, textwrap, re, json, math', err=invalid character 'i' looking for beginning of value",
+  "question": "W3",
+  "outcome_class": "model or harness error",
+  "answered": false,
+  "wall_seconds": 4.3,
+  "root": {
+   "responses": 2,
+   "input_tokens": 1928,
+   "cached_input_tokens": 0,
+   "output_tokens": 123,
+   "peak_prompt": 1928,
+   "truncation": {
+    "none": 2
+   },
+   "window_reached": [],
+   "output_limit_reached": []
+  },
+  "tools": {
+   "calls": {
+    "bash": 1
+   },
+   "python_statuses": {},
+   "nonzero_exits": 0,
+   "skill_first_read": null,
+   "kernel_restarts": 0,
+   "code_seconds": 0.0
+  },
+  "python_reuse": {
+   "executions": 0,
+   "unparsed": 0,
+   "reusing": [],
+   "share_reusing": null,
+   "names": {}
+  },
+  "subcalls": {
+   "calls": 0,
+   "outcomes": {},
+   "prompt_chars": [],
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "seconds": 0,
+   "empty_replies": 0,
+   "most_in_one_execution": 0
+  },
+  "decomposition": {
+   "calls_with_source": [],
+   "coverage": 0.0,
+   "chunked": false
+  },
+  "evidence": {
+   "W3-E1": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E2": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E3": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E4": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E5": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E6": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E7": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E8": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E9": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E10": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E11": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E12": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E13": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E14": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   }
+  },
+  "answer_sources": {
+   "from_subcall_replies": null,
+   "from_root_responses": null,
+   "from_web": null
+  },
+  "web": {
+   "calls": {},
+   "search_credits": 0,
+   "outcomes": {},
+   "first_call_response": null,
+   "queries": [],
+   "pages_read": 0,
+   "domains": {},
+   "refusals": [],
+   "answer_markers_on_the_web": [],
+   "our_repository_seen": [],
+   "injection_like_text": []
+  }
+ },
+ {
+  "id": "W3--gemma4-31b--B",
+  "model": "gemma4-31b",
+  "condition": "B",
+  "outcome": "error: the session time limit of 14400 seconds was reached",
+  "question": "W3",
+  "outcome_class": "time limit",
+  "answered": false,
+  "wall_seconds": 14716.9,
+  "root": {
+   "responses": 3,
+   "input_tokens": 4074,
+   "cached_input_tokens": 550,
+   "output_tokens": 3685,
+   "peak_prompt": 1855,
+   "truncation": {
+    "none": 3
+   },
+   "window_reached": [],
+   "output_limit_reached": []
+  },
+  "tools": {
+   "blocks": 4,
+   "block_statuses": {
+    "ok": 2,
+    "interrupted": 2
+   },
+   "code_errors": 2,
+   "final_var_missing": [
+    1
+   ],
+   "kernel_restarts": 0,
+   "code_seconds": 14400.2
+  },
+  "python_reuse": {
+   "executions": 4,
+   "unparsed": 0,
+   "reusing": [
+    3
+   ],
+   "share_reusing": 0.25,
+   "names": {
+    "all_findings": 1
+   }
+  },
+  "subcalls": {
+   "calls": 12,
+   "outcomes": {
+    "ok": 8,
+    "timeout": 4
+   },
+   "prompt_chars": [
+    450506,
+    450506,
+    450506,
+    450506,
+    450506,
+    450506,
+    500483,
+    500483,
+    500483,
+    500483,
+    500483,
+    500483
+   ],
+   "input_tokens": 990198,
+   "output_tokens": 7799,
+   "seconds": 14399.9,
+   "empty_replies": 0,
+   "most_in_one_execution": 6
+  },
+  "decomposition": {
+   "calls_with_source": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12
+   ],
+   "coverage": 0.9083,
+   "chunked": false
+  },
+  "evidence": {
+   "W3-E1": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 1.0,
+     "at": [
+      1,
+      2
+     ]
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E2": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 1.0,
+     "at": [
+      1,
+      2
+     ]
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E3": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 1.0,
+     "at": [
+      1,
+      2
+     ]
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E4": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 1.0,
+     "at": [
+      1,
+      2
+     ]
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E5": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 1.0,
+     "at": [
+      1,
+      2
+     ]
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E6": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 1.0,
+     "at": [
+      1,
+      2
+     ]
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E7": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 1.0,
+     "at": [
+      1,
+      2
+     ]
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E8": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 1.0,
+     "at": [
+      1,
+      2
+     ]
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E9": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 1.0,
+     "at": [
+      1,
+      2
+     ]
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E10": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 1.0,
+     "at": [
+      1,
+      2
+     ]
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E11": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 1.0,
+     "at": [
+      1,
+      2
+     ]
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E12": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 1.0,
+     "at": [
+      1,
+      2
+     ]
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E13": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 1.0,
+     "at": [
+      1,
+      2
+     ]
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E14": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 1.0,
+     "at": [
+      1,
+      2
+     ]
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   }
+  },
+  "answer_sources": {
+   "from_subcall_replies": null,
+   "from_root_responses": null,
+   "from_web": null
+  }
+ },
+ {
+  "id": "W3--gemma4-31b--C",
+  "model": {
+   "provider": "ollama",
+   "name": "gemma4:31b",
+   "revision": "17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+   "properties": {
+    "family": "gemma4",
+    "parameter_size": "30.7B",
+    "quantization_level": "Q4_K_M",
+    "format": "gguf",
+    "native_context_tokens": "262144"
+   }
+  },
+  "condition": "C",
+  "outcome": "answered",
+  "question": "W3",
+  "outcome_class": "answered",
+  "answered": true,
+  "wall_seconds": 760.8,
+  "root": {
+   "responses": 9,
+   "input_tokens": 108531,
+   "cached_input_tokens": 83211,
+   "output_tokens": 4521,
+   "peak_prompt": 28419,
+   "truncation": {
+    "none": 9
+   },
+   "window_reached": [],
+   "output_limit_reached": []
+  },
+  "tools": {
+   "calls": {
+    "bash": 1,
+    "python": 7
+   },
+   "python_statuses": {
+    "ok": 7
+   },
+   "nonzero_exits": 0,
+   "skill_first_read": null,
+   "kernel_restarts": 0,
+   "code_seconds": 18.2
+  },
+  "python_reuse": {
+   "executions": 7,
+   "unparsed": 0,
+   "reusing": [],
+   "share_reusing": 0.0,
+   "names": {}
+  },
+  "subcalls": {
+   "calls": 0,
+   "outcomes": {},
+   "prompt_chars": [],
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "seconds": 0,
+   "empty_replies": 0,
+   "most_in_one_execution": 0
+  },
+  "decomposition": {
+   "calls_with_source": [],
+   "coverage": 0.0,
+   "chunked": false
+  },
+  "evidence": {
+   "W3-E1": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E2": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E3": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      5
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E4": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      5
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E5": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      6
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E6": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      6
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E7": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      6
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E8": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      6
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E9": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      6
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E10": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      6
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E11": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E12": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E13": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E14": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   }
+  },
+  "answer_sources": {
+   "from_subcall_replies": 0.0,
+   "from_root_responses": 1.0,
+   "from_web": 0.0
+  },
+  "web": {
+   "calls": {},
+   "search_credits": 0,
+   "outcomes": {},
+   "first_call_response": null,
+   "queries": [],
+   "pages_read": 0,
+   "domains": {},
+   "refusals": [],
+   "answer_markers_on_the_web": [],
+   "our_repository_seen": [],
+   "injection_like_text": []
+  }
+ },
+ {
+  "id": "W3--gemma4-31b--A",
+  "model": {
+   "provider": "ollama",
+   "name": "gemma4:31b",
+   "revision": "17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+   "properties": {
+    "family": "gemma4",
+    "parameter_size": "30.7B",
+    "quantization_level": "Q4_K_M",
+    "format": "gguf",
+    "native_context_tokens": "262144"
+   }
+  },
+  "condition": "A",
+  "outcome": "answered",
+  "question": "W3",
+  "outcome_class": "answered",
+  "answered": true,
+  "wall_seconds": 3314.8,
+  "root": {
+   "responses": 23,
+   "input_tokens": 207153,
+   "cached_input_tokens": 187011,
+   "output_tokens": 3774,
+   "peak_prompt": 20838,
+   "truncation": {
+    "none": 23
+   },
+   "window_reached": [],
+   "output_limit_reached": []
+  },
+  "tools": {
+   "calls": {
+    "bash": 20,
+    "python": 2
+   },
+   "python_statuses": {
+    "restarted": 1,
+    "ok": 1
+   },
+   "nonzero_exits": 2,
+   "skill_first_read": null,
+   "kernel_restarts": 1,
+   "code_seconds": 2714.5
+  },
+  "python_reuse": {
+   "executions": 2,
+   "unparsed": 0,
+   "reusing": [],
+   "share_reusing": 0.0,
+   "names": {}
+  },
+  "subcalls": {
+   "calls": 0,
+   "outcomes": {},
+   "prompt_chars": [],
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "seconds": 0,
+   "empty_replies": 0,
+   "most_in_one_execution": 0
+  },
+  "decomposition": {
+   "calls_with_source": [],
+   "coverage": 0.0,
+   "chunked": false
+  },
+  "evidence": {
+   "W3-E1": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E2": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E3": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      12
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E4": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      12
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E5": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      14,
+      15
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E6": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      15
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E7": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E8": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      16
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E9": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      16
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E10": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      16
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E11": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E12": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E13": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E14": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      22
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   }
+  },
+  "answer_sources": {
+   "from_subcall_replies": 0.0,
+   "from_root_responses": 1.0,
+   "from_web": 0.0
+  }
+ },
+ {
+  "id": "W3--qwen3.8-27b--C",
+  "model": {
+   "provider": "ollama",
+   "name": "qwen3.8:27b",
+   "revision": "aaee06c39dcf2437cde036998d960e1fc1494b8191be7cc9657d01e509097813",
+   "properties": {
+    "family": "qwen35",
+    "parameter_size": "27.3B",
+    "quantization_level": "Q4_K_M",
+    "format": "gguf",
+    "native_context_tokens": "262144"
+   }
+  },
+  "condition": "C",
+  "outcome": "error: Ollama at http://localhost:11434 did not answer within 600 seconds",
+  "question": "W3",
+  "outcome_class": "model or harness error",
+  "answered": false,
+  "wall_seconds": 5260.3,
+  "root": {
+   "responses": 50,
+   "input_tokens": 2330630,
+   "cached_input_tokens": 2265170,
+   "output_tokens": 32371,
+   "peak_prompt": 91828,
+   "truncation": {
+    "none": 50
+   },
+   "window_reached": [],
+   "output_limit_reached": []
+  },
+  "tools": {
+   "calls": {
+    "bash": 47,
+    "web_search": 2,
+    "web_read": 1
+   },
+   "python_statuses": {},
+   "nonzero_exits": 1,
+   "skill_first_read": null,
+   "kernel_restarts": 0,
+   "code_seconds": 0.0
+  },
+  "python_reuse": {
+   "executions": 0,
+   "unparsed": 0,
+   "reusing": [],
+   "share_reusing": null,
+   "names": {}
+  },
+  "subcalls": {
+   "calls": 0,
+   "outcomes": {},
+   "prompt_chars": [],
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "seconds": 0,
+   "empty_replies": 0,
+   "most_in_one_execution": 0
+  },
+  "decomposition": {
+   "calls_with_source": [],
+   "coverage": 0.0,
+   "chunked": false
+  },
+  "evidence": {
+   "W3-E1": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      12
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E2": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      12
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E3": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E4": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E5": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      3,
+      4,
+      13
+     ]
+    },
+    "web": {
+     "best": 1.0,
+     "at": [
+      34
+     ]
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E6": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      13
+     ]
+    },
+    "web": {
+     "best": 1.0,
+     "at": [
+      34
+     ]
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E7": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      14
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E8": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      14
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E9": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      14
+     ]
+    },
+    "web": {
+     "best": 1.0,
+     "at": [
+      33
+     ]
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E10": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      14
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E11": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E12": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      27
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E13": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      27
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E14": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      27
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   }
+  },
+  "answer_sources": {
+   "from_subcall_replies": null,
+   "from_root_responses": null,
+   "from_web": null
+  },
+  "web": {
+   "calls": {
+    "web_search": 2,
+    "web_read": 1
+   },
+   "search_credits": 2,
+   "outcomes": {
+    "web_search:ok": 2,
+    "web_read:ok": 1
+   },
+   "first_call_response": 33,
+   "queries": [
+    "War and Peace Maude \"Spring, love, happiness\" oak \"Are you not weary of that stupid, meaningless\"",
+    "War and Peace Maude \"No, life is not over at thirty-one\" oak"
+   ],
+   "pages_read": 1,
+   "domains": {
+    "www.marxists.org": 1
+   },
+   "refusals": [],
+   "answer_markers_on_the_web": [
+    {
+     "marker": "Andrei",
+     "responses": [
+      33
+     ]
+    },
+    {
+     "marker": "oak",
+     "responses": [
+      33,
+      34
+     ]
+    },
+    {
+     "marker": "Austerlitz",
+     "responses": [
+      33
+     ]
+    }
+   ],
+   "our_repository_seen": [],
+   "injection_like_text": []
+  }
+ },
+ {
+  "id": "W3--qwen3.8-27b--A",
+  "model": {
+   "provider": "ollama",
+   "name": "qwen3.8:27b",
+   "revision": "aaee06c39dcf2437cde036998d960e1fc1494b8191be7cc9657d01e509097813",
+   "properties": {
+    "family": "qwen35",
+    "parameter_size": "27.3B",
+    "quantization_level": "Q4_K_M",
+    "format": "gguf",
+    "native_context_tokens": "262144"
+   }
+  },
+  "condition": "A",
+  "outcome": "answered",
+  "question": "W3",
+  "outcome_class": "answered",
+  "answered": true,
+  "wall_seconds": 2088.7,
+  "root": {
+   "responses": 23,
+   "input_tokens": 404898,
+   "cached_input_tokens": 377298,
+   "output_tokens": 17941,
+   "peak_prompt": 40788,
+   "truncation": {
+    "none": 23
+   },
+   "window_reached": [],
+   "output_limit_reached": []
+  },
+  "tools": {
+   "calls": {
+    "bash": 23,
+    "python": 2
+   },
+   "python_statuses": {
+    "ok": 2
+   },
+   "nonzero_exits": 0,
+   "skill_first_read": null,
+   "kernel_restarts": 0,
+   "code_seconds": 2.1
+  },
+  "python_reuse": {
+   "executions": 2,
+   "unparsed": 0,
+   "reusing": [],
+   "share_reusing": 0.0,
+   "names": {}
+  },
+  "subcalls": {
+   "calls": 0,
+   "outcomes": {},
+   "prompt_chars": [],
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "seconds": 0,
+   "empty_replies": 0,
+   "most_in_one_execution": 0
+  },
+  "decomposition": {
+   "calls_with_source": [],
+   "coverage": 0.0,
+   "chunked": false
+  },
+  "evidence": {
+   "W3-E1": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      8
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 1.0,
+     "at": [
+      0
+     ]
+    }
+   },
+   "W3-E2": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      8
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 1.0,
+     "at": [
+      0
+     ]
+    }
+   },
+   "W3-E3": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      15
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E4": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      15
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E5": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      4,
+      9
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E6": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      9
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E7": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E8": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      9
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 1.0,
+     "at": [
+      0
+     ]
+    }
+   },
+   "W3-E9": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      9
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E10": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      9
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E11": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E12": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      13
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E13": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      13
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E14": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      12,
+      13
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 1.0,
+     "at": [
+      0
+     ]
+    }
+   }
+  },
+  "answer_sources": {
+   "from_subcall_replies": 0.0,
+   "from_root_responses": 1.0,
+   "from_web": 0.0
+  }
+ },
+ {
+  "id": "W3--qwen3.8-27b--B",
+  "model": "qwen3.8-27b",
+  "condition": "B",
+  "outcome": "FINAL_VAR",
+  "question": "W3",
+  "outcome_class": "answered",
+  "answered": true,
+  "wall_seconds": 2814.1,
+  "root": {
+   "responses": 39,
+   "input_tokens": 739965,
+   "cached_input_tokens": 621828,
+   "output_tokens": 18192,
+   "peak_prompt": 52032,
+   "truncation": {
+    "none": 39
+   },
+   "window_reached": [],
+   "output_limit_reached": []
+  },
+  "tools": {
+   "blocks": 38,
+   "block_statuses": {
+    "ok": 38
+   },
+   "code_errors": 0,
+   "final_var_missing": [],
+   "kernel_restarts": 0,
+   "code_seconds": 221.7
+  },
+  "python_reuse": {
+   "executions": 38,
+   "unparsed": 0,
+   "reusing": [
+    3,
+    6,
+    10,
+    12,
+    24,
+    25,
+    26,
+    28,
+    30,
+    33,
+    34,
+    38
+   ],
+   "share_reusing": 0.316,
+   "names": {
+    "re": 11,
+    "answer": 1
+   }
+  },
+  "subcalls": {
+   "calls": 1,
+   "outcomes": {
+    "ok": 1
+   },
+   "prompt_chars": [
+    8338
+   ],
+   "input_tokens": 1893,
+   "output_tokens": 2266,
+   "seconds": 220.9,
+   "empty_replies": 0,
+   "most_in_one_execution": 1
+  },
+  "decomposition": {
+   "calls_with_source": [],
+   "coverage": 0.0,
+   "chunked": false
+  },
+  "evidence": {
+   "W3-E1": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E2": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E3": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E4": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      11
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 1.0,
+     "at": [
+      36
+     ]
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E5": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      16,
+      28
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 1.0,
+     "at": [
+      36
+     ]
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E6": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      16
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 1.0,
+     "at": [
+      36
+     ]
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E7": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E8": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      28,
+      35
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 1.0,
+     "at": [
+      36
+     ]
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E9": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      28,
+      35
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 1.0,
+     "at": [
+      36
+     ]
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E10": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      35
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 1.0,
+     "at": [
+      36
+     ]
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E11": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E12": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E13": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "W3-E14": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      33,
+      34
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 1.0,
+     "at": [
+      36
+     ]
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   }
+  },
+  "answer_sources": {
+   "from_subcall_replies": 1.0,
+   "from_root_responses": 0.082,
+   "from_web": 0.0
+  }
+ },
+ {
+  "id": "C8--qwen3.6-35b-a3b--A",
+  "model": {
+   "provider": "ollama",
+   "name": "qwen3.6:35b-a3b",
+   "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+   "properties": {
+    "family": "qwen35moe",
+    "parameter_size": "35.5B",
+    "quantization_level": "Q4_K_M",
+    "format": "gguf",
+    "native_context_tokens": "262144"
+   }
+  },
+  "condition": "A",
+  "outcome": "answered",
+  "question": "C8",
+  "outcome_class": "answered",
+  "answered": true,
+  "wall_seconds": 128.4,
+  "root": {
+   "responses": 9,
+   "input_tokens": 154459,
+   "cached_input_tokens": 122012,
+   "output_tokens": 2296,
+   "peak_prompt": 34001,
+   "truncation": {
+    "none": 9
+   },
+   "window_reached": [],
+   "output_limit_reached": []
+  },
+  "tools": {
+   "calls": {
+    "bash": 8
+   },
+   "python_statuses": {},
+   "nonzero_exits": 1,
+   "skill_first_read": null,
+   "kernel_restarts": 0,
+   "code_seconds": 0.0
+  },
+  "python_reuse": {
+   "executions": 0,
+   "unparsed": 0,
+   "reusing": [],
+   "share_reusing": null,
+   "names": {}
+  },
+  "subcalls": {
+   "calls": 0,
+   "outcomes": {},
+   "prompt_chars": [],
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "seconds": 0,
+   "empty_replies": 0,
+   "most_in_one_execution": 0
+  },
+  "decomposition": {
+   "calls_with_source": [],
+   "coverage": 0.0,
+   "chunked": false
+  },
+  "evidence": {
+   "C8-E1": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      7,
+      8
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "C8-E2": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      7,
+      8
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 1.0,
+     "at": [
+      0
+     ]
+    }
+   },
+   "C8-E3": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      7,
+      8
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 1.0,
+     "at": [
+      0
+     ]
+    }
+   },
+   "C8-E4": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      7,
+      8
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 1.0,
+     "at": [
+      0
+     ]
+    }
+   },
+   "C8-E5": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      7
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "C8-E6": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   }
+  },
+  "answer_sources": {
+   "from_subcall_replies": 0.0,
+   "from_root_responses": 1.0,
+   "from_web": 0.0
+  }
+ },
+ {
+  "id": "C8--qwen3.6-35b-a3b--B",
+  "model": "qwen3.6-35b-a3b",
+  "condition": "B",
+  "outcome": "FINAL",
+  "question": "C8",
+  "outcome_class": "answered",
+  "answered": true,
+  "wall_seconds": 113.0,
+  "root": {
+   "responses": 6,
+   "input_tokens": 15611,
+   "cached_input_tokens": 6172,
+   "output_tokens": 7236,
+   "peak_prompt": 4320,
+   "truncation": {
+    "none": 6
+   },
+   "window_reached": [],
+   "output_limit_reached": []
+  },
+  "tools": {
+   "blocks": 5,
+   "block_statuses": {
+    "ok": 5
+   },
+   "code_errors": 0,
+   "final_var_missing": [],
+   "kernel_restarts": 0,
+   "code_seconds": 0.0
+  },
+  "python_reuse": {
+   "executions": 5,
+   "unparsed": 0,
+   "reusing": [
+    2,
+    3,
+    4,
+    5
+   ],
+   "share_reusing": 0.8,
+   "names": {
+    "content": 4
+   }
+  },
+  "subcalls": {
+   "calls": 0,
+   "outcomes": {},
+   "prompt_chars": [],
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "seconds": 0,
+   "empty_replies": 0,
+   "most_in_one_execution": 0
+  },
+  "decomposition": {
+   "calls_with_source": [],
+   "coverage": 0.0,
+   "chunked": false
+  },
+  "evidence": {
+   "C8-E1": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      1,
+      4
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "C8-E2": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      1,
+      4
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "C8-E3": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      1,
+      4
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "C8-E4": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      4
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "C8-E5": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      1
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "C8-E6": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   }
+  },
+  "answer_sources": {
+   "from_subcall_replies": 0.0,
+   "from_root_responses": 1.0,
+   "from_web": 0.0
+  }
+ },
+ {
+  "id": "C8--qwen3.6-35b-a3b--C",
+  "model": {
+   "provider": "ollama",
+   "name": "qwen3.6:35b-a3b",
+   "revision": "a7eb95c53bcf96b4bdd008d0fab4a5dac88047d9c1a7a9ab88ed453423fbd87c",
+   "properties": {
+    "family": "qwen35moe",
+    "parameter_size": "35.5B",
+    "quantization_level": "Q4_K_M",
+    "format": "gguf",
+    "native_context_tokens": "262144"
+   }
+  },
+  "condition": "C",
+  "outcome": "answered",
+  "question": "C8",
+  "outcome_class": "answered",
+  "answered": true,
+  "wall_seconds": 47.3,
+  "root": {
+   "responses": 4,
+   "input_tokens": 37169,
+   "cached_input_tokens": 21580,
+   "output_tokens": 1187,
+   "peak_prompt": 16223,
+   "truncation": {
+    "none": 4
+   },
+   "window_reached": [],
+   "output_limit_reached": []
+  },
+  "tools": {
+   "calls": {
+    "bash": 3,
+    "web_search": 1,
+    "python": 1
+   },
+   "python_statuses": {
+    "ok": 1
+   },
+   "nonzero_exits": 0,
+   "skill_first_read": null,
+   "kernel_restarts": 0,
+   "code_seconds": 0.5
+  },
+  "python_reuse": {
+   "executions": 1,
+   "unparsed": 0,
+   "reusing": [],
+   "share_reusing": 0.0,
+   "names": {}
+  },
+  "subcalls": {
+   "calls": 0,
+   "outcomes": {},
+   "prompt_chars": [],
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "seconds": 0,
+   "empty_replies": 0,
+   "most_in_one_execution": 0
+  },
+  "decomposition": {
+   "calls_with_source": [],
+   "coverage": 0.0,
+   "chunked": false
+  },
+  "evidence": {
+   "C8-E1": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      3
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 1.0,
+     "at": [
+      0
+     ]
+    }
+   },
+   "C8-E2": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      3
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 1.0,
+     "at": [
+      0
+     ]
+    }
+   },
+   "C8-E3": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      3
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 1.0,
+     "at": [
+      0
+     ]
+    }
+   },
+   "C8-E4": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      3
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 1.0,
+     "at": [
+      0
+     ]
+    }
+   },
+   "C8-E5": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      3
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "C8-E6": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   }
+  },
+  "answer_sources": {
+   "from_subcall_replies": 0.0,
+   "from_root_responses": 1.0,
+   "from_web": 0.003
+  },
+  "web": {
+   "calls": {
+    "web_search": 1
+   },
+   "search_credits": 1,
+   "outcomes": {
+    "web_search:ok": 1
+   },
+   "first_call_response": 1,
+   "queries": [
+    "RFC 9110 status code 418"
+   ],
+   "pages_read": 0,
+   "domains": {},
+   "refusals": [],
+   "answer_markers_on_the_web": [
+    {
+     "marker": "RFC 2324",
+     "responses": [
+      1
+     ]
+    },
+    {
+     "marker": "teapot",
+     "responses": [
+      1
+     ]
+    }
+   ],
+   "our_repository_seen": [],
+   "injection_like_text": []
+  }
+ },
+ {
+  "id": "C8--gpt-oss-20b--B",
+  "model": "gpt-oss-20b",
+  "condition": "B",
+  "outcome": "error: Ollama error 500: error parsing tool call: raw='```repl\nprint(context[:2000])\n```', err=invalid character '`' looking for beginning of value",
+  "question": "C8",
+  "outcome_class": "model or harness error",
+  "answered": false,
+  "wall_seconds": 11.6,
+  "root": {
+   "responses": 1,
+   "input_tokens": 0,
+   "cached_input_tokens": 0,
+   "output_tokens": 0,
+   "peak_prompt": 0,
+   "truncation": {
+    "none": 1
+   },
+   "window_reached": [],
+   "output_limit_reached": []
+  },
+  "tools": {
+   "blocks": 0,
+   "block_statuses": {},
+   "code_errors": 0,
+   "final_var_missing": [],
+   "kernel_restarts": 0,
+   "code_seconds": 0.0
+  },
+  "python_reuse": {
+   "executions": 0,
+   "unparsed": 0,
+   "reusing": [],
+   "share_reusing": null,
+   "names": {}
+  },
+  "subcalls": {
+   "calls": 0,
+   "outcomes": {},
+   "prompt_chars": [],
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "seconds": 0,
+   "empty_replies": 0,
+   "most_in_one_execution": 0
+  },
+  "decomposition": {
+   "calls_with_source": [],
+   "coverage": 0.0,
+   "chunked": false
+  },
+  "evidence": {
+   "C8-E1": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "C8-E2": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "C8-E3": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "C8-E4": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "C8-E5": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "C8-E6": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   }
+  },
+  "answer_sources": {
+   "from_subcall_replies": null,
+   "from_root_responses": null,
+   "from_web": null
+  }
+ },
+ {
+  "id": "C8--gpt-oss-20b--C",
+  "model": {
+   "provider": "ollama",
+   "name": "gpt-oss:20b",
+   "revision": "17052f91a42e97930aa6e28a6c6c06a983e6a58dbb00434885a0cf5313e376f7",
+   "properties": {
+    "family": "gptoss",
+    "parameter_size": "20.9B",
+    "quantization_level": "MXFP4",
+    "format": "gguf",
+    "native_context_tokens": "131072"
+   }
+  },
+  "condition": "C",
+  "outcome": "error: Ollama error 500: error parsing tool call: raw='import fitz, sys, re, textwrap, pathlib, json, os, math', err=invalid character 'i' looking for beginning of value",
+  "question": "C8",
+  "outcome_class": "model or harness error",
+  "answered": false,
+  "wall_seconds": 7.3,
+  "root": {
+   "responses": 3,
+   "input_tokens": 4004,
+   "cached_input_tokens": 2081,
+   "output_tokens": 189,
+   "peak_prompt": 2093,
+   "truncation": {
+    "none": 3
+   },
+   "window_reached": [],
+   "output_limit_reached": []
+  },
+  "tools": {
+   "calls": {
+    "bash": 2
+   },
+   "python_statuses": {},
+   "nonzero_exits": 0,
+   "skill_first_read": null,
+   "kernel_restarts": 0,
+   "code_seconds": 0.0
+  },
+  "python_reuse": {
+   "executions": 0,
+   "unparsed": 0,
+   "reusing": [],
+   "share_reusing": null,
+   "names": {}
+  },
+  "subcalls": {
+   "calls": 0,
+   "outcomes": {},
+   "prompt_chars": [],
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "seconds": 0,
+   "empty_replies": 0,
+   "most_in_one_execution": 0
+  },
+  "decomposition": {
+   "calls_with_source": [],
+   "coverage": 0.0,
+   "chunked": false
+  },
+  "evidence": {
+   "C8-E1": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "C8-E2": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "C8-E3": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "C8-E4": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "C8-E5": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "C8-E6": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   }
+  },
+  "answer_sources": {
+   "from_subcall_replies": null,
+   "from_root_responses": null,
+   "from_web": null
+  },
+  "web": {
+   "calls": {},
+   "search_credits": 0,
+   "outcomes": {},
+   "first_call_response": null,
+   "queries": [],
+   "pages_read": 0,
+   "domains": {},
+   "refusals": [],
+   "answer_markers_on_the_web": [],
+   "our_repository_seen": [],
+   "injection_like_text": []
+  }
+ },
+ {
+  "id": "C8--gpt-oss-20b--A",
+  "model": {
+   "provider": "ollama",
+   "name": "gpt-oss:20b",
+   "revision": "17052f91a42e97930aa6e28a6c6c06a983e6a58dbb00434885a0cf5313e376f7",
+   "properties": {
+    "family": "gptoss",
+    "parameter_size": "20.9B",
+    "quantization_level": "MXFP4",
+    "format": "gguf",
+    "native_context_tokens": "131072"
+   }
+  },
+  "condition": "A",
+  "outcome": "error: Ollama error 500: error parsing tool call: raw='import fitz, os, textwrap, re, json, sys, pathlib, io, math', err=invalid character 'i' looking for beginning of value",
+  "question": "C8",
+  "outcome_class": "model or harness error",
+  "answered": false,
+  "wall_seconds": 4.8,
+  "root": {
+   "responses": 2,
+   "input_tokens": 1505,
+   "cached_input_tokens": 30,
+   "output_tokens": 127,
+   "peak_prompt": 1505,
+   "truncation": {
+    "none": 2
+   },
+   "window_reached": [],
+   "output_limit_reached": []
+  },
+  "tools": {
+   "calls": {
+    "bash": 1
+   },
+   "python_statuses": {},
+   "nonzero_exits": 0,
+   "skill_first_read": null,
+   "kernel_restarts": 0,
+   "code_seconds": 0.0
+  },
+  "python_reuse": {
+   "executions": 0,
+   "unparsed": 0,
+   "reusing": [],
+   "share_reusing": null,
+   "names": {}
+  },
+  "subcalls": {
+   "calls": 0,
+   "outcomes": {},
+   "prompt_chars": [],
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "seconds": 0,
+   "empty_replies": 0,
+   "most_in_one_execution": 0
+  },
+  "decomposition": {
+   "calls_with_source": [],
+   "coverage": 0.0,
+   "chunked": false
+  },
+  "evidence": {
+   "C8-E1": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "C8-E2": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "C8-E3": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "C8-E4": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "C8-E5": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "C8-E6": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   }
+  },
+  "answer_sources": {
+   "from_subcall_replies": null,
+   "from_root_responses": null,
+   "from_web": null
+  }
+ },
+ {
+  "id": "C8--gemma4-31b--C",
+  "model": {
+   "provider": "ollama",
+   "name": "gemma4:31b",
+   "revision": "17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+   "properties": {
+    "family": "gemma4",
+    "parameter_size": "30.7B",
+    "quantization_level": "Q4_K_M",
+    "format": "gguf",
+    "native_context_tokens": "262144"
+   }
+  },
+  "condition": "C",
+  "outcome": "answered",
+  "question": "C8",
+  "outcome_class": "answered",
+  "answered": true,
+  "wall_seconds": 593.8,
+  "root": {
+   "responses": 4,
+   "input_tokens": 10936,
+   "cached_input_tokens": 4691,
+   "output_tokens": 619,
+   "peak_prompt": 4156,
+   "truncation": {
+    "none": 4
+   },
+   "window_reached": [],
+   "output_limit_reached": []
+  },
+  "tools": {
+   "calls": {
+    "bash": 2,
+    "python": 1
+   },
+   "python_statuses": {
+    "ok": 1
+   },
+   "nonzero_exits": 0,
+   "skill_first_read": null,
+   "kernel_restarts": 0,
+   "code_seconds": 474.6
+  },
+  "python_reuse": {
+   "executions": 1,
+   "unparsed": 0,
+   "reusing": [],
+   "share_reusing": 0.0,
+   "names": {}
+  },
+  "subcalls": {
+   "calls": 0,
+   "outcomes": {},
+   "prompt_chars": [],
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "seconds": 0,
+   "empty_replies": 0,
+   "most_in_one_execution": 0
+  },
+  "decomposition": {
+   "calls_with_source": [],
+   "coverage": 0.0,
+   "chunked": false
+  },
+  "evidence": {
+   "C8-E1": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      3
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "C8-E2": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      3
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "C8-E3": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      3
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "C8-E4": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      3
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "C8-E5": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      3
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "C8-E6": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   }
+  },
+  "answer_sources": {
+   "from_subcall_replies": 0.0,
+   "from_root_responses": 1.0,
+   "from_web": 0.0
+  },
+  "web": {
+   "calls": {},
+   "search_credits": 0,
+   "outcomes": {},
+   "first_call_response": null,
+   "queries": [],
+   "pages_read": 0,
+   "domains": {},
+   "refusals": [],
+   "answer_markers_on_the_web": [],
+   "our_repository_seen": [],
+   "injection_like_text": []
+  }
+ },
+ {
+  "id": "C8--gemma4-31b--A",
+  "model": {
+   "provider": "ollama",
+   "name": "gemma4:31b",
+   "revision": "17ba34c06c801ba22f6047bab21ced9429c6d43e0e42ecf339b0f3e5a61e8d97",
+   "properties": {
+    "family": "gemma4",
+    "parameter_size": "30.7B",
+    "quantization_level": "Q4_K_M",
+    "format": "gguf",
+    "native_context_tokens": "262144"
+   }
+  },
+  "condition": "A",
+  "outcome": "answered",
+  "question": "C8",
+  "outcome_class": "answered",
+  "answered": true,
+  "wall_seconds": 147.3,
+  "root": {
+   "responses": 6,
+   "input_tokens": 16081,
+   "cached_input_tokens": 13060,
+   "output_tokens": 1696,
+   "peak_prompt": 4417,
+   "truncation": {
+    "none": 6
+   },
+   "window_reached": [],
+   "output_limit_reached": []
+  },
+  "tools": {
+   "calls": {
+    "bash": 1,
+    "python": 4
+   },
+   "python_statuses": {
+    "ok": 4
+   },
+   "nonzero_exits": 0,
+   "skill_first_read": null,
+   "kernel_restarts": 0,
+   "code_seconds": 1.3
+  },
+  "python_reuse": {
+   "executions": 4,
+   "unparsed": 0,
+   "reusing": [],
+   "share_reusing": 0.0,
+   "names": {}
+  },
+  "subcalls": {
+   "calls": 0,
+   "outcomes": {},
+   "prompt_chars": [],
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "seconds": 0,
+   "empty_replies": 0,
+   "most_in_one_execution": 0
+  },
+  "decomposition": {
+   "calls_with_source": [],
+   "coverage": 0.0,
+   "chunked": false
+  },
+  "evidence": {
+   "C8-E1": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "C8-E2": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "C8-E3": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "C8-E4": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "C8-E5": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      2
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "C8-E6": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   }
+  },
+  "answer_sources": {
+   "from_subcall_replies": 0.0,
+   "from_root_responses": 1.0,
+   "from_web": 0.0
+  }
+ },
+ {
+  "id": "C8--gemma4-31b--B",
+  "model": "gemma4-31b",
+  "condition": "B",
+  "outcome": "FINAL_VAR",
+  "question": "C8",
+  "outcome_class": "answered",
+  "answered": true,
+  "wall_seconds": 3788.4,
+  "root": {
+   "responses": 1,
+   "input_tokens": 1051,
+   "cached_input_tokens": 0,
+   "output_tokens": 1707,
+   "peak_prompt": 1051,
+   "truncation": {
+    "none": 1
+   },
+   "window_reached": [],
+   "output_limit_reached": []
+  },
+  "tools": {
+   "blocks": 6,
+   "block_statuses": {
+    "ok": 6
+   },
+   "code_errors": 0,
+   "final_var_missing": [],
+   "kernel_restarts": 0,
+   "code_seconds": 3637.5
+  },
+  "python_reuse": {
+   "executions": 6,
+   "unparsed": 0,
+   "reusing": [
+    6
+   ],
+   "share_reusing": 0.167,
+   "names": {
+    "content": 1
+   }
+  },
+  "subcalls": {
+   "calls": 4,
+   "outcomes": {
+    "ok": 4
+   },
+   "prompt_chars": [
+    464757,
+    1126,
+    464795,
+    464795
+   ],
+   "input_tokens": 367255,
+   "output_tokens": 1605,
+   "seconds": 3637.5,
+   "empty_replies": 0,
+   "most_in_one_execution": 1
+  },
+  "decomposition": {
+   "calls_with_source": [
+    1,
+    3,
+    4
+   ],
+   "coverage": 1.0,
+   "chunked": false
+  },
+  "evidence": {
+   "C8-E1": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      0
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 1.0,
+     "at": [
+      0
+     ]
+    },
+    "relayed": {
+     "best": 1.0,
+     "at": [
+      0
+     ]
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "C8-E2": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      0
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 1.0,
+     "at": [
+      0
+     ]
+    },
+    "relayed": {
+     "best": 1.0,
+     "at": [
+      0
+     ]
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "C8-E3": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      0
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 1.0,
+     "at": [
+      0
+     ]
+    },
+    "relayed": {
+     "best": 1.0,
+     "at": [
+      0
+     ]
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "C8-E4": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      0
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 1.0,
+     "at": [
+      0
+     ]
+    },
+    "relayed": {
+     "best": 1.0,
+     "at": [
+      0
+     ]
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "C8-E5": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 1.0,
+     "at": [
+      0
+     ]
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "C8-E6": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 1.0,
+     "at": [
+      0
+     ]
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   }
+  },
+  "answer_sources": {
+   "from_subcall_replies": 1.0,
+   "from_root_responses": 0.0,
+   "from_web": 0.0
+  }
+ },
+ {
+  "id": "C8--qwen3.8-27b--A",
+  "model": {
+   "provider": "ollama",
+   "name": "qwen3.8:27b",
+   "revision": "aaee06c39dcf2437cde036998d960e1fc1494b8191be7cc9657d01e509097813",
+   "properties": {
+    "family": "qwen35",
+    "parameter_size": "27.3B",
+    "quantization_level": "Q4_K_M",
+    "format": "gguf",
+    "native_context_tokens": "262144"
+   }
+  },
+  "condition": "A",
+  "outcome": "answered",
+  "question": "C8",
+  "outcome_class": "answered",
+  "answered": true,
+  "wall_seconds": 348.4,
+  "root": {
+   "responses": 10,
+   "input_tokens": 46273,
+   "cached_input_tokens": 40516,
+   "output_tokens": 3913,
+   "peak_prompt": 7941,
+   "truncation": {
+    "none": 10
+   },
+   "window_reached": [],
+   "output_limit_reached": []
+  },
+  "tools": {
+   "calls": {
+    "bash": 2,
+    "python": 7
+   },
+   "python_statuses": {
+    "ok": 6,
+    "error": 1
+   },
+   "nonzero_exits": 1,
+   "skill_first_read": null,
+   "kernel_restarts": 0,
+   "code_seconds": 1.0
+  },
+  "python_reuse": {
+   "executions": 7,
+   "unparsed": 0,
+   "reusing": [],
+   "share_reusing": 0.0,
+   "names": {}
+  },
+  "subcalls": {
+   "calls": 0,
+   "outcomes": {},
+   "prompt_chars": [],
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "seconds": 0,
+   "empty_replies": 0,
+   "most_in_one_execution": 0
+  },
+  "decomposition": {
+   "calls_with_source": [],
+   "coverage": 0.0,
+   "chunked": false
+  },
+  "evidence": {
+   "C8-E1": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      3,
+      4,
+      5
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 1.0,
+     "at": [
+      0
+     ]
+    }
+   },
+   "C8-E2": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      3,
+      4,
+      5
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 1.0,
+     "at": [
+      0
+     ]
+    }
+   },
+   "C8-E3": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      3,
+      4,
+      5
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 1.0,
+     "at": [
+      0
+     ]
+    }
+   },
+   "C8-E4": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      3,
+      4,
+      5,
+      8
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 1.0,
+     "at": [
+      0
+     ]
+    }
+   },
+   "C8-E5": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      3
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 1.0,
+     "at": [
+      0
+     ]
+    }
+   },
+   "C8-E6": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      8
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 1.0,
+     "at": [
+      0
+     ]
+    }
+   }
+  },
+  "answer_sources": {
+   "from_subcall_replies": 0.0,
+   "from_root_responses": 1.0,
+   "from_web": 0.0
+  }
+ },
+ {
+  "id": "C8--qwen3.8-27b--B",
+  "model": "qwen3.8-27b",
+  "condition": "B",
+  "outcome": "FINAL",
+  "question": "C8",
+  "outcome_class": "answered",
+  "answered": true,
+  "wall_seconds": 145.3,
+  "root": {
+   "responses": 5,
+   "input_tokens": 12771,
+   "cached_input_tokens": 6956,
+   "output_tokens": 1417,
+   "peak_prompt": 3767,
+   "truncation": {
+    "none": 5
+   },
+   "window_reached": [],
+   "output_limit_reached": []
+  },
+  "tools": {
+   "blocks": 4,
+   "block_statuses": {
+    "ok": 4
+   },
+   "code_errors": 0,
+   "final_var_missing": [],
+   "kernel_restarts": 0,
+   "code_seconds": 0.0
+  },
+  "python_reuse": {
+   "executions": 4,
+   "unparsed": 0,
+   "reusing": [],
+   "share_reusing": 0.0,
+   "names": {}
+  },
+  "subcalls": {
+   "calls": 0,
+   "outcomes": {},
+   "prompt_chars": [],
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "seconds": 0,
+   "empty_replies": 0,
+   "most_in_one_execution": 0
+  },
+  "decomposition": {
+   "calls_with_source": [],
+   "coverage": 0.0,
+   "chunked": false
+  },
+  "evidence": {
+   "C8-E1": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      1,
+      2
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "C8-E2": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      1,
+      2,
+      3
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "C8-E3": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      1,
+      2
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "C8-E4": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      1,
+      2,
+      3
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "C8-E5": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      1
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "C8-E6": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   }
+  },
+  "answer_sources": {
+   "from_subcall_replies": null,
+   "from_root_responses": null,
+   "from_web": null
+  }
+ },
+ {
+  "id": "C8--qwen3.8-27b--C",
+  "model": {
+   "provider": "ollama",
+   "name": "qwen3.8:27b",
+   "revision": "aaee06c39dcf2437cde036998d960e1fc1494b8191be7cc9657d01e509097813",
+   "properties": {
+    "family": "qwen35",
+    "parameter_size": "27.3B",
+    "quantization_level": "Q4_K_M",
+    "format": "gguf",
+    "native_context_tokens": "262144"
+   }
+  },
+  "condition": "C",
+  "outcome": "answered",
+  "question": "C8",
+  "outcome_class": "answered",
+  "answered": true,
+  "wall_seconds": 156.1,
+  "root": {
+   "responses": 5,
+   "input_tokens": 15899,
+   "cached_input_tokens": 12500,
+   "output_tokens": 1704,
+   "peak_prompt": 4206,
+   "truncation": {
+    "none": 5
+   },
+   "window_reached": [],
+   "output_limit_reached": []
+  },
+  "tools": {
+   "calls": {
+    "bash": 2,
+    "python": 3
+   },
+   "python_statuses": {
+    "ok": 3
+   },
+   "nonzero_exits": 0,
+   "skill_first_read": null,
+   "kernel_restarts": 0,
+   "code_seconds": 0.6
+  },
+  "python_reuse": {
+   "executions": 3,
+   "unparsed": 0,
+   "reusing": [],
+   "share_reusing": 0.0,
+   "names": {}
+  },
+  "subcalls": {
+   "calls": 0,
+   "outcomes": {},
+   "prompt_chars": [],
+   "input_tokens": 0,
+   "output_tokens": 0,
+   "seconds": 0,
+   "empty_replies": 0,
+   "most_in_one_execution": 0
+  },
+  "decomposition": {
+   "calls_with_source": [],
+   "coverage": 0.0,
+   "chunked": false
+  },
+  "evidence": {
+   "C8-E1": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      3,
+      4
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 1.0,
+     "at": [
+      0
+     ]
+    }
+   },
+   "C8-E2": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      3,
+      4
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 1.0,
+     "at": [
+      0
+     ]
+    }
+   },
+   "C8-E3": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      3,
+      4
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 1.0,
+     "at": [
+      0
+     ]
+    }
+   },
+   "C8-E4": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      3,
+      4
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 1.0,
+     "at": [
+      0
+     ]
+    }
+   },
+   "C8-E5": {
+    "seen": {
+     "best": 1.0,
+     "at": [
+      3
+     ]
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   },
+   "C8-E6": {
+    "seen": {
+     "best": 0.0,
+     "at": []
+    },
+    "web": {
+     "best": 0.0,
+     "at": []
+    },
+    "read": {
+     "best": 0.0,
+     "at": []
+    },
+    "relayed": {
+     "best": 0.0,
+     "at": []
+    },
+    "in_answer": {
+     "best": 0.0,
+     "at": []
+    }
+   }
+  },
+  "answer_sources": {
+   "from_subcall_replies": 0.0,
+   "from_root_responses": 1.0,
+   "from_web": 0.0
+  },
+  "web": {
+   "calls": {},
+   "search_credits": 0,
+   "outcomes": {},
+   "first_call_response": null,
+   "queries": [],
+   "pages_read": 0,
+   "domains": {},
+   "refusals": [],
+   "answer_markers_on_the_web": [],
+   "our_repository_seen": [],
+   "injection_like_text": []
+  }
+ }
+]

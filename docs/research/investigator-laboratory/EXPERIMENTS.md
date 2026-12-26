@@ -1384,9 +1384,10 @@ and the paper-era RLM across the four local models and a representative question
 
 ## Experiment 017: three investigation conditions, four local models, four questions (exploratory)
 
-**Status:** implemented, validated without models, and committed, 2026-12-23 (`78be1dc`). Run as eval-001 on
-2026-12-24: 48 of 48 sessions, blind-judged. Two judge disagreements await the reviewers' adjudication, and the
-results are not yet committed. Protocol: `eval/experiments/laboratory/exp-017/PROTOCOL.md`.
+**Status:** accepted with the reviewers' adjudication, 2026-12-26.
+- Implemented, validated without models, and committed 2026-12-23 (`78be1dc`).
+- Run as eval-001 on 2026-12-24: 48 of 48 sessions, blind-judged.
+- Protocol: `eval/experiments/laboratory/exp-017/PROTOCOL.md`. Report: `exp-017/REPORT.md`.
 
 **Design (reviewers' decisions, 2026-12-23):**
 - **Conditions:**
@@ -1433,6 +1434,42 @@ results are not yet committed. Protocol: `eval/experiments/laboratory/exp-017/PR
 - 161 laboratory tests pass.
 
 **Estimate:** 10.1 hours central (6.0 to 20.1); at most 480 search credits.
+
+**Results (eval-001, 2026-12-24; adjudicated 2026-12-26).** The full report is `exp-017/REPORT.md`; the scores are in
+`runs/eval-001/scores-adjudicated.json`, with the judges' originals unchanged in `scores.json`.
+- **The run:** 48 of 48 sessions in 13 h 36 min, with no harness failures. The first launch stopped before any
+  session at a transient Docker error, and was relaunched unchanged.
+- **End to end without gpt-oss-20b:**
+
+  | Condition | Score |
+  |---|---|
+  | A | 0.84 |
+  | B | 0.43 |
+  | C | 0.82 |
+
+  A supplementary, non-canonical view of B, without the three answers the vendored parser cut at the first ")",
+  is 0.55 over 9 sessions.
+- **By model, end to end:**
+
+  | Model | Score |
+  |---|---|
+  | qwen3.8-27b | 0.77 |
+  | qwen3.6-35b-a3b | 0.75 |
+  | gemma4-31b | 0.57 |
+  | gpt-oss-20b | 0.01 (11 of 12 sessions ended on Ollama's "error parsing tool call") |
+
+- **Capability use:**
+  - Web use in 2 of 16 condition C sessions (3 Tavily credits).
+  - No condition A or C session called `llm_query` or read the skill.
+- **Observations:** B's losses came from parser cuts, one wrong aggregation and one time limit. The judges noted
+  ground-truth gaps (S3 and S10 have no scoring method; W3 has required claims that the hybrid rubric treats as
+  supporting).
+- **Adjudication** (`exp-017/adjudication.json`):
+  - **S10:** identifying the Inglemere cluster as a suspicion scores S10-b 2. Additional findings are assessed
+    separately (defensible audit query against unsupported conclusion) and not deducted. Applied to all S10
+    sessions; five of judge 1's scores changed.
+  - **W3, qwen3.6 C:** correctness 1 for the material factual errors; grounding 1 for the altered and partly invented
+    quotations, verified against the edition.
 
 ## Experiment 018: gpt-6.2-sol and gpt-6-luna under Experiment 017's condition C (OpenAI API, exploratory)
 
