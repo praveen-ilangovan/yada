@@ -1,7 +1,7 @@
 # Model profiles
 
 One file per model: which model YADA talks to and how, and its **safe operating bounds**. `YADA_LLM_PROFILE` selects
-one by name (the file name without `.toml`; `gpt-oss-20b` by default) or by path. The schema, with every field, is
+one by name (the file name without `.toml`) or by path; there is no default profile. The schema, with every field, is
 `yada.model_profile.ModelProfile`; an unknown or misspelt field is refused, and so is any secret (the API key is the
 `YADA_LLM_API_KEY` setting).
 

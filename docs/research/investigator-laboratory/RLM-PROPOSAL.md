@@ -7,6 +7,13 @@
 > an RLM-inspired extension, not a reproduction: `CAPABILITIES-PROPOSAL.md`.
 >
 > If this proposal is taken up later, its image numbering ("image 003") will need revisiting.
+>
+> **Update (2026-12-26):** the paper-era RLM methodology was later evaluated in a smaller, exploratory form:
+> - **Experiment 016:** `rlm-minimal` vendored at `973f8d4` in `laboratory/rlm/`, on W3 with qwen3.8-27b;
+> - **Experiment 017,** condition B: four local models, four questions.
+>
+> See `EXPERIMENTS.md`. This proposal's fuller evaluation design (the paper's benchmarks, aggregation tasks,
+> repetitions) has not been carried out and remains preserved.
 
 **Sources:**
 - the RLM research of 2026-12-22 (`docs/research/agent-skills/deepread-rlm/FINDINGS.md`,

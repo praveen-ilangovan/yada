@@ -13,6 +13,12 @@ shown to work.
 
 **Required before any model-controlled execution:** basic resource limits and filesystem protections.
 
+**Checkpoint (2026-12-26):**
+- `HANDOVER-2026-12-26.md` closes the laboratory's first phase, Experiments 001–018. It states YADA Lab's founding
+  research objective: reliable local investigators through environmental design and investigative guidance, without
+  changing weights.
+- Research continues on the branch `research/yada-lab`.
+
 **Broader context:**
 - `PROPOSAL.md` (the reconciliation and staged programme) and `RESEARCH-DIRECTION.md` are kept as the future
   research direction.
